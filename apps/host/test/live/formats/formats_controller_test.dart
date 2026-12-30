@@ -1,3 +1,4 @@
+import 'package:catch_formats/domain/event_run_settings.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
@@ -5,6 +6,7 @@ import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_host_app/live/formats/formats_mix_controller.dart';
+import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_host_app/live/formats/formats_rules_controller.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_state.dart';
@@ -136,7 +138,7 @@ void main() {
     final state = hostFormatsMixState(
       event: mixEvent,
       plan: mixPlan(),
-      assignments: mixAssignments(),
+      shown: mixAssignments(),
       attendees: formatsAttendees(mixEvent, names: mixNames),
     );
     expect(state.tables.map((t) => t.label), mixTables);
@@ -146,6 +148,61 @@ void main() {
     expect(state.revealRoundIndex, 0);
     expect(state.countingDown, isFalse);
     expect(state.revealed, isFalse);
+  });
+
+  test('tables the host changed wait until guests are shown them', () {
+    final shown = mixAssignments();
+    HostFormatsMixState mix(List<EventSuccessAssignmentDraft> drafts) =>
+        hostFormatsMixState(
+          event: mixEvent,
+          plan: mixPlan(),
+          shown: shown,
+          drafts: drafts,
+          attendees: formatsAttendees(mixEvent, names: mixNames),
+        );
+    EventSuccessAssignmentDraft draft(
+      EventSuccessAssignment assignment, {
+      String? table,
+    }) => EventSuccessAssignmentDraft(
+      id: assignment.id,
+      eventId: assignment.eventId,
+      roundIndex: 0,
+      baseAssignmentRevision: 1,
+      assignment: table == null
+          ? assignment
+          : EventSuccessAssignment.fromJson({
+              ...assignment.toJson(),
+              'id': assignment.id,
+              'label': table,
+              'unitLabel': table,
+            }),
+    );
+
+    expect(mix([for (final one in shown) draft(one)]).waiting, isFalse);
+
+    final changed = mix([
+      draft(shown.first, table: 'Table 9'),
+      ...shown.skip(1).map(draft),
+    ]);
+    expect(changed.waiting, isTrue);
+    expect(changed.canShow, isTrue);
+    expect(changed.tables.map((table) => table.label), contains('Table 9'));
+  });
+
+  test('teams for matches are shown at once, without a countdown', () {
+    final plan = mixPlan();
+    final state = hostFormatsMixState(
+      event: mixEvent,
+      plan: plan.copyWith(
+        progression: const EventProgression(kind: EventProgressionKind.knockout),
+        result: const EventResultSettings(kind: EventResultKind.match),
+      ),
+      shown: mixAssignments(),
+      attendees: formatsAttendees(mixEvent, names: mixNames),
+    );
+    expect(state.forContests, isTrue);
+    expect(state.countsDown, isFalse);
+    expect(state.canShow, isFalse);
   });
 
   group('crawl board', () {

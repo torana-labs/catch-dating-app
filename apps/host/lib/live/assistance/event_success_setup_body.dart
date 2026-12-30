@@ -3,6 +3,7 @@ import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
+import 'package:catch_host_app/live/assistance/event_run_settings_editor.dart';
 import 'package:catch_host_app/live/assistance/event_success_questionnaire_config_editor.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -272,6 +273,13 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
                 onChanged: (value) => widget.onChanged(
                   (current) => current.copyWith(structureConfig: value),
                 ),
+              ),
+            if (bucket == _EventSuccessStageBucket.during)
+              EventRunSettingsEditor(
+                draft: draft,
+                formatOutcome: profile.unitOutcome,
+                enabled: widget.editable,
+                onChanged: widget.onChanged,
               ),
             if (bucket == _EventSuccessStageBucket.during &&
                 draft.canSignUpTogether)

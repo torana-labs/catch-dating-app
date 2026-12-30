@@ -49,7 +49,7 @@ void main() {
     final state = hostFormatsMixState(
       event: mixEvent,
       plan: mixPlan(),
-      assignments: mixAssignments(),
+      shown: mixAssignments(),
       attendees: formatsAttendees(mixEvent, names: mixNames),
       preferences: [_optOut(formatsUid(0))],
     );
@@ -68,7 +68,7 @@ void main() {
     final running = hostFormatsMixState(
       event: mixEvent,
       plan: mixPlan(),
-      assignments: mixAssignments(),
+      shown: mixAssignments(),
       attendees: formatsAttendees(mixEvent, names: mixNames),
     );
     await _pump(

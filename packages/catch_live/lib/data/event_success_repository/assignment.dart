@@ -121,59 +121,78 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
 
   Stream<List<EventSuccessAssignmentDraft>> watchRotationDraftsForEvent({
     required String eventId,
+  }) => watchDraftsForEvent(eventId: eventId, moduleId: 'guided_rotations');
+
+  /// Groups or rounds only the event's hosts can see.
+  Stream<List<EventSuccessAssignmentDraft>> watchDraftsForEvent({
+    required String eventId,
+    String moduleId = 'micro_pods',
   }) => withBackendErrorStream(
     () => _assignmentDraftsRef
         .where('eventId', isEqualTo: eventId)
-        .where('moduleId', isEqualTo: 'guided_rotations')
+        .where('moduleId', isEqualTo: moduleId)
         .limit(ReadLimitPolicy.boundedWorkingSet)
         .snapshots()
         .map((snap) => snap.docs.map((doc) => doc.data()).toList()),
     context: const BackendErrorContext(
       service: BackendService.firestore,
-      action: 'load prepared event rotations',
+      action: 'load prepared event groups',
       resource: _assignmentDraftsPath,
     ),
   );
 
-  Future<void> generateMicroPodAssignments({required String eventId}) =>
-      withBackendErrorContext(
-        () {
-          final functions = _functions;
-          if (functions == null) {
-            throw StateError('FirebaseFunctions is not configured.');
-          }
-          return functions
-              .httpsCallable('generateEventSuccessPods')
-              .call(EventIdCallableRequest(eventId: eventId).toJson());
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'generate event pods',
-          resource: _assignmentsPath,
-        ),
-      );
-
-  Future<void> generateGuidedRotations({
+  /// Makes the groups as a draft only the event's hosts can see, and says how
+  /// each grouping rule turned out.
+  Future<List<String>> generateMicroPodAssignments({
     required String eventId,
     required int expectedRevision,
+  }) => _prepareGrouping(
+    'generateEventSuccessPods',
+    PrepareEventSuccessGroupsCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+    ).toJson(),
+    action: 'generate event pods',
+  );
+
+  /// Makes the next round as a draft only the event's hosts can see, and says
+  /// how each grouping rule turned out.
+  Future<List<String>> generateGuidedRotations({
+    required String eventId,
+    required int expectedRevision,
+  }) => _prepareGrouping(
+    'generateEventSuccessRotations',
+    PrepareEventSuccessRotationDraftCallableRequest(
+      eventId: eventId,
+      expectedRevision: expectedRevision,
+    ).toJson(),
+    action: 'generate event rotations',
+  );
+
+  Future<List<String>> _prepareGrouping(
+    String callable,
+    Map<String, Object?> request, {
+    required String action,
   }) => withBackendErrorContext(
-    () {
+    () async {
       final functions = _functions;
       if (functions == null) {
         throw StateError('FirebaseFunctions is not configured.');
       }
-      return functions
-          .httpsCallable('generateEventSuccessRotations')
-          .call(
-            PrepareEventSuccessRotationDraftCallableRequest(
-              eventId: eventId,
-              expectedRevision: expectedRevision,
-            ).toJson(),
-          );
+      final result = await functions
+          .httpsCallable(callable)
+          .call<Object?>(request);
+      return switch (result.data) {
+        {'ruleResults': final List<Object?> results} => [
+          for (final result in results)
+            if (result case {'summary': final String summary}) summary,
+        ],
+        _ => const [],
+      };
     },
-    context: const BackendErrorContext(
+    context: BackendErrorContext(
       service: BackendService.functions,
-      action: 'generate event rotations',
+      action: action,
       resource: _assignmentsPath,
     ),
   );
@@ -205,8 +224,10 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     ),
   );
 
+  /// Saves hand-made groups as a draft only the event's hosts can see.
   Future<void> overrideGroupAssignments({
     required String eventId,
+    required int expectedRevision,
     required List<EventSuccessGroupOverrideRound> rounds,
   }) => withBackendErrorContext(
     () {
@@ -219,6 +240,7 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
           .call(
             OverrideEventSuccessGroupsCallableRequest(
               eventId: eventId,
+              expectedRevision: expectedRevision,
               rounds: rounds.map((round) => round.toJson()).toList(),
             ).toJson(),
           );
@@ -230,31 +252,39 @@ mixin _EventSuccessAssignmentRepository on _EventSuccessRepositoryCore {
     ),
   );
 
-  Future<void> publishGuidedRotationRound({
+  /// Shows guests the prepared groups, which have one round, or the next round
+  /// of rotations. Returns the plan's new revision for the next command.
+  Future<int> publishGroupingRound({
     required String eventId,
-    required int roundIndex,
     required int expectedRevision,
     required bool confirmed,
+    int roundIndex = 0,
+    String moduleId = 'micro_pods',
   }) => withBackendErrorContext(
-    () {
+    () async {
       final functions = _functions;
       if (functions == null) {
         throw StateError('FirebaseFunctions is not configured.');
       }
-      return functions
+      final result = await functions
           .httpsCallable('publishEventSuccessRotationRound')
-          .call(
+          .call<Object?>(
             PublishEventSuccessRotationRoundCallableRequest(
               eventId: eventId,
+              moduleId: moduleId,
               expectedRevision: expectedRevision,
               roundIndex: roundIndex,
               confirmed: confirmed,
             ).toJson(),
           );
+      if (result.data case {'revision': final num revision}) {
+        return revision.toInt();
+      }
+      throw const FormatException('Invalid published groups response.');
     },
     context: const BackendErrorContext(
       service: BackendService.functions,
-      action: 'publish event rotation round',
+      action: 'show guests their groups',
       resource: _assignmentsPath,
     ),
   );

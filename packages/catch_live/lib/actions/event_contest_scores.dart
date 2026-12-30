@@ -5,6 +5,7 @@ import 'package:catch_account/account.dart';
 import 'package:catch_live/data/event_contest_repository.dart';
 import 'package:catch_live/data/event_contest_send_journal.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
+import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -24,7 +25,7 @@ class EventContestScores extends _$EventContestScores {
   Timer? _retry;
 
   @override
-  List<EventContestSend> build(String eventId) {
+  List<EventContestUnsent> build(String eventId) {
     ref
       ..onDispose(() => _retry?.cancel())
       ..listen(isObviouslyOfflineProvider, (_, offline) {
@@ -79,7 +80,7 @@ class EventContestScores extends _$EventContestScores {
   }
 
   /// Forgets a score the server refused.
-  Future<void> dismiss(EventContestSend send) async {
+  Future<void> dismiss(EventContestUnsent send) async {
     final uid = requireSignedInUid(ref, action: 'dismiss a match score');
     await ref
         .read(eventContestSendJournalProvider)
@@ -116,7 +117,16 @@ class EventContestScores extends _$EventContestScores {
     final sends = await ref
         .read(eventContestSendJournalProvider)
         .load(uid, scope: eventId, now: ref.read(appClockProvider).now());
-    if (ref.mounted) state = List.unmodifiable(sends);
+    if (!ref.mounted) return;
+    state = List.unmodifiable([
+      for (final send in sends)
+        EventContestUnsent(
+          id: send.id,
+          contestId: send.contestId,
+          scores: send.scores,
+          refused: send.refused,
+        ),
+    ]);
   }
 
   Future<void> _execute(EventContestSend send) {

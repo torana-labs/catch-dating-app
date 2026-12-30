@@ -19,7 +19,7 @@ final eventContestScoresProvider = EventContestScoresFamily._();
 /// without a connection stays on the device and sends once there is one; the
 /// state is what has not reached the server yet, oldest first.
 final class EventContestScoresProvider
-    extends $NotifierProvider<EventContestScores, List<EventContestSend>> {
+    extends $NotifierProvider<EventContestScores, List<EventContestUnsent>> {
   /// Sends match scores, for the people playing and for the host. One entered
   /// without a connection stays on the device and sends once there is one; the
   /// state is what has not reached the server yet, oldest first.
@@ -49,10 +49,10 @@ final class EventContestScoresProvider
   EventContestScores create() => EventContestScores();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<EventContestSend> value) {
+  Override overrideWithValue(List<EventContestUnsent> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<EventContestSend>>(value),
+      providerOverride: $SyncValueProvider<List<EventContestUnsent>>(value),
     );
   }
 
@@ -68,7 +68,7 @@ final class EventContestScoresProvider
 }
 
 String _$eventContestScoresHash() =>
-    r'41d4945d6a6c152ae28d5b717d5dd3b5e121ef09';
+    r'1006f7c0652130016581a108a5b4c5261352fefb';
 
 /// Sends match scores, for the people playing and for the host. One entered
 /// without a connection stays on the device and sends once there is one; the
@@ -78,9 +78,9 @@ final class EventContestScoresFamily extends $Family
     with
         $ClassFamilyOverride<
           EventContestScores,
-          List<EventContestSend>,
-          List<EventContestSend>,
-          List<EventContestSend>,
+          List<EventContestUnsent>,
+          List<EventContestUnsent>,
+          List<EventContestUnsent>,
           String
         > {
   EventContestScoresFamily._()
@@ -107,21 +107,22 @@ final class EventContestScoresFamily extends $Family
 /// without a connection stays on the device and sends once there is one; the
 /// state is what has not reached the server yet, oldest first.
 
-abstract class _$EventContestScores extends $Notifier<List<EventContestSend>> {
+abstract class _$EventContestScores
+    extends $Notifier<List<EventContestUnsent>> {
   late final _$args = ref.$arg as String;
   String get eventId => _$args;
 
-  List<EventContestSend> build(String eventId);
+  List<EventContestUnsent> build(String eventId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref as $Ref<List<EventContestSend>, List<EventContestSend>>;
+        this.ref as $Ref<List<EventContestUnsent>, List<EventContestUnsent>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<List<EventContestSend>, List<EventContestSend>>,
-              List<EventContestSend>,
+              AnyNotifier<List<EventContestUnsent>, List<EventContestUnsent>>,
+              List<EventContestUnsent>,
               Object?,
               Object?
             >;

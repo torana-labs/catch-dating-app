@@ -258,6 +258,8 @@ class EventContestBoard {
   final List<List<EventContestPoolRow>> pools;
   final List<EventContestPlacing> placings;
 
+  bool get isJudged => result.kind == EventResultKind.judged;
+
   bool get hasTurns => progression.kind == EventProgressionKind.turns;
 
   /// Whether anything was sent on or settled, after which the draw stays.

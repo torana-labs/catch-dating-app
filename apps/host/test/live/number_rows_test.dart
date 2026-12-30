@@ -74,7 +74,7 @@ final Map<String, (int, Widget Function())> _screens = {
       state: hostFormatsMixState(
         event: mixEvent,
         plan: mixPlan(),
-        assignments: mixAssignments(),
+        shown: mixAssignments(),
         attendees: formatsAttendees(mixEvent, names: mixNames),
       ),
       onShuffle: () {},
