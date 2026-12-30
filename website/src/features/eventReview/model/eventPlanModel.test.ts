@@ -54,10 +54,11 @@ it("offers the form's choices and the activity's facts, and changes one rule at 
 it("writes back only its own questions, and drops a rule whose question lost its answers", () => {
   const drafts = questionDrafts(hackathonPlan.questions);
   expect(drafts.map(({key}) => key)).toEqual(["college", "role", "idea"]);
+  const [, , role, idea] = hackathonPlan.questions;
   expect(questionsChange(hackathonPlan, drafts)).toEqual({questions: [
-    {key: "college", label: "Your college", required: true, kind: "singleChoice", options: ["Harbor College", "Lantern Institute"], allowsOther: true},
-    {key: "role", label: "What do you do?", required: true, kind: "singleChoice", options: ["Developer", "Designer", "Product"]},
-    {key: "idea", label: "What would you like to build?", required: false, kind: "shortText"},
+    {key: "college", label: hackathonPlan.questions[1].label, required: true, kind: "singleChoice", options: ["Harbor College", "Lantern Institute"], allowsOther: true},
+    {key: "role", label: role.label, required: true, kind: "singleChoice", options: ["Developer", "Designer", "Product"]},
+    {key: "idea", label: idea.label, required: false, kind: "shortText"},
   ]});
   const typed = questionsChange(hackathonPlan, drafts.map((draft) => draft.key === "role" ? {...draft, answers: " \n"} : draft));
   expect(typed.rules).toEqual([hackathonPlan.rules[0]]);

@@ -5850,6 +5850,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -5891,6 +5896,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -5899,6 +5909,264 @@
         ]
       },
       "notes": "/host/events/review/: the page drawn from the system, one state per phase."
+    },
+    {
+      "id": "event_review_event_details_section",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanSections.tsx",
+      "exportName": "EventDetailsSection",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "ready",
+          "past",
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: The event's name, time, price and places, with the way to change them."
+    },
+    {
+      "id": "event_review_event_plan_sections",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanSections.tsx",
+      "exportName": "EventPlanSections",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed"
+        ]
+      },
+      "notes": "/host/events/review/: Who takes part, how it runs, the sign-up form, messages and photos."
+    },
+    {
+      "id": "event_review_plan_problems",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "PlanProblems",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "plan-problem"
+        ]
+      },
+      "notes": "/host/events/review/: Why a plan can't run as it is, with changes that would work."
+    },
+    {
+      "id": "event_review_plan_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "PlanEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: One part of the plan being changed: its fields, Save and Cancel."
+    },
+    {
+      "id": "event_review_number_row",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "NumberRow",
+      "css": [
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchStepper.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: A number in an editor."
+    },
+    {
+      "id": "event_review_switch_field",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "SwitchField",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: A yes or no in an editor."
+    },
+    {
+      "id": "event_review_event_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "EventEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the event itself."
+    },
+    {
+      "id": "event_review_groups_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "GroupsEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes who signs up together and how groups are made."
+    },
+    {
+      "id": "event_review_run_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "RunEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the format, times and result."
+    },
+    {
+      "id": "event_review_form_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "FormEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the plan's own questions."
+    },
+    {
+      "id": "event_review_messages_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "MessagesEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes which messages go out and whether guests add photos."
     },
     {
       "id": "agent_connect_view",

@@ -1,5 +1,6 @@
 import {keepPreviousData, useMutation, useQuery} from "@tanstack/react-query";
 import {useRef, useState} from "react";
+import {randomHex} from "../../../shared/api/tryItCommands";
 import {previewEventPlan, previewPlanApproval, saveEventPlan, type EventPlanProblem, type EventRunPlan} from "../../../shared/firebase/firebase";
 import type {PlanChange, PlanPart} from "../model/eventPlanModel";
 import {refusal, type ReviewedEvent, type ReviewedOrganizer} from "../model/eventReviewModel";
@@ -27,8 +28,10 @@ export interface EventPlanController {
   saveFailed: "changed" | "failed" | null;
 }
 
-export const newId = (prefix: string) => `${prefix}-${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),
-  (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+/** A new idempotency key that says what it is for. */
+export function newId(prefix: string): string {
+  return `${prefix}-${randomHex()}`;
+}
 
 /** The change was understood and can't be saved as it is. */
 class PlanRefused extends Error {
