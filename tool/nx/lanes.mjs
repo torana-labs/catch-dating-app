@@ -139,7 +139,7 @@ export function selectNxLanes({nxTasks, tagsByProject = {}, mode = "merge_group"
     if (lane) lanes.add(lane); else unmappedTasks.push(task);
   }
   if (mode === "merge_group" && changedFiles.some(isQueueCaptureInput)) lanes.add("capture_freshness");
-  // iOS builds only in a full run started by hand, which does not ask Nx.
+  // iOS builds only in a run started by hand with `full` and `mac`, which does not ask Nx.
   for (const lane of macLanes) lanes.delete(lane);
   if (mode === "pr") for (const lane of queueOnlyLanes) lanes.delete(lane);
   return {lanes, unmappedTasks: unmappedTasks.sort()};

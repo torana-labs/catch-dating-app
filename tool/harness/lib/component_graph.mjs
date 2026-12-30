@@ -277,7 +277,7 @@ export function planAffected({changedPaths, graph, mode = "pr", full = false, ma
   if (full && mode !== "nightly") {
     throw new Error("Full component selection is validation-only and requires nightly mode.");
   }
-  if (mac && !full) throw new Error("The macOS lanes belong to a full run started by hand.");
+  if (mac && !full) throw new Error("The macOS lanes belong to a run started by hand with full and mac.");
 
   const classification = full
     ? {
@@ -349,8 +349,8 @@ export function planAffected({changedPaths, graph, mode = "pr", full = false, ma
     });
   }
   // No routine run uses a Mac, so none builds iOS: Mobile Beta compiles both
-  // iOS apps before testers get them. Only a full run started by hand asks for
-  // the macOS lanes (`mac`). Nx applies the same rule (tool/nx/lanes.mjs). The
+  // iOS apps before testers get them. Only a run started by hand with full and mac
+  // asks for the macOS lanes (`mac`). Nx applies the same rule (tool/nx/lanes.mjs). The
   // plan names the lane when an iOS build input changed, so the run can say so.
   const macDeferredCiTargets = [];
   if (!mac && operations.ciTargets.includes("flutter_build_ios")) {

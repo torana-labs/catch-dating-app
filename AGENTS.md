@@ -125,12 +125,19 @@ the code. Each was resolved by measuring the thing itself.
 - **Read whole units.** A `grep -A 12` of a 32-line function, or the first 60
   lines of a 90-line report, has produced a confidently wrong conclusion more
   than once. Read the whole function, the whole report, the whole file.
+- **Test before you push, and push once.** A pull request runs only quick
+  checks; the full set runs in the merge queue, just before the merge. So run
+  the affected checks in your own session, fix what they find, and push when the
+  work is ready. Do not use GitHub to find failures. The commands, and the
+  checks a cloud session or a Linux machine cannot run, are in
+  [`docs/agent_operating_model.md`](docs/agent_operating_model.md#test-before-pushing).
 - **Derive the gates; do not recall them.** Run
   `node tool/harness/verify_local.mjs --base origin/main --list` to see exactly
-  what CI will run for your change. Do not work from a remembered or
-  copy-pasted gate list — every such list has drifted at least once.
-  `flutter analyze` passing is not evidence CI will pass; CI uses
-  `--fatal-infos` via `node tool/ci/check_flutter_workspace_analysis.mjs`.
+  what the merge queue will run for your change; without `--list` it runs them.
+  Do not work from a remembered or copy-pasted gate list — every such list has
+  drifted at least once. `flutter analyze` passing is not evidence CI will pass;
+  CI uses `--fatal-infos` via
+  `node tool/ci/check_flutter_workspace_analysis.mjs`.
 - **Report pre-existing failures; do not inherit them.** A failure described as
   "known" in a prompt may have been fixed upstream and be failing only on your
   stale base. Check against the merge base before working around anything.

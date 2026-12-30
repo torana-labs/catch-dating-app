@@ -328,49 +328,79 @@ Configure GitHub branch protection for `main` to require the single stable
 pushes, and merge queues. It fails when planning fails or any selected lane
 fails; unaffected lanes are explicit skips, so path scoping never leaves a
 required check permanently pending. Required CI has no mandatory human backend
-source-review job. The merge queue reruns it on the exact combined source of
-each group before `main` moves, so a pull request result never needs to stay
-current with `main`. A `main` push whose exact commit the merge queue proved re-runs no
-validation lane, source preflight included: it only plans and records the
+source-review job.
+
+The full checks run once, in the merge queue, on the exact combined source of
+each group before `main` moves:
+
+| Stage | What runs | Mac |
+|---|---|---|
+| Pull request, ready for review | Planning, workflow lint and the [semantic checks](#semantic-checks-gate), all blocking. No lane: the plan lists the lanes it leaves to the queue | No |
+| Merge queue | Every lane the change affects, in full, including the app-screen, web-page and website-picture checks | No |
+| Push to `main` | Planning only, when the queue proved that commit; otherwise every lane the push affects | No |
+| Nightly | Every lane in full, the report-only visual comparisons, and one Linux render of every golden suite | No |
+| Mobile Beta | Signed builds of the changed apps, nightly when app sources changed, or by hand | iOS |
+| Before a mobile release | The goldens and the native app smoke, on the commit of each build being released ([Mac release checks](#mac-release-checks)) | Yes |
+| Before a website release | The website lane and the iPhone captures the release publishes, rendered on a Mac only when they are stale | Captures |
+| By hand | `ci.yml` with `full`, and with `mac` for both iOS simulator builds and a fresh capture render; `mac-release-checks.yml` | On request |
+
+So a green pull request proves little about the change, and a failure in the
+queue sends the pull request back to its author. Run the affected checks in
+your own session and push once
+([how](agent_operating_model.md#test-before-pushing)).
+
+`Required CI` cannot confuse the two stages. A pull request plans in `pr` mode,
+the only mode that defers a lane, and the check refuses a run whose event does
+not match its plan's mode. In the queue a selected lane must have succeeded: a
+lane that was skipped, cancelled or deferred fails it. `tools`, `operations` and
+`docs-policy` gate there too, since nothing else runs them before `main`; on
+`main` and the nightly they report without gating (the sprint floor), and
+`app-builds` reports everywhere. `tool/harness/workflow_wiring.test.mjs`
+evaluates the real workflow conditions for each stage and lists what runs, Mac
+jobs included. A `main` push whose exact commit the merge queue proved re-runs
+no validation lane, source preflight included: it only plans and records the
 reused run ID in its summary. The proof is the queue run's `Required CI` job
 (`tool/ci/main_push_queue_proof.mjs`): a `merge_group` run of `ci.yml` for
-exactly that commit, with exactly one `Required CI` job, succeeded, in the
-run's current attempt. The run's own conclusion is not required, because the
-queue merges on `Required CI` while reporting lanes may still be running.
-Website Release reads the queue run's Marketing and capture evidence. App builds then
-run in nightly validation, and signed store builds come from
-[Mobile releases](#mobile-releases). Without that proof for the same commit, `main`
-runs every selected lane.
+exactly that commit, with exactly one `Required CI` job, succeeded, in the run's
+current attempt. The run's own conclusion is not required, because the queue
+merges on `Required CI` while reporting lanes may still be running. Website
+Release reads the Marketing and capture evidence of its own validation run. App
+builds then run in nightly validation, and signed store builds come from [Mobile
+releases](#mobile-releases). Without that proof for the same commit, `main` runs
+every selected lane.
 
-Proof reuse runs in shadow (Phase 1, 22 Nov 2026); it skips nothing and gates
-nothing, and the owner decides on reuse after a full week of shadow runs with
-no miss. On a ready pull request and in the merge queue, the `Compute
-proof-reuse keys` job (`tool/ci/proof_reuse_shadow.mjs`) hashes each lane's
-inputs at the head commit with `tool/nx/lane_key.mjs`: every file the lane's
-Nx tasks and ci.yml jobs read, its workflow and toolchain files, and the
-hasher's own version. A pull request records the keys once, as a `proof-keys`
-notice on that job. In a queue group the job then decides, per lane, whether
-the queued pull request's pass could have been reused. The pull request must
-come from this repository and change no workflow, composite action,
-`tool/ci/**` or `tool/nx/**` file. The lane must have passed in the pull
-request's latest `ci.yml` run for its current head, read from GitHub's job
-records, never from the notice or an artifact. Its key, recomputed by the
-group's own hasher at the pull request head, must equal both the recorded key
-and the key at the group head. A record made by another hasher version (a
-merge changed `lane_key.mjs`, `workflow_callers.mjs` or the other hasher
-sources since the pull request ran) cannot cross-check the key, but both keys
-are still recomputed by the group's hasher and the result still comes from
-job records, so a match is recorded separately as `would_reuse_unchecked`
-and compared the same way (RE, 23 Nov 2026); a record of the same version
-with a different key stays `hasher_mismatch`. Only `contracts` and
-`operations` can qualify:
-the other lanes narrow their tests on pull requests, run different steps there,
-or share a job, so a pull request pass does not prove their queue result; their
-keys are still compared and reported. The `Compare proof-reuse verdicts with
-the lanes` job joins each verdict with the lane's real queue result, writes the
-`proof-reuse-shadow-<run>-<attempt>` artifact and a summary table, and warns on
-a miss: a lane that would have been reused, checked or unchecked, but failed. Both jobs are
-`continue-on-error` and outside `Required CI`; any unknown means not eligible.
+Proof reuse is paused. It would let the queue skip a lane that already passed on
+the pull request, and pull requests no longer run lanes, so there is nothing to
+reuse. It ran in shadow from 22 Nov 2026, never skipped anything, and only two
+lanes (`contracts` and `operations`) could ever have qualified. Set the
+repository variable `PROOF_REUSE_SHADOW` to `on` to record again; the rest of
+this section describes it for that case. It skips nothing and gates nothing. On
+a ready pull request and in the merge queue, the `Compute proof-reuse keys` job
+(`tool/ci/proof_reuse_shadow.mjs`) hashes each lane's inputs at the head commit
+with `tool/nx/lane_key.mjs`: every file the lane's Nx tasks and ci.yml jobs
+read, its workflow and toolchain files, and the hasher's own version. A pull
+request records the keys once, as a `proof-keys` notice on that job. In a queue
+group the job then decides, per lane, whether the queued pull request's pass
+could have been reused. The pull request must come from this repository and
+change no workflow, composite action, `tool/ci/**` or `tool/nx/**` file. The
+lane must have passed in the pull request's latest `ci.yml` run for its current
+head, read from GitHub's job records, never from the notice or an artifact. Its
+key, recomputed by the group's own hasher at the pull request head, must equal
+both the recorded key and the key at the group head. A record made by another
+hasher version (a merge changed `lane_key.mjs`, `workflow_callers.mjs` or the
+other hasher sources since the pull request ran) cannot cross-check the key, but
+both keys are still recomputed by the group's hasher and the result still comes
+from job records, so a match is recorded separately as `would_reuse_unchecked`
+and compared the same way (RE, 23 Nov 2026); a record of the same version with a
+different key stays `hasher_mismatch`. Only `contracts` and `operations` can
+qualify: the other lanes narrow their tests on pull requests, run different
+steps there, or share a job, so a pull request pass does not prove their queue
+result; their keys are still compared and reported. The
+`Compare proof-reuse verdicts with the lanes` job joins each verdict with the lane's real queue
+result, writes the `proof-reuse-shadow-<run>-<attempt>` artifact and a summary
+table, and warns on a miss: a lane that would have been reused, checked or
+unchecked, but failed. Both jobs are `continue-on-error` and outside
+`Required CI`; any unknown means not eligible.
 
 `Proof reuse daily` (`.github/workflows/proof-reuse-daily.yml`,
 `tool/ci/proof_reuse_report.mjs`) runs once a day (see "Once-a-day reports"
@@ -395,61 +425,61 @@ is read-only on Actions and writes only that issue.
 
 `.github/workflows/ci.yml` is the orchestration owner. Its planner reads
 `tool/harness/component_graph.json`, fails closed for an unmapped or ambiguous
-path, and invokes reusable validation workflows only for affected targets.
-Pull requests, merge queues, main pushes, and nightly full validation use the
+path, and invokes reusable validation workflows only for affected targets. Pull
+requests, merge queues, main pushes, and nightly full validation use the
 explicit `pr`, `merge_group`, `main`, and `nightly` graph modes respectively.
 For `pr`, `merge_group` and `main`, `tool/nx/select_lanes.mjs` runs the lanes
 `nx affected` selects, and only those (design A; main from 22 Nov 2026). The
 lane list, the Nx project-to-lane map and the per-mode rules (capture freshness
-for app inputs in the queue only, iOS only for a native or build input, the slow
-lanes left to the queue) are `selectNxLanes` in `tool/nx/lanes.mjs`. The planner's selection is a
-shadow. The plan summary lists each lane the planner would also run, with the
-`shadow_plan.mjs` rule that explains it, or UNEXPLAINED. The count of
-unexplained lanes is the `planner_unexplained` output and is also stored in the
-uploaded plan (`laneSelection`). Every lane runs, with a warning, in four cases:
-the history cannot be read, `nx affected` fails, an Nx task maps to no lane, or
-a changed path is under a top-level entry `tool/nx/lane_coverage.mjs` does not
-list. Pull requests still leave the queue-only lanes to the queue. The kill
-switch is `nxSelectsAlone` in `select_lanes.mjs`. Emptying it restores the
-union, in which Nx may only add to the planner's lanes. A lane only Nx selects
-still gets complete inputs: a build lane without planner targets builds both
-apps. Every lane job reads only the change range, the final lanes and outputs
-pinned by `select_lanes.test.mjs`. `tool/nx/lane_coverage.test.mjs` replaces
-the planner's refusal of an unowned path. Every tracked file must be an input
-of a lane task, a selector, or listed in `noLaneReads` with why no lane reads
-it. A main push plans the commit window since the last main run that ran,
-and Nx reads that range as it reads a pull request's. A main push the merge
-queue already validated runs no lane: the plan job looks for that queue run
-before anything else, skips Install Nx when it finds it, and passes
-`--queue-verified` so `select_lanes.mjs` keeps the planner's plan without
-calling Nx. That path stays on the sparse planner checkout and costs nothing
-extra (about 24 s); a main push without it adds Install Nx (about 30 s) and
-the Nx query (about 10 s) to a run that executes lanes for about 20 minutes.
-On main the native app builds (`flutter_build_android`, `_ios`, `_web`) run
-only for a native build input (owner decision, 22 Nov 2026): native project
-folders, pubspec files and lockfiles, Gradle, CocoaPods and Xcode files, and
-native plugin code (`nativeBuildInputGlobs` in `tool/nx/lanes.mjs`). A Dart-only
-app change relies on the merge queue's web smoke and the nightly full builds,
-so main runs neither; a build lane the CI caller graph selects (its workflow, a
-script it runs, a selector) still runs (`mainBuildLanes`). Main's builds upload
-nothing: release builds come from the mobile beta and production workflows.
-A `workflow_dispatch` with `base_sha` plans exactly like a main push. Nightly
-and full runs keep the planner's selection.
-Retry a `ci.yml` run with **Re-run all jobs**: every lane job requires the
-plan of its own attempt (`producer_attempt`), so **Re-run failed jobs** re-executes
-nothing and Required CI exits 64. Only tasks the change affects
-select a lane (`--excludeTaskDependencies`): the tasks they depend on do not,
-so a website-only change does not run Admin because the website builds
-`@catch/web-ui`. Nx inputs name what each task reads. Markdown is not an
-input of code tasks; the Functions README and its rate-limit and inventory
-audits are the `functions:check` target, so a README edit runs that check
-rather than the Functions suite. Each contract family (`contracts-admin`,
-`-bigquery`, `-catalogs`, `-client-writes`, `-fixtures`, `-http`, `-patches`,
-`-storage`) is its own Nx project, and only the projects that consume it depend
-on it: for a BigQuery or HTTP contract change Nx selects Functions and its
-readers, not the Flutter app. `tool/nx/lane_inputs.test.mjs` pins these
-inputs.
-A document a check reads is an input of the lane that runs the check.
+for app inputs in the queue only, no iOS build in any routine run, every lane
+left to the queue on a pull request) are `selectNxLanes` in `tool/nx/lanes.mjs`.
+The planner's selection is a shadow. The plan summary lists each lane the
+planner would also run, with the `shadow_plan.mjs` rule that explains it, or
+UNEXPLAINED. The count of unexplained lanes is the `planner_unexplained` output
+and is also stored in the uploaded plan (`laneSelection`). Every lane runs, with
+a warning, in four cases: the history cannot be read, `nx affected` fails, an Nx
+task maps to no lane, or a changed path is under a top-level entry
+`tool/nx/lane_coverage.mjs` does not list. On a pull request those lanes are the
+queue's to run. The kill switch is `nxSelectsAlone` in `select_lanes.mjs`.
+Emptying it restores the union, in which Nx may only add to the planner's lanes.
+A lane only Nx selects still gets complete inputs: a build lane without planner
+targets builds both apps. Every lane job reads only the change range, the final
+lanes and outputs pinned by `select_lanes.test.mjs`.
+`tool/nx/lane_coverage.test.mjs` replaces the planner's refusal of an unowned
+path. Every tracked file must be an input of a lane task, a selector, or listed
+in `noLaneReads` with why no lane reads it. A main push plans the commit window
+since the last main run that ran, and Nx reads that range as it reads a pull
+request's. A main push the merge queue already validated runs no lane: the plan
+job looks for that queue run before anything else, skips Install Nx when it
+finds it, and passes `--queue-verified` so `select_lanes.mjs` keeps the
+planner's plan without calling Nx. That path stays on the sparse planner
+checkout and costs nothing extra (about 24 s); a main push without it adds
+Install Nx (about 30 s) and the Nx query (about 10 s) to a run that executes
+lanes for about 20 minutes. On main the native app builds
+(`flutter_build_android`, `_ios`, `_web`) run only for a native build input
+(owner decision, 22 Nov 2026): native project folders, pubspec files and
+lockfiles, Gradle, CocoaPods and Xcode files, and native plugin code
+(`nativeBuildInputGlobs` in `tool/nx/lanes.mjs`). A Dart-only app change relies
+on the merge queue's web smoke and the nightly Android and web builds, so main
+runs neither; a build lane the CI caller graph selects (its workflow, a script
+it runs, a selector) still runs (`mainBuildLanes`). Main's builds upload
+nothing: release builds come from the mobile beta and production workflows. A
+`workflow_dispatch` with `base_sha` plans exactly like a main push. Nightly and
+full runs keep the planner's selection. Retry a `ci.yml` run with **Re-run all
+jobs**: every lane job requires the plan of its own attempt
+(`producer_attempt`), so **Re-run failed jobs** re-executes nothing and Required
+CI exits 64. Only tasks the change affects select a lane
+(`--excludeTaskDependencies`): the tasks they depend on do not, so a
+website-only change does not run Admin because the website builds
+`@catch/web-ui`. Nx inputs name what each task reads. Markdown is not an input
+of code tasks; the Functions README and its rate-limit and inventory audits are
+the `functions:check` target, so a README edit runs that check rather than the
+Functions suite. Each contract family (`contracts-admin`, `-bigquery`,
+`-catalogs`, `-client-writes`, `-fixtures`, `-http`, `-patches`, `-storage`) is
+its own Nx project, and only the projects that consume it depend on it: for a
+BigQuery or HTTP contract change Nx selects Functions and its readers, not the
+Flutter app. `tool/nx/lane_inputs.test.mjs` pins these inputs. A document a
+check reads is an input of the lane that runs the check.
 `tool/nx/markdown_inputs.test.mjs` requires two things. First, every Markdown
 `impactPath` in the tools manifest must be a `lane-tools` input, because
 `affected-tools` re-runs those entries in the Tools lane. Second, every script
@@ -457,105 +487,100 @@ CI runs that names a Markdown path must be listed. A reader is listed with the
 lanes that run its read, and the test checks through `nx affected` that the
 document selects those lanes. A mention is listed with why the name is not a
 read. Storybook stories and config are capture-freshness inputs, because the
-capture workflow renders from the Storybook build.
-The `nx-shadow` comparison explains every disagreement by a rule in
-`tool/nx/shadow_plan.mjs`, and a fixture from the real commit pins each rule.
-In `pr` and `merge_group` it compares Nx with the planner after the manifest
-diff narrows it, the selection those runs used before the cut-over. The
-cut-over needed a replay of at least 200 main commits with no unexplained
-disagreement (#1824: 229 commits, none).
+capture workflow renders from the Storybook build. The `nx-shadow` comparison
+explains every disagreement by a rule in `tool/nx/shadow_plan.mjs`, and a
+fixture from the real commit pins each rule. In `pr` and `merge_group` it
+compares Nx with the planner after the manifest diff narrows it, the selection
+those runs used before the cut-over. The cut-over needed a replay of at least
+200 main commits with no unexplained disagreement (#1824: 229 commits, none).
 Changes to the shared Harness control plane intentionally run every declared
-target. The graph explicitly owns the `Deploy backend` workflows and the
-backend package verifier: those changes run Functions,
-contracts, rules, policy and the affected Tools check closure without compiling
-unrelated clients. Files PR validation never executes run only their own Tools
-checks and policy: harness and CI tests, release, deploy and operations
-workflows, and `tool/ci` release scripts no PR workflow invokes
-(`harness-scoped-control`). Selector controls, including the planner and the
-graph, still run every target. For CI configuration
-(`.github/**` and `tool/ci/**`), every file PR CI executes or reads still
-selects every lane that executes or reads it. `tool/nx/workflow_callers.mjs`
-derives this from `ci.yml`: from each lane job it follows reusable workflows,
-composite actions, scripts named in `run:` steps, the npm scripts and
-`tool/run.mjs check` manifest checks those steps invoke, the modules those
-scripts import and the data files they open. A command it cannot resolve
-selects every lane, never none. What the plan or source-preflight job executes
-or reads (`load-toolchain`, `setup-flutter`, `generate-contracts`) selects
-every lane, because every lane needs those jobs. Selector files select every
-lane with no narrowing: `ci.yml` and its `Required CI` job, `tool/harness.mjs`
-and `tool/harness/**`, `component_graph.json`, the `tool/nx/**` selection code,
-`tool/ci/main_push_base.mjs`, `tool/ci/main_push_queue_proof.mjs`,
-`tool/ci/required_ci_floor.mjs`, `nx.json`,
-`tool/ci/toolchain.env` and every file the planner entry points import or
-load; tests in those directories are not selectors. Outside CI
-configuration, a tool script or module that a lane job executes selects that
-job's lanes: the script a `run:` step names, the `tool/run.mjs` runner behind
-`run.mjs check`, and everything they statically import. A gate job selects
-every lane. Data files a script names, the app sources it names, and tool
-tests and fixtures keep their Nx inputs. This means a broken
-`tool/run.mjs` fails in the queue, in every lane that runs it, before main
-reuses the queue's result (#1831).
-The tools manifest (`tool/manifest/`) selects by semantic diff (`tool/nx/manifest_diff.mjs`)
-in `pr` and `merge_group`, in both the planner and Nx: an edit runs Tools and
+target. The graph explicitly owns the `Deploy backend` workflows and the backend
+package verifier: those changes run Functions, contracts, rules, policy and the
+affected Tools check closure without compiling unrelated clients. Files PR
+validation never executes run only their own Tools checks and policy: harness
+and CI tests, release, deploy and operations workflows, and `tool/ci` release
+scripts no PR workflow invokes (`harness-scoped-control`). Selector controls,
+including the planner and the graph, still run every target. For CI
+configuration (`.github/**` and `tool/ci/**`), every file PR CI executes or
+reads still selects every lane that executes or reads it.
+`tool/nx/workflow_callers.mjs` derives this from `ci.yml`: from each lane job it
+follows reusable workflows, composite actions, scripts named in `run:` steps,
+the npm scripts and `tool/run.mjs check` manifest checks those steps invoke, the
+modules those scripts import and the data files they open. A command it cannot
+resolve selects every lane, never none. What the plan or source-preflight job
+executes or reads (`load-toolchain`, `setup-flutter`, `generate-contracts`)
+selects every lane, because every lane needs those jobs. Selector files select
+every lane with no narrowing: `ci.yml` and its `Required CI` job,
+`tool/harness.mjs` and `tool/harness/**`, `component_graph.json`, the
+`tool/nx/**` selection code, `tool/ci/main_push_base.mjs`,
+`tool/ci/main_push_queue_proof.mjs`, `tool/ci/required_ci_floor.mjs`, `nx.json`,
+`tool/ci/toolchain.env` and every file the planner entry points import or load;
+tests in those directories are not selectors. Outside CI configuration, a tool
+script or module that a lane job executes selects that job's lanes: the script a
+`run:` step names, the `tool/run.mjs` runner behind `run.mjs check`, and
+everything they statically import. A gate job selects every lane. Data files a
+script names, the app sources it names, and tool tests and fixtures keep their
+Nx inputs. This means a broken `tool/run.mjs` fails in the queue, in every lane
+that runs it, before main reuses the queue's result (#1831). The tools manifest
+(`tool/manifest/`) selects by semantic diff (`tool/nx/manifest_diff.mjs`) in
+`pr` and `merge_group`, in both the planner and Nx: an edit runs Tools and
 policy, which run the changed checks and validate the manifest, plus every lane
 whose `ci.yml` jobs run a changed or removed entry by name (through reusable
 workflows, composite actions, scripts and npm scripts) or run any entry
 (`affected-tools`, variable ids, `--all`). Entries compare after
-canonicalisation, so reordering and whitespace are no change; an entry that
-runs a changed one through `alsoCheckIds` changes too. It selects every lane
-when either version fails to parse, anything outside `tools[]` changes
-(`version` and `updated` aside), an id is duplicated, an entry has a field the
-diff does not know, a selector file changes in the same commit, the other
-files do not plan completely, or the history cannot be read. `main` pushes
-still run every lane for a manifest edit; the plan job summary and the
-`nx-shadow` run on each main push report what the rule would have selected,
-until release engineering reviews a week of that data.
-Workflow files that checks read as text are covered by workflow policy
-(actionlint, zizmor and the wiring tests), which runs for every workflow change.
-This narrowing applies to `pr` and `merge_group` alike, with the same closure
-and selector rules; pull requests still leave the queue-only lanes to the
-queue. `main` pushes and the nightly run are not narrowed by it, and the
-nightly full run, which still runs every lane, is the backstop.
-In the merge queue the iOS simulator builds (`flutter_build_ios`) run only
-when a change reaches an iOS build input (owner decision, 15 Nov 2026): the
-apps' native projects, any pubspec, bundled assets, the build, environment and
-Maps-key scripts, the toolchain pins in `tool/ci/toolchain.env`, and
-`app-build-matrix.yml` with the composite actions its iOS job uses. The list
-is `tool/ci/ios_build_inputs.mjs`. The planner filter (`planAffected`, which
-records `queueNarrowedCiTargets`) and Nx (`compare()` and the `lane-build-ios`
-inputs in `nx.json`) both use it, and `tool/ci/ios_build_inputs.test.mjs` pins
-`nx.json` to it and requires every tracked native iOS file to be on it. Harness,
-Nx-only and pure Dart changes, Catch UI included, no longer build iOS in the
-queue; Android, web and the package suites still compile them. Pull requests
-never build iOS, `main` pushes keep their selection, and the nightly builds iOS
-every night. The Host design reference check that rides in the Host iOS job
-also runs in Tools whenever its inputs change.
-`tool/nx/workflow_callers.test.mjs` proves the closure against both the planner
-and Nx, with a negative control for each, and pins that an
-`app-build-matrix.yml` edit still selects the iOS queue lane. Every tracked
-`.github/**` and `tool/ci/**` file is a selector, reached by a `ci.yml` job, or
-listed with its reason in `notCalledByCi` in that module; Nx selects every lane
-for any other (new, renamed or deleted) CI configuration file, so a new
-workflow or script is classified on purpose. The workflows `ci.yml` never calls
-(deploy, release, maintenance and operations workflows, and those with their
-own pull request triggers) are `harness-scoped-control` in every mode,
-including `main` pushes: an edit runs policy and its own Tools checks, and
-`component_graph.test.mjs` pins the checks each deploy workflow selects.
-`website-release.yml` keeps Marketing (`website-release-control`), whose
-validation runs its release-train tests. The tool planner honors the graph's terminal classifications
-and includes every declared check plus its transitive dependencies; it does not
-reapply a broader workflow glob or drop graph-required checks. Shared CI
-orchestration, toolchains, the cross-product delivery core,
-unknown files and actual app changes retain their broader validation. A nightly
-scheduled full run catches drift hidden by ordinary impact routing.
-Dedicated validation-workflow edits run their own lane plus policy validation.
-The policy lane runs the existing `agent:harness-v2` wiring suite when Tools is
-absent, with the pinned Node version and only root npm dependencies. When Tools
-is selected alongside a workflow change, its check closure owns that suite;
-ordinary prose keeps its lightweight document checks.
-The graph selects validation only. No plan authorizes a Firebase deployment or
-a mobile release: `Deploy backend` plans from its own `deploy:backend` deployment record, and
-mobile builds run in `Mobile Beta` and `Mobile Production`.
+canonicalisation, so reordering and whitespace are no change; an entry that runs
+a changed one through `alsoCheckIds` changes too. It selects every lane when
+either version fails to parse, anything outside `tools[]` changes (`version` and
+`updated` aside), an id is duplicated, an entry has a field the diff does not
+know, a selector file changes in the same commit, the other files do not plan
+completely, or the history cannot be read. `main` pushes still run every lane
+for a manifest edit; the plan job summary and the `nx-shadow` run on each main
+push report what the rule would have selected, until release engineering reviews
+a week of that data. Workflow files that checks read as text are covered by
+workflow policy (actionlint, zizmor and the wiring tests), which runs for every
+workflow change. This narrowing applies to `pr` and `merge_group` alike, with
+the same closure and selector rules; a pull request then leaves its lanes to the
+queue. `main` pushes and the nightly run are not narrowed by it, and the nightly
+full run, which still runs every lane, is the backstop. No routine run builds
+iOS (`flutter_build_ios`), because the build needs a Mac. Mobile Beta compiles
+both apps for real devices before testers get them, on the night their sources
+change, and a run of `ci.yml` by hand with `full` and `mac` builds both
+simulator apps sooner. When a change reaches an iOS build input, the plan
+records `macDeferredCiTargets` and the run shows the notice "iOS is not built
+here". Those inputs are the apps' native projects, any pubspec, bundled assets,
+the build, environment and Maps-key scripts, the toolchain pins in
+`tool/ci/toolchain.env`, and `app-build-matrix.yml` with the composite actions
+its iOS job uses. The list is `tool/ci/ios_build_inputs.mjs`, and
+`tool/ci/ios_build_inputs.test.mjs` pins the `lane-build-ios` inputs in
+`nx.json` to it and requires every tracked native iOS file to be on it. Android,
+web and the package suites compile the shared Dart code in the queue. The Host
+design reference check that rides in the Host iOS job also runs in Tools
+whenever its inputs change. `tool/nx/workflow_callers.test.mjs` proves the
+closure against both the planner and Nx, with a negative control for each, and
+pins that no queue plan selects iOS. Every tracked `.github/**` and `tool/ci/**`
+file is a selector, reached by a `ci.yml` job, or listed with its reason in
+`notCalledByCi` in that module; Nx selects every lane for any other (new,
+renamed or deleted) CI configuration file, so a new workflow or script is
+classified on purpose. The workflows `ci.yml` never calls (deploy, release,
+maintenance and operations workflows, and those with their own pull request
+triggers) are `harness-scoped-control` in every mode, including `main` pushes:
+an edit runs policy and its own Tools checks, and `component_graph.test.mjs`
+pins the checks each deploy workflow selects. `website-release.yml` keeps
+Marketing (`website-release-control`), whose validation runs its release-train
+tests. The tool planner honors the graph's terminal classifications and includes
+every declared check plus its transitive dependencies; it does not reapply a
+broader workflow glob or drop graph-required checks. Shared CI orchestration,
+toolchains, the cross-product delivery core, unknown files and actual app
+changes retain their broader validation. A nightly scheduled full run catches
+drift hidden by ordinary impact routing. Dedicated validation-workflow edits run
+their own lane plus policy validation. The policy lane runs the existing
+`agent:harness-v2` wiring suite when Tools is absent, with the pinned Node
+version and only root npm dependencies. When Tools is selected alongside a
+workflow change, its check closure owns that suite; ordinary prose keeps its
+lightweight document checks. The graph selects validation only. No plan
+authorizes a Firebase deployment or a mobile release: `Deploy backend` plans
+from its own `deploy:backend` deployment record, and mobile builds run in
+`Mobile Beta` and `Mobile Production`.
 
 The packaged callable IAM helper is deployment tooling, not compiled Functions
 runtime. Its exact script and test paths select backend validation without
@@ -677,8 +702,9 @@ validation looks up "Analyze & test", which passes only when every Flutter job
 did. Each suite is its own step with `!cancelled()` and its own setup step's success in
 its condition, so a failing suite never hides an independent one; any failure
 still fails the job, and a final step lists every suite's outcome in the job
-summary. On a pull request, each package suite and the Widgetbook steps run
-only when the change reaches them (`tool/ci/flutter_package_scope.mjs`).
+summary. Every CI run of the lane executes every suite. The scope script
+(`tool/ci/flutter_package_scope.mjs`) can narrow a `pr` plan to the suites the
+change reaches; no CI run plans that way now, so it serves local runs.
 A suite's closure is its package directory and those of its transitive pubspec
 path dependencies (only `lib/` and `assets/` of the root package), plus what
 those manifests bundle from outside their directories and every Dart file the
@@ -730,8 +756,8 @@ decision, 22 Nov 2026; evidence in
 - The nightly budget report is the `semantic-budget` job of `Main CI alert`: it keeps that one issue in step (opened, its body updated, closed once every gate is back within budget).
 
 **Where it runs and gates.** The `Semantic checks` job in `ci.yml` runs the gates (with `--candidates`) on:
-- every `merge_group` run. Required CI needs it, so a failed gate fails Required CI. Its "Require every selected lane" step also demands `success` in a merge-queue run, the nightly and a `main` push with no queue proof, so a skipped job cannot pass there either;
-- every non-draft pull request. It continues on error there, so an author sees a red job before queueing, but Required CI is not blocked;
+- every `merge_group` run. Required CI needs it, so a failed gate fails Required CI. Its "Require every selected lane" step also demands `success` on a pull request, in a merge-queue run, the nightly and a `main` push with no queue proof, so a skipped job cannot pass there either;
+- every non-draft pull request, where it blocks too: with planning and workflow lint it is what a pull request runs;
 - the nightly, which provides the budget timings;
 - a `main` push with no merge-queue proof (a bypass or a stale proof), where it feeds Main CI alert like any other lane.
 
@@ -797,14 +823,15 @@ successful owning job. Drafts skip planning and publish no Required CI context
 until they are marked ready. A cancelled workflow has no
 successful validation authority. Reusable Flutter and Tools aggregates use the same cancellation guard. See [GitHub cancellation semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation).
 
-The required source preflight runs beside the validation lanes, from a full checkout
-with pinned Node/Flutter and selected generator dependencies. It checks the
-structural and generation obligations in `verify_local.mjs`, collects failures,
-and refuses unavailable checks. Sparse planning explicitly allows deferral;
-that preliminary result cannot satisfy the required complete preflight job.
-No lane waits on it or reads its result; Required CI lists it and accepts only
-its success, or its skip on a run that cites a passing queue run for the same
-source.
+The required source preflight runs beside the validation lanes, from a full
+checkout with pinned Node/Flutter and selected generator dependencies. It checks
+the structural and generation obligations in `verify_local.mjs`, collects
+failures, and refuses unavailable checks. Sparse planning explicitly allows
+deferral; that preliminary result cannot satisfy the required complete preflight
+job. No lane waits on it or reads its result; Required CI lists it and accepts
+only its success, or its skip on a pull request, which leaves it to the queue,
+on a website validation run, and on a run that cites a passing queue run for the
+same source.
 
 Preserve these contracts when narrowing work:
 
@@ -812,10 +839,10 @@ Preserve these contracts when narrowing work:
 |---|---|---|---|
 | Backend permissions and transaction behavior; backend platform | Functions source/tests/package inputs, Rules, and generated backend contracts conservatively select backend integration | Pinned Node/Java/Firebase CLI, Firestore and Storage emulators; strict runner rejects missing emulators, zero executed tests, failures, skips and TODOs. Seven-day artifact records selected/executed tests, summaries, source SHA, Node version and input hashes | Repair the failing assertion or missing execution; do not replace an emulator run with ordinary Functions discovery |
 | Root Flutter behavior; app platform | Every changed Dart source needs a base/head import-path proof; unproven mixed paths retain full selection | Pinned Flutter; existing selected-file/shard artifacts and actual test results | Repair coverage or retain full fallback; filesystem probes do not establish coverage for unrelated files |
-| App journeys and rendering; app platform | App source changes select visual/integration obligations | Independent Ubuntu headless journeys; macOS goldens, repeated Widgetbook rendering and native smoke remain separate required jobs | Fix the earliest behavior/render assertion; native dependency retry never retries a product assertion |
+| App journeys and rendering; app platform | App source changes select visual/integration obligations | Ubuntu headless journeys in the queue; a Linux render of every golden suite each night; macOS goldens, repeated Widgetbook rendering and native smoke before each mobile release | Fix the earliest behavior/render assertion; native dependency retry never retries a product assertion |
 | Generated schema freshness; backend platform | Generated schema bindings and backend package inputs select Contracts, including output-only edits | Contracts installs Functions generator dependencies and executes checked-source freshness commands | Run the named generator, inspect the diff and rerun freshness; a plan's codegen ID alone proves nothing |
 | Component/route/design source integrity; design system | Existing semantic checks and seeded dedupe probes remain blocking | Design parity retains component, route, screen, feature and preview contracts; focused similarity tests exercise reporting code | Repair the named source invariant; metadata checks do not establish live Figma or pixel parity |
-| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: the next website release's CI run of main renders them | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. The merge queue skips the macOS render; there the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred, and the main push and nightly render | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven queue deferral |
+| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: the next website release's validation run renders them | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. Only the website release's validation run, and a run by hand, render on a Mac; elsewhere the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven deferral |
 
 Whole-product widget similarity is advisory and has no product acceptance
 threshold. Request it explicitly with `check_design_parity.mjs --check --reports`
@@ -960,8 +987,8 @@ The current workflows are:
 |---|---|
 | `.github/workflows/ci.yml` | Always-running impact planner, reusable-workflow fanout, scheduled full matrix, and stable required aggregate. |
 | `.github/workflows/flutter-ci.yml` | Reusable design parity, exhaustive root-and-nested-package analysis, fail-closed unit/widget test selection, and UI lint smoke checks. |
-| `.github/workflows/functions-ci.yml` | Functions lint/test plus the Firestore contract check and the Functions context check (`audit:functions-contexts`) on Node 24. On a pull request, `npm test` runs only the node --test files the change can reach (`tool/impact/functions_unit_test_selection.mjs`, through `CATCH_UNIT_TEST_SELECTION`); a change outside `functions/` and `contracts/` reaches a test only when its import tree can read that path (`tool/lib/functions_test_reads.mjs`, `// test-selection-reads:` declarations), and a tree with an unbounded read keeps the broad top-level-folder rule. The merge queue, main and nightly run every discovered test; the nightly also keeps a JUnit report for the test selection miss report. |
-| `.github/workflows/firestore-rules-ci.yml` | One `Plan emulator shards` job runs the Firestore and Storage contract checks and chooses the strict emulator tests; then zero, one or three emulator shards run them. A pull request no strict test can reach starts no emulator, up to 15 selected tests run in one shard, and merge-queue, main and nightly runs always use three. npm, the Firebase CLI and the emulator jars are cached. |
+| `.github/workflows/functions-ci.yml` | Functions lint/test plus the Firestore contract check and the Functions context check (`audit:functions-contexts`) on Node 24. A `pr` plan runs only the node --test files the change can reach (`tool/impact/functions_unit_test_selection.mjs`, through `CATCH_UNIT_TEST_SELECTION`); no CI run plans that way now. There a change outside `functions/` and `contracts/` reaches a test only when its import tree can read that path (`tool/lib/functions_test_reads.mjs`, `// test-selection-reads:` declarations), and a tree with an unbounded read keeps the broad top-level-folder rule. The merge queue, main and nightly run every discovered test; the nightly also keeps a JUnit report for the test selection miss report. |
+| `.github/workflows/firestore-rules-ci.yml` | One `Plan emulator shards` job runs the Firestore and Storage contract checks and chooses the strict emulator tests; then zero, one or three emulator shards run them. Merge-queue, main and nightly runs always use three; only a `pr` plan, which no CI run of this lane makes now, starts fewer. npm, the Firebase CLI and the emulator jars are cached. |
 | `.github/workflows/contracts-ci.yml` | Validates the `contracts/` schema source of truth: source validity, generated-output freshness, schema/type boundaries, path literals, and rules semantics. It also runs the client-write contract, BigQuery export path, composite query index, read-limit and account deletion erasure checks (`contracts:client-write-contracts`, `contracts:bigquery-export-paths`, `contracts:firestore-query-indexes`, `contracts:firestore-read-limits`, `contracts:account-deletion-erasure`), which block Required CI with the lane. |
 | `.github/workflows/operations-ci.yml` | Reusable Operations platform contracts, tests, boundaries, and CLI smoke lane, selected independently from general repository tooling. |
 | `.github/workflows/app-build-matrix.yml` | Reusable role/platform-selective dev web, Android debug APK, and parallel per-role iOS simulator build gates. Cheap app-structure ratchets run before any expensive compile. |
@@ -2577,9 +2604,7 @@ issue writes:
   run's own alert run has finished (waiting up to 3 minutes while it runs), it
   applies that run's decision too, but only an open or a close, so the head's
   comments are never repeated. A head alert run still queued reads the issue
-  after this write and needs nothing. The golden drift issue is only ever
-  closed this way, since opening it dispatches baseline workflows, which the
-  head run's own alert already did.
+  after this write and needs nothing. 
 
 After each main push run, the alert also reports a commit main CI has not
 validated and will not until the next push (22 Nov 2026). GitHub can create a
@@ -2597,37 +2622,35 @@ earlier run that ran and so covers the commit, closes it. Runs older than 26
 hours are left to the nightly, and a commit whose ancestry the compare API
 cannot answer is logged, not reported. The report triggers nothing.
 
-The macOS goldens and the capture render no longer run in the merge queue, so
-main pushes and the nightly are where they fail. The alert workflow's
-`golden-policy` job (`tool/ci/golden_policy.mjs`, owner decision, 22 Nov 2026)
-keeps two more issues in step with those two jobs, beside "Main CI is red":
+The alert workflow's `golden-policy` job (`tool/ci/golden_policy.mjs`, owner
+decision, 22 Nov 2026) keeps "Golden or capture failure", labelled
+`release-block:mobile`, in step with the nightly's
+`visual-integration / Golden suites render on Linux`. That job draws every
+golden suite without a Mac and fails on a render error or a failed assertion;
+its pixels are not compared, because Linux draws text slightly differently.
+Release Readiness fails while the issue is open, for every app role
+(`tool/ci/release_block.mjs`, its first check, which also fails when the issue
+list cannot be read). A baseline refresh is the wrong fix for a failure, so
+nothing is dispatched. The issue closes itself on the next nightly that passes
+the job. A skipped job settles nothing.
 
-- **"Golden or capture failure"**, labelled `release-block:mobile`, opens when
-  `visual-integration / macOS goldens & Widgetbook determinism` or
-  `capture-freshness / Render and validate canonical iPhone captures` fails on a
-  main push or the nightly: a render error, an assertion, stale generated code
-  or a failed capture render. Release Readiness fails while it is open, for
-  every app role (`tool/ci/release_block.mjs`, its first check, which also fails
-  when the issue list cannot be read). A baseline refresh is the wrong fix for a
-  failure, so nothing is dispatched. It closes itself on the next main run that
-  passes every job it still owes; a capture is also settled by a reuse of a
-  validated render of the same inputs. A skipped job settles nothing.
-- **"Golden baselines drifted"**, unlabelled and report only, opens when the
-  goldens job passes but some goldens differ from their baselines. Each suite
-  writes its own report (app, `catch_ui` package, Widgetbook), and the job
-  uploads them as the `golden-drift-<run>-<attempt>` artifact. Opening the
-  issue, and a suite that newly drifts, dispatches that suite's baseline
-  workflow (`package-golden-baselines.yml` or `widgetbook-golden-baselines.yml`)
-  from main with `ref` set to the drifted commit and `name_pattern` `.`; the
-  issue links the run. Those workflows only upload the changed baselines:
-  review the artifact and commit it. The app goldens (`test/goldens`) have no
-  baseline workflow; refresh them on macOS with `flutter test --concurrency=1
-  --update-goldens test/goldens`. The issue closes on the next main run whose
-  goldens pass with no drift. Drift blocks neither merges nor releases.
+The pixel comparison needs a Mac, so it runs in the
+[Mac release checks](#mac-release-checks). "Golden baselines drifted",
+unlabelled and report only, is kept by the `drift` job of `mac-release-checks.yml`
+when that workflow checks `main`'s own commit: it opens when the goldens pass but
+some differ from their baselines. Each suite writes its own report (app,
+`catch_ui` package, Widgetbook), uploaded as a `golden-drift-…` artifact. Opening
+the issue, and a suite that newly drifts, dispatches that suite's baseline
+workflow (`package-golden-baselines.yml` or `widgetbook-golden-baselines.yml`)
+from main with `ref` set to the drifted commit and `name_pattern` `.`; the issue
+links the run. Those workflows only upload the changed baselines: review the
+artifact and commit it. The app goldens (`test/goldens`) have no baseline
+workflow; refresh them on macOS with
+`flutter test --concurrency=1 --update-goldens test/goldens`. The issue closes on the next such run whose
+goldens pass with no drift. Drift blocks neither merges nor releases.
 
-Nothing is reverted automatically. The job needs `actions: write` only to
-dispatch those two dispatch-only workflows; the alert and selection-miss jobs
-keep their permissions.
+Nothing is reverted automatically. Only the `drift` job has `actions: write`, to
+dispatch those two dispatch-only workflows.
 
 ### Scheduled run watchdog
 
@@ -2752,22 +2775,22 @@ the pull request list). To preview locally, which prints the report and writes
 
 ### Test selection miss report
 
-Pull requests run only the Functions unit and emulator tests their change can
-reach; the nightly runs them all. The `selection-miss` job of `Main CI alert`
-(`.github/workflows/main-red-alert.yml`, driven by
+The Functions selector picks the unit and emulator tests a change can reach. CI
+no longer uses it: the merge queue and the nightly run every test. It serves
+local runs, and this report still measures it. The `selection-miss` job of
+`Main CI alert` (`.github/workflows/main-red-alert.yml`, driven by
 `tool/ci/selection_miss_report.mjs`) runs after a failed nightly. It reads the
 nightly's failing Functions test files from its reports: the unit lane's JUnit
 report (`functions-unit-junit-*`, kept only on nightly runs through
 `CATCH_UNIT_TEST_JUNIT_PATH`) and the emulator shards' execution evidence
 (`backend-integration-execution-*`). For each failure it asks whether the pull
-request selection of any first-parent commit since the last green nightly
-(at most 150) would have run that test, using today's module graph. A test
-none of them selected is listed in one open issue, "Test selection missed a
-failing test": opened on the first miss, commented on after that. Nobody
-closes it automatically; close it once each listed test is explained.
+request selection of any first-parent commit since the last green nightly (at
+most 150) would have run that test, using today's module graph. A test none of
+them selected is listed in one open issue, "Test selection missed a failing
+test": opened on the first miss, commented on after that. Nobody closes it
+automatically; close it once each listed test is explained.
 
-The merge queue still runs every test, so a miss is either a selector gap (a
-pull request that broke the test got no warning before it queued) or a flake
+The merge queue runs every test, so a miss is either a selector gap or a flake
 or drift outside the repository. Rerun the test first. For a gap, `--explain`
 on `tool/impact/functions_unit_test_selection.mjs` for the suspect commit lists
 what it selected and why; the missing test's tree did not read the change, so
@@ -2912,14 +2935,17 @@ produces that evidence; it is run by hand and changes no gating.
 ### Website release train
 
 `Website Release` (`.github/workflows/website-release.yml`, driven by
-`website/scripts/next/releaseTrain.mjs`) releases main to `catchdates.com`
-after main CI completes, with an hourly fallback. It plans the newest commit
-of main newer than live whose own CI passed with website validation, not
-main's head (owner decision, 12 Nov 2026): on a busy day the head's CI has
-rarely finished. When no such commit exists but the website changed since
-live, it first runs CI on main's head planned over every commit since live. It then previews the planned commit, passes the `prod` gate
-and promotes that exact preview. Trains queue and never cancel each other.
-`docs/web_surface_architecture.md` ("Release train") describes each step.
+`website/scripts/next/releaseTrain.mjs`) releases main to `catchdates.com` after
+main CI completes, with an hourly fallback. It plans the newest commit of main
+newer than live whose own CI passed with website validation, not main's head
+(owner decision, 12 Nov 2026): on a busy day the head's CI has rarely finished.
+When no such commit exists but the website changed since live, it first runs
+`ci.yml` on main's head with `website` set (titled "CI website validation"),
+which runs the website lane and renders any stale iPhone captures on a Mac, and
+nothing else: the merge queue already ran the rest. It then previews the planned
+commit, passes the `prod` gate and promotes that exact preview. Trains queue and
+never cancel each other. `docs/web_surface_architecture.md` ("Release train")
+describes each step.
 
 The train releases the commit it planned, even when main has moved on since.
 It passes that commit to `Next Website Preview` as `source_sha`. The preview
@@ -2940,34 +2966,37 @@ of producing an image whose production stage answers 503 on every public page
 (18 Nov 2026: a source older than a retired build variable did exactly that).
 
 These gates stay. The preview and the promotion each require the source's
-own successful CI with Marketing validation and captures. The source must be
+own successful CI with Marketing validation and captures. A run that left the
+capture render out is no evidence, so a release always renders or verifies the
+captures it publishes. A preview started by hand needs the same run first:
+`gh workflow run ci.yml --ref main -f website=true`. The source must be
 on main and not older than the live release (its release record, below). Both
 recheck this right before they sign in, and promotion rechecks it before
 every production step. A train's commit that a newer release has overtaken is
 refused, so live only moves forward.
 
-**Sprint floor (owner decision, 11 Nov 2026).** While Required CI leaves the
-tools, operations, docs-policy and app-builds lanes out of its needs, a failure
-in one of those lanes fails the whole CI run even though Required CI passed.
-The source's CI therefore counts as successful when the run succeeded, or when
-its `Required CI` job succeeded and every job that did not succeed belongs to
-one of those reporting lanes (`tool/ci/required_ci_floor.mjs`). Marketing
-validation, exact-source captures, the main lineage and the live-release order
-are checked exactly as before.
+**Sprint floor (owner decision, 11 Nov 2026).** On `main` and the nightly,
+Required CI does not gate on the tools, operations, docs-policy and app-builds
+lanes, so a failure in one of them fails the whole CI run even though Required
+CI passed. (In the merge queue only app-builds is left out.) The source's CI
+therefore counts as successful when the run succeeded, or when its `Required CI`
+job succeeded and every job that did not succeed belongs to one of those
+reporting lanes (`tool/ci/required_ci_floor.mjs`). Marketing validation,
+exact-source captures, the main lineage and the live-release order are checked
+exactly as before.
 
 The floor ends once main stays green for a week (owner decision, 14 Nov 2026):
 every completed main push and nightly CI run for 7 days concluded success,
 reporting lanes included, with at least 6 nightly runs in that window. A run
-whose only failures were the macOS goldens or the capture render, with the
-`Required CI` job that fails because of them, does not restart the week, and a
-"Main CI is red" issue that owes only those jobs does not hold it (owner
-decision, 22 Nov 2026): those failures block mobile releases instead, through
-the "Golden or capture failure" issue. The
-Main CI alert workflow checks this after each green main run
-(`decideFloorExit` in `tool/ci/main_red_alert.mjs`) and opens one issue,
-"Main CI green for 7 days: reporting lanes can block again", listing the
-restore steps: put the lanes back in `Required CI`'s needs, empty its
-`$reporting` list and `REPORTING_LANES`, and update this paragraph.
+whose only failure was the golden render, with the `Required CI` job that fails
+because of it, does not restart the week, and a "Main CI is red" issue that owes
+only that job does not hold it (owner decision, 22 Nov 2026): that failure
+blocks mobile releases instead, through the "Golden or capture failure" issue.
+The Main CI alert workflow checks this after each green main run
+(`decideFloorExit` in `tool/ci/main_red_alert.mjs`) and opens one issue, "Main
+CI green for 7 days: reporting lanes can block again", listing the restore
+steps: put the lanes back in `Required CI`'s needs, empty its `$reporting` list
+and `REPORTING_LANES`, and update this paragraph.
 
 Recovery:
 
@@ -4297,43 +4326,24 @@ outputs outside its filter) and Widgetbook's directory build. Then no
 uploads the difference as a patch. The smoke retains bounded infrastructure
 retries, and every selected job must pass.
 
-The native macOS app-shell smoke is nightly-only: it runs on the daily schedule
-and on manual dispatch, and is skipped in pull requests, the merge queue and
-main pushes (owner decision, 15 Nov 2026). In the 30 days before (16 Oct to
-15 Nov) it caught no regression that the Headless journeys, goldens or
-analysis in the same run did not, and a runner cancellation on 2 Nov failed a
-merge-queue group on its own. A nightly smoke failure fails the scheduled run
-like any other nightly job, so the Main CI alert and the nightly issue still
-report it. The macOS goldens are out of the merge queue too (owner decision,
-22 Nov 2026): the 5 hosted macOS runners held queue groups past the 90-minute
-timeout on 18–19 Nov. They run on the nightly and on main pushes whose inputs
-select the visual lane. A main push the queue already validated runs only the
-goldens (`macos_only`), and only when a queue plan selected the lane: its own
-commit's, or that of any commit whose own push run was replaced before it ran.
-`tool/ci/main_macos_selection.mjs` takes the range from the same base the plan
-step uses (`main_push_base.mjs`) and reads each commit's own queue run plan
-(`main_push_queue_proof.mjs`), up to 30 commits (22 Nov 2026: 4d66cf5e6's run
-was replaced, and the next run read only its own plan). If any plan in the
-range cannot be read, the base is unknown, or the range is empty or longer,
-the goldens run; they are never skipped for that reason. A main or nightly golden failure fails the
-run, so the Main CI alert reports it. The Headless journeys keep running
-wherever the lane is selected, the queue included.
-The macOS capture render (`marketing-captures.yml`, job `export`) leaves the
-merge queue on the same decision; its Linux plan, Storybook build and reuse
-still run there. When a queue group needs a new render, the marketing lane's
-"Decide whether the capture render was deferred" step reads the run's own jobs.
-It builds with the tracked captures, skipping the import and the built-bytes
-check, only when capture freshness succeeded with no capture binding, its plan
-job succeeded, and both reuse and render were skipped. Anything else, an API
-error included, is not deferred, so a broken capture pipeline still fails the
-lane on the missing binding. A main push the queue validated renders the
-captures when a queue plan in that same range selected capture freshness or
-marketing, read the same way as the goldens and run if one cannot be read; the nightly
-renders too, and later queue groups reuse those renders. A plan that succeeds
+The native macOS app-shell smoke and the macOS goldens run in the
+[Mac release checks](#mac-release-checks), before a mobile release or by hand.
+In the 30 days before 15 Nov 2026 the smoke caught no regression that the
+Headless journeys, goldens or analysis in the same run did not. The Headless
+journeys (Linux) run in the merge queue whenever the visual lane is selected.
+The macOS capture render (`marketing-captures.yml`, job `export`) and the
+Storybook build it reads run only for a website release's validation, for that
+workflow's own triggers, and by hand (`allow_render`); its Linux plan and reuse
+run wherever the lane is selected. When another run would need a new render, the
+marketing lane's "Decide whether the capture render was deferred" step reads the
+run's own jobs. It builds with the tracked captures, skipping the import and the
+built-bytes check, only when capture freshness succeeded with no capture
+binding, its plan job succeeded, and both reuse and render were skipped.
+Anything else, an API error included, is not deferred, so a broken capture
+pipeline still fails the lane on the missing binding. A plan that succeeds
 but emits a render value other than true or false would also read as deferred;
-the plan's own tests pin that value. Pull requests also run the Headless journeys in the Flutter lane
-(`flutter-ci.yml`, Linux), so a broken app-shell journey fails the PR instead
-of ejecting it from the merge queue. Golden pixel comparisons are report
+the plan's own tests pin that value.
+Golden pixel comparisons are report
 only: the job summary lists goldens beyond the 0.30% hosted-macOS raster
 tolerance (0.60% for the Widgetbook corpus) or without a baseline, and their
 images are retained as artifacts, while the comparator's known-good/known-bad
@@ -4350,8 +4360,8 @@ website workflows' push runs, so a visual change is attributed to the
 nightly's commit range, not to a single merge; the nightly keeps the job
 summary and the `marketing-visual-diagnostics-<run>` and
 `admin-visual-diagnostics-<run>` artifacts. The Storybook accessibility gates,
-which render every story and fail on a story that cannot render, still run on
-pull requests and in the queue, and so do the Storybook builds, which Tools
+which render every story and fail on a story that cannot render, still run in
+the queue, and so do the Storybook builds, which Tools
 reuses there. Baseline capture is unchanged: dispatch the Marketing Website or
 Admin Website workflow with `update_visual_baselines`. `npm run check:admin --
 --nightly` runs the admin lane as the nightly does.
@@ -4429,8 +4439,10 @@ both from `main` only:
   now, so start a new run with it). Running it again for a version code
   already on the production track raises that release's staged rollout to the
   new fraction instead; `rollout: 1` completes it, as Play Console's "Increase
-  rollout" does. It rebuilds nothing. It uses the
-  `prod-mobile-release` environment, which requires a reviewer's approval.
+  rollout" does. It rebuilds nothing. Before it asks for approval it
+  runs the [Mac release checks](#mac-release-checks) for the commits being
+  released. It uses the `prod-mobile-release` environment, which requires a
+  reviewer's approval.
   Choose `platform: both` with `ios_build` and `android_version_code` to
   release both stores in one run: one approval covers every job waiting in
   it. A first job checks those inputs before the approval is requested.
@@ -4497,6 +4509,33 @@ node tool/run.mjs check \
   platform:verify-ios-release-identity \
   platform:verify-android-release-identity
 ```
+
+### Mac release checks
+
+`_mac-release-checks.yml` holds the checks that need a Mac: every golden suite
+(app, `catch_ui`, app packages and Widgetbook) with a second Widgetbook pass that
+proves the render is deterministic, and the native smoke that boots both apps.
+No pull request, queue entry, push or nightly runs them. A mobile release cannot
+go out without them:
+
+1. Each Mobile Beta build that uploads leaves an artifact
+   `mobile-build-<platform>-<app>-<build>` that names the commit it was built from.
+2. `Mobile Production` starts with a `gate` job
+   (`tool/ci/mobile_release_gate.mjs`). It finds the commit of each build it was
+   asked to release, which a Mobile Beta run on `main` must have built, and looks
+   for the artifact `mac-release-checks-<commit>`, trusted only from a run of
+   `mac-release-checks.yml` or `mobile-production.yml` on `main`.
+3. For each commit without one, `mac-checks` runs the checks, at that commit. The
+   store jobs start only after both jobs succeed, so a failed or missing check
+   stops the release before anyone is asked to approve it.
+
+A build uploaded before this gate existed, or more than 90 days ago, has no such
+artifact. Give its commit as `build_commit` (the Mobile Beta run that uploaded
+it shows it); the checks then run for it.
+
+Run the same checks by hand on any commit with
+`gh workflow run mac-release-checks.yml --ref main -f ref=<commit>` (empty means `main`'s head).
+Do that after a large visual change, so the release does not wait for them later.
 
 ### Store listings
 

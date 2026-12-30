@@ -610,8 +610,8 @@ jobs:
         working-directory: widgetbook
         run: flutter test --concurrency=2 --exclude-tags=golden
 
-      # The golden inventory check renders nothing, so pull requests run it
-      # here on Linux instead of waiting for the merge queue's macOS goldens.
+      # The golden inventory check renders nothing, so it runs here on Linux
+      # instead of waiting for the macOS goldens before a release.
       - name: Check the Widgetbook golden inventory
         id: widgetbook_inventory
         if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' && steps.scope.outputs.widgetbook == 'true' }}

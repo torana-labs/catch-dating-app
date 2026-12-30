@@ -1,9 +1,9 @@
 name: Nx shadow plan
 
-# Shadow mode for the Nx cut-over (#1306, stage 2): for every queue group,
-# compare what the current planner selects with what
-# `nx affected` would select. It never gates a merge and is deleted with the
-# planner once every difference is explained.
+# Shadow mode for the Nx cut-over (#1306, stage 2): for every queue group and
+# main push, compare what the current planner selects with what `nx affected`
+# would select. It never gates a merge and is deleted with the planner once
+# every difference is explained.
 on:
   merge_group:
   # Main pushes report what the manifest diff rule would select there; main

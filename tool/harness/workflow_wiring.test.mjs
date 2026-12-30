@@ -2163,7 +2163,8 @@ const stages = {
   nightly: {event_name: "workflow_dispatch", mode: "nightly", inputs: {nightly: true}, full: "true"},
   websiteRelease: {event_name: "workflow_dispatch", mode: "nightly", inputs: {website: true},
     lanes: ["capture_freshness", "marketing"]},
-  fullByHand: {event_name: "workflow_dispatch", mode: "nightly", inputs: {full: true}, full: "true", mac: true},
+  fullByHand: {event_name: "workflow_dispatch", mode: "nightly", inputs: {full: true}, full: "true"},
+  macByHand: {event_name: "workflow_dispatch", mode: "nightly", inputs: {full: true, mac: true}, full: "true", mac: true},
 };
 
 // Runs a `${{ }}` condition as GitHub would: a missing value is empty, `==`
@@ -2238,7 +2239,8 @@ test("each stage runs what it should: quick checks on a pull request, every Linu
   for (const lane of lanes) assert.ok(names(stages.unprovenPush).some((job) => job.startsWith(lane)), `unproven push: ${lane}`);
 
   // No Mac on the way to main, on main, or overnight.
-  for (const stage of ["pullRequest", "mergeQueue", "provenPush", "unprovenPush", "nightly"]) {
+  // The Scheduled run watchdog backfills a missed nightly with `full`.
+  for (const stage of ["pullRequest", "mergeQueue", "provenPush", "unprovenPush", "nightly", "fullByHand"]) {
     assert.deepEqual(macs(stages[stage]), [], stage);
   }
   assert.ok(names(stages.nightly).includes("visual-integration/golden-render"));
@@ -2247,9 +2249,9 @@ test("each stage runs what it should: quick checks on a pull request, every Linu
   // A website release renders the captures it publishes, and runs no other lane.
   assert.deepEqual(macs(stages.websiteRelease), ["capture-freshness/export"]);
   assert.deepEqual(names(stages.websiteRelease).filter((job) => lanes.some((lane) => job.startsWith(lane) && lane !== "marketing")), []);
-  // A full run by hand still reaches both kinds of Mac check CI owns.
-  assert.ok(macs(stages.fullByHand).some((job) => job.startsWith("app-builds/")), macs(stages.fullByHand).join());
-  assert.ok(macs(stages.fullByHand).includes("capture-freshness/export"));
+  // Asked for by hand, it reaches both kinds of Mac check CI owns.
+  assert.ok(macs(stages.macByHand).some((job) => job.startsWith("app-builds/")), macs(stages.macByHand).join());
+  assert.ok(macs(stages.macByHand).includes("capture-freshness/export"));
 });
 
 test("only a website release or a run by hand renders captures, and marketing builds without them only when the run proves it was deferred", (t) => {

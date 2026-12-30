@@ -22,7 +22,7 @@ on:
         type: boolean
         default: false
       probe_native:
-        description: Probe the macOS font and runner image and re-render on a change; a full CI run started by hand sets it.
+        description: Probe the macOS font and runner image and re-render on a change; a CI run started by hand with full and mac sets it.
         required: false
         type: boolean
         default: false
@@ -43,7 +43,7 @@ env:
 jobs:
   native_probe:
     name: Probe the macOS native font and runner image
-    # Only a full CI run started by hand asks. It renders everything only when
+    # Only a CI run started by hand with `full` and `mac` asks. It renders everything only when
     # the native font or runner image differs from what the reusable renders
     # were made with. The weekly drift check covers the same change on its own.
     if: ${{ inputs.probe_native && inputs.automatic_source_sha != '' }}

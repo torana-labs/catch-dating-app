@@ -223,10 +223,12 @@ dispatched) completes and hourly as a fallback:
    up to eight commits that a completed main CI run tested, newest first
    (`releaseCandidates` in `releaseTrain.mjs`). A commit whose pending main
    run a newer merge replaced never ran, so it is never a candidate; a later
-   candidate includes its changes. Same-source CI is main's push run, a
-   nightly or dispatched CI run of main, or the merge queue run that
-   tested the exact commit main received
-   (`gh-readonly-queue/main/pr-<n>-<base>`). Plan, preview and promotion all
+   candidate includes its changes. Same-source CI is
+   a CI run of main or the merge queue run that tested the exact commit main
+   received (`gh-readonly-queue/main/pr-<n>-<base>`), but only when it verified
+   the captures. A run that found them stale and left the render out does not
+   count. In practice that is the train's own "CI website validation" run, or a
+   queue run whose captures were already current. Plan, preview and promotion all
    read the same completed run, preferring one that ran Marketing validation.
    The hourly schedule is only a fallback: GitHub may delay or drop scheduled
    runs. When no commit newer than live is validated and the CI that
@@ -239,11 +241,11 @@ dispatched) completes and hourly as a fallback:
    ride with the next website release. If it does, the train validates the
    head first, once: a failed validation stops the train until a person
    re-runs that CI run or main moves on.
-2. **Validate** (only when the plan asks). It dispatches CI (`ci.yml`,
-   `base_sha` set to the live commit) on main's head and waits for it. That run
-   plans every commit since live, as a main push does, so a website change
-   selects Marketing validation and captures without running Flutter, visual
-   or app-build lanes nothing since live touched. That run's
+2. **Validate** (only when the plan asks). It dispatches CI (`ci.yml` with
+   `website` set, titled "CI website validation") on main's head and waits for
+   it. That run executes Marketing validation and the capture pipeline, which
+   renders on a Mac only what is stale, and no other lane: the merge queue
+   already ran the rest on every commit. That run's
    Marketing validation and captures are the head's exact-source evidence. If
    main moved past the head meanwhile, the train still releases the commit it
    validated; the next train releases what came after.
@@ -684,40 +686,37 @@ modules import the generated callable types.
   `ready` against built Storybook indexes and compares fixed desktop/mobile
   captures under `design/visual_baselines/<surface>/<platform>/`. Repeatable
   `--component <registry-id>` filters isolate task-owned checks and baseline
-  updates while another surface refactor is dirty. Platform ownership is part
-  of the contract because `system-ui` is intentionally stack-native: Darwin
-  and Linux captures never compare against one another. React CI pins the
-  Linux capture to Ubuntu 24.04. The website and shared web-ui captures are a
-  gate: the marketing lane's parallel `visuals` job runs plain `--check` for
-  each surface on every pull request that selects the lane (the Nx inputs of
+  updates while another surface refactor is dirty. Platform ownership is part of
+  the contract because `system-ui` is intentionally stack-native: Darwin and
+  Linux captures never compare against one another. React CI pins the Linux
+  capture to Ubuntu 24.04. The website and shared web-ui captures are a gate:
+  the marketing lane's parallel `visuals` job runs plain `--check` for each
+  surface in the merge queue when the change selects the lane (the Nx inputs of
   `catch-marketing`, its web-ui and web-config dependencies and
-  `lane-marketing-design`, which include `design/visual_baselines/website`
-  and `webui`) and in the CI nightly, where a failure means main drifted
-  between two green pull requests. A capture over its threshold, a missing
-  baseline or a stale one fails the lane and the required CI result. It
-  stays out of the merge queue and main pushes (owner decision, 23 Nov 2026).
-  To accept an intended change, copy the failed run's actual captures from
-  its `<surface>-visual-diagnostics` artifact
+  `lane-marketing-design`, which include `design/visual_baselines/website` and
+  `webui`) and in the CI nightly. A capture over its threshold, a missing
+  baseline or a stale one fails the lane and the required CI result. Run it
+  before pushing with
+  `node tool/web/check_storybook_visuals.mjs --surface website` (or `webui`). To accept an intended change, copy the failed run's
+  actual captures from its `<surface>-visual-diagnostics` artifact
   (`artifacts/visual-actuals/<surface>/linux`) into the Linux baselines, and
-  refresh the darwin ones with a local `--update`. The admin captures still
-  run `--report` in the CI nightly only: changed, missing and stale baselines
-  are listed in the job summary with actual plus diff images in the
-  diagnostics artifact, and never fail the run. A ready story that cannot
-  render fails on every surface. Plain `--check` (`npm run test:visual`) is
-  the same strict comparison locally.
-  Manual baseline-capture runs upload review artifacts before commit. The
-  marketing one (`update_visual_baselines`) captures in the `visuals` job,
-  over the committed app captures the check reads, and uploads
-  `<surface>-visual-baselines-<run>`; the validate job imports freshly
-  rendered app captures, so a baseline taken there would not match.
-  Website stories embed the committed app captures
-  (`website/public/assets/app-screenshots`, read through
-  `website/src/app/marketingCaptures.ts`). A pull request that refreshes
-  those captures, a Flutter change re-rendered by the capture pipeline
-  included, selects the marketing lane and fails `visuals` until the
-  website baselines that show them are refreshed: copy that run's
-  `website-visual-diagnostics` actuals into the Linux baselines and refresh
-  darwin locally, in the same pull request.
+  refresh the darwin ones with a local `--update`. The admin captures still run
+  `--report` in the CI nightly only: changed, missing and stale baselines are
+  listed in the job summary with actual plus diff images in the diagnostics
+  artifact, and never fail the run. A ready story that cannot render fails on
+  every surface. Plain `--check` (`npm run test:visual`) is the same strict
+  comparison locally. Manual baseline-capture runs upload review artifacts
+  before commit. The marketing one (`update_visual_baselines`) captures in the
+  `visuals` job, over the committed app captures the check reads, and uploads
+  `<surface>-visual-baselines-<run>`; the validate job imports freshly rendered
+  app captures, so a baseline taken there would not match. Website stories embed
+  the committed app captures (`website/public/assets/app-screenshots`, read
+  through `website/src/app/marketingCaptures.ts`). A pull request that refreshes
+  those captures, a Flutter change re-rendered by the capture pipeline included,
+  selects the marketing lane and fails `visuals` until the website baselines
+  that show them are refreshed: copy that run's `website-visual-diagnostics`
+  actuals into the Linux baselines and refresh darwin locally, in the same pull
+  request.
 - `web:admin-bundle-budget` reads the built Vite manifest and ratchets both the
   admin entry chunk and largest async chunk. Query/API controllers belong
   behind lazy route wrappers; importing one into `admin/src/app/App.tsx` is a
@@ -1066,8 +1065,8 @@ sees them behind the custom domains:
 
 ## Marketing CI/CD
 
-CI validates the website on pull requests and in the merge queue, and `Website
-Release` previews and promotes a commit of main that CI validated.
+CI validates the website in the merge queue, and
+`Website Release` previews and promotes a commit of main that CI validated.
 `.github/workflows/marketing-website.yml` runs the same validation on request and
 captures the Ubuntu reference pictures. It releases nothing.
 

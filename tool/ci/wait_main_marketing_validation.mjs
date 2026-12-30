@@ -84,7 +84,7 @@ export function inspectMarketingValidation({run, jobs, sourceSha,
   const records = CAPTURE_PRODUCER_JOBS.map(name => named(`capture-freshness / ${name}`)).filter(Boolean);
   const producers = records.filter(job => job.conclusion !== "skipped");
   assert.ok(producers.length <= 1, "Both capture producers ran in one attempt.");
-  // Only the website train's own validation, or a full run by hand, renders on
+  // Only the website train's own validation, or a run by hand with `mac`, renders on
   // a Mac. A render another run planned and skipped is no capture evidence from
   // that run, not a failed capture: the train then validates the commit itself.
   const deferredRender = producers.length === 0 && capturePlan?.conclusion === "success" &&

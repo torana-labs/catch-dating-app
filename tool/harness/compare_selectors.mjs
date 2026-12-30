@@ -74,7 +74,7 @@ export function compareSelectors({cwd = process.cwd(), base, head = "HEAD", mode
   const after = runSnapshot(cwd, headSha, input);
   assert.equal(after.plan.complete, true, "Edited selector must retain complete, unambiguous path coverage.");
   // Full validation, except the macOS lanes: both selectors leave those to
-  // Mobile Beta and to a full run started by hand.
+  // Mobile Beta and to a run started by hand with `full` and `mac`.
   const requiredTargets = [...new Set([...before.targets, ...after.targets])]
     .filter(target => !macCiTargets.includes(target)).sort();
   const missingTargets = requiredTargets.filter(target => !after.plan.operations.ciTargets.includes(target));

@@ -134,7 +134,7 @@ export function chooseLanes({mode, alone, plannerLanes, result, nxError = null, 
     const decided = selectAlone({mode, nxSelected: result?.nxLanes ?? [], failure: nxError,
       unmappedTasks: result?.unmappedTasks ?? [], unknownPaths});
     return {lanes: decided.lanes, selection: decided.reason ? "every-lane" : "nx",
-      warning: decided.reason ? `Every lane runs: ${decided.reason}` : null};
+      warning: decided.reason ? `Every lane runs${mode === "pr" ? " in the merge queue" : ""}: ${decided.reason}` : null};
   }
   if (nxError) {
     return {lanes: plannerLanes.filter((lane) => comparedLanes.includes(lane)).sort(), selection: "planner",

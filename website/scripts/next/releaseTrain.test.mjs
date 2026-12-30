@@ -191,8 +191,8 @@ test("the CI workflow declares every input the train's validation dispatch sends
   }
   assert.match(declared.get("website"), /^ {8}type: boolean$/mu);
   // It runs only the website and capture lanes, on a Mac when the captures are stale.
-  assert.match(workflow, /lanes_flag=\(--only marketing,capture_freshness\)/u);
-  assert.match(workflow, /allow_render: \$\{\{ github\.event_name == 'workflow_dispatch' && \(inputs\.website \|\| inputs\.full\) && !inputs\.nightly \}\}/u);
+  assert.match(workflow, /lanes_flag=\(--only "marketing,capture_freshness"\)/u);
+  assert.match(workflow, /allow_render: \$\{\{ github\.event_name == 'workflow_dispatch' && \(inputs\.website \|\| inputs\.mac\) && !inputs\.nightly \}\}/u);
   assert.match(workflow, new RegExp(`inputs\\.website && '${WEBSITE_VALIDATION_TITLE}'`, "u"));
   // A base dispatch plans live..head as a main push does; a full dispatch still runs everything.
   assert.match(workflow, /DISPATCH_BASE_SHA: \$\{\{ inputs\.base_sha \}\}/u);

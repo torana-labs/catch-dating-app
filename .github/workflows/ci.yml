@@ -14,7 +14,7 @@ run-name: >-
 # - push to main: nothing beyond planning when the queue proved the commit.
 # - nightly: every Linux lane in full.
 # No routine run uses a Mac. The macOS checks run before a mobile release
-# (mac-release-checks.yml), or by hand there or with `full` here.
+# (mac-release-checks.yml), or by hand there or with `full` and `mac` here.
 #
 # The nightly is a dispatch with `nightly` set: .github/workflows/ci-nightly.yml
 # starts it once per UTC day (owner decision, 26 Nov 2026), and it runs every
@@ -37,7 +37,12 @@ on:
         type: boolean
         default: false
       full:
-        description: Run every validation lane regardless of changed paths, the macOS app builds and capture render included.
+        description: Run every validation lane that needs no Mac, regardless of changed paths.
+        required: false
+        type: boolean
+        default: false
+      mac:
+        description: With full, also build both iOS apps and render the iPhone captures on a Mac.
         required: false
         type: boolean
         default: false
@@ -194,6 +199,7 @@ jobs:
           MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REQUEST_FULL: ${{ inputs.nightly || inputs.full }}
+          MAC: ${{ inputs.mac }}
           WEBSITE: ${{ inputs.website || false }}
           NIGHTLY: ${{ inputs.nightly || false }}
           DISPATCH_BASE_SHA: ${{ inputs.base_sha }}
@@ -232,6 +238,10 @@ jobs:
               echo "Main push base: $base_sha ($(sed -n 's/^reason=//p' <<< "$main_base"))" >> "$GITHUB_STEP_SUMMARY"
               ;;
             workflow_dispatch)
+              if [[ "$MAC" == "true" && ( "$NIGHTLY" == "true" || "$REQUEST_FULL" != "true" ) ]]; then
+                echo "mac needs full, and never runs on the nightly."
+                exit 64
+              fi
               if [[ "$WEBSITE" == "true" ]]; then
                 # The website train: the head's own plan, cut to its two lanes.
                 if [[ "$REQUEST_FULL" == "true" || -n "${DISPATCH_BASE_SHA:-}" ]]; then
@@ -240,7 +250,7 @@ jobs:
                 fi
                 event_mode="nightly"
                 base_sha="${HEAD_SHA}^"
-                lanes_flag=(--only marketing,capture_freshness)
+                lanes_flag=(--only "marketing,capture_freshness")
               elif [[ "$NIGHTLY" == "true" ]]; then
                 # The nightly: every Linux lane, in full.
                 if [[ -n "${DISPATCH_BASE_SHA:-}" ]]; then
@@ -265,7 +275,7 @@ jobs:
                 if [[ "$REQUEST_FULL" == "true" ]]; then
                   # By hand only: the macOS lanes too.
                   full_flag=(--full)
-                  mac_flag=(--mac)
+                  if [[ "$MAC" == "true" ]]; then mac_flag=(--mac); fi
                 fi
               fi
               ;;
@@ -373,7 +383,7 @@ jobs:
       - name: Note an iOS build input nothing here compiles
         run: |
           if jq -e '(.macDeferredCiTargets // []) | index("flutter_build_ios")' build/ci/impact-plan.json > /dev/null; then
-            echo "::notice title=iOS is not built here::This change reaches the iOS build. The next Mobile Beta compiles it; to check sooner, run CI by hand with full."
+            echo "::notice title=iOS is not built here::This change reaches the iOS build. The next Mobile Beta compiles it; to check sooner, run CI by hand with full and mac."
           fi
 
       - name: Publish impact summary
@@ -544,8 +554,8 @@ jobs:
     uses: ./.github/workflows/marketing-captures.yml
     with:
       automatic_source_sha: ${{ needs.plan.outputs.source_sha }}
-      allow_render: ${{ github.event_name == 'workflow_dispatch' && (inputs.website || inputs.full) && !inputs.nightly }}
-      probe_native: ${{ github.event_name == 'workflow_dispatch' && inputs.full && !inputs.nightly }}
+      allow_render: ${{ github.event_name == 'workflow_dispatch' && (inputs.website || inputs.mac) && !inputs.nightly }}
+      probe_native: ${{ github.event_name == 'workflow_dispatch' && inputs.mac && !inputs.nightly }}
 
   operations:
     needs: [plan]
