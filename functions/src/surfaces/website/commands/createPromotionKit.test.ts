@@ -93,3 +93,15 @@ test("only a phone-verified manager can make a kit; duplicate labels and changed
     {confirm: {commandId: "promotion.create-kit", previewHash: "f".repeat(64)}})), deps), {code: "aborted"});
   assert.equal(inviteLinks(db).length, 0);
 });
+
+test("an agent's previews have their own allowance", async () => {
+  const {deps} = harness();
+  const limits: string[] = [];
+  deps.checkRateLimit = (async (_db: unknown, _uid: string, action: string) => {
+    limits.push(action);
+  }) as never;
+  for (const surface of ["agent", "catch_host"]) {
+    await createPromotionKitHandler(call({...envelope("preview"), surface}), deps);
+  }
+  assert.deepEqual(limits, ["agent_createPromotionKit", "createPromotionKit"]);
+});

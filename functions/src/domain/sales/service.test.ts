@@ -11,6 +11,7 @@ import {assertSalesFinanceAuthority, executeSalesAction,
   executeSalesRead} from "./service";
 import {evaluateQualification, matchingHold, qualificationPolicyHash} from
   "./qualificationPolicy";
+import type {HostHold} from "./hostDirectory";
 import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
@@ -1151,6 +1152,10 @@ test("contact draft review needs linked evidence", async () => {
 test("manual sent-elsewhere log has no provider effect", async () => {
   const {deps} = fixture();
   await executeSalesAction(employee, "hosts.create", create, deps);
+  const before = (await executeSalesRead(employee, "hosts.get",
+    {organizerId: "org-1"}, deps)).holds as HostHold[];
+  assert.match(before.find(({code}) => code === "no_public_handle")!.remedy,
+    /outreach\.propose/u);
   await assert.rejects(
     executeSalesAction(
       employee,
@@ -1184,6 +1189,11 @@ test("manual sent-elsewhere log has no provider effect", async () => {
   );
   assert.equal((logged.activity as Doc).outcome, "actor_attested_sent");
   assert.equal((logged.activity as Doc).providerConfirmed, false);
+  // Messaged once, a host can't be proposed again, so no hold says to.
+  const holds = (await executeSalesRead(employee, "hosts.get",
+    {organizerId: "org-1"}, deps)).holds as HostHold[];
+  assert.ok(holds.length >= 3);
+  assert.doesNotMatch(JSON.stringify(holds), /outreach\.propose/u);
 });
 
 test("assistant suggestions require review before qualification", async () => {

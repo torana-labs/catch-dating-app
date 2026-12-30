@@ -214,9 +214,13 @@ export async function hostChannels(db: FirebaseFirestore.Firestore,
     }))};
 }
 
-/** What stops a message to this host now, each with what clears it. */
-export function hostHolds(account: SalesAccount, channels: HostChannels):
-  HostHold[] {
+/**
+ * What stops a message to this host now, each with what clears it. A first
+ * message brings its own evidence, person and handle (outreach.propose). A
+ * host that already has one can't get another that way.
+ */
+export function hostHolds(account: SalesAccount, channels: HostChannels,
+  contacted = false): HostHold[] {
   const holds: HostHold[] = [];
   const add = (code: string, reason: string, remedy: string) =>
     holds.push({code, reason, remedy});
@@ -245,7 +249,9 @@ export function hostHolds(account: SalesAccount, channels: HostChannels):
   }
   if (account.researchStatus !== "qualified" &&
       account.researchStatus !== "archived") {
-    add("not_qualified", "This host isn't qualified yet.",
+    add("not_qualified", "This host isn't qualified yet.", contacted ?
+      "Send evidence with evidence.propose. An employee reviews it and " +
+      "qualifies the host." :
       "Send evidence with the first message, in outreach.propose. Approving " +
       "it qualifies the host.");
   }
@@ -253,13 +259,17 @@ export function hostHolds(account: SalesAccount, channels: HostChannels):
     add("no_reviewed_contact", channels.people.length ?
       "No person at this host has a current review." :
       "No person is on record for this host.",
-    channels.people.length ?
-      "Name the person in outreach.propose. Approving it reviews them." :
-      "Name one in outreach.propose, or leave the person out to write to " +
-      "the organizer's team.");
+    contacted ? channels.people.length ?
+      "An employee reviews the person in Sales." :
+      "Add one with contacts.upsert. An employee reviews them in Sales." :
+      channels.people.length ?
+        "Name the person in outreach.propose. Approving it reviews them." :
+        "Name one in outreach.propose, or leave the person out to write to " +
+        "the organizer's team.");
   }
   if (!channels.instagramHandle) {
-    add("no_public_handle", "No Instagram handle is on record.",
+    add("no_public_handle", "No Instagram handle is on record.", contacted ?
+      "Ask an employee to add it to the organizer in Admin." :
       "Send the organizer's public handle in outreach.propose.");
   }
   return holds;

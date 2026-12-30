@@ -403,6 +403,12 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
   assert.equal(billing.billingUrl,
     `${ISSUER}/host/billing/?organizerId=org-one`);
   assert.doesNotMatch(JSON.stringify(billing), /pay\.example/u);
+  // Counted apart, so a busy agent never locks its owner out of the page.
+  const limits = (await f.db.collection("rateLimits").get()).docs
+    .map(({id}) => id);
+  assert.equal(limits.length, 2);
+  assert.ok(limits.every((id) => id.startsWith("owner-uid_agent_")),
+    limits.join(", "));
 
   // The owner's own agent stops too, once someone else owns the organizer.
   f.db.put("organizers/org-one", seededRecord("organizers/org-one", {...f.db.get("organizers/org-one") as Data,

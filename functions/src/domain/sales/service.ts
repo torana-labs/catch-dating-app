@@ -1397,7 +1397,8 @@ async function getHost(
     duplicate: await duplicateLinks(db, principal, account),
     imported,
     channels,
-    holds: hostHolds(account, channels),
+    holds: hostHolds(account, channels, activitiesSnap.docs.some((doc) =>
+      doc.data().type === "outreach_sent_manual")),
     organizerSummary: {
       name: safeString(organizer.name, 160) ?? account.name,
       city: safeString(organizer.cityName, 160),

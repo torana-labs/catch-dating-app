@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {createHash} from "node:crypto";
 import {
+  adminGetHostAnalyticsHandler,
   buildHostAnalyticsFromRecords,
   followersCard,
   getHostAnalyticsHandler,
@@ -601,6 +602,22 @@ test("getHostAnalytics verifies fresh manager " +
   );
 });
 
+test("Admin counts days in the organizer's zone, or India's, unless told",
+  async () => {
+    const fixture = hostCallableFixture();
+    const zone = async (data: Record<string, unknown>) =>
+      (await adminGetHostAnalyticsHandler({...fixture.request("staff", data),
+        auth: {uid: "staff", token: {adminOwner: true}},
+      } as unknown as Parameters<typeof adminGetHostAnalyticsHandler>[0],
+      fixture.deps)).timezone;
+    assert.equal(await zone({organizerId: "org"}), "Asia/Kolkata");
+    Object.assign(fixture.organizer, {locationMarketId: "np-p3-kathmandu"});
+    assert.equal(await zone({organizerId: "org"}), "Asia/Kathmandu");
+    assert.equal(await zone({eventId: "e"}), "Asia/Kathmandu");
+    assert.equal(await zone({}), "Asia/Kolkata");
+    assert.equal(await zone({organizerId: "org", timezone: "UTC"}), "UTC");
+  });
+
 test("getHostAnalytics denies cross-tenant, " +
   "unknown and contradictory event scopes", async () => {
   const fixture = hostCallableFixture();
@@ -648,6 +665,8 @@ function hostCallableFixture(moveEvent = false) {
         limit() {
           return query;
         },
+        // The Admin audit log.
+        async add() {},
         async get() {
           if (name !== "events") facts++;
           return {docs: []};

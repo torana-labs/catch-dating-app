@@ -1,5 +1,7 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
+import {HttpsError} from "firebase-functions/v2/https";
+import {salesErrorDetails} from "../errors";
 import type {SalesAccount, SalesPrincipal} from "../types";
 import {qualificationPolicyHash} from "../qualificationPolicy";
 import {evaluateScore, hash, parsePolicy, type Assessment,
@@ -232,6 +234,26 @@ test("score pages use score then ID ties and reject a changed generation", async
   db.onFitQuery = () => db.rows.set("salesFitQueueMeta/current", seededRecord("salesFitQueueMeta/current", {generation: 5}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "ranked", limit: 1}), /Fit queue changed/);
+});
+
+test("without a fit policy, listing and scoring say who sets one up", async () => {
+  const db = new FakeDb();
+  db.rows.set("organizerSalesAccounts/org-a", account as unknown as Row);
+  const missing = (error: unknown) => {
+    const details = salesErrorDetails(error as HttpsError);
+    assert.equal(details?.code, "fit_policy_missing");
+    assert.match(details!.remedy, /Owner .*Private fit policy/u);
+    return true;
+  };
+  await assert.rejects(listFitQueue(deps(db), employee, {view: "ranked"}), missing);
+  await assert.rejects(refreshFitQueue(deps(db), employee,
+    {organizerId: "org-a", requestId: "refresh-0001"}), missing);
+  // Once, not as a review that every host needs.
+  await assert.rejects(refreshFitQueueBatch(deps(db), employee,
+    {requestId: "batch-0001"}), missing);
+  seedPolicy(db, "paused");
+  await assert.rejects(listFitQueue(deps(db), employee, {view: "ranked"}),
+    (error) => salesErrorDetails(error as HttpsError)?.code === "fit_policy_paused");
 });
 
 test("listing omits expired rows and fails closed on policy pause and revoked role", async () => {
