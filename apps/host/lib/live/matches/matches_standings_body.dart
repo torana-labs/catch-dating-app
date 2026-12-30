@@ -3,6 +3,7 @@ import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
+import 'package:catch_live/parts/event_contest_standings.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -47,54 +48,12 @@ class HostMatchesStandingsBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          if (board.finalPlaces case final places when places.isNotEmpty)
-            CatchSection(
-              title: l10n.eventMatchesFinalPlaces,
-              children: [
-                for (final place in places)
-                  CatchIndexRow(
-                    title: board.entry(place.entryId)?.name ?? '',
-                    titleMaxLines: 3,
-                    rank: place.place,
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                    end: switch (_turnMark(board, place.entryId)) {
-                      final mark? => CatchRowEnd.value(contestScore([mark])),
-                      null => const CatchRowEnd.none(),
-                    },
-                  ),
-              ],
-            )
+          if (board.placings.isNotEmpty)
+            EventContestPlacesSection(board: board)
           else if (board.isJudged)
             _HostMatchesMarksSection(state: state, board: board),
-          for (final (index, pool) in board.pools.indexed)
-            CatchSection(
-              title: l10n.contestPool(index),
-              note:
-                  board.progression.kind ==
-                      EventProgressionKind.poolsThenKnockout
-                  ? l10n.eventMatchesAdvance(
-                      count: board.progression.advancePerPool,
-                    )
-                  : null,
-              children: [
-                for (final row in pool)
-                  CatchIndexRow(
-                    title: board.entry(row.entryId)?.name ?? '',
-                    titleMaxLines: 3,
-                    body: l10n.eventMatchesRecord(
-                      played: row.played,
-                      won: row.won,
-                    ),
-                    rank: row.place,
-                    density: CatchIndexRowSize.compact,
-                    onTap: null,
-                    end: CatchRowEnd.value(
-                      l10n.eventMatchesPoints(points: row.points),
-                    ),
-                  ),
-              ],
-            ),
+          for (final (index, _) in board.pools.indexed)
+            EventContestPoolSection(board: board, index: index),
           for (final (index, round) in rounds.indexed)
             CatchSection(
               title: l10n.contestRound(rounds.length - 1 - index),
@@ -112,16 +71,6 @@ class HostMatchesStandingsBody extends StatelessWidget {
       ),
     );
   }
-
-  num? _turnMark(EventContestBoard board, String entryId) => board.contests
-      .where(
-        (contest) =>
-            contest.stage == EventContestStage.turn &&
-            contest.sideEntryIds.contains(entryId),
-      )
-      .firstOrNull
-      ?.scores
-      ?.firstOrNull;
 }
 
 /// The marks so far, the highest first. Only the host's team sees them before

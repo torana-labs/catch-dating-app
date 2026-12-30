@@ -578,6 +578,7 @@ final _createHandlers = CreateHandlers(
   onPickDate: () {},
   onStart: () {},
   onEnd: () {},
+  onEndDate: () {},
   onPlace: () {},
   onDirections: _ignore,
   onSellElsewhere: _ignore,

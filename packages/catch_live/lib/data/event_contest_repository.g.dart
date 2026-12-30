@@ -136,6 +136,86 @@ final class WatchEventContestBoardFamily extends $Family
   String toString() => r'watchEventContestBoardProvider';
 }
 
+@ProviderFor(watchShownEventContestBoard)
+final watchShownEventContestBoardProvider =
+    WatchShownEventContestBoardFamily._();
+
+final class WatchShownEventContestBoardProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EventContestBoard?>,
+          EventContestBoard?,
+          Stream<EventContestBoard?>
+        >
+    with
+        $FutureModifier<EventContestBoard?>,
+        $StreamProvider<EventContestBoard?> {
+  WatchShownEventContestBoardProvider._({
+    required WatchShownEventContestBoardFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchShownEventContestBoardProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchShownEventContestBoardHash();
+
+  @override
+  String toString() {
+    return r'watchShownEventContestBoardProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<EventContestBoard?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<EventContestBoard?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchShownEventContestBoard(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchShownEventContestBoardProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchShownEventContestBoardHash() =>
+    r'3b4656e8ea94527d6db02361f06c2f2b5cf664f3';
+
+final class WatchShownEventContestBoardFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<EventContestBoard?>, String> {
+  WatchShownEventContestBoardFamily._()
+    : super(
+        retry: null,
+        name: r'watchShownEventContestBoardProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchShownEventContestBoardProvider call(String eventId) =>
+      WatchShownEventContestBoardProvider._(argument: eventId, from: this);
+
+  @override
+  String toString() => r'watchShownEventContestBoardProvider';
+}
+
 @ProviderFor(watchEventContestMarks)
 final watchEventContestMarksProvider = WatchEventContestMarksFamily._();
 

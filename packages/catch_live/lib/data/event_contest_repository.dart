@@ -2,6 +2,7 @@ import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
@@ -78,6 +79,26 @@ class EventContestRepository {
           resource: _boards,
         ),
       );
+
+  /// The board as a guest sees it: null until the host shows it. A refused
+  /// listener stops for good, and showing the board is what lets guests in,
+  /// so this asks again until it is let in.
+  Stream<EventContestBoard?> watchShownBoard(String eventId) async* {
+    while (true) {
+      try {
+        await for (final board in watchBoard(eventId)) {
+          yield board != null && board.shown ? board : null;
+        }
+        return;
+      } on Object catch (error) {
+        if (!isPermissionDenied(error)) rethrow;
+        yield null;
+      }
+      await Future<void>.delayed(_askAgainAfter);
+    }
+  }
+
+  static const _askAgainAfter = Duration(seconds: 20);
 
   /// Every judge's marks; only the event's hosts can read them all.
   Stream<List<EventContestMark>> watchMarks(String eventId) =>
@@ -239,6 +260,12 @@ EventContestRepository eventContestRepository(Ref ref) =>
 @riverpod
 Stream<EventContestBoard?> watchEventContestBoard(Ref ref, String eventId) =>
     ref.watch(eventContestRepositoryProvider).watchBoard(eventId);
+
+@riverpod
+Stream<EventContestBoard?> watchShownEventContestBoard(
+  Ref ref,
+  String eventId,
+) => ref.watch(eventContestRepositoryProvider).watchShownBoard(eventId);
 
 @riverpod
 Stream<List<EventContestMark>> watchEventContestMarks(

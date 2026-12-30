@@ -7,7 +7,6 @@ import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/matches/matches_controller.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/domain/event_success_plan.dart';

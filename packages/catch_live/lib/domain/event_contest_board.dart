@@ -346,6 +346,17 @@ class EventContestBoard {
   List<EventContestPlacing> get finalPlaces =>
       [...placings]..sort((a, b) => a.place.compareTo(b.place));
 
+  /// What the judges gave one entry's turn, once the results are out.
+  num? markOf(String entryId) => contests
+      .where(
+        (contest) =>
+            contest.stage == EventContestStage.turn &&
+            contest.sideEntryIds.contains(entryId),
+      )
+      .firstOrNull
+      ?.scores
+      ?.firstOrNull;
+
   /// How many turns come before this one, the one on stage included.
   int turnsBefore(EventContest contest) => contests
       .where(

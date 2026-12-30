@@ -3,10 +3,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
+import 'package:catch_live/parts/event_contest_score_fields.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the host decided in a sheet about one match or turn.
@@ -81,17 +81,11 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
       widget.send?.scores ??
       widget.contest.scores?.map((score) => score.toInt()).toList() ??
       widget.contest.reports.firstOrNull?.scores;
-  late final _fields = [
-    for (final index in [0, 1])
-      TextEditingController(text: _entered?[index].toString() ?? ''),
-  ];
-  String? _problem;
+  late final _entry = EventContestScoreEntry(_entered);
 
   @override
   void dispose() {
-    for (final field in _fields) {
-      field.dispose();
-    }
+    _entry.dispose();
     super.dispose();
   }
 
@@ -134,30 +128,10 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
                   ),
               ],
             ),
-          CatchFieldLanes.divided(
-            children: [
-              for (final (index, side) in contest.sides.indexed)
-                CatchField.input(
-                  key: ValueKey<String>('host-matches-score-$index'),
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.contestSide(board, side),
-                  titleMaxLines: 3,
-                  contractExemption:
-                      'One of the two scores; the callable checks the pair.',
-                  controller: _fields[index],
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(3),
-                  ],
-                  textInputAction: index == 0
-                      ? TextInputAction.next
-                      : TextInputAction.done,
-                  errorText: index == contest.sides.length - 1
-                      ? _problem
-                      : null,
-                ),
-            ],
+          EventContestScoreFields(
+            board: board,
+            contest: contest,
+            entry: _entry,
           ),
           _HostMatchesAbsentSection(board: board, contest: contest),
           if (send != null && send.refused)
@@ -181,22 +155,8 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
   }
 
   void _confirm() {
-    final l10n = context.l10n;
-    final scores = [
-      for (final field in _fields) ?int.tryParse(field.text.trim()),
-    ];
-    if (scores.length < 2) {
-      setState(() => _problem = l10n.eventMatchesBothScores);
-      return;
-    }
-    // Only a pool match can end level.
-    if (scores.first == scores.last &&
-        (widget.contest.stage != EventContestStage.pool ||
-            !widget.board.decides(scores))) {
-      setState(() => _problem = l10n.eventMatchesNeedsWinner);
-      return;
-    }
-    _pop(HostMatchesScored(scores));
+    final scores = _entry.read(context.l10n, widget.board, widget.contest);
+    if (scores != null) _pop(HostMatchesScored(scores));
   }
 
   void _pop(HostMatchesDecision decision) =>
