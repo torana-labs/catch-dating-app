@@ -14,7 +14,7 @@ const event = {eventId: "event-one", organizerId: "harbor", revision: 3} as Revi
 const target = {organizerId: "harbor", eventId: "event-one"};
 const reviewed = (previewHash: string, missing: string[] = []) =>
   ({previewHash, result: {plan: tournamentPlan, problems: [], missing, booking: "form"}});
-const problem = {code: "matches_run_over", message: "The matches need more time.", fixes: [{courts: 5}]};
+const problem = {reason: "matches_run_over", message: "The matches need more time.", fixes: [{label: "Use 5 courts.", input: {courts: 5}}]};
 
 async function open() {
   const wrapper = ({children}: {children: ReactNode}) =>

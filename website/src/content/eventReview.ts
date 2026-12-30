@@ -196,7 +196,6 @@ export const eventReviewCopy = {
   },
   problems: {
     title: "This plan needs a change",
-    fixes: "Pick a fix, or edit the plan.",
   },
   planFailed: "The rest of the plan could not load.",
   planLoading: "Loading the plan…",

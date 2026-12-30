@@ -915,10 +915,7 @@
       "title": "An assistant plans a whole event, and one approval makes it public",
       "for": "hosts",
       "state": "on",
-      "gates": [
-        "callable:planEvent",
-        "callable:approveEventPlan"
-      ]
+      "code": "website/src/features/eventReview"
     },
     {
       "id": "event-matches",
