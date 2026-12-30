@@ -19,6 +19,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_platform/push/fcm_service.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_fakes.dart';
@@ -186,6 +187,7 @@ void sweepAppScreens({
       /// The whole app, new, at this address.
       ({ProviderContainer container, Future<void> Function() pump}) fresh() {
         final journal = MemoryCommandJournalStorage();
+        final onDevice = MemoryCommandJournalStorage();
         final container = createCatchAppContainer(
           overrides: [
             initialAppLocationProvider.overrideWithValue(target),
@@ -230,6 +232,7 @@ void sweepAppScreens({
             commandJournalStorageProvider.overrideWithValue(
               () async => journal,
             ),
+            onDeviceStorageProvider.overrideWithValue(() async => onDevice),
           ],
         );
         return (

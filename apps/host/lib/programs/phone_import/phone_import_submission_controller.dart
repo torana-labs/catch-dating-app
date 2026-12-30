@@ -159,9 +159,10 @@ class PhoneImportSubmissionController extends ChangeNotifier {
   Future<int> _send(PhoneImportBatch batch) async {
     try {
       // Saved before it is sent, so an answer that never comes can be checked
-      // after a restart. Nothing is sent when it cannot be saved.
+      // after a restart.
       await retryStore.save(batch);
     } catch (error) {
+      // Not saved, so not sent: the page says why and the pile stays.
       _fail(error, PhoneImportSubmissionPhase.review);
       return 0;
     }
