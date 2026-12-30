@@ -910,6 +910,21 @@
       "gates": [
         "callable:sortTypedAnswers"
       ]
+    },
+    {
+      "id": "event-matches",
+      "title": "Run a tournament or judged stage turns: draw, scores, no-shows and marks",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The backend works, but no screen uses it yet.",
+      "next": "Build the host board, guest page, judge scoring and big screen.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [
+        "callable:manageEventContests",
+        "callable:reportEventContestResult",
+        "callable:saveEventContestMark"
+      ]
     }
   ]
 }
