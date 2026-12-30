@@ -12,6 +12,9 @@
 //
 // It looks at the Flutter on PATH, FLUTTER_ROOT, CATCH_FLUTTER_ROOT, a folder
 // named flutter-<version> beside the Flutter on PATH, and FVM's folder.
+//
+// A command typed directly goes through tool/env/bin/flutter_launcher.sh instead,
+// once check_setup.mjs --launchers has installed it. It has the same rules.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -27,13 +30,27 @@ export function readPins(root = repoRoot) {
   return Object.fromEntries([...text.matchAll(/^([A-Z_]+)=(.+)$/gmu)].map(([, name, value]) => [name, value.trim()]));
 }
 
+/** The number of the Catch launcher this file is, or null when it is anything else. */
+export function launcherNumber(file) {
+  try {
+    const descriptor = fs.openSync(file, "r");
+    const start = Buffer.alloc(200);
+    const length = fs.readSync(descriptor, start, 0, start.length, 0);
+    fs.closeSync(descriptor);
+    const found = start.toString("latin1", 0, length).match(/^#![^\n]*\n# Catch Flutter launcher (\d+)\n/u);
+    return found ? Number(found[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The first executable of this name on PATH, through any links, or null. */
-export function onPath(name, env = process.env) {
+export function onPath(name, env = process.env, {skip = () => false} = {}) {
   for (const folder of (env.PATH ?? "").split(path.delimiter).filter(Boolean)) {
     const file = path.join(folder, name);
     try {
       fs.accessSync(file, fs.constants.X_OK);
-      if (fs.statSync(file).isFile()) return fs.realpathSync(file);
+      if (fs.statSync(file).isFile() && !skip(file)) return fs.realpathSync(file);
     } catch {
       // Not in this folder.
     }
@@ -64,7 +81,9 @@ export function flutterVersion(root) {
 
 /** The pinned Flutter's folder, and what is on PATH instead when it differs. */
 export function findFlutter({version, env = process.env, home = os.homedir()}) {
-  const active = onPath("flutter", env);
+  const isLauncher = (file) => launcherNumber(file) !== null;
+  const active = onPath("flutter", env, {skip: isLauncher});
+  const launcher = onPath("flutter", env, {skip: (file) => !isLauncher(file)});
   const activeRoot = active ? path.dirname(path.dirname(active)) : null;
   const activeVersion = activeRoot ? flutterVersion(activeRoot) : null;
   const candidates = [
@@ -72,6 +91,7 @@ export function findFlutter({version, env = process.env, home = os.homedir()}) {
     env.CATCH_FLUTTER_ROOT,
     env.FLUTTER_ROOT,
     activeRoot && path.join(path.dirname(activeRoot), `flutter-${version}`),
+    launcher && path.join(path.dirname(launcher), "../..", `flutter-${version}`),
     path.join(home, "fvm/versions", version),
     path.join(home, ".fvm/versions", version),
   ].filter(Boolean);

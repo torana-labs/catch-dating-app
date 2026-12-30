@@ -1252,7 +1252,20 @@ bash tool/git/bootstrap_worktree.sh --target flutter
 
 Project commands (`tool/run.mjs`, the commit hook, bootstrap and the local PR
 gates) find the Flutter and Java that `tool/ci/toolchain.env` pins, even when
-another version is the machine's default. For your own shell or one command:
+another version is the machine's default. A command you type goes through two
+small launchers, installed once per machine:
+
+```sh
+node tool/env/check_setup.mjs --launchers
+```
+
+After that a bare `flutter` or `dart` opens the version the nearest
+`tool/ci/toolchain.env` pins, in every checkout and worktree, and the machine's
+default anywhere else. If the pinned version isn't installed the command stops
+and says so. The launchers live in `flutter-launcher` beside the SDKs, linked
+from `~/.local/bin`, which has to come before any other Flutter on PATH; the
+command says when it doesn't, and `check_setup.mjs` says what a bare command
+would open. On a machine without them, for your own shell or one command:
 
 ```sh
 eval "$(node tool/env/pinned_toolchain.mjs --shell)"

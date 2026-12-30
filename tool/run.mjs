@@ -34,6 +34,8 @@ import {
   validateRemoteOpsEntrypoints,
 } from "./lib/tool_manifest_rules.mjs";
 
+// A flag nobody reads would otherwise start every check there is.
+const checkFlags = ["--category", "--manifest-only", "--marketing-checks-in-react", "--defer-visual-report"];
 const componentGraphPath = "tool/harness/component_graph.json";
 const remoteOpsManifestPath = "tool/remote_ops_manifest.json";
 let capturedRepositorySnapshot = null;
@@ -49,7 +51,8 @@ if (fs.existsSync(pinnedToolchain)) {
 const command = process.argv[2] ?? "help";
 const argv = process.argv.slice(3);
 
-if (command === "help" || command === "--help" || command === "-h") {
+if (command === "help" || command === "--help" || command === "-h" ||
+    (!["run", "exec"].includes(command) && argv.some((arg) => arg === "--help" || arg === "-h"))) {
   printHelp();
 } else if (command === "list") {
   listTools(argv);
@@ -676,6 +679,11 @@ function parseListArgs(args) {
 }
 
 function parseCheckArgs(args) {
+  const unknown = args.find((arg) => arg.startsWith("-") && !checkFlags.includes(arg));
+  if (unknown) {
+    console.error(`Unknown check option: ${unknown}. Options: ${checkFlags.join(", ")}.`);
+    process.exit(64);
+  }
   const categories = [...new Set(args.flatMap((arg, index) => arg === "--category" ?
     [valueAfter(args.slice(index), "--category")] : []))];
   const manifestOnly = args.includes("--manifest-only");

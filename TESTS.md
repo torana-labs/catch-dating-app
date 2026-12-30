@@ -5,6 +5,9 @@ current list; this document owns only the durable commands and testing policy.
 
 ## Standard suites
 
+A bare `flutter` or `dart` opens the pinned version once
+`node tool/env/check_setup.mjs --launchers` has run on this machine.
+
 ```sh
 flutter test
 node tool/test/run_flutter_tests.mjs packages/platform/test packages/catch_events/test
