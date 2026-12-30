@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/manage_event_screen_link_response.schema.json",
+  "title": "ManageEventScreenLinkCallableResponse",
+  "description": "The secret that ends the big screen's link, or null while the link is off.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "token"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "token": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    }
+  }
+}

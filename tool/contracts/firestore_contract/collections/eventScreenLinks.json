@@ -1,0 +1,20 @@
+{
+  "id": "eventScreenLinks",
+  "path": "eventScreenLinks/{eventId}",
+  "rulesMatch": "/eventScreenLinks/{eventId}",
+  "typescriptInterface": "EventScreenLinkDocument",
+  "rulesTestFile": "functions/test/rules/event_success.rules.test.cjs",
+  "owner": "event screen callables",
+  "writerContext": "live",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Guests can read eventContests and the event's staff can read events, and Firestore rules cannot hide one field, so the secret in the big screen's link can't live on either.",
+    "readers": [
+      "functions/src/domain/live/eventScreens.ts"
+    ]
+  },
+  "exportedFunctions": [
+    "manageEventScreenLink"
+  ]
+}

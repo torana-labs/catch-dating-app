@@ -927,6 +927,7 @@ collections by owner decision (12 Nov 2026).
 | `eventEntries/{entryId}` | `manageEventEntry`, and `manageEventContests` when the draw is made | Whoever may see the guest list may read names. Every direct client write is denied. |
 | `eventContests/{eventId}` | `manageEventContests`, `reportEventContestResult` | Hosts and judges may get it; participants may get it once shown. Lists and every direct client write are denied. |
 | `eventContestMarks/{markId}` | `saveEventContestMark` | The judge who gave the mark and the event's hosts. Every direct client write is denied. |
+| `eventScreenLinks/{eventId}` | `manageEventScreenLink` | Server-only. Every direct client read and write is denied; `getEventScreen` checks the secret in the link. |
 | `eventSuccessUnitOutcomes/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Event Host get only. Lists, attendee reads, and every direct client write are denied. |
 | `eventSuccessStandings/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Authorized Host, active participant, or ready external runtime identity may get the event projection. Lists and every direct client write are denied. |
 | `eventInviteLinkSecrets`, `eventInviteTouches`, `eventShareIntents`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch and intent evidence use TTL; raw tokens and immutable attribution facts are never directly exposed. |

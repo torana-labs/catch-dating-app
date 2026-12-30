@@ -134,3 +134,5 @@ export {manageEventEntry} from "../../domain/live/eventEntries";
 export {manageEventContests, reportEventContestResult} from
   "../../domain/live/eventContests";
 export {saveEventContestMark} from "../../domain/live/eventContestMarks";
+export {getEventScreen, manageEventScreenLink} from
+  "../../domain/live/eventScreens";

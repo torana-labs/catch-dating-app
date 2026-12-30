@@ -208,6 +208,12 @@ module.exports = {
     for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
     const contestId = "knockout-0-0";
     for (const action of ["draw", "show"]) await step("manageEventContests", "owner", {eventId, action});
+    const {playing} = await step("manageEventEntry", "guest", {eventId, action: "view"});
+    if (playing.length !== 1) throw new Error("The guest should see who they play as.");
+    const {token} = await step("manageEventScreenLink", "owner", {eventId, action: "turnOn"});
+    const {board} = await step("getEventScreen", "nobody", {eventId, token});
+    if (board.contests.length !== 1) throw new Error("The big screen should show the match.");
+    await step("manageEventScreenLink", "owner", {eventId, action: "turnOff"});
     const sideEntryIds = (await db.doc(`eventContests/${eventId}`).get()).data().contests[0].sides.map(({entryId}) => entryId);
     await step("manageEventContests", "owner", {eventId, action: "call", contestId, sideEntryIds});
     for (const person of ["guest", "stranger"]) await step("reportEventContestResult", person, {eventId, contestId, sideEntryIds, scores: [11, 7]});
