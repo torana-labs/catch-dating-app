@@ -9,6 +9,7 @@ import 'package:catch_events/data/read_models/host_event_setup_default_view_read
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_draft_keeping.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
+import 'package:catch_host_app/create/create_event_basics.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_form_fields.dart';
@@ -26,8 +27,6 @@ import 'package:catch_host_app/create/private_event_preferences_controller.dart'
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
-import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
-import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +38,6 @@ part 'create_controller.g.dart';
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 @riverpod
 class CreateController extends _$CreateController
     with
@@ -427,47 +425,10 @@ class CreateController extends _$CreateController
     keepSoon();
   }
 
-  Future<PrivateEventBasics> _basics() async {
-    final draft = state.draft;
-    var cityId = args.organizer.locationCityId;
-    var marketId = args.organizer.locationMarketId;
-    String? timezone;
-    try {
-      final defaults = await firstCompleteDefaultsView(
-        ref
-            .read(hostEventSetupDefaultViewReadsProvider)
-            .watch(args.organizer.id),
-      );
-      if (defaults.cityId != null && defaults.marketId != null) {
-        cityId = defaults.cityId!;
-        marketId = defaults.marketId!;
-      }
-      timezone = defaults.timezone;
-    } on Object catch (error, stackTrace) {
-      // Without the defaults view the organizer's own city stands in.
-      app_ops.logAppError(
-        error,
-        stackTrace: stackTrace,
-        context: const app_ops.AppErrorContext(
-          operation: app_ops.AppOperation.ui,
-          action: 'read organizer defaults for a new event',
-          resource: 'organizer_event_defaults',
-        ),
-        logError: ref.read(errorLoggerProvider),
-      );
-    }
-    return createBasicsFor(
-      draft,
-      cityId: cityId,
-      marketId: marketId,
-      timezone: timezone ?? args.organizer.hostDefaults.timezone,
-    );
-  }
-
   /// The create command the first time; afterwards the basics update when
   /// the name, date or start changed.
   Future<void> _saveBasics() async {
-    final basics = await _basics();
+    final basics = await readCreateBasics(ref, args.organizer, state.draft);
     if (!basics.isValid) throw const FormatException('Invalid event basics');
     final commands = ref.read(createEventDraftControllerProvider.notifier);
     final eventId = state.eventId;
@@ -506,33 +467,13 @@ class CreateController extends _$CreateController
     }
     // A resent first request carries what the form held then; what the host
     // changed since goes out as an update.
-    final savedId = state.eventId;
-    if (savedId == null) return;
-    final event = _serverEvent;
-    if (event == null ||
-        (event.name == basics.name &&
-            event.localDate == basics.localDate &&
-            event.localStartTime == basics.localStartTime)) {
-      return;
-    }
-    final request = PrivateEventBasicsUpdateRequest(
-      organizerId: args.organizer.id,
-      eventId: savedId,
-      requestId: newPrivateEventRequestId(),
-      expectedSetupRevision: event.setupRevision,
-      basics: PrivateEventBasics(
-        name: basics.name,
-        city: EventSetupValue.set(event.city),
-        localDate: basics.localDate,
-        localStartTime: basics.localStartTime,
-        timezone: EventSetupValue.set(event.timezone),
-      ),
-    );
+    final request = createBasicsUpdate(_serverEvent, basics);
+    if (request == null) return;
     // A lost response needs no journal: the next try compares the form with
     // the event as the server holds it.
     final receipt = await commands.updatePrivateEventBasics(request);
     await savedEvent.untilDetails(
-      savedId,
+      request.eventId,
       (s) => (s.event?.setupRevision ?? 0) >= receipt.setupRevision,
     );
   }
@@ -582,36 +523,21 @@ class CreateController extends _$CreateController
     final eventId = state.eventId;
     if (eventId == null) return;
     var current = await savedEvent.editablePreferences(eventId);
-    final intents = current.intents;
-    final resolved = current.resolvedValues;
-    final asksFirst = createAsksFirst(draft, approveEach: state.approveEach);
-    final booking = asksFirst ? 'askFirst' : 'anyone';
-    final preset = createPreferencePreset(draft);
-    final bookingSaved =
-        resolved['bookingMode'] == booking ||
-        (!asksFirst && resolved['bookingMode'] == null);
-    final waitlistSaved =
-        resolved['waitlistEnabled'] == state.waitlist ||
-        (state.waitlist && resolved['waitlistEnabled'] == null);
-    if (intents.admissionPreset.value == preset &&
-        bookingSaved &&
-        waitlistSaved) {
-      return;
-    }
+    final intents = createTicketIntentsToSave(
+      current.intents,
+      resolved: current.resolvedValues,
+      draft: draft,
+      waitlist: state.waitlist,
+      approveEach: state.approveEach,
+    );
+    if (intents == null) return;
     await ref
         .read(
           privateEventPreferencesControllerProvider(
             detailsScope(eventId),
           ).notifier,
         )
-        .save(
-          createTicketIntents(
-            intents,
-            preset: preset,
-            booking: booking,
-            waitlist: state.waitlist,
-          ),
-        );
+        .save(intents);
     current = await savedEvent.untilPreferences(
       eventId,
       (s) => (!s.hasPending && !s.saving) || s.error != null,
@@ -624,7 +550,7 @@ class CreateController extends _$CreateController
   /// retry replays the series instead of making a second one.
   Future<void> _createSeries() async {
     if (!state.repeatWeekly || state.seriesEventIds.isNotEmpty) return;
-    final basics = await _basics();
+    final basics = await readCreateBasics(ref, args.organizer, state.draft);
     final first = DateTime.parse('${basics.localDate}T00:00:00Z');
     final next = first.add(const Duration(days: 7));
     final receipt =

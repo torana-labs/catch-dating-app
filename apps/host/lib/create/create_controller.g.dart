@@ -12,7 +12,6 @@ part of 'create_controller.dart';
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 
 @ProviderFor(CreateController)
 final createControllerProvider = CreateControllerFamily._();
@@ -21,14 +20,12 @@ final createControllerProvider = CreateControllerFamily._();
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 final class CreateControllerProvider
     extends $NotifierProvider<CreateController, CreateFlowState> {
   /// The create flow: the draft as the form, the create command once the
   /// basics and the date are in, and the details, preferences and publication
   /// commands after it. The event's setup view reaches it through the three
   /// setup controllers, which follow their listeners; nothing here polls.
-  // provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
   CreateControllerProvider._({
     required CreateControllerFamily super.from,
     required CreateFlowArgs super.argument,
@@ -73,13 +70,12 @@ final class CreateControllerProvider
   }
 }
 
-String _$createControllerHash() => r'19165d88ab9e165dca31eb0a268ce801b953efa6';
+String _$createControllerHash() => r'624bc451216612c5edf9acec9302327f155e7677';
 
 /// The create flow: the draft as the form, the create command once the
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 
 final class CreateControllerFamily extends $Family
     with
@@ -103,7 +99,6 @@ final class CreateControllerFamily extends $Family
   /// basics and the date are in, and the details, preferences and publication
   /// commands after it. The event's setup view reaches it through the three
   /// setup controllers, which follow their listeners; nothing here polls.
-  // provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 
   CreateControllerProvider call(CreateFlowArgs args) =>
       CreateControllerProvider._(argument: args, from: this);
@@ -116,7 +111,6 @@ final class CreateControllerFamily extends $Family
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 
 abstract class _$CreateController extends $Notifier<CreateFlowState> {
   late final _$args = ref.$arg as CreateFlowArgs;
