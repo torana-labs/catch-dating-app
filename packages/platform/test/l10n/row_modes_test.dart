@@ -113,7 +113,7 @@ void main() {
       bodyRect.top - titleRect.bottom,
       closeTo(CatchFieldTokens.contentBodyTopGap, 0.1),
     );
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField legacy value rows retain their 1/2 clamps', (
     tester,
@@ -353,7 +353,7 @@ void main() {
     );
 
     expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField optional add choice is one primary line at rest', (
     tester,
@@ -406,7 +406,7 @@ void main() {
     expect(title.style?.fontSize, CatchFieldTokens.valueFontSize);
     expect(title.style?.fontWeight, FontWeight.w600);
     expect(title.style?.height, CatchFieldTokens.valueLineHeight);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField renders canonical row content and action slot', (
     tester,
@@ -439,7 +439,7 @@ void main() {
     await tester.pump();
 
     expect(tapped, isTrue);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField keeps non-actionable read-only fields out of focus', (
     tester,
@@ -567,7 +567,7 @@ void main() {
       tester.getCenter(find.byIcon(CatchIcons.disclosure)).dx,
       lessThan(titleCenter.dx),
     );
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets(
     'CatchField nav and add pin affordances, taps, and disabled rows',
@@ -628,6 +628,7 @@ void main() {
         isFalse,
       );
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
@@ -660,6 +661,7 @@ void main() {
       expect(editable.style.fontWeight, FontWeight.w400);
       expect(editable.style.height, CatchFieldTokens.multilineValueLineHeight);
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 }
 

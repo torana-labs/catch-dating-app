@@ -228,7 +228,8 @@ int _promptAnswerSavingCount(int index) => find
     .evaluate()
     .length;
 
-/// The photos follow a plain title on the page's margin, with no line between.
+/// The photos sit on the page's margin with no box or line, under a title in
+/// line with the text of the boxes below.
 void _expectPhotosUnderPlainTitle(
   WidgetTester tester,
   Finder section, {
@@ -240,8 +241,8 @@ void _expectPhotosUnderPlainTitle(
   final grid = tester.getRect(
     find.descendant(of: section, matching: find.byType(GridView)),
   );
-  expect(title.left, left);
-  expect(grid.left, title.left);
+  expect(title.left, left + CatchSpacing.s4);
+  expect(grid.left, left);
   expect(grid.top, greaterThan(title.bottom));
   expect(grid.top - title.bottom, lessThanOrEqualTo(CatchSpacing.s5));
   expect(

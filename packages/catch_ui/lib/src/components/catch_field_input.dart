@@ -162,11 +162,13 @@ class CatchFieldInput extends StatelessWidget {
             CatchTextStyles.fieldRowValue(
               context,
               color: _enabled ? t.ink : t.ink3,
-            ).copyWith(
-              height: _outlined
+            ).apply(
+              // The box's line is a fixed height whatever the text's size.
+              heightFactor: _outlined
                   ? CatchFieldTokens.boxMultilineLineExtent /
-                        CatchFieldTokens.valueFontSize
-                  : CatchFieldTokens.multilineValueLineHeight,
+                        CatchFieldTokens.valueLineExtent
+                  : CatchFieldTokens.multilineValueLineHeight /
+                        CatchFieldTokens.valueLineHeight,
             );
         final inputStyle = valueEmphasis
             ? multiline

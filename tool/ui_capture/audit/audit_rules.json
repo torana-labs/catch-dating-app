@@ -53,10 +53,8 @@
   },
   "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
-  "listInTile": {"comment": "The guest app keeps its lists on the page. Host is the other way round: looseRow.", "apps": ["consumer"], "row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
   "looseRow": {
-    "comment": "In Host every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
-    "apps": ["host"],
+    "comment": "Every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
     "row": "CatchIndexRow",
     "boxes": ["CatchSectionSurface", "CatchSurface", "CatchSheet", "CatchMenu", "CatchDialog"]
   },
@@ -85,7 +83,6 @@
       {"check": "gap", "points": 2, "maxPageWidth": 500, "min": 0, "max": 80},
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},
-      {"check": "listInTile", "points": 2},
       {"check": "looseRow", "points": 2},
       {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
     ],

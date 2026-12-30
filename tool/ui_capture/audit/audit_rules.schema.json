@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "listInTile", "looseRow", "repeat", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -143,27 +143,12 @@
         "minWords": {"type": "integer", "minimum": 1}
       }
     },
-    "listInTile": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["apps", "row", "tile", "stopAt", "exemptWith", "minRows"],
-      "properties": {
-        "comment": {"type": "string"},
-        "apps": {"$ref": "#/$defs/names"},
-        "row": {"type": "string"},
-        "tile": {"type": "string"},
-        "stopAt": {"$ref": "#/$defs/names"},
-        "exemptWith": {"$ref": "#/$defs/names"},
-        "minRows": {"type": "integer", "minimum": 1}
-      }
-    },
     "looseRow": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["apps", "row", "boxes"],
+      "required": ["row", "boxes"],
       "properties": {
         "comment": {"type": "string"},
-        "apps": {"$ref": "#/$defs/names"},
         "row": {"type": "string"},
         "boxes": {"$ref": "#/$defs/names"}
       }
@@ -234,7 +219,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "listInTile", "looseRow", "repeat"]},
+        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},

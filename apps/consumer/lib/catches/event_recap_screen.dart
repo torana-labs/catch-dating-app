@@ -384,7 +384,8 @@ class EventRecapReadyBody extends StatelessWidget {
     final next = state.next;
     final organizerName = state.organizerName;
     final peopleEmpty = people.empty;
-    final Widget peopleList = people.needsProfile
+    // Null when there are people to pick; their rows follow the note instead.
+    final Widget? peopleList = people.needsProfile
         ? CatchEmptyState(
             key: SwipeKeys.afterEventFinishProfile,
             icon: CatchIcons.person,
@@ -413,34 +414,7 @@ class EventRecapReadyBody extends StatelessWidget {
               onRetry: onRetryPeople,
               mode: CatchErrorStateMode.inline,
             ),
-            EventRecapProfileLookupStatus.ready => CatchSection(
-              children: [
-                for (final row in people.rows)
-                  CatchIndexRow(
-                    key: SwipeKeys.afterEventPerson(row.attendeeId),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.sm,
-                      name: row.name,
-                      imageUrl: row.photoUrl,
-                    ),
-                    title: row.name,
-                    subtitle: row.subtitle,
-                    body: row.body,
-                    onTap: null,
-                    end: CatchRowEnd.action(
-                      label: row.picked
-                          ? l10n.afterEventPicked
-                          : l10n.afterEventPick,
-                      onPressed:
-                          row.picked ||
-                              !people.canPick ||
-                              pendingPicks.contains(row.attendeeId)
-                          ? null
-                          : () => onPick(row.attendeeId),
-                    ),
-                  ),
-              ],
-            ),
+            EventRecapProfileLookupStatus.ready => null,
           };
     return CatchPageBody.screen(
       children: [
@@ -506,23 +480,43 @@ class EventRecapReadyBody extends StatelessWidget {
             onPressed: onFilters,
           ),
           children: [
-            CatchStack(
-              gap: CatchStackGap.g4,
-              children: [
-                CatchText(
-                  l10n.afterEventStayInTouchBody,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchText(
-                  [?people.countNote, people.windowNote].join(' · '),
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
+            CatchText(
+              l10n.afterEventStayInTouchBody,
+              tone: CatchTextTone.secondary,
             ),
+            CatchText(
+              [?people.countNote, people.windowNote].join(' · '),
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+            ),
+            if (peopleList == null)
+              for (final row in people.rows)
+                CatchIndexRow(
+                  key: SwipeKeys.afterEventPerson(row.attendeeId),
+                  leading: CatchAvatar.system(
+                    size: CatchAvatarSize.sm,
+                    name: row.name,
+                    imageUrl: row.photoUrl,
+                  ),
+                  title: row.name,
+                  subtitle: row.subtitle,
+                  body: row.body,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: row.picked
+                        ? l10n.afterEventPicked
+                        : l10n.afterEventPick,
+                    onPressed:
+                        row.picked ||
+                            !people.canPick ||
+                            pendingPicks.contains(row.attendeeId)
+                        ? null
+                        : () => onPick(row.attendeeId),
+                  ),
+                ),
           ],
         ),
-        peopleList,
+        ?peopleList,
         if (next != null)
           CatchSurface(
             key: SwipeKeys.afterEventNext,
