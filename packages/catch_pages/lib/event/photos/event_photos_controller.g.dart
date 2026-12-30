@@ -72,7 +72,7 @@ final class EventPhotosControllerProvider
 }
 
 String _$eventPhotosControllerHash() =>
-    r'0d29213af8f5ffd3df3e285763e220ca358455f7';
+    r'295c920b838a66745187320cfe1e5cc599000413';
 
 /// One event's photos for whoever may see them, the same for the host team
 /// and for guests: the shared album, picking several photos at once,

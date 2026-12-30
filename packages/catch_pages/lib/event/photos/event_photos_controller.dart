@@ -7,7 +7,6 @@ import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_photos_controller.g.dart';
@@ -25,7 +24,7 @@ class EventPhotosController extends _$EventPhotosController {
   static final reviewMutation = Mutation<void>();
 
   final _cancellationTokens = <String, ImageUploadCancellationToken>{};
-  final _images = <String, XFile>{};
+  final _images = <String, PickedImage>{};
   Future<void> _queue = Future.value();
 
   @override

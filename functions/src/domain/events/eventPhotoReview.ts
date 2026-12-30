@@ -2,8 +2,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {callable} from "../../platform/callables/callable";
-import {organizerManagers, signedInWithin} from
-  "../../platform/callables/policies";
+import {organizerManagers} from "../../platform/callables/policies";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {EventHostPhotoCallableResponse} from
   "../../platform/generated/eventHostPhotoCallableResponse";
@@ -129,13 +128,3 @@ export async function reportEventHostPhotoHandler(
   });
   return {eventId, photoId, hidden: isHeld(photo)};
 }
-
-export const reportEventHostPhotoEndpoint = (fileReport: FileReport) =>
-  callable({
-    name: "reportEventHostPhoto",
-    policy: signedInWithin(
-      "only checked-in guests and the event's managers see its photos"),
-    input: validateReportEventHostPhotoCallablePayload,
-    handler: (request) => reportEventHostPhotoHandler(request,
-      {...defaultEventHostPhotoDeps, fileReport}),
-  });

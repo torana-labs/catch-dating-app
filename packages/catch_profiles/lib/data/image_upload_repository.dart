@@ -14,6 +14,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'image_upload_repository.g.dart';
 
+/// A photo someone picked on their phone, for callers that hold one until it
+/// uploads.
+typedef PickedImage = XFile;
+
 enum ImageUploadPurpose {
   profilePhoto,
   organizerCover,
