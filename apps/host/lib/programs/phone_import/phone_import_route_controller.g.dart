@@ -49,7 +49,7 @@ final class PhoneImportRouteControllerProvider
 }
 
 String _$phoneImportRouteControllerHash() =>
-    r'f0b030e6c49cefd56b05b9589bbd33ab208a711f';
+    r'af1f961825d592252cb3afdbd763b18fbce4a676';
 
 /// Canonical entry composition and fresh access checks. Route widgets own
 /// subscriptions, navigation and Flutter lifetime mechanics, not repositories.
