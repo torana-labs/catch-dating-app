@@ -10,6 +10,7 @@ import {
   supplyIntakeCollections,
   type SupplyIntakeWorkerDeps,
 } from "./worker";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 const SNAPSHOT_PREFIX = "supply-intake/snapshots";
 
@@ -63,8 +64,8 @@ export const recoverSupplyIntakeRequests = onSchedule({
     worker.db.collection(supplyIntakeCollections.requests)
       .where("status", "==", "running").where("leaseUntil", "<", now).limit(5).get(),
   ]);
-  for (const doc of [...queued.docs, ...stale.docs]) {
+  await eachRecord("Supply intake recovery", [...queued.docs, ...stale.docs], async (doc) => {
     const outcome = await processSupplyIntakeRequest(worker, doc.id);
     logger.info("Supply intake recovery attempt.", {requestId: doc.id, outcome});
-  }
+  });
 });

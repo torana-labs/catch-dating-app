@@ -1,8 +1,8 @@
 "use strict";
 
-// Runs the Functions nobody calls: the ones on a timer, the ones that start
-// when a record changes, and the ones a web address opens. Nobody is there to
-// see one of these stop, so a crash means work that quietly never happens.
+// Runs the Functions nobody calls: the ones on a timer and the ones that start
+// when a record changes. Nobody is there to see one of these stop, so a crash
+// means work that quietly never happens.
 //
 //   node functions/test/sweep/jobs.cjs [--only=name,name] [--shard=1/3] [--out=file.json]
 //
@@ -98,11 +98,16 @@ function matcher(pattern) {
   };
 }
 
+/** Whether a run that fails is started again. */
+const again = ({__endpoint: {eventTrigger, scheduleTrigger}}) => Boolean(eventTrigger?.retry) || Number(scheduleTrigger?.retryConfig?.retryCount) > 0;
+
 /** What a run that nobody watched came to. */
 function trouble(answer, seen, {retries}) {
   const list = answer.invalid.map((why) => ({why: `stores a record outside its contract: ${why}`}));
   const {kind, why, where} = answer.outcome;
-  if (kind === "broken" || kind === "refused") list.push({why: kind === "refused" ? `stops: ${why}` : why, where});
+  // Down for a moment is fine for a job that is started again.
+  const waits = retries && / is down/u.test(why ?? "");
+  if ((kind === "broken" && !waits) || kind === "refused") list.push({why: kind === "refused" ? `stops: ${why}` : why, where});
   if (kind === "outside" && answer.error && !retries) list.push({why: `gives up when ${why} is down, and nothing tries again`});
   for (const line of seen.logged.filter(isError).map(spoken)) {
     if (!/does not let calls leave/u.test(line)) list.push({why: `reports an error: ${line}`});
@@ -136,7 +141,7 @@ function openJobs({stage, world, call}) {
   const all = Object.entries(entry).filter(([, value]) => value?.__endpoint);
   const triggers = all.filter(([, {__endpoint}]) => __endpoint.eventTrigger?.eventType.includes("firestore")).map(([name, job]) => {
     const {eventTrigger} = job.__endpoint;
-    return {name, job, kind: eventTrigger.eventType.split(".").at(-1), type: eventTrigger.eventType, retries: Boolean(eventTrigger.retry),
+    return {name, job, kind: eventTrigger.eventType.split(".").at(-1), type: eventTrigger.eventType, retries: again(job),
       paramsOf: matcher(eventTrigger.eventFilterPathPatterns?.document ?? eventTrigger.eventFilters.document)};
   });
   const clocks = all.filter(([, {__endpoint}]) => __endpoint.scheduleTrigger);
@@ -196,7 +201,8 @@ function openJobs({stage, world, call}) {
     const faults = [];
     const touched = new Set();
     for (const [name, job] of clocks) {
-      const {paths, faults: found} = await run(name, job, {scheduleTime: new Date(Date.now() + days * DAY_MS).toISOString(), jobName: name}, `${days} days on`, false, days);
+      const {paths, faults: found} = await run(name, job, {scheduleTime: new Date(Date.now() + days * DAY_MS).toISOString(), jobName: name}, `${days} days on`,
+        again(job), days);
       faults.push(...found);
       for (const at of paths) touched.add(at);
     }
@@ -221,7 +227,7 @@ async function sweepJobs({shard = 1, shards = 1, only = null, optional = "all", 
     const began = Date.now();
     const {scheduleTrigger, eventTrigger} = job.__endpoint;
     const row = {name, kind: scheduleTrigger ? "timer" : "change", runs: 0, wrote: 0, broken: []};
-    const retries = Boolean(eventTrigger?.retry);
+    const retries = again(job);
     const run = async (label, event, {paths = [], twice = true, days = 0} = {}) => {
       seen.logged.length = 0;
       const work = () => ahead(days, () => call.work(() => job.run(event), {leave: true}));
@@ -233,10 +239,10 @@ async function sweepJobs({shard = 1, shards = 1, only = null, optional = "all", 
       // Every trigger may be delivered twice, and a timer may fire twice.
       if (twice && answer.outcome.kind === "ok" && answer.paths.length) {
         seen.logged.length = 0;
-        const again = await work();
-        for (const at of again.paths) touched.add(at);
-        const added = again.made.filter((at) => !answer.paths.includes(at) && !at.startsWith("rateLimits/"));
-        for (const {why, where} of trouble(again, seen, {retries})) row.broken.push({label: `${label}, delivered twice`, why, where});
+        const second = await work();
+        for (const at of second.paths) touched.add(at);
+        const added = second.made.filter((at) => !answer.paths.includes(at) && !at.startsWith("rateLimits/"));
+        for (const {why, where} of trouble(second, seen, {retries})) row.broken.push({label: `${label}, delivered twice`, why, where});
         if (added.length) {
           row.broken.push({label, why: `does its work twice when it runs twice: another ${[...new Set(added.map((at) => at.split("/").at(-2)))].sort().join(", ")}`});
         }
@@ -295,11 +301,18 @@ async function sweepJobs({shard = 1, shards = 1, only = null, optional = "all", 
   return {rows, refused: world.refused, records: world.baseline.size};
 }
 
-/** What is new against what has been reviewed, in plain words. */
-function jobVerdict(rows, reviewed) {
+/**
+ * What went wrong that nobody has judged, and what was judged and no longer
+ * happens, in plain words. Empty means nothing is new.
+ */
+function jobVerdict(faults, reviewed, {all = true} = {}) {
   const {allowed} = require("./verdict.cjs");
-  return rows.flatMap(({name, broken}) => broken.filter(({why}) => !allowed(reviewed, name, why))
-    .map(({label, why, where}) => `${name} (${label}): ${why}${where ? ` (${where})` : ""}`));
+  const known = {faults: reviewed.jobFaults};
+  const news = faults.filter(({name, why}) => !allowed(known, name, why))
+    .map(({name, title, label, why, where}) => `${name} (${title ? `${title}, ` : ""}${label}): ${why}${where ? ` (${where})` : ""}`);
+  const over = !all ? [] : reviewed.jobFaults.filter((entry) => !faults.some(({name, why}) => allowed({faults: [entry]}, name, why)))
+    .map(({why}) => `"${why}" no longer happens: take it out of "jobFaults" in reviewed.json`);
+  return [...new Set([...news, ...over])];
 }
 
 if (require.main === module) {

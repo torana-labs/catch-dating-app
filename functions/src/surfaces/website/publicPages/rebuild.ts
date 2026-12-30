@@ -31,6 +31,7 @@ import {projectPublicOrganizer} from "./publicOrganizer";
 import {isServable, parseCustomDomain} from
   "../../../domain/organizers/customDomains/domainPolicy";
 import {isProgramEvent} from "../../../platform/records/programEvents";
+import {errorFacts} from "../../../platform/callables/hiddenCause";
 
 type Firestore = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.DocumentSnapshot;
@@ -439,7 +440,7 @@ export async function reconcilePublicPageScopes(
         await rebuildOrganizerScope(db, id, {...options, fanOut: false});
     } catch (error) {
       summary.failed.push(id);
-      logger.error("Public page rebuild failed.", {organizerId: id, error});
+      logger.error("Public page rebuild failed.", {organizerId: id, error: errorFacts(error)});
     }
   }
   return summary;

@@ -66,6 +66,7 @@ import {callableWithLimits} from "../../platform/callables/callable";
 import {
   PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
 } from "../../platform/records/programEvents";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -385,7 +386,7 @@ export async function updateOrganizerProgramHandler(
       }
     } catch (error) {
       logger.warn("Program-update replan deferred to sweep",
-        {programId: data.programId, error});
+        {programId: data.programId, error: errorFacts(error)});
     }
   }
   return {

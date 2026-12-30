@@ -39,6 +39,7 @@ import {organizerContactChannelStateId, recordInboundChannelState} from
   "../audience/contactChannelState";
 import type {ProgramWhatsappSteps} from
   "./programWhatsapp";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 export const metaWhatsappWebhookVerifyToken = defineSecret(
   "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN"
@@ -751,7 +752,7 @@ export const organizerWhatsappWebhook = onRequest(
       });
       response.status(200).send("ok");
     } catch (error) {
-      logger.error("Meta WhatsApp webhook rejected", {error});
+      logger.error("Meta WhatsApp webhook rejected", {error: errorFacts(error)});
       response.status(401).send("Invalid webhook.");
     }
   }

@@ -17,6 +17,7 @@ import {
   providerFor,
   type HostMembershipRuntime,
 } from "./runtime";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 export const billingPauseBatchSize = 50;
 
@@ -112,9 +113,8 @@ export async function processHostMembershipBillingPauseOnce(
   const programs = await runtime.db().collection(collections.programs)
     .where("billingPause.state", "in", ["pausing", "resuming"]).limit(10)
     .get();
-  for (const doc of programs.docs) {
-    await advanceHostBillingPause(doc.id, runtime);
-  }
+  await eachRecord("Membership billing pauses", programs.docs, (doc) =>
+    advanceHostBillingPause(doc.id, runtime));
   return programs.size;
 }
 

@@ -51,6 +51,7 @@ import {
 } from "../../platform/delivery/organizerWhatsappProvider";
 import type {ReadProgramGuestPhone} from "./programAudience";
 import {quietUntil} from "../../platform/messaging/quietHours";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 const campaignLeaseMillis = 3 * 60 * 1000;
 const dispatchPageSize = 100;
@@ -244,7 +245,7 @@ export async function dispatchCampaign(params: {
             organizerId: params.organizerId,
             campaignId: params.campaignId,
             recipientId: recipientDoc.id,
-            error,
+            error: errorFacts(error),
           });
         });
       await refreshLease();
@@ -291,7 +292,7 @@ export async function dispatchCampaign(params: {
         organizerId: params.organizerId,
         campaignId: params.campaignId,
         recipientId: recipientDoc.id,
-        error,
+        error: errorFacts(error),
       }));
     await refreshLease();
   }
@@ -453,7 +454,7 @@ export async function dispatchDueOrganizerCampaigns(
     ).catch((error) =>
       logger.error("Drained blocked organizer campaign settle failed", {
         campaignId: doc.id,
-        error,
+        error: errorFacts(error),
       }));
   }
   for (const doc of [
@@ -472,7 +473,7 @@ export async function dispatchDueOrganizerCampaigns(
       logger.error("Scheduled organizer campaign dispatch failed", {
         campaignId: doc.id,
         organizerId: campaign.organizerId,
-        error,
+        error: errorFacts(error),
       }),
     );
   }

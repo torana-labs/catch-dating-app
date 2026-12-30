@@ -11,6 +11,7 @@ import {
 } from "../../events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 export type PairHoldReleaseReason =
   "expired" | "cancelled" | "event_unavailable" |
@@ -126,13 +127,12 @@ export const expireCrossPathsPairHolds = onSchedule(
       .where("expiresAt", "<=", now)
       .limit(400)
       .get();
-    for (const doc of snap.docs) {
-      await releaseCrossPathsPairHold({
+    await eachRecord("Pair holds that ended", snap.docs, (doc) =>
+      releaseCrossPathsPairHold({
         db,
         holdId: doc.id,
         reason: "expired",
         now,
-      });
-    }
+      }));
   }
 );

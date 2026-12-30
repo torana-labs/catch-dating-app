@@ -5,6 +5,7 @@ import type {TravelLegEvent} from "./momentConditions";
 import {ensureEventDefaultMoments} from "./momentDefaults";
 import {ingestTravelLegEvent, runMomentSweep, type MomentRunnerDeps} from
   "./momentRunner";
+import {errorFacts} from "../../../platform/callables/hiddenCause";
 
 /**
  * What the moments engine's scheduled sweep and travel trigger do; the
@@ -30,7 +31,7 @@ export async function runOrganizerMomentSweep(
       logger.info("Moment sweep completed", {...summary});
     }
   } catch (error) {
-    logger.error("Moment sweep failed", {error});
+    logger.error("Moment sweep failed", {error: errorFacts(error)});
     throw error;
   }
 }

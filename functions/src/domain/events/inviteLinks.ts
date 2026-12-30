@@ -69,6 +69,7 @@ import {INVITE_SITE_LINKS_ENABLED, countInviteLinkOpen, inviteAddressToken,
   stageEventInviteLink} from "./inviteLinkStore";
 import {isLinkToken, issueLink, linkMessageKey} from
   "../../platform/links/siteLinks";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 export type InviteLinkCounterField =
   | "openCount"
@@ -893,7 +894,7 @@ export async function incrementInviteLinkCounterBestEffort(params: {
     logger.error("Failed to update invite link counter", {
       inviteLinkId,
       field: params.field,
-      error,
+      error: errorFacts(error),
       reasonMessage: error instanceof Error ? error.message : String(error),
     });
   }

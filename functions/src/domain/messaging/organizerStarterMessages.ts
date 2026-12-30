@@ -6,6 +6,7 @@ import type {OrganizerSenderConnectionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../platform/generated/brand";
 import {CATCH_TEMPLATES} from "./catchMessaging/catchTemplates";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 // The messages every connected WhatsApp number needs before it can carry
 // what we send guests: a receipt, a refund, a renewal, a payment request.
@@ -110,7 +111,7 @@ export async function addStarterMessages(params: {
       return {name: template.name, state: "added", created};
     } catch (error) {
       logger.warn("WhatsApp did not take a starter message.",
-        {name: template.name, error});
+        {name: template.name, error: errorFacts(error)});
       return {name: template.name, state: "failed", tried: true};
     }
   }));

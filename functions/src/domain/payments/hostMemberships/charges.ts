@@ -26,6 +26,7 @@ import {
   defaultHostMembershipRuntime,
   type HostMembershipRuntime,
 } from "./runtime";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 const maxTransferAttempts = 5;
 const requestingLeaseMillis = 5 * 60 * 1000;
@@ -163,11 +164,11 @@ export async function reconcileHostMembershipChargesOnce(
   // platform account and are split to the organizer's Route account.
   const provider = await runtime.platformProvider();
   let settled = 0;
-  for (const doc of snap.docs) {
+  await eachRecord("Membership transfers", snap.docs, async (doc) => {
     const state = await settleMembershipCharge({db, provider, runtime,
       chargeId: doc.id, nowMillis: runtime.nowMillis()});
     if (state === "created") settled++;
-  }
+  });
   return settled;
 }
 

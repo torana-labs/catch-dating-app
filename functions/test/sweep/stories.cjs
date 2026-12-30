@@ -136,7 +136,7 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
  * @return {Promise<{failed: object[], reached: string[], refused: object}>}
  *   What stopped, every Function that did its work, and whom each turned away.
  */
-async function tellStories(opened, {only = null, file = null, keep = false, others = false, jobs = false, log = () => {}} = {}) {
+async function tellStories(opened, {only = null, file = null, keep = false, others = false, jobs = false, times = null, log = () => {}} = {}) {
   opened.uploads ??= keepUploads();
   const done = new Set();
   const failed = [];
@@ -170,7 +170,7 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
     const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats, follow});
     try {
       await run(tools);
-      for (const days of unattended ? [0, 3, 40] : []) {
+      for (const days of unattended && times ? times : []) {
         const passed = await unattended.timers(days);
         note(passed);
         await follow([...passed.touched]);
@@ -200,7 +200,7 @@ async function runStories(options = {}) {
 
 if (require.main === module) {
   const flag = (name) => process.argv.find((entry) => entry.startsWith(`--${name}`));
-  runStories({jobs: Boolean(flag("jobs")), only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats, troubles, started}) => {
+  runStories({jobs: Boolean(flag("jobs")), times: flag("times")?.split("=")[1].split(",").map(Number) ?? null, only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats, troubles, started}) => {
     const out = flag("out")?.split("=")[1];
     if (out) fs.writeFileSync(out, JSON.stringify({failed, troubles, started, reached, repeats}, null, 1));
     else for (const {title, name, label, why, where} of troubles) console.error(`! ${name} (${title}, ${label}): ${why}${where ? ` (${where})` : ""}`);

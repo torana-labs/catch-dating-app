@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 // Staged host photo originals live at
 // events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} until
@@ -71,7 +72,7 @@ export async function cleanUpStagedHostPhotos(bucket: StagingBucket,
       } catch (error) {
         result.failed++;
         logger.warn("Staged host photo delete failed",
-          {name: file.name, error});
+          {name: file.name, error: errorFacts(error)});
       }
     }
     pageToken = next?.pageToken;

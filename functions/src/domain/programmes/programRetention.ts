@@ -53,6 +53,7 @@ import {programManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programFunctionOf, programFunctionUpdate} from
   "../../platform/records/programEvents";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 /** Approved policy (owner, 23 Nov 2026): archive grants a 60-day grace
  *  window before the identity scrub runs; unarchive is only possible inside
@@ -623,7 +624,7 @@ export async function anonymizeProgram(
       await persistRun();
     } catch (persistError) {
       logger.warn("Retention run failed to journal its failure",
-        {programId, persistError});
+        {programId, persistError: errorFacts(persistError)});
     }
     logger.warn("Program anonymization pass failed",
       {programId, error: runDoc.error});
@@ -659,7 +660,13 @@ export async function anonymizeDuePrograms(
           summary.skipped);
       break;
     }
-    const outcome = await anonymizeProgram(db, doc.id, deps, deadline);
+    const outcome = await anonymizeProgram(db, doc.id, deps, deadline)
+      .catch((error: unknown) => {
+        // One program that cannot start never keeps the later ones waiting.
+        logger.error("Program anonymization did not start",
+          {programId: doc.id, error: errorFacts(error)});
+        return "failed" as const;
+      });
     if (outcome === "completed") summary.completed += 1;
     else if (outcome === "running") summary.running += 1;
     else if (outcome === "failed") summary.failed += 1;

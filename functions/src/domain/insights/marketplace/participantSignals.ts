@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
+import {errorFacts} from "../../../platform/callables/hiddenCause";
 
 export const participantSignalFactsCollection = "participantSignalFacts";
 
@@ -82,7 +83,7 @@ export async function recordParticipantSignalFactsBestEffort(
   try {
     await recordParticipantSignalFacts(db, facts, deps);
   } catch (error) {
-    logger.error("Failed to record participant signal facts", {error});
+    logger.error("Failed to record participant signal facts", {error: errorFacts(error)});
   }
 }
 

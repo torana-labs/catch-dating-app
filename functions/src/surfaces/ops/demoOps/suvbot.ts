@@ -34,6 +34,7 @@ import {
   parseDemoWorldRequest,
   suvbotDemoWorldChoices,
 } from "./suvbotWorld";
+import {errorFacts} from "../../../platform/callables/hiddenCause";
 
 export {SUVBOT_ACCESS_COLLECTION, SUVBOT_UID, suvbotMatchId};
 export const SUVBOT_DISPLAY_NAME = "Suvbot";
@@ -339,7 +340,7 @@ export async function runSuvbotDemoOperationForUser({
       completedAt: deps.serverTimestamp(),
     });
   } catch (error) {
-    logger.error("Suvbot operation failed", {uid, action, error});
+    logger.error("Suvbot operation failed", {uid, action, error: errorFacts(error)});
     await writeConversationMessage({
       db,
       uid,

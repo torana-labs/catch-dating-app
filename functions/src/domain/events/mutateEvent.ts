@@ -120,6 +120,7 @@ import {updateEventMediaRecovery, EventMediaRecoveryReceipt} from
   "./eventMediaRecovery";
 import {readEventWithCohortCounts} from
   "./eventCohortCounts";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 
 /** The parts of an event change that later contexts own. */
@@ -915,7 +916,7 @@ async function cleanupRemovedEventMedia(
   try {
     await deps.deleteStoragePaths?.(paths);
   } catch (error) {
-    logger.error("Event media cleanup failed", {eventId, paths, error});
+    logger.error("Event media cleanup failed", {eventId, paths, error: errorFacts(error)});
   }
 }
 
@@ -1791,7 +1792,7 @@ async function notifyEventParticipants(params: {
     logger.error("Failed to fan out event participant notifications", {
       eventId: params.eventId,
       type: params.type,
-      error,
+      error: errorFacts(error),
     });
   }
 }

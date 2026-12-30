@@ -231,7 +231,8 @@ function makeCaller({seen, callables, entry, db}, world, contracts) {
         if (!snap.exists) continue;
         if (snap.createTime.toMillis() >= began) made.push(snap.ref.path);
         const value = written(snap.data());
-        const options = contractsAt(contracts, snap.ref.path);
+        // A copy with less in it, for a host who may see less, keeps the record's own shape.
+        const options = contractsAt(contracts, snap.ref.path.replace(/^hostReducedCopies\/[^/]+\//u, ""));
         if (!options.length) invalid.push(`${snap.ref.path.split("/")[0]}: no contract describes this record`);
         else {
           const wrong = options.map(({schema}) => failures(schema, value));

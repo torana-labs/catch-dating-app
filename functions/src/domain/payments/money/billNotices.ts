@@ -26,6 +26,7 @@ import {validateBillingNoticeSettingsDocument} from
   "../../../platform/generated/validators/billingNoticeSettingsDocument";
 import {validateOrganizerBillNoticeDocument} from
   "../../../platform/generated/validators/organizerBillNoticeDocument";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 /**
  * Getting bills to hosts outside the app. When staff send or remind a bill,
@@ -388,12 +389,12 @@ export async function retryDeferredBillNotices(deps: NoticeDeps):
   const snap = await deps.db().collection(organizerBillNoticesCollection)
     .where("email.state", "==", "deferred").limit(sweepLimit).get();
   let retried = 0;
-  for (const doc of snap.docs) {
+  await eachRecord("Deferred bill notices", snap.docs, async (doc) => {
     const notice = doc.data() as Notice;
-    if ((notice.email.nextAttemptAtMillis ?? 0) > deps.now()) continue;
+    if ((notice.email.nextAttemptAtMillis ?? 0) > deps.now()) return;
     await deliverBillNotice(deps, doc.id);
     retried++;
-  }
+  });
   return retried;
 }
 

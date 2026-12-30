@@ -55,6 +55,7 @@ import {organizerManagers, programTeam} from "../../platform/callables/policies"
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programFunctionEvent, programFunctionOf, type ProgramFunction} from
   "../../platform/records/programEvents";
+import {errorFacts} from "../../platform/callables/hiddenCause";
 
 interface ResourceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -138,7 +139,7 @@ export async function upsertProgramFunctionHandler(
     }
   } catch (error) {
     logger.warn("Function-upsert replan deferred to sweep",
-      {programId: data.programId, functionId: ref.id, error});
+      {programId: data.programId, functionId: ref.id, error: errorFacts(error)});
   }
   return {entityId: ref.id, revision, alreadyApplied: false};
 }
