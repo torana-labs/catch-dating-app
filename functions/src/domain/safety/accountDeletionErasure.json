@@ -310,7 +310,7 @@
       "handling": "anonymised",
       "how": "removeNameFromContests replaces the name of an entry the account played alone. Pairs and teams carry their own name, and results name entries, never an account.",
       "handledBy": [
-        "functions/src/domain/safety/accountDeletionEventData.ts"
+        "functions/src/domain/live/eventSuccess/contestNameErasure.ts"
       ]
     },
     "eventCrossPathsConsents": {

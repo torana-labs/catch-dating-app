@@ -1,14 +1,12 @@
 import {createHash} from "crypto";
-import {Timestamp} from "firebase-admin/firestore";
 import type {DeletionWriter} from "../../platform/records/deletionWriter";
-import {personEntryId} from "../live/eventSuccess/contestStore";
 
 type Db = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.QueryDocumentSnapshot;
 type Data = FirebaseFirestore.DocumentData;
 
 /** The name a deleted guest's half of a pair label shows. */
-const DELETED_GUEST_LABEL = "Deleted user";
+export const DELETED_GUEST_LABEL = "Deleted user";
 
 /**
  * Erases the account's live-event guidance and game records (#2468, group
@@ -107,48 +105,6 @@ export async function queueEventDataCleanup(params: {
   await queuePlanCleanup(db, uid, eventIds, writer);
   await queueResultsCleanup(db, uid,
     [...assignments.docs, ...peerAssignments.docs], afterCommit);
-}
-
-/**
- * Takes the account's name off the matches it played alone. The entry keeps
- * its place and results, so the bracket still adds up. This must run before
- * the account's bookings are unlinked, because they lead to its entries.
- */
-export async function removeNameFromContests(
-  db: Db, uid: string
-): Promise<void> {
-  const attendees = await db.collection("eventAttendees")
-    .where("linkedUid", "==", uid).get();
-  const byEvent = new Map<string, string[]>();
-  for (const doc of attendees.docs) {
-    const {eventId, partySize} = doc.data();
-    if (typeof eventId !== "string" || eventId.length === 0) continue;
-    byEvent.set(eventId, [...byEvent.get(eventId) ?? [],
-      ...Array.from({length: partySize ?? 1}, (_, seat) =>
-        personEntryId(doc.id, seat))]);
-  }
-  for (const [eventId, ids] of byEvent) {
-    const boardRef = db.collection("eventContests").doc(eventId);
-    await db.runTransaction(async (tx) => {
-      const [board, ...entries] = await Promise.all([boardRef,
-        ...ids.map((id) => db.collection("eventEntries").doc(id)),
-      ].map((ref) => tx.get(ref)));
-      const now = Timestamp.now();
-      for (const entry of entries) {
-        if (entry.exists) {
-          tx.update(entry.ref, {name: DELETED_GUEST_LABEL, updatedAt: now});
-        }
-      }
-      const saved = board.data()?.entries as Data[] | undefined;
-      if (!saved?.some(({entryId}) => ids.includes(entryId))) return;
-      tx.update(boardRef, {
-        entries: saved.map((entry) => ids.includes(entry.entryId) ?
-          {...entry, name: DELETED_GUEST_LABEL} : entry),
-        revision: board.data()!.revision + 1,
-        updatedAt: now,
-      });
-    });
-  }
 }
 
 /**

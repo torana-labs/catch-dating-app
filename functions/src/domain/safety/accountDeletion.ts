@@ -12,8 +12,7 @@ import {queueDeletedUserTombstone, queueProfileErasure} from
   "../profiles/accountErasure";
 import {safetyRetainUntil} from "./safetyPolicy";
 import {retainSafetyRecordsForDeletedAccount} from "./safetyRetention";
-import {queueEventDataCleanup, removeNameFromContests} from
-  "./accountDeletionEventData";
+import {queueEventDataCleanup} from "./accountDeletionEventData";
 import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 import {queueOrganizerRecordCleanup} from "./accountDeletionOrganizerRecords";
 import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
@@ -38,6 +37,9 @@ export interface AccountDeletionContextSteps {
     now: FirebaseFirestore.FieldValue;
     nowMillis: number;
   }) => Promise<void>;
+  /** Live: takes the account's name off the matches it played alone. */
+  removeNameFromContests: (
+    db: FirebaseFirestore.Firestore, uid: string) => Promise<void>;
   /** Connections: releases one pair reservation. */
   releasePairHold: (params: {
     db: FirebaseFirestore.Firestore;
@@ -227,7 +229,7 @@ async function queueRelationshipCleanup(params: {
   // Release pair holds while their persisted UID identity proof is current.
   await queueCrossPathsPairHoldCleanup(db, uid, writer,
     contextSteps.releasePairHold);
-  await removeNameFromContests(db, uid);
+  await contextSteps.removeNameFromContests(db, uid);
   // The seat ledger, participation and linked attendee identity update
   // share one transaction, including attendee-only imported seats.
   await contextSteps.deleteEventParticipations({db, uid, now,
