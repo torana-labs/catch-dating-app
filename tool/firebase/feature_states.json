@@ -256,7 +256,8 @@
       "review": "2027-01-31",
       "gates": [
         "param:EVENT_RUN_UPDATES_ENABLED",
-        "param:EVENT_RUN_UPDATE_EMAIL_ENABLED"
+        "param:EVENT_RUN_UPDATE_EMAIL_ENABLED",
+        "constant:packages/catch_formats/lib/domain/event_run_settings.dart#eventRunMessagesOffered"
       ]
     },
     {
