@@ -159,6 +159,7 @@ class CatchIndexRow extends StatelessWidget {
         CatchTextVariant.titleRow.style(
           CatchRootScope.sizeClassOf(context),
           register: CatchRootScope.registerOf(context),
+          inList: true,
         );
     final size = style.fontSize ?? CatchSpacing.s4;
     return MediaQuery.textScalerOf(context).scale(size) * (style.height ?? 1);
@@ -173,7 +174,7 @@ class CatchIndexRow extends StatelessWidget {
     return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
   }
 
-  /// In Host a row always sits in a box. A list's section draws one for all of
+  /// A row always sits in a box. A list's section draws one for all of
   /// its rows; a row on its own, between two fields, draws its own.
   @override
   Widget build(BuildContext context) {
@@ -212,6 +213,7 @@ class CatchIndexRow extends StatelessWidget {
         final base = CatchTextVariant.titleRow.style(
           sizeClass,
           register: CatchRootScope.registerOf(context),
+          inList: true,
         );
         // Android centers the value on the row instead of ending the title's line.
         final android = usesAndroidLists(context);
@@ -617,7 +619,8 @@ class CatchIndexRow extends StatelessWidget {
               ? CatchRowPressSurfaceMode.none
               : CatchRowPressSurfaceMode.focus,
           bandBuilder: bandFor,
-          selectedColor: selected ? t.tile : null,
+          // The box is the tile's gray, so the pick takes the next step.
+          selectedColor: selected ? t.nested : null,
           child: row,
         );
         final result = separateEnd

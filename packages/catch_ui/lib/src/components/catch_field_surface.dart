@@ -92,12 +92,14 @@ class CatchFieldSurface extends StatelessWidget {
           t,
           CatchBorderRole.boundary,
         ).all;
-        final fullBleedFocusBorder = CatchBorder.resolve(
+        final bandFocusBorder = CatchBorder.resolve(
           t,
           CatchBorderRole.focus,
         ).all;
-        final fullBleedFocused =
-            interactionShape == CatchFieldGeometryScopeVariant.fullBleedBand &&
+        // A band across the page or its box has no outline of its own, so focus
+        // draws the ring.
+        final bandFocused =
+            interactionShape != CatchFieldGeometryScopeVariant.roundedTile &&
             focused &&
             !pressed;
         final activeDecoration = BoxDecoration(
@@ -107,8 +109,8 @@ class CatchFieldSurface extends StatelessWidget {
           borderRadius: interactionBorderRadius,
           // The active and pressed layers hand one stroke between them. This
           // prevents their animated decorations from ever stacking two outlines.
-          border: fullBleedFocused
-              ? fullBleedFocusBorder
+          border: bandFocused
+              ? bandFocusBorder
               : active &&
                     !pressed &&
                     interactionShape !=

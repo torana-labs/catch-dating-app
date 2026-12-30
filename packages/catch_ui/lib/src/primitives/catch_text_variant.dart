@@ -119,13 +119,17 @@ enum CatchTextVariant {
   /// titles and numbers, 38 for the largest lines, with tabular figures from
   /// 28 up. Every other role is the same in both registers, except in lists on
   /// Android ([_androidListStyle]).
+  ///
+  /// [inList] is for the title of a list row. Android sets those lighter than
+  /// a title that stands alone, such as a ticket's or a notice's, which keeps
+  /// its weight in the guest app.
   TextStyle style(
     CatchWindowSize sizeClass, {
     CatchRegister register = CatchRegister.app,
+    bool inList = false,
   }) {
     final quiet = register == CatchRegister.quiet;
-    // The guest app keeps its brand font for headings, so only its rows change.
-    if (quiet || !isDisplay) {
+    if (quiet || inList || this == bodySmall) {
       final android = _androidListStyle;
       if (android != null) return android;
     }

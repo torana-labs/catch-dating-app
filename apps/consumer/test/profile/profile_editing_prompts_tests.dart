@@ -80,7 +80,7 @@ void _registerProfileEditingPromptsTests() {
     );
   });
 
-  testWidgets('ProfileTab rows start and end on the page margin', (
+  testWidgets('ProfileTab rows start and end on the margin of their box', (
     tester,
   ) async {
     final user = buildUser(name: 'Suvrat Garg');
@@ -90,13 +90,14 @@ void _registerProfileEditingPromptsTests() {
     expect(displayNameTile, findsOneWidget);
 
     final rowRect = tester.getRect(displayNameTile);
-    expect(rowRect.left, CatchSpacing.screenPx);
-    expect(rowRect.right, 390 - CatchSpacing.screenPx);
+    const edge = CatchSpacing.screenPx + CatchSpacing.s4;
+    expect(rowRect.left, edge);
+    expect(rowRect.right, 390 - edge);
 
     final leadingIcon = find
         .descendant(of: displayNameTile, matching: find.byType(Icon))
         .first;
-    expect(tester.getRect(leadingIcon).left, CatchSpacing.screenPx);
+    expect(tester.getRect(leadingIcon).left, edge);
   });
 
   testWidgets('direct text Saved state survives an equal profile refresh', (

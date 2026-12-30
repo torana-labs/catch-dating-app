@@ -386,6 +386,8 @@ class ProfilePhotosSection extends StatelessWidget {
             completedCount: completedCount,
             maximumProfilePhotoCount: maximumProfilePhotoCount,
           ),
+      // Photos have their own shape, so they take no box.
+      dividers: CatchSectionPlacement.none,
       children: [
         Padding(
           padding: CatchInsets.fieldSectionChildTop,
