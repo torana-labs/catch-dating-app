@@ -20,7 +20,6 @@ import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
-import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
@@ -103,6 +102,7 @@ import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
 import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
@@ -3823,6 +3823,7 @@ List<Object> _eventRecapProviderOverrides({
   Map<String, PublicProfile>? rosterProfiles,
   AsyncValue<Map<String, PublicProfile>>? rosterProfilesValue,
   List<EventHostPhoto> hostPhotos = const <EventHostPhoto>[],
+  bool guestPhotos = false,
 }) {
   final resolvedRecapValue =
       recapValue ?? AsyncData<EventRecapViewModel?>(_eventRecapViewModel());
@@ -3906,26 +3907,30 @@ List<Object> _eventRecapProviderOverrides({
           AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
     ),
     eventHostPhotoAlbumProvider(eventId).overrideWith(
-      (ref) async => _eventRecapHostPhotoAlbum(eventId, hostPhotos),
+      (ref) async =>
+          _eventRecapHostPhotoAlbum(eventId, hostPhotos, open: guestPhotos),
     ),
   ];
 }
 
-/// The host's photos as a checked-in guest sees them; an empty list is what
-/// every guest sees before the host shares any.
+/// The photos as a checked-in guest sees them; an empty list is what every
+/// guest sees before anyone shares any. [open] when guests can add their own.
 EventHostPhotoAlbum _eventRecapHostPhotoAlbum(
   String eventId,
-  List<EventHostPhoto> photos,
-) => EventHostPhotoAlbum(
+  List<EventHostPhoto> photos, {
+  required bool open,
+}) => EventHostPhotoAlbum(
   eventId: eventId,
   organizerName: _dashboardJoinedOrganizer.name,
   access: EventHostPhotoAccess.guest,
-  maxPhotos: 100,
+  maxPhotos: 20,
+  open: open,
+  guestPhotos: open,
   photos: photos,
   urlsExpireAt: DateTime(2030),
 );
 
-/// Four event scenes the host shared after the run.
+/// Four event scenes, the first the guest's own and still waiting.
 final _eventRecapHostPhotos = <EventHostPhoto>[
   for (final (index, path) in _eventScenePhotoAssetPaths.indexed)
     EventHostPhoto(
@@ -3936,12 +3941,15 @@ final _eventRecapHostPhotos = <EventHostPhoto>[
       height: _eventScenePhotoSizes[index].$2,
       uploadedByUid: 'capture-host',
       createdAt: DateTime(2026, 5, 30, 8, index),
+      fromGuest: index.isEven,
+      mine: index == 0,
+      held: index == 0,
     ),
 ];
 
 Future<void> _driveEventRecapToHostPhotos(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('after-event-host-photos')),
+    find.byKey(const ValueKey('event-photos')),
     320,
     scrollable: findVerticalScrollable(
       within: find.byKey(const ValueKey('after-event-screen')),
@@ -7589,7 +7597,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
     providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos.sublist(1),
+    ),
+    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    drive: _driveEventRecapToHostPhotos,
+  ),
+  ScreenCaptureEntry(
+    id: 'event_recap_guest_photos',
+    routeIds: const <String>['eventRecapScreen'],
+    device: CaptureDevice.reviewPhone,
+    precache: _eventScenePhotoAssetImages,
+    providerOverrides: _eventRecapProviderOverrides(
       hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
     ),
     builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
     drive: _driveEventRecapToHostPhotos,
@@ -7606,9 +7626,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
-    builder: (context) => EventHostPhotoViewerScreen(
-      photos: _eventRecapHostPhotos,
-      initialIndex: 1,
+    providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
+    ),
+    builder: (context) => EventPhotoViewerScreen(
+      eventId: _eventRecapEvent.id,
+      initialPhotoId: 'capture-guest-photo-0',
     ),
   ),
   ScreenCaptureEntry(

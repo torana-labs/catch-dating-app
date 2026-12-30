@@ -24,7 +24,7 @@ enum EventRunStyle {
 }
 
 /// Setting up matches or stage turns: which kind, then the numbers that kind
-/// uses. The server refuses a setup it can't run and says why.
+/// uses, and whether friends sign up as one group. The server refuses a setup it can't run and says why.
 class EventRunSettingsEditor extends StatelessWidget {
   const EventRunSettingsEditor({
     super.key,
@@ -186,6 +186,24 @@ class EventRunSettingsEditor extends StatelessWidget {
               ],
             ],
           ),
+        if (draft.canSignUpTogether)
+          CatchSection(
+            children: [
+              EventRunSwitchRow(
+                key: const ValueKey<String>('event-sign-up-together'),
+                title: l10n.hostEventSignUpTogetherTitle,
+                subtitle: l10n.hostEventSignUpTogetherBody(
+                  people: draft.structureConfig.unitSize,
+                ),
+                value: draft.signUpTogether,
+                onChanged: enabled
+                    ? (on) => onChanged(
+                        (draft) => draft.copyWith(signUpTogether: on),
+                      )
+                    : null,
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -271,9 +289,11 @@ class EventRunSwitchRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
+    this.subtitle,
   });
 
   final String title;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -281,6 +301,7 @@ class EventRunSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
     titleMaxLines: 3,
+    subtitle: subtitle,
     onTap: null,
     end: CatchRowEnd.control(
       CatchToggleInput(

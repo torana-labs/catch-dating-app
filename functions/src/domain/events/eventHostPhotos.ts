@@ -527,7 +527,7 @@ export async function listEventHostPhotosHandler(
     eventId: data.eventId,
     organizerName,
     access,
-    maxPhotos: MAX_EVENT_HOST_PHOTOS,
+    maxPhotos: isHost ? MAX_EVENT_HOST_PHOTOS : MAX_PHOTOS_PER_GUEST,
     photos,
     urlsExpireAtMillis: expiresAtMillis,
     canAdd,

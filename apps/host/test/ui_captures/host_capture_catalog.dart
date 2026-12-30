@@ -73,8 +73,6 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/host_platform_app.dart';
-import 'package:catch_host_app/insights/host_event_photos_controller.dart';
-import 'package:catch_host_app/insights/host_event_photos_state.dart';
 import 'package:catch_host_app/insights/host_event_report_screen.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
@@ -114,6 +112,8 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
+import 'package:catch_pages/event/photos/event_photos_controller.dart';
+import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -853,6 +853,8 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
   organizerName: hostTodayOrganizer.name,
   access: EventHostPhotoAccess.host,
   maxPhotos: 100,
+  open: true,
+  guestPhotos: true,
   photos: [
     for (final (index, path) in _eventScenePhotoAssetPaths.take(3).indexed)
       EventHostPhoto(
@@ -863,26 +865,29 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
         height: _eventScenePhotoSizes[index].$2,
         uploadedByUid: HostOperationsFixtures.hostUid,
         createdAt: _hostReportNow.subtract(Duration(minutes: index)),
+        fromGuest: index < 2,
+        held: index == 0,
+        heldReason: index == 0 ? EventPhotoHeldReason.flagged : null,
       ),
   ],
   urlsExpireAt: _hostReportNow.add(const Duration(minutes: 15)),
 );
 
 /// The report's photos while one picked photo uploads and one failed.
-class _HostReportUploadingPhotosController extends HostEventPhotosController {
+class _HostReportUploadingPhotosController extends EventPhotosController {
   @override
-  Future<HostEventPhotosState> build(String eventId) async =>
-      HostEventPhotosState(
+  Future<EventPhotosState> build(String eventId) async =>
+      EventPhotosState(
         album: _hostReportPhotoAlbum,
         uploads: const [
-          HostEventPhotoUpload(
+          EventPhotoUpload(
             photoId: 'capture-upload-1',
-            stage: HostEventPhotoUploadStage.uploading,
+            stage: EventPhotoUploadStage.uploading,
             progress: 0.64,
           ),
-          HostEventPhotoUpload(
+          EventPhotoUpload(
             photoId: 'capture-upload-2',
-            stage: HostEventPhotoUploadStage.failed,
+            stage: EventPhotoUploadStage.failed,
           ),
         ],
       );
@@ -2949,7 +2954,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     precache: _eventScenePhotoAssetImages,
     providerOverrides: [
       ..._hostReportCaptureOverrides(),
-      hostEventPhotosControllerProvider.overrideWith2(
+      eventPhotosControllerProvider.overrideWith2(
         (_) => _HostReportUploadingPhotosController(),
       ),
     ],

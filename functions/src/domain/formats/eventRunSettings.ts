@@ -110,9 +110,10 @@ export function contestProgressionFor(
  */
 export function eventRunSettingsProblems(
   settings: EventRunSettings,
-  formRuleIds: ReadonlySet<string> = new Set()
+  formRuleIds: ReadonlySet<string> = new Set(),
+  moduleIds: readonly string[] = []
 ): string[] {
-  const {entry, messages, progression, result, rules} = settings;
+  const {entry, progression, result, rules} = settings;
   const problems: string[] = [];
   if (entry.minMembers > entry.maxMembers) {
     problems.push("The smallest entry is larger than the largest.");
@@ -154,6 +155,28 @@ export function eventRunSettingsProblems(
       problems.push("The lowest mark must be below the highest.");
     }
   }
+  problems.push(...guestMessageProblems(settings, moduleIds));
+  const seen = new Set<string>();
+  for (const {fact} of rules) {
+    const id = `${fact.source}.${fact.key}`;
+    if (seen.has(id)) problems.push(`Two rules use the same fact: ${id}.`);
+    seen.add(id);
+    if (fact.source === "form" && !formRuleIds.has(fact.key)) {
+      problems.push(`No form question is mapped for ${fact.key}.`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Why the event can't tell its guests what the host picked. moduleIds are the
+ * plan's tools.
+ */
+export function guestMessageProblems(
+  {messages, progression, result}: EventRunSettings,
+  moduleIds: readonly string[] = []
+): string[] {
+  const problems: string[] = [];
   if (messages.includes("upNext") && progression.kind === "continuous") {
     problems.push("Guests can't be told when they're up next, because this " +
       "event has no rounds, matches or stage turns.");
@@ -163,14 +186,10 @@ export function eventRunSettingsProblems(
     problems.push("Guests can't be told the results, because this event " +
       "doesn't record any.");
   }
-  const seen = new Set<string>();
-  for (const {fact} of rules) {
-    const id = `${fact.source}.${fact.key}`;
-    if (seen.has(id)) problems.push(`Two rules use the same fact: ${id}.`);
-    seen.add(id);
-    if (fact.source === "form" && !formRuleIds.has(fact.key)) {
-      problems.push(`No form question is mapped for ${fact.key}.`);
-    }
+  if (moduleIds.includes("live_reveal") &&
+      messages.some((kind) => kind !== "results")) {
+    problems.push("Groups are a surprise at this event, so guests can't be " +
+      "told theirs by message. Turn off the reveal first.");
   }
   return problems;
 }

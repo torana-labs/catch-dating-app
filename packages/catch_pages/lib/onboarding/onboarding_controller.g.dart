@@ -84,7 +84,7 @@ final class OnboardingControllerProvider
 }
 
 String _$onboardingControllerHash() =>
-    r'52fdf8c948f1678d05ed07fd412b2989158564da';
+    r'ad35f4f94062c91b0bc2b9c7aa541c1e954bc98c';
 
 /// **Pattern B: Flow controller with freezed state + Mutations**
 ///

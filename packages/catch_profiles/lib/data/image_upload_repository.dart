@@ -140,6 +140,11 @@ class ImageUploadRepository {
     maxBytes: 8388608,
     contentTypePattern: 'image/(jpeg|png)',
   );
+  static const _eventGuestPhotoUploadsContract = _StorageUploadContract(
+    resource: 'event_guest_photo_uploads',
+    maxBytes: 8388608,
+    contentTypePattern: 'image/(jpeg|png)',
+  );
   static const _matchChatImagesContract = _StorageUploadContract(
     resource: 'match_chat_images',
     maxBytes: 8388608,
@@ -376,18 +381,21 @@ class ImageUploadRepository {
     );
   }
 
-  /// Stages one original the host team is sharing with checked-in guests.
-  /// The object is private: Storage rules deny every read, so no download
+  /// Stages one original the host team, or a checked-in guest when [asGuest],
+  /// is sharing with the event's guests. The object is private: Storage rules deny every read, so no download
   /// URL is requested. `addEventHostPhoto` re-encodes it and removes it.
   Future<String> stageEventHostPhoto({
     required String eventId,
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async => (await uploadWithMetadata(
-    storagePath: 'events/$eventId/hostPhotoUploads/$photoId/original',
+    storagePath: asGuest
+        ? 'events/$eventId/guestPhotoUploads/$uploaderUid/$photoId/original'
+        : 'events/$eventId/hostPhotoUploads/$photoId/original',
     image: image,
     purpose: ImageUploadPurpose.eventHostPhoto,
     customMetadata: {'uploaderUid': uploaderUid},
@@ -580,6 +588,10 @@ class ImageUploadRepository {
     if (storagePath.startsWith('events/') &&
         storagePath.contains('/hostPhotoUploads/')) {
       return _eventHostPhotoUploadsContract;
+    }
+    if (storagePath.startsWith('events/') &&
+        storagePath.contains('/guestPhotoUploads/')) {
+      return _eventGuestPhotoUploadsContract;
     }
     if (storagePath.startsWith('events/') &&
         (storagePath.contains('/photos/') || storagePath.contains('/media/'))) {

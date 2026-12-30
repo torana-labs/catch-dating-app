@@ -238,33 +238,6 @@ void main() {
     expect(_choice('Off', selected: true), findsOneWidget);
   });
 
-  testWidgets('friends can sign up together only while groups stay put', (
-    tester,
-  ) async {
-    final base = EventSuccessHostDraft.fromFormat(
-      EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
-      targetAttendeeCount: 20,
-    ).copyWith(selectedModuleIds: {EventSuccessModuleCatalog.microPods.id});
-    EventSuccessHostDraft teams({int? rounds}) => base.copyWith(
-      structureConfig: base.structureConfig.copyWith(
-        unitKind: EventSuccessUnitKind.teams,
-        unitSize: 4,
-        rotationIntervalMinutes: rounds,
-      ),
-    );
-    final toggle = find.byKey(const ValueKey('eventSuccessSignUpTogether'));
-
-    EventSuccessHostDraft? changed;
-    await _pumpGroups(tester, teams(), (next) => changed = next);
-    expect(toggle, findsOneWidget);
-    await tester.tap(toggle);
-    expect(changed!.entry.maxMembers, 4);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pumpGroups(tester, teams(rounds: 15), (_) {});
-    expect(toggle, findsNothing);
-  });
-
   testWidgets(
     'grouping stays hidden for a whole-group guide without grouping tools',
     (tester) async {
