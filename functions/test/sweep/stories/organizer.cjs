@@ -6,6 +6,7 @@
 const {EVENT, HOUR, ORGANIZER, PLACE, newId, openEvent} = require("./common.cjs");
 
 const at = {organizerId: ORGANIZER};
+const {publicPageItem} = require("../../../lib/platform/testing/publicPageItem");
 const {aboutToAnswer} = require("../outsideCalls.cjs");
 const longId = (what) => `${newId(what)}-0000000000000000`;
 
@@ -242,7 +243,8 @@ module.exports = {
     await t.put(`organizers/${ORGANIZER}`, {...listing, ownerUserId: null, hostUserId: null, publicPage: {...listing.publicPage, indexStatus: "indexReady"},
       ownership: {state: "programmatic", ownerUserId: null, primaryHostUserId: null, hostUserIds: [], claimedAt: null, claimedByUid: null}, claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null}});
     const page = (await db.doc(`organizerPublicPage/${ORGANIZER}`).get()).data();
-    await t.put(`organizerPublicPage/${ORGANIZER}`, {...page, pastMoments: [{event: {startTime: days(-1.1), endTime: days(-1)}}]});
+    await t.put(`organizerPublicPage/${ORGANIZER}`, {...page,
+      pastMoments: [publicPageItem({startTime: days(-1.1), endTime: days(-1)})]});
     const {review} = await step("createPublicOrganizerReview", "stranger", {...at, rating: 4, reviewerName: "Sample Visitor", isAnonymous: false, comment: "A friendly evening.", submittedFromPath: listing.publicPage.canonicalPath});
     check(review.verificationStatus === "unverified", "an open review counts as one from a guest");
   },
