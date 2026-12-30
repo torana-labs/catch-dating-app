@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import path from "node:path";
@@ -16,6 +16,7 @@ import {adminNominateOrganizerHandler} from "../../../domain/supply/supplyIntake
 import {adminApproveOrganizerListingHandler} from "../organizerListingApproval";
 import {discoveryFormatsForText} from "../../../domain/discovery/discoveryFormats";
 import {adminManageListingProgramHandler} from "./settings";
+import {builtListing} from "../../../domain/supply/supplyIntake/builtListingTestFixtures";
 
 // The programmatic listings approval path against the real Firestore
 // emulator, where a transaction must read everything before it writes:
@@ -66,7 +67,7 @@ async function seedListing(db: Firestore, suffix: string) {
   assert.equal(outcome, "completed");
   const stored = fake.read(`${supplyIntakeCollections.requests}/${requestId}`) as {result: {listingWorkItemId: string}};
   const workItem = structuredClone(writer.items.get(stored.result.listingWorkItemId)!);
-  const listing = (workItem.normalizedPayload.intake as {listing: Record<string, any>}).listing; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const listing = builtListing(workItem);
   listing.organizer.description = "Sunday runs around the lake for people who would rather meet in person.";
   listing.organizer.links = [{platform: "luma", surfaceKind: "calendar", url: "https://lantern-trail.example/runs",
     normalizedKey: "lantern-trail.example/runs", evidenceUrl: "https://lantern-trail.example/runs"}];

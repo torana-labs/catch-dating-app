@@ -13,6 +13,7 @@ import {catchEndpointHash} from "./whatsappReply";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {BRAND} from "../../../platform/generated/brand";
 import {whatsappNominationSteps} from "../../supply/supplyIntake/messageNominations";
+import {storedIntakeRequests} from "../../supply/supplyIntake/builtListingTestFixtures";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -61,8 +62,7 @@ function setup({nominator = true, limited = false} = {}) {
     store.records.set(`${CATCH_RECEIPTS}/${message.eventId}`, {...message});
     return routeCatchWhatsappInbound(deps, message);
   };
-  const requests = () => [...store.records.entries()].filter(([key]) => key.startsWith("supplyIntakeRequests/"))
-    .map(([, value]) => value as Record<string, any>); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const requests = () => storedIntakeRequests(store.records.entries());
   return {store, replies, route, requests};
 }
 
@@ -96,7 +96,7 @@ test("links with a question get a 1-or-2 question; 1 nominates the original mess
 
   assert.equal(await t.route(receipt("1")), "clarification_answer");
   assert.equal(t.store.records.has(`${CATCH_CLARIFICATIONS}/${ENDPOINT}`), false);
-  assert.deepEqual(t.requests().map((row) => [row.request.seed.urls, row.request.origin.id]),
+  assert.deepEqual(t.requests().map((row) => [row.request.seed.urls, row.request.origin?.id]),
     [[["https://instagram.com/moonmoth.example"], question.eventId]]);
   assert.equal(t.replies[1].kind, "nomination_queued");
 });

@@ -26,6 +26,8 @@ import {
   changeEventAssistanceRouteHandler,
   confirmEventAssistanceDepartureHandler,
 } from "./groupProgressHandlers";
+import type {EventDocument} from
+  "../../../../platform/generated/firestoreAdminTypes";
 import {contractFixture} from "../../../../platform/testing/contractFixtures";
 import {COMMAND_RECEIPTS} from "../../../../platform/records/commandReceipts";
 
@@ -44,7 +46,7 @@ async function harness(realDb?: Firestore, id = "fixture") {
     if (realDb) await realDb.doc(path).set(value);
     else fake.write(path, value as Record<string, unknown>);
   };
-  const event = {...contractFixture("event_doc"),
+  const event = {...contractFixture<EventDocument>("event_doc"),
     organizerId: context.organizerId,
     name: "Night walk",
     startTime: stamp(now - 60_000), endTime: stamp(now + 3_600_000),
@@ -56,11 +58,11 @@ async function harness(realDb?: Firestore, id = "fixture") {
         longitude: 75.8, notes: "Meet at the entrance."}}))};
   const organizerSchema = JSON.parse(readFileSync(
     "../contracts/firestore/organizers.schema.json", "utf8"));
-  const organizer = {...Object.fromEntries(Object.entries(contractFixture(
+  const organizer = {...Object.fromEntries(Object.entries(contractFixture<Record<string, unknown>>(
     "organizer_doc"))
     .filter(([key]) => key in organizerSchema.properties)), followerCount: 12,
   organizerPhotos: [], organizerType: "community"};
-  const plan = {...contractFixture("event_success_plan_doc"),
+  const plan = {...contractFixture<Record<string, unknown>>("event_success_plan_doc"),
     eventId: context.eventId, organizerId: context.organizerId, status: "live"};
   assert.ok(validateEventDocument(event),
     JSON.stringify(validateEventDocument.errors));

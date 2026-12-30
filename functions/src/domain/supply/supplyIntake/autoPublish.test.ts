@@ -20,6 +20,11 @@ import type {OrganizerDocument} from "../../../platform/generated/organizerDocum
 import {schemaErrorMessages} from
   "../../../platform/generated/schemaValidationRuntime";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {builtListing} from "./builtListingTestFixtures";
+import type {SupplyIntakeRequestsDocument} from "../../../platform/generated/firestoreAdminTypes";
+
+/** A stored request whose listing is built, as every case here starts. */
+type CompletedRequest = SupplyIntakeRequestsDocument & {result: NonNullable<SupplyIntakeRequestsDocument["result"]>};
 
 const validateOrganizerDocument =
   contractValidator<OrganizerDocument>("OrganizerDocument");
@@ -98,9 +103,9 @@ async function harness({role = "associate", nominatorActive = true, claims = {sa
   assert.equal(await processSupplyIntakeRequest({db: db as unknown as Firestore, now: () => new Date(NOW),
     projectionWriter: writer, transport: notFoundTransport, putSnapshot: async () => "supply-intake/snapshots/x.json"},
   requestId), "completed");
-  const stored = db.read(`${supplyIntakeCollections.requests}/${requestId}`) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const stored = db.read(`${supplyIntakeCollections.requests}/${requestId}`) as unknown as CompletedRequest;
   const workItem = structuredClone(writer.items.get(stored.result.listingWorkItemId)!);
-  const listing = (workItem.normalizedPayload.intake as {listing: Record<string, any>}).listing; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const listing = builtListing(workItem);
   Object.assign(listing.organizer, {name: "Moonmoth",
     description: "Weekly social nights for people who would rather meet in person.",
     links: [{platform: "luma", surfaceKind: "calendar", url: "https://lu.ma/moonmoth",
@@ -111,7 +116,7 @@ async function harness({role = "associate", nominatorActive = true, claims = {sa
     duplicateCheck: {policyId: "organizer-identity/v1", authority: "advisory", verdict: "none", reasons: [],
       organizersCompared: 4, inventoryHash: "e".repeat(64), inventory: {citySlug: "mumbai", limit: 500, truncated: false},
       candidates: []}};
-  db.write(`${supplyIntakeCollections.requests}/${requestId}`, stored);
+  db.write(`${supplyIntakeCollections.requests}/${requestId}`, stored as unknown as Record<string, unknown>);
   const deps = {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     serverTimestamp: () => SERVER_TIME as unknown as FirebaseFirestore.FieldValue,
@@ -119,8 +124,8 @@ async function harness({role = "associate", nominatorActive = true, claims = {sa
     reserveCanonicalRoute: async () => undefined,
     getUser: async () => ({disabled: false, customClaims: claims}),
   };
-  const state = (patch: (value: Record<string, any>) => void = () => undefined) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-    const value = structuredClone(db.read(`${supplyIntakeCollections.requests}/${requestId}`)) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const state = (patch: (value: CompletedRequest) => void = () => undefined) => {
+    const value = structuredClone(db.read(`${supplyIntakeCollections.requests}/${requestId}`)) as unknown as CompletedRequest;
     patch(value);
     return value;
   };
@@ -174,14 +179,15 @@ test("a registered associate's complete WhatsApp nomination publishes without st
 });
 
 test("anything short of a complete listing from a current associate waits for staff", async () => {
-  const cases: Array<[string, Parameters<typeof harness>[0], (value: Record<string, any>) => void, string]> = [ // eslint-disable-line @typescript-eslint/no-explicit-any
+  const cases: Array<[string, Parameters<typeof harness>[0], (value: CompletedRequest) => void, string]> = [
     ["a gap", {}, (value) => value.result.gaps.push("no_upcoming_events"), "gap:no_upcoming_events"],
     ["research", {}, (value) => value.result.researchNeeded = true, "research_needed"],
-    ["a possible duplicate", {}, (value) => value.result.duplicateCheck.verdict = "ambiguous", "duplicate_check_not_clear"],
+    ["a possible duplicate", {}, (value) => value.result.duplicateCheck!.verdict = "ambiguous", "duplicate_check_not_clear"],
     ["an unchecked build", {}, (value) => value.result.duplicateCheck = null, "duplicate_check_not_clear"],
-    ["a partial comparison", {}, (value) => value.result.duplicateCheck.inventory.truncated = true, "duplicate_check_not_clear"],
+    ["a partial comparison", {}, (value) => value.result.duplicateCheck!.inventory.truncated = true, "duplicate_check_not_clear"],
     ["a closed market", {}, (value) => value.request.market = "unassigned", "market_not_open"],
-    ["a staff approval", {}, (value) => value.approval = {approvalId: "x"}, "not_awaiting_approval"],
+    ["a staff approval", {}, (value) => value.approval = {approvalId: "x", organizerId: "x", approvedByUid: "admin-1",
+      approvedAt: value.createdAt, materialHash: "x", salesOwnerUid: "admin-1"}, "not_awaiting_approval"],
     ["an admin nomination", {}, (value) => value.request.origin = {kind: "admin_nomination", id: "x"}, "not_a_message_nomination"],
     ["a partner", {role: "partner"}, () => undefined, "not_an_associate"],
     ["a switched-off nominator", {nominatorActive: false}, () => undefined, "nominator_not_current"],

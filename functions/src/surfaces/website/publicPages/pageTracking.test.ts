@@ -15,6 +15,10 @@ import {
   externalEventContribution,
   organizerContribution,
 } from "./sourceProjections";
+import type {ExternalEventDocument} from
+  "../../../platform/generated/externalEventDocument";
+import type {OrganizerDocument} from
+  "../../../platform/generated/organizerDocument";
 
 /**
  * The pages' advertising-tag projection (#2063), which replaced the
@@ -23,15 +27,17 @@ import {
  * Catch's own tags on the organiser page only when its published events
  * classify it eligible.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Raw = Record<string, any>;
+type Raw = Record<string, unknown>;
+type Organizer = OrganizerDocument & Raw &
+  Required<Pick<OrganizerDocument, "claim" | "ownership" | "publicPage">>;
+type ExternalEvent = ExternalEventDocument & Raw;
 const now = Date.UTC(2026, 9, 22, 12);
 const markets = new Set(["indore", "mumbai"]);
 const at = (ms: number) => ({toMillis: () => ms});
 
 /** A first-party organizer with an owner, published in Indore. */
-function organizer(): Raw {
-  const data = contractFixture<Raw>("organizer_doc");
+function organizer(): Organizer {
+  const data = contractFixture<Organizer>("organizer_doc");
   delete data.memberCount;
   return Object.assign(data, {
     name: "Lantern Lane Runners", organizerType: "eventProducer",
@@ -118,7 +124,7 @@ test("a sensitive or unclassified event closes the profile and says so",
   });
 
 test("an imported event reads as unclassified", () => {
-  const external = contractFixture<Raw>("external_event_doc");
+  const external = contractFixture<ExternalEvent>("external_event_doc");
   Object.assign(external, {canonicalHostId: "lantern"});
   const {eventPages} = buildOrganizerScope(sources(organizer(),
     {run: event(running)}, {[external.eventId]: external}));
@@ -131,10 +137,10 @@ test("an imported event reads as unclassified", () => {
 test("an organizer that may not configure tags carries no projection",
   () => {
     for (const change of [
-      (data: Raw) => {
+      (data: Organizer) => {
         data.ownerUserId = null;
       },
-      (data: Raw) => {
+      (data: Organizer) => {
         data.ownership = {...data.ownership, state: "programmatic"};
       },
     ]) {
@@ -155,7 +161,7 @@ test("tag inputs rebuild pages; nothing else about them does", () => {
   const base = event(running);
   assert.notEqual(catchEventContribution("run", {...base,
     eventFormat: mixer}, now), catchEventContribution("run", base, now));
-  const external = contractFixture<Raw>("external_event_doc");
+  const external = contractFixture<ExternalEvent>("external_event_doc");
   assert.notEqual(externalEventContribution(external.eventId,
     {...external, activity: {...external.activity, activityKind: "dinner"}}),
   externalEventContribution(external.eventId, external));

@@ -4,6 +4,8 @@ import {Firestore, Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore} from "../../../../platform/operations/testFirestore";
 import type {ProgressContext} from "./groupProgressSource";
 import {EventGroupProgressStore} from "./groupProgressStore";
+import type {EventDocument} from
+  "../../../../platform/generated/firestoreAdminTypes";
 import {contractFixture} from "../../../../platform/testing/contractFixtures";
 
 type FakeQuery =
@@ -53,23 +55,23 @@ const stamp = (at: number) => ({_seconds: Math.floor(at / 1000),
 /** Canonical source and a real manager command for live boundary tests. */
 export async function seedJoiningProgress(db: Firestore,
   context: ProgressContext, now: number, endAt: number) {
-  const event = {...contractFixture("event_doc"),
+  const event = {...contractFixture<EventDocument>("event_doc"),
     organizerId: context.organizerId,
     name: "Friday social",
     startTime: stamp(now - 1000), endTime: stamp(endAt),
     eventFormat: {version: 1, activityKind: "barCrawl",
-      interactionModel: "freeFormMixer"},
+      interactionModel: "freeFormMixer"} as EventDocument["eventFormat"],
     itinerary: ["one", "two"].map((id, i) => ({id, kind: "stop",
       offsetMinutes: i * 30, title: "Stop " + id,
       location: {name: "stop " + id, latitude: 22.7 + i / 100,
         longitude: 75.8}}))};
   const schema = JSON.parse(readFileSync(
     "../contracts/firestore/organizers.schema.json", "utf8"));
-  const organizer = {...Object.fromEntries(Object.entries(contractFixture(
+  const organizer = {...Object.fromEntries(Object.entries(contractFixture<Record<string, unknown>>(
     "organizer_doc"))
     .filter(([key]) => key in schema.properties)), followerCount: 12,
   organizerPhotos: [], organizerType: "community"};
-  const plan = {...contractFixture("event_success_plan_doc"),
+  const plan = {...contractFixture<Record<string, unknown>>("event_success_plan_doc"),
     eventId: context.eventId, organizerId: context.organizerId, status: "live"};
   await db.runTransaction(async (tx) => {
     for (const [collection, id, value] of [

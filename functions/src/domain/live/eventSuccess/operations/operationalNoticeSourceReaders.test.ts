@@ -24,7 +24,7 @@ async function setup() {
     organizerId: "organizer-source"};
   const attendeeId = "attendee-source";
   const seeded = await seedJoiningProgress(db, context, start, end);
-  const attendee = {...contractFixture("event_attendee_doc"),
+  const attendee = {...contractFixture<Record<string, unknown>>("event_attendee_doc"),
     eventId: context.eventId, organizerId: context.organizerId,
     status: "checkedIn",
     createdAt: stamp(start - 10_000), updatedAt: stamp(start - 1_000),
@@ -124,7 +124,7 @@ test("trusted plan-change source publishes through the notice boundary",
   async () => {
     const h = await rcsHarness(undefined, "plan-source",
       ["catchEventRcs"], end);
-    const attendee = {...contractFixture("event_attendee_doc"),
+    const attendee = {...contractFixture<Record<string, unknown>>("event_attendee_doc"),
       eventId: h.context.eventId, organizerId: h.context.organizerId,
       status: "registered",
       linkedUid: h.actor.uid, phoneE164: h.actor.phone,

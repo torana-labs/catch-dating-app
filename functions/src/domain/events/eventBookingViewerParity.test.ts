@@ -6,18 +6,20 @@ import {quotePriceInPaise, signupPolicyDecision, type SignupPolicyInput} from
 import {evaluateHostMembershipEntitlement} from
   "../payments/hostMemberships/entitlement";
 import {planFacts} from "../payments/hostMemberships/entitlementReader";
+import type {HostMembershipPlanDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 
 // The Consumer app shows booking state from direct reads by mirroring these
 // rules (packages/catch_bookings/lib and packages/catch_payments/lib).
 // Functions owns them; these shared cases keep the mirror honest.
-/* eslint-disable @typescript-eslint/no-explicit-any */
+type EntitlementInput = Parameters<typeof evaluateHostMembershipEntitlement>[0];
 const cases = contractFile("parity/event_booking_viewer_cases.json") as {
-  signup: Array<SignupPolicyInput & {name: string; expected: any}>;
+  signup: Array<SignupPolicyInput & {name: string; expected: unknown}>;
   entitlement: Array<{name: string; nowMillis: number;
-    listPriceInPaise: number; eventCurrency: string; rules: any;
-    membership: any;
-    plans: Array<{planId: string; doc: any}>;
-    upcomingMemberPricedBookings: number; expected: any}>;
+    listPriceInPaise: number; eventCurrency: string; rules: EntitlementInput["rules"];
+    membership: EntitlementInput["membership"];
+    plans: Array<{planId: string; doc: HostMembershipPlanDocument}>;
+    upcomingMemberPricedBookings: number; expected: unknown}>;
 };
 
 for (const c of cases.signup) {
@@ -39,7 +41,7 @@ for (const c of cases.entitlement) {
       eventCurrency: c.eventCurrency, rules: c.rules,
       membership: c.membership,
       plan: c.membership ? plans.find((plan) =>
-        plan.planId === c.membership.planId) ?? null : null,
+        plan.planId === c.membership?.planId) ?? null : null,
       publishedPlans: plans.filter((plan) => plan.status === "published"),
       upcomingMemberPricedBookings: c.upcomingMemberPricedBookings,
       nowMillis: c.nowMillis,

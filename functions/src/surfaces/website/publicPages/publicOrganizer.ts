@@ -1,3 +1,5 @@
+import type {OrganizerDocument} from
+  "../../../platform/generated/organizerDocument";
 import type {
   WebsiteHostListingProjection,
 } from "../../../platform/generated/websiteHostListingProjection";
@@ -28,8 +30,6 @@ type Authority = HostListing["authority"];
 type Capabilities = HostListing["capabilities"];
 type Supply = Capabilities["supply"];
 type PublicApi = HostListing["publicApi"];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Raw = Record<string, any>;
 
 // Claim, indexing, ownership, verification and publication state render
 // from the structured authority. Free-text facts restating them go stale.
@@ -55,7 +55,7 @@ export function projectPublicOrganizer(
   if (!publicDocumentId(id) || !publicOrganizerAuthorized(data, liveMarkets)) {
     return null;
   }
-  const projected = listingFromFirestoreOrganizer(id, data as Raw);
+  const projected = listingFromFirestoreOrganizer(id, data as OrganizerDocument);
   if (!projected) return null;
   // This field describes the projection input. Ownership remains in authority.
   projected.dataOrigin = "organizerIntake";
@@ -71,7 +71,7 @@ export function projectPublicOrganizer(
   } else {
     // A picture is shown only once an owner answers for it, so an unclaimed
     // page keeps its initials whatever intake collected.
-    const imageUrl = publicLogoUrl((data as Raw).logoPhoto);
+    const imageUrl = publicLogoUrl((data as OrganizerDocument).logoPhoto);
     if (imageUrl) projected.logo = {...projected.logo, imageUrl};
   }
   // The two stored fields can disagree; the one that says no wins.
@@ -90,7 +90,7 @@ export function projectPublicOrganizer(
     !authorityFactLabel.test(fact.label.trim()));
   listing.eventEvidence = listing.eventEvidence.filter((event) =>
     publicHttpsUrl(event.sourceHref));
-  const raw = data as Raw;
+  const raw = data as OrganizerDocument;
   const metrics: NonNullable<HostListing["metrics"]> = {};
   for (const key of
     ["followerCount", "reviewCount", "verifiedReviewCount"] as const) {
@@ -117,7 +117,7 @@ export function publicOrganizerPhotos(
   listing: HostListing, data: unknown
 ): PublicPhoto[] {
   return ownerEstablished.has(listing.authority.ownershipState) ?
-    publicPhotos((data as Raw).organizerPhotos, organizerPhotoLimit) : [];
+    publicPhotos((data as OrganizerDocument).organizerPhotos, organizerPhotoLimit) : [];
 }
 
 /**
@@ -128,7 +128,7 @@ export function publicOrganizerPhotos(
 export function publicOrganizerPlace(
   listing: HostListing, data: unknown
 ): {area?: string; instagramHandle?: string} {
-  const raw = data as Raw;
+  const raw = data as OrganizerDocument;
   const area = typeof raw.area === "string" ? raw.area.trim() : "";
   const handle = ownerEstablished.has(listing.authority.ownershipState) ?
     normalizeInstagramUsername(raw.instagramHandle) : null;
@@ -140,7 +140,7 @@ export function publicOrganizerPlace(
 }
 
 function listingFromFirestoreOrganizer(
-  id: string, organizer: Raw
+  id: string, organizer: OrganizerDocument
 ): HostListing | null {
   const path = `organizers/${id}`;
   const readiness = organizerListingReadiness(id, path, organizer);
@@ -174,7 +174,7 @@ function listingFromFirestoreOrganizer(
 }
 
 function listingFromOrganizerDocument(
-  firestorePath: string, organizer: Raw
+  firestorePath: string, organizer: OrganizerDocument
 ): HostListing | null {
   if (!organizer.publicPage?.canonicalPath) return null;
   if (!["qa", "published"].includes(organizer.publicPage.publishStatus)) {
@@ -252,7 +252,7 @@ function listingFromOrganizerDocument(
   } as HostListing;
 }
 
-function organizerAuthority(organizer: Raw): Authority {
+function organizerAuthority(organizer: OrganizerDocument): Authority {
   return {
     ownershipState: enumValue(organizer.ownership?.state,
       ["programmatic", "userCreated", "claimed", "transferred"],
@@ -334,7 +334,7 @@ function claimCapabilityReason(claimState: string): string {
   }
 }
 
-function canonicalOrganizerType(organizer: Raw): string {
+function canonicalOrganizerType(organizer: OrganizerDocument): string {
   const value = organizer?.organizerType;
   if ([
     "club",
@@ -367,9 +367,9 @@ function disabledPublicApi(
   return {state: "disabled", reason, claimTargetSyncStatus} as PublicApi;
 }
 
-function publicSourcesForListing(sources: Raw[]): HostListing["sources"] {
+function publicSourcesForListing(sources: NonNullable<OrganizerDocument["publicSources"]>): HostListing["sources"] {
   return sources.map((source) => {
-    const listingSource: Raw = {
+    const listingSource: Record<string, unknown> = {
       type: source.type,
       label: source.label,
       detail: source.detail,
@@ -414,7 +414,7 @@ interface ListingReadiness {
 
 /** Readiness is evaluated on the exact canonical snapshot being built. */
 function organizerListingReadiness(
-  id: string, path: string, data: Raw
+  id: string, path: string, data: OrganizerDocument
 ): ListingReadiness {
   const canonical = id.length > 0 && path === `organizers/${id}` &&
     !id.includes("/");

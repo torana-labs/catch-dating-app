@@ -14,6 +14,7 @@ import type {OrganizerClaimInstagramMessageDocument} from
   "../../../platform/generated/organizerClaimInstagramMessageDocument";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {instagramNominationSteps} from "../../supply/supplyIntake/messageNominations";
+import {storedIntakeRequests} from "../../supply/supplyIntake/builtListingTestFixtures";
 
 const validateOrganizerClaimInstagramMessageDocument =
   contractValidator<OrganizerClaimInstagramMessageDocument>(
@@ -62,8 +63,7 @@ function setup({limited = false} = {}) {
     provider: () => provider,
     serverTimestamp: () => NOW as unknown as FirebaseFirestore.FieldValue,
   };
-  const requests = () => [...store.records.entries()].filter(([key]) => key.startsWith("supplyIntakeRequests/"))
-    .map(([, value]) => value as Record<string, any>); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const requests = () => storedIntakeRequests(store.records.entries());
   const receipt = (key: string) => store.records.get(`${INSTAGRAM_MESSAGE_RECEIPTS}/${key}`);
   return {store, provider, deps, requests, receipt, lookups: () => lookups,
     route: (inbound: InstagramInboundMessage) => routeInstagramInbound(deps, inbound)};

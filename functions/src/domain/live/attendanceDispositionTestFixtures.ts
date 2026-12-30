@@ -1,3 +1,5 @@
+import type {EventAttendeeDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import {contractFixture} from "../../platform/testing/contractFixtures";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
@@ -34,7 +36,7 @@ export async function harness(realDb?: Firestore) {
   const progress = {...seeded, plan: {...seeded.plan,
     createdAt: Timestamp.fromMillis(start - 1000),
     updatedAt: Timestamp.fromMillis(start)}};
-  const attendee = {...contractFixture("event_attendee_doc"),
+  const attendee = {...contractFixture<EventAttendeeDocument>("event_attendee_doc"),
     eventId: context.eventId, organizerId: context.organizerId,
     status: "registered", linkedUid: "guest-1",
     checkedInAt: null, checkedInBy: null, attendanceRevision: 7,

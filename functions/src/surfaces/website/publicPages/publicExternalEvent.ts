@@ -1,5 +1,7 @@
 import {validateExternalEventDocument} from
   "../../../platform/generated/validators/externalEventDocument";
+import type {ExternalEventDocument} from
+  "../../../platform/generated/externalEventDocument";
 import type {HostListing} from "./publicOrganizer";
 import {
   object,
@@ -19,24 +21,21 @@ export interface PublicExternalEventRow {
   organizerId: string;
   event: PublicExternalEvent;
 }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Raw = Record<string, any>;
 
 const disabledCatchBooking = [
   "catchBookingEnabled",
   "catchPaymentsEnabled",
   "catchReservationsEnabled",
   "catchWaitlistEnabled",
-];
+] as const;
 
 export function publicExternalEvent(
-  id: string, data: Raw
+  id: string, data: Record<string, unknown>
 ): PublicExternalEventRow | null {
   if (!publicDocumentId(id) || data.eventId !== id || synthetic(data) ||
       data.status !== "active" || data.publicationStatus !== "public" ||
       !validateExternalEventDocument(data)) return null;
-  const booking = data.booking as Raw;
-  const discovery = data.discovery as Raw;
+  const {booking, discovery} = data;
   if (discovery.availability !== "read_only_external" ||
       booking.mode !== "external_outbound_only" ||
       disabledCatchBooking.some((key) => booking[key] !== false)) return null;
@@ -46,7 +45,7 @@ export function publicExternalEvent(
   return {organizerId: result.canonicalHostId, event: result.projection};
 }
 
-function projectExternalEventDocument(event: Raw): {
+function projectExternalEventDocument(event: ExternalEventDocument): {
   canonicalHostId: unknown;
   projection: PublicExternalEvent;
 } | null {
@@ -54,7 +53,7 @@ function projectExternalEventDocument(event: Raw): {
   if (!startTime) return null;
   const endTime = timestampIso(event.endTime);
   const primaryLink =
-    event.booking.externalLinks.find((link: Raw) => link.primary) ??
+    event.booking.externalLinks.find((link) => link.primary) ??
     event.booking.externalLinks[0] ??
     null;
   const sourceHref = primaryLink?.url ?? event.externalSource?.eventUrl ??
@@ -91,7 +90,7 @@ function eventDateLabelForTimezone(
 ): string {
   const start = new Date(startIso);
   const end = endIso ? new Date(endIso) : null;
-  const zone = validTimezone(timezone) ? timezone as string : "UTC";
+  const zone = validTimezone(timezone) ? timezone : "UTC";
   const date = new Intl.DateTimeFormat("en", {
     month: "short",
     day: "numeric",
@@ -124,7 +123,7 @@ function timestampIso(value: unknown): string | null {
   return null;
 }
 
-function validTimezone(value: unknown): boolean {
+function validTimezone(value: unknown): value is string {
   if (!value) return false;
   try {
     new Intl.DateTimeFormat("en", {timeZone: value as string})

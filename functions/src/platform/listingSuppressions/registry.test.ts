@@ -27,6 +27,8 @@ import * as formImportModule from "../../surfaces/website/commands/importFormFro
 import * as pageReadModule from "../../domain/supply/pageRead";
 import * as eventImportModule from "../../surfaces/website/commands/importEventFromLink";
 import * as organizerImportModule from "../../surfaces/website/commands/importOrganizerFromLink";
+import {builtListing as listingIn} from "../../domain/supply/supplyIntake/builtListingTestFixtures";
+import type {ListingSuppressionDocument} from "../generated/firestoreAdminTypes";
 
 // Fictional organisers on reserved .example domains only. The suppressed one
 // is "Lantern Trail Runners"; every other name here is unrelated to it.
@@ -59,7 +61,7 @@ async function seedCase(db: FakeFirestore, {caseId = "TD-0042", active = true} =
   db.write(`${LISTING_SUPPRESSIONS}/${caseId}`, record);
 }
 
-const caseDoc = (db: FakeFirestore, caseId = "TD-0042") => db.read(`${LISTING_SUPPRESSIONS}/${caseId}`) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+const caseDoc = (db: FakeFirestore, caseId = "TD-0042") => db.read(`${LISTING_SUPPRESSIONS}/${caseId}`) as unknown as ListingSuppressionDocument;
 const requests = (db: FakeFirestore) => db.entries().filter(([entry]) => entry.startsWith(`${supplyIntakeCollections.requests}/`));
 
 function nominate(db: FakeFirestore, data: Record<string, unknown>) {
@@ -202,7 +204,7 @@ async function builtListing(db: FakeFirestore) {
     transport: notFoundTransport, putSnapshot: async () => "supply-intake/snapshots/x.json"}, requestId), "completed");
   const stored = db.read(`${supplyIntakeCollections.requests}/${requestId}`) as {result: {listingWorkItemId: string}};
   const workItem = structuredClone(writer.items.get(stored.result.listingWorkItemId)!);
-  const listing = (workItem.normalizedPayload.intake as {listing: Record<string, any>}).listing; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const listing = listingIn(workItem);
   listing.organizer.description = "Evening social runs for people who would rather meet in person.";
   // The worker found the organiser's own Instagram, which the nomination never named.
   listing.organizer.links = [{platform: "instagram", surfaceKind: "profile", url: "https://www.instagram.com/lanterntrailrunners/",

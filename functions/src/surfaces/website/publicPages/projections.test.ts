@@ -12,19 +12,26 @@ import {
   publicOrganizerAuthorized,
 } from "./publicReadPolicy";
 import {projectPublicReview} from "./publicReview";
+import type {ExternalEventDocument} from
+  "../../../platform/generated/externalEventDocument";
+import type {OrganizerDocument} from
+  "../../../platform/generated/organizerDocument";
 
 /**
  * The public projections' own rules. The website reader these mirrored no
  * longer reads source documents (it reads the page read models), so these
  * cases, carried over from its tests, now hold the projections here.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Raw = Record<string, any>;
+type Raw = Record<string, unknown>;
+type Organizer = OrganizerDocument & Raw &
+  Required<Pick<OrganizerDocument, "claim" | "ownership" | "publicPage">>;
+type PolicyOrganizer = Raw & {publicPage: Raw; claim: Raw};
+type ExternalEvent = ExternalEventDocument & Raw;
 const markets = new Set(["indore", "mumbai"]);
 
 /** An imported (programmatic) organizer published in Indore. */
-function organizerFixture(): Raw {
-  const data = contractFixture<Raw>("organizer_doc");
+function organizerFixture(): Organizer {
+  const data = contractFixture<Organizer>("organizer_doc");
   delete data.memberCount;
   return Object.assign(data, {
     name: "Next proof organizer", organizerType: "eventProducer",
@@ -43,7 +50,7 @@ function organizerFixture(): Raw {
   });
 }
 
-const policyOrganizer = (): Raw => ({
+const policyOrganizer = (): PolicyOrganizer => ({
   publicPage: {publishStatus: "published", canonicalPath: "/organizers/club/",
     citySlug: "mumbai", indexStatus: "noindex", robots: "noindex, follow"},
   ownership: {state: "programmatic"}, claim: {state: "unclaimed"},
@@ -66,25 +73,25 @@ test("publication withdrawal and unknown authority deny the next build",
       assert.equal(publicOrganizerAuthorized(doc, markets), false);
     }
     for (const mutation of [
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.claim.state = "suppressed";
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.claim.state = "unknown";
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         delete doc.ownership;
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.archived = true;
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.status = "archived";
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.publicPage.citySlug = "delhi";
       },
-      (doc: Raw) => {
+      (doc: PolicyOrganizer) => {
         doc.publicPage.canonicalPath = "https://evil.test/";
       },
     ]) {
@@ -152,15 +159,15 @@ test("the listing leaves out contact, owner identities and unknown nested data",
       "private-owner-marker"]) {
       if (secret) assert.ok(!serialized.includes(secret));
     }
-    data.publicProfile = {headline: "Public",
-      facts: [{label: "Label", value: "Value", privateToken: "secret"}]};
+    const fact = {label: "Label", value: "Value", privateToken: "secret"};
+    data.publicProfile = {headline: "Public", facts: [fact]};
     assert.equal(projectPublicOrganizer("next-proof", data, markets), null);
   });
 
 test("publication and live market gates run on every listing", () => {
   const data = organizerFixture();
   assert.ok(projectPublicOrganizer("next-proof", data, markets));
-  for (const state of ["draft", "qa", "suppressed", "removed"]) {
+  for (const state of ["draft", "qa", "suppressed", "removed"] as const) {
     data.publicPage.publishStatus = state;
     assert.equal(projectPublicOrganizer("next-proof", data, markets), null);
   }
@@ -304,7 +311,7 @@ test("moderated, foreign, synthetic and malformed reviews stay private",
   });
 
 test("an imported event keeps only its public outbound display", () => {
-  const raw = contractFixture<Raw>("external_event_doc");
+  const raw = contractFixture<ExternalEvent>("external_event_doc");
   const result = publicExternalEvent(raw.eventId, raw);
   assert.ok(result);
   assert.equal(result.organizerId, raw.canonicalHostId);
@@ -316,26 +323,26 @@ test("an imported event keeps only its public outbound display", () => {
 test("withdrawn, conflicting, synthetic and active-scheme imports stay off",
   () => {
     for (const alter of [
-      (data: Raw) => {
-        data.publicationStatus = "private";
+      (data: ExternalEvent) => {
+        Object.assign(data, {publicationStatus: "private"});
       },
-      (data: Raw) => {
+      (data: ExternalEvent) => {
         data.status = "cancelled";
       },
-      (data: Raw) => {
+      (data: ExternalEvent) => {
         data.eventId = "different";
       },
-      (data: Raw) => {
+      (data: ExternalEvent) => {
         data.synthetic = true;
       },
-      (data: Raw) => {
-        data.booking.catchPaymentsEnabled = true;
+      (data: ExternalEvent) => {
+        Object.assign(data.booking, {catchPaymentsEnabled: true});
       },
-      (data: Raw) => {
+      (data: ExternalEvent) => {
         data.booking.externalLinks[0].url = "javascript:alert(1)";
       },
     ]) {
-      const raw = contractFixture<Raw>("external_event_doc");
+      const raw = contractFixture<ExternalEvent>("external_event_doc");
       const id = raw.eventId;
       alter(raw);
       assert.equal(publicExternalEvent(id, raw), null);
@@ -361,7 +368,7 @@ test("no dating framing reaches a page built from a mixer's sources " +
     currency: "INR", priceInPaise: 0, capacityLimit: 30, bookedCount: 6,
     publicRegistrationEnabled: true, publicRegistrationMode: "free",
     scorecard: {mutualMatchCount: 9}, ...patch});
-  const external = contractFixture<Raw>("external_event_doc");
+  const external = contractFixture<ExternalEvent>("external_event_doc");
   Object.assign(external, {eventId: "ext-harbour-mixer",
     canonicalHostId: "harbour",
     activity: {...external.activity, activityKind: "singlesMixer"}});

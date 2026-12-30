@@ -8,6 +8,7 @@ import {validateSupplyIntakeRequest} from
 import {adminRefreshOrganizerEventsHandler, eventPageLinks} from "./organizerEventRefresh";
 import {supplyIntakeRequestId} from "./requests";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import type {SupplyIntakeRequestsDocument} from "../../../platform/generated/firestoreAdminTypes";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -34,13 +35,13 @@ test("staff read new events for a listed organizer from its page's calendar link
   assert.equal(response.requestId, supplyIntakeRequestId("refresh", ["associate-1", "refresh-001"]));
   assert.deepEqual([response.created, response.status, response.urls], [true, "queued",
     ["https://lu.ma/moonmoth", "https://district.in/events/moonmoth-run"]]);
-  const stored = db.read(`supplyIntakeRequests/${response.requestId}`) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const stored = db.read(`supplyIntakeRequests/${response.requestId}`) as unknown as SupplyIntakeRequestsDocument;
   assert.equal(validateSupplyIntakeRequestsDocument(stored), true,
     JSON.stringify(validateSupplyIntakeRequestsDocument.errors));
-  assert.deepEqual([stored.request.kind, stored.request.market, stored.request.target, stored.request.origin.kind],
+  assert.deepEqual([stored.request.kind, stored.request.market, stored.request.target, stored.request.origin?.kind],
     ["event_refresh", "mumbai", {organizerId: "moonmoth"}, "admin_event_refresh"]);
   // The listed organizer's approval travels with the request, so it skips listing review.
-  assert.deepEqual([stored.status, stored.approval.organizerId, stored.approval.approvedByUid],
+  assert.deepEqual([stored.status, stored.approval?.organizerId, stored.approval?.approvedByUid],
     ["queued", "moonmoth", "associate-1"]);
   assert.equal(db.entries().filter(([path]) => path.startsWith("adminAuditLogs/")).length, 1);
 

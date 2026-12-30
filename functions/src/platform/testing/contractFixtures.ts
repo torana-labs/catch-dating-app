@@ -9,15 +9,14 @@ import path from "node:path";
 const contractsRoot = path.resolve(__dirname, "..", "..", "..", "..", "contracts");
 
 // Parsed JSON is untyped, as JSON.parse returns it; callers narrow it.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 /** contracts/<relativePath>, parsed as JSON. */
-export function contractFile<T = any>(relativePath: string): T {
+export function contractFile<T = unknown>(relativePath: string): T {
   const file = path.join(contractsRoot, relativePath);
   return JSON.parse(readFileSync(file, "utf8")) as T;
 }
 
 /** The canonical valid fixture contracts/fixtures/valid/<name>.json. */
-export function contractFixture<T = any>(name: string): T {
+export function contractFixture<T = unknown>(name: string): T {
   return contractFile<T>(path.join("fixtures", "valid", `${name}.json`));
 }

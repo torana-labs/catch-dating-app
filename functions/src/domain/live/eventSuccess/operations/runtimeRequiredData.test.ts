@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type {EventDocument} from
+  "../../../../platform/generated/firestoreAdminTypes";
 import {contractFixture} from "../../../../platform/testing/contractFixtures";
 import type {Firestore} from "firebase-admin/firestore";
 import {FakeFirestore} from "../../../../platform/operations/testFirestore";
@@ -18,16 +20,16 @@ async function harness() {
     organizerId: "organizer-1"};
   const attendeeId = "attendee-1";
   const uid = "guest-1";
-  const event = {...contractFixture("event_doc"),
+  const event = {...contractFixture<EventDocument>("event_doc"),
     organizerId: context.organizerId,
     startTime: stamp(now - 60_000),
     endTime: stamp(now + 3_600_000), status: "active",
     runtimeAccess: {enabled: true,
       publicRuntimeId: "runtime_123456789012345678901234",
       walkInPolicy: "deny", termsVersion: "event-runtime-v1"}};
-  const plan = {...contractFixture("event_success_plan_doc"),
+  const plan = {...contractFixture<Record<string, unknown>>("event_success_plan_doc"),
     eventId: context.eventId, organizerId: context.organizerId};
-  const attendee = {...contractFixture("event_attendee_doc"),
+  const attendee = {...contractFixture<Record<string, unknown>>("event_attendee_doc"),
     eventId: context.eventId, organizerId: context.organizerId,
     status: "registered", linkedUid: uid,
     checkedInAt: null, checkedInBy: null, linkedAt: stamp(now - 60_000),

@@ -11,6 +11,7 @@ import {
   supplyIntakeRequestId,
 } from "./requests";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import type {SupplyIntakeRequestsDocument} from "../../../platform/generated/firestoreAdminTypes";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -48,7 +49,7 @@ test("an associate's nomination queues one intake request and an audit log", asy
   const stored = db.read(`supplyIntakeRequests/${response.requestId}`) as Record<string, unknown>;
   assert.equal(validateSupplyIntakeRequestsDocument(stored), true,
     JSON.stringify(validateSupplyIntakeRequestsDocument.errors));
-  const request = stored.request as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const request = stored.request as SupplyIntakeRequestsDocument["request"];
   assert.deepEqual([request.kind, request.market, request.submittedBy, request.origin], ["nomination", "mumbai",
     {role: "associate", uid: "associate-1", partnerId: null}, {kind: "admin_nomination", id: "nomination-001"}]);
   assert.equal(stored.status, "queued");

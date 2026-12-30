@@ -14,6 +14,7 @@ import {SUPPLY_NOMINATORS, whatsappNominatorId} from "./nominators";
 import {supplyIntakeRequestId} from "./requests";
 import {packagedMessageParser} from "./runtime";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {storedIntakeRequests} from "./builtListingTestFixtures";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -49,8 +50,7 @@ function deps(db: FakeFirestore, {limited = false} = {}): MessageNominationDeps 
   };
 }
 
-const requestsIn = (db: FakeFirestore) => db.entries().filter(([key]) => key.startsWith("supplyIntakeRequests/"))
-  .map(([, value]) => value as Record<string, any>); // eslint-disable-line @typescript-eslint/no-explicit-any
+const requestsIn = (db: FakeFirestore) => storedIntakeRequests(db.entries());
 
 test("a nominator over the hourly limit queues nothing", async () => {
   const db = new FakeFirestore();

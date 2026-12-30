@@ -19,6 +19,7 @@ import {schemaErrorMessages} from "../../platform/generated/schemaValidationRunt
 import {discoveryFormatsForText} from "../../domain/discovery/discoveryFormats";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {BRAND} from "../../platform/generated/brand";
+import {builtListing} from "../../domain/supply/supplyIntake/builtListingTestFixtures";
 
 const validateAdminApproveOrganizerListingCallableResponse =
   contractValidator<AdminApproveOrganizerListingCallableResponse>(
@@ -95,7 +96,7 @@ async function harness({submittedBy = {role: "associate", uid: "associate-1", pa
   const stored = db.read(`${supplyIntakeCollections.requests}/${requestId}`) as {result: {listingWorkItemId: string}, failure: unknown};
   assert.equal(outcome, "completed", JSON.stringify(stored.failure));
   const workItem = structuredClone(writer.items.get(stored.result.listingWorkItemId)!);
-  const listing = (workItem.normalizedPayload.intake as {listing: Record<string, any>}).listing; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const listing = builtListing(workItem);
   listing.organizer.description = "Weekly social nights for people who would rather meet in person.";
   listing.organizer.links = [{platform: "luma", surfaceKind: "calendar", url: "https://lu.ma/moonmoth",
     normalizedKey: "lu.ma/moonmoth", evidenceUrl: "https://lu.ma/moonmoth"}];

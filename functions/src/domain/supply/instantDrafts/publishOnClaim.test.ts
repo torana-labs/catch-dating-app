@@ -111,9 +111,9 @@ async function appliedImport(verification: "unverified" | "verified") {
 const externalEvents = (db: FakeFirestore) => db.entries().filter(([key]) => key.startsWith("externalEvents/"));
 
 /** The organizer as the owner's publish leaves it. */
-function published(organizer: Record<string, any>): Record<string, any> { // eslint-disable-line @typescript-eslint/no-explicit-any
+function published(organizer: Record<string, unknown>): Record<string, unknown> {
   return {...organizer, appVisibility: "discoverable",
-    publicPage: {...organizer.publicPage, publishStatus: "published", indexStatus: "indexReady", robots: "index, follow"}};
+    publicPage: {...(organizer.publicPage as Record<string, unknown>), publishStatus: "published", indexStatus: "indexReady", robots: "index, follow"}};
 }
 
 test("an applied try-it import's events go live when the owner publishes, once its imported identity is verified", async () => {
@@ -186,7 +186,7 @@ test("a try-it import publishes nothing while unverified, unapplied or replaced 
   assert.equal(externalEvents(h.db).length, 0);
 
   // Verified, but the import was previewed and never applied.
-  const verified = {...live, importProvenance: {...live.importProvenance, verification: "verified"}};
+  const verified = {...live, importProvenance: {...(live.importProvenance as Record<string, unknown>), verification: "verified"}};
   h.db.write(`organizers/${h.organizerId}`, verified);
   const stored = h.db.read(h.requestPath)!;
   h.db.write(h.requestPath, {...stored, tryItImport: {...(stored.tryItImport as Record<string, unknown>), appliedAt: null}});

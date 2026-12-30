@@ -127,8 +127,8 @@ test("admin set, clear and release are audited as admin", () => {
 });
 
 test("contracts accept declarations with audit fields only", () => {
-  const organizer = contractFixture("organizer_doc");
-  const event = contractFixture("event_doc");
+  const organizer = contractFixture<Record<string, unknown>>("organizer_doc");
+  const event = contractFixture<Record<string, unknown>>("event_doc");
   const errors = (validate: {errors?: unknown}) =>
     JSON.stringify(validate.errors);
   assert.equal(validateOrganizerDocument({...organizer,
@@ -149,7 +149,7 @@ test("contracts accept declarations with audit fields only", () => {
   assert.equal(validateEventDocument({...event,
     womenLed: {...declared(true), setByRole: "guest"}}), false);
   // The public projection holds the resolved boolean, never the audit.
-  const publicOrganizer = contractFixture("public_organizer_doc");
+  const publicOrganizer = contractFixture<Record<string, unknown>>("public_organizer_doc");
   assert.equal(publicOrganizer.womenLed, true);
   assert.equal(validatePublicOrganizerDocument(publicOrganizer), true,
     errors(validatePublicOrganizerDocument));
@@ -158,12 +158,12 @@ test("contracts accept declarations with audit fields only", () => {
 });
 
 test("callable contracts take the Host value and the admin action", () => {
-  const organizerPayload = contractFixture("update_organizer_payload");
+  const organizerPayload = contractFixture<{fields: {womenLed?: unknown}}>("update_organizer_payload");
   assert.equal(organizerPayload.fields.womenLed, true);
   assert.equal(validateUpdateOrganizerCallablePayload(organizerPayload), true);
   assert.equal(validateUpdateOrganizerCallablePayload({organizerId: "club-1",
     fields: {womenLed: null}}), false);
-  const eventPayload = contractFixture("update_event_payload");
+  const eventPayload = contractFixture<{fields: {womenLed?: unknown}}>("update_event_payload");
   assert.equal(eventPayload.fields.womenLed, null);
   assert.equal(validateUpdateEventCallablePayload(eventPayload), true);
   assert.equal(validateUpdateEventCallablePayload({eventId: "event-1",
