@@ -305,21 +305,27 @@ module.exports = {
     }
   },
   "an organizer sets up payouts with Razorpay after a slip in the bank details": async (t) => {
-    const {step, refuses, check, swap, without, db} = t;
+    const {step, refuses, check, swap, without, db, lostOne} = t;
     await without("organizerPaymentConnections");
     const asked = [];
     let bankRefuses = true;
     // Razorpay's own client, one step before the network.
     const API = require("razorpay/dist/api.js");
+    let account = null;
     const answer = (method) => async ({url, data}) => {
       asked.push(`${method} ${url}`);
+      const exists = account;
+      if (method === "post" && url === "/accounts") account ??= {id: "acc_SampleStory001", status: "created", notes: data.notes};
       aboutToAnswer("api.razorpay.com");
-      if (method === "post" && url === "/accounts") return {id: "acc_SampleStory0001", status: "created"};
+      if (method === "post" && url === "/accounts") {
+        if (exists) throw {statusCode: 400, error: {description: "Merchant email already exists for account - SampleStory001."}};
+        return account;
+      }
       if (url.endsWith("/stakeholders")) return method === "get" ? {items: asked.filter((entry) => entry === `post ${url}`).map(() => ({id: "sth_Sample0001"}))} : {id: "sth_Sample0001"};
       if (method === "post" && url.endsWith("/products")) return {id: "acc_prd_Sample0001", activation_status: "requested", requirements: []};
       if (method === "patch" && bankRefuses) throw {statusCode: 400, error: {description: "The IFSC code is wrong."}};
       if (url.includes("/products/")) return {id: "acc_prd_Sample0001", activation_status: "activated", requirements: []};
-      return {id: "acc_SampleStory0001", status: "activated"};
+      return {...account, status: "activated"};
     };
     for (const method of ["get", "post", "patch"]) swap(API.prototype, method, answer(method));
     const details = {...at, legalBusinessName: "Sample Evenings", businessType: "proprietorship", contactName: "Sample Owner", email: "owner@example.com", phone: "+919000000071", businessModel: "Weekly socials", businessPan: "AAAAA0000A",
@@ -329,7 +335,8 @@ module.exports = {
     bankRefuses = false;
     const made = await step("createRazorpayHostPaymentAccount", "owner", details);
     check(made.onboardingStatus === "complete", `the account is ${made.onboardingStatus}`);
-    for (const once of ["post /accounts", "post /accounts/acc_SampleStory0001/stakeholders", "post /accounts/acc_SampleStory0001/products"]) {
+    // Asked again for the same account or the same product, Razorpay has only the one.
+    for (const once of ["post /accounts/acc_SampleStory001/stakeholders", ...(lostOne() ? [] : ["post /accounts", "post /accounts/acc_SampleStory001/products"])]) {
       check(asked.filter((entry) => entry === once).length === 1, `trying again did "${once}" ${asked.filter((entry) => entry === once).length} times: ${asked.join(", ")}`);
     }
     const {connection} = await step("refreshRazorpayHostPaymentAccount", "owner", at);
