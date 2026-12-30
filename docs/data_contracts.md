@@ -8892,7 +8892,6 @@ schema, rules match and contract entry are retired; the path stays denied by
 default. `tool/data/migrate_form_domains_to_custom_domains.mjs` folds any
 remaining legacy documents (`pending` to `pendingDns`, `revoked` to `removed`)
 as described in `contracts/migrations/organizer_form_domains_to_custom_domains.json`.
-The owner callables are not exported yet.
 
 
 ## WhatsApp messages from our own number
