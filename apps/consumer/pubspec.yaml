@@ -92,7 +92,7 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.1
   google_maps_flutter: ^2.18.1
-  json_schema: ^5.2.2
+  json_schema: ^5.2.3
   package_info_plus: ^10.2.2
   # One Riverpod minor; see the root pubspec.
   riverpod: '>=3.5.0 <3.6.0'
