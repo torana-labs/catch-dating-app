@@ -30,7 +30,7 @@ import {validateMarkEventAttendanceCallablePayload} from
   "../../../platform/generated/validators/markEventAttendanceInput";
 import {validateSelfCheckInAttendanceCallablePayload} from
   "../../../platform/generated/validators/selfCheckInAttendanceInput";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 const markEventAttendanceDeps: MarkEventAttendanceDeps = {
   ...markEventAttendancePlatformDeps,

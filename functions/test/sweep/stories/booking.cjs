@@ -80,13 +80,19 @@ async function adult({db, put, stamp, PEOPLE}, person) {
 async function takesPayments(t) {
   const route = {route: "razorpayOAuth", mode: "test", currency: "INR", merchantCountry: "IN"};
   await t.step("managePaymentRoutingPolicy", "staff", {action: "replace", organizerId: ORGANIZER, expectedRevision: 0, formFee: route, eventAdmission: route, hostMembership: route});
-  const id = "connectionStory00001";
+  const id = `rpc_${"a1".repeat(16)}`;
+  const account = {organizerId: ORGANIZER, connectionId: id, accountId: "acc_SampleStory0001", mode: "test"};
+  const publicToken = "rzp_test_oauth_Sample0001", webhookSecret = "s".repeat(40);
+  const secrets = t.providers.openSecrets({
+    FORM_RAZORPAY_PARTNER_CONFIG: {schema: "catch.form-razorpay-partner/v2", clientId: "sample-client", clientSecret: "sample-client-key", mode: "test", credentialSecretId: "SAMPLE_CREDENTIALS", webhookSecret},
+    SAMPLE_CREDENTIALS: {schema: "catch.organizer-razorpay/v1", ...account, webhookSecret, token: {accountId: account.accountId, accessToken: "sample-access", refreshToken: "sample-refresh", publicToken, expiresAt: t.now.getTime() + 30 * 86400000}}});
   await t.without("organizerPaymentConnections");
   const then = t.stamp(t.now);
-  await t.put(`organizerPaymentConnections/${id}`, {organizerId: ORGANIZER, provider: "razorpay", connection: "oauth", mode: "test", status: "ready", accountId: "acc_SampleStory0001", publicToken: "rzp_test_oauth_Sample0001",
-    secretVersionResource: "projects/a/secrets/a/versions/1", tokenExpiresAt: t.stamp(new Date(t.now.getTime() + 30 * 86400000)), webhookId: "webhookStory00001", webhookUrl: "https://example.com/page", webhookVerifiedAt: then,
+  await t.put(`organizerPaymentConnections/${id}`, {organizerId: ORGANIZER, provider: "razorpay", connection: "oauth", mode: "test", status: "ready", accountId: "acc_SampleStory0001", publicToken,
+    secretVersionResource: secrets.version("SAMPLE_CREDENTIALS"), tokenExpiresAt: t.stamp(new Date(t.now.getTime() + 30 * 86400000)), webhookId: "webhookStory00001", webhookUrl: "https://example.com/page", webhookVerifiedAt: then,
     connectedByUid: t.PEOPLE.owner, revision: 1, refreshLeaseUntil: null, createdAt: then, updatedAt: then, disconnectedAt: null, lastErrorCode: null});
-  return id;
+  const razorpay = t.providers.openRazorpay({accountId: account.accountId, webhookSecret});
+  return {connectionId: id, razorpay};
 }
 
 /** A form that asks to message the guest and fills in their profile; the guest says yes to both. */
@@ -122,7 +128,11 @@ async function worksFromSydney(t) {
     tokenExpiresAt: null, webhookId: null, webhookUrl: null, webhookVerifiedAt: null, connectedByUid: t.PEOPLE.owner, revision: 1, refreshLeaseUntil: null, createdAt: then, updatedAt: then, disconnectedAt: null, lastErrorCode: null,
     onboarding: {country: "AU", defaultCurrency: "AUD", chargesEnabled: true, payoutsEnabled: true, detailsSubmitted: true, status: "complete", disabledReason: null, requirementsCurrentlyDue: [], requirementsPastDue: [],
       requirementsPendingVerification: [], razorpayProductId: null, lastProviderEventId: null}});
+  return t.providers.openStripe();
 }
+
+/** The session a payment was sent to Stripe with. */
+const sessionOf = async ({db}, paymentId) => (await db.doc(`guestPayments/${paymentId}`).get()).data().providerOrderId;
 
 /** An accepted guest's offer, up to the link the host shares. */
 async function offered(t, {ahead, priceInPaise, collection}) {
@@ -201,10 +211,21 @@ module.exports = {
   },
   "an accepted guest pays in the checkout": async (t) => {
     const {step} = t;
-    await takesPayments(t);
+    const {connectionId, razorpay} = await takesPayments(t);
     const {token} = await offered(t, {ahead: 11, priceInPaise: 50000, collection: "catchCheckout"});
     const {grant} = await step("manageEventOfferCheckout", "guest", {action: "claim", token});
-    await step("manageEventOfferCheckout", "guest", {action: "prepare", grantId: grant.grantId, requestId: newId("pay"), cancellationPolicy: {refundDeadlineMillis: grant.cancellationPolicy.refundDeadlineMillis, eventStartsAtMillis: grant.cancellationPolicy.eventStartsAtMillis}}, {outside: true});
+    const {payment: {paymentId}} = await step("manageEventOfferCheckout", "guest", {action: "prepare", grantId: grant.grantId, requestId: newId("pay"), cancellationPolicy: {refundDeadlineMillis: grant.cancellationPolicy.refundDeadlineMillis, eventStartsAtMillis: grant.cancellationPolicy.eventStartsAtMillis}});
+    const {providerOrderId} = (await t.db.doc(`guestPayments/${paymentId}`).get()).data();
+    const {webhook} = razorpay.pay(providerOrderId);
+    const told = await t.page("organizerFormPaymentWebhook", {method: "POST", path: "/", query: {connectionId}, ...webhook});
+    t.check(told.status === 200, "Razorpay is told its message was not kept");
+    const paid = await step("manageEventOfferCheckout", "guest", {action: "status", paymentId, callback: null});
+    t.check(paid.payment.status === "admitted", `the guest has paid, and the payment is ${paid.payment.status}`);
+    await step("manageEventOfferCheckout", "guest", {action: "cancelAdmission", paymentId, expectedRefundAmountPaise: 50000});
+    await t.later(10, "reconcileOrganizerEventOfferPayments");
+    const back = await step("manageEventOfferCheckout", "guest", {action: "status", paymentId, callback: null});
+    t.check(back.payment.status === "refunded", `the guest cancelled in time, and the payment is ${back.payment.status}`);
+    t.check(razorpay.refunds().length === 1, `the guest cancelled in time and has ${razorpay.refunds().length} refunds`);
   },
   "an accepted guest takes a free place": async (t) => {
     const {step} = t;
@@ -219,10 +240,11 @@ module.exports = {
     await step("signUpForFreeEvent", "guest", {eventId});
     await step("joinEventWaitlist", "stranger", {eventId});
     const keyName = "EVENT_ASSISTANCE_GUEST_KEY_VERSION";
-    process.env[keyName] = `projects/${process.env.GCLOUD_PROJECT}/secrets/EVENT_ASSISTANCE_GUEST_KEYS/versions/1`;
+    const keys = t.providers.openSecrets({EVENT_ASSISTANCE_GUEST_KEYS: {schema: "catch.event-assistance-guest-keys/v1", currentKeyId: "sample", keys: [{keyId: "sample", key: Buffer.alloc(32, 7).toString("base64url")}]}});
+    process.env[keyName] = keys.version("EVENT_ASSISTANCE_GUEST_KEYS");
     try {
-      await step("getEventTicketCode", "guest", {eventId}, {outside: true});
-      await step("resolveEventTicketCode", "owner", {eventId, ticketCode: `sampleticket.${"a".repeat(43)}`}, {outside: true});
+      const {ticketCode} = await step("getEventTicketCode", "guest", {eventId});
+      await step("resolveEventTicketCode", "owner", {eventId, ticketCode});
     } finally {
       delete process.env[keyName];
     }
@@ -262,26 +284,74 @@ module.exports = {
   "a guest pays for two places on the website": async (t) => {
     const {step} = t;
     await adult(t, "guest");
-    await worksFromSydney(t);
+    const stripe = await worksFromSydney(t);
     const eventId = await openEvent(t, {ahead: 17, place: HARBOR, priceInPaise: 5000, currency: "AUD"});
     await step("configureEventRegistration", "owner", {...at, eventId, requestId: newId("register"), expectedRegistrationRevision: 0, mode: "paid"});
     const {quote} = await step("managePublicEventCheckout", "guest", {action: "quote", eventId, placeCount: 2});
-    await step("managePublicEventCheckout", "guest", {action: "prepare", eventId, requestId: newId("pay"), displayName: "Sample Guest", guestNames: ["Sample Friend"], reviewedQuote: quote, inviteToken: null}, {outside: true});
+    const {payment: {paymentId}} = await step("managePublicEventCheckout", "guest", {action: "prepare", eventId, requestId: newId("pay"), displayName: "Sample Guest", guestNames: ["Sample Friend"], reviewedQuote: quote, inviteToken: null});
+    const now = {action: "status", paymentId, callback: null};
+    const waiting = await step("managePublicEventCheckout", "guest", now);
+    t.check(!waiting.admission, "a guest who hasn't paid has a place");
+    stripe.pay(await sessionOf(t, paymentId));
+    const paid = await step("managePublicEventCheckout", "guest", now);
+    t.check(paid.admission, `the guest has paid and has no place (${paid.payment?.status})`);
+    await step("managePublicEventCheckout", "guest", {action: "cancelAdmission", paymentId, expectedRefundAmountPaise: quote.amountPaise});
+    await t.later(10, "reconcilePublicEventPayments");
+    const back = await step("managePublicEventCheckout", "guest", now);
+    t.check(back.payment.status === "refunded", `the guest cancelled in time, and the payment is ${back.payment.status}`);
+    t.check(stripe.refunds().length === 1, `the guest cancelled in time and has ${stripe.refunds().length} refunds`);
   },
   "a guest pays for a place in the app": async (t) => {
     await adult(t, "guest");
     await worksFromSydney(t);
     const eventId = await openEvent(t, {ahead: 18, place: HARBOR, priceInPaise: 5000, currency: "AUD"});
-    await t.step("createStripeCheckoutSession", "guest", {eventId}, {outside: true});
+    await t.step("createStripeCheckoutSession", "guest", {eventId});
   },
   "a form with a fee is filled in and paid": async (t) => {
     const {step} = t;
-    await worksFromSydney(t);
+    const stripe = await worksFromSydney(t);
     const form = await openForm(t, null, {payment: {connectionId: null, amountPaise: 5000, currency: "AUD", description: "Application fee", refundPolicy: "Refunded if you are not accepted."}});
     const {on, revision} = await fillForm(t, form);
-    await step("prepareOrganizerFormPayment", "guest", {...on, expectedRevision: revision, requestId: longId("fee")}, {outside: true});
+    await step("prepareOrganizerFormPayment", "guest", {...on, expectedRevision: revision, requestId: longId("fee")});
     const {payment} = await step("findOrganizerFormPayment", "guest", {publicFormId: form.publicFormId});
-    await step("getOrganizerFormPayment", "guest", {paymentId: payment.paymentId, callback: null}, {outside: true});
+    stripe.pay(await sessionOf(t, payment.paymentId));
+    const paid = await step("getOrganizerFormPayment", "guest", {paymentId: payment.paymentId, callback: null});
+    t.check(paid.status === "submitted", `the guest has paid, and the form is ${paid.status}`);
+  },
+  "an organizer connects how it is paid": async (t) => {
+    const {step} = t;
+    const stripe = t.providers.openStripe();
+    const {accountId} = await step("createStripeHostOnboardingLink", "owner", {...at, country: "AU", defaultCurrency: "AUD"});
+    const standing = async () => (await step("refreshStripeHostPaymentAccount", "owner", at)).connection.onboarding;
+    const before = await standing();
+    t.check(before.status === "pending" && before.requirementsCurrentlyDue.length === 1 && !before.detailsSubmitted, `Stripe still asks for a detail, and the account reads ${JSON.stringify(before)}`);
+    t.check(before.defaultCurrency === "AUD", `an Australian organizer is paid in ${before.defaultCurrency}`);
+    stripe.finish(accountId);
+    const after = await standing();
+    t.check(after.status === "complete", `Stripe has all it asked for, and the account reads ${JSON.stringify(after)}`);
+    t.providers.openSecrets({ORGANIZER_KHALTI_KEYS: "none yet"});
+    t.providers.openKhalti("wrong-key-0001");
+    const {connections: [khalti]} = await step("manageOrganizerKhaltiConnection", "owner", {...at, action: "connect", connectionId: null, secretKey: "sample-key-0001"});
+    t.check(khalti.status === "ready", `Khalti took the key, and the connection is ${khalti.status}`);
+    const again = {...at, connectionId: khalti.connectionId, secretKey: null};
+    t.providers.openKhalti("sample-key-0001");
+    const checked = await step("manageOrganizerKhaltiConnection", "owner", {...again, action: "check"});
+    t.check(checked.connections[0].status === "needsAttention", "Khalti stopped taking the key, and nobody is told");
+    await step("manageOrganizerKhaltiConnection", "owner", {...again, action: "disconnect"});
+  },
+  "a host looks a place up, and a guest searches": async (t) => {
+    const {step} = t;
+    t.providers.openGooglePlaces();
+    const {predictions, places} = await step("placesAutocomplete", "owner", {input: "Sample Hall"});
+    const [found] = predictions ?? places;
+    await step("placeDetails", "owner", {placeId: found.placeId});
+    process.env.ALGOLIA_APPLICATION_ID = "sampleapp";
+    try {
+      t.providers.openAlgolia("sampleapp");
+      await step("exploreSearch", "guest", {query: "social"});
+    } finally {
+      delete process.env.ALGOLIA_APPLICATION_ID;
+    }
   },
   "a guest reviews what a form says about them and keeps it": async (t) => {
     const {step, db, PEOPLE} = t;
@@ -291,9 +361,9 @@ module.exports = {
     await step("claimParticipantFormProfile", "guest", {responseId, expectedProfileRevision: user.profileRevision ?? 0, requestId: longId("claim"), termsVersion: "form-profile-claim-v1", selectedQuestionIds: [name.questionId, file.questionId],
       profile: {displayName: "Sample Guest", gender: user.gender, dateOfBirth: "1996-04-12"}, expectedIntakeRevision: 0});
   },
-  "a guest cancels a paid membership, and another starts one": async (t) => {
-    const {step, db, now, PEOPLE} = t;
-    const connectionId = await takesPayments(t);
+  "someone starts a paid membership, and leaves it": async (t) => {
+    const {step, db, now} = t;
+    const {connectionId, razorpay} = await takesPayments(t);
     const {terms} = (await db.collection("commercialTerms").limit(1).get()).docs[0].data();
     await step("manageCommercialTerms", "staff", {action: "replace", organizerId: null, expectedRevision: 0, terms, reason: "First terms"});
     const payment = {provider: "razorpay", moneyFlow: "hostCollected", providerAccountId: "acc_SampleStory0001", bindingId: connectionId, mode: "test"};
@@ -302,12 +372,13 @@ module.exports = {
     const [plan] = (await db.collection("hostMembershipPlans").where("status", "==", "published").limit(1).get()).docs;
     const prices = Object.fromEntries(Object.entries(plan.data().prices).map(([interval, price]) => [interval, {...price, providerAccountId: payment.providerAccountId}]));
     await t.put(plan.ref.path, {...plan.data(), prices, memberCap: 20});
-    await step("manageHostMembershipCheckout", "stranger", {action: "prepare", organizerId: ORGANIZER, planId: plan.id, interval: "monthly"}, {outside: true});
-    const [mine] = (await db.collection("hostMemberships").where("status", "==", "active").limit(1).get()).docs;
-    const membershipId = t.lib("domain/payments/hostMemberships/ids.js").hostMembershipId(ORGANIZER, PEOPLE.guest);
-    await t.without("hostMemberships");
-    await t.put(`hostMemberships/${membershipId}`, {...mine.data(), payment, currentPeriodEndMillis: now.getTime() + 20 * 86400000});
-    await step("manageMyHostMembership", "guest", {action: "cancelAtPeriodEnd", membershipId}, {outside: true});
+    // They approve the payments on Razorpay's page, and then leave.
+    const {checkoutId} = await step("manageHostMembershipCheckout", "stranger", {action: "prepare", organizerId: ORGANIZER, planId: plan.id, interval: "monthly"});
+    razorpay.approve(now.getTime() + 20 * 86400000);
+    const {membershipId, membershipStatus} = await step("manageHostMembershipCheckout", "stranger", {action: "refresh", checkoutId});
+    t.check(membershipStatus === "active", `they pay for a membership that is ${membershipStatus}`);
+    const left = await step("manageMyHostMembership", "stranger", {action: "cancelAtPeriodEnd", membershipId});
+    t.check(left.cancelAtPeriodEnd, "they left, and the membership still renews");
   },
   "someone claims the page that lists their group": async (t) => {
     const {step, db} = t;

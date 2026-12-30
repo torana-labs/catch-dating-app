@@ -1,7 +1,7 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 // Staged host photo originals live at
 // events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} until

@@ -12,6 +12,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {bind} = require("./world.cjs");
 const {build} = require("./contractValues.cjs");
+const {standIns} = require("./outsideCalls.cjs");
 const {outsiders} = require("./verdict.cjs");
 const {askAgain} = require("./sweep.cjs");
 
@@ -35,12 +36,13 @@ function keepUploads() {
     getMetadata: ({contentType, metadata, bytes}) => [{contentType, metadata, size: String(bytes.length), generation: "1"}],
     download: ({bytes}) => [bytes],
     exists: () => [true],
+    delete: () => [{}],
     getSignedUrl: () => ["https://example.com/signed"],
   };
   for (const [name, answer] of Object.entries(answers)) {
     const outside = File.prototype[name];
     File.prototype[name] = async function kept(...args) {
-      return uploads.has(this.name) ? answer(uploads.get(this.name)) : await outside.apply(this, args);
+      return uploads.has(this.name) ? answer(uploads.get(this.name), this.name) : await outside.apply(this, args);
     };
   }
   const {save} = File.prototype;
@@ -52,7 +54,7 @@ function keepUploads() {
 }
 
 /** What one story may do: call as a person, and set the stage. */
-function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats, follow}) {
+function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats, follow, wait}) {
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
@@ -63,6 +65,12 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
   };
   return {paths, tools: {
     db, now, put, build, bind,
+    /** The services outside that answer in this story, and what they were told. */
+    providers: require("./providers.cjs"),
+    /** Lets some minutes pass, then starts these timers. */
+    later: async (minutes, ...timers) => {
+      for (const at of await wait(minutes / 1440, timers)) paths.add(at);
+    },
     PEOPLE: require("./world.cjs").PEOPLE,
     lib: (file) => require(path.join(LIB, file)),
     days: (count) => new Date(now.getTime() + count * DAY_MS).toISOString(),
@@ -155,26 +163,28 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
       else failed.push({title, why: `${name} doesn't refuse the ${person} (${outcome.kind}${outcome.why ? `, ${outcome.why}` : ""}), but its policy is ${policy ?? "not declared"}`});
     }
   };
-  const unattended = jobs ? require("./jobs.cjs").openJobs(opened) : null;
+  const unattended = require("./jobs.cjs").openJobs(opened);
   const troubles = [];
   const started = new Set();
   for (const [title, run] of stories(file)) {
-    if (only && !title.includes(only)) continue;
+    if (only && !only.split("|").some((part) => title.includes(part))) continue;
     const reached = new Set();
     // What each step starts in production starts here as well.
     const note = ({faults, touched}) => {
       for (const at of touched) reached.add(at);
       troubles.push(...faults.map((fault) => ({title, ...fault})));
     };
-    const follow = async (changed) => unattended && note(await unattended.settle(changed, {started}));
-    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats, follow});
+    const follow = async (changed) => jobs && note(await unattended.settle(changed, {started}));
+    const wait = async (days, timers) => {
+      const passed = await unattended.timers(days, timers);
+      note(passed);
+      await follow([...passed.touched]);
+      return passed.touched;
+    };
+    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats, follow, wait});
     try {
       await run(tools);
-      for (const days of unattended && times ? times : []) {
-        const passed = await unattended.timers(days);
-        note(passed);
-        await follow([...passed.touched]);
-      }
+      for (const days of times ?? []) await wait(days);
     } catch (error) {
       failed.push({title, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
     }
@@ -183,7 +193,8 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
       if (snap?.exists && !made.has(at)) made.set(at, snap.data());
     }
     await opened.world.putBack(new Set([...paths, ...reached]));
-    unattended?.forget();
+    unattended.forget();
+    standIns.clear();
   }
   // Only now, so that no story meets what another one left behind.
   for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
@@ -193,7 +204,7 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
 
 /** Tells the stories in a practice world of their own. */
 async function runStories(options = {}) {
-  const opened = await require("./sweep.cjs").openWorld({shard: `stories-${options.file ?? "all"}`.toLowerCase(), optional: "all",
+  const opened = await require("./sweep.cjs").openWorld({shard: `stories-${options.file ?? "all"}${options.only ? `-${options.only.replace(/[^a-z]+/gu, "").slice(0, 20)}` : ""}`.toLowerCase(), optional: "all",
     make: require("../screens/records.cjs").records});
   return await tellStories(opened, {others: true, ...options});
 }

@@ -1,6 +1,6 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 export const participantSignalFactsCollection = "participantSignalFacts";
 

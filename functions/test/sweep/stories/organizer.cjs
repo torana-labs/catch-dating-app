@@ -144,6 +144,12 @@ module.exports = {
       const done = await step("setProgramTravelReadiness", "stranger", {...on, legId, action: "markReady", expectedRevision: revision, clientOperationId: newId("ready"), observedAtMillis: now.getTime()});
       return {legId, revision: done.revision};
     };
+    // Two guests who ride together, until one of them doesn't.
+    const legFor = async (guestId) => (await step("upsertProgramTravelLeg", "owner", {...on, guestId, kind: "outbound", flightNumber: "XX321", scheduledArrivalAtMillis: ms(3), pickupPointId, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1, requiredCapabilities: [], dedicatedVehicle: false})).entityId;
+    const together = {...on, label: "The cousins", dedicatedVehicle: false};
+    const riders = [await legFor(guests[0]), await legFor(guests[1])];
+    const {entityId: partyId, revision: partyRevision} = await step("upsertProgramTravelParty", "owner", {...together, legIds: riders});
+    await step("upsertProgramTravelParty", "owner", {...together, partyId, expectedRevision: partyRevision, legIds: riders.slice(0, 1)});
     const send = async (leg, plateDisplay) => await step("dispatchProgramTrip", "stranger", {...on, pickupPointId, destinationHotelId: hotelId, vehicleClassId: "sedan", plateDisplay, vendorId, legIds: [leg.legId], expectedLegRevisions: [leg], clientOperationId: newId("dispatch")});
     const first = await send(await ready(guests[0]), "MP09 AB 1234");
     const second = await send(await ready(guests[1]), "MP09 AB 5678");

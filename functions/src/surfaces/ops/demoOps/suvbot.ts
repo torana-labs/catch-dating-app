@@ -34,7 +34,7 @@ import {
   parseDemoWorldRequest,
   suvbotDemoWorldChoices,
 } from "./suvbotWorld";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 export {SUVBOT_ACCESS_COLLECTION, SUVBOT_UID, suvbotMatchId};
 export const SUVBOT_DISPLAY_NAME = "Suvbot";

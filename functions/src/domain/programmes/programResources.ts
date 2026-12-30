@@ -55,7 +55,7 @@ import {organizerManagers, programTeam} from "../../platform/callables/policies"
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programFunctionEvent, programFunctionOf, type ProgramFunction} from
   "../../platform/records/programEvents";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface ResourceDeps {
   firestore: () => FirebaseFirestore.Firestore;

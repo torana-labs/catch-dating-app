@@ -14,7 +14,7 @@ module.exports = {
     schema: [],
     messages: {
       lost: "An error logged like this comes out as {}. Log errorFacts({{name}}) " +
-        "(src/platform/callables/hiddenCause.ts).",
+        "(src/platform/callables/errorFacts.ts).",
     },
   },
   create(context) {

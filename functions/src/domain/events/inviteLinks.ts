@@ -69,7 +69,7 @@ import {INVITE_SITE_LINKS_ENABLED, countInviteLinkOpen, inviteAddressToken,
   stageEventInviteLink} from "./inviteLinkStore";
 import {isLinkToken, issueLink, linkMessageKey} from
   "../../platform/links/siteLinks";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 export type InviteLinkCounterField =
   | "openCount"

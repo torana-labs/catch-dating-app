@@ -6,7 +6,7 @@ import type {OrganizerSenderConnectionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../platform/generated/brand";
 import {CATCH_TEMPLATES} from "./catchMessaging/catchTemplates";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 // The messages every connected WhatsApp number needs before it can carry
 // what we send guests: a receipt, a refund, a renewal, a payment request.

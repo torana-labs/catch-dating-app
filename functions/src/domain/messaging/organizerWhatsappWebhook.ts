@@ -39,7 +39,7 @@ import {organizerContactChannelStateId, recordInboundChannelState} from
   "../audience/contactChannelState";
 import type {ProgramWhatsappSteps} from
   "./programWhatsapp";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 export const metaWhatsappWebhookVerifyToken = defineSecret(
   "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN"

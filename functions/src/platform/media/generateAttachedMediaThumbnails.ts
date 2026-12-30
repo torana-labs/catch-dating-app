@@ -5,7 +5,7 @@ import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {
   profilePhotoPolicy,
 } from "../generated/catalogs/profilePhotoPolicy";
-import {errorFacts} from "../callables/hiddenCause";
+import {errorFacts} from "../callables/errorFacts";
 
 const GALLERY_THUMBNAIL_SIZE = 640;
 const LOGO_THUMBNAIL_SIZE = profilePhotoPolicy.thumbnailSize;

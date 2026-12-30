@@ -5,7 +5,7 @@ import type {TravelLegEvent} from "./momentConditions";
 import {ensureEventDefaultMoments} from "./momentDefaults";
 import {ingestTravelLegEvent, runMomentSweep, type MomentRunnerDeps} from
   "./momentRunner";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * What the moments engine's scheduled sweep and travel trigger do; the

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {HttpsError} from "firebase-functions/v2/https";
-import {errorFacts} from "../callables/hiddenCause";
+import {errorFacts} from "../callables/errorFacts";
 import {eachRecord} from "./eachRecord";
 
 test("one record that fails leaves the rest to be done", async () => {

@@ -160,7 +160,7 @@ function outcomeOf(error, noted) {
 }
 
 /** Asks a Function that serves web requests, and waits for its whole answer. */
-async function visit(page, {method, path: at, query = {}, headers = {}, body = {}}) {
+async function visit(page, {method, path: at, query = {}, headers = {}, body = {}, raw = null}) {
   const {EventEmitter} = require("node:events");
   const named = Object.fromEntries(Object.entries({"user-agent": "sweep", ...headers}).map(([name, value]) => [name.toLowerCase(), value]));
   const get = (name) => named[name.toLowerCase()];
@@ -183,7 +183,7 @@ async function visit(page, {method, path: at, query = {}, headers = {}, body = {
       end: () => finish({}),
       redirect: (status, location) => finish({status, location}),
     });
-    const req = {method, path: at, url: at, query, headers: named, header: get, get, body, protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
+    const req = {method, path: at, url: at, query, headers: named, header: get, get, body: raw === null ? body : JSON.parse(raw), rawBody: Buffer.from(raw ?? JSON.stringify(body)), protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
     Promise.resolve(page(req, res)).catch(reject);
   });
 }

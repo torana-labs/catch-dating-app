@@ -68,7 +68,7 @@ import {readEventWithCohortCounts} from
 import {eligibleGuests, eventManagers, recordOwner} from
   "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 import {eachRecord} from "../../platform/records/eachRecord";
 
 type WaitlistOfferStatus =

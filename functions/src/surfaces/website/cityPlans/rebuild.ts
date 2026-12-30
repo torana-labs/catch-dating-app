@@ -27,7 +27,7 @@ import {
   type DirectoryPage,
   type OrganizerDirectory,
 } from "./organizerDirectoryModel";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 type Firestore = FirebaseFirestore.Firestore;
 

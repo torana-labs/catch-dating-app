@@ -51,7 +51,7 @@ import {
 } from "../../platform/delivery/organizerWhatsappProvider";
 import type {ReadProgramGuestPhone} from "./programAudience";
 import {quietUntil} from "../../platform/messaging/quietHours";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 const campaignLeaseMillis = 3 * 60 * 1000;
 const dispatchPageSize = 100;

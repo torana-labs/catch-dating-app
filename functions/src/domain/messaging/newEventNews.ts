@@ -12,7 +12,7 @@ import {activityNotificationId, createActivityForActiveUserIfAbsent,
   "../../platform/push/notifications";
 import {isEventPubliclyAccessible} from "../events/eventPublicationAccess";
 import {hasBlockingRelationship} from "../safety/blocking";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 /**
  * Tells an organizer's followers about a new event. A follower's phone stays

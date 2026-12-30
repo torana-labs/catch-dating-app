@@ -66,7 +66,7 @@ import {callableWithLimits} from "../../platform/callables/callable";
 import {
   PROGRAM_FUNCTION_LIMIT, programEventLocalStart, programFunctionOf,
 } from "../../platform/records/programEvents";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;

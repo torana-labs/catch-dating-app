@@ -53,7 +53,7 @@ import {programManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programFunctionOf, programFunctionUpdate} from
   "../../platform/records/programEvents";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 /** Approved policy (owner, 23 Nov 2026): archive grants a 60-day grace
  *  window before the identity scrub runs; unarchive is only possible inside

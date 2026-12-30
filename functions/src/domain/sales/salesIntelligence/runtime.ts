@@ -10,7 +10,7 @@ import {claimDraftJob, claimPartnerDraftJob, completeDraftJob, completePartnerDr
   type DraftJob} from "./job";
 import {buildOutreachInput, buildPartnerOutreachInput, recordOperationsDraft, recordPartnerOperationsDraft,
   type IntelligenceDeps} from "./service";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 interface PackagedOperations {
   FileOperationsStore: new (root: string) => {initialize: () => Promise<unknown>};

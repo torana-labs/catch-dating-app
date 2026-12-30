@@ -16,7 +16,7 @@ import type {
 } from "../../platform/generated/updateUserProfileCallablePayload";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface UpdateUserProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;

@@ -31,7 +31,7 @@ import {projectPublicOrganizer} from "./publicOrganizer";
 import {isServable, parseCustomDomain} from
   "../../../domain/organizers/customDomains/domainPolicy";
 import {isProgramEvent} from "../../../platform/records/programEvents";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 type Firestore = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.DocumentSnapshot;

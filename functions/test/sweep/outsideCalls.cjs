@@ -8,6 +8,8 @@ const {AsyncLocalStorage} = require("node:async_hooks");
 
 const REFUSAL = "The sweep does not let calls leave this machine";
 const current = new AsyncLocalStorage();
+/** Services that do answer, for as long as a story has them open (`providers.cjs`). */
+const standIns = new Map();
 
 class OutsideWorldError extends Error {
   constructor(host) {
@@ -37,4 +39,4 @@ function refusedHost(error) {
   return `${error?.message ?? ""} ${error?.cause?.message ?? ""}`.match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
-module.exports = {OutsideWorldError, followCall, noteOutside, refusedHost};
+module.exports = {OutsideWorldError, followCall, noteOutside, refusedHost, standIns};

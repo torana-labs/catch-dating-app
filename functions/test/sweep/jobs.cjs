@@ -134,7 +134,7 @@ const isError = (line) => /"severity":"(?:ERROR|CRITICAL|ALERT|EMERGENCY)"/u.tes
 /**
  * Every job of an opened world, to run after real work instead of on sample
  * records: [settle] starts whatever a change to these records starts, and
- * what those changes start in turn; [timers] lets time pass.
+ * what those changes start in turn; [timers] lets time pass, for all or a few.
  */
 function openJobs({stage, world, call}) {
   const {seen, entry, db} = stage;
@@ -197,10 +197,11 @@ function openJobs({stage, world, call}) {
     if (wave.length) faults.push({name: "the jobs", label: "one starting the next", why: `never come to rest: ${wave.slice(0, 5).join(", ")}`});
     return {faults, touched, started};
   };
-  const timers = async (days) => {
+  const timers = async (days, only = null) => {
     const faults = [];
     const touched = new Set();
     for (const [name, job] of clocks) {
+      if (only && !only.includes(name)) continue;
       const {paths, faults: found} = await run(name, job, {scheduleTime: new Date(Date.now() + days * DAY_MS).toISOString(), jobName: name}, `${days} days on`,
         again(job), days);
       faults.push(...found);

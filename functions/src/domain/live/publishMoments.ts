@@ -4,7 +4,7 @@ import {armDefaultThankYou} from "./eventSuccess/closeOut";
 import {createMomentIfAbsent} from "../messaging/moments/momentDefaults";
 import type {MomentDefinition} from "../messaging/moments/momentModel";
 import {eventStartReminder} from "../messaging/moments/momentTemplates";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 /** Which automatic messages the organizer's defaults ask new events to send
  * (`eventSetup.autoMessages`); both off when unset or not the saved shape.

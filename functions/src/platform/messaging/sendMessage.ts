@@ -8,7 +8,6 @@ import {chooseChannels, type SkipReason} from "./chooser";
 import {messageRules, type MessageRule, type MessageType} from
   "./messageTypes";
 import {openChannel} from "./openChannel";
-import {errorFacts} from "../callables/hiddenCause";
 
 /** Hands one push to one device. Only tests replace it. */
 export type SendToDevice = (push: FcmParams) => Promise<unknown>;
@@ -206,7 +205,7 @@ async function forgetDevice(db: FirebaseFirestore.Firestore, uid: string,
 function logFailure(message: Pick<Message, "type" | "content">,
   error: unknown) {
   logger.error("A message was not sent.", {messageType: message.type,
-    eventId: message.content.eventId, errorCode: errorCode(error), error: errorFacts(error)});
+    eventId: message.content.eventId, errorCode: errorCode(error), error});
 }
 
 function errorCode(error: unknown): string {

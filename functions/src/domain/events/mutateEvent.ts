@@ -120,7 +120,7 @@ import {updateEventMediaRecovery, EventMediaRecoveryReceipt} from
   "./eventMediaRecovery";
 import {readEventWithCohortCounts} from
   "./eventCohortCounts";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 
 /** The parts of an event change that later contexts own. */

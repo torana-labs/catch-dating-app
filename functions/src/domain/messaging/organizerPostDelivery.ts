@@ -35,7 +35,7 @@ import {
   syncFollowerWhatsappLeg,
   verifiedPhonesFromAuth,
 } from "./organizerFollowerWhatsappLeg";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 import {eachRecord} from "../../platform/records/eachRecord";
 
 const pageSize = 100;

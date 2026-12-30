@@ -1,5 +1,5 @@
 import * as logger from "firebase-functions/logger";
-import {errorFacts} from "../callables/hiddenCause";
+import {errorFacts} from "../callables/errorFacts";
 
 /**
  * Does [work] for each record in turn. A record that fails is logged and left

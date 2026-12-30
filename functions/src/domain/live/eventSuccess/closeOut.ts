@@ -41,7 +41,7 @@ import {
 } from "./liveCommandReceipts";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Close-out: the host's after-the-night choices, saved on

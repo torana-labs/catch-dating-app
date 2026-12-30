@@ -52,7 +52,7 @@ import {assertOutboundContentAllowed} from
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsWhatsappReader, callableWithSecrets} from
   "../../platform/callables/callable";
-import {errorFacts} from "../../platform/callables/hiddenCause";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 export const metaWhatsappAppId = defineString("META_WHATSAPP_APP_ID", {
   default: "",

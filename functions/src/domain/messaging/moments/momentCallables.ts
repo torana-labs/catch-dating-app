@@ -75,7 +75,7 @@ import {momentToWire} from "./momentWire";
 import {momentTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf} from "../../../platform/records/programEvents";
-import {errorFacts} from "../../../platform/callables/hiddenCause";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
