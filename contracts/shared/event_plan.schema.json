@@ -67,7 +67,8 @@
         "allowsOther",
         "required",
         "usedForGrouping",
-        "sensitive"
+        "sensitive",
+        "fromPlan"
       ],
       "properties": {
         "key": {
@@ -107,6 +108,10 @@
         "sensitive": {
           "type": "boolean",
           "description": "Whether the guest has to say yes to this answer being used."
+        },
+        "fromPlan": {
+          "type": "boolean",
+          "description": "Whether event.plan's questions replaces it. The guest's name and what the host added in the form editor stay."
         }
       }
     },

@@ -44,7 +44,8 @@ export function harness(permissions = ["events", "money"]) {
     publishForm: (request) => publishOrganizerFormHandler(request, formDeps),
     publishEvent: (request) => setEventPublicationHandler(request, publication),
     openBooking: (request) => configureEventRegistration({db: firestore, actorUid: request.auth!.uid, command: request.data as never,
-      nowMillis: () => NOW.getTime()})};
+      nowMillis: () => NOW.getTime()}),
+    answerRequests: async () => undefined};
   let keys = 0;
   const send = async (mode: "preview" | "apply", input: FakeData, extra: FakeData = {}, uid = UID) => {
     const request = {data: {mode, idempotencyKey: `draft-request-${String(keys += 1).padStart(6, "0")}`, surface: "agent",

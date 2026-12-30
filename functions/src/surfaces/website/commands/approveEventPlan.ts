@@ -30,6 +30,7 @@ import type {ApproveEventPlanCallableResponse} from "../../../platform/generated
 import {BRAND} from "../../../platform/generated/brand";
 import type {EventDocument, EventSuccessPlanDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {validateApproveEventPlanCallablePayload} from "../../../platform/generated/validators/approveEventPlanInput";
+import {answerPlanRequests} from "./agentDoor/approvals";
 import {same} from "./eventPlanSettings";
 import {basicsLines, missingWords, runLines} from "./eventPlanWords";
 import {eventReviewUrl} from "./eventReviewLink";
@@ -67,6 +68,8 @@ export interface ApproveEventPlanDeps {
   publishForm: (request: CallableRequest<unknown>) => Promise<unknown>;
   publishEvent: (request: CallableRequest<unknown>) => Promise<unknown>;
   openBooking: (request: CallableRequest<unknown>) => Promise<unknown>;
+  /** Ends an assistant's waiting requests for what this approval did. */
+  answerRequests: typeof answerPlanRequests;
 }
 
 const defaultDeps: ApproveEventPlanDeps = {
@@ -88,6 +91,7 @@ const defaultDeps: ApproveEventPlanDeps = {
   publishForm: (request) => publishOrganizerFormHandler(request),
   publishEvent: (request) => setEventPublicationHandler(request, publicationDependencies),
   openBooking: configureEventRegistrationHandler,
+  answerRequests: answerPlanRequests,
 };
 
 /** Everything one approval covers, as it stands now. */
@@ -222,6 +226,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: ApproveEventPlanDeps
       notOpen = error.message;
     }
   }
+  await deps.answerRequests({db, now: deps.now}, uid, data.input);
   const applied = respond(data.input, "applied", {plan, reasons: [], missing: [], booking,
     hash: data.confirm!.previewHash}, {bookingOpen: booking !== null && notOpen === null, notOpen,
     receiptId: commandReceiptDocumentId(db, COMMAND_ID, uid, data.idempotencyKey)});

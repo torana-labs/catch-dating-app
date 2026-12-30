@@ -245,7 +245,7 @@
       "effect": "draft",
       "scope": "drafts:write",
       "caller": "organizer_manager",
-      "surfaces": ["agent"],
+      "surfaces": ["agent", "website"],
       "linkAllowance": null,
       "summary": "Plan a private event for the organizer, or change a draft by naming its eventId and only the fields that change. Take the basics, and for a tournament, hackathon or other planned event how it runs: who enters, who is put together, courts, matches or stage turns, results, messages, photos and form questions. It asks for what is missing, checks that the matches or turns fit the time and offers fixes. Name the venue; a person picks its exact place and approves the plan before anything is public.",
       "approvedBy": "event.approve-plan"

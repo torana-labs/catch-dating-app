@@ -80,6 +80,13 @@ export function questionProblems(questions: readonly PlanQuestion[]): Array<{rea
   return problems;
 }
 
+const formTarget = (formId: string, eventId: string) =>
+  ({formId, defaultTargetKind: "event" as const, defaultTargetId: eventId});
+
+/** The section event.plan writes. Its id doesn't depend on the questions, so any one names it. */
+const planSectionId = (target: ReturnType<typeof formTarget>): string => materializeImportedForm({
+  content: planFormContent("Event", [{key: "any"}], new Set()), ...target}).sections[1].sectionId;
+
 /** What saving the form would write: a new form's content, or the draft that replaces today's. */
 export type PlannedForm = {definition: FormDefinition; content: ImportedFormContent | null};
 
@@ -90,14 +97,13 @@ export function planForm(params: {
 }): PlannedForm | null {
   const {before, groupingKeys, eventName, formId} = params;
   if (!before && !params.questions?.length) return null;
-  const target = {formId, defaultTargetKind: "event" as const, defaultTargetId: params.eventId};
+  const target = formTarget(formId, params.eventId);
   const build = (questions: readonly PlanQuestion[]) => {
     const content = planFormContent(eventName, questions, groupingKeys);
     return {content, definition: materializeImportedForm({content, ...target})};
   };
   if (!before) return build(params.questions!);
-  // Section ids don't depend on the questions, so any one names ours.
-  const ours = build([{key: "any"}]).definition.sections[1].sectionId;
+  const ours = planSectionId(target);
   let sections = before.sections;
   if (params.questions) {
     const next = build(params.questions).definition.sections.filter(({sectionId}) => sectionId === ours);
@@ -120,13 +126,16 @@ export function formDefinitionProblems(definition: FormDefinition): string[] {
     .map((issue) => issue.message);
 }
 
-export function shownQuestions(definition: FormDefinition | null): ShownQuestion[] {
-  return (definition?.sections ?? []).flatMap((section) => section.questions).map((question) => ({
+export function shownQuestions(definition: FormDefinition | null, formId: string, eventId: string): ShownQuestion[] {
+  if (!definition) return [];
+  const ours = planSectionId(formTarget(formId, eventId));
+  return definition.sections.flatMap((section) => section.questions.map((question) => ({
     key: question.key, label: question.label, kind: question.kind, required: question.required,
     options: question.options.map((option) => option.label), allowsOther: question.allowsOther === true,
     usedForGrouping: question.usedForGrouping === true,
     sensitive: groupingNeedsOwnYes(question) && question.privacyClass !== "contact",
-  }));
+    fromPlan: section.sectionId === ours,
+  })));
 }
 
 /** A rule about a form answer, as the matching engine reads it. */

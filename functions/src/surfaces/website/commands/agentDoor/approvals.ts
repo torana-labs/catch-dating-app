@@ -1,7 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {
-  askForApproval as ask, decideApproval, viewOf, waitingApprovals,
+  answerWaiting, askForApproval as ask, decideApproval, viewOf, waitingApprovals,
   type ApprovalDoor, type ApprovalRequest, type ApprovalView,
   type DecisionResult,
 } from "../../../../platform/agentAccess/approvals";
@@ -63,11 +63,22 @@ async function scopesHeld(deps: OAuthDeps, connectionId: string):
   return new Set((agentSubject(grant)?.scope ?? "").split(" "));
 }
 
+const APPROVE_PLAN = "event.approve-plan";
+
+/** The event whose plan a request would approve, whole, on its own page. */
+export const plannedEvent = (data: Record<string, unknown>):
+  string | undefined => {
+  const eventId = (data.input as Record<string, unknown> | undefined)?.eventId;
+  return data.commandId === APPROVE_PLAN && typeof eventId === "string" ?
+    eventId : undefined;
+};
+
 export const ORGANIZER_APPROVALS: ApprovalDoor = {
   oauth: AGENT_OAUTH_DOOR,
   forOrganizers: true,
   permissionOf: scopeOf,
   permissionsHeld: scopesHeld,
+  eventOf: plannedEvent,
   record: (deps, data, outcome) => recordActivity(deps, {
     connectionId: String(data.connectionId),
     organizerId: String(data.organizerId), memberUid: String(data.memberUid),
@@ -84,8 +95,14 @@ export const askForApproval = (deps: OAuthDeps, request: ApprovalRequest) =>
 export async function listAgentApprovals(deps: OAuthDeps, uid: string):
   Promise<{approvals: ApprovalView[]}> {
   const waiting = await waitingApprovals(deps, ORGANIZER_APPROVALS, uid);
-  return {approvals: waiting.map((data) => viewOf(data, deps.now()))};
+  return {approvals: waiting.map((data) => viewOf(data, deps.now(), ORGANIZER_APPROVALS))};
 }
+
+/** The person approved this event's plan on its own page. */
+export const answerPlanRequests = (deps: OAuthDeps, uid: string,
+  {organizerId, eventId}: {organizerId: string; eventId: string}) =>
+  answerWaiting(deps, ORGANIZER_APPROVALS, uid, (data) =>
+    data.organizerId === organizerId && plannedEvent(data) === eventId);
 
 export interface DecideDeps extends OAuthDeps {
   accountOf: AccountOf;

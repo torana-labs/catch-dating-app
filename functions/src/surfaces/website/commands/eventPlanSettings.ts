@@ -300,11 +300,11 @@ function attributeLists(rules: readonly EventGroupingRule[]): Partial<Structure>
     coverActivityAttributes: named("oneOfEach")};
 }
 
-function viewOf({messagesOn}: PlanRunParams, settings: EventRunSettings, courts: number | null,
+function viewOf({messagesOn, formId, eventId}: PlanRunParams, settings: EventRunSettings, courts: number | null,
   definition: FormDefinition | null): RunPlan {
   const {entry, rules, progression, result, messages, guestPhotos} = settings;
   return {entry, rules, progression, result, messages, messagesOn, guestPhotos, courts,
-    questions: shownQuestions(definition), schedule: null};
+    questions: shownQuestions(definition, formId, eventId), schedule: null};
 }
 
 const FIT_REASONS: Readonly<Record<string, string>> = {runsOver: "schedule_runs_over", poolTooSmall: "pools_too_small",

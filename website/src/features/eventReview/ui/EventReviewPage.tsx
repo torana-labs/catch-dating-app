@@ -16,8 +16,9 @@ import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {SignInButton} from "../../account/ui/SignInSheet";
-import {agentNeeds, detailRows, type ReviewedEvent, type ReviewedOrganizer} from "../model/eventReviewModel";
+import {stillNeeded, type ReviewedEvent, type ReviewedOrganizer} from "../model/eventReviewModel";
 import {useEventReviewController, type EventReviewController} from "../controllers/useEventReviewController";
+import {EventDetailsSection, EventPlanSections} from "./EventPlanSections";
 
 type Ready = EventReviewController & {event: ReviewedEvent; organizer: ReviewedOrganizer};
 
@@ -40,8 +41,8 @@ function head({phase, event, organizer}: EventReviewController): {title: string;
 
 /**
  * /host/events/review/: the step an agent can't take. A person on the team
- * reads the private draft, picks its exact place, makes the organizer's page
- * public if it isn't, and publishes. The page is private and out of search.
+ * reads the whole private plan, changes any part of it, picks its exact place,
+ * makes the organizer's page public if it isn't, and approves it once. The page is private and out of search.
  */
 export function EventReviewView(props: EventReviewController) {
   const {phase, event, organizer} = props;
@@ -74,17 +75,16 @@ function Alert({children}: {children: string}) {
 }
 
 function ReviewSections(props: Ready) {
-  const {phase, event, organizer} = props;
+  const {phase, event, organizer, plan} = props;
   const editable = phase === "draft" || phase === "past";
   return (
     <>
       {phase === "published" ? <PublishedSection {...props} /> : null}
-      <CatchSection container="tile" dividers="between" title={copy.details.title}>
-        {detailRows(event).map((row) => <CatchIndexRow density="compact" key={row.title} subtitle={row.value} title={row.title} wrap />)}
-      </CatchSection>
+      <EventDetailsSection editable={editable} event={event} plan={plan} />
       {editable ? <PlaceSection {...props} /> : event.place || event.venueName ? <PlaceTile event={event} /> : null}
       {editable && !organizer.isPublic ? <OrganizerSection {...props} /> : null}
-      {editable ? <NeedsSection event={event} /> : null}
+      {editable ? <EventPlanSections event={event} plan={plan} retry={props.refresh} /> : null}
+      {editable ? <NeedsSection missing={plan.approval.missing ?? event.missing} /> : null}
       {phase === "draft" ? <PublishSection {...props} /> : null}
     </>
   );
@@ -200,8 +200,8 @@ function OrganizerSection(props: Ready) {
   );
 }
 
-function NeedsSection({event}: {event: ReviewedEvent}) {
-  const needs = agentNeeds(event);
+function NeedsSection({missing}: {missing: readonly string[]}) {
+  const needs = stillNeeded(missing);
   if (needs.length === 0) return null;
   return (
     <CatchSection dividers="none" title={copy.needs.title}>
@@ -215,9 +215,12 @@ function NeedsSection({event}: {event: ReviewedEvent}) {
   );
 }
 
+/** The one approval, and in words everything it does. */
 function PublishSection(props: Ready) {
-  const {event, canPublish, publishing, publishFailed, settling} = props;
-  const reach = event.linkOnly ? copy.publish.link : copy.publish.listed;
+  const {event, plan, canPublish, publishing, publishFailed, settling} = props;
+  const {booking, plan: run} = plan.approval;
+  const reach = [event.linkOnly ? copy.publish.link : copy.publish.listed, ...(booking ? [copy.publish[booking]] : []),
+    ...(run?.messages.length ? [run.messagesOn ? copy.publish.messagesOn : copy.publish.messages] : [])].join(" ");
   return (
     <CatchStack gap={8}>
       <CatchText as="p" tone="secondary" variant="body-small">
@@ -241,12 +244,12 @@ function PublishedSection(props: Ready) {
     <>
       <CatchStack align="start">
         <CatchButton href={`/events/${encodeURIComponent(event.eventId)}/`} label={words.view} size="md"
-          variant={booking && !booking.open ? "secondary" : "primary"} />
+          variant={booking && !booking.open && !booking.byForm ? "secondary" : "primary"} />
       </CatchStack>
       {booking ? <CatchSection dividers="none" title={words.title}>
         <CatchStack gap={8}>
-          <CatchText as="p" tone="secondary" variant="body">{booking.open ? words.open : words.closed}</CatchText>
-          {!booking.open ? <CatchStack align="start">
+          <CatchText as="p" tone="secondary" variant="body">{booking.open ? words.open : booking.byForm ? words.form : words.closed}</CatchText>
+          {!booking.open && !booking.byForm ? <CatchStack align="start">
             <CatchButton label={words.action} onPressed={props.openBooking} size="md"
               status={props.openingBooking ? "loading" : "idle"} variant="primary" />
           </CatchStack> : null}

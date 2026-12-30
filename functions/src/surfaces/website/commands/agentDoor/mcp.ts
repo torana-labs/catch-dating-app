@@ -17,7 +17,8 @@ import {appName} from "../../../../platform/agentAccess/appBlocks";
 import type {CommandSummary} from "../../../../platform/commands/envelope";
 import {requireLiveMember, type AccountOf} from "./access";
 import {recordActivity, type ActivityOutcome} from "./activity";
-import {APPROVAL_HOURS, approvalsOf, approvalTool, askForApproval} from "./approvals";
+import {eventReviewUrl} from "../eventReviewLink";
+import {APPROVAL_HOURS, approvalsOf, approvalTool, askForApproval, plannedEvent} from "./approvals";
 import {canonical} from "./canonical";
 import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
 import {
@@ -197,10 +198,11 @@ interface Trace {
   files: number;
 }
 
-/** Where the person answers what an agent asked for. */
-export function approveUrl(approvalId: string): string {
-  return `${BRAND.web.origin}/host/agents/?approval=${
-    encodeURIComponent(approvalId)}`;
+/** Where the person answers what an agent asked for: a whole event plan has its own page. */
+export function approveUrl(approvalId: string, eventId?: string): string {
+  return eventId ? eventReviewUrl(eventId) :
+    `${BRAND.web.origin}/host/agents/?approval=${
+      encodeURIComponent(approvalId)}`;
 }
 
 function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
@@ -313,7 +315,8 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     }
     trace.outcome = "asked";
     return {approvalId: view.approvalId, status: view.status,
-      approveBy: view.approveBy, approveUrl: approveUrl(view.approvalId),
+      approveBy: view.approveBy, approveUrl: approveUrl(view.approvalId,
+        plannedEvent({commandId: tool.commandId, input: args.input})),
       nextStep: "Give the person approveUrl. Nothing happens until they " +
         `approve it there. ${APPROVALS_STATUS} says what they decided.`};
   };
