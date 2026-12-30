@@ -39,7 +39,7 @@ Future<void> _pump(
 const _bodyKey = ValueKey('body');
 
 EdgeInsetsGeometry? _bodyPadding(WidgetTester tester) => tester
-    .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+    .widget<SliverPadding>(find.byKey(const ValueKey('catch_screen.body')))
     .padding;
 
 const _dock = CatchDock(
@@ -141,7 +141,7 @@ void main() {
     );
     final dock = tester.getRect(find.byKey(const ValueKey('dock')));
     expect(dock.bottom, 800);
-    final viewport = tester.getRect(find.byType(SingleChildScrollView));
+    final viewport = tester.getRect(find.byType(CustomScrollView));
     expect(viewport.bottom, 800);
     expect(
       _bodyPadding(tester),
@@ -162,7 +162,7 @@ void main() {
       width: 1000,
     );
     expect(
-      tester.getRect(find.byType(SingleChildScrollView)).bottom,
+      tester.getRect(find.byType(CustomScrollView)).bottom,
       tester.getRect(find.byKey(const ValueKey('dock'))).top,
     );
     expect(_bodyPadding(tester), EdgeInsets.zero);
@@ -356,9 +356,7 @@ void main() {
         tester,
         const CatchScreen(body: SizedBox(key: _bodyKey, height: 2000)),
       );
-      // The scroll view hides the primary controller from its own children,
-      // so read it where the scroll view does.
-      final scrollView = tester.element(find.byType(SingleChildScrollView));
+      final scrollView = tester.element(find.byType(CustomScrollView));
       final primary = PrimaryScrollController.of(scrollView);
       expect(primary.hasClients, isTrue);
       expect(

@@ -20,9 +20,6 @@ class HostFormDetailBody extends StatelessWidget {
     required this.onLetIn,
     required this.onSeeAll,
     required this.onChangeConsequences,
-    required this.onShare,
-    required this.onEditQuestions,
-    required this.onPublish,
     this.onResults,
     this.onPayments,
   });
@@ -35,11 +32,6 @@ class HostFormDetailBody extends StatelessWidget {
   final ValueChanged<HostFormInboxEntry> onLetIn;
   final VoidCallback onSeeAll;
   final VoidCallback onChangeConsequences;
-  final VoidCallback onShare;
-  final VoidCallback onEditQuestions;
-
-  /// Publishes a draft; the form page offers it in place of Share.
-  final VoidCallback onPublish;
 
   /// Opens each question's answers counted; null hides it.
   final VoidCallback? onResults;
@@ -56,14 +48,15 @@ class HostFormDetailBody extends StatelessWidget {
         gap: CatchPageBodyGap.tight,
         children: [
           CatchSkeleton.content(
-            child: CatchStack(
-              gap: CatchStackGap.g6,
+            child: CatchSection(
               children: [
-                CatchBadge(label: l10n.hostFormsStatusTakingAnswers),
-                CatchText(
-                  l10n.hostFormsKindApplication,
-                  variant: CatchTextVariant.pageTitle,
-                ),
+                for (var index = 0; index < 3; index++)
+                  const CatchIndexRow(
+                    title: CatchSkeleton.samplePersonName,
+                    subtitle: CatchSkeleton.sampleSupportingText,
+                    end: CatchRowEnd.none(),
+                    onTap: null,
+                  ),
               ],
             ),
           ),
@@ -71,52 +64,10 @@ class HostFormDetailBody extends StatelessWidget {
       );
     }
     final analytics = state.analytics;
-    final labels = state.questionLabels;
     final consequences = state.consequences;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g6,
-          children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              children: [
-                CatchBadge(
-                  label: hostFormStatusText(l10n, form.status),
-                  tone: hostFormStatusTone(form.status),
-                  dot: form.status == HostFormLifecycleStatus.published,
-                ),
-              ],
-            ),
-            CatchText(
-              l10n.hostFormsFormKicker(
-                placement: hostFormPlacementText(l10n, form.defaultTargetKind),
-              ),
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(form.title, variant: CatchTextVariant.pageTitle),
-            CatchText(
-              labels.isEmpty
-                  ? l10n.hostFormsNoQuestions
-                  : l10n.hostFormsQuestionsLine(
-                      count: labels.length,
-                      labels: labels.join(', '),
-                    ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-              maxLines: 2,
-            ),
-            if (state.versionLine case final line?)
-              CatchText(
-                line,
-                key: const ValueKey<String>('host-form-version'),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-          ],
-        ),
         if (analytics != null)
           CatchStack(
             direction: CatchStackDirection.row,
@@ -237,37 +188,6 @@ class HostFormDetailBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          equal: true,
-          children: [
-            if (state.isDraft)
-              CatchButton(
-                key: const ValueKey<String>('host-form-publish'),
-                label: l10n.hostFormsPublish,
-                fullWidth: true,
-                status: state.busy
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy ? null : onPublish,
-              )
-            else
-              CatchButton(
-                key: const ValueKey<String>('host-form-share'),
-                label: l10n.hostFormsShareForm,
-                fullWidth: true,
-                onPressed: onShare,
-              ),
-            CatchButton(
-              key: const ValueKey<String>('host-form-edit-questions'),
-              label: l10n.hostFormsEditQuestions,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onEditQuestions,
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -275,3 +195,70 @@ class HostFormDetailBody extends StatelessWidget {
   /// The waiting rows the page shows before See all.
   static const _waitingShown = 3;
 }
+
+/// The form's name with whether it takes answers, what it asks, and the two
+/// things done with it: Share, or Publish for a draft, and Edit questions.
+/// While the form is read the card holds only the page's title.
+CatchTitleCard hostFormTitleCard(
+  BuildContext context, {
+  required HostFormState state,
+  required VoidCallback onShare,
+  required VoidCallback onEditQuestions,
+  required VoidCallback onPublish,
+}) {
+  final l10n = context.l10n;
+  final form = state.form;
+  if (form == null) return const CatchTitleCard();
+  final labels = state.questionLabels;
+  final status = hostFormStatusText(l10n, form.status);
+  return CatchTitleCard(
+    key: const ValueKey<String>('host-form-title-card'),
+    badge: CatchBadge(
+      label: status,
+      tone: hostFormStatusTone(form.status),
+      dot: form.status == HostFormLifecycleStatus.published,
+    ),
+    line: [
+      labels.isEmpty
+          ? l10n.hostFormsNoQuestions
+          : l10n.hostFormsQuestionsLine(
+              count: labels.length,
+              labels: labels.join(', '),
+            ),
+      ?state.versionLine,
+    ].join('\n'),
+    actions: [
+      if (state.isDraft)
+        CatchButton(
+          key: const ValueKey<String>('host-form-publish'),
+          label: l10n.hostFormsPublish,
+          status: state.busy
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: state.busy ? null : onPublish,
+        )
+      else
+        CatchButton(
+          key: const ValueKey<String>('host-form-share'),
+          label: l10n.hostFormsShareForm,
+          onPressed: onShare,
+        ),
+      CatchButton(
+        key: const ValueKey<String>('host-form-edit-questions'),
+        label: l10n.hostFormsEditQuestions,
+        variant: CatchButtonVariant.secondary,
+        onPressed: onEditQuestions,
+      ),
+    ],
+    summary: status,
+  );
+}
+
+/// The context line of a form's page: that it is a form, and where it opens.
+String? hostFormContextLine(BuildContext context, HostFormState state) =>
+    switch (state.form) {
+      final form? => context.l10n.hostFormsFormKicker(
+        placement: hostFormPlacementText(context.l10n, form.defaultTargetKind),
+      ),
+      null => null,
+    };

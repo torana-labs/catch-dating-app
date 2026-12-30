@@ -30,11 +30,11 @@ class HostEventDoorScreen extends StatelessWidget {
           back: CatchTopBarBack(label: l10n.hostEventsBack),
           title: l10n.hostEventsDoorTitle,
         ),
+        titleCard: CatchTitleCard(line: l10n.hostEventsDoorBody),
         body: CatchPageBody.screen(
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
-              CatchText(l10n.hostEventsDoorBody, tone: CatchTextTone.secondary),
               HostEventStaffSection(
                 organizerId: request.organizerId,
                 eventId: request.eventId,

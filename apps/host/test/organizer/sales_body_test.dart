@@ -1,6 +1,7 @@
 import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/organizer/sales_title_card.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
@@ -81,6 +82,9 @@ Future<_Calls> _pump(WidgetTester tester, HostSalesState state) async {
       onAction: calls.actions.add,
       onOpenSale: calls.opened.add,
     ),
+    title: 'Sales',
+    titleCard: (context) =>
+        hostSalesTitleCard(context, state: state, onAction: calls.actions.add),
   );
   return calls;
 }

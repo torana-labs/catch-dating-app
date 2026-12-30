@@ -4,6 +4,8 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/organizer/sales_title_card.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,33 +90,39 @@ HostSalesState _state({HostSalesSummary? summary, HostSalesPage? page}) =>
       page: page,
     );
 
-Widget _frame(Widget body) => WidgetbookHostDeviceFrame(
-  child: CatchRoot(child: CatchScreen(body: body)),
+Widget _frame(HostSalesState state) => WidgetbookHostDeviceFrame(
+  child: CatchRoot(
+    child: Builder(
+      builder: (context) => CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context.l10n.hostSalesTitle,
+          back: const CatchTopBarBack(),
+        ),
+        titleCard: hostSalesTitleCard(context, state: state, onAction: (_) {}),
+        body: HostSalesBody(state: state, onAction: (_) {}, onOpenSale: (_) {}),
+      ),
+    ),
+  ),
 );
 
 @widgetbook.UseCase(name: 'A month of sales', type: HostSalesBody, path: _path)
 Widget hostSalesBodyPreview(BuildContext context) => _frame(
-  HostSalesBody(
-    state: _state(
-      summary: const HostSalesSummary(
-        month: _december,
-        paymentCount: 25,
-        placeCount: 43,
-        amountMinor: 4050000,
-        refundedMinor: 185000,
-        providerFeeMinor: 95580,
-      ),
-      page: HostSalesPage(sales: _sales, hasMore: true),
+  _state(
+    summary: const HostSalesSummary(
+      month: _december,
+      paymentCount: 25,
+      placeCount: 43,
+      amountMinor: 4050000,
+      refundedMinor: 185000,
+      providerFeeMinor: 95580,
     ),
-    onAction: (_) {},
-    onOpenSale: (_) {},
+    page: HostSalesPage(sales: _sales, hasMore: true),
   ),
 );
 
 @widgetbook.UseCase(name: 'Loading', type: HostSalesBody, path: _path)
-Widget hostSalesBodyLoadingPreview(BuildContext context) => _frame(
-  HostSalesBody(state: _state(), onAction: (_) {}, onOpenSale: (_) {}),
-);
+Widget hostSalesBodyLoadingPreview(BuildContext context) => _frame(_state());
 
 @widgetbook.UseCase(name: 'Part refunded', type: HostSaleScreen, path: _path)
 Widget hostSaleScreenPreview(BuildContext context) => WidgetbookHostDeviceFrame(

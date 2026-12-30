@@ -121,6 +121,34 @@ abstract final class CatchTopBarTokens {
     ].reduce((sum, width) => sum + width);
   }
 
+  // A phone page's title, and how it shrinks into the bar as the page scrolls.
+
+  /// The bar title's size at the top of a page, painted from the same 20/600
+  /// role so nothing lays out again as it shrinks.
+  static const double largeTitleSize = 28;
+
+  /// How far a page scrolls while its large title shrinks to the bar's size.
+  static const double titleCollapseExtent = CatchSpacing.s11;
+
+  /// How far the context line and the status line stand off a large title,
+  /// into the bar's own padding.
+  static const double largeTitleClearance = CatchSpacing.micro3;
+
+  /// How far a page scrolls before the bar's ground shows whole.
+  static const double groundFadeExtent = CatchSpacing.s2;
+
+  /// The share of a page heading that goes under the bar before the bar starts
+  /// to show its title.
+  static const double titleRevealStart = 0.4;
+
+  /// How far the bar's title rises into place as it shows.
+  static const double titleRevealRise = CatchSpacing.s2;
+
+  /// The see-through ground: how much of the page's ground it holds, and the
+  /// blur of what passes under it.
+  static const double glassFill = 0.72;
+  static const double glassBlurSigma = 20;
+
   // Policies.
 
   /// The text scale from which a pushed bar's title may take two lines.

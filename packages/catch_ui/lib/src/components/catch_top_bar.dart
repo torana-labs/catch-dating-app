@@ -5,11 +5,13 @@ import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
+import 'package:catch_ui/src/components/catch_top_bar_collapse.dart';
 import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
+import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -117,9 +119,13 @@ class CatchTopBarStep {
 
 /// The top of every screen.
 ///
-/// Every bar has one title size (`titleTopBar`), on a tab's own screen and a
-/// pushed one, on phones and the wide row alike. What changes is depth and
-/// surface, never the type:
+/// Every bar has one title role (`titleTopBar`), on a tab's own screen and a
+/// pushed one, on phones and the wide row alike. On a phone page that scrolls
+/// under its bar the title starts at [CatchTopBarTokens.largeTitleSize] on the
+/// same line and shrinks to the role's own size as the page scrolls; where the
+/// page has a title card, the bar's title waits for the card's to go under it.
+/// `CatchScreen` decides which, never the caller. Otherwise what changes is
+/// depth and surface, never the type:
 ///
 /// * Depth. A `tabHome` bar is a tab's root and has nothing at its start; a
 ///   pushed bar (`tool`, `subject`, `step`, `live`) starts with back; a
@@ -127,8 +133,10 @@ class CatchTopBarStep {
 ///   a covering bar with no title. Back and close are bare glyphs on the
 ///   left, as toolbar actions are at the end ([CatchTopBarScope]).
 /// * Surface. A `subject` bar floats over its hero, transparent with its
-///   controls on translucent circles, until the body scrolls; every other
-///   bar sits on the ground and shows its hairline once the body scrolls.
+///   controls on translucent circles, until the page's heading has scrolled
+///   under it; a bar the page scrolls under is clear at the top of the page and
+///   a see-through strip of its ground after; every other bar sits on the
+///   ground and shows its hairline once the body scrolls.
 /// * Add-ons. The [kicker] names the record a pushed screen belongs to (an
 ///   event, form or program, never the organizer) above the title; [status]
 ///   reads under it; [step] adds the position and a segmented meter; [live]
@@ -209,6 +217,15 @@ class CatchTopBar extends StatelessWidget {
   /// with the header while the body scrolls. The hairline paints under it.
   final Widget? navigation;
 
+  /// The window size a bar takes its shape from. In a workspace that is the
+  /// window's, not its pane's: a narrow list pane or the sidebar beside a wide
+  /// one still draws the one 56 px row, so every pane title sits on one
+  /// baseline.
+  static CatchWindowSize shapeOf(BuildContext context) =>
+      CatchWorkspaceHeaderLayout.contains(context)
+      ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
+      : CatchRootScope.sizeClassOf(context);
+
   @override
   Widget build(BuildContext context) {
     assert(
@@ -224,20 +241,26 @@ class CatchTopBar extends StatelessWidget {
       CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
-    // In a workspace the bar takes the window's shape, not its pane's: a
-    // narrow list pane or the sidebar beside a wide one still draws the one
-    // 56 px row, so every pane title sits on one baseline.
-    final shapeClass = CatchWorkspaceHeaderLayout.contains(context)
-        ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
-        : sizeClass;
     final moment = variant == CatchTopBarVariant.moment;
-    final wide = shapeClass != CatchWindowSize.compact && !moment;
-    // A subject bar floats over its hero until the body scrolls under it.
-    final overMedia = variant == CatchTopBarVariant.subject && !scrolled;
+    final wide = shapeOf(context) != CatchWindowSize.compact && !moment;
+    // How the title moves on a page that scrolls under this bar; null for a
+    // bar that keeps its own place.
+    final scope = CatchScreenCollapseScope.maybeOf(context);
+    final collapse = (scope?.overBody ?? false) ? scope!.collapse : null;
+    final card = collapse == null ? null : scope?.card;
+    // A subject bar floats over its hero until the page's heading reaches it.
+    final titled = CatchScreenScope.maybeOf(context)?.titled ?? false;
+    final overMedia = variant == CatchTopBarVariant.subject && !titled;
     final tone = overMedia ? CatchTopBarTone.media : CatchTopBarTone.solid;
     final step = this.step;
-    final contextLine = moment ? null : step?.label ?? kicker;
-    final status = moment ? null : this.status;
+    assert(
+      card == null || this.status == null,
+      "A title card's `badge` and `line` say what a bar's status would.",
+    );
+    // A title card already shows the context line, and gives the small bar the
+    // one fact it keeps.
+    final contextLine = moment || card != null ? null : step?.label ?? kicker;
+    final status = moment ? null : card?.summary ?? this.status;
 
     // Leading: back or close, a bare glyph on the ground and a translucent
     // circle over media. A tab's own bar has none.
@@ -439,13 +462,15 @@ class CatchTopBar extends StatelessWidget {
     ];
 
     // Under enlarged text a pushed title may take a second line and the bar
-    // grows to fit it. A tab's own title and the live console keep one.
+    // grows to fit it. A tab's own title and the live console keep one, as does
+    // a bar over a title card, which already shows the title whole.
     final titleWraps =
+        card == null &&
         (variant == CatchTopBarVariant.tool ||
             variant == CatchTopBarVariant.subject) &&
         MediaQuery.textScalerOf(context).scale(1) >=
             CatchTopBarTokens.titleWrapTextScale;
-    final titleText = title == null
+    Widget? titleText = title == null
         ? null
         : Semantics(
             header: true,
@@ -466,7 +491,21 @@ class CatchTopBar extends StatelessWidget {
                         CatchWordmark.defaultFontSize,
                   ),
           );
-    final contextText = contextLine == null
+    if (titleText != null && collapse != null && subBrand == null) {
+      // Enlarged text already makes the title large, so it grows less.
+      titleText = CatchTopBarLargeTitle(
+        collapse: collapse,
+        largeScale: math.max(
+          1,
+          CatchTopBarTokens.largeTitleSize /
+              (MediaQuery.textScalerOf(
+                context,
+              ).scale(CatchTextVariant.titleTopBar.style(sizeClass).fontSize!)),
+        ),
+        child: titleText,
+      );
+    }
+    Widget? contextText = contextLine == null
         ? null
         : CatchText(
             contextLine,
@@ -474,7 +513,7 @@ class CatchTopBar extends StatelessWidget {
             tone: CatchTextTone.secondary,
             maxLines: 1,
           );
-    final statusText = status == null
+    Widget? statusText = status == null
         ? null
         : CatchText(
             status,
@@ -483,7 +522,24 @@ class CatchTopBar extends StatelessWidget {
             maxLines: 1,
           );
 
-    final Widget titles;
+    if (collapse != null) {
+      if (contextText != null) {
+        contextText = CatchTopBarTitleNeighbor(
+          collapse: collapse,
+          away: -CatchTopBarTokens.largeTitleClearance,
+          child: contextText,
+        );
+      }
+      if (statusText != null) {
+        statusText = CatchTopBarTitleNeighbor(
+          collapse: collapse,
+          away: CatchTopBarTokens.largeTitleClearance,
+          child: statusText,
+        );
+      }
+    }
+
+    Widget titles;
     if (wide) {
       // The wide row stands its title line on a one-line bar title's
       // baseline, centred in the row, so titles in neighbouring panes and the
@@ -559,6 +615,12 @@ class CatchTopBar extends StatelessWidget {
         spacing: CatchTopBarTokens.titleStackGap,
         children: [?contextText, ?titleText, ?statusText],
       );
+      final revealed = variant == CatchTopBarVariant.subject
+          ? scope?.collapse
+          : collapse;
+      if (revealed != null) {
+        titles = CatchTopBarTitleReveal(collapse: revealed, child: titles);
+      }
     }
 
     // Every way with the title, then the narrowest without it.
@@ -695,6 +757,24 @@ class CatchTopBar extends StatelessWidget {
     );
 
     final navigation = this.navigation;
+    final bar = navigation == null
+        ? Padding(padding: padding, child: content)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(padding: padding, child: content),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  gutter,
+                  0,
+                  gutter,
+                  CatchTopBarTokens.navigationPaddingBottom,
+                ),
+                child: navigation,
+              ),
+            ],
+          );
     // A wide row's titles split their leading evenly, as on the design
     // canvas, whatever their ancestors set, so bars in neighbouring panes
     // match. Compact bars keep what they inherit.
@@ -704,39 +784,36 @@ class CatchTopBar extends StatelessWidget {
         style: TextStyle(
           leadingDistribution: wide ? TextLeadingDistribution.even : null,
         ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: moment || overMedia ? null : tokens.ground,
-          ),
-          position: DecorationPosition.background,
-          child: DecoratedBox(
-            // The hairline paints inside the bar, so it never moves the body.
-            decoration: BoxDecoration(
-              border: scrolled
-                  ? Border(bottom: BorderSide(color: tokens.line))
-                  : const Border(),
-            ),
-            position: DecorationPosition.foreground,
-            child: navigation == null
-                ? Padding(padding: padding, child: content)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(padding: padding, child: content),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          gutter,
-                          0,
-                          gutter,
-                          CatchTopBarTokens.navigationPaddingBottom,
-                        ),
-                        child: navigation,
-                      ),
-                    ],
+        child: collapse != null
+            // The bar takes its own taps, never the page's under it.
+            ? MetaData(
+                behavior: HitTestBehavior.opaque,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CatchTopBarGround(collapse: collapse),
+                    ),
+                    bar,
+                  ],
+                ),
+              )
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  color: moment || overMedia ? null : tokens.ground,
+                ),
+                position: DecorationPosition.background,
+                child: DecoratedBox(
+                  // The hairline paints inside the bar, so it never moves the
+                  // body.
+                  decoration: BoxDecoration(
+                    border: scrolled && !overMedia
+                        ? Border(bottom: BorderSide(color: tokens.line))
+                        : const Border(),
                   ),
-          ),
-        ),
+                  position: DecorationPosition.foreground,
+                  child: bar,
+                ),
+              ),
       ),
     );
   }

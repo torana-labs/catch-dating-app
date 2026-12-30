@@ -1,0 +1,332 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/pump_helpers.dart';
+
+const _body = SizedBox(key: ValueKey('body'), height: 2000);
+
+Future<void> _pump(
+  WidgetTester tester, {
+  CatchTopBarVariant variant = CatchTopBarVariant.tool,
+  String title = 'Sales',
+  String? status,
+  CatchTitleCard? card,
+  Widget body = _body,
+  double width = 400,
+  double textScale = 1,
+  bool reducedMotion = false,
+  bool highContrast = false,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 800);
+  tester.view.padding = const FakeViewPadding(top: 40);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+          disableAnimations: reducedMotion,
+          highContrast: highContrast,
+        ),
+        child: child!,
+      ),
+      home: CatchRoot(
+        theme: CatchThemeMode.day,
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: variant,
+            title: title,
+            status: status,
+            back: variant == CatchTopBarVariant.tabHome
+                ? null
+                : const CatchTopBarBack(),
+          ),
+          titleCard: card,
+          body: body,
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+Finder _inBar(String text) =>
+    find.descendant(of: find.byType(CatchTopBar), matching: find.text(text));
+
+Finder _inCard(String text) =>
+    find.descendant(of: find.byType(CatchTitleCard), matching: find.text(text));
+
+ScrollPosition _page(WidgetTester tester) =>
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+Future<void> _scrollTo(WidgetTester tester, double offset) async {
+  _page(tester).jumpTo(offset);
+  await tester.pump();
+}
+
+/// How much larger than its own size [text] paints.
+double _scaleOf(WidgetTester tester, Finder text) =>
+    tester.getRect(text).width / tester.getSize(text).width;
+
+void main() {
+  const large =
+      CatchTopBarTokens.largeTitleSize / 20; // The bar title role is 20.
+
+  group('a title on the bar\'s own line', () {
+    testWidgets('starts large and shrinks as the page scrolls', (tester) async {
+      await _pump(tester, variant: CatchTopBarVariant.tabHome);
+      expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+      final start = tester.getRect(_inBar('Sales')).left;
+
+      await _scrollTo(tester, CatchTopBarTokens.titleCollapseExtent / 2);
+      expect(_scaleOf(tester, _inBar('Sales')), closeTo((large + 1) / 2, 0.01));
+
+      await _scrollTo(tester, 300);
+      expect(_scaleOf(tester, _inBar('Sales')), 1);
+      expect(tester.getRect(_inBar('Sales')).left, start);
+    });
+
+    testWidgets('never changes the bar\'s height or moves the page under it', (
+      tester,
+    ) async {
+      await _pump(tester, status: 'Page live');
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      expect(
+        tester.getRect(find.byKey(const ValueKey('body'))).top,
+        bar.bottom,
+      );
+      for (final offset in [10.0, 30.0, 300.0]) {
+        await _scrollTo(tester, offset);
+        expect(tester.getRect(find.byType(CatchTopBar)), bar);
+        expect(
+          tester.getRect(find.byKey(const ValueKey('body'))).top,
+          bar.bottom - offset,
+        );
+      }
+    });
+
+    testWidgets('grows only as far as it fits', (tester) async {
+      await _pump(tester, title: 'The Long Monsoon Supper Club');
+      final title = tester.getRect(_inBar('The Long Monsoon Supper Club'));
+      expect(title.right, lessThanOrEqualTo(400));
+      expect(
+        _scaleOf(tester, _inBar('The Long Monsoon Supper Club')),
+        lessThan(large),
+      );
+    });
+
+    testWidgets('already large in enlarged text, stays as it is', (
+      tester,
+    ) async {
+      await _pump(tester, textScale: 2);
+      expect(_scaleOf(tester, _inBar('Sales')), 1);
+    });
+
+    testWidgets('changes at once with reduced motion', (tester) async {
+      await _pump(tester, reducedMotion: true);
+      await _scrollTo(tester, CatchTopBarTokens.titleCollapseExtent - 1);
+      expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+      await _scrollTo(tester, CatchTopBarTokens.titleCollapseExtent);
+      expect(_scaleOf(tester, _inBar('Sales')), 1);
+    });
+
+    testWidgets('keeps the wide row on a wide window', (tester) async {
+      await _pump(tester, width: 1000);
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      expect(bar.height, 40 + CatchTopBarTokens.wideRowHeight);
+      expect(_scaleOf(tester, _inBar('Sales')), 1);
+      await _scrollTo(tester, 300);
+      expect(
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.byType(BackdropFilter),
+        ),
+        findsNothing,
+      );
+    });
+  });
+
+  group('the ground', () {
+    Finder glass() => find.descendant(
+      of: find.byType(CatchTopBar),
+      matching: find.byType(BackdropFilter),
+    );
+
+    testWidgets('is see-through once the page has scrolled', (tester) async {
+      await _pump(tester);
+      expect(glass(), findsNothing);
+      await _scrollTo(tester, 100);
+      expect(glass(), findsOneWidget);
+    });
+
+    testWidgets('is solid with high contrast', (tester) async {
+      await _pump(tester, highContrast: true);
+      await _scrollTo(tester, 100);
+      expect(glass(), findsNothing);
+      final solid = tester.widgetList<DecoratedBox>(
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      expect(
+        solid.any(
+          (box) =>
+              (box.decoration as BoxDecoration).color ==
+              CatchTokens.of(tester.element(find.byType(CatchTopBar))).ground,
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('takes the taps meant for what it covers', (tester) async {
+      var taps = 0;
+      await _pump(
+        tester,
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => taps++,
+            child: const SizedBox(width: 400, height: 2000),
+          ),
+        ),
+      );
+      await _scrollTo(tester, 300);
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      await tester.tapAt(bar.center);
+      expect(taps, 0);
+      await tester.tapAt(Offset(bar.center.dx, bar.bottom + 20));
+      expect(taps, 1);
+    });
+  });
+
+  group('a title card', () {
+    CatchTitleCard card({VoidCallback? onShare}) => CatchTitleCard(
+      badge: const CatchBadge(label: 'Live'),
+      line: 'Two guests are waiting.',
+      figure: const CatchTitleCardFigure(value: '41,400', label: 'So far'),
+      actions: [CatchButton(label: 'Share', onPressed: onShare ?? () {})],
+      summary: '41,400 in December',
+    );
+
+    testWidgets('says the title until it goes under the bar, which then says '
+        'it with the summary', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(tester, card: card());
+      expect(_inCard('Sales'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sales'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('41,400 in December')), findsNothing);
+
+      await _scrollTo(tester, 200);
+      expect(
+        tester.getRect(_inCard('Sales')).bottom,
+        lessThan(tester.getRect(find.byType(CatchTopBar)).bottom),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('41,400 in December')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('leads the page, under the bar and above the body', (
+      tester,
+    ) async {
+      await _pump(tester, card: card());
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      final top = tester.getRect(find.byType(CatchTitleCard));
+      expect(top.top, bar.bottom);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('body'))).top,
+        top.bottom,
+      );
+      await _scrollTo(tester, 200);
+      expect(tester.getRect(find.byType(CatchTitleCard)).top, bar.bottom - 200);
+    });
+
+    testWidgets('leaves the title to the bar on a wide window', (tester) async {
+      await _pump(tester, card: card(), width: 1000);
+      expect(_inBar('Sales'), findsOneWidget);
+      expect(_inCard('Sales'), findsNothing);
+      expect(_inCard('Two guests are waiting.'), findsOneWidget);
+    });
+
+    testWidgets('keeps the bar one line tall in enlarged text', (tester) async {
+      await _pump(tester, textScale: 2, card: card());
+      final short = tester.getSize(find.byType(CatchTopBar)).height;
+      await _pump(
+        tester,
+        title: 'The Long Monsoon Supper Club application',
+        textScale: 2,
+        card: card(),
+      );
+      expect(tester.getSize(find.byType(CatchTopBar)).height, short);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reports its action', (tester) async {
+      var shared = 0;
+      await _pump(tester, card: card(onShare: () => shared++));
+      await tester.tap(find.text('Share'));
+      expect(shared, 1);
+    });
+  });
+
+  testWidgets('a subject bar turns solid as the page\'s heading reaches it and '
+      'takes the title once that has gone', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      variant: CatchTopBarVariant.subject,
+      title: 'Harbor Social',
+      body: const Column(
+        children: [
+          SizedBox(height: 300),
+          CatchScreenHeading(child: SizedBox(height: 40, width: 200)),
+          SizedBox(height: 2000),
+        ],
+      ),
+    );
+    bool solid() => CatchScreenScope.maybeOf(
+      tester.element(find.byType(CatchTopBar)),
+    )!.titled;
+    final reaches = 300 - tester.getSize(find.byType(CatchTopBar)).height;
+
+    await _scrollTo(tester, reaches - 1);
+    expect(solid(), isFalse);
+    await _scrollTo(tester, reaches + 4);
+    await pumpUi(tester);
+    expect(solid(), isTrue);
+    expect(find.bySemanticsLabel('Harbor Social'), findsNothing);
+    await _scrollTo(tester, reaches + 40);
+    await pumpUi(tester);
+    expect(find.bySemanticsLabel('Harbor Social'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a revealed field stops below the bar', (tester) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await _pump(
+      tester,
+      body: Column(
+        children: [
+          const SizedBox(height: 600),
+          TextField(focusNode: focus),
+          const SizedBox(height: 2000),
+        ],
+      ),
+    );
+    await _scrollTo(tester, 640);
+    final field = find.byType(TextField);
+    final bar = tester.getRect(find.byType(CatchTopBar));
+    expect(tester.getRect(field).top, lessThan(bar.bottom));
+    await Scrollable.ensureVisible(tester.element(field));
+    await tester.pump();
+    expect(tester.getRect(field).top, greaterThanOrEqualTo(bar.bottom));
+  });
+}

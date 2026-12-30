@@ -37,10 +37,12 @@ Widget _frame({
   required CatchTopBar Function(AppLocalizations l10n) topBar,
   required Widget body,
   CatchDock Function(AppLocalizations l10n)? dock,
+  CatchTitleCard Function(BuildContext context)? titleCard,
 }) => CatchRoot(
   child: Builder(
     builder: (context) => CatchScreen(
       topBar: topBar(context.l10n),
+      titleCard: titleCard?.call(context),
       body: body,
       dock: dock?.call(context.l10n),
     ),
@@ -103,35 +105,41 @@ Widget hostFormsCapture() => CatchRoot(
   ),
 );
 
+final _formState = HostFormState(
+  status: HostFormStatus.content,
+  form: formSummary(),
+  questionLabels: const [
+    'Your easy pace',
+    'How far do you usually go?',
+    'How did you hear about us?',
+    'Phone',
+  ],
+  analytics: formAnalytics,
+  waiting: formEntries,
+);
+
 Widget hostFormCapture() => _frame(
   topBar: (l10n) => CatchTopBar(
     variant: CatchTopBarVariant.tool,
     title: 'Join the Sunday run',
-    kicker: l10n.hostFormsFormTitle,
+    kicker: l10n.hostFormsFormKicker(placement: l10n.hostFormsPlacementPage),
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
     action: CatchTopBarAction(label: l10n.hostFormsSettings, onPressed: () {}),
   ),
+  titleCard: (context) => hostFormTitleCard(
+    context,
+    state: _formState,
+    onShare: () {},
+    onEditQuestions: () {},
+    onPublish: () {},
+  ),
   body: HostFormDetailBody(
-    state: HostFormState(
-      status: HostFormStatus.content,
-      form: formSummary(),
-      questionLabels: const [
-        'Your easy pace',
-        'How far do you usually go?',
-        'How did you hear about us?',
-        'Phone',
-      ],
-      analytics: formAnalytics,
-      waiting: formEntries,
-    ),
+    state: _formState,
     now: formsNow,
     onOpenResponse: (_) {},
     onLetIn: (_) {},
     onSeeAll: () {},
     onChangeConsequences: () {},
-    onShare: () {},
-    onEditQuestions: () {},
-    onPublish: () {},
   ),
 );
 

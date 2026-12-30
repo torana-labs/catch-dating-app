@@ -30,17 +30,19 @@ Future<void> _pumpScreen(
   );
 }
 
+/// The line under the bar's see-through ground, or null at the top of the page,
+/// where the bar has no ground.
 Border? _hairline(WidgetTester tester) {
-  final boxes = tester.widgetList<DecoratedBox>(
+  final ground = tester.widgetList<DecoratedBox>(
     find.descendant(
-      of: find.byType(CatchTopBar),
+      of: find.descendant(
+        of: find.byType(CatchTopBar),
+        matching: find.byType(BackdropFilter),
+      ),
       matching: find.byType(DecoratedBox),
     ),
   );
-  final foreground = boxes.firstWhere(
-    (box) => box.position == DecorationPosition.foreground,
-  );
-  return (foreground.decoration as BoxDecoration).border as Border?;
+  return (ground.firstOrNull?.decoration as BoxDecoration?)?.border as Border?;
 }
 
 void main() {
@@ -461,7 +463,7 @@ void main() {
       tester,
       const CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Guests'),
     );
-    expect(_hairline(tester)?.bottom.style, BorderStyle.none);
+    expect(_hairline(tester), isNull);
     await tester.dragFrom(const Offset(200, 600), const Offset(0, -40));
     await tester.pump();
     expect(_hairline(tester)?.bottom.style, BorderStyle.solid);

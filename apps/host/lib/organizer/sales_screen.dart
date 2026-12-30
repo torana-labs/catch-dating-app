@@ -7,6 +7,7 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/organizer/sales_title_card.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -61,6 +62,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
             ),
           );
     final Widget body;
+    CatchTitleCard? titleCard;
     if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
@@ -144,9 +146,11 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
               ).value,
             )
           : read;
+      void act(HostSalesAction action) => _act(action, organizerId);
+      titleCard = hostSalesTitleCard(context, state: state, onAction: act);
       body = HostSalesBody(
         state: state,
-        onAction: (action) => _act(action, organizerId),
+        onAction: act,
         onConfirmRefund: (refund) => unawaited(
           ref
               .read(organizerRefundsControllerProvider(organizerId).notifier)
@@ -165,6 +169,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
           title: l10n.hostSalesTitle,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
+        titleCard: titleCard,
         body: body,
       ),
     );
