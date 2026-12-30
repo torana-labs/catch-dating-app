@@ -1,28 +1,26 @@
 name: Mac release checks
 
-# Runs the Mac checks by hand, on main's head or any commit: before planning a
-# mobile release, or after a change only a Mac can prove (a golden family, a
-# macOS runner). Mobile Production runs the same checks itself for a build whose
-# commit has not passed them, so nobody has to remember this.
+# Runs the Mac checks by hand, on the head of main or of a branch: before
+# planning a mobile release, or after a change only a Mac can prove (a golden
+# family, a macOS runner). Mobile Production runs the same checks itself for a
+# build whose commit has not passed them, so nobody has to remember this.
 #
-#   gh workflow run mac-release-checks.yml                       # main's head
-#   gh workflow run mac-release-checks.yml -f ref=<commit SHA>
-run-name: Mac release checks for ${{ inputs.ref || github.sha }}
+#   gh workflow run mac-release-checks.yml --ref main
+#   gh workflow run mac-release-checks.yml --ref <branch>
+#
+# It takes no commit to check. A run on main can write the caches main's other
+# jobs restore and the record the release gate trusts, so it must never run
+# code that is not on main. A branch's run can do neither.
+run-name: Mac release checks for ${{ github.sha }}
 
 on:
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Full 40-character commit SHA to check; empty checks the head of the branch it runs on.
-        required: false
-        type: string
-        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: mac-release-checks-${{ inputs.ref || github.sha }}
+  group: mac-release-checks-${{ github.sha }}
   cancel-in-progress: false
 
 env:
@@ -36,14 +34,14 @@ jobs:
     name: checks
     uses: ./.github/workflows/_mac-release-checks.yml
     with:
-      ref: ${{ inputs.ref || github.sha }}
+      ref: ${{ github.sha }}
 
   # Keeps the report-only "Golden baselines drifted" issue in step with main.
-  # Only main's own commit says anything about main's baselines.
+  # A branch's run says nothing about main's baselines.
   drift:
     name: Update the golden drift issue
     needs: checks
-    if: ${{ github.ref == 'refs/heads/main' && (inputs.ref == '' || inputs.ref == github.sha) }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # actions: write only dispatches the dispatch-only baseline workflows.

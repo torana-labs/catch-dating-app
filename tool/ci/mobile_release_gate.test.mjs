@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import {test} from "node:test";
 import YAML from "yaml";
 import {BETA_WORKFLOW, buildArtifact, CHECK_WORKFLOWS, chosenBuilds, commitOfBuild, decideGate, proofArtifact,
@@ -125,6 +128,36 @@ test("the reusable Mac checks record a pass only when both Mac jobs passed", () 
   const upload = jobs.proof.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(upload.with.name, "mac-release-checks-${{ inputs.ref }}");
   assert.deepEqual(Object.keys(YAML.parse(read(CHECK_WORKFLOWS[0])).on), ["workflow_dispatch"], "started by hand only");
+});
+
+// A run on main can write main's caches and the record this gate trusts, so
+// no code from outside main's history may run in it.
+test("the Mac checks run only code from the history of the branch they run on", () => {
+  const {jobs} = YAML.parse(read(".github/workflows/_mac-release-checks.yml"));
+  assert.equal(jobs.commit.if, undefined);
+  assert.equal(jobs.commit["continue-on-error"], undefined);
+  for (const id of ["goldens", "native-smoke"]) assert.equal(jobs[id].needs, "commit", id);
+  const [step, ...others] = jobs.commit.steps;
+  assert.deepEqual(others, [], "it checks out and runs nothing of the commit");
+  assert.equal(step.env.COMMIT, "${{ inputs.ref }}");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mac-commit-"));
+  fs.writeFileSync(path.join(dir, "gh"), `#!/bin/sh\n[ "$2" = "repos/$GITHUB_REPOSITORY/compare/$COMMIT...${B}" ] && [ -n "$ANSWER" ] && echo "$ANSWER"\n`, {mode: 0o755});
+  const passes = (answer, commit = A) => spawnSync("bash", ["-c", step.run], {encoding: "utf8", env: {
+    PATH: `${dir}:${process.env.PATH}`, ANSWER: answer, COMMIT: commit, GITHUB_SHA: B, GITHUB_REF_NAME: "main",
+    GITHUB_REPOSITORY: repository}}).status === 0;
+  try {
+    assert.equal(passes("identical"), true, "the branch's head");
+    assert.equal(passes("ahead"), true, "an earlier commit of the branch");
+    for (const answer of ["diverged", "behind", ""]) assert.equal(passes(answer), false, `refused: ${answer || "no answer"}`);
+    for (const commit of ["main", A.slice(0, 7), "", `${A}/../x`]) assert.equal(passes("ahead", commit), false, `refused: ${commit}`);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+
+  // By hand it takes no commit: it checks the head of the branch it runs on.
+  const byHand = YAML.parse(read(CHECK_WORKFLOWS[0]));
+  assert.equal(byHand.on.workflow_dispatch, null);
+  assert.equal(byHand.jobs.checks.with.ref, "${{ github.sha }}");
 });
 
 test("Mobile Beta records the commit of every build it uploads, under the names the gate reads", () => {

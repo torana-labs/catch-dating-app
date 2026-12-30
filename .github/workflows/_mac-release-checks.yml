@@ -26,8 +26,34 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: "60"
 
 jobs:
+  # The Mac jobs run the commit's own code and actions. A run on main can write
+  # the caches main's other jobs restore and the record the release gate trusts,
+  # so before any of that code runs, the commit must be in the history of the
+  # branch this runs on. A commit of an unmerged branch or of a fork is not.
+  commit:
+    name: The commit is in this branch's history
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the commit in this branch's history
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The commit to check must be a full 40-character SHA."
+            exit 1
+          fi
+          status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$GITHUB_SHA" --jq .status)"
+          if [[ "$status" != identical && "$status" != ahead ]]; then
+            echo "::error::$COMMIT is not in the history of $GITHUB_REF_NAME (compare says: $status)."
+            exit 1
+          fi
+
   goldens:
     name: macOS goldens & Widgetbook determinism
+    needs: commit
     runs-on: macos-26
     timeout-minutes: 60
 
@@ -199,6 +225,7 @@ jobs:
 
   native-smoke:
     name: macOS native app-shell smoke
+    needs: commit
     # In 30 days of history it caught nothing the Headless journeys, goldens or
     # analysis did not (owner decision, 15 Nov 2026), so it runs only here.
     runs-on: macos-26

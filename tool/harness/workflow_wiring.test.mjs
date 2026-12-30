@@ -1786,7 +1786,7 @@ test("the Mac release checks run whole, at the commit they are given, and only a
   for (const [name, job] of Object.entries({goldens, "native-smoke": native})) {
     assert.equal(job["runs-on"], "macos-26", name);
     assert.equal(job.if, undefined, `${name} always runs`);
-    assert.equal(job.needs, undefined, `${name} waits for nothing`);
+    assert.equal(job.needs, "commit", `${name} waits only for the commit's own check`);
     assert.equal(job.steps.find((step) => step.uses?.startsWith("actions/checkout@")).with.ref, "${{ inputs.ref }}", name);
   }
   assert.doesNotMatch(source, /continue-on-error/u);

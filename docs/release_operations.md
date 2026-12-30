@@ -4533,9 +4533,15 @@ A build uploaded before this gate existed, or more than 90 days ago, has no such
 artifact. Give its commit as `build_commit` (the Mobile Beta run that uploaded
 it shows it); the checks then run for it.
 
-Run the same checks by hand on any commit with
-`gh workflow run mac-release-checks.yml --ref main -f ref=<commit>` (empty means `main`'s head).
-Do that after a large visual change, so the release does not wait for them later.
+Before any code of a commit runs, the checks require it in the history of the
+branch they run on. A run on `main` can write the caches other runs of `main`
+restore and the record the gate trusts, so it never runs code that is not on
+`main`.
+
+Run the same checks by hand on `main`'s head with
+`gh workflow run mac-release-checks.yml --ref main`, for example after a large
+visual change, so the release does not wait for them later. With `--ref <branch>`
+they check that branch's head, and that pass does not count for a release.
 
 ### Store listings
 
