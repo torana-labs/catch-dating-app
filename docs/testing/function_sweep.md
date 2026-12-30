@@ -88,6 +88,12 @@ A story can also use a Function through its web address, as an outside program
 does. `stories/assistant.cjs` connects an assistant and uses every tool a host
 can give it, so a new tool fails there until a step uses it.
 
+A story can pay, too. `providers.cjs` stands in for Razorpay, Stripe, Khalti,
+Google places, Algolia, WhatsApp and Secret Manager: `t.providers.openStripe()`
+answers for Stripe until the story ends, in the shapes Stripe documents. What a
+stand-in doesn't know, it refuses by name, so add it there. `t.later(10,
+"reconcilePublicEventPayments")` lets ten minutes pass and starts that timer.
+
 Prefer a story to an entry under `unreached`.
 
 ## Jobs nobody starts
@@ -145,7 +151,7 @@ node functions/test/sweep/sweep.cjs --only=myFunction --out=/tmp/sweep.json
 
 CI runs all of them in three parts (`functionSweep1` to `functionSweep3`) with
 the other emulator tests. All three together take about 90 seconds on a laptop.
-The jobs (`jobSweep` and `jobStories`) take about a minute each.
+The jobs (`jobSweep`) and the stories take about a minute each.
 
 ## When it fails
 

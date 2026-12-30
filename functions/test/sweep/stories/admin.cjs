@@ -13,6 +13,26 @@ function datedPage(day) {
 }
 
 module.exports = {
+  "someone writes to us on WhatsApp, and we answer": async ({step, put, stamp, now, check, lib, providers}) => {
+    const {supportConversationId} = lib("domain/messaging/supportInbox/conversations.js");
+    const contactAddress = "+919800000077", conversationId = supportConversationId("whatsapp", contactAddress);
+    const account = {wabaId: "1000000001", phoneNumberId: "1000000002"};
+    await put(`supportConversations/${conversationId}`, {schemaVersion: 1, conversationId, channel: "whatsapp", contactAddress, contactLabel: "•••• 0077", displayName: "Sample Person", uid: null, audience: "unknown", organizerId: null,
+      subject: "WhatsApp", status: "open", ownerUid: null, waitingSince: stamp(now), lastInboundAt: stamp(now), lastOutboundAt: null, lastMessageAt: stamp(now), lastMessagePreview: "Where do we meet?", messageCount: 1, links: [], createdAt: stamp(now), updatedAt: stamp(now)});
+    const secrets = providers.openSecrets({CATCH_WHATSAPP_ACCESS_TOKEN: {schema: "catch.whatsapp-sender-token/v1", ...account, accessToken: "sample-access"}});
+    const whatsapp = providers.openWhatsapp();
+    const settings = {CATCH_WHATSAPP_REPLIES_ENABLED: "true", CATCH_WHATSAPP_WABA_ID: account.wabaId, CATCH_WHATSAPP_PHONE_NUMBER_ID: account.phoneNumberId,
+      CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION: secrets.version("CATCH_WHATSAPP_ACCESS_TOKEN"), CATCH_WHATSAPP_REPLY_GRAPH_VERSION: "v26.0"};
+    const before = Object.fromEntries(Object.keys(settings).map((name) => [name, process.env[name]]));
+    Object.assign(process.env, settings);
+    try {
+      await step("adminSendCatchWhatsappReply", "staff", {purpose: "supportConversation", conversationId, body: "At the main gate, from seven.", savedReplyId: null, clientRequestId: newId("answer")});
+    } finally {
+      for (const [name, value] of Object.entries(before)) value === undefined ? delete process.env[name] : process.env[name] = value;
+    }
+    // Asked twice with the same words, it is still one message.
+    check(whatsapp.sent.length === 1, `one answer was written, and ${whatsapp.sent.length} went out`);
+  },
   "each kind of safety item is opened": async ({step, db, put, now}) => {
     const at = now.getTime() - 60000;
     const [practice] = (await db.collection("eventAssistanceCases").limit(1).get()).docs;

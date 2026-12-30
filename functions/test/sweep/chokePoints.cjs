@@ -27,6 +27,8 @@ function install(seen) {
     return this;
   };
   const realFetch = globalThis.fetch;
+  // Razorpay's library calls out through axios, which can use fetch too.
+  require("axios").defaults.adapter = "fetch";
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);

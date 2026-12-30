@@ -8,7 +8,7 @@
 const {createHmac} = require("node:crypto");
 const {standIns} = require("./outsideCalls.cjs");
 
-module.exports = {openAlgolia, openGooglePlaces, openKhalti, openRazorpay, openSecrets, openStripe, openWhatsapp};
+module.exports = {openAlgolia, openGooglePlaces, openKhalti, openRazorpay, openRazorpaySignIn, openRazorpayRoute, openSecrets, openStripe, openWhatsapp};
 
 let made = 0;
 const newId = (prefix) => `${prefix}Sample${String(made += 1).padStart(8, "0")}`;
@@ -16,10 +16,11 @@ const newId = (prefix) => `${prefix}Sample${String(made += 1).padStart(8, "0")}`
 /** Answers for one host. [answer] gets the method, path, query and body. */
 function standIn(host, answer) {
   standIns.set(host, async (input, init = {}) => {
-    const {pathname, searchParams} = new URL(typeof input === "string" ? input : input.url ?? String(input));
-    const method = init.method ?? "GET";
-    const headers = Object.fromEntries(new Headers(init.headers).entries());
-    const text = init.body === undefined || init.body === null ? "" : String(init.body);
+    const asked = input instanceof Request ? input : new Request(String(input), {...init, signal: null, ...(init.body ? {duplex: "half"} : {})});
+    const {pathname, searchParams} = new URL(asked.url);
+    const {method} = asked;
+    const headers = Object.fromEntries(asked.headers.entries());
+    const text = await asked.text();
     const body = !text ? {} : text.startsWith("{") ? JSON.parse(text) : Object.fromEntries(new URLSearchParams(text));
     const found = await answer({method, path: pathname, query: Object.fromEntries(searchParams), headers, body});
     if (!found) throw new Error(`The ${host} stand-in knows no ${method} ${pathname}: add it to providers.cjs`);
@@ -177,6 +178,39 @@ function openStripe() {
       return intent;
     },
   };
+}
+
+/** Razorpay's sign-in page, and what we set up on the account someone signs in to. */
+function openRazorpaySignIn(accountId) {
+  let token = 0;
+  standIn("auth.razorpay.com", ({body}) => {
+    token += 1;
+    return {token_type: "Bearer", access_token: `sample-access-${token}`, refresh_token: `sample-refresh-${token}`, public_token: "rzp_test_oauth_Sample0002", expires_in: 7776000,
+      ...(body.grant_type === "authorization_code" ? {razorpay_account_id: accountId} : {})};
+  });
+  let webhook = null;
+  standIn("api.razorpay.com", ({method, path, body}) => {
+    if (method === "POST" && path === `/v2/accounts/${accountId}/webhooks`) webhook = {id: newId("hook"), entity: "webhook", active: true, secret_exists: true, owner_type: "merchant", owner_id: accountId.slice(4), url: body.url, events: body.events};
+    return path.startsWith(`/v2/accounts/${accountId}/webhooks`) ? webhook : null;
+  });
+}
+
+/** Razorpay Route, where we open an account for an organizer. */
+function openRazorpayRoute() {
+  const accountId = newId("acc_"), productId = newId("acc_prd_"), stakeholders = [];
+  let status = "requested";
+  standIn("api.razorpay.com", ({method, path, body}) => {
+    const at = path.replace(accountId, ":account").replace(productId, ":product");
+    if (at === "/v2/accounts" && method === "POST") return {id: accountId, type: "route", status: "created", email: body.email};
+    if (at === "/v2/accounts/:account") return {id: accountId, type: "route", status: "created"};
+    if (at === "/v2/accounts/:account/stakeholders") {
+      if (method === "POST") stakeholders.push({id: newId("sth_"), name: body.name});
+      return method === "POST" ? stakeholders.at(-1) : {entity: "collection", count: stakeholders.length, items: stakeholders};
+    }
+    if (at.startsWith("/v2/accounts/:account/products")) return {id: productId, account_id: accountId, product_name: "route", activation_status: status, requirements: status === "activated" ? [] : [{field_reference: "settlements.account_number", reason_code: "document_missing", status: "required"}]};
+    return null;
+  });
+  return {activate: () => void (status = "activated"), stakeholders: () => stakeholders.length};
 }
 
 /** Khalti: takes every key but one. */

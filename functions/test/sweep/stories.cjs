@@ -45,9 +45,13 @@ function keepUploads() {
       return uploads.has(this.name) ? answer(uploads.get(this.name), this.name) : await outside.apply(this, args);
     };
   }
-  const {save} = File.prototype;
+  const {save, generateSignedPostPolicyV4} = File.prototype;
+  const isKept = (name) => [...uploads.folders].some((folder) => name.startsWith(`${folder}/`));
+  File.prototype.generateSignedPostPolicyV4 = async function kept(...args) {
+    return isKept(this.name) ? [{url: "https://example.com/upload", fields: {key: this.name}}] : await generateSignedPostPolicyV4.apply(this, args);
+  };
   File.prototype.save = async function kept(bytes, options = {}) {
-    if (![...uploads.folders].some((folder) => this.name.startsWith(`${folder}/`))) return await save.call(this, bytes, options);
+    if (!isKept(this.name)) return await save.call(this, bytes, options);
     uploads.set(this.name, {bytes: Buffer.from(bytes), contentType: options.contentType, metadata: options.metadata?.metadata ?? {}});
   };
   return uploads;

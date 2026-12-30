@@ -175,9 +175,10 @@ async function visit(page, {method, path: at, query = {}, headers = {}, body = {
     const res = Object.assign(new EventEmitter(), {
       status: (status) => Object.assign(res, {statusCode: Object.assign(answer, {status}).status}),
       set: (name, value) => {
-        answer.headers[name.toLowerCase()] = value;
+        for (const [key, entry] of typeof name === "string" ? [[name, value]] : Object.entries(name)) answer.headers[key.toLowerCase()] = entry;
         return res;
       },
+      type: (value) => res.set("Content-Type", value),
       json: (value) => finish({body: structuredClone(value)}),
       send: (value) => finish({body: value}),
       end: () => finish({}),

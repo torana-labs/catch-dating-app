@@ -121,9 +121,7 @@ module.exports = [
   {
     // An error put in a log's object as it is comes out as {}.
     files: ["src/**/*.ts"],
-    // Half the functions share sendMessage.ts, so its one line waits for the
-    // next wide release, on or after 3 January 2027.
-    ignores: ["src/**/*.test.ts", "src/platform/messaging/sendMessage.ts"],
+    ignores: ["src/**/*.test.ts"],
     plugins: {logs: {rules: {"no-lost-error": require("./scripts/lint/no-lost-error.cjs")}}},
     rules: {
       "logs/no-lost-error": "error",

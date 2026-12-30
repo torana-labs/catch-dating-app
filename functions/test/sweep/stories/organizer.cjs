@@ -114,9 +114,10 @@ module.exports = {
     await step("submitProgramHouseholdRsvp", "nobody", {token, messagingConsent: true, responses: guests.map((guestId) => ({guestId, functionId, rsvpStatus: "attending", partySize: 1, responseNote: null})),
       travel: [{guestId: guests[0], kind: "inbound", flightNumber: "XX123", scheduledArrivalAtMillis: now.getTime() + 2 * HOUR, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1}]});
     // One guest sends an ID, and guest relations accept it.
-    const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")}, {outside: true});
+    t.keepFiles(`programs/${programId}`);
+    const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")});
     const {programAssetPath} = t.lib("domain/programmes/programAssets.js");
-    const assetId = form?.assetId ?? `guestId_${"a".repeat(40)}`;
+    const {assetId} = form;
     upload(programAssetPath(programId, "guestId", assetId), {bytes: Buffer.from("a small picture"), contentType: "image/png", metadata: {"asset-id": assetId, "program-id": programId, "subject": householdId}});
     const sent = await step("submitProgramGuestId", "nobody", {token, guestId: guests[0], idKind: "passport", numberLast4: "12ab", frontAssetId: assetId, requestId: newId("sendid")});
     const {members} = await step("getProgramGuestIdStatus", "nobody", {token});
