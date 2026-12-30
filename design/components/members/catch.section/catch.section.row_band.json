@@ -1,0 +1,26 @@
+{
+  "id": "catch.section.row_band",
+  "symbol": "CatchRowBandMarker",
+  "file": "packages/catch_ui/lib/src/primitives/catch_row_band_marker.dart",
+  "summary": "Marks the paint of a row's band for the lines beside it.",
+  "states": [
+    "resting",
+    "lit"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L2",
+  "roleNoun": "Marker",
+  "naming": {
+    "useCase": "RowBand",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Placed by the two owners of row press paint; it reports the band and draws nothing itself."
+  }
+}
