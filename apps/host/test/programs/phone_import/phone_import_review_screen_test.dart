@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,9 +27,13 @@ PhoneContact _person(String name, List<String> numbers) => PhoneContact(
 void main() {
   Future<PhoneImportController> open(
     WidgetTester tester,
-    List<PhoneContact> people,
-  ) async {
-    final controller = PhoneImportController(picker: _Picker(people));
+    List<PhoneContact> people, {
+    String? homeDialCode,
+  }) async {
+    final controller = PhoneImportController(
+      picker: _Picker(people),
+      homeDialCode: homeDialCode,
+    );
     addTearDown(controller.dispose);
     await _mount(tester, controller);
     if (people.isNotEmpty) await _tap(tester, 'phone-import-pick');
@@ -37,7 +42,7 @@ void main() {
 
   testWidgets('people sit under what they need, with why', (tester) async {
     await open(tester, [
-      _person('Rhea', ['+1 202 555 0106']),
+      _person('Rhea', ['+1 2025550106']),
       _person('Dad', ['+1 202 555 0107', '+1 202 555 0108', '0755 0109']),
       _person('Priya', ['0755 0110']),
       _person('Caterer', []),
@@ -48,7 +53,7 @@ void main() {
       findsOneWidget,
     );
     for (final (section, name, why) in [
-      ('phone-import-ready', 'Rhea', '+1 202 555 0106'),
+      ('phone-import-ready', 'Rhea', '+1 2025550106'),
       ('phone-import-choose', 'Dad', '3 numbers'),
       ('phone-import-fix', 'Priya', '0755 0110 · no country code'),
       ('phone-import-fix', 'Caterer', 'No number saved'),
@@ -88,6 +93,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('two of many numbers are kept, with what each is good for', (
+    tester,
+  ) async {
+    final controller = await open(tester, homeDialCode: indiaDialCode, [
+      _person('Dad', [
+        '98765 43210',
+        '+91 98765 43210',
+        '0731 400 0000',
+        '12345',
+        '98765 43211',
+      ]),
+    ]);
+    await tester.tap(find.text('Dad'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Dad has 5 numbers'), findsOneWidget);
+    for (final hint in [
+      'same as one above',
+      'landline, takes no messages',
+      'digits missing',
+    ]) {
+      expect(find.text('Mobile · $hint'), findsOneWidget);
+    }
+    // The first tick is where invites go; the next is the backup.
+    await _tap(tester, 'phone-import-tick-98765 43211');
+    expect(find.text('Invites go here · Mobile'), findsOneWidget);
+    await _tap(tester, 'phone-import-tick-12345');
+    await _tap(tester, 'phone-import-tick-98765 43210');
+    expect(find.text('Backup · Mobile'), findsOneWidget);
+    expect(find.byKey(const ValueKey('phone-import-number')), findsNothing);
+    final dad = controller.entries.single;
+    expect(dad.phoneForImport, '+919876543211');
+    expect(dad.backupForImport, '+919876543210');
+    await _tap(tester, 'phone-import-person-add');
+    expect(find.text('+91 98765 43211 and a backup'), findsOneWidget);
+  });
+
   testWidgets('someone started by hand and left without a name is not kept', (
     tester,
   ) async {
@@ -116,7 +157,7 @@ void main() {
 
   testWidgets('clearing the list asks first', (tester) async {
     final controller = await open(tester, [
-      _person('Rhea', ['+1 202 555 0106']),
+      _person('Rhea', ['+1 2025550106']),
     ]);
     await _tap(tester, 'phone-import-discard');
     await tester.tap(find.text('Cancel'));
@@ -183,7 +224,7 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         final controller = PhoneImportController(
           picker: _Picker([
-            _person('Lakshmi Venkataraman Subramaniam', ['+1 202 555 0106']),
+            _person('Lakshmi Venkataraman Subramaniam', ['+1 2025550106']),
             _person('Dad', ['+1 202 555 0107', '+1 202 555 0108']),
             _person('Priya', ['0755 0110']),
           ]),

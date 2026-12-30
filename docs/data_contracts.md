@@ -5528,6 +5528,11 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`programGuests.backupPhoneE164` is an optional second number for people to
+try by hand. Nothing is sent to it and nothing is matched on it. It exists only
+beside a `phoneE164`, never repeats it, shows in the directory row only where
+the first number may be shown, and is cleared with it at retention.
+
 `programGuestGroups/{groupId}` is the organizer-defined grouping record:
 `programGuests.groupIds[]` is membership truth, and the group document keeps
 the queryable `label`, free-form `dimension` (conventional keys per program

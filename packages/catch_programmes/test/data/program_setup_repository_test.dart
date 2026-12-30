@@ -60,6 +60,7 @@ void main() {
         ),
         displayName: 'Neha Mehra',
         phoneE164: '+919876500002',
+        backupPhoneE164: '+919876500003',
         email: null,
         householdId: 'mehra',
         groupIds: ['friends', 'side'],
@@ -68,6 +69,7 @@ void main() {
         'programId': 'program',
         'guestId': 'guest',
         'phoneE164': '+919876500002',
+        'backupPhoneE164': '+919876500003',
         'email': null,
       });
     },

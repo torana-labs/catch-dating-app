@@ -112,6 +112,9 @@ export async function readGuestDirectoryRow(db: FirebaseFirestore.Firestore,
     householdId: guest.householdId ?? null,
     contactId: guest.contactId ?? null,
     phoneE164: fields.values.phoneE164,
+    // Kept from view with the first number, whose rules cover them both.
+    ...(fields.values.phoneE164 && guest.backupPhoneE164 ?
+      {backupPhoneE164: guest.backupPhoneE164} : {}),
     email: fields.values.email,
     externalReference: guest.externalReference ?? null,
     groupIds: [...(guest.groupIds ?? [])],

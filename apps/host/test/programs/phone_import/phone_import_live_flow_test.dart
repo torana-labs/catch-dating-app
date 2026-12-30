@@ -408,7 +408,7 @@ void main() {
         .widget<PhoneImportReviewScreen>(find.byType(PhoneImportReviewScreen))
         .controller;
     final dad = pile.entries.single;
-    pile.choosePhone(dad.id, '+12025550102');
+    pile.tickPhone(dad.id, '+12025550102');
     await pumpFeatureUi(tester);
     await _tap(tester, 'phone-import-add-${dad.id}');
     // Agreed on the first visit, so nothing is asked again.

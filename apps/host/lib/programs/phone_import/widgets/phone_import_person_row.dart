@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -41,22 +42,32 @@ class PhoneImportPersonRow extends StatelessWidget {
     );
   }
 
-  String _meta(AppLocalizations l10n) => switch (entry.stage) {
-    PhoneImportEntryStage.ready when sharedPhone =>
-      l10n.phoneImportSharesNumber(phone: entry.shownPhone ?? ''),
-    PhoneImportEntryStage.ready =>
-      entry.shownPhone ?? l10n.phoneImportNoPhoneNeeded,
-    PhoneImportEntryStage.chooseNumber => l10n.phoneImportNumberCount(
-      count: entry.numbers.length,
-    ),
-    PhoneImportEntryStage.fix => switch (entry.problem) {
-      PhoneImportEntryProblem.refused => entry.issue ?? '',
-      PhoneImportEntryProblem.number => l10n.phoneImportFixNumber,
-      PhoneImportEntryProblem.countryCode => l10n.phoneImportFixCountryCode(
-        phone: entry.selectedPhone ?? '',
+  String _meta(AppLocalizations l10n) {
+    final phone = entry.phoneForImport ?? '';
+    return switch (entry.stage) {
+      PhoneImportEntryStage.ready when sharedPhone =>
+        l10n.phoneImportSharesNumber(phone: programPhoneShown(phone)),
+      PhoneImportEntryStage.ready when entry.backupForImport != null =>
+        l10n.phoneImportWithBackup(phone: programPhoneShown(phone)),
+      PhoneImportEntryStage.ready =>
+        phone.isEmpty
+            ? l10n.phoneImportNoPhoneNeeded
+            : programPhoneShown(phone),
+      PhoneImportEntryStage.chooseNumber => l10n.phoneImportNumberCount(
+        count: entry.numbers.length,
       ),
-      PhoneImportEntryProblem.length => l10n.phoneImportFixLength,
-      PhoneImportEntryProblem.name || null => l10n.phoneImportFixName,
-    },
-  };
+      PhoneImportEntryStage.fix => switch (entry.problem) {
+        PhoneImportEntryProblem.refused => entry.issue ?? '',
+        PhoneImportEntryProblem.number => l10n.phoneImportFixNumber,
+        PhoneImportEntryProblem.countryCode => l10n.phoneImportFixCountryCode(
+          phone: entry.selectedPhone ?? '',
+        ),
+        PhoneImportEntryProblem.digits => l10n.phoneImportFixDigits(
+          phone: entry.shownPhone ?? '',
+        ),
+        PhoneImportEntryProblem.length => l10n.phoneImportFixLength,
+        PhoneImportEntryProblem.name || null => l10n.phoneImportFixName,
+      },
+    };
+  }
 }

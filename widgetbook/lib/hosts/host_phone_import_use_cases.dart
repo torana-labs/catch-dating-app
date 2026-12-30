@@ -12,6 +12,7 @@ import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_batch.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -54,7 +55,10 @@ class _PhoneImportDemo extends StatefulWidget {
 }
 
 class _PhoneImportDemoState extends State<_PhoneImportDemo> {
-  late final _controller = PhoneImportController(picker: _SyntheticPicker());
+  late final _controller = PhoneImportController(
+    picker: _SyntheticPicker(),
+    homeDialCode: indiaDialCode,
+  );
 
   @override
   void initState() {
@@ -83,8 +87,10 @@ class _SyntheticPicker implements PhoneContactPicker {
           localId: 'sample-asha',
           displayName: 'Asha Shah',
           numbers: const [
-            PhoneContactNumber(value: '+1 202 555 0106', label: 'Mobile'),
-            PhoneContactNumber(value: '+1 202 555 0107', label: 'Home'),
+            PhoneContactNumber(value: '98200 00011', label: 'Mobile'),
+            PhoneContactNumber(value: '022 4000 0000', label: 'Home'),
+            PhoneContactNumber(value: '98200', label: 'Old'),
+            PhoneContactNumber(value: '98200 00090', label: 'Office'),
           ],
         ),
         PhoneContact(

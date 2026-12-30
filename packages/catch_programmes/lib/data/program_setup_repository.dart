@@ -432,6 +432,7 @@ class ProgramSetupRepository {
     required ProgramGuestRow guest,
     required String displayName,
     required String? phoneE164,
+    required String? backupPhoneE164,
     required String? email,
     required String? householdId,
     required List<String> groupIds,
@@ -442,6 +443,8 @@ class ProgramSetupRepository {
       'guestId': guest.guestId,
       if (displayName != guest.displayName) 'displayName': displayName,
       if (phoneE164 != guest.phoneE164) 'phoneE164': phoneE164,
+      if (backupPhoneE164 != guest.backupPhoneE164)
+        'backupPhoneE164': backupPhoneE164,
       if (email != guest.email) 'email': email,
       if (householdId != guest.householdId) 'householdId': householdId,
       if (!setEquals(groupIds.toSet(), guest.groupIds.toSet()))
