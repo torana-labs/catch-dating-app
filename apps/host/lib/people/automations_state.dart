@@ -54,7 +54,7 @@ bool hostAutomationRunsAroundEvents(HostFormAutomationTrigger trigger) =>
       HostFormAutomationTrigger.answerMatches => false,
     };
 
-/// The two messages Outmore sends around every event, which the organizer
+/// The two messages sent around every event, which the organizer
 /// only switches on or off. They are saved with the event defaults, so only
 /// someone who may change events sees them.
 @immutable

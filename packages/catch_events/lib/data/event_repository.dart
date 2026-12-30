@@ -239,7 +239,7 @@ class EventRepository with EventRepositoryActions {
   }
 
   /// How many of the organizer's published events have ended, cancelled ones
-  /// left out. One count query, so it is whole however long they have hosted.
+  /// left out. One count query; it stops at the working-set ceiling.
   // firestore-index: events (organizerId:ASCENDING,publicationState:ASCENDING,status:ASCENDING,endTime:ASCENDING,__name__:ASCENDING)
   Future<int> countHostedEvents(String organizerId) => withBackendErrorContext(
     () async {
@@ -249,6 +249,7 @@ class EventRepository with EventRepositoryActions {
                 'endTime',
                 isLessThanOrEqualTo: Timestamp.fromDate(_clock.now()),
               )
+              .limit(ReadLimitPolicy.boundedWorkingSet)
               .count()
               .get();
       return counted.count ?? 0;

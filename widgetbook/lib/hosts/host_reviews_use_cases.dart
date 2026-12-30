@@ -1,6 +1,7 @@
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/insights/host_reviews_body.dart';
 import 'package:catch_host_app/insights/host_reviews_state.dart';
+import 'package:catch_pages/reviews/host_event_review_row.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
@@ -70,4 +71,29 @@ Widget reviewReplyNew(BuildContext context) => ProviderScope(
     watchEventProvider('supper').overrideWithValue(const AsyncData(null)),
   ],
   child: ReviewReplyScreen(reviewId: _supper.id),
+);
+
+@widgetbook.UseCase(
+  name: 'Booked and anonymous',
+  type: HostEventReviewRow,
+  path: _path,
+)
+Widget hostEventReviewRows(BuildContext context) => CatchPageBody.screen(
+  child: CatchSection(
+    children: [
+      HostEventReviewRow(
+        name: _supper.reviewerName,
+        rating: _supper.rating,
+        comment: _supper.comment,
+        bookedOnCatch: true,
+        onTap: () {},
+      ),
+      const HostEventReviewRow(
+        name: 'Rohan Iyer',
+        rating: 3,
+        comment: 'Good food, a little loud.',
+        anonymous: true,
+      ),
+    ],
+  ),
 );

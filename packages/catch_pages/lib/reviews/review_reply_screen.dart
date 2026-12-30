@@ -123,12 +123,45 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
                   ),
                 ),
           body: review != null && reply != null
-              ? _ReviewReplyBody(
-                  review: review,
-                  reply: reply,
-                  posting: posting.isPending,
-                  failed: posting.hasError,
-                  onChanged: () => setState(() {}),
+              ? CatchPageBody.screen(
+                  child: CatchSectionList(
+                    emptyStateOmitted: true,
+                    children: [
+                      if (posting.hasError)
+                        CatchBanner.error(message: l10n.reviewReplyFailed),
+                      CatchSection(
+                        children: [
+                          HostEventReviewRow(
+                            name: review.reviewerName,
+                            rating: review.rating,
+                            comment: review.comment,
+                            anonymous: review.isAnonymous,
+                            bookedOnCatch: review.source == 'catchEvent',
+                          ),
+                        ],
+                      ),
+                      CatchFieldLanes.single(
+                        child: CatchField.input(
+                          key: ReviewKeys.ownerResponseField,
+                          copy: catchFieldCopy(l10n),
+                          title: l10n.reviewReplyField,
+                          helperText: l10n.reviewReplyNote,
+                          contract: CatchContractConstraints
+                              .setReviewResponseCallablePayloadMessage,
+                          controller: reply,
+                          placeholder: l10n
+                              .reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.newline,
+                          textCapitalization: TextCapitalization.sentences,
+                          minLines: 4,
+                          maxLines: 10,
+                          states: {if (posting.isPending) WidgetState.disabled},
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                    ],
+                  ),
                 )
               : read.hasError
               ? CatchLocalizedErrorState(
@@ -144,66 +177,6 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
                   message: l10n.reviewReplyGoneBody,
                 ),
         ),
-      ),
-    );
-  }
-}
-
-class _ReviewReplyBody extends StatelessWidget {
-  const _ReviewReplyBody({
-    required this.review,
-    required this.reply,
-    required this.posting,
-    required this.failed,
-    required this.onChanged,
-  });
-
-  final Review review;
-  final TextEditingController reply;
-  final bool posting;
-  final bool failed;
-  final VoidCallback onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchPageBody.screen(
-      child: CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
-          if (failed) CatchBanner.error(message: l10n.reviewReplyFailed),
-          CatchSection(
-            children: [
-              HostEventReviewRow(
-                name: review.reviewerName,
-                rating: review.rating,
-                comment: review.comment,
-                anonymous: review.isAnonymous,
-                bookedOnCatch: review.source == 'catchEvent',
-              ),
-            ],
-          ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: ReviewKeys.ownerResponseField,
-              copy: catchFieldCopy(l10n),
-              title: l10n.reviewReplyField,
-              helperText: l10n.reviewReplyNote,
-              contract: CatchContractConstraints
-                  .setReviewResponseCallablePayloadMessage,
-              controller: reply,
-              placeholder:
-                  l10n.reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-              textCapitalization: TextCapitalization.sentences,
-              minLines: 4,
-              maxLines: 10,
-              states: {if (posting) WidgetState.disabled},
-              onChanged: (_) => onChanged(),
-            ),
-          ),
-        ],
       ),
     );
   }

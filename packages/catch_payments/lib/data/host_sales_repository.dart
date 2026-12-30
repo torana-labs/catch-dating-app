@@ -85,7 +85,7 @@ class HostSalesRepository {
       () => _firestore
           .collection(views)
           .where('organizerId', isEqualTo: organizerId)
-          .limit(1)
+          .limit(ReadLimitPolicy.lookup)
           .get(),
       context: const BackendErrorContext(
         service: BackendService.firestore,

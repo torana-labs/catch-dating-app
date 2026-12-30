@@ -123,6 +123,7 @@ Future<void> pumpOrganizerPage(WidgetTester tester, Widget page) async {
       theme: CatchTheme.light,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: MaterialSdkBridge.builder(),
       home: page,
     ),
   );

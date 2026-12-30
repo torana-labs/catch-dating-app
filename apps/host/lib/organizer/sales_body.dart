@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/refunds_section.dart';
+import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -126,15 +127,6 @@ class HostSalesBody extends StatelessWidget {
     );
 
     // What the net is made of: sales, refunds and the provider's fees.
-    CatchIndexRow line(String id, String title, String value, [String? note]) =>
-        CatchIndexRow(
-          key: ValueKey<String>('host-sales-$id'),
-          title: title,
-          titleMaxLines: 2,
-          subtitle: note,
-          end: CatchRowEnd.value(value),
-          onTap: null,
-        );
     final breakdown = summary == null && failed
         ? null
         : summary == null
@@ -142,7 +134,7 @@ class HostSalesBody extends StatelessWidget {
             child: CatchSection(
               children: [
                 for (var index = 0; index < 3; index++)
-                  line(
+                  HostSalesLineRow(
                     'loading-$index',
                     CatchSkeleton.sampleRecordTitle,
                     money(0),
@@ -153,7 +145,7 @@ class HostSalesBody extends StatelessWidget {
         : CatchSection(
             key: const ValueKey<String>('host-sales-breakdown'),
             children: [
-              line(
+              HostSalesLineRow(
                 'line-sales',
                 l10n.hostSalesLineSales,
                 money(summary.amountMinor),
@@ -162,12 +154,12 @@ class HostSalesBody extends StatelessWidget {
                   tickets: summary.placeCount,
                 ),
               ),
-              line(
+              HostSalesLineRow(
                 'line-refunds',
                 l10n.hostSalesLineRefunds,
                 less(summary.refundedMinor),
               ),
-              line(
+              HostSalesLineRow(
                 'line-fees',
                 provider == null
                     ? l10n.hostSalesLineFees
@@ -187,14 +179,14 @@ class HostSalesBody extends StatelessWidget {
             title: l10n.hostSalesMembershipsTitle,
             children: [
               for (final total in totals) ...[
-                line(
+                HostSalesLineRow(
                   'members-${total.currency}',
                   l10n.hostSalesMembershipsPaid,
                   hostSalesMoney(locale, total.currency, total.paidMinor),
                   l10n.hostSalesMembershipsNote(payments: total.paymentCount),
                 ),
                 if (total.receivedMinor != total.paidMinor)
-                  line(
+                  HostSalesLineRow(
                     'members-received-${total.currency}',
                     l10n.hostSalesMembershipsReceived,
                     hostSalesMoney(locale, total.currency, total.receivedMinor),

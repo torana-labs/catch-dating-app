@@ -103,7 +103,7 @@ class HostAutomationsBody extends StatelessWidget {
                 ),
               ],
               for (final rule in state.aroundEvents)
-                _RuleRow(
+                HostAutomationRuleRow(
                   rule: rule,
                   changing: changing.contains(rule.ruleId),
                   onSwitch: onSwitch,
@@ -116,7 +116,7 @@ class HostAutomationsBody extends StatelessWidget {
             empty: l10n.hostPeopleAutomationsEmpty,
             children: [
               for (final rule in state.keepingPeople)
-                _RuleRow(
+                HostAutomationRuleRow(
                   rule: rule,
                   changing: changing.contains(rule.ruleId),
                   onSwitch: onSwitch,
@@ -172,8 +172,9 @@ class HostAutomationsBody extends StatelessWidget {
 }
 
 /// One of the organizer's own rules with its switch.
-class _RuleRow extends StatelessWidget {
-  const _RuleRow({
+class HostAutomationRuleRow extends StatelessWidget {
+  const HostAutomationRuleRow({
+    super.key,
     required this.rule,
     required this.changing,
     required this.onSwitch,

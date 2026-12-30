@@ -19979,7 +19979,7 @@
   "@hostSalesShowMore": {"description": "Button that loads more of the month's payments.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostSalesFailed": "Your sales didn’t load",
   "@hostSalesFailed": {"description": "Sales error notice title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostSalesFailedBody": "Nothing about them has changed.",
+  "hostSalesFailedBody": "Check your connection and try again.",
   "@hostSalesFailedBody": {"description": "Sales error notice body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostSalesNothingTitle": "Nothing sold yet",
   "@hostSalesNothingTitle": {"description": "Sales notice title before the organizer's first paid booking.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},

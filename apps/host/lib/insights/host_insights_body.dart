@@ -147,11 +147,52 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
 
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String allTimeCount(int? value) =>
+        value == null ? '–' : NumberFormat.decimalPattern(locale).format(value);
+    // The numbers the period does not change.
     final all = switch (allTime) {
-      final all? => _HostInsightsAllTimeSection(
-        allTime: all,
-        onOpenReviews: onOpenReviews,
-        onOpenCameBack: onOpenCameBack,
+      final all? => CatchSection(
+        title: l10n.hostsHostAnalyticsLabelAllTime,
+        children: [
+          CatchIndexRow(
+            key: const ValueKey<String>('host-insights-rating'),
+            title: l10n.hostInsightsRating,
+            subtitle: (all.toAnswer ?? 0) == 0
+                ? l10n.hostInsightsRatingReviews(count: all.reviewCount)
+                : l10n.hostInsightsRatingToAnswer(
+                    reviews: l10n.hostInsightsRatingReviews(
+                      count: all.reviewCount,
+                    ),
+                    count: all.toAnswer ?? 0,
+                  ),
+            end: switch (all.rating) {
+              final rating? => CatchRowEnd.value(
+                NumberFormat('0.0', locale).format(rating),
+              ),
+              null => const CatchRowEnd.opens(),
+            },
+            onTap: onOpenReviews,
+          ),
+          CatchIndexRow(
+            title: l10n.hostOrganizerStatFollowers,
+            end: CatchRowEnd.value(allTimeCount(all.followers)),
+            onTap: null,
+          ),
+          CatchIndexRow(
+            title: l10n.hostsHostOrganizerLabelEventsHosted,
+            end: CatchRowEnd.value(allTimeCount(all.eventsHosted)),
+            onTap: null,
+          ),
+          if (all.showsCameBack)
+            CatchIndexRow(
+              key: const ValueKey<String>('host-insights-came-back'),
+              title: l10n.hostInsightsCameBackAllTime,
+              subtitle: l10n.hostInsightsCameBackAllTimeNote,
+              end: CatchRowEnd.value(allTimeCount(all.cameBack)),
+              onTap: onOpenCameBack,
+            ),
+        ],
       ),
       null => null,
     };
@@ -186,69 +227,6 @@ class HostInsightsBody extends StatelessWidget {
           ?all,
         ],
       ),
-    );
-  }
-}
-
-/// The numbers the period does not change.
-class _HostInsightsAllTimeSection extends StatelessWidget {
-  const _HostInsightsAllTimeSection({
-    required this.allTime,
-    required this.onOpenReviews,
-    required this.onOpenCameBack,
-  });
-
-  final HostInsightsAllTime allTime;
-  final VoidCallback? onOpenReviews;
-  final VoidCallback? onOpenCameBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final numbers = NumberFormat.decimalPattern(locale);
-    String count(int? value) => value == null ? '–' : numbers.format(value);
-    final reviews = l10n.hostInsightsRatingReviews(count: allTime.reviewCount);
-    final toAnswer = allTime.toAnswer ?? 0;
-    return CatchSection(
-      title: l10n.hostsHostAnalyticsLabelAllTime,
-      children: [
-        CatchIndexRow(
-          key: const ValueKey<String>('host-insights-rating'),
-          title: l10n.hostInsightsRating,
-          subtitle: toAnswer == 0
-              ? reviews
-              : l10n.hostInsightsRatingToAnswer(
-                  reviews: reviews,
-                  count: toAnswer,
-                ),
-          end: switch (allTime.rating) {
-            final rating? => CatchRowEnd.value(
-              NumberFormat('0.0', locale).format(rating),
-            ),
-            null => const CatchRowEnd.opens(),
-          },
-          onTap: onOpenReviews,
-        ),
-        CatchIndexRow(
-          title: l10n.hostOrganizerStatFollowers,
-          end: CatchRowEnd.value(count(allTime.followers)),
-          onTap: null,
-        ),
-        CatchIndexRow(
-          title: l10n.hostsHostOrganizerLabelEventsHosted,
-          end: CatchRowEnd.value(count(allTime.eventsHosted)),
-          onTap: null,
-        ),
-        if (allTime.showsCameBack)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-insights-came-back'),
-            title: l10n.hostInsightsCameBackAllTime,
-            subtitle: l10n.hostInsightsCameBackAllTimeNote,
-            end: CatchRowEnd.value(count(allTime.cameBack)),
-            onTap: onOpenCameBack,
-          ),
-      ],
     );
   }
 }

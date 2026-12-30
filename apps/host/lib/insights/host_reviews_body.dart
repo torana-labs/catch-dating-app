@@ -83,7 +83,38 @@ class HostReviewsBody extends StatelessWidget {
               tone: CatchTextTone.secondary,
             ),
           for (final event in events)
-            _HostReviewsEventSection(event: event, onReview: onReview),
+            CatchSection(
+              title: event.eventId == null
+                  ? l10n.hostReviewsNoEvent
+                  : event.title,
+              kicker: switch (event.date) {
+                null => null,
+                final date => DateFormat.yMMMd(
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).format(date),
+              },
+              children: [
+                for (final review in event.reviews)
+                  HostEventReviewRow(
+                    key: ValueKey<String>('host-review-${review.id}'),
+                    name: review.reviewerName,
+                    rating: review.rating,
+                    comment: switch (review.ownerResponse) {
+                      null => review.comment,
+                      final reply => l10n.hostEventReviewsWithReply(
+                        comment: review.comment,
+                        reply: reply.message,
+                      ),
+                    },
+                    anonymous: review.isAnonymous,
+                    bookedOnCatch: review.source == 'catchEvent',
+                    onTap: switch (onReview) {
+                      null => null,
+                      final open => () => open(review),
+                    },
+                  ),
+              ],
+            ),
           if (state.capped && filter == HostReviewsFilter.all)
             CatchText(
               l10n.hostReviewsLatest(count: state.count),
@@ -92,47 +123,6 @@ class HostReviewsBody extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// One event's reviews, under its name and date.
-class _HostReviewsEventSection extends StatelessWidget {
-  const _HostReviewsEventSection({required this.event, required this.onReview});
-
-  final HostReviewsEvent event;
-  final ValueChanged<Review>? onReview;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final date = event.date;
-    final open = onReview;
-    return CatchSection(
-      title: event.eventId == null ? l10n.hostReviewsNoEvent : event.title,
-      kicker: date == null
-          ? null
-          : DateFormat.yMMMd(
-              Localizations.localeOf(context).toLanguageTag(),
-            ).format(date),
-      children: [
-        for (final review in event.reviews)
-          HostEventReviewRow(
-            key: ValueKey<String>('host-review-${review.id}'),
-            name: review.reviewerName,
-            rating: review.rating,
-            comment: switch (review.ownerResponse) {
-              null => review.comment,
-              final reply => l10n.hostEventReviewsWithReply(
-                comment: review.comment,
-                reply: reply.message,
-              ),
-            },
-            anonymous: review.isAnonymous,
-            bookedOnCatch: review.source == 'catchEvent',
-            onTap: open == null ? null : () => open(review),
-          ),
-      ],
     );
   }
 }
