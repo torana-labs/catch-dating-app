@@ -6,6 +6,7 @@ import 'package:catch_host_app/create/create_preview.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart'
     show createDefaultPlaces;
+import 'package:catch_host_app/create/widgets/create_draft_step_row.dart';
 import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -87,7 +88,7 @@ class CreateWhatsLeftBody extends StatelessWidget {
             container: CatchSectionVariant.menu,
             children: [
               for (final step in done)
-                _StepRow(
+                CreateDraftStepRow(
                   step: step,
                   subtitle: _summary(context, preview, step),
                   onTap: state.working ? null : () => onStep(step),
@@ -101,7 +102,7 @@ class CreateWhatsLeftBody extends StatelessWidget {
             title: l10n.hostCreateDraftOptional,
             container: CatchSectionVariant.menu,
             children: [
-              _StepRow(
+              CreateDraftStepRow(
                 step: CreateStep.plan,
                 subtitle: l10n.hostCreateDraftPlanNote,
                 onTap: state.working ? null : () => onStep(CreateStep.plan),
@@ -152,29 +153,4 @@ class CreateWhatsLeftBody extends StatelessWidget {
       count: int.tryParse(state.draft.capacity ?? '') ?? createDefaultPlaces,
     );
   }
-}
-
-class _StepRow extends StatelessWidget {
-  const _StepRow({
-    required this.step,
-    required this.subtitle,
-    required this.onTap,
-    required this.done,
-  });
-
-  final CreateStep step;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    key: ValueKey<String>('create-left-${step.name}'),
-    icon: done ? CatchIcons.check : CatchIcons.add,
-    iconTone: done ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
-    title: context.l10n.hostCreateRailTitle(step: step.name),
-    subtitle: subtitle,
-    onTap: onTap,
-    end: const CatchRowEnd.opens(),
-  );
 }
