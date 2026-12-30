@@ -1,8 +1,9 @@
 import {productionIndexing, validatePublicRuntimeEnvironment} from "./src/server/publicEnvironment";
-import {canonicalProductionRedirect, isCatchWebsiteHost, isCatchIndexingHost, websiteRequestHostname} from "./src/app/surfaceHostPolicy";
+import {canonicalProductionRedirect, isCatchWebsiteHost, isCatchIndexingHost, isOwnAddressRead, websiteRequestHostname} from "./src/app/surfaceHostPolicy";
 import {resolvePublicRoute} from "./src/server/publicRoute";
 import {availabilityCopy} from "./src/content/availability";
 import {readOrganizerPathById} from "./src/server/publicCatalog";
+import {ownDomainHostname, readOwnDomainPage} from "./src/server/ownDomainPage";
 import {appSharedRecord} from "./src/server/publicReadPolicy";
 import {NextRequest, NextResponse} from "next/server";
 import {retiredMarketingDestination} from "./src/app/retiredMarketingRoutes";
@@ -17,6 +18,13 @@ function privatePage(response: NextResponse) {
   return response;
 }
 
+function notFoundPage() {
+  const response = NextResponse.next({status: 404});
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
 async function handleRequest(request: NextRequest) {
   const url = request.nextUrl;
   // Behind Hosting, Next can replay the rewrite below as a fresh request that
@@ -27,7 +35,7 @@ async function handleRequest(request: NextRequest) {
   const asset = /^\/(_next\/|assets\/|fonts\/|\.well-known\/)/.test(url.pathname) ||
     ["/favicon.ico", "/form-embed-resize.js"].includes(url.pathname);
   const api = url.pathname.startsWith("/api/");
-  // Link-preview cards and event maps draw public organiser and event records,
+  // Link-preview cards and event maps draw public organizer and event records,
   // so like those pages they render only on Catch hosts.
   const card = url.pathname.startsWith("/og/") || url.pathname.startsWith("/maps/");
   const hostname = websiteRequestHostname(request.headers, process.env.K_SERVICE);
@@ -51,6 +59,14 @@ async function handleRequest(request: NextRequest) {
   // /pay/continue is a fixed hand-off page with no public record behind it.
   if (!asset && !api && !card && !["/robots.txt", "/sitemap.xml", "/pay/continue"].includes(url.pathname)) {
     try {
+      // An organizer's page for their own address: the path names the address, never the request's Host.
+      const ownHost = ownDomainHostname(url.pathname);
+      if (ownHost !== undefined) {
+        if (!ownHost || !await readOwnDomainPage(ownHost)) return notFoundPage();
+        const response = NextResponse.next();
+        if (["GET", "HEAD"].includes(request.method)) response.headers.set(PUBLIC_PAGE_CACHE_MARK, "1");
+        return response;
+      }
       const pathname = url.pathname.replace(/\/+$/, "") + "/";
       const route = await resolvePublicRoute(pathname);
       const catalog = route.catalog;
@@ -68,10 +84,7 @@ async function handleRequest(request: NextRequest) {
           return NextResponse.redirect(new URL(organizer + url.search, publicOrigin),
             {status: 302, headers: {"Cache-Control": "private, no-store"}});
         }
-        const response = NextResponse.next({status: 404});
-        response.headers.set("Cache-Control", "private, no-store");
-        response.headers.set("X-Robots-Tag", "noindex, nofollow");
-        return response;
+        return notFoundPage();
       }
       // Only an authorized, viewer-independent page may enter the CDN, and only
       // if it then renders: the server promotes this mark on a 200 alone.
@@ -94,7 +107,9 @@ export async function proxy(request: NextRequest) {
   const canonical = canonicalProductionRedirect(requestHost, request.nextUrl.pathname, request.nextUrl.search,
     productionIndexing());
   if (canonical) return NextResponse.redirect(canonical, 301);
-  const indexable = productionIndexing() && isCatchIndexingHost(requestHost);
+  // An organizer's page says for itself whether search engines may keep it.
+  const indexable = productionIndexing() &&
+    (isCatchIndexingHost(requestHost) || isOwnAddressRead(requestHost, request.nextUrl.pathname));
   const response = !indexable && request.nextUrl.pathname === "/robots.txt"
     ? new NextResponse("User-agent: *\nDisallow: /\n", {headers: {"Content-Type": "text/plain", "Cache-Control": "no-store"}})
     : await handleRequest(request);

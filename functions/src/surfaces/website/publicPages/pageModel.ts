@@ -80,6 +80,8 @@ export interface OrganizerScopeSources {
   reviewCounts: ReviewCounts;
   /** Recommendable organizers in id order, this one included or not. */
   recommendationCandidates: readonly CompatListing[];
+  /** The organizer's own web address while it serves (#1110). */
+  servedHostname?: string | null;
   liveMarkets: ReadonlySet<string>;
   now: number;
 }
@@ -201,6 +203,10 @@ export function buildOrganizerScope(
       (organizer.data as {ownerLinks?: unknown} | null)?.ownerLinks, now),
     // The contract leaves the notes out when there are none.
     ...(notes.length ? {notes} : {}),
+    // Left out when there is none, as on pages built before addresses.
+    ...(sources.servedHostname ? {customDomain: {
+      hostname: sources.servedHostname,
+      origin: `https://${sources.servedHostname}`}} : {}),
     upcomingEvents,
     pastMoments,
     reviewSummary,

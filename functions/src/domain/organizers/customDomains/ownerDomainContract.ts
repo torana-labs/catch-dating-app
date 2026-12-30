@@ -1,6 +1,8 @@
 // @feature organizer-web-address
 import type {CheckOrganizerDomainCallablePayload} from
   "../../../platform/generated/checkOrganizerDomainCallablePayload";
+import type {OrganizerDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 import type {GetOrganizerDomainCallablePayload} from
   "../../../platform/generated/getOrganizerDomainCallablePayload";
 import type {OrganizerDomainCallableResponse} from
@@ -28,8 +30,8 @@ import {
  * The provider-neutral boundary of the owner domain callables (#1110):
  * payload parsing through the generated validators and the bounded owner
  * view of a record. The callables themselves (auth, owner role, rate limits,
- * kill switch) arrive with the owner callables; this keeps what they accept
- * and disclose single-sourced with the registry policy.
+ * off switch) are ownerDomains.ts; this keeps what they accept and disclose
+ * single-sourced with the registry policy.
  */
 export type OwnerDomainView = NonNullable<
   OrganizerDomainCallableResponse["domain"]>;
@@ -38,6 +40,14 @@ export type OwnerDomainProblem = OwnerDomainView["problemCode"];
 export type ParsedRequestPayload = {organizerId: string;
   served: ServedHostname; apexRedirect: CustomDomainRecord["apexRedirect"]} |
   {error: "invalidPayload" | HostnameRejection};
+
+/** Claimed or created by its owner, and neither archived nor withheld. */
+export function mayHaveOwnAddress(organizer: OrganizerDocument): boolean {
+  return !organizer.archived && organizer.status !== "archived" &&
+    organizer.claim?.state !== "suppressed" && !!organizer.ownerUserId &&
+    (organizer.ownership?.state === "userCreated" ||
+      organizer.claim?.state === "verified");
+}
 
 /** Validates and normalises what an owner typed. */
 export function parseRequestOrganizerDomainPayload(
@@ -91,7 +101,12 @@ export function ownerProblemCode(record: CustomDomainRecord,
     if (!probe.txtValues.includes(record.ownershipChallenge)) {
       return "dnsTxtMissing";
     }
-    return probe.cnameTarget === null ? "dnsCnameMissing" : "dnsCnameMismatch";
+    if (probe.cnameTarget !== null) return "dnsCnameMismatch";
+    return probe.hiddenByProxy ? "otherCdnDetected" : "dnsCnameMissing";
+  }
+  if (record.status === "provisioning" && record.providerStatus?.errors
+    .some((text) => /\bcaa\b/iu.test(text))) {
+    return "caaBlocked";
   }
   return null;
 }

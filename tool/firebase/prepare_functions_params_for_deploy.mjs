@@ -67,6 +67,10 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
   "PAYMENT_REQUEST_EMAIL_ENABLED",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED",
+  "CUSTOM_DOMAINS_ENABLED",
+  "CUSTOM_DOMAINS_CNAME_TARGET",
+  "CUSTOM_DOMAINS_ZONE_ID",
+  "CUSTOM_DOMAINS_TOKEN_VERSION",
 ];
 
 function option(name) {
@@ -323,6 +327,31 @@ function normalizedProviderParams(environment = process.env, projectId) {
     catchRepliesEnabled === "true",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED requires " +
     "CATCH_WHATSAPP_REPLIES_ENABLED");
+  // Organizers' own web addresses need our neutral zone and the host in it
+  // that their CNAME points at.
+  const customDomainsEnabled = normalizedBooleanParam(
+    environment, "CUSTOM_DOMAINS_ENABLED");
+  const customDomainsTarget =
+    environment.CUSTOM_DOMAINS_CNAME_TARGET?.trim() || "";
+  const customDomainsZone = environment.CUSTOM_DOMAINS_ZONE_ID?.trim() || "";
+  assert(customDomainsTarget === "" ||
+    /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(
+      customDomainsTarget),
+  "CUSTOM_DOMAINS_CNAME_TARGET must be a lowercase hostname");
+  assert(customDomainsZone === "" || /^[a-f0-9]{32}$/.test(customDomainsZone),
+    "CUSTOM_DOMAINS_ZONE_ID must be a Cloudflare zone id");
+  const customDomainsToken =
+    environment.CUSTOM_DOMAINS_TOKEN_VERSION?.trim() || "";
+  const customDomainsPrefix =
+    `projects/${projectId}/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/`;
+  assert(customDomainsToken === "" ||
+    customDomainsToken.startsWith(customDomainsPrefix) &&
+    /^[1-9][0-9]*$/.test(customDomainsToken.slice(customDomainsPrefix.length)),
+  "CUSTOM_DOMAINS_TOKEN_VERSION must pin CATCH_CUSTOM_DOMAINS_TOKEN in this project");
+  assert(customDomainsEnabled === "false" || [customDomainsTarget,
+    customDomainsZone, customDomainsToken].every((value) => value !== ""),
+  "CUSTOM_DOMAINS_ENABLED requires CUSTOM_DOMAINS_CNAME_TARGET, " +
+    "CUSTOM_DOMAINS_ZONE_ID and CUSTOM_DOMAINS_TOKEN_VERSION");
   // Ad conversions stay off unless an environment names a mode and both
   // credentials (docs/ads_conversion_spec.md, Server delivery).
   const adMode = environment.AD_CONVERSIONS_MODE?.trim() || "off";
@@ -436,6 +465,10 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
     PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
     PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
+    CUSTOM_DOMAINS_ENABLED: customDomainsEnabled,
+    CUSTOM_DOMAINS_CNAME_TARGET: customDomainsTarget || " ",
+    CUSTOM_DOMAINS_ZONE_ID: customDomainsZone || " ",
+    CUSTOM_DOMAINS_TOKEN_VERSION: customDomainsToken || " ",
   };
   assert(
     Object.keys(params).join(",") === materializedNonSecretParams.join(","),

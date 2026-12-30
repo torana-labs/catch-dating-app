@@ -39,8 +39,8 @@
     },
     "ownershipChallenge": {
       "type": "string",
-      "description": "The TXT value at _catch-verify.<hostname>. Fresh for every generation, kept published while the domain is live and rechecked by the reconciler.",
-      "pattern": "^catch-verification=[A-Za-z0-9_-]{32}$"
+      "description": "The TXT value at _domain-verify.<hostname>. Fresh for every generation, kept published while the domain is live and rechecked by the reconciler.",
+      "pattern": "^domain-verification=[A-Za-z0-9_-]{32}$"
     },
     "status": {
       "type": "string",

@@ -111,6 +111,9 @@ export const adminQueryKeys = {
       [...adminQueryKeys.all, "safety", "actions", view, uid] as const,
     settings: () => [...adminQueryKeys.all, "safety", "settings"] as const,
   },
+  settings: {
+    webAddresses: () => [...adminQueryKeys.all, "settings", "web-addresses"] as const,
+  },
   messaging: {
     stops: () => [...adminQueryKeys.all, "messaging", "stops"] as const,
   },

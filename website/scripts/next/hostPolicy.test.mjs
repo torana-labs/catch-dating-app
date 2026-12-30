@@ -43,3 +43,11 @@ test("Hosting forwarding selects only a public origin on the two website runtime
     assert.equal(websiteRequestHostname(new Headers({host, "x-forwarded-host": brand.web.domain}), "catch-website-next"), requestHostname(host));
   }
 });
+
+test("an organizer's own address is never one of the site's hosts, however it arrives", () => {
+  const own = "www.example-events.test";
+  assert.equal(isCatchWebsiteHost(own), false);
+  assert.equal(isCatchIndexingHost(own), false);
+  const backend = "catch-website-next-123456.asia-south1.run.app";
+  assert.equal(websiteRequestHostname(new Headers({host: backend, "x-forwarded-host": own}), "catch-website-next"), backend);
+});
