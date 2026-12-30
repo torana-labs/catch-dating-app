@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.page_body",
+  "symbol": "CatchSliverPageBody",
+  "file": "packages/catch_ui/lib/src/patterns/catch_sliver_page_body.dart",
+  "summary": "The body of a scrolled page as a sliver: at least as tall as the room left under the bar and the title card, so a sole empty state centers, and as tall as it needs beyond that.",
+  "states": [
+    "short-content",
+    "overflowing-content"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "PageBody",
+  "naming": {
+    "useCase": "ScreenBody",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "SliverFillRemaining measures its child's natural height, which a body holding a LayoutBuilder or a lazy list cannot give."
+  }
+}

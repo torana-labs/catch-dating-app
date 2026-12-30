@@ -1,0 +1,26 @@
+{
+  "id": "catch.top_bar.title_reveal",
+  "symbol": "CatchTopBarTitleReveal",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_collapse.dart",
+  "summary": "The bar's titles on a page with a heading of its own: hidden, from screen readers too, until that heading goes under the bar, then rising into place.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Transition",
+  "naming": {
+    "useCase": "TopBarTitle",
+    "comparedWith": [
+      "catch.top_bar"
+    ],
+    "reason": "It follows the page's heading rather than a clock, so the bar and the page never say one title at the same time."
+  }
+}

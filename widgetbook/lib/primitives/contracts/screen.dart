@@ -5,7 +5,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage only.
+import 'package:catch_ui/src/components/catch_top_bar_collapse.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
+import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
+import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
@@ -457,3 +460,134 @@ Widget catchScreenHeadingContractStates(BuildContext context) {
     ],
   );
 }
+
+/// One page at its top and once it has scrolled, for the parts of a title that
+/// moves into its bar.
+Widget _titleMotion(
+  String contractId, {
+  required String rest,
+  required String scrolled,
+  CatchTitleCard? titleCard,
+}) => WidgetbookContractFrame(
+  title: contractId,
+  contractId: contractId,
+  states: const ['rest', 'scrolled'],
+  children: [
+    for (final (label, description, offset) in [
+      ('rest', rest, 0.0),
+      ('scrolled', scrolled, 96.0),
+    ])
+      WidgetbookContractStateCard(
+        label: label,
+        description: description,
+        child: WidgetbookShellWindow(
+          width: WidgetbookShellLayout.phone,
+          height: WidgetbookShellLayout.screenHeight,
+          sizeClass: CatchWindowSize.compact,
+          child: _ScrolledScreen(titleCard: titleCard, offset: offset),
+        ),
+      ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarLargeTitle,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarLargeTitleContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.large_title',
+      rest: 'Drawn large from its start edge.',
+      scrolled: 'At the bar title\'s own size.',
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarTitleNeighbor,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarTitleNeighborContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.title_neighbor',
+      rest: 'The context line stands clear of the large title.',
+      scrolled: 'The two lines sit together.',
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarTitleReveal,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarTitleRevealContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.top_bar.title_reveal',
+      rest: 'The card says the title, so the bar does not.',
+      scrolled: 'The card has gone, so the bar says it.',
+      titleCard: _statusCard(),
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTopBarGround,
+  path: '[Core primitives]/Navigation',
+)
+Widget catchTopBarGroundContractStates(BuildContext context) => _titleMotion(
+  'catch.top_bar.ground',
+  rest: 'Nothing under the bar.',
+  scrolled: 'A see-through strip of the page\'s ground, with a hairline.',
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchScreenTitleScope,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchScreenTitleScopeContractStates(BuildContext context) =>
+    _titleMotion(
+      'catch.screen.title_scope',
+      rest: 'The bar and the card read where the title is.',
+      scrolled: 'The title has moved into the bar.',
+      titleCard: _statusCard(),
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSliverPageBody,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchSliverPageBodyContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchSliverPageBody',
+      contractId: 'catch.screen.page_body',
+      states: const ['short-content', 'overflowing-content'],
+      children: [
+        for (final (label, description, body) in const [
+          (
+            'short-content',
+            'Held open under the title card, so an empty state centers.',
+            Center(
+              child: CatchText(
+                'No guests yet',
+                variant: CatchTextVariant.titleRow,
+              ),
+            ),
+          ),
+          ('overflowing-content', 'As tall as it needs.', _Guests()),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            description: description,
+            child: WidgetbookShellWindow(
+              width: WidgetbookShellLayout.phone,
+              height: WidgetbookShellLayout.screenHeight,
+              sizeClass: CatchWindowSize.compact,
+              child: CatchScreen(
+                topBar: _carded,
+                titleCard: _statusCard(),
+                body: body,
+              ),
+            ),
+          ),
+      ],
+    );

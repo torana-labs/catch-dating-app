@@ -16,7 +16,7 @@
     "qualifier": "anatomy",
     "decisionRef": "contract-family:catch.screen"
   },
-  "level": "L4",
+  "level": "L3",
   "roleNoun": "Card",
   "naming": {
     "useCase": "ScreenTitle",

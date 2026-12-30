@@ -28,8 +28,8 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 Widget _choiceGroup(BuildContext context) => WidgetbookContractFrame(
   title: 'A pressed row takes in the lines above and below it',
-  contractId: 'catch.section',
-  states: const ['resting', 'row-lit'],
+  contractId: 'catch.section.row_band',
+  states: const ['resting', 'lit'],
   children: [
     CatchSection(
       children: [
@@ -113,8 +113,8 @@ Widget catchRowBandMarkerContract(BuildContext context) =>
 Widget catchPressSurfaceContract(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'A control presses with a flat tint in its own shape',
-      contractId: 'catch.surface',
-      states: const ['resting', 'pressed'],
+      contractId: 'catch.surface.press',
+      states: const ['resting', 'hovered', 'pressed'],
       children: [
         CatchSearchField(
           copy: catchSearchFieldCopy(context.l10n),
