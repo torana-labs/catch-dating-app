@@ -416,10 +416,10 @@ describe("playbook page indexes", () => {
     expect(pendingPlaybookBindings(page)).toEqual([]);
     expect(page.meta.noindex).toBe(true);
     const text = JSON.stringify(page);
-    const {rate, cap, trialDays, foundingTrialDays, referralTrialDays} = hostPricingFacts;
+    const {rate, cap, trialDays, foundingTrialDays} = hostPricingFacts;
     expect(new Set(text.match(/₹[\d,]+/gu))).toEqual(new Set([cap]));
     expect(new Set(text.match(/\d+(?:\.\d+)?%/gu))).toEqual(new Set([rate]));
-    expect(text).toContain(`${trialDays} days from your first event, not from sign-up. ${foundingTrialDays} days for founding hosts, ${referralTrialDays} if another host referred you`);
+    expect(text).toContain(`${trialDays} days from your first event, not from sign-up. ${foundingTrialDays} days for founding hosts, ${hostPricing.referralTrialDays} if another host referred you`);
     const repo = (file: string) => JSON.parse(fs.readFileSync(path.join(websiteRoot, "..", file), "utf8"));
     // The cities named are exactly those where a host can set up.
     const {cities} = repo("contracts/catalogs/markets.json") as {cities: {label: string; surfaces: {hostCreatable: boolean}}[]};
