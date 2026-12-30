@@ -28,6 +28,7 @@ class FakeBucket {
   readonly objects = new Map<string, {size: number; contentType: string;
     metadata: Record<string, string>; data: Buffer}>();
   readonly deleted: string[] = [];
+  down = false;
 
   put(path: string, params: {uploaderUid: string; contentType?: string;
     size?: number}): void {
@@ -41,7 +42,10 @@ class FakeBucket {
     return {
       getMetadata: async () => {
         const object = this.objects.get(path);
-        if (!object) throw new Error("No such object");
+        if (this.down) throw Object.assign(new Error("down"), {code: 503});
+        if (!object) {
+          throw Object.assign(new Error("No such object"), {code: 404});
+        }
         return [{size: String(object.size), contentType: object.contentType,
           metadata: object.metadata}];
       },
@@ -257,3 +261,14 @@ test("re-encoding strips EXIF location and caps the size", async () => {
   assert.ok((thumbnail.width ?? 0) <= 480);
   assert.equal(out.display.includes(Buffer.from("Catch test camera")), false);
 });
+
+test("when Storage doesn't answer, nobody is told their photo is missing",
+  async () => {
+    const ctx = setup();
+    await assert.rejects(add(ctx), code("failed-precondition"));
+    ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});
+    ctx.bucket.down = true;
+    await assert.rejects(add(ctx), code("unavailable"));
+    ctx.bucket.down = false;
+    await add(ctx);
+  });

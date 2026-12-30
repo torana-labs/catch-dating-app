@@ -116,7 +116,10 @@ export async function processHostMembershipWebhook(input: {
   };
   try {
     await receiptRef.create(receipt);
-  } catch {
+  } catch (error) {
+    // Anything but "already exists" (gRPC 6) is thrown, so the provider
+    // sends it again: a charge not yet settled must not look finished.
+    if ((error as {code?: unknown}).code !== 6) throw error;
     // A concurrent delivery recorded first; both applied the same snapshot.
     return "duplicate";
   }

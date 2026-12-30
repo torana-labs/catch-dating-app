@@ -39,6 +39,7 @@ import {validateEventHostPhotoDocument} from
   "../../platform/generated/validators/eventHostPhotoDocument";
 import {privateFileLink} from "../../platform/links/privateFileLink";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
+import {uploadedFileMetadata} from "../../platform/media/uploadedFile";
 import {fromOutside} from "../../platform/callables/outsideService";
 import {organizerManagers, signedInWithin} from
   "../../platform/callables/policies";
@@ -248,12 +249,8 @@ async function requireStagedUpload(bucket: HostPhotoBucket, eventId: string,
   for (const fileName of UPLOAD_FILE_NAMES) {
     const path = hostPhotoUploadPrefix(eventId, photoId) + fileName;
     const file = bucket.file(path);
-    let metadata: import("@google-cloud/storage").FileMetadata;
-    try {
-      [metadata] = await file.getMetadata();
-    } catch {
-      continue;
-    }
+    const metadata = await uploadedFileMetadata(file);
+    if (!metadata) continue;
     const sizeBytes = Number(metadata.size);
     const ok = Number.isSafeInteger(sizeBytes) && sizeBytes >= 1 &&
       sizeBytes <= MAX_HOST_PHOTO_UPLOAD_BYTES &&
