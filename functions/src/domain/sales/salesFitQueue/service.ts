@@ -11,6 +11,7 @@ import {evaluateScore, hash, parsePolicy, type Assessment,
 import {boundedLimit, decodeCursor, encodeCursor, entryVisible, exactFields,
   failed, identifier, invalid, projectScore, receiptId, stableRequestId,
   viewOf, type FitQueueEntry, type FitQueueView} from "./model";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export interface FitQueueDeps {
   db: FirebaseFirestore.Firestore;
@@ -116,7 +117,7 @@ export async function refreshFitQueue(deps: FitQueueDeps,
         tx.get(deps.db.collection("salesFitQueueEntries").doc(organizerId)),
         tx.get(deps.db.doc(policyPath)), tx.get(deps.db.doc(qualificationPath)),
       ]);
-      const entry = projection.data() as FitQueueEntry | undefined;
+      const entry = docIfAny<FitQueueEntry>(projection);
       const policy = currentPolicy(policySnap.data());
       const now = deps.now().toISOString();
       if (!entry || entry.sourceHash !== prior.sourceHash ||
@@ -139,7 +140,7 @@ export async function refreshFitQueue(deps: FitQueueDeps,
         tx.get(deps.db.collection("salesEvidence")
           .where("organizerId", "==", organizerId).limit(maxEvidence + 1)),
       ]);
-    const account = accountSnap.data() as SalesAccount | undefined;
+    const account = docIfAny<SalesAccount>(accountSnap);
     if (!accountSnap.exists || account?.classification !== "sales_private" ||
         account.organizerId !== organizerId ||
         !Number.isSafeInteger(account.revision)) {
@@ -156,7 +157,8 @@ export async function refreshFitQueue(deps: FitQueueDeps,
       tx.get(deps.db.collection("salesIntelligenceAssessments")
         .doc(assessmentIdFor(organizerId, factor.id)))));
     const assessments = assessmentSnaps.filter((doc) => doc.exists)
-      .map((doc) => doc.data() as Assessment);
+      .map((doc) => requireDoc<Assessment>(doc,
+        "Assessment"));
     const evidence = evidenceSnap.docs.map((doc) => doc.data());
     const now = deps.now().toISOString();
     const snapshot = evaluateScore(policy, organizerId, account.revision,
@@ -257,7 +259,8 @@ export async function listFitQueue(deps: FitQueueDeps,
   const now = deps.now().toISOString();
   for (const doc of snapshot.docs) {
     last = doc;
-    const entry = doc.data() as FitQueueEntry;
+    const entry = requireDoc<FitQueueEntry>(doc,
+      "FitQueueEntry");
     if (entry.expiresAt !== null && entry.expiresAt <= now) {
       omittedExpired++;
     } else if (entryVisible(entry, view, policy.revision,

@@ -19,7 +19,10 @@ import type {
 import {
   validateEventIdCallablePayload,
 } from "../../platform/generated/validators/eventIdInput";
-import {validateCallableWithAjv, requireDoc} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {
   razorpayKeySecret,
 } from "../payments/razorpay";
@@ -191,8 +194,9 @@ export async function cancelEventSignUpHandler(
       "UserProfileDocument"
     );
     const participation = participationSnap.exists ?
-        participationSnap.data() as {status?: string;
-          paymentId?: string | null} :
+      requireDoc<{status?: string;
+          paymentId?: string | null}>(participationSnap,
+            "participation") :
       null;
     // An organizer-routed paid booking is refunded from the organizer's
     // account under its frozen terms; Catch's native refund cannot release it.

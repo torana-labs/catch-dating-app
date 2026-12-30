@@ -9,6 +9,7 @@ import {
   refreshOrganizerEventSummaries,
 } from "./eventOrganizerSummary";
 import {defineProjections} from "../../platform/dispatch/runtime";
+import {requireDoc} from "../../platform/callables/validation";
 
 /**
  * Public organizer projection (#1221).
@@ -134,7 +135,8 @@ export async function reconcilePublicOrganizerDetailed(organizerId: string,
     const [sourceSnap, publicSnap] =
       await Promise.all([tx.get(sourceRef), tx.get(publicRef)]);
     const source = sourceSnap.exists ?
-      sourceSnap.data() as Source : undefined;
+      requireDoc<Source>(sourceSnap,
+        "Source") : undefined;
     const current = publicSnap.exists ? publicSnap.data() : undefined;
     if (!publicOrganizerEligible(source)) {
       if (!publicSnap.exists) {
@@ -258,7 +260,8 @@ export async function backfillPublicOrganizers(deps: PublicOrganizerDeps,
         count(await reconcilePublicOrganizer(doc.id, deps));
         continue;
       }
-      const source = doc.data() as Source;
+      const source = requireDoc<Source>(doc,
+        "Source");
       if (!publicOrganizerEligible(source)) count("ineligible");
       else if (!validatePublicOrganizerDocument(
         projectPublicOrganizer(source))) count("invalid");

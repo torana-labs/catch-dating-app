@@ -22,6 +22,7 @@ import {guestIdentity, parseGuest, guestSourceFactsFromSnapshots} from
 import {invalidSource} from "./eventSuccess/operations/groupProgressSource";
 import {DispositionSource, dispositionIdentity} from
   "./attendanceDispositionPolicy";
+import {requireDoc} from "../../platform/callables/validation";
 
 export const dispositionCollections = {records: "eventAttendanceDispositions",
   receipts: "eventAttendanceDispositionReceipts"} as const;
@@ -38,7 +39,7 @@ export function attendanceEventAuthority(actorUid: string,
   const source = attendanceEventSource(context, eventSnap, organizerSnap,
     planSnap);
   if (!organizerCan(
-    organizerSnap.data() as unknown as OrganizerDocument, actorUid, need)) {
+    requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"), actorUid, need)) {
     throw new HttpsError("permission-denied",
       "Only an organizer manager can review attendance closeout.");
   }

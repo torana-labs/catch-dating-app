@@ -12,6 +12,7 @@ import {
   readFirstMessagePage,
   writeMessagePageExpiry,
 } from "./retention";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const SUPPORT_CONVERSATIONS = "supportConversations";
 
@@ -216,10 +217,11 @@ export async function recordSupportMessage(
       tx.get(messageRef),
     ]);
     if (messageSnap.exists) {
-      return (messageSnap.data() as Message).acknowledge === true;
+      return requireDoc<Message>(messageSnap,
+        "Message").acknowledge === true;
     }
     const now = deps.now();
-    const current = conversationSnap.data() as Conversation | undefined;
+    const current = docIfAny<Conversation>(conversationSnap);
     const reopens = current?.status === "closed" && (inbound || outbound);
     const page = reopens ?
       await readFirstMessagePage(tx, db, conversationId) : null;

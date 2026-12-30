@@ -40,6 +40,12 @@ export function validateCallableWithAjv<T>(
   throw new HttpsError("invalid-argument", message);
 }
 
+/** What both readers need of a snapshot. */
+interface Readable {
+  ref?: {path: string};
+  data(): FirebaseFirestore.DocumentData | undefined;
+}
+
 /**
  * Reads a record the caller cannot go on without.
  *
@@ -47,12 +53,12 @@ export function validateCallableWithAjv<T>(
  * come from links, old screens and other people's deletions, so a missing one
  * is an answer and not a fault. The label goes to the log only.
  *
- * @param {FirebaseFirestore.DocumentSnapshot} snap A Firestore doc snapshot.
+ * @param {Readable} snap A Firestore snapshot, or what a trigger was handed.
  * @param {string} label The record's kind, for the log.
  * @return {T} The document data cast to T.
  */
 export function requireDoc<T>(
-  snap: FirebaseFirestore.DocumentSnapshot,
+  snap: Readable,
   label: string,
 ): T {
   const data = snap.data();
@@ -62,4 +68,15 @@ export function requireDoc<T>(
       "We couldn't find that. It may have been removed.");
   }
   return data as T;
+}
+
+/**
+ * Reads a record that may be missing. The type says so, and the compiler makes
+ * the caller answer for it.
+ *
+ * @param {Readable|null|undefined} snap A Firestore snapshot, if there is one.
+ * @return {T|undefined} The document data cast to T, or undefined.
+ */
+export function docIfAny<T>(snap: Readable | null | undefined): T | undefined {
+  return snap?.data() as T | undefined;
 }

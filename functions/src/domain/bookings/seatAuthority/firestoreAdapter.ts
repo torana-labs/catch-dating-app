@@ -21,6 +21,7 @@ import {
 } from "../../events/eventSeatPolicy";
 import {putEventSeatLedgerInTransaction} from
   "../../events/eventSeatLedgers";
+import {requireDoc} from "../../../platform/callables/validation";
 
 const ledgerCollection = "eventSeatLedgers";
 const reservationCollection = "eventSeatReservations";
@@ -44,21 +45,24 @@ export class FirestoreSeatTransaction implements SeatTransaction {
   async ledger(eventId: string): Promise<SeatLedger | null> {
     const snap = await this.tx.get(this.db.collection(ledgerCollection)
       .doc(eventId));
-    return snap.exists ? snap.data() as SeatLedger : null;
+    return snap.exists ? requireDoc<SeatLedger>(snap,
+      "SeatLedger") : null;
   }
 
   async reservation(eventId: string, canonicalKey: string):
     Promise<SeatReservation | null> {
     const snap = await this.tx.get(this.db.collection(reservationCollection)
       .doc(id(eventId, canonicalKey)));
-    return snap.exists ? snap.data() as SeatReservation : null;
+    return snap.exists ? requireDoc<SeatReservation>(snap,
+      "SeatReservation") : null;
   }
 
   async receipt(eventId: string, requestId: string):
     Promise<SeatReceipt | null> {
     const snap = await this.tx.get(this.db.collection(receiptCollection)
       .doc(id(eventId, requestId)));
-    return snap.exists ? snap.data() as SeatReceipt : null;
+    return snap.exists ? requireDoc<SeatReceipt>(snap,
+      "SeatReceipt") : null;
   }
 
   putLedger(value: SeatLedger): void {

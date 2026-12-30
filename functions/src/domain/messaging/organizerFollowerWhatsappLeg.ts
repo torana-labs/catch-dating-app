@@ -29,6 +29,7 @@ import {
 import {followerWhatsappTermsVersion} from
   "../organizers/followerWhatsappConsent";
 import {hashCanonical} from "../../platform/records/canonicalHash";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 /**
  * The WhatsApp leg of a follower update. It never sends anything itself:
@@ -98,10 +99,11 @@ export async function findFollowerWhatsappSender(
       .limit(20)),
   ]);
   for (const connectionSnap of connections.docs) {
-    const connection = connectionSnap.data() as
-      OrganizerSenderConnectionDocument;
+    const connection = requireDoc<OrganizerSenderConnectionDocument>(connectionSnap,
+      "OrganizerSenderConnectionDocument");
     for (const templateSnap of templates.docs) {
-      const template = templateSnap.data() as OrganizerMessageTemplateDocument;
+      const template = requireDoc<OrganizerMessageTemplateDocument>(templateSnap,
+        "OrganizerMessageTemplateDocument");
       if (followerUpdateTemplateReady({organizerId,
         connectionId: connectionSnap.id, connection, template})) {
         return {connectionId: connectionSnap.id, connection,
@@ -207,9 +209,8 @@ export async function prepareFollowerWhatsappPage(params: {
   Promise<FollowerWhatsappDecision>) | null> {
   const leg = params.operation.whatsapp;
   if (!leg || leg.status !== "collecting") return null;
-  const campaign = (await params.db.collection("organizerCampaigns")
-    .doc(leg.campaignId).get()).data() as OrganizerCampaignDocument |
-    undefined;
+  const campaign = docIfAny<OrganizerCampaignDocument>(await params.db.collection("organizerCampaigns")
+    .doc(leg.campaignId).get());
   if (!campaign || campaign.organizerId !== params.operation.organizerId) {
     throw new Error("follower-whatsapp-campaign-missing");
   }
@@ -340,12 +341,11 @@ export async function syncFollowerWhatsappLeg(
   const operationRef = db.collection("organizerPostDeliveryOperations")
     .doc(postId);
   return db.runTransaction(async (tx) => {
-    const operation = (await tx.get(operationRef)).data() as
-      Operation | undefined;
+    const operation = docIfAny<Operation>(await tx.get(operationRef));
     const leg = operation?.whatsapp;
     if (!leg || leg.status !== "sending") return leg ?? null;
-    const campaign = (await tx.get(db.collection("organizerCampaigns")
-      .doc(leg.campaignId))).data() as OrganizerCampaignDocument | undefined;
+    const campaign = docIfAny<OrganizerCampaignDocument>(await tx.get(db.collection("organizerCampaigns")
+      .doc(leg.campaignId)));
     if (!campaign) return leg;
     const counts = campaign.deliveryCounts;
     const settled = ["completed", "partiallyFailed", "cancelled"]

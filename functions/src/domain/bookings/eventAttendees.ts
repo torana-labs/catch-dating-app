@@ -58,7 +58,11 @@ import {
   commandRequestHash,
   writeCommandReceipt,
 } from "../../platform/records/commandReceipts";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {
   publicRegistrationPermissionReceipt,
 } from
@@ -1149,7 +1153,7 @@ function assertPermissionReceiptReplay(
   snapshot: FirebaseFirestore.DocumentSnapshot,
   expected: ContactPermissionReceipt
 ): void {
-  const existing = snapshot.data() as ContactPermissionReceipt | undefined;
+  const existing = docIfAny<ContactPermissionReceipt>(snapshot);
   if (!existing || existing.senderKind !== expected.senderKind ||
       existing.senderId !== expected.senderId ||
       existing.uid !== expected.uid || existing.channel !== expected.channel ||

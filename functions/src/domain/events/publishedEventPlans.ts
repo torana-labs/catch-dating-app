@@ -3,6 +3,7 @@ import type {EventDocument, OrganizerDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {PrepareNewEventPlan} from "./newEventPlan";
 import {publishedRuntimeAccessPatch} from "./runtimeAccess";
+import {docIfAny} from "../../platform/callables/validation";
 
 export interface EventPlanBackfillRow {
   eventId: string;
@@ -47,14 +48,14 @@ export async function backfillPublishedEventPlans(params: {
     try {
       const row = await db.runTransaction(async (tx) => {
         const ref = db.collection("events").doc(eventId);
-        const event = (await tx.get(ref)).data() as EventDocument | undefined;
+        const event = docIfAny<EventDocument>(await tx.get(ref));
         if (!event || event.publicationState !== "published" ||
             event.status !== "active" || !event.organizerId ||
             (event.endTime ?? event.startTime).toMillis() <= nowMillis) {
           return null;
         }
-        const organizer = (await tx.get(db.collection("organizers")
-          .doc(event.organizerId))).data() as OrganizerDocument | undefined;
+        const organizer = docIfAny<OrganizerDocument>(await tx.get(db.collection("organizers")
+          .doc(event.organizerId)));
         const plan = await prepareNewPlan({db, tx,
           savedGuide: {hostDefaults: organizer?.hostDefaults}, eventId, event,
           organizerId: event.organizerId, serverTimestamp});

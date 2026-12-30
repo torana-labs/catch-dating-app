@@ -9,6 +9,7 @@ import type {HostResponseSummaryDocument, OrganizerApplicationDocument,
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import {emptyDirectory} from "./contactStore";
 import {stageWithReducedCopies} from "./reducedCopies";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 type Kind = "response" | "application";
 type Entry = HostResponseSummaryDocument["row"];
@@ -74,7 +75,8 @@ async function project(db: FirebaseFirestore.Firestore,
   }
   let row: Entry;
   if (kind === "application") {
-    const app = source.data() as OrganizerApplicationDocument;
+    const app = requireDoc<OrganizerApplicationDocument>(source,
+      "OrganizerApplicationDocument");
     // Converted generic submissions own their response entry, including after
     // withdrawal. They must never appear a second time as an application.
     if (app.source.kind === "native" &&
@@ -83,15 +85,15 @@ async function project(db: FirebaseFirestore.Firestore,
       submittedAtMillis: app.submittedAt.toMillis(), response: null,
       application: await applicationRow(db, tx, id, app)};
   } else {
-    const response = source.data() as OrganizerFormResponseDocument;
+    const response = requireDoc<OrganizerFormResponseDocument>(source,
+      "OrganizerFormResponseDocument");
     const [formSnap, versionSnap, appSnap] = await tx.getAll(
       db.collection("organizerForms").doc(response.formId),
       db.collection("organizerFormVersions").doc(response.versionId),
       db.collection("organizerApplications")
         .doc(genericFormApplicationId(id)));
-    const form = formSnap.data() as OrganizerFormDocument | undefined;
-    const version = versionSnap.data() as
-      OrganizerFormVersionDocument | undefined;
+    const form = docIfAny<OrganizerFormDocument>(formSnap);
+    const version = docIfAny<OrganizerFormVersionDocument>(versionSnap);
     if (!form || !version || form.organizerId !== organizerId ||
         version.organizerId !== organizerId ||
         version.formId !== response.formId) return null;
@@ -109,7 +111,7 @@ async function project(db: FirebaseFirestore.Firestore,
         .where("status", "==", "completed").limit(1));
       if (!receipt.empty) conversionKinds.push(conversion);
     }
-    const app = appSnap.data() as OrganizerApplicationDocument | undefined;
+    const app = docIfAny<OrganizerApplicationDocument>(appSnap);
     const application = app?.organizerId === organizerId &&
       app.formId === response.formId &&
       app.formVersionId === response.versionId && app.latestResponseId === id ?
@@ -165,7 +167,7 @@ export async function reconcileResponseSummary(db: FirebaseFirestore.Firestore,
 export async function reconcileApplicationSummary(
   db: FirebaseFirestore.Firestore, id: string): Promise<void> {
   const snap = await db.collection("organizerApplications").doc(id).get();
-  const app = snap.data() as OrganizerApplicationDocument | undefined;
+  const app = docIfAny<OrganizerApplicationDocument>(snap);
   await reconcileResponseSummary(db, "application", id);
   if (app?.source.kind === "native" &&
       id === genericFormApplicationId(app.latestResponseId)) {
@@ -219,7 +221,8 @@ export async function backfillResponseSummaries(db: FirebaseFirestore.Firestore,
       if (cursor) query = query.startAfter(cursor);
       const page = await query.get();
       for (const doc of page.docs) {
-        const view = doc.data() as HostResponseSummaryDocument;
+        const view = requireDoc<HostResponseSummaryDocument>(doc,
+          "HostResponseSummaryDocument");
         await reconcileResponseSummary(db, view.kind,
           view.row.entryId.slice(view.kind.length + 1));
       }

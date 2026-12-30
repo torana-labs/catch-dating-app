@@ -13,6 +13,7 @@ import {
 } from "../../../domain/audience/organizerAudienceProjection";
 import {organizerContactIdentityKey} from "../../../domain/audience/organizerAudienceSecrets";
 import {formAdmissionContactId} from "../../../domain/forms/organizerFormAdmissionIdentity";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const attendeeProjectionDeps: AttendeeProjectionDeps = {
   ...audienceProjectionDefaultDeps,
@@ -41,8 +42,8 @@ export const onEventAttendeeAudienceProjected = onDocumentWritten(
   async (event) => {
     await fileEventAttendee(
       event.params.attendeeId,
-      event.data?.before.data() as EventAttendeeDocument | undefined,
-      event.data?.after.data() as EventAttendeeDocument | undefined,
+      docIfAny<EventAttendeeDocument>(event.data?.before),
+      docIfAny<EventAttendeeDocument>(event.data?.after),
       event.id,
       attendeeProjectionDeps
     );

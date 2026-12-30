@@ -47,7 +47,11 @@ import type {UpdateEventReviewCallablePayload} from
   "../../platform/generated/updateEventReviewCallablePayload";
 import {normalizePayloadStrings, normalizeSingleIdPayload} from
   "../../platform/callables/callablePayloadNormalization";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {
   publicAvatarUrl,
   publicDisplayName,
@@ -503,7 +507,7 @@ function assertCanWriteReview(
 function eventOrganizerId(
   eventSnap: FirebaseFirestore.DocumentSnapshot
 ): string {
-  const event = eventSnap.data() as {organizerId?: unknown} | undefined;
+  const event = docIfAny<{organizerId?: unknown}>(eventSnap);
   if (typeof event?.organizerId === "string") return event.organizerId;
   throw new HttpsError("failed-precondition", "Event organizer is missing.");
 }
@@ -543,8 +547,7 @@ function assertHasFinishedEvent(
   pageSnap: FirebaseFirestore.DocumentSnapshot,
   now: number
 ) {
-  const page = pageSnap.data() as
-    OrganizerPublicPageDocument | undefined;
+  const page = docIfAny<OrganizerPublicPageDocument>(pageSnap);
   const finished = [
     ...page?.pastMoments ?? [], ...page?.upcomingEvents ?? [],
   ].some((item) =>

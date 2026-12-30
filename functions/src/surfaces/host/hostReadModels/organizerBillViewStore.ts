@@ -6,6 +6,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {organizerBillsCollection} from "../../../domain/payments/money/organizerBills";
 import {ownBillView} from "../../../domain/payments/money/organizerOwnBills";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostOrganizerBillViewsCollection = "hostOrganizerBillViews";
 
@@ -49,7 +50,7 @@ export async function reconcileOrganizerBillView(
     let next: HostOrganizerBillViewDocument | null;
     try {
       next = organizerBillView(billId,
-        source.data() as OrganizerBillDocument | undefined);
+        docIfAny<OrganizerBillDocument>(source));
     } catch (error) {
       logger.warn("Bill view kept a bill that fails its contract.",
         {billId, reason: error instanceof Error ? error.message :

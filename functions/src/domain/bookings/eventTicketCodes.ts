@@ -27,7 +27,10 @@ import {validateResolveEventTicketCodeCallablePayload} from
 import {validateResolveEventTicketCodeCallableResponse} from
   "../../platform/generated/validators/resolveEventTicketCodeOutput";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {GuestLinkKeyStore} from
   "../../platform/links/guestLinkKeyStore";
 import type {GuestLinkSigningKeys} from "../../platform/links/guestLinkSigningKeys";
@@ -139,7 +142,8 @@ export async function getEventTicketCodeHandler(
     .get();
   const holding = rows.docs
     .map((doc) => ({id: doc.id,
-      row: doc.data() as Partial<EventAttendeeDocument>}))
+      row: requireDoc<Partial<EventAttendeeDocument>>(doc,
+        "doc")}))
     .filter(({row}) => row.eventId === payload.eventId &&
       row.linkedUid === uid && holdingStatuses.has(row.status ?? ""))
     .sort((a, b) => a.id.localeCompare(b.id));

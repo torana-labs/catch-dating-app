@@ -11,6 +11,7 @@ import {
 import {agentScopeAllowed} from
   "../../../../platform/access/organizerPermissions";
 import {AGENT_OAUTH_DOOR, agentSubject, grantableScope} from "./door";
+import {docIfAny, requireDoc} from "../../../../platform/callables/validation";
 
 // A team member's side of the agents already connected (Connected agents in
 // the Host app and on the website). Everyone sees the ones they connected;
@@ -66,7 +67,8 @@ async function managed(db: FirebaseFirestore.Firestore, uid: string) {
     organizers.where("hostUserId", "==", uid),
   ].map((query) => query.limit(ORGANIZER_LIMIT).get()));
   const byId = new Map(found.flatMap((page) => page.docs)
-    .map((doc) => [doc.id, doc.data() as OrganizerDocument]));
+    .map((doc) => [doc.id, requireDoc<OrganizerDocument>(doc,
+      "OrganizerDocument")]));
   return [...byId].filter(([, organizer]) =>
     isOrganizerManager(organizer, uid) && organizer.archived !== true &&
     organizer.status !== "archived")
@@ -170,7 +172,7 @@ export async function reachableConnection(deps: OAuthDeps, uid: string,
     deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
       .where("familyId", "==", input.connectionId).limit(1).get(),
   ]);
-  const organizer = organizerDoc.data() as OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(organizerDoc);
   const grant = tokens.docs[0]?.data();
   if (!organizer || !isOrganizerManager(organizer, uid) || !grant ||
       grant.organizerId !== input.organizerId ||
@@ -198,8 +200,8 @@ export async function updateAgentConnection(deps: OAuthDeps, uid: string,
   const changed = await updateFamily(deps, AGENT_OAUTH_DOOR,
     input.connectionId, async (tx, fields) => {
       const subject = agentSubject(fields);
-      const organizer = (await tx.get(deps.db.collection("organizers")
-        .doc(input.organizerId))).data() as OrganizerDocument | undefined;
+      const organizer = docIfAny<OrganizerDocument>(await tx.get(deps.db.collection("organizers")
+        .doc(input.organizerId)));
       if (!organizer || !isOrganizerManager(organizer, uid) ||
           subject?.organizerId !== input.organizerId ||
           subject.memberUid !== uid) throw unreachable();

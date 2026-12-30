@@ -37,6 +37,7 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 /** The most events of one source a directory read covers. */
 export const eventDirectoryScanLimit = 3000;
@@ -131,9 +132,11 @@ async function adminListEventDirectoryWork(
 
   const candidates: Candidate[] = [
     ...withoutProgramEvents(catchDocs).map((doc) => catchCandidate(doc.id,
-      doc.data() as Partial<EventDocument>)),
+      requireDoc<Partial<EventDocument>>(doc,
+        "doc"))),
     ...importedDocs.map((doc) => importedCandidate(doc.id,
-      doc.data() as Partial<ExternalEventDocument>)),
+      requireDoc<Partial<ExternalEventDocument>>(doc,
+        "doc"))),
   ].filter((c) => inView(c, view, now.getTime()));
 
   const queryText = normalizeQueryText(data.query);
@@ -307,7 +310,8 @@ async function allOrganizerNames(
   const snapshot = await db.collection("organizers").select("name")
     .limit(eventDirectoryScanLimit).get();
   return new Map(snapshot.docs.flatMap((doc) => {
-    const name = (doc.data() as Partial<OrganizerDocument>).name?.trim();
+    const name = requireDoc<Partial<OrganizerDocument>>(doc,
+      "doc").name?.trim();
     return name ? [[doc.id, name] as [string, string]] : [];
   }));
 }
@@ -327,7 +331,7 @@ export async function loadOrganizerNames(
   const names = new Map<string, string>();
   await Promise.all(ids.map(async (id) => {
     const snap = await db.collection("organizers").doc(id).get();
-    const name = (snap.data() as Partial<OrganizerDocument> | undefined)
+    const name = docIfAny<Partial<OrganizerDocument>>(snap)
       ?.name?.trim();
     if (name) names.set(id, name);
   }));

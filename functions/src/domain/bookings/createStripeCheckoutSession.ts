@@ -18,7 +18,10 @@ import {normalizePayloadStrings} from "../../platform/callables/callablePayloadN
 import {requireCatchBookingAuthority} from "../events/eventOrigin";
 import {requirePublicConfiguredEvent} from "../events/configuredEvent";
 import {requireAuth} from "../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {organizerOwnerUserId} from "../../platform/access/organizerHosts";
@@ -150,7 +153,8 @@ export async function createStripeCheckoutSessionHandler(
   }
 
   const participation = participationSnap.exists ?
-    participationSnap.data() as {status?: string} :
+    requireDoc<{status?: string}>(participationSnap,
+      "participation") :
     null;
   if (
     participation?.status === "signedUp" ||

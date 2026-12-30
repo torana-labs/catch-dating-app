@@ -16,7 +16,10 @@ import type {
 import {
   validateEventIdCallablePayload,
 } from "../../platform/generated/validators/eventIdInput";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {
   participantUids,
   eventParticipationId,
@@ -140,8 +143,10 @@ export async function joinEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      eventSnap.data() as EventDocument);
-    const user = userSnap.data() as UserProfileDocument;
+      requireDoc<EventDocument>(eventSnap,
+        "EventDocument"));
+    const user = requireDoc<UserProfileDocument>(userSnap,
+      "UserProfileDocument");
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -151,7 +156,8 @@ export async function joinEventWaitlistHandler(
     requireCatchBookingAuthority(event);
     const configuredEvent = requirePublicConfiguredEvent(event);
     const existingParticipation = participationSnap.exists ?
-      participationSnap.data() as {status?: string} :
+      requireDoc<{status?: string}>(participationSnap,
+        "participation") :
       null;
     if (
       existingParticipation?.status === "signedUp" ||
@@ -326,9 +332,11 @@ export async function leaveEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      eventSnap.data() as EventDocument);
+      requireDoc<EventDocument>(eventSnap,
+        "EventDocument"));
     const existingParticipation = participationSnap.exists ?
-      participationSnap.data() as {status?: string} :
+      requireDoc<{status?: string}>(participationSnap,
+        "participation") :
       null;
     const isWaitlisted = existingParticipation?.status === "waitlisted";
 

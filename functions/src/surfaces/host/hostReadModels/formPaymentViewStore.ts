@@ -6,6 +6,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
 import {projectLedgerRow} from "../../../domain/payments/formPayments/formPaymentLedger";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostFormPaymentViewsCollection = "hostFormPaymentViews";
 
@@ -26,8 +27,7 @@ export async function readHostFormPaymentView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   paymentId: string): Promise<HostFormPaymentViewDocument | null> {
   const snapshot = await tx.get(db.collection(GUEST_PAYMENTS).doc(paymentId));
-  const payment = snapshot.data() as
-    (OrganizerFormPaymentDocument & {purpose?: unknown}) | undefined;
+  const payment = docIfAny<(OrganizerFormPaymentDocument & {purpose?: unknown})>(snapshot);
   if (!payment || payment.purpose !== "form" ||
       !nonEmpty(payment.organizerId) || !nonEmpty(payment.formId)) {
     return null;

@@ -24,7 +24,11 @@ import {validateOrganizerContactMergeReceiptDocument} from
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {AudienceProjectionDeps, rebuildOrganizerContact} from
   "./organizerAudienceProjection";
 import {assertContactMergeReceiptBudget, MergeOrigin,
@@ -200,7 +204,8 @@ export async function mergeOrganizerContactsHandler(
         updatedAt: now});
     }
     for (const document of claimSnap.docs) {
-      const claim = document.data() as OrganizerContactIdentityClaimDocument;
+      const claim = requireDoc<OrganizerContactIdentityClaimDocument>(document,
+        "OrganizerContactIdentityClaimDocument");
       if (claim.organizerId !== data.organizerId) {
         throw new HttpsError("failed-precondition", "Foreign claim in merge.");
       }
@@ -275,7 +280,7 @@ export async function unmergeOrganizerContactsHandler(
         .doc(mergeReceipt.survivorContactId)),
       ...refs.map((item) => tx.get(item.ref)),
     ]);
-    const source = sourceSnap.data() as OrganizerContactDocument | undefined;
+    const source = docIfAny<OrganizerContactDocument>(sourceSnap);
     const survivor = activeContact(survivorSnap, data.organizerId);
     if (!source || source.organizerId !== data.organizerId ||
         source.identityState !== "merged" ||
@@ -367,7 +372,8 @@ function assertReversibleMove(
       "A merged source fact is missing."
     );
   }
-  const data = snap.data() as Record<string, unknown>;
+  const data = requireDoc<Record<string, unknown>>(snap,
+    kind);
   const current = kind === "claim" ? data.verifiedContactId :
     kind === "origin" ? data.currentContactId : data.contactId;
   const origin = kind === "claim" ? data.originVerifiedContactId :
@@ -387,7 +393,8 @@ function restoredMovePatch(
   snap: FirebaseFirestore.DocumentSnapshot,
   now: FirebaseFirestore.Timestamp
 ): Record<string, unknown> {
-  const data = snap.data() as Record<string, unknown>;
+  const data = requireDoc<Record<string, unknown>>(snap,
+    kind);
   if (kind === "claim") {
     return {
       verifiedContactId: data.originVerifiedContactId,
@@ -405,7 +412,7 @@ function activeContact(
   snap: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerContactDocument {
-  const contact = snap.data() as OrganizerContactDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(snap);
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.identityState === "merged") {
     throw new HttpsError("not-found", "Audience contact not found.");

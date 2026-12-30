@@ -13,6 +13,7 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /**
  * What happened to every organizer a sales associate nominated, newest
@@ -85,7 +86,8 @@ async function adminListMyNominationsWork(
   const [snapshot, all, published, waiting, stuck] = await Promise.all([
     page.get(), count("all"), count("published"), count("waiting"), count("stuck"),
   ]);
-  const docs = snapshot.docs.slice(0, data.limit).map((doc) => doc.data() as InboxItemDocument);
+  const docs = snapshot.docs.slice(0, data.limit).map((doc) => requireDoc<InboxItemDocument>(doc,
+    "InboxItemDocument"));
   const last = docs.at(-1);
   return {
     generatedAt: deps.now().toISOString(),

@@ -16,6 +16,7 @@ import {
   sourceCollections,
 } from "./model";
 import {isStaleSourceEvent, type SourceVersion} from "../../../platform/records/sourceVersion";
+import {requireDoc} from "../../../platform/callables/validation";
 
 type Data = Record<string, unknown>;
 
@@ -47,7 +48,8 @@ export async function syncInboxSource(db: FirebaseFirestore.Firestore, kind: Inb
 async function removeInTransaction(tx: FirebaseFirestore.Transaction, itemRef: FirebaseFirestore.DocumentReference,
   itemId: string, data: Data | undefined, now: Date): Promise<InboxSyncResult> {
   const itemSnap = await tx.get(itemRef);
-  const existing = itemSnap.exists ? itemSnap.data() as InboxItemDocument : null;
+  const existing = itemSnap.exists ? requireDoc<InboxItemDocument>(itemSnap,
+    "InboxItemDocument") : null;
   if (!existing || (!data && existing.status === "done")) {
     return {itemId, outcome: "skipped", addedSteps: 0};
   }
@@ -75,7 +77,8 @@ export async function syncInboxSourceFromStore(db: FirebaseFirestore.Firestore, 
     data = undefined;
     const sourceSnap = await tx.get(sourceRef);
     if (isStaleSourceEvent(sourceSnap, eventVersion)) return {itemId, outcome: "skipped", addedSteps: 0};
-    data = sourceSnap.exists ? sourceSnap.data() as Data : undefined;
+    data = sourceSnap.exists ? requireDoc<Data>(sourceSnap,
+      "Data") : undefined;
     // Context (organizer or person names) is read outside the transaction:
     // it labels the item and the nightly reconcile refreshes it.
     const context = data ? await loadContext(db, kind, data) : {};
@@ -109,7 +112,8 @@ async function projectInTransaction(tx: FirebaseFirestore.Transaction, db: Fireb
   const stepRefs = steps.map((step) =>
     db.collection(INBOX_JOURNEY_COLLECTION).doc(journeyStepDocId(itemId, step.stepId)));
   const [itemSnap, ...stepSnaps] = await tx.getAll(itemRef, ...stepRefs);
-  const existing = itemSnap.exists ? itemSnap.data() as InboxItemDocument : null;
+  const existing = itemSnap.exists ? requireDoc<InboxItemDocument>(itemSnap,
+    "InboxItemDocument") : null;
   const next = nextInboxItem(projection, existing, now);
   let addedSteps = 0;
   steps.forEach((step, index) => {

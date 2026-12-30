@@ -9,6 +9,7 @@ import {
   attributionProjectionPlatformDeps,
   projectEventInviteAttributionEvent,
 } from "../../../domain/events/eventInviteAttributionProjection";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const attributionProjectionDeps: AttributionProjectionDeps = {
   ...attributionProjectionPlatformDeps,
@@ -19,8 +20,7 @@ export const onOrganizerContactEventEdgeInviteAttributed = onDocumentWritten(
   {document: "organizerContactEventEdges/{edgeId}", retry: true},
   async (event) => {
     await projectEventInviteAttributionEvent(event.params.edgeId,
-      event.data?.before.data() as
-        OrganizerContactEventEdgeDocument | undefined,
+      docIfAny<OrganizerContactEventEdgeDocument>(event.data?.before),
       sourceVersionOf(event.data?.after), attributionProjectionDeps);
   }
 );

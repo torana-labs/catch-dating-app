@@ -30,7 +30,11 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {normalizeRosterPhone} from "../../platform/contact/rosterIdentity";
 import {stageEventStaffGrant} from "./eventStaffGrants";
 import {stageEventAccessGrant} from "../access/eventAccessGrants";
@@ -118,7 +122,7 @@ export async function grantEventStaffHandler(
         .where("expiresAt", ">", now)
         .limit(maxStaff)),
     ]);
-    const current = currentSnap.data() as EventStaffGrantDocument | undefined;
+    const current = docIfAny<EventStaffGrantDocument>(currentSnap);
     const currentIsActive = current?.status === "active" &&
       current.expiresAt.toMillis() > now.toMillis();
     if (!currentIsActive && activeStaffSnap.size >= maxStaff) {
@@ -190,7 +194,7 @@ export async function revokeEventStaffHandler(
   await db.runTransaction(async (tx) => {
     await requireEventManager(db, data.eventId, actorUid, tx);
     const snap = await tx.get(ref);
-    const grant = snap.data() as EventStaffGrantDocument | undefined;
+    const grant = docIfAny<EventStaffGrantDocument>(snap);
     if (!grant || grant.eventId !== data.eventId) {
       throw new HttpsError("not-found", "Event staff member not found.");
     }
@@ -225,7 +229,8 @@ async function eventStaffList(
     .limit(maxStaff)
     .get();
   const members = snap.docs
-    .map((doc) => doc.data() as EventStaffGrantDocument)
+    .map((doc) => requireDoc<EventStaffGrantDocument>(doc,
+      "EventStaffGrantDocument"))
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis());
   return {
     eventId,

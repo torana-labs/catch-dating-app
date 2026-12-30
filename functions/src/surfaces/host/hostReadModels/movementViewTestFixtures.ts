@@ -12,6 +12,7 @@ import {reconcileDepartureView, rosterIdsForEvent} from
   "./departureViewStore";
 import {progressIdentity} from
   "../../../domain/live/eventSuccess/operations/groupProgressSource";
+import {requireDoc} from "../../../platform/callables/validation";
 
 type Data = Record<string, unknown>;
 
@@ -79,11 +80,13 @@ export async function historyPageFromViews(fake: FakeFirestore,
     await reconcileDepartureView(db, rosterId, deps);
   }
   const progressId = progressIdentity(scope.context, scope.groupId);
-  const group = (await db.collection(groupProgressViewsCollection)
-    .doc(progressId).get()).data() as {view: {revision: number}};
+  const group = requireDoc<{view: {revision: number}}>(await db.collection(groupProgressViewsCollection)
+    .doc(progressId).get(),
+  "record");
   const rows = (await db.collection(departureViewsCollection)
     .where("progressId", "==", progressId).get()).docs
-    .map((doc) => doc.data() as {progressRevision: number; view: unknown})
+    .map((doc) => requireDoc<{progressRevision: number; view: unknown}>(doc,
+      "doc"))
     .sort((a, b) => b.progressRevision - a.progressRevision);
   const page = rows.slice(0, 10);
   return {context: scope.context, groupId: scope.groupId, actorUid,

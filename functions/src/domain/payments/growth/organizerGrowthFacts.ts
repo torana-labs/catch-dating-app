@@ -5,6 +5,7 @@ import type {OrganizerGrowthFactsDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerGrowthEvent} from
   "../../../platform/generated/organizerGrowthEvent";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Growth facts: one acquisition channel per organizer, set when its listing
@@ -191,8 +192,7 @@ export async function prepareLinkedLeadChannel(
     organizerId: string; organizer: Record<string, unknown>; now: Date}):
   Promise<() => void> {
   const ref = db.collection(growthFactsCollection).doc(link.organizerId);
-  const facts = (await tx.get(ref)).data() as
-    OrganizerGrowthFactsDocument | undefined;
+  const facts = docIfAny<OrganizerGrowthFactsDocument>(await tx.get(ref));
   const arrivedAt = dateOf(link.intent.createdAt);
   if (!arrivedAt ||
       !leadDecidesChannel(facts, arrivedAt, dateOf(link.organizer.createdAt))) {
@@ -364,7 +364,7 @@ export async function recordOrganizerMilestones(deps: GrowthDeps,
   const ref = db.collection(growthFactsCollection).doc(organizerId);
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    let facts = snap.data() as OrganizerGrowthFactsDocument | undefined;
+    let facts = docIfAny<OrganizerGrowthFactsDocument>(snap);
     if (!facts) {
       const organizer = (await tx.get(
         db.collection("organizers").doc(organizerId))).data();
@@ -464,8 +464,8 @@ export async function recordOrganizerPayment(deps: GrowthDeps,
     await recordOrganizerMilestones(deps, organizerId,
       {firstPaidBookingAt: Timestamp.fromDate(fact.occurredAt)});
   }
-  const facts = (await deps.db.collection(growthFactsCollection)
-    .doc(organizerId).get()).data() as OrganizerGrowthFactsDocument | undefined;
+  const facts = docIfAny<OrganizerGrowthFactsDocument>(await deps.db.collection(growthFactsCollection)
+    .doc(organizerId).get());
   if (!facts) return;
   const now = (deps.now ?? (() => new Date()))();
   await streamGrowthEvents(deps, [paymentEvent(facts, fact, now)]);

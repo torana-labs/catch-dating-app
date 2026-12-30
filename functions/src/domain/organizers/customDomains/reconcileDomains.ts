@@ -13,6 +13,7 @@ import {clearProviderHostname, probeCustomDomain, removeCustomDomain,
 import {mayHaveOwnAddress} from "./ownerDomainContract";
 import type {OrganizerDocument} from
   "../../../platform/generated/firestoreAdminTypes";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /** A live address is checked this often; one still waiting, every run. */
 const LIVE_CHECK_MS = 55 * 60 * 1000;
@@ -68,7 +69,7 @@ export async function reconcileCustomDomainsOnce(
     await attempt(async () => {
       const organizer = await db.collection("organizers")
         .doc(record.target.organizerId).get();
-      const data = organizer.data() as OrganizerDocument | undefined;
+      const data = docIfAny<OrganizerDocument>(organizer);
       if (!data || !mayHaveOwnAddress(data)) {
         await removeCustomDomain(db, {fence: record, actor: lifecycle,
           reason: "The organizer is gone, archived or unclaimed"}, now);

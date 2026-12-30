@@ -16,6 +16,7 @@ import {
   providerFor,
   type HostMembershipRuntime,
 } from "./runtime";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Stops billing for every membership of a deleted account before its
@@ -38,7 +39,8 @@ export async function endAccountHostMemberships(uid: string,
   let ended = 0;
   for (const doc of live) {
     try {
-      const membership = doc.data() as HostMembershipDocument;
+      const membership = requireDoc<HostMembershipDocument>(doc,
+        "HostMembershipDocument");
       if (membership.billing === "prepaid") {
         await applyPrepaidIntent({db, membershipId: doc.id,
           intent: "accountDeleted", nowMillis: runtime.nowMillis()});

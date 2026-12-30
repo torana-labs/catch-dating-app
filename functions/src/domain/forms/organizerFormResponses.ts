@@ -92,7 +92,11 @@ import {requireAuth} from "../../platform/access/auth";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {answersForSubmission, reachableFormSections}
   from "./organizerFormLogic";
 import {incrementOrganizerFormFunnel} from "./organizerFormAggregates";
@@ -363,8 +367,8 @@ export async function beginOrganizerFormResponseHandler(
     if (!deleted.exists) {
       prefillSuggestions = publicFormPrefillSuggestions({
         definition: resolved.version.definition,
-        intake: intake.data() as ParticipantIntakeProfileDocument | undefined,
-        profile: profile.data() as UserProfileDocument | undefined,
+        intake: docIfAny<ParticipantIntakeProfileDocument>(intake),
+        profile: docIfAny<UserProfileDocument>(profile),
         verifiedPhone: String(request.auth?.token.phone_number ?? ""),
       });
     }

@@ -24,7 +24,11 @@ import {validateListOrganizerContactMessagesCallablePayload} from
   "../../platform/generated/validators/listOrganizerContactMessagesInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
 
@@ -114,7 +118,7 @@ async function resolvePerson(
   if (data.contactId) {
     const read = async (id: string) => {
       const snapshot = await contacts.doc(id).get();
-      const contact = snapshot.data() as OrganizerContactDocument | undefined;
+      const contact = docIfAny<OrganizerContactDocument>(snapshot);
       return contact?.organizerId === data.organizerId &&
         contact.deletedAt === null ? contact : null;
     };
@@ -136,7 +140,8 @@ async function resolvePerson(
     .limit(5)
     .get();
   const contact = linked.docs.find((document) => {
-    const value = document.data() as OrganizerContactDocument;
+    const value = requireDoc<OrganizerContactDocument>(document,
+      "OrganizerContactDocument");
     return value.deletedAt === null && value.identityState !== "merged";
   });
   return {contactId: contact?.id ?? null, uid};
@@ -150,7 +155,8 @@ async function readAll<T>(
   if (refs.length === 0) return new Map();
   const snapshots = await db.getAll(...refs);
   return new Map(snapshots.filter((snapshot) => snapshot.exists)
-    .map((snapshot) => [snapshot.id, snapshot.data() as T]));
+    .map((snapshot) => [snapshot.id, requireDoc<T>(snapshot,
+      "T")]));
 }
 
 async function eventUpdates(
@@ -163,7 +169,8 @@ async function eventUpdates(
     .limit(maxPerSource + 1)
     .get();
   const summaries = snapshot.docs.slice(0, maxPerSource)
-    .map((document) => document.data() as OrganizerBroadcastSummaryDocument);
+    .map((document) => requireDoc<OrganizerBroadcastSummaryDocument>(document,
+      "OrganizerBroadcastSummaryDocument"));
   const broadcasts = await readAll<EventBroadcastDocument>(db,
     summaries.map(
       (summary) => db.collection("eventBroadcasts").doc(summary.broadcastId)));
@@ -194,7 +201,8 @@ async function campaigns(
     .limit(maxPerSource + 1)
     .get();
   const recipients = snapshot.docs.slice(0, maxPerSource)
-    .map((document) => document.data() as OrganizerCampaignRecipientDocument)
+    .map((document) => requireDoc<OrganizerCampaignRecipientDocument>(document,
+      "OrganizerCampaignRecipientDocument"))
     // Still waiting, or held back: nothing went out.
     .filter(({status}) =>
       !["pending", "sending", "suppressed"].includes(status));
@@ -246,7 +254,8 @@ async function followerUpdates(
       kind: "followerUpdate",
       channel: "app",
       name: null,
-      text: postWords(document.data() as OrganizerPostDocument),
+      text: postWords(requireDoc<OrganizerPostDocument>(document,
+        "OrganizerPostDocument")),
       recipientCount: null,
       delivery: receipt.activityStatus === "failed" ? "failed" : "sent",
       sentAtMillis: receipt.createdAt.toMillis(),
@@ -266,7 +275,8 @@ async function automaticMessages(
     .get();
   const sends = snapshot.docs.slice(0, maxPerSource)
     .map((document) => ({
-      id: document.id, data: document.data() as OrganizerMomentSendDocument,
+      id: document.id, data: requireDoc<OrganizerMomentSendDocument>(document,
+        "OrganizerMomentSendDocument"),
     }))
     .filter(({data}) => data.decision === "sent" &&
       data.actionKind !== "staffAttention");

@@ -20,6 +20,7 @@ import {trialAnchorsFromFacts, trialWindow} from "../../../domain/payments/money
 import {organizerBillingPlansCollection, planStatusView} from
   "../../../domain/payments/money/organizerBillingPlan";
 import {grantRemaining} from "../../../domain/payments/entitlements/entitlementPolicy";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostOrganizerBillingViewsCollection = "hostOrganizerBillingViews";
 export const hostOrganizerEntitlementViewsCollection =
@@ -53,7 +54,7 @@ async function readTrial(db: Db, tx: Tx, organizerId: string):
   const facts = await tx.get(db.collection(growthFactsCollection)
     .doc(organizerId));
   const window = days === null ? null : trialWindow(trialAnchorsFromFacts(
-    facts.data() as OrganizerGrowthFactsDocument | undefined), days);
+    docIfAny<OrganizerGrowthFactsDocument>(facts)), days);
   return {days, anchor: window?.anchor ?? null,
     startsAtMillis: window?.startsAtMillis ?? null,
     endsAtMillis: window?.endsAtMillis ?? null};
@@ -78,8 +79,7 @@ export async function readOrganizerBillingView(db: Db, tx: Tx,
   const plan = await tx.get(db.collection(organizerBillingPlansCollection)
     .doc(organizerId));
   return {organizerId, trial,
-    plan: planStatusView(plan.data() as OrganizerBillingPlanDocument |
-      undefined), version: 1};
+    plan: planStatusView(docIfAny<OrganizerBillingPlanDocument>(plan)), version: 1};
 }
 
 /**

@@ -9,6 +9,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {ruleProjection, runProjection} from
   "../../../domain/messaging/organizerFormAutomations";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostFormAutomationRuleViewsCollection =
   "hostFormAutomationRuleViews";
@@ -33,8 +34,7 @@ export async function readHostFormAutomationRuleView(
   ruleId: string): Promise<HostFormAutomationRuleViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerFormAutomationRules")
     .doc(ruleId));
-  const rule = snapshot.data() as OrganizerFormAutomationRuleDocument |
-    undefined;
+  const rule = docIfAny<OrganizerFormAutomationRuleDocument>(snapshot);
   if (!rule || !nonEmpty(rule.organizerId)) return null;
   return {organizerId: rule.organizerId, ruleId,
     formId: nonEmpty(rule.formId) ? rule.formId : null,
@@ -56,8 +56,7 @@ export async function readHostFormAutomationRunView(
   runId: string): Promise<HostFormAutomationRunViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerFormAutomationRuns")
     .doc(runId));
-  const run = snapshot.data() as OrganizerFormAutomationRunDocument |
-    undefined;
+  const run = docIfAny<OrganizerFormAutomationRunDocument>(snapshot);
   if (!run || !nonEmpty(run.organizerId) || !nonEmpty(run.ruleId)) {
     return null;
   }

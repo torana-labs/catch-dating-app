@@ -33,7 +33,10 @@ import {
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {createOrganizerContactInTransaction} from "../audience/organizerContacts";
 import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCoverage";
@@ -625,7 +628,8 @@ async function applyApplicationConversion(params: {
   const {tx} = params;
   const existing = await tx.get(applicationRef);
   if (existing.exists) {
-    const application = existing.data() as OrganizerApplicationDocument;
+    const application = requireDoc<OrganizerApplicationDocument>(existing,
+      "OrganizerApplicationDocument");
     if (application.organizerId !== params.data.organizerId ||
         application.formId !== params.context.response.formId ||
         application.formVersionId !== params.context.response.versionId ||
@@ -744,7 +748,8 @@ async function findExistingContact(
         "Review duplicate contacts before converting this response.");
     }
     for (const doc of snapshot.docs) {
-      const contact = doc.data() as OrganizerContactDocument;
+      const contact = requireDoc<OrganizerContactDocument>(doc,
+        "OrganizerContactDocument");
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && response.respondentUid &&

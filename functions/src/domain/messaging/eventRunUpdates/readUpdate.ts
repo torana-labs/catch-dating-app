@@ -9,6 +9,7 @@ import type {
 import {DEFAULT_SCOPE_TIMEZONE} from "../moments/momentPlanning";
 import {accountsNamedIn, type EntryFacts, groupWords, photoWords, resultWords,
   roundWords, startWords, type UpdateWords, upNextWords} from "./words";
+import {docIfAny} from "../../../platform/callables/validation";
 
 // Reads what a message says from the event as it is when the message goes
 // out, so a late one never repeats something that has changed.
@@ -67,15 +68,15 @@ async function readEntry(
     get(db.collection("eventContests").doc(update.eventId)),
     get(db.collection("eventEntries").doc(entryId)),
   ]);
-  const board = boardSnap.data() as EventContestDocument | undefined;
-  const entry = entrySnap.data() as EventEntryDocument | undefined;
+  const board = docIfAny<EventContestDocument>(boardSnap);
+  const entry = docIfAny<EventEntryDocument>(entrySnap);
   if (!board?.shownAt || !entry || !board.entries.some((drawn) =>
     drawn.entryId === entryId && !drawn.withdrawn)) return null;
   const members = entry.kind === "person" ? [] : await Promise.all(
     (entry.attendeeIds ?? []).map((id) =>
       get(db.collection("eventAttendees").doc(id))));
   const others = members.flatMap((snap) => {
-    const row = snap.data() as EventAttendeeDocument | undefined;
+    const row = docIfAny<EventAttendeeDocument>(snap);
     return !row || !hasPlace(row) ? [] :
       [...snap.id === update.attendeeId ? [] : [row.displayName],
         ...row.guestNames ?? []];
@@ -88,9 +89,8 @@ async function readGroup(
 ): Promise<UpdateWords | null> {
   const {eventId, kind, roundIndex} = update;
   const moduleId = kind === "start" ? "micro_pods" : "guided_rotations";
-  const assignment = (await get(db.collection("eventSuccessAssignments")
-    .doc(`${eventId}_${moduleId}_${uid}`))).data() as
-      EventSuccessAssignmentDocument | undefined;
+  const assignment = docIfAny<EventSuccessAssignmentDocument>(await get(db.collection("eventSuccessAssignments")
+    .doc(`${eventId}_${moduleId}_${uid}`)));
   if (!assignment) return null;
   const names = new Map(await Promise.all(
     accountsNamedIn(assignment, roundIndex).map(async (other) => {

@@ -16,6 +16,7 @@ import {queueEventDataCleanup} from "./accountDeletionEventData";
 import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 import {queueOrganizerRecordCleanup} from "./accountDeletionOrganizerRecords";
 import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
+import {requireDoc} from "../../platform/callables/validation";
 
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
 
@@ -297,7 +298,8 @@ async function queueOrganizerAudienceIdentityCleanup(
       }
     });
     evidence.forEach((item) => {
-      const link = item.data() as OrganizerContactIdentityLinkDocument;
+      const link = requireDoc<OrganizerContactIdentityLinkDocument>(item,
+        "OrganizerContactIdentityLinkDocument");
       if (link.kind !== "uid") return;
       writer.delete(item.ref);
       writer.delete(db.collection("organizerContactIdentityClaims")

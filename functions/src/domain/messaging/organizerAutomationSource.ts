@@ -14,6 +14,7 @@ import {
   organizerApplicationContactId,
 } from "../forms/organizerApplicationAccess";
 import {staticAudienceMembers} from "../audience/organizerSavedAudienceMembership";
+import {docIfAny} from "../../platform/callables/validation";
 
 export type OrganizerAutomationEventKind =
   | "submitted"
@@ -40,9 +41,7 @@ export async function readOrganizerAutomationEvent(
 ): Promise<OrganizerAutomationEvent | null> {
   let result: OrganizerAutomationEvent;
   if (kind === "applicationAccepted") {
-    const application = (
-      await db.collection("organizerApplications").doc(sourceId).get()
-    ).data() as OrganizerApplicationDocument | undefined;
+    const application = docIfAny<OrganizerApplicationDocument>(await db.collection("organizerApplications").doc(sourceId).get());
     if (!application || application.reviewStatus !== "approved") return null;
     const access = await organizerApplicationAccess({
       db,
@@ -68,13 +67,9 @@ export async function readOrganizerAutomationEvent(
       response: null,
     };
   } else if (kind === "eventAttended") {
-    const edge = (
-      await db.collection("organizerContactEventEdges").doc(sourceId).get()
-    ).data() as OrganizerContactEventEdgeDocument | undefined;
+    const edge = docIfAny<OrganizerContactEventEdgeDocument>(await db.collection("organizerContactEventEdges").doc(sourceId).get());
     if (!edge?.checkedIn || edge.cancelled || !edge.checkedInAt) return null;
-    const event = (
-      await db.collection("events").doc(edge.eventId).get()
-    ).data() as EventDocument | undefined;
+    const event = docIfAny<EventDocument>(await db.collection("events").doc(edge.eventId).get());
     const endAt = event?.endTime;
     if (
       !event || !endAt || !Number.isFinite(endAt.toMillis()) ||
@@ -95,27 +90,23 @@ export async function readOrganizerAutomationEvent(
       response: null,
     };
   } else {
-    const response = (
-      await db.collection("organizerFormResponses").doc(sourceId).get()
-    ).data() as OrganizerFormResponseDocument | undefined;
+    const response = docIfAny<OrganizerFormResponseDocument>(await db.collection("organizerFormResponses").doc(sourceId).get());
     if (!response || response.status !== kind) return null;
     const form = (
       await db.collection("organizerForms").doc(response.formId).get()
     ).data();
     if (!form || form.organizerId !== response.organizerId) return null;
-    const origin = (
-      await db
-        .collection("organizerContactOrigins")
-        .doc(
-          organizerContactOriginId({
-            organizerId: response.organizerId,
-            sourceKind: "hostForm",
-            sourceEntityKind: "hostFormResponse",
-            sourceEntityId: sourceId,
-          }),
-        )
-        .get()
-    ).data() as OrganizerContactOriginDocument | undefined;
+    const origin = docIfAny<OrganizerContactOriginDocument>(await db
+      .collection("organizerContactOrigins")
+      .doc(
+        organizerContactOriginId({
+          organizerId: response.organizerId,
+          sourceKind: "hostForm",
+          sourceEntityKind: "hostFormResponse",
+          sourceEntityId: sourceId,
+        }),
+      )
+      .get());
     result = {
       sourceId,
       kind,
@@ -169,9 +160,7 @@ export async function readOrganizerAutomationEventTx(
     tx.get(db.collection(collection).doc(id));
   let result: OrganizerAutomationEvent;
   if (kind === "applicationAccepted") {
-    const application = (
-      await get("organizerApplications", sourceId)
-    ).data() as OrganizerApplicationDocument | undefined;
+    const application = docIfAny<OrganizerApplicationDocument>(await get("organizerApplications", sourceId));
     if (!application || application.reviewStatus !== "approved") return null;
     const access = await organizerApplicationAccess({
       db,
@@ -199,13 +188,9 @@ export async function readOrganizerAutomationEventTx(
       response: null,
     };
   } else if (kind === "eventAttended") {
-    const edge = (
-      await get("organizerContactEventEdges", sourceId)
-    ).data() as OrganizerContactEventEdgeDocument | undefined;
+    const edge = docIfAny<OrganizerContactEventEdgeDocument>(await get("organizerContactEventEdges", sourceId));
     if (!edge?.checkedIn || edge.cancelled || !edge.checkedInAt) return null;
-    const event = (
-      await get("events", edge.eventId)
-    ).data() as EventDocument | undefined;
+    const event = docIfAny<EventDocument>(await get("events", edge.eventId));
     const endAt = event?.endTime;
     if (
       !event || !endAt || !Number.isFinite(endAt.toMillis()) ||
@@ -226,23 +211,19 @@ export async function readOrganizerAutomationEventTx(
       response: null,
     };
   } else {
-    const response = (
-      await get("organizerFormResponses", sourceId)
-    ).data() as OrganizerFormResponseDocument | undefined;
+    const response = docIfAny<OrganizerFormResponseDocument>(await get("organizerFormResponses", sourceId));
     if (!response || response.status !== kind) return null;
     const form = (await get("organizerForms", response.formId)).data();
     if (!form || form.organizerId !== response.organizerId) return null;
-    const origin = (
-      await get(
-        "organizerContactOrigins",
-        organizerContactOriginId({
-          organizerId: response.organizerId,
-          sourceKind: "hostForm",
-          sourceEntityKind: "hostFormResponse",
-          sourceEntityId: sourceId,
-        }),
-      )
-    ).data() as OrganizerContactOriginDocument | undefined;
+    const origin = docIfAny<OrganizerContactOriginDocument>(await get(
+      "organizerContactOrigins",
+      organizerContactOriginId({
+        organizerId: response.organizerId,
+        sourceKind: "hostForm",
+        sourceEntityKind: "hostFormResponse",
+        sourceEntityId: sourceId,
+      }),
+    ));
     result = {
       sourceId,
       kind,
@@ -288,19 +269,17 @@ async function organizerApplicationContactIdTx(params: {
   const generic = params.application.source.kind === "native" &&
     params.applicationId ===
       genericFormApplicationId(params.application.latestResponseId);
-  const origin = (
-    await params.tx.get(
-      params.db.collection("organizerContactOrigins").doc(
-        organizerContactOriginId({
-          organizerId: params.application.organizerId,
-          sourceKind: "hostForm",
-          sourceEntityKind: generic ?
-            "hostFormResponse" : "hostApplicationResponse",
-          sourceEntityId: params.application.latestResponseId,
-        }),
-      ),
-    )
-  ).data() as OrganizerContactOriginDocument | undefined;
+  const origin = docIfAny<OrganizerContactOriginDocument>(await params.tx.get(
+    params.db.collection("organizerContactOrigins").doc(
+      organizerContactOriginId({
+        organizerId: params.application.organizerId,
+        sourceKind: "hostForm",
+        sourceEntityKind: generic ?
+          "hostFormResponse" : "hostApplicationResponse",
+        sourceEntityId: params.application.latestResponseId,
+      }),
+    ),
+  ));
   return origin?.organizerId === params.application.organizerId ?
     origin.currentContactId : params.application.contactId;
 }
@@ -323,7 +302,7 @@ async function resolveAutomationContactTx(
     if (seen.has(current)) return null; // merge cycle — fail closed
     seen.add(current);
     const snap = await tx.get(db.collection("organizerContacts").doc(current));
-    const contact = snap.data() as OrganizerContactDocument | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(snap);
     if (!contact || contact.organizerId !== organizerId) return null;
     if (contact.mergedIntoContactId) {
       current = contact.mergedIntoContactId;

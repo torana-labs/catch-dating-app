@@ -12,6 +12,7 @@ import {
   eventFeedbackPrompt,
   eventStartReminder,
 } from "./momentTemplates";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * System-default moment provisioning. The unified engine only knows
@@ -70,7 +71,8 @@ export async function ensureEventDefaultMoments(
     .get();
   const summary: ProvisionSummary = {scanned: snap.size, created: 0};
   for (const doc of snap.docs) {
-    const data = doc.data() as Record<string, unknown>;
+    const data = requireDoc<Record<string, unknown>>(doc,
+      "doc");
     if (!reminderEligible(data)) continue;
     const input = {eventId: doc.id, name: readEventName(data)};
     const armedBy = {approvedByUid: SYSTEM_UID, approvedAtMillis: now};
@@ -116,7 +118,7 @@ async function hasCloseOutThankYou(
 ): Promise<boolean> {
   const snap = await db.collection(MOMENTS_COLLECTION)
     .doc(closeOutThankYouMomentId(eventId)).get();
-  const status = (snap.data() as Record<string, unknown> | undefined)?.status;
+  const status = docIfAny<Record<string, unknown>>(snap)?.status;
   return status === "armed" || status === "done";
 }
 
@@ -135,7 +137,8 @@ export async function stepAsideEventFeedbackPrompt(
     .doc(eventFeedbackPrompt({eventId}).momentId);
   const snap = await ref.get();
   if (!snap.exists) return null;
-  const current = momentFromDocument(snap.data() as Record<string, unknown>);
+  const current = momentFromDocument(requireDoc<Record<string, unknown>>(snap,
+    "snap"));
   if (current === null || current.origin !== "systemDefault") return null;
   const paused = pauseMoment(current);
   if (paused.kind === "rejected") return null;

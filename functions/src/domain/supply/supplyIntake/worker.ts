@@ -22,6 +22,7 @@ import {
   type IntakePageSource,
   type SupplyIntakeRequest,
 } from "./runtime";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const supplyIntakeCollections = {
   requests: "supplyIntakeRequests",
@@ -69,7 +70,8 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
   const claim = await deps.db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return {outcome: "skipped" as const};
-    const stored = snapshot.data() as StoredRequest;
+    const stored = requireDoc<StoredRequest>(snapshot,
+      "StoredRequest");
     const now = deps.now();
     if (stored.status === "completed" || stored.status === "failed") return {outcome: "skipped" as const};
     if (stored.status === "running" && stored.leaseUntil && Date.parse(stored.leaseUntil) > now.getTime()) {
@@ -202,7 +204,8 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
   new runtime.GuardedPageFetchPort({policy, policyDecision: decision.data() ?? null, budgets: draft, clock: deps.now});
   const {used, reserved} = await deps.db.runTransaction(async (tx) => {
     const usage = await tx.get(usageRef);
-    const used = usage.exists ? Number((usage.data() as {networkRequests?: number}).networkRequests ?? 0) : 0;
+    const used = usage.exists ? Number(requireDoc<{networkRequests?: number}>(usage,
+      "usage").networkRequests ?? 0) : 0;
     const reserved = Math.max(0, Math.min(cap, monthlyCap - used));
     tx.set(usageRef, {schemaVersion: 1, monthKey, networkRequests: used + reserved, updatedAt: deps.now().toISOString()});
     return {used, reserved};
@@ -221,7 +224,7 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
       if (unused <= 0) return;
       await deps.db.runTransaction(async (tx) => {
         const usage = await tx.get(usageRef);
-        const current = Number((usage.data() as {networkRequests?: number} | undefined)?.networkRequests ?? 0);
+        const current = Number(docIfAny<{networkRequests?: number}>(usage)?.networkRequests ?? 0);
         tx.set(usageRef, {schemaVersion: 1, monthKey, networkRequests: Math.max(0, current - unused),
           updatedAt: deps.now().toISOString()});
       });

@@ -21,6 +21,7 @@ import {validateExportEventReportCallablePayload} from
   "../../../platform/generated/validators/exportEventReportInput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {isProgramEvent} from "../../../platform/records/programEvents";
+import {requireDoc} from "../../../platform/callables/validation";
 
 // One event's guest list or its payments, as the CSV the Host app shares.
 // The files print the same reports connected agents read, so a no-show is
@@ -123,7 +124,8 @@ async function guestRows(db: FirebaseFirestore.Firestore, input: {
       .get(),
   ]);
   const bookings = new Map(capped(bookingRows.docs, GUESTS_TOO_MANY)
-    .map((doc) => doc.data() as Partial<EventBookingDocument>)
+    .map((doc) => requireDoc<Partial<EventBookingDocument>>(doc,
+      "doc"))
     .map((booking) => [booking.attendeeId, booking]));
   const {zone, format} = clock;
   const rows: Row[] = [["Guest", "Status", "Places", "Arriving with",

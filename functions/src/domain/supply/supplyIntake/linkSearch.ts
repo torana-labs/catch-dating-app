@@ -3,6 +3,7 @@ import {getApp} from "firebase-admin/app";
 import type {Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {defineString} from "firebase-functions/params";
+import {requireDoc} from "../../../platform/callables/validation";
 
 // Web search for a nomination whose own pages can't be read (an Instagram
 // profile, a Linktree or Beacons page): one SerpApi query for the handle,
@@ -84,7 +85,8 @@ async function reserve(deps: LinkSearchDeps, policy: WebSearchPolicy): Promise<v
   const ref = deps.db.collection(deps.usageCollection).doc(`web-search-${monthKey}`);
   const allowed = await deps.db.runTransaction(async (tx) => {
     const usage = await tx.get(ref);
-    const count = usage.exists ? Number((usage.data() as {networkRequests?: number}).networkRequests ?? 0) : 0;
+    const count = usage.exists ? Number(requireDoc<{networkRequests?: number}>(usage,
+      "usage").networkRequests ?? 0) : 0;
     if (count >= policy.maxQueriesPerMonth) return false;
     tx.set(ref, {schemaVersion: 1, monthKey, networkRequests: count + 1, updatedAt: deps.now().toISOString()});
     return true;

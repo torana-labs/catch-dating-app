@@ -10,6 +10,7 @@ import type {
 import {asksForContactDetails, withoutContactDetails} from
   "../../../platform/access/contactDetails";
 import {defineProjections} from "../../../platform/dispatch/runtime";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Rules allow or refuse a whole record; they cannot hide one field. So a
@@ -170,7 +171,7 @@ export async function reconcileAttendeeCopies(db: FirebaseFirestore.Firestore,
   await db.runTransaction(async (tx) => {
     const source = await tx.get(db.collection("eventAttendees").doc(attendeeId));
     stageReducedCopies(tx, db, "eventAttendees", attendeeId,
-      (source.data() as EventAttendeeDocument | undefined) ?? null);
+      docIfAny<EventAttendeeDocument>(source) ?? null);
   });
 }
 

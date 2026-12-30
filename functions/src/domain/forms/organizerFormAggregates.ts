@@ -7,7 +7,7 @@ import type {
   OrganizerFormResponseDocument,
   OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 import {isTypedAnswer} from "./formTypedAnswers";
 
 type AggregateEventKind = OrganizerFormAggregateEventDocument["eventKind"];
@@ -312,10 +312,8 @@ function digestId(prefix: string, ...parts: string[]): string {
 export const onOrganizerFormResponseAggregated = onDocumentWritten(
   "organizerFormResponses/{responseId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      OrganizerFormResponseDocument | undefined;
-    const after = event.data?.after.data() as
-      OrganizerFormResponseDocument | undefined;
+    const before = docIfAny<OrganizerFormResponseDocument>(event.data?.before);
+    const after = docIfAny<OrganizerFormResponseDocument>(event.data?.after);
     await projectOrganizerFormResponseAggregate(
       event.params.responseId,
       before,

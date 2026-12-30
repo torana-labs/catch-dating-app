@@ -6,6 +6,7 @@ import {requireAssignment} from "../partners/service";
 import {expectRevision, type PartnerActor, type PartnerDeps} from "../partners/model";
 import {assertPersistedOutreachDraftIntegrity, buildOutreachInput, buildPartnerOutreachInput, type DraftRequest,
   type IntelligenceDeps} from "./service";
+import {docIfAny} from "../../../platform/callables/validation";
 
 const CLAIM_MS = 60_000;
 const JOB_MS = 10 * 60_000;
@@ -108,7 +109,7 @@ async function claimDraftJobCore(deps: Pick<IntelligenceDeps, "db" | "now">,
   await access.beforeTransaction();
   return db.runTransaction(async (tx) => {
     await access.inTransaction(tx);
-    const raw = (await tx.get(ref)).data() as DraftJob | undefined;
+    const raw = docIfAny<DraftJob>(await tx.get(ref));
     const prior = raw ? assertStoredJob(raw, ref.id) : undefined;
     const current = await access.current(sourceRequest, tx);
     if (prior) {
@@ -176,7 +177,7 @@ async function completeDraftJobCore(deps: Pick<IntelligenceDeps, "db" | "now">,
   const ref = deps.db.collection("salesOutreachJobs").doc(job.jobId);
   return deps.db.runTransaction(async (tx) => {
     await access.inTransaction(tx);
-    const raw = (await tx.get(ref)).data() as DraftJob | undefined;
+    const raw = docIfAny<DraftJob>(await tx.get(ref));
     const currentJob = raw ? assertStoredJob(raw, ref.id) : undefined;
     if (!currentJob || currentJob.actorUid !== principal.uid ||
         hash(currentJob.participantScope ?? null) !== hash(access.participantScope ?? null) ||
@@ -217,8 +218,8 @@ export async function getDraftJob(deps: IntelligenceDeps,
   const request = requestId(input.requestId);
   await deps.authorize(principal, false);
   const expectedId = jobIdFor(principal.uid, request);
-  const raw = (await deps.db.collection("salesOutreachJobs")
-    .doc(expectedId).get()).data() as DraftJob | undefined;
+  const raw = docIfAny<DraftJob>(await deps.db.collection("salesOutreachJobs")
+    .doc(expectedId).get());
   const job = raw ? assertStoredJob(raw, expectedId) : undefined;
   if (!job || job.actorUid !== principal.uid) {
     return fail("not-found", "Draft request not found.");
@@ -247,7 +248,7 @@ export async function getPartnerDraftJob(deps: PartnerDeps,
   return deps.db.runTransaction(async (tx) => {
     await access.inTransaction(tx);
     const expectedId = jobIdFor(actor.uid, request);
-    const raw = (await tx.get(deps.db.collection("salesOutreachJobs").doc(expectedId))).data() as DraftJob | undefined;
+    const raw = docIfAny<DraftJob>(await tx.get(deps.db.collection("salesOutreachJobs").doc(expectedId)));
     const job = raw ? assertStoredJob(raw, expectedId) : undefined;
     if (!job || job.actorUid !== actor.uid || job.sourceRequest.organizerId !== organizerId ||
         hash(job.participantScope ?? null) !== hash(access.participantScope)) {

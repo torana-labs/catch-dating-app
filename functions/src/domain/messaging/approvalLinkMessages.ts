@@ -6,6 +6,7 @@ import {issueLink, type LinkMessageReaders} from
   "../../platform/links/siteLinks";
 import {eventUrl, messages, type Intent, type Message} from
   "./approvalNotifications/model";
+import {docIfAny} from "../../platform/callables/validation";
 
 /**
  * Whether approval messages go out with a site link (`/go/<token>`). Off,
@@ -54,8 +55,8 @@ const TAKEN_BY_PROVIDER = new Set(["accepted", "delivered", "read"]);
  */
 export const approvalLinkMessage: LinkMessageReaders["approval"] =
   async (tx, db, link) => {
-    const message = (await tx.get(db.collection(messages)
-      .doc(link.messageKey))).data() as Message | undefined;
+    const message = docIfAny<Message>(await tx.get(db.collection(messages)
+      .doc(link.messageKey)));
     if (message?.intent.context.uid !== link.subject.id) {
       return {record: false, sendState: "unconfirmed", sentAt: null};
     }

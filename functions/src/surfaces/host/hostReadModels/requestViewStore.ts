@@ -7,6 +7,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {compareRequestRows, isOfferableWaitlistRow} from
   "../../../domain/events/organizerRequests";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
@@ -104,7 +105,7 @@ export function requestViewParticipationFacts(
 export async function hostEventRequestView(db: Db, tx: Tx, eventId: string,
   nowMillis: number): Promise<HostEventRequestViewDocument | null> {
   const eventSnap = await tx.get(db.collection("events").doc(eventId));
-  const event = eventSnap.data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(eventSnap);
   const organizerId = event?.organizerId;
   const endMillis = millisOf(event?.endTime);
   if (!event || !validId(organizerId) || event.status !== "active" ||
@@ -121,7 +122,8 @@ export async function hostEventRequestView(db: Db, tx: Tx, eventId: string,
   const entries: {row: EventBookingDocument;
     position: number | null}[] = [];
   for (const doc of waiting.docs.slice(0, maxScannedParticipations)) {
-    const row = doc.data() as EventBookingDocument;
+    const row = requireDoc<EventBookingDocument>(doc,
+      "EventBookingDocument");
     if (!validId(row.uid) || row.eventId !== eventId) continue;
     if (row.hostApprovalStatus === "pending") {
       entries.push({row, position: null});
@@ -245,7 +247,8 @@ export async function reconcileHostEventRequestViewsForPerson(db: Db,
     .limit(maxScannedParticipations).get();
   const eventIds = new Set<string>();
   for (const doc of waiting.docs) {
-    const row = doc.data() as EventBookingDocument;
+    const row = requireDoc<EventBookingDocument>(doc,
+      "EventBookingDocument");
     if (organizerId !== null && row.organizerId !== organizerId) continue;
     if (validId(row.eventId)) eventIds.add(row.eventId);
   }

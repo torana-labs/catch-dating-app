@@ -10,6 +10,7 @@ import {assertPublicRegistrationPolicy} from
   "../../bookings/publicRegistration/policy";
 import {publicRegistrationMode} from "../../events/publicRegistrationTerms";
 import {canonicalJson} from "../../formats/eventSetupPreferences/resolve";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * eventGuestEntries/{eventId}: how a phone-verified guest with no record of
@@ -47,11 +48,11 @@ export async function eventPublicFormId(
     .where("purpose", "==", "application")
     .where("status", "==", "published").limit(2));
   if (forms.size !== 1) return null;
-  const form = forms.docs[0].data() as OrganizerFormDocument;
+  const form = requireDoc<OrganizerFormDocument>(forms.docs[0],
+    "OrganizerFormDocument");
   if (!form.activeVersionId) return null;
-  const version = (await tx.get(db.collection("organizerFormVersions")
-    .doc(form.activeVersionId))).data() as
-      OrganizerFormVersionDocument | undefined;
+  const version = docIfAny<OrganizerFormVersionDocument>(await tx.get(db.collection("organizerFormVersions")
+    .doc(form.activeVersionId)));
   if (!version || !validateOrganizerFormVersionDocument(version) ||
       form.organizerId !== organizerId ||
       form.defaultTargetKind !== "event" ||
@@ -112,13 +113,12 @@ export async function eventGuestEntry(
   eventId: string,
   nowMillis: number,
 ): Promise<EventGuestEntry | null> {
-  const event = (await tx.get(db.collection("events").doc(eventId)))
-    .data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(await tx.get(db.collection("events").doc(eventId)));
   if (!event || !isEventPubliclyAccessible(event) ||
       typeof event.organizerId !== "string" ||
       typeof event.startTime?.toMillis !== "function") return null;
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
-  const organizer = organizerSnap.data() as OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(organizerSnap);
   if (!organizer) return null;
   const startAtMillis = event.startTime.toMillis();
   const publicFormId = await eventPublicFormId(db, tx, eventId,

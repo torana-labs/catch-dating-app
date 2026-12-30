@@ -2,7 +2,11 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {ContactPermissionReceipt} from "../../platform/contact/contactPermissions";
 import {contactPermissionReceiptRef} from "../../platform/contact/contactPermissions";
 import type {FollowOrganizerByPhoneCallablePayload} from
@@ -107,8 +111,7 @@ export async function followOrganizerByPhoneHandler(
     const replaySnap = receiptRef ? await tx.get(receiptRef) : null;
 
     // Follow edge: identical to followOrganizer, minus the profile gate.
-    const follow = followSnap.data() as
-      {status?: string; pushNotificationsEnabled?: boolean} | undefined;
+    const follow = docIfAny<{status?: string; pushNotificationsEnabled?: boolean}>(followSnap);
     if (follow?.status !== "active") {
       const followerCount = organizerSnap.get("followerCount");
       tx.update(organizerRef, {followerCount:
@@ -125,7 +128,8 @@ export async function followOrganizerByPhoneHandler(
         receiptId: null, idempotentReplay: false};
     }
     if (replaySnap?.exists) {
-      const stored = replaySnap.data() as Receipt;
+      const stored = requireDoc<Receipt>(replaySnap,
+        "Receipt");
       if (stored.uid !== uid || stored.senderId !== data.organizerId ||
           stored.purpose !== "followerUpdates" ||
           stored.endpointE164 !== phone || stored.decision !== "optedIn") {

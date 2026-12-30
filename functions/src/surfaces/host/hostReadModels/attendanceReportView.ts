@@ -5,6 +5,7 @@ import {buildEventAttendanceReport, Report} from
   "../../../domain/live/attendanceReport";
 import {attendanceEventSource} from
   "../../../domain/live/attendanceDispositionReader";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostEventAttendanceReportsCollection =
   "hostEventAttendanceReports";
@@ -53,8 +54,7 @@ export async function reconcileHostEventAttendanceReport(db: Firestore,
     next = null;
   }
   await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as
-      HostEventAttendanceReportView | undefined;
+    const current = docIfAny<HostEventAttendanceReportView>(await tx.get(ref));
     if (next === null) {
       if (current) tx.delete(ref);
       return;

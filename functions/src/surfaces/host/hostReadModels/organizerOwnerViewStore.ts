@@ -23,6 +23,7 @@ import {
   followerMessageQuotasCollection,
 } from "../../../domain/insights/organizerInsights/followerMessages";
 import {reconcileOrganizerView} from "./organizerAccountViews";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const hostOrganizerOwnerViewsCollection = "hostOrganizerOwnerViews";
 
@@ -68,7 +69,8 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snap = await tx.get(db.collection("organizers").doc(organizerId));
   if (!snap.exists) return null;
   // Read as the callable read it: the fields the page shows, unvalidated.
-  const organizer = snap.data() as OrganizerDocument;
+  const organizer = requireDoc<OrganizerDocument>(snap,
+    "OrganizerDocument");
   const dayRefs = Array.from({length: ownerViewInsightDays}, (_, index) =>
     db.collection(organizerInsightsCollection).doc(organizerInsightsId(
       organizerId, utcDayKey(now, ownerViewInsightDays - index))));
@@ -79,7 +81,7 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snaps = await Promise.all([...dayRefs, ...quotaRefs]
     .map((ref) => tx.get(ref)));
   const insightDays = snaps.slice(0, dayRefs.length).flatMap((day) => {
-    const row = day.data() as OrganizerInsightsDocument | undefined;
+    const row = docIfAny<OrganizerInsightsDocument>(day);
     if (!row || row.organizerId !== organizerId) return [];
     return [{date: row.date, visits: row.visits, linkClicks: row.linkClicks,
       bookingClicks: row.bookingClicks, newFollowers: row.newFollowers,

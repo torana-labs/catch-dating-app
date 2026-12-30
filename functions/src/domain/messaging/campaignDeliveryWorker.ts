@@ -57,6 +57,7 @@ import {organizerContactChannelStateId, stageMarketingSendAccepted} from
   "../audience/contactChannelState";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 import type {ReadProgramGuestPhone} from "./programAudience";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 type CampaignRouteId = ProviderBinding["routeId"];
 
@@ -193,12 +194,8 @@ async function readCampaignFacts(
     tx.get(db.collection("organizerCampaignRecipients")
       .doc(intent.context.recipientId)),
   ]);
-  const campaign = campaignSnap.data() as
-    | OrganizerCampaignDocument
-    | undefined;
-  const recipient = recipientSnap.data() as
-    | OrganizerCampaignRecipientDocument
-    | undefined;
+  const campaign = docIfAny<OrganizerCampaignDocument>(campaignSnap);
+  const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
   const stop = (reason: string) => ({
     gate: {kind: "stop", reason} as DeliveryDispatchGate,
     suppression: null as ExclusionReason | null,
@@ -228,9 +225,7 @@ async function readCampaignFacts(
     db.collection("organizerContacts").doc(recipient.contactId) :
     null;
   const contactSnap = contactRef ? await tx.get(contactRef) : null;
-  const contact = contactSnap?.data() as
-    | OrganizerContactDocument
-    | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
   const sender = {kind: "organizer" as const,
     organizerId: intent.context.organizerId};
   const permissionRef = contact?.linkedUid ?
@@ -279,26 +274,17 @@ async function readCampaignFacts(
     endpointHistoryQuery ? tx.get(endpointHistoryQuery) : null,
   ]);
   const permission = readContactPermission(related[0]?.data(), sender);
-  const channelState = related[1]?.data() as
-    | OrganizerContactChannelStateDocument
-    | undefined;
-  const connection = related[2].data() as
-    | OrganizerSenderConnectionDocument
-    | undefined;
-  const template = related[3].data() as
-    | OrganizerMessageTemplateDocument
-    | undefined;
-  const event = related[4]?.data() as EventDocument | undefined;
+  const channelState = docIfAny<OrganizerContactChannelStateDocument>(related[1]);
+  const connection = docIfAny<OrganizerSenderConnectionDocument>(related[2]);
+  const template = docIfAny<OrganizerMessageTemplateDocument>(related[3]);
+  const event = docIfAny<EventDocument>(related[4]);
   const inviteToken = inviteAddressToken(related[5]?.data());
-  const endpointGuest = related[6]?.data() as
-    | ProgramGuestDocument
-    | undefined;
-  const household = related[7]?.data() as
-    | ProgramHouseholdDocument
-    | undefined;
+  const endpointGuest = docIfAny<ProgramGuestDocument>(related[6]);
+  const household = docIfAny<ProgramHouseholdDocument>(related[7]);
   const endpointHistory = related[8] ?
     (related[8] as FirebaseFirestore.QuerySnapshot).docs.map((doc) =>
-      doc.data() as OrganizerCampaignRecipientDocument
+      requireDoc<OrganizerCampaignRecipientDocument>(doc,
+        "OrganizerCampaignRecipientDocument")
     ) :
     [];
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
@@ -357,12 +343,8 @@ async function readFollowerRecipientFacts(
     tx.get(db.collection("organizerMessageTemplates")
       .doc(intent.whatsapp.templateId)),
   ]);
-  const connection = connectionSnap.data() as
-    | OrganizerSenderConnectionDocument
-    | undefined;
-  const template = templateSnap.data() as
-    | OrganizerMessageTemplateDocument
-    | undefined;
+  const connection = docIfAny<OrganizerSenderConnectionDocument>(connectionSnap);
+  const template = docIfAny<OrganizerMessageTemplateDocument>(templateSnap);
   const suppression = await followerRecipientSuppression({tx, db,
     organizerId: intent.context.organizerId, recipient}) ??
     senderGateReason({organizerId: intent.context.organizerId, campaign,
@@ -517,21 +499,15 @@ async function dispatchCampaignWhatsapp(
         const recipientRef = db.collection("organizerCampaignRecipients")
           .doc(intent.context.recipientId);
         const recipientSnap = await tx.get(recipientRef);
-        const recipient = recipientSnap.data() as
-          | OrganizerCampaignRecipientDocument
-          | undefined;
+        const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
         const [connSnap, tplSnap] = await Promise.all([
           tx.get(db.collection("organizerSenderConnections")
             .doc(intent.whatsapp.connectionId)),
           tx.get(db.collection("organizerMessageTemplates")
             .doc(intent.whatsapp.templateId)),
         ]);
-        const conn = connSnap.data() as
-          | OrganizerSenderConnectionDocument
-          | undefined;
-        const tpl = tplSnap.data() as
-          | OrganizerMessageTemplateDocument
-          | undefined;
+        const conn = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
+        const tpl = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
         // A row already `sending` re-enters only after its lease lapsed —
         // that is the recovery path for a proven-unsent prior attempt.
         const reclaimable = recipient?.status === "sending" &&
@@ -566,12 +542,11 @@ async function dispatchCampaignWhatsapp(
           const program = recipient.programRecipient;
           const guestSnap = await tx.get(db.collection("programGuests")
             .doc(program.endpointGuestId));
-          const guest = guestSnap.data() as ProgramGuestDocument | undefined;
+          const guest = docIfAny<ProgramGuestDocument>(guestSnap);
           const householdSnap = program.householdId ?
             await tx.get(db.collection("programHouseholds")
               .doc(program.householdId)) : null;
-          const household = householdSnap?.data() as
-            ProgramHouseholdDocument | undefined;
+          const household = docIfAny<ProgramHouseholdDocument>(householdSnap);
           if (!guest || guest.programId !== program.programId ||
               guest.organizerId !== intent.context.organizerId) {
             return {kind: "withheld"};
@@ -702,9 +677,7 @@ async function markRecipientAccepted(
       .doc(recipientId);
     const campaignRef = db.collection("organizerCampaigns").doc(campaignId);
     const recipientSnap = await tx.get(recipientRef);
-    const recipient = recipientSnap.data() as
-      | OrganizerCampaignRecipientDocument
-      | undefined;
+    const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
     if (!recipient ||
         recipient.status !== "sending" ||
         recipient.leaseOwner !== attemptId) {
@@ -718,9 +691,7 @@ async function markRecipientAccepted(
           recipient.organizerId, recipient.contactId)) :
       null;
     const stateSnap = stateRef ? await tx.get(stateRef) : null;
-    const existingState = stateSnap?.data() as
-      | OrganizerContactChannelStateDocument
-      | undefined;
+    const existingState = docIfAny<OrganizerContactChannelStateDocument>(stateSnap);
     tx.update(recipientRef, {
       status: "accepted",
       providerMessageId,
@@ -757,9 +728,7 @@ export async function markRecipientFailed(
       .doc(recipientId);
     const campaignRef = db.collection("organizerCampaigns").doc(campaignId);
     const recipientSnap = await tx.get(recipientRef);
-    const recipient = recipientSnap.data() as
-      | OrganizerCampaignRecipientDocument
-      | undefined;
+    const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
     // With an attemptId this is a post-submit write and must match the
     // executor that holds the lease. Without one it is terminal
     // adjudication of a row that may never have been claimed.
@@ -804,12 +773,8 @@ export async function markRecipientSuppressed(
     const [recipientSnap, campaignSnap] = await Promise.all([
       tx.get(recipientRef), tx.get(campaignRef),
     ]);
-    const recipient = recipientSnap.data() as
-      | OrganizerCampaignRecipientDocument
-      | undefined;
-    const campaign = campaignSnap.data() as
-      | OrganizerCampaignDocument
-      | undefined;
+    const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
+    const campaign = docIfAny<OrganizerCampaignDocument>(campaignSnap);
     if (!recipient || !campaign || recipient.status !== "pending" ||
         (campaign.status !== "resolving" && campaign.status !== "sending")) {
       return;
@@ -851,9 +816,7 @@ export async function recoverRecipientMirror(
       .doc(recipientId);
     const campaignRef = db.collection("organizerCampaigns").doc(campaignId);
     const recipientSnap = await tx.get(recipientRef);
-    const recipient = recipientSnap.data() as
-      | OrganizerCampaignRecipientDocument
-      | undefined;
+    const recipient = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
     if (!recipient || recipient.status !== "sending" ||
         recipient.leaseOwner !== latest.attemptId) {
       return;
@@ -936,15 +899,11 @@ export class CampaignDeliveryWorker {
         this.db.collection("events").doc(campaign.eventId).get() :
         Promise.resolve(null),
     ]);
-    const template = tplSnap.data() as
-      | OrganizerMessageTemplateDocument
-      | undefined;
-    const event = eventSnap?.data() as EventDocument | undefined;
+    const template = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
+    const event = docIfAny<EventDocument>(eventSnap);
     const recipientSnap = await this.db
       .collection("organizerCampaignRecipients").doc(recipientId).get();
-    const recipientDoc = recipientSnap.data() as
-      | OrganizerCampaignRecipientDocument
-      | undefined;
+    const recipientDoc = docIfAny<OrganizerCampaignRecipientDocument>(recipientSnap);
     const inviteToken = recipientDoc?.inviteLinkId ?
       inviteAddressToken((await this.db.collection("eventInviteLinkSecrets")
         .doc(recipientDoc.inviteLinkId).get()).data()) :
@@ -1118,12 +1077,8 @@ export class CampaignDeliveryWorker {
       this.db.collection("organizerMessageTemplates")
         .doc(intent.whatsapp.templateId).get(),
     ]);
-    const connection = connSnap.data() as
-      | OrganizerSenderConnectionDocument
-      | undefined;
-    const template = tplSnap.data() as
-      | OrganizerMessageTemplateDocument
-      | undefined;
+    const connection = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
+    const template = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
     if (!connection || connection.status !== "active" ||
         !connection.phoneNumberId || !connection.secretVersionResource ||
         connection.organizerId !== intent.context.organizerId ||

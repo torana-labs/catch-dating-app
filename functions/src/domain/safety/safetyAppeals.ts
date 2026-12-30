@@ -2,7 +2,11 @@ import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import {setAdminAuditLogInTransaction} from "../../platform/access/adminAudit";
 import {requireAuth} from "../../platform/access/auth";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {AccountSafetyActionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {SubmitSafetyAppealCallablePayload} from
@@ -61,7 +65,7 @@ export async function submitSafetyAppealHandler(
   const ref = db.collection(ACCOUNT_SAFETY_ACTIONS).doc(payload.actionId);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const action = snap.data() as ActionDoc | undefined;
+    const action = docIfAny<ActionDoc>(snap);
     if (!action || action.uid !== uid) {
       throw new HttpsError("not-found", "Nothing to appeal.");
     }
@@ -136,7 +140,7 @@ async function adminDecideSafetyAppealWork(
   }
   const ref = db.collection(ACCOUNT_SAFETY_ACTIONS).doc(payload.actionId);
   const snap = await ref.get();
-  const action = snap.data() as ActionDoc | undefined;
+  const action = docIfAny<ActionDoc>(snap);
   if (!action) throw new HttpsError("not-found", "Account action not found.");
   if (action.appeal?.status !== "open") {
     throw new HttpsError("failed-precondition", "No appeal is waiting.");
@@ -182,7 +186,8 @@ async function adminDecideSafetyAppealWork(
   }
   const now = deps.now();
   await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as ActionDoc;
+    const current = requireDoc<ActionDoc>(await tx.get(ref),
+      "ActionDoc");
     if (current.appeal?.status !== "open") {
       throw new HttpsError("aborted", "The appeal was decided already.");
     }

@@ -61,7 +61,11 @@ import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible} from
   "../../../platform/access/relationshipEligibility";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../../events/configuredEvent";
 import {isEventPubliclyAccessible} from
@@ -959,7 +963,8 @@ export async function invalidateCrossPathsInvitations(params: {
   const batch = db.batch();
   let count = 0;
   for (const doc of snap.docs) {
-    const invitation = doc.data() as CrossPathsInvitationDocument;
+    const invitation = requireDoc<CrossPathsInvitationDocument>(doc,
+      "CrossPathsInvitationDocument");
     if (eventId && invitation.eventId !== eventId) continue;
     if (peerUid && !invitation.participantIds.includes(peerUid)) continue;
     if (
@@ -1057,10 +1062,8 @@ export const expireCrossPathsInvitations = onSchedule(
 export const onCrossPathsParticipationWritten = onDocumentWritten(
   "eventBookings/{participationId}",
   async (event) => {
-    const after = event.data?.after.data() as
-      EventBookingDocument | undefined;
-    const before = event.data?.before.data() as
-      EventBookingDocument | undefined;
+    const after = docIfAny<EventBookingDocument>(event.data?.after);
+    const before = docIfAny<EventBookingDocument>(event.data?.before);
     const row = after ?? before;
     if (!row || after?.status === "signedUp") return;
     await invalidateCrossPathsInvitations({
@@ -1075,8 +1078,7 @@ export const onCrossPathsParticipationWritten = onDocumentWritten(
 export const onCrossPathsConsentWritten = onDocumentWritten(
   "eventCrossPathsConsents/{consentId}",
   async (event) => {
-    const after = event.data?.after.data() as
-      EventCrossPathsConsentDocument | undefined;
+    const after = docIfAny<EventCrossPathsConsentDocument>(event.data?.after);
     if (!after || after.enabled === true) return;
     await invalidateCrossPathsInvitations({
       db: admin.firestore(),
@@ -1091,8 +1093,8 @@ export const onCrossPathsConsentWritten = onDocumentWritten(
 export const onCrossPathsEventWritten = onDocumentWritten(
   "events/{eventId}",
   async (event) => {
-    const before = event.data?.before.data() as EventDocument | undefined;
-    const after = event.data?.after.data() as EventDocument | undefined;
+    const before = docIfAny<EventDocument>(event.data?.before);
+    const after = docIfAny<EventDocument>(event.data?.after);
     const invalidationMode = crossPathsEventWriteInvalidationMode(
       before,
       after

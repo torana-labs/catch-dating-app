@@ -16,7 +16,10 @@ import type {
 import {
   validateEventBookingCallablePayload,
 } from "../../platform/generated/validators/eventBookingInput";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {requirePublicConfiguredEvent} from "../events/configuredEvent";
 import {
@@ -120,8 +123,10 @@ export async function signUpForFreeEventHandler(
   }
 
   const event = await fetchEventWithCohortCounts(db, eventId,
-    requirePublicConfiguredEvent(eventSnap.data() as EventDocument));
-  const user = userSnap.data() as UserProfileDocument;
+    requirePublicConfiguredEvent(requireDoc<EventDocument>(eventSnap,
+      "EventDocument")));
+  const user = requireDoc<UserProfileDocument>(userSnap,
+    "UserProfileDocument");
   const policy = eventPolicyFromEvent(event);
   const cohortId = cohortIdForUser(user);
   const roster = await rosterWithReservedWaitlistOffers(

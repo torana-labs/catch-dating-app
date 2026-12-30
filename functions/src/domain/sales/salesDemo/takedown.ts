@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import type {Blueprint, Invitation} from "./model";
+import {requireDoc} from "../../../platform/callables/validation";
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -40,7 +41,8 @@ export async function prepareSalesTakedown(
     tx.get(db.collection(BLUEPRINTS)
       .where("organizerId", "==", input.organizerId).limit(MAX_BLUEPRINTS)),
   ]);
-  const blueprints = blueprintSnap.docs.map((doc) => doc.data() as Blueprint);
+  const blueprints = blueprintSnap.docs.map((doc) => requireDoc<Blueprint>(doc,
+    "Blueprint"));
   const invitationSnaps = await Promise.all(blueprints.map((blueprint) =>
     tx.get(db.collection(INVITATIONS)
       .where("blueprintId", "==", blueprint.blueprintId)
@@ -48,7 +50,8 @@ export async function prepareSalesTakedown(
   const live = blueprints.filter((blueprint) =>
     blueprint.state !== "withdrawn");
   const invitations = invitationSnaps.flatMap((snap) =>
-    snap.docs.map((doc) => doc.data() as Invitation));
+    snap.docs.map((doc) => requireDoc<Invitation>(doc,
+      "Invitation")));
   const account = accountSnap.data();
   const suppress = Boolean(account &&
     account.suppressionStatus !== "suppressed");

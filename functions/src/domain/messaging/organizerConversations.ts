@@ -27,7 +27,11 @@ import {normalizeOrganizerHostPayload} from
   "../organizers/organizerPayloadNormalization";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {BRAND} from "../../platform/generated/brand";
 import {stageOrganizerInquiry} from
   "../connections/organizerInquiry";
@@ -94,7 +98,7 @@ export async function startOrganizerContactConversationHandler(
   });
   const contactSnap = await db.collection("organizerContacts")
     .doc(data.contactId).get();
-  const contact = contactSnap.data() as OrganizerContactDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
   if (!contact || contact.organizerId !== data.organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.mergedIntoContactId !== null ||

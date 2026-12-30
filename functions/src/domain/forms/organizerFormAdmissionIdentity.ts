@@ -4,6 +4,7 @@ import {organizerContactOriginId} from "../../platform/contact/organizerContactO
 import type {EventAttendeeDocument, OrganizerContactDocument,
   OrganizerContactOriginDocument, OrganizerFormConversionReceiptDocument} from
   "../../platform/generated/firestoreAdminTypes";
+import {docIfAny} from "../../platform/callables/validation";
 
 type Kind = OrganizerFormConversionReceiptDocument["kind"];
 
@@ -26,10 +27,9 @@ export async function formAdmissionContactId(params: {
   const responseId = attendee.externalReference;
   if (attendee.source !== "hostManual" || !responseId ||
       attendee.sourceRowId !== responseId.slice(0, 120)) return null;
-  const receipt = (await db.collection("organizerFormConversionReceipts")
+  const receipt = docIfAny<OrganizerFormConversionReceiptDocument>(await db.collection("organizerFormConversionReceipts")
     .doc(formConversionReceiptId(responseId, "eventAttendeeProposal",
-      attendee.eventId)).get()).data() as
-    OrganizerFormConversionReceiptDocument | undefined;
+      attendee.eventId)).get());
   if (!receipt || receipt.organizerId !== attendee.organizerId ||
       receipt.responseId !== responseId ||
       receipt.kind !== "eventAttendeeProposal" || receipt.status === "failed") {
@@ -47,19 +47,17 @@ export async function formAdmissionContactId(params: {
   // A completed immutable receipt may point at the legacy phone/email key.
   // Pending writes must use the current attendee-level reference identity.
   if (!expectedAttendeeId || expectedAttendeeId !== attendeeId) return null;
-  const origin = (await db.collection("organizerContactOrigins")
+  const origin = docIfAny<OrganizerContactOriginDocument>(await db.collection("organizerContactOrigins")
     .doc(organizerContactOriginId({organizerId: attendee.organizerId,
       sourceKind: "hostForm", sourceEntityKind: "hostFormResponse",
-      sourceEntityId: responseId})).get()).data() as
-    OrganizerContactOriginDocument | undefined;
+      sourceEntityId: responseId})).get());
   if (!origin || origin.organizerId !== attendee.organizerId ||
       origin.sourceEntityId !== responseId ||
       origin.formId !== receipt.formId) {
     return null;
   }
-  const contact = (await db.collection("organizerContacts")
-    .doc(origin.currentContactId).get()).data() as
-    OrganizerContactDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(await db.collection("organizerContacts")
+    .doc(origin.currentContactId).get());
   if (!contact || contact.organizerId !== attendee.organizerId ||
       contact.deletedAt || contact.hiddenAt || contact.mergedIntoContactId) {
     return null;

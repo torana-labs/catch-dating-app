@@ -3,6 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import type {SafetySettingsDocument} from
   "../../platform/generated/firestoreAdminTypes";
+import {requireDoc} from "../../platform/callables/validation";
 
 /**
  * Safety policy decided by the owner on 1 Nov 2026. Deadlines follow our
@@ -102,7 +103,8 @@ export async function readSafetySettings(
   const ref = db.doc(SAFETY_SETTINGS_PATH);
   const snap = tx ? await tx.get(ref) : await ref.get();
   if (!snap.exists) return DEFAULT_SAFETY_SETTINGS;
-  const data = snap.data() as SafetySettingsDocument;
+  const data = requireDoc<SafetySettingsDocument>(snap,
+    "SafetySettingsDocument");
   return {
     reasons: data.reasons,
     restrictOnSevereReport: data.restrictOnSevereReport,

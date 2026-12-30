@@ -19,6 +19,7 @@ import {
 } from "../../../domain/formats/eventSetupDefaults/collectionMethods";
 import {SourceInvalidError, stage} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export const eventSetupDefaultViewsCollection = "hostEventSetupDefaultViews";
 
@@ -92,7 +93,8 @@ export async function reconcileEventSetupDefaultView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      viewSnap.data() as HostEventSetupDefaultViewDocument : null;
+      requireDoc<HostEventSetupDefaultViewDocument>(viewSnap,
+        "HostEventSetupDefaultViewDocument") : null;
     const raw = defaultsSnap.data();
     let view: ManagerDefaults | null;
     let collectionMethods: OrganizerCollectionMethods | null;
@@ -103,7 +105,8 @@ export async function reconcileEventSetupDefaultView(
       const source = raw === undefined ? "organizers" :
         "organizerEventSetupDefaults";
       const projected = stage(source, () => projectManagerEventSetupDefaults(
-        organizerId, organizerSnap.data() as OrganizerDocument, raw,
+        organizerId, requireDoc<OrganizerDocument>(organizerSnap,
+          "OrganizerDocument"), raw,
         {...deps.defaults(db), db,
           serverTimestamp: admin.firestore.FieldValue.serverTimestamp}));
       // Published Host apps refuse preference keys they do not know, so

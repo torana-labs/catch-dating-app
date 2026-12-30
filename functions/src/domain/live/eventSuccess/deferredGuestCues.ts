@@ -4,6 +4,7 @@ import {eventCompanionReadyNotificationCopy} from
   "../../../platform/push/notifications";
 import {sendMessage, type SendToDevice} from
   "../../../platform/messaging/sendMessage";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /**
  * A guest cue the event's phone rule held back, sent at the next moment the
@@ -101,7 +102,8 @@ export async function releaseDeferredGuestCues(
     .get();
   let sent = 0;
   for (const doc of snap.docs) {
-    const cue = doc.data() as Partial<EventSuccessDeferredCueDocument>;
+    const cue = requireDoc<Partial<EventSuccessDeferredCueDocument>>(doc,
+      "doc");
     // Clear first so a retry never sends the same cue twice.
     const clear = db.batch();
     clear.delete(doc.ref);

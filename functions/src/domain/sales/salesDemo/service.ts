@@ -32,6 +32,7 @@ import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   record, requestId, revision} from "./model";
 import {BRAND} from "../../../platform/generated/brand";
 import {organizerPageOff} from "../../organizers/pageStatus";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -228,7 +229,7 @@ async function currentCapability(deps: DemoDeps,
   tx?: FirebaseFirestore.Transaction): Promise<CapabilityGate> {
   const ref = deps.db.collection(CAPABILITIES).doc(DEMO_CAPABILITY);
   const snap = tx ? await tx.get(ref) : await ref.get();
-  const gate = snap.data() as CapabilityGate | undefined;
+  const gate = docIfAny<CapabilityGate>(snap);
   if (!gate || gate.capability !== DEMO_CAPABILITY ||
       gate.enabled !== true || typeof gate.revision !== "string" ||
       gate.revision.length < 3 ||
@@ -324,7 +325,7 @@ export async function saveBlueprint(deps: DemoDeps, identity: Identity,
       const [old, gate] = await Promise.all([
         tx.get(ref), currentCapability(deps, tx),
       ]);
-      const current = old.data() as Blueprint | undefined;
+      const current = docIfAny<Blueprint>(old);
       if (Number(current?.revision ?? 0) !== expected) {
         return fail("failed-precondition", "Blueprint revision changed.");
       }
@@ -371,7 +372,7 @@ export async function reviewBlueprint(deps: DemoDeps, identity: Identity,
       const [snap, gate] = await Promise.all([
         tx.get(ref), currentCapability(deps, tx),
       ]);
-      const source = snap.data() as Blueprint | undefined;
+      const source = docIfAny<Blueprint>(snap);
       if (!source || source.state !== "draft" ||
           source.revision !== expected ||
           source.capability !== DEMO_CAPABILITY ||
@@ -404,7 +405,7 @@ export async function withdrawBlueprint(deps: DemoDeps, identity: Identity,
   return adminMutation(deps, identity, "salesDemo.blueprint.withdraw",
     blueprintId, stableRequestId, {expected}, async (tx) => {
       const snap = await tx.get(ref);
-      const source = snap.data() as Blueprint | undefined;
+      const source = docIfAny<Blueprint>(snap);
       if (!source || source.state === "withdrawn" ||
           source.revision !== expected) {
         return fail("failed-precondition", "Blueprint revision changed.");
@@ -464,7 +465,7 @@ export async function issueInvitation(deps: DemoDeps, identity: Identity,
         tx.get(deps.db.collection(BLUEPRINTS).doc(blueprintId)),
         currentCapability(deps, tx),
       ]);
-      const blueprint = blueprintSnap.data() as Blueprint | undefined;
+      const blueprint = docIfAny<Blueprint>(blueprintSnap);
       if (old.exists || !blueprint || blueprint.state !== "reviewed" ||
           blueprint.revision !== blueprintRevision ||
           blueprint.capability !== DEMO_CAPABILITY ||
@@ -515,7 +516,7 @@ export async function revokeInvitation(deps: DemoDeps, identity: Identity,
   return adminMutation(deps, identity, "salesDemo.invitation.revoke",
     invitationId, stableRequestId, {expected}, async (tx) => {
       const snap = await tx.get(ref);
-      const current = snap.data() as Invitation | undefined;
+      const current = docIfAny<Invitation>(snap);
       if (!current || current.revoked || current.revision !== expected) {
         return fail("failed-precondition", "Invitation revision changed.");
       }
@@ -614,11 +615,11 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
       ready: null};
   }
   return deps.db.runTransaction(async (tx) => {
-    const invitation = (await tx.get(deps.db.collection(INVITATIONS)
-      .doc(invitationId))).data() as Invitation | undefined;
+    const invitation = docIfAny<Invitation>(await tx.get(deps.db.collection(INVITATIONS)
+      .doc(invitationId)));
     if (!invitation) return fail("permission-denied", "Preview unavailable.");
-    const blueprint = (await tx.get(deps.db.collection(BLUEPRINTS)
-      .doc(invitation.blueprintId))).data() as Blueprint | undefined;
+    const blueprint = docIfAny<Blueprint>(await tx.get(deps.db.collection(BLUEPRINTS)
+      .doc(invitation.blueprintId)));
     await grant(deps, identity, invitation, blueprint,
       String(body.grantToken), tx);
     // Only after the invited contact is verified: their own profile and form.
@@ -694,7 +695,7 @@ export async function startSession(deps: DemoDeps, identity: Identity,
     `\u0000${stableRequestId}`).slice(0, 40);
   return deps.db.runTransaction(async (tx) => {
     const inviteSnap = await tx.get(inviteRef);
-    const invitation = inviteSnap.data() as Invitation | undefined;
+    const invitation = docIfAny<Invitation>(inviteSnap);
     if (!invitation) {
       return fail("permission-denied", "Invitation unavailable.");
     }
@@ -703,7 +704,7 @@ export async function startSession(deps: DemoDeps, identity: Identity,
       tx.get(receiptRef),
     ]);
     await grant(deps, identity, invitation,
-      blueprintSnap.data() as Blueprint | undefined, token, tx);
+      docIfAny<Blueprint>(blueprintSnap), token, tx);
     const replay = replayedResult(deps, receiptSnap.data(), identity,
       "salesDemo.session.start", invitationId, digest);
     if (replay) {
@@ -712,7 +713,7 @@ export async function startSession(deps: DemoDeps, identity: Identity,
         return fail("failed-precondition", "Invalid start receipt.");
       }
       const saved = await tx.get(deps.db.collection(SESSIONS).doc(savedId));
-      const session = saved.data() as Session | undefined;
+      const session = docIfAny<Session>(saved);
       if (!session || session.actorUid !== identity.uid ||
           Date.parse(session.expiresAt) <= deps.now().getTime()) {
         return fail("failed-precondition", "Start a new trial session.");
@@ -739,7 +740,7 @@ export async function startSession(deps: DemoDeps, identity: Identity,
     if (invitation.currentSessionId) {
       const snap = await tx.get(deps.db.collection(SESSIONS)
         .doc(invitation.currentSessionId));
-      active = snap.data() as Session | undefined;
+      active = docIfAny<Session>(snap);
     }
     const now = deps.now();
     if (!active || active.status !== "active" ||
@@ -750,7 +751,8 @@ export async function startSession(deps: DemoDeps, identity: Identity,
       active = initialSession(candidateSessionId, invitation,
         identity.uid, now);
       const recordStarted = await prepareDemoSalesActivity(tx, deps.db,
-        blueprintSnap.data() as Blueprint, active, "started",
+        requireDoc<Blueprint>(blueprintSnap,
+          "Blueprint"), active, "started",
         now.toISOString());
       tx.create(deps.db.collection(SESSIONS).doc(candidateSessionId), active);
       recordStarted();
@@ -775,19 +777,19 @@ export async function getSession(deps: DemoDeps, identity: Identity,
   const sessionId = id(body.sessionId);
   const token = grantToken(body.grantToken);
   const snap = await deps.db.collection(SESSIONS).doc(sessionId).get();
-  const session = snap.data() as Session | undefined;
+  const session = docIfAny<Session>(snap);
   if (!session || session.actorUid !== identity.uid ||
       Date.parse(session.expiresAt) <= deps.now().getTime()) {
     return fail("permission-denied", "Session unavailable.");
   }
   const inviteSnap = await deps.db.collection(INVITATIONS)
     .doc(session.invitationId).get();
-  const invitation = inviteSnap.data() as Invitation | undefined;
+  const invitation = docIfAny<Invitation>(inviteSnap);
   if (!invitation) return fail("permission-denied", "Invitation unavailable.");
   const blueprintSnap = await deps.db.collection(BLUEPRINTS)
     .doc(invitation.blueprintId).get();
   await grant(deps, identity, invitation,
-    blueprintSnap.data() as Blueprint | undefined, token);
+    docIfAny<Blueprint>(blueprintSnap), token);
   return sessionProjection(session);
 }
 
@@ -874,7 +876,7 @@ export async function advanceSession(deps: DemoDeps, identity: Identity,
   const receiptRef = receiptRefFor(deps, identity.uid, stableRequestId);
   return deps.db.runTransaction(async (tx) => {
     const sessionSnap = await tx.get(sessionRef);
-    const session = sessionSnap.data() as Session | undefined;
+    const session = docIfAny<Session>(sessionSnap);
     if (!session || session.actorUid !== identity.uid ||
         Date.parse(session.expiresAt) <= deps.now().getTime()) {
       return fail("permission-denied", "Session unavailable.");
@@ -884,14 +886,14 @@ export async function advanceSession(deps: DemoDeps, identity: Identity,
     const [inviteSnap, receiptSnap] = await Promise.all([
       tx.get(inviteRef), tx.get(receiptRef),
     ]);
-    const invitation = inviteSnap.data() as Invitation | undefined;
+    const invitation = docIfAny<Invitation>(inviteSnap);
     if (!invitation) {
       return fail("permission-denied", "Invitation unavailable.");
     }
     const blueprintSnap = await tx.get(deps.db.collection(BLUEPRINTS)
       .doc(invitation.blueprintId));
     await grant(deps, identity, invitation,
-      blueprintSnap.data() as Blueprint | undefined, token, tx);
+      docIfAny<Blueprint>(blueprintSnap), token, tx);
     if (session.blueprintId !== invitation.blueprintId ||
         session.blueprintRevision !== invitation.blueprintRevision) {
       return fail("permission-denied", "Trial blueprint changed.");
@@ -907,7 +909,8 @@ export async function advanceSession(deps: DemoDeps, identity: Identity,
     const recordCompleted = session.status === "active" &&
       next.status === "completed" ?
       await prepareDemoSalesActivity(tx, deps.db,
-        blueprintSnap.data() as Blueprint, next, "completed",
+        requireDoc<Blueprint>(blueprintSnap,
+          "Blueprint"), next, "completed",
         deps.now().toISOString()) : () => {};
     tx.update(sessionRef, next);
     recordCompleted();
@@ -930,7 +933,8 @@ export async function adminGetBlueprint(deps: DemoDeps, identity: Identity,
     return fail("not-found", "Blueprint not found.");
   }
   await assertSalesMaterialPrivacyOpen(deps.db, snap.data());
-  return snap.data() as Blueprint;
+  return requireDoc<Blueprint>(snap,
+    "Blueprint");
 }
 export async function adminGetInvitation(deps: DemoDeps, identity: Identity,
   raw: unknown): Promise<Omit<Invitation, "tokenDigest" | "contactBinding">> {
@@ -941,7 +945,8 @@ export async function adminGetInvitation(deps: DemoDeps, identity: Identity,
     .doc(id(body.invitationId)).get();
   await owner(deps, identity);
   if (!snap.exists) return fail("not-found", "Invitation not found.");
-  const {tokenDigest, contactBinding, ...safe} = snap.data() as Invitation;
+  const {tokenDigest, contactBinding, ...safe} = requireDoc<Invitation>(snap,
+    "Invitation");
   void tokenDigest;
   void contactBinding;
   await invitationPrivacy(deps, safe.blueprintId);
@@ -992,8 +997,9 @@ export async function adminListBlueprints(deps: DemoDeps, identity: Identity,
   await owner(deps, identity);
   const rows = snaps.docs.slice(0, limit);
   await assertSalesPrivacyOpenRead(deps.db, target);
-  return {rows: rows.map((snap) => snap.data() as Blueprint),
-    nextCursor: snaps.docs.length > limit ? rows[rows.length - 1].id : null};
+  return {rows: rows.map((snap) => requireDoc<Blueprint>(snap,
+    "Blueprint")),
+  nextCursor: snaps.docs.length > limit ? rows[rows.length - 1].id : null};
 }
 
 export async function adminListInvitations(deps: DemoDeps,
@@ -1013,7 +1019,8 @@ export async function adminListInvitations(deps: DemoDeps,
   const snaps = await query.limit(limit + 1).get();
   await owner(deps, identity);
   const rows = snaps.docs.slice(0, limit).map((snap) => {
-    const {tokenDigest, contactBinding, ...safe} = snap.data() as Invitation;
+    const {tokenDigest, contactBinding, ...safe} = requireDoc<Invitation>(snap,
+      "Invitation");
     void tokenDigest;
     void contactBinding;
     return safe;
@@ -1033,8 +1040,8 @@ export async function salesDemoSetup(deps: DemoDeps, identity: Identity,
   const sessionId = id(body.sessionId);
   const token = grantToken(body.grantToken);
   return deps.db.runTransaction(async (tx) => {
-    const session = (await tx.get(deps.db.collection(SESSIONS)
-      .doc(sessionId))).data() as Session | undefined;
+    const session = docIfAny<Session>(await tx.get(deps.db.collection(SESSIONS)
+      .doc(sessionId)));
     if (!session || session.actorUid !== identity.uid ||
         session.status !== "completed" ||
         Date.parse(session.expiresAt) <= deps.now().getTime()) {
@@ -1044,9 +1051,9 @@ export async function salesDemoSetup(deps: DemoDeps, identity: Identity,
       tx.get(deps.db.collection(INVITATIONS).doc(session.invitationId)),
       tx.get(deps.db.collection(BLUEPRINTS).doc(session.blueprintId)),
     ]);
-    const blueprint = blueprintSnap.data() as Blueprint | undefined;
+    const blueprint = docIfAny<Blueprint>(blueprintSnap);
     const invitation = await grant(deps, identity,
-      inviteSnap.data() as Invitation | undefined, blueprint, token, tx);
+      docIfAny<Invitation>(inviteSnap), blueprint, token, tx);
     if (!blueprint || session.blueprintId !== invitation.blueprintId ||
         session.blueprintRevision !== invitation.blueprintRevision) {
       return fail("permission-denied", "The reviewed setup changed.");
@@ -1186,7 +1193,7 @@ export async function createDemoContinuation(deps: DemoDeps, identity: Identity,
   return deps.db.runTransaction(async (tx) => {
     const continuationId = continuationIdFor(identity.uid, sessionId);
     const ref = deps.db.collection(CONTINUATIONS).doc(continuationId);
-    const existing = (await tx.get(ref)).data() as DemoContinuation | undefined;
+    const existing = docIfAny<DemoContinuation>(await tx.get(ref));
     if (existing) {
       const recovered = await resumeContinuationInTransaction(deps, identity,
         tx, continuationId, false, undefined);
@@ -1196,9 +1203,9 @@ export async function createDemoContinuation(deps: DemoDeps, identity: Identity,
         publicationAuthority: false,
       };
     }
-    const session = (await tx.get(
+    const session = docIfAny<Session>(await tx.get(
       deps.db.collection(SESSIONS).doc(sessionId)
-    )).data() as Session | undefined;
+    ));
     if (!session || session.actorUid !== identity.uid ||
         session.status !== "completed" ||
         !Number.isFinite(Date.parse(session.expiresAt)) ||
@@ -1210,9 +1217,9 @@ export async function createDemoContinuation(deps: DemoDeps, identity: Identity,
       tx.get(deps.db.collection(INVITATIONS).doc(session.invitationId)),
       tx.get(deps.db.collection(BLUEPRINTS).doc(session.blueprintId)),
     ]);
-    const blueprint = blueprintSnap.data() as Blueprint | undefined;
+    const blueprint = docIfAny<Blueprint>(blueprintSnap);
     const invitation = await grant(deps, identity,
-      inviteSnap.data() as Invitation | undefined, blueprint, token, tx);
+      docIfAny<Invitation>(inviteSnap), blueprint, token, tx);
     if (!blueprint?.organizerId ||
         blueprint.blueprintId !== session.blueprintId ||
         blueprint.revision !== session.blueprintRevision) {
@@ -1263,9 +1270,9 @@ async function resumeContinuationInTransaction(
   identity: Identity,
   tx: FirebaseFirestore.Transaction, continuationId: string, prepare: boolean,
   requestedSetupHash: unknown): Promise<Record<string, unknown>> {
-  const row = (await tx.get(
+  const row = docIfAny<DemoContinuation>(await tx.get(
     deps.db.collection(CONTINUATIONS).doc(continuationId)
-  )).data() as DemoContinuation | undefined;
+  ));
   const now = deps.now().getTime();
   if (!row || row.actorUid !== identity.uid || row.schemaVersion !== 1 ||
         row.classification !== "sales_private" ||
@@ -1288,8 +1295,8 @@ async function resumeContinuationInTransaction(
     deps.getUser(identity.uid),
   ]);
   currentToken(identity, user);
-  const invite = inviteSnap.data() as Invitation | undefined;
-  const blueprint = blueprintSnap.data() as Blueprint | undefined;
+  const invite = docIfAny<Invitation>(inviteSnap);
+  const blueprint = docIfAny<Blueprint>(blueprintSnap);
   const gate = await currentCapability(deps, tx);
   // The original interactive invitation may expire during claim review. Only
   // the previously preserved completion authorizes this bounded own setup;

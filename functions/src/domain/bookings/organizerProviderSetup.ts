@@ -46,7 +46,11 @@ import {
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../../platform/contact/rosterIdentity";
 import {prepareProviderSeatChanges} from "./organizerProviderSeats";
@@ -153,10 +157,8 @@ export async function connectOrganizerLumaProviderHandler(
   const [oldConnectionSnap, oldMappingSnap] = await Promise.all([
     connectionRef.get(), mappingRef.get(),
   ]);
-  const oldConnection = oldConnectionSnap.data() as
-    OrganizerProviderConnectionDocument | undefined;
-  const oldMapping = oldMappingSnap.data() as
-    ExternalEventMappingDocument | undefined;
+  const oldConnection = docIfAny<OrganizerProviderConnectionDocument>(oldConnectionSnap);
+  const oldMapping = docIfAny<ExternalEventMappingDocument>(oldMappingSnap);
   if (oldMapping && oldMapping.organizerId !== data.organizerId) {
     throw new HttpsError("already-exists", "Event mapping id collision.");
   }
@@ -298,8 +300,7 @@ export async function syncOrganizerProviderEventHandler(
   const mappingId = externalEventMappingId(data.eventId);
   const mappingRef = db.collection("externalEventMappings").doc(mappingId);
   const mappingSnap = await mappingRef.get();
-  const mapping = mappingSnap.data() as
-    ExternalEventMappingDocument | undefined;
+  const mapping = docIfAny<ExternalEventMappingDocument>(mappingSnap);
   if (!mapping || mapping.organizerId !== data.organizerId ||
       mapping.status !== "active") {
     throw new HttpsError(
@@ -309,8 +310,7 @@ export async function syncOrganizerProviderEventHandler(
   const connectionRef = db.collection("organizerProviderConnections")
     .doc(mapping.connectionId);
   const connectionSnap = await connectionRef.get();
-  const connection = connectionSnap.data() as
-    OrganizerProviderConnectionDocument | undefined;
+  const connection = docIfAny<OrganizerProviderConnectionDocument>(connectionSnap);
   if (!connection || connection.organizerId !== data.organizerId ||
       !canSync(connection) || !connection.secretVersionResource) {
     throw new HttpsError(
@@ -332,7 +332,8 @@ export async function syncOrganizerProviderEventHandler(
   const runRef = db.collection("providerSyncRuns").doc(runId);
   const existingRunSnap = await runRef.get();
   if (existingRunSnap.exists) {
-    const existing = existingRunSnap.data() as ProviderSyncRunDocument;
+    const existing = requireDoc<ProviderSyncRunDocument>(existingRunSnap,
+      "ProviderSyncRunDocument");
     if (existing.inputHash !== inputHash) {
       throw new HttpsError(
         "failed-precondition",
@@ -373,7 +374,8 @@ export async function syncOrganizerProviderEventHandler(
   const created = await db.runTransaction(async (tx) => {
     const currentRun = await tx.get(runRef);
     if (currentRun.exists) {
-      const run = currentRun.data() as ProviderSyncRunDocument;
+      const run = requireDoc<ProviderSyncRunDocument>(currentRun,
+        "ProviderSyncRunDocument");
       if (run.status !== "failed" || run.inputHash !== inputHash) return false;
     }
     tx.set(runRef, running);
@@ -386,8 +388,7 @@ export async function syncOrganizerProviderEventHandler(
     return true;
   });
   if (!created) {
-    const concurrent = (await runRef.get()).data() as
-      ProviderSyncRunDocument | undefined;
+    const concurrent = docIfAny<ProviderSyncRunDocument>(await runRef.get());
     if (concurrent?.inputHash !== inputHash) {
       throw new HttpsError(
         "failed-precondition",
@@ -437,17 +438,14 @@ export async function syncOrganizerProviderEventHandler(
       const [runSnap, mappingSnap, connectionSnap] = await Promise.all([
         tx.get(runRef), tx.get(mappingRef), tx.get(connectionRef),
       ]);
-      const currentRun = runSnap.data() as ProviderSyncRunDocument |
-        undefined;
+      const currentRun = docIfAny<ProviderSyncRunDocument>(runSnap);
       if (!currentRun || currentRun.inputHash !== inputHash) {
         throw new HttpsError("failed-precondition",
           "Provider sync receipt changed during reconciliation.");
       }
       if (currentRun.status !== "running") return currentRun;
-      const currentMapping = mappingSnap.data() as
-        ExternalEventMappingDocument | undefined;
-      const currentConnection = connectionSnap.data() as
-        OrganizerProviderConnectionDocument | undefined;
+      const currentMapping = docIfAny<ExternalEventMappingDocument>(mappingSnap);
+      const currentConnection = docIfAny<OrganizerProviderConnectionDocument>(connectionSnap);
       tx.set(runRef, failed);
       if (currentMapping?.lastSyncRunId === runId &&
           currentMapping.status === "active" &&
@@ -502,10 +500,8 @@ export async function disconnectOrganizerProviderHandler(
   const [connectionSnap, mappingSnap] = await Promise.all([
     connectionRef.get(), mappingRef.get(),
   ]);
-  const connection = connectionSnap.data() as
-    OrganizerProviderConnectionDocument | undefined;
-  const mapping = mappingSnap.data() as
-    ExternalEventMappingDocument | undefined;
+  const connection = docIfAny<OrganizerProviderConnectionDocument>(connectionSnap);
+  const mapping = docIfAny<ExternalEventMappingDocument>(mappingSnap);
   if (!connection || connection.organizerId !== data.organizerId ||
       !mapping || mapping.connectionId !== data.connectionId ||
       mapping.organizerId !== data.organizerId) {
@@ -515,7 +511,8 @@ export async function disconnectOrganizerProviderHandler(
     .where("connectionId", "==", data.connectionId).limit(100).get();
   const connectionStillUsed = siblingMappings.docs.some((doc) => {
     if (doc.id === mappingRef.id) return false;
-    const value = doc.data() as ExternalEventMappingDocument;
+    const value = requireDoc<ExternalEventMappingDocument>(doc,
+      "ExternalEventMappingDocument");
     return value.status === "active";
   });
   if (!connectionStillUsed && connection.secretVersionResource) {
@@ -601,7 +598,7 @@ export async function reconcileLumaGuests(params: {
       organizerId: params.run.organizerId, actorUid: params.actorUid,
       transaction: tx, need: "events"});
     const eventSnap = await tx.get(params.db.collection("events").doc(eventId));
-    const event = eventSnap.data() as EventDocument | undefined;
+    const event = docIfAny<EventDocument>(eventSnap);
     if (!event || (event.organizerId) !==
         params.run.organizerId || event.status === "cancelled" ||
         event.eventOrigin?.mode !== "externalCompanion" ||
@@ -619,11 +616,9 @@ export async function reconcileLumaGuests(params: {
     const [mappingSnap, connectionSnap, runSnap] = await Promise.all([
       tx.get(mappingRef), tx.get(connectionRef), tx.get(runRef),
     ]);
-    const mapping = mappingSnap.data() as ExternalEventMappingDocument |
-    undefined;
-    const connection = connectionSnap.data() as
-    OrganizerProviderConnectionDocument | undefined;
-    const run = runSnap.data() as ProviderSyncRunDocument | undefined;
+    const mapping = docIfAny<ExternalEventMappingDocument>(mappingSnap);
+    const connection = docIfAny<OrganizerProviderConnectionDocument>(connectionSnap);
+    const run = docIfAny<ProviderSyncRunDocument>(runSnap);
     if (!mapping || mapping.organizerId !== params.run.organizerId ||
       mapping.eventId !== eventId || mapping.status !== "active" ||
       mapping.connectionId !== params.connectionId ||
@@ -647,7 +642,8 @@ export async function reconcileLumaGuests(params: {
     }
     const existing = existingSnap.docs.map((doc) => ({
       id: doc.id,
-      data: doc.data() as EventAttendeeDocument,
+      data: requireDoc<EventAttendeeDocument>(doc,
+        "EventAttendeeDocument"),
     }));
     if (existing.some((row) => row.data.eventId !== eventId ||
         row.data.organizerId !== params.run.organizerId ||
@@ -852,7 +848,7 @@ async function requireScopedEvent(
   expectedProvider?: "luma",
 ): Promise<EventDocument> {
   const snap = await db.collection("events").doc(eventId).get();
-  const event = snap.data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(snap);
   if (!event || (event.organizerId) !== organizerId) {
     throw new HttpsError("not-found", "Event not found for this organizer.");
   }
@@ -879,7 +875,8 @@ async function providerSetupResponse(
       .doc(externalEventMappingId(eventId)).get(),
   ]);
   const connections = connectionsSnap.docs.map((doc) => {
-    const value = doc.data() as OrganizerProviderConnectionDocument;
+    const value = requireDoc<OrganizerProviderConnectionDocument>(doc,
+      "OrganizerProviderConnectionDocument");
     return {
       connectionId: doc.id,
       provider: value.provider,
@@ -894,8 +891,7 @@ async function providerSetupResponse(
         value.lastSuccessfulSyncAt?.toMillis() ?? null,
     };
   });
-  const rawMapping = mappingSnap.data() as
-    ExternalEventMappingDocument | undefined;
+  const rawMapping = docIfAny<ExternalEventMappingDocument>(mappingSnap);
   const mapping = rawMapping?.organizerId === organizerId ? {
     mappingId: mappingSnap.id,
     connectionId: rawMapping.connectionId,

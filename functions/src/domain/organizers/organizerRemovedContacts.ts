@@ -13,7 +13,10 @@ import {validateListRemovedOrganizerContactsCallablePayload} from
   "../../platform/generated/validators/listRemovedOrganizerContactsInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 
 const maxRemovedPeople = 100;
 
@@ -53,7 +56,8 @@ export async function listRemovedOrganizerContactsHandler(
   const people = snapshot.docs.slice(0, maxRemovedPeople)
     .map((document) => ({
       contactId: document.id,
-      contact: document.data() as OrganizerContactDocument,
+      contact: requireDoc<OrganizerContactDocument>(document,
+        "OrganizerContactDocument"),
     }))
     // Deleted and merged records cannot come back to People.
     .filter(({contact}) => contact.deletedAt === null &&

@@ -9,6 +9,7 @@ import {
 } from "./momentDocuments";
 import {planAnchorFor, type MomentDefinition} from "./momentModel";
 import {momentToWire} from "./momentWire";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export const organizerMomentViewsCollection = "organizerMomentViews";
 
@@ -72,7 +73,8 @@ export async function readOrganizerMomentView(
   momentId: string): Promise<OrganizerMomentViewDocument | null> {
   const snap = await tx.get(db.collection(MOMENTS_COLLECTION).doc(momentId));
   if (!snap.exists) return null;
-  const moment = momentFromDocument(snap.data() as Record<string, unknown>);
+  const moment = momentFromDocument(requireDoc<Record<string, unknown>>(snap,
+    "snap"));
   if (moment === null || moment.scope.kind === "organizer") return null;
   const runs = await tx.get(db.collection(MOMENT_RUNS_COLLECTION)
     .where("momentId", "==", momentId).limit(momentRunReadCap + 1));

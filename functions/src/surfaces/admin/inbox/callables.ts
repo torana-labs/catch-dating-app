@@ -34,6 +34,7 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import {BRAND} from "../../../platform/generated/brand";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /** Ops and the owner work the inbox; a sales associate may open their own nominations. */
 export const inboxRoles = ["admin", "adminOwner", "support"] as const;
@@ -115,21 +116,22 @@ async function adminListInboxItemsWork(
     scoped("waiting").orderBy("waitingSince", "asc").limit(1).get(),
   ]);
   const docs = snapshot.docs.slice(0, data.limit);
-  const last = docs.at(-1)?.data() as InboxItemDocument | undefined;
+  const last = docIfAny<InboxItemDocument>(docs.at(-1));
   const types = Object.fromEntries(INBOX_ITEM_TYPES.map((type, index) => [type, typeCounts[index]])) as Record<InboxItemType, number>;
   return {
     generatedAt: deps.now().toISOString(),
     scope: data.scope,
     type: data.type,
     city: data.city,
-    items: docs.map((doc) => itemRow(doc.data() as InboxItemDocument)),
+    items: docs.map((doc) => itemRow(requireDoc<InboxItemDocument>(doc,
+      "InboxItemDocument"))),
     nextCursor: snapshot.docs.length > data.limit && last ?
       encodeCursor({value: (byDone ? last.doneAt : last.waitingSince) ?? "", itemId: last.itemId}) : null,
     totals: {
       scopes: {waiting: scopeCounts[0], mine: scopeCounts[1], snoozed: scopeCounts[2], working: scopeCounts[3]},
       types: {all, ...types},
     },
-    oldestWaitingSince: (oldest.docs[0]?.data() as InboxItemDocument | undefined)?.waitingSince ?? null,
+    oldestWaitingSince: docIfAny<InboxItemDocument>(oldest.docs[0])?.waitingSince ?? null,
   };
 }
 
@@ -167,7 +169,8 @@ async function adminGetInboxItemWork(
   const db = deps.firestore();
   await deps.checkRateLimit?.(db, adminContext.uid, "adminGetInboxItem", {maxRequests: 240, windowMs: 60 * 1000});
   const snap = await db.collection(INBOX_ITEMS_COLLECTION).doc(data.itemId).get();
-  const item = snap.exists ? snap.data() as InboxItemDocument : null;
+  const item = snap.exists ? requireDoc<InboxItemDocument>(snap,
+    "InboxItemDocument") : null;
   const ops = adminContext.roles.some((role) => (inboxRoles as readonly string[]).includes(role));
   // A sales associate sees only what they nominated, and cannot tell other items exist.
   if (!item || (!ops && item.nominatorUid !== adminContext.uid)) {
@@ -178,7 +181,8 @@ async function adminGetInboxItemWork(
   return {
     item: itemRow(item),
     journey: journey.docs.map((doc) => {
-      const step = doc.data() as InboxJourneyStepDocument;
+      const step = requireDoc<InboxJourneyStepDocument>(doc,
+        "InboxJourneyStepDocument");
       return {stepId: step.stepId, occurredAt: step.occurredAt, title: step.title, detail: step.detail,
         actorUid: step.actorUid, tone: step.tone};
     }),
@@ -249,7 +253,8 @@ async function adminUpdateInboxItemWork(
   const item = await db.runTransaction(async (tx) => {
     const [itemSnap, assigneeSnap] = await tx.getAll(itemRef, ...(assigneeRef ? [assigneeRef] : []));
     if (!itemSnap.exists) throw new HttpsError("not-found", "This inbox item was not found.");
-    const before = itemSnap.data() as InboxItemDocument;
+    const before = requireDoc<InboxItemDocument>(itemSnap,
+      "InboxItemDocument");
     if (data.action === "reopen") {
       if (!before.dismissal) throw new HttpsError("failed-precondition", "Only a dismissed item can come back.");
     } else if (before.status !== "waiting" && before.status !== "snoozed") {

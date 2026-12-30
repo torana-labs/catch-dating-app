@@ -4,6 +4,7 @@ import type {OrganizerMessageChargeDocument as Charge} from
   "../../../platform/generated/organizerMessageChargeDocument";
 import type {OrganizerBillDocument} from
   "../../../platform/generated/firestoreAdminTypes";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Settled message charges added up: for a bill's line, for the owner's
@@ -113,7 +114,8 @@ export async function readSettledCharges(db: FirebaseFirestore.Firestore,
       query.startAfter(last) : query).limit(size).get();
     for (const doc of docs) {
       const {eventId, outcome, amountMicros, category, chargedAtMillis} =
-        doc.data() as Charge;
+        requireDoc<Charge>(doc,
+          "Charge");
       if (category === null || chargedAtMillis === null) {
         throw new HttpsError("data-loss", "A message charge has no result.");
       }

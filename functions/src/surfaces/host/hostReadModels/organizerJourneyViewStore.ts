@@ -13,6 +13,7 @@ import {
   organizerJourneyFromSources,
   organizerJourneySourceRefs,
 } from "../../../domain/organizers/organizerJourney";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const hostOrganizerJourneyViewsCollection = "hostOrganizerJourneyViews";
 
@@ -73,18 +74,17 @@ export async function readOrganizerJourneyViews(
       tx.get(refs.growth),
     ]);
   const views = new Map<string, HostOrganizerJourneyViewDocument>();
-  const organizer = organizerSnap.data() as
-    Partial<OrganizerDocument> | undefined;
+  const organizer = docIfAny<Partial<OrganizerDocument>>(organizerSnap);
   if (!organizer) return views;
-  const claims = claimSnap.docs.map((doc) => doc.data() as Claim);
+  const claims = claimSnap.docs.map((doc) => requireDoc<Claim>(doc,
+    "Claim"));
   const sources = {
     claims,
     intake: intakeSnap.docs.map((doc) =>
-      doc.data() as Partial<SupplyIntakeRequestsDocument>),
-    firstEvent: eventSnap.docs[0]?.data() as Partial<EventDocument> |
-      undefined,
-    growth: growthSnap.data() as
-      Partial<OrganizerGrowthFactsDocument> | undefined,
+      requireDoc<Partial<SupplyIntakeRequestsDocument>>(doc,
+        "doc")),
+    firstEvent: docIfAny<Partial<EventDocument>>(eventSnap.docs[0]),
+    growth: docIfAny<Partial<OrganizerGrowthFactsDocument>>(growthSnap),
   };
   for (const uid of journeyReaders(organizer, claims)) {
     const journey = organizerJourneyFromSources(organizerId, organizer,

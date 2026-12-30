@@ -6,8 +6,11 @@ import {callable} from "../../platform/callables/callable";
 import {signedInWithin} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from
-  "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {
   EventAttendeeDocument,
   EventDocument,
@@ -133,13 +136,14 @@ async function loadState(
     throw new HttpsError("not-found", "This event is no longer available.");
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const plan = planSnap.data() as EventSuccessPlanDocument | undefined;
+  const plan = docIfAny<EventSuccessPlanDocument>(planSnap);
   const run = eventRunSettingsFor(
     (plan ?? {}) as Parameters<typeof eventRunSettingsFor>[0],
     event.eventFormat);
   const settings = run.entry;
   const places = own.docs
-    .map((doc) => ({ref: doc.ref, row: doc.data() as EventAttendeeDocument}))
+    .map((doc) => ({ref: doc.ref, row: requireDoc<EventAttendeeDocument>(doc,
+      "EventAttendeeDocument")}))
     .filter(({row}) => holdsPlace(row))
     .sort((a, b) => a.ref.id.localeCompare(b.ref.id));
   const me = places[0] ?? null;
@@ -154,7 +158,8 @@ async function loadState(
     const entry = requireDoc<EventEntryDocument>(snap, "EventEntryDocument");
     if (entry.eventId !== eventId || entry.status === "withdrawn") return null;
     const members = entryMembers(rows.docs.map((doc) => {
-      const row = doc.data() as EventAttendeeDocument;
+      const row = requireDoc<EventAttendeeDocument>(doc,
+        "EventAttendeeDocument");
       return {...row, member: {ref: doc.ref, row}};
     }), settings.maxMembers).get(entryKey(id) ?? "") ?? [];
     return {ref, entry, members: members.map(({member}) => member)};
@@ -193,7 +198,7 @@ async function playedBy(
     return {entryId: id, name: entry.name,
       memberNames: entry.kind === "person" ? [entry.name] :
         members.flatMap((doc) => {
-          const row = doc.data() as EventAttendeeDocument | undefined;
+          const row = docIfAny<EventAttendeeDocument>(doc);
           return row && holdsPlace(row) ? namesOn(row) : [];
         })};
   }));
@@ -273,7 +278,8 @@ async function start(
   }
   const others = (await tx.get(db.collection(COLLECTION)
     .where("eventId", "==", state.eventId).limit(MAX_ENTRIES))).docs
-    .map((doc) => doc.data() as EventEntryDocument);
+    .map((doc) => requireDoc<EventEntryDocument>(doc,
+      "EventEntryDocument"));
   if (others.length >= MAX_ENTRIES) {
     throw new HttpsError("resource-exhausted",
       `This event can't take another ${settings.kind}.`);

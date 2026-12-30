@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import {requireDoc} from "../callables/validation";
 
 export type EventParticipationStatus =
   "signedUp" | "waitlisted" | "attended" | "cancelled" | "deleted";
@@ -119,7 +120,8 @@ export async function eventBookingsByStatusInTransaction(
   const snap = await tx.get(query);
   return snap.docs.map((doc) => ({
     ref: doc.ref,
-    data: doc.data() as EventParticipationSnapshot["data"],
+    data: requireDoc<EventParticipationSnapshot["data"]>(doc,
+      "doc"),
   }));
 }
 
@@ -143,7 +145,8 @@ export async function waitlistedEventParticipationsInTransaction(
   const snap = await tx.get(query);
   return snap.docs.map((doc) => ({
     ref: doc.ref,
-    data: doc.data() as EventParticipationSnapshot["data"],
+    data: requireDoc<EventParticipationSnapshot["data"]>(doc,
+      "doc"),
   }));
 }
 

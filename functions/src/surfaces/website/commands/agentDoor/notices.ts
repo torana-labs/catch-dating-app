@@ -6,6 +6,7 @@ import {notificationCopy} from "../../../../platform/push/notificationCopy";
 import type {OrganizerDocument} from
   "../../../../platform/generated/firestoreAdminTypes";
 import {organizerOwnerUserId} from "../../../../platform/access/organizerHosts";
+import {docIfAny} from "../../../../platform/callables/validation";
 
 // The two things the Host app tells a person about their agents. A push
 // carries no guest data, and a failed one never fails the agent's call: the
@@ -40,8 +41,8 @@ export const agentNotices: AgentNotices = {
       notificationCopy("agentApprovalAsked", {agentName})),
   unusualReading: ({organizerId, agentName, people}) =>
     push(async () => {
-      const organizer = (await admin.firestore().collection("organizers")
-        .doc(organizerId).get()).data() as OrganizerDocument | undefined;
+      const organizer = docIfAny<OrganizerDocument>(await admin.firestore().collection("organizers")
+        .doc(organizerId).get());
       return organizer ? organizerOwnerUserId(organizer) : null;
     }, organizerId, "agentUnusualReading",
     notificationCopy("agentUnusualReading", {agentName,

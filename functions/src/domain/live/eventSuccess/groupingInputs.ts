@@ -209,7 +209,8 @@ async function loadCameWith(
 ): Promise<Map<string, {group: string | null; heldPlaces: number}>> {
   const snap = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
-  const rows = snap.docs.map((doc) => doc.data() as EventAttendeeDocument);
+  const rows = snap.docs.map((doc) => requireDoc<EventAttendeeDocument>(doc,
+    "EventAttendeeDocument"));
   const heldPlaces = (some: EventAttendeeDocument[]) => some.reduce(
     (sum, row) => sum + placesOf(row) - (row.linkedUid ? 1 : 0), 0);
   const cameWith = new Map<string,
@@ -268,7 +269,8 @@ async function loadBlockedPairs(
   for (const snap of snaps) {
     for (const doc of snap.docs) {
       const {blockerUserId, blockedUserId} =
-        doc.data() as Partial<BlockDocument>;
+        requireDoc<Partial<BlockDocument>>(doc,
+          "doc");
       if (typeof blockerUserId !== "string" ||
           typeof blockedUserId !== "string" ||
           !here.has(blockerUserId) || !here.has(blockedUserId)) continue;

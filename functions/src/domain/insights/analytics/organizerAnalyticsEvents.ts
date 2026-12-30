@@ -3,7 +3,10 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {BigQueryClient, defaultBigQueryClient} from "../../../platform/services/bigQuery";
 import {checkIpRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {
   RecordOrganizerAnalyticsEventCallablePayload,
@@ -154,7 +157,8 @@ async function assertOrganizerScope(
   if (!organizerSnapshot.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = organizerSnapshot.data() as OrganizerDocument;
+  const organizer = requireDoc<OrganizerDocument>(organizerSnapshot,
+    "OrganizerDocument");
   const eventPage = payload.eventId ?
     `/events/${encodeURIComponent(payload.eventId)}/` : null;
   const isEventPage = eventPage !== null &&

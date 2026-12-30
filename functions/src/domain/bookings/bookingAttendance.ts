@@ -16,6 +16,7 @@ import {
   writeCatchBookingRoster,
 } from "./catchBookingRoster";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
+import {docIfAny} from "../../platform/callables/validation";
 
 /** A booking that moved with its guest's place on the list. */
 export interface MovedBooking {
@@ -41,7 +42,7 @@ export function setBookingArrival(params: {
   now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 }): MovedBooking | null {
   const {tx, bookingSnap, arrived, now} = params;
-  const booking = bookingSnap?.data() as EventBookingDocument | undefined;
+  const booking = docIfAny<EventBookingDocument>(bookingSnap);
   if (!bookingSnap || !booking ||
       booking.status !== (arrived ? "signedUp" : "attended")) return null;
   tx.update(bookingSnap.ref, {
@@ -88,8 +89,7 @@ export async function prepareMarkBookingAttended(params: {
       (() => loadVerifiedRosterPhone(uid))});
   return {
     apply: ({bookingSnap, organizerId}) => {
-      const booking = bookingSnap.data() as
-        Partial<EventBookingDocument> | undefined;
+      const booking = docIfAny<Partial<EventBookingDocument>>(bookingSnap);
       // Someone the host already checked in was counted then.
       if (slot.existing?.status !== "checkedIn") {
         updateEventBookingCounters(tx, db.collection("events").doc(eventId), {

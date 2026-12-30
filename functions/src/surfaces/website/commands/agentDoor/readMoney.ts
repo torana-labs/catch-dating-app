@@ -9,6 +9,7 @@ import type {OrganizerDocument} from
 import {agentEvent, only, text, type AgentReadContext, type AgentReadHandler,
   type Data} from "./readKit";
 import {AgentDoorRefusal} from "./refusal";
+import {docIfAny} from "../../../../platform/callables/validation";
 
 // The organizer's sales (README.md, Reads), for its owner alone, as on the
 // Host app's Sales screen.
@@ -23,8 +24,8 @@ const NOTE = "These are sales, not bank payouts. A refund counts in the " +
   "confirmed by hand aren't included.";
 
 async function requireOwner(context: AgentReadContext): Promise<void> {
-  const organizer = (await context.db.collection("organizers")
-    .doc(context.organizerId).get()).data() as OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(await context.db.collection("organizers")
+    .doc(context.organizerId).get());
   if (!canReadSales(organizer, context.memberUid)) {
     throw new AgentDoorRefusal(SALES_OWNER_ONLY);
   }

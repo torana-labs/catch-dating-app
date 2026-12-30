@@ -18,6 +18,7 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
 import {BRAND} from "../../platform/generated/brand";
 import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
   "../../platform/records/sourceVersion";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 interface SyncPublicProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -101,7 +102,7 @@ export async function syncUserProfileProjectionsHandler(
   const result = await db.runTransaction(async (tx) => {
     const source = await tx.get(userRef);
     if (isStaleSourceEvent(source, eventVersion)) return "stale" as const;
-    const user = source.data() as UserProfileDocument | undefined;
+    const user = docIfAny<UserProfileDocument>(source);
     const reason = hiddenReason(user);
     if (reason || !user) {
       const copies = await tx.get(eventCopies);
@@ -166,8 +167,7 @@ export async function syncHostProfileProjectionsHandler(
   const hostProfileRef = deps.firestore().collection("hostProfiles")
     .doc(userId);
   await syncOrganizerHostProfile(userId, async (tx) => {
-    const hostProfile = (await tx.get(hostProfileRef)).data() as
-      HostProfileDocument | undefined;
+    const hostProfile = docIfAny<HostProfileDocument>(await tx.get(hostProfileRef));
     return {
       hostName: nonBlank(hostProfile?.displayName) ?? BRAND.stores.hostAppName,
       hostAvatarUrl: nonBlank(hostProfile?.avatarUrl),
@@ -213,8 +213,8 @@ export async function syncOrganizerHostProfile(
     await db.runTransaction(async (tx) => {
       const current = await tx.get(candidate.ref);
       if (!current.exists) return;
-      const organizer = current.data() as
-        Parameters<typeof organizerHostProfiles>[0];
+      const organizer = requireDoc<Parameters<typeof organizerHostProfiles>[0]>(current,
+        "current");
       const managerIds = new Set(organizerManagerUserIds(organizer));
       if (!managerIds.has(userId)) return;
       const host = typeof patch === "function" ? await patch(tx) : patch;

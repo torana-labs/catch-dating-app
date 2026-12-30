@@ -8,6 +8,7 @@ import {blockedIntakePatch, checkListingSuppression, suppressionModule} from "..
 import type {SupplyIntakeRequest} from "../../../platform/generated/supplyIntakeRequest";
 import {validateSupplyIntakeRequest} from "../../../platform/generated/validators/supplyIntakeRequest";
 import {supplyIntakeCollections} from "./worker";
+import {requireDoc} from "../../../platform/callables/validation";
 
 // Every front door creates intake requests through this one service, inside
 // the caller's transaction. Request ids are deterministic per front door, so
@@ -109,7 +110,8 @@ export async function createSupplyIntakeRequest(tx: Transaction, db: Firestore, 
   const ref = db.collection(supplyIntakeCollections.requests).doc(request.requestId);
   const existing = await tx.get(ref);
   if (existing.exists) {
-    const stored = existing.data() as {request?: unknown; tryItImport?: Record<string, unknown> | null};
+    const stored = requireDoc<{request?: unknown; tryItImport?: Record<string, unknown> | null}>(existing,
+      "existing");
     if (canonical(askedFor(stored.request)) !== canonical(askedFor(request)) ||
         canonical(importCapture(stored.tryItImport ?? null)) !== canonical(importCapture(tryItImport as object | null))) {
       throw new HttpsError("already-exists", "This intake request id already holds a different request.");

@@ -13,6 +13,7 @@ import {hasBlockingRelationship} from "../../safety/blocking";
 import {isCurrentPick} from "./deckEraDecision";
 import {demoMetadataFromSources} from "../../../platform/records/demoMetadata";
 import type {DemoMetadata} from "../../../platform/records/demoMetadata";
+import {docIfAny} from "../../../platform/callables/validation";
 
 interface SwipeCreatedParams {
   swiperId: string;
@@ -100,7 +101,7 @@ export async function onSwipeCreatedHandler(
     .doc(swiperId)
     .get();
 
-  const reverseSwipe = reverseSwipeDoc.data() as SwipeDocument | undefined;
+  const reverseSwipe = docIfAny<SwipeDocument>(reverseSwipeDoc);
   if (!reverseSwipeDoc.exists || !isCurrentPick(reverseSwipe)) {
     return;
   }
@@ -143,8 +144,7 @@ export async function onSwipeCreatedHandler(
     const code = (e as {code?: unknown}).code;
     if (code === 6 || code === "already-exists") {
       const existingPairSnap = await matchRef.get();
-      const existingPair = existingPairSnap.data() as
-        MatchDocument | undefined;
+      const existingPair = docIfAny<MatchDocument>(existingPairSnap);
       if (existingPair?.conversationType === "organizerHostInquiry") {
         // Some legacy Host inquiries used the same pair-only document id as a
         // guest match. Never convert that document (and its organizer chat

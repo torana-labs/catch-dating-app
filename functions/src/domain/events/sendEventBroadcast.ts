@@ -38,7 +38,11 @@ import {messageReachesApp, sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {blockDocIdsForPairs} from "../safety/blocking";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 
@@ -303,7 +307,8 @@ async function claimBroadcast(params: {
     }
 
     const existing = receiptSnap.exists ?
-      receiptSnap.data() as BroadcastReceiptData :
+      requireDoc<BroadcastReceiptData>(receiptSnap,
+        "BroadcastReceiptData") :
       undefined;
     if (existing) {
       assertMatchingReceipt(existing, params.data, params.actorUid);
@@ -486,7 +491,8 @@ export async function readBroadcastTargetUids(
   const participationSnap = await tx.get(participationQuery);
   if (participationSnap.size > maxRecipients) return null;
   return [...new Set(participationSnap.docs
-    .map((doc) => (doc.data() as EventBookingDocument).uid)
+    .map((doc) => requireDoc<EventBookingDocument>(doc,
+      "EventBookingDocument").uid)
     .filter((uid): uid is string =>
       typeof uid === "string" &&
       uid.length > 0 &&
@@ -503,7 +509,8 @@ export function finishedBroadcast(
   data: SendEventBroadcastCallablePayload,
   actorUid: string
 ): SendEventBroadcastCallableResponse | null {
-  const receipt = snap.data() as BroadcastReceiptData;
+  const receipt = requireDoc<BroadcastReceiptData>(snap,
+    "BroadcastReceiptData");
   assertMatchingReceipt(receipt, data, actorUid);
   return isReplayableReceipt(receipt) ?
     responseFromReceipt(snap.id, receipt) : null;
@@ -584,7 +591,8 @@ async function finalizeBroadcast(params: {
         "This broadcast was removed before delivery completed."
       );
     }
-    const receipt = snap.data() as BroadcastReceiptData;
+    const receipt = requireDoc<BroadcastReceiptData>(snap,
+      "BroadcastReceiptData");
     if (receipt.status !== "processing" ||
         receipt.leaseOwner !== params.claim.leaseOwner) {
       throw new HttpsError(
@@ -705,7 +713,8 @@ async function resolveBroadcastContactIds(params: {
       .where("linkedUid", "in", batch)
       .get();
     for (const document of snapshot.docs) {
-      const contact = document.data() as OrganizerContactDocument;
+      const contact = requireDoc<OrganizerContactDocument>(document,
+        "OrganizerContactDocument");
       if (contact.organizerId !== params.organizerId ||
           contact.identityState !== "verified" ||
           contact.deletedAt !== null) continue;
@@ -793,7 +802,8 @@ async function markBroadcastFailed(params: {
   await params.db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
-    const receipt = snap.data() as BroadcastReceiptData;
+    const receipt = requireDoc<BroadcastReceiptData>(snap,
+      "BroadcastReceiptData");
     if (receipt.status !== "processing" ||
         receipt.leaseOwner !== params.claim.leaseOwner) {
       return;
@@ -816,7 +826,8 @@ async function deleteNewRateLimitedClaim(params: {
   await params.db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
-    const receipt = snap.data() as BroadcastReceiptData;
+    const receipt = requireDoc<BroadcastReceiptData>(snap,
+      "BroadcastReceiptData");
     if (receipt.status === "processing" &&
         receipt.leaseOwner === params.claim.leaseOwner) {
       tx.delete(ref);
@@ -860,7 +871,7 @@ export async function resolveRecipients(params: {
         params.db.collection("users").doc(uid).get(),
         params.db.collection("deletedUsers").doc(uid).get(),
       ]);
-      const user = userSnap.data() as UserProfileDocument | undefined;
+      const user = docIfAny<UserProfileDocument>(userSnap);
       if (!userSnap.exists || deletedSnap.exists || user?.deleted === true) {
         return null;
       }

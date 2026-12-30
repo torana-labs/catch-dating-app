@@ -25,6 +25,7 @@ import {
   type SwipeCreatedDeps,
   swipeCreatedPlatformDeps,
 } from "../../../domain/connections/matching/onSwipeCreated";
+import {docIfAny} from "../../../platform/callables/validation";
 
 const matchCreatedDeps: MatchCreatedDeps = {
   ...matchCreatedPlatformDeps,
@@ -62,6 +63,6 @@ export const onSwipeCreated = onDocumentCreated(
   (event) => onSwipeCreatedHandler({
     swiperId: event.params.swiperId,
     targetId: event.params.targetId,
-    swipeData: event.data?.data() as SwipeDocument | undefined,
+    swipeData: docIfAny<SwipeDocument>(event.data),
   }, swipeCreatedDeps)
 );

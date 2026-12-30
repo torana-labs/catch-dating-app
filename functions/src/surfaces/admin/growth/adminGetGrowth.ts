@@ -31,6 +31,7 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
+import {requireDoc} from "../../../platform/callables/validation";
 
 // Pre-launch volumes; a bounded read keeps one callable within its budget.
 const readLimit = 10_000;
@@ -125,9 +126,11 @@ async function adminGetGrowthWork(
       db.collection("supplyNominators").limit(1000).get(),
     ]);
   const facts = factsSnap.docs.map((doc) =>
-    doc.data() as OrganizerGrowthFactsDocument);
+    requireDoc<OrganizerGrowthFactsDocument>(doc,
+      "OrganizerGrowthFactsDocument"));
   const bills = billsSnap.docs.map((doc) =>
-    doc.data() as OrganizerBillDocument);
+    requireDoc<OrganizerBillDocument>(doc,
+      "OrganizerBillDocument"));
   const personNames = new Map<string, string>();
   for (const doc of nominatorsSnap.docs) {
     const {uid, displayName} = doc.data();
@@ -151,8 +154,10 @@ async function adminGetGrowthWork(
   for (const [uid, name] of users) personNames.set(uid, name);
   const result = buildGrowth({range: data.range, nowMillis: Date.now(), facts,
     bills, credits: creditsSnap.docs.map((doc) =>
-      doc.data() as NominatorCreditDocument),
-    costs: costsSnap.docs.map((doc) => doc.data() as PlatformCostDocument),
+      requireDoc<NominatorCreditDocument>(doc,
+        "NominatorCreditDocument")),
+    costs: costsSnap.docs.map((doc) => requireDoc<PlatformCostDocument>(doc,
+      "PlatformCostDocument")),
     organizerNames, personNames, signupSources});
   if (!validateAdminGetGrowthCallableResponse(result)) {
     throw new HttpsError("internal", "Growth could not be read.");

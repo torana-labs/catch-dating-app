@@ -13,6 +13,7 @@ import {
 import {sendMessage, type SendToDevice} from "../../../platform/messaging/sendMessage";
 import {demoMetadataFromSources} from "../../../platform/records/demoMetadata";
 import {withEventReceipt} from "../../../platform/records/eventReceipts";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export interface MatchCreatedEvent {
   params: {matchId: string};
@@ -46,7 +47,7 @@ export async function onMatchCreatedHandler(
   deps: MatchCreatedDeps
 ): Promise<void> {
   const {matchId} = event.params;
-  const match = event.data?.data() as MatchDocument | undefined;
+  const match = docIfAny<MatchDocument>(event.data);
   if (!match) return;
   if (match.conversationType && match.conversationType !== "match") {
     logger.info("Skipping non-match conversation notification", {matchId});
@@ -62,10 +63,10 @@ export async function onMatchCreatedHandler(
     db.collection("publicProfiles").doc(user2Id).get(),
   ]);
 
-  const user1 = user1Doc.data() as UserProfileDocument | undefined;
-  const user2 = user2Doc.data() as UserProfileDocument | undefined;
-  const profile1 = profile1Doc.data() as PublicProfileDocument | undefined;
-  const profile2 = profile2Doc.data() as PublicProfileDocument | undefined;
+  const user1 = docIfAny<UserProfileDocument>(user1Doc);
+  const user2 = docIfAny<UserProfileDocument>(user2Doc);
+  const profile1 = docIfAny<PublicProfileDocument>(profile1Doc);
+  const profile2 = docIfAny<PublicProfileDocument>(profile2Doc);
   const profile1Name = profile1?.name ?? "Someone";
   const profile2Name = profile2?.name ?? "Someone";
   const latestEventId = latestMatchEventId(match);

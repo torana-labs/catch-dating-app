@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import Ajv from "ajv";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import {requireDoc, validateCallableWithAjv} from "./validation";
+import {docIfAny, requireDoc, validateCallableWithAjv} from "./validation";
 
 test("validateCallableWithAjv names root additional properties", () => {
   const validator = new Ajv({allErrors: true}).compile({
@@ -39,4 +39,12 @@ test("a missing record is an answer in plain words, not a fault", () => {
     assert.doesNotMatch(error.message, /EventDocument|events\//u);
     return true;
   });
+});
+
+test("docIfAny answers undefined for a record that isn't there", () => {
+  const event = {organizerId: "organizer-1"};
+  assert.equal(docIfAny({data: () => event}), event);
+  assert.equal(docIfAny({data: () => undefined}), undefined);
+  assert.equal(docIfAny(null), undefined);
+  assert.equal(docIfAny(undefined), undefined);
 });

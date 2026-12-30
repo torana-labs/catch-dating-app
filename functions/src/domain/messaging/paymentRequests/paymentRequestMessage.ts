@@ -23,6 +23,7 @@ import type {
   MessageTypeDefinition,
   RenderedMessage,
 } from "../transactional/registry";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /** One generation of an offer: a reissued offer is a new request. */
 export interface PaymentRequestSubject {
@@ -193,9 +194,8 @@ export const paymentRequestMessage: MessageTypeDefinition = {
           .doc(organizerContactChannelStateId(offer.organizerId,
             offer.contactId))),
       ]);
-    const event = eventSnap.data() as EventDocument | undefined;
-    const contact = contactSnap.data() as
-      OrganizerContactDocument | undefined;
+    const event = docIfAny<EventDocument>(eventSnap);
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     if (!event || event.organizerId !== offer.organizerId ||
         !contact || contact.organizerId !== offer.organizerId ||
         contact.identityState === "merged" ||
@@ -225,8 +225,7 @@ export const paymentRequestMessage: MessageTypeDefinition = {
         sender)) : null,
     ]);
     const permission = readContactPermission(permissionSnap?.data(), sender);
-    const channel = channelSnap.data() as
-      OrganizerContactChannelStateDocument | undefined;
+    const channel = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
     // The host's own share honors the same choices (handoffPresentation).
     const optedOut = stopSnap?.exists === true ||
       contact.whatsappStatus === "optedOut" ||

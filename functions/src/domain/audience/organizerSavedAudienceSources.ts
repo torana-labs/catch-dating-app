@@ -11,6 +11,7 @@ import type {ListOrganizerSavedAudiencesCallableResponse} from
 import {savedAudienceSpendMatches, staticAudienceMembers} from
   "./organizerSavedAudienceMembership";
 import {isProgramEvent, withoutProgramEvents} from "../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -50,9 +51,8 @@ export function filterableAudienceQuestion(question: Question): boolean {
 
 async function requireFilterQuestion(db: FirebaseFirestore.Firestore,
   organizerId: string, predicate: Extract<Predicate, {kind: "formAnswer"}>) {
-  const version = (await db.collection("organizerFormVersions")
-    .doc(predicate.versionId).get()).data() as
-    OrganizerFormVersionDocument | undefined;
+  const version = docIfAny<OrganizerFormVersionDocument>(await db.collection("organizerFormVersions")
+    .doc(predicate.versionId).get());
   const question = version?.definition.sections.flatMap((s) => s.questions)
     .find((q) => q.questionId === predicate.questionId);
   if (!version || version.organizerId !== organizerId ||
@@ -90,8 +90,8 @@ export async function assertSavedAudienceSources(
         throw new HttpsError("not-found", "Application form is unavailable.");
       }
     } else if (predicate.kind === "attendedEvent") {
-      const event = (await db.collection("events").doc(predicate.eventId)
-        .get()).data() as EventDocument | undefined;
+      const event = docIfAny<EventDocument>(await db.collection("events").doc(predicate.eventId)
+        .get());
       if (!event || isProgramEvent(event) ||
           event.organizerId !== organizerId) {
         throw new HttpsError("not-found", "Audience event is unavailable.");
@@ -128,7 +128,8 @@ export async function savedAudienceSourceMatches(
       .where("sourceKind", "==", "hostForm")) : [];
   const contactsByResponse = new Map<string, string>();
   for (const doc of origins) {
-    const origin = doc.data() as OrganizerContactOriginDocument;
+    const origin = requireDoc<OrganizerContactOriginDocument>(doc,
+      "OrganizerContactOriginDocument");
     if (origin.sourceEntityKind === "hostFormResponse" ||
         origin.sourceEntityKind === "hostApplicationResponse") {
       contactsByResponse.set(origin.sourceEntityKind + ":" +
@@ -157,7 +158,8 @@ export async function savedAudienceSourceMatches(
       const apps = await formDocuments("organizerApplications",
         predicate.formId);
       for (const doc of apps) {
-        const application = doc.data() as OrganizerApplicationDocument;
+        const application = requireDoc<OrganizerApplicationDocument>(doc,
+          "OrganizerApplicationDocument");
         if (application.reviewStatus !== predicate.reviewStatus) continue;
         const access = await applicationAccess({db,
           applicationId: doc.id, application});
@@ -171,7 +173,8 @@ export async function savedAudienceSourceMatches(
       const responses = await formDocuments("organizerFormResponses",
         predicate.formId);
       for (const doc of responses) {
-        const response = doc.data() as OrganizerFormResponseDocument;
+        const response = requireDoc<OrganizerFormResponseDocument>(doc,
+          "OrganizerFormResponseDocument");
         if (response.status !== "submitted" ||
             response.versionId !== predicate.versionId) continue;
         const value = response.answers[predicate.questionId];
@@ -187,7 +190,8 @@ export async function savedAudienceSourceMatches(
         .where("organizerId", "==", organizerId)
         .where("eventId", "==", predicate.eventId));
       for (const doc of edges) {
-        const edge = doc.data() as OrganizerContactEventEdgeDocument;
+        const edge = requireDoc<OrganizerContactEventEdgeDocument>(doc,
+          "OrganizerContactEventEdgeDocument");
         if (edge.checkedIn && !edge.cancelled) ids.add(edge.contactId);
       }
     }
@@ -222,14 +226,17 @@ export async function savedAudienceFilterOptions(
   ]);
   const formRows = new Map<string, {formId: string; title: string}>();
   for (const doc of [...forms, ...legacyForms]) {
-    const form = doc.data() as OrganizerFormDocument;
+    const form = requireDoc<OrganizerFormDocument>(doc,
+      "OrganizerFormDocument");
     formRows.set(doc.id, {formId: doc.id, title: form.title});
   }
   const activeVersions = new Map(forms.map((doc) => [doc.id,
-    (doc.data() as OrganizerFormDocument).activeVersionId]));
+    requireDoc<OrganizerFormDocument>(doc,
+      "OrganizerFormDocument").activeVersionId]));
   const questions: Options["questions"] = [];
   for (const doc of versions) {
-    const version = doc.data() as OrganizerFormVersionDocument;
+    const version = requireDoc<OrganizerFormVersionDocument>(doc,
+      "OrganizerFormVersionDocument");
     if (!formRows.has(version.formId)) continue;
     for (const question of version.definition.sections.flatMap((s) =>
       s.questions)) {
@@ -249,8 +256,7 @@ export async function savedAudienceFilterOptions(
     throw new HttpsError("resource-exhausted",
       "Audience authoring exceeds 100 filterable versioned questions.");
   }
-  const tags = tagSnap.data() as
-    OrganizerContactTagVocabularyDocument | undefined;
+  const tags = docIfAny<OrganizerContactTagVocabularyDocument>(tagSnap);
   return {
     forms: [...formRows.values()].sort((a, b) => a.title.localeCompare(
       b.title)),
@@ -258,7 +264,8 @@ export async function savedAudienceFilterOptions(
       b.formTitle) ||
       b.version - a.version || a.label.localeCompare(b.label)),
     events: withoutProgramEvents(events).map((doc) => ({eventId: doc.id,
-      title: (doc.data() as EventDocument).name ?? "Untitled event"})),
+      title: requireDoc<EventDocument>(doc,
+        "EventDocument").name ?? "Untitled event"})),
     tags: tags?.organizerId === organizerId ? tags.tags : [],
   };
 }

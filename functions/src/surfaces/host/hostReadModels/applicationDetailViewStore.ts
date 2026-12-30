@@ -9,6 +9,7 @@ import {genericFormApplicationId} from
 import {organizerApplicationDetail} from
   "../../../domain/forms/organizerApplications";
 import {stageWithReducedCopies} from "./reducedCopies";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostApplicationDetailViewsCollection =
   "hostApplicationDetailViews";
@@ -32,8 +33,7 @@ export async function readHostApplicationDetailView(
 ): Promise<HostApplicationDetailViewDocument | null> {
   const snapshot = await tx.get(db.collection("organizerApplications")
     .doc(applicationId));
-  const application = snapshot.data() as
-    OrganizerApplicationDocument | undefined;
+  const application = docIfAny<OrganizerApplicationDocument>(snapshot);
   if (!application || typeof application.organizerId !== "string" ||
       !application.organizerId) return null;
   return {

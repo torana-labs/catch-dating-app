@@ -22,6 +22,7 @@ import {guestEventCard} from "./guestEventCard";
 import {offerCollectionMethod} from
   "../../formats/eventSetupPreferences/offerCollectionMethod";
 import {type LoadRecipientAuth} from "../../../platform/access/recipientAuth";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * guestEventStatuses/{eventId}_{uid}: what one guest's own records say about
@@ -84,7 +85,7 @@ export async function guestEventStatus(params: {
     tx.get(db.collection("events").doc(eventId)),
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
-  const event = eventSnap.data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(eventSnap);
   if (!event || deleted.exists || typeof event.organizerId !== "string") {
     return null;
   }
@@ -123,8 +124,7 @@ export async function guestEventStatus(params: {
   // rather than ranked. Names and phone guesses never match.
   row.rosterLink = guestRosterLink(event.status,
     attendees.docs.map((doc) => doc.id));
-  const participation = native.data() as EventBookingDocument |
-    undefined;
+  const participation = docIfAny<EventBookingDocument>(native);
   if (participation && validateEventBookingDocument(participation) &&
       participation.eventId === eventId && participation.uid === uid &&
       participation.organizerId === organizerId) {
@@ -141,8 +141,7 @@ export async function guestEventStatus(params: {
     row.ambiguous = true;
     return finish(row, event);
   }
-  const attendee = attendees.docs[0]?.data() as EventAttendeeDocument |
-    undefined;
+  const attendee = docIfAny<EventAttendeeDocument>(attendees.docs[0]);
   if (attendee && (!validateEventAttendeeDocument(attendee) ||
       attendee.eventId !== eventId || attendee.linkedUid !== uid ||
       attendee.organizerId !== organizerId)) {
@@ -169,8 +168,7 @@ export async function guestEventStatus(params: {
     }
   }
   if (row.booking === "registered") row.paymentRecoverable = false;
-  const application = applications.docs[0]?.data() as
-    OrganizerApplicationDocument | undefined;
+  const application = docIfAny<OrganizerApplicationDocument>(applications.docs[0]);
   if (application && validateOrganizerApplicationDocument(application) &&
       application.organizerId === organizerId &&
       application.targetKind === "event" &&

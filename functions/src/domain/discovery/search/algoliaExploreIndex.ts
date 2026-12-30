@@ -16,6 +16,7 @@ import {
   normalizeSearchMarketId,
 } from "./exploreSearch";
 import {isProgramEvent} from "../../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const algoliaWriteApiKey = defineSecret("ALGOLIA_WRITE_API_KEY");
 
@@ -286,11 +287,13 @@ async function currentEventRecord(eventId: string,
   const db = deps.firestore();
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return null;
-  const event = eventSnap.data() as EventDocument;
+  const event = requireDoc<EventDocument>(eventSnap,
+    "EventDocument");
   if (!isEventPubliclyAccessible(event)) return null;
   const organizerSnap = await eventOrganizerRef(db, event).get();
   return organizerSnap.exists ? buildEventSearchRecord(eventId, event,
-    organizerSnap.data() as OrganizerDocument) : null;
+    requireDoc<OrganizerDocument>(organizerSnap,
+      "OrganizerDocument")) : null;
 }
 
 /** Current source and a post-write fence repair publication changes.
@@ -526,8 +529,7 @@ export const syncAlgoliaOrganizerIndex = onDocumentWritten(
     secrets: [algoliaWriteApiKey],
   },
   async (event) => {
-    const organizer = event.data?.after.data() as
-      OrganizerDocument | undefined;
+    const organizer = docIfAny<OrganizerDocument>(event.data?.after);
     await syncOrDropAlgolia(
       "syncAlgoliaOrganizerIndex", event.params.organizerId, event.time,
       () => syncAlgoliaOrganizerIndexHandler(
@@ -545,7 +547,7 @@ export const syncAlgoliaEventIndex = onDocumentWritten(
     secrets: [algoliaWriteApiKey],
   },
   async (event) => {
-    const eventDoc = event.data?.after.data() as EventDocument | undefined;
+    const eventDoc = docIfAny<EventDocument>(event.data?.after);
     // A program's event is never listed, so there is nothing to remove.
     if (isProgramEvent(eventDoc ?? event.data?.before.data())) return;
     await syncOrDropAlgolia(

@@ -30,6 +30,7 @@ import type {SortTypedAnswersCallableResponse as Response} from
 import {validateSortTypedAnswersCallablePayload} from
   "../../../platform/generated/validators/sortTypedAnswersInput";
 import {eventTitleLabel} from "../../../platform/profiles/eventLabels";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 // Command groups.sort-answers (contracts/commands/catalog.json). An assistant
 // suggests which typed "Other" answers mean the same thing. The summary lists
@@ -148,10 +149,13 @@ async function evaluate(run: Run): Promise<Evaluation> {
       "You can't see guests' answers, so you can't sort them.");
   }
   // The preview above checked that the caller manages this event.
-  const [event, plan] = (await Promise.all([
+  const [eventSnap, planSnap] = await Promise.all([
     db.collection("events").doc(eventId).get(),
     db.collection("eventSuccessPlans").doc(eventId).get(),
-  ])).map((snap) => snap.data()) as [EventDocument, EventSuccessPlanDocument];
+  ]);
+  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
+    "EventSuccessPlanDocument");
 
   const reasons = new Set<string>();
   if (plan.status !== "setup") reasons.add("groups_locked");
@@ -276,8 +280,8 @@ async function apply(run: Run, data: Payload, nowMillis: number):
   // The save and the receipt are two writes. A retry after a crash between
   // them finds its own save, which this request's id marks on the plan.
   const requestId = `sort_${commandReceiptKey(uid, idempotencyKey)}`;
-  const plan = (await db.collection("eventSuccessPlans").doc(input.eventId)
-    .get()).data() as EventSuccessPlanDocument | undefined;
+  const plan = docIfAny<EventSuccessPlanDocument>(await db.collection("eventSuccessPlans").doc(input.eventId)
+    .get());
   if (plan?.assignmentFeatureRequestId !== requestId) {
     assertConfirmMatches(COMMAND_ID, confirm, evaluation.hash);
     if (evaluation.reasons.length > 0) return previewed(run, evaluation);

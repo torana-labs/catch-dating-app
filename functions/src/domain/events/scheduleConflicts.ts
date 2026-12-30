@@ -4,6 +4,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {EVENT_MAX_DURATION_MINUTES} from "../../platform/businessRules";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {requireDoc} from "../../platform/callables/validation";
 
 const MINUTE_MS = 60 * 1000;
 const USER_SCHEDULE_STATUSES = ["signedUp", "waitlisted", "attended"];
@@ -72,8 +73,9 @@ export async function assertOrganizerScheduleFreeInTransaction(
     .where("status", "==", "active"));
   // A program's functions overlap each other and the organizer's own events.
   if (withoutProgramEvents(snap.docs).some((doc) => doc.id !== params.eventId &&
-      eventDocOverlaps(doc.data() as EventDocument, params.startTimeMillis,
-        params.endTimeMillis))) {
+      eventDocOverlaps(requireDoc<EventDocument>(doc,
+        "EventDocument"), params.startTimeMillis,
+      params.endTimeMillis))) {
     throw new HttpsError(
       "failed-precondition",
       "This organizer already has an event during that time.",
@@ -133,8 +135,9 @@ async function readUserScheduleConflict(
       typeof eventId === "string" && eventId !== params.eventId)
     .map((eventId) => reader.get(db.collection("events").doc(eventId))));
   return events.some((snap) => snap.exists &&
-    eventDocOverlaps(snap.data() as EventDocument, params.startTimeMillis,
-      params.endTimeMillis));
+    eventDocOverlaps(requireDoc<EventDocument>(snap,
+      "EventDocument"), params.startTimeMillis,
+    params.endTimeMillis));
 }
 
 function eventDocOverlaps(

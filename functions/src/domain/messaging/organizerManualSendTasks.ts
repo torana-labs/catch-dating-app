@@ -48,7 +48,10 @@ import {
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {organizerContactChannelStateId} from
@@ -114,8 +117,7 @@ export async function prepareOrganizerManualSendTaskHandler(
         transaction.get(contactRef),
         transaction.get(channelRef),
       ]);
-    const existing = existingSnapshot.data() as
-      OrganizerManualSendTaskDocument | undefined;
+    const existing = docIfAny<OrganizerManualSendTaskDocument>(existingSnapshot);
     if (existing) {
       if (
         existing.organizerId !== data.organizerId ||
@@ -135,19 +137,16 @@ export async function prepareOrganizerManualSendTaskHandler(
       );
       return assertManualHandoffLaunchable({
         task: active,
-        contact: contactSnapshot.data() as
-          OrganizerContactDocument | undefined,
-        channelState: channelSnapshot.data() as
-          OrganizerContactChannelStateDocument | undefined,
+        contact: docIfAny<OrganizerContactDocument>(contactSnapshot),
+        channelState: docIfAny<OrganizerContactChannelStateDocument>(channelSnapshot),
         organizerId: data.organizerId,
       });
     }
     const contact = activeOrganizerContact(
-      contactSnapshot.data() as OrganizerContactDocument | undefined,
+      docIfAny<OrganizerContactDocument>(contactSnapshot),
       data.organizerId,
     );
-    const channelState = channelSnapshot.data() as
-      OrganizerContactChannelStateDocument | undefined;
+    const channelState = docIfAny<OrganizerContactChannelStateDocument>(channelSnapshot);
     const plan = currentIndividualPlan(data.contactId, contact, channelState);
     const handoff = plan.routes.find((route) =>
       route.routeId === "personalWhatsappHandoff",
@@ -317,7 +316,7 @@ export async function markOrganizerManualSendTaskHandler(
   const updated = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(taskRef);
     const task = activeManualTask(
-      snapshot.data() as OrganizerManualSendTaskDocument | undefined,
+      docIfAny<OrganizerManualSendTaskDocument>(snapshot),
       data.organizerId,
       data.expectedRevision,
       now,
@@ -359,7 +358,7 @@ export async function replanOrganizerManualSendTasksHandler(
     db.collection("organizerManualSendTasks").doc(taskId),
   ));
   const tasks = taskSnapshots.map((snapshot) => {
-    const task = snapshot.data() as OrganizerManualSendTaskDocument | undefined;
+    const task = docIfAny<OrganizerManualSendTaskDocument>(snapshot);
     if (!task || task.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Manual send task not found.");
     }
@@ -376,12 +375,11 @@ export async function replanOrganizerManualSendTasksHandler(
   ));
   const contacts = new Map(contactIds.map((contactId, index) => [
     contactId,
-    contactSnapshots[index].data() as OrganizerContactDocument | undefined,
+    docIfAny<OrganizerContactDocument>(contactSnapshots[index]),
   ]));
   const channels = new Map(contactIds.map((contactId, index) => [
     contactId,
-    channelSnapshots[index].data() as
-      OrganizerContactChannelStateDocument | undefined,
+    docIfAny<OrganizerContactChannelStateDocument>(channelSnapshots[index]),
   ]));
   const now = deps.now();
   return {
@@ -548,7 +546,7 @@ async function readLaunchableManualTask(
   const taskRef = db.collection("organizerManualSendTasks").doc(taskId);
   const taskSnapshot = await transaction.get(taskRef);
   const task = activeManualTask(
-    taskSnapshot.data() as OrganizerManualSendTaskDocument | undefined,
+    docIfAny<OrganizerManualSendTaskDocument>(taskSnapshot),
     organizerId,
     expectedRevision,
     now,
@@ -563,9 +561,8 @@ async function readLaunchableManualTask(
   ]);
   return assertManualHandoffLaunchable({
     task,
-    contact: contactSnapshot.data() as OrganizerContactDocument | undefined,
-    channelState: channelSnapshot.data() as
-      OrganizerContactChannelStateDocument | undefined,
+    contact: docIfAny<OrganizerContactDocument>(contactSnapshot),
+    channelState: docIfAny<OrganizerContactChannelStateDocument>(channelSnapshot),
     organizerId,
   });
 }

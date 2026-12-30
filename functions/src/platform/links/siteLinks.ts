@@ -5,6 +5,7 @@ import {destinationPath, type LinkDestination, type StoredDestination} from
   "./destinations";
 import {classifyOpen, type LinkChannel, type OpenRequest} from
   "./classifyOpen";
+import {docIfAny} from "../callables/validation";
 
 /**
  * The one place a link to our site gets made for a message. A link is
@@ -251,7 +252,7 @@ export async function issueLinks(tx: FirebaseFirestore.Transaction,
   const linkIds = [...new Set(identities.map(({linkId}) => linkId))];
   const known = new Map((await Promise.all(linkIds.map((linkId) =>
     tx.get(db.collection(LINKS).doc(linkId))))).map((snap, index) =>
-    [linkIds[index], snap.data() as StoredLink | undefined]));
+    [linkIds[index], docIfAny<StoredLink>(snap)]));
   return requests.map((request, index) => {
     const {linkId, audience} = identities[index];
     const {kind, id} = request.destination;
@@ -294,8 +295,7 @@ export async function issueLink(tx: FirebaseFirestore.Transaction,
  */
 export async function issuedLink(db: FirebaseFirestore.Firestore,
   linkId: string): Promise<SiteLink | null> {
-  const link = (await db.collection(LINKS).doc(linkId).get()).data() as
-    StoredLink | undefined;
+  const link = docIfAny<StoredLink>(await db.collection(LINKS).doc(linkId).get());
   return link ? siteLink(linkId, link.token,
     link.audience === "anonymous" ? null : link.expiresAt) : null;
 }
@@ -328,7 +328,7 @@ export async function linkMessageKey(db: FirebaseFirestore.Firestore,
   if (!isLinkToken(token)) return null;
   const found = await db.collection(LINKS).where("token", "==", token)
     .limit(1).get();
-  const link = found.docs[0]?.data() as StoredLink | undefined;
+  const link = docIfAny<StoredLink>(found.docs[0]);
   return link && link.audience !== "anonymous" &&
     purposes.includes(link.purpose) ? link.messageKey : null;
 }
@@ -387,7 +387,7 @@ export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
 ): Promise<"recorded" | "counted" | "capped" | "ignored"> {
   const ref = db.collection(LINKS).doc(linkId);
   return db.runTransaction(async (tx) => {
-    const link = (await tx.get(ref)).data() as StoredLink | undefined;
+    const link = docIfAny<StoredLink>(await tx.get(ref));
     if (link?.audience === "anonymous") {
       const automatic =
         classifyOpen(request, "message", null).kind === "automated";

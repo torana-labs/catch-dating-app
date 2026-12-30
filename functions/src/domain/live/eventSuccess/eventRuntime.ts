@@ -57,7 +57,10 @@ import {
 import {requireEventOperatorPermission} from
   "../../../platform/access/eventOperatorAuthority";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {onboardingDraftSeed, prepareOnboardingPrefill} from
   "../../profiles/onboardingDrafts";
 import {resolveInviteAttributionToken} from "../../events/inviteLinks";
@@ -972,7 +975,8 @@ async function publicLivePositions(
     .get();
   const nowMillis = now.toMillis();
   return snapshot.docs.flatMap((doc) => {
-    const position = doc.data() as EventLivePositionDocument;
+    const position = requireDoc<EventLivePositionDocument>(doc,
+      "EventLivePositionDocument");
     const recordedAtMillis = position.recordedAt?.toMillis?.();
     const expiresAtMillis = position.expiresAt?.toMillis?.();
     const staleAtMillis = typeof recordedAtMillis === "number" ?

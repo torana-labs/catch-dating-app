@@ -12,7 +12,10 @@ import type {SelfCheckInAttendanceCallablePayload} from
 import {
   validateSelfCheckInAttendanceCallablePayload,
 } from "../../platform/generated/validators/selfCheckInAttendanceInput";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
@@ -103,7 +106,8 @@ export async function selfCheckInAttendanceHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = eventSnap.data() as EventDocument;
+    const event = requireDoc<EventDocument>(eventSnap,
+      "EventDocument");
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -111,10 +115,11 @@ export async function selfCheckInAttendanceHandler(
       );
     }
     const participation = participationSnap.exists ?
-      participationSnap.data() as {
+      requireDoc<{
         status?: string;
         inviteLinkId?: string | null;
-      } : null;
+      }>(participationSnap,
+        "participation") : null;
     if (
       participation?.status !== "signedUp" &&
       participation?.status !== "attended"

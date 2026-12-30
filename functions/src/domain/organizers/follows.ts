@@ -17,7 +17,11 @@ import {
   validateSetOrganizerNotificationPreferenceCallablePayload,
 } from
   "../../platform/generated/validators/setOrganizerNotificationPreferenceInput";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   activeOrganizerFollowPatch,
@@ -78,10 +82,10 @@ export async function followOrganizerHandler(
       organizerSnap,
       "OrganizerDocument"
     );
-    const previous = followSnap.data() as {
+    const previous = docIfAny<{
       status?: string;
       pushNotificationsEnabled?: boolean;
-    } | undefined;
+    }>(followSnap);
     if (previous?.status !== "active") {
       tx.update(organizerRef, {
         followerCount: (organizer.followerCount ?? 0) + 1,
@@ -129,7 +133,7 @@ export async function unfollowOrganizerHandler(
       organizerSnap,
       "OrganizerDocument"
     );
-    const follow = followSnap.data() as {status?: string} | undefined;
+    const follow = docIfAny<{status?: string}>(followSnap);
     if (follow?.status === "active") {
       tx.update(organizerRef, {
         followerCount: Math.max(0, (organizer.followerCount ?? 0) - 1),

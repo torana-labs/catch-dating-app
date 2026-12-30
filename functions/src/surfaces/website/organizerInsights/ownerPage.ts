@@ -2,7 +2,10 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {
   ManageOrganizerOwnerPageCallablePayload,
@@ -126,7 +129,8 @@ async function previewPage(
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   const snap = await db.collection("organizers").doc(data.organizerId).get();
   if (!snap.exists ||
-      !ownerViewRole(snap.data() as OrganizerDocument, uid)) {
+      !ownerViewRole(requireDoc<OrganizerDocument>(snap,
+        "OrganizerDocument"), uid)) {
     throw new HttpsError("permission-denied",
       "Only this organizer's team can preview the page.");
   }

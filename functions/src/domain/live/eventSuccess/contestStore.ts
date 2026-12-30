@@ -43,7 +43,8 @@ export async function entriesPlayedBy(
     tx.get(db.collection("eventEntries")
       .where("attendeeIds", "array-contains", attendeeId).limit(20))));
   const entries = new Map(snaps.flatMap(({docs}) => docs.map((doc) =>
-    [doc.id, doc.data() as EventEntryDocument] as const)));
+    [doc.id, requireDoc<EventEntryDocument>(doc,
+      "EventEntryDocument")] as const)));
   return [...entries].map(([id, entry]) => ({id, entry}))
     .filter(({entry}) => entry.eventId === eventId);
 }

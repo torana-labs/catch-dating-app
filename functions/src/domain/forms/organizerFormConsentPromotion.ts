@@ -3,7 +3,10 @@ import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {formMessagingTerms} from "./organizerFormMessagingConsent";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
@@ -134,7 +137,8 @@ export async function promoteFormCommunicationIntentHandler(
       const {decision, key, receiptId} = evidence[i];
       const scope = decision.principal;
       if (receiptSnaps[i].exists) {
-        const old = receiptSnaps[i].data() as ContactPermissionReceipt;
+        const old = requireDoc<ContactPermissionReceipt>(receiptSnaps[i],
+          "ContactPermissionReceipt");
         if (old.uid !== uid || old.sourceResponseId !== data.responseId ||
             old.senderKind !== scope ||
             old.decision !== "optedIn" || old.purpose !== decision.purpose ||

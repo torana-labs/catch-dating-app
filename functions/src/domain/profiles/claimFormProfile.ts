@@ -10,7 +10,11 @@ import {
   writeCommandReceipt,
 } from "../../platform/records/commandReceipts";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {validateClaimParticipantFormProfileCallablePayload} from
   "../../platform/generated/validators/claimParticipantFormProfileInput";
 import {userProfileDocumentSchema} from
@@ -107,7 +111,7 @@ export async function claimParticipantFormProfileHandler(
         "Only the reviewed profile and organizer-card fields can be claimed.");
     }
     assertReviewedSelections(data, proposal.fields);
-    const intake = intakeSnap.data() as Intake | undefined;
+    const intake = docIfAny<Intake>(intakeSnap);
     if (data.reviewedLinkedinUrl !== undefined &&
         (intake?.revision ?? 0) !== data.expectedIntakeRevision) {
       throw new HttpsError("aborted",

@@ -5,6 +5,7 @@ import type {
 import {OrganizerHostProfile, OrganizerHostRole} from "./organizerHosts";
 import {publicAvatarUrl, publicDisplayName} from "../profiles/profileProjection";
 import {BRAND} from "../generated/brand";
+import {requireDoc} from "../callables/validation";
 
 export type {HostProfileDocument} from "../generated/firestoreAdminTypes";
 
@@ -28,10 +29,12 @@ export function professionalHostSnapshot(params: {
   role: OrganizerHostRole;
 }): OrganizerHostProfile {
   const hostProfile = params.hostProfileSnap.exists ?
-    params.hostProfileSnap.data() as HostProfileDocument :
+    requireDoc<HostProfileDocument>(params.hostProfileSnap,
+      "HostProfileDocument") :
     null;
   const user = params.userSnap?.exists ?
-    params.userSnap.data() as UserProfileDocument :
+    requireDoc<UserProfileDocument>(params.userSnap,
+      "UserProfileDocument") :
     null;
   const displayName =
     nonBlank(hostProfile?.displayName) ??

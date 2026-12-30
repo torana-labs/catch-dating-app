@@ -43,6 +43,7 @@ import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../../../platform/contact/contactPermissions";
 import {organizerContactChannelStateId} from
   "../../audience/contactChannelState";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Production seams for the moment runner. The runner decides who/whether;
@@ -284,9 +285,7 @@ async function consentFacts(
     const contactId = recipient.recipientKey.slice("contact:".length);
     const contactSnap = await db.collection("organizerContacts")
       .doc(contactId).get();
-    const contact = contactSnap.data() as
-      | OrganizerContactDocument
-      | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     if (!contact) return {communicationPermission: "unknown"};
     const sender = {kind: "organizer" as const,
       organizerId: contact.organizerId};
@@ -299,9 +298,7 @@ async function consentFacts(
           contact.organizerId, contactId)).get(),
     ]);
     const permission = readContactPermission(permissionSnap?.data(), sender);
-    const channel = channelSnap.data() as
-      | OrganizerContactChannelStateDocument
-      | undefined;
+    const channel = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
     facts.communicationPermission = !contact.phoneE164 || !permission ?
       "unknown" :
       contactPermissionStatus(permission, "whatsapp:marketing",
@@ -314,7 +311,7 @@ async function consentFacts(
   if (recipient.householdId !== null) {
     const snap = await db.collection("programHouseholds")
       .doc(recipient.householdId).get();
-    const consent = (snap.data() as Record<string, unknown> | undefined)
+    const consent = docIfAny<Record<string, unknown>>(snap)
       ?.messagingConsent;
     if (typeof consent === "object" && consent !== null &&
         typeof (consent as {granted?: unknown}).granted === "boolean") {

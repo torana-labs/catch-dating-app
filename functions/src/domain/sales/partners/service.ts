@@ -11,6 +11,7 @@ import {PARTNER_TERMS_VERSION, MEMBERSHIPS, ASSIGNMENTS,
   type PartnerDeps, type PartnerMembership,
   type PartnerMarketingGrant,
 } from "./model";
+import {docIfAny} from "../../../platform/callables/validation";
 
 type Tx = FirebaseFirestore.Transaction;
 
@@ -26,7 +27,7 @@ async function readPartnerMembership(deps: PartnerDeps, tx: Tx,
     tx.get(deps.db.collection(MEMBERSHIPS).doc(uid)),
     tx.get(deps.db.collection("deletedUsers").doc(uid)),
   ]);
-  const row = snap.data() as PartnerMembership | undefined;
+  const row = docIfAny<PartnerMembership>(snap);
   if (deleted.exists || row?.uid !== uid || row.schemaVersion !== 1 ||
       row.classification !== "sales_private" || row.status !== "active" ||
       row.termsVersion !== PARTNER_TERMS_VERSION ||
@@ -79,7 +80,7 @@ async function readPartnerAssignment(
     tx.get(deps.db.collection("organizerSalesAccounts").doc(organizerId)),
     tx.get(deps.db.collection("organizers").doc(organizerId)),
   ]);
-  const row = snap.data() as PartnerAssignment | undefined;
+  const row = docIfAny<PartnerAssignment>(snap);
   if (row?.classification !== "sales_private" || row.schemaVersion !== 1 ||
       row.organizerId !== organizerId || row.partnerUid !== partnerUid ||
       !(allowDeclined ?
@@ -305,7 +306,7 @@ export async function assignPartner(deps: PartnerDeps, actor: PartnerActor,
       }
     }, async (tx, now) => {
       const ref = deps.db.collection(ASSIGNMENTS).doc(organizerId);
-      const prior = (await tx.get(ref)).data() as PartnerAssignment | undefined;
+      const prior = docIfAny<PartnerAssignment>(await tx.get(ref));
       expectRevision(prior?.revision ?? 0, expectedRevision);
       if (
         prior && ["offered", "accepted"].includes(prior.status) &&
@@ -493,15 +494,14 @@ export async function getPartnerAccess(
     const at = Date.parse(String(value));
     return Number.isFinite(at) && at > now.getTime();
   };
-  const row = (await deps.db.collection(ASSIGNMENTS).doc(organizerId).get())
-    .data() as PartnerAssignment | undefined;
+  const row = docIfAny<PartnerAssignment>(await deps.db.collection(ASSIGNMENTS).doc(organizerId).get());
   if (!row || row.organizerId !== organizerId) {
     return {organizerId, assignment: null, membership: null,
       evaluatedAt: now.toISOString()};
   }
   const live = row.status === "offered" || row.status === "accepted";
-  const member = (await deps.db.collection(MEMBERSHIPS).doc(row.partnerUid)
-    .get()).data() as PartnerMembership | undefined;
+  const member = docIfAny<PartnerMembership>(await deps.db.collection(MEMBERSHIPS).doc(row.partnerUid)
+    .get());
   return {
     organizerId,
     assignment: {
@@ -910,9 +910,7 @@ export async function revokePartnerMarketingGrant(
   const expectedGrantRevision = revision(input.expectedGrantRevision);
   const reason = text(input.reason, 1000);
   const readState = async (tx: Tx) => {
-    const membership = (
-      await tx.get(deps.db.collection(MEMBERSHIPS).doc(partnerUid))
-    ).data() as PartnerMembership | undefined;
+    const membership = docIfAny<PartnerMembership>(await tx.get(deps.db.collection(MEMBERSHIPS).doc(partnerUid)));
     if (!membership || membership.uid !== partnerUid ||
         membership.schemaVersion !== 1 ||
         membership.classification !== "sales_private") {

@@ -8,6 +8,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {genericApplicationAnswers} from "./genericApplicationAnswers";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
+import {docIfAny} from "../../platform/callables/validation";
 
 export type ApplicationRead = (collection: string, id: string) =>
   Promise<FirebaseFirestore.DocumentSnapshot>;
@@ -34,10 +35,9 @@ export async function organizerApplicationContactId(params: {
       "hostFormResponse" : "hostApplicationResponse",
     sourceEntityId: application.latestResponseId,
   });
-  const origin = (await (params.read ?
+  const origin = docIfAny<OrganizerContactOriginDocument>(await (params.read ?
     params.read("organizerContactOrigins", originId) :
-    params.db.collection("organizerContactOrigins").doc(originId).get()))
-    .data() as OrganizerContactOriginDocument | undefined;
+    params.db.collection("organizerContactOrigins").doc(originId).get()));
   return origin?.organizerId === application.organizerId ?
     origin.currentContactId : application.contactId;
 }
@@ -83,10 +83,8 @@ export async function organizerApplicationAccess(params: {
       read("organizerFormResponses", application.latestResponseId),
       read("organizerFormVersions", application.formVersionId),
     ]);
-    const submitted = submittedSnap.data() as
-      OrganizerFormResponseDocument | undefined;
-    const version = versionSnap.data() as
-      OrganizerFormVersionDocument | undefined;
+    const submitted = docIfAny<OrganizerFormResponseDocument>(submittedSnap);
+    const version = docIfAny<OrganizerFormVersionDocument>(versionSnap);
     if (!submitted || !version || submitted.status !== "submitted" ||
         submitted.organizerId !== application.organizerId ||
         submitted.formId !== application.formId ||
@@ -103,9 +101,8 @@ export async function organizerApplicationAccess(params: {
       identity: submitted.identity,
     };
   }
-  const response = (await read("organizerApplicationResponses",
-    application.latestResponseId)).data() as
-    OrganizerApplicationResponseDocument | undefined;
+  const response = docIfAny<OrganizerApplicationResponseDocument>(await read("organizerApplicationResponses",
+    application.latestResponseId));
   if (!response || response.applicationId !== applicationId ||
       response.organizerId !== application.organizerId ||
       response.formId !== application.formId ||

@@ -40,6 +40,7 @@ import {
 } from "./movementViewSupport";
 import {parsing, SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite} from "./support/viewWrite";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export type CheckpointViewOutcome =
   | {kind: "removed"; existed: boolean}
@@ -91,7 +92,8 @@ export async function reconcileCheckpointView(
       const stale = await tx.get(db.collection(checkpointViewsCollection)
         .where("rosterId", "==", rosterId).limit(1));
       const previous = stale.empty ? null :
-        stale.docs[0].data() as ViewDocument;
+        requireDoc<ViewDocument>(stale.docs[0],
+          "ViewDocument");
       return keepInvalid(tx, stale.empty ? null : stale.docs[0].ref, previous,
         new SourceInvalidError(DEPARTURE_ROSTERS,
           "The roster fails its contract."), deps);
@@ -105,7 +107,8 @@ export async function reconcileCheckpointView(
     const [viewSnap, eventSnap, planSnap] = await tx.getAll(viewRef,
       db.collection("events").doc(context.eventId),
       db.collection("eventSuccessPlans").doc(context.eventId));
-    const previous = viewSnap.exists ? viewSnap.data() as ViewDocument : null;
+    const previous = viewSnap.exists ? requireDoc<ViewDocument>(viewSnap,
+      "ViewDocument") : null;
     const operable = operableEvent(context.eventId, eventSnap.data());
     if (!operable || operable.context.organizerId !== context.organizerId ||
         !configuredGroupIds(eventSnap.data()!).includes(roster.groupId)) {

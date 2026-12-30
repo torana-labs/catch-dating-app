@@ -3,8 +3,11 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {organizerManagers} from "../../../platform/callables/policies";
-import {validateCallableWithAjv} from
-  "../../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {EventHostPhotoDocument, EventRunUpdateDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {TellEventGuestsPhotosReadyCallablePayload} from
@@ -73,7 +76,8 @@ async function hasShownPhoto(db: FirebaseFirestore.Firestore,
   const photos = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
   return photos.docs.some((doc) =>
-    !isHeld(doc.data() as EventHostPhotoDocument));
+    !isHeld(requireDoc<EventHostPhotoDocument>(doc,
+      "EventHostPhotoDocument")));
 }
 
 async function firstToldAt(db: FirebaseFirestore.Firestore,
@@ -81,7 +85,7 @@ async function firstToldAt(db: FirebaseFirestore.Firestore,
   const first = await db.collection(EVENT_RUN_UPDATES)
     .where("eventId", "==", eventId).where("kind", "==", "photos")
     .orderBy("createdAtMillis").limit(1).get();
-  const told = first.docs[0]?.data() as EventRunUpdateDocument | undefined;
+  const told = docIfAny<EventRunUpdateDocument>(first.docs[0]);
   return told?.createdAtMillis ?? null;
 }
 

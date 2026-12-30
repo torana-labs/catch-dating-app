@@ -28,6 +28,7 @@ import {
   momentFromDocument, momentToDocument, MOMENT_RUNS_COLLECTION,
   MOMENTS_COLLECTION,
 } from "./moments/momentDocuments";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 /**
  * The typed messaging handoff between the automation engine and Moments.
@@ -115,11 +116,12 @@ export async function syncAutomationCompanionMoments(params: {
   ]);
   const recipes = new Map(recipeIds.map((id, index) => [
     id,
-    recipeSnaps[index].data() as OrganizerCampaignDocument | undefined,
+    docIfAny<OrganizerCampaignDocument>(recipeSnaps[index]),
   ]));
   const wantedIds = new Set(companionIds);
   const companions = boundSnap.docs
-    .map((doc) => momentFromDocument(doc.data() as Record<string, unknown>))
+    .map((doc) => momentFromDocument(requireDoc<Record<string, unknown>>(doc,
+      "doc")))
     .filter((moment): moment is MomentDefinition =>
       moment !== null && moment.initiation.kind === "triggered" &&
       moment.initiation.automation?.ruleId === ruleId);
@@ -179,7 +181,8 @@ export async function syncAutomationCompanionMoments(params: {
     if (rule.enabled && existing?.status === "paused") {
       const skipped = skippedSnaps[companionIds.indexOf(momentId)];
       for (const doc of skipped.docs) {
-        const data = doc.data() as Record<string, unknown>;
+        const data = requireDoc<Record<string, unknown>>(doc,
+          "doc");
         const automation = data.automation as
           {ruleRevision?: unknown} | undefined;
         const expiresAtMillis = typeof data.expiresAtMillis === "number" ?
@@ -242,11 +245,8 @@ export async function handoffAutomationMessage(params: {
         tx.get(ruleRef), tx.get(recipeRef),
         tx.get(momentRef), tx.get(runRef),
       ]);
-    const liveRule = ruleSnap.data() as
-      | OrganizerFormAutomationRuleDocument
-      | undefined;
-    const recipe = recipeSnap.data() as OrganizerCampaignDocument |
-      undefined;
+    const liveRule = docIfAny<OrganizerFormAutomationRuleDocument>(ruleSnap);
+    const recipe = docIfAny<OrganizerCampaignDocument>(recipeSnap);
     if (!liveRule || liveRule.organizerId !== rule.organizerId ||
         !liveRule.enabled || liveRule.revision !== rule.revision) {
       throw new HttpsError(
@@ -283,14 +283,12 @@ export async function handoffAutomationMessage(params: {
         inviteLinkRef ? tx.get(inviteLinkRef) : null,
         inviteSecretRef ? tx.get(inviteSecretRef) : null,
       ]);
-    const template = templateSnap.data() as
-      | OrganizerMessageTemplateDocument
-      | undefined;
+    const template = docIfAny<OrganizerMessageTemplateDocument>(templateSnap);
     if (!template || template.organizerId !== rule.organizerId) {
       throw new HttpsError(
         "failed-precondition", "Automation message template missing.");
     }
-    const eventDoc = eventSnap?.data() as EventDocument | undefined;
+    const eventDoc = docIfAny<EventDocument>(eventSnap);
     if (recipe.eventId &&
         (!eventDoc || (eventDoc.organizerId) !==
           rule.organizerId)) {
@@ -301,7 +299,8 @@ export async function handoffAutomationMessage(params: {
     // Companion moment — self-heals for rules that predate projection
     // sync; the binding must match the revisions this handoff pins.
     const moment = momentSnap.exists ?
-      momentFromDocument(momentSnap.data() as Record<string, unknown>) :
+      momentFromDocument(requireDoc<Record<string, unknown>>(momentSnap,
+        "moment")) :
       null;
     const momentMatch = moment !== null &&
       moment.scope.kind === "organizer" &&
@@ -442,7 +441,8 @@ export async function handoffAutomationMessage(params: {
     };
     if (runSnap.exists) {
       // Retried handoff: the run already materialized for this occurrence.
-      const existingRun = runSnap.data() as Record<string, unknown>;
+      const existingRun = requireDoc<Record<string, unknown>>(runSnap,
+        "run");
       const existingDue = typeof existingRun.dueAtMillis === "number" ?
         existingRun.dueAtMillis : dueAtMillis;
       return {kind: "delegated" as const, momentRunId,

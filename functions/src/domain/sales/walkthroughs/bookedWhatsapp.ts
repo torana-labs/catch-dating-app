@@ -21,6 +21,7 @@ import {catchReplyHash} from "../../messaging/catchMessaging/whatsappReply";
 import {isInternalTestLead} from "../waitlist/internalTestLead";
 import {INDIA_UTC_OFFSET_MINUTES} from "./calendar";
 import {WALKTHROUGH_COLLECTIONS} from "./model";
+import {docIfAny} from "../../../platform/callables/validation";
 
 // When someone books a walkthrough on the website, or moves their booking,
 // Catch's WhatsApp number sends the approved host_walkthrough_booked
@@ -132,8 +133,7 @@ async function sendOnce(deps: WalkthroughBookedDeps, bookingId: string):
   }
   const db = deps.db();
   const ref = db.collection(WALKTHROUGH_COLLECTIONS.bookings).doc(bookingId);
-  const booking = (await ref.get()).data() as
-    WalkthroughBookingDocument | undefined;
+  const booking = docIfAny<WalkthroughBookingDocument>(await ref.get());
   const nowMillis = deps.nowMillis();
   if (!booking || booking.status !== "booked" ||
       Date.parse(booking.slot.startAt) <= nowMillis ||
@@ -205,8 +205,7 @@ async function settle(db: Firestore,
   ref: FirebaseFirestore.DocumentReference, messageId: string,
   outcome: TemplateDeliveryOutcome): Promise<void> {
   await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as
-      WalkthroughBookingDocument | undefined;
+    const current = docIfAny<WalkthroughBookingDocument>(await tx.get(ref));
     if (current?.bookedWhatsapp?.messageId !== messageId) return;
     tx.update(ref, {
       "bookedWhatsapp.state": outcome.state,

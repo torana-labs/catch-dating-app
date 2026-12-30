@@ -4,6 +4,7 @@ import {marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {stageOwnedOrganizerCreate} from "../../../domain/organizers/createOrganizer";
 import type {CommandSurface} from "../../../platform/commands/envelope";
 import {BRAND} from "../../../platform/generated/brand";
+import {requireDoc} from "../../../platform/callables/validation";
 
 // The try-it workspace (owner decisions, 18 Nov 2026). A phone-verified
 // visitor gets one private, unpublished organizer they own from the start:
@@ -95,7 +96,8 @@ export async function readTryItWorkspace(
 ): Promise<WorkspaceLookup> {
   const pointerSnap = await tx.get(db.collection(TRY_IT_WORKSPACES).doc(uid));
   const pointer = pointerSnap.exists ?
-    pointerSnap.data() as StoredTryItWorkspace : null;
+    requireDoc<StoredTryItWorkspace>(pointerSnap,
+      "StoredTryItWorkspace") : null;
   if (pointer && pointer.state !== "expired") {
     const organizerSnap = await tx.get(
       db.collection("organizers").doc(pointer.organizerId));

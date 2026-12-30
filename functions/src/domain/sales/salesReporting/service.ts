@@ -3,6 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {SalesPrincipal} from "../types";
 import {reportableHosts, summarizeFunnel, summarizeLifecycle, validateInput, type ReportRow} from "./model";
 import {draftClauseIds, summarizeOutreach} from "./outreach";
+import {requireDoc} from "../../../platform/callables/validation";
 
 const MAX_OUTREACH_ACTIVITIES = 5000;
 
@@ -47,7 +48,8 @@ export async function getSalesFunnel(deps: FunnelDeps,
       if (unique.length === 0) return new Map<string, Record<string, unknown>>();
       const snaps = await tx.getAll(...unique.map((id) => deps.db.collection(collection).doc(id)));
       return new Map(snaps.filter((snap) => snap.exists)
-        .map((snap) => [snap.id, snap.data() as Record<string, unknown>]));
+        .map((snap) => [snap.id, requireDoc<Record<string, unknown>>(snap,
+          "snap")]));
     };
     const draftIds = activities.map(({data}) => data).filter((data) =>
       data.type === "outreach_sent_manual" && typeof data.draftId === "string" &&

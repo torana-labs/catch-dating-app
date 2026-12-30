@@ -6,8 +6,11 @@ import {callable} from "../../platform/callables/callable";
 import {eventManagers, linkHolder} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from
-  "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {
   EventContestDocument,
   EventDocument,
@@ -63,8 +66,7 @@ export async function manageEventScreenLinkHandler(
   const event = await requireEventManager(db, eventId, uid);
   return db.runTransaction(async (tx) => {
     const ref = db.collection(LINKS).doc(eventId);
-    const saved = (await tx.get(ref)).data() as
-      EventScreenLinkDocument | undefined;
+    const saved = docIfAny<EventScreenLinkDocument>(await tx.get(ref));
     if (action === "turnOff") {
       if (saved) tx.delete(ref);
       return {eventId, token: null};
@@ -95,8 +97,7 @@ export async function getEventScreenHandler(
     validateCallableWithAjv<GetEventScreenCallablePayload>(
       request, validateGetEventScreenCallablePayload);
   const db = deps.firestore();
-  const link = (await db.collection(LINKS).doc(eventId).get()).data() as
-    EventScreenLinkDocument | undefined;
+  const link = docIfAny<EventScreenLinkDocument>(await db.collection(LINKS).doc(eventId).get());
   // Both are hex of one length, which the payload's own check makes sure of.
   if (!link || !timingSafeEqual(Buffer.from(link.token), Buffer.from(token))) {
     throw new HttpsError("not-found",

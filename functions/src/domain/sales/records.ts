@@ -7,6 +7,7 @@ import {endpointKinds, normalizeEndpoints, personKeys, type ContactEndpoint}
 import {salesError} from "./errors";
 import {currentHold, policySignals} from "./qualificationPolicy";
 import type {SalesAccount, SalesPrincipal} from "./types";
+import {requireDoc} from "../../platform/callables/validation";
 
 export interface ContactInput {
   organizerId: string;
@@ -204,8 +205,9 @@ export async function upsertSalesContact(
     tx.create(importEvidenceRef, importEvidence);
     invalidateFitQueueInTransaction(tx, db, input.organizerId, now);
     if (hold) {
-      stageEvidenceHold(tx, db, principal, accountSnap.data() as SalesAccount,
-        hold, `import\u0000${importEvidenceRef.id}`, now);
+      stageEvidenceHold(tx, db, principal, requireDoc<SalesAccount>(accountSnap,
+        "SalesAccount"),
+      hold, `import\u0000${importEvidenceRef.id}`, now);
     }
   }
   return {
@@ -285,7 +287,8 @@ export async function addSalesEvidence(
   };
   // Evidence that meets a policy hold holds the account before anyone can
   // contact the organizer. Reads finish before the writes below.
-  const account = accountSnap.data() as SalesAccount;
+  const account = requireDoc<SalesAccount>(accountSnap,
+    "SalesAccount");
   const hold = account.suppressionStatus === "clear" ?
     await currentHold(tx, db, input.organizerId, now, [evidence]) : null;
   tx.create(db.collection("salesEvidence").doc(evidenceId), evidence);

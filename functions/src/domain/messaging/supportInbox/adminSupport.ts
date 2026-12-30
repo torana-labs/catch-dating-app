@@ -18,7 +18,11 @@ import {
   writeAdminAuditLog,
 } from "../../../platform/access/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {
   SupportConversationDocument,
   SupportConversationMessageDocument,
@@ -172,14 +176,19 @@ export async function adminListSupportConversationsHandler(
       collection.where("status", "==", "closed").limit(500).get() :
       Promise.resolve(null),
   ]);
-  const openItems = open.docs.map((doc) => doc.data() as Conversation);
-  const waitingItems = waiting.docs.map((doc) => doc.data() as Conversation);
+  const openItems = open.docs.map((doc) => requireDoc<Conversation>(doc,
+    "Conversation"));
+  const waitingItems = waiting.docs.map((doc) => requireDoc<Conversation>(doc,
+    "Conversation"));
   const mine = openItems.filter((item) => item.ownerUid === context.uid);
   let items: Conversation[];
   if (payload.view === "open") items = openItems;
   else if (payload.view === "mine") items = mine;
   else if (payload.view === "waitingOnThem") items = waitingItems;
-  else items = (closed?.docs ?? []).map((doc) => doc.data() as Conversation);
+  else {
+    items = (closed?.docs ?? []).map((doc) => requireDoc<Conversation>(doc,
+      "Conversation"));
+  }
   if (payload.audience) {
     items = items.filter((item) => item.audience === payload.audience);
   }
@@ -220,11 +229,13 @@ export async function adminGetSupportConversationHandler(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Conversation not found.");
   }
-  const conversation = snap.data() as Conversation;
+  const conversation = requireDoc<Conversation>(snap,
+    "Conversation");
   const messages = (await db.collection(
     `${SUPPORT_CONVERSATIONS}/${payload.conversationId}/messages`)
     .orderBy("at", "desc").limit(200).get())
-    .docs.map((doc) => doc.data() as Message).reverse();
+    .docs.map((doc) => requireDoc<Message>(doc,
+      "Message")).reverse();
   const reply = await replyStateFor(db, conversation, deps);
   await writeAdminAuditLog(db, context, {
     action: "adminGetSupportConversation",
@@ -294,7 +305,8 @@ export async function adminUpdateSupportConversationHandler(
       throw new HttpsError("not-found",
         `Linked record not found: ${paths[missing]}.`);
     }
-    const before = snap.data() as Conversation;
+    const before = requireDoc<Conversation>(snap,
+      "Conversation");
     const closing = payload.status === "closed" && before.status !== "closed";
     const reopening = payload.status !== "closed" &&
       before.status === "closed";
@@ -361,7 +373,7 @@ export async function adminRecordSupportMessageHandler(
   if (payload.conversationId) {
     const snap = await db.collection(SUPPORT_CONVERSATIONS)
       .doc(payload.conversationId).get();
-    const conversation = snap.data() as Conversation | undefined;
+    const conversation = docIfAny<Conversation>(snap);
     if (!conversation || conversation.channel !== payload.channel) {
       throw new HttpsError("not-found", "Conversation not found.");
     }
@@ -420,7 +432,8 @@ export async function adminListSupportSavedRepliesHandler(
   const snap = await deps.firestore().collection(SUPPORT_SAVED_REPLIES)
     .limit(200).get();
   return {
-    items: snap.docs.map((doc) => doc.data() as SupportSavedReplyDocument)
+    items: snap.docs.map((doc) => requireDoc<SupportSavedReplyDocument>(doc,
+      "SupportSavedReplyDocument"))
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((reply) => ({
         replyId: reply.replyId,

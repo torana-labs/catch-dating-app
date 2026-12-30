@@ -25,6 +25,7 @@ import {
 } from "./momentTravel";
 import {PROGRAM_FUNCTION_LIMIT, programFunctionOf} from
   "../../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Document <-> domain boundary for the moments collections. Documents are
@@ -220,7 +221,8 @@ export async function loadAnchorFacts(
     const doc = await db.collection("organizers").doc(scope.organizerId)
       .get();
     if (!doc.exists) return null;
-    const data = doc.data() as Record<string, unknown>;
+    const data = requireDoc<Record<string, unknown>>(doc,
+      "doc");
     return {
       scope: {
         startsAtMillis: readTimestamp(data.createdAt) ?? 0,
@@ -238,7 +240,8 @@ export async function loadAnchorFacts(
   if (scope.kind === "event") {
     const doc = await db.collection("events").doc(scope.eventId).get();
     if (!doc.exists) return null;
-    const data = doc.data() as Record<string, unknown>;
+    const data = requireDoc<Record<string, unknown>>(doc,
+      "doc");
     const start = readTimestamp(data.startTime);
     if (start === null) return null;
     return {
@@ -261,7 +264,8 @@ export async function loadAnchorFacts(
   const program = await db.collection("organizerPrograms")
     .doc(scope.programId).get();
   if (!program.exists) return null;
-  const pdata = program.data() as Record<string, unknown>;
+  const pdata = requireDoc<Record<string, unknown>>(program,
+    "program");
   const startsAt = readTimestamp(pdata.startsAt);
   if (startsAt === null) return null;
   const capabilities = Array.isArray(pdata.capabilities) ?
@@ -293,7 +297,8 @@ export async function loadAnchorFacts(
       }]] : [];
     })),
     travelLegs: Object.fromEntries(legs.docs.map((doc) => {
-      const leg = doc.data() as Record<string, unknown>;
+      const leg = requireDoc<Record<string, unknown>>(doc,
+        "doc");
       // The moment anchor follows the leg's effective departure time:
       // an operator-supplied curb time wins over the scheduled arrival.
       return [doc.id, {
@@ -322,14 +327,16 @@ export async function loadTravelFacts(
   ]);
   const groupHotelIds: Record<string, string> = {};
   for (const doc of groups.docs) {
-    const hotelId = (doc.data() as Record<string, unknown>).hotelId;
+    const hotelId = requireDoc<Record<string, unknown>>(doc,
+      "doc").hotelId;
     if (typeof hotelId === "string" && hotelId.length > 0) {
       groupHotelIds[doc.id] = hotelId;
     }
   }
   const hotelLocations: Record<string, GeoPoint> = {};
   for (const doc of hotels.docs) {
-    const data = doc.data() as Record<string, unknown>;
+    const data = requireDoc<Record<string, unknown>>(doc,
+      "doc");
     if (typeof data.latitude === "number" &&
         typeof data.longitude === "number") {
       hotelLocations[doc.id] = {
@@ -386,7 +393,7 @@ export async function resolveMomentRecipients(
       for (let hop = 0; hop < 10; hop += 1) {
         const snap = await db.collection("organizerContacts").doc(contactId)
           .get();
-        data = snap.data() as Record<string, unknown> | undefined;
+        data = docIfAny<Record<string, unknown>>(snap);
         const mergedInto = typeof data?.mergedIntoContactId === "string" ?
           data.mergedIntoContactId : null;
         if (!mergedInto || mergedInto === contactId) break;
@@ -409,7 +416,8 @@ export async function resolveMomentRecipients(
     }
     const leg = await db.collection("programTravelLegs").doc(subject).get();
     if (!leg.exists) return {recipients: [], suppressedNoEndpoint: 0};
-    const legData = leg.data() as Record<string, unknown>;
+    const legData = requireDoc<Record<string, unknown>>(leg,
+      "leg");
     const guestId = typeof legData.guestId === "string" ?
       legData.guestId : null;
     if (!guestId) return {recipients: [], suppressedNoEndpoint: 1};
@@ -425,7 +433,8 @@ export async function resolveMomentRecipients(
       .where("functionId", "==", audience.functionId).get();
     const invited = new Map<string, string>();
     for (const row of joinRows.docs) {
-      const data = row.data() as Record<string, unknown>;
+      const data = requireDoc<Record<string, unknown>>(row,
+        "row");
       if (data.invited !== true) continue;
       if (typeof data.guestId === "string") {
         invited.set(data.guestId,
@@ -447,7 +456,8 @@ export async function resolveMomentRecipients(
     const recipients: ResolvedRecipient[] = [];
     let suppressedNoEndpoint = 0;
     for (const doc of households.docs) {
-      const data = doc.data() as Record<string, unknown>;
+      const data = requireDoc<Record<string, unknown>>(doc,
+        "doc");
       if (audience.rsvpPendingOnly &&
           !await householdHasPendingMember(db, scope.programId, doc.id)) {
         continue;
@@ -470,11 +480,11 @@ export async function resolveMomentRecipients(
     const recipients = await db.runTransaction(async (tx) => {
       const grants = await staffGrantsFor(db, scope, tx);
       const program = scope.kind === "program" ?
-        (await tx.get(db.collection("organizerPrograms").doc(scope.programId)))
-          .data() as OrganizerProgramDocument | undefined : undefined;
+        docIfAny<OrganizerProgramDocument>(await tx.get(db.collection("organizerPrograms").doc(scope.programId))) : undefined;
       const recipients: ResolvedRecipient[] = [];
       for (const doc of grants.docs) {
-        const data = doc.data() as Record<string, unknown>;
+        const data = requireDoc<Record<string, unknown>>(doc,
+          "doc");
         if (data.status !== "active" || data.revokedAt != null ||
             data.revokedBy != null) continue;
         if (scope.kind === "program") {
@@ -507,7 +517,8 @@ export async function resolveMomentRecipients(
       .where("eventId", "==", scope.eventId).get();
     const recipients: ResolvedRecipient[] = [];
     for (const doc of participations.docs) {
-      const data = doc.data() as Record<string, unknown>;
+      const data = requireDoc<Record<string, unknown>>(doc,
+        "doc");
       if (data.deletedAt != null || data.cancelledAt != null) continue;
       if (!(audience.statuses as ReadonlyArray<string>).includes(
         String(data.status))) continue;
@@ -543,7 +554,8 @@ async function guestsByIds(
   return snap.docs
     .filter((doc) => wanted.has(doc.id))
     .map((doc) => {
-      const data = doc.data() as Record<string, unknown>;
+      const data = requireDoc<Record<string, unknown>>(doc,
+        "doc");
       return {
         guestId: doc.id,
         householdId: typeof data.householdId === "string" ?
@@ -632,7 +644,8 @@ async function householdHasPendingMember(
     .where("programId", "==", programId)
     .where("householdId", "==", householdId).get();
   return guests.docs.some((doc) =>
-    (doc.data() as Record<string, unknown>).rsvpStatus === "pending");
+    requireDoc<Record<string, unknown>>(doc,
+      "doc").rsvpStatus === "pending");
 }
 
 async function staffGrantsFor(

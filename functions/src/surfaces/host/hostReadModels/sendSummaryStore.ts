@@ -14,6 +14,7 @@ import {
   followerUpdateSendRow,
   type SendRow,
 } from "../../../domain/messaging/organizerSends";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostSendSummariesCollection = "hostSendSummaries";
 
@@ -89,7 +90,7 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
   case "campaign": {
     const snapshot = await tx.get(db.collection("organizerCampaigns")
       .doc(source.campaignId));
-    const campaign = snapshot.data() as OrganizerCampaignDocument | undefined;
+    const campaign = docIfAny<OrganizerCampaignDocument>(snapshot);
     if (!campaign || !nonEmpty(campaign.organizerId)) return null;
     const organizerId = campaign.organizerId;
     const templateName = nonEmpty(campaign.templateId) ? await ownedName(tx,
@@ -105,8 +106,7 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
   case "announcement": {
     const snapshot = await tx.get(db.collection("organizerBroadcastSummaries")
       .doc(source.broadcastId));
-    const announcement = snapshot.data() as
-      OrganizerBroadcastSummaryDocument | undefined;
+    const announcement = docIfAny<OrganizerBroadcastSummaryDocument>(snapshot);
     if (!announcement || !nonEmpty(announcement.organizerId) ||
         announcement.broadcastId !== source.broadcastId) return null;
     return summary(announcement.organizerId, source,
@@ -119,10 +119,9 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
       tx.get(db.collection("organizerPostDeliveryOperations")
         .doc(source.postId)),
     ]);
-    const post = postSnapshot.data() as OrganizerPostDocument | undefined;
+    const post = docIfAny<OrganizerPostDocument>(postSnapshot);
     if (!post) return null;
-    const operation = operationSnapshot.data() as
-      OrganizerPostDeliveryOperationDocument | undefined;
+    const operation = docIfAny<OrganizerPostDeliveryOperationDocument>(operationSnapshot);
     return summary(source.organizerId, source, followerUpdateSendRow(
       source.postId, post,
       operation?.organizerId === source.organizerId ? operation : undefined));

@@ -21,7 +21,10 @@ import type {EventJoinRequestDecisionCallablePayload} from
 import {
   validateEventJoinRequestDecisionCallablePayload,
 } from "../../platform/generated/validators/eventJoinRequestDecisionInput";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {
   activityNotificationId,
   setActivityNotificationInTransaction,
@@ -167,9 +170,10 @@ export async function decideEventJoinRequestHandler(
     }
 
     const participation = participationSnap.exists ?
-      participationSnap.data() as {
+      requireDoc<{
         status?: string;
-      } :
+      }>(participationSnap,
+        "participation") :
       null;
 
     if (

@@ -14,6 +14,7 @@ import {
   proposedCandidateSeeds,
   verifiedCandidateSeeds,
 } from "../../../domain/audience/organizerContactMergeReview";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const hostContactMergeCandidateViewsCollection =
   "hostContactMergeCandidateViews";
@@ -28,7 +29,7 @@ type Reader = Pick<Tx, "get">;
 /** A contact that can stand in a duplicate pair, or null. */
 function activeContact(snap: FirebaseFirestore.DocumentSnapshot,
   organizerId: string): OrganizerContactDocument | null {
-  const contact = snap.data() as OrganizerContactDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(snap);
   return contact?.organizerId === organizerId && contact.deletedAt === null &&
     contact.hiddenAt == null && contact.identityState !== "merged" ?
     contact : null;
@@ -46,7 +47,8 @@ async function claimsNaming(db: Db, reader: Reader, organizerId: string,
   ]);
   const byId = new Map<string, OrganizerContactIdentityClaimDocument>();
   for (const doc of [...verified.docs, ...conflicting.docs]) {
-    const claim = doc.data() as OrganizerContactIdentityClaimDocument;
+    const claim = requireDoc<OrganizerContactIdentityClaimDocument>(doc,
+      "OrganizerContactIdentityClaimDocument");
     if (claim.organizerId === organizerId && claim.state === "conflicted") {
       byId.set(doc.id, claim);
     }
@@ -60,7 +62,8 @@ async function linksOf(db: Db, reader: Reader, organizerId: string,
   const snap = await reader.get(db.collection("organizerContactIdentityLinks")
     .where("contactId", "==", contactId).limit(mergeCandidatePartnerScan));
   return snap.docs.map((doc) => ({id: doc.id,
-    data: doc.data() as OrganizerContactIdentityLinkDocument}))
+    data: requireDoc<OrganizerContactIdentityLinkDocument>(doc,
+      "OrganizerContactIdentityLinkDocument")}))
     .filter((link) => link.data.organizerId === organizerId);
 }
 
@@ -71,7 +74,8 @@ async function linksWithHash(db: Db, reader: Reader, organizerId: string,
     .where("identityHash", "==", identityHash)
     .limit(mergeCandidatePartnerScan));
   return snap.docs.map((doc) => ({id: doc.id,
-    data: doc.data() as OrganizerContactIdentityLinkDocument}))
+    data: requireDoc<OrganizerContactIdentityLinkDocument>(doc,
+      "OrganizerContactIdentityLinkDocument")}))
     .filter((link) => link.data.organizerId === organizerId);
 }
 
@@ -86,7 +90,8 @@ async function eventsOf(db: Db, reader: Reader, organizerId: string,
   const snap = await reader.get(db.collection("organizerContactEventEdges")
     .where("contactId", "==", contactId));
   return new Set(snap.docs.map((doc) =>
-    doc.data() as OrganizerContactEventEdgeDocument)
+    requireDoc<OrganizerContactEventEdgeDocument>(doc,
+      "OrganizerContactEventEdgeDocument"))
     .filter((edge) => edge.organizerId === organizerId &&
       edge.contactId === contactId)
     .map((edge) => edge.eventId));
@@ -146,8 +151,7 @@ export async function readContactMergeCandidateView(db: Db, tx: Tx,
   const [leftEvents, rightEvents] = await Promise.all([
     eventsOf(db, tx, organizerId, pair[0]),
     eventsOf(db, tx, organizerId, pair[1])]);
-  const decision = decisionSnap.data() as
-    OrganizerContactMergeReviewDecisionDocument | undefined;
+  const decision = docIfAny<OrganizerContactMergeReviewDecisionDocument>(decisionSnap);
   const row = mergeCandidateRow({
     organizerId,
     seed,
@@ -215,7 +219,8 @@ export async function mergeCandidatePartners(db: Db, organizerId: string,
     .where("contactIds", "array-contains", contactId)
     .limit(mergeCandidatePartnerScan).get();
   for (const doc of views.docs) {
-    const view = doc.data() as HostContactMergeCandidateViewDocument;
+    const view = requireDoc<HostContactMergeCandidateViewDocument>(doc,
+      "HostContactMergeCandidateViewDocument");
     if (view.organizerId !== organizerId) continue;
     for (const id of view.contactIds) partners.add(id);
   }

@@ -19,6 +19,7 @@ import {opensNewConversation, prepareSentMessage, readMessageHistory} from
   "./sentMessages";
 import {hasCurrentDraftContact} from "./suppression";
 import type {SalesAccount, SalesActivity, SalesPrincipal} from "./types";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 /**
  * The outreach queue: one entry per approved outreach draft. An agent asks
@@ -210,7 +211,8 @@ async function conversationsOn(tx: FirebaseFirestore.Transaction,
     tx.get(db.collection("salesActivities")
       .where("newConversationDate", "==", date).limit(1000)),
   ]);
-  return queued.docs.map((doc) => doc.data() as OutreachQueueEntry)
+  return queued.docs.map((doc) => requireDoc<OutreachQueueEntry>(doc,
+    "OutreachQueueEntry"))
     .filter(takesPlace).length + logged.docs.length;
 }
 
@@ -446,11 +448,13 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   let used = counted;
   // One message per organizer at a time; an unreported one still counts.
   const candidates = firstPerHost(ready.docs
-    .map((doc) => doc.data() as OutreachQueueEntry)
+    .map((doc) => requireDoc<OutreachQueueEntry>(doc,
+      "OutreachQueueEntry"))
     .filter((entry) => inScope(principal, entry.organizerId) &&
       (!input.channel || entry.draftChannel === input.channel)),
   new Set(leased.docs.map((doc) =>
-    (doc.data() as OutreachQueueEntry).organizerId)))
+    requireDoc<OutreachQueueEntry>(doc,
+      "OutreachQueueEntry").organizerId)))
     .slice(0, Math.min(input.limit * 4, 40));
   // Every read happens before any write.
   await assessCandidates(tx, db, principal, candidates, today, now,
@@ -539,7 +543,7 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
   }
   const ref = db.collection(OUTREACH_QUEUE).doc(input.draftId);
   const snap = await tx.get(ref);
-  const entry = snap.data() as OutreachQueueEntry | undefined;
+  const entry = docIfAny<OutreachQueueEntry>(snap);
   if (!entry || entry.organizerId !== input.organizerId) {
     throw new HttpsError("not-found", "Outreach message not found.");
   }
@@ -574,7 +578,7 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
   const [accountSnap, history] = await Promise.all([
     tx.get(db.collection("organizerSalesAccounts").doc(entry.organizerId)),
     readMessageHistory(tx, db, entry.organizerId)]);
-  const account = accountSnap.data() as SalesAccount | undefined;
+  const account = docIfAny<SalesAccount>(accountSnap);
   if (!account) throw new HttpsError("not-found", "Sales account not found.");
   const lease = entry.lease;
   const activityId =
@@ -810,7 +814,8 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
   const queue = db.collection(OUTREACH_QUEUE);
   const inState = async (state: "ready" | "leased", limit: number) =>
     (await queue.where("state", "==", state).limit(limit).get()).docs
-      .map((doc) => doc.data() as OutreachQueueEntry)
+      .map((doc) => requireDoc<OutreachQueueEntry>(doc,
+        "OutreachQueueEntry"))
       .filter((entry) => inScope(principal, entry.organizerId));
   const [ready, handedOut, drafts] = await Promise.all([
     inState("ready", SCAN_LIMIT), inState("leased", 1000),

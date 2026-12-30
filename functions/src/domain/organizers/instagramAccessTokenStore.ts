@@ -4,6 +4,7 @@ import type {InstagramAccessTokenDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {runtimeProjectId, SecretVersionReferenceGuard} from
   "../../platform/services/secretVersionReference";
+import {requireDoc} from "../../platform/callables/validation";
 
 export const instagramAccessTokenSecretId = "CATCH_INSTAGRAM_ACCESS_TOKEN";
 const collection = "instagramAccessTokens";
@@ -33,7 +34,8 @@ export class InstagramAccessTokenStore {
   async record(accountId: string):
     Promise<InstagramAccessTokenDocument | null> {
     const snap = await this.ref(accountId).get();
-    return snap.exists ? snap.data() as InstagramAccessTokenDocument : null;
+    return snap.exists ? requireDoc<InstagramAccessTokenDocument>(snap,
+      "InstagramAccessTokenDocument") : null;
   }
 
   async readToken(version: string): Promise<string> {
@@ -61,7 +63,8 @@ export class InstagramAccessTokenStore {
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const revision = snap.exists ?
-        (snap.data() as InstagramAccessTokenDocument).revision : null;
+        requireDoc<InstagramAccessTokenDocument>(snap,
+          "InstagramAccessTokenDocument").revision : null;
       if (revision !== expectedRevision) return false;
       const now = Timestamp.fromMillis(refresh.nowMillis);
       tx.set(this.ref(accountId), {
@@ -84,7 +87,8 @@ export class InstagramAccessTokenStore {
     await this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const current = snap.exists ?
-        snap.data() as InstagramAccessTokenDocument : null;
+        requireDoc<InstagramAccessTokenDocument>(snap,
+          "InstagramAccessTokenDocument") : null;
       if ((current?.revision ?? null) !== expectedRevision) return;
       tx.set(this.ref(accountId), {
         accountId,

@@ -7,6 +7,7 @@ import type {OrganizerProviderSetupCallableResponse} from
   "../../../platform/generated/organizerProviderSetupCallableResponse";
 import {SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite, ViewOutcome} from "./support/viewWrite";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export const providerConnectionViewsCollection = "hostProviderConnectionViews";
 const connectionsCollection = "organizerProviderConnections";
@@ -121,7 +122,8 @@ export async function reconcileProviderConnectionView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      viewSnap.data() as HostProviderConnectionViewDocument : null;
+      requireDoc<HostProviderConnectionViewDocument>(viewSnap,
+        "HostProviderConnectionViewDocument") : null;
     let connections: ProviderConnectionRow[];
     let invalid: SourceInvalidError | null = null;
     try {

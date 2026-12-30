@@ -2,6 +2,7 @@ import {appendOpportunityStageHistory} from "./salesCommercial/service";
 import type {MessageHistory} from "./sentMessages";
 import type {SalesOpportunity, SalesOpportunityStage, SalesPrincipal,
   SalesTask} from "./types";
+import {docIfAny} from "../../platform/callables/validation";
 
 const DAY_MS = 86_400_000;
 /** Stages a reply moves forward; a later stage already says more. */
@@ -45,12 +46,12 @@ export async function prepareReply(tx: FirebaseFirestore.Transaction,
     opportunityRef ? tx.get(opportunityRef) : Promise.resolve(null),
     ...taskIds.map((id) => tx.get(db.collection("salesTasks").doc(id)))]);
   const openTasks = taskSnaps.flatMap((snap) => {
-    const task = snap.data() as SalesTask | undefined;
+    const task = docIfAny<SalesTask>(snap);
     return task && task.organizerId === input.organizerId &&
       task.kind === "follow_up" && task.status === "open" ?
       [{ref: snap.ref, task}] : [];
   });
-  const current = opportunitySnap?.data() as SalesOpportunity | undefined;
+  const current = docIfAny<SalesOpportunity>(opportunitySnap);
   const opportunity = current?.organizerId === input.organizerId ?
     current : null;
   const next: SalesOpportunity | null = opportunity &&

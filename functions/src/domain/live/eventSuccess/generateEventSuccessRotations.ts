@@ -25,7 +25,10 @@ import {
   validateOverrideEventSuccessRotationsCallablePayload,
 } from
   "../../../platform/generated/validators/overrideEventSuccessRotationsInput";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {requireScheduledEvent,
@@ -662,7 +665,8 @@ async function fetchCompatibilityAnswerIdsByUid(
     .get();
   const answerIdsByUid = new Map<string, string[]>();
   for (const doc of snap.docs) {
-    const response = doc.data() as EventSuccessCompatibilityResponseDocument;
+    const response = requireDoc<EventSuccessCompatibilityResponseDocument>(doc,
+      "EventSuccessCompatibilityResponseDocument");
     if (
       typeof response.uid !== "string" ||
       response.uid.length === 0 ||

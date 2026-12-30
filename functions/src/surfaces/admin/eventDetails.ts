@@ -21,7 +21,11 @@ import {
 import {
   validateAdminUpdateEventDetailsCallablePayload,
 } from "../../platform/generated/validators/adminUpdateEventDetailsInput";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {setAdminAuditLogInTransaction} from "../../platform/access/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
@@ -285,9 +289,8 @@ export async function adminGetEventDetailsHandler(
   const event = requireAdminRichEvent(
     requireDoc<EventDocument>(eventSnap, "EventDocument"));
   const organizer = await loadOrganizer(db, event.organizerId);
-  const review = (await db.collection(HOST_PILOT_REVIEWS)
-    .doc(data.eventId).get()).data() as
-      HostPilotEventReviewDocument | undefined;
+  const review = docIfAny<HostPilotEventReviewDocument>(await db.collection(HOST_PILOT_REVIEWS)
+    .doc(data.eventId).get());
   const activation = (await db.collection(HOST_ACTIVATIONS)
     .doc(event.organizerId).get()).data();
   return {
@@ -404,8 +407,7 @@ export async function adminUpdateEventDetailsHandler(
           organizerId: before.organizerId,
           realEvent: pilotReview.realEvent,
           expectedRevision: pilotReview.expectedRevision,
-          current: previousReview?.data() as
-            HostPilotEventReviewDocument | undefined,
+          current: docIfAny<HostPilotEventReviewDocument>(previousReview),
           actorUid: adminContext.uid,
           now: (deps.now?.() ?? new Date()).getTime()});
       } catch {
@@ -607,7 +609,8 @@ function assertCrossPathsPilotEventCanBeEnabled(params: {
   }
   const otherActivePilotEvents = selectedEvents.filter((snapshot) => {
     if (snapshot.id === eventId) return false;
-    const selected = snapshot.data() as EventDocument;
+    const selected = requireDoc<EventDocument>(snapshot,
+      "EventDocument");
     const selectedStartMillis = timestampMillis(selected.startTime);
     return selected.status === "active" &&
       selectedStartMillis !== null &&

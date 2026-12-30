@@ -16,6 +16,7 @@ import {
   programOwnerAuthorizationDeadline,
   programStaffGrantId,
 } from "../../../platform/access/programAuthority";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostAssignmentViewsCollection = "hostAssignmentViews";
 
@@ -163,7 +164,7 @@ export function teamAssignmentView(uid: string, organizerId: string,
 }
 
 const data = <T>(snap: FirebaseFirestore.DocumentSnapshot): T | undefined =>
-  snap.data() as T | undefined;
+  docIfAny<T>(snap);
 
 /** One account's programme row from current sources, read only. */
 export async function readProgramAssignmentView(

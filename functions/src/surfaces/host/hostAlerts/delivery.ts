@@ -23,6 +23,7 @@ import {
   type HeldAlert,
   type OperatorAlert,
 } from "./alerts";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Staff alert delivery: the Firestore side. One receipt per source in
@@ -157,7 +158,7 @@ export async function deliverOperatorAlert(deps: OperatorAlertDeps,
     const [receipt, window] = await Promise.all([tx.get(receiptRef),
       tx.get(windowRef)]);
     if (receipt.exists) return null;
-    const current = window.data() as Window | undefined;
+    const current = docIfAny<Window>(window);
     const held = (current?.sentCount ?? 0) >= config.hourlyCap;
     const row: Receipt = {
       schemaVersion: 2, alertId: alert.alertId, kind: alert.kind,
@@ -260,7 +261,7 @@ export async function summariseOverflow(deps: OperatorAlertDeps):
   for (const doc of pending.docs) {
     if (doc.id >= currentWindow) continue;
     const claimed = await db.runTransaction(async (tx) => {
-      const row = (await tx.get(doc.ref)).data() as Window | undefined;
+      const row = docIfAny<Window>(await tx.get(doc.ref));
       if (row?.summaryStatus !== "pending") return null;
       tx.update(doc.ref, {summaryStatus: "sending",
         updatedAtMillis: deps.now()});
@@ -272,7 +273,8 @@ export async function summariseOverflow(deps: OperatorAlertDeps):
     const heldRows = await db.collection(ALERTS)
       .where("windowId", "==", doc.id).where("status", "==", "overflow")
       .limit(SUMMARY_LIMIT).get();
-    const held: HeldAlert[] = heldRows.docs.map((row) => row.data() as Receipt)
+    const held: HeldAlert[] = heldRows.docs.map((row) => requireDoc<Receipt>(row,
+      "Receipt"))
       .map(({kind, adminPath, occurredAtMillis}) =>
         ({kind, adminPath, occurredAtMillis}))
       .sort((a, b) => a.occurredAtMillis - b.occurredAtMillis);

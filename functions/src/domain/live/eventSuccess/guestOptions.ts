@@ -4,8 +4,10 @@ import {requireAuth} from "../../../platform/access/auth";
 import {callable} from "../../../platform/callables/callable";
 import {eventManagers} from "../../../platform/callables/policies";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from
-  "../../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {EventDocument, EventSuccessPlanDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {SaveEventGuestOptionsCallablePayload} from
@@ -50,8 +52,8 @@ export async function saveEventGuestOptionsHandler(
   await db.runTransaction(async (tx) => {
     const [eventSnap, planSnap] = await Promise.all([
       tx.get(db.collection("events").doc(eventId)), tx.get(planRef)]);
-    const event = eventSnap.data() as EventDocument | undefined;
-    const plan = planSnap.data() as EventSuccessPlanDocument | undefined;
+    const event = docIfAny<EventDocument>(eventSnap);
+    const plan = docIfAny<EventSuccessPlanDocument>(planSnap);
     if (!event || !plan) {
       throw new HttpsError("failed-precondition",
         "The live event guide no longer exists.", {reason: "plan_missing"});

@@ -7,7 +7,11 @@ import {
 import {eventAgeEligibility} from "./eventProfileRequirements";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {isAccountReadyUserProfile} from "../../platform/profiles/profileReadiness";
 import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 import {newAccountProfile} from "./newAccount";
@@ -77,7 +81,7 @@ export async function manageWebsiteAccountHandler(
           tx.get(db.collection("events").doc(data.eventId)) :
           null,
       ]);
-    const current = snapshot.data() as Profile | undefined;
+    const current = docIfAny<Profile>(snapshot);
     if (
       authUser.uid !== uid ||
       authUser.disabled ||
@@ -91,7 +95,8 @@ export async function manageWebsiteAccountHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = eventSnapshot ?
-      deps.requirePublicEvent(eventSnapshot.data() as EventDocument) :
+      deps.requirePublicEvent(requireDoc<EventDocument>(eventSnapshot,
+        "EventDocument")) :
       null;
     const phone = authUser.phoneNumber ?? null;
     let profile = current;

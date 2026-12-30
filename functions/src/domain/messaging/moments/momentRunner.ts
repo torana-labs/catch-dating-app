@@ -63,6 +63,7 @@ import type {ProgramActivityJournals, ProgramActivityOutcome,
   "../programMomentSends";
 import type {AutomationSendOutcome}
   from "../automationMomentDelivery";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Server runner for the unified moments engine. Three entry points:
@@ -411,8 +412,7 @@ export async function runMomentSweep(
   // full page advances it; a short page wraps to the start so the next
   // sweep covers the front of the range again.
   const sweepRef = db.collection(MOMENT_SWEEP_STATE).doc("armed");
-  const state = (await sweepRef.get()).data() as
-    {afterMomentId?: string | null} | undefined;
+  const state = docIfAny<{afterMomentId?: string | null}>(await sweepRef.get());
   const afterId = typeof state?.afterMomentId === "string" ?
     state.afterMomentId : null;
   let armedQuery: Query = db.collection(MOMENTS_COLLECTION)

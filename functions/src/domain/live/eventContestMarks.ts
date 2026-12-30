@@ -9,7 +9,10 @@ import {callable} from "../../platform/callables/callable";
 import {eventTeam} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {EventContestMarkDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {SaveEventContestMarkCallablePayload} from
@@ -71,8 +74,7 @@ export async function saveEventContestMarkHandler(
     }
     const ref = db.collection("eventContestMarks")
       .doc(`${eventId}__${entryId}__${uid}`);
-    const previous = (await tx.get(ref)).data() as
-      EventContestMarkDocument | undefined;
+    const previous = docIfAny<EventContestMarkDocument>(await tx.get(ref));
     tx.set(ref, {
       eventId,
       organizerId: event.organizerId,

@@ -7,6 +7,7 @@ import type {OrganizerPaymentConnectionDocument as Connection} from
 import {formPaymentPlatform, formPaymentsConfigured} from
   "./formPaymentPlatform";
 import type {FormPaymentCredentials} from "./formPaymentCredentials";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /** Ready connections are refreshed this long before their token expires, so
  * a checkout never meets an expired token while the refresh token is valid. */
@@ -34,7 +35,8 @@ export async function refreshOrganizerFormPaymentTokensHandler(deps: {
   let cursor = 0;
   for (; cursor < due.docs.length && clock() < deadline; cursor++) {
     const snap = due.docs[cursor];
-    const value = snap.data() as Partial<Connection>;
+    const value = requireDoc<Partial<Connection>>(snap,
+      "snap");
     // The partner client refreshes only its own mode's Razorpay merchants.
     // Unbound, disconnected or flagged records need the Host, not another
     // refresh. Other providers' keys never expire.

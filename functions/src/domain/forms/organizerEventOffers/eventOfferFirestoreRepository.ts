@@ -50,6 +50,7 @@ import type {AttestedPayment} from
   "../../payments/attestedPayments/attestedPayment";
 import {readAttestedPaymentIn, writeAttestedPaymentIn} from
   "../../payments/attestedPayments/attestedPaymentStore";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Server-only storage adapter, intentionally not registered as a callable.
@@ -431,7 +432,7 @@ export class FirestoreEventOfferRepository implements OfferRepository {
         event: async (eventId): Promise<OfferEvent | null> => {
           const eventSnap = await firestoreTx.get(
             this.db.collection("events").doc(eventId));
-          const data = eventSnap.data() as EventDocument | undefined;
+          const data = docIfAny<EventDocument>(eventSnap);
           if (!data) return null;
           let sourceRevision: number | null = null;
           try {
@@ -587,7 +588,8 @@ export class FirestoreEventOfferRepository implements OfferRepository {
               "Too many CRM origins; reconcile before offering.");
           }
           for (const doc of origins.docs) {
-            const origin = doc.data() as OrganizerContactOriginDocument;
+            const origin = requireDoc<OrganizerContactOriginDocument>(doc,
+              "OrganizerContactOriginDocument");
             if (origin.organizerId !== organizerId ||
                 origin.currentContactId !== canonicalContactId ||
                 typeof origin.originContactId !== "string") {

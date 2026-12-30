@@ -17,6 +17,7 @@ import {
   dispatchOrganizerAttendanceAutomations,
   processDueOrganizerAutomations,
 } from "../../../domain/messaging/organizerFormAutomations";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const automationRunDeps: AutomationRunDeps = {
   ...automationPlatformDeps,
@@ -35,8 +36,8 @@ export const onOrganizerFormResponseAutomated = onDocumentWritten(
   (event) =>
     automateFormResponse(
       event.params.responseId,
-      event.data?.before.data() as OrganizerFormResponseDocument | undefined,
-      event.data?.after.data() as OrganizerFormResponseDocument | undefined,
+      docIfAny<OrganizerFormResponseDocument>(event.data?.before),
+      docIfAny<OrganizerFormResponseDocument>(event.data?.after),
       automationRunDeps,
     ),
 );
@@ -52,8 +53,8 @@ export const onOrganizerApplicationAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerApplicationAutomations(
       event.params.applicationId,
-      event.data?.before.data() as OrganizerApplicationDocument | undefined,
-      event.data?.after.data() as OrganizerApplicationDocument | undefined,
+      docIfAny<OrganizerApplicationDocument>(event.data?.before),
+      docIfAny<OrganizerApplicationDocument>(event.data?.after),
       automationRunDeps,
     ),
 );
@@ -69,12 +70,8 @@ export const onOrganizerAttendanceAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerAttendanceAutomations(
       event.params.edgeId,
-      event.data?.before.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
-      event.data?.after.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
+      docIfAny<OrganizerContactEventEdgeDocument>(event.data?.before),
+      docIfAny<OrganizerContactEventEdgeDocument>(event.data?.after),
       automationRunDeps,
     ),
 );

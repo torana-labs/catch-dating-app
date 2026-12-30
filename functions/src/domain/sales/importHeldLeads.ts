@@ -10,6 +10,7 @@ import {
 } from "./importHeldRows";
 import {filterSalesPrivacyRows} from "./privacyBoundary";
 import type {SalesPrincipal} from "./types";
+import {requireDoc} from "../../platform/callables/validation";
 
 // The "Leads to check" list: held import rows (importHeldRows.ts) a
 // person completes. Completing one builds a one-row import from the stored
@@ -94,7 +95,8 @@ async function openHeldRow(db: FirebaseFirestore.Firestore, importId: string, ro
   read: (ref: FirebaseFirestore.DocumentReference) => Promise<FirebaseFirestore.DocumentSnapshot>): Promise<HeldRowData> {
   const snap = await read(heldRowRef(db, importId, rowId));
   if (!snap.exists) throw new HttpsError("not-found", "Import row not found.");
-  const data = snap.data() as HeldRowData;
+  const data = requireDoc<HeldRowData>(snap,
+    "HeldRowData");
   if (!isOpenHeldRow(data)) {
     throw new HttpsError("failed-precondition", "This lead no longer needs contact details. Refresh the list.");
   }

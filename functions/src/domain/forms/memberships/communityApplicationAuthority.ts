@@ -16,6 +16,7 @@ import {
 } from "../organizerApplicationAccess";
 import type {OrganizerCommunityMembershipDocument} from
   "../../../platform/generated/organizerCommunityMembershipDocument";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Resolve UID-backed submission evidence, without needing a Consumer
@@ -76,12 +77,8 @@ export async function readApprovedCommunityApplication(params: {
     tx.get(db.collection("organizerFormResponses").doc(app.latestResponseId)),
     tx.get(db.collection("organizerFormVersions").doc(app.formVersionId)),
   ]);
-  const response = responseSnap.data() as
-    | OrganizerFormResponseDocument
-    | undefined;
-  const version = versionSnap.data() as
-    | OrganizerFormVersionDocument
-    | undefined;
+  const response = docIfAny<OrganizerFormResponseDocument>(responseSnap);
+  const version = docIfAny<OrganizerFormVersionDocument>(versionSnap);
   if (
     !validateOrganizerFormResponseDocument(response) ||
     !validateOrganizerFormVersionDocument(version) ||

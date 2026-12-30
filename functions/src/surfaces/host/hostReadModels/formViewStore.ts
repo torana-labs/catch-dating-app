@@ -85,7 +85,8 @@ export async function readFormAnalyticsView(db: Db, tx: Tx,
     versionId,
     version,
     aggregates: aggregates.docs.map((doc) =>
-      doc.data() as OrganizerFormAggregateDocument),
+      requireDoc<OrganizerFormAggregateDocument>(doc,
+        "OrganizerFormAggregateDocument")),
     now,
   });
   return {...analytics, formVersion, version: 1};

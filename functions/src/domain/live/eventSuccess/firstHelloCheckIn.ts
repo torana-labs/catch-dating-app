@@ -24,7 +24,10 @@ import {
   validateCompleteEventSuccessFirstHelloMissionCallablePayload,
 } from
   "../../../platform/generated/validators/completeEventSuccessFirstHelloMissionInput";
-import {validateCallableWithAjv, requireDoc} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {blockDocId} from "../../safety/blocking";
@@ -819,13 +822,14 @@ function requireFirstHelloVenueRedemption(
       "First Hello has no valid venue-presence proof. Scan the live Host QR."
     );
   }
-  const redemption = snapshot.data() as {
+  const redemption = requireDoc<{
     eventId?: string;
     sessionId?: string;
     uid?: string;
     purpose?: string;
     consumedAt?: unknown;
-  };
+  }>(snapshot,
+    "snapshot");
   if (
     redemption.eventId !== eventId ||
     redemption.sessionId !== mission.venueSessionId ||

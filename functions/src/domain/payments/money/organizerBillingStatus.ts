@@ -7,7 +7,10 @@ import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import {requireAuth} from "../../../platform/access/auth";
 import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import type {
   OrganizerDocument,
   OrganizerGrowthFactsDocument,
@@ -61,8 +64,7 @@ export async function readOrganizerTrialStatus(db: Db, organizerId: string,
     terms = null;
   }
   return computeTrialStatus({
-    anchors: trialAnchorsFromFacts(factsSnap.data() as
-      OrganizerGrowthFactsDocument | undefined),
+    anchors: trialAnchorsFromFacts(docIfAny<OrganizerGrowthFactsDocument>(factsSnap)),
     terms, nowMillis});
 }
 
@@ -81,8 +83,7 @@ export async function getOrganizerBillingStatusHandler(
   const db = deps.db();
   await deps.checkRateLimit(db, uid, "getOrganizerBillingStatus",
     {maxRequests: 60, windowMs: 60 * 1000});
-  const organizer = (await db.collection("organizers").doc(organizerId).get())
-    .data() as OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(await db.collection("organizers").doc(organizerId).get());
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can see its billing.");

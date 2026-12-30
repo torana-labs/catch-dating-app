@@ -13,7 +13,10 @@ import type {CreateOrganizerPostCallableResponse} from
 import {
   validateCreateOrganizerPostCallablePayload,
 } from "../../platform/generated/validators/createOrganizerPostInput";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {
@@ -98,14 +101,15 @@ export async function createOrganizerPostHandler(
     .doc(postId);
   const existingOperation = await operationRef.get();
   if (existingOperation.exists) {
-    const operation = existingOperation.data() as
-      OrganizerPostDeliveryOperationDocument;
+    const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(existingOperation,
+      "OrganizerPostDeliveryOperationDocument");
     requireMatchingReplay(operation, {authorUid, payloadHash, data});
     const dispatched = await deps.dispatchDelivery?.(postId);
     if (dispatched) return {...dispatched, idempotentReplay: true};
     const refreshed = await operationRef.get();
     return operationResponse(
-      refreshed.data() as OrganizerPostDeliveryOperationDocument,
+      requireDoc<OrganizerPostDeliveryOperationDocument>(refreshed,
+        "OrganizerPostDeliveryOperationDocument"),
       true,
     );
   }
@@ -146,8 +150,8 @@ export async function createOrganizerPostHandler(
         Promise.resolve(null),
     ]);
     if (operationSnap.exists) {
-      const operation = operationSnap.data() as
-        OrganizerPostDeliveryOperationDocument;
+      const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(operationSnap,
+        "OrganizerPostDeliveryOperationDocument");
       requireMatchingReplay(operation, {
         authorUid,
         payloadHash,
@@ -252,8 +256,8 @@ export async function createOrganizerPostHandler(
 
   const dispatched = await deps.dispatchDelivery?.(postId);
   if (dispatched) return {...dispatched, idempotentReplay};
-  const operation = (await operationRef.get()).data() as
-    OrganizerPostDeliveryOperationDocument;
+  const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(await operationRef.get(),
+    "OrganizerPostDeliveryOperationDocument");
   return operationResponse(operation, idempotentReplay);
 }
 

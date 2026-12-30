@@ -36,7 +36,11 @@ import {
   "../../platform/generated/validators/setOrganizerFormAutomationStateInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {convertOrganizerFormResponseHandler} from "../forms/organizerFormConversions";
 
@@ -144,9 +148,7 @@ export async function createOrganizerFormAutomationHandler(
       data.requestId,
     );
   const ruleRef = db.collection("organizerFormAutomationRules").doc(ruleId);
-  const prior = (await ruleRef.get()).data() as
-    | OrganizerFormAutomationRuleDocument
-    | undefined;
+  const prior = docIfAny<OrganizerFormAutomationRuleDocument>(await ruleRef.get());
   if (prior && prior.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Automation not found.");
   }
@@ -179,10 +181,8 @@ export async function createOrganizerFormAutomationHandler(
   const rule = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ruleRef);
     const formSnap = form.ref ? await tx.get(form.ref) : null;
-    const currentForm = formSnap?.data() as OrganizerFormDocument | undefined;
-    const existing = snapshot.data() as
-      | OrganizerFormAutomationRuleDocument
-      | undefined;
+    const currentForm = docIfAny<OrganizerFormDocument>(formSnap);
+    const existing = docIfAny<OrganizerFormAutomationRuleDocument>(snapshot);
     if (existing && existing.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Automation not found.");
     }
@@ -191,9 +191,7 @@ export async function createOrganizerFormAutomationHandler(
         db.collection("organizerForms").doc(existing.formId) :
         null;
     const previousForm = previousFormRef ?
-      ((await tx.get(previousFormRef)).data() as
-          | OrganizerFormDocument
-          | undefined) :
+      docIfAny<OrganizerFormDocument>(await tx.get(previousFormRef)) :
       undefined;
     if (!existing && data.expectedRevision !== null) throw revisionConflict();
     if (
@@ -318,7 +316,7 @@ async function automationFormContext(
     );
   }
   const ref = db.collection("organizerForms").doc(formId);
-  const form = (await ref.get()).data() as OrganizerFormDocument | undefined;
+  const form = docIfAny<OrganizerFormDocument>(await ref.get());
   if (!form && trigger === "applicationAccepted") {
     const legacy = (
       await db.collection("organizerApplicationForms").doc(formId).get()
@@ -336,12 +334,10 @@ async function automationFormContext(
       "Publish the form before adding automations.",
     );
   }
-  const version = (
-    await db
-      .collection("organizerFormVersions")
-      .doc(form.activeVersionId)
-      .get()
-  ).data() as OrganizerFormVersionDocument | undefined;
+  const version = docIfAny<OrganizerFormVersionDocument>(await db
+    .collection("organizerFormVersions")
+    .doc(form.activeVersionId)
+    .get());
   if (
     !version ||
     version.organizerId !== organizerId ||
@@ -374,9 +370,7 @@ export async function setOrganizerFormAutomationStateHandler(
     need: "messages",
   });
   const ref = db.collection("organizerFormAutomationRules").doc(data.ruleId);
-  const current = (await ref.get()).data() as
-    | OrganizerFormAutomationRuleDocument
-    | undefined;
+  const current = docIfAny<OrganizerFormAutomationRuleDocument>(await ref.get());
   if (!current || current.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Automation not found.");
   }
@@ -418,11 +412,9 @@ export async function setOrganizerFormAutomationStateHandler(
     );
   }
   const rule = await db.runTransaction(async (tx) => {
-    const live = (
-      await tx.get(ref)
-    ).data() as OrganizerFormAutomationRuleDocument;
+    const live = docIfAny<OrganizerFormAutomationRuleDocument>(await tx.get(ref));
     const formSnap = form.ref ? await tx.get(form.ref) : null;
-    const liveForm = formSnap?.data() as OrganizerFormDocument | undefined;
+    const liveForm = docIfAny<OrganizerFormDocument>(formSnap);
     if (!live || live.revision !== data.expectedRevision) {
       throw revisionConflict();
     }
@@ -566,7 +558,8 @@ async function dispatchAutomationEvent(
     throw new HttpsError("resource-exhausted", "Automation limit exceeded.");
   }
   for (const doc of rules.docs) {
-    const rule = doc.data() as OrganizerFormAutomationRuleDocument;
+    const rule = requireDoc<OrganizerFormAutomationRuleDocument>(doc,
+      "OrganizerFormAutomationRuleDocument");
     if (automationEventMatches(rule, event)) {
       await enqueueAutomationRule(event, doc.id, rule, deps);
     }
@@ -717,9 +710,7 @@ export async function processOrganizerAutomationRun(
   const ref = db.collection("organizerFormAutomationRuns").doc(runId);
   const owner = randomUUID();
   const run = await db.runTransaction(async (tx) => {
-    const current = (await tx.get(ref)).data() as
-      | OrganizerFormAutomationRunDocument
-      | undefined;
+    const current = docIfAny<OrganizerFormAutomationRunDocument>(await tx.get(ref));
     const now = deps.timestamp();
     if (
       !current ||
@@ -766,9 +757,7 @@ export async function processOrganizerAutomationRun(
   if (!run) return;
   const update = async (data: Partial<OrganizerFormAutomationRunDocument>) =>
     db.runTransaction(async (tx) => {
-      const current = (await tx.get(ref)).data() as
-        | OrganizerFormAutomationRunDocument
-        | undefined;
+      const current = docIfAny<OrganizerFormAutomationRunDocument>(await tx.get(ref));
       if (current?.leaseOwner !== owner) {
         throw new HttpsError(
           "aborted",
@@ -779,12 +768,10 @@ export async function processOrganizerAutomationRun(
     });
   const results = [...run.actionResults];
   try {
-    const rule = (
-      await db
-        .collection("organizerFormAutomationRules")
-        .doc(run.ruleId)
-        .get()
-    ).data() as OrganizerFormAutomationRuleDocument | undefined;
+    const rule = docIfAny<OrganizerFormAutomationRuleDocument>(await db
+      .collection("organizerFormAutomationRules")
+      .doc(run.ruleId)
+      .get());
     const event = await readOrganizerAutomationEvent(
       db,
       run.eventKind,
@@ -847,12 +834,10 @@ export async function processOrganizerAutomationRun(
         continue;
       }
       // Recheck between actions too: a pause must stop remaining side effects.
-      const current = (
-        await db
-          .collection("organizerFormAutomationRules")
-          .doc(run.ruleId)
-          .get()
-      ).data() as OrganizerFormAutomationRuleDocument;
+      const current = docIfAny<OrganizerFormAutomationRuleDocument>(await db
+        .collection("organizerFormAutomationRules")
+        .doc(run.ruleId)
+        .get());
       const liveEvent = await readOrganizerAutomationEvent(
         db,
         event.kind,
@@ -1044,12 +1029,11 @@ async function runAutomationAction(
 async function notifyAutomationTeam(
   params: AutomationActionContext,
 ): Promise<string> {
-  const organizer = (
-    await params.db
-      .collection("organizers")
-      .doc(params.event.organizerId)
-      .get()
-  ).data() as OrganizerDocument;
+  const organizer = requireDoc<OrganizerDocument>(await params.db
+    .collection("organizers")
+    .doc(params.event.organizerId)
+    .get(),
+  "OrganizerDocument");
   const uids = organizerManagerUserIds(organizer);
   await Promise.all(
     uids.map((uid) =>
@@ -1227,12 +1211,10 @@ async function validateAutomationInput(
       );
     }
     if (action.kind === "addOrganizerTag") {
-      const vocabulary = (
-        await db
-          .collection("organizerContactTagVocabularies")
-          .doc(data.organizerId)
-          .get()
-      ).data() as OrganizerContactTagVocabularyDocument | undefined;
+      const vocabulary = docIfAny<OrganizerContactTagVocabularyDocument>(await db
+        .collection("organizerContactTagVocabularies")
+        .doc(data.organizerId)
+        .get());
       if (
         !action.tagId ||
         !vocabulary?.tags.some((t) => t.tagId === action.tagId)

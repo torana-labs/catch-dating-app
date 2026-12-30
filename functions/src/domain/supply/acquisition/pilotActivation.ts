@@ -8,6 +8,7 @@ import type {HostPilotEventReviewDocument} from
   "../../../platform/generated/hostPilotEventReviewDocument";
 import type {HostOrganizerActivationDocument} from
   "../../../platform/generated/hostOrganizerActivationDocument";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const HOST_PILOT_REVIEWS = "hostPilotEventReviews";
 export const HOST_ACTIVATIONS = "hostOrganizerActivations";
@@ -77,9 +78,8 @@ export async function recordHostPilotActivation(input: {
           .doc(after.organizerId as string)),
       ]);
     const row = current.data();
-    const event = eventSnap.data() as EventDocument | undefined;
-    const review = reviewSnap.data() as
-      HostPilotEventReviewDocument | undefined;
+    const event = docIfAny<EventDocument>(eventSnap);
+    const review = docIfAny<HostPilotEventReviewDocument>(reviewSnap);
     if (restriction.exists || !organizer.exists ||
         row?.status !== "checkedIn" ||
         row.eventId !== after.eventId ||

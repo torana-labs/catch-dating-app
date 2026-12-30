@@ -22,6 +22,7 @@ import {
 } from "../adMatching/optOuts";
 import {newHostConversions} from "./hostConversions";
 import {sendGoogle, sendMeta} from "./platforms";
+import {docIfAny, requireDoc} from "../../../../platform/callables/validation";
 
 /**
  * Delivery is off unless this environment says otherwise. `validate` sends
@@ -95,7 +96,8 @@ async function reclaimStaleLeases(deps: WorkerDeps): Promise<void> {
   const leased = await deps.db.collection(AD_CONVERSION_DELIVERIES)
     .where("status", "==", "sending").limit(BATCH).get();
   for (const doc of leased.docs) {
-    const delivery = doc.data() as Delivery;
+    const delivery = requireDoc<Delivery>(doc,
+      "Delivery");
     if (deps.now() - delivery.updatedAt.toMillis() < STALE_LEASE_MILLIS) {
       continue;
     }
@@ -121,10 +123,12 @@ export async function runAdConversionWorker(deps: WorkerDeps):
     .where("status", "==", "pending").limit(BATCH * 4).get();
   const now = deps.now();
   const due = snap.docs.filter((doc) =>
-    (doc.data() as Delivery).nextAttemptAt.toMillis() <= now).slice(0, BATCH);
+    requireDoc<Delivery>(doc,
+      "Delivery").nextAttemptAt.toMillis() <= now).slice(0, BATCH);
   let attempted = 0;
   for (const doc of due) {
-    const delivery = doc.data() as Delivery;
+    const delivery = requireDoc<Delivery>(doc,
+      "Delivery");
     const cancelled = await cancellation(deps, delivery);
     if (cancelled === "opted_out") {
       await doc.ref.update(optedOutCancellation(delivery, deps.now()));
@@ -138,7 +142,7 @@ export async function runAdConversionWorker(deps: WorkerDeps):
     }
     if (deps.mode === "live") {
       const leased = await deps.db.runTransaction(async (tx) => {
-        const fresh = (await tx.get(doc.ref)).data() as Delivery | undefined;
+        const fresh = docIfAny<Delivery>(await tx.get(doc.ref));
         if (fresh?.status !== "pending") return false;
         tx.update(doc.ref, {status: "sending",
           updatedAt: Timestamp.fromMillis(deps.now())});

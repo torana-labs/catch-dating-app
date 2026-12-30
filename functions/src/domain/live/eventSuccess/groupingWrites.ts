@@ -5,6 +5,7 @@ import {recheckGroupingFeatures, type GroupingFeatures,
 import {integerOr, nextRevision, nonNegativeInteger,
   staleLiveGuideError} from "./liveRevision";
 import {persistentSpatialPlanFields} from "./spatialLayout";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /** The most records one save may touch when guest answers must be rechecked. */
 const MAX_CHECKED_WRITES = 400;
@@ -90,7 +91,8 @@ export async function showGroupingNow<T extends SavedAssignment>(
       throw new HttpsError("aborted", "Assignment feature setup changed.");
     }
     await recheckGroupingFeatures({
-      tx, db, features, plan: planSnap.data() as LiveGroupingPlan,
+      tx, db, features, plan: requireDoc<LiveGroupingPlan>(planSnap,
+        "LiveGroupingPlan"),
     });
     for (const doc of stale) tx.delete(doc.ref);
     for (const [id, assignment] of assignments) {
@@ -128,7 +130,8 @@ export async function saveGroupingDraft<T extends SavedAssignment>(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = planSnap.data() as LiveGroupingPlan;
+    const plan = requireDoc<LiveGroupingPlan>(planSnap,
+      "LiveGroupingPlan");
     if (features !== undefined) {
       await recheckGroupingFeatures({tx, db, plan, features});
     }

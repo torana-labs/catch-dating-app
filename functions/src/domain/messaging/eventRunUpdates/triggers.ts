@@ -13,6 +13,7 @@ import {runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps,
   type Telling} from "./tellGuests";
 import {boardUpdatesDue, groupUpdateDue, type RunMessage} from "./updatesDue";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 // What a running event tells its guests by itself, and only what the host
 // chose in its setup.
@@ -36,7 +37,7 @@ async function chosenFor(db: Db, eventId: string): Promise<Chosen | null> {
     db.collection("eventSuccessPlans").doc(eventId).get(),
   ]);
   const event = runningEvent(eventSnap.data());
-  const plan = planSnap.data() as EventSuccessPlanDocument | undefined;
+  const plan = docIfAny<EventSuccessPlanDocument>(planSnap);
   if (!event || !plan) return null;
   const run = eventRunSettingsFor(plan as EventRunSettingsPlan,
     event.eventFormat);
@@ -63,7 +64,8 @@ export async function boardChanged(db: Db, eventId: string,
       .limit(MAX_ENTRIES).get(),
     guestsOf(db, eventId)]);
   const attendeesOf = new Map(entries.docs.map((doc) =>
-    [doc.id, (doc.data() as EventEntryDocument).attendeeIds ?? []]));
+    [doc.id, requireDoc<EventEntryDocument>(doc,
+      "EventEntryDocument").attendeeIds ?? []]));
   const guestById = new Map(guests.map((guest) => [guest.attendeeId, guest]));
   const tellings = due.flatMap((update): Telling[] =>
     (attendeesOf.get(update.entryId ?? "") ?? []).flatMap((id) => {
@@ -89,7 +91,8 @@ export async function groupChanged(db: Db,
     .where("eventId", "==", eventId).where("linkedUid", "==", uid)
     .limit(5).get();
   const tellings = rows.docs.map((doc) => ({due, guest: {attendeeId: doc.id,
-    row: doc.data() as EventAttendeeDocument}}));
+    row: requireDoc<EventAttendeeDocument>(doc,
+      "EventAttendeeDocument")}}));
   return tellGuests(db, {eventId, event: chosen.event, tellings}, deps);
 }
 
@@ -120,8 +123,8 @@ export const onEventContestsRunUpdate = onDocumentWritten(
   {document: "eventContests/{eventId}", ...limits}, async (event) => {
     if (isOld(event.time)) return;
     await boardChanged(firestore(), event.params.eventId,
-      event.data?.before.data() as EventContestDocument | undefined,
-      event.data?.after.data() as EventContestDocument | undefined);
+      docIfAny<EventContestDocument>(event.data?.before),
+      docIfAny<EventContestDocument>(event.data?.after));
   });
 
 export const onEventGroupRunUpdate = onDocumentWritten(
@@ -129,14 +132,14 @@ export const onEventGroupRunUpdate = onDocumentWritten(
   async (event) => {
     if (isOld(event.time)) return;
     await groupChanged(firestore(),
-      event.data?.before.data() as EventSuccessAssignmentDocument | undefined,
-      event.data?.after.data() as EventSuccessAssignmentDocument | undefined);
+      docIfAny<EventSuccessAssignmentDocument>(event.data?.before),
+      docIfAny<EventSuccessAssignmentDocument>(event.data?.after));
   });
 
 export const onEventPlanRunUpdate = onDocumentWritten(
   {document: "eventSuccessPlans/{eventId}", ...limits}, async (event) => {
     if (isOld(event.time)) return;
     await planChanged(firestore(), event.params.eventId,
-      event.data?.before.data() as EventSuccessPlanDocument | undefined,
-      event.data?.after.data() as EventSuccessPlanDocument | undefined);
+      docIfAny<EventSuccessPlanDocument>(event.data?.before),
+      docIfAny<EventSuccessPlanDocument>(event.data?.after));
   });

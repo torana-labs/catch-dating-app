@@ -8,6 +8,7 @@ import {
 import {hostMembershipBenefitUseId} from "./ids";
 import {collections} from "./membershipStore";
 import {BRAND} from "../../../platform/generated/brand";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export interface PublicMemberQuoteTerms {
   priceInPaise: number;
@@ -49,8 +50,7 @@ export async function recordPublicMemberBenefitUse(params: {
   paidAmountPaise: number; nowMillis: number;
 }): Promise<void> {
   const {db, eventId, uid, nowMillis} = params;
-  const event = (await db.collection("events").doc(eventId).get()).data() as
-    EventDocument | undefined;
+  const event = docIfAny<EventDocument>(await db.collection("events").doc(eventId).get());
   if (!event) return;
   const list = event.priceInPaise ?? 0;
   if (params.paidAmountPaise >= list) return;

@@ -6,6 +6,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
 import {monthOf} from "../../../domain/payments/money/billComputation";
+import {docIfAny} from "../../../platform/callables/validation";
 
 export const hostSaleViewsCollection = "hostSaleViews";
 
@@ -96,7 +97,7 @@ export async function readHostSaleView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   paymentId: string): Promise<HostSaleViewDocument | null> {
   const snapshot = await tx.get(db.collection(GUEST_PAYMENTS).doc(paymentId));
-  const payment = snapshot.data() as Raw | undefined;
+  const payment = docIfAny<Raw>(snapshot);
   if (!payment || !salePurposes.has(payment.purpose) ||
       !nonEmpty(payment.organizerId) ||
       !(payment.capturedAt instanceof Timestamp)) {
@@ -130,8 +131,8 @@ export async function readHostSaleView(
       nonEmpty(contactId) ?
         tx.get(db.collection("organizerContacts").doc(contactId)) : null,
     ]);
-    itemName = shownName((event?.data() as Raw | undefined)?.name);
-    guestName = contactName(contact?.data() as Raw | undefined, organizerId);
+    itemName = shownName(docIfAny<Raw>(event)?.name);
+    guestName = contactName(docIfAny<Raw>(contact), organizerId);
   } else {
     itemName = shownName(payment.description);
     const identity = payment.identity as Raw | undefined | null;

@@ -4,6 +4,7 @@ import {seatIdentityAliasId, seatIdentityValueHash} from
   "../bookings/seatIdentityAuthority";
 import {stageMergedSeatAliases, stageRestoredSeatAliases} from
   "../bookings/contactSeatAliases";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 type AliasKind = "contact" | "contactOrigin";
 export interface AliasCore {
@@ -131,7 +132,8 @@ async function aliasesForKey(db: FirebaseFirestore.Firestore,
 function requireAlias(doc: FirebaseFirestore.QueryDocumentSnapshot,
   organizerId: string, values: Map<string, {kind: AliasKind;
     value: string}>): AliasRow | null {
-  const raw = doc.data() as AliasRow;
+  const raw = requireDoc<AliasRow>(doc,
+    "AliasRow");
   if (raw.organizerId !== organizerId) return null;
   const expected = values.get(raw.valueHash);
   if (!expected || raw.kind !== expected.kind ||
@@ -219,7 +221,8 @@ export async function prepareContactMergeSeats(params: {
     seatEventGuards: [], seatAdmissionGuards: [],
     survivorOriginIdsBefore: unique(survivorOrigins.map((o) => o.id)),
     sourceOriginAliasIdsBefore: unique(aliasDocs.filter((doc) => {
-      const row = doc.data() as AliasRow;
+      const row = requireDoc<AliasRow>(doc,
+        "AliasRow");
       return row.organizerId === organizerId &&
         sourceOrigins.some((o) => row.valueHash ===
           seatIdentityValueHash("contactOrigin", o.id));
@@ -285,7 +288,8 @@ export async function prepareContactMergeSeats(params: {
       }
     }
     for (const doc of keyDocs) {
-      const row = doc.data() as AliasRow;
+      const row = requireDoc<AliasRow>(doc,
+        "AliasRow");
       if (row.eventId === eventId && row.organizerId === organizerId &&
           !expectedLosing.has(doc.id)) {
         fail("Seat has verified or operational aliases requiring review.");
@@ -294,7 +298,8 @@ export async function prepareContactMergeSeats(params: {
     const targetKeyDocs = await aliasesForKey(db, tx,
       target.canonicalKey);
     for (const doc of targetKeyDocs) {
-      const alias = doc.data() as AliasRow;
+      const alias = requireDoc<AliasRow>(doc,
+        "AliasRow");
       if (alias.eventId !== eventId || alias.organizerId !== organizerId) {
         continue;
       }
@@ -306,11 +311,15 @@ export async function prepareContactMergeSeats(params: {
     }
     const beforeIds = unique([...aliases.keys(),
       ...targetKeyDocs.filter((doc) =>
-        (doc.data() as AliasRow).eventId === eventId &&
-      (doc.data() as AliasRow).organizerId === organizerId)
+        requireDoc<AliasRow>(doc,
+          "AliasRow").eventId === eventId &&
+      requireDoc<AliasRow>(doc,
+        "AliasRow").organizerId === organizerId)
         .map((doc) => doc.id), ...keyDocs.filter((doc) =>
-        (doc.data() as AliasRow).eventId === eventId &&
-      (doc.data() as AliasRow).organizerId === organizerId)
+        requireDoc<AliasRow>(doc,
+          "AliasRow").eventId === eventId &&
+      requireDoc<AliasRow>(doc,
+        "AliasRow").organizerId === organizerId)
         .map((doc) => doc.id)]);
     evidence.seatEventGuards.push({eventId,
       ledgerRevision: ledger.revision,
@@ -426,7 +435,7 @@ export async function prepareContactUnmergeSeats(params: {
   const moves = await Promise.all(evidence.seatMoves.map(async (move) => {
     const snap = await tx.get(db.collection("eventSeatIdentityAliases")
       .doc(move.aliasId));
-    const raw = snap.data() as AliasRow | undefined;
+    const raw = docIfAny<AliasRow>(snap);
     if (!raw || raw.eventId !== move.eventId ||
         raw.organizerId !== organizerId || raw.kind !== move.kind ||
         raw.state !== "ready" ||
@@ -467,7 +476,8 @@ export async function prepareContactUnmergeSeats(params: {
       doc.data().eventId === guard.eventId &&
       doc.data().organizerId === organizerId);
     for (const doc of currentAliases) {
-      const alias = doc.data() as AliasRow;
+      const alias = requireDoc<AliasRow>(doc,
+        "AliasRow");
       const expectedIdentity = [guard.sourceAlias, guard.survivorAlias,
         ...moves.filter((move) => move.eventId === guard.eventId)
           .map((move) => move.after)].find((candidate) =>

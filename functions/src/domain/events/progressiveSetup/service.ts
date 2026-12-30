@@ -8,7 +8,7 @@ import {validateCreatePrivateEventSetupCallablePayload} from
   "../../../platform/generated/validators/createPrivateEventSetupInput";
 import {validateUpdatePrivateEventBasicsCallablePayload} from
   "../../../platform/generated/validators/updatePrivateEventBasicsInput";
-import {requireDoc} from "../../../platform/callables/validation";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../platform/businessRules";
 import {
   normalizePrivateEventBasics,
@@ -89,13 +89,14 @@ export async function createPrivateEventSetup(params: {
       organizerSnap, deletedSnap, actorUid
     );
     if (receiptSnap.exists) {
-      const receipt = receiptSnap.data() as Record<string, unknown>;
+      const receipt = requireDoc<Record<string, unknown>>(receiptSnap,
+        "receipt");
       assertReceipt(receipt, "create", actorUid, command.organizerId,
         requestHash);
       const priorEventId = receipt.eventId as string;
       const currentSnap = await tx.get(db.collection("events")
         .doc(priorEventId));
-      const current = currentSnap.data() as Record<string, unknown> | undefined;
+      const current = docIfAny<Record<string, unknown>>(currentSnap);
       if (!current || current.organizerId !== command.organizerId) {
         throw new HttpsError("failed-precondition", "Event is unavailable.");
       }
@@ -187,12 +188,13 @@ export async function updatePrivateEventBasics(params: {
     const organizer = authorizeSetupManager(
       organizerSnap, deletedSnap, actorUid
     );
-    const event = eventSnap.data() as Record<string, unknown> | undefined;
+    const event = docIfAny<Record<string, unknown>>(eventSnap);
     if (!event || event.organizerId !== command.organizerId) {
       throw new HttpsError("not-found", "Event not found.");
     }
     if (receiptSnap.exists) {
-      const receipt = receiptSnap.data() as Record<string, unknown>;
+      const receipt = requireDoc<Record<string, unknown>>(receiptSnap,
+        "receipt");
       assertReceipt(receipt,
         "update", actorUid, command.organizerId, requestHash,
         command.eventId);

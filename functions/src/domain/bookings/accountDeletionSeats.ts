@@ -15,6 +15,7 @@ import {
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
 import {type EventBookingCountersPatch, updateEventBookingCounters} from
   "../events/eventDocumentWrites";
+import {docIfAny} from "../../platform/callables/validation";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 
@@ -79,8 +80,7 @@ export async function deleteAccountEventParticipations(params: {
     const found = byEvent.get(eventId);
     await db.runTransaction(async (tx) => {
       const currentSnap = found ? await tx.get(found.ref) : null;
-      const current = currentSnap?.data() as EventBookingDocument |
-        undefined;
+      const current = docIfAny<EventBookingDocument>(currentSnap);
       if (current && (current.uid !== uid || current.eventId !== eventId)) {
         unavailable("Current participation identity is malformed.");
       }

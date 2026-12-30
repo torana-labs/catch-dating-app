@@ -3,7 +3,10 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {requireOrganizerManager} from "../../../platform/access/organizerManagerAuthority";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {organizerTrackingPublicationPolicy,
   trackingConfigurationEligible} from "./organizerTrackingPublicationPolicy";
 import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
@@ -70,7 +73,8 @@ export async function setOrganizerTrackingSettingsHandler(
       actorUid, transaction, need: "page"});
     const organizerSnapshot = await transaction.get(db.collection("organizers")
       .doc(command.organizerId));
-    const organizer = organizerSnapshot.data() as OrganizerDocument;
+    const organizer = requireDoc<OrganizerDocument>(organizerSnapshot,
+      "OrganizerDocument");
     if (!trackingConfigurationEligible(organizer)) {
       throw new HttpsError("failed-precondition",
         "Tracking settings require a first-party " +

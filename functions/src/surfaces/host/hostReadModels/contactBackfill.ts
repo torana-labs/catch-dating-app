@@ -7,6 +7,7 @@ import type {HostContactSummaryDocument, HostDirectorySummaryDocument,
   OrganizerAudienceSummaryDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {FieldPath} from "firebase-admin/firestore";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /** Explicit organizer scope. Applying does not itself authorize SDK cutover. */
 export async function backfillContactSummaries(db: FirebaseFirestore.Firestore,
@@ -65,19 +66,21 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
     ]);
     if (!authority.exists) throw new Error("Organizer does not exist.");
     const traitMap = new Map(traits.docs.map((doc) => [doc.id,
-      doc.data() as OrganizerContactTraitDocument]));
+      requireDoc<OrganizerContactTraitDocument>(doc,
+        "OrganizerContactTraitDocument")]));
     const channelMap = new Map(channels.docs.map((doc) => {
-      const value = doc.data() as OrganizerContactChannelStateDocument;
+      const value = requireDoc<OrganizerContactChannelStateDocument>(doc,
+        "OrganizerContactChannelStateDocument");
       return [value.contactId, value] as const;
     }));
-    const vocab = vocabulary.data() as
-      OrganizerContactTagVocabularyDocument | undefined;
+    const vocab = docIfAny<OrganizerContactTagVocabularyDocument>(vocabulary);
     const tags = vocab?.organizerId === organizerId ?
       vocab.tags.map(({tagId, label}) => ({tagId, label})) : [];
     const tagMap = new Map(tags.map((tag) => [tag.tagId, tag]));
     const expected = new Map<string, HostContactSummaryDocument>();
     for (const doc of contacts.docs) {
-      const contact = doc.data() as OrganizerContactDocument;
+      const contact = requireDoc<OrganizerContactDocument>(doc,
+        "OrganizerContactDocument");
       if (contact.deletedAt === null && contact.hiddenAt == null &&
           contact.identityState !== "merged" && !traitMap.has(doc.id)) {
         throw new Error(`Missing traits for contact ${doc.id}.`);
@@ -99,8 +102,7 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
     for (const view of expected.values()) {
       directory = adjustDirectory(directory, undefined, view);
     }
-    const source = coverage.data() as
-      OrganizerAudienceSummaryDocument | undefined;
+    const source = docIfAny<OrganizerAudienceSummaryDocument>(coverage);
     directory.manualTagVocabulary = tags;
     directory.sourceCoverage = source?.sourceCoverage === "exact" ?
       "exact" : "partial";
@@ -108,8 +110,7 @@ export async function activateContactSummaries(db: FirebaseFirestore.Firestore,
     directory.projectionVersion = source?.projectionVersion ?? 1;
     directory.contactSummaryVersion = 1;
     // Preserve other independently verified read-model markers.
-    const previous = oldDirectory.data() as
-      HostDirectorySummaryDocument | undefined;
+    const previous = docIfAny<HostDirectorySummaryDocument>(oldDirectory);
     tx.set(directoryRef, {...previous, ...directory});
     return expected.size;
   });

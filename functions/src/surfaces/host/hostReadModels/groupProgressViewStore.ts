@@ -22,6 +22,7 @@ import {
 } from "./movementViewSupport";
 import {parsing, SourceInvalidError} from "./support/sourceInvalid";
 import {planViewWrite} from "./support/viewWrite";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /** More progress rows than this for one event cannot be legitimate. */
 const maxProgressRows = 200;
@@ -90,7 +91,8 @@ export async function reconcileGroupProgressViews(
       const rows = new Map(progressRows!.docs.map((doc) =>
         [doc.id, doc.data()]));
       const previous = new Map(existing.docs.map((doc) =>
-        [doc.id, doc.data() as ViewDocument]));
+        [doc.id, requireDoc<ViewDocument>(doc,
+          "ViewDocument")]));
       for (const groupId of configuredGroupIds(eventSnap.data()!)) {
         const progressId = progressIdentity(context, groupId);
         let view: ViewDocument["view"] = previous.get(progressId)?.view ?? null;
@@ -132,7 +134,8 @@ export async function reconcileGroupProgressViews(
     for (const [progressId, next] of desired) {
       const previous = existing.docs.find((doc) => doc.id === progressId);
       const plan = planViewWrite(previous ?
-        previous.data() as ViewDocument : null, next, nowStamp);
+        requireDoc<ViewDocument>(previous,
+          "ViewDocument") : null, next, nowStamp);
       if (plan.unchanged) {
         result.unchanged++;
         continue;

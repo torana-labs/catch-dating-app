@@ -17,7 +17,10 @@ import {validateRequestEventRuntimeHostHelpCallablePayload} from
 import {validateRequestEventRuntimeHostHelpCallableResponse} from
   "../../../platform/generated/validators/requestEventRuntimeHostHelpOutput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {
   eventVenueSessionSigningKey,
   verifyEventVenueSessionToken,
@@ -106,7 +109,8 @@ export async function requestEventRuntimeHostHelpHandler(
     const [caseSnap, participantSnap] = await Promise.all([
       tx.get(caseRef), tx.get(participantRef)]);
     if (caseSnap.exists) {
-      const existing = caseSnap.data() as Partial<EventAssistanceCaseDocument>;
+      const existing = requireDoc<Partial<EventAssistanceCaseDocument>>(caseSnap,
+        "case");
       if (existing.responseId !== responseId) {
         throw new HttpsError("internal", "Help request identity collided.");
       }

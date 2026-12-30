@@ -25,6 +25,7 @@ import {guestCollections, guestIdentity, requireDocumentId} from
   "./guestRecords";
 import {currentMembership, MEMBERSHIPS, membershipIdentity,
   membershipSourceState} from "./membershipReader";
+import {requireDoc} from "../../../../platform/callables/validation";
 
 /** More checked-in guests than this in one group is refused, never cut. */
 export const MAX_DUTY_GUESTS = 1000;
@@ -63,8 +64,8 @@ export class EventGroupDutyBoardStore {
       for (const {groupId} of staff?.groupDuties ?? []) {
         const state = await readGroupProgressState(this.db, tx, context,
           groupId, this.clock);
-        const event = state.eventSnapshot.data() as
-          Parameters<typeof groupDutySource>[2];
+        const event = requireDoc<Parameters<typeof groupDutySource>[2]>(state.eventSnapshot,
+          "event");
         const source = groupDutySource(context, groupId, event,
           state.eventSnapshot.createTime);
         const duty = source.configured ?

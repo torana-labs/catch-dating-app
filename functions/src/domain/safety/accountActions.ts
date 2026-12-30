@@ -63,6 +63,7 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import {BRAND} from "../../platform/generated/brand";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 type ActionDoc = AccountSafetyActionDocument;
 type Kind = ActionDoc["kind"];
@@ -229,9 +230,9 @@ export async function takeAccountSafetyAction(
       createdAt: now,
       updatedAt: now,
     };
-    const previous = stateSnap.data() as AccountSafetyStateDocument |
-      undefined;
-    const others = actives.docs.map((doc) => doc.data() as ActionDoc);
+    const previous = docIfAny<AccountSafetyStateDocument>(stateSnap);
+    const others = actives.docs.map((doc) => requireDoc<ActionDoc>(doc,
+      "ActionDoc"));
     tx.create(actionRef, action);
     tx.set(stateRef, deriveAccountSafetyState(input.uid, [...others, action],
       nowMillis, previous?.authDisabledBySafety ?? false, now));
@@ -392,16 +393,17 @@ export async function endAccountSafetyAction(
     if (!snap.exists) {
       throw new HttpsError("not-found", "Account action not found.");
     }
-    const action = snap.data() as ActionDoc;
+    const action = requireDoc<ActionDoc>(snap,
+      "ActionDoc");
     if (action.status !== "active") return;
     input.authorize?.(action);
     const [stateSnap, actives] = await Promise.all([
       tx.get(db.collection(ACCOUNT_SAFETY_STATES).doc(action.uid)),
       tx.get(activeActionsQuery(db, action.uid)),
     ]);
-    const previous = stateSnap.data() as AccountSafetyStateDocument |
-      undefined;
-    const remaining = actives.docs.map((doc) => doc.data() as ActionDoc)
+    const previous = docIfAny<AccountSafetyStateDocument>(stateSnap);
+    const remaining = actives.docs.map((doc) => requireDoc<ActionDoc>(doc,
+      "ActionDoc"))
       .filter((other) => other.actionId !== action.actionId);
     nextState = deriveAccountSafetyState(action.uid, remaining,
       now.toMillis(), previous?.authDisabledBySafety ?? false, now);
@@ -623,7 +625,8 @@ async function adminListAccountSafetyActionsWork(
   const snap = payload.uid || payload.view !== "recent" ?
     await query.limit(500).get() :
     await query.orderBy("createdAt", "desc").limit(payload.limit).get();
-  const actions = snap.docs.map((doc) => doc.data() as ActionDoc)
+  const actions = snap.docs.map((doc) => requireDoc<ActionDoc>(doc,
+    "ActionDoc"))
     .filter((action) => payload.view !== "appeals" ||
       action.appeal?.status === "open")
     .sort((a, b) => (millisOf(b.createdAt) ?? 0) -

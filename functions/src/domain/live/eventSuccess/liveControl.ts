@@ -23,7 +23,10 @@ import {
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {
   requireAccountabilityAcknowledgement,
   unresolvedAccountabilityCount,
@@ -430,7 +433,8 @@ export async function controlEventSuccessLiveHandler(
         );
       }
       unresolvedCount = unresolvedAccountabilityCount(
-        attendeeSnap.docs.map((doc) => doc.data() as EventAttendeeDocument)
+        attendeeSnap.docs.map((doc) => requireDoc<EventAttendeeDocument>(doc,
+          "EventAttendeeDocument"))
       );
     }
   }
@@ -444,7 +448,8 @@ export async function controlEventSuccessLiveHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = planSnap.data() as LivePlanDocument;
+    const plan = requireDoc<LivePlanDocument>(planSnap,
+      "LivePlanDocument");
     assertPlanIdentity(plan, payload.eventId);
     const state = livePlanState(plan);
     const resolution = resolveEventSuccessLiveAction(
@@ -547,7 +552,8 @@ export async function publishEventSuccessRotationRoundHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = planSnap.data() as LivePlanDocument;
+    const plan = requireDoc<LivePlanDocument>(planSnap,
+      "LivePlanDocument");
     assertPlanIdentity(plan, payload.eventId);
     const currentRevision = nonNegativeInteger(plan.liveControlRevision);
     const publishedRoundIndex = integerOr(plan.publishedRotationRoundIndex, -1);

@@ -15,6 +15,7 @@ import {
   readActiveContactMerges,
 } from "../../../domain/audience/organizerContacts";
 import {stageWithReducedCopies} from "./reducedCopies";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 export const hostContactDetailViewsCollection = "hostContactDetailViews";
 
@@ -60,8 +61,8 @@ export async function readHostContactDetailView(
   const [contactSnap, traitSnap] = await tx.getAll(
     db.collection("organizerContacts").doc(contactId),
     db.collection("organizerContactTraits").doc(contactId));
-  const contact = contactSnap.data() as OrganizerContactDocument | undefined;
-  const traits = traitSnap.data() as OrganizerContactTraitDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+  const traits = docIfAny<OrganizerContactTraitDocument>(traitSnap);
   if (!contact || !traits || !contactDetailVisible(contact, traits)) {
     return null;
   }
@@ -70,7 +71,8 @@ export async function readHostContactDetailView(
     .orderBy("eventStartAt", "desc")
     .limit(maxDetailEvents + 1)) as FirebaseFirestore.QuerySnapshot;
   const edges = edgeSnap.docs.slice(0, maxDetailEvents)
-    .map((doc) => doc.data() as OrganizerContactEventEdgeDocument);
+    .map((doc) => requireDoc<OrganizerContactEventEdgeDocument>(doc,
+      "OrganizerContactEventEdgeDocument"));
   const eventsTruncated = edgeSnap.size > maxDetailEvents;
   const eventIds = [...new Set(edges.map((edge) => edge.eventId))];
   const [eventSnaps, revenue, activeMerges] = await Promise.all([
@@ -82,7 +84,8 @@ export async function readHostContactDetailView(
   ]);
   const events = new Map(eventSnaps
     .filter((snapshot) => snapshot.exists)
-    .map((snapshot) => [snapshot.id, snapshot.data() as EventDocument]));
+    .map((snapshot) => [snapshot.id, requireDoc<EventDocument>(snapshot,
+      "EventDocument")]));
   return {
     organizerId: contact.organizerId,
     contactId,

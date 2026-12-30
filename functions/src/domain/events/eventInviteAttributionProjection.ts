@@ -10,6 +10,7 @@ import {
   isStaleSourceEvent,
   type SourceVersion,
 } from "../../platform/records/sourceVersion";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 export interface AttributionProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -82,7 +83,8 @@ export async function projectEventInviteAttributionEvent(
   const snap = await edgeRef.get();
   if (isStaleSourceEvent(snap, eventVersion)) return "stale";
   const current = snap.exists ?
-    snap.data() as OrganizerContactEventEdgeDocument : undefined;
+    requireDoc<OrganizerContactEventEdgeDocument>(snap,
+      "OrganizerContactEventEdgeDocument") : undefined;
   await projectEventInviteAttributions(before, current, deps, edgeRef);
   return "applied";
 }
@@ -121,8 +123,7 @@ async function projectAttributionTransition(
     ]);
     // The edge as stored now decides; without its reference (direct
     // calls), the event's own transition does.
-    const latest = edgeSnap ? edgeSnap.data() as
-      OrganizerContactEventEdgeDocument | undefined : undefined;
+    const latest = edgeSnap ? docIfAny<OrganizerContactEventEdgeDocument>(edgeSnap) : undefined;
     const edge = latest ?? eventEdge;
     const operation: AttributionOperation = edgeSnap ?
       holdsFact(latest, factKind) ? "credit" : "reversal" :
@@ -134,7 +135,8 @@ async function projectAttributionTransition(
     if (attributionSnap.exists || !linkSnap.exists) return null;
     if (latest && (latest.inviteLinkId !== inviteLinkId ||
         !latest.linkedUid)) return null;
-    const link = linkSnap.data() as EventInviteLinkDocument;
+    const link = requireDoc<EventInviteLinkDocument>(linkSnap,
+      "EventInviteLinkDocument");
     if (link.eventId !== edge.eventId ||
         link.organizerId !== edge.organizerId) return null;
     const people = inviteLinkPeople(link, secretSnap.data());
@@ -151,8 +153,7 @@ async function projectAttributionTransition(
       subjectContactId: edge.contactId,
     });
     const now = deps.timestamp();
-    const credit = creditSnap.data() as
-      Partial<EventInviteAttributionDocument> | undefined;
+    const credit = docIfAny<Partial<EventInviteAttributionDocument>>(creditSnap);
     const occurredAt = operation === "reversal" ? credit?.occurredAt :
       attributionOccurredAt(edge, factKind);
     if (!occurredAt) return null;

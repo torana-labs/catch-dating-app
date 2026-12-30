@@ -183,13 +183,14 @@ export async function signUpUserForEvent(
     assertBookingReadyUserProfile(user, event);
     assertRunPreferencesReadyForEvent(user, event);
     const existingParticipation = participationSnap.exists ?
-      participationSnap.data() as {
+      requireDoc<{
         status?: string;
         paymentId?: string;
         communityMembershipAtSignup?: unknown;
         inviteLinkId?: string | null;
         inviteSource?: string | null;
-      } :
+      }>(participationSnap,
+        "participation") :
       null;
 
     if (

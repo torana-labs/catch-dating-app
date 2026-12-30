@@ -11,7 +11,11 @@ import {asksForContactDetails, withoutContactDetails} from
   "../../platform/access/contactDetails";
 import {organizerCan} from "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {ListOrganizerFormResponsesCallablePayload} from
   "../../platform/generated/listOrganizerFormResponsesCallablePayload";
 import type {ListOrganizerFormResponsesCallableResponse} from
@@ -326,7 +330,8 @@ export async function getOrganizerFormResponseDetailHandler(
     response.formId
   );
   const source = sourceSnap?.exists ?
-    sourceSnap.data() as OrganizerFormShareLinkDocument : null;
+    requireDoc<OrganizerFormShareLinkDocument>(sourceSnap,
+      "OrganizerFormShareLinkDocument") : null;
   const row = responseRow(
     responseSnap.id,
     response,
@@ -349,7 +354,8 @@ export async function getOrganizerFormResponseDetailHandler(
       db.collection("organizerFormAssets").doc(assetId))
   );
   const assets = new Map(assetSnaps.filter((snap) => snap.exists).map((snap) =>
-    [snap.id, snap.data() as OrganizerFormAssetDocument]));
+    [snap.id, requireDoc<OrganizerFormAssetDocument>(snap,
+      "OrganizerFormAssetDocument")]));
   const expiresAtMillis = deps.timestamp().toMillis() + downloadLifetimeMs;
   const signedUrls = new Map<string, string>();
   await Promise.all([...assets.entries()].map(async ([assetId, asset]) => {
@@ -367,10 +373,8 @@ export async function getOrganizerFormResponseDetailHandler(
     })).get(),
     readResponsePayment(db, data.responseId, response),
   ]);
-  const application = applicationSnap.data() as
-    OrganizerApplicationDocument | undefined;
-  const origin = originSnap.data(
-  ) as OrganizerContactOriginDocument | undefined;
+  const application = docIfAny<OrganizerApplicationDocument>(applicationSnap);
+  const origin = docIfAny<OrganizerContactOriginDocument>(originSnap);
   return {
     payment,
     applicationId: application?.organizerId === data.organizerId ?
@@ -487,7 +491,8 @@ export function formSourceFunnels(
   docs: FirebaseFirestore.QueryDocumentSnapshot[]
 ): GetOrganizerFormAnalyticsCallableResponse["sources"] {
   return docs.map((doc) => {
-    const source = doc.data() as OrganizerFormShareLinkDocument;
+    const source = requireDoc<OrganizerFormShareLinkDocument>(doc,
+      "OrganizerFormShareLinkDocument");
     return {
       sourceLinkId: doc.id,
       label: source.label,
@@ -562,12 +567,15 @@ async function responseRows(
       ),
     ]);
   const forms = new Map(formSnaps.filter((snap) => snap.exists).map((snap) =>
-    [snap.id, snap.data() as OrganizerFormDocument]));
+    [snap.id, requireDoc<OrganizerFormDocument>(snap,
+      "OrganizerFormDocument")]));
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, snap.data() as OrganizerFormVersionDocument]));
+    .map((snap) => [snap.id, requireDoc<OrganizerFormVersionDocument>(snap,
+      "OrganizerFormVersionDocument")]));
   const sources = new Map(sourceSnaps.filter((snap) => snap.exists)
     .map((snap) =>
-      [snap.id, snap.data() as OrganizerFormShareLinkDocument]));
+      [snap.id, requireDoc<OrganizerFormShareLinkDocument>(snap,
+        "OrganizerFormShareLinkDocument")]));
   return snapshots.flatMap((snap, index) => {
     const response = responses[index];
     const form = forms.get(response.formId);

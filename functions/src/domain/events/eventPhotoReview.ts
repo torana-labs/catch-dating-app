@@ -3,7 +3,10 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {callable} from "../../platform/callables/callable";
 import {organizerManagers} from "../../platform/callables/policies";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import type {EventHostPhotoCallableResponse} from
   "../../platform/generated/eventHostPhotoCallableResponse";
 import type {EventHostPhotoDocument} from
@@ -44,8 +47,7 @@ async function changePhoto(db: FirebaseFirestore.Firestore,
   const ref = db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .doc(eventHostPhotoDocId(eventId, photoId));
   return db.runTransaction(async (tx) => {
-    const photo = (await tx.get(ref)).data() as
-      EventHostPhotoDocument | undefined;
+    const photo = docIfAny<EventHostPhotoDocument>(await tx.get(ref));
     if (!photo || photo.eventId !== eventId ||
         photo.organizerId !== organizerId) {
       throw new HttpsError("not-found", "This photo has been removed.");

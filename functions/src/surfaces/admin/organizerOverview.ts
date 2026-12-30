@@ -19,7 +19,11 @@ import type {AdminGetOrganizerOverviewCallableResponse} from
 import {
   validateAdminGetOrganizerOverviewCallablePayload,
 } from "../../platform/generated/validators/adminGetOrganizerOverviewInput";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {journeyOf} from "../../domain/organizers/organizerJourneySteps";
@@ -94,42 +98,46 @@ export async function adminGetOrganizerOverviewHandler(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = organizerSnap.data() as Partial<OrganizerDocument>;
+  const organizer = requireDoc<Partial<OrganizerDocument>>(organizerSnap,
+    "organizer");
   const events = db.collection("events");
   const at = Timestamp.fromDate(now);
 
   const [account, tasks, terms, connections, claims, intake, firstEvent,
     upcomingCatch, upcomingCatchCount, imported, growth] = await Promise.all([
     db.collection("organizerSalesAccounts").doc(organizerId).get()
-      .then((snap) => snap.data() as
-        Partial<OrganizerSalesAccountDocument> | undefined),
+      .then((snap) => docIfAny<Partial<OrganizerSalesAccountDocument>>(snap)),
     db.collection("salesTasks").where("organizerId", "==", organizerId)
       .orderBy("dueAt", "asc").limit(20).get()
-      .then((snap) => snap.docs.map((doc) => doc.data() as SalesTaskDocument)),
+      .then((snap) => snap.docs.map((doc) => requireDoc<SalesTaskDocument>(doc,
+        "SalesTaskDocument"))),
     readTermsSummary(db, organizerId),
     db.collection("organizerPaymentConnections")
       .where("organizerId", "==", organizerId).limit(10).get()
       .then((snap) => snap.docs.map((doc) =>
-        doc.data() as Partial<OrganizerPaymentConnectionDocument>)),
+        requireDoc<Partial<OrganizerPaymentConnectionDocument>>(doc,
+          "doc"))),
     db.collection("organizerClaimRequests")
       .where("organizerId", "==", organizerId).limit(20).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        claim: doc.data() as Partial<OrganizerClaimRequestDocument>}))),
+        claim: requireDoc<Partial<OrganizerClaimRequestDocument>>(doc,
+          "doc")}))),
     db.collection("supplyIntakeRequests")
       .where("approval.organizerId", "==", organizerId).limit(10).get()
       .then((snap) => snap.docs.map((doc) =>
-        doc.data() as Partial<SupplyIntakeRequestsDocument>)),
+        requireDoc<Partial<SupplyIntakeRequestsDocument>>(doc,
+          "doc"))),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .orderBy("startTime", "asc").limit(1).get()
-      .then((snap) => snap.docs[0]?.data() as Partial<EventDocument> |
-        undefined),
+      .then((snap) => docIfAny<Partial<EventDocument>>(snap.docs[0])),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at).orderBy("startTime", "asc")
       .limit(upcomingShown).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: doc.data() as Partial<EventDocument>}))),
+        event: requireDoc<Partial<EventDocument>>(doc,
+          "doc")}))),
     deps.count(events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at)),
@@ -137,10 +145,10 @@ export async function adminGetOrganizerOverviewHandler(
     db.collection("externalEvents")
       .where("canonicalHostId", "==", organizerId).limit(200).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: doc.data() as Partial<ExternalEventDocument>}))),
+        event: requireDoc<Partial<ExternalEventDocument>>(doc,
+          "doc")}))),
     db.collection("organizerGrowthFacts").doc(organizerId).get()
-      .then((snap) => snap.data() as
-        Partial<OrganizerGrowthFactsDocument> | undefined),
+      .then((snap) => docIfAny<Partial<OrganizerGrowthFactsDocument>>(snap)),
   ]);
 
   const nomination = intake.find((item) => item.request?.kind !==

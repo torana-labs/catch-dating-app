@@ -15,7 +15,10 @@ import {validateGetHostMembershipSalesCallablePayload} from
 import {validateHostMembershipChargeDocument} from
   "../../../platform/generated/validators/hostMembershipChargeDocument";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {monthWindow} from "./billComputation";
 import {canReadSales, SALES_OWNER_ONLY, SALES_REPORT_CAP} from
   "./organizerSalesReport";
@@ -102,8 +105,7 @@ export async function getHostMembershipSalesHandler(
   const db = deps.firestore();
   await deps.checkRateLimit(db, uid, "getHostMembershipSales",
     {maxRequests: 60, windowMs: 60 * 1000});
-  const organizer = (await db.collection("organizers").doc(organizerId).get())
-    .data() as OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(await db.collection("organizers").doc(organizerId).get());
   if (!canReadSales(organizer, uid)) {
     throw new HttpsError("permission-denied", SALES_OWNER_ONLY);
   }

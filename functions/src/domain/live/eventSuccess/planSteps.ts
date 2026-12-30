@@ -10,7 +10,10 @@ import {validateSaveEventPlanStepCallableResponse} from
   "../../../platform/generated/validators/saveEventPlanStepOutput";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {requireEventManager} from "./liveControl";
 import {nextRevision, nonNegativeInteger} from "./liveRevision";
 import {
@@ -184,7 +187,8 @@ export async function saveEventPlanStepHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = planSnap.data() as Record<string, unknown>;
+    const plan = requireDoc<Record<string, unknown>>(planSnap,
+      "plan");
     if (plan.eventId !== undefined && plan.eventId !== payload.eventId) {
       throw new HttpsError("failed-precondition",
         "Event-success plan does not match this event.");

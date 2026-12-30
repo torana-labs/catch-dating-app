@@ -1,6 +1,7 @@
 import type {EventPublicPageDocument} from
   "../../platform/generated/eventPublicPageDocument";
 import {BRAND} from "../../platform/generated/brand";
+import {requireDoc} from "../../platform/callables/validation";
 
 /**
  * The events Marketing can post about: the public event pages of the next
@@ -50,7 +51,8 @@ export async function readMarketingWeekPages(
     .limit(marketingWeekReadLimit)
     .get();
   return snapshot.docs
-    .map((doc) => doc.data() as EventPublicPageDocument)
+    .map((doc) => requireDoc<EventPublicPageDocument>(doc,
+      "EventPublicPageDocument"))
     .filter((page) => page.cancelled !== true);
 }
 

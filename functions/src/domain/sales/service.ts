@@ -95,6 +95,7 @@ import type {
   SalesReadAction,
   SalesTask,
 } from "./types";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 const accountCollection = "organizerSalesAccounts";
 const taskCollection = "salesTasks";
@@ -317,7 +318,8 @@ export async function executeSalesAction(
       }
     }
     if (receiptSnapshot.exists) {
-      const existing = receiptSnapshot.data() as SalesActionReceipt;
+      const existing = requireDoc<SalesActionReceipt>(receiptSnapshot,
+        "SalesActionReceipt");
       await assertSalesMaterialPrivacyOpen(db, existing, tx);
       if (
         existing.actorUid !== principal.uid ||
@@ -667,7 +669,8 @@ export async function executeSalesRead(
       );
     }
     const rows = snapshot.docs
-      .map((doc) => doc.data() as SalesCustomField)
+      .map((doc) => requireDoc<SalesCustomField>(doc,
+        "SalesCustomField"))
       .filter(
         (field) =>
           !principal.clientId || principal.fieldIds?.includes(field.fieldId),
@@ -683,7 +686,8 @@ export async function executeSalesRead(
     if (!snap.exists) {
       throw new HttpsError("not-found", "Sales receipt not found.");
     }
-    const receipt = snap.data() as SalesActionReceipt;
+    const receipt = requireDoc<SalesActionReceipt>(snap,
+      "SalesActionReceipt");
     assertReceiptScope(principal, receipt);
     authorize(principal, receipt.action, receipt.organizerId);
     assertSalesFinanceAuthority(principal, receipt.action,
@@ -839,7 +843,8 @@ async function upsertTask(
     tx.get(taskRef),
   ]);
   const account = requiredAccount(accountSnap);
-  const current = taskSnap.exists ? (taskSnap.data() as SalesTask) : null;
+  const current = taskSnap.exists ? requireDoc<SalesTask>(taskSnap,
+    "SalesTask") : null;
   if (current && current.organizerId !== input.organizerId) {
     throw new HttpsError(
       "failed-precondition",
@@ -921,7 +926,8 @@ async function upsertOpportunity(
   ]);
   requiredAccount(accountSnap);
   const current = opportunitySnap.exists ?
-    (opportunitySnap.data() as SalesOpportunity) :
+    requireDoc<SalesOpportunity>(opportunitySnap,
+      "SalesOpportunity") :
     null;
   if (current && current.organizerId !== input.organizerId) {
     throw new HttpsError(
@@ -1254,7 +1260,8 @@ async function setFieldValue(
   if (!fieldSnap.exists) {
     throw new HttpsError("not-found", "Custom field not found.");
   }
-  const field = fieldSnap.data() as SalesCustomField;
+  const field = requireDoc<SalesCustomField>(fieldSnap,
+    "SalesCustomField");
   assertFieldValue(field, input.value);
   const currentRevision = valueSnap.exists ?
     Number(valueSnap.data()?.revision) :
@@ -1303,8 +1310,7 @@ async function duplicateLinks(db: FirebaseFirestore.Firestore,
     if (!id || ((principal.clientId || isAssignedSalesStaff(principal)) &&
         principal.allHosts !== true &&
         !principal.organizerIds?.includes(id))) return null;
-    const other = (await db.collection(accountCollection).doc(id).get())
-      .data() as SalesAccount | undefined;
+    const other = docIfAny<SalesAccount>(await db.collection(accountCollection).doc(id).get());
     const [visible] = await filterSalesPrivacyRows(db,
       other ? [other] : []);
     return visible ? {organizerId: id, name: visible.name,
@@ -1366,7 +1372,8 @@ async function getHost(
   const tasks = await filterVisibleTasks(
     db,
     new Map([[organizerId, account]]),
-    tasksSnap.docs.map((doc) => doc.data() as SalesTask),
+    tasksSnap.docs.map((doc) => requireDoc<SalesTask>(doc,
+      "SalesTask")),
     now,
   );
   const [channels, imported] = await Promise.all([
@@ -1393,9 +1400,11 @@ async function getHost(
     },
     tasks,
     opportunities: opportunitiesSnap.docs.map(
-      (doc) => doc.data() as SalesOpportunity,
+      (doc) => requireDoc<SalesOpportunity>(doc,
+        "SalesOpportunity"),
     ),
-    activities: activitiesSnap.docs.map((doc) => doc.data() as SalesActivity),
+    activities: activitiesSnap.docs.map((doc) => requireDoc<SalesActivity>(doc,
+      "SalesActivity")),
     customValues: valuesSnap.docs
       .map((doc) => doc.data())
       .filter(
@@ -1449,7 +1458,8 @@ async function listRecords<T extends { organizerId: string }>(
     }
   }
   const snapshot = await query.limit(limit + 1).get();
-  let rows = snapshot.docs.slice(0, limit).map((doc) => doc.data() as T);
+  let rows = snapshot.docs.slice(0, limit).map((doc) => requireDoc<T>(doc,
+    "T"));
   if (collection === taskCollection) {
     const accountIds = [...new Set(rows.map((row) => row.organizerId))];
     const accounts = await Promise.all(
@@ -1570,7 +1580,8 @@ function requiredAccount(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Sales account not found.");
   }
-  const account = snap.data() as SalesAccount;
+  const account = requireDoc<SalesAccount>(snap,
+    "SalesAccount");
   if (
     account.schemaVersion !== 1 ||
     account.classification !== "sales_private"

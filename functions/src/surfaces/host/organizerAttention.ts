@@ -44,6 +44,7 @@ import {
 } from "./organizerAttentionPolicy";
 import {momentAttentionWindowMillis} from "../../domain/messaging/moments/momentDocuments";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 export const maxAttentionSourceRows = 400;
 const resolvedRetentionMillis = 30 * 24 * 60 * 60 * 1000;
@@ -397,7 +398,8 @@ async function loadReadyConnection(
         .limit(2));
     if (snapshot.docs.length !== 1) continue;
     const [doc] = snapshot.docs;
-    const data = doc.data() as Partial<OrganizerPaymentConnectionDocument>;
+    const data = requireDoc<Partial<OrganizerPaymentConnectionDocument>>(doc,
+      "doc");
     if (data.organizerId !== organizerId || data.status !== "ready" ||
         data.disconnectedAt || data.lastErrorCode) continue;
     return sourceRowFromSnapshot(doc, {connectionId: doc.id, mode},
@@ -412,7 +414,7 @@ async function loadReadyConnection(
 function momentAttentionSendRow(
   snapshot: FirebaseFirestore.DocumentSnapshot
 ): AttentionSourceRow<MomentAttentionSendSource> | null {
-  const data = snapshot.data() as Record<string, unknown> | undefined;
+  const data = docIfAny<Record<string, unknown>>(snapshot);
   if (!data) return null;
   const runId = data.runId;
   const momentId = data.momentId;
@@ -447,7 +449,7 @@ function momentAttentionSendRow(
 function offerAttentionSourceRow(
   snapshot: FirebaseFirestore.DocumentSnapshot
 ): AttentionSourceRow<OfferAttentionSource> | null {
-  const data = snapshot.data() as Record<string, unknown> | undefined;
+  const data = docIfAny<Record<string, unknown>>(snapshot);
   if (!data) return null;
   const eventId = data.eventId;
   const status = data.status;

@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import type {AssignmentHistoryInput} from "./assignmentOptimizer";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Who met whom at an organiser's events, so a weekly event avoids last
@@ -224,7 +225,8 @@ export async function loadOrganizerMeetingHistory(
   const snaps = await db.getAll(...refs);
   const documents = snaps
     .filter((snap) => snap.exists)
-    .map((snap) => snap.data() as OrganizerMeetingHistoryDocument);
+    .map((snap) => requireDoc<OrganizerMeetingHistoryDocument>(snap,
+      "OrganizerMeetingHistoryDocument"));
   return historyInputFromDocuments(documents, new Set(uids), nowMillis);
 }
 
@@ -253,7 +255,8 @@ export async function recordCompletedEventMeetings(
     .where("moduleId", "==", "guided_rotations")
     .get();
   const meetings = meetingsFromPublishedAssignments(
-    snap.docs.map((doc) => doc.data() as MeetingHistoryAssignment),
+    snap.docs.map((doc) => requireDoc<MeetingHistoryAssignment>(doc,
+      "MeetingHistoryAssignment")),
     params.publishedRoundIndex
   );
   return recordOrganizerMeetingHistory({

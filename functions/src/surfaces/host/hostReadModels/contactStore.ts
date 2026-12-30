@@ -9,6 +9,7 @@ import {organizerContactChannelStateId} from
   "../../../domain/audience/contactChannelState";
 import {projectContactSummary} from "./contactSummary";
 import {stageWithReducedCopies} from "./reducedCopies";
+import {docIfAny} from "../../../platform/callables/validation";
 
 type Directory = HostDirectorySummaryDocument;
 type View = HostContactSummaryDocument;
@@ -59,10 +60,9 @@ export async function reconcileContactSummary(
     const [contactSnap, traitsSnap, oldSnap] = await tx.getAll(
       db.collection("organizerContacts").doc(contactId),
       db.collection("organizerContactTraits").doc(contactId), viewRef);
-    const contact = contactSnap.data() as OrganizerContactDocument | undefined;
-    const traits = traitsSnap.data() as
-      OrganizerContactTraitDocument | undefined;
-    const old = oldSnap.data() as View | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+    const traits = docIfAny<OrganizerContactTraitDocument>(traitsSnap);
+    const old = docIfAny<View>(oldSnap);
     const organizerIds = [...new Set([contact?.organizerId, old?.organizerId]
       .filter((id): id is string => Boolean(id)))];
     if (!organizerIds.length) return;
@@ -72,18 +72,15 @@ export async function reconcileContactSummary(
         db.collection("organizerContactTagVocabularies").doc(organizerId),
         db.collection("organizers").doc(organizerId),
         db.collection("organizerAudienceSummaries").doc(organizerId));
-      return {organizerId, directory: directory.data() as Directory | undefined,
-        vocabulary: vocabulary.data() as
-          OrganizerContactTagVocabularyDocument | undefined,
-        exists: authority.exists, coverage: coverage.data() as
-          OrganizerAudienceSummaryDocument | undefined};
+      return {organizerId, directory: docIfAny<Directory>(directory),
+        vocabulary: docIfAny<OrganizerContactTagVocabularyDocument>(vocabulary),
+        exists: authority.exists, coverage: docIfAny<OrganizerAudienceSummaryDocument>(coverage)};
     }));
     const current = sources.find((item) =>
       item.organizerId === contact?.organizerId);
-    const channel = contact ? (await tx.get(db
+    const channel = contact ? docIfAny<OrganizerContactChannelStateDocument>(await tx.get(db
       .collection("organizerContactChannelStates")
-      .doc(organizerContactChannelStateId(contact.organizerId, contactId))))
-      .data() as OrganizerContactChannelStateDocument | undefined : undefined;
+      .doc(organizerContactChannelStateId(contact.organizerId, contactId)))) : undefined;
     const tags = current?.vocabulary?.organizerId === contact?.organizerId ?
       (current?.vocabulary?.tags ?? []).map(({tagId, label}) =>
         ({tagId, label})) : [];

@@ -21,6 +21,7 @@ import {
   membershipViewsCollection,
   readManagerMembership,
 } from "./guestViewSupport";
+import {requireDoc} from "../../../platform/callables/validation";
 
 type View = NonNullable<ViewDocument["view"]>;
 
@@ -64,7 +65,8 @@ export async function reconcileMembershipView(
     const {context, endAtMillis} = operable;
     const viewRef = db.collection(membershipViewsCollection).doc(id!);
     const previousSnap = existing.docs.find((doc) => doc.id === id);
-    const previous = previousSnap ? previousSnap.data() as ViewDocument :
+    const previous = previousSnap ? requireDoc<ViewDocument>(previousSnap,
+      "ViewDocument") :
       null;
     const nowStamp = deps.now();
     const now = nowStamp.toMillis();

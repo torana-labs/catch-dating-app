@@ -14,6 +14,7 @@ import {agentRateLimit, count, idInput, iso, isoMillis, memberRequest, only,
 import {contactsGranted, hideContacts, personName, requireContacts} from
   "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
+import {docIfAny} from "../../../../platform/callables/validation";
 
 // The organizer's forms and what people answered. Withdrawn answers never
 // leave the server. Everything a guest wrote is returned as data only.
@@ -155,7 +156,7 @@ export async function listFormResponses(context: AgentReadContext,
   const responses = (ids.length === 0 ? [] : await db.getAll(...ids.map((id) =>
     db.collection("organizerFormResponses").doc(id))))
     .flatMap((snap) => {
-      const data = snap.data() as OrganizerFormResponseDocument | undefined;
+      const data = docIfAny<OrganizerFormResponseDocument>(snap);
       return data && data.organizerId === organizerId &&
         data.formId === formId && data.status === "submitted" ?
         [{id: snap.id, data}] : [];
@@ -164,7 +165,7 @@ export async function listFormResponses(context: AgentReadContext,
   const versions = versionIds.length === 0 ? [] : await db.getAll(
     ...versionIds.map((id) => db.collection("organizerFormVersions").doc(id)));
   const questions = new Map(versions.flatMap((snap) => {
-    const version = snap.data() as Version | undefined;
+    const version = docIfAny<Version>(snap);
     return version && version.organizerId === organizerId &&
       version.formId === formId ? version.definition.sections
         .flatMap((section) => section.questions).map((question) =>

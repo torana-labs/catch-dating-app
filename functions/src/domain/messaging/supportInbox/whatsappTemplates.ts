@@ -13,6 +13,7 @@ import {
   type SupportInboxDeps,
 } from "./conversations";
 import {SupportReplyRefused} from "./whatsappReplies";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 // Approved WhatsApp template messages sent from Catch's number, as Support
 // conversation state. Unlike a free-form reply, a template may go out when
@@ -90,7 +91,8 @@ export async function claimSupportWhatsappTemplate(
       tx.get(context.stopRef(address)),
     ]);
     if (messageSnap.exists) {
-      const message = messageSnap.data() as Message;
+      const message = requireDoc<Message>(messageSnap,
+        "Message");
       if (message.bodyHash !== claim.bodyHash ||
           message.direction !== "outbound") {
         throw new SupportReplyRefused("conflict");
@@ -108,11 +110,12 @@ export async function claimSupportWhatsappTemplate(
       return {kind: "replay" as const, conversationId, message};
     }
     const now = deps.now();
-    const current = conversationSnap.data() as Conversation | undefined;
+    const current = docIfAny<Conversation>(conversationSnap);
     const recent = current ? (await tx.get(messages
       .where("at", ">=", Timestamp.fromMillis(context.recentSinceMillis))
       .limit(TEMPLATE_RECENT_SCAN_LIMIT))).docs
-      .map((doc) => doc.data() as Message) : [];
+      .map((doc) => requireDoc<Message>(doc,
+        "Message")) : [];
     context.check({conversation: current ?? null, stopped: stop.exists,
       nowMillis: now.toMillis(), recent});
     const text = claim.text.trim().slice(0, 4000);

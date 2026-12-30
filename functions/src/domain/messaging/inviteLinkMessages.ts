@@ -4,6 +4,7 @@ import type {LinkMessageReaders} from "../../platform/links/siteLinks";
 import {inviteLinkPeople} from "../events/inviteLinkStore";
 import {organizerCampaignRecipientId} from
   "./organizerCampaignModel";
+import {docIfAny} from "../../platform/callables/validation";
 
 /**
  * What an event invitation says when its site link is opened. An open is a
@@ -36,9 +37,8 @@ export const broadcastLinkMessage: LinkMessageReaders["broadcast"] =
       return {record: true, sendState: "confirmed", sentAt: null,
         total: secretRef};
     }
-    const recipient = (await tx.get(db.collection("organizerCampaignRecipients")
-      .doc(organizerCampaignRecipientId(campaignId, contactId)))).data() as
-        OrganizerCampaignRecipientDocument | undefined;
+    const recipient = docIfAny<OrganizerCampaignRecipientDocument>(await tx.get(db.collection("organizerCampaignRecipients")
+      .doc(organizerCampaignRecipientId(campaignId, contactId))));
     const sentAt = recipient?.sentAt ?? recipient?.acceptedAt ?? null;
     return {record: recipient !== undefined,
       sendState: sentAt ? "confirmed" : "unconfirmed",

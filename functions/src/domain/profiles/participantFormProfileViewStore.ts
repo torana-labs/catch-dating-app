@@ -9,6 +9,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {readParticipantFormProfileProposal} from
   "./formProfileProposals";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 export const participantFormProfileViewsCollection =
   "participantFormProfileViews";
@@ -45,7 +46,7 @@ export async function participantFormProfileView(
   }
   const cardSnap = await tx.get(db.collection("participantOrganizerCards")
     .doc(responseId));
-  const card = cardSnap.data() as Card | undefined;
+  const card = docIfAny<Card>(cardSnap);
   if (card && (card.uid !== uid || card.responseId !== responseId ||
       card.organizerId !== proposal.organizerId)) return null;
   const cardFields = new Set(proposal.fields
@@ -78,7 +79,8 @@ export async function participantIntakeProfileView(
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
   if (!intakeSnap.exists || deleted.exists) return null;
-  const intake = intakeSnap.data() as Intake;
+  const intake = requireDoc<Intake>(intakeSnap,
+    "Intake");
   const linkedin = intake.fields.find((field) =>
     field.canonicalFieldId === "linkedinUrl")?.value;
   return {uid, intakeRevision: intake.revision ?? 0,

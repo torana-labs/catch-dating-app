@@ -20,7 +20,11 @@ import type {UnblockUserCallablePayload} from
   "../../platform/generated/unblockUserCallablePayload";
 import {normalizePayloadStrings, normalizeSingleIdPayload} from
   "../../platform/callables/callablePayloadNormalization";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {safetySource} from "./safetySource";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
@@ -251,7 +255,8 @@ async function closeMatchesForBlockedPair({
   const batch = db.batch();
   let updates = 0;
   for (const doc of snap.docs) {
-    const match = doc.data() as MatchDocument;
+    const match = requireDoc<MatchDocument>(doc,
+      "MatchDocument");
     if (!match.participantIds?.includes(userBId)) continue;
 
     batch.update(doc.ref, {
@@ -288,7 +293,7 @@ export const unblockUser = callable({
 export const onBlockCreated = onDocumentCreated(
   "blocks/{blockId}",
   async (event) => {
-    const block = event.data?.data() as BlockDocument | undefined;
+    const block = docIfAny<BlockDocument>(event.data);
     if (!block) return;
 
     logger.info("Block created", {

@@ -18,7 +18,10 @@ import {
   validateSubmitEventSuccessWingmanRequestCallablePayload,
 } from
   "../../../platform/generated/validators/submitEventSuccessWingmanRequestInput";
-import {validateCallableWithAjv, requireDoc} from "../../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {blockDocId} from "../../safety/blocking";
@@ -240,7 +243,8 @@ export async function submitEventSuccessWingmanRequestHandler(
     }
 
     const existing = existingRequestSnap.exists ?
-      existingRequestSnap.data() as ExistingWingmanRequestDocument :
+      requireDoc<ExistingWingmanRequestDocument>(existingRequestSnap,
+        "ExistingWingmanRequestDocument") :
       null;
     const now = deps.serverTimestamp();
     tx.set(requestRef, {
@@ -291,7 +295,8 @@ export async function withdrawEventSuccessWingmanRequestHandler(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(requestRef);
     if (!snap.exists) return;
-    const existing = snap.data() as ExistingWingmanRequestDocument;
+    const existing = requireDoc<ExistingWingmanRequestDocument>(snap,
+      "ExistingWingmanRequestDocument");
     if (existing.eventId !== data.eventId ||
       existing.requesterUid !== requesterUid) {
       throw new HttpsError(

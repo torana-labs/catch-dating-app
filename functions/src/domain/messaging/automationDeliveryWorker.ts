@@ -55,6 +55,7 @@ import {
 import {momentFromDocument} from "./moments/momentDocuments";
 import {countMarketingSendAccepted, organizerContactChannelStateId} from
   "../audience/contactChannelState";
+import {docIfAny} from "../../platform/callables/validation";
 
 /** Claim-time submission evidence for webhook status correlation. */
 export const AUTOMATION_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;
@@ -123,12 +124,10 @@ async function readAutomationFacts(
         .doc(context.recipeCampaignId)),
       tx.get(db.collection("organizers").doc(context.organizerId)),
     ]);
-  const rule = ruleSnap.data() as
-    | OrganizerFormAutomationRuleDocument
-    | undefined;
-  const momentDoc = momentSnap.data() as Record<string, unknown> | undefined;
-  const recipe = recipeSnap.data() as OrganizerCampaignDocument | undefined;
-  const organizer = organizerSnap.data() as OrganizerDocument | undefined;
+  const rule = docIfAny<OrganizerFormAutomationRuleDocument>(ruleSnap);
+  const momentDoc = docIfAny<Record<string, unknown>>(momentSnap);
+  const recipe = docIfAny<OrganizerCampaignDocument>(recipeSnap);
+  const organizer = docIfAny<OrganizerDocument>(organizerSnap);
 
   // --- Authorization bindings: rule, recipe, and companion revisions.
   if (!rule || rule.organizerId !== context.organizerId || !rule.enabled) {
@@ -208,9 +207,7 @@ async function readAutomationFacts(
   const templateRef = db.collection("organizerMessageTemplates")
     .doc(intent.whatsapp.templateId);
   const contactSnap = await tx.get(contactRef);
-  const contact = contactSnap.data() as
-    | OrganizerContactDocument
-    | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
   const sender = {kind: "organizer" as const,
     organizerId: context.organizerId};
   const permissionRef = contact?.linkedUid ?
@@ -239,19 +236,11 @@ async function readAutomationFacts(
     inviteSecretRef ? tx.get(inviteSecretRef) : null,
   ]);
   const permission = readContactPermission(permissionSnap?.data(), sender);
-  const channelState = channelSnap.data() as
-    | OrganizerContactChannelStateDocument
-    | undefined;
-  const connection = connectionSnap.data() as
-    | OrganizerSenderConnectionDocument
-    | undefined;
-  const template = templateSnap.data() as
-    | OrganizerMessageTemplateDocument
-    | undefined;
-  const event = eventSnap?.data() as EventDocument | undefined;
-  const inviteLink = inviteLinkSnap?.data() as
-    | EventInviteLinkDocument
-    | undefined;
+  const channelState = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
+  const connection = docIfAny<OrganizerSenderConnectionDocument>(connectionSnap);
+  const template = docIfAny<OrganizerMessageTemplateDocument>(templateSnap);
+  const event = docIfAny<EventDocument>(eventSnap);
+  const inviteLink = docIfAny<EventInviteLinkDocument>(inviteLinkSnap);
   const inviteToken = inviteAddressToken(inviteSecretSnap?.data());
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
   const suppression = automationSuppressionReason({
@@ -354,15 +343,9 @@ async function dispatchAutomationWhatsapp(
           tx.get(db.collection("organizerMessageTemplates")
             .doc(intent.whatsapp.templateId)),
         ]);
-        const contact = contactSnap.data() as
-          | OrganizerContactDocument
-          | undefined;
-        const conn = connSnap.data() as
-          | OrganizerSenderConnectionDocument
-          | undefined;
-        const tpl = tplSnap.data() as
-          | OrganizerMessageTemplateDocument
-          | undefined;
+        const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+        const conn = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
+        const tpl = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
         if (!contact?.phoneE164 ||
             "whatsapp:" + hashEndpoint(contact.phoneE164) !==
               liveAttempt.binding.recipientEndpointId ||
@@ -593,12 +576,8 @@ export class AutomationDeliveryWorker {
       this.db.collection("organizerMessageTemplates")
         .doc(intent.whatsapp.templateId).get(),
     ]);
-    const connection = connSnap.data() as
-      | OrganizerSenderConnectionDocument
-      | undefined;
-    const template = tplSnap.data() as
-      | OrganizerMessageTemplateDocument
-      | undefined;
+    const connection = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
+    const template = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
     if (!connection || connection.status !== "active" ||
         !connection.phoneNumberId || !connection.secretVersionResource ||
         connection.organizerId !== intent.context.organizerId ||

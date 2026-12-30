@@ -19,6 +19,7 @@ import {
 import {cohortIdForUser, decrementCount, incrementCount} from "../../events/eventPolicy";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 const PUBLIC_PAYMENT_PREFIX = "pp_";
 
@@ -63,8 +64,9 @@ export async function prepareCatchBookingAdmission(input: {
       attendeeId: input.attendeeId}),
   ]);
   if (!userSnap.exists) return null;
-  const user = userSnap.data() as UserProfileDocument;
-  const existing = participationSnap.data() as Participation | undefined;
+  const user = requireDoc<UserProfileDocument>(userSnap,
+    "UserProfileDocument");
+  const existing = docIfAny<Participation>(participationSnap);
   // The seat snapshot already proved this UID holds no active seat. An active
   // edge without one is drift that must not be silently overwritten.
   if (["signedUp", "attended"].includes(existing?.status ?? "")) {

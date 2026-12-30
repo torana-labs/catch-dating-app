@@ -5,7 +5,11 @@ import {callable} from "../../../platform/callables/callable";
 import {organizerManagers, type SignedInActor, withPhone}
   from "../../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {currencyFor, currencyMinorUnitExponent, marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {assertPrivateEventBasicsEditable} from "../../../domain/events/progressiveSetup/commitments";
 import {localStartMillis} from "../../../domain/events/progressiveSetup/basics";
@@ -175,8 +179,10 @@ async function apply(db: FirebaseFirestore.Firestore, deps: DraftEventDeps, uid:
     if (again) return {...again.response, status: "replayed"};
     const [eventSnap, organizerSnap] = await Promise.all([
       tx.get(db.collection("events").doc(saved.eventId)), tx.get(db.collection("organizers").doc(organizerId))]);
-    const {missing} = eventPublicationReadiness({event: eventSnap.data() as EventDocument,
-      organizer: organizerSnap.data() as OrganizerDocument, nowMillis, timestampFromMillis: deps.timestampFromMillis});
+    const {missing} = eventPublicationReadiness({event: requireDoc<EventDocument>(eventSnap,
+      "EventDocument"),
+    organizer: requireDoc<OrganizerDocument>(organizerSnap,
+      "OrganizerDocument"), nowMillis, timestampFromMillis: deps.timestampFromMillis});
     const applied = respond(input, "applied", plan, {eventId: saved.eventId, missing,
       receiptId: commandReceiptDocumentId(db, COMMAND_ID, uid, data.idempotencyKey)});
     recordCommand(tx, db, {...receipt, response: applied});
@@ -196,7 +202,7 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
   const organizer = authorizeSetupManager(organizerSnap, deletedSnap, uid);
   const defaults = projectManagerEventSetupDefaults(input.organizerId, organizer, defaultsSnap.data(),
     eventSetupDefaultsDependencies(db));
-  const event = eventSnap?.data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(eventSnap);
   const none = (reason: string): Plan => ({draft: null, reasons: [reason], revision: null, city: null,
     basicsChange: false, details: {}, preferencesHash: defaults.preferencesHash,
     hash: commandPreviewHash(COMMAND_ID, uid, input, {reason})});

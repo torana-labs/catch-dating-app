@@ -100,7 +100,11 @@ import {withoutContactDetails} from "../../platform/access/contactDetails";
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {organizerContactChannelStateId} from
   "./contactChannelState";
 import {
@@ -204,15 +208,13 @@ export async function listOrganizerContactsHandler(
     db.collection("organizerContactTagVocabularies")
       .doc(data.organizerId).get(),
   ]);
-  const summary = summarySnap.data() as
-    OrganizerAudienceSummaryDocument | undefined;
+  const summary = docIfAny<OrganizerAudienceSummaryDocument>(summarySnap);
   const sourceCoveragePromise = resolveOrganizerAudienceCoverage({
     db,
     organizerId: data.organizerId,
     storedCoverage: summary?.sourceCoverage,
   });
-  const tagVocabulary = tagVocabularySnap.data() as
-    OrganizerContactTagVocabularyDocument | undefined;
+  const tagVocabulary = docIfAny<OrganizerContactTagVocabularyDocument>(tagVocabularySnap);
   const manualTagVocabulary = safeManualTagVocabulary(
     data.organizerId,
     tagVocabulary
@@ -258,7 +260,8 @@ export async function listOrganizerContactsHandler(
   );
   const traitsById = new Map(traitSnaps
     .filter((snap) => snap.exists)
-    .map((snap) => [snap.id, snap.data() as OrganizerContactTraitDocument]));
+    .map((snap) => [snap.id, requireDoc<OrganizerContactTraitDocument>(snap,
+      "OrganizerContactTraitDocument")]));
   const channelSnaps = contacts.length === 0 ? [] : await db.getAll(
     ...contacts.map((item) => db.collection("organizerContactChannelStates")
       .doc(organizerContactChannelStateId(data.organizerId, item.id)))
@@ -266,7 +269,8 @@ export async function listOrganizerContactsHandler(
   const channelByContactId = new Map(channelSnaps
     .filter((snap) => snap.exists)
     .map((snap) => {
-      const state = snap.data() as OrganizerContactChannelStateDocument;
+      const state = requireDoc<OrganizerContactChannelStateDocument>(snap,
+        "OrganizerContactChannelStateDocument");
       return [state.contactId, state] as const;
     }));
   const rows = contacts
@@ -576,7 +580,8 @@ export async function createOrganizerContactInTransaction(
     tx.get(originRef),
   ]);
   if (contactSnap.exists) {
-    const existing = contactSnap.data() as OrganizerContactDocument;
+    const existing = requireDoc<OrganizerContactDocument>(contactSnap,
+      "OrganizerContactDocument");
     if (existing.organizerId !== params.organizerId) {
       throw new HttpsError("already-exists", "Contact identity is in use.");
     }
@@ -607,7 +612,7 @@ export async function createOrganizerContactInTransaction(
   if (initialNoteRef && initialNote) tx.create(initialNoteRef, initialNote);
   tx.set(summaryRef, summaryWithTrait(
     params.organizerId,
-    summarySnap.data() as OrganizerAudienceSummaryDocument | undefined,
+    docIfAny<OrganizerAudienceSummaryDocument>(summarySnap),
     trait,
     now,
     initialSourceCoverage,
@@ -765,8 +770,8 @@ export async function getOrganizerContactDetailHandler(
       data.contactId
     )),
   ]);
-  const contact = contactSnap.data() as OrganizerContactDocument | undefined;
-  const traits = traitSnap.data() as OrganizerContactTraitDocument | undefined;
+  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+  const traits = docIfAny<OrganizerContactTraitDocument>(traitSnap);
   if (!contact || contact.organizerId !== data.organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.identityState === "merged" ||
@@ -774,7 +779,8 @@ export async function getOrganizerContactDetailHandler(
     throw new HttpsError("not-found", "Audience contact not found.");
   }
   const eventDocuments = eventSnap.docs.slice(0, maxDetailEvents)
-    .map((doc) => doc.data() as OrganizerContactEventEdgeDocument);
+    .map((doc) => requireDoc<OrganizerContactEventEdgeDocument>(doc,
+      "OrganizerContactEventEdgeDocument"));
   const uniqueEventIds = [
     ...new Set(eventDocuments.map((edge) => edge.eventId)),
   ];
@@ -799,7 +805,8 @@ export async function getOrganizerContactDetailHandler(
     .filter((snapshot) => snapshot.exists)
     .map((snapshot) => [
       snapshot.id,
-      snapshot.data() as EventDocument,
+      requireDoc<EventDocument>(snapshot,
+        "EventDocument"),
     ]));
   const events = eventDocuments.map((doc) => eventDetailRow(
     doc,
@@ -810,7 +817,8 @@ export async function getOrganizerContactDetailHandler(
     .slice(0, maxDetailOrigins)
     .map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactOriginDocument,
+      data: requireDoc<OrganizerContactOriginDocument>(document,
+        "OrganizerContactOriginDocument"),
     }))
     .filter((origin) => origin.data.organizerId === data.organizerId &&
       origin.data.currentContactId === data.contactId);
@@ -822,8 +830,7 @@ export async function getOrganizerContactDetailHandler(
   });
   const tagVocabulary = safeManualTagVocabulary(
     data.organizerId,
-    tagVocabularySnap.data() as
-      OrganizerContactTagVocabularyDocument | undefined
+    docIfAny<OrganizerContactTagVocabularyDocument>(tagVocabularySnap)
   );
   const manualTagsById = new Map(
     tagVocabulary.map((tag) => [tag.tagId, tag])
@@ -831,7 +838,8 @@ export async function getOrganizerContactDetailHandler(
   const notes = (noteSnap?.docs ?? []).slice(0, maxDetailNotes)
     .map((doc) => noteDetailRow(
       doc.id,
-      doc.data() as OrganizerContactNoteDocument
+      requireDoc<OrganizerContactNoteDocument>(doc,
+        "OrganizerContactNoteDocument")
     ))
     .filter((note): note is NonNullable<typeof note> => note !== null);
   const campaignSendsResult = recipientSnap === null ? null :
@@ -842,7 +850,8 @@ export async function getOrganizerContactDetailHandler(
         recipientDocuments: recipientSnap.docs.slice(0, maxDetailSends).map(
           (doc) => ({
             id: doc.id,
-            data: doc.data() as OrganizerCampaignRecipientDocument,
+            data: requireDoc<OrganizerCampaignRecipientDocument>(doc,
+              "OrganizerCampaignRecipientDocument"),
           })
         ),
       }),
@@ -855,7 +864,8 @@ export async function getOrganizerContactDetailHandler(
     organizerId: data.organizerId,
     contactId: data.contactId,
     summaries: (broadcastSnap?.docs ?? []).map((doc) =>
-      doc.data() as OrganizerBroadcastSummaryDocument),
+      requireDoc<OrganizerBroadcastSummaryDocument>(doc,
+        "OrganizerBroadcastSummaryDocument")),
   });
   const allSends = [...campaignSends, ...broadcastSends].sort(
     (left, right) => sendHistoryMillis(right) - sendHistoryMillis(left),
@@ -863,19 +873,22 @@ export async function getOrganizerContactDetailHandler(
   const sends = allSends.slice(0, maxDetailSends);
   const manualSendTasks = (manualSendTaskSnap?.docs ?? [])
     .slice(0, maxDetailSends)
-    .map((document) => document.data() as OrganizerManualSendTaskDocument)
+    .map((document) => requireDoc<OrganizerManualSendTaskDocument>(document,
+      "OrganizerManualSendTaskDocument"))
     .filter((task) => task.organizerId === data.organizerId &&
       task.contactId === data.contactId);
   const whatsappMessages = (whatsappMessageSnap?.docs ?? [])
     .slice(0, maxDetailReplyMessages)
-    .map((document) => document.data() as OrganizerWhatsappMessageDocument)
+    .map((document) => requireDoc<OrganizerWhatsappMessageDocument>(document,
+      "OrganizerWhatsappMessageDocument"))
     .filter((message) => message.organizerId === data.organizerId &&
       message.contactId === data.contactId);
   const outreach = (outreachSnap?.docs ?? [])
     .slice(0, maxDetailOutreach)
     .map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactOutreachDocument,
+      data: requireDoc<OrganizerContactOutreachDocument>(document,
+        "OrganizerContactOutreachDocument"),
     }))
     .filter((record) => record.data.organizerId === data.organizerId &&
       record.data.contactId === data.contactId);
@@ -927,7 +940,8 @@ export async function getOrganizerContactDetailHandler(
     organizerId: data.organizerId,
     receipts: (mergeReceiptSnap?.docs ?? []).map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactMergeReceiptDocument,
+      data: requireDoc<OrganizerContactMergeReceiptDocument>(document,
+        "OrganizerContactMergeReceiptDocument"),
     })),
   });
   const contactDetails = organizerCan(organizer, actorUid, "contacts");
@@ -945,7 +959,7 @@ export async function getOrganizerContactDetailHandler(
       manualContactDetailsEditable(contact),
     ambiguousCandidateContactIds: contact.ambiguousCandidateContactIds,
     whatsappAdminSuppressed:
-      (channelSnap.data() as OrganizerContactChannelStateDocument | undefined)
+      docIfAny<OrganizerContactChannelStateDocument>(channelSnap)
         ?.adminSuppressed === true,
     whatsappPermission: permission,
     origins: provenance.origins,
@@ -1047,14 +1061,15 @@ async function hydrateContactProvenance(params: {
     .filter((snapshot) => snapshot.exists)
     .map((snapshot) => [
       snapshot.id,
-      snapshot.data() as OrganizerFormDocument,
+      requireDoc<OrganizerFormDocument>(snapshot,
+        "OrganizerFormDocument"),
     ] as const)
     .filter(([, form]) => form.organizerId === params.organizerId));
   const formTitles = new Map([...forms.entries()]
     .map(([formId, form]) => [formId, form.title] as const));
   const events = new Map(params.hydratedEvents);
   for (const snapshot of eventSnapshots) {
-    const event = snapshot.data() as EventDocument | undefined;
+    const event = docIfAny<EventDocument>(snapshot);
     if (event?.organizerId === params.organizerId) {
       events.set(snapshot.id, event);
     }
@@ -1135,8 +1150,7 @@ async function contactWhatsappPermission(params: {
       params.organizerId,
       params.contact.linkedUid
     );
-  const receipt = receiptSnapshot?.data() as
-    ContactPermissionReceipt | undefined;
+  const receipt = docIfAny<ContactPermissionReceipt>(receiptSnapshot);
   const validReceipt = receipt && receipt.senderKind === "organizer" &&
     receipt.senderId === params.organizerId &&
     receipt.uid === params.contact.linkedUid &&
@@ -1149,7 +1163,7 @@ async function contactWhatsappPermission(params: {
       params.organizerId,
       params.contact.linkedUid
     );
-  const form = formSnapshot?.data() as OrganizerFormDocument | undefined;
+  const form = docIfAny<OrganizerFormDocument>(formSnapshot);
   return {
     status: headline.status,
     evidenceStatus: validReceipt ? "complete" : "incomplete",
@@ -1195,8 +1209,7 @@ async function contactFormTimeline(params: {
   }
   const entries: ContactTimelineEntry[] = [];
   for (const snapshot of snapshots) {
-    const response = snapshot.data() as
-      OrganizerFormResponseDocument | undefined;
+    const response = docIfAny<OrganizerFormResponseDocument>(snapshot);
     if (!response || response.organizerId !== params.organizerId) continue;
     const answeredQuestionCount = response.answerSnapshots.filter((answer) =>
       answer.answer !== null && (!Array.isArray(answer.answer) ||
@@ -1249,7 +1262,8 @@ async function contactCatchReplyTimeline(params: {
   const matches = matchSnapshot.docs.slice(0, maxDetailConversationThreads)
     .map((document) => ({
       id: document.id,
-      data: document.data() as MatchDocument,
+      data: requireDoc<MatchDocument>(document,
+        "MatchDocument"),
     }))
     .filter((match) => match.data.organizerId === params.organizerId &&
       match.data.conversationType === "organizerHostInquiry" &&
@@ -1268,7 +1282,8 @@ async function contactCatchReplyTimeline(params: {
   }));
   const entries = perMatch.flatMap(({match, messages}) => messages
     .map((document): ContactReplyTimelineEntry | null => {
-      const message = document.data() as ChatMessageDocument;
+      const message = requireDoc<ChatMessageDocument>(document,
+        "ChatMessageDocument");
       const bodyPreview = message.text.trim().slice(0, 300);
       if (bodyPreview.length === 0) return null;
       return {
@@ -1471,7 +1486,8 @@ export async function readActiveContactMerges(
     organizerId,
     receipts: receipts.docs.map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactMergeReceiptDocument,
+      data: requireDoc<OrganizerContactMergeReceiptDocument>(document,
+        "OrganizerContactMergeReceiptDocument"),
     })),
   });
 }
@@ -1497,8 +1513,7 @@ async function activeMergeRows(params: {
   return Promise.all(activeReceipts.map(async (receipt) => {
     const sourceSnapshot = await params.db.collection("organizerContacts")
       .doc(receipt.data.sourceContactId).get();
-    const source = sourceSnapshot.data() as
-      OrganizerContactDocument | undefined;
+    const source = docIfAny<OrganizerContactDocument>(sourceSnapshot);
     return {
       mergeReceiptId: receipt.id,
       sourceContactId: receipt.data.sourceContactId,
@@ -1540,7 +1555,8 @@ export async function contactRevenue(params: {
     .get();
   const paymentFacts = contactPaymentRevenueFacts(
     paymentsSnap.docs.slice(0, maxContactPayments)
-      .map((paymentSnap) => paymentSnap.data() as PaymentDocument),
+      .map((paymentSnap) => requireDoc<PaymentDocument>(paymentSnap,
+        "PaymentDocument")),
     eventIds,
   );
   const paidEventIds = new Set(paymentFacts.map((fact) => fact.eventId));
@@ -1704,12 +1720,8 @@ export async function addExistingOrganizerContactTag(params: {
     .collection("organizerContactTagVocabularies")
     .doc(params.organizerId);
   await params.db.runTransaction(async (tx) => {
-    const contact = (await tx.get(contactRef)).data() as
-      | OrganizerContactDocument
-      | undefined;
-    const vocabulary = (await tx.get(vocabularyRef)).data() as
-      | OrganizerContactTagVocabularyDocument
-      | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(await tx.get(contactRef));
+    const vocabulary = docIfAny<OrganizerContactTagVocabularyDocument>(await tx.get(vocabularyRef));
     if (
       !contact ||
       contact.organizerId !== params.organizerId ||
@@ -1786,7 +1798,7 @@ export async function mutateOrganizerContactHandler(
         tx.get(summaryRef),
         tx.get(tagVocabularyRef),
       ]);
-    const contact = contactSnap.data() as OrganizerContactDocument | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     if (!contact || contact.organizerId !== data.organizerId ||
         contact.deletedAt !== null || contact.identityState === "merged") {
       throw new HttpsError("not-found", "Audience contact not found.");
@@ -1852,8 +1864,7 @@ export async function mutateOrganizerContactHandler(
         now,
       });
     }
-    const existingTagVocabulary = tagVocabularySnap.data() as
-      OrganizerContactTagVocabularyDocument | undefined;
+    const existingTagVocabulary = docIfAny<OrganizerContactTagVocabularyDocument>(tagVocabularySnap);
     let manualTags = manualTagsForContact(
       contact,
       new Map(safeManualTagVocabulary(
@@ -1876,13 +1887,11 @@ export async function mutateOrganizerContactHandler(
     if (typeof data.hidden === "boolean") {
       patch.hiddenAt = data.hidden ? now : null;
       patch.hiddenBy = data.hidden ? actorUid : null;
-      const trait = traitSnap.data() as
-        OrganizerContactTraitDocument | undefined;
+      const trait = docIfAny<OrganizerContactTraitDocument>(traitSnap);
       const hiddenSnapshot = contact.hiddenTraitSnapshot ?? trait ?? null;
       patch.hiddenTraitSnapshot = data.hidden ? hiddenSnapshot : null;
       if (data.hidden && trait) {
-        const summary = summarySnap.data() as
-          OrganizerAudienceSummaryDocument | undefined;
+        const summary = docIfAny<OrganizerAudienceSummaryDocument>(summarySnap);
         tx.set(summaryRef, summaryWithoutTrait(
           data.organizerId,
           summary,
@@ -1891,8 +1900,7 @@ export async function mutateOrganizerContactHandler(
         ));
         tx.delete(traitRef);
       } else if (!data.hidden && hiddenSnapshot) {
-        const summary = summarySnap.data() as
-          OrganizerAudienceSummaryDocument | undefined;
+        const summary = docIfAny<OrganizerAudienceSummaryDocument>(summarySnap);
         tx.set(summaryRef, summaryWithTrait(
           data.organizerId,
           summary,
@@ -1903,8 +1911,7 @@ export async function mutateOrganizerContactHandler(
       }
     }
     tx.update(contactRef, patch);
-    const priorChannel = channelSnap.data() as
-      OrganizerContactChannelStateDocument | undefined;
+    const priorChannel = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
     let whatsappAdminSuppressed =
       priorChannel?.adminSuppressed === true;
     if (typeof data.whatsappAdminSuppressed === "boolean") {
@@ -1984,7 +1991,7 @@ export async function createOrganizerContactNoteHandler(
   };
   await db.runTransaction(async (tx) => {
     const contactSnap = await tx.get(contactRef);
-    const contact = contactSnap.data() as OrganizerContactDocument | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     assertActiveOrganizerContact(contact, data.organizerId);
     tx.create(noteRef, note);
   });
@@ -2016,9 +2023,9 @@ export async function mutateOrganizerContactNoteHandler(
       tx.get(contactRef),
       tx.get(noteRef),
     ]);
-    const contact = contactSnap.data() as OrganizerContactDocument | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     assertActiveOrganizerContact(contact, data.organizerId);
-    const note = noteSnap.data() as OrganizerContactNoteDocument | undefined;
+    const note = docIfAny<OrganizerContactNoteDocument>(noteSnap);
     if (!note || note.organizerId !== data.organizerId ||
         note.contactId !== data.contactId) {
       throw new HttpsError("not-found", "Contact note not found.");
@@ -2094,7 +2101,7 @@ export async function recordOrganizerContactOutreachHandler(
   };
   await db.runTransaction(async (tx) => {
     const contactSnap = await tx.get(contactRef);
-    const contact = contactSnap.data() as OrganizerContactDocument | undefined;
+    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
     assertActiveOrganizerContact(contact, data.organizerId);
     tx.create(outreachRef, outreach);
   });
@@ -2135,8 +2142,7 @@ export async function exportOrganizerContactsHandler(
   const rows = page.contacts.map((doc, index) => ({
     id: doc.id,
     contact: doc.data,
-    trait: traitSnaps[index].data() as
-      OrganizerContactTraitDocument | undefined,
+    trait: docIfAny<OrganizerContactTraitDocument>(traitSnaps[index]),
   })).filter((row) => row.trait?.organizerId === data.organizerId);
   const header = [
     "contact_id", "display_name", "phone_e164", "email",
@@ -2160,8 +2166,7 @@ export async function exportOrganizerContactsHandler(
       trait!.sourceCoverage,
     ];
   })].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
-  const summary = summarySnap.data() as
-    OrganizerAudienceSummaryDocument | undefined;
+  const summary = docIfAny<OrganizerAudienceSummaryDocument>(summarySnap);
   const sourceCoverage = await resolveOrganizerAudienceCoverage({
     db,
     organizerId: data.organizerId,
@@ -2277,7 +2282,8 @@ async function listDirectContactSort(params: {
     const allowed = snapshot.docs.slice(0, remaining);
     const rows = allowed.map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactDocument,
+      data: requireDoc<OrganizerContactDocument>(document,
+        "OrganizerContactDocument"),
     }));
     eligible.push(...rows.filter((contact) =>
       contact.data.hiddenAt == null &&
@@ -2332,7 +2338,8 @@ async function listDirectAttendanceSort(params: {
     const snapshot = await pageQuery.limit(batchLimit).get();
     const allowed = snapshot.docs.slice(0, remaining).map((document) => ({
       id: document.id,
-      data: document.data() as OrganizerContactTraitDocument,
+      data: requireDoc<OrganizerContactTraitDocument>(document,
+        "OrganizerContactTraitDocument"),
     }));
     const contacts = await getContactsById(
       params.db,
@@ -2428,7 +2435,8 @@ async function listBoundedFilteredSort(params: {
     candidatesAreTraits ? getContactsById(params.db, candidateIds) :
       Promise.resolve(candidateSnapshot.docs.map((document) => ({
         id: document.id,
-        data: document.data() as OrganizerContactDocument,
+        data: requireDoc<OrganizerContactDocument>(document,
+          "OrganizerContactDocument"),
       }))),
     candidateIds.length === 0 ? Promise.resolve([]) : params.db.getAll(
       ...candidateIds.map((contactId) => params.db
@@ -2439,7 +2447,8 @@ async function listBoundedFilteredSort(params: {
     .filter((snapshot) => snapshot.exists)
     .map((snapshot) => [
       snapshot.id,
-      snapshot.data() as OrganizerContactTraitDocument,
+      requireDoc<OrganizerContactTraitDocument>(snapshot,
+        "OrganizerContactTraitDocument"),
     ]));
   const eligible = contactRows.filter((contact) => {
     const trait = traitsById.get(contact.id);
@@ -2545,7 +2554,8 @@ async function getContactsById(
   ));
   return snapshots.filter((snap) => snap.exists).map((snap) => ({
     id: snap.id,
-    data: snap.data() as OrganizerContactDocument,
+    data: requireDoc<OrganizerContactDocument>(snap,
+      "OrganizerContactDocument"),
   })).filter((item) => item.data.deletedAt === null &&
     item.data.hiddenAt == null &&
     item.data.identityState !== "merged");
@@ -2731,7 +2741,8 @@ async function contactCampaignSendHistory(params: {
     .filter((snapshot) => snapshot.exists)
     .map((snapshot) => [
       snapshot.id,
-      snapshot.data() as OrganizerCampaignDocument,
+      requireDoc<OrganizerCampaignDocument>(snapshot,
+        "OrganizerCampaignDocument"),
     ]));
   return recipients.map(({data: recipient}) => {
     const campaign = campaigns.get(recipient.campaignId);

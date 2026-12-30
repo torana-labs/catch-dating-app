@@ -22,6 +22,7 @@ import {OUTREACH_PROPOSAL_SCHEMA} from "./outreachProposalSchema";
 import {generateSalesOutreachDraft} from "./runtime";
 import {POLICY_REF, reviewIntelligenceClause, reviewOutreachDraft, saveIntelligenceClause,
   type IntelligenceDeps} from "./service";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /*
  * A first message to a host, prepared whole: the public account it goes to,
@@ -202,7 +203,7 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
       tx.get(db.doc(POLICY_REF)),
       readMessageHistory(tx, db, organizerId),
     ]);
-  const account = accountSnap.data() as SalesAccount | undefined;
+  const account = docIfAny<SalesAccount>(accountSnap);
   const organizer = organizerSnap.data() ?? {};
   if (!account || account.classification !== "sales_private" || !organizerSnap.exists) {
     return fail("not-found", "Private Sales account not found.");
@@ -428,7 +429,7 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
   return db.runTransaction(async (tx) => {
     await deps.authorize(tx);
     await assertSalesMaterialPrivacyOpen(db, {organizerId}, tx);
-    const existing = (await tx.get(ref)).data() as OutreachProposal | undefined;
+    const existing = docIfAny<OutreachProposal>(await tx.get(ref));
     if (existing) {
       if (existing.materialHash !== materialHash) {
         return fail("already-exists", "Request ID belongs to different material.");
@@ -479,7 +480,8 @@ export async function proposalOutcomes(db: FirebaseFirestore.Firestore, covers: 
   const collection = db.collection(OUTREACH_PROPOSALS);
   const found = organizerId ? await collection.where("organizerId", "==", organizerId).limit(SCAN_LIMIT).get() :
     await collection.orderBy("createdAt", "desc").limit(SCAN_LIMIT).get();
-  const rows = found.docs.map((doc) => doc.data() as OutreachProposal).filter((row) => covers(row.organizerId));
+  const rows = found.docs.map((doc) => requireDoc<OutreachProposal>(doc,
+    "OutreachProposal")).filter((row) => covers(row.organizerId));
   const open = await filterSalesPrivacyRows(db, rows) as OutreachProposal[];
   return open.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((row) => ({
     proposalId: row.proposalId, organizerId: row.organizerId, status: row.status, reason: row.reviewReason,
@@ -495,7 +497,8 @@ export async function listOutreachProposals(deps: Pick<ProposalReviewDeps, "db" 
   await deps.authorize(principal, false);
   const {db} = deps;
   const found = (await db.collection(OUTREACH_PROPOSALS).where("status", "in", WAITING).limit(SCAN_LIMIT + 1).get())
-    .docs.map((doc) => doc.data() as OutreachProposal);
+    .docs.map((doc) => requireDoc<OutreachProposal>(doc,
+      "OutreachProposal"));
   const open = (await filterSalesPrivacyRows(db, found) as OutreachProposal[]).sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt) || a.proposalId.localeCompare(b.proposalId));
   const proposals = await Promise.all(open.slice(0, LIST_LIMIT).map((row) => proposalCard(deps, row)));
@@ -575,7 +578,7 @@ export async function reviewOutreachProposal(deps: ProposalReviewDeps, principal
 /** The answer to a decision that was already saved, when it is sent again because its answer was lost. */
 async function decidedBefore(db: FirebaseFirestore.Firestore, principal: SalesPrincipal, proposalId: string,
   expected: string, input: Record<string, unknown>): Promise<Record<string, unknown> | null> {
-  const proposal = (await db.collection(OUTREACH_PROPOSALS).doc(proposalId).get()).data() as OutreachProposal | undefined;
+  const proposal = docIfAny<OutreachProposal>(await db.collection(OUTREACH_PROPOSALS).doc(proposalId).get());
   if (!proposal || proposal.classification !== "sales_private") return null;
   const mine = proposal.reviewerUid === principal.uid && proposal.contentHash === expected;
   const same = input.decision === "approve" ? mine && proposal.status === "approved" :
@@ -606,7 +609,7 @@ async function decide(deps: ProposalReviewDeps, principal: SalesPrincipal, propo
   const ref = db.collection(OUTREACH_PROPOSALS).doc(proposalId);
   return db.runTransaction(async (tx) => {
     await deps.authorize(principal, true);
-    const proposal = (await tx.get(ref)).data() as OutreachProposal | undefined;
+    const proposal = docIfAny<OutreachProposal>(await tx.get(ref));
     if (!proposal || proposal.classification !== "sales_private") return fail("not-found", "Message not found.");
     await assertSalesMaterialPrivacyOpen(db, {organizerId: proposal.organizerId}, tx);
     if (!WAITING.includes(proposal.status)) {
@@ -723,8 +726,8 @@ async function runApproval(deps: ProposalReviewDeps, principal: SalesPrincipal, 
  */
 async function qualify(deps: ProposalReviewDeps, organizerId: string,
   request: (step: string) => string): Promise<SalesAccount> {
-  const read = async () => (await deps.db.collection("organizerSalesAccounts").doc(organizerId).get())
-    .data() as SalesAccount;
+  const read = async () => requireDoc<SalesAccount>(await deps.db.collection("organizerSalesAccounts").doc(organizerId).get(),
+    "SalesAccount");
   const account = await read();
   const policy = readQualificationPolicy((await deps.db.collection("salesSettings").doc("qualificationPolicy").get()).data());
   if (account.researchStatus === "qualified" && account.qualificationPolicy?.policyHash === policy.policyHash) return account;
@@ -776,7 +779,8 @@ async function openDeal(deps: ProposalReviewDeps, principal: SalesPrincipal, pro
   account: SalesAccount): Promise<string> {
   const {organizerId, proposalId, createdAt} = proposal;
   const deals = (await deps.db.collection("salesOpportunities").where("organizerId", "==", organizerId).limit(50).get())
-    .docs.map((doc) => doc.data() as SalesOpportunity).filter((deal) => !CLOSED_STAGES.includes(deal.stage))
+    .docs.map((doc) => requireDoc<SalesOpportunity>(doc,
+      "SalesOpportunity")).filter((deal) => !CLOSED_STAGES.includes(deal.stage))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   if (deals[0]) return deals[0].opportunityId;
   const {opportunity} = await deps.act("opportunities.upsert", {organizerId, requestId: `${proposalId}-deal`,

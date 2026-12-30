@@ -3,6 +3,7 @@ import type {
   OrganizerAudienceSummaryDocument,
   OrganizerContactEventEdgeDocument,
 } from "../../platform/generated/firestoreAdminTypes";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 export type OrganizerAudienceSourceCoverage =
   OrganizerAudienceSummaryDocument["sourceCoverage"];
@@ -60,9 +61,9 @@ async function everyGuestIsFiled(db: FirebaseFirestore.Firestore,
     if (docs.length === 0) return true;
     const filed = await db.getAll(...docs.map((doc) => edges.doc(doc.id)));
     for (const [index, doc] of docs.entries()) {
-      const edge = filed[index].data() as
-        OrganizerContactEventEdgeDocument | undefined;
-      const guest = doc.data() as EventAttendeeDocument;
+      const edge = docIfAny<OrganizerContactEventEdgeDocument>(filed[index]);
+      const guest = requireDoc<EventAttendeeDocument>(doc,
+        "EventAttendeeDocument");
       if (edge?.sourceUpdatedAt.toMillis() !== guest.updatedAt.toMillis()) {
         return false;
       }
@@ -88,7 +89,8 @@ export async function settleOrganizerAudienceCoverage(params: {
   const {db, organizerId, now} = params;
   const ref = db.collection("organizerAudienceSummaries").doc(organizerId);
   const isPartial = (snap: FirebaseFirestore.DocumentSnapshot) =>
-    snap.exists && (snap.data() as OrganizerAudienceSummaryDocument)
+    snap.exists && requireDoc<OrganizerAudienceSummaryDocument>(snap,
+      "OrganizerAudienceSummaryDocument")
       .sourceCoverage !== "exact";
   if (!isPartial(await ref.get())) return false;
   if (!await everyGuestIsFiled(db, organizerId)) return false;

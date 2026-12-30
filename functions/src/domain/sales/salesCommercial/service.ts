@@ -23,6 +23,7 @@ import type {
   QuoteReviseInput,
   QuoteVersion,
 } from "./types";
+import {requireDoc} from "../../../platform/callables/validation";
 
 const accountCollection = "organizerSalesAccounts";
 const opportunityCollection = "salesOpportunities";
@@ -131,7 +132,8 @@ async function requiredOpportunity(
       "Sales opportunity is not linked to this host.",
     );
   }
-  return opportunity.data() as SalesOpportunity;
+  return requireDoc<SalesOpportunity>(opportunity,
+    "SalesOpportunity");
 }
 
 function planMaterial(plan: PilotPlanInput["plan"]): string {
@@ -161,7 +163,8 @@ async function upsertPilot(
       "Closed opportunity cannot change its pilot plan.",
     );
   }
-  const current = snap.exists ? (snap.data() as PilotPlan) : null;
+  const current = snap.exists ? requireDoc<PilotPlan>(snap,
+    "PilotPlan") : null;
   if (current && current.organizerId !== input.organizerId) {
     throw new HttpsError(
       "failed-precondition",
@@ -302,7 +305,8 @@ async function reviseQuote(
       "Closed opportunity cannot revise commercial terms.",
     );
   }
-  const current = snap.exists ? (snap.data() as QuoteHead) : null;
+  const current = snap.exists ? requireDoc<QuoteHead>(snap,
+    "QuoteHead") : null;
   if (current && current.organizerId !== input.organizerId) {
     throw new HttpsError(
       "failed-precondition",
@@ -388,7 +392,8 @@ async function decideQuote(
   if (!snap.exists || snap.data()?.organizerId !== input.organizerId) {
     throw new HttpsError("not-found", "Quote not found for this host.");
   }
-  const current = snap.data() as QuoteHead;
+  const current = requireDoc<QuoteHead>(snap,
+    "QuoteHead");
   expectRevision(current.revision, input.expectedRevision);
   if (current.termVersion !== input.termVersion) {
     throw new HttpsError("aborted", "Quote terms changed since review.");
@@ -406,7 +411,8 @@ async function decideQuote(
       "Approved quote version is unavailable.",
     );
   }
-  const version = versionSnap.data() as QuoteVersion;
+  const version = requireDoc<QuoteVersion>(versionSnap,
+    "QuoteVersion");
   if (Date.parse(version.terms.validUntil) <= Date.parse(now)) {
     throw new HttpsError("failed-precondition", "Quote expired before review.");
   }
@@ -441,7 +447,8 @@ async function decideQuote(
       db.collection(decisionCollection).doc(current.approvedDecisionId!),
     );
     priorApproval = priorSnap.exists ?
-      (priorSnap.data() as CommercialDecision) :
+      requireDoc<CommercialDecision>(priorSnap,
+        "CommercialDecision") :
       null;
     if (
       !priorApproval ||
@@ -647,8 +654,10 @@ export async function executeCommercialRead(
         "Commercial opportunity not found for this host.",
       );
     }
-    const pilotPlan = pilotSnap.exists ? (pilotSnap.data() as PilotPlan) : null;
-    const quote = quoteSnap.exists ? (quoteSnap.data() as QuoteHead) : null;
+    const pilotPlan = pilotSnap.exists ? requireDoc<PilotPlan>(pilotSnap,
+      "PilotPlan") : null;
+    const quote = quoteSnap.exists ? requireDoc<QuoteHead>(quoteSnap,
+      "QuoteHead") : null;
     if (
       (pilotPlan &&
         (pilotPlan.organizerId !== input.organizerId ||
@@ -721,7 +730,8 @@ export async function executeCommercialRead(
   const page = snap.docs.slice(0, limit);
   const rows = await Promise.all(
     page.map(async (doc) => {
-      const opportunity = doc.data() as SalesOpportunity;
+      const opportunity = requireDoc<SalesOpportunity>(doc,
+        "SalesOpportunity");
       const [pilotSnap, quoteSnap] = await Promise.all([
         db.collection(pilotCollection).doc(opportunity.opportunityId).get(),
         db
@@ -730,15 +740,18 @@ export async function executeCommercialRead(
           .get(),
       ]);
       const pilotPlan = pilotSnap.exists ?
-        (pilotSnap.data() as PilotPlan) :
+        requireDoc<PilotPlan>(pilotSnap,
+          "PilotPlan") :
         null;
-      const quote = quoteSnap.exists ? (quoteSnap.data() as QuoteHead) : null;
+      const quote = quoteSnap.exists ? requireDoc<QuoteHead>(quoteSnap,
+        "QuoteHead") : null;
       const settlementSnap = quote ? await db
         .collection("salesHostSettlementAttestations")
         .doc(hostSettlementAttestationId(quote.quoteId, quote.termVersion))
         .get() : null;
       const settlement = settlementSnap?.exists ?
-        settlementSnap.data() as HostSettlementAttestation : null;
+        requireDoc<HostSettlementAttestation>(settlementSnap,
+          "HostSettlementAttestation") : null;
       if (
         (pilotPlan &&
           (pilotPlan.organizerId !== input.organizerId ||

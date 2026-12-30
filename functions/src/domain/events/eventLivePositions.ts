@@ -19,7 +19,10 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {requireScheduledEvent} from "./configuredEvent";
 import {eventTeam} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
@@ -135,7 +138,8 @@ export async function publishEventLivePositionHandler(
       recordedAt: now,
       expiresAt,
       createdAt: current.exists ?
-        (current.data() as EventLivePositionDocument).createdAt : now,
+        requireDoc<EventLivePositionDocument>(current,
+          "EventLivePositionDocument").createdAt : now,
       updatedAt: now,
     };
     transaction.set(positionRef, document);

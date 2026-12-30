@@ -38,6 +38,7 @@ import {validateOrganizerReferralDocument} from
 import {billOwnTotalMinor} from "./billComputation";
 import {dayMillis, trialAnchorsFromFacts, trialWindow} from "./hostTrial";
 import {ownedOrganizersPage} from "./ownedOrganizers";
+import {docIfAny} from "../../../platform/callables/validation";
 
 /**
  * Host-to-host referrals (owner decision, 19 Nov 2026).
@@ -292,8 +293,7 @@ export async function attachOrganizerReferral(deps: ReferralDeps, input: {
   const organizerRef = db.collection("organizers").doc(organizerId);
   const factsRef = db.collection(growthFactsCollection).doc(organizerId);
   if ((await referralRef.get()).exists) return skip("alreadyAttached");
-  const organizer = (await organizerRef.get()).data() as
-    OrganizerDocument | undefined;
+  const organizer = docIfAny<OrganizerDocument>(await organizerRef.get());
   const ownerUid = organizer ? organizerOwnerUserId(organizer) : null;
   if (!organizer || !ownerUid ||
       !organizerHasOwner(organizer as unknown as Record<string, unknown>)) {
@@ -305,8 +305,7 @@ export async function attachOrganizerReferral(deps: ReferralDeps, input: {
   const leads = creditableReferralLeads(intents.docs.map((doc) =>
     ({id: doc.id, data: doc.data()})), organizerId);
   if (leads.length === 0) return skip("noReferral");
-  const facts = (await factsRef.get()).data() as
-    OrganizerGrowthFactsDocument | undefined;
+  const facts = docIfAny<OrganizerGrowthFactsDocument>(await factsRef.get());
   const nowMillis = deps.now();
   const inTime = leads.filter((lead) => referralInTime({
     trialStartMillis: trialStartMillis(facts),
@@ -325,8 +324,8 @@ export async function attachOrganizerReferral(deps: ReferralDeps, input: {
       await Promise.all([tx.get(referralRef), tx.get(organizerRef),
         tx.get(referrerRef), tx.get(factsRef)]);
     if (referralSnap.exists) return skip("alreadyAttached");
-    const current = organizerSnap.data() as OrganizerDocument | undefined;
-    const referrer = referrerSnap.data() as OrganizerDocument | undefined;
+    const current = docIfAny<OrganizerDocument>(organizerSnap);
+    const referrer = docIfAny<OrganizerDocument>(referrerSnap);
     const now = deps.now();
     // Whatever changed since the reads above is decided again next time.
     if (!current || organizerOwnerUserId(current) !== ownerUid || !referrer ||
@@ -334,9 +333,8 @@ export async function attachOrganizerReferral(deps: ReferralDeps, input: {
         !isLiveOrganizer(referrer)) {
       return skip("changed");
     }
-    if (!referralInTime({trialStartMillis: trialStartMillis(factsSnap.data() as
-      OrganizerGrowthFactsDocument | undefined),
-    recordedAtMillis: choice.lead.recordedAtMillis, nowMillis: now})) {
+    if (!referralInTime({trialStartMillis: trialStartMillis(docIfAny<OrganizerGrowthFactsDocument>(factsSnap)),
+      recordedAtMillis: choice.lead.recordedAtMillis, nowMillis: now})) {
       return skip("trialStarted");
     }
     // Every read happens before the first write.
@@ -483,7 +481,7 @@ export async function prepareReferralReward(db: Db, tx: Tx, bill: Bill,
   nowMillis: number): Promise<() => OrganizerReferral | null> {
   const ref = db.collection(organizerReferralsCollection)
     .doc(bill.organizerId);
-  const referral = (await tx.get(ref)).data() as OrganizerReferral | undefined;
+  const referral = docIfAny<OrganizerReferral>(await tx.get(ref));
   return () => {
     if (!referral || referral.reward.status !== "pending" ||
         bill.status !== "paid" || !(bill.paidMinor ?? bill.totalMinor) ||

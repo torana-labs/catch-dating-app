@@ -6,6 +6,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {catchSpendProjection} from "./eventRosterInsights";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 type Predicate =
   OrganizerSavedAudienceDocument["definition"]["predicates"][number];
@@ -38,7 +39,7 @@ export async function resolveStaticAudienceSelection(
       const snapshots = await db.getAll(...ids.map((id) =>
         db.collection("organizerContacts").doc(id)));
       for (const snap of snapshots) {
-        const contact = snap.data() as OrganizerContactDocument | undefined;
+        const contact = docIfAny<OrganizerContactDocument>(snap);
         if (contact && contact.organizerId !== organizerId) {
           throw new HttpsError("not-found", "Selected person is unavailable.");
         }
@@ -114,7 +115,8 @@ export async function savedAudienceSpendMatches(params: {
   ]);
   const events = new Map(eventSnapshots.flatMap((snap) =>
     withoutProgramEvents(snap.docs).map((doc) =>
-      [doc.id, doc.data() as EventDocument] as const)));
+      [doc.id, requireDoc<EventDocument>(doc,
+        "EventDocument")] as const)));
   if (events.size > maxEvents ||
       eventSnapshots.some((snap) => snap.size > maxEvents)) {
     throw new HttpsError("resource-exhausted",
@@ -127,7 +129,8 @@ export async function savedAudienceSpendMatches(params: {
     const snap = await bookingPayments(db)
       .where("eventId", "in", eventIds.slice(offset, offset + 30))
       .limit(maxPayments - payments.length + 1).get();
-    payments.push(...snap.docs.map((doc) => doc.data() as PaymentDocument));
+    payments.push(...snap.docs.map((doc) => requireDoc<PaymentDocument>(doc,
+      "PaymentDocument")));
     if (payments.length > maxPayments) {
       throw new HttpsError("resource-exhausted",
         "Exact spend evaluation exceeds 5,000 payment records.");
@@ -145,7 +148,8 @@ export async function savedAudienceSpendMatches(params: {
   const byUid = new Map<string, string[]>();
   const uidCounts = new Map<string, number>();
   for (const snap of contacts.docs) {
-    const contact = snap.data() as OrganizerContactDocument;
+    const contact = requireDoc<OrganizerContactDocument>(snap,
+      "OrganizerContactDocument");
     if (contact.linkedUid && !contact.mergedIntoContactId) {
       uidCounts.set(contact.linkedUid,
         (uidCounts.get(contact.linkedUid) ?? 0) + 1);

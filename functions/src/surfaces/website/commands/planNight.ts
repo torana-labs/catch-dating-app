@@ -2,7 +2,11 @@
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import {
+  docIfAny,
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../../platform/callables/validation";
 import {planNight as buildNightPlan, type NightPlan} from "../../../domain/live/eventSuccess/nightPlan";
 import {effectiveInteractionModelFor, eventSuccessPrimitivesFor} from "../../../domain/formats/formatPrimitives";
 import {buildEventSuccessPlanDoc, createEventSuccessPlan, type EventSuccessPlanDefaults} from "../../../domain/live/eventSuccessPlan";
@@ -139,7 +143,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
     const planRef = db.collection("eventSuccessPlans").doc(eventId);
     const [eventSnap, planSnap] = await Promise.all([tx.get(eventRef), tx.get(planRef)]);
     const current = await readTryItWorkspace(tx, db, ctx.uid);
-    const event = eventSnap.data() as EventDocument | undefined;
+    const event = docIfAny<EventDocument>(eventSnap);
     const refusal = refusalFor(event, organizerId, plan, planSnap.data());
     if (refusal) return respond(ctx, "refused", {organizerId, plan, hash, eventId, reasons: [refusal]});
 
@@ -148,7 +152,8 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
       organizerName: typeof lookup.organizer.name === "string" ? lookup.organizer.name : "Organizer",
       marketId: "", serverTimestamp: deps.serverTimestamp});
     if (planSnap.exists) {
-      const existing = planSnap.data() as Data;
+      const existing = requireDoc<Data>(planSnap,
+        "Data");
       stagePlanSetupUpdate(tx, planRef, {playbookId: plan.playbookId, targetAttendeeCount: plan.guestCount,
         structureConfig: {...(existing.structureConfig as Data | undefined ?? {}),
           ...unitFields(plan)} as PlanSetupFields["structureConfig"]}, deps.serverTimestamp);
@@ -183,11 +188,12 @@ async function setTryItDraftActivity(db: FirebaseFirestore.Firestore, deps: Plan
     db.collection("organizers").doc(params.organizerId).get(),
     db.collection("organizerEventSetupDefaults").doc(params.organizerId).get(),
   ]);
-  const event = eventSnap.data() as EventDocument | undefined;
+  const event = docIfAny<EventDocument>(eventSnap);
   if (!event || event.organizerId !== params.organizerId || event.publicationState !== "private" ||
       event.eventFormat?.interactionModel || !organizerSnap.exists) return;
-  const defaults = projectManagerEventSetupDefaults(params.organizerId, organizerSnap.data() as OrganizerDocument,
-    defaultsSnap.data(), eventSetupDefaultsDependencies(db));
+  const defaults = projectManagerEventSetupDefaults(params.organizerId, requireDoc<OrganizerDocument>(organizerSnap,
+    "OrganizerDocument"),
+  defaultsSnap.data(), eventSetupDefaultsDependencies(db));
   await deps.updateDraftDetails(db, params.uid, {
     organizerId: params.organizerId, eventId: params.eventId, requestId: params.requestId,
     expectedSetupRevision: event.setupRevision as number, reviewedDefaultsHash: defaults.preferencesHash,

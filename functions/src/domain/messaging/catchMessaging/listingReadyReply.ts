@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+
 import {getFirestore, type Firestore} from "firebase-admin/firestore";
 import type {Change, FirestoreEvent, QueryDocumentSnapshot} from "firebase-functions/v2/firestore";
 import type {NominatedListingOutcome} from "../nominations";
@@ -7,6 +7,7 @@ import {nominationLabel, replyCopy} from "./inboundRouter";
 import {catchAutoReply, messageNominationsEnabled} from "./inboundRouterRuntime";
 import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
 import {configuredConsumerScope} from "./whatsappReceiptConsumer";
+import {docIfAny} from "../../../platform/callables/validation";
 
 // When a listing nominated by message finishes building, publish it if a
 // registered associate sent it and it is complete (autoPublish.ts). A
@@ -59,5 +60,5 @@ export async function answerFinishedNomination(
   const db = getFirestore();
   await replyWhenListingReady({db, reply: catchAutoReply(db, scope),
     publish}, event.params.requestId,
-  event.data.before.data() as NominatedRequestState | undefined, event.data.after.data() as NominatedRequestState | undefined);
+  docIfAny<NominatedRequestState>(event.data.before), docIfAny<NominatedRequestState>(event.data.after));
 }

@@ -7,6 +7,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {OrganizerApplicationAccess} from "./organizerApplicationAccess";
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 
 /** Resolve a unique organizer contact without asserting verified identity. */
 export async function applicationAdmissionContactId(params: {
@@ -25,8 +26,8 @@ export async function applicationAdmissionContactId(params: {
       "hostFormResponse" : "hostApplicationResponse",
     sourceEntityId: application.latestResponseId,
   });
-  const origin = (await tx.get(db.collection("organizerContactOrigins")
-    .doc(originId))).data() as OrganizerContactOriginDocument | undefined;
+  const origin = docIfAny<OrganizerContactOriginDocument>(await tx.get(db.collection("organizerContactOrigins")
+    .doc(originId)));
   const candidates = new Set<string>();
   if (origin?.organizerId === application.organizerId) {
     candidates.add(origin.currentContactId);
@@ -47,7 +48,8 @@ export async function applicationAdmissionContactId(params: {
         "Review duplicate contacts before accepting this application.");
     }
     for (const doc of matches.docs) {
-      const contact = doc.data() as OrganizerContactDocument;
+      const contact = requireDoc<OrganizerContactDocument>(doc,
+        "OrganizerContactDocument");
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && application.linkedUid &&
@@ -65,8 +67,8 @@ export async function applicationAdmissionContactId(params: {
   }
   const existingId = [...candidates][0];
   if (existingId) {
-    const existing = (await tx.get(db.collection("organizerContacts")
-      .doc(existingId))).data() as OrganizerContactDocument | undefined;
+    const existing = docIfAny<OrganizerContactDocument>(await tx.get(db.collection("organizerContacts")
+      .doc(existingId)));
     if (!existing || existing.organizerId !== application.organizerId ||
         (existing.linkedUid && application.linkedUid &&
         existing.linkedUid !== application.linkedUid)) {

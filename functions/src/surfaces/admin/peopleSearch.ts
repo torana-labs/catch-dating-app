@@ -4,7 +4,10 @@ import type {AdminSearchPeopleCallablePayload} from "../../platform/generated/ad
 import type {AdminSearchPeopleCallableResponse} from "../../platform/generated/adminSearchPeopleCallableResponse";
 import {validateAdminSearchPeopleCallablePayload} from "../../platform/generated/validators/adminSearchPeopleInput";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../platform/callables/validation";
+import {
+  requireDoc,
+  validateCallableWithAjv,
+} from "../../platform/callables/validation";
 import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
 import {writeAdminAuditLog} from "../../platform/access/adminAudit";
 import {requireAdminRole} from "../../platform/access/adminAuth";
@@ -136,7 +139,8 @@ export async function adminSearchPeopleHandler(request: CallableRequest<unknown>
       await db.collection(PEOPLE_INDEX_COLLECTION).doc(query).get() : null;
     if (exact?.exists) {
       kind = "uid";
-      rows = [row(exact.data() as PeopleIndexDocument)];
+      rows = [row(requireDoc<PeopleIndexDocument>(exact,
+        "PeopleIndexDocument"))];
     } else {
       kind = "name";
       const words = nameWords(query);
@@ -159,7 +163,8 @@ async function byToken(db: FirebaseFirestore.Firestore, token: string, limit: nu
   keep: (entry: PeopleIndexDocument) => boolean): Promise<Row[]> {
   const snapshot = await db.collection(PEOPLE_INDEX_COLLECTION)
     .where("tokens", "array-contains", token).limit(limit * 4).get();
-  return snapshot.docs.map((doc) => doc.data() as PeopleIndexDocument)
+  return snapshot.docs.map((doc) => requireDoc<PeopleIndexDocument>(doc,
+    "PeopleIndexDocument"))
     .filter(keep).slice(0, limit).map(row);
 }
 

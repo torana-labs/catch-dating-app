@@ -42,6 +42,7 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {requireDoc} from "../../platform/callables/validation";
 
 /** The most organizers, sales accounts or upcoming events one read covers. */
 export const organizerDirectoryScanLimit = 5000;
@@ -129,13 +130,15 @@ async function adminListOrganizerDirectoryWork(
   const organizerDocs = organizers.docs.slice(0, organizerDirectoryScanLimit);
   const ownerByOrganizer = new Map<string, string>();
   for (const doc of owners.docs) {
-    const owner = (doc.data() as Partial<OrganizerSalesAccountDocument>)
+    const owner = requireDoc<Partial<OrganizerSalesAccountDocument>>(doc,
+      "doc")
       .assignedOwnerUid;
     if (owner) ownerByOrganizer.set(doc.id, owner);
   }
 
   const candidates: Candidate[] = organizerDocs.flatMap((doc) => {
-    const organizer = doc.data() as Partial<OrganizerDocument>;
+    const organizer = requireDoc<Partial<OrganizerDocument>>(doc,
+      "doc");
     if (organizer.status === "archived") return [];
     const kindLabel = organizerKindLabel(organizer);
     const city = cityOf(organizer.locationMarketId ?? organizer.cityName);
@@ -268,11 +271,13 @@ export async function upcomingEventCounts(
     counts.set(organizerId, (counts.get(organizerId) ?? 0) + 1);
   };
   for (const doc of withoutProgramEvents(catchEvents.docs)) {
-    const event = doc.data() as Partial<EventDocument>;
+    const event = requireDoc<Partial<EventDocument>>(doc,
+      "doc");
     if (event.status !== "cancelled") add(event.organizerId);
   }
   for (const doc of importedEvents.docs) {
-    const event = doc.data() as Partial<ExternalEventDocument>;
+    const event = requireDoc<Partial<ExternalEventDocument>>(doc,
+      "doc");
     if (event.status !== "cancelled" &&
         event.publicationStatus !== "removed" &&
         event.publicationStatus !== "archived") add(event.canonicalHostId);

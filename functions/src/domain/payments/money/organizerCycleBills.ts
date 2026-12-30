@@ -51,6 +51,7 @@ import {
 } from "./organizerReferrals";
 import {billingPlanForCycle, planOfBill, type BillingPlan} from
   "./billingPlan";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 /**
  * Rolling cycle bills (#1126): once a day, every organizer whose free trial
@@ -176,7 +177,8 @@ export async function legacyBilledThroughMillis(db: Db, organizerId: string):
     .where("organizerId", "==", organizerId).limit(240).get();
   let through = cycleBillingEpochMillis;
   for (const doc of snap.docs) {
-    const bill = doc.data() as Bill;
+    const bill = requireDoc<Bill>(doc,
+      "Bill");
     if ((bill.periodKind ?? "calendarMonth") === "calendarMonth") {
       through = Math.max(through, bill.periodEndMillis);
     }
@@ -206,7 +208,7 @@ async function organizerWork(db: Db, organizerId: string,
   }
   const pointerRef = db.collection(organizerBillingCyclesCollection)
     .doc(organizerId);
-  let pointer = (await pointerRef.get()).data() as Pointer | undefined;
+  let pointer = docIfAny<Pointer>(await pointerRef.get());
   if (!pointer) {
     const window = trialWindow(trialAnchorsFromFacts(facts),
       terms.trial.days);
@@ -226,7 +228,8 @@ async function organizerWork(db: Db, organizerId: string,
     countFromMillis: pointer.countFromMillis, nowMillis});
   if (cycles.length === 0) return null;
   const bills = (await organizerBillsQuery(db, organizerId).get()).docs
-    .map((doc) => doc.data() as Bill);
+    .map((doc) => requireDoc<Bill>(doc,
+      "Bill"));
   return {organizerId, terms, platformRevision: stored.platform.revision,
     organizerRevision: stored.organizer?.revision ?? 0,
     ownTerms: stored.organizer !== null,
@@ -250,7 +253,8 @@ async function candidateOrganizers(db: Db):
     const snap: FirebaseFirestore.QuerySnapshot = await (cursor ?
       query.startAfter(cursor) : query).get();
     for (const doc of snap.docs) {
-      const facts = doc.data() as OrganizerGrowthFactsDocument;
+      const facts = requireDoc<OrganizerGrowthFactsDocument>(doc,
+        "OrganizerGrowthFactsDocument");
       const milestones = facts.milestones;
       if (milestones?.firstEventAt || milestones?.firstPaidBookingAt) {
         result.set(doc.id, facts);
@@ -436,14 +440,14 @@ export async function generateCycleBills(deps: CycleBillDeps,
           await Promise.all([tx.get(pointerRef), tx.get(billRef),
             tx.get(planRef), tx.get(organizerBillsQuery(db, item.organizerId)),
             tx.get(referralsByReferrerQuery(db, item.organizerId))]);
-        const pointer = pointerSnap.data() as Pointer | undefined ??
+        const pointer = docIfAny<Pointer>(pointerSnap) ??
           item.pointer;
         // Another run already billed this cycle.
         if (pointer.nextCycleStartMillis !== cycle.startMillis ||
             billSnap.exists) {
           return false;
         }
-        const storedPlan = planSnap.data() as PlanDocument | undefined;
+        const storedPlan = docIfAny<PlanDocument>(planSnap);
         // The web purchase prepaid the first tools-only cycle, once.
         const prepaid = plan.kind === "toolsOnly" ? plan.prepaid : null;
         const usesPrepaid = prepaid !== null &&
@@ -463,7 +467,8 @@ export async function generateCycleBills(deps: CycleBillDeps,
           // A prepaid bill is already paid; credit waits for the next one.
           credit: usesPrepaid ? undefined : refundCreditSources({
             billId: billRef.id, periodStartMillis: cycle.startMillis,
-            bills: billsSnap.docs.map((doc) => doc.data() as Bill), payments,
+            bills: billsSnap.docs.map((doc) => requireDoc<Bill>(doc,
+              "Bill")), payments,
             terms: item.terms, nowMillis: now})});
         // A host referral reward makes the next bill with something to
         // bill free (never a prepaid one), oldest reward first. The bill is
@@ -472,7 +477,8 @@ export async function generateCycleBills(deps: CycleBillDeps,
         const reward = bill?.status === "toSend" && !usesPrepaid &&
           billOwnTotalMinor(bill) > 0 ?
           nextEarnedReward(referralsSnap.docs.map((doc) =>
-            doc.data() as OrganizerReferral)) : null;
+            requireDoc<OrganizerReferral>(doc,
+              "OrganizerReferral"))) : null;
         if (reward) {
           bill = cycleBill({...billInput, referralReward: reward});
         }
@@ -534,7 +540,8 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
   const now = deps.now();
   const snap = await db.collection(organizerBillsCollectionName)
     .where("status", "in", ["toSend", "free"]).limit(500).get();
-  const bills = snap.docs.map((doc) => doc.data() as Bill)
+  const bills = snap.docs.map((doc) => requireDoc<Bill>(doc,
+    "Bill"))
     .filter((bill) => bill.periodKind === "cycle" &&
       (!onlyBillIds || onlyBillIds.has(bill.billId)));
   if (bills.length === 0) return 0;
@@ -542,7 +549,8 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
   const creditStarts = await Promise.all([...new Set(bills.map((bill) =>
     bill.organizerId))].map(async (organizerId) => {
     const own = (await organizerBillsQuery(db, organizerId).get()).docs
-      .map((doc) => doc.data() as Bill);
+      .map((doc) => requireDoc<Bill>(doc,
+        "Bill"));
     return Math.min(...bills.filter((bill) => bill.organizerId === organizerId)
       .map((bill) => refundCreditWindowStart(own, bill.periodStartMillis,
         now) ?? Infinity));
@@ -567,7 +575,7 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
     const wrote = await db.runTransaction(async (tx) => {
       const [currentSnap, billsSnap] = await Promise.all([tx.get(ref),
         tx.get(organizerBillsQuery(db, stale.organizerId))]);
-      const current = currentSnap.data() as Bill | undefined;
+      const current = docIfAny<Bill>(currentSnap);
       if (!current || !["toSend", "free"].includes(current.status) ||
           current.revision !== stale.revision) return false;
       // A free month from a host referral stays free while there is
@@ -575,8 +583,7 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
       const rewardRef = current.referralReward ?
         db.collection(organizerReferralsCollection)
           .doc(current.referralReward.referredOrganizerId) : null;
-      const referral = rewardRef ? (await tx.get(rewardRef)).data() as
-        OrganizerReferral | undefined : undefined;
+      const referral = rewardRef ? docIfAny<OrganizerReferral>(await tx.get(rewardRef)) : undefined;
       const payments = byOrganizer.get(stale.organizerId) ?? [];
       const bill = cycleBill({work: {organizerId: stale.organizerId, terms,
         platformRevision: stored.platform!.revision,
@@ -593,7 +600,8 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
         referredOrganizerName: ""}} :
         {credit: refundCreditSources({billId: current.billId,
           periodStartMillis: current.periodStartMillis,
-          bills: billsSnap.docs.map((doc) => doc.data() as Bill), payments,
+          bills: billsSnap.docs.map((doc) => requireDoc<Bill>(doc,
+            "Bill")), payments,
           terms, nowMillis: now})})});
       if (!bill) return false;
       tx.set(ref, bill);

@@ -14,6 +14,7 @@ import {agentScopeAllowed} from
 import {requireOrganizerManager} from "../../../../platform/access/organizerManagerAuthority";
 import {AGENT_DOOR_COLLECTIONS, agentAppBlocked} from
   "../../../../platform/agentAccess/appBlocks";
+import {requireDoc} from "../../../../platform/callables/validation";
 
 // The organizer agent door's OAuth settings and consent (README.md). The
 // OAuth 2.1 server is shared with every agent door (platform/agentAccess).
@@ -135,8 +136,9 @@ export async function decideAgentConnection(deps: OAuthDeps,
           "This organizer is suspended, so agents can't use it.");
       }
       const subject: AgentSubject = {memberUid, organizerId,
-        scope: grantableScope(ticked, organizer.data() as OrganizerDocument,
-          memberUid)};
+        scope: grantableScope(ticked, requireDoc<OrganizerDocument>(organizer,
+          "OrganizerDocument"),
+        memberUid)};
       return {...subject, connectedAt: Timestamp.fromDate(deps.now())};
     },
   });

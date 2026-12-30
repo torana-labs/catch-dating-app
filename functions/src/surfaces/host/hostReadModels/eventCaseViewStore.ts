@@ -23,6 +23,7 @@ import {
   ViewOutcome,
   ViewOutcomeCounts,
 } from "./support/viewWrite";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export const eventCaseViewsCollection = "hostEventCaseViews";
 
@@ -82,7 +83,8 @@ export async function reconcileEventCaseView(
     if (!organizerSnap.exists || !eventSnap.exists) return remove();
     const now = deps.now();
     const previous = viewSnap.exists ?
-      viewSnap.data() as HostEventCaseViewDocument : null;
+      requireDoc<HostEventCaseViewDocument>(viewSnap,
+        "HostEventCaseViewDocument") : null;
     let view: HostEventCaseViewDocument["view"];
     let status: HostEventCaseViewDocument["status"];
     let receivedAt: number;

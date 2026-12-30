@@ -14,6 +14,7 @@ import {
 } from "../seatIdentityAuthority";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
+import {requireDoc} from "../../../platform/callables/validation";
 
 /** Resolve the existing phone row before inventing an attendee ID. Import
  * provenance survives registration; ambiguity blocks collection of money.
@@ -44,7 +45,8 @@ export async function preparePublicGuestIdentity(input: {
   const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
   const snap = await tx.get(attendeeRef);
   const existing = snap.exists ?
-    (snap.data() as EventAttendeeDocument) :
+    requireDoc<EventAttendeeDocument>(snap,
+      "EventAttendeeDocument") :
     null;
   if (
     existing &&

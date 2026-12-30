@@ -19,6 +19,7 @@ import {
   isAdMatchingOptedOut,
 } from "../adMatching/optOuts";
 import {firebaseVerifiedEmail} from "../adMatching/verifiedEmail";
+import {requireDoc} from "../../../../platform/callables/validation";
 
 export const AD_CONVERSION_DELIVERIES = "adConversionDeliveries";
 export const MAX_DELIVERY_ATTEMPTS = 5;
@@ -187,7 +188,8 @@ export async function cancelOptedOutDeliveries(db: FirebaseFirestore.Firestore,
     const rows = await db.collection(AD_CONVERSION_DELIVERIES)
       .where(field, "==", digest).limit(100).get();
     for (const doc of rows.docs) {
-      const delivery = doc.data() as Delivery;
+      const delivery = requireDoc<Delivery>(doc,
+        "Delivery");
       if (seen.has(doc.id) || delivery.status !== "pending") continue;
       seen.add(doc.id);
       await doc.ref.update(optedOutCancellation(delivery, nowMillis));

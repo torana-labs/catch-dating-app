@@ -24,6 +24,7 @@ import {
   recordParticipantSignalFactsBestEffort,
 } from "./participantSignals";
 import {defineProjections} from "../../../platform/dispatch/runtime";
+import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 
 const eventSuccessFeedbackCollection = "eventSuccessFeedback";
 const eventSuccessConversationGraphsCollection =
@@ -139,7 +140,8 @@ export async function refreshEventSuccessScorecard(
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return;
 
-  const event = eventSnap.data() as EventDocument;
+  const event = requireDoc<EventDocument>(eventSnap,
+    "EventDocument");
   const [
     feedbackSnap,
     conversationGraphsSnap,
@@ -171,29 +173,36 @@ export async function refreshEventSuccessScorecard(
   ]);
 
   const feedback = feedbackSnap.docs.map(
-    (doc) => doc.data() as EventSuccessFeedbackDocument
+    (doc) => requireDoc<EventSuccessFeedbackDocument>(doc,
+      "EventSuccessFeedbackDocument")
   );
   const conversationGraphs = conversationGraphsSnap.docs.map(
-    (doc) => doc.data() as EventSuccessConversationGraphDocument
+    (doc) => requireDoc<EventSuccessConversationGraphDocument>(doc,
+      "EventSuccessConversationGraphDocument")
   );
   // Host inquiries may carry event provenance, but they are support threads,
   // not attendee-to-attendee connections. Keep legacy guest matches whose
   // conversationType predates the discriminator while excluding every
   // organizerHostInquiry before the shared scorecard and funnel paths.
   const matches = matchesSnap.docs
-    .map((doc) => doc.data() as MatchDocument)
+    .map((doc) => requireDoc<MatchDocument>(doc,
+      "MatchDocument"))
     .filter(isDatingMatch);
   const participations = participationsSnap.docs.map(
-    (doc) => doc.data() as EventBookingDocument
+    (doc) => requireDoc<EventBookingDocument>(doc,
+      "EventBookingDocument")
   );
   const waitlistOffers = waitlistOffersSnap.docs.map(
-    (doc) => doc.data() as EventWaitlistOfferDocument
+    (doc) => requireDoc<EventWaitlistOfferDocument>(doc,
+      "EventWaitlistOfferDocument")
   );
   const payments = paymentsSnap.docs.map(
-    (doc) => doc.data() as PaymentDocument
+    (doc) => requireDoc<PaymentDocument>(doc,
+      "PaymentDocument")
   );
   const inviteLinks = inviteLinksSnap.docs.map(
-    (doc) => doc.data() as EventInviteLinkDocument
+    (doc) => requireDoc<EventInviteLinkDocument>(doc,
+      "EventInviteLinkDocument")
   );
   const attendedUids = new Set(
     participations
@@ -486,7 +495,8 @@ async function loadRepeatAttendeeCount(params: {
         .where("status", "in", statuses)
         .get();
       return snap.docs.some((doc) => {
-        const participation = doc.data() as Partial<EventBookingDocument>;
+        const participation = requireDoc<Partial<EventBookingDocument>>(doc,
+          "doc");
         return participation.organizerId === organizerId &&
           participation.eventId !== params.eventId;
       });
@@ -534,12 +544,8 @@ export const onEventSuccessFeedbackWritten = onDocumentWritten(
   "eventSuccessFeedback/{feedbackId}",
   async (event) => {
     const feedbackId = event.params.feedbackId;
-    const before = event.data?.before.data() as
-      | EventSuccessFeedbackDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventSuccessFeedbackDocument
-      | undefined;
+    const before = docIfAny<EventSuccessFeedbackDocument>(event.data?.before);
+    const after = docIfAny<EventSuccessFeedbackDocument>(event.data?.after);
     await onEventSuccessFeedbackWrittenHandler(feedbackId, before, after);
   }
 );
@@ -556,12 +562,8 @@ export async function onEventSuccessConversationGraphWrittenHandler(
 export const onEventSuccessConversationGraphWritten = onDocumentWritten(
   "eventSuccessConversationGraphs/{graphId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventSuccessConversationGraphDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventSuccessConversationGraphDocument
-      | undefined;
+    const before = docIfAny<EventSuccessConversationGraphDocument>(event.data?.before);
+    const after = docIfAny<EventSuccessConversationGraphDocument>(event.data?.after);
     await onEventSuccessConversationGraphWrittenHandler(before, after);
   }
 );
@@ -583,12 +585,8 @@ export async function onEventParticipationWrittenHandler(
 export const onEventParticipationWritten = onDocumentWritten(
   "eventBookings/{participationId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventBookingDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventBookingDocument
-      | undefined;
+    const before = docIfAny<EventBookingDocument>(event.data?.before);
+    const after = docIfAny<EventBookingDocument>(event.data?.after);
     await onEventParticipationWrittenHandler(before, after);
   }
 );
@@ -638,12 +636,8 @@ export async function onEventWaitlistOfferWrittenHandler(
 export const onEventWaitlistOfferWritten = onDocumentWritten(
   "eventWaitlistOffers/{offerId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventWaitlistOfferDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventWaitlistOfferDocument
-      | undefined;
+    const before = docIfAny<EventWaitlistOfferDocument>(event.data?.before);
+    const after = docIfAny<EventWaitlistOfferDocument>(event.data?.after);
     await onEventWaitlistOfferWrittenHandler(before, after);
   }
 );
@@ -666,12 +660,8 @@ export async function onEventInviteLinkWrittenHandler(
 export const onEventInviteLinkWritten = onDocumentWritten(
   "eventInviteLinks/{inviteLinkId}",
   async (event) => {
-    const before = event.data?.before.data() as
-      | EventInviteLinkDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | EventInviteLinkDocument
-      | undefined;
+    const before = docIfAny<EventInviteLinkDocument>(event.data?.before);
+    const after = docIfAny<EventInviteLinkDocument>(event.data?.after);
     await onEventInviteLinkWrittenHandler(before, after);
   }
 );
@@ -711,7 +701,8 @@ async function loadCatchAggregates(params: {
   const recipientUids = new Set<string>();
   for (const snap of swipeSnaps) {
     for (const doc of snap.docs) {
-      const swipe = doc.data() as Partial<SwipeDocument>;
+      const swipe = requireDoc<Partial<SwipeDocument>>(doc,
+        "doc");
       if (swipe.direction !== "like" || swipe.eventId !== params.eventId) {
         continue;
       }
@@ -768,7 +759,8 @@ async function fetchBlockedPairs(
   const blockedPairs = new Set<string>();
   for (const snap of snaps) {
     for (const doc of snap.docs) {
-      const block = doc.data() as Partial<BlockDocument>;
+      const block = requireDoc<Partial<BlockDocument>>(doc,
+        "doc");
       if (
         typeof block.blockerUserId !== "string" ||
         typeof block.blockedUserId !== "string" ||

@@ -17,6 +17,7 @@ import {
   GuestViewDeps,
   settingViewsCollection,
 } from "./guestViewSupport";
+import {requireDoc} from "../../../platform/callables/validation";
 
 export type SettingViewsOutcome = {
   eventId: string;
@@ -54,7 +55,8 @@ export async function reconcileSettingViews(
     if (operable) {
       const {context, endAtMillis} = operable;
       const previous = new Map(existing.docs.map((doc) =>
-        [doc.id, doc.data() as ViewDocument]));
+        [doc.id, requireDoc<ViewDocument>(doc,
+          "ViewDocument")]));
       for (const groupId of configuredGroupIds(eventSnap.data()!)) {
         for (const workflowKind of consoleSettingKinds) {
           const scope = {context, groupId, workflowKind};
@@ -87,7 +89,8 @@ export async function reconcileSettingViews(
     for (const [id, next] of desired) {
       const previous = existing.docs.find((doc) => doc.id === id);
       const plan = planViewWrite(previous ?
-        previous.data() as ViewDocument : null, next, nowStamp);
+        requireDoc<ViewDocument>(previous,
+          "ViewDocument") : null, next, nowStamp);
       if (plan.unchanged) {
         result.unchanged++;
         continue;
