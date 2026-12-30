@@ -198,6 +198,46 @@ void main() {
     expect(weight('Guest name'), FontWeight.w600);
     expect(weight('Row'), FontWeight.w400);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('a list that may take two columns keeps its lines while it has '
+      'one', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      const CatchSection(
+        columns: 2,
+        children: [
+          CatchIndexRow(title: 'Asha', onTap: null, end: CatchRowEnd.none()),
+          CatchIndexRow(title: 'Kabir', onTap: null, end: CatchRowEnd.none()),
+        ],
+      ),
+    );
+    expect(find.byType(CatchDivider), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a field that opens is as tall on Android as one that does not', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CatchSection(
+        children: [
+          const CatchField.read(copy: _copy, title: 'Born', body: '1998'),
+          CatchField.control(
+            copy: _copy,
+            title: 'City',
+            body: 'Mumbai',
+            child: const SizedBox(height: 80),
+          ),
+        ],
+      ),
+    );
+    final heights = [for (final box in _boxes.evaluate()) box.size!.height];
+    expect(heights, hasLength(2));
+    expect(heights.last, closeTo(heights.first, 2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
 
 const _copy = CatchFieldCopy(

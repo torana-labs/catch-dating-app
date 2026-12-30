@@ -347,9 +347,7 @@ class CatchListSection extends StatelessWidget {
         Widget inBox(Widget child) =>
             boxed && !pieces ? CatchSectionSurface(child: child) : child;
         final list = CatchStepRowsLayout(
-          dividers: columns != null && !spaced
-              ? CatchSectionPlacement.none
-              : dividers,
+          dividers: split && !spaced ? CatchSectionPlacement.none : dividers,
           pieces: pieces,
           children: rows,
         );

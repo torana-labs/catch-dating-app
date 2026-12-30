@@ -542,13 +542,9 @@ class EventGoingSection extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g4,
+  Widget build(BuildContext context) => CatchSection(
+    title: context.l10n.eventPageGoingTitle(count: count),
     children: [
-      CatchText(
-        context.l10n.eventPageGoingTitle(count: count),
-        variant: CatchTextVariant.sectionTitle,
-      ),
       CatchText(context.l10n.eventPageGoingNote, tone: CatchTextTone.secondary),
     ],
   );
