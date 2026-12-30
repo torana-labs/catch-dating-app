@@ -101,7 +101,8 @@ class CatchAvatar extends StatelessWidget {
   /// [variant] is an organiser logo.
   ///
   /// With an [editLabel] the avatar is the control that changes its picture:
-  /// it wears a pencil, and a tap calls [onEdit]. [imageBytes] shows a picture
+  /// it wears a pencil, or a plus with no picture yet, and a tap calls
+  /// [onEdit]. [imageBytes] shows a picture
   /// that was picked and not uploaded yet, over any [imageUrl].
   CatchAvatar.system({
     super.key,
@@ -318,7 +319,9 @@ class CatchAvatar extends StatelessWidget {
     }
     if (editLabel case final label?) {
       final picture = avatar;
-      // One button, with a pencil over the picture's corner.
+      final hasPicture = imageUrl != null || imageBytes != null;
+      // One button, with a pencil over the picture's corner, or a plus while
+      // there is no picture.
       avatar = Semantics(
         container: true,
         button: true,
@@ -355,7 +358,7 @@ class CatchAvatar extends StatelessWidget {
                       ),
                     ),
                     child: Icon(
-                      CatchIcons.edit,
+                      hasPicture ? CatchIcons.edit : CatchIcons.add,
                       size: CatchIconSize.badge,
                       color: t.surface,
                     ),

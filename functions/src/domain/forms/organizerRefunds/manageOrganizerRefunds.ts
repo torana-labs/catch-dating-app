@@ -11,7 +11,8 @@ import {validateManageOrganizerRefundsCallablePayload} from
 import {validateManageOrganizerRefundsCallableResponse} from
   "../../../platform/generated/validators/manageOrganizerRefundsOutput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
+import {assertOrganizerCan} from
+  "../../../platform/access/organizerManagerAuthority";
 import {requireDoc} from "../../../platform/callables/validation";
 import {callableWithLimits, runCallable, type CallableContext,
   type CallableSpec} from "../../../platform/callables/callable";
@@ -33,8 +34,8 @@ import {formPaymentExecutionFor} from
  * leaves the payment refundPending and asks nothing of the provider. The
  * organizer refunds the guest in their own dashboard and confirms it here;
  * only then is the payment refunded, so the guest never sees a refund that
- * was not made. Money in Host is the owner's, so only the organizer's owner
- * may list or confirm these refunds.
+ * was not made. Whoever may see sales may list these refunds; only the
+ * organizer's owner may confirm one.
  */
 type Source = GuestPaymentPurpose;
 type Refund = Response["refunds"][number];
@@ -43,6 +44,8 @@ type Actor = {uid: string};
 const SOURCES: readonly Source[] = ["publicEvent", "offer", "form"];
 /** Per ledger; the response holds at most one page of each. */
 const PAGE = 100;
+/** The projection surfaces/host/hostReadModels/saleViewStore.ts writes. */
+const SALE_VIEWS = "hostSaleViews";
 
 /**
  * Records, through the payment's own processor, a refund the organizer made
@@ -83,15 +86,16 @@ export const defaultOrganizerRefundDeps: OrganizerRefundDeps = {
 };
 
 /**
- * The owner of the organizer the payload names (`isOrganizerOwner`).
- * Managers are refused: money in Host is the owner's.
+ * Whoever may see the organizer's sales may list its refunds, as
+ * firestore.rules lets them read the same payments in hostSaleViews. Only the
+ * owner may confirm one: it tells the guest their money was sent back.
  * @param {Function} firestore Firestore, injectable for tests.
  * @return {CallablePolicy} The policy.
  */
 export function organizerRefundsPolicy(
   firestore: () => FirebaseFirestore.Firestore = () => admin.firestore()):
   CallablePolicy<Payload, Actor> {
-  return customPolicy<Payload, Actor>("organizerOwner", {
+  return customPolicy<Payload, Actor>("organizerSalesOrOwner", {
     requiresSignIn: true,
     authorize: async (_request, data, uid) => {
       const snap = await firestore().collection("organizers")
@@ -101,18 +105,16 @@ export function organizerRefundsPolicy(
       }
       const organizer = requireDoc<OrganizerDocument>(snap,
         "OrganizerDocument");
-      if (!uid || !isOrganizerOwner(organizer, uid)) {
-        throw new HttpsError("permission-denied",
-          "Only the organizer's owner can manage its refunds.");
-      }
-      return {uid};
+      assertOrganizerCan(organizer, uid ?? "",
+        data.action === "list" ? "sales" : "owner");
+      return {uid: uid!};
     },
   });
 }
 
 /**
- * The organizer's owner lists the refunds to make by hand, or confirms one.
- * Policy: organizerOwner (STR-10).
+ * Lists the refunds the organizer makes by hand, or confirms one.
+ * Policy: organizerSalesOrOwner (STR-10).
  * @param {OrganizerRefundDeps} deps Dependencies.
  * @param {CallablePolicy} policy Who may call; tests replace it.
  * @return {CallableSpec} The callable.
@@ -189,7 +191,7 @@ async function list(db: FirebaseFirestore.Firestore, organizerId: string):
     db.collection(GUEST_PAYMENTS).where("purpose", "==", source)
       .where("organizerId", "==", organizerId)
       .where("status", "==", "refundPending").limit(PAGE).get()));
-  return pages.flatMap((page, index) => page.docs.flatMap((doc) => {
+  const refunds = pages.flatMap((page, index) => page.docs.flatMap((doc) => {
     const payment = doc.data();
     if (!refundsByHand(payment)) return [];
     return [{source: SOURCES[index], paymentId: doc.id,
@@ -198,6 +200,33 @@ async function list(db: FirebaseFirestore.Firestore, organizerId: string):
       dueSinceMillis: dueSinceMillis(payment)}];
   })).sort((a, b) => a.dueSinceMillis - b.dueSinceMillis ||
     a.paymentId.localeCompare(b.paymentId));
+  const names = await saleNames(db, organizerId,
+    refunds.map((refund) => refund.paymentId));
+  return refunds.map((refund) => ({...refund,
+    guestName: names.get(refund.paymentId)?.guestName ?? null,
+    itemName: names.get(refund.paymentId)?.itemName ?? null}));
+}
+
+/**
+ * Who paid and what for, as the Sales list already shows them. A payment
+ * whose sale view is missing is left out, so its names read as null.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string} organizerId The payments' organizer.
+ * @param {string[]} paymentIds At most one page of each ledger.
+ * @return {Promise<Map>} Names by payment id.
+ */
+async function saleNames(db: FirebaseFirestore.Firestore, organizerId: string,
+  paymentIds: string[]):
+  Promise<Map<string, Pick<Refund, "guestName" | "itemName">>> {
+  if (paymentIds.length === 0) return new Map();
+  const views = await db.getAll(...paymentIds.map((paymentId) =>
+    db.collection(SALE_VIEWS).doc(paymentId)));
+  return new Map(views.flatMap((view) => {
+    const sale = view.data();
+    if (sale?.organizerId !== organizerId) return [];
+    return [[view.id, {guestName: sale.guestName as string | null,
+      itemName: sale.itemName as string | null}] as const];
+  }));
 }
 
 /**

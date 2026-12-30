@@ -254,7 +254,7 @@ void main() {
         state: hostFormatsMixState(
           event: mixEvent,
           plan: mixPlan(),
-          assignments: mixAssignments(),
+          shown: mixAssignments(),
           attendees: formatsAttendees(mixEvent, names: mixNames),
         ),
         onShuffle: () => shuffled++,

@@ -173,6 +173,7 @@ void main() {
                 Routes.eventChatParticipantsScreen,
                 Routes.eventParticipantProfileScreen,
                 Routes.publicProfileScreen,
+                Routes.reviewReplyScreen,
               }.contains(route))
             route.name,
       });

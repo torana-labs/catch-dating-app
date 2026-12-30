@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_host_app/events/event_commands_controller.dart';
+import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -13,26 +16,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Automatic messages: the WhatsApp channel and the organizer's automation
-/// rules, each with its switch.
+/// Automatic messages: the reminder and thanks around each event, the
+/// organizer's automation rules, and the WhatsApp number they use.
 ///
 /// It watches [hostAutomationsControllerProvider]; a switch runs the
-/// existing turn-on-or-off command, the WhatsApp tile opens the existing
-/// setup, and Add opens the compose screen.
+/// existing turn-on-or-off command, the two built-in messages save with the
+/// event defaults through [HostEventDefaultsSaving], the WhatsApp row opens
+/// the existing setup, and Add opens the compose screen.
 class HostAutomationsScreen extends ConsumerStatefulWidget {
-  const HostAutomationsScreen({super.key, required this.organizerId, this.now});
+  const HostAutomationsScreen({
+    super.key,
+    required this.organizerId,
+    this.now,
+    this.journal = const ManagerEventSetupDefaultsJournal(),
+  });
 
   final String organizerId;
 
   /// A fixed clock for previews and tests; null follows the app clock.
   final DateTime? now;
 
+  /// Where an unconfirmed defaults save waits; replaced in tests.
+  final ManagerEventSetupDefaultsJournal journal;
+
   @override
   ConsumerState<HostAutomationsScreen> createState() =>
       _HostAutomationsScreenState();
 }
 
-class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
+class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen>
+    with HostEventDefaultsSaving {
+  @override
+  String get defaultsOrganizerId => widget.organizerId;
+
+  @override
+  ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
+
   final Set<String> _changing = <String>{};
 
   @override
@@ -48,7 +67,10 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [HostAutomationsCommands.switchMutation],
+      mutations: [
+        HostAutomationsCommands.switchMutation,
+        HostEventCommands.defaultsMutation,
+      ],
       errorContext: AppErrorContext.organizer,
     );
     return CatchRoot(
@@ -57,7 +79,7 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostPeopleAutomationsTitle,
-          status: l10n.hostPeopleAutomationsKicker,
+          kicker: l10n.hostPeopleAutomationsKicker,
           back: CatchTopBarBack(
             label: l10n.hostPeopleBack,
             onPressed: () => Navigator.of(context).maybePop(),
@@ -65,6 +87,12 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
         ),
         body: HostAutomationsBody(
           state: state,
+          eventMessages: ref.watch(
+            hostEventMessagesProvider(widget.organizerId),
+          ),
+          onEventMessages: saveDefaults,
+          onRetryUpdate: retryDefaultsSave,
+          saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
           changing: _changing,
           onWhatsapp: () => context.pushNamed(
             Routes.hostOrganizerMessagingScreen.name,

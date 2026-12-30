@@ -347,6 +347,7 @@ void main() {
       onPickDate: () => calls?.add('calendar'),
       onStart: () => calls?.add('start'),
       onEnd: () => calls?.add('end'),
+      onEndDate: () => calls?.add('end date'),
       onPlace: () => calls?.add('place'),
       onDirections: (_) {},
       enableNetworkTiles: enableNetworkTiles,
@@ -365,7 +366,8 @@ void main() {
       expect(find.text('Harbour Room'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
-      expect(calls, ['calendar', DateTime(2026, 10, 28)]);
+      await tester.tap(find.byKey(const ValueKey('create-end-date')));
+      expect(calls, ['calendar', DateTime(2026, 10, 28), 'end date']);
     });
 
     testWidgets('fits 320 wide at double text: the dates sit over the '

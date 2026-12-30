@@ -52,12 +52,17 @@ class CatchChoiceInput<T> extends StatefulWidget {
     this.itemKeyBuilder,
     CatchContractFieldConstraints? contract,
     String Function(T value)? contractValueBuilder,
+    String? contractExemption,
   }) : _segmented = null,
        mode = CatchChipMode.single,
        allowEmptySelection = false,
        itemAccentBuilder = null,
        _form = null,
-       _constraints = (contract: contract, valueBuilder: contractValueBuilder);
+       _constraints = (
+         contract: contract,
+         valueBuilder: contractValueBuilder,
+         contractExemption: contractExemption,
+       );
 
   const CatchChoiceInput.form({
     super.key,
@@ -72,6 +77,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
     bool isOptional = false,
     CatchContractFieldConstraints? contract,
     String Function(T value)? contractValueBuilder,
+    String? contractExemption,
     FormFieldValidator<Set<T>>? onValidate,
     this.itemAccentBuilder,
     this.itemKeyBuilder,
@@ -85,6 +91,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
          isOptional: isOptional,
          contract: contract,
          contractValueBuilder: contractValueBuilder,
+         contractExemption: contractExemption,
          onValidate: onValidate,
        );
 
@@ -92,6 +99,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
   final ({
     CatchContractFieldConstraints? contract,
     String Function(T value)? valueBuilder,
+    String? contractExemption,
   })?
   _constraints;
 
@@ -113,6 +121,7 @@ class CatchChoiceInput<T> extends StatefulWidget {
     bool isOptional,
     CatchContractFieldConstraints? contract,
     String Function(T value)? contractValueBuilder,
+    String? contractExemption,
     FormFieldValidator<Set<T>>? onValidate,
   })?
   _form;

@@ -39,8 +39,8 @@ import {type AttendeeRow, type ContestDraw, drawPeople, drawTeams,
   "./eventSuccess/contestDraw";
 import {combinedMark} from "./eventSuccess/contestStandings";
 import {
-  type Contest, type ContestBoard, contestOf, entryNameOf, hasBegun,
-  loadContestBoard, refuse, replan, requireSameSides, saveContestBoard,
+  type Contest, type ContestBoard, contestOf, entriesPlayedBy, entryNameOf,
+  hasBegun, loadContestBoard, refuse, replan, requireSameSides, saveContestBoard,
   winnerOf, withContest,
 } from "./eventSuccess/contestStore";
 import {holdsPlace, placesOf} from "./eventSuccess/entryGroups";
@@ -585,13 +585,10 @@ async function entriesOf(
 ): Promise<Set<string>> {
   const own = await tx.get(db.collection("eventAttendees")
     .where("eventId", "==", eventId).where("linkedUid", "==", uid).limit(5));
-  const entries = await Promise.all(own.docs
+  const playing = await entriesPlayedBy(db, tx, eventId, own.docs
     .filter((doc) => holdsPlace(doc.data() as EventAttendeeDocument))
-    .map((doc) => tx.get(db.collection("eventEntries")
-      .where("attendeeIds", "array-contains", doc.id).limit(20))));
-  return new Set(entries.flatMap(({docs}) => docs
-    .filter((doc) => (doc.data() as EventEntryDocument).eventId === eventId)
-    .map((doc) => doc.id)));
+    .map(({id}) => id));
+  return new Set(playing.map(({id}) => id));
 }
 
 /** One side's score. The same score from both sides settles the match. */

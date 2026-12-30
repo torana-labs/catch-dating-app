@@ -54,6 +54,17 @@ class EventSuccessAttendeeMoment {
 
   bool get hasVisibleModule => kind != EventSuccessAttendeeMomentKind.none;
 
+  /// Whether a guest's matches can lead the screen: nothing asks for an answer
+  /// before they play, and the event is not over.
+  bool get leavesRoomForMatches => switch (kind) {
+    EventSuccessAttendeeMomentKind.none ||
+    EventSuccessAttendeeMomentKind.liveStepContext ||
+    EventSuccessAttendeeMomentKind.socialPrompt ||
+    EventSuccessAttendeeMomentKind.conversationCues ||
+    EventSuccessAttendeeMomentKind.assignment => true,
+    _ => false,
+  };
+
   bool get showSelfCheckIn =>
       kind == EventSuccessAttendeeMomentKind.selfCheckIn;
 

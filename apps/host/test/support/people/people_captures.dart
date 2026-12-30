@@ -100,6 +100,9 @@ List<Override> hostPeopleCaptureOverrides({
       organizerId,
       DateTime(peopleNow.year, peopleNow.month),
     ).overrideWithValue(automationsState),
+    hostEventMessagesProvider(
+      organizerId,
+    ).overrideWithValue(eventMessagesState),
     hostSavedGroupControllerProvider(
       organizerId,
       'trivia',

@@ -10,13 +10,14 @@ import 'package:catch_live/domain/event_success_preference.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'formats_mix_controller.g.dart';
 
 /// Team mixing, composed from listeners only: the plan (the step, the
-/// reveal and its fence, the first-hello switch), the new tables and the
-/// guest list for names.
+/// reveal and its fence, the first-hello switch), the new tables, drafts
+/// first, and the guest list for names.
 @riverpod
 HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   // The board waits for the plan, the teams and who opted out of pods, and
@@ -29,6 +30,9 @@ HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   final assignmentsRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
   );
+  final draftsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessGroupDraftsProvider(event.id)),
+  );
   final attendeesRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventAttendeesProvider(event.id)),
   );
@@ -38,6 +42,7 @@ HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   for (final read in <CatchAsyncState<Object?>>[
     planRead,
     assignmentsRead,
+    draftsRead,
     preferencesRead,
     attendeesRead,
   ]) {
@@ -50,6 +55,7 @@ HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   }
   if (planRead.isLoading ||
       assignmentsRead.isLoading ||
+      draftsRead.isLoading ||
       preferencesRead.isLoading) {
     return const HostFormatsMixState.loading();
   }
@@ -60,17 +66,20 @@ HostFormatsMixState hostFormatsMixController(Ref ref, Event event) {
   return hostFormatsMixState(
     event: event,
     plan: plan,
-    assignments: assignmentsRead.value ?? const [],
+    shown: assignmentsRead.value ?? const [],
+    drafts: draftsRead.value ?? const [],
     attendees: attendeesRead.value ?? const [],
     preferences: preferencesRead.value ?? const <EventSuccessPreference>[],
   );
 }
 
-/// Team mixing from the plan, the new tables and the guest list.
+/// Team mixing from the plan, the tables guests see, the ones the host has
+/// ready and the guest list.
 HostFormatsMixState hostFormatsMixState({
   required Event event,
   required EventSuccessPlan plan,
-  required List<EventSuccessAssignment> assignments,
+  required List<EventSuccessAssignment> shown,
+  List<EventSuccessAssignmentDraft> drafts = const [],
   required List<EventAttendee> attendees,
   List<EventSuccessPreference> preferences = const [],
 }) {
@@ -78,6 +87,10 @@ HostFormatsMixState hostFormatsMixState({
     for (final preference in preferences)
       if (preference.microPodsOptedOut) preference.uid,
   };
+  // Shown drafts stay saved, so only ones that differ still wait.
+  final ready = [for (final draft in drafts) draft.assignment];
+  final waiting = ready.isNotEmpty && !_sameTables(ready, shown);
+  final assignments = waiting ? ready : shown;
   final names = hostFormatsNames(attendees);
   final runtime = EventSuccessRuntime(
     plan: plan,
@@ -123,7 +136,10 @@ HostFormatsMixState hostFormatsMixState({
     ]),
     revealRoundIndex: next,
     countingDown: plan.revealStatus == EventSuccessRevealStatus.countingDown,
-    revealed: next >= rounds,
+    waiting: waiting,
+    forContests: plan.hostDraft.hasContests,
+    roundsLeft: next < rounds,
+    revealed: !waiting && next >= rounds,
     countdownSeconds: plan.structureConfig.revealCountdownSeconds,
     openers: plan.contextualOpenersEnabled,
     editable: List.unmodifiable(
@@ -131,4 +147,15 @@ HostFormatsMixState hostFormatsMixState({
     ),
     compatibility: runtime.compatibilityQuestionnaireEnabled,
   );
+}
+
+bool _sameTables(
+  List<EventSuccessAssignment> ready,
+  List<EventSuccessAssignment> shown,
+) {
+  Map<String, String> tables(List<EventSuccessAssignment> assignments) => {
+    for (final assignment in assignments)
+      assignment.uid: (assignment.unitLabel ?? assignment.label).trim(),
+  };
+  return mapEquals(tables(ready), tables(shown));
 }

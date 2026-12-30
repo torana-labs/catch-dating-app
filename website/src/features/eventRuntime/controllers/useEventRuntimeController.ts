@@ -840,6 +840,7 @@ export function useEventRuntimeController(
     submitWingmanRequest,
     toggleConversationUid,
     toggleInterest,
+    uid: user?.uid ?? null,
     requestHostHelp,
     safetyConcern,
     welcomeRating,

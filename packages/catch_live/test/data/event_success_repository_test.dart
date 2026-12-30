@@ -628,6 +628,7 @@ void main() {
     test('calls group override callable with group payload', () async {
       await repository.overrideGroupAssignments(
         eventId: 'event-1',
+        expectedRevision: 6,
         rounds: const [
           EventSuccessGroupOverrideRound(
             roundIndex: 0,
@@ -647,6 +648,7 @@ void main() {
       expect(callable.calls, [
         {
           'eventId': 'event-1',
+          'expectedRevision': 6,
           'rounds': [
             {
               'roundIndex': 0,

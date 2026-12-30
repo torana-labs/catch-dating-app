@@ -245,6 +245,15 @@ void main() {
       );
     });
 
+    test('redirects the retired Audience page into Insights', () {
+      expect(
+        hostAudiencePageRedirect(
+          Uri.parse('/host/organizers/audience?organizerId=club-1'),
+        ),
+        '/host/organizer?organizerId=club-1&tab=insights',
+      );
+    });
+
     test('organizer index opens the primary organizer workspace', () {
       expect(
         hostOrganizerIndexRedirect(Uri.parse('/host/organizers')),

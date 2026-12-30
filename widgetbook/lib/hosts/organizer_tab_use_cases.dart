@@ -97,6 +97,8 @@ Widget organizerRefundsSectionUseCase(BuildContext context) => hostPreview(
         amountMinor: 150000,
         currency: 'INR',
         dueSince: DateTime(2026, 11, 30),
+        guestName: 'Asha Verma',
+        itemName: 'Long Table Supper',
       ),
       OrganizerRefund(
         source: OrganizerRefundSource.form,
@@ -107,6 +109,30 @@ Widget organizerRefundsSectionUseCase(BuildContext context) => hostPreview(
       ),
     ],
     onConfirm: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'For a host who sees sales',
+  type: OrganizerRefundsSection,
+  path: _path,
+)
+Widget organizerRefundsSectionHostUseCase(BuildContext context) => hostPreview(
+  OrganizerRefundsSection(
+    now: DateTime(2026, 12, 3),
+    ownerName: 'Mira Shah',
+    onConfirm: null,
+    refunds: [
+      OrganizerRefund(
+        source: OrganizerRefundSource.publicEvent,
+        paymentId: 'preview-3',
+        amountMinor: 150000,
+        currency: 'INR',
+        dueSince: DateTime(2026, 11, 30),
+        guestName: 'Asha Verma',
+        itemName: 'Long Table Supper',
+      ),
+    ],
   ),
 );
 

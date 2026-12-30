@@ -8,6 +8,7 @@ String hostPeopleFilterLabel(AppLocalizations l10n, HostPeopleFilter filter) =>
     switch (filter) {
       HostPeopleFilter.everyone => l10n.hostPeopleFilterEveryone,
       HostPeopleFilter.regulars => l10n.hostPeopleFilterRegulars,
+      HostPeopleFilter.cameBack => l10n.hostPeopleSegmentTwice,
       HostPeopleFilter.newFaces => l10n.hostPeopleFilterNew,
       HostPeopleFilter.drifting => l10n.hostPeopleFilterDrifting,
     };

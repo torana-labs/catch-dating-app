@@ -34,6 +34,8 @@ const EventReviewPage = recoverableLazy(async () => (await import("../../feature
 const WalkthroughManagePage = recoverableLazy(async () => (await import("../../features/walkthroughs/ui/WalkthroughManagePage")).WalkthroughManagePage);
 const EventAssistancePage = recoverableLazy(async () => (await import("../../features/eventAssistance/ui/EventAssistancePage")).EventAssistancePage);
 const EventRehearsalPage = recoverableLazy(async () => (await import("../../features/eventRehearsal/ui/EventRehearsalPage")).EventRehearsalPage);
+const JudgeScoringPage = recoverableLazy(async () => (await import("../../features/eventMatches/ui/JudgeScoringPage")).JudgeScoringPage);
+const EventScreenPage = recoverableLazy(async () => (await import("../../features/eventMatches/ui/EventScreenPage")).EventScreenPage);
 const EventInvitePage = recoverableLazy(async () => (await import("../../features/events/ui/EventInvitePage")).EventInvitePage);
 const HouseholdRsvpPage = recoverableLazy(async () => (await import("../../features/householdRsvp/ui/HouseholdRsvpPage")).HouseholdRsvpPage);
 const ProgrammeItineraryPage = recoverableLazy(async () => (await import("../../features/programmes/ui/ProgrammeItineraryPage")).ProgrammeItineraryPage);
@@ -59,6 +61,8 @@ const pages: Record<PrivatePageId, ReactElement> = {
   walkthrough_manage: <WalkthroughManageRoute />,
   event_assistance: <EventAssistanceRoute />,
   event_rehearsal: <EventRehearsalPage />,
+  event_judging: <JudgeScoringPage />,
+  event_screen: <EventScreenPage />,
   event_invite: <EventInvitePage />,
   household_rsvp: <HouseholdRsvpRoute />,
   programme_itinerary: <ProgrammeLinkRoute page={ProgrammeItineraryPage} param="householdToken" />,
@@ -73,7 +77,7 @@ const pages: Record<PrivatePageId, ReactElement> = {
 
 /** Pages whose query or fragment can hold a credential: neither names a visit nor a section to scroll to. */
 const credentialPages: ReadonlySet<PageKey> = new Set(["sales_demo", "event_assistance", "event_offer", "event_booking",
-  "household_rsvp", "programme_link", "walkthrough_manage", "agent_connect", "event_review"]);
+  "household_rsvp", "programme_link", "walkthrough_manage", "agent_connect", "event_review", "event_screen"]);
 
 /**
  * A page a private link or a sign-in opens. The server and the first browser

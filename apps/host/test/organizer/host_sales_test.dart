@@ -96,6 +96,14 @@ void main() {
     expect(hostSalesMoney('en', 'INR', 7075), '₹70.75');
   });
 
+  test('money over a chart bar is short and never cut', () {
+    expect(hostSalesCompactMoney('en', 'INR', 61000000), '₹6.1L');
+    expect(hostSalesCompactMoney('en', 'INR', 38500000), '₹3.9L');
+    expect(hostSalesCompactMoney('en', 'INR', 95000), '₹950');
+    expect(hostSalesCompactMoney('en', 'INR', 0), '₹0');
+    expect(hostSalesCompactMoney('en', 'USD', 12500000), r'$125K');
+  });
+
   group("the chart's bars divide by the currency's own minor unit", () {
     const month = HostSalesMonth(2026, 12);
     const summary = HostSalesSummary(

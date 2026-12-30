@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_host_app/create/hosted_event_membership_rules_section.dart';
-import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
+import 'package:catch_host_app/organizer/memberships/host_membership_plan_screen.dart';
 import 'package:catch_pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_pages/memberships/host_membership_plans_section.dart';
 import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
@@ -24,7 +24,7 @@ void main() {
     (myMembershipsListStates, MyMembershipsList, 2),
     (myMembershipsBodyStates, MyMembershipsList, 1),
     (myMembershipsScreenStates, MyMembershipsScreen, 3),
-    (hostMembershipPlanEditorSheetStates, HostMembershipPlanEditorSheet, 2),
+    (hostMembershipPlanScreenStates, HostMembershipPlanScreen, 2),
     (
       hostedEventMembershipRulesEditorStates,
       HostedEventMembershipRulesEditor,

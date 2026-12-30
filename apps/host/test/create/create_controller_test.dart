@@ -140,6 +140,30 @@ void main() {
     expect(to(12, 3 * day), 2 * day + 2 * 60);
   });
 
+  test('an event can end on another day, up to three days on', () {
+    const day = Duration.minutesPerDay;
+    controller()
+      ..setDate(DateTime(2026, 10, 24))
+      ..setStart(10, 0)
+      ..setEnd(17, 0)
+      // Clocks go back in between in some places; a day is still a day.
+      ..setEndDate(DateTime(2026, 10, 25));
+    expect(state().draft.durationMinutes, day + 7 * 60);
+    final ends = createEndDates(state().draft)!;
+    expect(ends.first, DateTime(2026, 10, 24));
+    expect(ends.now, DateTime(2026, 10, 25));
+    expect(ends.last, DateTime(2026, 10, 27));
+
+    controller().setEndDate(ends.last);
+    expect(state().draft.durationMinutes, 3 * day);
+    controller()
+      ..setEndDate(ends.first)
+      ..setEnd(1, 0)
+      // Past midnight, the first day's 1 AM is already over.
+      ..setEndDate(ends.first);
+    expect(state().draft.durationMinutes, 15 * 60);
+  });
+
   test('plan steps start where the one before ends', () {
     controller().useTemplate(
       createPlanTemplate(AppLocalizationsEn(), CreateFormat.quiz, 150),

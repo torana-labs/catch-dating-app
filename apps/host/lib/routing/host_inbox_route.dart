@@ -36,6 +36,9 @@ Widget hostPeopleScreenForUri(Uri uri) {
     initialOrganizerId: query['organizerId'],
     view: hostAudienceViewFromName(query['view']),
     initialContactId: query['contactId'],
+    initialFilter:
+        HostPeopleFilter.values.asNameMap()[query['filter']] ??
+        HostPeopleFilter.everyone,
     threadId: thread,
     threadScope: thread == null ? null : scope,
     messagesScope: thread == null ? scope : null,

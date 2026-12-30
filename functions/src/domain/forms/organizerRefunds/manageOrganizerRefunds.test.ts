@@ -29,6 +29,11 @@ function harness() {
   const db = new FakeFirestore({
     [`organizers/${organizerId}`]: {ownerUserId: owner,
       hostUserIds: [owner, manager]},
+    [`hostSaleViews/${id("pp", 1)}`]: {organizerId,
+      guestName: "Asha Verma", itemName: "Long Table Supper"},
+    // A view that belongs to someone else never names this refund.
+    [`hostSaleViews/${id("ep", 1)}`]: {organizerId: "organizer_hillside",
+      guestName: "Dev Patel", itemName: "Tuesday Trivia"},
     "organizers/organizer_hillside": {ownerUserId: "owner_hillside",
       hostUserIds: ["owner_hillside"]},
     [`${GUEST_PAYMENTS}/${id("pp", 1)}`]: payment("publicEvent", {
@@ -74,11 +79,12 @@ test("list holds only the organizer's refunds on providers with no refund " +
   const result = await h.call({});
   assert.deepEqual(result, {confirmedStatus: null, refunds: [
     {source: "publicEvent", paymentId: id("pp", 1), amountMinor: 150000,
-      currency: "NPR", dueSinceMillis: 3_000},
+      currency: "NPR", dueSinceMillis: 3_000, guestName: "Asha Verma",
+      itemName: "Long Table Supper"},
     {source: "form", paymentId: id("fp", 1), amountMinor: 150000,
-      currency: "NPR", dueSinceMillis: 4_000},
+      currency: "NPR", dueSinceMillis: 4_000, guestName: null, itemName: null},
     {source: "offer", paymentId: id("ep", 1), amountMinor: 90000,
-      currency: "NPR", dueSinceMillis: 5_000},
+      currency: "NPR", dueSinceMillis: 5_000, guestName: null, itemName: null},
   ]});
 });
 
@@ -122,7 +128,20 @@ test("confirm needs its payment; list sends none", async () => {
     paymentId: id("pp", 1)}), {code: "invalid-argument"});
 });
 
-test("only the organizer's owner may list or confirm", async () => {
+test("a host who may see sales lists refunds but never confirms one",
+  async () => {
+    const h = harness();
+    h.db.put(`organizers/${organizerId}`, {ownerUserId: owner,
+      hostUserIds: [owner, manager],
+      hostPermissions: {[manager]: ["sales"]}});
+    const listed = await h.call({}, manager);
+    assert.equal(listed.refunds.length, 3);
+    await assert.rejects(h.call({action: "confirm", source: "offer",
+      paymentId: id("ep", 1)}, manager), {code: "permission-denied"});
+    assert.deepEqual(h.recorded, []);
+  });
+
+test("a host without sales can neither list nor confirm", async () => {
   const h = harness();
   await assert.rejects(h.call({}, manager), {code: "permission-denied"});
   await assert.rejects(h.call({action: "confirm", source: "offer",

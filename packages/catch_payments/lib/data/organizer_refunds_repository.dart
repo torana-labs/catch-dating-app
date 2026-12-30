@@ -16,8 +16,9 @@ OrganizerRefundsRepository organizerRefundsRepository(Ref ref) =>
     OrganizerRefundsRepository(functions: ref.watch(firebaseFunctionsProvider));
 
 /// Lists and confirms the refunds an organizer makes by hand, through the
-/// owner-only `manageOrganizerRefunds` callable (#2718). Every call returns
-/// the refunds still to make, oldest due first.
+/// `manageOrganizerRefunds` callable (#2718). Whoever sees sales may list
+/// them; only the owner may confirm one. Every call returns the refunds still
+/// to make, oldest due first.
 class OrganizerRefundsRepository {
   const OrganizerRefundsRepository({required this._functions});
 
@@ -97,13 +98,14 @@ OrganizerRefundsResponse organizerRefundsFromCallableData(Object? data) {
       refunds: [
         for (final item in refunds)
           switch (item) {
-            {
-              'source': final String source,
-              'paymentId': final String paymentId,
-              'amountMinor': final int amountMinor,
-              'currency': final String currency,
-              'dueSinceMillis': final int dueSinceMillis,
-            }
+            final Map<Object?, Object?> refund &&
+                    {
+                      'source': final String source,
+                      'paymentId': final String paymentId,
+                      'amountMinor': final int amountMinor,
+                      'currency': final String currency,
+                      'dueSinceMillis': final int dueSinceMillis,
+                    }
                 when _paymentId.hasMatch(paymentId) &&
                     amountMinor > 0 &&
                     _currency.hasMatch(currency) &&
@@ -117,6 +119,8 @@ OrganizerRefundsResponse organizerRefundsFromCallableData(Object? data) {
                   dueSinceMillis,
                   isUtc: true,
                 ),
+                guestName: _name(refund['guestName']),
+                itemName: _name(refund['itemName']),
               ),
             _ => throw const FormatException('Invalid organizer refund.'),
           },
@@ -126,6 +130,13 @@ OrganizerRefundsResponse organizerRefundsFromCallableData(Object? data) {
   }
   throw const FormatException('Invalid organizer refunds response.');
 }
+
+/// A name the server may leave out or send as null.
+String? _name(Object? value) => switch (value) {
+  null => null,
+  final String name when name.isNotEmpty => name,
+  _ => throw const FormatException('Invalid organizer refund name.'),
+};
 
 OrganizerRefundSource _source(String name) =>
     OrganizerRefundSource.values

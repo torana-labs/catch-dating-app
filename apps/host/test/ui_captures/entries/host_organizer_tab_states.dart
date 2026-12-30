@@ -12,6 +12,7 @@ import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -176,6 +177,31 @@ List<Object> _withNotes(List<OrganizerNote> notes) => [
   )),
 ];
 
+List<Object> _withPage(
+  Organizer organizer, {
+  String uid = HostOperationsFixtures.hostUid,
+}) => [
+  ..._with(),
+  hostOrganizerScopeProvider(organizerId: _id).overrideWithValue((
+    scope: HostOrganizerScope(
+      uid: uid,
+      organizer: organizer,
+      organizers: [organizer],
+    ),
+    gap: null,
+    error: null,
+  )),
+  organizerMemberProvider(
+    OrganizerTabRequest(organizer: organizer, uid: uid),
+  ).overrideWithValue(
+    OrganizerMember(
+      isOwner: organizer.isOwnedBy(uid),
+      can: OrganizerPermission.beforePermissions,
+      ownerName: 'Mira Shah',
+    ),
+  ),
+];
+
 /// Opens the field named [title] after moving the page up by [scroll].
 Future<void> _openField(
   WidgetTester tester,
@@ -257,6 +283,29 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
     providerOverrides: _withNotes(const []),
     builder: (context) => OrganizerPageNotesScreen(initialOrganizerId: _id),
   ),
+  // Edit page before it can be shown, and as a host who is not the owner.
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_edit_first',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withPage(
+      _organizer.copyWith(
+        area: '',
+        description: '',
+        appVisibility: OrganizerAppVisibility.hidden,
+        publicPage: null,
+        organizerPhotos: const [],
+      ),
+    ),
+    builder: (context) => organizerPageEditCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_page_edit_host',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _withPage(_organizer, uid: 'team-host'),
+    builder: (context) => organizerPageEditCapture(),
+  ),
   // Low on the screen, a menu opens over its field, never on it.
   ScreenCaptureEntry(
     id: 'host_organizer_page_edit_type_menu',
@@ -265,7 +314,7 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
     providerOverrides: _with(),
     builder: (context) => organizerPageEditCapture(),
     includeOverlays: true,
-    drive: (tester) => _openField(tester, 'Organizer type'),
+    drive: (tester) => _openField(tester, 'Organizer type', scroll: 440),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_page_edit_city_menu',
@@ -274,7 +323,7 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
     providerOverrides: _with(),
     builder: (context) => organizerPageEditCapture(),
     includeOverlays: true,
-    drive: (tester) => _openField(tester, 'City', scroll: 60),
+    drive: (tester) => _openField(tester, 'City', scroll: 330),
   ),
   ScreenCaptureEntry(
     id: 'host_organizer_help',

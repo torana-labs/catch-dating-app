@@ -15,7 +15,7 @@ Widget catchMiniBarChartContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchBarIndicator',
       contractId: 'catch.mini_bar_chart',
-      states: const ['partial-period', 'zero-values'],
+      states: const ['partial-period', 'zero-values', 'written-values'],
       children: [
         for (final (label, values) in const [
           ('partial-period', [4, 7, 12]),
@@ -35,6 +35,25 @@ Widget catchMiniBarChartContractStates(BuildContext context) =>
               ],
             ),
           ),
+        const WidgetbookContractStateCard(
+          label: 'written-values',
+          child: CatchBarIndicator.chart(
+            label: 'Sales by month',
+            bars: [
+              CatchBarIndicatorBar(
+                label: 'Nov',
+                value: 56500000,
+                valueLabel: '₹5.7L',
+              ),
+              CatchBarIndicatorBar(
+                label: 'Dec',
+                value: 61000000,
+                valueLabel: '₹6.1L',
+                partial: true,
+              ),
+            ],
+          ),
+        ),
       ],
     );
 

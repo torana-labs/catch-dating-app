@@ -115,6 +115,13 @@ class EditEventController extends _$EditEventController
     edit((draft) => draft.copyWith(durationMinutes: clamped));
   }
 
+  /// Another day to end on, at the same time.
+  void setEndDate(DateTime date) {
+    final duration = createDurationToDate(state.draft, date);
+    if (duration == null) return;
+    edit((draft) => draft.copyWith(durationMinutes: duration));
+  }
+
   /// A picked place; its name replaces the shown name when it has one.
   void setPlace(EventMeetingLocation place) => edit(
     (draft) => draft.copyWith(

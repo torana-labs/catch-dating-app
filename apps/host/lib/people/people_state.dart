@@ -28,6 +28,7 @@ class HostPeopleOrganizer {
 enum HostPeopleFilter {
   everyone(null),
   regulars(HostAudienceSegment.regular),
+  cameBack(HostAudienceSegment.repeatAttendee),
   newFaces(HostAudienceSegment.newToOrganizer),
   drifting(HostAudienceSegment.lapsedRegular);
 

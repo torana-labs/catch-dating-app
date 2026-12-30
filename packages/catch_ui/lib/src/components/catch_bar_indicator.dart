@@ -11,12 +11,19 @@ class CatchBarIndicatorBar {
   const CatchBarIndicatorBar({
     required this.label,
     required this.value,
+    this.valueLabel,
     this.partial = false,
   }) : assert(value >= 0);
 
   /// The caller's label under the bar, such as "27 Oct".
   final String label;
   final num value;
+
+  /// The value as it prints above the bar, such as "₹6.1L"; null prints
+  /// [value] itself.
+  final String? valueLabel;
+
+  String get _valueText => valueLabel ?? '$value';
 
   /// A period still filling (this week): drawn as an outlined track.
   final bool partial;
@@ -64,7 +71,7 @@ class CatchBarIndicator extends StatelessWidget {
     final band = MediaQuery.textScalerOf(context).scale(_chartValueBand);
     final barRoom = math.max(0, height - band);
     final spoken = [
-      for (final bar in bars) '${bar.label} ${bar.value}',
+      for (final bar in bars) '${bar.label} ${bar._valueText}',
     ].join('; ');
     return Semantics(
       label: '$label: $spoken',
@@ -87,14 +94,15 @@ class CatchBarIndicator extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         spacing: CatchSpacing.micro6,
                         children: [
-                          // A cut number reads as another number, so a value
-                          // wider than its column gets smaller instead.
+                          // A value too wide for its bar shrinks: cut short,
+                          // it would read as another number.
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: CatchText(
-                              '${bar.value}',
+                              bar._valueText,
                               variant: CatchTextVariant.labelAction,
                               numeric: true,
+                              maxLines: 1,
                             ),
                           ),
                           AnimatedContainer(
