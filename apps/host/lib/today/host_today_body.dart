@@ -8,7 +8,7 @@ import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_setup_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
-import 'package:catch_host_app/today/host_today_unfinished_section.dart';
+import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_applications_row.dart';

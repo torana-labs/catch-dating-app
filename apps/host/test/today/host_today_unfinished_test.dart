@@ -6,7 +6,7 @@ import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
-import 'package:catch_host_app/today/host_today_unfinished_section.dart';
+import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
