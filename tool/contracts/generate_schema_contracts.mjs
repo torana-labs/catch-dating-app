@@ -2764,6 +2764,7 @@ export function lazyValidator<T>(
   Object.defineProperty(validate, "errors", {
     get: () => compiled?.errors ?? null,
   });
+  Object.defineProperty(validate, "schema", {value: schema});
   return validate;
 }
 
