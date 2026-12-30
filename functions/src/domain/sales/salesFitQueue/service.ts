@@ -2,9 +2,9 @@ import {assertSalesPrivacyOpen} from "../salesPrivacy/model";
 import {filterSalesPrivacyRows} from "../privacyBoundary";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
+import {salesError} from "../errors";
 import {classifyCommandReceiptData, commandReceiptRef, commandRequestHash,
   writeCommandReceipt} from "../../../platform/records/commandReceipts";
-import {salesError} from "../errors";
 import type {SalesAccount, SalesPrincipal} from "../types";
 import {evaluateQualification, readQualificationPolicy} from "../qualificationPolicy";
 import {evaluateScore, hash, parsePolicy, type Assessment,
