@@ -15,7 +15,7 @@ beforeEach(() => {
     contacts: [{contactId: "contact", displayName: "Synthetic contact", role: "Founder"}],
     opportunities: [{opportunityId: "opportunity", stage: "ready_to_contact", motion: "Pilot"}],
     clauses: ["observation", "capability", "cta"].map((kind) => ({clauseId: kind, kind,
-      text: `${kind} wording.`, revision: 1, evidence: []}))}, currentDraft: null,
+      text: `${kind} wording.`, revision: 1, evidence: []}))}, currentDraft: null, preparation: {isFetching: false, isError: false},
     ticket: null, busy: false, error: null, notice: null,
     generate: vi.fn(), review: vi.fn(), copy: vi.fn(), record: vi.fn(), refresh: vi.fn(), retry: vi.fn()};
 });
@@ -63,4 +63,13 @@ it("withdraws private wording and all outreach controls when the current prepara
   view.rerender(<PartnerOutreachWorkspace {...props} />);
   expect(screen.queryByLabelText("Exact draft wording")).toBeNull();
   expect(screen.queryByRole("button", {name: "Record my manual-send attestation"})).toBeNull();
+});
+
+it("says preparation is being checked before it says it is unavailable", () => {
+  state.controller.prepared = null; state.controller.preparation = {isFetching: true, isError: false};
+  const view = render(<PartnerOutreachWorkspace {...props} />);
+  expect(screen.getByText("Checking preparation and access…")).toBeTruthy();
+  state.controller.preparation = {isFetching: false, isError: true};
+  view.rerender(<PartnerOutreachWorkspace {...props} />);
+  expect(screen.getByText(/^Current preparation is unavailable/u)).toBeTruthy();
 });

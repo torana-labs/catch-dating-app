@@ -102,6 +102,7 @@ export async function buildOrganizerHostProfileRepairPlan(firestore) {
         path: organizerDoc.ref.path,
         organizerId: organizerDoc.id,
         hostUserId: ownerUserId,
+        hostPermissions: organizer.hostPermissions ?? null,
         current,
         expected,
       });
@@ -121,40 +122,39 @@ export async function buildOrganizerHostProfileRepairPlan(firestore) {
 }
 
 export async function applyOrganizerHostProfileRepairPlan(firestore, plan) {
+  const {organizerAccessHolders, organizerAccessGrant,
+    organizerPermissionsOf} = organizerAccess();
   for (let i = 0; i < plan.repairs.length; i += 150) {
     const batch = firestore.batch();
     for (const repair of plan.repairs.slice(i, i + 150)) {
       batch.update(firestore.doc(repair.path), repair.expected);
-      // The organiser's access documents are written with its manager
+      // The organizer's access documents are written with its manager
       // fields, as every team command writes them (#2474 step 3): rules and
       // callables decide from them, so a repair never changes the fields
       // alone.
-      for (const [uid, role] of organizerAccessHolders(repair.expected)) {
+      const repaired = {...repair.expected,
+        hostPermissions: repair.hostPermissions};
+      for (const [uid, role] of organizerAccessHolders(repaired)) {
         batch.set(firestore.doc(
           `accessGrants/organizer__${repair.organizerId}__${uid}`),
-        organizerAccessGrant(repair.organizerId, uid, role));
+        organizerAccessGrant({organizerId: repair.organizerId, uid, role,
+          permissions: organizerPermissionsOf(repaired, uid),
+          grantedBy: null, updatedAt: new Date()}));
       }
     }
     await batch.commit();
   }
 }
 
-/** uid to role from repaired manager fields (owner: ownerUserId). */
-export function organizerAccessHolders(fields) {
-  const holders = new Map();
-  for (const uid of [fields.ownerUserId, ...(fields.hostUserIds ?? [])]) {
-    if (typeof uid === "string" && uid.length > 0 && !holders.has(uid)) {
-      holders.set(uid, uid === fields.ownerUserId ? "owner" : "manager");
-    }
-  }
-  return holders;
-}
-
-function organizerAccessGrant(organizerId, uid, role) {
-  return {scopeType: "organizer", scopeId: organizerId, uid, organizerId,
-    role, status: "active", activeFromMillis: 0, expiresAtMillis: null,
-    reach: {}, assignments: [], grantedBy: null, revision: 0,
-    updatedAt: new Date(), version: 1};
+/**
+ * The server's own holders, permissions and access document, so a repair
+ * writes exactly what the team commands do. Build Functions first.
+ */
+function organizerAccess() {
+  return {
+    ...requireFromFunctions("./lib/domain/access/organizerAccessGrants.js"),
+    ...requireFromFunctions("./lib/platform/access/organizerPermissions.js"),
+  };
 }
 
 function printHelp() {
@@ -164,8 +164,9 @@ Recomputes club host projection fields from hostProfiles/{uid} documents.
 Backfills ownerUserId, hostUserIds, hostProfiles, and profileImageUrl for
 legacy clubs while preserving existing club host snapshots when a host profile
 document has not been created yet. Managers come from hostUserId, ownerUserId
-and hostUserIds only, and each repaired organiser's access documents
-(accessGrants/organizer__{id}__{uid}) are written in the same batch.
+and hostUserIds only, and each repaired organizer's access documents
+(accessGrants/organizer__{id}__{uid}), with what its owner lets each host do,
+are written in the same batch. Build Functions first.
 
 Options:
   --apply                 Write repairs. Default is dry-run.

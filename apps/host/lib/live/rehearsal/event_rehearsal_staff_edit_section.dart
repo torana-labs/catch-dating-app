@@ -86,172 +86,182 @@ class EventRehearsalStaffEditSection extends ConsumerWidget {
           staff.serverTime + minutes * 60000,
       if (assignment is AssistanceAssignGroupDuty) assignment.expiresAt,
     }.toList()..sort();
-    return CatchSection.divided(
+    return CatchSection(
       title: l10n.hostEventRehearsalStaffTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (form.phase == RehearsalStaffPhase.saved)
-            CatchText(
-              l10n.hostEventRehearsalStaffSaved,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            )
-          else ...[
-            if (change != null && assignment is AssistanceAssignGroupDuty)
-              CatchFieldLanes.divided(
-                children: [
-                  CatchField.input(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostEventRehearsalStaffName,
-                    contract: CatchContractConstraints
-                        .controlEventRehearsalCallablePayloadStaffDisplayName,
-                    initialValue: form.draftName ?? change.displayName,
-                    inputMode: editable
-                        ? CatchTextInputMode.editable
-                        : CatchTextInputMode.readOnly,
-                    states: disabled,
-                    status: status,
-                    onChanged: editable ? (name) => select(name: name) : null,
-                  ),
-                  CatchField<String>.select(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostEventRehearsalStaffGroup,
-                    contract: CatchContractConstraints
-                        .controlEventRehearsalCallablePayloadStaffGroupId,
-                    values: staff.groups.keys.toList(),
-                    value: change.groupId,
-                    itemLabelBuilder: (id) => staff.groups[id]!.label,
-                    states: disabled,
-                    onChanged: editable
-                        ? (id) {
-                            if (id != null) select(groupId: id);
-                          }
-                        : null,
-                  ),
-                  CatchField<AssistanceGroupDuty>.select(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostEventRehearsalStaffDuty,
-                    contract: CatchContractConstraints
-                        .controlEventRehearsalCallablePayloadStaffDecisionDuty,
-                    contractValueBuilder: (duty) => duty.name,
-                    values: staff.groups[change.groupId]!.availableDuties
-                        .toList(),
-                    value: assignment.duty,
-                    itemLabelBuilder: (duty) =>
-                        assistanceGroupDutyLabel(l10n, duty),
-                    helperText: assistanceGroupDutyBody(l10n, assignment.duty),
-                    states: disabled,
-                    onChanged: editable
-                        ? (duty) {
-                            if (duty != null) select(duty: duty);
-                          }
-                        : null,
-                  ),
-                  CatchField<int>.select(
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.hostEventRehearsalStaffExpiry,
-                    contract: CatchContractConstraints
-                        .controlEventRehearsalCallablePayloadStaffDecisionExpiresAtMillis,
-                    values: expiryOptions,
-                    value: assignment.expiresAt,
-                    states: disabled,
-                    itemLabelBuilder: (time) => time == end
-                        ? l10n.hostEventRehearsalStaffEndOfEvent
-                        : time == staff.serverTime + 1800000 ||
-                              time == staff.serverTime + 3600000
-                        ? l10n.hostEventRehearsalStaffMinutes(
-                            minutes: (time - staff.serverTime) ~/ 60000,
-                          )
-                        : l10n.hostEventRehearsalStaffUntil(
-                            time: DateFormat.jm(
-                              Localizations.localeOf(context).toLanguageTag(),
-                            ).format(DateTime.fromMillisecondsSinceEpoch(time)),
-                          ),
-                    onChanged: editable
-                        ? (time) {
-                            if (time != null) select(expiresAt: time);
-                          }
-                        : null,
-                  ),
-                ],
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (form.phase == RehearsalStaffPhase.saved)
+              CatchText(
+                l10n.hostEventRehearsalStaffSaved,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               )
-            else if (change != null)
-              CatchFieldLanes.single(
-                child: CatchField.content(
-                  copy: catchFieldCopy(l10n),
-                  title: change.displayName,
-                  body:
-                      '${l10n.hostEventRehearsalStaffRemove} · ${staff.groups[change.groupId]?.label ?? l10n.hostEventRehearsalStaffFormerGroup}',
-                ),
-              ),
-            if (form.error case final error?) ...[
-              gapH12,
-              CatchLocalizedErrorBanner(error),
-            ],
-            if (form.canRetry) ...[
-              gapH12,
-              CatchText(
-                l10n.hostEventRehearsalStaffPending,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-            if (!current && form.canReload) ...[
-              gapH12,
-              CatchText(
-                l10n.hostEventRehearsalStaffReviewChanged,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ],
-          gapH12,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            children: [
-              if (form.phase == RehearsalStaffPhase.saved)
-                CatchButton(
-                  label: l10n.coreCatchFieldLabelDone,
-                  onPressed: controller.close,
+            else ...[
+              if (change != null && assignment is AssistanceAssignGroupDuty)
+                CatchFieldLanes.divided(
+                  children: [
+                    CatchField.input(
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.hostEventRehearsalStaffName,
+                      contract: CatchContractConstraints
+                          .controlEventRehearsalCallablePayloadStaffDisplayName,
+                      initialValue: form.draftName ?? change.displayName,
+                      inputMode: editable
+                          ? CatchTextInputMode.editable
+                          : CatchTextInputMode.readOnly,
+                      states: disabled,
+                      status: status,
+                      onChanged: editable ? (name) => select(name: name) : null,
+                    ),
+                    CatchField<String>.select(
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.hostEventRehearsalStaffGroup,
+                      contract: CatchContractConstraints
+                          .controlEventRehearsalCallablePayloadStaffGroupId,
+                      values: staff.groups.keys.toList(),
+                      value: change.groupId,
+                      itemLabelBuilder: (id) => staff.groups[id]!.label,
+                      states: disabled,
+                      onChanged: editable
+                          ? (id) {
+                              if (id != null) select(groupId: id);
+                            }
+                          : null,
+                    ),
+                    CatchField<AssistanceGroupDuty>.select(
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.hostEventRehearsalStaffDuty,
+                      contract: CatchContractConstraints
+                          .controlEventRehearsalCallablePayloadStaffDecisionDuty,
+                      contractValueBuilder: (duty) => duty.name,
+                      values: staff.groups[change.groupId]!.availableDuties
+                          .toList(),
+                      value: assignment.duty,
+                      itemLabelBuilder: (duty) =>
+                          assistanceGroupDutyLabel(l10n, duty),
+                      helperText: assistanceGroupDutyBody(
+                        l10n,
+                        assignment.duty,
+                      ),
+                      states: disabled,
+                      onChanged: editable
+                          ? (duty) {
+                              if (duty != null) select(duty: duty);
+                            }
+                          : null,
+                    ),
+                    CatchField<int>.select(
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.hostEventRehearsalStaffExpiry,
+                      contract: CatchContractConstraints
+                          .controlEventRehearsalCallablePayloadStaffDecisionExpiresAtMillis,
+                      values: expiryOptions,
+                      value: assignment.expiresAt,
+                      states: disabled,
+                      itemLabelBuilder: (time) => time == end
+                          ? l10n.hostEventRehearsalStaffEndOfEvent
+                          : time == staff.serverTime + 1800000 ||
+                                time == staff.serverTime + 3600000
+                          ? l10n.hostEventRehearsalStaffMinutes(
+                              minutes: (time - staff.serverTime) ~/ 60000,
+                            )
+                          : l10n.hostEventRehearsalStaffUntil(
+                              time:
+                                  DateFormat.jm(
+                                    Localizations.localeOf(
+                                      context,
+                                    ).toLanguageTag(),
+                                  ).format(
+                                    DateTime.fromMillisecondsSinceEpoch(time),
+                                  ),
+                            ),
+                      onChanged: editable
+                          ? (time) {
+                              if (time != null) select(expiresAt: time);
+                            }
+                          : null,
+                    ),
+                  ],
                 )
-              else ...[
-                if (form.canRetry ||
-                    form.canSelect && change != null ||
-                    status == CatchFieldStatus.saving)
-                  CatchButton(
-                    label: form.canRetry
-                        ? l10n.hostEventRehearsalStaffRetry
-                        : assignment is AssistanceRemoveGroupDuty
-                        ? l10n.hostEventRehearsalStaffRemove
-                        : l10n.hostEventRehearsalStaffSave,
-                    status: status == CatchFieldStatus.saving
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: form.canRetry || form.canSubmit && current
-                        ? save
-                        : null,
+              else if (change != null)
+                CatchFieldLanes.single(
+                  child: CatchField.content(
+                    copy: catchFieldCopy(l10n),
+                    title: change.displayName,
+                    body:
+                        '${l10n.hostEventRehearsalStaffRemove} · ${staff.groups[change.groupId]?.label ?? l10n.hostEventRehearsalStaffFormerGroup}',
                   ),
-                if (form.canReload &&
-                    (!current ||
-                        form.phase == RehearsalStaffPhase.refreshRequired))
-                  CatchButton(
-                    label: l10n.hostEventRehearsalStaffRefresh,
-                    variant: CatchButtonVariant.secondary,
-                    onPressed: reload,
-                  ),
-                if (form.canDismiss && !form.canRetry)
-                  CatchButton(
-                    label: l10n.coreCatchFieldLabelCancel,
-                    variant: CatchButtonVariant.quiet,
-                    onPressed: controller.close,
-                  ),
+                ),
+              if (form.error case final error?) ...[
+                gapH12,
+                CatchLocalizedErrorBanner(error),
+              ],
+              if (form.canRetry) ...[
+                gapH12,
+                CatchText(
+                  l10n.hostEventRehearsalStaffPending,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+              if (!current && form.canReload) ...[
+                gapH12,
+                CatchText(
+                  l10n.hostEventRehearsalStaffReviewChanged,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
               ],
             ],
-          ),
-        ],
-      ),
+            gapH12,
+            Wrap(
+              spacing: CatchSpacing.s2,
+              runSpacing: CatchSpacing.s2,
+              children: [
+                if (form.phase == RehearsalStaffPhase.saved)
+                  CatchButton(
+                    label: l10n.coreCatchFieldLabelDone,
+                    onPressed: controller.close,
+                  )
+                else ...[
+                  if (form.canRetry ||
+                      form.canSelect && change != null ||
+                      status == CatchFieldStatus.saving)
+                    CatchButton(
+                      label: form.canRetry
+                          ? l10n.hostEventRehearsalStaffRetry
+                          : assignment is AssistanceRemoveGroupDuty
+                          ? l10n.hostEventRehearsalStaffRemove
+                          : l10n.hostEventRehearsalStaffSave,
+                      status: status == CatchFieldStatus.saving
+                          ? CatchButtonStatus.loading
+                          : CatchButtonStatus.idle,
+                      onPressed: form.canRetry || form.canSubmit && current
+                          ? save
+                          : null,
+                    ),
+                  if (form.canReload &&
+                      (!current ||
+                          form.phase == RehearsalStaffPhase.refreshRequired))
+                    CatchButton(
+                      label: l10n.hostEventRehearsalStaffRefresh,
+                      variant: CatchButtonVariant.secondary,
+                      onPressed: reload,
+                    ),
+                  if (form.canDismiss && !form.canRetry)
+                    CatchButton(
+                      label: l10n.coreCatchFieldLabelCancel,
+                      variant: CatchButtonVariant.quiet,
+                      onPressed: controller.close,
+                    ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

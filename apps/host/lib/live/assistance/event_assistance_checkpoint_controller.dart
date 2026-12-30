@@ -3,12 +3,12 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_controller.g.dart';
@@ -20,11 +20,6 @@ enum CheckpointPhase {
   refreshRequired,
   saved,
 }
-
-typedef CheckpointMutationKey = ({
-  EventAssistanceCheckpointScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class CheckpointEditorState {
   const CheckpointEditorState();
@@ -82,11 +77,6 @@ final class CheckpointForm extends CheckpointEditorState {
 @riverpod
 class EventAssistanceCheckpointController
     extends _$EventAssistanceCheckpointController {
-  static final changeMutation = Mutation<EventAssistanceCheckpointResult>();
-  static CheckpointMutationKey mutationKey(
-    EventAssistanceCheckpointSession review,
-  ) => (scope: review.view.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceCheckpointResult>? _inFlight;
@@ -316,6 +306,7 @@ class EventAssistanceCheckpointController
         throw checkpointSessionChanged;
       }
       change.requireResult(result);
+      refreshGroupDuty(ref, change.snapshot.scope.group);
       _clearPending();
       _publish(
         form._after(CheckpointPhase.saved, change: change, result: result),

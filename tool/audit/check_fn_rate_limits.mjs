@@ -4,7 +4,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
 
-const RATE_LIMIT_MODULE = "functions/src/shared/rateLimit.ts";
+const RATE_LIMIT_MODULE = "functions/src/platform/callables/rateLimit.ts";
 const LEGACY_TABLE = "LEGACY_RATE_LIMITS";
 // The only actions whose callers may omit their limit, because their module
 // is held by another task's claim. Shrink only: delete each entry with its
@@ -279,7 +279,7 @@ function runCli() {
   node tool/audit/check_fn_rate_limits.mjs --json
 
 Checks every literal checkRateLimit call under functions/src passes its own
-limit, no limit is optional, and functions/src/shared/rateLimit.ts holds no
+limit, no limit is optional, and functions/src/platform/callables/rateLimit.ts holds no
 per-action limit table.`);
     return;
   }

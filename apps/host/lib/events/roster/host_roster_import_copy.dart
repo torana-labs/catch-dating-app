@@ -22,56 +22,6 @@ String hostRosterFieldCopy(
   HostRosterField.status => context.l10n.hostsOperationalRosterFieldStatus,
 };
 
-String hostRosterRowIssueCopy(BuildContext context, HostRosterRowIssue issue) =>
-    switch (issue.type) {
-      HostRosterRowIssueType.missingNameColumn =>
-        context.l10n.hostsOperationalRosterIssueMissingNameColumn,
-      HostRosterRowIssueType.duplicateMappedColumn =>
-        context.l10n.hostsOperationalRosterIssueDuplicateMappedColumn,
-      HostRosterRowIssueType.missingName =>
-        context.l10n.hostsOperationalRosterIssueMissingName(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.missingStableIdentity =>
-        context.l10n.hostsOperationalRosterIssueMissingStableIdentity(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.invalidPhone =>
-        context.l10n.hostsOperationalRosterIssueInvalidPhone(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.invalidEmail =>
-        context.l10n.hostsOperationalRosterIssueInvalidEmail(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.invalidCity =>
-        context.l10n.hostsOperationalRosterIssueInvalidCity(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.invalidRevenueAmount =>
-        context.l10n.hostsOperationalRosterIssueInvalidRevenue(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.missingRevenueCurrency =>
-        context.l10n.hostsOperationalRosterIssueMissingRevenueCurrency(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.duplicateIdentity =>
-        context.l10n.hostsOperationalRosterIssueDuplicateIdentity(
-          row: issue.rowNumber ?? 0,
-        ),
-      HostRosterRowIssueType.unknownStatus =>
-        context.l10n.hostsOperationalRosterIssueUnknownStatus(
-          row: issue.rowNumber ?? 0,
-          status: issue.value ?? '',
-        ),
-      HostRosterRowIssueType.excludedStatus =>
-        context.l10n.hostsOperationalRosterIssueExcludedStatus(
-          row: issue.rowNumber ?? 0,
-          status: issue.value ?? '',
-        ),
-    };
-
 String hostRosterImportIssueCopy(
   BuildContext context,
   HostRosterImportIssue issue,

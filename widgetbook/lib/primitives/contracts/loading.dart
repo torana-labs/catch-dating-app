@@ -23,15 +23,7 @@ Widget catchSkeletonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSkeleton',
     contractId: 'catch.skeleton',
-    states: const [
-      'card',
-      'box',
-      'text',
-      'text-block',
-      'circle',
-      'custom',
-      'derived-content',
-    ],
+    states: const ['card', 'box', 'text', 'text-block', 'derived-content'],
     children: [
       WidgetbookContractStateCard(
         label: 'card',
@@ -58,27 +50,9 @@ Widget catchSkeletonContractStates(BuildContext context) {
         child: CatchSkeleton.textBlock(lines: 3),
       ),
       WidgetbookContractStateCard(
-        label: 'circle',
-        child: CatchSkeleton.circle(
-          size: WidgetbookPreviewLayout.skeletonCircleExtent,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom',
-        child: CatchSkeleton.custom(
-          child: Container(
-            height: WidgetbookPreviewLayout.skeletonCustomHeight,
-            decoration: BoxDecoration(
-              color: CatchTokens.of(context).surface,
-              borderRadius: BorderRadius.circular(CatchRadius.pill),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'derived-content',
         child: CatchSkeleton.content(
-          child: CatchSection.containedFieldRows(
+          child: CatchSection(
             title: 'Customer details',
             children: [
               CatchField.read(
@@ -226,9 +200,8 @@ Widget catchAsyncValueContractStates(BuildContext context) {
           child: CatchAsyncBoundary<String>(
             value: retrying,
             builder: (context, value) => Text(value),
-            loadingBuilder: (context) => const CatchStatusRow(
-              label: 'Retrying without replaying the previous error',
-            ),
+            loadingBuilder: (context) =>
+                const Text('Retrying without replaying the previous error'),
           ),
         ),
       ),
@@ -277,8 +250,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: CatchAsyncBoundary<String>(
           value: const AsyncValue.loading(),
           builder: (context, value) => Text(value),
-          loadingBuilder: (context) =>
-              const CatchStatusRow(label: 'Custom loading state'),
+          loadingBuilder: (context) => const Text('Custom loading state'),
         ),
       ),
     ],

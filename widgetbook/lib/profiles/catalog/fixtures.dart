@@ -53,33 +53,3 @@ class ProfileInlineRelationshipGoalChoiceEntryEditor extends StatelessWidget {
     );
   }
 }
-
-class ProfileInlineLanguageMultiChoiceEntryEditor extends StatelessWidget {
-  const ProfileInlineLanguageMultiChoiceEntryEditor({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ProfileInlineMultiChoiceEntryEditor<Language>(
-      icon: CatchIcons.web,
-      label: 'Languages',
-      contract: CatchContractConstraints.updateUserProfilePatchLanguages,
-      contractValue: (value) => value.name,
-      values: Language.values,
-      currentValues: const [Language.english, Language.hindi],
-      fieldName: 'languages',
-      isExpanded: true,
-      onTap: () {},
-      onSaved: () {},
-      onCancel: () {},
-      patchForValues: (values) => UpdateUserProfilePatch(languages: values),
-      saver: widgetbookProfileFieldSaver,
-    );
-  }
-}
-
-String widgetbookProfilePaceLabel(double value) {
-  final seconds = value.round();
-  final minutes = seconds ~/ 60;
-  final remainder = (seconds % 60).toString().padLeft(2, '0');
-  return '$minutes:$remainder';
-}

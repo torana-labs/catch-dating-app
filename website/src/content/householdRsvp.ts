@@ -1,83 +1,10 @@
 import {brand} from "./brand.ts";
 
-/** Deterministic browser/test fixture; never selects a live program or token. */
-export const householdRsvpViewFixture = {
-  programId: "fixture-program",
-  programTitle: "Asha & Rohan's Wedding",
-  timezone: "Asia/Kolkata",
-  householdId: "fixture-household",
-  householdLabel: "Sharma family",
-  messagingConsentGranted: false,
-  members: [
-    {
-      guestId: "fixture-guest-1",
-      displayName: "Ashok Sharma",
-      functions: [
-        {
-          functionId: "fixture-sangeet",
-          name: "Sangeet",
-          startsAtMillis: 1_800_600_000_000,
-          endsAtMillis: 1_800_603_000_000,
-          venueName: "The Courtyard",
-          dressCode: "Festive",
-          instructions: null,
-          rsvpStatus: "pending" as const,
-          partySize: null,
-          responseNote: null,
-        },
-        {
-          functionId: "fixture-reception",
-          name: "Reception",
-          startsAtMillis: 1_800_700_000_000,
-          endsAtMillis: 1_800_703_000_000,
-          venueName: "Grand Hall",
-          dressCode: "Formal",
-          instructions: "Doors open at 6:30 pm.",
-          rsvpStatus: "attending" as const,
-          partySize: 2,
-          responseNote: null,
-        },
-      ],
-      travel: [
-        {
-          kind: "inbound" as const,
-          flightNumber: "AI 610",
-          carrierCode: "AI",
-          originIata: "BOM",
-          destinationIata: "JAI",
-          scheduledArrivalAtMillis: 1_800_500_000_000,
-          destinationHotelId: "fixture-hotel-1",
-          destinationLabel: null,
-          passengers: 2,
-          luggageUnits: 3,
-        },
-      ],
-    },
-    {
-      guestId: "fixture-guest-2",
-      displayName: "Meena Sharma",
-      functions: [
-        {
-          functionId: "fixture-sangeet",
-          name: "Sangeet",
-          startsAtMillis: 1_800_600_000_000,
-          endsAtMillis: 1_800_603_000_000,
-          venueName: "The Courtyard",
-          dressCode: "Festive",
-          instructions: null,
-          rsvpStatus: "pending" as const,
-          partySize: null,
-          responseNote: null,
-        },
-      ],
-      travel: [],
-    },
-  ],
-  hotels: [
-    {hotelId: "fixture-hotel-1", name: "Grand Palace"},
-    {hotelId: "fixture-hotel-2", name: "Lakeview Residency"},
-  ],
-};
+/** What a guest can tell the caterer, in the order it is offered. The family's page counts the same choices. */
+export const foodNeedLabels = {
+  vegetarian: "Vegetarian", jain: "Jain", vegan: "Vegan", halal: "Halal",
+  glutenFree: "Gluten-free", nutAllergy: "Nut allergy",
+} as const;
 
 export const householdRsvpCopy = {
   brand: `${brand.name} home`, kicker: "You're invited",
@@ -91,7 +18,11 @@ export const householdRsvpCopy = {
   attending: "Coming", maybe: "Maybe", declined: "Can't make it",
   partySize: "Seats needed", partySizePlaceholder: "1",
   note: "Anything we should know? (optional)",
-  notePlaceholder: "Allergies, accessibility, travel timing…",
+  notePlaceholder: "Access needs, other allergies…",
+  foodHeading: "Food needs",
+  foodNote: "Optional",
+  foodBody: "Tap anything the caterer should know. Leave it blank if you eat everything.",
+  foodFor: (name: string) => `Food needs for ${name}`,
   consentLabel:
     "It's OK to message this household about schedule changes and event updates.",
   submit: "Send our reply", sending: "Sending your reply…",
@@ -100,14 +31,13 @@ export const householdRsvpCopy = {
     "We couldn't confirm your RSVP. Check your connection and try again.",
   itinerary: "Add to calendar",
   dressCodeLabel: "Wear:",
-  functionsHeading: "Functions",
-  membersHeading: "Your household",
   travelHeading: "Getting there",
   travelNote: "Optional",
   // The RbProgRsvp board: the dates over the title, the greeting, who is
   // coming to each function, then the footer line.
   dates: "{first} to {last}",
   greeting: "Hi {household}! Say who’s coming to each function. You can change it any time before the event.",
+  replyBy: "Please reply by {day}.",
   madeWith: `Made with ${brand.name}`,
   madeWithCredit: (credit: string) => `Made with ${brand.name} · ${credit}`,
   // Onward links: the household's weekend after a reply, and its ID page
@@ -134,7 +64,7 @@ export const householdRsvpCopy = {
   travelHotelChoose: "Choose a hotel",
   travelDestinationLabel: "Where exactly? (optional)",
   travelDestinationPlaceholder: "Hotel name or address",
-  travelPassengers: "Travellers",
+  travelPassengers: "Travelers",
   travelLuggage: "Bags",
   travelIncomplete:
     "Add a landing time and a hotel or destination so we can plan pickups.",

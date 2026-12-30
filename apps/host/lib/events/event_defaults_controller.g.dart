@@ -79,7 +79,7 @@ final class HostEventDefaultsControllerProvider
 }
 
 String _$hostEventDefaultsControllerHash() =>
-    r'7e2355118da69fd7dd656ef32369fb34da6d37e5';
+    r'7b95cd69acd1d5283e8cb4afbc1b459d857c9db5';
 
 /// Event defaults, read through the organizer's defaults view listener.
 

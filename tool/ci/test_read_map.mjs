@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Shadow read map for the root and app-package Flutter tests that read files
+// Shadow read map for the Flutter tests the CI shards run that read files
 // (RE decision, 22 Nov 2026: shadow only, nothing consumes it yet): those
 // that import dart:io or read repository paths through repoFile()
 // (packages/catch_test_support/lib/repo_file.dart).
@@ -29,8 +29,8 @@ import {fileURLToPath} from "node:url";
 
 export const TRACED_CALLS = ["execve", "clone", "clone3", "fork", "vfork", "open", "openat", "openat2", "stat",
   "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2"];
-// Generated or tool state, not repository inputs, at the root or an app.
-const IGNORED = /^(?:apps\/[^/]+\/)?(\.dart_tool|build|\.git)(\/|$)/u;
+// Generated or tool state, not repository inputs, at the root, an app or a package.
+const IGNORED = /^(?:(?:apps|packages)\/[^/]+\/)?(\.dart_tool|build|\.git)(\/|$)/u;
 
 const newKind = () => ({opened: new Set(), listed: new Set(), probed: new Set(), missing: new Set()});
 
@@ -102,8 +102,7 @@ export function parseStraceLog(log, root, cwd = root) {
 const readsFiles = /^import\s+['"](?:dart:io|package:catch_test_support\/repo_file\.dart)['"]/mu;
 
 /**
- * The root and app-package test files that import dart:io or repoFile(),
- * sorted.
+ * The shard test files that import dart:io or repoFile(), sorted.
  */
 export function fileReadingTests(files, read) {
   return files.filter((file) => packageOf(file) != null && file.endsWith("_test.dart"))
@@ -113,8 +112,8 @@ export function fileReadingTests(files, read) {
 /**
  * The tests to trace: the file-reading tests, plus the selector's always-run
  * set (`flutter_test_selection.dart --probes-only`), which also holds tests
- * that read only through a helper they import. Sorted, each once, root and
- * app-package test files only.
+ * that read only through a helper they import. Sorted, each once, shard test
+ * files only.
  */
 export function testsToTrace(files, read, alwaysRun = []) {
   const tracked = new Set(files);
@@ -122,10 +121,14 @@ export function testsToTrace(files, read, alwaysRun = []) {
   return [...new Set([...fileReadingTests(files, read), ...extra])].sort();
 }
 
-/** The package directory a test runs from: "." or apps/<app>, else null. */
+/**
+ * The package directory a test runs from (".", apps/<app> or
+ * packages/<package>), else null. Catch UI's and the kernel's suites have
+ * their own job (testPackage in tool/harness/lib/flutter_test_shards.dart).
+ */
 export function packageOf(test) {
   if (test.startsWith("test/")) return ".";
-  return /^(apps\/[^/]+)\/test\//u.exec(test)?.[1] ?? null;
+  return /^(?!packages\/(?:catch_ui|catch_ui_lints|kernel)\/)((?:apps|packages)\/[^/]+)\/test\//u.exec(test)?.[1] ?? null;
 }
 
 /** Round-robin shard `index` of `count`, so slow directories spread out. */
@@ -161,7 +164,7 @@ function parseArgs(argv) {
 function main() {
   const {shard, shards, out, also} = parseArgs(process.argv.slice(2));
   const root = process.cwd();
-  const listed = spawnSync("git", ["ls-files", "test", "apps"], {encoding: "utf8", maxBuffer: 32 * 1024 * 1024});
+  const listed = spawnSync("git", ["ls-files", "test", "apps", "packages"], {encoding: "utf8", maxBuffer: 32 * 1024 * 1024});
   assert.equal(listed.status, 0, listed.stderr);
   // --also takes the selector's --probes-only output: its always-run tests are traced too.
   const alwaysRun = also ? JSON.parse(fs.readFileSync(also, "utf8")).probesRetained.map((entry) => entry.test) : [];

@@ -1,0 +1,9 @@
+{
+  "routeId": "hostOrganizerInviteScreen",
+  "status": "captured",
+  "priority": "P2",
+  "captureIds": [
+    "host_organizer_invite"
+  ],
+  "reason": "The route's own screen has deterministic captures of the states an owner meets."
+}

@@ -9,7 +9,6 @@ export default defineArea({
   path: "/finance",
   title: "Finance",
   icon: "chart",
-  frame: "redrawn",
   roles: owner,
   navigation: {
     owner: {order: 115, section: "Insights"},

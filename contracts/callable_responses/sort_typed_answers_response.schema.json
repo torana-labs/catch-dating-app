@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/sort_typed_answers_response.schema.json",
+  "title": "SortTypedAnswersCallableResponse",
+  "description": "Response of groups.sort-answers. previewed: the summary lists every answer and where it goes; nothing has changed. refused: it can't be saved as it stands (result.reasons). applied or replayed: the event's groups now use the sorting. It never says how many guests gave an answer or whether anyone did.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commandId",
+    "status",
+    "previewHash",
+    "summary",
+    "effects",
+    "result",
+    "next",
+    "receiptId"
+  ],
+  "properties": {
+    "commandId": {
+      "const": "groups.sort-answers"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "previewed",
+        "applied",
+        "replayed",
+        "refused"
+      ]
+    },
+    "previewHash": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/previewHash"
+    },
+    "summary": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
+    },
+    "effects": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "$ref": "../shared/command_envelope.schema.json#/definitions/effect"
+      }
+    },
+    "next": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "../shared/command_envelope.schema.json#/definitions/next"
+      }
+    },
+    "receiptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][A-Za-z0-9]{0,63}_[a-f0-9]{64}$"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "eventName",
+        "organizerId",
+        "answerCount",
+        "reasons"
+      ],
+      "properties": {
+        "eventId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "eventName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "organizerId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "answerCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8000,
+          "description": "Answers the request sorts, not guests."
+        },
+        "reasons": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,79}$"
+          },
+          "description": "Why it is refused: groups_locked, question_not_found, sorting_conflicts, nothing_to_change or too_much_at_once."
+        }
+      }
+    }
+  }
+}

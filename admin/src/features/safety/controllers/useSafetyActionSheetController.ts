@@ -10,7 +10,7 @@ import {
   type ActionDuration,
   type SafetyJob,
   type SafetyReason,
-} from "./safetyActionSheet";
+} from "../model/safetyActionSheet";
 
 export interface SafetyActionTarget {
   uid: string;
@@ -25,6 +25,8 @@ export interface SafetyActionSheetController {
   target: SafetyActionTarget | null;
   draft: ActionDraft;
   reasons: SafetyReason[];
+  reasonsState: "loading" | "error" | "ready";
+  retryReasons: () => void;
   error: string | null;
   open: (target: SafetyActionTarget) => void;
   close: () => void;
@@ -57,10 +59,14 @@ function freshDraft(reasonCode: string, reasons: SafetyReason[]):
 export function useSafetyActionSheetController({
   job,
   reasons: allReasons,
+  reasonsState = "ready",
+  retryReasons = () => undefined,
   take,
 }: {
   job: SafetyJob;
   reasons: SafetyReason[];
+  reasonsState?: "loading" | "error" | "ready";
+  retryReasons?: () => void;
   take: (payload: TakeAccountAction) => Promise<boolean>;
 }): SafetyActionSheetController {
   const reasons = useMemo(() => activeReasons(allReasons), [allReasons]);
@@ -106,6 +112,8 @@ export function useSafetyActionSheetController({
     target,
     draft,
     reasons,
+    reasonsState,
+    retryReasons,
     error,
     open,
     close: useCallback(() => setTarget(null), []),

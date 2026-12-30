@@ -54,6 +54,12 @@ permissions:
   actions: read
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   preflight:
     name: Tool manifest preflight
@@ -285,11 +291,15 @@ jobs:
           sparse-checkout: |
             /.github/actions/load-toolchain/action.yml
             /tool/ci/toolchain.env
-            /tool/lib/repo_paths.mjs
+            /tool/architecture/context_map.json
+            /tool/lib/
             /tool/test/check_flutter_test_size.mjs
             /tool/test/flutter_test_size_baseline.json
             /test/
             /integration_test/
+            /apps/*/test/
+            /apps/*/integration_test/
+            /packages/*/test/
           persist-credentials: false
 
       - id: toolchain

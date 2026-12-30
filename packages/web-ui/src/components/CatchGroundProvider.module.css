@@ -1,7 +1,7 @@
 /*
  * CatchGroundProvider (redesign P2.1): a ground change draws no box. It sets
- * the format's colour and ink for what is beneath it (--catch-accent,
- * --catch-accent-ink, as CatchRoot does), and resets the text colour to the
+ * the format's color and ink for what is beneath it (--catch-accent,
+ * --catch-accent-ink, as CatchRoot does), and resets the text color to the
  * new ground's ink: the theme ink on ground, tile and nested, and on the night
  * grounds (their theme attribute flips the variable beneath them); the
  * format's ink on a colour. The sheet spells nightsOut `nights-out`.
@@ -41,8 +41,8 @@
   --catch-accent-ink-secondary: var(--catch-format-nights-out-ink-secondary);
 }
 
-/* On a colour the theme's inks become the format's, as CatchBand remaps them
- * for its grounds: secondary copy must read on the colour, not on paper. */
+/* On a color the theme's inks become the format's, as a CatchSurface band remaps them
+ * for its grounds: secondary copy must read on the color, not on paper. */
 .ground[data-ground="colour"] {
   --catch-theme-ink: var(--catch-accent-ink);
   --catch-theme-ink2: var(--catch-accent-ink-secondary);

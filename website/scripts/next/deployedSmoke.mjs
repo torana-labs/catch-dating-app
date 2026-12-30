@@ -7,7 +7,7 @@ import {inMarket as activeMarket} from "../../src/content/markets/in.ts";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
 import {productionProbeContracts} from "../probeProduction.mjs";
 import {brand} from "../../src/content/brand.ts";
-/** Home and the organiser, event and Explore families; never Host, legal, claim or private routes. */
+/** Home and the organizer, event and Explore families; never Host, legal, claim or private routes. */
 export function sharedCachePage(path) {
   return path === "/" || /^\/(?:explore|organizers|events)\/(?:[^?#]*)$/u.test(path) ||
     activeMarket.cities.some((city) => path === `/${city.slug}/`);
@@ -71,11 +71,11 @@ export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch}
     assert.ok(!unavailable || !text.includes(unavailable), `${path} rendered its unavailable state`);
     if (live && ["/", "/host/"].includes(path)) assert.doesNotMatch(response.headers.get("x-robots-tag") ?? "", /noindex/u);
   }
-  // The directory is Explore's organisers view; its query comes along (CAT-261).
+  // The directory is Explore's organizers view; its query comes along (CAT-261).
   // The proxy answers it with the retired routes' 301 on the public origin.
   const directory = await get("/organizers/?q=run", 301);
   assert.equal(new URL(directory.response.headers.get("location") ?? "", base).href,
-    `${base}/explore/?q=run&show=organisers`, "/organizers/ redirect");
+    `${base}/explore/?q=run&show=organizers`, "/organizers/ redirect");
   // The host pilot application retired: Catch Host's free trial starts in the app.
   const application = await get("/host/apply/", 301);
   assert.equal(new URL(application.response.headers.get("location") ?? "", base).href, `${base}/host/#start`, "/host/apply/ redirect");
@@ -102,13 +102,13 @@ export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch}
   assert.match(privatePage.response.headers.get("x-robots-tag"), /noindex/u);
   assert.match(privatePage.response.headers.get("cache-control"), /no-store/u);
   assert.doesNotMatch(privatePage.text, /next-release-private-marker/u);
-  // The preview always serves current main, so it proves the shell keeps its
-  // route family's metadata through the real Hosting and Cloud Run rewrite.
+  // The preview always serves current main, so it proves a private address
+  // keeps its page's metadata through the real Hosting and Cloud Run rewrite.
   // Promotion may release older source; the production probe watches live.
   if (/--next-candidate-/u.test(base)) {
     const form = productionProbeContracts.find(contract => contract.path.startsWith("/f/"));
-    assert.ok(privatePage.text.includes(`<title>${form.title}</title>`), "Private shell lost its route-family title");
-    assert.ok(privatePage.text.includes(`rel="canonical" href="${brand.web.origin}${form.canonicalPath}"`), "Private shell lost its canonical");
+    assert.ok(privatePage.text.includes(`<title>${form.title}</title>`), "A private page lost its own title");
+    assert.ok(privatePage.text.includes(`rel="canonical" href="${brand.web.origin}${form.canonicalPath}"`), "A private page lost its canonical");
   }
   const robots = await get("/robots.txt");
   assert.ok(robots.text.includes(live ? "Allow: /" : "Disallow: /"));

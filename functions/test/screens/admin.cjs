@@ -7,7 +7,7 @@
 //
 // Needs FIRESTORE_EMULATOR_HOST and compiled Functions, as the Function sweep does.
 
-module.exports = {sweepAdmin, verdict};
+module.exports = {sweepAdmin, unsampled, verdict};
 
 const fs = require("node:fs");
 const http = require("node:http");
@@ -22,6 +22,7 @@ const ADMIN = path.join(ROOT, "admin");
 const SAMPLE_IDS = {
   approvalId: [idFor("approvalId")],
   billId: [idFor("paymentId")],
+  bookingId: [idFor("bookingId")],
   eventId: [idFor("eventId")],
   externalEventId: [idFor("eventId")],
   inboxItemId: [idFor("itemId")],
@@ -133,7 +134,7 @@ async function sweepAdmin({shard = 1, shards = 1, only = null, workers = 3, shot
 
   try {
     const rows = await walk({
-      origin: site.origin, pages, follow, storage: staff.storage,
+      origin: site.origin, pages, follow, storage: [staff.storage],
       ready: (name) => document.body.innerText.includes(name), // eslint-disable-line no-undef
       readyWith: staff.displayName,
       dead: (href) => !URL.canParse(href) || inside(href) && admin.patternOf(new URL(href).pathname) === "*",
@@ -147,10 +148,18 @@ async function sweepAdmin({shard = 1, shards = 1, only = null, workers = 3, shot
   }
 }
 
+/** The ids in Admin's page addresses that have no sample here, read from the area files without starting Admin. */
+function unsampled(areas = path.join(ADMIN, "src/app/areas")) {
+  const source = fs.readdirSync(areas).filter((name) => name.endsWith(".ts")).map((name) => fs.readFileSync(path.join(areas, name), "utf8")).join("\n");
+  const ids = [...source.matchAll(/["'`]\/[^"'`\s]*?:(\w+)/gu)].map(([, id]) => id);
+  // A marketing draft is made while the check runs.
+  return [...new Set(ids)].filter((id) => id !== "draftId" && !SAMPLE_IDS[id]).sort();
+}
+
 /** What is wrong and has not been judged right in reviewed.json, in plain words. */
-function verdict({rows, unopened}, reviewed) {
+function verdict({rows, unopened}, reviewed, samples = "SAMPLE_IDS (functions/test/screens/admin.cjs)") {
   const covers = (entry, {pattern}, {doing, what}) =>
-    pattern.startsWith(entry.page) && what.startsWith(entry.what) && (!entry.doing || doing === entry.doing);
+    !entry.unopened && pattern.startsWith(entry.page) && what.startsWith(entry.what) && (!entry.doing || doing === entry.doing);
   const news = new Set();
   for (const row of rows) {
     for (const problem of row.problems) {
@@ -158,7 +167,7 @@ function verdict({rows, unopened}, reviewed) {
       news.add(`${row.target}, ${problem.doing}: ${problem.what}${problem.sent ? `\n    sent ${problem.sent}` : ""}`);
     }
   }
-  for (const route of unopened) news.add(`${route} was never opened: give its id a sample in SAMPLE_IDS (functions/test/screens/admin.cjs)`);
+  for (const route of unopened.filter((page) => !reviewed.some((entry) => entry.unopened && entry.page === page))) news.add(`${route} was never opened: give its id a sample in ${samples}`);
   return [...news];
 }
 

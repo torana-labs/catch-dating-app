@@ -49,17 +49,6 @@ describe("CatchDeviceFrame", () => {
     const {container} = render(<CatchDeviceFrame kind="browser"><img alt="Desk" src="/d.png" /></CatchDeviceFrame>);
     expect(container.querySelector("[aria-hidden='true']")?.textContent).toBe("");
   });
-
-  it("reads the deprecated iphone and ipad kinds as phone and tablet", () => {
-    render(
-      <>
-        <CatchDeviceFrame kind="iphone"><img alt="Old phone" src="/p.png" /></CatchDeviceFrame>
-        <CatchDeviceFrame kind="ipad"><img alt="Old tablet" src="/t.png" /></CatchDeviceFrame>
-      </>,
-    );
-    expect(frameOf("Old phone").dataset.kind).toBe("phone");
-    expect(frameOf("Old tablet").dataset.kind).toBe("tablet");
-  });
 });
 
 // The frame is drawn from percentages, so a laid-out frame of width W resolves

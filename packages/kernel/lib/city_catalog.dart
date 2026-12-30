@@ -101,10 +101,6 @@ class CityOption implements Labelled {
 /// contracts/catalogs/markets.json into market_catalog.dart.
 const defaultCityOptions = generatedCityOptions;
 
-final defaultCityData = defaultCityOptions
-    .map((city) => city.toCityData())
-    .toList(growable: false);
-
 final launchedDefaultCityData = defaultCityOptions
     .where((city) => city.profileSelectable || city.exploreVisible)
     .map((city) => city.toCityData())
@@ -153,9 +149,6 @@ String countryIsoCodeForCityName(String? cityName) =>
 
 String currencyCodeForCityName(String? cityName) =>
     marketForCityName(cityName).currencyCode;
-
-String dialCodeForCityName(String? cityName) =>
-    marketForCityName(cityName).dialCode;
 
 /// The cities a `config/cities` document lists that a profile or Explore can
 /// show, or null when it lists none, so the caller falls back to the

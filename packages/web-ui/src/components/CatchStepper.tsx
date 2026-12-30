@@ -3,7 +3,8 @@
 import {useEffect, useRef, type PointerEvent} from "react";
 import styles from "./CatchStepper.module.css";
 
-interface CatchStepperBase {
+/** Flutter's `CatchStepper`: each step is clamped to `min` and `max`. */
+export interface CatchStepperProps {
   /** Accessible name of the minus control, such as "One fewer place". */
   decreaseSemanticLabel: string;
   enabled?: boolean;
@@ -11,38 +12,16 @@ interface CatchStepperBase {
   increaseSemanticLabel: string;
   /** Web only: the id of visible text that names the stepper as a group. */
   labelledBy?: string;
+  max?: number;
+  min?: number;
+  onChanged?: (value: number) => void;
+  step?: number;
   /** Shown after the number, such as "km". */
   unit?: string;
   value: number;
   /** Formats the value instead of the default number text. */
   valueLabelBuilder?: (value: number) => string;
 }
-
-/**
- * Flutter's `CatchStepper` clamps each step to `min` and `max`;
- * `CatchStepper.actions` (`recipe: "actions"`) hands each direction to the
- * caller, and a missing callback disables that direction.
- */
-export type CatchStepperProps = CatchStepperBase & (
-  | {
-    max?: number;
-    min?: number;
-    onChanged?: (value: number) => void;
-    onDecrease?: never;
-    onIncrease?: never;
-    recipe?: "bounded";
-    step?: number;
-  }
-  | {
-    max?: never;
-    min?: never;
-    onChanged?: never;
-    onDecrease?: () => void;
-    onIncrease?: () => void;
-    recipe: "actions";
-    step?: never;
-  }
-);
 
 // Flutter CatchFieldTokens: the first repeat waits 400ms, then steps every
 // 110ms, and every 55ms after ten repeats.
@@ -124,15 +103,22 @@ function RepeatButton({direction, label, onStep}: {direction: "decrease" | "incr
  * A number between minus and plus controls that repeat while held. Callers own
  * the copy, the limits and what a change means.
  */
-export function CatchStepper(props: CatchStepperProps) {
-  const {decreaseSemanticLabel, enabled = true, increaseSemanticLabel, labelledBy, unit, value, valueLabelBuilder} = props;
+export function CatchStepper({
+  decreaseSemanticLabel,
+  enabled = true,
+  increaseSemanticLabel,
+  labelledBy,
+  max,
+  min,
+  onChanged,
+  step = 1,
+  unit,
+  value,
+  valueLabelBuilder,
+}: CatchStepperProps) {
   let decrease: (() => void) | undefined;
   let increase: (() => void) | undefined;
-  if (enabled && props.recipe === "actions") {
-    decrease = props.onDecrease;
-    increase = props.onIncrease;
-  } else if (enabled && props.recipe !== "actions" && props.onChanged) {
-    const {max, min, onChanged, step = 1} = props;
+  if (enabled && onChanged) {
     if (min === undefined || value > min) decrease = () => onChanged(stepperNextValue(value, -step, min, max));
     if (max === undefined || value < max) increase = () => onChanged(stepperNextValue(value, step, min, max));
   }

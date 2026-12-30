@@ -94,9 +94,16 @@ export async function buildEventDiscoveryProjectionRepairPlan(
   );
   const repairs = [];
   const warnings = [];
+  let notPublished = 0;
 
   for (const eventDoc of eventsSnap.docs) {
     const event = eventDoc.data();
+    // Explore lists published events only, and a private one may have no
+    // place yet.
+    if (event.publicationState !== "published") {
+      notPublished += 1;
+      continue;
+    }
     const {
       organizerLocation,
       organizerLocationMarketId,
@@ -123,6 +130,7 @@ export async function buildEventDiscoveryProjectionRepairPlan(
     repairs,
     summary: {
       eventsScanned: eventsSnap.size,
+      notPublished,
       organizersScanned: organizersSnap.size,
       repairsNeeded: repairs.length,
       warnings,
@@ -194,11 +202,11 @@ function stringOrNull(value) {
 
 function loadEventDiscoveryProjection() {
   try {
-    return requireFromFunctions("./lib/events/eventDiscoveryProjection.js")
+    return requireFromFunctions("./lib/domain/events/eventDiscoveryProjection.js")
       .eventDiscoveryProjection;
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/events/eventDiscoveryProjection.js. " +
+      "Could not load functions/lib/domain/events/eventDiscoveryProjection.js. " +
       "Run `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );
@@ -230,6 +238,7 @@ function compactSummary(summary) {
   ).length;
   return {
     eventsScanned: summary.eventsScanned,
+    notPublished: summary.notPublished,
     organizersScanned: summary.organizersScanned,
     repairsNeeded: summary.repairsNeeded,
     marketlessRepairs,

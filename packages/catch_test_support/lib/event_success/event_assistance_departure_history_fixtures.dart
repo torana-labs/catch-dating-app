@@ -21,7 +21,7 @@ EventAssistanceDepartureHistoryQuery historyQuery({int? beforeRevision}) =>
 Map<String, Object?> historyResponse() =>
     (jsonDecode(
               repoFile(
-                'test/event_success/fixtures/departure_history.json',
+                'packages/catch_test_support/lib/event_success/fixtures/departure_history.json',
               ).readAsStringSync(),
             )
             as Map)

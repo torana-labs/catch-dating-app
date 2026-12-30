@@ -124,7 +124,6 @@ abstract class HostEventOfferWorkspaceState
       !hasUnresolvedCommand &&
       offerFlow.status != HostOfferFlowStatus.previewing &&
       offerFlow.status != HostOfferFlowStatus.committing;
-  bool get hasError => error != null;
   bool get personalMode =>
       configuration?.paymentTerms?['preferredCollection'] == 'personalRequest';
   String? get selectedResponseId =>

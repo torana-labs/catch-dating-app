@@ -16,6 +16,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -65,8 +66,10 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       eventId: eventId,
     );
     final state = ref.watch(hostEventWorkspaceControllerProvider(request));
-    final uid = ref.watch(uidProvider).value;
-    final organizer = ref.watch(watchOrganizerProvider(organizerId)).value;
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+    final organizer = catchAsyncStateFromAsyncValue(
+      ref.watch(watchOrganizerProvider(organizerId)),
+    ).value;
     final cancelling = ref
         .watch(HostEventBookingController.hostCancelEventMutation)
         .isPending;

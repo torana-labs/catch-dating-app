@@ -26,10 +26,8 @@ describe("firestore.rules", () => {
   describe("program operations", () => {
     const serverOnlyCollections = [
       "organizerPrograms",
-      "programFunctions",
       "programGuests",
       "programHouseholds",
-      "programStaffInvites",
       "programPickupPoints",
       "programHotels",
       "programAlerts",

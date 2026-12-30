@@ -12,8 +12,14 @@
     "offerId": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
+    "message": {
+      "description": "Only for a preview: the words the guest would get, as the email when that lane is on, else as the WhatsApp message. Null when no lane that is on can carry them.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 20000
+    },
     "lanes": {
-      "description": "What happened in each lane. queued: the request is on its way. alreadyRequested: this offer was already requested there, and nothing more is sent. unreachable: no address, or the guest opted out. notSupported: this way of paying cannot be sent there. off: the lane is not switched on.",
+      "description": "What happened in each lane. ready: a preview, and sending would reach the guest there. queued: the request is on its way. alreadyRequested: this offer was already requested there, and nothing more is sent. unreachable: no address, or the guest opted out. notSupported: this way of paying cannot be sent there. off: the lane is not switched on.",
       "type": "array",
       "minItems": 2,
       "maxItems": 2,
@@ -35,6 +41,7 @@
           "status": {
             "type": "string",
             "enum": [
+              "ready",
               "queued",
               "alreadyRequested",
               "unreachable",

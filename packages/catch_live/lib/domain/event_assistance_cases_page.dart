@@ -90,13 +90,4 @@ final class EventAssistanceCasesPage {
       managerOptions: managerOptions,
     );
   }
-
-  EventAssistanceCaseQuery? get nextQuery => nextCursor == null
-      ? null
-      : EventAssistanceCaseQuery(
-          organizerId: query.organizerId,
-          eventId: query.eventId,
-          status: query.status,
-          cursor: nextCursor,
-        );
 }

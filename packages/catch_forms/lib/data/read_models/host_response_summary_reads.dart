@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/form_operation_fields.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 
 // firestore-index: hostResponseSummaries (organizerId:ASCENDING, formId:ASCENDING, offer.status:ASCENDING, submittedAtMillis:DESCENDING, __name__:DESCENDING)
@@ -84,6 +85,7 @@ class HostResponseSummaryReads {
       lowerInclusive: spec.lowerInclusive,
       upperExclusive: spec.upperExclusive,
       cursor: request.cursor,
+      copies: const [ReducedLevel.namesOnly],
     );
     return _page(request, page.documents, page.nextCursor, scope);
   }
@@ -105,6 +107,7 @@ class HostResponseSummaryReads {
           descending: !request.oldestFirst,
           pageSize: pageSize,
           marker: marker,
+          copies: const [ReducedLevel.namesOnly],
           equalities: spec.equalities,
           lowerInclusive: spec.lowerInclusive,
           upperExclusive: spec.upperExclusive,

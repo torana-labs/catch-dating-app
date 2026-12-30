@@ -7,7 +7,7 @@ import {brand} from "./brand.ts";
 // here. Timelines marked [counsel] in the policy drafts are proposals.
 
 export const listingRequestCopy = {
-  /** The link on organiser and event pages, and in help. */
+  /** The link on organizer and event pages, and in help. */
   reportLink: "Report or remove this listing",
   kicker: "Listing requests",
   title: "Claim, correct or remove a listing",
@@ -17,7 +17,6 @@ export const listingRequestCopy = {
   stepStatus: {complete: "done", needsInformation: "to do", optional: "optional"},
   typeStep: {
     title: "What do you need?",
-    choose: "Choose one",
     continue: "Continue",
   },
   types: {
@@ -53,16 +52,16 @@ export const listingRequestCopy = {
       hint: `${brand.web.origin}/organizers/…`,
       help: `Paste the link to the page on ${brand.name} this is about.`,
       prefilled: "About this page",
-      organizer: "Organiser page",
+      organizer: "Organizer page",
       event: "Event page",
       change: "Change",
     },
     you: "About you",
     name: {label: "Your full name"},
     role: {label: "Who are you?"},
-    email: {label: "Email", hint: "you@yourorganisation.example", help: "We reply here."},
+    email: {label: "Email", hint: "you@yourorganization.example", help: "We reply here."},
     phone: {label: "Phone (optional)", hint: "98765 43210"},
-    organisation: {label: "Organisation (optional)"},
+    organisation: {label: "Organization (optional)"},
     proofTitle: "How you'll show it's you",
     context: {label: "Anything we should know? (optional)", help: "One or two lines, up to {max} characters."},
     back: "Back",
@@ -83,8 +82,8 @@ export const listingRequestCopy = {
     instagramCode: "A code we send to your official Instagram",
     domainEmail: "An email from your official website's domain",
     letterhead: "A signed letter on your letterhead",
-    handle: {label: "Official Instagram handle", hint: "@yourorganisation"},
-    domain: {label: "Official website domain", hint: "yourorganisation.example"},
+    handle: {label: "Official Instagram handle", hint: "@yourorganization"},
+    domain: {label: "Official website domain", hint: "yourorganization.example"},
   },
   fields: {
     fact: {label: "Which fact?", options: {name: "Name", city: "City", activity: "What they run", schedule: "Dates and times",
@@ -99,8 +98,8 @@ export const listingRequestCopy = {
     trademarkRemedy: {label: "What should we do?", options: {removeMark: "Remove the name or mark", relabel: "Relabel it as not affiliated", unpublish: "Take the page down"}},
     workKind: {label: "What was used?", options: {photo: "A photo", text: "Writing", artwork: "A logo or artwork", other: "Something else"}},
     originalWorkUrl: {label: "Link to the original"},
-    ownershipBasis: {label: "Why you own it", options: {creator: "I made it", employer: "My organisation made it",
-      exclusiveLicensee: "I hold the exclusive licence", agent: "I act for the owner"}},
+    ownershipBasis: {label: "Why you own it", options: {creator: "I made it", employer: "My organization made it",
+      exclusiveLicensee: "I hold the exclusive license", agent: "I act for the owner"}},
     relationship: {label: "Whose details?", options: {self: "Mine", nominee: "Someone I act for"}},
     dataKinds: {label: "Which details?", options: {name: "Name", photo: "Photo", handle: "Social handle", phone: "Phone", email: "Email", other: "Something else"}},
     identityMatch: {label: "How we can check it's you", options: {emailOnListing: "My email is on the page", handleOnListing: "My handle is on the page",

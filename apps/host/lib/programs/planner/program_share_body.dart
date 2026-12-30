@@ -3,12 +3,14 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The counts-only view for the family in board order: View only, the
 /// spotlight with when it was counted, guests and households, who is
-/// coming to each function, heads for the caterer, the replies still to
+/// coming to each function, heads and food needs for the caterer, the replies still to
 /// come, and the hotels. No names.
 class HostProgramShareBody extends StatelessWidget {
   const HostProgramShareBody({
@@ -34,22 +36,24 @@ class HostProgramShareBody extends StatelessWidget {
     final waiting = functions.where((f) => f.rsvpPending > 0).toList();
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          justify: CatchStackJustify.between,
-          align: CatchStackAlign.center,
-          children: [
-            CatchText(
-              l10n.hostProgramShareKicker,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchBadge(label: l10n.hostProgramShareViewOnly),
-          ],
-        ),
+        // A manager opens their own program, so nobody shared it with them.
+        if (!access.isManager)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            justify: CatchStackJustify.between,
+            align: CatchStackAlign.center,
+            children: [
+              CatchText(
+                l10n.hostProgramShareKicker,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchBadge(label: l10n.hostProgramShareViewOnly),
+            ],
+          ),
         CatchSurface(
           block: CatchSurfaceBlock.spotlight,
-          color: CatchSurfaceColor.nightsOut,
+          color: programFormatSurface(CatchRootScope.maybeOf(context)?.format),
           child: CatchStack(
             children: [
               CatchText(access.title, variant: CatchTextVariant.displayLg),
@@ -125,6 +129,31 @@ class HostProgramShareBody extends StatelessWidget {
                     ),
                 ],
               ),
+              if (counts.foodNeeds.isNotEmpty) ...[
+                CatchText(
+                  l10n.hostProgramShareFoodNeeds,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g6,
+                  wrap: true,
+                  children: [
+                    for (final row in counts.foodNeeds)
+                      CatchChip.tag(
+                        key: ValueKey<String>(
+                          'host-programme-share-food-${row.need.name}',
+                        ),
+                        label: l10n.hostProgramShareFoodCount(
+                          need: _foodNeedLabel(l10n, row.need),
+                          count: row.guests,
+                        ),
+                        size: CatchChipSize.sm,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -170,3 +199,13 @@ class HostProgramShareBody extends StatelessWidget {
     );
   }
 }
+
+String _foodNeedLabel(AppLocalizations l10n, ProgramFoodNeed need) =>
+    switch (need) {
+      ProgramFoodNeed.vegetarian => l10n.hostProgramFoodVegetarian,
+      ProgramFoodNeed.jain => l10n.hostProgramFoodJain,
+      ProgramFoodNeed.vegan => l10n.hostProgramFoodVegan,
+      ProgramFoodNeed.halal => l10n.hostProgramFoodHalal,
+      ProgramFoodNeed.glutenFree => l10n.hostProgramFoodGlutenFree,
+      ProgramFoodNeed.nutAllergy => l10n.hostProgramFoodNutAllergy,
+    };

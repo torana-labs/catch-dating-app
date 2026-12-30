@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState, type ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchChoiceTile} from "./CatchChoiceTile";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchMarker} from "./CatchMarker";
 import {CatchText} from "./CatchText";
 const noop = () => {};
@@ -12,14 +12,14 @@ const meta = {title: "Web UI/CatchChoiceTile", component: CatchChoiceTile,
 export default meta;
 type Story = StoryObj<typeof CatchChoiceTile>;
 function State({label, children}: {label: string; children: ReactNode}) {
-  return <CatchGap size="inline">
+  return <CatchStack gap={8}>
     <CatchText tone="secondary" variant="label-kicker">{label}</CatchText>
     {children}
-  </CatchGap>;
+  </CatchStack>;
 }
 function States() {
-  return <CatchGap size="inline"><div role="radiogroup" aria-label="Activity visibility">
-    <CatchGap size="inline">
+  return <CatchStack gap={8}><div role="radiogroup" aria-label="Activity visibility">
+    <CatchStack gap={8}>
       <State label="default">
         <CatchChoiceTile title="Public activity" subtitle="Anyone can request a place" onTap={noop} />
         <CatchChoiceTile title="A complete activity name that wraps at smaller viewports and larger text scales"
@@ -33,14 +33,14 @@ function States() {
         <CatchChoiceTile title="Disabled public" />
         <CatchChoiceTile title="Disabled selected" selected />
       </State>
-    </CatchGap>
-  </div></CatchGap>;
+    </CatchStack>
+  </div></CatchStack>;
 }
 const days = [["Mon", "26"], ["Tue", "27"], ["Wed", "28"], ["Thu", "29"]] as const;
 const marks = [["Mon", "26", true], ["Tue", "27", true], ["Wed", "28", false]] as const;
 /** Flutter's board states (row, tile, day, trailing, add, format) and wave 3 emphases (attention, vacant), in fictional copy. */
 function SystemStates() {
-  return <CatchGap size="inline">
+  return <CatchStack gap={8}>
     <State label="row"><div role="radiogroup" aria-label="Who can come">
       <CatchChoiceTile variant="row" title="Anyone can book" subtitle="Paid places are confirmed straight away" selected onTap={noop} />
     </div></State>
@@ -52,7 +52,7 @@ function SystemStates() {
         <CatchChoiceTile variant="day" title={day} subtitle={date} selected={date === "27"} onTap={noop} />
       </div>)}
     </div></State>
-    <State label="trailing"><CatchGap size="inline">
+    <State label="trailing"><CatchStack gap={8}>
       <div role="radiogroup" aria-label="Plans" style={{display: "flex", gap: "var(--catch-space-s2)"}}>
         {marks.map(([day, date, booked]) => <div key={date} style={{width: "var(--catch-space-s12)"}}>
           <CatchChoiceTile variant="day" title={day} subtitle={date} selected={date === "27"} onTap={noop}
@@ -67,7 +67,7 @@ function SystemStates() {
         <CatchChoiceTile variant="tile" title="Table 2" subtitle="Regulars" meta="3 of 4" onTap={noop}
           trailing={<CatchMarker size={8} />} />
       </div>
-    </CatchGap></State>
+    </CatchStack></State>
     <State label="add"><CatchChoiceTile variant="add" title="Add a step" onTap={noop} /></State>
     <State label="format"><div role="radiogroup" aria-label="Formats" style={{width: "var(--catch-space-s28)"}}>
       <CatchChoiceTile variant="tile" title="Supper" format="dinner" selected onTap={noop} />
@@ -78,10 +78,10 @@ function SystemStates() {
     <State label="vacant"><div role="radiogroup" aria-label="Free rooms" style={{width: "50%"}}>
       <CatchChoiceTile variant="tile" title="222" subtitle="Free" meta="King" emphasis="vacant" onTap={noop} />
     </div></State>
-  </CatchGap>;
+  </CatchStack>;
 }
 function ThemeStates() {
-  return <CatchGap size="inline"><States /><SystemStates /></CatchGap>;
+  return <CatchStack gap={8}><States /><SystemStates /></CatchStack>;
 }
 // Contract states, each labelled, in each theme: default, selected, focused (the play moves
 // keyboard focus onto the first tile) and disabled-by-null-action for the leading-radio tile,

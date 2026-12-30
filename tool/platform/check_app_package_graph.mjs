@@ -139,7 +139,7 @@ export const packageGraphPolicy = Object.freeze({
     context: "programmes",
     projectRoot: "packages/catch_programmes",
     requiredPackages: ["catch_account", "catch_live", "catch_platform", "flutter"],
-    allowedPackages: ["catch_account", "catch_l10n", "catch_live", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "crypto", "flutter", "http", "image_picker", "intl", "meta", "riverpod_annotation", "shared_preferences"],
+    allowedPackages: ["catch_account", "catch_l10n", "catch_live", "catch_platform", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "crypto", "flutter", "http", "image_picker", "intl", "meta", "riverpod_annotation", "shared_preferences"],
     forbiddenPackages: ["health", "razorpay_flutter"],
     requiredPlugins: [],
     forbiddenPlugins: ["health", "razorpay_flutter"],

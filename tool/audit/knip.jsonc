@@ -1,19 +1,25 @@
 // Knip finds unused files, exports, types and dependencies, and imports of
 // packages a workspace does not declare. tool/audit/check_unused_code.mjs runs
-// it as a shrink-only ratchet against tool/audit/unused_code_baseline.json.
-// Ignore only what Knip cannot see; real findings belong in the baseline.
+// it, and any finding fails. Ignore only what Knip cannot see.
+//
+// It runs twice. The second run (--production) reads only the patterns ending
+// in "!": what ships. Tests, stories and fixtures are left out, so code that
+// only they use is unused. Say why one is kept, in its comment:
+//   @internal <why>   a door its own tests need
+//   @public <who>     a tool or another repository surface loads it
+//   @feature <id>     built and not on yet; <id> is in tool/firebase/feature_states.json
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   "workspaces": {
     ".": {
       "entry": [
         "tool/**/*.{mjs,cjs,js}",
-        "operations/**/*.{mjs,cjs,js}",
+        "operations/**/*.{mjs,cjs,js}!",
         "integration_test/**/*.mjs"
       ],
       "project": [
         "tool/**/*.{mjs,cjs,js}",
-        "operations/**/*.{mjs,cjs,js}"
+        "operations/**/*.{mjs,cjs,js}!"
       ],
       // The workspaces' Vitest coverage (provider "v8") loads it from the root
       // install; only a whole-repository run can see those workspace configs.
@@ -22,39 +28,58 @@
     "admin": {
       // ESLint loads its app config implicitly from the CLI's working directory.
       // The Admin areas are found with import.meta.glob.
-      "entry": ["eslint.config.mjs", "src/app/areas/*.{ts,tsx}"]
+      "entry": ["eslint.config.mjs", "src/main.tsx!", "src/app/areas/*.{ts,tsx}!", "!src/**/*.test.*!"],
+      "project": ["src/**/*.{ts,tsx,js,jsx}!", "*.{ts,mjs,js}", "scripts/**/*.mjs", ".storybook/**/*.{ts,tsx}",
+        "!src/**/*.{test,stories}.*!", "!src/stories/**!", "!src/**/test/**!"]
     },
     "website": {
       "entry": [
         "eslint.config.mjs",
+        // What ships: the Next app and its server. Vite serves Storybook and the unit tests.
+        "app/**/*.{ts,tsx}!", "next.config.mjs!", "vite.config.ts", "instrumentation.ts!", "proxy.ts!",
         // Loaded by their HTML document or an embed script tag, not an ESM import.
-        "measurement-runtime/catch-acquisition-runtime.js",
-        "public/form-embed-resize.js",
-        "public/organizer-tracking-runtime.js",
-        // Invoked by the Hosting workflow and registered tooling command.
-        "scripts/verifyHosting404.mjs",
+        "public/form-embed-resize.js!",
+        "public/organizer-tracking-runtime.js!",
         // Run by the preview workflow from the release source's own checkout.
         "scripts/next/containerSmoke.mjs",
-        // Webpack/Vite replacement modules in next.config.mjs/buildPrivateShell.mjs.
-        "scripts/next/publicValidators.mjs",
-        "src/features/organizers/emptyData.ts",
+        // Webpack replacement modules in next.config.mjs.
+        "scripts/next/publicValidators.mjs!",
+        "src/features/organizers/model/emptyData.ts!",
         // Included by tsconfig.json to exercise negative compile-time contracts.
         "src/content/interpolate.typecheck.ts"
-      ]
+      ],
+      "project": ["{app,src,public}/**/*.{ts,tsx,js,jsx,mjs}!", "*.{ts,mjs,js}!",
+        "{scripts,.storybook}/**/*.{ts,tsx,js,jsx,mjs}",
+        "!src/**/*.{test,stories,typecheck}.*!", "!src/stories/**!", "!src/**/test/**!"]
     },
-    "packages/web-ui": {"entry": ["eslint.config.mjs"]},
-    "packages/web-config": {},
+    "packages/web-ui": {
+      "entry": ["eslint.config.mjs", "src/index.ts!", "src/artwork.ts!", "src/phone/index.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "*.{ts,mjs,js}", ".storybook/**/*.{ts,tsx}", "scripts/**/*.mjs",
+        "!src/**/*.{test,stories}.*!", "!src/stories/**!", "!src/testing/**!"]
+    },
+    "packages/web-config": {"entry": ["*.{ts,js,mjs}!", "lint/*.{ts,js,mjs,cjs}!"]},
+    // Its generator and literal check run as commands (package.json, meta:brand-literals).
+    "packages/brand": {"entry": ["{generate,check_brand_literals}.mjs!"]},
+    // web-ui's React 18 tests load the hooks by path, with node --import.
+    "packages/web-ui-react18": {"entry": ["hooks.mjs!"]},
     "functions": {
       "entry": [
-        "src/index.ts",
+        "src/index.ts!",
         "src/**/*.test.ts",
         "test/**/*.cjs",
-        "scripts/**/*.{cjs,mjs}"
+        "scripts/**/*.{cjs,mjs}!",
+        // Compiled to exercise negative compile-time contracts.
+        "src/domain/live/eventSuccess/operations/contracts.typecheck.ts"
       ],
       "project": [
-        "src/**/*.ts",
+        "src/**/*.ts!",
         "test/**/*.cjs",
-        "scripts/**/*.{cjs,mjs}"
+        "scripts/**/*.{cjs,mjs}!",
+        // Tests, and the fakes and fixtures only tests import.
+        "!src/**/*.{test,typecheck}.ts!",
+        "!src/**/testing/**!",
+        "!src/**/{test[A-Z]*,contractFixtures}.ts!",
+        "!src/**/*{Fixture,Fixtures,TestStore,TestHarness,TestSupport,TestDb,TestValidators}.ts!"
       ],
       "ignoreDependencies": [
         // eslint.config.cjs loads these through FlatCompat's string extends
@@ -72,13 +97,18 @@
   "ignore": [
     "**/generated/**",
     "design/**",
-    "tool/contracts/generated/**"
+    "tool/contracts/generated/**",
+    // Generated from tool/contracts/business_rules.json, with the app's copy.
+    "functions/src/platform/businessRules.ts"
   ],
   "ignoreIssues": {
     // Loads firebase-admin, google-auth-library and compiled functions/lib
     // modules through createFunctionsRequire(), rooted at functions/.
     "tool/firebase/form_domain_operator.mjs": ["unlisted", "unresolved"],
-    "tool/data/migrate_form_domains_to_custom_domains.mjs": ["unlisted", "unresolved"],
+    // Waits for the last callable policies (issue #2532): assertSuvbotWrite has no caller.
+    "functions/src/surfaces/ops/demoOps/suvbot.ts": ["exports"],
+    // The screen walk drives Admin's own Vite and the root Playwright install.
+    "functions/test/screens/*.cjs": ["unlisted"],
     // The Tools lane installs Playwright through its "playwright" setup step.
     "tool/web/check_storybook_visuals.mjs": ["unlisted"],
     // marketing-captures.yml installs the lockfile-pinned Playwright package
@@ -89,6 +119,8 @@
     "tool/marketing/audit_website_imagery.mjs": ["unlisted"]
   },
   "ignoreExportsUsedInFile": true,
+  // tool/firebase/feature_states.mjs checks each against the on/off list.
+  "tags": ["-feature"],
   "ignoreBinaries": [
     "bq",
     "dart",

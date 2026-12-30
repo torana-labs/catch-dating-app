@@ -14,11 +14,11 @@
 import type {
   AccessGrantDocument,
   EventStaffGrantDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   eventOperatorExpiryMillis,
   staffTimestampMillis,
-} from "../../shared/eventOperatorAuthority";
+} from "../../platform/access/eventOperatorAuthority";
 import {
   accessGrantId,
   accessGrantsCollection,

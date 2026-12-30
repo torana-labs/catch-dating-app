@@ -13,6 +13,7 @@ import 'package:catch_consumer_app/companion/event_success_live_effects_controll
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
 import 'package:catch_consumer_app/companion/event_success_motion_contract.dart';
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
+import 'package:catch_consumer_app/companion/matches/companion_matches_live_section.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_attendee_reveal_surface.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -37,7 +38,8 @@ import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
-import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
+import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -54,6 +56,7 @@ import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -227,30 +230,13 @@ class CompanionEmptyState extends StatelessWidget {
   }
 }
 
-Future<void> _noopFuture() async {}
-Future<void> _noopVenueCheckIn(String _) async {}
-Future<void> _noopSaveCompatibilityAnswers(List<String> answerIds) async {}
-void _noopIncludeChange(bool include) {}
-Future<void> _noopSaveWingmanRequest(PublicProfile target, String note) async {}
-Future<void> _noopSubmitFeedback(EventSuccessFeedback feedback) async {}
-
-Future<String?> showEventVenueSessionScanner({
-  required BuildContext context,
-  required String eventId,
-}) => showCatchBottomSheet<String>(
-  context: context,
-  builder: (context) => EventCheckInQrScannerSheet(eventId: eventId),
-);
-
 class EventSuccessCompanionRouteScreen extends ConsumerWidget {
   const EventSuccessCompanionRouteScreen({
     super.key,
-    required this.organizerId,
     required this.eventId,
     this.initialEvent,
   });
 
-  final String organizerId;
   final String eventId;
   final Event? initialEvent;
 
@@ -667,6 +653,18 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       feedbackActionState: EventSuccessFeedbackActionState(
         isSaving: feedbackMutation.isPending,
       ),
+      onSaveCompatibilityAnswers: (answerIds) async {
+        await EventSuccessController.compatibilityResponseMutation.run(
+          ref,
+          (tx) => tx
+              .get(eventSuccessControllerProvider.notifier)
+              .saveCompatibilityResponse(
+                event: event,
+                answerIds: answerIds,
+                questionnaireConfig: plan.questionnaireConfig,
+              ),
+        );
+      },
       onStartArrivalMission: () async {
         final venueSessionToken = await showCatchBottomSheet<String>(
           context: context,

@@ -47,7 +47,6 @@ Widget catchFieldContractStates(BuildContext context) {
       'row-value',
       'row-title',
       'custom-leading',
-      'sortable-inline-metadata',
       'content-row-2-3-clamp',
       'value-line',
       'chevron',
@@ -139,21 +138,6 @@ Widget catchFieldContractStates(BuildContext context) {
           body: 'Private to attendees',
           icon: CatchIcons.locked,
           emphasis: CatchFieldEmphasis.title,
-        ),
-      ),
-      fieldState(
-        label: 'sortable-inline-metadata',
-        description:
-            'A drag target sits beside a wrapping title with metadata on its own line.',
-        child: CatchField.sortable(
-          copy: copy,
-          title: 'Why do you want to join?',
-          metadata: 'Long text · Required',
-          leading: SizedBox.square(
-            dimension: CatchSpacing.s11,
-            child: Icon(CatchIcons.dragHandle),
-          ),
-          onTap: widgetbookNoop,
         ),
       ),
       fieldState(

@@ -125,8 +125,7 @@ class _EventMessagePreferencesSheetState
                   tone: CatchTextTone.secondary,
                 ),
                 gapH16,
-                CatchSection.fieldRows(
-                  first: true,
+                CatchSection(
                   children: [
                     for (final channel in EventSenderChannel.values)
                       EventMessageSenderSection(

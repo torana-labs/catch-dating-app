@@ -1,7 +1,6 @@
 // Riverpod reports the shared test-root ProviderScope overrides from the
 // library entrypoint against this part file, so the adjacent entrypoint ignores
 // cannot attach to the remapped diagnostics.
-// ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
 part of 'profile_widgets_test.dart';
 
@@ -416,38 +415,6 @@ void _registerProfileChoiceEditorsTests() {
     );
     expect(find.text('Education'), findsOneWidget);
     expect(find.text(EducationLevel.masters.label), findsOneWidget);
-  });
-
-  testWidgets('ProfileMultiEnumRow renders through the inline editor', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        ProfileMultiEnumRow<Language>(
-          saver: _unusedProfileSaver,
-          icon: CatchIcons.web,
-          label: 'Languages',
-          contract: CatchContractConstraints.updateUserProfilePatchLanguages,
-          contractValue: (value) => value.name,
-          values: Language.values,
-          selected: const [Language.english, Language.hindi],
-          fieldName: 'languages',
-          patchForValues: (values) => UpdateUserProfilePatch(languages: values),
-          isExpanded: false,
-          onTap: () {},
-          onSaved: () {},
-          onCancel: () {},
-        ),
-      ),
-    );
-
-    expect(find.byType(ProfileMultiEnumRow<Language>), findsOneWidget);
-    expect(
-      find.byType(ProfileInlineMultiChoiceEntryEditor<Language>),
-      findsOneWidget,
-    );
-    expect(find.text('Languages'), findsOneWidget);
-    expect(find.text('English · Hindi'), findsOneWidget);
   });
 
   testWidgets('single-choice chip saves only after Done', (tester) async {

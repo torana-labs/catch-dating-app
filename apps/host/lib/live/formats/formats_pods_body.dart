@@ -67,21 +67,19 @@ class HostFormatsPodsBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatRunners,
               value: '${state.runners}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatPods,
               value: '${state.pods.length}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatNoPod,
               value: '${state.unplaced.length}',
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),
@@ -151,9 +149,9 @@ class HostFormatsPodsBody extends StatelessWidget {
                     ? l10n.hostFormatsCannotMove
                     : l10n.hostFormatsNoPaceYet,
                 density: CatchIndexRowSize.roomy,
-                action: target == null || !runner.movable
-                    ? null
-                    : CatchIndexRowAction(
+                end: target == null || !runner.movable
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.action(
                         label: target.label,
                         onPressed: placing.contains(runner.attendeeId)
                             ? null
@@ -164,7 +162,7 @@ class HostFormatsPodsBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostFormatsRules,
-          action: CatchSectionAction(
+          action: CatchSectionAction.opens(
             label: l10n.hostFormatsAllRules,
             onPressed: onRules,
           ),

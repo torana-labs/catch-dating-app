@@ -53,7 +53,7 @@ export interface CatchFeatureTileProps extends Omit<HTMLAttributes<HTMLElement>,
  * press across its whole face rather than a small button repeating its title.
  * The foot sits at the bottom, so tiles that a row stretches to one height
  * line up their feet. Lay tiles out with CatchStack (a row with equal set and
- * collapseBelow) or CatchGrid.
+ * collapseBelow, or columns).
  */
 export function CatchFeatureTile({title, level = 3, body, figure, figureNote, list, fix, then, link, ground, ...rest}: CatchFeatureTileProps) {
   const context = useCatch();

@@ -1,63 +1,26 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum CatchDividerVariant { section, fieldSection, fieldRow }
+enum CatchDividerVariant { section, fieldRow }
 
-/// One token-backed separator for sections, field rows and metric columns.
+/// One token-backed separator for sections and field rows.
 ///
-/// The vertical recipe shares the section ink and hairline, with a bounded
-/// extent; horizontal field rows retain their quieter ink and text-lane inset.
+/// Field rows keep a quieter ink and the text-lane inset.
 class CatchDivider extends StatelessWidget {
-  const CatchDivider({
-    super.key,
-    this.variant = CatchDividerVariant.fieldRow,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.color,
-  }) : axis = Axis.horizontal,
-       extent = null;
-
   const CatchDivider.section({
     super.key,
     this.indent = 0,
     this.endIndent = 0,
     this.color,
-  }) : variant = CatchDividerVariant.section,
-       axis = Axis.horizontal,
-       extent = null;
+  }) : variant = CatchDividerVariant.section;
 
   const CatchDivider.fieldRow({
     super.key,
     this.indent = CatchLayout.fieldRowTextLaneInset,
     this.endIndent = 0,
     this.color,
-  }) : variant = CatchDividerVariant.fieldRow,
-       axis = Axis.horizontal,
-       extent = null;
+  }) : variant = CatchDividerVariant.fieldRow;
 
-  const CatchDivider.fieldSection({
-    super.key,
-    this.indent = CatchLayout.fieldRowTextLaneInset,
-    this.endIndent = 0,
-    this.color,
-  }) : variant = CatchDividerVariant.fieldSection,
-       axis = Axis.horizontal,
-       extent = null;
-
-  /// Vertical separator between metric columns. Callers may select a bounded
-  /// extent while retaining the same separator ink and stroke.
-  const CatchDivider.vertical({
-    super.key,
-    double this.extent = CatchSpacing.s9,
-    this.color,
-  }) : assert(extent >= 0),
-       variant = CatchDividerVariant.section,
-       axis = Axis.vertical,
-       indent = 0,
-       endIndent = 0;
-
-  final Axis axis;
-  final double? extent;
   final CatchDividerVariant variant;
   final double indent;
   final double endIndent;
@@ -66,7 +29,6 @@ class CatchDivider extends StatelessWidget {
   static Color colorFor(CatchTokens tokens, CatchDividerVariant variant) {
     return switch (variant) {
       CatchDividerVariant.section => tokens.line,
-      CatchDividerVariant.fieldSection => tokens.line,
       CatchDividerVariant.fieldRow => tokens.line.withValues(
         // `line` already carries the theme-specific alpha (8% in light,
         // 13% in dark). Replacing it with 38% made every row rule much darker
@@ -80,13 +42,6 @@ class CatchDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = CatchTokens.of(context);
-    if (axis == Axis.vertical) {
-      return SizedBox(
-        width: CatchStroke.hairline,
-        height: extent,
-        child: ColoredBox(color: color ?? colorFor(tokens, variant)),
-      );
-    }
     return SizedBox(
       width: double.infinity,
       child: Padding(

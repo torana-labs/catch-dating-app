@@ -15,6 +15,8 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_city_picker.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_discovery/data/city_repository.dart';
+import 'package:catch_discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_kernel/city_data.dart';
@@ -23,6 +25,8 @@ import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -31,6 +35,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -59,6 +64,19 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _guestJoinedFilterResetQueued = false;
   final Set<String> _loggedCrossPathsImpressions = <String>{};
+  late final AppLifecycleListener _appReturn;
+
+  @override
+  void initState() {
+    super.initState();
+    _appReturn = AppLifecycleListener(onResume: _refreshIfStale);
+  }
+
+  @override
+  void dispose() {
+    _appReturn.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +240,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ],
             ),
             body: body,
+            onRefresh: _pullToRefresh,
             floatingAction: expanded || !canOpenMap
                 ? null
                 : CatchFloatingAction(
@@ -233,6 +252,59 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           );
         },
       ),
+    );
+  }
+
+  /// The lists are read once, not listened to. Coming back to the tab checks
+  /// their age through the reads' own policy; coming back to the app with
+  /// Explore on screen checks it here.
+  void _refreshIfStale() {
+    final readAt = ref.read(exploreDiscoveryReferenceNowProvider);
+    final now = ref.read(appClockProvider).now();
+    if (CachePolicies.discovery.isStale(readAt, now)) _refreshReads();
+  }
+
+  void _refreshReads() {
+    final feed = exploreFeedViewModelProvider;
+    final shown = ref.read(feed).value?.windowRequest;
+    ref.invalidate(exploreDiscoveryReferenceNowProvider);
+    ref.invalidate(exploreServerSearchProvider);
+    ref.invalidate(exploreRecommendedEventsProvider);
+    // Once the time moves the list on, the feed reads a new one by itself and
+    // the old one need not be read again.
+    if (shown == null || ref.read(feed).value?.windowRequest == shown) {
+      ref.invalidate(exploreDiscoveryWindowProvider);
+    }
+  }
+
+  /// The events on screen stay while the lists are read again; the pull ends
+  /// when they are in, or at the refresh deadline.
+  Future<void> _pullToRefresh() async {
+    _refreshReads();
+    final deadline = CachePolicies.discovery.refresh;
+    await untilSettled(
+      ref,
+      exploreFeedViewModelProvider,
+      isSettled: (feed) => !catchAsyncStateFromAsyncValue(feed).isLoading,
+      deadline: deadline,
+    );
+    if (!mounted) return;
+    final request = ref.read(exploreFeedViewModelProvider).value?.windowRequest;
+    if (request == null) return;
+    final window = exploreDiscoveryWindowProvider(request);
+    await untilSettled(
+      ref,
+      window,
+      isSettled: (value) => !value.isLoading,
+      deadline: deadline,
+    );
+    if (!mounted) return;
+    final refreshed = catchAsyncStateFromAsyncValue(ref.read(window));
+    if (!refreshed.hasStaleError) return;
+    showCatchNoticeError(
+      context,
+      refreshed.error!,
+      errorContext: AppErrorContext.explore,
     );
   }
 

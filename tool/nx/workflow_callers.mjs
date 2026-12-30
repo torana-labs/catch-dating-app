@@ -73,9 +73,9 @@ export const notCalledByCi = {
   ".github/workflows/functions-drift.yml": "maintenance: weekly schedule and dispatch, report-only, read-only on dev",
   ".github/workflows/app-check-watch.yml": "maintenance: daily schedule and dispatch, report-only, read-only on prod",
   ".github/workflows/booking-check.yml": "maintenance: daily schedule and dispatch, report-only, read-only on prod",
-  ".github/workflows/city-interest-backfill.yml": "operations: dispatch only",
+  ".github/workflows/feature-states.yml": "maintenance: daily schedule and dispatch, read-only on prod; keeps one issue when the on/off list and production disagree",
+  ".github/workflows/planted-faults.yml": "maintenance: weekly schedule and dispatch, report-only; keeps one issue of backend mistakes no test notices",
   ".github/workflows/data-validation.yml": "operations: schedule and dispatch",
-  ".github/workflows/deck-era-purge.yml": "operations: dispatch only",
   ".github/workflows/demo-ops-ci.yml": "its own pull_request and push triggers validate it",
   ".github/workflows/dependabot-auto-merge.yml": "its own pull_request trigger, Dependabot PRs only",
   ".github/workflows/host-website.yml": "deploy: push to main and dispatch",
@@ -86,7 +86,7 @@ export const notCalledByCi = {
   ".github/workflows/main-red-alert.yml": "runs after main CI (workflow_run)",
   ".github/workflows/organizer-takedown.yml": "operations: dispatch only",
   ".github/workflows/marketing-captures-drift.yml": "maintenance: weekly schedule and dispatch, compare-only",
-  ".github/workflows/marketing-website.yml": "deploy: push to main and dispatch",
+  ".github/workflows/marketing-website.yml": "maintenance: dispatch only",
   ".github/workflows/mobile-beta.yml": "release: schedule and dispatch",
   ".github/workflows/mobile-production.yml": "release: dispatch only",
   ".github/workflows/nx-shadow.yml": "its own pull_request, merge_group and main push triggers run it",
@@ -454,7 +454,7 @@ export const isClassified = (file, graph) => isSelector(file, graph) || graph.la
  * The lanes a tools manifest edit selects: Tools and policy, which run
  * the changed checks and validate the manifest, plus every lane whose jobs run
  * a changed or removed entry by name, or run any entry. A change the diff does
- * not recognise, or a missing diff (history unreadable), selects every lane.
+ * not recognize, or a missing diff (history unreadable), selects every lane.
  */
 export function manifestLanes(change, {graph, allLanes}) {
   if (!change || change.all) return new Set(allLanes);

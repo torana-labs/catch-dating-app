@@ -29,8 +29,8 @@ import {playbookCopy} from "@content/playbook/playbookCopy";
 import {livePlaybookPage, validatedPlaybookPage, type PlaybookPageDocument} from "@content/playbook/playbookContract";
 import {hostFeeCalculatorCopy} from "@content/pricing";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {hostStoryCards} from "../features/marketing/hostStoryCards";
-import {PlaybookPage} from "../features/playbook/PlaybookPage";
+import {hostStoryCards} from "../features/marketing/model/hostStoryCards";
+import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {PageShell} from "../shared/site";
 import {fixtureHostStories, fixtureHostStoryPage} from "./fixtures/hostStories";
 
@@ -115,7 +115,7 @@ export const RunClubs390: Story = {
   render: () => <PlaybookAt width={390} />,
 };
 
-/** The PlaybookPricing board: the fee band with the calculator, the worked examples, the cap, what is included, the trial, organisations and the FAQ. */
+/** The PlaybookPricing board: the fee band with the calculator, the worked examples, the cap, what is included, the trial, organizations and the FAQ. */
 export const Pricing: Story = {
   name: "/pricing/ · 1280",
   parameters: {

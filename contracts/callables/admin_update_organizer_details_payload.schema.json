@@ -95,6 +95,16 @@
           "description": "Replaces the organizer page links, in display order. An empty array removes them.",
           "items": {"$ref": "../shared/public_page_common.schema.json#/definitions/ownerLinkInput"}
         },
+        "removeNoteIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "description": "Takes these notes off the organizer's page.",
+          "items": {
+            "$ref": "../shared/public_page_common.schema.json#/definitions/publicDocumentId"
+          }
+        },
         "publicProfile": {
           "type": "object",
           "additionalProperties": false,

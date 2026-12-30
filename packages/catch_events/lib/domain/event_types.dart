@@ -1,19 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 
 extension ExternalBookingProviderX on ExternalBookingProvider {
-  String get rosterAdapterVersion => switch (this) {
-    ExternalBookingProvider.luma => 'luma-v1',
-    ExternalBookingProvider.eventbrite => 'eventbrite-v1',
-    ExternalBookingProvider.partiful => 'partiful-v1',
-    ExternalBookingProvider.posh => 'posh-v1',
-    ExternalBookingProvider.generic => 'generic-v1',
-    ExternalBookingProvider.bookmyshow => 'bookmyshow-sample-required',
-    ExternalBookingProvider.district => 'district-sample-required',
-    ExternalBookingProvider.sortmyscene => 'sortmyscene-sample-required',
-    ExternalBookingProvider.airbnb => 'airbnb-sample-required',
-    ExternalBookingProvider.catchPlatform => 'catch-native',
-  };
-
   /// The platform's own name, for "Get tickets on …"; null for a generic
   /// link and for Catch itself.
   String? get platformName => switch (this) {
@@ -28,18 +15,6 @@ extension ExternalBookingProviderX on ExternalBookingProvider {
     ExternalBookingProvider.generic ||
     ExternalBookingProvider.catchPlatform => null,
   };
-
-  static const externalValues = <ExternalBookingProvider>[
-    ExternalBookingProvider.luma,
-    ExternalBookingProvider.eventbrite,
-    ExternalBookingProvider.partiful,
-    ExternalBookingProvider.posh,
-    ExternalBookingProvider.bookmyshow,
-    ExternalBookingProvider.district,
-    ExternalBookingProvider.sortmyscene,
-    ExternalBookingProvider.airbnb,
-    ExternalBookingProvider.generic,
-  ];
 }
 
 String eventBookingAuthorityToJson(EventBookingAuthority value) =>
@@ -57,30 +32,6 @@ ExternalBookingProvider externalBookingProviderFromJson(String value) =>
     value == 'catch'
     ? ExternalBookingProvider.catchPlatform
     : ExternalBookingProvider.values.byName(value);
-
-class ExternalEventOriginInput {
-  const ExternalEventOriginInput({
-    required this.provider,
-    this.externalEventId,
-    this.externalEventUrl,
-    this.sourceExternalEventId,
-    this.adapterVersion,
-  });
-
-  final ExternalBookingProvider provider;
-  final String? externalEventId;
-  final String? externalEventUrl;
-  final String? sourceExternalEventId;
-  final String? adapterVersion;
-
-  Map<String, Object?> toJson() => {
-    'provider': externalBookingProviderToJson(provider),
-    'externalEventId': externalEventId,
-    'externalEventUrl': externalEventUrl,
-    'sourceExternalEventId': sourceExternalEventId,
-    'adapterVersion': adapterVersion,
-  };
-}
 
 /// The current booking status of a specific event from one user's perspective.
 enum EventSignUpStatus {

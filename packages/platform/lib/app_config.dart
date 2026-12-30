@@ -78,12 +78,6 @@ class AppConfig {
 
   static String get environmentName => environment.value;
 
-  static String get appTitle {
-    if (!appRole.isHost) return environment.appTitle;
-    if (environment.isProduction) return Brand.storesHostAppName;
-    return '${Brand.storesHostAppName} (${environment.bannerLabel})';
-  }
-
   /// Resolves a localized product title while preserving non-production build
   /// identity. The supplied base titles come from the generated copy catalog;
   /// environment suffixes remain developer-facing target metadata.
@@ -230,6 +224,17 @@ class AppConfig {
       defaultValue: '${Brand.webOrigin}/host',
     ),
   );
+
+  /// The Host app in the browser. [hostAppUrl] is its page on the website.
+  /// Null in a build whose own web app this app does not know, so a
+  /// development app never opens the live one.
+  static Uri? get hostWebAppUrl {
+    const configured = String.fromEnvironment('CATCH_HOST_WEB_APP_URL');
+    if (configured.isNotEmpty) return Uri.parse(configured);
+    return environment.isProduction
+        ? Uri.https('catchdates-host.web.app')
+        : null;
+  }
 
   /// Public marketing/guest site origin — household RSVP links resolve at
   /// `${publicSiteUrl}/rsvp/<token>`.

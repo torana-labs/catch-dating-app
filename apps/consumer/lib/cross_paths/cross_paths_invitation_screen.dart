@@ -5,18 +5,19 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_unavailable_state.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
-import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -44,21 +45,17 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
         body: CatchPageBody.screen(
           child: invitationAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.explore,
-              onRetry: () => ref.invalidate(
-                watchCrossPathsInvitationProvider(invitationId),
-              ),
-            ),
+            // The rules refuse an invitation that is gone or someone else's.
+            error: (error, _) => isPermissionDenied(error)
+                ? const CrossPathsInvitationUnavailableState()
+                : CatchLocalizedErrorState(
+                    error,
+                    onRetry: () => ref.invalidate(
+                      watchCrossPathsInvitationProvider(invitationId),
+                    ),
+                  ),
             data: (invitation) => invitation == null
-                ? CatchErrorState(
-                    title:
-                        context.l10n.crossPathsInvitationScreenUnavailableTitle,
-                    message:
-                        context.l10n.crossPathsInvitationScreenUnavailableBody,
-                    actions: const [CatchErrorBackButton()],
-                  )
+                ? const CrossPathsInvitationUnavailableState()
                 : _InvitationDetail(invitation: invitation),
           ),
         ),
@@ -77,11 +74,7 @@ class _InvitationDetail extends ConsumerWidget {
     final uidAsync = ref.watch(uidProvider);
     final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
     if (uid == null || !invitation.participantIds.contains(uid)) {
-      return CatchErrorState(
-        title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-        message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-        actions: const [CatchErrorBackButton()],
-      );
+      return const CrossPathsInvitationUnavailableState();
     }
     final otherUid = invitation.senderUid == uid
         ? invitation.recipientUid
@@ -104,7 +97,6 @@ class _InvitationDetail extends ConsumerWidget {
         pairHoldState.hasError) {
       return CatchLocalizedErrorState(
         profileState.error ?? eventState.error ?? pairHoldState.error!,
-        context: AppErrorContext.explore,
         onRetry: () {
           ref.invalidate(watchPublicProfileProvider(otherUid));
           ref.invalidate(watchEventProvider(invitation.eventId));
@@ -119,11 +111,7 @@ class _InvitationDetail extends ConsumerWidget {
     final profile = profileState.value;
     final event = eventState.value;
     if (profile == null || event == null) {
-      return CatchErrorState(
-        title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-        message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-        actions: const [CatchErrorBackButton()],
-      );
+      return const CrossPathsInvitationUnavailableState();
     }
     return _InvitationDetailBody(
       invitation: invitation,
@@ -502,18 +490,12 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
   }
 
   Future<void> _completeBooking() async {
-    final profile = ref.read(watchUserProfileProvider).asData?.value;
-    if (profile == null) return;
     setState(() => _booking = true);
     try {
       // provider-graph: ownership-widget-async:_PairHoldPanelState._completeBooking:await:crossPathsInvitationControllerProvider.completePairBooking watch CAT156 -- Existing bounded review signal at _PairHoldPanelState._completeBooking (await:crossPathsInvitationControllerProvider.completePairBooking). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
           .read(crossPathsInvitationControllerProvider.notifier)
-          .completePairBooking(
-            hold: widget.hold,
-            event: widget.event,
-            user: profile,
-          );
+          .completePairBooking(hold: widget.hold, event: widget.event);
       if (mounted) {
         showCatchNotice(
           context,

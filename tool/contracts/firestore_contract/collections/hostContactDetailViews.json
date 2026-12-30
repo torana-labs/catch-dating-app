@@ -21,7 +21,7 @@
     "onHostContactDetailViewMergeReceiptWritten"
   ],
   "migrationNotes": [
-    "traits, revenue, events, eventsTruncated and activeMerges equal what getOrganizerContactDetail returns; activeMerges is absent on views written before it, which the client reads as no merges until the next write. The host-contact-detail-views copy-forward migration creates views for contacts shown before the triggers.",
+    "traits, revenue, events, eventsTruncated and activeMerges equal what getOrganizerContactDetail returns; activeMerges is absent on views written before it, which the client reads as no merges until the next write. A finished one-off (host-contact-detail-views) created views for contacts shown before the triggers.",
     "The view holds no linked account id, identity evidence, endpoint or payment id; the Host person page reads the name, tags and revision from hostContactSummaries and the newest note from organizerContactNotes."
   ]
 }

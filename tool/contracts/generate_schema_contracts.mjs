@@ -305,13 +305,21 @@ async function main() {
   );
   assertEventSuccessPlaybookShapeCatalog(eventSuccessPlaybookShapeCatalog);
   addTextOutput(
-    "functions/src/shared/generated/eventSuccessPlaybookShapes.ts",
+    "functions/src/platform/generated/eventSuccessPlaybookShapes.ts",
     renderTsEventSuccessPlaybookShapes(eventSuccessPlaybookShapeCatalog)
   );
   addTextOutput(
     "packages/platform/lib/schema_contracts/generated/" +
       "event_success_playbook_shapes.g.dart",
     renderDartEventSuccessPlaybookShapes(eventSuccessPlaybookShapeCatalog)
+  );
+  const whatsappMessageRateCatalog = readContractJson(
+    "catalogs/whatsapp_message_rates.json"
+  );
+  assertWhatsappMessageRateCatalog(whatsappMessageRateCatalog);
+  addTextOutput(
+    "functions/src/platform/generated/whatsappMessageRates.ts",
+    renderTsWhatsappMessageRates(whatsappMessageRateCatalog)
   );
   const profilePhotoPolicy = readContractJson(
     "catalogs/profile_photo_policy.json"
@@ -413,11 +421,11 @@ async function main() {
   });
   renderTsValidators(runtimeModules.validators);
   addTextOutput(
-    "functions/src/shared/generated/firestoreAdminTypes.ts",
+    "functions/src/platform/generated/firestoreAdminTypes.ts",
     firestoreAdminTypes
   );
   addTextOutput(
-    "functions/src/shared/generated/schemaPaths.ts",
+    "functions/src/platform/generated/schemaPaths.ts",
     renderTsPathConstants({
       profileDecisionSchema: bundledSchemas.get("SwipeDocument"),
       profileDecisionMigration,
@@ -462,7 +470,7 @@ async function main() {
   // The public page read models check optional event fields against the
   // same bundled schemas as the website reader.
   addTextOutput(
-    "functions/src/shared/generated/publicEventDisplaySchemas.ts",
+    "functions/src/platform/generated/publicEventDisplaySchemas.ts",
     "/* eslint-disable */\n" +
     "// GENERATED CODE - DO NOT MODIFY BY HAND.\n" +
     "// Regenerate with: node tool/contracts/generate_schema_contracts.mjs\n" +
@@ -477,7 +485,7 @@ async function main() {
     })
   );
   addTextOutput(
-    "functions/src/shared/generated/eventSuccessMomentPresentations.ts",
+    "functions/src/platform/generated/eventSuccessMomentPresentations.ts",
     renderTsEventSuccessMomentPresentations(
       eventSuccessMomentPresentationCatalog
     )
@@ -577,9 +585,9 @@ export function publishSchemaOutputs({root, files, checkOnly, retiredFiles = []}
     else fs.unlinkSync(absoluteFile);
   }
   const ownedDirectories = [
-    "functions/src/shared/generated/schemas",
-    "functions/src/shared/generated/validators",
-    "functions/src/shared/generated/catalogs",
+    "functions/src/platform/generated/schemas",
+    "functions/src/platform/generated/validators",
+    "functions/src/platform/generated/catalogs",
     ...(checkOnly ? [DART_SCHEMA_OUTPUT_DIR, DART_CALLABLE_REQUEST_OUTPUT_DIR, ...DART_CONTEXT_OWNED_CALLABLE_REQUESTS.values()] : []),
   ];
   for (const relativeDirectory of ownedDirectories) {
@@ -1788,6 +1796,73 @@ function assertEventSuccessPlaybookShapeCatalog(catalog) {
   }
 }
 
+const WHATSAPP_CHARGE_CATEGORIES = ["marketing", "utility", "service"];
+
+/**
+ * A price list that could charge a wrong or missing amount never builds:
+ * versions are dated, newest first and never share a date, and every market
+ * has a whole price in millionths of a rupee for every category.
+ */
+export function assertWhatsappMessageRateCatalog(catalog) {
+  const fail = (message) => {
+    throw new Error(`whatsapp_message_rates.json: ${message}`);
+  };
+  if (catalog?.schemaVersion !== 1 ||
+      catalog?.kind !== "whatsappMessageRates" ||
+      catalog?.currency !== "INR" || !Array.isArray(catalog.versions) ||
+      catalog.versions.length === 0) {
+    fail("invalid catalog identity.");
+  }
+  const day = /^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/u;
+  let newer = null;
+  for (const version of catalog.versions) {
+    if (!day.test(version.effectiveFrom ?? "") ||
+        !day.test(version.readOn ?? "") ||
+        version.version !== version.effectiveFrom) {
+      fail(`${version.version} needs its effectiveFrom date as its name and ` +
+        "the date it was read.");
+    }
+    if (newer !== null && version.effectiveFrom >= newer) {
+      fail("versions must be newest first, one for each date.");
+    }
+    newer = version.effectiveFrom;
+    const markets = Object.entries(version.markets ?? {});
+    if (!version.markets?.IN) fail(`${version.version} has no price for IN.`);
+    for (const [market, rates] of markets) {
+      if (!/^[A-Z]{2,5}$/u.test(market) ||
+          Object.keys(rates).sort().join() !==
+            [...WHATSAPP_CHARGE_CATEGORIES].sort().join() ||
+          Object.values(rates).some((rate) =>
+            !Number.isSafeInteger(rate) || rate <= 0)) {
+        fail(`${version.version} ${market} needs a price for each of ` +
+          `${WHATSAPP_CHARGE_CATEGORIES.join(", ")}.`);
+      }
+    }
+  }
+}
+
+function renderTsWhatsappMessageRates(catalog) {
+  const versions = catalog.versions.map(({version, effectiveFrom, markets}) =>
+    ({version, effectiveFrom, markets}));
+  return `${tsGeneratedHeader()}// Source: contracts/catalogs/whatsapp_message_rates.json.
+
+export type WhatsappChargeCategory = ${WHATSAPP_CHARGE_CATEGORIES
+    .map((value) => JSON.stringify(value)).join(" | ")};
+
+/** Prices from one date, India time, in millionths of a rupee a message. */
+export interface WhatsappMessageRateVersion {
+  readonly version: string;
+  readonly effectiveFrom: string;
+  readonly markets: Readonly<Record<string,
+    Readonly<Record<WhatsappChargeCategory, number>>>>;
+}
+
+/** Every price list WhatsApp has announced, newest first. */
+export const whatsappMessageRateVersions:
+  readonly WhatsappMessageRateVersion[] = ${JSON.stringify(versions, null, 2)};
+`;
+}
+
 function renderTsEventSuccessPlaybookShapes(catalog) {
   const json = (value) => JSON.stringify(value, null, 2);
   const byModel = Object.fromEntries(catalog.structureDefaults.models.map(
@@ -2535,7 +2610,7 @@ function tsTypeImports(currentTypeName, source) {
 // reads this list, so a clone that never ran this generator fails at once
 // with the command to run instead of with a wall of tsc errors (#2204).
 export const FUNCTIONS_GENERATED_MANIFEST =
-  "functions/src/shared/generated/generatedModules.json";
+  "functions/src/platform/generated/generatedModules.json";
 
 /** The functions/-relative modules this generator writes under functions/src. */
 export function renderFunctionsGeneratedManifest(files) {
@@ -2604,7 +2679,7 @@ function renderTsSchemaModules({
     const name = schemaConstName(spec);
     const module = runtimeSchemaModuleName(spec);
     addTextOutput(
-      `functions/src/shared/generated/schemas/${module}.ts`,
+      `functions/src/platform/generated/schemas/${module}.ts`,
       `${tsGeneratedHeader()}export const ${name}: Record<string, unknown> = ` +
         `${jsonForTs(schemaMap.get(spec.name))};\n`
     );
@@ -2641,11 +2716,11 @@ function renderTsSchemaModules({
   ];
   for (const [name, value] of catalogEntries) {
     addTextOutput(
-      `functions/src/shared/generated/catalogs/${name}.ts`,
+      `functions/src/platform/generated/catalogs/${name}.ts`,
       `${tsGeneratedHeader()}export const ${name} = ${jsonForTs(value)};\n`
     );
   }
-  retiredOutputs.push("functions/src/shared/generated/schemaRegistry.ts");
+  retiredOutputs.push("functions/src/platform/generated/schemaRegistry.ts");
 }
 
 function renderTsValidators(runtimeValidators) {
@@ -2655,7 +2730,7 @@ function renderTsValidators(runtimeValidators) {
     const schema = schemaConstName(spec);
     const validator = validatorName(spec);
     addTextOutput(
-      `functions/src/shared/generated/validators/${module}.ts`,
+      `functions/src/platform/generated/validators/${module}.ts`,
       `${tsGeneratedHeader()}import type {${spec.name}} from ".${typeImportPath(spec)}";\n` +
         `import {${schema}} from "../schemas/${module}";\n` +
         `import {lazyValidator} from "../schemaValidationRuntime";\n\n` +
@@ -2664,10 +2739,10 @@ function renderTsValidators(runtimeValidators) {
     );
   }
   addTextOutput(
-    "functions/src/shared/generated/schemaValidationRuntime.ts",
+    "functions/src/platform/generated/schemaValidationRuntime.ts",
     renderTsValidationRuntime()
   );
-  retiredOutputs.push("functions/src/shared/generated/schemaValidators.ts");
+  retiredOutputs.push("functions/src/platform/generated/schemaValidators.ts");
 }
 
 function renderTsValidationRuntime() {
@@ -3394,10 +3469,10 @@ ${ungenerableRows}
 
 | Output | Purpose |
 |---|---|
-| \`functions/src/shared/generated/schemas/*.ts\`, \`validators/*.ts\` | One schema constant and lazy Ajv validator per declared runtime validator. |
-| \`functions/src/shared/generated/schemaValidationRuntime.ts\` | Shared Ajv options, formats and lazy compilation for those validators. |
-| \`functions/src/shared/generated/firestoreAdminTypes.ts\` | Admin SDK Timestamp-aware Firestore projection types. |
-| \`functions/src/shared/generated/schemaPaths.ts\` | Generated storage/path constants for migrated logical paths. |
+| \`functions/src/platform/generated/schemas/*.ts\`, \`validators/*.ts\` | One schema constant and lazy Ajv validator per declared runtime validator. |
+| \`functions/src/platform/generated/schemaValidationRuntime.ts\` | Shared Ajv options, formats and lazy compilation for those validators. |
+| \`functions/src/platform/generated/firestoreAdminTypes.ts\` | Admin SDK Timestamp-aware Firestore projection types. |
+| \`functions/src/platform/generated/schemaPaths.ts\` | Generated storage/path constants for migrated logical paths. |
 | \`tool/contracts/generated/schema_contract_registry.mjs\` | Node-side schema registry for validation tooling. |
 | \`tool/contracts/generated/schema_contract_validators.mjs\` | Node-side Ajv validators for contract checks. |
 | \`packages/platform/lib/schema_contracts/generated/profile_schema_contracts.g.dart\` | Dart profile catalog and storage policy constants. |
@@ -3619,7 +3694,7 @@ function renderDartCallableRequestClasses({schemaSpecs, schemaMap, commonSchema}
   const text = `${dartGeneratedHeader()}
 // Typed callable request DTOs emitted from contracts/callables/ and
 // contracts/patches/. The toJson() output of each class is validated against
-// the corresponding JSON Schema by test/core/callable_dto_contracts_test.dart.
+// the corresponding JSON Schema by test/architecture/callable_dto_contracts_test.dart.
 // Patch helper classes are emitted for schemas with x-callable-shape: patch.
 // This file is a stable barrel; individual generated classes live under
 // packages/platform/lib/schema_contracts/generated/callables/. DTOs that carry a context's
@@ -4226,9 +4301,7 @@ function profileDecisionPathParts(schemaOrPath) {
   }
   return {
     pathTemplate,
-    triggerPath: pathTemplate
-      .replace("{userId}", "{swiperId}")
-      .replace("{targetId}", "{targetId}"),
+    triggerPath: pathTemplate.replace("{userId}", "{swiperId}"),
     collectionPath: parts[0],
     outgoingSubcollectionPath: parts[2],
   };
@@ -4483,7 +4556,7 @@ List<String> missingProfileFields(
 }
 `;
   return [
-    {path: "functions/src/shared/generated/profileRequirements.ts", content: ts},
+    {path: "functions/src/platform/generated/profileRequirements.ts", content: ts},
     {path: "website/src/shared/contracts/generated/profileRequirements.ts", content: ts},
     {path: "packages/platform/lib/schema_contracts/generated/profile_requirements.g.dart", content: dart},
   ];

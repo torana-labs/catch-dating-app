@@ -25,30 +25,22 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
           ),
           Builder(
             builder: (context) {
-              final body = Builder(
-                builder: (context) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CatchSpacing.s6,
-                  ),
-                  child: CatchFieldInteractionPlaneScope.fromPadding(
-                    context: context,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CatchSpacing.s6,
+              final body = CatchPageBody(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CatchSpacing.s6,
+                ),
+                child: CatchSection(
+                  children: [
+                    CatchField<String>.choices(
+                      copy: catchFieldCopy(context.l10n),
+                      title: 'Reminder',
+                      values: const ['Before', 'After'],
+                      itemLabelBuilder: (value) => value,
+                      selected: const {'Before'},
+                      onSelectionChanged: (_) {},
+                      disclosureMode: CatchFieldMode.localExpanded,
                     ),
-                    child: CatchSection.fieldRows(
-                      children: [
-                        CatchField<String>.choices(
-                          copy: catchFieldCopy(context.l10n),
-                          title: 'Reminder',
-                          values: const ['Before', 'After'],
-                          itemLabelBuilder: (value) => value,
-                          selected: const {'Before'},
-                          onSelectionChanged: (_) {},
-                          disclosureMode: CatchFieldMode.localExpanded,
-                        ),
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
               );
               return nested
@@ -101,7 +93,7 @@ Widget responsiveSectionLayoutStates(BuildContext context) =>
                       lane: index == 1 && setup.secondary
                           ? CatchSectionListPlacement.secondary
                           : CatchSectionListPlacement.primary,
-                      child: CatchSection.fieldRows(
+                      child: CatchSection(
                         children: [
                           CatchField.read(
                             copy: catchFieldCopy(context.l10n),
@@ -195,7 +187,7 @@ class _WidgetbookScrolledSectionPageState
                   items: [
                     for (var index = 0; index < 8; index++)
                       CatchSectionListItem(
-                        child: CatchSection.fieldRows(
+                        child: CatchSection(
                           title: 'Section ${index + 1}',
                           children: [
                             CatchField.read(
@@ -278,9 +270,11 @@ Widget sliverTerminalPaddingStates(BuildContext context) =>
                       ),
                     ),
                   ),
-                  CatchScrollTerminalGap.sliver(
-                    extra: 32,
-                    includeSafeArea: includeShell,
+                  SliverToBoxAdapter(
+                    child: CatchScrollTerminalGap(
+                      extra: 32,
+                      includeSafeArea: includeShell,
+                    ),
                   ),
                   SliverToBoxAdapter(
                     child: CatchText(

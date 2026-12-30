@@ -15,9 +15,6 @@
     "ScrollRow",
     "CatchScroller"
   ],
-  "absorbs": [
-    "CatchHorizontalScrollView"
-  ],
   "summary": "A horizontal row that scrolls with snapping and a peek of the next item, fading whichever edge hides more; on desktops it wraps into a grid unless told never to. A row of filter chips is a rail of fitted items.",
   "dart": {
     "symbol": "CatchRail",

@@ -12,6 +12,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_door_live_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -64,7 +65,7 @@ class _HostProgramLiveBoardScreenState
     final loaded = board.value?.value;
     return CatchRoot(
       theme: CatchThemeMode.night,
-      format: CatchFormat.nightsOut,
+      format: programFormat(program.program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-live-board-screen'),
         topBar: CatchTopBar(

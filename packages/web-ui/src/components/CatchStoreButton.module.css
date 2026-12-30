@@ -38,8 +38,8 @@ button.button {
 }
 
 /*
- * A store with no link yet: a chip with the badge's footprint (width set
- * inline from the badge's aspect) in the badges' black-and-white, with words
+ * A store with no link yet: a chip with the badge's footprint (at least the
+ * badge's width, set inline; wider when the words need it) in the badges' black-and-white, with words
  * instead of the store's artwork.
  */
 .comingSoon {

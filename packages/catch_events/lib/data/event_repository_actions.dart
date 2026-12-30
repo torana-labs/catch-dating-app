@@ -1,76 +1,9 @@
 part of 'event_repository.dart';
 
-/// Exact UTF-8 wire admission before an attachment can have an unknown outcome.
-Map<String, Object?> boundedEventPhotoAttachmentPayload({
-  required Event event,
-  required String requestId,
-  required String expectedMediaHash,
-}) {
-  Map<String, int> stamp(DateTime value) => {
-    '_seconds': value.microsecondsSinceEpoch ~/ 1000000,
-    '_nanoseconds': value.microsecondsSinceEpoch.remainder(1000000) * 1000,
-  };
-  final fields = <String, Object?>{
-    'photoUrl': event.eventPhotos.first.url,
-    'eventPhotos': [
-      for (final photo in event.eventPhotos)
-        {
-          ...photo.toJson(),
-          'createdAt': stamp(photo.createdAt),
-          'updatedAt': stamp(photo.updatedAt),
-        },
-    ],
-  };
-  final mediaRecovery = <String, Object?>{
-    'organizerId': event.organizerId,
-    'requestId': requestId,
-    'expectedMediaHash': expectedMediaHash,
-  };
-  final payload = UpdateEventCallableRequest(
-    eventId: event.id,
-    mediaRecovery: mediaRecovery,
-    fields: fields,
-  ).toJson();
-  // Match updateEventMediaRecovery's byte admission, including UTF-8 strings.
-  if (utf8.encode(jsonEncode([mediaRecovery, fields])).length > 64 * 1024) {
-    throw const ValidationException(
-      'These photos exceed the saved-event photo request limit. '
-      'Select fewer photos and retry on this event.',
-      code: 'event-photo-request-too-large',
-    );
-  }
-  return payload;
-}
-
 mixin EventRepositoryActions {
   FirebaseFunctions get _functions;
 
   // ── Write ─────────────────────────────────────────────────────────────────
-
-  Future<void> createEvent({
-    required Event event,
-    String? inviteCode,
-    EventSuccessDefaults? eventSuccessDefaults,
-    ExternalEventOriginInput? externalOrigin,
-    EventRuntimeWalkInPolicy? runtimeWalkInPolicy,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('createEvent')
-        .call(
-          createEventCallableRequestFromEvent(
-            event,
-            inviteCode: inviteCode,
-            eventSuccessDefaults: eventSuccessDefaults,
-            externalOrigin: externalOrigin,
-            runtimeWalkInPolicy: runtimeWalkInPolicy,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create event',
-      resource: _collectionPath,
-    ),
-  );
 
   Future<void> updateEventDetails({
     required Event event,
@@ -89,35 +22,6 @@ mixin EventRepositoryActions {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'update event',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Media-only recovery for an already committed legacy create. Request ID
-  /// and reviewed media identity survive ambiguous responses unchanged.
-  Future<Map<Object?, Object?>> attachEventPhotos({
-    required Event event,
-    required String requestId,
-    required String expectedMediaHash,
-  }) => withBackendErrorContext(
-    () async {
-      final payload = boundedEventPhotoAttachmentPayload(
-        event: event,
-        requestId: requestId,
-        expectedMediaHash: expectedMediaHash,
-      );
-      final result = await _functions
-          .httpsCallable('updateEvent')
-          .call<Object?>(payload);
-      final data = result.data;
-      if (data is! Map || data['updated'] != true || data['receipt'] is! Map) {
-        throw const FormatException('Invalid event photo attachment response');
-      }
-      return Map<Object?, Object?>.from(data['receipt'] as Map);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'attach saved event photos',
       resource: _collectionPath,
     ),
   );
@@ -466,33 +370,6 @@ mixin EventRepositoryActions {
     ),
   );
 
-  /// Toggles attendance for a single user via the [markEventAttendance] Cloud
-  /// Function. Only callable by the club's host.
-  /// Returns `true` if the user is now marked attended, `false` if removed.
-  Future<bool> markAttendance({
-    required String eventId,
-    required String userId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('markEventAttendance')
-          .call(
-            MarkEventAttendanceCallableRequest(
-              eventId: eventId,
-              userId: userId,
-            ).toJson(),
-          );
-      return MarkEventAttendanceCallableResponse.fromCallableData(
-        result.data,
-      ).attended;
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark attendance',
-      resource: _collectionPath,
-    ),
-  );
-
   /// Self-check-in for a signed-up participant via the
   /// [selfCheckInAttendance] Cloud Function.
   ///
@@ -535,6 +412,76 @@ mixin EventRepositoryActions {
           resource: 'eventVenueSessions',
         ),
       );
+
+  /// Works out who an update would reach and shows its exact words. Nothing
+  /// is sent.
+  Future<EventUpdateReview> previewEventUpdate({
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+  }) => _eventUpdate(
+    mode: 'preview',
+    requestId: requestId,
+    eventId: eventId,
+    audience: audience,
+    body: body,
+  );
+
+  /// Sends the update the host just read. The server refuses if who gets it
+  /// or what it says changed since [previewHash].
+  Future<EventUpdateReview> sendReviewedEventUpdate({
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+    required String previewHash,
+  }) => _eventUpdate(
+    mode: 'apply',
+    requestId: requestId,
+    eventId: eventId,
+    audience: audience,
+    body: body,
+    previewHash: previewHash,
+  );
+
+  Future<EventUpdateReview> _eventUpdate({
+    required String mode,
+    required String requestId,
+    required String eventId,
+    required EventBroadcastAudience audience,
+    required String body,
+    String? previewHash,
+  }) => withBackendErrorContext(
+    () async {
+      final result = await _functions
+          .httpsCallable('prepareEventUpdate')
+          .call<Object?>(
+            PrepareEventUpdateCallableRequest(
+              mode: mode,
+              idempotencyKey: requestId,
+              surface: 'catch_host',
+              confirm: previewHash == null
+                  ? null
+                  : {
+                      'commandId': 'message.event-update',
+                      'previewHash': previewHash,
+                    },
+              input: {
+                'eventId': eventId,
+                'audience': audience.name,
+                'body': body,
+              },
+            ).toJson(),
+          );
+      return EventUpdateReview.fromCallableData(result.data);
+    },
+    context: BackendErrorContext(
+      service: BackendService.functions,
+      action: '$mode event update',
+      resource: 'eventBroadcasts',
+    ),
+  );
 
   Future<SendEventBroadcastCallableResponse> sendEventBroadcast({
     required String requestId,

@@ -73,152 +73,156 @@ class EventMessagePreferenceSection extends StatelessWidget {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(expiresAt!);
     final material = MaterialLocalizations.of(context);
-    return CatchSection.plain(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (senderName != null)
-            CatchText(senderName!, variant: CatchTextVariant.titleRow),
-          if (senderPhone != null)
-            CatchText(
-              senderPhone!,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          if (earlierSender) ...[
-            gapH8,
-            CatchText(
-              l.eventMessagesEarlierSender,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-          gapH8,
-          CatchText(
-            switch (permission) {
-              EventMessagePermission.notSet => l.eventMessagesNotSet,
-              EventMessagePermission.enabled => l.eventMessagesEnabled,
-              EventMessagePermission.disabled => l.eventMessagesDisabled,
-              EventMessagePermission.expired => l.eventMessagesExpired,
-            },
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          if (phoneLastFour != null)
-            CatchText(
-              l.eventMessagesPhoneEnding(digits: phoneLastFour!),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          if (expiry != null)
-            CatchText(
-              l.eventMessagesUntil(
-                date: material.formatFullDate(expiry),
-                time: material.formatTimeOfDay(TimeOfDay.fromDateTime(expiry)),
+    return CatchSection(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (senderName != null)
+              CatchText(senderName!, variant: CatchTextVariant.titleRow),
+            if (senderPhone != null)
+              CatchText(
+                senderPhone!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          if (availability != EventMessageAvailability.ready) ...[
+            if (earlierSender) ...[
+              gapH8,
+              CatchText(
+                l.eventMessagesEarlierSender,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
             gapH8,
             CatchText(
-              switch (availability) {
-                EventMessageAvailability.ready => '',
-                EventMessageAvailability.verifyPhone =>
-                  l.eventMessagesVerifyPhone,
-                EventMessageAvailability.notAdmitted =>
-                  l.eventMessagesNotAdmitted,
-                EventMessageAvailability.eventClosed =>
-                  l.eventMessagesEventClosed,
-                EventMessageAvailability.senderUnavailable =>
-                  l.eventMessagesSenderUnavailable,
-                EventMessageAvailability.subscriptionUnavailable =>
-                  l.eventMessagesSubscriptionUnavailable,
+              switch (permission) {
+                EventMessagePermission.notSet => l.eventMessagesNotSet,
+                EventMessagePermission.enabled => l.eventMessagesEnabled,
+                EventMessagePermission.disabled => l.eventMessagesDisabled,
+                EventMessagePermission.expired => l.eventMessagesExpired,
               },
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-          ],
-          gapH12,
-          // Server-authored consent is deliberately complete, never a preview
-          // or locally reconstructed promise about delivery or privacy.
-          CatchText(
-            consentText,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          if (phase != EventMessageSavePhase.ready) ...[
-            gapH12,
-            Semantics(
-              liveRegion: true,
-              child: CatchText(
-                switch (phase) {
-                  EventMessageSavePhase.ready => '',
-                  EventMessageSavePhase.saving => l.eventMessagesSaving,
-                  EventMessageSavePhase.uncertain => l.eventMessagesUncertain,
-                  EventMessageSavePhase.refreshRequired =>
-                    l.eventMessagesReviewChanged,
+            if (phoneLastFour != null)
+              CatchText(
+                l.eventMessagesPhoneEnding(digits: phoneLastFour!),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (expiry != null)
+              CatchText(
+                l.eventMessagesUntil(
+                  date: material.formatFullDate(expiry),
+                  time: material.formatTimeOfDay(
+                    TimeOfDay.fromDateTime(expiry),
+                  ),
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (availability != EventMessageAvailability.ready) ...[
+              gapH8,
+              CatchText(
+                switch (availability) {
+                  EventMessageAvailability.ready => '',
+                  EventMessageAvailability.verifyPhone =>
+                    l.eventMessagesVerifyPhone,
+                  EventMessageAvailability.notAdmitted =>
+                    l.eventMessagesNotAdmitted,
+                  EventMessageAvailability.eventClosed =>
+                    l.eventMessagesEventClosed,
+                  EventMessageAvailability.senderUnavailable =>
+                    l.eventMessagesSenderUnavailable,
+                  EventMessageAvailability.subscriptionUnavailable =>
+                    l.eventMessagesSubscriptionUnavailable,
                 },
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
+            ],
+            gapH12,
+            // Server-authored consent is deliberately complete, never a preview
+            // or locally reconstructed promise about delivery or privacy.
+            CatchText(
+              consentText,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-          ],
-          if (notice != EventMessageSaveNotice.none) ...[
-            gapH8,
-            Semantics(
-              liveRegion: true,
-              child: CatchText(
-                switch (notice) {
-                  EventMessageSaveNotice.none => '',
-                  EventMessageSaveNotice.saved => l.eventMessagesSaved,
-                  EventMessageSaveNotice.changed => l.eventMessagesChanged,
-                },
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+            if (phase != EventMessageSavePhase.ready) ...[
+              gapH12,
+              Semantics(
+                liveRegion: true,
+                child: CatchText(
+                  switch (phase) {
+                    EventMessageSavePhase.ready => '',
+                    EventMessageSavePhase.saving => l.eventMessagesSaving,
+                    EventMessageSavePhase.uncertain => l.eventMessagesUncertain,
+                    EventMessageSavePhase.refreshRequired =>
+                      l.eventMessagesReviewChanged,
+                  },
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
               ),
-            ),
+            ],
+            if (notice != EventMessageSaveNotice.none) ...[
+              gapH8,
+              Semantics(
+                liveRegion: true,
+                child: CatchText(
+                  switch (notice) {
+                    EventMessageSaveNotice.none => '',
+                    EventMessageSaveNotice.saved => l.eventMessagesSaved,
+                    EventMessageSaveNotice.changed => l.eventMessagesChanged,
+                  },
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ),
+            ],
+            if (error != null) ...[gapH8, CatchLocalizedErrorBanner(error!)],
+            if (onEnable != null) ...[
+              gapH12,
+              CatchButton(
+                key: ValueKey('messages.${channel.name}.enable'),
+                label: l.eventMessagesAllow(channel: channelName),
+                onPressed: onEnable,
+                fullWidth: true,
+              ),
+            ],
+            if (onDisable != null) ...[
+              gapH12,
+              CatchButton(
+                key: ValueKey('messages.${channel.name}.disable'),
+                label: l.eventMessagesTurnOff(channel: channelName),
+                variant: CatchButtonVariant.secondary,
+                onPressed: onDisable,
+                fullWidth: true,
+              ),
+            ],
+            if (onRetry != null) ...[
+              gapH12,
+              CatchButton(
+                key: ValueKey('messages.${channel.name}.retry'),
+                label: l.eventMessagesRetry,
+                onPressed: onRetry,
+                fullWidth: true,
+              ),
+            ],
+            if (onRefresh != null) ...[
+              gapH8,
+              CatchButton(
+                label: l.eventMessagesRefresh,
+                variant: CatchButtonVariant.quiet,
+                onPressed: onRefresh,
+              ),
+            ],
+            if (navigation != null) ...[gapH12, navigation!],
           ],
-          if (error != null) ...[gapH8, CatchLocalizedErrorBanner(error!)],
-          if (onEnable != null) ...[
-            gapH12,
-            CatchButton(
-              key: ValueKey('messages.${channel.name}.enable'),
-              label: l.eventMessagesAllow(channel: channelName),
-              onPressed: onEnable,
-              fullWidth: true,
-            ),
-          ],
-          if (onDisable != null) ...[
-            gapH12,
-            CatchButton(
-              key: ValueKey('messages.${channel.name}.disable'),
-              label: l.eventMessagesTurnOff(channel: channelName),
-              variant: CatchButtonVariant.secondary,
-              onPressed: onDisable,
-              fullWidth: true,
-            ),
-          ],
-          if (onRetry != null) ...[
-            gapH12,
-            CatchButton(
-              key: ValueKey('messages.${channel.name}.retry'),
-              label: l.eventMessagesRetry,
-              onPressed: onRetry,
-              fullWidth: true,
-            ),
-          ],
-          if (onRefresh != null) ...[
-            gapH8,
-            CatchButton(
-              label: l.eventMessagesRefresh,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onRefresh,
-            ),
-          ],
-          if (navigation != null) ...[gapH12, navigation!],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

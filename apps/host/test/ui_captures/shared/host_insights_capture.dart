@@ -111,7 +111,7 @@ HostAnalyticsReport hostInsightsReport({
     reviewSummary: source.reviewSummary,
     discoverySummary: const HostAnalyticsDiscoverySummary(
       listingViews: 3412,
-      searchAppearances: 0,
+      searchAppearances: 318,
       eventViews: 0,
       organizerSaves: 0,
       eventSaves: 0,

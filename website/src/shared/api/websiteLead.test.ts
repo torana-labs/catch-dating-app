@@ -16,7 +16,7 @@ import {
 
 const getWebsiteAppCheckToken = vi.hoisted(() => vi.fn(async (): Promise<string | null> => "site-token"));
 const getWebsiteReferrerIdToken = vi.hoisted(() => vi.fn(async (): Promise<string | null> => null));
-vi.mock("../../firebase", () => ({getWebsiteAppCheckToken, getWebsiteReferrerIdToken}));
+vi.mock("../firebase/firebase", () => ({getWebsiteAppCheckToken, getWebsiteReferrerIdToken}));
 
 afterEach(() => {
   vi.unstubAllGlobals();

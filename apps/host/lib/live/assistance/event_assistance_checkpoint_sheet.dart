@@ -107,19 +107,22 @@ class EventAssistanceCheckpointSheet extends ConsumerWidget {
                       ref.read(query.notifier).reload();
                     }
                   },
-                  onManageRequest: () async {
-                    await showCatchBottomSheet<void>(
-                      context: context,
-                      builder: (_) => EventAssistanceCheckpointRequestSheet(
-                        scope: scope,
-                        groupLabel: groupLabel,
-                      ),
-                    );
-                    if (context.mounted) {
-                      controller.reload();
-                      ref.read(query.notifier).reload();
-                    }
-                  },
+                  onManageRequest: scope.group.asStaff
+                      ? null
+                      : () async {
+                          await showCatchBottomSheet<void>(
+                            context: context,
+                            builder: (_) =>
+                                EventAssistanceCheckpointRequestSheet(
+                                  scope: scope,
+                                  groupLabel: groupLabel,
+                                ),
+                          );
+                          if (context.mounted) {
+                            controller.reload();
+                            ref.read(query.notifier).reload();
+                          }
+                        },
                   onDone: () => Navigator.of(context).pop(),
                 );
               },

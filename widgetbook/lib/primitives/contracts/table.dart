@@ -12,36 +12,30 @@ const widgetbookTableColumns = [
   CatchTableColumn(label: 'Owner', flex: 3, placement: CatchTablePlacement.end),
 ];
 
-List<Widget> widgetbookTableRows(
-  BuildContext context, {
-  bool longCopy = false,
-}) {
-  final t = CatchTokens.of(context);
-  CatchText cell(String value) =>
-      CatchText(value, maxLines: 1, variant: CatchTextVariant.titleRow);
-  Text meta(String value) =>
-      Text(value, style: CatchTextStyles.supporting(context, color: t.ink2));
-  return [
-    CatchTableRow(
-      children: [
-        cell(
-          longCopy
-              ? 'A very long record title that should ellipsize cleanly'
-              : 'Venue deposit',
-        ),
-        const CatchBadge(label: 'Paid', tone: CatchBadgeTone.success),
-        meta('Finance'),
-      ],
-    ),
-    CatchTableRow(
-      children: [
-        cell('Sound check'),
-        const CatchBadge(label: 'Review', tone: CatchBadgeTone.warning),
-        meta('Ops'),
-      ],
-    ),
-  ];
-}
+List<Widget> widgetbookTableRows({bool longCopy = false}) => [
+  CatchTableRow.cells(
+    cells: [
+      CatchTableCell.title(
+        longCopy
+            ? 'A very long record title that should ellipsize cleanly'
+            : 'Venue deposit',
+      ),
+      const CatchTableCell.badge(
+        CatchBadge(label: 'Paid', tone: CatchBadgeTone.success),
+      ),
+      const CatchTableCell.text('Finance', tone: CatchTableCellTone.secondary),
+    ],
+  ),
+  const CatchTableRow.cells(
+    cells: [
+      CatchTableCell.title('Sound check'),
+      CatchTableCell.badge(
+        CatchBadge(label: 'Review', tone: CatchBadgeTone.warning),
+      ),
+      CatchTableCell.text('Ops', tone: CatchTableCellTone.secondary),
+    ],
+  ),
+];
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -68,7 +62,7 @@ Widget catchTableContractStates(BuildContext context) {
           width: WidgetbookPreviewLayout.wideContractWidth,
           child: CatchTable(
             columns: widgetbookTableColumns,
-            children: widgetbookTableRows(context),
+            children: widgetbookTableRows(),
           ),
         ),
       ),
@@ -95,7 +89,7 @@ Widget catchTableContractStates(BuildContext context) {
               CatchTableColumn(label: 'Status', flex: 3),
               CatchTableColumn(label: '', flex: 3),
             ],
-            children: widgetbookTableRows(context),
+            children: widgetbookTableRows(),
           ),
         ),
       ),
@@ -105,7 +99,7 @@ Widget catchTableContractStates(BuildContext context) {
           width: WidgetbookPreviewLayout.wideContractWidth,
           child: CatchTable(
             columns: widgetbookTableColumns,
-            children: widgetbookTableRows(context, longCopy: true),
+            children: widgetbookTableRows(longCopy: true),
           ),
         ),
       ),

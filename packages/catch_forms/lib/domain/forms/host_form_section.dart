@@ -21,7 +21,6 @@ class HostFormSection {
   String get sectionId => formDefinitionStringValue(_json['sectionId']);
   String get title => formDefinitionStringValue(_json['title']);
   String? get description => formDefinitionNullableString(_json['description']);
-  bool get pageBreak => _json['pageBreak'] == true;
   List<HostFormQuestion> get questions =>
       formDefinitionJsonList(_json['questions'])
           .map(

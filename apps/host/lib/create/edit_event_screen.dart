@@ -13,6 +13,7 @@ import 'package:catch_host_app/create/edit_event_body.dart';
 import 'package:catch_host_app/create/edit_event_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
+import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
@@ -21,7 +22,9 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -170,7 +173,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                 primary: CatchDockAction(
                   label: context.l10n.hostsEventEditSaveChanges,
                   loading: state.working,
-                  onPressed: state.canChange ? edit.onSave : null,
+                  onPressed: state.canChange && !state.uploadingPhotos
+                      ? edit.onSave
+                      : null,
                 ),
               ),
               overlay: overlay,
@@ -192,14 +197,16 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       onSaveDraft: ignore,
       onStep: controller.goTo,
       onName: (value) => controller.edit((d) => d.copyWith(name: value)),
-      // A saved event keeps its format, photos and where it sells.
+      // A saved event keeps its format and where it sells.
       onFormat: ignore,
       onDescription: (value) =>
           controller.edit((d) => d.copyWith(description: value)),
       onDistance: (value) =>
           controller.edit((d) => d.copyWith(distance: value.trim())),
       onPace: (value) => controller.edit((d) => d.copyWith(paceName: value)),
-      onAddPhoto: ignore,
+      onAddPhoto: () => unawaited(_sendPhotos(controller.addPhotos)),
+      onPhoto: (url) => unawaited(_photoOptions(state, url)),
+      onRetryPhotos: () => unawaited(_sendPhotos(controller.retryPhotos)),
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
@@ -207,6 +214,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       }),
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
+      onEndDate: () => unawaited(_pickEndDate(state)),
       onPlace: () => unawaited(_pickPlace(state)),
       onDirections: (value) =>
           controller.edit((d) => d.copyWith(locationDetails: value)),
@@ -262,6 +270,29 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     );
   }
 
+  /// A failure is said once; the photos it left wait under the others with
+  /// Retry.
+  Future<void> _sendPhotos(Future<void> Function() send) async {
+    try {
+      await send();
+    } on Object catch (error) {
+      if (!mounted) return;
+      // The line under the photos already says what is missing.
+      final said = ref.read(editEventControllerProvider(_args)).photosNotAdded;
+      if (said > 0 && refusalReason(error) == null) return;
+      showCatchNoticeError(context, error);
+    }
+  }
+
+  Future<void> _photoOptions(CreateFlowState state, String url) async {
+    final action = await showEventPhotoSheet(
+      context,
+      index: state.photoUrls.indexOf(url),
+      count: state.photoUrls.length,
+    );
+    if (action != null && mounted) _controller.changePhoto(url, action);
+  }
+
   Future<void> _save() async {
     final mutation = HostEventBookingController.updateHostedEventMutation;
     if (ref.read(mutation).isPending) return;
@@ -287,17 +318,18 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     Navigator.of(context).maybePop();
   }
 
+  /// The days that already have an event, dotted on the calendar once read.
   List<DateTime> _marked(DateTime today) {
-    final events = ref
-        .watch(
-          watchActiveEventsForOrganizerProvider(
-            ActiveOrganizerEventsQuery(
-              organizerId: widget.organizer.id,
-              day: today,
-            ),
+    final events = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        watchActiveEventsForOrganizerProvider(
+          ActiveOrganizerEventsQuery(
+            organizerId: widget.organizer.id,
+            day: today,
           ),
-        )
-        .value;
+        ),
+      ),
+    ).value;
     return [
       for (final event in events ?? const <Event>[])
         if (event.id != widget.event.id) DateUtils.dateOnly(event.startTime),
@@ -328,6 +360,20 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       title: context.l10n.hostCreateEnds,
     );
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
+  }
+
+  Future<void> _pickEndDate(CreateFlowState state) async {
+    final ends = createEndDates(state.draft);
+    if (ends == null) return;
+    final date = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
+      context: context,
+      initialDate: ends.now,
+      firstDate: ends.first,
+      lastDate: ends.last,
+      title: context.l10n.hostCreateEnds,
+    );
+    if (date != null && mounted) _controller.setEndDate(date);
   }
 
   /// The map picker, opening on [current] or else the organizer's city.

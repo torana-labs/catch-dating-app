@@ -28,17 +28,17 @@ test("resolves TypeScript, runtime-extension and directory imports", () => {
 
 test("the catalog module the Functions build generates counts as resolved", () => {
   const result = checkFunctionsSourceClosure(new Map([
-    ["functions/src/admin/actions.ts", 'import {ADMIN_ACTION_CATALOG} from "../shared/generated/adminActionCatalog";'],
+    ["functions/src/surfaces/actions.ts", 'import {ADMIN_ACTION_CATALOG} from "../platform/generated/adminActionCatalog";'],
   ]));
   assert.deepEqual(result, {modules: 1, relativeImports: 1});
   assert.throws(() => checkFunctionsSourceClosure(new Map([
-    ["functions/src/admin/actions.ts", 'import {other} from "../shared/otherMissingModule";'],
+    ["functions/src/surfaces/actions.ts", 'import {other} from "../shared/otherMissingModule";'],
   ])), FunctionsSourceClosureError);
 });
 
 test("the schema generator's untracked modules count as resolved", () => {
   const result = checkFunctionsSourceClosure(new Map([
-    ["functions/src/admin/actions.ts", 'import {validate} from "../shared/generated/validators/createEventInput";'],
+    ["functions/src/surfaces/actions.ts", 'import {validate} from "../platform/generated/validators/createEventInput";'],
   ]));
   assert.deepEqual(result, {modules: 1, relativeImports: 1});
 });

@@ -23,7 +23,6 @@ export default defineArea({
   path: "/settings",
   title: "Settings",
   icon: "settings",
-  frame: "redrawn",
   roles: adminRoleClaimKeys,
   navigation: {
     owner: {order: 120, section: "Setup"},

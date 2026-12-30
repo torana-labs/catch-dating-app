@@ -126,8 +126,6 @@ class EventRosterSnapshot {
       offeredCountFor(cohortId);
 
   int get totalBooked => bookedTotal ?? _sum(bookedCountsByCohort);
-  int get totalWaitlisted => _sum(waitlistedCountsByCohort);
-  int get totalOffered => _sum(offeredCountsByCohort);
 
   static int _sum(Map<String, int> values) =>
       values.values.fold(0, (total, value) => total + math.max(0, value));

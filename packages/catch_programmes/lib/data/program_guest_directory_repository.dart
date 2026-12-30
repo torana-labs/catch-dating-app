@@ -1,12 +1,10 @@
-import 'dart:convert';
-
 import 'package:catch_account/account.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,9 +33,8 @@ class ProgramGuestDirectoryRepository {
   /// page size).
   static const pageSize = 200;
 
-  /// The program's households and groups, each listed whole up to this
-  /// many (the callables' inventory caps).
-  static const maxJoinRows = 500;
+  /// Households and groups are read this many at a time.
+  static const joinPageSize = 500;
 
   final FirebaseFirestore _firestore;
   final ProgramAccessRepository _access;
@@ -48,82 +45,35 @@ class ProgramGuestDirectoryRepository {
     resource: collection,
   );
 
-  /// The first page of guests with the households, function rows and groups
-  /// they name, live, while the account holds the guest directory.
-  Stream<ProgramGuestListPage> watchFirstPage(String programId, String uid) =>
+  /// Every guest with the households, function rows and groups they name,
+  /// live, while the account holds the guest directory.
+  Stream<ProgramGuestListPage> watchGuests(String programId, String uid) =>
       _access.gated<ProgramGuestListPage>(
         programId,
         uid,
         needs: const {},
         allows: (state) => state.view!.holdsGuestDirectory(state.evaluatedAt),
         scopeOf: (state) => 'guestDirectory',
-        data: (state) => _firstPage(programId),
+        data: (state) => _wholeList(programId),
       );
 
-  Stream<ProgramGuestListPage> _firstPage(String programId) {
-    // One more guest than the page says whether more follow.
-    final guests = _snapshots(_guests(programId), limit: pageSize + 1);
-    final households = _snapshots(
-      _kind(programId, 'household'),
-      limit: maxJoinRows,
-    );
-    final groups = _snapshots(_kind(programId, 'group'), limit: maxJoinRows);
-    return combineLatest(
-      guests,
-      combineLatest(households, groups, (h, g) => (households: h, groups: g)),
-      (guestDocs, joins) {
-        final visible = guestDocs.take(pageSize).toList(growable: false);
-        return ProgramGuestListPage.fromDirectoryRows(
-          programId: programId,
-          guests: [for (final doc in visible) doc.data()],
-          households: [for (final doc in joins.households) doc.data()],
-          groups: [for (final doc in joins.groups) doc.data()],
-          nextCursor: guestDocs.length > pageSize ? visible.last.id : null,
-        );
-      },
-    );
-  }
-
-  /// One page of guests in name order, read once, for the program inbox
-  /// audience. [cursor] is the previous page's [CursorPage.nextCursor]: the
-  /// last guest's name and id, so a page resumes even if that guest has since
-  /// gone.
-  Future<CursorPage<ProgramGuestRow, String>> guestPage(
-    String programId, {
-    int limit = pageSize,
-    String? cursor,
-  }) => withBackendErrorContext(() async {
-    var query = _guests(programId);
-    if (cursor != null) query = query.startAfter(_cursorValues(cursor));
-    final snapshot = await query.limit(limit + 1).get();
-    final visible = snapshot.docs.take(limit).toList(growable: false);
-    final hasMore = snapshot.docs.length > limit && visible.isNotEmpty;
-    return CursorPage(
-      items: [
-        for (final doc in visible) programGuestRowFromDirectory(doc.data()),
-      ],
-      hasMore: hasMore,
-      nextCursor: hasMore ? _cursorOf(visible.last) : null,
-    );
-  }, context: _context);
-
-  static String _cursorOf(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final guest = programGuestRowFromDirectory(doc.data());
-    return jsonEncode([guest.displayName, guest.guestId]);
-  }
-
-  static List<Object?> _cursorValues(String cursor) {
-    final values = jsonDecode(cursor);
-    if (values is! List ||
-        values.length != 2 ||
-        values.any((value) => value is! String)) {
-      throw const FormatException('Unknown guest page cursor.');
-    }
-    return values;
-  }
+  Stream<ProgramGuestListPage> _wholeList(String programId) => combineLatest(
+    _rows(_guests(programId), pageSize: pageSize),
+    combineLatest(
+      _rows(_kind(programId, 'household'), pageSize: joinPageSize),
+      _rows(_kind(programId, 'group'), pageSize: joinPageSize),
+      (households, groups) => (households: households, groups: groups),
+    ),
+    (guests, joins) => ProgramGuestListPage.fromDirectoryRows(
+      programId: programId,
+      guests: guests,
+      households: joins.households,
+      groups: joins.groups,
+    ),
+  );
 
   /// Guests in name order; equal names follow their guest id, which is
-  /// unique within the kind, so a cursor never skips or repeats one.
+  /// unique within the kind, so a page never skips or repeats one.
   // firestore-index: programGuestDirectoryViews(programId:ASCENDING, kind:ASCENDING, guest.displayName:ASCENDING, sourceId:ASCENDING)
   Query<Map<String, dynamic>> _guests(String programId) => _firestore
       .collection(collection)
@@ -132,20 +82,26 @@ class ProgramGuestDirectoryRepository {
       .orderBy('guest.displayName')
       .orderBy('sourceId');
 
-  /// Every household or group row of the program; equality filters only,
-  /// so no composite index.
+  /// Every household or group row of the program; equality filters and the
+  /// document id only, so no composite index.
   Query<Map<String, dynamic>> _kind(String programId, String kind) => _firestore
       .collection(collection)
       .where('programId', isEqualTo: programId)
-      .where('kind', isEqualTo: kind);
+      .where('kind', isEqualTo: kind)
+      .orderBy(FieldPath.documentId);
 
-  /// [rows] live, at most [limit] of them.
-  Stream<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _snapshots(
-    Query<Map<String, dynamic>> rows, {
-    required int limit,
-  }) => withBackendErrorStream(
-    () => rows.limit(limit).snapshots().map((snapshot) => snapshot.docs),
-    context: _context,
+  /// Every row of [query], live.
+  Stream<List<Map<String, dynamic>>> _rows(
+    Query<Map<String, dynamic>> query, {
+    required int pageSize,
+  }) => watchWholeList(
+    LivePagedQuery(
+      query: query,
+      pageSize: pageSize,
+      maxRows: programGuestRowLimit,
+      convert: (doc) => doc.data(),
+      errorContext: _context,
+    ),
   );
 }
 
@@ -158,19 +114,16 @@ ProgramGuestDirectoryRepository programGuestDirectoryRepository(Ref ref) =>
       ref.watch(programAccessRepositoryProvider),
     );
 
-/// The program's first guest page with its households, function rows and
-/// groups, live. `programGuestListProvider` reads it for the guest list, the
+/// The program's guests with their households, function rows and groups,
+/// live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 @riverpod
 Stream<ProgramGuestListPage> programGuestDirectoryStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view program guests'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view program guests',
+  (uid) => ref
       .watch(programGuestDirectoryRepositoryProvider)
-      .watchFirstPage(programId, uid);
-}
+      .watchGuests(programId, uid),
+);

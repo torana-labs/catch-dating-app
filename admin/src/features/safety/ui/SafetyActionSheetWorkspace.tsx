@@ -3,9 +3,10 @@ import {
   CatchCheckboxInput,
   CatchChoiceTile,
   CatchField,
-  CatchGap,
+  CatchStack,
+  CatchIndexRow,
   CatchSheet,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {
   ACTION_STEPS,
@@ -15,7 +16,7 @@ import {
   type ActionDuration,
   type SafetyJob,
   type SafetyReason,
-} from "../controllers/safetyActionSheet";
+} from "../model/safetyActionSheet";
 import type {SafetyActionSheetController} from
   "../controllers/useSafetyActionSheetController";
 
@@ -54,8 +55,8 @@ export function SafetyActionSheetWorkspace({
         "Safety"}
       title={`Act on ${name}`}
     >
-      <CatchGap size="section">
-        <CatchGap size="related">
+      <CatchStack gap={28}>
+        <CatchStack gap={12}>
           {ACTION_STEPS.map((item) => (
             <CatchChoiceTile
               key={item.kind}
@@ -67,7 +68,7 @@ export function SafetyActionSheetWorkspace({
               title={item.title}
             />
           ))}
-        </CatchGap>
+        </CatchStack>
         {step && step.durations.length > 1 ? (
           <CatchField<ActionDuration>
             itemLabelBuilder={durationLabel}
@@ -79,16 +80,25 @@ export function SafetyActionSheetWorkspace({
             values={step.durations}
           />
         ) : null}
-        <CatchField<SafetyReason>
-          itemLabelBuilder={(reason) => reason.label}
-          itemValueBuilder={(reason) => reason.code}
-          onChanged={(reason) => reason && sheet.setReason(reason.code)}
-          recipe="select"
-          title="Rule broken"
-          value={sheet.reasons.find((reason) =>
-            reason.code === draft.reasonCode) ?? null}
-          values={sheet.reasons}
-        />
+        {sheet.reasonsState === "ready" ? (
+          <CatchField<SafetyReason>
+            itemLabelBuilder={(reason) => reason.label}
+            itemValueBuilder={(reason) => reason.code}
+            onChanged={(reason) => reason && sheet.setReason(reason.code)}
+            recipe="select"
+            title="Rule broken"
+            value={sheet.reasons.find((reason) =>
+              reason.code === draft.reasonCode) ?? null}
+            values={sheet.reasons}
+          />
+        ) : sheet.reasonsState === "error" ? (
+          <CatchIndexRow title="The rules could not be loaded"
+            action={{label: "Try again", onPressed: sheet.retryReasons}} />
+        ) : (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            Loading the rules
+          </CatchText>
+        )}
         <CatchField
           helperText="Plain words. Never name who reported them."
           maxLength={1000}
@@ -122,11 +132,11 @@ export function SafetyActionSheetWorkspace({
           value={draft.appealable}
         />
         {sheet.error ? (
-          <CatchLegacyText as="p" color="danger" variant="bodyS">
+          <CatchText as="p" tone="danger" variant="body-meta">
             {sheet.error}
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }

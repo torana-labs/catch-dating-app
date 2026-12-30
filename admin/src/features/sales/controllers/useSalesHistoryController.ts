@@ -1,7 +1,7 @@
 import {useQuery} from "@tanstack/react-query";
 import {useCallback, useMemo, useState} from "react";
 import {salesHistoryApi} from "../api/salesHistoryRepository";
-import type {SalesHistoryApi} from "../api/salesHistoryTypes";
+import type {SalesHistoryApi} from "../model/salesHistoryTypes";
 
 const pageSize = 25;
 type PageState = {scope: string; cursor?: string;

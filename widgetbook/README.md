@@ -67,20 +67,19 @@ annotation coverage is not sufficient on its own: a stale callback, constructor,
 or generated route must fail compilation before merge.
 
 The feedback/error section intentionally groups placement adapters together:
-`CatchErrorState`, `CatchErrorScaffold`, `CatchSliverErrorState`, and
-`CatchInlineErrorState` appear under one Error surfaces use case rather than as
+`CatchErrorState` in each mode and `CatchErrorScaffold` appear under one Error surfaces use case rather than as
 separate primitive review pages.
 
 Controller/helper-only catalog rows are represented through their visible
 widgets instead of standalone fake surfaces. Examples: `CatchGrade` is reviewed
-through `CatchGradedImage`, `CatchTicketShapeClipper` through the ticket-surface
+through `CatchGradedImage`, `CatchTicketPerforationPainter` through the ticket divider
 preview, and celebration effects through `CelebrationScreen` with effects
 disabled for deterministic review.
 
 ## Geometry System Atlas
 
 The `[Geometry system]` folder is the durable cross-family comparison surface.
-It is implemented in `lib/geometry/component_geometry_use_cases.dart` and
+It is implemented in `lib/geometry/specimens/` and
 renders production fields, sections, buttons, top bars, bottom navigation,
 menus, sheets, and dialogs side by side.
 

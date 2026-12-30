@@ -14,8 +14,13 @@ export const adminQueryKeys = {
     detail: (applicationUid: string) =>
       [...adminQueryKeys.all, "access", "detail", applicationUid] as const,
   },
+  inbox: () => ["inbox"] as const,
   assistantRequests: {
     waiting: () => [...adminQueryKeys.all, "assistant-requests", "waiting"] as const,
+  },
+  walkthroughs: {
+    all: () => [...adminQueryKeys.all, "walkthroughs"] as const,
+    list: (range: string) => [...adminQueryKeys.walkthroughs.all(), "list", range] as const,
   },
   dataQuality: {
     source: (sourceId: string) =>
@@ -105,6 +110,12 @@ export const adminQueryKeys = {
     actions: (view: string, uid: string | null) =>
       [...adminQueryKeys.all, "safety", "actions", view, uid] as const,
     settings: () => [...adminQueryKeys.all, "safety", "settings"] as const,
+  },
+  settings: {
+    webAddresses: () => [...adminQueryKeys.all, "settings", "web-addresses"] as const,
+  },
+  messaging: {
+    stops: () => [...adminQueryKeys.all, "messaging", "stops"] as const,
   },
   discovery: {
     settings: () => [...adminQueryKeys.all, "discovery", "settings"] as const,

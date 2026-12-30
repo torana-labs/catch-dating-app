@@ -239,7 +239,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
                   CatchText(message, tone: CatchTextTone.secondary),
                 ],
               ),
-              CatchSection.fieldRows(
+              CatchSection(
                 children: [
                   CatchField.read(
                     copy: catchFieldCopy(l10n),
@@ -270,7 +270,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             : CatchDock(
                 primary: CatchDockAction(
                   label: checkoutLabel,
-                  icon: CatchIcons.openInNewRounded,
+                  icon: CatchIcons.openExternal,
                   onPressed: onOpenCheckout,
                 ),
                 secondary: historyAction,

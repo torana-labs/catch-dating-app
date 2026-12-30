@@ -24,17 +24,73 @@
 .stack[data-equal] > * { flex: 1 1 0; min-width: 0; }
 
 /*
- * minShare: an equal row whose children take a line each once the row is
- * narrower than --catch-stack-min-row. The basis is far below zero in a wider
- * row, so the children share it, and far above it in a narrower one, so each
- * wraps to its own line and shrinks to the row's width.
+ * minShare: an equal row that breaks into full lines when a share gets too
+ * narrow. --catch-stack-share is the share of the longest full line that fits
+ * (CatchStack works it out), and the children grow to fill their line.
  */
 .stack[data-direction="row"][data-equal][data-min-share]:not([data-wrap]) {
   display: flex;
   flex-wrap: wrap;
 }
 
-.stack[data-min-share] > * { flex-basis: calc((var(--catch-stack-min-row) - 100%) * 999); }
+.stack[data-min-share] > * { flex-basis: var(--catch-stack-share); }
+
+/*
+ * columns: rows stay even. The grid steps from all children in one row to
+ * half of them (when the count is even) to one column, by its own width (the
+ * frame is the container, so a grid in a half-width column steps by that
+ * column). The component passes min(columns, child count), so fewer children
+ * than columns share the row rather than leaving a gap.
+ *
+ * Each step needs every child to be at least 15rem wide, or 9rem for children
+ * that read well small (compactColumns 2). The container widths below are
+ * their arithmetic with a 12px gap: 15rem: 2 = 492px, 3 = 744px, 4 = 996px.
+ * 9rem: 3 = 456px, 4 = 612px.
+ */
+.frame {
+  container: catch-stack / inline-size;
+  min-width: 0;
+}
+
+.stack[data-columns] {
+  --catch-stack-columns: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--catch-stack-columns), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack[data-columns] > li {
+  display: grid;
+  min-width: 0;
+}
+
+@container catch-stack (width >= 492px) {
+  .stack[data-columns="2"],
+  .stack[data-columns="4"] { --catch-stack-columns: 2; }
+}
+
+@container catch-stack (width >= 744px) {
+  .stack[data-columns="3"] { --catch-stack-columns: 3; }
+}
+
+@container catch-stack (width >= 996px) {
+  .stack[data-columns="4"] { --catch-stack-columns: 4; }
+}
+
+.stack[data-compact-columns="2"][data-columns] { --catch-stack-columns: 2; }
+
+@container catch-stack (width >= 456px) {
+  .stack[data-compact-columns="2"][data-columns="3"] { --catch-stack-columns: 3; }
+}
+
+@container catch-stack (width >= 612px) {
+  .stack[data-compact-columns="2"][data-columns="4"] { --catch-stack-columns: 4; }
+}
+
+/* A single child is always one column. */
+.stack[data-columns="1"][data-compact-columns] { --catch-stack-columns: 1; }
 
 /*
  * A railed row (proposal E1) is a grid: the rail keeps its width, the other
@@ -73,12 +129,12 @@
 .stack[data-gap="64"] { gap: var(--catch-space-s16); }
 .stack[data-gap="section"] { gap: var(--catch-section-gap, var(--catch-layout-section-gap-compact)); }
 
-/* The website's own gaps (catchWebStackGaps): the organiser page's rail and section rhythm. */
+/* The website's own gaps (catchWebStackGaps): the organizer page's rail and section rhythm. */
 .stack[data-gap="14"] { gap: var(--catch-space-micro14); }
 .stack[data-gap="profile"] { gap: var(--catch-website-profile-section-gap); }
 :global([data-size="compact"]) .stack[data-gap="profile"] { gap: var(--catch-website-profile-compact-section-gap); }
 
-/* A hairline above the stack (web only), as the organiser board's closing row. */
+/* A hairline above the stack (web only), as the organizer board's closing row. */
 .stack[data-divider-above] {
   padding-top: var(--catch-space-s6);
   border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line);

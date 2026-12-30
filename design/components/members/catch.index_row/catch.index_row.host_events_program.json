@@ -1,0 +1,27 @@
+{
+  "id": "catch.index_row.host_events_program",
+  "symbol": "HostEventsProgramRow",
+  "file": "packages/catch_programmes/lib/parts/host_events_program_row.dart",
+  "summary": "One program on the Events tab as a system row: its first day in the program's color, its name, its dates and what it holds, and how many guests replied.",
+  "states": [
+    "dated",
+    "undated",
+    "replies"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L5",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "HostEventsProgram",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "Binds a program to the system row beside its own functions and ordinary events. CatchIndexRow owns the row anatomy, density and tap target; this member adds no layout or painting of its own."
+  }
+}

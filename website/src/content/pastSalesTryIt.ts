@@ -120,10 +120,10 @@ export const pastSalesTryItCopy = {
     leaveOut: "Leave them out",
     issues: {
       "missing-name": "No guest name",
-      "invalid-city": "City not recognised",
+      "invalid-city": "City not recognized",
       "invalid-revenue-amount": "Amount not readable",
       "missing-revenue-currency": "Amount has no currency",
-      "unknown-status": "Status not recognised",
+      "unknown-status": "Status not recognized",
       "value-too-long": "A value is too long",
     } as Readonly<Record<string, string>>,
     unknownIssue: "Needs a look",

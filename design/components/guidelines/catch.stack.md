@@ -6,7 +6,7 @@ Lays children out in a column or a row with a token gap.
 Use instead of hand-written flex boxes. `gap="section"` gives 28 on phones and 40 wider.
 
 ## What you provide
-`direction`, `gap`, `align`, `justify`, `wrap`, `equal`, `collapseBelow` (a row that stacks into a column below medium or expanded: two-column web sections on phones), `as`.
+`direction`, `gap`, `align`, `justify`, `wrap`, `equal`, `collapseBelow` (a row that stacks into a column below medium or expanded: two-column web sections on phones), `as`. On the web, `columns` (2, 3 or 4) sets equal cards in rows that step down with the stack's own width, to `compactColumns` (1 or 2) at its narrowest.
 
 ## How it adapts
 The section gap follows the size class. An `equal` row is a grid, so padding inside a child never widens its share. Fields in a row grow to fill it.

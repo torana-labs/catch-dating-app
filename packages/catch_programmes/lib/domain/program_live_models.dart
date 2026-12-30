@@ -51,20 +51,6 @@ class ProgramLiveAlert {
   final bool assignedToMe;
   final String? assigneeName;
   final int revision;
-
-  ProgramLiveAlert resolved(ProgramAlertState next, int nextRevision) =>
-      ProgramLiveAlert(
-        alertId: alertId,
-        source: source,
-        severity: severity,
-        title: title,
-        subjectId: subjectId,
-        createdAt: createdAt,
-        state: next,
-        assignedToMe: next == ProgramAlertState.open || assignedToMe,
-        assigneeName: assigneeName,
-        revision: nextRevision,
-      );
 }
 
 /// One of tonight's functions with its door counts.
@@ -79,18 +65,6 @@ class ProgramLiveFunction {
     required this.checkedInCount,
     required this.phase,
   });
-
-  factory ProgramLiveFunction.fromMap(Map<Object?, Object?> map) =>
-      ProgramLiveFunction(
-        functionId: requiredString(map, 'functionId'),
-        name: map['name'] as String? ?? '',
-        venueName: map['venueName'] as String? ?? '',
-        startsAt: requiredDateTime(map, 'startsAtMillis'),
-        endsAt: requiredDateTime(map, 'endsAtMillis'),
-        expectedCount: map['expectedCount'] as int?,
-        checkedInCount: map['checkedInCount'] as int?,
-        phase: nullableEnum(map['phase'], ProgramLivePhase.values)!,
-      );
 
   final String functionId;
   final String name;
@@ -117,30 +91,6 @@ class ProgramLiveBoard {
     required this.alerts,
     required this.truncated,
   });
-
-  factory ProgramLiveBoard.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'live board');
-    final travel = requiredMap(map['travel'], 'travel');
-    return ProgramLiveBoard(
-      programId: requiredString(map, 'programId'),
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      now: map['now'] == null
-          ? null
-          : ProgramLiveFunction.fromMap(requiredMap(map['now'], 'now')),
-      tonight: mapList(
-        map['tonight'],
-        'tonight',
-      ).map(ProgramLiveFunction.fromMap).toList(growable: false),
-      expected: requiredInt(travel, 'expected'),
-      atCurb: requiredInt(travel, 'atCurb'),
-      disrupted: requiredInt(travel, 'disrupted'),
-      alerts: mapList(
-        map['alerts'],
-        'alerts',
-      ).map(ProgramLiveAlert.fromMap).toList(growable: false),
-      truncated: map['truncated'] == true,
-    );
-  }
 
   final String programId;
   final DateTime generatedAt;

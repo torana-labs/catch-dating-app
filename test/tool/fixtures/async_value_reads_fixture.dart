@@ -4,6 +4,7 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 
 /// Stands in for riverpod_annotation's `@riverpod`, which would need a
 /// generated part in a fixture.
@@ -22,6 +23,20 @@ int composedCount(AsyncValue<List<int>> collapsedRead, AsyncData<int> settled) {
 
 int helperOutsideComposition(AsyncValue<int> actionRead) =>
     actionRead.value ?? 0;
+
+int? helperThatWatches(Ref ref, ProviderListenable<AsyncValue<int>> watched) =>
+    ref.watch(watched).value;
+
+final liveNumbers = StreamProvider.autoDispose<int>((ref) => Stream.value(1));
+final oneNumber = FutureProvider.autoDispose<int>((ref) async => 1);
+
+/// A stream read once without a listener fails; a request finishes, and
+/// watching holds the stream.
+Future<List<int>> readsOnce(Ref ref) async => [
+  await ref.read(liveNumbers.future),
+  await ref.read(oneNumber.future),
+  await ref.watch(liveNumbers.future),
+];
 
 class FixtureView extends StatelessWidget {
   const FixtureView({

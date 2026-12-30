@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_settings_change.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_settings_controller.g.dart';
@@ -20,11 +19,6 @@ enum RehearsalSettingsPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalSettingsMutationKey = ({
-  String sessionId,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalSettingsEditorState {
   const RehearsalSettingsEditorState();
@@ -88,11 +82,6 @@ final class RehearsalSettingsForm extends RehearsalSettingsEditorState {
 @riverpod
 class EventRehearsalSettingsController
     extends _$EventRehearsalSettingsController {
-  static final changeMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalSettingsMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-  ) => (sessionId: review.snapshot.session.id, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

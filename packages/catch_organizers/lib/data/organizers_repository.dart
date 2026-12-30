@@ -1,7 +1,8 @@
-import 'package:catch_events/events.dart';
 import 'package:catch_organizers/data/organizer_callable_responses.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -10,12 +11,14 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         AddOrganizerManagerCallableRequest,
         CreateOrganizerCallableRequest,
         OrganizerFollowCallableRequest,
         RemoveOrganizerManagerCallableRequest,
+        SetOrganizerHostPermissionsCallableRequest,
         SetOrganizerNotificationPreferenceCallableRequest,
         StartOrganizerConversationCallableRequest,
         TransferOrganizerOwnershipCallableRequest;
@@ -86,6 +89,24 @@ class OrganizersRepository {
     ),
   );
 
+  /// What the owner lets each host and their agents do. Only the team can read
+  /// the organizer itself, so there is no public copy to fall back to.
+  Stream<OrganizerAccess> watchOrganizerAccess(String id) =>
+      withBackendErrorStream(
+        () => _db
+            .collection(_collectionPath)
+            .doc(id)
+            .snapshots()
+            .map(
+              (doc) => OrganizerAccess.fromOrganizer(doc.data() ?? const {}),
+            ),
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'watch what hosts can do',
+          resource: _collectionPath,
+        ),
+      );
+
   Future<Organizer?> fetchOrganizer(String id) => withBackendErrorContext(
     () => fetchWithPermissionFallback<Organizer?>(
       primary: () async {
@@ -123,26 +144,6 @@ class OrganizersRepository {
           resource: _publicCollectionPath,
         ),
       );
-
-  // firestore-index: publicOrganizers (locationMarketId:ASCENDING, appVisibility:ASCENDING, rating:DESCENDING)
-  Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-    String location,
-  ) => withBackendErrorStream(
-    () => _publicOrganizersRef
-        .where('locationMarketId', isEqualTo: location)
-        .where('appVisibility', isEqualTo: _discoverable)
-        .orderBy('rating', descending: true)
-        .limit(ReadLimitPolicy.directoryPage)
-        .snapshots()
-        .map(
-          (snap) => _appDiscoverableOrganizers(snap.docs.map((d) => d.data())),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'watch organizers by rating',
-      resource: _publicCollectionPath,
-    ),
-  );
 
   Stream<List<Organizer>> watchOrganizersHostedBy(String uid) =>
       withBackendErrorStream(
@@ -191,6 +192,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     transform: _appDiscoverableOrganizers,
     context: const BackendErrorContext(
       service: BackendService.firestore,
@@ -209,6 +211,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch organizers for messaging by ids',
@@ -345,6 +348,7 @@ class OrganizersRepository {
     required String organizerId,
     String? uid,
     String? phoneNumber,
+    Set<OrganizerPermission>? permissions,
   }) => withBackendErrorContext(
     () => _functions
         .httpsCallable('addOrganizerManager')
@@ -353,11 +357,37 @@ class OrganizersRepository {
             organizerId: organizerId,
             uid: uid,
             phoneNumber: phoneNumber,
+            permissions: permissions?.names,
           ).toJson(),
         ),
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'add organizer manager',
+      resource: _collectionPath,
+    ),
+  );
+
+  /// Replaces what one host can do, and what their agents may do of it. A null
+  /// [agentPermissions] sets no limit of their own on the agents.
+  Future<void> setOrganizerHostPermissions({
+    required String organizerId,
+    required String uid,
+    required Set<OrganizerPermission> permissions,
+    required Set<OrganizerPermission>? agentPermissions,
+  }) => withBackendErrorContext(
+    () => _functions
+        .httpsCallable('setOrganizerHostPermissions')
+        .call(
+          SetOrganizerHostPermissionsCallableRequest(
+            organizerId: organizerId,
+            uid: uid,
+            permissions: permissions.names,
+            agentPermissions: agentPermissions?.names,
+          ).toJson(),
+        ),
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'change what a host can do',
       resource: _collectionPath,
     ),
   );
@@ -447,15 +477,6 @@ Stream<List<Organizer>> watchOrganizersByLocation(Ref ref, String location) {
 }
 
 @riverpod
-Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-  Ref ref,
-  String location,
-) {
-  final repository = ref.watch(organizersRepositoryProvider);
-  return repository.watchOrganizersByLocationSortedByRating(location);
-}
-
-@riverpod
 Stream<List<Organizer>> watchOrganizersHostedBy(Ref ref, String uid) {
   final repository = ref.watch(organizersRepositoryProvider);
   return repository.watchOrganizersHostedBy(uid);
@@ -466,6 +487,10 @@ Stream<List<Organizer>> watchOrganizersOwnedBy(Ref ref, String uid) {
   final repository = ref.watch(organizersRepositoryProvider);
   return repository.watchOrganizersOwnedBy(uid);
 }
+
+@riverpod
+Stream<OrganizerAccess> watchOrganizerAccess(Ref ref, String id) =>
+    ref.watch(organizersRepositoryProvider).watchOrganizerAccess(id);
 
 @riverpod
 Future<Organizer?> fetchOrganizer(Ref ref, String id) =>
@@ -491,18 +516,18 @@ Stream<List<Organizer>> watchOrganizersForMessagingByIds(
 AsyncValue<List<Organizer>> hostOperableOrganizers(Ref ref, String uid) {
   final hostedAsync = ref.watch(watchOrganizersHostedByProvider(uid));
   final ownedAsync = ref.watch(watchOrganizersOwnedByProvider(uid));
-  if (hostedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  if (ownedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  final hosted = hostedAsync.asData?.value;
-  final owned = ownedAsync.asData?.value;
-  if (hosted == null || owned == null) return const AsyncLoading();
-  return AsyncData(
-    mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
-  );
+  return switch ((hostedAsync, ownedAsync)) {
+    (AsyncError(:final error, :final stackTrace), _) ||
+    (
+      _,
+      AsyncError(:final error, :final stackTrace),
+    ) => AsyncError(error, stackTrace),
+    (AsyncData(value: final hosted), AsyncData(value: final owned)) =>
+      AsyncData(
+        mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
+      ),
+    _ => const AsyncLoading(),
+  };
 }
 
 /// The listeners [hostOperableOrganizersProvider] composes. A retry

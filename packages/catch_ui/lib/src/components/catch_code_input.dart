@@ -36,6 +36,8 @@ class CatchCodeInput extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
   final CatchContractFieldConstraints? contract;
+
+  /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final Key? inputKey;
   final int? length;

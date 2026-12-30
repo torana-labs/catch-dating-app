@@ -31,6 +31,7 @@ const {
   useRulesEnvironment,
   where,
 } = require("./rulesHarness.cjs");
+const {everyPermission} = require("./organizerAccessGrantFixture.cjs");
 
 let testEnv;
 
@@ -322,7 +323,7 @@ describe("firestore.rules", () => {
       ), organizerEventVenue({venueId: "venue-2"})));
     });
 
-    it("lets managers read their contact notes and keeps outreach and manual-tag vocabularies callable-only", async () => {
+    it("lets managers read their contact notes and logged calls and keeps manual-tag vocabularies callable-only", async () => {
       const createdAt = Timestamp.fromDate(
         new Date("2026-08-16T10:00:00.000Z"),
       );
@@ -376,6 +377,19 @@ describe("firestore.rules", () => {
         limit(1),
       )));
       assert.deepEqual(notes.docs.map((note) => note.id), ["note-2"]);
+      await assertSucceeds(getDoc(doc(ownerDb, "organizerContactOutreach",
+        "outreach-2")));
+      const calls = await assertSucceeds(getDocs(query(
+        collection(ownerDb, "organizerContactOutreach"),
+        where("organizerId", "==", "organizer-2"),
+        where("contactId", "==", "contact-2"),
+        orderBy("occurredAt", "desc"),
+        orderBy(documentId(), "desc"),
+        limit(11),
+      )));
+      assert.deepEqual(calls.docs.map((call) => call.id), ["outreach-2"]);
+      await assertFails(getDocs(collection(ownerDb,
+        "organizerContactOutreach")));
       const foreignDb = authedDb("owner-1");
       await assertFails(getDoc(doc(foreignDb, "organizerContactNotes",
         "note-2")));
@@ -384,17 +398,14 @@ describe("firestore.rules", () => {
         where("organizerId", "==", "organizer-2"),
       )));
       await assertFails(getDocs(collection(ownerDb, "organizerContactNotes")));
+      await assertFails(getDoc(doc(foreignDb, "organizerContactOutreach",
+        "outreach-2")));
+      await assertFails(getDocs(query(
+        collection(foreignDb, "organizerContactOutreach"),
+        where("organizerId", "==", "organizer-2"),
+      )));
       for (const uid of ["owner-2", "owner-1"]) {
         const db = authedDb(uid);
-        await assertFails(getDoc(doc(
-          db,
-          "organizerContactOutreach",
-          "outreach-2",
-        )));
-        await assertFails(getDocs(query(
-          collection(db, "organizerContactOutreach"),
-          where("organizerId", "==", "organizer-2"),
-        )));
         await assertFails(getDoc(doc(
           db,
           "organizerContactTagVocabularies",
@@ -427,26 +438,17 @@ describe("firestore.rules", () => {
       ), {tags: ["client-write"]}));
     });
 
-    it("keeps organizer claims and schedule locks server-only", async () => {
+    it("keeps organizer claims server-only", async () => {
       await seed(["organizerClaimRequests", "claim-1"], {
         organizerId: "organizer-1",
         requesterUid: "owner-1",
         status: "pending",
-      });
-      await seed(["scheduleLocks", "lock-1"], {
-        organizerId: "organizer-1",
-        eventId: "event-1",
       });
 
       await assertFails(getDoc(doc(
         authedDb("owner-1"),
         "organizerClaimRequests",
         "claim-1",
-      )));
-      await assertFails(getDoc(doc(
-        authedDb("owner-1"),
-        "scheduleLocks",
-        "lock-1",
       )));
     });
 
@@ -598,7 +600,8 @@ describe("firestore.rules", () => {
 
     it("lets managers listen to their own open organizer attention rows", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
       const row = (organizerId, status, iso) => ({
@@ -659,7 +662,8 @@ describe("firestore.rules", () => {
 
     it("lets managers get their organizer attention schedule and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "fresh"], managed());
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
@@ -707,7 +711,8 @@ describe("firestore.rules", () => {
 
     describe("create flow setup reads", () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       const evaluatedAt = Timestamp.fromDate(
         new Date("2026-09-01T10:00:00.000Z"));
       async function seedOrganizers() {
@@ -873,7 +878,8 @@ describe("firestore.rules", () => {
 
     it("lets managers get their door read models and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "fresh"], managed());
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
@@ -999,7 +1005,8 @@ describe("firestore.rules", () => {
 
     it("lets managers list an event's presence and late-arrival placements", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "other"], managed({hostUserId: "other-host"}));
       const at = Timestamp.fromDate(new Date("2026-09-01T10:00:00.000Z"));
@@ -1063,7 +1070,8 @@ describe("firestore.rules", () => {
 
     it("lets managers list an event's help-request and delivery views", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       await seed(["organizers", "archived"],
         managed({hostUserIds: ["manager"], archived: true}));
@@ -1146,7 +1154,8 @@ describe("firestore.rules", () => {
 
     it("lets managers read live movement views and nothing else", async () => {
       const managed = (overrides = {}) =>
-        organizer({status: "active", archived: false, ...overrides});
+        organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
       await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
       // The retired reads refused no archived organizer; nor do the views.
       await seed(["organizers", "archived"], managed({archived: true,
@@ -1246,7 +1255,8 @@ describe("firestore.rules", () => {
     it("lets managers read live guest and settings views and nothing else",
       async () => {
         const managed = (overrides = {}) =>
-          organizer({status: "active", archived: false, ...overrides});
+          organizer({status: "active", archived: false,
+        hostPermissions: {manager: everyPermission}, ...overrides});
         await seed(["organizers", "org"], managed({hostUserIds: ["manager"]}));
         // The retired reads refused no archived organizer; nor do the views.
         await seed(["organizers", "archived"], managed({archived: true,
@@ -1527,12 +1537,11 @@ describe("firestore.rules", () => {
         target: {kind: "organizerPage", organizerId: "organizer-1"},
         status: "active",
         generation: 1,
-        ownershipChallenge: "catch-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze",
+        ownershipChallenge: "domain-verification=Qx7Lr2Vb9Tn4Hc6Md1Ks8Wp3Yf5Ga0Ze",
         createdByUid: "owner-1",
       };
       await seed(["customDomains", "www.example-club.test"], record);
-      // Form domains live in the same registry since organizerFormDomains
-      // was folded into it; the retired path stays denied by default.
+      // Form domains live in the same registry.
       await seed(["customDomains", "apply.example-club.example"], {
         ...record,
         hostname: "apply.example-club.example",
@@ -1540,10 +1549,6 @@ describe("firestore.rules", () => {
         target: {kind: "form", organizerId: "organizer-1", formId: "form-1",
           publicFormId: "pf_Ab12Cd34Ef56Gh78Ij90"},
         createdByUid: null,
-      });
-      await seed(["organizerFormDomains", "apply.example-club.example"], {
-        organizerId: "organizer-1", hostname: "apply.example-club.example",
-        ownershipChallenge: "private-challenge",
       });
 
       for (const db of [
@@ -1566,16 +1571,10 @@ describe("firestore.rules", () => {
           hostname: "www.hijack.example",
           status: "pendingDns",
         }));
-        for (const [collectionName, documentId] of [
-          ["customDomains", "apply.example-club.example"],
-          ["organizerFormDomains", "apply.example-club.example"],
-        ]) {
-          const formRef = doc(db, collectionName, documentId);
-          await assertFails(getDoc(formRef));
-          await assertFails(updateDoc(formRef, {status: "active"}));
-          await assertFails(deleteDoc(formRef));
-        }
-        await assertFails(getDocs(collection(db, "organizerFormDomains")));
+        const formRef = doc(db, "customDomains", "apply.example-club.example");
+        await assertFails(getDoc(formRef));
+        await assertFails(updateDoc(formRef, {status: "active"}));
+        await assertFails(deleteDoc(formRef));
       }
     });
 

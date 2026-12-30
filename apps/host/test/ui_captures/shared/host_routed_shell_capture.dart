@@ -11,7 +11,7 @@ import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
-import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/routing/shell/host_shell_screen.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
@@ -26,6 +26,8 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_payments/data/organizer_refunds_repository.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
@@ -36,6 +38,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncData, AsyncValue;
+import 'package:flutter_test/flutter_test.dart' show Fake;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,6 +133,7 @@ List<Object> hostOperationsProviderOverrides({
       const HostFixtureAnalyticsRepository(),
   Map<String, List<HostAttentionItem>>? attentionByOrganizer,
   List<AgentApproval> agentApprovals = const [],
+  List<OrganizerRefund> refunds = const [],
 }) {
   final uid = HostOperationsFixtures.hostUid;
   final hosted = hostedOrganizers ?? HostOperationsFixtures.organizers;
@@ -170,6 +174,9 @@ List<Object> hostOperationsProviderOverrides({
     hostOrganizerRequestsProvider.overrideWith(
       (ref, organizerId) =>
           Stream.value(const HostRequests(rows: [], complete: true)),
+    ),
+    organizerRefundsRepositoryProvider.overrideWithValue(
+      _CaptureRefunds(refunds),
     ),
     agentApprovalsProvider.overrideWith((ref, session) async => agentApprovals),
     hostAttentionProjectionProvider.overrideWith(
@@ -333,15 +340,10 @@ class CaptureHostEventsTimelineController extends HostEventsTimelineController {
   ) async {
     final events = eventsByOrganizer[request.organizerId] ?? const <Event>[];
     return HostEventsTimelineData(
-      activeEvents: events
-          .where((event) => event.endTime.isAfter(request.sessionBoundary))
-          .toList(growable: false),
       pastEvents: events
           .where((event) => !event.endTime.isAfter(request.sessionBoundary))
           .toList(growable: false),
-      activeCursor: null,
       pastCursor: null,
-      hasMoreActive: false,
       hasMorePast: false,
     );
   }
@@ -384,4 +386,15 @@ final class CaptureNoopHostOrganizerEditActions
     required List<HostOrganizerMediaInput> photoInputs,
     HostPickedOrganizerLogo? logo,
   }) async {}
+}
+
+/// The refunds an owner still makes by hand: none unless a capture says so.
+class _CaptureRefunds extends Fake implements OrganizerRefundsRepository {
+  _CaptureRefunds(this._refunds);
+
+  final List<OrganizerRefund> _refunds;
+
+  @override
+  Future<List<OrganizerRefund>> list({required String organizerId}) async =>
+      _refunds;
 }

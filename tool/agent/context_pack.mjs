@@ -114,7 +114,7 @@ function buildOwnerDocs({task, selectionPaths, matchedSkills}) {
     }
   }
 
-  if (matchesScopePatterns(selectionPaths, ["packages/catch_pages/lib/**", "test/**"])) {
+  if (matchesScopePatterns(selectionPaths, ["packages/catch_pages/lib/**", "test/**", "packages/*/test/**"])) {
     addDoc(docs, "docs/app_architecture.md", "Canonical app architecture for page and test changes.");
     addDoc(docs, "packages/catch_pages/lib/README.md", "Map of the shared pages.");
     addDoc(docs, "TESTS.md", "Test commands and test-writing rules.");

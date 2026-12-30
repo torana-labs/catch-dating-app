@@ -1,8 +1,8 @@
 part of 'settings_screen.dart';
 
-/// Who sees the guest and where, the profile switches others see, host
-/// analytics on the host app, the filters after events, and the accounts
-/// the guest blocked, each with its unblock.
+/// Who sees the guest and where, the profile switches others see, the
+/// filters after events, and the accounts the guest blocked, each with its
+/// unblock.
 class SettingsPrivacySection extends StatelessWidget {
   const SettingsPrivacySection({
     super.key,
@@ -12,9 +12,7 @@ class SettingsPrivacySection extends StatelessWidget {
     required this.onRetryBlocked,
     required this.onUnblock,
     this.enabled = true,
-    this.hostAnalyticsValue,
-    this.onHostAnalytics,
-    this.onOpenFilters,
+    required this.onOpenFilters,
   });
 
   final SettingsAccountState state;
@@ -22,12 +20,7 @@ class SettingsPrivacySection extends StatelessWidget {
   final bool enabled;
   final SettingsSavePreference onSave;
 
-  /// Null hides the host analytics row: only the host app asks.
-  final String? hostAnalyticsValue;
-  final VoidCallback? onHostAnalytics;
-
-  /// Null hides the filters row: the host app has no filters.
-  final VoidCallback? onOpenFilters;
+  final VoidCallback onOpenFilters;
   final VoidCallback? onRetryBlocked;
   final ValueChanged<String> onUnblock;
 
@@ -36,9 +29,9 @@ class SettingsPrivacySection extends StatelessWidget {
     final l10n = context.l10n;
     final blocked = state.blockedAccounts;
     final unblocking = state.mutations.unblocking;
-    final hostAnalyticsValue = this.hostAnalyticsValue;
     final count = blocked.count;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
         SettingsSwitchRow(
@@ -55,47 +48,22 @@ class SettingsPrivacySection extends StatelessWidget {
                   value: value,
                 ),
         ),
-        SettingsSwitchRow(
-          switchKey: SettingsKeys.showOnMapSwitch,
-          contract:
-              CatchContractConstraints.updateUserProfilePatchPrefsShowOnMap,
-          title: l10n.safetySettingsScreenTitleShowMeOnMap,
-          value: state.preferences.showOnMap,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.showOnMap,
-                  value: value,
-                ),
+        CatchIndexRow(
+          key: SettingsKeys.filtersRow,
+          title: l10n.settingsFiltersTitle,
+          subtitle: l10n.settingsFiltersSubtitle,
+          onTap: enabled ? onOpenFilters : null,
+          end: const CatchRowEnd.opens(),
         ),
-        if (onOpenFilters case final onOpenFilters)
-          CatchIndexRow(
-            key: SettingsKeys.filtersRow,
-            title: l10n.settingsFiltersTitle,
-            subtitle: l10n.settingsFiltersSubtitle,
-            density: CatchIndexRowSize.regular,
-            chevron: true,
-            onTap: enabled ? onOpenFilters : null,
-          ),
-        if (hostAnalyticsValue != null)
-          CatchIndexRow(
-            key: const ValueKey('host-analytics-privacy'),
-            title: l10n.hostAnalyticsPrivacyTitle,
-            value: hostAnalyticsValue,
-            density: CatchIndexRowSize.regular,
-            chevron: true,
-            onTap: onHostAnalytics,
-          ),
         CatchIndexRow(
           key: SettingsKeys.blockedRow,
           title: l10n.safetySettingsScreenTitleBlockedUsers,
-          value: switch (count) {
+          onTap: null,
+          end: CatchRowEnd.value(switch (count) {
             null => null,
             0 => l10n.settingsBlockedNone,
             final count => '$count',
-          },
-          density: CatchIndexRowSize.regular,
-          onTap: null,
+          }),
         ),
         ...switch (blocked.status) {
           SettingsBlockedAccountsStatus.loading => const [
@@ -120,14 +88,13 @@ class SettingsPrivacySection extends StatelessWidget {
                 ),
                 title: row.name,
                 subtitle: row.metaLine,
-                density: CatchIndexRowSize.regular,
-                action: CatchIndexRowAction(
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: l10n.safetySettingsScreenLabelUnblock,
                   onPressed: enabled && !unblocking
                       ? () => onUnblock(row.uid)
                       : null,
                 ),
-                onTap: null,
               ),
           ],
         },
@@ -153,8 +120,8 @@ class BlockedAccountsSkeleton extends StatelessWidget {
               ),
               title: context.l10n.safetySettingsScreenTitleBlockedUsers,
               subtitle: context.l10n.safetySettingsScreenLabelUnblock,
-              density: CatchIndexRowSize.regular,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
         ],
       ),

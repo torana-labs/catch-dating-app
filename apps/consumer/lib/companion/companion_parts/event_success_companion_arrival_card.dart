@@ -75,7 +75,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
         child: CatchStack(
           children: [
             StageSectionHeader(
-              icon: CatchIcons.wavingHandOutlined,
+              icon: CatchIcons.wave,
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
               trailing: CatchPrivacyBadge(
@@ -99,12 +99,12 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
             CatchNotice.inline(
               body: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionTextThisIsAPrivate,
-              icon: CatchIcons.nearMeOutlined,
+              icon: CatchIcons.nearMe,
             ),
             CatchButton(
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
-              leading: CatchIcon(CatchIcons.playArrowRounded),
+              leading: CatchIcon(CatchIcons.play),
               status: (starting)
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
@@ -115,7 +115,7 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelUseNormalCheckIn,
               variant: CatchButtonVariant.quiet,
-              leading: CatchIcon(CatchIcons.qrCode2Rounded),
+              leading: CatchIcon(CatchIcons.qrCode),
               status: (skipping)
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
@@ -221,7 +221,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
     return CatchStack(
       children: [
         StageSectionHeader(
-          icon: CatchIcons.wavingHandOutlined,
+          icon: CatchIcons.wave,
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
           trailing: CatchPrivacyBadge(
@@ -246,7 +246,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             children: [
-              CatchIcon(CatchIcons.questionAnswerOutlined),
+              CatchIcon(CatchIcons.conversations),
               Expanded(
                 child: CatchText(
                   mission.question,
@@ -277,7 +277,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
         CatchButton(
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,
-          leading: CatchIcon(CatchIcons.checkRounded),
+          leading: CatchIcon(CatchIcons.check),
           status: (saving) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: selectedAnswerId == null || saving || onComplete == null
               ? null
@@ -288,7 +288,7 @@ class FirstHelloMissionEditor extends StatelessWidget {
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCanTFindThem,
           variant: CatchButtonVariant.quiet,
-          leading: CatchIcon(CatchIcons.swapHorizRounded),
+          leading: CatchIcon(CatchIcons.swap),
           status: (skipping)
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,

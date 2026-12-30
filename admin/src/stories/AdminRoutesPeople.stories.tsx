@@ -31,7 +31,7 @@ export const PeopleRouteStory: Story = {
       search={{
         draft: "Arjun", submitted: "Arjun", loadState: "ready",
         result: {kind: "name", rows: storyPeople}, rows: storyPeople,
-        selected: storyPeople[0], setDraft: noop, search: noop, select: noop,
+        selected: storyPeople[0], setDraft: noop, search: noop, retry: noop, select: noop,
       }}
     />
   ),

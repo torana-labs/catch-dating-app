@@ -12,8 +12,8 @@ import {
 
 const sharedFiles = [
   "admin/src/shared/api/adminApi.ts",
-  "admin/src/features/intake/organizer/api/supplyIntakePolicyRepository.ts",
-  "admin/src/features/intake/organizer/controllers/useSupplyIntakePolicyController.ts",
+  "admin/src/features/intake/api/supplyIntakePolicyRepository.ts",
+  "admin/src/features/intake/controllers/useSupplyIntakePolicyController.ts",
   "admin/src/shared/types/adminTypes.ts",
   "functions/src/index.ts",
 ];
@@ -51,7 +51,7 @@ test("rejects a removed React Query decision mutation", () => {
   const root = mirrorRequiredFiles();
   replaceIn(
     root,
-    "admin/src/features/intake/organizer/controllers/useSupplyIntakePolicyController.ts",
+    "admin/src/features/intake/controllers/useSupplyIntakePolicyController.ts",
     "mutationFn: decideSupplyIntakePolicy",
     "mutationFn: removedSupplyIntakePolicy"
   );

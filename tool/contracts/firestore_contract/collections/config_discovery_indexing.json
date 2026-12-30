@@ -6,7 +6,7 @@
   "rulesTestNames": [
     "denies clients the discovery indexing override"
   ],
-  "owner": "the owner's format page indexing switch, validated by functions/src/cityPlans/indexingOverride.ts",
+  "owner": "the owner's format page indexing switch, validated by functions/src/surfaces/website/cityPlans/indexingOverride.ts",
   "writerContext": "platform",
   "read": "server only, by the city plans rebuild; clients denied",
   "write": "the owner in the Firebase console (Admin credentials); clients denied",

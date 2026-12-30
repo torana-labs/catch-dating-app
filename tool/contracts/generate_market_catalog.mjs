@@ -37,7 +37,7 @@ const allowlistPath = path.join(toolDir, "market_list_allowlist.json");
 const generator = "tool/contracts/generate_market_catalog.mjs";
 
 export const outputPaths = Object.freeze({
-  functions: "functions/src/shared/generated/marketCatalog.ts",
+  functions: "functions/src/platform/generated/marketCatalog.ts",
   dart: "packages/kernel/lib/market_catalog.dart",
   admin: "admin/src/shared/config/generated/marketCatalog.ts",
   website: "website/src/content/markets/generated/catalog.ts",
@@ -74,7 +74,7 @@ export function renderFunctionsModule(catalog) {
     country.isoCode === catalog.defaultCountryIsoCode);
   return `${tsHeader}
 /* eslint-disable max-len */
-import type {CanonicalMarket} from "../../locations/marketConfig";
+import type {CanonicalMarket} from "../locations/marketConfig";
 
 export const marketCatalogConfigCitiesVersion = ${catalog.configCitiesVersion};
 
@@ -142,7 +142,7 @@ const titleCase = (slug) => slug.split("-")
  * Cities the public website lists (websiteListed), in catalog order. Aliases
  * are the human spellings listings use ("New Delhi", "Bangalore");
  * legacySlugs are the website's retired path slugs, which redirect;
- * hostCreatable is whether an organiser can be created there (the try-it
+ * hostCreatable is whether an organizer can be created there (the try-it
  * tools' city picker).
  */
 export function websiteCitiesFromCatalog(catalog) {
@@ -348,7 +348,7 @@ export function outputs(catalog, root = repoRoot) {
 // City pages live at /{slug}/, so no city slug, alias or legacy id may take a
 // path the website already routes (/cities/, /explore/, /host/...).
 const routeRegistryPath = "website/src/app/routeRegistry.ts";
-const systemPrefixes = ["api", "og", "maps", "assets", "fonts", "_next", "_legacy", "private-shell", "pay"];
+const systemPrefixes = ["api", "og", "maps", "assets", "fonts", "_next", "private-page", "pay"];
 
 export function reservedWebsiteSlugs(root = repoRoot) {
   const registry = fs.readFileSync(path.join(root, routeRegistryPath), "utf8");

@@ -5,7 +5,7 @@ import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {brand} from "@catch/brand";
 import {publishedLegalContent} from "../src/content/legal.ts";
-import {ownerGatedSiteDestinations, siteFooterLegalLinks} from "../src/content/site.ts";
+import {siteFooterLegalLinks} from "../src/content/site.ts";
 
 const websiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -16,7 +16,6 @@ test("confirmed legal, help, and contact contracts are publication-ready", () =>
   );
   assert.equal(publishedLegalContent.operator.name, brand.operator.legalName);
   assert.equal(publishedLegalContent.operator.supportEmail, brand.support.email);
-  assert.equal(ownerGatedSiteDestinations.contactHref, `mailto:${brand.support.email}`);
   assert.deepEqual(
     siteFooterLegalLinks.map((link) => link.href).sort(),
     ["/contact/", "/help/", "/privacy/", "/refunds/", "/terms/"]
@@ -154,7 +153,7 @@ test("published legal copy uses the apps' words and no dating language", () => {
   // Every disclosure stays: picks, mutual picks and their messages, the retired deck's deletion, and the preference filter.
   assert.match(privacy, /people you pick to stay in touch with/u);
   assert.match(privacy, /if you pick each other, you can message each other/u);
-  // tool/data/purge_deck_era_records.mjs deleted every deck-era decision, its comments and the chats it opened (prod, 17 Nov 2026).
+  // A one-off purge deleted every deck-era decision, its comments and the chats it opened (prod, 17 Nov 2026).
   assert.match(privacy, /we have deleted the likes and passes you made there, any comments you added to them, and the chats that opened because of them/u);
   assert.match(privacy, /A chat that was closed after a block or report is kept for safety review/u);
   assert.doesNotMatch(privacy, /an earlier like counts as a pick|until your account is deleted\. We no longer collect them/u);

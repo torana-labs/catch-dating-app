@@ -28,6 +28,7 @@ class HostPeopleOrganizer {
 enum HostPeopleFilter {
   everyone(null),
   regulars(HostAudienceSegment.regular),
+  cameBack(HostAudienceSegment.repeatAttendee),
   newFaces(HostAudienceSegment.newToOrganizer),
   drifting(HostAudienceSegment.lapsedRegular);
 
@@ -36,6 +37,26 @@ enum HostPeopleFilter {
   /// The projection segment behind the filter; null lists everyone.
   final HostAudienceSegment? segment;
 }
+
+/// The segments the filter sheet offers besides [HostPeopleFilter], by what
+/// they are about. Texts are left out: organizers cannot send them.
+const hostPeopleMoreFilters = {
+  HostAudienceFilterGroup.reliability: [
+    HostAudienceSegment.reliableAttendee,
+    HostAudienceSegment.needsConfirmation,
+  ],
+  HostAudienceFilterGroup.referrals: [
+    HostAudienceSegment.advocate,
+    HostAudienceSegment.highImpactAdvocate,
+  ],
+  HostAudienceFilterGroup.membership: [
+    HostAudienceSegment.activeMember,
+    HostAudienceSegment.lapsedMember,
+    HostAudienceSegment.memberNoRecentAttendance,
+    HostAudienceSegment.frequentNonMember,
+  ],
+  HostAudienceFilterGroup.reach: [HostAudienceSegment.whatsappReachable],
+};
 
 /// Where the People list is: still reading, showing people, or unable to
 /// read the directory.
@@ -73,23 +94,36 @@ class HostPeopleState {
     required this.status,
     this.filter = HostPeopleFilter.everyone,
     this.filters = const <HostPeopleFilterCount>[],
+    this.more = const <HostAudienceSegment>{},
+    this.moreCounts = const <HostAudienceSegment, int>{},
+    this.tags = const <HostManualTag>[],
+    this.tagIds = const <String>{},
     this.groups = const <HostPeopleGroup>[],
     this.people = const <HostAudienceContact>[],
     this.matchCount,
     this.atLeast = false,
     this.canLoadMore = false,
     this.loadingMore = false,
+    this.loadMoreError,
     this.search = '',
     this.error,
   });
 
-  const HostPeopleState.loading({
-    HostPeopleFilter filter = HostPeopleFilter.everyone,
-  }) : this(status: HostPeopleStatus.loading, filter: filter);
-
   final HostPeopleStatus status;
   final HostPeopleFilter filter;
   final List<HostPeopleFilterCount> filters;
+
+  /// The other segments that are on.
+  final Set<HostAudienceSegment> more;
+
+  /// How many people each other segment holds.
+  final Map<HostAudienceSegment, int> moreCounts;
+
+  /// The organizer's tags.
+  final List<HostManualTag> tags;
+
+  /// The tags that are on; a person needs any one of them.
+  final Set<String> tagIds;
   final List<HostPeopleGroup> groups;
 
   /// The people the filter and search match, most recent first.
@@ -102,8 +136,30 @@ class HostPeopleState {
   final bool atLeast;
   final bool canLoadMore;
   final bool loadingMore;
+
+  /// The next page could not be read; the people already listed stay.
+  final Object? loadMoreError;
   final String search;
   final Object? error;
+
+  /// How many filters are on.
+  int get filtersOn =>
+      (filter == HostPeopleFilter.everyone ? 0 : 1) +
+      more.length +
+      tagIds.length;
+
+  /// The other segments worth offering: those somebody is in, and those
+  /// that are on, so a filter can always be taken off again.
+  Map<HostAudienceFilterGroup, List<HostAudienceSegment>> get offered => {
+    for (final MapEntry(key: group, value: segments)
+        in hostPeopleMoreFilters.entries)
+      if (segments.where(_offers).toList() case final shown
+          when shown.isNotEmpty)
+        group: shown,
+  };
+
+  bool _offers(HostAudienceSegment segment) =>
+      more.contains(segment) || (moreCounts[segment] ?? 0) > 0;
 
   /// Everyone in the directory, for the pane header and the search hint.
   int? get total => filters

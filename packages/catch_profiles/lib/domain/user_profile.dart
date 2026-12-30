@@ -344,10 +344,6 @@ abstract class UserProfile with _$UserProfile {
   int get paceMaxSecsPerKm => runningPreferences.paceMaxSecsPerKm;
   List<PreferredDistance> get preferredDistances =>
       runningPreferences.preferredDistances;
-  List<RunReason> get runningReasons => runningPreferences.runningReasons;
-  List<PreferredRunTime> get preferredRunTimes =>
-      runningPreferences.preferredRunTimes;
-  int get runPreferencesVersion => runningPreferences.version;
 }
 
 Map<String, dynamic> _migrateUserProfileJson(Map<String, dynamic> json) {

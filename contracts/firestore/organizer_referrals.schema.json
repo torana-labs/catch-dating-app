@@ -8,7 +8,7 @@
   "x-firestore-collection": "organizerReferrals",
   "x-firestore-path": "organizerReferrals/{referredOrganizerId}",
   "x-document-id-field": "referredOrganizerId",
-  "x-owner": "Functions host referrals (functions/src/money/organizerReferrals.ts)",
+  "x-owner": "Functions host referrals (functions/src/domain/payments/money/organizerReferrals.ts)",
   "required": ["schemaVersion", "referredOrganizerId", "referredOrganizerName", "referrerOrganizerId", "referrerUid",
     "sourceIntentId", "recordedAtMillis", "attachedAtMillis", "source", "trialDays", "commercialTerms", "reward",
     "updatedAtMillis"],

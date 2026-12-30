@@ -8,7 +8,7 @@
   "x-firestore-collection": "eventSuccessPlans",
   "x-firestore-path": "eventSuccessPlans/{eventId}",
   "x-document-id-field": "id",
-  "x-owner": "setup fields through saveEventSuccessPlanSetup and night.plan (functions/src/eventSuccess/planSetup.ts); create and older Catch Host builds by organizer manager direct write; event participants read",
+  "x-owner": "setup fields through saveEventSuccessPlanSetup and night.plan (functions/src/domain/live/eventSuccess/planSetup.ts); create and older Catch Host builds by organizer manager direct write; event participants read",
   "x-internal-demo-fields": [
     "synthetic",
     "seedPrefix",
@@ -85,6 +85,36 @@
     },
     "structureConfig": {
       "$ref": "../shared/event_common.schema.json#/definitions/eventSuccessStructureConfig",
+      "x-catch-ownership": "callable-owned"
+    },
+    "runSettings": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/runSettings",
+      "description": "Who enters, the grouping rules, how the event moves on and what is recorded. Missing on older plans: read them through eventRunSettingsFor.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "entry": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/entry",
+      "description": "Whether guests sign up as one person, a pair or a team. Missing means one person. runSettings.entry wins when the plan has runSettings: read it through eventRunSettingsFor.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "progression": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/progression",
+      "description": "How the event moves on, when the host chose it. Missing means the event format decides. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "result": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/result",
+      "description": "What is recorded, when the host chose it. Missing means the event format decides. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "messages": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/messages",
+      "description": "What the event tells each guest by itself, when the host chose it. Missing means nothing. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "guestPhotos": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/guestPhotos",
+      "description": "Whether guests who checked in can add photos. Missing means only the host can. Read it through eventRunSettingsFor, as with entry.",
       "x-catch-ownership": "callable-owned"
     },
     "assignmentFeatureRules": {

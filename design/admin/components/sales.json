@@ -132,9 +132,7 @@
       "owner": "features/sales",
       "source": "admin/src/features/sales/ui/SalesDemoPanel.tsx",
       "exportName": "SalesDemoWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -327,9 +325,7 @@
       "owner": "features/sales",
       "source": "admin/src/features/sales/ui/SalesIntelligenceWorkspace.tsx",
       "exportName": "SalesIntelligenceWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -362,6 +358,25 @@
         ]
       },
       "notes": "The host's referral partner from More on the host page: one CatchIndexRow reading the current reservation, an offer sheet when nobody has the host, and a revoke sheet (this host or the partner's whole account) when someone does."
+    },
+    {
+      "id": "workspace_sales_partner_wording",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesPartnerWordingWorkspace.tsx",
+      "exportName": "SalesPartnerWordingWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "none-allowed",
+          "allow-sheet",
+          "checked",
+          "allowed",
+          "end-sheet"
+        ]
+      },
+      "notes": "Under the host's partner row: each wording permission the partner holds, a sheet to check exact approved words and allow them until a date, and a sheet to end one."
     },
     {
       "id": "route_sales_messages",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Website imagery audit: opens every public website route against a running
 // dev server, at a phone and a desktop width, and flags large blocks that
-// paint a colour, gradient or pattern (or sit empty) with no real media and
+// paint a color, gradient or pattern (or sit empty) with no real media and
 // little text. Each flagged block gets a cropped screenshot so a person can
 // decide what belongs there. It reports; it never edits the site or makes
 // images. Output goes to ignored build/ output.
@@ -28,7 +28,7 @@ export const DEFAULT_OPTIONS = {
 };
 
 // Routes that are signed-in, transactional or error pages, not public pages.
-const EXCLUDED_STATIC_ROUTES = new Set(["account", "agent_connect", "host_agents", "host_billing", "event_offer", "event_review", "not_found"]);
+const EXCLUDED_STATIC_ROUTES = new Set(["account", "agent_connect", "host_agents", "host_billing", "event_offer", "event_review", "link_unavailable", "not_found"]);
 
 const HELP = `Usage: node tool/marketing/audit_website_imagery.mjs --base-url <url> [options]
 
@@ -37,7 +37,7 @@ playbook content pages) at 390px and 1440px and flags large blocks with no
 img, video, canvas, photo background or labelled SVG and little text.
 
 Start the website first, for example:
-  npm --prefix website run dev -- --port 5311 --strictPort
+  npm --prefix website run dev -- --port 5311
 
 Options:
   --base-url <url>        Website origin (required), e.g. http://127.0.0.1:5311

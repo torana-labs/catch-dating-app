@@ -33,13 +33,13 @@ export interface CatchStorySectionMetric {
 }
 
 export interface CatchStorySectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
-  /** Who tells the story, such as an organiser's name: the band's headline. Resolved copy. */
+  /** Who tells the story, such as an organizer's name: the band's headline. Resolved copy. */
   title: string;
   /** Defaults to 2. */
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (pink, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   /** A line under the name, such as what they run and where. */
   meta?: string;

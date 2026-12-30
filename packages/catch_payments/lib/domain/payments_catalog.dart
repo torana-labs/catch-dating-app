@@ -28,7 +28,58 @@ class PaymentProviderAbilities {
   final String accountConnection;
   final bool split;
   final int minimumAmountMinor;
+
+  /// The ability a [CatalogPaymentFormat] needs, by its catalog name.
+  String? needed(String ability) => switch (ability) {
+    'refund' => refund,
+    'recurring' => recurring,
+    _ => null,
+  };
 }
+
+/// The ways organizers charge, each with the ability values it works with,
+/// best first.
+enum CatalogPaymentFormat {
+  ticket(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  ),
+  paidForm(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  ),
+  membership(
+    needs: {
+      'recurring': ['native', 'prepaid'],
+    },
+  ),
+  classPack(
+    needs: {
+      'refund': ['api', 'manual'],
+    },
+  );
+
+  const CatalogPaymentFormat({required this.needs});
+
+  final Map<String, List<String>> needs;
+}
+
+/// What each organizer type usually charges for, most important first. The
+/// keys are the organizer types' names.
+const catalogFormatsByOrganizerType = <String, List<CatalogPaymentFormat>>{
+  'club': [CatalogPaymentFormat.membership, CatalogPaymentFormat.ticket],
+  'community': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+  'individual': [CatalogPaymentFormat.classPack, CatalogPaymentFormat.ticket],
+  'eventProducer': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+  'venue': [
+    CatalogPaymentFormat.ticket,
+    CatalogPaymentFormat.classPack,
+    CatalogPaymentFormat.membership,
+  ],
+  'brand': [CatalogPaymentFormat.ticket, CatalogPaymentFormat.paidForm],
+};
 
 /// The payment providers in catalog order. A provider's catalog id is its
 /// `name`. Countries and currencies live in the market catalog.
@@ -117,18 +168,31 @@ enum CatalogTransferRail {
     countries: ['IN'],
     referenceLabel: 'UPI reference (UTR)',
     referenceHint: 'The 12-digit reference in the guest\'s UPI app.',
+    payeeLabel: 'UPI ID',
+    payeePattern: '^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}\$',
+    payeeExample: 'riverside@okbank',
+    qrUriTemplate:
+        'upi://pay?pa={payee}&pn={payeeName}&am={amount}&cu={currency}&tn={note}',
   ),
   nepalQr(
     label: 'Bank or wallet QR',
     countries: ['NP'],
     referenceLabel: 'Transaction ID',
     referenceHint: 'The transaction ID in the guest\'s banking or wallet app.',
+    payeeLabel: 'Payment QR',
+    payeePattern: '^000201.{20,238}6304[0-9A-Fa-f]{4}\$',
+    payeeExample:
+        '00020101021129160012demo.example5802NP5912LANTERN LANE6304FA49',
+    payeeIsQr: true,
   ),
   payId(
     label: 'PayID',
     countries: ['AU'],
     referenceLabel: 'Payment reference',
     referenceHint: 'The reference shown in the guest\'s banking app.',
+    payeeLabel: 'PayID',
+    payeePattern: '^\\S{3,256}\$',
+    payeeExample: 'payments@riverside.example',
   );
 
   const CatalogTransferRail({
@@ -136,6 +200,11 @@ enum CatalogTransferRail {
     required this.countries,
     required this.referenceLabel,
     required this.referenceHint,
+    this.payeeLabel,
+    this.payeePattern,
+    this.payeeExample,
+    this.qrUriTemplate,
+    this.payeeIsQr = false,
   });
 
   /// The method's name, as guests know it.
@@ -149,4 +218,18 @@ enum CatalogTransferRail {
 
   /// Where the guest finds that reference.
   final String referenceHint;
+
+  /// What the organizer's own address on this method is called, the rule it
+  /// passes and an example; null for a method that has none.
+  final String? payeeLabel;
+  final String? payeePattern;
+  final String? payeeExample;
+
+  /// The text of a payment QR built for this method; null when its QR is the
+  /// organizer's own, or it has none.
+  final String? qrUriTemplate;
+
+  /// Whether the organizer's address is the text inside their own payment
+  /// QR: shown as that QR again, and never as text.
+  final bool payeeIsQr;
 }

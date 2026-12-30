@@ -1,51 +1,133 @@
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:flutter/foundation.dart';
 
-/// What a control on WhatsApp Business settings asks for.
+/// What a control on the WhatsApp screen asks for.
 enum OrganizerMessagingAction {
   connect,
-  syncTemplates,
+
+  /// Open Meta's own pages, where the host adds a payment card or writes a
+  /// message for approval.
+  openManager,
   disconnect,
-  sendTest,
-  retry,
+
+  /// Read the connection again.
+  refresh,
 }
 
-/// WhatsApp Business settings as plain values: the organizer's messaging
-/// setup, whether this client can run Meta's signup, and a command running.
+/// Where the organizer's own WhatsApp number stands.
+enum OrganizerMessagingStage {
+  /// No number, and none can be connected from here.
+  unavailable,
+  notConnected,
+
+  /// Meta's sign-up window is open.
+  connecting,
+
+  /// Connected, but Meta sends nothing until the host adds a payment card. A
+  /// test that arrives proves they did.
+  cardNeeded,
+
+  /// Connected, and Meta is still deciding on the first message.
+  approvalWaiting,
+
+  /// Connected, but Meta has approved no message that a test could use, and
+  /// is deciding on none.
+  messageNeeded,
+
+  /// A test is on its way.
+  checking,
+  connected,
+  needsReconnect,
+}
+
+/// The WhatsApp screen as plain values: the organizer's messaging setup, how
+/// this client can connect a number, and the command running.
 @immutable
 class OrganizerMessagingState {
   const OrganizerMessagingState({
     this.setup,
     this.error,
     this.embeddedSignupSupported = false,
-    this.busy = false,
+    this.connectsInBrowser = false,
+    this.running,
+    this.sendingTest = false,
   });
 
   /// Null while it is first read, or after the read failed.
   final HostMessagingSetup? setup;
   final Object? error;
 
-  /// Meta Embedded Signup runs here (the web Host app); the native apps can
-  /// only manage a sender that is already connected.
+  /// Meta's sign-up runs here (the web Host app).
   final bool embeddedSignupSupported;
 
-  /// Connect, Sync templates, Disconnect or the verification message is
-  /// running.
-  final bool busy;
+  /// Connect opens the web Host app in the browser (the phone apps).
+  final bool connectsInBrowser;
 
-  /// The sender can be set up or managed from this client.
-  bool get canManage =>
-      setup?.canManageWhatsappSender(
-        embeddedSignupSupported: embeddedSignupSupported,
+  /// The command running; null when none is.
+  final OrganizerMessagingAction? running;
+
+  /// A test is being sent.
+  final bool sendingTest;
+
+  bool get busy => running != null || sendingTest;
+
+  HostWhatsappConnection? get connection =>
+      setup?.connection?.status == 'disconnected' ? null : setup?.connection;
+
+  bool get canConnect =>
+      (setup?.providerConfigured ?? false) &&
+      (embeddedSignupSupported || connectsInBrowser);
+
+  /// Null until the setup is read.
+  OrganizerMessagingStage? get stage {
+    if (setup == null) return null;
+    if (embeddedSignupSupported &&
+        running == OrganizerMessagingAction.connect) {
+      return OrganizerMessagingStage.connecting;
+    }
+    final connection = this.connection;
+    if (connection == null) {
+      return canConnect
+          ? OrganizerMessagingStage.notConnected
+          : OrganizerMessagingStage.unavailable;
+    }
+    return switch (connection.status) {
+      'active' => OrganizerMessagingStage.connected,
+      'tokenRevoked' || 'blocked' => OrganizerMessagingStage.needsReconnect,
+      _ when connection.testStatus == 'pending' =>
+        OrganizerMessagingStage.checking,
+      _ when testTemplate == null =>
+        _messageWaiting
+            ? OrganizerMessagingStage.approvalWaiting
+            : OrganizerMessagingStage.messageNeeded,
+      _ => OrganizerMessagingStage.cardNeeded,
+    };
+  }
+
+  /// The approved message a test sends: one that needs no picture, with the
+  /// fewest blanks to fill. The host never picks it.
+  HostWhatsappTemplate? get testTemplate {
+    HostWhatsappTemplate? best;
+    for (final template
+        in setup?.approvedTemplates ?? const <HostWhatsappTemplate>[]) {
+      if (template.hasMediaHeader) continue;
+      if (best == null ||
+          template.variableNames.length < best.variableNames.length) {
+        best = template;
+      }
+    }
+    return best;
+  }
+
+  /// Whether a message a test could use still waits for Meta's answer.
+  bool get _messageWaiting =>
+      setup?.templates.any(
+        (template) => template.status == 'PENDING' && !template.hasMediaHeader,
       ) ??
       false;
 
-  HostWhatsappConnection? get connection => setup?.connection;
-
-  /// A connected sender that is not active yet, with an approved template
-  /// to verify it with.
   bool get canSendTest =>
+      (setup?.providerConfigured ?? false) &&
       connection != null &&
-      !connection!.isActive &&
-      (setup?.approvedTemplates.isNotEmpty ?? false);
+      testTemplate != null;
 }

@@ -6,6 +6,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
+import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -13,8 +14,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'organizer_page_repository.g.dart';
 
 /// Reads the page records the website draws from: an organizer's page, and
-/// the page of each of their events. The apps never write them: the server
+/// the page of each of their events. The apps never write those: the server
 /// rebuilds them together when the organizer, an event or a review changes.
+/// The team's notes change through the server's own command.
 class OrganizerPageRepository {
   const OrganizerPageRepository(this._db, this._functions, this._clock);
 
@@ -52,6 +54,65 @@ class OrganizerPageRepository {
     'eventPage',
     EventPage.fromPage,
   );
+
+  /// Puts a note on the page. The same [requestId] again is the same note, so
+  /// a retry never adds a second one.
+  Future<void> addNote({
+    required String organizerId,
+    required String requestId,
+    required String text,
+    required bool pinned,
+  }) => _changeNotes(
+    ManageOrganizerOwnerPageCallableRequest(
+      organizerId: organizerId,
+      requestId: requestId,
+      action: 'addNote',
+      text: text,
+      pinned: pinned,
+    ),
+  );
+
+  /// Pins a note, which unpins any other, or unpins it.
+  Future<void> pinNote({
+    required String organizerId,
+    required String requestId,
+    required String noteId,
+    required bool pinned,
+  }) => _changeNotes(
+    ManageOrganizerOwnerPageCallableRequest(
+      organizerId: organizerId,
+      requestId: requestId,
+      action: 'pinNote',
+      noteId: noteId,
+      pinned: pinned,
+    ),
+  );
+
+  /// Takes a note off the page.
+  Future<void> removeNote({
+    required String organizerId,
+    required String requestId,
+    required String noteId,
+  }) => _changeNotes(
+    ManageOrganizerOwnerPageCallableRequest(
+      organizerId: organizerId,
+      requestId: requestId,
+      action: 'removeNote',
+      noteId: noteId,
+    ),
+  );
+
+  Future<void> _changeNotes(ManageOrganizerOwnerPageCallableRequest request) =>
+      withBackendErrorContext(
+        () => _functions
+            .httpsCallable('manageOrganizerOwnerPage')
+            .call<Object?>(request.toJson()),
+        context: BackendErrorContext(
+          service: BackendService.functions,
+          action: request.action,
+          resource: 'organizers',
+        ),
+      );
 
   Stream<T?> _watch<T>(
     String collection,

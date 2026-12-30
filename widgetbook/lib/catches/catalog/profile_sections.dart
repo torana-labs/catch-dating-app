@@ -1,5 +1,5 @@
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -94,24 +94,6 @@ Widget profilePromptStates(BuildContext context) {
             context,
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Running stat states',
-  type: CatchMetricTile,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget runningStatStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'CatchMetricTile',
-    contractId: 'screen.catches.profile.running_stat',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'pace',
-        child: CatchMetricTile(label: 'Pace', value: '5:30/km'),
       ),
     ],
   );

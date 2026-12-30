@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/get_sales_partner_marketing_assets_payload.schema.json",
+  "title": "GetSalesPartnerMarketingAssetsCallablePayload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grantId",
+    "expectedGrantRevision"
+  ],
+  "properties": {
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expectedGrantRevision": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "x-callable-aliases": [
+    "getSalesPartnerMarketingAssets"
+  ]
+}

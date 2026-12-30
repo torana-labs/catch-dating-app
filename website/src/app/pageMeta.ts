@@ -1,5 +1,5 @@
-import type {HostListing} from "../features/organizers/types";
-import type {EventDetailRecord} from "../features/events/eventDetailModel";
+import type {HostListing} from "../features/organizers/model/types";
+import type {EventDetailRecord} from "../features/events/model/eventDetailModel";
 import metaContent from "../content/meta.json";
 import {interpolateContent} from "../content/interpolate";
 import {validatedWebsiteMeta} from "../content/metaContract";
@@ -8,8 +8,6 @@ import {websiteCities} from "../content/markets";
 import type {MarketCity} from "../content/markets/types";
 import {explorePageCopy} from "../content/explorePage";
 import type {PlaybookPageDocument} from "../content/playbook/playbookContract";
-import {resolvePlaybookPage} from "../features/playbook/playbookPages";
-import {matchDiscoveryRoute} from "../features/discovery/discoveryModel";
 
 export type PageKey =
   | "sales_demo"
@@ -26,6 +24,8 @@ export type PageKey =
   | "event_offer"
   | "event_booking"
   | "event_rehearsal"
+  | "event_judging"
+  | "event_screen"
   | "event_invite"
   | "household_rsvp"
   | "programme_link"
@@ -36,6 +36,8 @@ export type PageKey =
   | "agent_connect"
   | "walkthrough_manage"
   | "app_memberships"
+  | "membership_checkout"
+  | "link_unavailable"
   | "public_form"
   | "claim"
   | "listing_requests"
@@ -95,10 +97,7 @@ export function pageMetaForWeddingsPath(pathname: string): PageMeta | null {
   return path === "/weddings/apply/" ? websiteMeta.routes.weddings_apply : null;
 }
 
-export function pageMetaForListing(
-  listing: HostListing,
-  options: {noindexOverride?: boolean} = {}
-): PageMeta {
+export function pageMetaForListing(listing: HostListing): PageMeta {
   return {
     title: interpolateContent(websiteMeta.listing.titleTemplate, {
       name: listing.name,
@@ -107,7 +106,7 @@ export function pageMetaForListing(
     description: listing.description,
     canonicalPath: listing.path,
     twitterDescription: listing.sourceSummary,
-    robots: options.noindexOverride ? "noindex, follow" : listing.indexing,
+    robots: listing.indexing,
   };
 }
 
@@ -116,7 +115,7 @@ export function pageMetaForEvent(event: EventDetailRecord): PageMeta {
   return {
     title: interpolateContent(websiteMeta.event.titleTemplate, {
       title: event.title,
-      city: event.listing.city,
+      city: event.city,
     }),
     description,
     canonicalPath: event.path,
@@ -131,55 +130,6 @@ export function pageMetaForEvent(event: EventDetailRecord): PageMeta {
       }),
     robots: event.listing.indexing,
   };
-}
-
-/** The programme's token links: guests, hotels, drivers, vendors and porters. */
-export const programmeLinkRoots = ["itinerary", "ids", "hotel", "trip", "runsheet", "hampers", "family"] as const;
-
-export function isProgrammeLinkPath(pathname: string): boolean {
-  return programmeLinkRoots.some((root) => pathname.startsWith(`/${root}/`));
-}
-
-export function getPageKey(
-  pathname: string = window.location.pathname
-): Exclude<PageKey, "listing" | "event_detail"> {
-  if (pathname.startsWith("/demo/")) return "sales_demo";
-  if (pathname.startsWith("/claim")) return "claim";
-  if (["/listings/request", "/listings/request/", "/listings/policy", "/listings/policy/", "/listings/notice-and-takedown",
-    "/listings/notice-and-takedown/"].includes(pathname)) return "listing_requests";
-  if (pathname.startsWith("/privacy")) return "privacy";
-  if (pathname.startsWith("/terms")) return "terms";
-  if (pathname.startsWith("/help")) return "help";
-  if (pathname.startsWith("/delete-account")) return "account_deletion";
-  if (pathname.startsWith("/refunds")) return "refunds";
-  if (pathname.startsWith("/contact")) return "contact";
-  if (pathname.startsWith("/booking/")) return "event_booking";
-  if (pathname.startsWith("/join/")) return "event_runtime";
-  if (pathname === "/offer" || pathname === "/offer/") return "event_offer";
-  if (pathname === "/account" || pathname === "/account/") return "account";
-  if (pathname === "/host/billing" || pathname === "/host/billing/") return "host_billing";
-  if (pathname === "/host/agents" || pathname === "/host/agents/") return "host_agents";
-  if (pathname === "/host/events/review" || pathname === "/host/events/review/") return "event_review";
-  if (pathname === "/agents/connect" || pathname === "/agents/connect/") return "agent_connect";
-  if (pathname === "/start/walkthrough/manage" || pathname === "/start/walkthrough/manage/") return "walkthrough_manage";
-  if (pathname === "/app/memberships" || pathname === "/app/memberships/") return "app_memberships";
-  if (pathname.startsWith("/event-update/")) return "event_assistance";
-  if (pathname.startsWith("/rehearse/")) return "event_rehearsal";
-  if (pathname.startsWith("/invite/")) return "event_invite";
-  if (pathname.startsWith("/rsvp/")) return "household_rsvp";
-  if (isProgrammeLinkPath(pathname)) return "programme_link";
-  if (pathname.startsWith("/f/")) return "public_form";
-  if (["/host", "/host/"].includes(pathname)) return "host";
-  if (["/weddings", "/weddings/", "/weddings/apply", "/weddings/apply/"].includes(pathname)) return "weddings";
-  if (pathname.startsWith("/organizers")) return "organizers";
-  // A city-by-format or new-to-the-city page (/mumbai/run-clubs/, /new-to-mumbai/), before the playbook pages.
-  if (matchDiscoveryRoute(pathname)) return "discovery";
-  // A redesign page whose content is registered; a registered route without content stays not_found.
-  if (resolvePlaybookPage(pathname)) return "playbook";
-  if (pathname === "/cities" || pathname === "/cities/") return "cities";
-  if (pathname === "/explore" || pathname === "/explore/" || cityForPath(pathname)) return "visitor_discovery";
-  if (pathname === "/" || pathname === "") return "home";
-  return "not_found";
 }
 
 /** The market city a city page path names, such as /mumbai/. */

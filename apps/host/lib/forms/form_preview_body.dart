@@ -24,6 +24,10 @@ class HostFormPreviewBody extends StatefulWidget {
 class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
   final Map<String, Object?> _answers = {};
 
+  /// Sensitive questions the preview's guest said groups may use.
+  final Set<String> _groupingAllowed = {};
+  bool _groupingOptedOut = false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -72,7 +76,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.secondary,
                     ),
-                  for (final question in section.questions)
+                  for (final question in section.questions) ...[
                     HostFormPreviewField(
                       question: question,
                       answer: _answers[question.questionId],
@@ -80,7 +84,54 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                         () => _answers[question.questionId] = answer,
                       ),
                     ),
+                    if (question.usedForGrouping)
+                      if (question.groupingNeedsOwnYes)
+                        CatchFieldLanes.single(
+                          child: CatchField.toggle(
+                            key: ValueKey(
+                              'host-form-preview-groups-${question.questionId}',
+                            ),
+                            copy: catchFieldCopy(l10n),
+                            contractExemption:
+                                'A preview choice that is never sent.',
+                            title: l10n.hostFormPreviewGroupingAllow,
+                            value: _groupingAllowed.contains(
+                              question.questionId,
+                            ),
+                            onChanged: (allowed) => setState(
+                              () => allowed
+                                  ? _groupingAllowed.add(question.questionId)
+                                  : _groupingAllowed.remove(
+                                      question.questionId,
+                                    ),
+                            ),
+                          ),
+                        )
+                      else
+                        CatchText(
+                          l10n.hostFormPreviewGroupingUsed,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
+                  ],
                 ],
+              ),
+            if (sections.any(
+              (section) => section.questions.any(
+                (question) =>
+                    question.usedForGrouping && !question.groupingNeedsOwnYes,
+              ),
+            ))
+              CatchFieldLanes.single(
+                child: CatchField.toggle(
+                  key: const ValueKey('host-form-preview-groups-opt-out'),
+                  copy: catchFieldCopy(l10n),
+                  contractExemption: 'A preview choice that is never sent.',
+                  title: l10n.hostFormPreviewGroupingOptOut,
+                  value: _groupingOptedOut,
+                  onChanged: (optedOut) =>
+                      setState(() => _groupingOptedOut = optedOut),
+                ),
               ),
             CatchStack(
               gap: CatchStackGap.g8,
@@ -109,7 +160,8 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
 /// phone, email and link as inputs; choices as chips; yes-or-no and
 /// acknowledgements as switches; files and signatures as their upload and
 /// sign rows, which do nothing in a preview.
-class HostFormPreviewField extends StatelessWidget {
+class HostFormPreviewField extends StatelessWidget
+    implements CatchFieldDividerGeometry {
   const HostFormPreviewField({
     super.key,
     required this.question,
@@ -120,6 +172,13 @@ class HostFormPreviewField extends StatelessWidget {
   final HostFormQuestion question;
   final Object? answer;
   final ValueChanged<Object?> onChanged;
+
+  @override
+  double get fieldDividerLeadingInset => 0;
+
+  /// A question starts on the page's edge, so its section's heading does too.
+  @override
+  bool get suppressesFieldDividers => true;
 
   @override
   Widget build(BuildContext context) {

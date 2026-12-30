@@ -49,21 +49,6 @@ final class DeviceHostOrganizerMemory implements HostOrganizerMemory {
   }
 }
 
-/// [HostOrganizerMemory] held in memory, for previews and tests.
-final class InMemoryHostOrganizerMemory implements HostOrganizerMemory {
-  InMemoryHostOrganizerMemory([Map<String, String>? choices])
-    : choices = {...?choices};
-
-  final Map<String, String> choices;
-
-  @override
-  Future<String?> lastOrganizer(String uid) async => choices[uid];
-
-  @override
-  Future<void> remember(String uid, String organizerId) async =>
-      choices[uid] = organizerId;
-}
-
 // keepalive: account-free: one stateless store serves every account; each
 // read and write names its uid.
 @Riverpod(keepAlive: true)

@@ -20,8 +20,6 @@ final class RehearsalJoiningPoint {
   String get label => destination.label;
   String get text => destination.text;
   AssistanceJoiningTarget get target => destination.target;
-  String get groupLabel =>
-      review.groups.singleWhere((g) => g.groupId == review.scope.groupId).label;
 }
 
 List<RehearsalJoiningPoint> rehearsalJoiningPoints(

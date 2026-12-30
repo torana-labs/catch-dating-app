@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -14,7 +15,8 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.draft,
     required this.revision,
     required this.onChanged,
-    this.vendors = const [],
+    this.onPickPlace,
+    this.vendors,
   });
 
   final HostProgramSetupKind kind;
@@ -24,8 +26,12 @@ class HostProgramSetupBody extends StatelessWidget {
   final int revision;
   final ValueChanged<HostProgramSetupDraft> onChanged;
 
-  /// The vendors already on the program (vendor page only).
-  final List<ProgramVendorOption> vendors;
+  /// Finds the hotel on the map (hotel page only).
+  final VoidCallback? onPickPlace;
+
+  /// The vendors already on the program (vendor page only); null until they
+  /// are read.
+  final List<ProgramVendorOption>? vendors;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +45,7 @@ class HostProgramSetupBody extends StatelessWidget {
       IconData? icon,
       TextInputType? keyboardType,
       int maxLength = 140,
-      String? helper,
+      String? error,
     }) => CatchField.input(
       key: ValueKey<String>('host-programme-setup-$id-$revision'),
       copy: copy,
@@ -49,7 +55,7 @@ class HostProgramSetupBody extends StatelessWidget {
       leading: icon == null ? null : CatchIcon(icon),
       keyboardType: keyboardType,
       maxLength: maxLength,
-      helperText: helper,
+      errorText: error,
       onChanged: (text) => onChanged(update(text)),
     );
     final fields = switch (kind) {
@@ -61,12 +67,23 @@ class HostProgramSetupBody extends StatelessWidget {
           (v) => draft.copyWith(name: v),
           icon: CatchIcons.hotel,
         ),
+        CatchIndexRow(
+          key: const ValueKey<String>('host-programme-setup-map'),
+          icon: CatchIcons.map,
+          title: l10n.hostProgramFunctionMap,
+          subtitle:
+              draft.pin?.address ??
+              draft.pin?.name ??
+              l10n.hostProgramFunctionMapEmpty,
+          end: const CatchRowEnd.opens(),
+          onTap: onPickPlace,
+        ),
         field(
           'address',
           l10n.hostProgramSetupAddress,
           draft.address,
           (v) => draft.copyWith(address: v),
-          maxLength: 240,
+          maxLength: 300,
         ),
         field(
           'contact',
@@ -112,6 +129,9 @@ class HostProgramSetupBody extends StatelessWidget {
                 draft.code,
                 (v) => draft.copyWith(code: v),
                 maxLength: 3,
+                error: draft.codeReady
+                    ? null
+                    : l10n.hostProgramSetupCodeInvalid,
               ),
               field(
                 'terminal',
@@ -145,8 +165,7 @@ class HostProgramSetupBody extends StatelessWidget {
           icon: CatchIcons.taxi,
         ),
         CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+          gap: CatchStackGap.g16,
           children: [
             field(
               'contact',
@@ -154,13 +173,10 @@ class HostProgramSetupBody extends StatelessWidget {
               draft.contact,
               (v) => draft.copyWith(contact: v),
             ),
-            field(
-              'phone',
-              l10n.hostProgramSetupPhone,
-              draft.phone,
-              (v) => draft.copyWith(phone: v),
-              keyboardType: TextInputType.phone,
-              helper: l10n.hostProgramSetupPhoneHelp,
+            ProgramPhoneField(
+              key: ValueKey<String>('host-programme-setup-phone-$revision'),
+              title: l10n.hostProgramSetupPhone,
+              onChanged: (v) => onChanged(draft.copyWith(phone: v)),
             ),
           ],
         ),
@@ -169,7 +185,8 @@ class HostProgramSetupBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchSection(dividers: CatchSectionPlacement.none, children: fields),
-        if (kind == HostProgramSetupKind.vendor)
+        if (vendors case final vendors?
+            when kind == HostProgramSetupKind.vendor)
           CatchSection(
             title: l10n.hostProgramSetupVendors,
             empty: l10n.hostProgramSetupVendorsEmpty,

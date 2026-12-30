@@ -119,6 +119,22 @@
       },
       "x-catch-ownership": "callable-owned"
     },
+    "hostPermissions": {
+      "description": "What each host may do, by account id. A host with no entry can do nothing. Missing on organizers from before permissions, whose hosts keep the rights listed as x-before-permissions.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"
+      },
+      "x-catch-ownership": "callable-owned"
+    },
+    "hostAgentPermissions": {
+      "description": "The most a host's AI agents may do, by account id, set by the owner. An empty list turns their agents off; no entry means the same as the host.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"
+      },
+      "x-catch-ownership": "callable-owned"
+    },
     "hostProfiles": {
       "type": "array",
       "maxItems": 20,
@@ -759,7 +775,7 @@
     "publicProfile": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Visitor-facing organizer listing content derived from sources or owner edits. Operator evidence (fit rationale, evidence checklists, intake requests, claim and index state) and raw scrape snapshots belong in private intake and evidence collections; operator writes are checked by functions/src/organizers/organizerPublicContent.ts.",
+      "description": "Visitor-facing organizer listing content derived from sources or owner edits. Operator evidence (fit rationale, evidence checklists, intake requests, claim and index state) and raw scrape snapshots belong in private intake and evidence collections; operator writes are checked by functions/src/domain/organizers/organizerPublicContent.ts.",
       "properties": {
         "headline": {
           "type": [
@@ -874,8 +890,17 @@
     "ownerLinks": {
       "type": "array",
       "maxItems": 20,
-      "description": "Links the owner, or staff for them, put on the organizer page, in display order. Written only by adminUpdateOrganizerDetails after the owner-link URL policy in functions/src/organizers/organizerLinks.ts.",
+      "description": "Links the owner, or staff for them, put on the organizer page, in display order. Written only by adminUpdateOrganizerDetails after the owner-link URL policy in functions/src/domain/organizers/organizerLinks.ts.",
       "items": {"$ref": "../shared/public_page_common.schema.json#/definitions/ownerLink"},
+      "x-catch-ownership": "callable-owned"
+    },
+    "publicNotes": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Notes the organizer's team put on their page, newest first. Added, pinned and removed by manageOrganizerOwnerPage after the text check in functions/src/domain/organizers/organizerNotes.ts; staff remove one through adminUpdateOrganizerDetails.",
+      "items": {
+        "$ref": "../shared/public_page_common.schema.json#/definitions/organizerNote"
+      },
       "x-catch-ownership": "callable-owned"
     },
     "publicSources": {

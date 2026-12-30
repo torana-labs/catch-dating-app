@@ -1,5 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -16,6 +18,7 @@ import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -64,7 +67,9 @@ Stream<HostWhatsappThreadDetail?> hostPersonWhatsappDetail(
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A program scope reads only that program's verified
+/// WhatsApp thread. What they were sent with others or automatically joins
+/// it once read, and its failure only marks the transcript as partial. A
+/// program scope reads only that program's verified
 /// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 @riverpod
@@ -75,20 +80,18 @@ HostConversationState hostConversationController(
   final organizerId = request.organizerId;
   final requestedProgramId = request.scope?.programId;
   if (requestedProgramId != null) {
-    final program = catchAsyncStateFromAsyncValue(
-      ref.watch(
-        hostInboxProgramAudiencePagesProvider(organizerId, requestedProgramId),
-      ),
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(hostInboxProgramProvider(organizerId, requestedProgramId)),
     );
-    if (program.hasError || program.hasStaleError) {
+    if (read.hasError || read.hasStaleError) {
       return HostConversationState(
         status: HostConversationStatus.error,
         scope: request.scope,
-        error: program.error,
+        error: read.error,
       );
     }
-    final page = program.value;
-    return page == null
+    final program = read.value;
+    return program == null
         ? HostConversationState(
             status: HostConversationStatus.loading,
             scope: request.scope,
@@ -96,7 +99,7 @@ HostConversationState hostConversationController(
         : HostConversationState(
             status: HostConversationStatus.program,
             scope: request.scope,
-            programTitle: page.program.title,
+            programTitle: program.title,
           );
   }
   final now = ref.watch(appClockProvider).now();
@@ -351,15 +354,6 @@ HostConversationState _composeConversation(
       partial = true;
       continue;
     }
-    routes.add(
-      HostConversationRoute(
-        key: 'catch:${source.matchId}',
-        channel: HostConversationChannel.catchApp,
-        sourceId: source.matchId,
-        available: !match.isBlocked && !match.isClosed,
-        date: person.catchThreads.length == 1 ? null : source.timestamp,
-      ),
-    );
     sharedScope |= source.eventIds.length > 1;
     final live = catchAsyncStateFromAsyncValue(
       ref.watch(watchConversationMessagesProvider(source.matchId)),
@@ -384,6 +378,19 @@ HostConversationState _composeConversation(
           (a, b) => (a.sentAt ?? _unsent).compareTo(b.sentAt ?? _unsent),
         );
     catchMessages[source.matchId] = values;
+    routes.add(
+      HostConversationRoute(
+        key: 'catch:${source.matchId}',
+        channel: HostConversationChannel.catchApp,
+        sourceId: source.matchId,
+        available: !match.isBlocked && !match.isClosed,
+        lastInboundAt: values
+            .where((message) => message.senderId != uid)
+            .lastOrNull
+            ?.sentAt,
+        date: person.catchThreads.length == 1 ? null : source.timestamp,
+      ),
+    );
     if (values.lastOrNull?.id case final id?) latest[source.matchId] = id;
     for (final message in values) {
       messages.add(
@@ -421,6 +428,7 @@ HostConversationState _composeConversation(
         channel: HostConversationChannel.whatsapp,
         sourceId: source.threadId,
         available: open,
+        lastInboundAt: detail.lastInboundAt,
         date: person.whatsappThreads.length == 1 ? null : source.lastMessageAt,
       ),
     );
@@ -441,6 +449,23 @@ HostConversationState _composeConversation(
         ),
       );
     }
+  }
+  final received = catchAsyncStateFromAsyncValue(
+    ref.watch(_receivedMessagesOf(person)),
+  );
+  if (received.hasError || (received.value?.partial ?? false)) partial = true;
+  // While older messages wait to be loaded, what was sent before the oldest
+  // shown waits with them, so nothing is missing between two bubbles.
+  DateTime? shownFrom;
+  for (final source in older) {
+    final first = catchMessages[source.conversationId]?.firstOrNull?.sentAt;
+    if (first == null) continue;
+    if (shownFrom == null || first.isAfter(shownFrom)) shownFrom = first;
+  }
+  for (final message
+      in received.value?.messages ?? const <HostContactMessage>[]) {
+    if (shownFrom != null && message.sentAt.isBefore(shownFrom)) continue;
+    messages.add(HostConversationMessage.received(message));
   }
   messages.sort((a, b) {
     final byTime = (a.sentAt ?? _unsent).compareTo(b.sentAt ?? _unsent);
@@ -469,6 +494,17 @@ HostConversationState _composeConversation(
     latestByConversation: Map.unmodifiable(latest),
     whatsappThreads: Map.unmodifiable(whatsappDetails),
     nextWindowClose: nextWindowClose,
+  );
+}
+
+/// What [person] was sent with others or automatically. Their WhatsApp
+/// contact answers for their app account too, so one id is enough.
+HostContactMessagesProvider _receivedMessagesOf(HostInboxPerson person) {
+  final contactId = person.whatsappThreads.firstOrNull?.contactId;
+  return hostContactMessagesProvider(
+    person.organizerId,
+    contactId: contactId,
+    linkedUid: contactId == null ? person.linkedUid : null,
   );
 }
 
@@ -519,17 +555,15 @@ class HostConversationReadActions {
   final Ref _ref;
 
   /// Reads a conversation again after a failure: the program, or the
-  /// conversation lists, or each source document, its messages and each
-  /// WhatsApp thread.
+  /// conversation lists, or each source document, its messages, each
+  /// WhatsApp thread and what they were sent with others.
   void retryHostConversationReads(
     HostConversationRequest request,
     HostConversationState state,
   ) {
     final organizerId = request.organizerId;
     if (request.scope?.programId case final programId?) {
-      _ref.invalidate(
-        hostInboxProgramAudiencePagesProvider(organizerId, programId),
-      );
+      _ref.invalidate(organizerProgramViewStreamProvider(programId));
       return;
     }
     final person = state.person;
@@ -550,6 +584,7 @@ class HostConversationReadActions {
       }
       return;
     }
+    _ref.invalidate(_receivedMessagesOf(person));
     for (final source in person.catchThreads) {
       _ref
         ..invalidate(matchStreamProvider(source.matchId))

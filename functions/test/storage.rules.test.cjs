@@ -574,6 +574,30 @@ describe("storage.rules", () => {
       );
     });
 
+    it("lets a host change page and event photos only while the owner does", async () => {
+      // Its own paths: the emulator's clearStorage keeps earlier objects
+      // visible to rules, which would turn a create into an overwrite.
+      const page = (n) => `organizers/organizer-team/logo/${n}.jpg`;
+      const event = (n) => `events/event-team/photos/0_${n}.jpg`;
+      await seedFirestore(["organizers", "organizer-team"], {
+        hostUserId: "owner-1", ownerUserId: "owner-1",
+        hostUserIds: ["owner-1", "page-1", "events-1", "door-1", "new-1"],
+        hostPermissions: {"page-1": ["page"], "events-1": ["events"],
+          "door-1": ["door", "money"]},
+      });
+      await seedFirestore(["events", "event-team"], {organizerId: "organizer-team"});
+      let n = 100;
+      for (const [uid, onPage, onEvent] of [["owner-1", true, true],
+        ["page-1", true, true], ["events-1", false, true],
+        ["door-1", false, false], ["new-1", false, false]]) {
+        n += 1;
+        await (onPage ? assertSucceeds : assertFails)(
+          uploadImage(authedStorage(uid), page(n)));
+        await (onEvent ? assertSucceeds : assertFails)(
+          uploadImage(authedStorage(uid), event(n)));
+      }
+    });
+
     it("allows organizer managers to upload canonical organizer media", async () => {
       await seedFirestore(["organizers", "organizer-1"], {
         hostUserId: "owner-1",
@@ -810,6 +834,35 @@ describe("storage.rules", () => {
         "owner-1",
         `events/missing-event/hostPhotoUploads/${photoId}/original.jpg`,
       ));
+    });
+
+    it("lets a guest who came stage a photo under their own account only", async () => {
+      await seedStartedEvent();
+      await seedFirestore(["eventRuntimeParticipants", "event-1_door-1"], {
+        eventId: "event-1", uid: "door-1", accessStatus: "ready",
+      });
+      await seedFirestore(["eventRuntimeParticipants", "event-1_door-2"], {
+        eventId: "event-1", uid: "door-2", accessStatus: "pending",
+      });
+      await seedFirestore(["eventBookings", "event-1_booked-1"], {
+        eventId: "event-1", uid: "booked-1", status: "signedUp",
+      });
+      const guestPath = (uid, fileName = "original.jpg") =>
+        `events/event-1/guestPhotoUploads/${uid}/${photoId}/${fileName}`;
+
+      await assertSucceeds(uploadHostPhoto("guest-1", guestPath("guest-1")));
+      await assertSucceeds(uploadHostPhoto("door-1", guestPath("door-1")));
+      for (const uid of ["door-2", "booked-1", "stranger-1"]) {
+        await assertFails(uploadHostPhoto(uid, guestPath(uid)));
+      }
+      await assertFails(uploadHostPhoto("door-1", guestPath("guest-1", "original.png"),
+        {contentType: "image/png"}));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "holiday.jpg")));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "original.png"),
+        {contentType: "image/gif"}));
+      await assertFails(uploadHostPhoto("guest-1", guestPath("guest-1", "original.jpeg"),
+        {customMetadata: {uploaderUid: "door-1"}}));
+      await assertFails(authedStorage("guest-1").ref(guestPath("guest-1")).getMetadata());
     });
 
     it("denies uploads that break the type, size, name or uploader binding", async () => {

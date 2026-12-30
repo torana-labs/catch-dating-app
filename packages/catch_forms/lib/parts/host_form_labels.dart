@@ -6,7 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 
 /// What a form is for, in the words of the forms list: Application,
-/// Interest list, Enquiry, Feedback.
+/// Interest list, Inquiry, Feedback.
 String hostFormKindLabel(AppLocalizations l10n, HostFormPurpose purpose) =>
     switch (purpose) {
       HostFormPurpose.application => l10n.hostFormsKindApplication,
@@ -15,6 +15,17 @@ String hostFormKindLabel(AppLocalizations l10n, HostFormPurpose purpose) =>
       HostFormPurpose.feedback => l10n.hostFormsKindFeedback,
       HostFormPurpose.waiver => l10n.hostFormsKindWaiver,
       HostFormPurpose.survey => l10n.hostFormsKindSurvey,
+    };
+
+/// Several forms of one kind, as the list's heading and filter name them.
+String hostFormKindPlural(AppLocalizations l10n, HostFormPurpose purpose) =>
+    switch (purpose) {
+      HostFormPurpose.application => l10n.hostFormsKindApplications,
+      HostFormPurpose.registration => l10n.hostFormsKindInterestLists,
+      HostFormPurpose.intake => l10n.hostFormsKindEnquiries,
+      HostFormPurpose.feedback => l10n.hostFormsKindFeedback,
+      HostFormPurpose.waiver => l10n.hostFormsKindWaivers,
+      HostFormPurpose.survey => l10n.hostFormsKindSurveys,
     };
 
 /// What happens after someone answers, for the new form's kind choice.

@@ -29,8 +29,8 @@ function cleanPage() {
   };
 }
 
-const count = (m, r = rules) => {
-  const {findings} = scoreMeasurement(m, r);
+const count = (m, r = rules, app = "host") => {
+  const {findings} = scoreMeasurement(m, r, {app});
   return Object.fromEntries(CHECK_IDS.map(k => [k, findings[k].length]));
 };
 
@@ -43,7 +43,7 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "titleTopBar"});
   m.texts.push({o: 3, r: [20, 60, 200, 24], s: 17, w: 600, f: "SF Pro", c: "", t: "Title"});
-  m.texts.push({o: 1, r: [20, 160, 200, 20], s: 19, w: 500, f: "SF Pro", c: "", t: "Lead"});
+  m.texts.push({o: 1, r: [20, 160, 200, 20], s: 19, w: 300, f: "SF Pro", c: "", t: "Lead"});
   const c = count(m);
   assert.equal(c.bar20, 1);
   assert.equal(c.size, 1);
@@ -183,15 +183,25 @@ test("spotlights, nesting, header, edge and gap", () => {
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
 });
 
-test("badge sentences and lists inside tiles", () => {
+test("badge sentences are found, and a list inside a tile is fine", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 200, 200, 22], label: "Opens on Friday at six"});
   m.pieces.push({i: 4, n: "CatchSurface", p: 1, r: [20, 230, 350, 120]});
   m.pieces.push({i: 5, n: "CatchIndexRow", p: 4, r: [20, 230, 350, 56], title: "Ada"});
   m.pieces.push({i: 6, n: "CatchIndexRow", p: 4, r: [20, 290, 350, 56], title: "Bea"});
-  const c = count(m);
+  const c = count(m, rules, "consumer");
   assert.equal(c.badgeSentence, 1);
-  assert.equal(c.listInTile, 1);
+  assert.equal(c.looseRow, 0);
+});
+
+test("a row outside a box is found in either app, and one in a box is not", () => {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchSectionSurface", p: 1, r: [20, 130, 350, 60]});
+  m.pieces.push({i: 4, n: "CatchIndexRow", p: 3, r: [36, 130, 318, 56], title: "Ada"});
+  assert.equal(count(m).looseRow, 0);
+  m.pieces.push({i: 5, n: "CatchIndexRow", p: 1, r: [20, 200, 350, 56], title: "Bea"});
+  assert.equal(count(m).looseRow, 1);
+  assert.equal(count(m, rules, "consumer").looseRow, 1);
 });
 
 test("pyRound rounds ties to even, as Python does", () => {

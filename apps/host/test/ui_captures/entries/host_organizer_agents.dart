@@ -4,16 +4,19 @@
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/agent_activity.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../hosts/organizer/organizer_captures.dart';
+import '../../support/organizer/organizer_captures.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 final _now = DateTime(2026, 12, 22, 16);
@@ -25,6 +28,9 @@ List<Object> _with(_Agents agents) => [
     ownedOrganizers: [organizerCaptureOrganizer],
     agentApprovals: agents.waiting,
   ),
+  watchOrganizerAccessProvider(
+    organizerCaptureOrganizer.id,
+  ).overrideWithValue(const AsyncData(OrganizerAccess())),
   agentConnectionsRepositoryProvider.overrideWithValue(agents),
 ];
 

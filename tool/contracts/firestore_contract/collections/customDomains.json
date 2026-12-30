@@ -13,6 +13,13 @@
   "read": "server only; the organiser team sees a bounded view through getOrganizerDomain, the website server reads active records with the Admin SDK and resolvePublicFormDomain discloses only an active form's public id",
   "write": "server only; registry transactions fenced by generation and revision",
   "exportedFunctions": [
+    "adminManageCustomDomains",
+    "checkOrganizerDomain",
+    "getOrganizerDomain",
+    "onPublicPageCustomDomainWritten",
+    "reconcileCustomDomains",
+    "removeOrganizerDomain",
+    "requestOrganizerDomain",
     "resolvePublicFormDomain"
   ]
 }

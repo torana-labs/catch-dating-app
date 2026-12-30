@@ -5,17 +5,17 @@
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface"],
     "controls": ["CatchButton", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl"],
-    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchTicket", "CatchNavigationBar"]
+    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar"]
   },
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
-    "weights": [400, 600, 700, 760],
+    "weights": [400, 500, 600, 700, 760],
     "barTitleVariant": "titleTopBar",
     "barTitleSizes": [20],
     "skipOwnersContaining": ["Avatar"]
   },
   "corners": {
-    "allowed": [0, 10, 16, 20, 24],
+    "allowed": [0, 4, 10, 16, 20, 24],
     "minSide": 8,
     "pillTolerance": 0.6
   },
@@ -53,13 +53,17 @@
   },
   "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
-  "listInTile": {"row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
+  "looseRow": {
+    "comment": "Every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
+    "row": "CatchIndexRow",
+    "boxes": ["CatchSectionSurface", "CatchSurface", "CatchSheet", "CatchMenu", "CatchDialog"]
+  },
   "repeat": {
     "comment": "On a guest app screen a name, date or place is shown once (docs/ui_rules.md R2). Host is a tool: its tables and boards repeat values on purpose. Text found in copyFiles is the app's own wording, not a fact. A record is a row or card that may hold another event, with its own name and date; the rows of one list count once; a layer covers the page and is read on its own.",
     "apps": ["consumer"],
     "copyFiles": ["packages/l10n/lib/app_en.arb"],
     "records": ["CatchIndexRow", "CatchEventCard", "CatchSurface"],
-    "lists": ["CatchListSection", "CatchSectionBody"],
+    "lists": ["CatchListSection"],
     "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"],
     "skipPieces": ["CatchAvatar", "CatchSkeleton", "CatchButton", "CatchChip", "CatchFieldInput", "CatchTextInput", "CatchTabBar", "CatchPageTabBar"],
     "minLetters": 4,
@@ -79,8 +83,7 @@
       {"check": "gap", "points": 2, "maxPageWidth": 500, "min": 0, "max": 80},
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},
-      {"check": "listInTile", "points": 2},
-      {"check": "outline", "points": 2, "pieces": ["CatchSectionSurface"]},
+      {"check": "looseRow", "points": 2},
       {"check": "size", "points": 1, "variants": ["displayXs", "bodyLead", "displayXl"]}
     ],
     "kit": [

@@ -32,10 +32,10 @@ void main() {
         theme: AppTheme.light,
         home: Scaffold(
           body: EventSuccessCountdownStepper(
-            items: const [
-              (label: 'Hold', icon: Icons.pan_tool_alt_outlined),
-              (label: 'Watch', icon: Icons.visibility_outlined),
-              (label: 'Move', icon: Icons.bolt_rounded),
+            items: [
+              (label: 'Hold', icon: CatchIcons.tap),
+              (label: 'Watch', icon: CatchIcons.show),
+              (label: 'Move', icon: CatchIcons.instant),
             ],
             currentIndex: 1,
           ),
@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Watch'), findsOneWidget);
     expect(find.text('Move'), findsOneWidget);
     expect(find.byIcon(CatchIcons.success), findsOneWidget);
-    expect(find.byIcon(Icons.pan_tool_alt_outlined), findsNothing);
+    expect(find.byIcon(CatchIcons.tap), findsNothing);
 
     final badges = tester.widgetList<CatchBadge>(find.byType(CatchBadge));
     expect(badges.map((badge) => (badge.tone, badge.emphasis)), [

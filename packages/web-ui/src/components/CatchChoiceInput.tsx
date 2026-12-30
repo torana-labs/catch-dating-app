@@ -1,9 +1,9 @@
 "use client";
 
 import {type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState} from "react";
-import {CatchChip, type CatchChipData, type CatchChipMode} from "./CatchChip";
+import {CatchChip, type CatchChipAccent, type CatchChipMode} from "./CatchChip";
 import {CatchChoiceTile} from "./CatchChoiceTile";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchChoiceInput.module.css";
 
 export type CatchChoiceInputVariant = "label" | "mono" | "operational" | "summary";
@@ -20,7 +20,7 @@ export interface CatchFieldLabelTextCopy {
   optionalSuffix: string;
   optionalSemantics: (label: string) => string;
 }
-type Accent = CatchChipData["accent"];
+type Accent = CatchChipAccent;
 interface CheckedProps<T> {
   values: readonly T[];
   itemLabelBuilder: (value: T) => string;
@@ -162,11 +162,11 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
   </div>;
   return <div ref={root} className={styles.field}>
     {/* D21: normalize the native ink3 caption to the adjacent readable ink2 role. */}
-    {label ? <CatchLegacyText as="span" id={`${id}-label`} variant="fieldLabel" color={error ? "danger" : "ink2"}
+    {label ? <CatchText id={`${id}-label`} variant="label-action" tone={error ? "danger" : "secondary"}
       aria-label={optional && props.recipe === "form" ? props.copy.optionalSemantics(label) : undefined}>
       {label}{optional && props.recipe === "form" ? <span aria-hidden="true">{props.copy.optionalSuffix}</span> : null}
-    </CatchLegacyText> : null}
+    </CatchText> : null}
     {group}
-    {error ? <CatchLegacyText as="span" id={`${id}-error`} variant="supporting" color="danger" role="alert">{error}</CatchLegacyText> : null}
+    {error ? <CatchText id={`${id}-error`} variant="body-small" tone="danger" role="alert">{error}</CatchText> : null}
   </div>;
 }

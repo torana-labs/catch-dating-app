@@ -1,7 +1,7 @@
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import type {SalesAccountDetail, SalesDuplicateLinks} from "../api/salesTypes";
+import type {SalesAccountDetail, SalesDuplicateLinks} from "../model/salesTypes";
 import {SalesHostDuplicateWorkspace} from "./SalesHostDuplicateWorkspace";
 
 const repository = vi.hoisted(() => ({listSalesAccounts: vi.fn()}));

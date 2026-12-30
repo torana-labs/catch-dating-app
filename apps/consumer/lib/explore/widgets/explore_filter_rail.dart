@@ -6,7 +6,6 @@ import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +136,6 @@ class ExploreFilterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final sheetState =
         state ??
         ExploreFilterSheetState.from(
@@ -173,110 +171,106 @@ class ExploreFilterSheet extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
-          CatchKickerText(
-            label: context.l10n.exploreExploreFilterRailTextDistanceEventsOnly,
-            color: t.ink2,
-            maxLines: null,
-          ),
-          gapH12,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchSection(
+            title: context.l10n.exploreExploreFilterRailTextDistanceEventsOnly,
             children: [
-              for (final option in sheetState.distanceOptions)
-                CatchChip.selectable(
-                  contract: CatchContractConstraints
-                      .mobileFormStateExploreDistanceFilter,
-                  contractValue: option.value.name,
-                  label: option.label,
-                  selected: filters.distanceFilter == option.value,
-                  enabled: onDistanceFilterSelected != null,
-                  onChanged: (_) =>
-                      onDistanceFilterSelected?.call(option.value),
-                ),
-            ],
-          ),
-          gapH20,
-          CatchKickerText(
-            label: context.l10n.exploreExploreFilterRailTextOrganizers,
-            color: t.ink2,
-            maxLines: null,
-          ),
-          gapH12,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            children: [
-              if (showJoinedOnly)
-                CatchChip.selectable(
-                  key: const ValueKey('explore-filter-joined'),
-                  contract:
-                      CatchContractConstraints.mobileFormStateExploreJoinedOnly,
-                  label: context
-                      .l10n
-                      .exploreExploreFilterRailLabelJoinedOrganizers,
-                  selected: filters.joinedOnly,
-                  enabled: onToggleJoinedOnly != null,
-                  onChanged: (_) => onToggleJoinedOnly?.call(),
-                ),
-              CatchChip.selectable(
-                contract: CatchContractConstraints
-                    .mobileFormStateExploreHighRatedOnly,
-                label: context.l10n.exploreExploreFilterRailLabelRated45,
-                selected: filters.highRatedOnly,
-                enabled: onToggleHighRatedOnly != null,
-                onChanged: (_) => onToggleHighRatedOnly?.call(),
+              Wrap(
+                spacing: CatchSpacing.s2,
+                runSpacing: CatchSpacing.s2,
+                children: [
+                  for (final option in sheetState.distanceOptions)
+                    CatchChip.selectable(
+                      contract: CatchContractConstraints
+                          .mobileFormStateExploreDistanceFilter,
+                      contractValue: option.value.name,
+                      label: option.label,
+                      selected: filters.distanceFilter == option.value,
+                      enabled: onDistanceFilterSelected != null,
+                      onChanged: (_) =>
+                          onDistanceFilterSelected?.call(option.value),
+                    ),
+                ],
               ),
             ],
           ),
-          gapH20,
-          CatchKickerText(
-            label: context.l10n.exploreExploreFilterRailTextActivity,
-            color: t.ink2,
-            maxLines: null,
-          ),
-          gapH12,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchSection(
+            title: context.l10n.exploreExploreFilterRailTextOrganizers,
             children: [
-              for (final kind in primaryBrowseActivityKinds)
-                CatchChip.selectable(
-                  contract: CatchContractConstraints
-                      .mobileFormStateExploreActivityTag,
-                  contractValue: kind.name,
-                  label: kind.label,
-                  selected: _activityFilterActive(filters.activityTag, kind),
-                  enabled: onToggleActivityTag != null,
-                  onChanged: (_) => onToggleActivityTag?.call(kind.name),
-                ),
+              Wrap(
+                spacing: CatchSpacing.s2,
+                runSpacing: CatchSpacing.s2,
+                children: [
+                  if (showJoinedOnly)
+                    CatchChip.selectable(
+                      key: const ValueKey('explore-filter-joined'),
+                      contract: CatchContractConstraints
+                          .mobileFormStateExploreJoinedOnly,
+                      label: context
+                          .l10n
+                          .exploreExploreFilterRailLabelJoinedOrganizers,
+                      selected: filters.joinedOnly,
+                      enabled: onToggleJoinedOnly != null,
+                      onChanged: (_) => onToggleJoinedOnly?.call(),
+                    ),
+                  CatchChip.selectable(
+                    contract: CatchContractConstraints
+                        .mobileFormStateExploreHighRatedOnly,
+                    label: context.l10n.exploreExploreFilterRailLabelRated45,
+                    selected: filters.highRatedOnly,
+                    enabled: onToggleHighRatedOnly != null,
+                    onChanged: (_) => onToggleHighRatedOnly?.call(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          CatchSection(
+            title: context.l10n.exploreExploreFilterRailTextActivity,
+            children: [
+              Wrap(
+                spacing: CatchSpacing.s2,
+                runSpacing: CatchSpacing.s2,
+                children: [
+                  for (final kind in primaryBrowseActivityKinds)
+                    CatchChip.selectable(
+                      contract: CatchContractConstraints
+                          .mobileFormStateExploreActivityTag,
+                      contractValue: kind.name,
+                      label: kind.label,
+                      selected: _activityFilterActive(
+                        filters.activityTag,
+                        kind,
+                      ),
+                      enabled: onToggleActivityTag != null,
+                      onChanged: (_) => onToggleActivityTag?.call(kind.name),
+                    ),
+                ],
+              ),
             ],
           ),
           if (sheetState.areaOptions.isNotEmpty) ...[
-            gapH20,
-            CatchKickerText(
-              label: context.l10n.exploreExploreFilterRailTextArea,
-              color: t.ink2,
-              maxLines: null,
-            ),
-            gapH12,
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
+            CatchSection(
+              title: context.l10n.exploreExploreFilterRailTextArea,
               children: [
-                for (final area in sheetState.areaOptions)
-                  CatchChip.selectable(
-                    contract:
-                        CatchContractConstraints.mobileFormStateExploreArea,
-                    contractValue: area,
-                    label: area,
-                    selected: exploreFilterValuesMatch(filters.area, area),
-                    enabled: onToggleArea != null,
-                    onChanged: (_) => onToggleArea?.call(area),
-                  ),
+                Wrap(
+                  spacing: CatchSpacing.s2,
+                  runSpacing: CatchSpacing.s2,
+                  children: [
+                    for (final area in sheetState.areaOptions)
+                      CatchChip.selectable(
+                        contract:
+                            CatchContractConstraints.mobileFormStateExploreArea,
+                        contractValue: area,
+                        label: area,
+                        selected: exploreFilterValuesMatch(filters.area, area),
+                        enabled: onToggleArea != null,
+                        onChanged: (_) => onToggleArea?.call(area),
+                      ),
+                  ],
+                ),
               ],
             ),
           ],

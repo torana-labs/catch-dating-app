@@ -23,12 +23,13 @@ Current implementation roots:
 - Order work by urgency, consequence, deadline, and stable identity without inferring mandatory tasks from missing optional data.
 - Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.
 - Keep incomplete attention sources visible so the screen cannot claim a false all-clear.
+- Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device.
 
 ## This feature does not own
 
 - The durable event inventory, history pagination, event creation internals, or event-management mutations.
 - CRM segmentation, form authoring, messaging workflows, organizer settings, payout onboarding behavior, or rehearsal runtime internals.
-- A generic notification feed or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants.
+- A generic notification feed, a setup step whose read is missing or failed, or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants.
 
 ## Routes
 
@@ -45,6 +46,8 @@ Typed handoffs:
 - `hostInboxScreen` — `/host/inbox`
 - `hostOrganizerPaymentsScreen` — `/host/organizers/payments`
 - `hostEventRehearsalStartScreen` — `/host/organizers/:organizerId/rehearsals/new`
+- `hostAddCustomerScreen` — `/host/audience/people/new`
+- `hostOrganizerScreen` — `/host/organizer`
 
 ## Key code owners
 
@@ -76,10 +79,12 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/today/host_attention_item_test.dart`
-- `apps/host/test/hosts/today/host_today_controller_test.dart`
-- `apps/host/test/hosts/today/host_today_body_test.dart`
-- `apps/host/test/hosts/today/host_today_parts_test.dart`
+- `packages/catch_insights/test/domain/host_attention_item_test.dart`
+- `apps/host/test/today/host_today_controller_test.dart`
+- `apps/host/test/today/host_today_body_test.dart`
+- `apps/host/test/today/host_today_setup_controller_test.dart`
+- `apps/host/test/today/host_today_setup_screen_test.dart`
+- `packages/catch_insights/test/parts/host_today_parts_test.dart`
 
 ## Maintenance
 

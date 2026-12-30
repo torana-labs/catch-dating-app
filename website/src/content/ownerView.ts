@@ -4,33 +4,29 @@ const plural = (count: number, one: string, many: string) => (count === 1 ? one 
 const number = (value: number) => value.toLocaleString("en-IN");
 
 /**
- * Copy for the owner view (#1109): the bar and panels a claimed organiser's
+ * Copy for the owner view (#1109): the bar and panels a claimed organizer's
  * team sees on their own page. Free forever: no trial or paywall words.
  */
 export const ownerViewCopy = {
   signIn: {
     title: "Is this your page?",
-    body: "Sign in to see who visits, edit your links and reply to reviews.",
     action: "Sign in to manage",
   },
   bar: {
     label: "Manage your page",
     kicker: "Your page",
-    roles: {owner: "Owner", editor: "Editor", analyst: "Analyst"},
+    roles: {owner: "Owner", editor: "Editor"},
     title: (name: string) => `You manage ${name}`,
     tabsLabel: "Owner tools",
     close: "Close",
     open: "Manage",
-    loading: "Loading your page tools",
     failed: "Your page tools did not load. Try again in a minute.",
-    retry: "Try again",
     liveNote: "Changes show on your public page within a minute.",
   },
   tabs: {
     insights: "Insights",
     links: "Links",
     page: "Page",
-    reviews: "Reviews",
     audience: "Audience",
     settings: "Settings",
   },
@@ -69,7 +65,7 @@ export const ownerViewCopy = {
     save: "Save links",
     saved: "Links saved.",
     failed: "Your links did not save. Check each address and try again.",
-    empty: "Add the links your bio used to carry: tickets, your WhatsApp community, a form.",
+    empty: "Add the links your bio used to carry: tickets, your WhatsApp community, a video, a form.",
     clicks: (clicks: number) => `${number(clicks)} ${plural(clicks, "click", "clicks")} in 30 days`,
     labelField: "Title",
     subtitleField: "Line under the title",
@@ -85,6 +81,23 @@ export const ownerViewCopy = {
     pinnedStatus: "Pinned",
     endsStatus: (day: string) => `Until ${day}`,
     endedStatus: "Ended",
+    playsStatus: "Plays on your page",
+  },
+  notes: {
+    title: "Notes",
+    note: "A line or two for visitors: what to bring, a change of plan, what's coming.",
+    field: "Your note",
+    pinned: "Pin to the top",
+    add: "Add to your page",
+    pin: "Pin",
+    unpin: "Unpin",
+    remove: "Remove",
+    pinnedStatus: "Pinned",
+    full: "Your page holds five notes. Remove one to add another.",
+    added: "Your note is on the page.",
+    addFailed: "Your note was not added. Check the wording and try again.",
+    changed: "Your page is updated.",
+    changeFailed: "That did not save. Try again.",
   },
   page: {
     aboutTitle: "About",
@@ -118,7 +131,7 @@ export const ownerViewCopy = {
   },
   followers: {
     title: "Message followers",
-    note: `A short note to everyone who follows you, in their ${brand.name} feed and notifications. Up to three a week.`,
+    note: `A short note to everyone who follows you, in their ${brand.name} feed and notifications. Up to two a month.`,
     field: "Your message",
     hint: "New date: Lantern Supper, Sat 14 Nov. Followers book first.",
     send: "Send to followers",
@@ -127,8 +140,6 @@ export const ownerViewCopy = {
     allowance: (used: number, limit: number) =>
       used >= limit ? "You have used both messages this month." : `${limit - used} of ${limit} left this month`,
     usedUp: "You can message followers again next month.",
-    whatsapp: "Also send on WhatsApp",
-    whatsappNote: "To followers who ticked WhatsApp updates, from your WhatsApp number. It is the same message and uses the same monthly send.",
     delivered: (app: number, whatsapp: {queuedCount: number; skippedCount: number} | null) =>
       whatsapp ?
         `In the feed for ${number(app)} ${plural(app, "follower", "followers")}. On WhatsApp to ${number(whatsapp.queuedCount)} so far; ${number(whatsapp.skippedCount)} have not ticked WhatsApp updates.` :
@@ -150,7 +161,7 @@ export const ownerViewCopy = {
     loading: "Loading tracking settings",
     statusLive: "Live on your page",
     statusNotLive: "Not live",
-    whyPolicyReview: `Your IDs are saved. Nothing loads on your page until ${brand.name} finishes its review of organiser Pixel and GA4.`,
+    whyPolicyReview: `Your IDs are saved. Nothing loads on your page until ${brand.name} finishes its review of organizer Pixel and GA4.`,
     whyNothingSaved: "Add an ID and save it. It goes live after the review.",
   },
   host: {

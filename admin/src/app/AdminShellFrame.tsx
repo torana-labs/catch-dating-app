@@ -1,22 +1,19 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchGap,
+  CatchIcon,
+  CatchNotice,
+  CatchNoticeRegion,
+  CatchStack,
   CatchTabBar,
-  CatchLegacyText,
+  CatchText,
   CatchViewport,
-  CatchWorkspaceHeader,
   type CatchTabBarItem,
 } from "@catch/web-ui";
-import {AlertTriangle, CheckCircle2} from "lucide-react";
 import {Suspense} from "react";
 import {AdminFeedbackProvider} from "../shared/feedback/AdminFeedbackContext";
 import {useAdminOperationPending} from "../shared/pendingOperation";
 import {LoadProblems} from "./LoadProblems";
-import {
-  AdminWorkspace,
-  StatusBanner,
-} from "../shared/ui/AdminPrimitives";
 import {AdminFeatureLoadingState} from "./AdminLoadingState";
 import type {AdminNavigationEntry} from "./adminAccess";
 import type {AdminAreaContext} from "./adminAreaKit";
@@ -43,7 +40,6 @@ export function AdminShellFrame({
   headerNote,
   navigation,
   notice,
-  pageTitle,
 }: {
   account: AdminShellAccount;
   context: Omit<AdminAreaContext, "navigation" | "areaLabel">;
@@ -52,9 +48,8 @@ export function AdminShellFrame({
   headerNote: string;
   navigation: AdminNavigationEntry[];
   notice: string | null;
-  pageTitle: string;
 }) {
-  // While an operation is saving, the navigation stays put, as the workspace's own controls do.
+  // While an operation is saving, the navigation stays put, as the page's own controls do.
   const operationPending = useAdminOperationPending();
   const items: CatchTabBarItem[] = navigation.map(({nav, section, pinned, label}) => ({
     value: nav,
@@ -87,52 +82,48 @@ export function AdminShellFrame({
           onChanged={(nav) => go(nav as AdminNavId)}
         />
       )}
+      overlay={(
+        <ActionResults
+          error={error}
+          notice={notice}
+          onDismissError={() => context.setError(null)}
+          onDismissNotice={() => context.setNotice(null)}
+        />
+      )}
       register="quiet"
     >
       <AdminFeedbackProvider onError={context.setError} onNotice={context.setNotice}>
-        {area.frame === "redrawn" ? (
-          <>
-            <FeedbackBanners error={error} notice={notice} />
-            {screen}
-          </>
-        ) : (
-          <>
-            <CatchWorkspaceHeader title={pageTitle} />
-            <AdminWorkspace intakeMode={area.frame === "legacy-fill"}>
-              <FeedbackBanners error={error} notice={notice} />
-              {screen}
-            </AdminWorkspace>
-          </>
-        )}
+        <LoadProblems />
+        {screen}
       </AdminFeedbackProvider>
     </CatchViewport>
   );
 }
 
-function FeedbackBanners({error, notice}: {error: string | null; notice: string | null}) {
+/**
+ * What the last action did. It stays in view above the bottom edge wherever
+ * the page is scrolled to, until it is dismissed or the next action replaces it.
+ */
+function ActionResults({error, notice, onDismissError, onDismissNotice}: {
+  error: string | null;
+  notice: string | null;
+  onDismissError: () => void;
+  onDismissNotice: () => void;
+}) {
   return (
-    <>
-      <LoadProblems />
-      {error ? (
-        <StatusBanner icon={<AlertTriangle size={17} strokeWidth={1.9} />} tone="error">
-          {error}
-        </StatusBanner>
-      ) : null}
-      {notice ? (
-        <StatusBanner icon={<CheckCircle2 size={17} strokeWidth={1.9} />} tone="success">
-          {notice}
-        </StatusBanner>
-      ) : null}
-    </>
+    <CatchNoticeRegion label="Results">
+      {error ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="error" size={20} />, id: "error", title: error, tone: "danger"}} onDismiss={onDismissError} /> : null}
+      {notice ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="success" size={20} />, id: "notice", title: notice, tone: "success"}} onDismiss={onDismissNotice} /> : null}
+    </CatchNoticeRegion>
   );
 }
 
 /** Who is signed in, their job and the environment, with sign-out on live data. */
 function AccountFooter({account}: {account: AdminShellAccount}) {
   return (
-    <CatchGap size="inline">
-      <CatchLegacyText as="p" variant="supportingStrong">{account.userLabel}</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="supporting">{account.jobLabel} · {account.environment}</CatchLegacyText>
+    <CatchStack gap={8}>
+      <CatchText as="p" variant="label-action">{account.userLabel}</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-small">{account.jobLabel} · {account.environment}</CatchText>
       {account.onSignOut ? (
         <CatchButton
           label={account.isSigningOut ? "Signing out" : "Sign out"}
@@ -141,6 +132,6 @@ function AccountFooter({account}: {account: AdminShellAccount}) {
           variant="quiet"
         />
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
 }

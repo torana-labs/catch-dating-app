@@ -29,7 +29,7 @@ export interface CatchFlowLayoutProps extends Omit<HTMLAttributes<HTMLElement>, 
 /**
  * The frame of a website flow step (the playbook kit's flow), such as a
  * booking, a checkout or an application: an optional banner, the step list
- * or tabs, a head (kicker, headline, lead) and the content column, centred
+ * or tabs, a head (kicker, headline, lead) and the content column, centered
  * at 640px, or 1040px with two columns when wide. It draws on the plain band
  * and is a section named by its headline; the page owns the step's state.
  */

@@ -76,14 +76,14 @@ describe("CatchStepper", () => {
     expect(more().disabled).toBe(true);
   });
 
-  it("hands each direction to the caller in the actions recipe", () => {
-    const increase = vi.fn();
-    render(<CatchStepper {...labels} onIncrease={increase} recipe="actions" unit="km" value={5}
+  it("formats the value with its unit and steps once for a keyboard press", () => {
+    const changed = vi.fn();
+    render(<CatchStepper {...labels} min={5} onChanged={changed} unit="km" value={5}
       valueLabelBuilder={(value) => value.toFixed(1)} />);
     expect(screen.getByText("5.0 km")).toBeTruthy();
     expect(fewer().disabled).toBe(true);
     fireEvent.click(more(), {detail: 0});
-    expect(increase).toHaveBeenCalledOnce();
+    expect(changed).toHaveBeenCalledExactlyOnceWith(6);
   });
 
   it("disables both directions when not enabled, and groups under a visible label", () => {

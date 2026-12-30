@@ -18,9 +18,10 @@ class ProfileTabSkeleton extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchSectionList(
+          CatchSectionList.inset(
             emptyStateOmitted: true,
-            gap: 0,
+            padding: CatchInsets.pageHorizontal,
+            gap: CatchGaps.section,
             children: [
               const ProfilePhotosSkeletonSection(),
               ProfileInfoSkeletonSection(
@@ -49,25 +50,28 @@ class ProfilePhotosSkeletonSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.userProfileProfileTabSkeletonTitlePhotos,
-      count: context.l10n.userProfileProfileTabSkeletonVisiblecopyLoading,
-      first: true,
-      child: Padding(
-        padding: CatchInsets.fieldSectionChildTop,
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: ProfilePhotoGridLayout.padding,
-          gridDelegate: ProfilePhotoGridLayout.delegate,
-          itemCount: maximumProfilePhotoCount,
-          itemBuilder: (context, index) => CatchSkeleton.box(
-            width: double.infinity,
-            height: double.infinity,
-            radius: CatchRadius.lg,
+      note: context.l10n.userProfileProfileTabSkeletonVisiblecopyLoading,
+      // Photos have their own shape, so they take no box.
+      dividers: CatchSectionPlacement.none,
+      children: [
+        Padding(
+          padding: CatchInsets.fieldSectionChildTop,
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: ProfilePhotoGridLayout.padding,
+            gridDelegate: ProfilePhotoGridLayout.delegate,
+            itemCount: maximumProfilePhotoCount,
+            itemBuilder: (context, index) => CatchSkeleton.box(
+              width: double.infinity,
+              height: double.infinity,
+              radius: CatchRadius.lg,
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -84,7 +88,7 @@ class ProfileInfoSkeletonSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: title,
       children: [
         for (var index = 0; index < rows; index++)

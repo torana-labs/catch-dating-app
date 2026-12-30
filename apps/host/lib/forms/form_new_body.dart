@@ -1,58 +1,33 @@
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_new_state.dart';
+import 'package:catch_host_app/people/parts/host_choice_card.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Step 1 of a new form: what happens after someone answers, one choice
-/// row per kind, or every template when the host asks for them.
+/// A new form: what happens after someone answers, a card per kind and then
+/// the templates; or every template, once the host asks for them. One tap
+/// makes the form.
 class HostFormNewBody extends StatelessWidget {
   const HostFormNewBody({
     super.key,
     required this.state,
-    required this.onSelect,
+    required this.onChoose,
+    required this.onTemplates,
   });
 
   final HostFormNewState state;
-  final ValueChanged<String> onSelect;
+
+  /// Makes a form from this template and opens its questions.
+  final ValueChanged<String> onChoose;
+  final VoidCallback onTemplates;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostFormNewStatus.loading) {
-      final tile = CatchChoiceTile(
-        title: l10n.hostFormsKindApplication,
-        subtitle: l10n.hostFormsKindApplicationNote,
-        variant: CatchChoiceTileVariant.row,
-        contractExemption:
-            'A loading skeleton: it has no tap and writes no field.',
-      );
-      return CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
-          CatchText(
-            l10n.hostFormsNewQuestion,
-            variant: CatchTextVariant.pageTitle,
-          ),
-          CatchSkeleton.content(
-            child: CatchStack(
-              gap: CatchStackGap.g8,
-              children: [tile, tile, tile],
-            ),
-          ),
-        ],
-      );
-    }
+    final creating = state.creatingTemplateId;
     return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
       children: [
-        CatchText(
-          state.templates
-              ? l10n.hostFormsNewTemplatesTitle
-              : l10n.hostFormsNewQuestion,
-          variant: CatchTextVariant.pageTitle,
-        ),
         if (state.failed)
           CatchNotice.inline(
             body: l10n.hostFormsNewFailed,
@@ -61,27 +36,33 @@ class HostFormNewBody extends StatelessWidget {
         if (state.choices.isEmpty)
           CatchText(l10n.hostFormsNewNoTemplates, tone: CatchTextTone.secondary)
         else
-          CatchStack(
-            gap: CatchStackGap.g8,
+          HostChoiceSection(
+            question: state.templates
+                ? l10n.hostFormsNewTemplatesTitle
+                : l10n.hostFormsNewQuestion,
             children: [
               for (final choice in state.choices)
-                CatchChoiceTile(
+                HostChoiceCard(
                   key: ValueKey<String>('host-form-new-${choice.templateId}'),
-                  variant: CatchChoiceTileVariant.row,
                   title:
                       choice.title ?? hostFormKindLabel(l10n, choice.purpose),
-                  subtitle: choice.title == null
+                  body: choice.title == null
                       ? hostFormKindNote(l10n, choice.purpose)
-                      : choice.description,
-                  meta: choice.title == null
+                      : [
+                          hostFormKindLabel(l10n, choice.purpose),
+                          ?choice.description,
+                        ].join(' · '),
+                  loading: choice.templateId == creating,
+                  onTap: creating != null
                       ? null
-                      : hostFormKindLabel(l10n, choice.purpose),
-                  contract: CatchContractConstraints
-                      .createOrganizerFormCallablePayloadTemplateId,
-                  selected: choice.templateId == state.selectedTemplateId,
-                  onTap: state.creating
-                      ? null
-                      : () => onSelect(choice.templateId),
+                      : () => onChoose(choice.templateId),
+                ),
+              if (!state.templates)
+                HostChoiceCard(
+                  key: const ValueKey<String>('host-form-new-templates'),
+                  title: l10n.hostFormsNewTemplatesTitle,
+                  body: l10n.hostFormsNewTemplatesNote,
+                  onTap: creating != null ? null : onTemplates,
                 ),
             ],
           ),

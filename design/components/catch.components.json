@@ -15,9 +15,7 @@
       "modes": [
         "read",
         "content",
-        "navigate",
         "nav",
-        "sortable",
         "action",
         "toggle",
         "input",
@@ -25,13 +23,11 @@
         "choices",
         "optionCards",
         "stepper",
-        "slider",
         "inputActions",
         "add",
         "select"
       ],
       "slots": [
-        "content",
         "title",
         "body",
         "leading",
@@ -65,53 +61,22 @@
       "owner": "CatchSection",
       "source": "packages/catch_ui/lib/src/components/catch_section.dart",
       "variants": [
-        "divided",
-        "fieldRows",
-        "choiceGroup",
-        "containedFieldRows",
-        "containedFieldGroups",
-        "contained",
-        "plain",
-        "horizontal",
-        "rows",
-        "loadingRows",
-        "controls",
-        "containedRows",
-        "containedLoadingRows",
-        "dependentFieldRows",
-        "action",
-        "collection",
-        "status",
-        "content",
-        "sliverRows",
-        "sliverLoadingRows"
+        "section"
       ],
       "slots": [
         "title",
-        "subtitle",
-        "trailing",
-        "count",
-        "footer",
-        "groups",
+        "kicker",
+        "note",
+        "action",
+        "empty",
         "children",
-        "child",
-        "leading",
-        "message",
-        "details",
-        "action-label",
-        "on-action",
-        "action-key",
-        "icon",
-        "action-emphasis",
-        "action-status",
-        "feedback"
+        "footer"
       ],
       "rules": [
-        "The section owns grouping, dividers, contained chrome, header composition, and field-row focus or error treatment.",
-        "Contained field-row titles, counts, and trailing actions sit outside the row-group outline; generic contained content-card titles remain inside their surface.",
-        "Product surfaces keep route layout and domain state outside the section contract.",
-        "Use field sections for data entry and management surfaces, never as a generic storytelling container.",
-        "Dependent fields attach to their controlling field through a tint inside one rounded perimeter. Applicability is feature-owned; no nested outlines, automatic modal depth, or dividers that imply peers."
+        "The section owns grouping, its title line and the lines between its rows. It draws no box and adds no side margin.",
+        "Settings a switch turns on follow the switch as the next rows of the same section.",
+        "container.tile is only for one small form that repeats down a page.",
+        "Product surfaces keep route layout and domain state outside the section contract."
       ]
     }
   },

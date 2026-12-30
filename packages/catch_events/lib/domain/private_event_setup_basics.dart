@@ -1,26 +1,3 @@
-import 'dart:convert';
-
-import 'package:catch_platform/cryptography/sha256_digest.dart';
-
-/// Matches the server's ordered JSON snapshot for inherited defaults.
-String organizerEventDefaultsHash({
-  required String? cityId,
-  required String? marketId,
-  required String? timezone,
-  required int? revision,
-}) {
-  final city =
-      cityId != null &&
-          cityId.isNotEmpty &&
-          marketId != null &&
-          marketId.isNotEmpty
-      ? {'cityId': cityId, 'marketId': marketId}
-      : null;
-  return sha256Digest(
-    jsonEncode({'city': city, 'timezone': timezone, 'revision': revision}),
-  );
-}
-
 /// A field can inherit, be explicitly set, or be explicitly cleared.
 ///
 /// Required first-save fields reject [clear]. Keeping the three intentions

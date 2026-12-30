@@ -1,7 +1,7 @@
 import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
-import type {SalesOpportunity} from "../api/salesTypes";
+import type {SalesOpportunity} from "../model/salesTypes";
 import {useSalesHostCommercialController} from "./useSalesHostCommercialController";
 
 const repository = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ describe("useSalesHostCommercialController", () => {
     const {result, onError, onNotice} = hook();
     await waitFor(() => expect(result.current.dealId).toBe("o1"));
     await act(async () => { expect(await result.current.closeWon(close)).toBe(false); });
-    expect(onError).toHaveBeenLastCalledWith("offline");
+    expect(onError).toHaveBeenLastCalledWith("The change was not confirmed. Your edits are still here. Try again.");
     await act(async () => { expect(await result.current.closeWon(close)).toBe(true); });
     const [first, second] = repository.closeWonWithFinance.mock.calls.map(([input]) => input);
     expect(first).toMatchObject({...close, organizerId: "harbor", opportunityId: "o1"});

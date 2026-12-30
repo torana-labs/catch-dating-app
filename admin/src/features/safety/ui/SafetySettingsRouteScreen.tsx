@@ -1,4 +1,4 @@
-import {safetyJob} from "../controllers/safetyActionSheet";
+import {safetyJob} from "../model/safetyActionSheet";
 import {useSafetySettingsController} from
   "../controllers/useSafetySettingsController";
 import {SafetySettingsWorkspace} from "./SafetySettingsWorkspace";

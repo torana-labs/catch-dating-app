@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import type {AdminOrganizerDetails} from "../../../shared/types/adminTypes";
@@ -21,7 +22,7 @@ import {
   type OrganizerPublishingFormState,
   type OrganizerValidationIssue,
   type PublishChecklistState,
-} from "./organizerPublishingHelpers";
+} from "../model/organizerPublishingHelpers";
 
 export interface OrganizerPageEditorController {
   organizer: AdminOrganizerDetails | null;
@@ -39,10 +40,6 @@ export interface OrganizerPageEditorController {
   save: () => Promise<boolean>;
   saveAndPublish: () => Promise<boolean>;
   discard: () => void;
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 /** Edits one organizer's page. Publishing saves first, then asks for the four confirmations. */
@@ -77,7 +74,7 @@ export function useOrganizerPageEditorController(
     if (detail.data) setForm(formFromOrganizerProfile(detail.data.organizer));
   }, [detail.data]);
   useEffect(() => {
-    if (detail.error) onError(messageFromError(detail.error, "Unable to load this organizer."));
+    if (detail.error) onError(errorText(detail.error, "This organizer could not be loaded. Try again."));
   }, [detail.error, onError]);
 
   const diffRows = useMemo(() => diffOrganizerProfile(organizer, form), [form, organizer]);
@@ -113,7 +110,7 @@ export function useOrganizerPageEditorController(
       onNotice(`Saved ${result.updatedFieldCount} change${result.updatedFieldCount === 1 ? "" : "s"}.`);
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to save this organizer."));
+      onError(errorText(error, "The page was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -144,7 +141,7 @@ export function useOrganizerPageEditorController(
       onNotice(`${organizer.name} is ${result.publishStatus} with ${result.robots}.`);
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to publish this organizer."));
+      onError(errorText(error, "The page was not published. Try again."));
       return false;
     } finally {
       endOperation(operation);

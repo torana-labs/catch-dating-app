@@ -23,6 +23,16 @@ export const websiteQueryKeys = {
       [...websiteQueryKeys.all, "event-runtime", "conversation-graph",
         eventId ?? "none"] as const,
   },
+  eventMatches: {
+    /** Who a guest plays as under one draw. */
+    playing: (eventId: string, uid: string, draw: string | null) =>
+      [...websiteQueryKeys.all, "event-matches", "playing", eventId, uid, draw ?? "none"] as const,
+    screen: (eventId: string, token: string) =>
+      [...websiteQueryKeys.all, "event-matches", "screen", eventId, token] as const,
+  },
+  eventPhotos: {
+    album: (eventId: string, uid: string) => [...websiteQueryKeys.all, "event-photos", eventId, uid] as const,
+  },
   eventAssistance: {
     guest: (instanceId: string) =>
       [...websiteQueryKeys.all, "event-assistance", "guest", instanceId] as const,

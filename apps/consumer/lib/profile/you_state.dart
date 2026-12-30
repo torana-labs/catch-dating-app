@@ -35,8 +35,6 @@ class YouState {
     this.quality,
   });
 
-  const YouState.loading() : this(status: YouStatus.loading);
-
   final YouStatus status;
   final UserProfile? user;
 

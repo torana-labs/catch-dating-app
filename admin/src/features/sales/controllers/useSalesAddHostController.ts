@@ -2,8 +2,8 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {createSalesAccount, nominateSalesOrganizer, searchCanonicalOrganizers} from "../api/salesRepository";
-import type {SalesNominateOrganizerInput} from "../api/salesTypes";
-import {salesErrorMessage} from "./salesLabels";
+import type {SalesNominateOrganizerInput} from "../model/salesTypes";
+import {salesErrorMessage} from "../model/salesLabels";
 
 export type NominationDetails = Omit<SalesNominateOrganizerInput, "requestId">;
 

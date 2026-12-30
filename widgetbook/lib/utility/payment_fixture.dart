@@ -3,12 +3,12 @@ import 'package:catch_bookings/bookings.dart'
     show watchOwnEventCardsForEventsProvider;
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/widgetbook_harness.dart';
@@ -80,8 +80,7 @@ class WidgetbookPaymentScope extends StatelessWidget {
           watchOwnEventCardsForEventsProvider.overrideWith(
             (ref, query) => (eventsStream ?? Stream.value(batchedEvents)).map(
               (events) => {
-                for (final event in events)
-                  event.id: GuestEventCard.fromEvent(event),
+                for (final event in events) event.id: guestEventCardOf(event),
               },
             ),
           ),

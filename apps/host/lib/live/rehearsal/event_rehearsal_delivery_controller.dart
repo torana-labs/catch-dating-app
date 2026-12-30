@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_reviews.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_delivery_controller.g.dart';
@@ -29,11 +28,6 @@ enum RehearsalDeliveryPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalDeliveryMutationKey = ({
-  RehearsalDeliveryScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalDeliveryEditorState {
   const RehearsalDeliveryEditorState();
@@ -92,12 +86,6 @@ final class RehearsalDeliveryForm extends RehearsalDeliveryEditorState {
 @riverpod
 class EventRehearsalDeliveryController
     extends _$EventRehearsalDeliveryController {
-  static final handoffMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalDeliveryMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-    RehearsalActionableDelivery delivery,
-  ) => (scope: delivery.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

@@ -21,7 +21,6 @@ export default defineArea({
   path: "/money",
   title: "Money",
   icon: "payment",
-  frame: "redrawn",
   roles: owner,
   navigation: {
     owner: {order: 60, section: "Work"},

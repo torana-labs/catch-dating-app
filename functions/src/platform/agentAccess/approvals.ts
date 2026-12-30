@@ -3,6 +3,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {canonical} from "./canonical";
 import {OAuthError, type OAuthDeps, type OAuthDoor} from "./oauth";
+import {randomId} from "../records/randomId";
 
 // Pending approvals, shared by every agent door (README.md, Approvals). An
 // agent may prepare something it can't do itself. Only the person it acts
@@ -112,7 +113,7 @@ export const isWaiting = (data: Data | undefined, now: Date): data is Data =>
 
 /**
  * Stores a request a person makes themself, whose approval is one
- * transaction (admin/agentDoor/connect.ts). Asking again replaces it.
+ * transaction (surfaces/admin/agentDoor/connect.ts). Asking again replaces it.
  */
 export function storeApproval(tx: FirebaseFirestore.Transaction,
   deps: OAuthDeps, door: OAuthDoor, approvalId: string,
@@ -267,7 +268,7 @@ export async function decideApproval(deps: OAuthDeps, door: ApprovalDoor,
     if (!held.has(door.permissionOf(String(seen.commandId))) ||
         !(await run.mayApprove(seen))) throw gone();
   }
-  const attemptId = randomBytes(12).toString("base64url");
+  const attemptId = randomId(12);
   const claimed = await deps.db.runTransaction(async (tx) => {
     const data = (await tx.get(ref)).data();
     if (!data) throw gone();

@@ -1,9 +1,10 @@
 import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesFitQueueApi} from "../api/salesFitQueueRepository";
 import type {FitBatchResult, FitQueueApi, FitQueueView} from
-  "../api/salesFitQueueTypes";
+  "../model/salesFitQueueTypes";
 
 type Pending =
   | {kind: "host"; organizerId: string; requestId: string}
@@ -104,8 +105,7 @@ export function useSalesFitQueueController({actorUid,
           resetPage();
           setError("The reviewed source changed. The ranking restarted; review it before refreshing again.");
         } else {
-          setError(failure instanceof Error ? failure.message :
-            "Fit refresh was rejected. Review current sources before retrying.");
+          setError(errorText(failure, "Fit refresh was rejected. Review current sources before retrying."));
         }
       } else {
         pendingRef.current = ticket;

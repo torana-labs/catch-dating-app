@@ -22,8 +22,16 @@ the same few sample people. It then calls each Function:
 - with the least its input contract allows, the most, and each optional field
   and each listed value on its own;
 - twice at the same moment;
+- once more a moment later, if the call works and carries a repeat id
+  (`requestId` and the like), as an app does when its answer never arrives;
 - with every record it reads in its oldest form (required fields only), and
   with each record it changes missing.
+
+It also holds each Function to its access policy
+([Backend operation catalog](../backend_operation_catalog.md)): it fails when
+one of these people gets in whom the policy doesn't name. `ADMITS` in
+`verdict.cjs` says who that is for each policy, so a new policy needs a line
+there. [What this doesn't show](#what-this-doesnt-show) lists the limits.
 
 A refusal that says why is fine. These are not:
 
@@ -33,9 +41,14 @@ A refusal that says why is fine. These are not:
 | A query has no index | Production refuses it. Add the index to `firestore.indexes.json`. |
 | It stores a record outside its contract | Part of a record was saved where none existed, or the contract is wrong. |
 | It takes over 20 seconds | |
+| It refuses the same request sent again, or does the work twice | The saved request is compared with a clock reading in it, or the revision is checked before asking whether this change is already saved. Give the first answer again. |
+| It crashes when a provider is down or refuses | A bare `fetch` or SDK call. Use `fromOutside`. |
 
-Nothing leaves the machine: network calls stop at the edge and count as
-success, because the Function got as far as its provider.
+Nothing leaves the machine: network calls stop at the edge. That is a provider
+on a bad day, so the Function must say who isn't answering; it is then called
+again with the provider answering "no". A crash in either case fails the check.
+Wrap calls to a service we don't run in `fromOutside`
+(`functions/src/platform/callables/outsideService.ts`).
 
 The index check also runs under every other emulator test
 (`enforceIndexes.preload.cjs`), since the emulator itself never asks for one.
@@ -51,6 +64,58 @@ changing one thing at a time:
 node functions/test/sweep/explore.cjs --only=myFunction --budget=2000 --out=/tmp/found.json
 node functions/test/sweep/saveWaysIn.cjs /tmp/found.json
 ```
+
+## Stories
+
+Some work only makes sense in order: a message can't be approved before it is
+drafted. A story in `functions/test/sweep/stories/` does such work from start to
+finish through the real Functions, each answer feeding the next call, and every
+step has to succeed:
+
+```bash
+node functions/test/sweep/stories.cjs --only="a quote" --log
+```
+
+Every step that works is sent again too, and must get an answer and make nothing
+new. `ONCE_ONLY` in `sweep.cjs` names the calls whose id isn't a repeat id, with
+the reason.
+
+Before each step, someone signed out and a passer-by send the very same call,
+unless the policy or `reviewed.json` lets them in, and must be refused. The call
+is about to work for the right person, so only who is asking can be wrong.
+
+A story can also use a Function through its web address, as an outside program
+does. `stories/assistant.cjs` connects an assistant and uses every tool a host
+can give it, so a new tool fails there until a step uses it.
+
+A story can also stand in for what the emulator doesn't have. All of it is
+undone when the story ends:
+
+- `provider(host, answer)` answers for a provider we call;
+- `settings(values)` sets environment settings;
+- `swap(target, name, replacement)` replaces one method;
+- `refuses(name, person, payload, words)` is a step that must be refused, with
+  those words.
+
+A story that gets answers from outside is then told again, once without each
+answer, as if that service had gone down at that moment. The person must be told
+who isn't answering, and the same request sent again must finish the story. A
+step that must not be sent twice says so with `unsure` and its words for that.
+`stories.cjs --losing` does this by hand.
+
+Prefer a story to an entry under `unreached`.
+
+## What this doesn't show
+
+- **Which staff.** There is one staff person, who holds every role, so a wrong
+  list in `adminRoles(...)` passes. Review the list against the handler.
+- **Groups of one callable's own.** `confirmed(...)` and `custom(...)` accept
+  any guest, host, owner or staff; only strangers and people signed out must be
+  refused.
+- **The wrong member of the team.** Stories try outsiders only. That a host
+  can't do what only the owner may is checked where the sweep itself gets in.
+- **Which link.** Whoever holds a link gets in; that a wrong link is refused
+  belongs in the handler's own tests.
 
 ## Running it
 
@@ -70,7 +135,9 @@ Fix the Function, then look for the same mistake elsewhere: most faults come in
 families. `reviewed.json` holds what a person has judged right, each with its
 reason:
 
-- `strangers`, `signedOut`: Functions that should answer anyone.
+- `strangers`, `signedOut`: Functions that answer more people than their policy
+  names, such as one that tells a stranger they have no booking.
+- `inStories`: Functions only a story gets into. The story test checks the list.
 - `unreached`: Functions the practice world can't get into yet, with what stops
   them. The sweep still checks that they refuse properly.
 - `faults`: known answers with their reason, and what removes the entry.

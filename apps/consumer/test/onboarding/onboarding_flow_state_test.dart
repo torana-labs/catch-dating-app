@@ -18,8 +18,6 @@ void main() {
       expect(state.entryMode, OnboardingEntryMode.standard);
       expect(state.step, OnboardingStep.welcome);
       expect(state.previousStep, isNull);
-      expect(state.showsWelcome, true);
-      expect(state.showsProgressShell, false);
       expect(state.topBar, isNull);
     });
 
@@ -32,7 +30,6 @@ void main() {
 
       expect(first.entryMode, OnboardingEntryMode.standard);
       expect(first.previousStep, isNull);
-      expect(first.showsProgressShell, true);
       expect(first.topBar?.title, 'What should people call you?');
       expect(first.topBar?.stepNumber, 1);
       expect(first.topBar?.stepTotal, 4);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -5,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// A sheet that asks for one piece of text (a note or a tag) and pops it,
 /// trimmed, when the host saves; null when they close it.
+///
+/// With [onSave] it stays open while the text saves and pops only once that
+/// worked, so a failure keeps what the host typed.
 class HostPeopleTextSheet extends StatefulWidget {
   const HostPeopleTextSheet({
     super.key,
@@ -12,6 +17,8 @@ class HostPeopleTextSheet extends StatefulWidget {
     required this.fieldTitle,
     required this.saveLabel,
     this.placeholder,
+    this.initialValue,
+    this.onSave,
     this.maxLength,
     this.lines = 1,
   });
@@ -20,6 +27,12 @@ class HostPeopleTextSheet extends StatefulWidget {
   final String fieldTitle;
   final String saveLabel;
   final String? placeholder;
+
+  /// The text being changed; Save waits until it differs.
+  final String? initialValue;
+
+  /// Saves the text; false when it did not work.
+  final Future<bool> Function(String value)? onSave;
   final int? maxLength;
 
   /// The field grows to this many lines; one is a single-line field.
@@ -30,7 +43,8 @@ class HostPeopleTextSheet extends StatefulWidget {
 }
 
 class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialValue);
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -38,9 +52,23 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
     super.dispose();
   }
 
-  void _save() {
+  bool get _canSave {
     final value = _controller.text.trim();
-    if (value.isEmpty) return;
+    return !_saving && value.isNotEmpty && value != widget.initialValue;
+  }
+
+  Future<void> _save() async {
+    if (!_canSave) return;
+    final value = _controller.text.trim();
+    final save = widget.onSave;
+    if (save != null) {
+      setState(() => _saving = true);
+      final saved = await save(value);
+      if (!mounted) return;
+      setState(() => _saving = false);
+      // Closed by hand meanwhile: a pop would take the page under it.
+      if (!saved || ModalRoute.isCurrentOf(context) != true) return;
+    }
     Navigator.of(context).pop(value);
   }
 
@@ -54,7 +82,8 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
         builder: (context, _) => CatchButton.sheet(
           label: widget.saveLabel,
           role: CatchButtonEmphasis.commit,
-          onPressed: _controller.text.trim().isEmpty ? null : _save,
+          status: _saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: _canSave ? () => unawaited(_save()) : null,
         ),
       ),
       child: CatchFieldLanes.single(
@@ -69,7 +98,7 @@ class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
           minLines: widget.lines,
           maxLines: widget.lines,
           textCapitalization: TextCapitalization.sentences,
-          onSubmitted: widget.lines == 1 ? (_) => _save() : null,
+          onSubmitted: widget.lines == 1 ? (_) => unawaited(_save()) : null,
         ),
       ),
     );

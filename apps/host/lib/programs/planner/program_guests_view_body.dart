@@ -8,56 +8,50 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What the Guests view reads beyond the program: the groups and
-/// households as they change, and whether this manager may import phone
-/// contacts (a fresh work-access read for a live wedding).
+/// households as they change.
 class HostProgramGuestsReads {
   const HostProgramGuestsReads({
     required this.groups,
     required this.households,
-    required this.phoneImport,
-    this.phoneImportFailure,
   });
 
-  final List<ProgramGuestGroupRow> groups;
+  /// Null until they are read, which is not the same as having none.
+  final List<ProgramGuestGroupRow>? groups;
   final List<ProgramHouseholdRow> households;
-  final bool phoneImport;
-  final String? phoneImportFailure;
 }
 
 /// What the Guests view does; the program screen runs each one.
 class HostProgramGuestsActions {
   const HostProgramGuestsActions({
     required this.onOpenHousehold,
-    required this.onImport,
-    required this.onImportContacts,
+    required this.onAddGuests,
     required this.onRetry,
-    required this.onRetryAccess,
-    required this.onAddGuest,
-    required this.onEditGuest,
+    required this.onOpenGuest,
+    required this.onNewHousehold,
     required this.onEditGroup,
-    required this.onShareWithFamily,
   });
 
   final ValueChanged<HostProgramHousehold> onOpenHousehold;
-  final VoidCallback onImport;
-  final VoidCallback onImportContacts;
+  final VoidCallback onAddGuests;
   final VoidCallback onRetry;
-  final VoidCallback onRetryAccess;
-  final VoidCallback onAddGuest;
-  final ValueChanged<ProgramGuestRow> onEditGuest;
+  final ValueChanged<ProgramGuestRow> onOpenGuest;
+
+  /// Opens a new household, started from a suggestion when one was tapped.
+  final ValueChanged<HostProgramHouseholdSuggestion?> onNewHousehold;
   final ValueChanged<ProgramGuestGroupRow?> onEditGroup;
-  final VoidCallback onShareWithFamily;
 }
 
-/// The program's Guests view: every household with its answer for each
-/// function, as a list on a phone (RbHostProgramGuests) and a grid on an
-/// expanded window (RbHostProgramDesktop). An archived program reads only.
+/// The program's Guests view: every person, or every household, with the
+/// answer for each function, as a list on a phone (RbHostProgramGuests) and a
+/// grid on an expanded window (RbHostProgramDesktop). An archived program reads only.
 class HostProgramGuestsViewBody extends StatelessWidget {
   const HostProgramGuestsViewBody({
     super.key,
     required this.state,
     required this.reads,
     required this.actions,
+    required this.layout,
+    required this.onLayout,
     required this.filter,
     required this.onFilter,
   });
@@ -65,6 +59,8 @@ class HostProgramGuestsViewBody extends StatelessWidget {
   final HostProgramState state;
   final HostProgramGuestsReads reads;
   final HostProgramGuestsActions actions;
+  final HostProgramGuestLayout layout;
+  final ValueChanged<HostProgramGuestLayout> onLayout;
   final HostProgramGuestFilter filter;
   final ValueChanged<HostProgramGuestFilter> onFilter;
 
@@ -74,74 +70,46 @@ class HostProgramGuestsViewBody extends StatelessWidget {
     if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
       return HostProgramGuestsDesktopBody(
         state: state,
+        layout: layout,
+        onLayout: onLayout,
         filter: filter,
         onFilter: onFilter,
         onOpenHousehold: actions.onOpenHousehold,
         onRetry: actions.onRetry,
         groups: reads.groups,
-        onEditGuest: archived ? null : actions.onEditGuest,
+        onAddGuests: archived ? null : actions.onAddGuests,
+        onOpenGuest: archived ? null : actions.onOpenGuest,
+        onNewHousehold: archived ? null : actions.onNewHousehold,
         onEditGroup: archived ? null : actions.onEditGroup,
       );
     }
     return HostProgramGuestsBody(
       state: state,
+      layout: layout,
+      onLayout: onLayout,
       filter: filter,
       onFilter: onFilter,
-      onImport: actions.onImport,
+      onAddGuests: archived ? null : actions.onAddGuests,
       onOpenHousehold: actions.onOpenHousehold,
       onRetry: actions.onRetry,
-      onPhoneImport: reads.phoneImport ? actions.onImportContacts : null,
-      phoneImportFailure: reads.phoneImportFailure,
-      onRetryPhoneImport: actions.onRetryAccess,
       groups: reads.groups,
-      onAddGuest: archived ? null : actions.onAddGuest,
-      onEditGuest: archived ? null : actions.onEditGuest,
+      onOpenGuest: archived ? null : actions.onOpenGuest,
+      onNewHousehold: archived ? null : actions.onNewHousehold,
       onEditGroup: archived ? null : actions.onEditGroup,
     );
   }
 
   /// The view's header button on an expanded window, where the grid leaves
-  /// no room for actions: Add guests.
-  static CatchTopBarButton headerButton(
-    BuildContext context, {
-    required HostProgramGuestsActions actions,
-  }) => CatchTopBarButton(
-    key: const ValueKey<String>('host-programme-guests-import'),
-    label: context.l10n.hostProgramAddGuests,
-    onPressed: actions.onImport,
-  );
-
-  /// The view's other header actions on an expanded window, first in the
-  /// screen's More menu: Add a guest, Choose phone contacts and Share with the
-  /// family. Each item runs its own action.
-  static List<CatchMenuItem<Object>> headerMenuItems(
+  /// no room for actions: Add guests, for a program still open to them.
+  static CatchTopBarButton? headerButton(
     BuildContext context, {
     required HostProgramState state,
-    required HostProgramGuestsReads reads,
     required HostProgramGuestsActions actions,
-  }) {
-    final l10n = context.l10n;
-    return [
-      if (state.program?.status != ProgramStatus.archived)
-        CatchMenuItem<Object>(
-          value: 'host-programme-guests-add',
-          label: l10n.programsGuestsAddGuest,
-          icon: CatchIcons.addPerson,
-          onSelected: (_) => actions.onAddGuest(),
-        ),
-      if (reads.phoneImport)
-        CatchMenuItem<Object>(
-          value: 'program-guests-phone-import',
-          label: l10n.phoneImportChooseContacts,
-          icon: CatchIcons.phone,
-          onSelected: (_) => actions.onImportContacts(),
-        ),
-      CatchMenuItem<Object>(
-        value: 'host-programme-share-family',
-        label: l10n.hostProgramShareFamily,
-        icon: CatchIcons.share,
-        onSelected: (_) => actions.onShareWithFamily(),
-      ),
-    ];
-  }
+  }) => state.program?.status == ProgramStatus.archived
+      ? null
+      : CatchTopBarButton(
+          key: const ValueKey<String>('host-programme-guests-add'),
+          label: context.l10n.hostProgramAddGuests,
+          onPressed: actions.onAddGuests,
+        );
 }

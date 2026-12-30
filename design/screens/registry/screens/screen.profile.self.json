@@ -107,7 +107,7 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState, SelfProfilePhotoActionController and SelfProfileInlineEditPatchFactory keep their roles there."
+    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState and SelfProfileInlineEditPatchFactory keep their roles there."
   },
   "designRefs": [
     {
@@ -284,7 +284,7 @@
       "id": "photo_grid",
       "kind": "populated",
       "status": "tested",
-      "source": "ProfilePhotosSection composes PhotoGrid inside CatchSection.fieldRows so the Photos title/count use the canonical full-width header rule and 12 px rule-to-grid gap; upload loading indices, delete, reorder, and slot-edit callbacks remain parent-owned.",
+      "source": "ProfilePhotosSection composes PhotoGrid inside a CatchSection titled Photos, with the count as its note; upload loading indices, delete, reorder, and slot-edit callbacks remain parent-owned.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart",
         "apps/consumer/test/profile/shared/photo_grid_test.dart"
@@ -315,7 +315,7 @@
       "id": "inline_text_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileDirectTextEntryField keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
+      "source": "ProfileEditor keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -328,7 +328,7 @@
       "id": "inline_prompt_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlinePromptEntryEditor renders each prompt as a CatchSection.containedFieldRows question/answer pair. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused child field is the sole ordinary focus-chrome owner; the outer card remains neutral unless section focus or error is explicit.",
+      "source": "ProfileInlinePromptEntryEditor renders each prompt as one CatchSection tile holding the question and its answer. CatchField.choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused field owns the focus chrome; the tile stays neutral.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -341,11 +341,11 @@
       "id": "inline_choice_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlineSingleChoiceEntryEditor, ProfileInlineMultiChoiceEntryEditor, height stepper, and pace range editor provide row-owned field editing.",
+      "source": "ProfileInlineSingleChoiceEntryEditor and the height stepper provide row-owned field editing.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
-      "nextAction": "Add Widgetbook states for single-choice, multi-choice, nullable, required, range, and height editors.",
+      "nextAction": "Add Widgetbook states for single-choice, nullable, required, and height editors.",
       "previewIds": [
         "ProfileScreen/Self section states"
       ]
@@ -446,7 +446,7 @@
       "source": "Profile view goldens cover light and dark profile surface variants; profile_self_light_dark records the full route paired light/dark baseline.",
       "tests": [
         "apps/consumer/test/goldens/profile_view_test.dart",
-        "apps/consumer/test/catches/profile_card_widget_test.dart"
+        "packages/catch_pages/test/profile/profile_surface/profile_card_widget_test.dart"
       ],
       "previewIds": [
         "ProfileScreen/Self route states"
@@ -489,7 +489,7 @@
           "preview",
           "upload_error"
         ],
-        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state, prompt slots, and basics/about/running/lifestyle row descriptors. SelfProfilePhotoActionController owns photo editor/delete/reorder intents, and SelfProfileInlineEditPatchFactory owns inline edit patch creation.",
+        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state, prompt slots, and basics/about/running/lifestyle row descriptors. SelfProfileInlineEditPatchFactory owns inline edit patch creation.",
         "previewIds": [
           "ProfileScreen/Self route states"
         ]

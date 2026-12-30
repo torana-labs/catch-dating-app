@@ -1,4 +1,5 @@
 import 'package:catch_host_app/events/access/host_event_staff_section.dart';
+import 'package:catch_host_app/events/access/host_group_duty_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -35,6 +36,10 @@ class HostEventDoorScreen extends StatelessWidget {
             children: [
               CatchText(l10n.hostEventsDoorBody, tone: CatchTextTone.secondary),
               HostEventStaffSection(
+                organizerId: request.organizerId,
+                eventId: request.eventId,
+              ),
+              HostGroupDutySection(
                 organizerId: request.organizerId,
                 eventId: request.eventId,
               ),

@@ -73,7 +73,7 @@ final class EventRehearsalAssistanceEditorProvider
 }
 
 String _$eventRehearsalAssistanceEditorHash() =>
-    r'1da504f61d9c417ee7416bfd5a1bc895747a350d';
+    r'ea2582a18a5ff4e44c8086ad31d0bd89a4fbfb7b';
 
 /// One unresolved command per rehearsal. Applied means its receipt was verified;
 /// it never promotes an accepted send or reported intention into delivery/arrival.

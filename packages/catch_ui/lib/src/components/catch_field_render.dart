@@ -56,7 +56,8 @@ extension _CatchFieldRendering on _CatchFieldState {
           error: _displayError,
           helperText: widget.helperText,
           helperTone: widget.helperTone,
-          status: _active
+          boxPadding: widget._outlinedSelect ? _rowPadding : null,
+          status: widget.focused || widget.states.contains(WidgetState.selected)
               ? CatchFieldContentRowStatus.active
               : CatchFieldContentRowStatus.idle,
         );
@@ -110,23 +111,18 @@ extension _CatchFieldRendering on _CatchFieldState {
           } else {
             rowAction = null;
           }
-          final hasInlineMetadata =
-              widget.inlineMetadata?.trim().isNotEmpty == true;
           final centerVertically =
               _showsInlineAddAtRest ||
               _isToggle ||
-              hasInlineMetadata ||
               (widget._contentRow &&
                   widget.emphasis == CatchFieldEmphasis.title);
-          final leadingTopPadding =
-              widget._rowLayout != null || widget.add || centerVertically
+          final leadingTopPadding = widget.add || centerVertically
               ? 0.0
               : widget._contentRow
               ? CatchSpacing.micro2
               : _rowTrailingTopPadding;
           final Widget? rawTrailingSlot;
-          if (widget._rowConfig?.secondaryAction case final secondary?
-              when !secondary._usesFooter) {
+          if (widget._rowConfig?.secondaryAction case final secondary?) {
             rawTrailingSlot = Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -271,8 +267,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               size: CatchFieldRow.leadingSlotIconSize,
               color: t.primary,
             );
-          } else if (widget._rowLayout case final layout?) {
-            leadingSlot = ExcludeSemantics(child: layout._leading(context));
           } else if (widget._hasRowLeading) {
             final extent = widget.leadingExtent;
             leadingSlot = extent == null
@@ -313,16 +307,12 @@ extension _CatchFieldRendering on _CatchFieldState {
             boxTrailing = rawTrailingSlot;
           }
           final Widget rowBody;
-          final inlineMetadata = widget.inlineMetadata?.trim();
-          if (widget._rowLayout case final layout?) {
-            rowBody = layout._body(context);
-          } else if (widget.add) {
+          if (widget.add) {
             rowBody = Text(
               _title ?? '',
-              style: CatchTextStyles.fieldRowValue(
+              style: CatchTextStyles.fieldRowTitle(
                 context,
                 color: _toneColor(t, primaryFallback: t.primary),
-                fontWeight: FontWeight.w600,
               ),
             );
           } else if (_inlineControlAddAtRest) {
@@ -370,33 +360,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             );
           } else if (_isEdit) {
             rowBody = textEntry!;
-          } else if (inlineMetadata?.isNotEmpty == true) {
-            final title = _title?.trim() ?? '';
-            rowBody = Semantics(
-              label: '$title, $inlineMetadata',
-              excludeSemantics: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: CatchTextStyles.sectionTitle(
-                      context,
-                      color: _toneColor(t, primaryFallback: t.ink),
-                    ),
-                  ),
-                  const SizedBox(height: CatchRecordTokens.titleGap),
-                  Text(
-                    inlineMetadata!,
-                    style: CatchTextStyles.bodyS(
-                      context,
-                      color: CatchTokens.of(context).ink2,
-                    ),
-                  ),
-                ],
-              ),
-            );
           } else if (widget._contentRow) {
             final hasError = _displayError?.trim().isNotEmpty == true;
             rowBody = CatchFieldContentRow(
@@ -454,14 +417,6 @@ extension _CatchFieldRendering on _CatchFieldState {
                   : CatchFieldContentRowStatus.idle,
             );
           }
-          final secondaryAction = widget._rowConfig?.secondaryAction;
-          final composedBody = secondaryAction?._usesFooter == true
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [rowBody, gapH8, secondaryAction!._build(context)],
-                )
-              : rowBody;
           final rowContent = CatchFieldRow.standard(
             constraints: _usesPositionedClearTrailing
                 ? _rowConstraints.enforce(
@@ -483,7 +438,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                 ? _expansionMotionDuration(context)
                 : Duration.zero,
             paddingCurve: CatchMotion.standardCurve,
-            body: composedBody,
+            body: rowBody,
           );
           final row = positionsTrailing && trailingSlot != null
               ? Stack(
@@ -557,6 +512,10 @@ extension _CatchFieldRendering on _CatchFieldState {
               CatchFieldStatus.saving => widget.copy.savingSemanticLabel,
               CatchFieldStatus.saved => widget.copy.savedSemanticLabel,
             };
+            // Native text entry owns ordinary focus actions. Disclosures
+            // and custom activations retain their separate gesture action.
+            final textEntryOwnsPress =
+                canFocusTextEntry && !widget.readOnly && widget.onTap == null;
             final pointerTarget = Listener(
               behavior: HitTestBehavior.opaque,
               onPointerDown: canInteract ? _handlePointerDown : null,
@@ -565,12 +524,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               onPointerCancel: canInteract ? _handlePointerCancel : null,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                // Native text entry owns ordinary focus actions. Disclosures
-                // and custom activations retain their separate gesture action.
-                excludeFromSemantics:
-                    canFocusTextEntry &&
-                    !widget.readOnly &&
-                    widget.onTap == null,
+                excludeFromSemantics: textEntryOwnsPress,
                 onTap: action,
                 child: tapRegion,
               ),
@@ -682,7 +636,12 @@ extension _CatchFieldRendering on _CatchFieldState {
             configuredRow = Semantics(
               container: true,
               excludeSemantics: isToggle,
-              label: isToggle ? _title : null,
+              // An edit row's words belong to its text entry, so a press of
+              // its own needs the name too.
+              label:
+                  isToggle || _isEdit && action != null && !textEntryOwnsPress
+                  ? _title
+                  : null,
               button: !isToggle && !_isEdit && canInteract,
               enabled: canInteract,
               selected: widget.states.contains(WidgetState.selected)

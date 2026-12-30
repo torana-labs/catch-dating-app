@@ -1,8 +1,8 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from "vitest";
-import type {SalesImportPacket, SalesImportResult} from "../api/salesTypes";
-import {salesImportTemplate} from "../controllers/salesImportColumns";
+import type {SalesImportPacket, SalesImportResult} from "../model/salesTypes";
+import {salesImportTemplate} from "../model/salesImportColumns";
 import {useSalesImportSheetController} from "../controllers/useSalesImportSheetController";
 import {SalesImportSheetWorkspace} from "./SalesImportSheetWorkspace";
 
@@ -135,4 +135,14 @@ it("still previews each batch when the whole file can't be forecast", async () =
   choose(file);
   expect(await screen.findByText("The whole file could not be forecast")).toBeTruthy();
   expect(await screen.findByRole("button", {name: /^Apply batch 1/u})).toBeTruthy();
+});
+
+it("doesn't say a batch adds 0 hosts when it could not be checked", async () => {
+  repository.previewSalesImport.mockRejectedValue(Object.assign(new Error("internal"), {code: "functions/internal"}));
+  render(<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}><Sheet /></QueryClientProvider>);
+  choose(file);
+  expect(await screen.findByText("This batch could not be checked")).toBeTruthy();
+  expect(screen.getByText("Nothing was added or updated. Try again.")).toBeTruthy();
+  expect(screen.getByRole("button", {name: "Apply batch 1"})).toBeTruthy();
+  expect(screen.queryByRole("button", {name: /add 0/u})).toBeNull();
 });

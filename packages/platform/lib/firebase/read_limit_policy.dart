@@ -4,9 +4,6 @@
 /// but growing lists must not invent a larger value at the call site. Pair
 /// every capped growing list with a cursor path (see `cursor_page.dart`).
 abstract final class ReadLimitPolicy {
-  /// Discovery feeds and other high-density, chronological browse surfaces.
-  static const int feedPage = 40;
-
   /// A larger first window for the mixed internal Explore feed.
   static const int exploreInternalFeedPage = 80;
 
@@ -44,18 +41,15 @@ abstract final class ReadLimitPolicy {
   /// Deterministic edge and latest-record lookups.
   static const int lookup = 1;
 
-  /// The fixed provider-account set for one Host organizer.
-  static const int hostPaymentProviders = 2;
-
   /// Open Host Today attention rows for one organizer. This is the server
   /// evaluator's cap (`maxAttentionSourceRows` in
-  /// `functions/src/organizers/organizerAttention.ts`): it never keeps more
+  /// `functions/src/surfaces/host/organizerAttention.ts`): it never keeps more
   /// open rows, and records an over-cap schedule instead.
   static const int hostAttentionQueue = 400;
 
   /// Room presence heartbeats, or late-arrival placements, for one live
   /// event. This is the server's per-event read (`limit(200)` in
-  /// `functions/src/eventSuccess/presence.ts` and `lateArrivals.ts`), which
+  /// `functions/src/domain/live/eventSuccess/presence.ts` and `lateArrivals.ts`), which
   /// rotation generation and late placement already rely on.
   static const int eventSuccessPresence = 200;
 

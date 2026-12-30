@@ -113,7 +113,6 @@ Widget messageBubblePrimitiveStates(BuildContext context) {
                 isMe: false,
                 sentAt: now.subtract(const Duration(minutes: 12)),
                 isFirstInGroup: true,
-                isLastInGroup: false,
               ),
               MessageBubble(
                 text: 'I can do Thursday.',
@@ -242,7 +241,9 @@ class _MessageBubblePrimitiveFrame extends StatelessWidget {
             backgroundColor: t.bg,
             body: SafeArea(
               child: ListView(
-                padding: CatchInsets.chatListGutter,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: CatchSpacing.screenPx,
+                ),
                 children: children,
               ),
             ),

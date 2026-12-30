@@ -4,7 +4,7 @@ import {CatchRoot} from "@catch/web-ui";
 import {applyBrand, brand} from "@content/brand";
 import page from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
-import {LastEventReport} from "../features/marketing/LastEventReport";
+import {LastEventReport} from "../features/marketing/ui/LastEventReport";
 
 const meta = {
   title: "Marketing Website/Tools/Last event report",

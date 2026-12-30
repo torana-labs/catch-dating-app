@@ -221,24 +221,50 @@ typedef PreviewEventOfferPreferences =
       EventOfferPreferencesUpdateRequest request,
     );
 
+/// How many offers for the event are open while its terms are reviewed.
+class EventOffersAlreadyMade {
+  const EventOffersAlreadyMade({required this.offered, required this.drafts});
+
+  /// Guests who hold an offer, haven't paid, and keep the terms they were sent.
+  final int offered;
+
+  /// Unsent offers, which new terms make stale.
+  final int drafts;
+
+  static EventOffersAlreadyMade? fromResponse(Object? value) {
+    if (value == null) return null;
+    if (value case {
+      'offered': final int offered,
+      'drafts': final int drafts,
+    } when offered >= 0 && drafts >= 0) {
+      return EventOffersAlreadyMade(offered: offered, drafts: drafts);
+    }
+    throw const FormatException('Invalid count of existing offers');
+  }
+}
+
 /// Server-resolved before/after values, bound to the exact reviewed request.
 class EventOfferPreferencesPreview {
   const EventOfferPreferencesPreview({
     required this.request,
     required this.current,
     required this.candidate,
+    this.existingOffers,
   });
 
   final EventOfferPreferencesUpdateRequest request;
   final PrivateEventPreferencesSnapshot? current;
   final PrivateEventPreferencesSnapshot candidate;
 
+  /// Null when the server didn't count them.
+  final EventOffersAlreadyMade? existingOffers;
+
   factory EventOfferPreferencesPreview.fromResponse(
     Object? response,
     EventOfferPreferencesUpdateRequest request,
   ) {
     if (response is! Map ||
-        response.length != 7 ||
+        response.length != (response.containsKey('existingOffers') ? 8 : 7) ||
         response['organizerId'] != request.organizerId ||
         response['eventId'] != request.eventId ||
         response['requestId'] != request.requestId ||
@@ -267,6 +293,9 @@ class EventOfferPreferencesPreview {
       request: request,
       current: current,
       candidate: candidate,
+      existingOffers: EventOffersAlreadyMade.fromResponse(
+        response['existingOffers'],
+      ),
     );
   }
 }
@@ -313,7 +342,7 @@ class EventOfferPreferencesRepository {
       () async {
         final response = await _functions
             .httpsCallable('previewEventOfferPreferences')
-            .call<Object?>(request.toJson());
+            .call<Object?>({...request.toJson(), 'countExistingOffers': true});
         return EventOfferPreferencesPreview.fromResponse(
           response.data,
           request,
@@ -355,14 +384,15 @@ class EventOfferPreferencesRepository {
   }
 }
 
-/// Only this server marker proves that the exact request did not commit.
-/// Generic aborted/permission/transport failures remain uncertain.
+/// A refusal or this server marker proves that the exact request did not
+/// commit. Generic aborted/permission/transport failures remain uncertain.
 bool isDefinitiveEventPreferenceRejection(
   Object error, {
   required String requestId,
   required String eventId,
   required String organizerId,
 }) {
+  if (isBackendCommandRefusal(error)) return true;
   final details = backendCallableErrorDetails(error, code: 'aborted');
   return details != null &&
       details['reason'] == 'event-preferences-review-stale' &&

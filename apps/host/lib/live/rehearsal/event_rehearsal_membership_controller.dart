@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_membership.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_membership_controller.g.dart';
@@ -29,11 +28,6 @@ enum RehearsalMembershipPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalMembershipMutationKey = ({
-  RehearsalMembershipScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalMembershipEditorState {
   const RehearsalMembershipEditorState();
@@ -96,12 +90,6 @@ final class RehearsalMembershipForm extends RehearsalMembershipEditorState {
 @riverpod
 class EventRehearsalMembershipController
     extends _$EventRehearsalMembershipController {
-  static final changeMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalMembershipMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-    RehearsalMembershipRow membership,
-  ) => (scope: membership.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

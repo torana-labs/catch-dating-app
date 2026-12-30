@@ -3,12 +3,12 @@ import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
+import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
-/// Page insets and field paint geometry, with inset, form, sliver and screen
-/// recipes.
+/// Page insets and field paint geometry, with inset, form and screen recipes.
 ///
 /// Use one semantic body owner at each page boundary. Nested component content
 /// keeps its own geometry. A page body never scrolls: its screen frame
@@ -19,21 +19,14 @@ class CatchPageBody extends StatelessWidget {
     super.key,
     required Widget child,
     EdgeInsetsGeometry padding = CatchInsets.pageBody,
-  }) : _inset = (child: child, padding: padding, sliver: false),
+  }) : _inset = (child: child, padding: padding),
        _screen = null;
 
   const CatchPageBody.formStep({
     super.key,
     required Widget child,
     EdgeInsetsGeometry padding = CatchInsets.formStepBody,
-  }) : _inset = (child: child, padding: padding, sliver: false),
-       _screen = null;
-
-  const CatchPageBody.sliver({
-    super.key,
-    required Widget child,
-    EdgeInsetsGeometry padding = CatchInsets.pageBody,
-  }) : _inset = (child: child, padding: padding, sliver: true),
+  }) : _inset = (child: child, padding: padding),
        _screen = null;
 
   /// The system ScreenBody. Pass one [child], or put the sections straight in
@@ -71,7 +64,7 @@ class CatchPageBody extends StatelessWidget {
          padding: padding,
        );
 
-  final ({Widget child, EdgeInsetsGeometry padding, bool sliver})? _inset;
+  final ({Widget child, EdgeInsetsGeometry padding})? _inset;
   final ({
     Widget? child,
     List<Widget>? children,
@@ -95,7 +88,7 @@ class CatchPageBody extends StatelessWidget {
           screen.padding ??
           EdgeInsets.fromLTRB(
             horizontal,
-            screen.pt ?? CatchSpacing.screenPt,
+            screen.pt ?? _top(context),
             horizontal,
             screen.pb ?? CatchSpacing.screenPb,
           );
@@ -134,14 +127,28 @@ class CatchPageBody extends StatelessWidget {
       );
     }
     final inset = _inset!;
-    final body = CatchFieldInteractionPlaneScope.fromPadding(
-      context: context,
-      padding: inset.padding,
-      child: inset.child,
+    final padding = inset.padding == CatchInsets.pageBody
+        ? CatchInsets.pageBody.copyWith(top: _top(context))
+        : inset.padding;
+    return Padding(
+      padding: padding,
+      child: CatchFieldInteractionPlaneScope.fromPadding(
+        context: context,
+        padding: padding,
+        child: inset.child,
+      ),
     );
-    return inset.sliver
-        ? SliverPadding(padding: inset.padding, sliver: body)
-        : Padding(padding: inset.padding, child: body);
+  }
+
+  /// The room above the first thing on the page. On a Host phone the clear
+  /// space inside the bar (8 under its title) or the view switcher (12 under
+  /// its pill) counts toward it, so content starts 16 below what is seen.
+  static double _top(BuildContext context) {
+    if (CatchRootScope.registerOf(context) != CatchRegister.quiet ||
+        CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact) {
+      return CatchSpacing.screenPt;
+    }
+    return CatchPageTabsScope.of(context) ? CatchSpacing.s1 : CatchSpacing.s2;
   }
 
   /// The system gutter for a size class, as the top bar and dock use it.

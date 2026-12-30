@@ -3,10 +3,10 @@ import {useId, useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchStepper} from "./CatchStepper";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchStepper",
@@ -21,8 +21,8 @@ function Places({initial = 1, max = 4, min = 1}: {initial?: number; max?: number
   const [places, setPlaces] = useState(initial);
   const labelId = useId();
   return (
-    <CatchGap crossAxisAlignment="center" direction="horizontal" mainAxisAlignment="spaceBetween" size="related">
-      <CatchLegacyText as="span" id={labelId} variant="sectionTitle">Places</CatchLegacyText>
+    <CatchStack align="center" direction="row" justify="between" gap={12}>
+      <CatchText id={labelId} tone="primary" variant="title-row">Places</CatchText>
       <CatchStepper
         decreaseSemanticLabel="One fewer place"
         increaseSemanticLabel="One more place"
@@ -32,7 +32,7 @@ function Places({initial = 1, max = 4, min = 1}: {initial?: number; max?: number
         onChanged={setPlaces}
         value={places}
       />
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -40,8 +40,8 @@ function Distance() {
   const [km, setKm] = useState(5);
   return (
     <CatchStepper
-      decreaseSemanticLabel="Half a kilometre less"
-      increaseSemanticLabel="Half a kilometre more"
+      decreaseSemanticLabel="Half a kilometer less"
+      increaseSemanticLabel="Half a kilometer more"
       max={42.2}
       min={0}
       onChanged={setKm}
@@ -52,15 +52,14 @@ function Distance() {
   );
 }
 
-function CallerOwned() {
+function Guests() {
   const [guests, setGuests] = useState(2);
   return (
     <CatchStepper
       decreaseSemanticLabel="Remove a guest"
       increaseSemanticLabel="Add a guest"
-      onDecrease={guests > 0 ? () => setGuests(guests - 1) : undefined}
-      onIncrease={() => setGuests(guests + 1)}
-      recipe="actions"
+      min={0}
+      onChanged={setGuests}
       value={guests}
       valueLabelBuilder={(value) => (value === 1 ? "1 guest" : `${value} guests`)}
     />
@@ -69,24 +68,24 @@ function CallerOwned() {
 
 /**
  * catch.number_stepper on the web: bounded at the minimum and maximum, a
- * decimal step with a unit, caller-owned actions with a formatted value, and
+ * decimal step with a unit, a formatted value, and
  * disabled, on light and dark.
  */
 export const Contract: Story = {
   render: () => {
     const states = (
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Places />
         <Places initial={4} />
         <Distance />
-        <CallerOwned />
+        <Guests />
         <CatchStepper decreaseSemanticLabel="One fewer place" enabled={false} increaseSemanticLabel="One more place" onChanged={() => undefined} value={2} />
-      </CatchGap>
+      </CatchStack>
     );
     return (
       <StoryPage>
-        <CatchBand aria-label="Light" pb="compact" pt="compact">{states}</CatchBand>
-        <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact">{states}</CatchBand>
+        <CatchSurface aria-label="Light" as="section" block="band" padding="compact">{states}</CatchSurface>
+        <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact">{states}</CatchSurface>
       </StoryPage>
     );
   },
@@ -94,7 +93,7 @@ export const Contract: Story = {
 
 /** Keyboard activation steps once; the bounds disable each direction. */
 export const Keyboard: Story = {
-  render: () => <StoryPage><CatchBand aria-label="Places" pb="compact" pt="compact"><Places /></CatchBand></StoryPage>,
+  render: () => <StoryPage><CatchSurface aria-label="Places" as="section" block="band" padding="compact"><Places /></CatchSurface></StoryPage>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     const fewer = canvas.getByRole("button", {name: "One fewer place"});

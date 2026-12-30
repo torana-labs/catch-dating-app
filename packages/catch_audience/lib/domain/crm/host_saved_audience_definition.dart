@@ -267,19 +267,6 @@ final class HostSavedAudienceSpend extends HostSavedAudiencePredicate {
   final int amountMinor;
   final int? withinDays;
 
-  HostSavedAudienceSpend copyWith({
-    HostSavedAudienceAttendanceOperator? operator,
-    String? currency,
-    int? amountMinor,
-    int? withinDays,
-    bool lifetime = false,
-  }) => HostSavedAudienceSpend(
-    operator: operator ?? this.operator,
-    currency: currency ?? this.currency,
-    amountMinor: amountMinor ?? this.amountMinor,
-    withinDays: lifetime ? null : withinDays ?? this.withinDays,
-  );
-
   @override
   Map<String, Object?> toJson() => {
     'kind': 'spend',

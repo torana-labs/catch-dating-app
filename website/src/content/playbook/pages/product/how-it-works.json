@@ -292,7 +292,10 @@
           ]
         }
       ],
-      "media": {"kind": "capture", "slot": "host-post-event-report"}
+      "media": {
+        "kind": "capture",
+        "slot": "host-post-event-report"
+      }
     },
     {
       "type": "tiles",
@@ -330,64 +333,82 @@
       "type": "tiles",
       "id": "try",
       "ground": "white",
-      "status": "tryIt",
-      "statusNote": "Each tile opens its part’s try-it tool, a real command run in an unclaimed draft. Show it when the commands ship.",
       "kicker": "Try it with what you have",
       "title": "Bring something you already have. See it on {{brand.name}} in a minute.",
-      "lead": "Every part of {{brand.name}} has a way to try it with your own club, event or list. Nothing goes live until you claim it with your phone number.",
+      "lead": "Paste a link or upload a file you already have, and see what {{brand.name}} makes of it. Nothing goes live until you claim it with your phone number.",
       "align": "start",
-      "columns": 4,
+      "columns": 3,
       "items": [
         {
-          "title": "Paste your Instagram or Luma",
-          "body": "Your page: get your page with photos, links and upcoming events.",
+          "title": "Paste your Instagram, Luma or website",
+          "body": "Your page: see it with your bio, links and upcoming events.",
           "ground": "coralSoft",
           "link": {
             "label": "Build my page",
             "to": {
               "route": "product_your_page",
               "anchor": "try"
-            },
-            "status": "tryIt"
+            }
           }
         },
         {
           "title": "Paste an event link",
-          "body": "Bookings and memberships: get a bookable page, access rules and a membership plan.",
+          "body": "Bookings and memberships: get a private draft event with its name, date and start time.",
           "ground": "indigoSoft",
           "link": {
             "label": "Build my event page",
             "to": {
               "route": "product_bookings",
               "anchor": "try"
-            },
-            "status": "tryIt"
+            }
           }
         },
         {
           "title": "List where you promote",
-          "body": "Messages and growth: get a tracked link and QR code for each, and your reminders.",
+          "body": "Messages and growth: get a tracked link and a QR code for each place.",
           "ground": "yellowSoft",
           "link": {
             "label": "Make my links",
             "to": {
               "route": "product_messages",
               "anchor": "try"
-            },
-            "status": "tryIt"
+            }
           }
         },
         {
           "title": "Pick your format",
-          "body": "The room: get groups and missions, then try a first hello with a friend.",
+          "body": "The room: get your groups and three missions, then try a first hello with a friend.",
           "ground": "magentaSoft",
           "link": {
             "label": "Plan my night",
             "to": {
               "route": "product_room",
               "anchor": "try"
-            },
-            "status": "tryIt"
+            }
+          }
+        },
+        {
+          "title": "Upload an old guest list",
+          "body": "Guest records: see who would be added, who needs a look and who you may already have.",
+          "ground": "pinkSoft",
+          "link": {
+            "label": "Read my list",
+            "to": {
+              "route": "product_guests",
+              "anchor": "try"
+            }
+          }
+        },
+        {
+          "title": "Upload your last event’s export",
+          "body": "Reports and payouts: get a report, and {{brand.name}}’s fee next to what you paid.",
+          "ground": "skySoft",
+          "link": {
+            "label": "Build my report",
+            "to": {
+              "route": "product_reports",
+              "anchor": "try"
+            }
           }
         },
         {
@@ -401,33 +422,9 @@
               "anchor": "try"
             },
             "status": "tryIt"
-          }
-        },
-        {
-          "title": "Upload an old list",
-          "body": "Guest records: get a clean list, your regulars and who brings friends.",
-          "ground": "pinkSoft",
-          "link": {
-            "label": "See my regulars",
-            "to": {
-              "route": "product_guests",
-              "anchor": "try"
-            },
-            "status": "tryIt"
-          }
-        },
-        {
-          "title": "Enter your last event",
-          "body": "Reports and payouts: get a report, and {{brand.name}}’s fee next to what you paid.",
-          "ground": "skySoft",
-          "link": {
-            "label": "Build my report",
-            "to": {
-              "route": "product_reports",
-              "anchor": "try"
-            },
-            "status": "tryIt"
-          }
+          },
+          "status": "tryIt",
+          "statusNote": "The door list tool isn’t built yet."
         },
         {
           "title": "Paste a Google Form",
@@ -440,7 +437,9 @@
               "anchor": "try"
             },
             "status": "tryIt"
-          }
+          },
+          "status": "tryIt",
+          "statusNote": "The Google Form tool isn’t open on the website yet."
         }
       ]
     },

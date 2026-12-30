@@ -54,7 +54,7 @@ export interface CatchTableProps<T> {
   rowKey?: ((row: T) => string) | (keyof T & string);
   /** The table's accessible name. */
   label: string;
-  /** Pressing a row; on phones each row becomes a list row (first column the title, last the value). */
+  /** Pressing a row. On phones each row becomes a list row: first column the title, last the value, the rest behind the press. */
   onRowPressed?: (row: T) => void;
   /** The row open in the inspector beside the table. */
   selectedKey?: string | null;
@@ -73,7 +73,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Flutter's CatchTable on the web: wide data for tablets and desktops that folds into list rows
- * on phones. Title, badge, marker and number cells; a checkbox column with a bulk bar; the row
+ * on phones, or scrolls beside its first column when folding would hide a figure nobody could open. Title, badge, marker and number cells; a checkbox column with a bulk bar; the row
  * open beside the table; a sort arrow; compact density. The quiet register keeps cells to one line.
  */
 export function CatchTable<T extends object>({
@@ -122,9 +122,13 @@ export function CatchTable<T extends object>({
   };
   const plain = (node: ReactNode) => (typeof node === "string" || typeof node === "number" ? String(node) : undefined);
 
-  if (sizeClass === "compact") {
+  // A row holds a title, its second line and one value. A title cell brings its own second line. With more columns than
+  // that, folding is only right where a tap opens the rest; a table that is only read scrolls sideways instead.
+  const fits = columns.length <= (columns[0]?.kind === "title" ? 2 : 3);
+  const scrolls = sizeClass === "compact" && !fits && !onRowPressed;
+  if (sizeClass === "compact" && !scrolls) {
     const [first, second] = columns;
-    const last = columns.length > 2 ? columns[columns.length - 1] : undefined;
+    const last = columns.length > (first?.kind === "title" ? 1 : 2) ? columns[columns.length - 1] : undefined;
     return (
       <div aria-label={label} className={styles.list} role="list">
         {rows.map((row, index) => {
@@ -149,11 +153,12 @@ export function CatchTable<T extends object>({
 
   const alignOf = (column: CatchTableColumn<T>) =>
     column.align ?? (column.kind === "number" ? "end" : column.kind === "marker" ? "center" : undefined);
+  const scrollWidth = `calc(${columns.map(({kind, width}) => width ?? (kind === "title" ? "11rem" : "7rem")).join(" + ")})`;
   const all = keys.length > 0 && keys.every((key) => checked.includes(key));
   const toggle = (key: string) => onChecked?.(checked.includes(key) ? checked.filter((entry) => entry !== key) : [...checked, key]);
   return (
     // A named, focusable region, so a table wider than its pane scrolls from the keyboard.
-    <div aria-label={label} className={styles.wrap} data-density={density} role="region" tabIndex={0}>
+    <div aria-label={label} className={styles.wrap} data-density={density} data-scrolls={scrolls || undefined} role="region" tabIndex={0}>
       {selectable && checked.length > 0 && bulk ? (
         <div className={styles.bulk} role="toolbar" aria-label={`${checked.length} selected`}>
           <span className={styles.bulkCount}>{checked.length} selected</span>
@@ -162,7 +167,7 @@ export function CatchTable<T extends object>({
           ))}
         </div>
       ) : null}
-      <table aria-label={label} className={styles.table}>
+      <table aria-label={label} className={styles.table} style={scrolls ? {minWidth: scrollWidth} : undefined}>
         <thead>
           <tr>
             {selectable ? (

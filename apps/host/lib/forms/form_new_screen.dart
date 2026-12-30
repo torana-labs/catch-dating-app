@@ -3,6 +3,7 @@ import 'package:catch_host_app/forms/form_new_body.dart';
 import 'package:catch_host_app/forms/form_new_state.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -12,12 +13,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// A new form, step 1 of 2: choose what happens after someone answers, or a
-/// template, then make the form and go on to its questions.
-///
-/// Offers the templates shipped in the app; Next makes the form from the
-/// chosen template through the existing create command and replaces this
-/// step with the form's questions.
+/// A new form: choose what happens after someone answers, or a template. One
+/// tap makes the form from the templates shipped in the app, through the
+/// existing create command, and replaces this page with its questions.
 class HostFormNewScreen extends ConsumerStatefulWidget {
   const HostFormNewScreen({super.key, required this.organizerId});
 
@@ -29,60 +27,48 @@ class HostFormNewScreen extends ConsumerStatefulWidget {
 
 class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
   bool _templates = false;
-  String? _selected;
+
+  /// The template tapped last.
+  String? _chosen;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final create = ref.watch(hostFormCreateMutation);
-    final creating = create.isPending;
     final all = hostFormTemplateCatalog;
-    final choices = _templates
-        ? HostFormNewState.templateChoices(all)
-        : HostFormNewState.kinds(all);
-    final selected = choices.any((choice) => choice.templateId == _selected)
-        ? _selected
-        : choices.firstOrNull?.templateId;
-    final state = HostFormNewState(
-      status: HostFormNewStatus.content,
-      choices: choices,
-      templates: _templates,
-      selectedTemplateId: selected,
-      creating: creating,
-      failed: create.hasError,
-    );
-    final body = HostFormNewBody(
-      state: state,
-      onSelect: (id) => setState(() => _selected = id),
-    );
     return CatchRoot(
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: l10n.hostFormsNewTitle,
-          status: l10n.hostFormsNewKicker,
-          back: CatchTopBarBack(
-            label: l10n.hostFormsClose,
-            close: true,
-            onPressed: () => context.pop(),
+      child: PopScope(
+        // Back from the templates is back to the question.
+        canPop: !_templates,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped) setState(() => _templates = false);
+        },
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: l10n.hostFormsNewTitle,
+            back: CatchTopBarBack(
+              label: _templates ? l10n.hostFormsBack : l10n.hostFormsClose,
+              close: !_templates,
+              onPressed: () => _templates
+                  ? setState(() => _templates = false)
+                  : hostWorkspaceBack(
+                      context,
+                      fallback: Routes.hostFormsLegacyScreen.path,
+                    ),
+            ),
           ),
-        ),
-        body: body,
-        dock: CatchDock(
-          primary: CatchDockAction(
-            label: l10n.hostFormsNewNext,
-            loading: creating,
-            onPressed: selected == null || creating
-                ? null
-                : () => _create(selected),
-          ),
-          secondary: CatchDockAction(
-            label: _templates
-                ? l10n.hostFormsNewKinds
-                : l10n.hostFormsNewTemplates,
-            onPressed: creating
-                ? null
-                : () => setState(() => _templates = !_templates),
+          body: HostFormNewBody(
+            state: HostFormNewState(
+              choices: _templates
+                  ? HostFormNewState.templateChoices(all)
+                  : HostFormNewState.kinds(all),
+              templates: _templates,
+              creatingTemplateId: create.isPending ? _chosen : null,
+              failed: create.hasError,
+            ),
+            onChoose: _create,
+            onTemplates: () => setState(() => _templates = true),
           ),
         ),
       ),
@@ -90,6 +76,7 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
   }
 
   Future<void> _create(String templateId) async {
+    setState(() => _chosen = templateId);
     try {
       final editor = await hostFormCreateMutation.run(
         ref,

@@ -149,8 +149,8 @@ class StaffArrivalRow extends StatelessWidget {
             ].join(' · ')
           : staffArrivalSummary(l10n, row),
       time: landing && row.curbAt != null ? staffClock(row.curbAt!) : null,
-      status: landing ? status : null,
-      statusTone: tone,
+      meta: landing ? status : null,
+      metaTone: tone,
       badge: switch (queued) {
         null => null,
         ProgramOperationOutboxStatus.needsReview => CatchIndexRowBadge(
@@ -165,11 +165,11 @@ class StaffArrivalRow extends StatelessWidget {
         ),
       },
       titleMaxLines: 2,
-      density: landing ? CatchIndexRowSize.compact : null,
+      density: landing ? CatchIndexRowSize.compact : CatchIndexRowSize.regular,
       onTap: onOpen,
-      action: first == null
-          ? null
-          : CatchIndexRowAction(
+      end: first == null
+          ? const CatchRowEnd.opens()
+          : CatchRowEnd.action(
               label: staffArrivalMoveLabel(l10n, first),
               onPressed: blocked ? null : () => onMove(first),
             ),

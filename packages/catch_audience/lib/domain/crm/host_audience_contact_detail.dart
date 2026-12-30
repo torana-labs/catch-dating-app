@@ -46,6 +46,7 @@ class HostAudienceContactDetail {
     required this.revision,
   });
 
+  /// The whole person record: origins, sends, permission proof and timeline.
   factory HostAudienceContactDetail.fromCallableData(Object? data) {
     final map = crmRequiredMap(data, 'organizer contact detail');
     return HostAudienceContactDetail(
@@ -216,7 +217,6 @@ class HostAudienceContactDetail {
   final HostAudienceIdentityState identityState;
   final String identityConfidence;
 
-  bool get isIdentityVerified => identityConfidence == 'verified';
   final bool contactDetailsEditable;
   final int ambiguousCandidateCount;
   final bool whatsappAdminSuppressed;

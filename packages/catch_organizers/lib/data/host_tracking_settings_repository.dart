@@ -174,16 +174,10 @@ HostTrackingSettingsRepository hostTrackingSettingsRepository(Ref ref) =>
 Stream<HostTrackingSettings> hostTrackingSettings(
   Ref ref,
   String organizerId,
-) async* {
-  final authSession = ref.watch(authenticatedSessionProvider);
-  final session = !authSession.isLoading && !authSession.hasError
-      ? authSession.asData?.value
-      : null;
-  final auth = ref.watch(uidProvider);
-  final uid = !auth.isLoading && !auth.hasError ? auth.asData?.value : null;
-  if (uid == null || uid.isEmpty || session == null) {
-    throw const SignInRequiredException('read tracking settings');
-  }
+) => ref.watchSignedIn('read tracking settings', (uid) async* {
+  // Watched, so a new signed-in period starts the listener over.
+  ref.watch(authenticatedSessionProvider);
+  final session = ref.readSession();
   // Only a change to whether it may be edited restarts the listener, so an
   // unrelated organizer write never drops an unsaved draft.
   final canEdit = await ref.watch(
@@ -191,15 +185,13 @@ Stream<HostTrackingSettings> hostTrackingSettings(
       (organizer) => organizer != null && organizerTrackingEditable(organizer),
     ),
   );
-  if (!ref.mounted ||
-      ref.read(uidProvider).asData?.value != uid ||
-      !identical(
-        ref.read(authenticatedSessionProvider).asData?.value,
-        session,
-      )) {
+  if (session == null ||
+      !ref.mounted ||
+      ref.readSignedInUid() != uid ||
+      !identical(ref.readSession(), session)) {
     throw const SignInRequiredException('read tracking settings');
   }
   yield* ref
       .watch(hostTrackingSettingsRepositoryProvider)
       .watch(organizerId, canEdit: canEdit);
-}
+});

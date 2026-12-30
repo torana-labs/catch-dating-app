@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {CatchField} from "./CatchField";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
 
 const meta = {
@@ -37,7 +37,7 @@ function Fields() {
   const [reminders, setReminders] = useState(true);
   const [phone, setPhone] = useState("");
   return (
-    <CatchGap size="formField">
+    <CatchStack gap={16}>
       <CatchField recipe="input" title="Name" inputHint="Your full name" value={name}
         onChanged={setName} />
       <CatchField recipe="input" title="Club" value="Fort Greene Run Club" />
@@ -52,10 +52,13 @@ function Fields() {
         onChanged={setBio} />
       <CatchField recipe="select" title="City" values={cities} itemLabelBuilder={(item) => item}
         value={city} onChanged={setCity} />
-      <CatchField recipe="select" title="Neighbourhood" hintText="Choose a neighbourhood"
+      <CatchField recipe="select" title="Neighborhood" hintText="Choose a neighborhood"
         values={cities} itemLabelBuilder={(item) => item} value={null} />
       <CatchField recipe="select" title="Home city" leading={<PinGlyph />} values={cities}
         itemLabelBuilder={(item) => item} value="Delhi" />
+      <CatchField recipe="select" title="Closed city" inputMode="inactive" values={cities} itemLabelBuilder={(item) => item} value="Delhi" />
+      <CatchField recipe="select" title="Event city" errorText="Choose a city" hintText="Choose a city" values={cities}
+        itemLabelBuilder={(item) => item} value={null} />
       <CatchField recipe="input" title="Search" labelMode="hidden" inputHint="Search hosts"
         value="" />
       <CatchField recipe="input" title="Your mobile number" prefixText="+91" keyboardType="phone"
@@ -71,7 +74,7 @@ function Fields() {
       <CatchField recipe="toggle" title="Locked setting" value onChanged={null} />
       <CatchField recipe="toggle" value={false} onChanged={() => {}}
         title="A much longer setting title that wraps onto a second line before it reaches the switch" />
-    </CatchGap>
+    </CatchStack>
   );
 }
 

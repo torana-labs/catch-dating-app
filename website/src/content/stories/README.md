@@ -8,14 +8,14 @@ Shelved pages) says how to switch it on.
 A real story needs all of these before it goes in `hostStories.ts` or gets a
 `story_detail/<slug>` page:
 
-- **The organiser's written consent** to publish the story, their name and
+- **The organizer's written consent** to publish the story, their name and
   any figures and photos, with the date and where the consent is filed
   (`consent` in `hostStories.ts`). They approve the final text.
 - **Real figures only**, each with its source: from their Catch records with
-  the dates they cover, or self-reported by the organiser and marked as such.
+  the dates they cover, or self-reported by the organizer and marked as such.
   No estimates, averages or "up to" claims.
-- **Photos with rights**: taken by or for Catch with the organiser's and the
-  guests' agreement, or supplied by the organiser with permission to publish,
+- **Photos with rights**: taken by or for Catch with the organizer's and the
+  guests' agreement, or supplied by the organizer with permission to publish,
   saved under `website/public/assets/`.
 
 Fictional stories for Storybook and tests live in

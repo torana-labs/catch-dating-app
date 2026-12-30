@@ -1,13 +1,15 @@
 import 'package:catch_payments/data/organizer_refunds_repository.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_refunds_controller.g.dart';
 
 /// The refunds an organizer still has to make by hand, as the server last
-/// reported them, and the one being confirmed. Owners only: the callable
-/// refuses everyone else, so Payments builds this only for the owner.
+/// reported them, and the one being confirmed. Whoever sees sales may read
+/// them; the callable lets only the owner confirm one.
 @immutable
 class OrganizerRefundsState {
   const OrganizerRefundsState({
@@ -29,15 +31,17 @@ class OrganizerRefundsState {
   bool get confirming => confirmingPaymentId != null;
 }
 
+/// A refund comes due while Today or Sales is hidden, so every return reads
+/// them again.
 @riverpod
 class OrganizerRefundsController extends _$OrganizerRefundsController {
   @override
-  Future<OrganizerRefundsState> build(String organizerId) async =>
-      OrganizerRefundsState(
-        refunds: await ref
-            .read(organizerRefundsRepositoryProvider)
-            .list(organizerId: organizerId),
-      );
+  Future<OrganizerRefundsState> build(String organizerId) async {
+    final lease = ref.retain(CachePolicies.hostCustomerRecords);
+    final refunds = await _repository.list(organizerId: organizerId);
+    if (ref.mounted) lease.markFetched(ref.read(appClockProvider).now());
+    return OrganizerRefundsState(refunds: refunds);
+  }
 
   OrganizerRefundsRepository get _repository =>
       ref.read(organizerRefundsRepositoryProvider);

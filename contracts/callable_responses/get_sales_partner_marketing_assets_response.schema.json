@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_sales_partner_marketing_assets_response.schema.json",
+  "title": "GetSalesPartnerMarketingAssetsResponse",
+  "description": "The approved wording one current permission covers. It holds no contact, no guest and no way to send.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grantId",
+    "revision",
+    "organizerId",
+    "campaignId",
+    "channel",
+    "expiresAt",
+    "assets",
+    "sendAuthority",
+    "publicationAuthority",
+    "guestAuthority",
+    "providerAuthority"
+  ],
+  "properties": {
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "campaignId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "channel": {
+      "enum": [
+        "email",
+        "whatsapp",
+        "other"
+      ]
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "kind",
+          "text",
+          "validUntil"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "capability",
+              "reference",
+              "cta"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "sendAuthority": {
+      "const": false
+    },
+    "publicationAuthority": {
+      "const": false
+    },
+    "guestAuthority": {
+      "const": false
+    },
+    "providerAuthority": {
+      "const": false
+    }
+  },
+  "x-callable-aliases": [
+    "getSalesPartnerMarketingAssets"
+  ]
+}

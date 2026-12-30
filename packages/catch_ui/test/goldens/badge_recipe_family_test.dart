@@ -1,7 +1,6 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,55 +31,13 @@ void main() {
                   CatchBadgeTone.gold,
                 ])
                   (tone.name, CatchBadge(label: 'Small label', tone: tone)),
-                for (final tone in [CatchBadgeTone.danger, CatchBadgeTone.gold])
-                  (
-                    '${tone.name} status',
-                    CatchBadge.status(label: 'Status', tone: tone),
-                  ),
                 ('functional', const CatchBadge.functional(label: 'Confirmed')),
                 ('solid', const CatchBadge.solid(label: 'Members')),
-                (
-                  'solid status',
-                  const CatchBadge.solidStatus(label: 'Sold out'),
-                ),
                 ('live', const CatchBadge.live(label: 'Live')),
                 ('on dark', const CatchBadge.onDark(label: 'Tonight')),
-                ('dark status', const CatchBadge.onDarkStatus(label: 'Booked')),
                 (
                   'privacy',
-                  const CatchBadge.privacy(
-                    label: 'Private',
-                    icon: Icons.lock_outline,
-                  ),
-                ),
-                (
-                  'status',
-                  const CatchBadge.status(
-                    label: 'Needs attention',
-                    tone: CatchBadgeTone.warning,
-                  ),
-                ),
-                (
-                  'ticket soft',
-                  CatchBadge.ticketStatus(
-                    label: 'Booked',
-                    color: CatchTokens.of(context).primary,
-                  ),
-                ),
-                (
-                  'ticket dark',
-                  CatchBadge.ticketStatus(
-                    label: 'Booked',
-                    color: CatchTokens.of(context).primary,
-                    emphasis: CatchBadgeEmphasis.strong,
-                  ),
-                ),
-                (
-                  'ticket long',
-                  CatchBadge.ticketStatus(
-                    label: 'A long ticket status for narrow spaces',
-                    color: CatchTokens.of(context).danger,
-                  ),
+                  CatchBadge.privacy(label: 'Private', icon: CatchIcons.locked),
                 ),
                 ('optional', const CatchBadge.optional(label: 'Optional')),
                 (
@@ -100,15 +57,6 @@ void main() {
                   const CatchStatusIndicator(
                     size: CatchSpacing.s2,
                     semanticsLabel: 'New match',
-                  ),
-                ),
-                ('count text', const CatchCountText(count: 8)),
-                ('uncapped text', const CatchCountText(count: 124)),
-                (
-                  'quiet status',
-                  const CatchStatusRow(
-                    label: 'Up to date',
-                    tone: CatchStatusRowTone.success,
                   ),
                 ),
               ])

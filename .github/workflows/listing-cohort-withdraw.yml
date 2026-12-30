@@ -2,11 +2,11 @@ name: Listing cohort withdraw
 
 # Runs tool/data/listing_cohort_withdraw.mjs against one Firebase environment
 # with that environment's deploy identity: take every public, unclaimed
-# organiser page in one listing cohort (organizers.listingProgram.cohortId)
+# organizer page in one listing cohort (organizers.listingProgram.cohortId)
 # off the site in one owner-approved run. This repository's Actions inputs,
 # logs and summaries are public, so the inputs are the environment, the mode,
 # the cohort id, an optional city slug and, for apply, the manifest SHA-256
-# the approved plan printed. The tool prints counts only; organiser ids can
+# the approved plan printed. The tool prints counts only; organizer ids can
 # carry a name, so no manifest or id list is written to an artifact. Modes, in
 # order: plan (dry run), apply with the plan's hash, then verify. Dispatch
 # only, from main only. Operator guide: docs/release_operations.md,
@@ -28,11 +28,11 @@ on:
         options: [plan, apply, verify]
         default: plan
       cohort_id:
-        description: The listing cohort id, such as pilot-indore-1. Never an organiser name, handle or slug.
+        description: The listing cohort id, such as pilot-indore-1. Never an organizer name, handle or slug.
         required: true
         type: string
       city:
-        description: Optional. Only organisers whose page is in this city slug, such as indore. Use the same value for plan, apply and verify.
+        description: Optional. Only organizers whose page is in this city slug, such as indore. Use the same value for plan, apply and verify.
         required: false
         type: string
         default: ""
@@ -44,6 +44,12 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
 
 jobs:
   # A prod apply waits here for the owner. `prod-takedown` holds no
@@ -95,7 +101,7 @@ jobs:
           fi
 
       # The free-text inputs must be a cohort id, a city slug and a hash, so no
-      # organiser name, handle or slug can reach a public log through them.
+      # organizer name, handle or slug can reach a public log through them.
       # A refused value is never echoed.
       - name: Check the inputs
         shell: bash
@@ -157,7 +163,7 @@ jobs:
           bash tool/git/bootstrap_worktree.sh --target functions
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}

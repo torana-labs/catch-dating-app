@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:catch_goldens/catch_golden_file_comparator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/catch_golden_file_comparator.dart';
 import 'support/catch_test_fonts.dart';
 
 /// Auto-discovered by `flutter test` for every test under

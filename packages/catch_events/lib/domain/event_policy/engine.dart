@@ -26,9 +26,6 @@ class EventAdmissionDecision {
   final EventCohort cohort;
   final EventPriceQuote priceQuote;
   final EventWaitlistMode waitlistMode;
-
-  bool get isBookable => type == EventAdmissionDecisionType.admitted;
-  bool get isWaitlisted => type == EventAdmissionDecisionType.waitlisted;
 }
 
 class EventPolicyEngine {

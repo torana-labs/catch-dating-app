@@ -63,7 +63,7 @@ final class SelectedExploreCityProvider
 }
 
 String _$selectedExploreCityHash() =>
-    r'a0c4c2cf1cc5b82a61d5eaa32315458b76db89c6';
+    r'92eef3eefa6891b925629aa9d4f6138d4841f15d';
 
 /// Holds the currently selected city for club browsing. Uses an
 /// internal `_userSelected` flag so GPS auto-detection never overrides a
@@ -340,7 +340,7 @@ final class ExploreFiltersProvider
   }
 }
 
-String _$exploreFiltersHash() => r'e04d1d77a7174eb2c94c3a7dfc2e05513f96f235';
+String _$exploreFiltersHash() => r'eb5ae6678f4cbacfde52539228478af5781646d8';
 
 /// Session lifetime: filters are browse state shared by the Explore list and
 /// map, and the next account starts from the defaults.

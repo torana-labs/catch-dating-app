@@ -45,15 +45,15 @@ async function dormantFunctionNames() {
 }
 
 /**
- * Exported Function names per top-level source area, from the resolved export
- * list (functions/scripts/functionExports.cjs). Consecutive names from one
+ * Exported Function names per area (a folder under src/entries), from the
+ * resolved export list (functions/scripts/functionExports.cjs). Consecutive names from one
  * module stay one entry, as the re-export statement that named them was.
  */
 function functionExportsByArea(functionExportList, dormant) {
   const areas = new Map();
-  for (const {name, symbol, module} of functionExportList) {
+  for (const {name, symbol, module, area} of functionExportList) {
     if (dormant.has(name)) continue;
-    const area = module.split("/")[0];
+    if (!area) throw new Error(`List ${name} in an area's src/entries/<area>/functions.ts, so it has a codebase.`);
     if (!areas.has(area)) areas.set(area, []);
     const modules = areas.get(area);
     const last = modules.at(-1);

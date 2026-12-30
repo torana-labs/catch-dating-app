@@ -140,17 +140,17 @@ export function evaluatePromotionAuthorization(expected, snapshot) {
       const constants = [">0 integer", "terminal non-success", "not-applicable",
         "push", "main", "completed", "failure", "cancelled", "timed_out",
         "stale", "action_required", "startup_failure", "in_progress", "queued",
-        "Admin Website", "Host Website", "Marketing Website"];
+        "Admin Website", "Host Website"];
       if (constants.includes(value) ||
-        /^\.github\/workflows\/(admin|host|marketing)-website\.yml$/u.test(value) ||
-        /^web-hosting-v1-(admin|host|marketing)-[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*-[0-9a-f]{40}-[1-9][0-9]*$/u.test(value)) return value;
+        /^\.github\/workflows\/(admin|host)-website\.yml$/u.test(value) ||
+        /^web-hosting-v1-(admin|host)-[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*-[0-9a-f]{40}-[1-9][0-9]*$/u.test(value)) return value;
       if (value === expected.repository && typeof expected.repository === "string" &&
         /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(expected.repository)) return value;
       return "<mismatch>";
     };
     observations[name] = {expected: safe(wanted), observed: safe(observed)};
   }
-  check("expectedInputContract", ["admin", "host", "marketing"].includes(expected.surface) &&
+  check("expectedInputContract", ["admin", "host"].includes(expected.surface) &&
     typeof expected.repository === "string" && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u.test(expected.repository) &&
     typeof expected.sourceSha === "string" && shaPattern.test(expected.sourceSha) &&
     typeof expected.runId === "string" && idPattern.test(expected.runId) &&

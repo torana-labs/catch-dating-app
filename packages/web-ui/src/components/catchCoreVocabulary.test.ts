@@ -3,7 +3,6 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 import {
-  catchFormatTokenName,
   catchFormats,
   catchSizeClassForWidth,
   catchSizeClassMinWidths,
@@ -24,18 +23,19 @@ const cssFiles = ["CatchRoot", "CatchGroundProvider", "CatchSurface", "CatchText
 const componentProperties = new Set(["--catch-surface-fill", "--catch-accent", "--catch-accent-ink", "--catch-accent-ink-secondary", "--catch-gutter", "--catch-section-gap",
   // Set inline by CatchText on a display-giant text figure: its length.
   "--catch-text-giant-chars",
-  // Set inline by CatchStack on an equal row with minShare: the narrowest row that still fits.
-  "--catch-stack-min-row"]);
+  // Set inline by CatchStack on an equal row with minShare: the share of the longest full line that fits.
+  "--catch-stack-share",
+  // How many columns a CatchStack with `columns` shows at its width.
+  "--catch-stack-columns"]);
 
 describe("core library vocabulary", () => {
   it("lists the palette's formats in its order, each with its sheet colours", () => {
     expect([...catchFormats]).toEqual(Object.keys(formatAccents));
     for (const format of catchFormats) {
       for (const role of ["accent", "deep", "ink", "ink-secondary"]) {
-        expect(value(`--catch-format-${catchFormatTokenName(format)}-${role}`), `${format} ${role}`).toBeDefined();
+        expect(value(`--catch-format-${format.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}-${role}`), `${format} ${role}`).toBeDefined();
       }
     }
-    expect(catchFormatTokenName("nightsOut")).toBe("nights-out");
   });
 
   it("lists the 22 type roles in the token source's order, each with its five metrics", () => {

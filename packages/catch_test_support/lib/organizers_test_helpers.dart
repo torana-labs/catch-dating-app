@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
@@ -14,6 +16,7 @@ import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:flutter/services.dart' show StandardMessageCodec;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -208,6 +211,22 @@ class FakeOrganizersRepository implements OrganizersRepository {
   String? addedHostOrganizerId;
   String? addedHostUid;
   String? addedHostPhoneNumber;
+  Set<OrganizerPermission>? addedHostPermissions;
+
+  /// What hosts can do, as the organizer stores it.
+  OrganizerAccess access = const OrganizerAccess();
+
+  /// Fails the next team changes when set.
+  Object? teamError;
+  final permissionChanges =
+      <
+        ({
+          String organizerId,
+          String uid,
+          Set<OrganizerPermission> permissions,
+          Set<OrganizerPermission>? agentPermissions,
+        })
+      >[];
   String? removedHostOrganizerId;
   String? removedHostUid;
   String? transferredOwnershipOrganizerId;
@@ -311,6 +330,11 @@ class FakeOrganizersRepository implements OrganizersRepository {
     if (updateError != null) {
       throw updateError!;
     }
+    // As the real callable: a field it cannot carry, such as a Firestore
+    // Timestamp, throws here instead of only on a phone.
+    const StandardMessageCodec().encodeMessage(
+      patch.toCallableJson(organizerId: organizerId),
+    );
     lastUpdatedOrganizerId = organizerId;
     lastUpdatedFields = Map<String, dynamic>.from(patch.toFieldsJson());
   }
@@ -322,16 +346,6 @@ class FakeOrganizersRepository implements OrganizersRepository {
   @override
   Stream<List<Organizer>> watchOrganizersByLocation(String location) =>
       Stream.value(organizersByLocation[location] ?? const []);
-
-  @override
-  Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-    String location,
-  ) {
-    final organizers = <Organizer>[
-      ...(organizersByLocation[location] ?? const <Organizer>[]),
-    ]..sort((a, b) => b.rating.compareTo(a.rating));
-    return Stream.value(organizers);
-  }
 
   @override
   Stream<List<Organizer>> watchOrganizersHostedBy(String uid) => Stream.value(
@@ -374,10 +388,33 @@ class FakeOrganizersRepository implements OrganizersRepository {
     required String organizerId,
     String? uid,
     String? phoneNumber,
+    Set<OrganizerPermission>? permissions,
   }) async {
+    if (teamError case final error?) throw error;
+    addedHostPermissions = permissions;
     addedHostOrganizerId = organizerId;
     addedHostUid = uid;
     addedHostPhoneNumber = phoneNumber;
+  }
+
+  @override
+  Stream<OrganizerAccess> watchOrganizerAccess(String id) =>
+      Stream.value(access);
+
+  @override
+  Future<void> setOrganizerHostPermissions({
+    required String organizerId,
+    required String uid,
+    required Set<OrganizerPermission> permissions,
+    required Set<OrganizerPermission>? agentPermissions,
+  }) async {
+    if (teamError case final error?) throw error;
+    permissionChanges.add((
+      organizerId: organizerId,
+      uid: uid,
+      permissions: permissions,
+      agentPermissions: agentPermissions,
+    ));
   }
 
   @override
@@ -460,8 +497,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   String? lastUploadEventId;
   int? lastUploadPosition;
   XFile? lastUploadedImage;
-  final uploadedOrganizerPhotoPositions = <int>[];
-  final uploadedOrganizerPhotoImages = <XFile>[];
   final uploadedOrganizerMediaIds = <String>[];
   final failingOrganizerMediaIds = <String>{};
 
@@ -489,19 +524,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> upload({
-    required String storagePath,
-    required XFile image,
-    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
   Future<UploadedImage> uploadWithMetadata({
     required String storagePath,
     required XFile image,
@@ -509,7 +531,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     Map<String, String>? customMetadata,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
-    bool requireJpeg = false,
     bool resolveDownloadUrl = true,
   }) async {
     if (uploadError != null) {
@@ -528,6 +549,7 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async {
@@ -559,8 +581,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     lastUploadOrganizerId = organizerId;
     lastUploadPosition = position;
     lastUploadedImage = image;
-    uploadedOrganizerPhotoPositions.add(position);
-    uploadedOrganizerPhotoImages.add(image);
     onProgress?.call(
       const ImageUploadProgress(
         stage: ImageUploadJobStage.uploading,
@@ -605,68 +625,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> uploadOrganizerCover({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<String> uploadOrganizerProfileImage({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<String> uploadEventPhoto({
-    String? uid,
-    String? organizerId,
-    required String eventId,
-    int position = 0,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadEventId = eventId;
-    lastUploadPosition = position;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<UploadedImage> uploadEventPhotoForRecovery({
-    required String eventId,
-    required int position,
-    required XFile image,
-    required String mediaId,
-  }) => uploadEventPhotoWithMetadata(
-    eventId: eventId,
-    position: position,
-    image: image,
-    mediaId: mediaId,
-  );
-
-  @override
   Future<UploadedImage> uploadEventPhotoWithMetadata({
     required String eventId,
     required int position,
@@ -689,19 +647,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> uploadUserPhoto({
-    required String uid,
-    required int index,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
   Future<UploadedImage> uploadUserProfilePhoto({
     required String uid,
     required int index,
@@ -718,19 +663,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
       storagePath: 'users/$uid/photos/${index}_test.jpg',
     );
   }
-
-  @override
-  Future<String> uploadChatImage({
-    required String matchId,
-    required String messageId,
-    required String uploaderUid,
-    required XFile image,
-  }) async => (await uploadChatImageWithMetadata(
-    matchId: matchId,
-    messageId: messageId,
-    uploaderUid: uploaderUid,
-    image: image,
-  )).url;
 
   @override
   Future<UploadedImage> uploadChatImageWithMetadata({
@@ -750,10 +682,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   final deletedStoragePaths = <String>[];
-
-  @override
-  Future<void> deleteByPathChecked(String storagePath) =>
-      deleteByPath(storagePath);
 
   @override
   Future<void> deleteByPath(String storagePath) async {

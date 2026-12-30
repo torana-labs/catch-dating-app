@@ -166,7 +166,7 @@ Widget hostFormAvailabilitySectionPreview(BuildContext context) => _withEditor(
 
 @widgetbook.UseCase(name: 'Date', type: HostFormDateField, path: _path)
 Widget hostFormDateFieldPreview(BuildContext context) => _frame(
-  CatchSection.fieldRows(
+  CatchSection(
     children: [
       HostFormDateField(
         title: 'Opens',
@@ -245,6 +245,23 @@ Widget hostFormTargetEventListPreview(BuildContext context) => _frame(
     ),
     definition: hostFormPreviewState.editor.definition,
     onChoose: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Events did not load',
+  type: HostFormTargetNotice,
+  path: _path,
+)
+Widget hostFormTargetNoticePreview(BuildContext context) => _frame(
+  HostFormTargetNotice(
+    targets: HostFormTargetController(
+      organizerId: _organizerId,
+      accountId: 'preview-host',
+      loadPage: ({required organizerId, cursor}) =>
+          Future.error(StateError('Preview has no events')),
+      currentAccountId: () => 'preview-host',
+    ),
   ),
 );
 
@@ -359,7 +376,7 @@ Widget hostFormPreviewBodyPreview(BuildContext context) =>
   path: _path,
 )
 Widget hostFormPreviewFieldPreview(BuildContext context) => _frame(
-  CatchSection.fieldRows(
+  CatchSection(
     children: [
       for (final question
           in hostFormPreviewState.editor.definition.sections.first.questions)

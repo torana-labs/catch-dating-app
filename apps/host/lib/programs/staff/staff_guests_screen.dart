@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
+import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -11,6 +11,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
@@ -21,6 +22,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// The guest list for program staff on the work shell (Guests on their
 /// jobs): every household with its members and their answer for each
@@ -103,8 +105,12 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     final l10n = context.l10n;
     final programId = widget.programId;
     final now = widget.now?.call() ?? DateTime.now();
-    final accessValue = ref.watch(programWorkEntryProvider(programId, null));
-    final guestsValue = ref.watch(programGuestListProvider(programId));
+    final accessValue = catchAsyncStateFromAsyncValue(
+      ref.watch(programWorkEntryProvider(programId, null)),
+    );
+    final guestsValue = catchAsyncStateFromAsyncValue(
+      ref.watch(programGuestListProvider(programId)),
+    );
     final access = accessValue.value?.value;
     final manages =
         access != null &&
@@ -121,10 +127,14 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
         page: guestsValue.value,
         now: now,
         groups: manages
-            ? ref.watch(programGuestGroupListProvider(programId)).value
+            ? catchAsyncStateFromAsyncValue(
+                ref.watch(programGuestGroupListProvider(programId)),
+              ).value
             : null,
         households: manages
-            ? ref.watch(programHouseholdListProvider(programId)).value
+            ? catchAsyncStateFromAsyncValue(
+                ref.watch(programHouseholdListProvider(programId)),
+              ).value
             : null,
       ),
       (null, null) => const StaffGuestsState(status: StaffGuestsStatus.loading),
@@ -150,12 +160,14 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
           onRetry: _retry,
           sharingHouseholdId: _sharing,
           onShareLink: (household) => unawaited(_shareLink(household)),
-          onEditGuest: (guest, household) => unawaited(
-            editHostProgramAnswers(
+          onEditGuest: (guest) => unawaited(
+            openHostProgramGuest(
               context,
               programId: programId,
               guest: guest,
-              household: household,
+              canManage: state.canManage,
+              households: state.allHouseholds,
+              groups: state.groups ?? const <ProgramGuestGroupRow>[],
               answers: [
                 for (final function in state.functions)
                   HostProgramAnswer(
@@ -166,13 +178,9 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
               ],
             ),
           ),
-          onAddGuest: () => unawaited(
-            addHostProgramGuest(
-              context,
-              programId: programId,
-              households: state.allHouseholds,
-              groups: state.groups,
-            ),
+          onAddGuests: () => context.pushNamed(
+            Routes.hostWorkImportScreen.name,
+            pathParameters: {'programId': programId},
           ),
           onEditGroup: (group) => unawaited(
             editHostProgramGroup(

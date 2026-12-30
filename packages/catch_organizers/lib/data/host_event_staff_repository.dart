@@ -129,6 +129,7 @@ class HostOwnEventStaffGrant {
     required this.expiresAt,
     required this.hasOperatorExpiry,
     required this.operatorExpiresAt,
+    this.groupDutiesExpireAt,
   });
 
   factory HostOwnEventStaffGrant.fromData(Map<String, dynamic> data) {
@@ -154,7 +155,21 @@ class HostOwnEventStaffGrant {
       expiresAt: expiresAt.toDate(),
       hasOperatorExpiry: data.containsKey('operatorExpiresAt'),
       operatorExpiresAt: (operatorExpiresAt as Timestamp?)?.toDate(),
+      groupDutiesExpireAt: _latestDutyExpiry(data['groupDuties']),
     );
+  }
+
+  static DateTime? _latestDutyExpiry(Object? duties) {
+    if (duties is! List<Object?>) return null;
+    DateTime? latest;
+    for (final duty in duties) {
+      final expiry = _requiredDateTime(
+        _requiredMap(duty, 'group duty'),
+        'expiresAtMillis',
+      );
+      if (latest == null || expiry.isAfter(latest)) latest = expiry;
+    }
+    return latest;
   }
 
   final String eventId;
@@ -168,6 +183,16 @@ class HostOwnEventStaffGrant {
   /// Whether the document carries `operatorExpiresAt`, even as null.
   final bool hasOperatorExpiry;
   final DateTime? operatorExpiresAt;
+
+  /// When the last group duty ends; null without one.
+  final DateTime? groupDutiesExpireAt;
+
+  /// Whether this person looks after a group at [now]. The server decides
+  /// which groups, and what they may do there.
+  bool hasGroupDutyAt(DateTime now) =>
+      status == 'active' &&
+      expiresAt.isAfter(now) &&
+      (groupDutiesExpireAt?.isAfter(now) ?? false);
 
   /// When event-wide permissions end. Group duties never prolong them: a
   /// missing legacy value uses `expiresAt` for check-in operators only, and
@@ -242,6 +267,10 @@ HostEventOperatorAccess resolveHostEventOperatorAccess({
 
 enum HostEventStaffStatus { active, revoked, expired }
 
+/// What a grant adds to what somebody can already do: door access, or giving
+/// marks and nothing else.
+enum HostEventStaffRole { checkInOperator, judge }
+
 enum HostEventStaffGrantWindow {
   fourHours(4),
   twelveHours(12),
@@ -263,6 +292,7 @@ class HostEventStaffMember {
     required this.status,
     required this.expiresAt,
     required this.revision,
+    this.isJudge = false,
   });
 
   factory HostEventStaffMember.fromMap(Map<Object?, Object?> map) =>
@@ -275,6 +305,7 @@ class HostEventStaffMember {
         ),
         expiresAt: _requiredDateTime(map, 'expiresAtMillis'),
         revision: _requiredInt(map, 'revision'),
+        isJudge: map['isJudge'] == true,
       );
 
   /// One `eventStaffGrants` document. A revoked grant stays revoked; an
@@ -300,6 +331,7 @@ class HostEventStaffMember {
           : HostEventStaffStatus.expired,
       expiresAt: expiry,
       revision: revision,
+      isJudge: _mayMark(grant['permissions']),
     );
   }
 
@@ -309,7 +341,13 @@ class HostEventStaffMember {
   final HostEventStaffStatus status;
   final DateTime expiresAt;
   final int revision;
+
+  /// Whether they can give marks, whatever else they can do.
+  final bool isJudge;
 }
+
+bool _mayMark(Object? permissions) =>
+    permissions is List && permissions.contains('scoreContests');
 
 class HostEventStaffList {
   const HostEventStaffList({required this.eventId, required this.members});
@@ -458,12 +496,14 @@ class HostEventStaffRepository {
     required String eventId,
     required String phoneNumber,
     required DateTime expiresAt,
+    HostEventStaffRole role = HostEventStaffRole.checkInOperator,
   }) => _call(
     name: 'grantEventStaff',
     payload: GrantEventStaffCallableRequest(
       eventId: eventId,
       phoneNumber: phoneNumber,
       expiresAtMillis: expiresAt.millisecondsSinceEpoch,
+      role: role.name,
     ).toJson(),
     action: 'grant event staff access',
     parse: HostEventStaffList.fromCallableData,

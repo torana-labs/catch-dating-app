@@ -51,6 +51,7 @@ class HostOrganizerBill {
     required this.paidMinor,
     this.refundCreditAppliedMinor = 0,
     this.refundCreditCarriedMinor = 0,
+    this.hasMessageCharges = false,
   });
 
   factory HostOrganizerBill.fromJson(Map<String, Object?> json) {
@@ -90,6 +91,7 @@ class HostOrganizerBill {
       refundCreditAppliedMinor: refundCredit['appliedMinor'] as int? ?? 0,
       refundCreditCarriedMinor:
           refundCredit['carriedForwardMinor'] as int? ?? 0,
+      hasMessageCharges: json['messages'] != null,
     );
   }
 
@@ -134,6 +136,10 @@ class HostOrganizerBill {
   /// Refund credit left over, carried to the next bill.
   final int refundCreditCarriedMinor;
 
+  /// The bill includes WhatsApp message charges. They are shown only on the
+  /// website, so the app shows no amount for such a bill (3.1.3(f)).
+  final bool hasMessageCharges;
+
   /// A refund credit came off this bill or carries on from it.
   bool get hasRefundCredit =>
       refundCreditAppliedMinor > 0 || refundCreditCarriedMinor > 0;
@@ -141,24 +147,10 @@ class HostOrganizerBill {
   /// Ticket sales after refunds. Commission may be charged on another base.
   int get salesMinor => grossMinor - refundedMinor;
 
-  /// What the organizer pays Catch for the month; nothing once written off.
-  int get billMinor => switch (status) {
-    HostOrganizerBillStatus.sent => totalMinor,
-    HostOrganizerBillStatus.paid => paidMinor ?? totalMinor,
-    HostOrganizerBillStatus.writtenOff || HostOrganizerBillStatus.free => 0,
-  };
-
-  /// Ticket sales less what Razorpay took and what Catch billed.
-  int get keptMinor => salesMinor - providerFeeMinor - billMinor;
-
   bool isOverdueAt(DateTime now) =>
       status == HostOrganizerBillStatus.sent &&
       dueAt != null &&
       dueAt!.isBefore(now);
-
-  /// The bill can be paid from its Razorpay link.
-  bool get canPay =>
-      status == HostOrganizerBillStatus.sent && paymentUrl != null;
 
   static Map<String, Object?> _map(Object? value) =>
       Map<String, Object?>.from(value! as Map);

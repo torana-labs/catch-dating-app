@@ -380,6 +380,95 @@ final class WatchEventSuccessStandingsFamily extends $Family
   String toString() => r'watchEventSuccessStandingsProvider';
 }
 
+/// The board of a night that records who finished; hosts only.
+
+@ProviderFor(watchEventSuccessCompletion)
+final watchEventSuccessCompletionProvider =
+    WatchEventSuccessCompletionFamily._();
+
+/// The board of a night that records who finished; hosts only.
+
+final class WatchEventSuccessCompletionProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EventSuccessStandings?>,
+          EventSuccessStandings?,
+          Stream<EventSuccessStandings?>
+        >
+    with
+        $FutureModifier<EventSuccessStandings?>,
+        $StreamProvider<EventSuccessStandings?> {
+  /// The board of a night that records who finished; hosts only.
+  WatchEventSuccessCompletionProvider._({
+    required WatchEventSuccessCompletionFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchEventSuccessCompletionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchEventSuccessCompletionHash();
+
+  @override
+  String toString() {
+    return r'watchEventSuccessCompletionProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<EventSuccessStandings?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<EventSuccessStandings?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchEventSuccessCompletion(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchEventSuccessCompletionProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchEventSuccessCompletionHash() =>
+    r'0d1fbd1cf5632231c69a4e535044e845428a0054';
+
+/// The board of a night that records who finished; hosts only.
+
+final class WatchEventSuccessCompletionFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<EventSuccessStandings?>, String> {
+  WatchEventSuccessCompletionFamily._()
+    : super(
+        retry: null,
+        name: r'watchEventSuccessCompletionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The board of a night that records who finished; hosts only.
+
+  WatchEventSuccessCompletionProvider call(String eventId) =>
+      WatchEventSuccessCompletionProvider._(argument: eventId, from: this);
+
+  @override
+  String toString() => r'watchEventSuccessCompletionProvider';
+}
+
 @ProviderFor(watchOrganizerEventSuccessLayouts)
 final watchOrganizerEventSuccessLayoutsProvider =
     WatchOrganizerEventSuccessLayoutsFamily._();
@@ -652,85 +741,6 @@ final class EventSuccessSpatialLayoutFamily extends $Family
 
   @override
   String toString() => r'eventSuccessSpatialLayoutProvider';
-}
-
-@ProviderFor(watchEventSuccessFeedback)
-final watchEventSuccessFeedbackProvider = WatchEventSuccessFeedbackFamily._();
-
-final class WatchEventSuccessFeedbackProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<EventSuccessFeedback>>,
-          List<EventSuccessFeedback>,
-          Stream<List<EventSuccessFeedback>>
-        >
-    with
-        $FutureModifier<List<EventSuccessFeedback>>,
-        $StreamProvider<List<EventSuccessFeedback>> {
-  WatchEventSuccessFeedbackProvider._({
-    required WatchEventSuccessFeedbackFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'watchEventSuccessFeedbackProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$watchEventSuccessFeedbackHash();
-
-  @override
-  String toString() {
-    return r'watchEventSuccessFeedbackProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<List<EventSuccessFeedback>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<EventSuccessFeedback>> create(Ref ref) {
-    final argument = this.argument as String;
-    return watchEventSuccessFeedback(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is WatchEventSuccessFeedbackProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$watchEventSuccessFeedbackHash() =>
-    r'01eb0280dd93905ed9ba301008108a1f1ef9b399';
-
-final class WatchEventSuccessFeedbackFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<EventSuccessFeedback>>, String> {
-  WatchEventSuccessFeedbackFamily._()
-    : super(
-        retry: null,
-        name: r'watchEventSuccessFeedbackProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  WatchEventSuccessFeedbackProvider call(String eventId) =>
-      WatchEventSuccessFeedbackProvider._(argument: eventId, from: this);
-
-  @override
-  String toString() => r'watchEventSuccessFeedbackProvider';
 }
 
 @ProviderFor(watchUserEventSuccessFeedback)
@@ -1267,6 +1277,90 @@ final class WatchEventSuccessRotationDraftsFamily extends $Family
 
   @override
   String toString() => r'watchEventSuccessRotationDraftsProvider';
+}
+
+@ProviderFor(watchEventSuccessGroupDrafts)
+final watchEventSuccessGroupDraftsProvider =
+    WatchEventSuccessGroupDraftsFamily._();
+
+final class WatchEventSuccessGroupDraftsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<EventSuccessAssignmentDraft>>,
+          List<EventSuccessAssignmentDraft>,
+          Stream<List<EventSuccessAssignmentDraft>>
+        >
+    with
+        $FutureModifier<List<EventSuccessAssignmentDraft>>,
+        $StreamProvider<List<EventSuccessAssignmentDraft>> {
+  WatchEventSuccessGroupDraftsProvider._({
+    required WatchEventSuccessGroupDraftsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchEventSuccessGroupDraftsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchEventSuccessGroupDraftsHash();
+
+  @override
+  String toString() {
+    return r'watchEventSuccessGroupDraftsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<EventSuccessAssignmentDraft>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<EventSuccessAssignmentDraft>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchEventSuccessGroupDrafts(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchEventSuccessGroupDraftsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchEventSuccessGroupDraftsHash() =>
+    r'966d8301be746de5f1867bc6845640613af4698b';
+
+final class WatchEventSuccessGroupDraftsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<EventSuccessAssignmentDraft>>,
+          String
+        > {
+  WatchEventSuccessGroupDraftsFamily._()
+    : super(
+        retry: null,
+        name: r'watchEventSuccessGroupDraftsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchEventSuccessGroupDraftsProvider call(String eventId) =>
+      WatchEventSuccessGroupDraftsProvider._(argument: eventId, from: this);
+
+  @override
+  String toString() => r'watchEventSuccessGroupDraftsProvider';
 }
 
 @ProviderFor(watchUserEventSuccessPreference)

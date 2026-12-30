@@ -11,6 +11,10 @@ final defaultRoots = [
   'packages/platform/lib',
   for (final root in contextPackageRoots) root.substring(0, root.length - 1),
   'test',
+  // Tests that moved out of the root test/ into the package they test.
+  'packages/platform/test',
+  for (final root in [...pagesPackageRoots, ...contextPackageRoots])
+    root.replaceFirst(RegExp(r'lib/?$'), 'test'),
 ];
 const generatedSuffixes = ['.g.dart', '.freezed.dart'];
 
@@ -314,7 +318,7 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path.startsWith('test/')) {
+  if (RegExp(r'^(?:packages/[^/]+/)?test/').hasMatch(path)) {
     return const CandidateDisposition(
       status: CandidateStatus.fixture,
       reason: 'test fixture or direct mapper assertion',

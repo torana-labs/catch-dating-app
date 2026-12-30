@@ -5,6 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
+import '../support/gallery_title.dart';
+
 /// Interactive production transition reference.
 ///
 /// This page intentionally owns no interaction painter or animation timeline.
@@ -36,113 +38,114 @@ class _ProductionInteractionTransitionPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchPageBody.screen(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Production field transitions',
-            style: CatchTextStyles.headline(context, color: t.ink),
-          ),
-          const SizedBox(height: CatchSpacing.s2),
-          CatchText(
-            'Press, hold, release, select, and close each real field. There is no prototype timeline: the two samples execute the production motion and geometry directly.',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          const SizedBox(height: CatchSpacing.s6),
-          CatchSectionList.responsive(
-            emptyStateOmitted: true,
-            mode: CatchSectionListMode.adaptiveTwoColumn,
-            items: [
-              CatchSectionListItem(
-                child: _labelledSection(
-                  context,
-                  title: 'Contained section',
-                  description:
-                      'One rounded section perimeter clips rectangular active bands.',
-                  section: CatchSection.containedFieldRows(
-                    title: 'Event settings',
-                    headerPlacement: CatchSectionHeaderPlacement.inside,
-                    children: [
-                      CatchField<String>.choices(
-                        copy: catchFieldCopy(context.l10n),
-                        title: 'Host',
-                        icon: CatchIcons.host,
-                        values: const [
-                          'Catch Hosts',
-                          'Sunday Social',
-                          'Bandra Runs',
-                        ],
-                        itemLabelBuilder: _identity,
-                        selected: _containedSelection,
-                        onSelectionChanged: (selection) => setState(
-                          () =>
-                              _containedSelection = Set.unmodifiable(selection),
+    return SingleChildScrollView(
+      child: CatchPageBody.screen(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Production field transitions',
+              style: galleryTitleStyle(context),
+            ),
+            const SizedBox(height: CatchSpacing.s2),
+            CatchText(
+              'Press, hold, release, select, and close each real field. There is no prototype timeline: the two samples execute the production motion and geometry directly.',
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            const SizedBox(height: CatchSpacing.s6),
+            CatchSectionList.responsive(
+              emptyStateOmitted: true,
+              mode: CatchSectionListMode.adaptiveTwoColumn,
+              items: [
+                CatchSectionListItem(
+                  child: _labelledSection(
+                    context,
+                    title: 'Contained section',
+                    description:
+                        'One rounded section perimeter clips rectangular active bands.',
+                    section: CatchSection(
+                      title: 'Event settings',
+                      children: [
+                        CatchField<String>.choices(
+                          copy: catchFieldCopy(context.l10n),
+                          title: 'Host',
+                          icon: CatchIcons.host,
+                          values: const [
+                            'Catch Hosts',
+                            'Sunday Social',
+                            'Bandra Runs',
+                          ],
+                          itemLabelBuilder: _identity,
+                          selected: _containedSelection,
+                          onSelectionChanged: (selection) => setState(
+                            () => _containedSelection = Set.unmodifiable(
+                              selection,
+                            ),
+                          ),
+                          disclosureMode: _containedOpen
+                              ? CatchFieldMode.controlledExpanded
+                              : CatchFieldMode.controlledCollapsed,
+                          onOpenChanged: (open) =>
+                              setState(() => _containedOpen = open),
                         ),
-                        disclosureMode: _containedOpen
-                            ? CatchFieldMode.controlledExpanded
-                            : CatchFieldMode.controlledCollapsed,
-                        onOpenChanged: (open) =>
-                            setState(() => _containedOpen = open),
-                      ),
-                      CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
-                        title: 'Location',
-                        body: 'Carter Road promenade',
-                        icon: CatchIcons.location,
-                        onTap: _noop,
-                      ),
-                    ],
+                        CatchField.nav(
+                          copy: catchFieldCopy(context.l10n),
+                          title: 'Location',
+                          body: 'Carter Road promenade',
+                          icon: CatchIcons.location,
+                          onTap: _noop,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              CatchSectionListItem(
-                lane: CatchSectionListPlacement.secondary,
-                child: _labelledSection(
-                  context,
-                  title: 'Divided section',
-                  description:
-                      'Compact pages use a full-bleed band; split panes automatically choose the bounded rounded tile.',
-                  section: CatchSection.fieldRows(
-                    title: 'Notifications',
-                    first: true,
-                    children: [
-                      CatchField<String>.choices(
-                        copy: catchFieldCopy(context.l10n),
-                        title: 'Reminder timing',
-                        icon: CatchIcons.time,
-                        values: const [
-                          'Two hours before',
-                          'One day before',
-                          'Off',
-                        ],
-                        itemLabelBuilder: _identity,
-                        selected: _dividedSelection,
-                        onSelectionChanged: (selection) => setState(
-                          () => _dividedSelection = Set.unmodifiable(selection),
+                CatchSectionListItem(
+                  lane: CatchSectionListPlacement.secondary,
+                  child: _labelledSection(
+                    context,
+                    title: 'Divided section',
+                    description:
+                        'Compact pages use a full-bleed band; split panes automatically choose the bounded rounded tile.',
+                    section: CatchSection(
+                      title: 'Notifications',
+                      children: [
+                        CatchField<String>.choices(
+                          copy: catchFieldCopy(context.l10n),
+                          title: 'Reminder timing',
+                          icon: CatchIcons.time,
+                          values: const [
+                            'Two hours before',
+                            'One day before',
+                            'Off',
+                          ],
+                          itemLabelBuilder: _identity,
+                          selected: _dividedSelection,
+                          onSelectionChanged: (selection) => setState(
+                            () =>
+                                _dividedSelection = Set.unmodifiable(selection),
+                          ),
+                          disclosureMode: _dividedOpen
+                              ? CatchFieldMode.controlledExpanded
+                              : CatchFieldMode.controlledCollapsed,
+                          onOpenChanged: (open) =>
+                              setState(() => _dividedOpen = open),
                         ),
-                        disclosureMode: _dividedOpen
-                            ? CatchFieldMode.controlledExpanded
-                            : CatchFieldMode.controlledCollapsed,
-                        onOpenChanged: (open) =>
-                            setState(() => _dividedOpen = open),
-                      ),
-                      CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
-                        title: 'Delivery',
-                        body: 'Push and email',
-                        icon: CatchIcons.notifications,
-                        onTap: _noop,
-                      ),
-                    ],
+                        CatchField.nav(
+                          copy: catchFieldCopy(context.l10n),
+                          title: 'Delivery',
+                          body: 'Push and email',
+                          icon: CatchIcons.notifications,
+                          onTap: _noop,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

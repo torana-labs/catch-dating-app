@@ -13,6 +13,7 @@ test("buildEventDiscoveryProjectionRepairPlan projects event discovery fields", 
     events: {
       "event-1": {
         organizerId: "club-1",
+        publicationState: "published",
         capacityLimit: 2,
         bookedCount: 1,
         eventFormat: {activityKind: "tempoRun"},
@@ -22,6 +23,7 @@ test("buildEventDiscoveryProjectionRepairPlan projects event discovery fields", 
       },
       "event-2": {
         organizerId: "club-1",
+        publicationState: "published",
         capacityLimit: 4,
         bookedCount: 0,
         eventFormat: {activityKind: "socialRun"},
@@ -93,6 +95,7 @@ test("buildEventDiscoveryProjectionRepairPlan falls back to current city when cl
     events: {
       "event-1": {
         organizerId: "missing",
+        publicationState: "published",
         capacityLimit: 1,
         bookedCount: 1,
         discoveryCityName: "mumbai",
@@ -112,6 +115,20 @@ test("buildEventDiscoveryProjectionRepairPlan falls back to current city when cl
     "events/event-1 references missing clubs/missing; " +
       "using existing discovery market fallback.",
   ]);
+});
+
+test("buildEventDiscoveryProjectionRepairPlan leaves private events alone", async () => {
+  const firestore = fakeFirestore({
+    organizers: {},
+    events: {"event-1": {organizerId: "club-1", publicationState: "private"}},
+  });
+
+  const plan = await buildEventDiscoveryProjectionRepairPlan(firestore, () => {
+    throw new Error("A private event may have no place yet.");
+  });
+
+  assert.equal(plan.summary.notPublished, 1);
+  assert.deepEqual(plan.summary.repairs, []);
 });
 
 test("applyEventDiscoveryProjectionRepairPlan writes planned projection patches", async () => {

@@ -51,7 +51,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
 
 function loadRecount(requireFromFunctions) {
   try {
-    return requireFromFunctions("./lib/programs/organizerProgramCounts.js")
+    return requireFromFunctions("./lib/domain/programmes/organizerProgramCounts.js")
       .recountAllOrganizerPrograms;
   } catch (error) {
     throw new Error(

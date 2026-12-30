@@ -1,9 +1,10 @@
 import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
+  CatchButton,
   CatchDock,
   CatchEmptyState,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchMetricSection,
@@ -11,7 +12,7 @@ import {
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,
@@ -38,7 +39,7 @@ import {
   share,
   signupSourceLabels,
   trendLabel,
-} from "../controllers/growthLabels";
+} from "../model/growthLabels";
 
 type Tone = "secondary" | "success" | "warning" | "danger";
 
@@ -101,9 +102,9 @@ export function GrowthScreen({
   if (!data) {
     return (
       <CatchPaneLayout
-        main={<>{header}<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
-          {controller.loadState === "error" ? controller.loadError ?? "Growth could not load." : "Loading growth"}
-        </CatchLegacyText></>}
+        main={<>{header}{controller.loadState === "error" ? <CatchEmptyState title="Growth could not be loaded" message={controller.loadError ?? undefined}
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+          <CatchText as="p" tone="secondary" variant="body-small">Loading growth</CatchText>}</>}
         pattern="feed"
       />
     );
@@ -128,7 +129,7 @@ export function GrowthScreen({
       {header}
       <CatchPaneLayout
         aside={aside}
-        main={<CatchGap size="section"><CatchMetricSection label="Growth at a glance" metrics={stats} />{main}</CatchGap>}
+        main={<CatchStack gap={28}><CatchMetricSection label="Growth at a glance" metrics={stats} />{main}</CatchStack>}
         pattern="feed"
       />
     </>
@@ -159,7 +160,7 @@ function filtersFor(controller: GrowthController): {chips?: CatchWorkspaceHeader
       ["ownTerms", "On their own terms", rows.filter((row) => row.ownTerms).length],
     ];
     return {
-      chips: options.map(([value, label, count]) => ({label, count, selected: controller.bestFilter === value, onPressed: () => controller.setBestFilter(value)})),
+      chips: options.map(([value, label, count]) => ({label, count: controller.data ? count : undefined, selected: controller.bestFilter === value, onPressed: () => controller.setBestFilter(value)})),
       search: {...search, placeholder: "Search organizers"},
     };
   }
@@ -176,14 +177,14 @@ function countBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, number> {
 function Callout({title, message}: {title: string; message: string}) {
   return (
     <CatchSection container="tile">
-      <CatchIndexRow subtitle={message} title={title} titleVariant="titleS" />
+      <CatchIndexRow subtitle={message} title={title} titleVariant="label-action" />
     </CatchSection>
   );
 }
 
 /** A statement row without an amount: what a word means here. */
 function Definition({title, subtitle}: {title: string; subtitle: string}) {
-  return <CatchIndexRow subtitle={subtitle} title={title} titleVariant="titleS" />;
+  return <CatchIndexRow subtitle={subtitle} title={title} titleVariant="label-action" />;
 }
 
 // ---------- Cohorts ----------
@@ -234,18 +235,18 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
     ...Object.fromEntries(row.salesPerOrganizerMinor.map((value, month) => [`m${month + 1}`, value === null ? "" : compactHomeAmount(value)])),
   }) as SpendRow);
   const main = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" note="median days, counted from the day we listed them" title="From listing to first event">
         <CatchTable<CohortRow> columns={cohortColumns} density="compact" label="From listing to first event" rowKey="key" rows={cohortRows} />
       </CatchSection>
       <CatchSection dividers="none" note={`ticket sales per organizer that ran an event, in its months on ${brand.name}`} title="Do they spend more over time?">
         <CatchTable<SpendRow> columns={spendColumns} density="compact" label={`Ticket sales per organizer, by month on ${brand.name}`} rowKey="key" rows={spendRows} />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
   const claims = data.claimDays.reduce((total, bucket) => total + bucket.count, 0);
   const aside = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" note={`${claims} claims`} title="Days from listing to claim">
         <CatchBarIndicator bars={data.claimDays.map((bucket) => ({label: bucket.label, value: bucket.count}))} label="Organizers claimed, by days after listing" recipe="chart" />
       </CatchSection>
@@ -255,7 +256,7 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
         <Definition subtitle={`The first event on ${brand.name} with at least one booking`} title="Ran an event" />
         <Definition subtitle="Paid bookings less refunds, into the organizer's own payment account" title="Ticket sales" />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
   return [main, aside, stats];
 }
@@ -325,15 +326,15 @@ function channelsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
     perPaying: perPaying(channel),
   }));
   const main = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" note="where each organizer first came from" title="By channel">
         <CatchTable<ChannelRow> columns={channelColumns} density="compact" label="By channel" rowKey="key" rows={rows} />
       </CatchSection>
       <SignupSourceTable signupSources={data.signupSources} />
-    </CatchGap>
+    </CatchStack>
   );
   const aside = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" title="Claims each month">
         <CatchBarIndicator
           bars={data.claimsByMonth.map((month, index, all) => ({label: monthAbbreviation(month.month), value: month.count, partial: index === all.length - 1}))}
@@ -352,7 +353,7 @@ function channelsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
       {data.adSpend.googleConnected ? null : (
         <Callout message={"Search ads would show up here once the account is connected."} title="Google Ads is not connected" />
       )}
-    </CatchGap>
+    </CatchStack>
   );
   return [main, aside, stats];
 }
@@ -484,7 +485,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     />
   ) : owed > 0 ? (
     <CatchDock
-      next={credit && !credit.payable && minimum !== null ? `Under ${homeAmount(minimum)}, so it rolls over to next month` :
+      next={controller.creditsFailed ? "The smallest payout could not be checked" : credit && !credit.payable && minimum !== null ? `Under ${homeAmount(minimum)}, so it rolls over to next month` :
         "Paid on the 10th with the other partners"}
       note={{label: "Note", placeholder: "Optional", value: note, onChanged: setNote}}
       primary={{label: `Approve ${homeAmount(owed)}`, isLoading: controller.isActing,
@@ -504,8 +505,12 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
         }}
         title={nominator.name}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
+        {controller.creditsFailed && nominator.role !== "associate" ? (
+          <CatchEmptyState title="Credit details could not be loaded" message="The amounts here are from the growth report."
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryCredits} />} />
+        ) : null}
         {waiting.length > 0 && nominator.role !== "associate" ? (
           <Callout message={`${waiting.map((organizer) => organizer.name).join(", ")} ${waiting.length === 1 ? "has" : "have"} a bill not paid yet, so that credit waits until they pay.`} title="More credit is waiting on bills" />
         ) : null}
@@ -517,14 +522,14 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
                 key={organizer.organizerId}
                 subtitle={line.subtitle}
                 title={organizer.name}
-                titleVariant="titleS"
-                trailing={<CatchLegacyText as="span" variant="supportingStrong">{line.value}</CatchLegacyText>}
+                titleVariant="label-action"
+                trailing={<CatchText as="span" variant="label-action">{line.value}</CatchText>}
               />
             );
           })}
         </CatchSection>
-        {controller.actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{controller.actionError}</CatchLegacyText> : null}
-      </CatchGap>
+        {controller.actionError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.actionError}</CatchText> : null}
+      </CatchStack>
       {dock}
     </>
   );

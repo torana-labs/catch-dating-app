@@ -10,7 +10,6 @@ class WingmanRequestActionState {
 class WingmanRequestSection extends StatefulWidget {
   const WingmanRequestSection({
     super.key,
-    required this.event,
     required this.candidates,
     required this.actionState,
     required this.onSaveRequest,
@@ -18,7 +17,6 @@ class WingmanRequestSection extends StatefulWidget {
     this.existingRequest,
   });
 
-  final Event event;
   final List<PublicProfile> candidates;
   final WingmanRequestActionState actionState;
   final Future<void> Function(PublicProfile target, String note) onSaveRequest;
@@ -130,42 +128,30 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
               tone: CatchTextTone.secondary,
             )
           else
-            CatchSection.containedRows(
+            CatchSection(
               children: [
                 for (final candidate in widget.candidates)
-                  CatchField.read(
-                    secondaryAction: CatchFieldSecondaryAction.button(
-                      label: candidate.uid == requestedTargetUid
-                          ? context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionWingmanLabelRequested
-                          : requestedTargetUid == null
-                          ? context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionWingmanLabelAskHost
-                          : context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionWingmanLabelSwitch,
-                      onActivate: saving || candidate.uid == requestedTargetUid
-                          ? null
-                          : () => _saveRequest(candidate),
-                      loading:
-                          ((saving && candidate.uid != requestedTargetUid)
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle) ==
-                          CatchButtonStatus.loading,
-                    ),
-                    content: CatchPersonLayout(
+                  CatchIndexRow(
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
                       name: candidate.name,
                       imageUrl: candidate.primaryPhotoThumbnailUrl,
-                      supportingText: candidate.uid == requestedTargetUid
-                          ? context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionWingmanVisiblecopyHostHelpRequestActive
-                          : context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionWingmanVisiblecopyCheckedInToThis,
                     ),
+                    title: candidate.name,
+                    subtitle: candidate.uid == requestedTargetUid
+                        ? l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyHostHelpRequestActive
+                        : l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyCheckedInToThis,
+                    end: CatchRowEnd.action(
+                      label: candidate.uid == requestedTargetUid
+                          ? l10n.eventSuccessEventSuccessCompanionWingmanLabelRequested
+                          : requestedTargetUid == null
+                          ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
+                          : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
+                      onPressed: saving || candidate.uid == requestedTargetUid
+                          ? null
+                          : () => _saveRequest(candidate),
+                    ),
+                    onTap: null,
                   ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
@@ -227,6 +228,29 @@ int _promptAnswerSavingCount(int index) => find
     .evaluate()
     .length;
 
+/// The photos sit on the page's margin with no box or line, under a title in
+/// line with the text of the boxes below.
+void _expectPhotosUnderPlainTitle(
+  WidgetTester tester,
+  Finder section, {
+  double left = CatchSpacing.screenPx,
+}) {
+  final title = tester.getRect(
+    find.descendant(of: section, matching: find.text('Photos')),
+  );
+  final grid = tester.getRect(
+    find.descendant(of: section, matching: find.byType(GridView)),
+  );
+  expect(title.left, left + CatchSpacing.s4);
+  expect(grid.left, left);
+  expect(grid.top, greaterThan(title.bottom));
+  expect(grid.top - title.bottom, lessThanOrEqualTo(CatchSpacing.s5));
+  expect(
+    find.descendant(of: section, matching: find.byType(CatchDivider)),
+    findsNothing,
+  );
+}
+
 Future<void> _blurPromptAnswer(WidgetTester tester, {int index = 0}) async {
   tester
       .widget<EditableText>(_promptAnswerEditableText(index))
@@ -315,7 +339,7 @@ class _ProfileUploadFailureSeederState
             .run(ref, (tx) async {
               await tx
                   .get(photoUploadControllerProvider.notifier)
-                  .pickAndUpload(1);
+                  .savePhoto(index: 1, imageBytes: Uint8List(1));
             })
             .catchError((_) {}),
       );

@@ -20,13 +20,10 @@ import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
-import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
@@ -52,8 +49,6 @@ import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
@@ -105,9 +100,10 @@ import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
-import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
+import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
@@ -118,6 +114,10 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
+import 'package:catch_pages/profile/public_profile_controller.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
@@ -133,7 +133,6 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -162,11 +161,12 @@ import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
-import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
@@ -248,19 +248,6 @@ const _eventScenePhotoSizes = [
   (1200, 668),
   (1200, 900),
   (1200, 900),
-];
-
-final _organizerHeroPortraitBytes = repoFile(
-  _organizerHeroPortraitAssetPath,
-).readAsBytesSync();
-
-final _profilePortraitBytes = repoFile(
-  _profilePortraitAssetPath,
-).readAsBytesSync();
-
-final _hostMediaCaptureImages = <ImageProvider<Object>>[
-  MemoryImage(_organizerHeroPortraitBytes),
-  MemoryImage(_profilePortraitBytes),
 ];
 
 // Six round tables in two columns: the room behind
@@ -1119,9 +1106,11 @@ class _FiltersBodyCapture extends StatelessWidget {
           ),
         ),
         body: FiltersBody(
-          ageRange: ageRange,
-          interestedIn: interestedIn,
-          saving: saving,
+          state: FiltersBodyState(
+            ageRange: ageRange,
+            interestedIn: interestedIn,
+            saving: saving,
+          ),
           onAgeRangeChanged: _ignoreFiltersRange,
           onGenderToggled: _ignoreFiltersGender,
         ),
@@ -1370,7 +1359,7 @@ List<Object> _selfProfileProviderOverrides({
     ),
     if (!useRealPhotoUploadController)
       photoUploadControllerProvider.overrideWithValue(
-        PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+        photosUploadingAt(uploadLoadingIndices),
       ),
     userAnalyticsRepositoryProvider.overrideWithValue(
       ProfileFixtureUserAnalyticsRepository(
@@ -1645,7 +1634,7 @@ class _SelfProfileUploadFailureCaptureState
           .run(ref, (tx) async {
             await tx
                 .get(photoUploadControllerProvider.notifier)
-                .pickAndUpload(1);
+                .savePhoto(index: 1, imageBytes: Uint8List(1));
           })
           .catchError((_) {}),
     );
@@ -2497,21 +2486,6 @@ class _OrganizerFollowErrorNoticeState
   Widget build(BuildContext context) => widget.child;
 }
 
-List<OrderedPhotoPreview> _createHostMediaManagerPhotos() {
-  return [
-    for (var index = 0; index < 24; index++)
-      OrderedPhotoPreview(
-        id: 'host-media-manager-$index',
-        bytes: index.isEven
-            ? _organizerHeroPortraitBytes
-            : _profilePortraitBytes,
-        status: index == 3
-            ? OrderedPhotoStatus.failed
-            : OrderedPhotoStatus.ready,
-      ),
-  ];
-}
-
 Uint8List _createOrganizerPngBytes() {
   return base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAFkl'
@@ -2847,7 +2821,12 @@ class _HostChatSafetyPendingMenuCapture extends StatelessWidget {
           child: Align(
             alignment: Alignment.topRight,
             child: Padding(
-              padding: CatchInsets.pageBodyTight,
+              padding: const EdgeInsets.fromLTRB(
+                CatchSpacing.screenPx,
+                CatchSpacing.s3,
+                CatchSpacing.screenPx,
+                CatchSpacing.screenPb,
+              ),
               child: CatchMenu<String>(
                 width: CatchLayout.actionMenuWidth,
                 items: [
@@ -3068,12 +3047,7 @@ class _ChatSearchQuerySeedState extends ConsumerState<_ChatSearchQuerySeed> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final notifier = ref.read(chatSearchQueryProvider.notifier);
-      if (widget.query.isEmpty) {
-        notifier.clear();
-      } else {
-        notifier.setQuery(widget.query);
-      }
+      ref.read(chatSearchQueryProvider.notifier).setQuery(widget.query);
     });
   }
 
@@ -3088,7 +3062,6 @@ class _MatchCelebrationCapture extends StatelessWidget {
   Widget build(BuildContext context) {
     final match = MatchesChatSurfaceFixtures.activeConversationMatch();
     return MatchCelebrationDialog(
-      match: match,
       otherUid: match.otherId(MatchesChatSurfaceFixtures.viewerUid),
       onSendMessage: () {},
       onKeepSwiping: () {},
@@ -3850,6 +3823,7 @@ List<Object> _eventRecapProviderOverrides({
   Map<String, PublicProfile>? rosterProfiles,
   AsyncValue<Map<String, PublicProfile>>? rosterProfilesValue,
   List<EventHostPhoto> hostPhotos = const <EventHostPhoto>[],
+  bool guestPhotos = false,
 }) {
   final resolvedRecapValue =
       recapValue ?? AsyncData<EventRecapViewModel?>(_eventRecapViewModel());
@@ -3932,27 +3906,32 @@ List<Object> _eventRecapProviderOverrides({
       rosterProfilesValue ??
           AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
     ),
+    isObviouslyOfflineProvider.overrideWithValue(false),
     eventHostPhotoAlbumProvider(eventId).overrideWith(
-      (ref) async => _eventRecapHostPhotoAlbum(eventId, hostPhotos),
+      (ref) async =>
+          _eventRecapHostPhotoAlbum(eventId, hostPhotos, open: guestPhotos),
     ),
   ];
 }
 
-/// The host's photos as a checked-in guest sees them; an empty list is what
-/// every guest sees before the host shares any.
+/// The photos as a checked-in guest sees them; an empty list is what every
+/// guest sees before anyone shares any. [open] when guests can add their own.
 EventHostPhotoAlbum _eventRecapHostPhotoAlbum(
   String eventId,
-  List<EventHostPhoto> photos,
-) => EventHostPhotoAlbum(
+  List<EventHostPhoto> photos, {
+  required bool open,
+}) => EventHostPhotoAlbum(
   eventId: eventId,
   organizerName: _dashboardJoinedOrganizer.name,
   access: EventHostPhotoAccess.guest,
-  maxPhotos: 100,
+  maxPhotos: 20,
+  open: open,
+  guestPhotos: open,
   photos: photos,
   urlsExpireAt: DateTime(2030),
 );
 
-/// Four event scenes the host shared after the run.
+/// Four event scenes, the first the guest's own and still waiting.
 final _eventRecapHostPhotos = <EventHostPhoto>[
   for (final (index, path) in _eventScenePhotoAssetPaths.indexed)
     EventHostPhoto(
@@ -3963,12 +3942,15 @@ final _eventRecapHostPhotos = <EventHostPhoto>[
       height: _eventScenePhotoSizes[index].$2,
       uploadedByUid: 'capture-host',
       createdAt: DateTime(2026, 5, 30, 8, index),
+      fromGuest: index.isEven,
+      mine: index == 0,
+      held: index == 0,
     ),
 ];
 
 Future<void> _driveEventRecapToHostPhotos(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('after-event-host-photos')),
+    find.byKey(const ValueKey('event-photos')),
     320,
     scrollable: findVerticalScrollable(
       within: find.byKey(const ValueKey('after-event-screen')),
@@ -4119,6 +4101,23 @@ List<Object> _paymentHistoryProviderOverrides({
   );
 
   return overrides;
+}
+
+class _EventPaymentMethodSheetCapture extends StatelessWidget {
+  const _EventPaymentMethodSheetCapture();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Align(
+      alignment: Alignment.bottomCenter,
+      child: OrganizerPaymentMethodSheet(
+        amountPaise: 50000,
+        currency: 'INR',
+        providerLabel: 'Razorpay',
+        refundDeadline: DateTime(2026, 11, 1, 19),
+      ),
+    ),
+  );
 }
 
 class _PaymentReceiptSheetCapture extends StatelessWidget {
@@ -4585,7 +4584,7 @@ List<Object> _onboardingProviderOverrides({
     cityListProvider.overrideWith((ref) async => launchedDefaultCityData),
     if (!useRealPhotoUploadController)
       photoUploadControllerProvider.overrideWithValue(
-        PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+        photosUploadingAt(uploadLoadingIndices),
       ),
   ];
 }
@@ -4816,7 +4815,7 @@ class _OnboardingCaptureSeederState
           .run(ref, (tx) async {
             await tx
                 .get(photoUploadControllerProvider.notifier)
-                .pickAndUpload(1);
+                .savePhoto(index: 1, imageBytes: Uint8List(1));
           })
           .catchError((_) {}),
     );
@@ -5776,30 +5775,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'event_detail_member_ticket',
-    routeIds: const <String>['eventDetailScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _eventDetailCaptureProviderOverrides(),
-    builder: (context) => EventDetailScreen(
-      enableMapNetworkTiles: false,
-      organizerId: _eventDetailEvent.organizerId,
-      eventId: _eventDetailEvent.id,
-      presentationMode: EventDetailPresentationMode.ticket,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_detail_member_spotlight',
-    routeIds: const <String>['eventDetailScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _eventDetailCaptureProviderOverrides(),
-    builder: (context) => EventDetailScreen(
-      enableMapNetworkTiles: false,
-      organizerId: _eventDetailEvent.organizerId,
-      eventId: _eventDetailEvent.id,
-      presentationMode: EventDetailPresentationMode.spotlightDark,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'event_detail_loading',
     routeIds: const <String>['eventDetailScreen'],
     device: CaptureDevice.reviewTall,
@@ -5951,6 +5926,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _EventDetailBookingMutationCaptureMode.bookSuccess,
     ),
     cleanup: _cleanupEventDetailBookingMutationState,
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_payment_method_sheet',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewPhone,
+    builder: (context) => const _EventPaymentMethodSheetCapture(),
   ),
   ScreenCaptureEntry(
     id: 'event_detail_booking_failure',
@@ -7448,23 +7429,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'host_media_gallery_manager',
-    routeIds: const <String>[
-      'hostCreateOrganizerScreen',
-      'hostCreateEventScreen',
-    ],
-    device: CaptureDevice.iphone17Pro,
-    precache: _hostMediaCaptureImages,
-    builder: (context) => OrderedPhotoManagerScreen(
-      photos: _createHostMediaManagerPhotos(),
-      onAddPhotos: () {},
-      onRemovePhoto: (_) {},
-      onReorderPhoto: (_, _) {},
-      onRetryPhoto: (_) {},
-      canAdd: true,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'notifications_activity',
     routeIds: const <String>['notificationsScreen'],
     device: CaptureDevice.reviewPhone,
@@ -7634,7 +7598,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
     providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos.sublist(1),
+    ),
+    builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
+    drive: _driveEventRecapToHostPhotos,
+  ),
+  ScreenCaptureEntry(
+    id: 'event_recap_guest_photos',
+    routeIds: const <String>['eventRecapScreen'],
+    device: CaptureDevice.reviewPhone,
+    precache: _eventScenePhotoAssetImages,
+    providerOverrides: _eventRecapProviderOverrides(
       hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
     ),
     builder: (context) => EventRecapScreen(eventId: _eventRecapEvent.id),
     drive: _driveEventRecapToHostPhotos,
@@ -7651,9 +7627,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['eventRecapScreen'],
     device: CaptureDevice.reviewPhone,
     precache: _eventScenePhotoAssetImages,
-    builder: (context) => EventHostPhotoViewerScreen(
-      photos: _eventRecapHostPhotos,
-      initialIndex: 1,
+    providerOverrides: _eventRecapProviderOverrides(
+      hostPhotos: _eventRecapHostPhotos,
+      guestPhotos: true,
+    ),
+    builder: (context) => EventPhotoViewerScreen(
+      eventId: _eventRecapEvent.id,
+      initialPhotoId: 'capture-guest-photo-0',
     ),
   ),
   ScreenCaptureEntry(
@@ -7785,7 +7765,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventValue: const AsyncLoading<Event?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7800,7 +7779,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7812,7 +7790,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventValue: const AsyncData<Event?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
     ),
   ),
@@ -7824,7 +7801,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       uidValue: const AsyncData<String?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7837,7 +7813,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       participationValue: const AsyncData<EventParticipation?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7850,7 +7825,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       profileValue: const AsyncLoading<UserProfile?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7866,7 +7840,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7879,7 +7852,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       planValue: const AsyncLoading<EventSuccessPlan?>(),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7895,7 +7867,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7908,7 +7879,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       planValue: const AsyncData<EventSuccessPlan?>(null),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7924,7 +7894,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7940,7 +7909,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
-      organizerId: _eventSuccessCompanionEvent.organizerId,
       eventId: _eventSuccessCompanionEvent.id,
       initialEvent: _eventSuccessCompanionEvent,
     ),
@@ -7956,6 +7924,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ],
     builder: (context) => EventSuccessCompanionScreen(
+      onSaveCompatibilityAnswers: (_) async {},
       event: _eventSuccessCompanionEvent,
       plan: _eventSuccessCompanionPlan,
       userProfile: captureViewer,
@@ -8060,7 +8029,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       now: EventSuccessCompanionFixtures.socialStart.add(
         const Duration(minutes: 30),
       ),
-      onSaveCompatibilityAnswers: (_) async {},
     ),
   ),
   ScreenCaptureEntry(
@@ -8073,7 +8041,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       now: EventSuccessCompanionFixtures.socialStart.add(
         const Duration(minutes: 30),
       ),
-      onSaveCompatibilityAnswers: (_) async {},
       mutationMode:
           EventSuccessCompanionMutationCaptureMode.compatibilityPending,
     ),
@@ -8195,6 +8162,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) {
       final pod = EventSuccessCompanionFixtures.microPodAssignment;
       return EventSuccessCompanionScreen(
+        onSaveCompatibilityAnswers: (_) async {},
         event: EventSuccessCompanionFixtures.socialEvent,
         plan: EventSuccessCompanionFixtures.basePlan,
         spatialLayout: _companionRoomMapLayout,
@@ -9888,7 +9856,7 @@ AsyncValue<Map<String, GuestEventCard>> _captureCardsById(
   AsyncValue<List<Event>> events,
 ) => switch (events) {
   AsyncData(:final value) => AsyncData({
-    for (final event in value) event.id: GuestEventCard.fromEvent(event),
+    for (final event in value) event.id: guestEventCardOf(event),
   }),
   AsyncError(:final error, :final stackTrace) => AsyncError(error, stackTrace),
   _ => const AsyncLoading(),

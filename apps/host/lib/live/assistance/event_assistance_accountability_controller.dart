@@ -3,13 +3,13 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_assistance_accountability_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_accountability_controller.g.dart';
@@ -21,11 +21,6 @@ enum AccountabilityPhase {
   refreshRequired,
   saved,
 }
-
-typedef AccountabilityMutationKey = ({
-  EventAssistanceGuestScope guest,
-  AuthenticatedSession account,
-});
 
 sealed class AccountabilityEditorState {
   const AccountabilityEditorState();
@@ -83,11 +78,6 @@ final class AccountabilityForm extends AccountabilityEditorState {
 @riverpod
 class EventAssistanceAccountabilityController
     extends _$EventAssistanceAccountabilityController {
-  static final changeMutation = Mutation<EventAssistanceAccountabilityResult>();
-  static AccountabilityMutationKey mutationKey(
-    EventAssistanceAccountabilitySession review,
-  ) => (guest: review.view.scope.guest, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceAccountabilityResult>? _inFlight;
@@ -307,6 +297,7 @@ class EventAssistanceAccountabilityController
         throw accountabilitySessionChanged;
       }
       change.requireResult(result);
+      refreshGroupDuty(ref, change.snapshot.scope.group);
       _clearPending();
       _publish(
         form._after(AccountabilityPhase.saved, change: change, result: result),

@@ -18,8 +18,6 @@ export const walkthroughBookingCopy = {
   time: "Time (India time, IST)",
   /** {minutes}: a slot's length. */
   length: "{minutes} minutes",
-  /** A time as the buttons read it, in India time: "4:00 PM". {time} is that. */
-  ist: "{time} IST",
   /** Under the times, when the visitor's clock is not on India time. {local} and {zone}: "11:30 AM", "Europe/London". */
   localTime: "That’s {local} your time ({zone}).",
   pickTime: "Pick a time to carry on.",
@@ -31,10 +29,10 @@ export const walkthroughBookingCopy = {
     title: "About you",
     /** Defaults when the page's form names no label of its own. */
     name: "Your name",
-    organisation: "Organisation",
+    organization: "Organization",
     whatYouRun: "What you run",
     nameRequired: "Enter your name.",
-    organisationRequired: "Enter the name.",
+    organizationRequired: "Enter the name.",
     whatYouRunRequired: "Say what you run.",
     /** {max}: the field's limit in the booking contract. */
     tooLong: "Keep it under {max} characters.",
@@ -46,7 +44,6 @@ export const walkthroughBookingCopy = {
     /** {phone}: the code-verified number. */
     bookingFor: "Booking for {phone}",
   },
-  booking: "Booking your time…",
   done: {
     /** {when}: "Wed 18 Nov, 4:00 PM IST". */
     title: "You’re booked for {when}.",

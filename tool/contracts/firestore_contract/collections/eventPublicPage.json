@@ -11,7 +11,7 @@
   "owner": "Public event page read model (CAT-250)",
   "writerContext": "website",
   "read": "public get, never list; the website server reads one document per event page with the Admin SDK and the apps get the same one",
-  "write": "server only; rebuilt with its organizer's page by functions/src/publicPages",
+  "write": "server only; rebuilt with its organizer's page by functions/src/surfaces/website/publicPages",
   "exportedFunctions": [
     "dispatchOrganizers",
     "dispatchEvents",

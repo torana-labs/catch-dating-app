@@ -20,9 +20,7 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
   const ProfileInlinePromptEntryEditor({
     super.key,
     required this.icon,
-    required this.label,
     required this.currentAnswer,
-    required this.currentPrompts,
     required this.promptIndex,
     required this.availablePromptIds,
     required this.fieldName,
@@ -36,10 +34,8 @@ class ProfileInlinePromptEntryEditor extends StatefulWidget {
   });
 
   final IconData icon;
-  final String label;
   final String currentAnswer;
   final String? currentPromptId;
-  final List<ProfilePromptAnswer> currentPrompts;
   final int promptIndex;
   final List<String> availablePromptIds;
   final String fieldName;
@@ -339,29 +335,29 @@ class _ProfileInlinePromptEntryEditorState
   @override
   Widget build(BuildContext context) {
     if (widget.isAddAffordance && !_draftingNewPrompt) {
-      return CatchFieldLanes.single(
-        child: CatchField.add(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('profile-prompt-add-${widget.promptIndex}'),
-          icon: CatchIcons.create,
-          title:
-              context.l10n.userProfileInlineEditorPromptLabelAddAnotherPrompt,
-          onTap: () {
-            setState(() => _draftingNewPrompt = true);
-            widget.onTap();
-          },
-        ),
+      return CatchSection(
+        children: [
+          CatchField.add(
+            copy: catchFieldCopy(context.l10n),
+            key: ValueKey('profile-prompt-add-${widget.promptIndex}'),
+            icon: CatchIcons.create,
+            title:
+                context.l10n.userProfileInlineEditorPromptLabelAddAnotherPrompt,
+            onTap: () {
+              setState(() => _draftingNewPrompt = true);
+              widget.onTap();
+            },
+          ),
+        ],
       );
     }
 
     final selectedDefinition = profilePromptDefinition(_selectedPromptId);
     final questionSaving = _questionStatus == CatchFieldStatus.saving;
     final answerSaving = _answerStatus == CatchFieldStatus.saving;
-    return CatchSection.containedFieldRows(
+    return CatchSection(
       key: ValueKey('profile-prompt-card-${widget.promptIndex}'),
-      states: {
-        if (_validationError != null || saveError != null) WidgetState.error,
-      },
+      container: CatchSectionVariant.tile,
       children: [
         CatchField<String>.choices(
           copy: catchFieldCopy(context.l10n),

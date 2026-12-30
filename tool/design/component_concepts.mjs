@@ -485,3 +485,10 @@ function groupBy(values, keyFor) {
   }
   return result;
 }
+
+/** Dart names a record says it draws with that no Dart source has any more. */
+export function staleDartRoles(components, dartNames) {
+  return components.flatMap((component) => (component.contract?.dartRoles ?? [])
+    .filter((role) => (role.match(/\w+/gu) ?? []).some((name) => !dartNames.has(name)))
+    .map((role) => `${component.id}: contract.dartRoles names '${role}', which no Dart source has`));
+}

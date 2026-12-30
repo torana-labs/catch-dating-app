@@ -7,9 +7,6 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
-import 'package:catch_platform/analytics/host_analytics_choice.dart';
-import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -27,56 +24,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Host analytics requires a choice and can be withdrawn', (
-    tester,
-  ) async {
-    String? stored;
-    final analytics = AppAnalytics(
-      reporter: const NoOpAnalyticsReporter(),
-      shouldCollect: false,
-      hostRole: true,
-      hostChoiceStore: HostAnalyticsChoiceStore(
-        read: () async => stored,
-        write: (value) async {
-          stored = value;
-          return true;
-        },
-      ),
-    );
-    await analytics.initialize();
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: const [],
-      analytics: analytics,
-    );
-    addTearDown(container.dispose);
-    await _pumpSettings(tester, container);
-    final row = find.byKey(const ValueKey('host-analytics-privacy'));
-    if (!AppConfig.appRole.isHost) {
-      expect(row, findsNothing);
-      expect(stored, isNull);
-      return;
-    }
-    await tester.scrollUntilVisible(row, 300);
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    expect(stored, isNull);
-    expect(
-      find.textContaining('Names, contact details, guest data'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Allow analytics'));
-    await pumpFeatureUi(tester);
-    expect(analytics.hostAnalyticsChoiceGranted, isTrue);
-    expect(find.text('Allowed on this device'), findsOneWidget);
-    await tester.tap(row);
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Keep analytics off'));
-    await pumpFeatureUi(tester);
-    expect(analytics.hostAnalyticsChoiceGranted, isFalse);
-    expect(stored, contains('"analytics":false'));
-  });
-
   for (final entry in <String, Stream<UserProfile?>>{
     'missing': Stream.value(null),
     'loading': const Stream.empty(),
@@ -95,7 +42,7 @@ void main() {
         expect(
           tester
               .widget<CatchToggleInput>(
-                find.byKey(SettingsKeys.weeklyDigestSwitch),
+                find.byKey(SettingsKeys.eventRemindersSwitch),
               )
               .onChanged,
           isNull,
@@ -103,15 +50,15 @@ void main() {
         expect(
           tester
               .widget<CatchToggleInput>(
-                find.byKey(SettingsKeys.showOnMapSwitch),
+                find.byKey(SettingsKeys.showInCrossPathsSwitch),
               )
               .onChanged,
           isNull,
         );
         expect(
           tester
-              .widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow))
-              .onTap,
+              .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
+              .onPressed,
           isNotNull,
         );
         expect(
@@ -143,8 +90,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(SettingsKeys.showOnMapSwitch), findsOneWidget);
-    expect(find.byKey(SettingsKeys.weeklyDigestSwitch), findsOneWidget);
+    expect(find.byKey(SettingsKeys.eventRemindersSwitch), findsOneWidget);
+    // Nothing reads these two yet, so a switch would change nothing.
+    expect(find.text('Email updates'), findsNothing);
+    expect(find.text('Show me on map'), findsNothing);
     expect(find.byKey(SettingsKeys.showInCrossPathsSwitch), findsOneWidget);
     expect(find.text('Edit profile'), findsNothing);
     expect(find.text('Privacy policy'), findsNothing);
@@ -260,17 +209,36 @@ void main() {
   ) async {
     final userRepository = _FakeSettingsUserProfileRepository();
     final container = _settingsContainer(
-      user: buildUser().copyWith(prefsWeeklyDigest: false),
+      user: buildUser().copyWith(prefsEventReminders: false),
       userRepository: userRepository,
       blockedUsers: const [],
     );
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
-    await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
+    await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
     await pumpFeatureUi(tester);
 
     expect(userRepository.updatedUid, 'runner-1');
+    expect(userRepository.updatedFields, {'prefsEventReminders': true});
+  });
+
+  testWidgets('a guest can turn on the weekly round-up', (tester) async {
+    final userRepository = _FakeSettingsUserProfileRepository();
+    final container = _settingsContainer(
+      user: buildUser(),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final weekly = find.byKey(SettingsKeys.weeklyRoundupSwitch);
+    await tester.ensureVisible(weekly);
+    await tester.pump();
+    await tester.tap(weekly);
+    await pumpFeatureUi(tester);
+
     expect(userRepository.updatedFields, {'prefsWeeklyDigest': true});
   });
 
@@ -295,20 +263,20 @@ void main() {
       throwOnUpdate: true,
     );
     final container = _settingsContainer(
-      user: buildUser().copyWith(prefsWeeklyDigest: false),
+      user: buildUser().copyWith(prefsEventReminders: false),
       userRepository: userRepository,
       blockedUsers: const [],
     );
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
-    await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
+    await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
     await pumpFeatureUi(tester);
 
-    final weeklyDigestField = tester.widget<CatchToggleInput>(
-      find.byKey(SettingsKeys.weeklyDigestSwitch),
+    final eventRemindersField = tester.widget<CatchToggleInput>(
+      find.byKey(SettingsKeys.eventRemindersSwitch),
     );
-    expect(weeklyDigestField.value, isFalse);
+    expect(eventRemindersField.value, isFalse);
     expect(
       find.text('Something went wrong. Please try again.'),
       findsOneWidget,
@@ -340,7 +308,9 @@ void main() {
 
     expect(
       tester
-          .widget<CatchToggleInput>(find.byKey(SettingsKeys.weeklyDigestSwitch))
+          .widget<CatchToggleInput>(
+            find.byKey(SettingsKeys.eventRemindersSwitch),
+          )
           .onChanged,
       isNull,
     );
@@ -357,7 +327,9 @@ void main() {
       isNull,
     );
     expect(
-      tester.widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow)).onTap,
+      tester
+          .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
+          .onPressed,
       isNull,
     );
     expect(
@@ -449,11 +421,11 @@ void main() {
     ]) {
       expect(find.text(title), findsNothing, reason: title);
     }
-    expect(find.byKey(SettingsKeys.signOutRow), findsOneWidget);
+    expect(find.byKey(SettingsKeys.signOutButton), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(SettingsKeys.signOutRow));
+    await tester.ensureVisible(find.byKey(SettingsKeys.signOutButton));
     await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.signOutRow));
+    await tester.tap(find.byKey(SettingsKeys.signOutButton));
     await pumpFeatureUi(tester);
 
     expect(authRepository.signOutCallCount, 1);
@@ -497,13 +469,10 @@ ProviderContainer _settingsContainer({
   SafetyRepository? safetyRepository,
   AuthRepository? authRepository,
   ExternalUrlLauncher? externalUrlLauncher,
-  AppAnalytics? analytics,
   Map<String, PublicProfile> publicProfiles = const {},
 }) {
   final container = ProviderContainer(
     overrides: [
-      if (analytics != null)
-        appAnalyticsProvider.overrideWith((ref) => analytics),
       uidProvider.overrideWith((ref) => Stream.value(user.uid)),
       watchMyHostMembershipsProvider(
         user.uid,

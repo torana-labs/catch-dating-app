@@ -14,7 +14,7 @@
   "x-storage-related-collection": "organizers",
   "x-storage-known-consumers": [
     "packages/catch_profiles/lib/data/image_upload_repository.dart",
-    "functions/src/media/generateAttachedMediaThumbnails.ts"
+    "functions/src/platform/media/generateAttachedMediaThumbnails.ts"
   ],
   "properties": {
     "organizerId": {"type": "string", "description": "Organizer document id; path segment."},

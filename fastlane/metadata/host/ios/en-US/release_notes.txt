@@ -1,8 +1,12 @@
-A new icon, and Host keeps moving onto its new design.
+More ways to run an event, and a calmer app to run it from.
 
-• The new outmore wordmark on the app icon and launch screen.
-• An event's Overview and Guests, a form's Responses and Results, and Events' Upcoming, Drafts and Past now switch in place on one screen.
-• People, Messages and Forms live together on one People screen.
-• Live mode and rehearsal switch views in place.
-• A program's Schedule, Guests, Travel and Team switch in place on one screen.
-• The sign-in code step fits large text sizes.
+• Create the kind of event you actually run: name it yourself, or start from one we know.
+• Tournaments keep score on their courts, and any event can record who won or finished.
+• Events can last up to three days.
+• Form groups from guests' answers and anything else you know about them.
+• Give your team their own event-day screen, with only what they need.
+• People has search and one filter button, and Messages is a single inbox.
+• Weddings and multi-day programs: arrivals, hotel rooms and cars, with drivers and hotels on their own links.
+• Take door payments in cash or by transfer, and see what each one paid.
+• Connect an AI assistant to your own events. You approve what it asks to change.
+• Prices follow your own currency everywhere.

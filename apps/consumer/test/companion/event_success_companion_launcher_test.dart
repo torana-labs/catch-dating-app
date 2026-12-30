@@ -73,7 +73,7 @@ void main() {
       );
     });
 
-    test('claims a launch moment only once until reset', () {
+    test('claims a launch moment only once', () {
       final registry = EventSuccessCompanionLaunchRegistry();
 
       expect(
@@ -89,16 +89,6 @@ void main() {
           moment: EventSuccessCompanionLaunchMoment.checkedIn,
         ),
         isFalse,
-      );
-
-      registry.reset();
-
-      expect(
-        registry.claimLaunch(
-          eventId: 'event-1',
-          moment: EventSuccessCompanionLaunchMoment.checkedIn,
-        ),
-        isTrue,
       );
     });
   });

@@ -1,12 +1,11 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchErrorState} from "./CatchErrorState";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchStack} from "./CatchStack";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchErrorState",
@@ -21,10 +20,10 @@ const noop = () => undefined;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -37,7 +36,7 @@ const offline = (
 
 function States() {
   return (
-    <CatchGrid columns={3} compactColumns={1}>
+    <CatchStack columns={3}>
       <State label="full-screen, with-retry">
         <CatchErrorState message="Check your connection and try again." onRetry={noop} retryLabel="Try again" title="We couldn't load this page" />
       </State>
@@ -57,9 +56,9 @@ function States() {
         <CatchErrorState message="Pull to try again." mode="inline" title="Past events didn't load" />
       </State>
       <State label="from-error">
-        <CatchErrorState message={"TypeError: Failed to fetch\n    at loadReviews (reviews.ts:41)\n    at async OrganiserPage"} mode="compact" title="Something went wrong" />
+        <CatchErrorState message={"TypeError: Failed to fetch\n    at loadReviews (reviews.ts:41)\n    at async OrganizerPage"} mode="compact" title="Something went wrong" />
       </State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -72,8 +71,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

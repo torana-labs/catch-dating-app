@@ -25,7 +25,7 @@ export const CHECKS = [
   ["edge", "Sections start at the page edge inset"],
   ["gap", "Sections are the section gap apart"],
   ["badgeSentence", "Badges hold a short state, not a sentence"],
-  ["listInTile", "No list of rows inside a tile"],
+  ["looseRow", "Every row sits in a box"],
   ["repeat", "A name, date or place is shown once"],
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
@@ -303,7 +303,6 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
     }
   }
-  const lt = rules.listInTile;
   const has = (p, names) => {
     const stack = [p];
     while (stack.length) {
@@ -313,22 +312,11 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     }
     return false;
   };
-  const inTile = new Map();
-  for (const row of d.pieces.filter(p => p.n === lt.row && p.r && p.r[3] > 0)) {
-    for (const a of chain(d, row.p)) {
-      if (a.n === lt.tile) {
-        if (!inTile.has(a.i)) inTile.set(a.i, []);
-        inTile.get(a.i).push(row);
-        break;
-      }
-      if (lt.stopAt.includes(a.n)) break;
-    }
-  }
-  for (const [tileId, rows] of inTile) {
-    const plain = rows.filter(r => !has(r, lt.exemptWith));
-    if (plain.length >= lt.minRows) {
-      out.listInTile.push(f("listInTile", {piece: lt.tile, value: plain.length, label: plain.slice(0, 3).map(r => r.title ?? null).join(" | "), r: d.byId.get(tileId)?.r ?? null}));
-    }
+  // Every group of rows sits in a box; a row on its own boxes itself.
+  const lr = rules.looseRow;
+  for (const row of d.pieces.filter(p => p.n === lr.row && p.r && p.r[3] > 0)) {
+    if (chain(d, row.p).some(a => lr.boxes.includes(a.n)) || has(row, lr.boxes)) continue;
+    out.looseRow.push(f("looseRow", {piece: lr.row, label: row.title ?? null, r: row.r}));
   }
   stats.metricTiles = d.pieces.filter(p => p.n === rules.textMix.metricTile && p.r && p.r[3] > 0).length;
 

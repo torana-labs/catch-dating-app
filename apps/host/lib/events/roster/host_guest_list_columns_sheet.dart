@@ -163,9 +163,7 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchBanner(
-            message: [preview.headline, ...preview.lines.take(3)].join('\n'),
-          ),
+          CatchBanner(message: [preview.headline, ...preview.lines].join('\n')),
           if (preview.needsMapping) ...[
             gapH8,
             CatchBanner.error(message: context.l10n.hostsGuestListNeedsName),
@@ -267,10 +265,18 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
           ),
           if (preview.sampleNames.isNotEmpty) ...[
             gapH12,
-            CatchSection.containedRows(
+            CatchSection(
               children: [
                 for (final name in preview.sampleNames)
-                  CatchField.read(content: CatchPersonLayout(name: name)),
+                  CatchIndexRow(
+                    leading: CatchAvatar.system(
+                      size: CatchAvatarSize.md,
+                      name: name,
+                    ),
+                    title: name,
+                    end: const CatchRowEnd.none(),
+                    onTap: null,
+                  ),
               ],
             ),
           ],

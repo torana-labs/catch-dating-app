@@ -35,8 +35,6 @@ List<String> defaultRoots([String base = '']) {
   ];
 }
 
-const defaultBaselinePath =
-    'tool/audit/frontend_error_candidates_baseline.json';
 const generatedSuffixes = ['.g.dart', '.freezed.dart', '.mocks.dart'];
 
 final rules = <CandidateRule>[
@@ -153,9 +151,8 @@ void main(List<String> args) {
   final candidates = _scan(roots);
 
   if (options.checkOutput) {
-    final baseline = _loadBaseline(options.baselinePath);
-    final blockingCandidates = _blockingCandidates(candidates, baseline);
-    _printCheck(roots, candidates, baseline, blockingCandidates);
+    final blockingCandidates = _blockingCandidates(candidates);
+    _printCheck(roots, candidates, blockingCandidates);
     if (blockingCandidates.isNotEmpty) exitCode = 1;
     return;
   }
@@ -183,7 +180,6 @@ void main(List<String> args) {
 
 CliOptions _parseArgs(List<String> args) {
   final roots = <String>[];
-  var baselinePath = defaultBaselinePath;
   var checkOutput = false;
   var jsonOutput = false;
   var markdownOutput = false;
@@ -192,16 +188,6 @@ CliOptions _parseArgs(List<String> args) {
 
   for (var i = 0; i < args.length; i += 1) {
     final arg = args[i];
-    if (arg == '--baseline') {
-      if (i + 1 >= args.length) {
-        stderr.writeln('--baseline requires a path.');
-        exitCode = 64;
-        return const CliOptions(help: true);
-      }
-      baselinePath = args[i + 1];
-      i += 1;
-      continue;
-    }
     if (arg == '--check') {
       checkOutput = true;
       continue;
@@ -232,7 +218,6 @@ CliOptions _parseArgs(List<String> args) {
 
   return CliOptions(
     roots: roots.isEmpty ? defaultRoots() : roots,
-    baselinePath: baselinePath,
     checkOutput: checkOutput,
     jsonOutput: jsonOutput,
     markdownOutput: markdownOutput,
@@ -247,8 +232,7 @@ Usage:
   dart tool/audit/frontend_error_candidates.dart [options] [roots...]
 
 Options:
-  --check             Fail on unbaselined mustMigrate/review candidates.
-  --baseline <path>   Baseline JSON path for --check.
+  --check             Fail on any mustMigrate or review candidate.
   --json              Print JSON report.
   --markdown          Print Markdown report.
   --self-test         Run seeded scanner probes.
@@ -352,20 +336,18 @@ void _printText(List<String> roots, List<Candidate> candidates) {
 void _printCheck(
   List<String> roots,
   List<Candidate> candidates,
-  FrontendErrorBaseline baseline,
   List<Candidate> blockingCandidates,
 ) {
   final summary = _summary(candidates);
   stdout.writeln('Frontend error pre-submit check');
   stdout.writeln('roots: ${roots.join(', ')}');
-  stdout.writeln('baseline: ${baseline.path}');
   for (final entry in summary.entries) {
     stdout.writeln('${entry.key}: ${entry.value}');
   }
   stdout.writeln('blocking: ${blockingCandidates.length}');
 
   if (blockingCandidates.isEmpty) {
-    stdout.writeln('No unbaselined frontend error candidates found.');
+    stdout.writeln('No unresolved frontend error candidates found.');
     return;
   }
 
@@ -380,75 +362,12 @@ void _printCheck(
   }
 }
 
-FrontendErrorBaseline _loadBaseline(String path) {
-  final file = File(path);
-  if (!file.existsSync()) {
-    return FrontendErrorBaseline.empty(path);
-  }
-  final decoded = jsonDecode(file.readAsStringSync());
-  if (decoded is! Map<String, Object?>) {
-    throw FormatException(
-      'Frontend error baseline must be a JSON object: $path',
-    );
-  }
-  final entries = decoded['allowedReviewCandidates'];
-  final allowedReviewCandidates = <String, int>{};
-  if (entries is List) {
-    for (final entry in entries) {
-      if (entry is! Map<String, Object?>) continue;
-      final rule = entry['rule'];
-      final candidatePath = entry['path'];
-      final snippet = entry['snippet'];
-      if (rule is! String || candidatePath is! String || snippet is! String) {
-        throw FormatException(
-          'Baseline entries require string rule/path/snippet: $path',
-        );
-      }
-      final countValue = entry['maxOccurrences'];
-      final maxOccurrences = countValue is int ? countValue : 1;
-      allowedReviewCandidates[_candidateKeyParts(
-            rule,
-            candidatePath,
-            snippet,
-          )] =
-          maxOccurrences;
-    }
-  }
-  return FrontendErrorBaseline(
-    path: path,
-    allowedReviewCandidates: allowedReviewCandidates,
-  );
-}
-
-List<Candidate> _blockingCandidates(
-  List<Candidate> candidates,
-  FrontendErrorBaseline baseline,
-) {
-  final usedReviewCounts = <String, int>{};
-  final blocking = <Candidate>[];
-  for (final candidate in candidates) {
-    if (candidate.status == CandidateStatus.mustMigrate) {
-      blocking.add(candidate);
-      continue;
-    }
-    if (candidate.status != CandidateStatus.review) continue;
-
-    final key = _candidateKey(candidate);
-    final used = (usedReviewCounts[key] ?? 0) + 1;
-    usedReviewCounts[key] = used;
-    final allowed = baseline.allowedReviewCandidates[key] ?? 0;
-    if (used > allowed) {
-      blocking.add(candidate);
-    }
-  }
-  return blocking;
-}
-
-String _candidateKey(Candidate candidate) =>
-    _candidateKeyParts(candidate.rule.id, candidate.path, candidate.snippet);
-
-String _candidateKeyParts(String rule, String path, String snippet) =>
-    '$rule|${path.replaceAll('\\', '/')}|$snippet';
+List<Candidate> _blockingCandidates(List<Candidate> candidates) => [
+  for (final candidate in candidates)
+    if (candidate.status == CandidateStatus.mustMigrate ||
+        candidate.status == CandidateStatus.review)
+      candidate,
+];
 
 void _runSelfTest() {
   final temp = Directory.systemTemp.createTempSync(
@@ -654,17 +573,8 @@ Future<void> forwardFailure() {
       return;
     }
 
-    final baseline = FrontendErrorBaseline(
-      path: '<self-test>',
-      allowedReviewCandidates: {_candidateKey(reviewCandidate.single): 1},
-    );
-    final blockedWithoutBaseline = _blockingCandidates(
-      candidates,
-      FrontendErrorBaseline.empty('<empty>'),
-    );
-    final blockedWithBaseline = _blockingCandidates(candidates, baseline);
-    if (blockedWithoutBaseline.length != 1 || blockedWithBaseline.isNotEmpty) {
-      stderr.writeln('Frontend error baseline probe failed.');
+    if (_blockingCandidates(candidates).length != 1) {
+      stderr.writeln('An unresolved candidate must block the check.');
       exitCode = 1;
       return;
     }
@@ -1380,7 +1290,6 @@ class Candidate {
 class CliOptions {
   const CliOptions({
     this.roots = const <String>[],
-    this.baselinePath = defaultBaselinePath,
     this.checkOutput = false,
     this.jsonOutput = false,
     this.markdownOutput = false,
@@ -1389,22 +1298,9 @@ class CliOptions {
   });
 
   final List<String> roots;
-  final String baselinePath;
   final bool checkOutput;
   final bool jsonOutput;
   final bool markdownOutput;
   final bool selfTest;
   final bool help;
-}
-
-class FrontendErrorBaseline {
-  const FrontendErrorBaseline({
-    required this.path,
-    required this.allowedReviewCandidates,
-  });
-
-  FrontendErrorBaseline.empty(this.path) : allowedReviewCandidates = const {};
-
-  final String path;
-  final Map<String, int> allowedReviewCandidates;
 }

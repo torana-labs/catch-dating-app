@@ -7,6 +7,8 @@
     "tool/design/lib/screen_registries.mjs",
     "tool/lib/split_registry.test.mjs",
     "tool/design/lib/screen_registries.test.mjs",
+    "tool/design/lib/screen_class_names.mjs",
+    "tool/design/lib/screen_class_names.test.mjs",
     "design/screens/catch.screens.json",
     "design/screens/registry/**",
     "design/screens/catch.screens.schema.json",
@@ -33,11 +35,12 @@
   "command": "node tool/design/check_screen_contracts.mjs",
   "surface": "local-read",
   "status": "active",
-  "description": "Validates screen composition contracts against routes, captures, components, source paths, and Dart symbols.",
+  "description": "Validates screen composition contracts against routes, captures, components, source paths, and Dart symbols, and fails when a record names a class that is gone.",
   "checks": [
     "node --check tool/design/check_screen_contracts.mjs",
     "node --test tool/lib/split_registry.test.mjs",
     "node --test tool/design/lib/screen_registries.test.mjs",
+    "node --test tool/design/lib/screen_class_names.test.mjs",
     "node tool/design/check_screen_contracts.mjs --check"
   ],
   "role": "finder"

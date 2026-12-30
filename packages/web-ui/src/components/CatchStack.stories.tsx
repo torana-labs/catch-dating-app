@@ -66,7 +66,13 @@ export const Contract: Story = {
           <State label="rail (E1)">
             <CatchStack gap={12}>
               <CatchStack direction="row" gap={24} railWidth="narrow"><Tile>The page takes the rest</Tile><Tile>A 380px booking rail</Tile></CatchStack>
-              <CatchStack direction="row" gap={24} railSide="start" railWidth="wide"><Tile>A 420px organiser rail</Tile><Tile>The page takes the rest</Tile></CatchStack>
+              <CatchStack direction="row" gap={24} railSide="start" railWidth="wide"><Tile>A 420px organizer rail</Tile><Tile>The page takes the rest</Tile></CatchStack>
+            </CatchStack>
+          </State>
+          <State label="columns (web)">
+            <CatchStack gap={24}>
+              <CatchStack columns={4}>{["When", "Where", "Price", "Bring"].map((label) => <Tile key={label}>{label}</Tile>)}</CatchStack>
+              <CatchStack columns={3} compactColumns={2}>{["One", "Two", "Three"].map((label) => <Tile key={label}>{label}</Tile>)}</CatchStack>
             </CatchStack>
           </State>
           <State label="divider above (web)">
@@ -78,6 +84,28 @@ export const Contract: Story = {
               <CatchRoot size="compact" theme="day"><Collapsing /></CatchRoot>
             </CatchStack>
           </State>
+        </CatchStack>
+      </CatchSurface>
+    </CatchRoot>
+  ),
+};
+
+/** minShare breaks an equal row into full lines: four figures to one line, two lines of two, then a line each; three never leave one alone. */
+export const MinShare: Story = {
+  render: () => (
+    <CatchRoot size="expanded" theme="day">
+      <CatchSurface block="plain" padding="lg">
+        <CatchStack gap={24}>
+          {[480, 300, 160].map((width) => (
+            <State key={width} label={`${width} wide`}>
+              <div style={{maxWidth: "100%", width}}>
+                <CatchStack gap={12}>
+                  <CatchStack direction="row" equal gap={8} minShare={96}><Tile>Guests</Tile><Tile>Tables</Tile><Tile>Rooms</Tile><Tile>Trips</Tile></CatchStack>
+                  <CatchStack direction="row" equal gap={8} minShare={104}><Tile>Coming</Tile><Tile>Maybe</Tile><Tile>Away</Tile></CatchStack>
+                </CatchStack>
+              </div>
+            </State>
+          ))}
         </CatchStack>
       </CatchSurface>
     </CatchRoot>

@@ -273,6 +273,24 @@
       ]
     },
     {
+      "collectionGroup": "eventRunUpdates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "eventId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "kind",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAtMillis",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "eventSuccessLateArrivals",
       "queryScope": "COLLECTION",
       "fields": [
@@ -412,28 +430,6 @@
         },
         {
           "fieldPath": "leaseUntil",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "catchWhatsappReplyOperations",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "wabaId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "phoneNumberId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "endpointHash",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "providerMessageId",
           "order": "ASCENDING"
         }
       ]
@@ -976,6 +972,38 @@
         },
         {
           "fieldPath": "publicationState",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "events",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "programId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startTime",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "events",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "publicationState",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startTime",
           "order": "ASCENDING"
         }
       ]
@@ -2603,6 +2631,20 @@
           "mode": "ASCENDING"
         },
         {
+          "fieldPath": "hiddenAt",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerContacts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
           "fieldPath": "linkedUid",
           "mode": "ASCENDING"
         }
@@ -4016,6 +4058,24 @@
         },
         {
           "fieldPath": "__name__",
+          "mode": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerBroadcastSummaries",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "recipientContactIds",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "sentAt",
           "mode": "DESCENDING"
         }
       ]
@@ -5525,20 +5585,6 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "runClubId",
-          "mode": "ASCENDING"
-        },
-        {
-          "fieldPath": "createdAt",
-          "mode": "DESCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "reviews",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
           "fieldPath": "runId",
           "mode": "ASCENDING"
         },
@@ -5981,6 +6027,20 @@
         {
           "fieldPath": "dueAtMillis",
           "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMomentSends",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "recipientKey",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "dayKey",
+          "mode": "DESCENDING"
         }
       ]
     },
@@ -6498,34 +6558,6 @@
         },
         {
           "fieldPath": "cancellationRefund.nextAttemptAtMillis",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "programFunctions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "organizerId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "programId",
-          "order": "ASCENDING"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "programFunctions",
-      "queryScope": "COLLECTION",
-      "fields": [
-        {
-          "fieldPath": "programId",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "startsAt",
           "order": "ASCENDING"
         }
       ]
@@ -7446,6 +7478,48 @@
         },
         {
           "fieldPath": "eventStartMillis",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "acceptedAtMillis",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerMessageCharges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "chargedAtMillis",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "amountMicros",
           "order": "ASCENDING"
         }
       ]
@@ -8995,6 +9069,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "eventRunUpdates",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "eventGuestDisclosures",
       "fieldPath": "expiresAt",
       "ttl": true,
@@ -9044,6 +9124,12 @@
     },
     {
       "collectionGroup": "agentDoorActivity",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "agentFeatureRequests",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []
@@ -9132,6 +9218,25 @@
     },
     {
       "collectionGroup": "eventGuestProfiles",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "arrayConfig": "CONTAINS",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "eventTypedAnswerSortings",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": [

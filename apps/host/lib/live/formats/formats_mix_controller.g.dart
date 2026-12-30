@@ -9,15 +9,15 @@ part of 'formats_mix_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Team mixing, composed from listeners only: the plan (the step, the
-/// reveal and its fence, the first-hello switch), the new tables and the
-/// guest list for names.
+/// reveal and its fence, the first-hello switch), the new tables, drafts
+/// first, and the guest list for names.
 
 @ProviderFor(hostFormatsMixController)
 final hostFormatsMixControllerProvider = HostFormatsMixControllerFamily._();
 
 /// Team mixing, composed from listeners only: the plan (the step, the
-/// reveal and its fence, the first-hello switch), the new tables and the
-/// guest list for names.
+/// reveal and its fence, the first-hello switch), the new tables, drafts
+/// first, and the guest list for names.
 
 final class HostFormatsMixControllerProvider
     extends
@@ -28,8 +28,8 @@ final class HostFormatsMixControllerProvider
         >
     with $Provider<HostFormatsMixState> {
   /// Team mixing, composed from listeners only: the plan (the step, the
-  /// reveal and its fence, the first-hello switch), the new tables and the
-  /// guest list for names.
+  /// reveal and its fence, the first-hello switch), the new tables, drafts
+  /// first, and the guest list for names.
   HostFormatsMixControllerProvider._({
     required HostFormatsMixControllerFamily super.from,
     required Event super.argument,
@@ -84,11 +84,11 @@ final class HostFormatsMixControllerProvider
 }
 
 String _$hostFormatsMixControllerHash() =>
-    r'e8c73317dc9cf59bcbe878c7d7a78034ac720443';
+    r'40b4e12318dcd53690e798dd6eaa8c494213e795';
 
 /// Team mixing, composed from listeners only: the plan (the step, the
-/// reveal and its fence, the first-hello switch), the new tables and the
-/// guest list for names.
+/// reveal and its fence, the first-hello switch), the new tables, drafts
+/// first, and the guest list for names.
 
 final class HostFormatsMixControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostFormatsMixState, Event> {
@@ -102,8 +102,8 @@ final class HostFormatsMixControllerFamily extends $Family
       );
 
   /// Team mixing, composed from listeners only: the plan (the step, the
-  /// reveal and its fence, the first-hello switch), the new tables and the
-  /// guest list for names.
+  /// reveal and its fence, the first-hello switch), the new tables, drafts
+  /// first, and the guest list for names.
 
   HostFormatsMixControllerProvider call(Event event) =>
       HostFormatsMixControllerProvider._(argument: event, from: this);

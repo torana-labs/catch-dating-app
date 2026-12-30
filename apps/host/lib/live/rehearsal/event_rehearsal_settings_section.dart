@@ -44,7 +44,7 @@ class EventRehearsalSettingsSection extends ConsumerWidget {
       );
     }
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l.eventAssistanceLateJoinSettings,
       children: [
         if (pending)
@@ -58,7 +58,7 @@ class EventRehearsalSettingsSection extends ConsumerWidget {
           copy: catchFieldCopy(l),
           key: const ValueKey('practice.openRuntime'),
           title: l.eventAssistanceRuntimeTitle,
-          body: l.hostEventRehearsalUpdatesEntry,
+          body: l.eventAssistanceRuntimeCustomize,
           onTap: () => open(null),
         ),
         CatchField.nav(

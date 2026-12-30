@@ -147,7 +147,6 @@ Widget eventSuccessStrictEventSuccessLiveRevealAttendeeCard(
   catalogId: 'Event Success reveal',
   children: [
     EventSuccessAttendeeRevealSurface(
-      event: EventSuccessCompanionFixtures.racketEvent,
       plan: EventSuccessCompanionFixtures.revealUnlockedPlan,
       kind: EventSuccessRevealAssignmentKind.rotations,
       assignment: EventSuccessCompanionFixtures.rotationAssignment,

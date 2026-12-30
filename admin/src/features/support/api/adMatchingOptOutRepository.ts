@@ -38,6 +38,11 @@ export async function manageAdMatchingOptOut(
 // Sample mode keeps opted-out identifiers in memory for the session only.
 const sampleOptOuts = new Set<string>();
 
+/**
+ * Forgets the opted-out identifiers.
+ *
+ * @internal a test starts with none
+ */
 export function resetSampleAdMatchingOptOuts() {
   sampleOptOuts.clear();
 }

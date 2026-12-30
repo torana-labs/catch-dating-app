@@ -1,0 +1,8 @@
+# package:test configuration
+# https://github.com/dart-lang/test/blob/master/pkgs/test/doc/configuration.md
+
+tags:
+  # Tests that compare a PNG. The baselines are macOS-rendered, so the Linux
+  # "Widgetbook package tests" step runs with --exclude-tags=golden and the
+  # macOS goldens lane runs everything.
+  golden: {}

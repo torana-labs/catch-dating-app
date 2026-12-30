@@ -14,6 +14,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'image_upload_repository.g.dart';
 
+/// A photo someone picked on their phone, for callers that hold one until it
+/// uploads.
+typedef PickedImage = XFile;
+
 enum ImageUploadPurpose {
   profilePhoto,
   organizerCover,
@@ -140,6 +144,11 @@ class ImageUploadRepository {
     maxBytes: 8388608,
     contentTypePattern: 'image/(jpeg|png)',
   );
+  static const _eventGuestPhotoUploadsContract = _StorageUploadContract(
+    resource: 'event_guest_photo_uploads',
+    maxBytes: 8388608,
+    contentTypePattern: 'image/(jpeg|png)',
+  );
   static const _matchChatImagesContract = _StorageUploadContract(
     resource: 'match_chat_images',
     maxBytes: 8388608,
@@ -183,13 +192,24 @@ class ImageUploadRepository {
     );
   }
 
+  /// Up to [limit] photos. The system picker refuses a limit below two and
+  /// some phones ignore any limit, so one free place opens the single picker
+  /// and extra photos are left out.
   Future<List<XFile>> pickImages({
     ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
     int? imageQuality,
     int? limit,
-  }) {
+  }) async {
+    if (limit != null && limit < 1) return const <XFile>[];
+    if (limit == 1) {
+      final image = await pickImage(
+        purpose: purpose,
+        imageQuality: imageQuality,
+      );
+      return [?image];
+    }
     final policy = policyForPurpose(purpose);
-    return withAppErrorContext(
+    final picked = await withAppErrorContext(
       () => _picker.pickMultiImage(
         maxWidth: policy.maxWidth,
         maxHeight: policy.maxHeight,
@@ -203,23 +223,10 @@ class ImageUploadRepository {
         resource: 'image_picker',
       ),
     );
+    return limit == null ? picked : picked.take(limit).toList();
   }
 
   // ── Generic upload ────────────────────────────────────────────────────────
-
-  /// Uploads [image] to [storagePath] and returns the download URL.
-  ///
-  /// The extension is derived from the file name and appended to [storagePath],
-  /// so pass a path without an extension (e.g. `'users/abc/photos/0_1234'`).
-  Future<String> upload({
-    required String storagePath,
-    required XFile image,
-    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
-  }) async => (await uploadWithMetadata(
-    storagePath: storagePath,
-    image: image,
-    purpose: purpose,
-  )).url;
 
   /// Uploads [image] and returns both the download URL and final Storage path.
   Future<UploadedImage> uploadWithMetadata({
@@ -229,7 +236,6 @@ class ImageUploadRepository {
     Map<String, String>? customMetadata,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
-    bool requireJpeg = false,
     bool resolveDownloadUrl = true,
   }) async {
     final context = _storageContextForPath(storagePath);
@@ -244,12 +250,6 @@ class ImageUploadRepository {
         ),
       );
       final prepared = await _prepareUpload(image: image, purpose: purpose);
-      if (requireJpeg && prepared.extension != 'jpg') {
-        throw const ValidationException(
-          'This photo could not be prepared. Select another photo.',
-          code: 'event-photo-preparation-failed',
-        );
-      }
       if (cancellationToken?.isCancellationRequested ?? false) {
         throw _cancelledUpload(context);
       }
@@ -314,16 +314,6 @@ class ImageUploadRepository {
 
   // ── Path helpers ──────────────────────────────────────────────────────────
 
-  Future<String> uploadUserPhoto({
-    required String uid,
-    required int index,
-    required XFile image,
-  }) => upload(
-    storagePath:
-        'users/$uid/photos/${index}_${DateTime.now().millisecondsSinceEpoch}',
-    image: image,
-  );
-
   Future<UploadedImage> uploadUserProfilePhoto({
     required String uid,
     required int index,
@@ -359,20 +349,6 @@ class ImageUploadRepository {
     );
   }
 
-  Future<String> uploadOrganizerCover({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerPhoto(
-      uid: uid,
-      organizerId: organizerId,
-      position: 0,
-      image: image,
-    );
-    return upload.url;
-  }
-
   Future<UploadedImage> uploadOrganizerLogo({
     String? uid,
     required String organizerId,
@@ -390,31 +366,6 @@ class ImageUploadRepository {
       cancellationToken: cancellationToken,
     );
   }
-
-  Future<String> uploadOrganizerProfileImage({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerLogo(
-      uid: uid,
-      organizerId: organizerId,
-      image: image,
-    );
-    return upload.url;
-  }
-
-  Future<String> uploadEventPhoto({
-    String? uid,
-    String? organizerId,
-    required String eventId,
-    int position = 0,
-    required XFile image,
-  }) async => (await uploadEventPhotoWithMetadata(
-    eventId: eventId,
-    position: position,
-    image: image,
-  )).url;
 
   Future<UploadedImage> uploadEventPhotoWithMetadata({
     required String eventId,
@@ -434,32 +385,21 @@ class ImageUploadRepository {
     );
   }
 
-  /// Recovery records this immutable JPEG path before bytes may be uploaded.
-  /// A failed decoder must not silently change it to an unrecorded PNG path.
-  Future<UploadedImage> uploadEventPhotoForRecovery({
-    required String eventId,
-    required int position,
-    required XFile image,
-    required String mediaId,
-  }) => uploadWithMetadata(
-    storagePath: 'events/$eventId/media/$mediaId/original',
-    image: image,
-    purpose: ImageUploadPurpose.eventPhoto,
-    requireJpeg: true,
-  );
-
-  /// Stages one original the host team is sharing with checked-in guests.
-  /// The object is private: Storage rules deny every read, so no download
+  /// Stages one original the host team, or a checked-in guest when [asGuest],
+  /// is sharing with the event's guests. The object is private: Storage rules deny every read, so no download
   /// URL is requested. `addEventHostPhoto` re-encodes it and removes it.
   Future<String> stageEventHostPhoto({
     required String eventId,
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async => (await uploadWithMetadata(
-    storagePath: 'events/$eventId/hostPhotoUploads/$photoId/original',
+    storagePath: asGuest
+        ? 'events/$eventId/guestPhotoUploads/$uploaderUid/$photoId/original'
+        : 'events/$eventId/hostPhotoUploads/$photoId/original',
     image: image,
     purpose: ImageUploadPurpose.eventHostPhoto,
     customMetadata: {'uploaderUid': uploaderUid},
@@ -467,18 +407,6 @@ class ImageUploadRepository {
     cancellationToken: cancellationToken,
     resolveDownloadUrl: false,
   )).storagePath;
-
-  Future<String> uploadChatImage({
-    required String matchId,
-    required String messageId,
-    required String uploaderUid,
-    required XFile image,
-  }) async => (await uploadChatImageWithMetadata(
-    matchId: matchId,
-    messageId: messageId,
-    uploaderUid: uploaderUid,
-    image: image,
-  )).url;
 
   /// Uploads a chat image and returns both the URL and the final Storage path
   /// so the caller can compensate (delete the object) if the dependent message
@@ -507,31 +435,13 @@ class ImageUploadRepository {
   /// treated as success, and any other failure is swallowed — the caller is
   /// already handling the primary error and must not be derailed by cleanup.
   Future<void> deleteByPath(String storagePath) async {
+    if (storagePath.isEmpty) return;
     try {
-      await deleteByPathChecked(storagePath);
+      await _storage.ref(storagePath).delete();
     } catch (_) {
-      // Best-effort callers already surface the primary failure. Durable media
-      // recovery uses the checked boundary and retains failed compensation.
+      // The caller already shows the primary failure.
     }
   }
-
-  /// Idempotent compensation with observable failure. A recovery journal must
-  /// retain this path until deletion succeeds or Storage confirms absence.
-  Future<void> deleteByPathChecked(String storagePath) =>
-      withBackendErrorContext(
-        () async {
-          if (storagePath.isEmpty) return;
-          try {
-            await _storage.ref(storagePath).delete();
-          } on FirebaseException catch (error) {
-            if (error.code != 'object-not-found') rethrow;
-          }
-        },
-        context: const BackendErrorContext(
-          service: BackendService.storage,
-          action: 'delete uploaded image',
-        ),
-      );
 
   // ── Internal ──────────────────────────────────────────────────────────────
 
@@ -682,6 +592,10 @@ class ImageUploadRepository {
     if (storagePath.startsWith('events/') &&
         storagePath.contains('/hostPhotoUploads/')) {
       return _eventHostPhotoUploadsContract;
+    }
+    if (storagePath.startsWith('events/') &&
+        storagePath.contains('/guestPhotoUploads/')) {
+      return _eventGuestPhotoUploadsContract;
     }
     if (storagePath.startsWith('events/') &&
         (storagePath.contains('/photos/') || storagePath.contains('/media/'))) {

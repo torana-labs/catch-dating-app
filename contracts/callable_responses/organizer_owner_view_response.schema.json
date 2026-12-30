@@ -20,16 +20,15 @@
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
     "role": {
-      "description": "owner: the organiser's owner. editor: a manager or host on the team. analyst: read-only (reserved; no team command grants it yet).",
+      "description": "owner: the organiser's owner. editor: a host on the team, who may do what the owner turned on for them.",
       "type": "string",
       "enum": [
         "owner",
-        "editor",
-        "analyst"
+        "editor"
       ]
     },
     "capabilities": {
-      "description": "What this role may do in the owner view, matching what the server commands allow.",
+      "description": "What this person may do in the owner view: every part whose x-page-capabilities need (shared/organizer_permissions.schema.json) they meet, matching what the server commands allow.",
       "type": "array",
       "uniqueItems": true,
       "maxItems": 8,
@@ -176,6 +175,14 @@
       "maxItems": 20,
       "items": {
         "$ref": "../shared/public_page_common.schema.json#/definitions/ownerLinkInput"
+      }
+    },
+    "notes": {
+      "description": "The page's notes, as the page orders them.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "../shared/public_page_common.schema.json#/definitions/organizerNoteView"
       }
     },
     "about": {

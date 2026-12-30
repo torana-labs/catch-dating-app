@@ -19,7 +19,7 @@
     "dart tool/audit/frontend_error_candidates.dart --self-test",
     "dart tool/audit/frontend_error_candidates.dart --check"
   ],
-  "role": "ratchet",
+  "role": "gate",
   "rules": [
     {
       "id": "EXTERNAL-SIDE-EFFECT-001",
@@ -34,6 +34,5 @@
   ],
   "alsoEnforces": [
     "ERROR-CATALOG-001"
-  ],
-  "baseline": "tool/audit/frontend_error_candidates_baseline.json"
+  ]
 }

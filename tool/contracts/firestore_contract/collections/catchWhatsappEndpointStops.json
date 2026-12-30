@@ -7,12 +7,10 @@
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "Catch support reply service",
   "writerContext": "messaging",
-  "read": "server only; exact controlled support/adminOwner callable scope",
+  "read": "server only; staff replies and automatic replies check it before sending",
   "write": "server only; atomic ingress suppression with no TTL or reset",
   "exportedFunctions": [
-    "adminReviewCatchWhatsappInbound",
     "adminSendCatchWhatsappReply",
-    "onCatchWhatsappWebhookEventCreated",
-    "onCatchWhatsappReplyOperationWritten"
+    "onCatchWhatsappWebhookEventCreated"
   ]
 }

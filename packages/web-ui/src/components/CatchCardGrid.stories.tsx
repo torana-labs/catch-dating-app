@@ -28,9 +28,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Every kind on an expanded page: plans with filters and actions, organisers
+ * Every kind on an expanded page: plans with filters and actions, organizers
  * on paper, cities with a link to all, reviews, stories four across, people under a
- * level-1 centred headline, and the empty state.
+ * level-1 centered headline, and the empty state.
  */
 export const Contract: Story = {
   render: () => (
@@ -39,11 +39,11 @@ export const Contract: Story = {
       <CatchCardGrid
         ground="paper"
         items={[
-          {id: "a", name: "First sample organiser", subtitle: "Sample activity", monogramGround: "coral", next: "Next: a sample plan", footnote: "A sample footnote"},
-          {id: "b", name: "Second sample organiser", subtitle: "Sample activity", monogramGround: "mint", next: "Next: a sample plan", footnote: "A sample footnote"},
+          {id: "a", name: "First sample organizer", subtitle: "Sample activity", monogramGround: "coral", next: "Next: a sample plan", footnote: "A sample footnote"},
+          {id: "b", name: "Second sample organizer", subtitle: "Sample activity", monogramGround: "mint", next: "Next: a sample plan", footnote: "A sample footnote"},
         ]}
         kind="org"
-        title="Organisers on paper"
+        title="Organizers on paper"
       />
       <CatchCardGrid
         items={[
@@ -122,7 +122,7 @@ const chips = [
 ];
 
 /**
- * The homepage's kinds: six entry tiles under a centred header, five format
+ * The homepage's kinds: six entry tiles under a centered header, five format
  * cards in a rail with chips, and dated plan cards with a header action on
  * paper, wide and on a phone.
  */

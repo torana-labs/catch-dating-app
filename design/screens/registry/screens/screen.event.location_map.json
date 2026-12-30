@@ -73,7 +73,7 @@
       "id": "repo.event-location-map-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/events/events_widgets_test.dart",
+      "path": "packages/catch_pages/test/event/events_widgets_test.dart",
       "notes": "Event widget tests cover the pinned map body, exact-location label, floating back control, route-owned unavailable-coordinate branch, provider-free state adapter, and directions launch action."
     },
     {
@@ -135,9 +135,9 @@
       "id": "route_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "eventDetailViewModelProvider loading renders EventLocationMapLoadingBody inside _ChromelessMapScaffold with floating map controls, a map-shaped skeleton, and a directions-card placeholder.",
+      "source": "eventDetailViewModelProvider loading renders EventLocationMapLoadingBody inside ChromelessMapScaffold with floating map controls, a map-shaped skeleton, and a directions-card placeholder.",
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Keep the route loading capture current while later map-reference masks are added.",
       "previewIds": [
@@ -164,7 +164,7 @@
       "id": "event_not_found",
       "kind": "empty",
       "status": "captured",
-      "source": "A null EventDetailViewModel event renders Event not found copy inside _ChromelessMapScaffold.",
+      "source": "A null EventDetailViewModel event renders Event not found copy inside ChromelessMapScaffold.",
       "nextAction": "Keep the missing/deleted event capture current while route-state branching moves into an adapter.",
       "previewIds": [
         "EventLocationMapRouteScreen/Route states"
@@ -186,7 +186,7 @@
         "event_location_map_no_coordinate"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ]
     },
     {
@@ -198,7 +198,7 @@
         "event_location_map"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Compare pinned map layout and summary card against exported references.",
       "previewIds": [
@@ -216,7 +216,7 @@
         "event_location_map_directions_failure"
       ],
       "tests": [
-        "test/events/events_widgets_test.dart"
+        "packages/catch_pages/test/event/events_widgets_test.dart"
       ],
       "nextAction": "Keep success, false, thrown-error, pending, and duplicate-tap tests current with the deterministic pending/failure captures.",
       "previewIds": [
@@ -426,7 +426,7 @@
     {
       "id": "DP-EVENT-MAP-004",
       "status": "blocked",
-      "nextAction": "Canonical Event Location Map reference export is blocked until design provides a standalone full-screen map route source; current Claude sources only provide MapCard, MapPicker, and MapPin primitives."
+      "nextAction": "Canonical Event Location Map reference export is blocked until design provides a standalone full-screen map route source; current Claude sources only provide map card, map picker and map pin primitives."
     },
     {
       "id": "DP-EVENT-MAP-005",

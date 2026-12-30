@@ -1,6 +1,6 @@
 // Event chat fixtures for the Host workspace review test: a three-person
 // participant page and an open, manageable room. Copied from
-// test/chats/event_chat_participants_widget_test.dart, which the chat redraw
+// packages/catch_pages/test/chat/event_chat_participants_widget_test.dart, which the chat redraw
 // lane owns; that test can import these once it lands.
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';

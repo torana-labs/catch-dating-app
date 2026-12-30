@@ -11,6 +11,7 @@ const repository = vi.hoisted(() => ({
   decideClaim: vi.fn(),
   decideAccess: vi.fn(),
   linkEnquiry: vi.fn(),
+  settleWalkthrough: vi.fn(),
   getListingReview: vi.fn(),
   approveListing: vi.fn(),
   searchOrganizers: vi.fn(),
@@ -109,6 +110,25 @@ describe("useInboxController", () => {
     expect(onNotice).toHaveBeenCalledWith("Linked to Quayside Supper Club. Their Sales work is open.");
   });
 
+  it("settles a booked walkthrough, and says the host isn't told when it is cancelled", async () => {
+    repository.settleWalkthrough.mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("This booking was cancelled."));
+    const {wrapper} = createQueryHarness();
+    const onNotice = vi.fn();
+    const onError = vi.fn();
+    const {result} = renderHook(() => useInboxController({onError, onNotice,
+      selectedItemId: "moonmoth", onSelect: vi.fn()}), {wrapper});
+    await act(async () => {
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "confirm"}, "Kavya Rao")).toBe(true);
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "cancel", note: "They asked us to"}, "Kavya Rao")).toBe(true);
+      expect(await result.current.settleWalkthrough({bookingId: "wt-1", action: "confirm"}, "Kavya Rao")).toBe(false);
+    });
+    expect(repository.settleWalkthrough.mock.calls[1]![0]).toEqual({bookingId: "wt-1", action: "cancel", note: "They asked us to"});
+    expect(onNotice).toHaveBeenNthCalledWith(1, "Kavya Rao's walkthrough is confirmed.");
+    expect(onNotice).toHaveBeenNthCalledWith(2, "Cancelled. Kavya Rao isn't told, so message them on WhatsApp.");
+    expect(onError).toHaveBeenLastCalledWith("This booking was cancelled.");
+  });
+
   it("sends a lead's follow-up once, reusing its request id only after a lost answer", async () => {
     repository.sendLeadFollowUp.mockRejectedValueOnce(Object.assign(new Error("deadline"), {code: "functions/deadline-exceeded"}));
     repository.sendLeadFollowUp.mockResolvedValueOnce({replayed: false});
@@ -148,7 +168,7 @@ describe("useInboxController", () => {
     const input = {listingWorkItemId: "wi-1", contentHash: "a".repeat(64), name: "Moonmoth", publicSlug: "moonmoth",
       marketId: "in-mh-mumbai", organizerType: "community", checklist: {}, note: "Checked the Luma calendar."} as never;
     await act(async () => { expect(await result.current.approveListing(input, "req-1")).toBe(false); });
-    expect(onError).toHaveBeenLastCalledWith("network");
+    expect(onError).toHaveBeenLastCalledWith("That was not confirmed. Check the item, then try again.");
     expect(result.current.listingReview).not.toBeNull();
     await act(async () => { expect(await result.current.approveListing(input, "req-1")).toBe(true); });
     const [first, second] = repository.approveListing.mock.calls.map((call) => (call[0] as {requestId: string}).requestId);
@@ -238,5 +258,17 @@ describe("useInboxController", () => {
     });
     expect(onError).toHaveBeenLastCalledWith("This item is already done.");
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("tells a list and a host search that failed from empty ones", async () => {
+    repository.listInboxItems.mockRejectedValue(new Error("The connection dropped."));
+    repository.searchOrganizers.mockRejectedValue(new Error("The connection dropped."));
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useInboxController({onError: vi.fn(), onNotice: vi.fn(),
+      selectedItemId: null, onSelect: vi.fn()}), {wrapper});
+    expect(result.current.listState).toBe("loading");
+    await waitFor(() => expect(result.current.listState).toBe("error"));
+    act(() => result.current.setHostQuery("Quayside"));
+    await waitFor(() => expect(result.current.hostSearchFailed).toBe(true));
   });
 });

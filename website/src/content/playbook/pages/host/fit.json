@@ -51,7 +51,7 @@
         {"label": "Places in one event", "cells": [{"text": "Up to 1,000"}]},
         {"label": "Taking your data out", "cells": [{"text": "Export your contacts, guest lists, check-ins, bookings and payments as files"}]}
       ],
-      "checked": "Checked on 24 Dec 2026"
+      "checked": "Checked on 30 Dec 2026"
     },
     {
       "type": "table",
@@ -71,7 +71,7 @@
         {"label": "You need a large marketplace to find your audience", "cells": [{"text": "No. Most of your guests will come from your own links", "status": "no"}]},
         {"label": "You charge in a currency other than rupees", "cells": [{"text": "No. Tickets are sold in rupees", "status": "no"}]},
         {"label": "You need more than 1,000 places in one event", "cells": [{"text": "No. That’s the limit for each event", "status": "no"}]},
-        {"label": "You want to set everything up on a laptop", "cells": [{"text": "No. You set up in the phone or iPad app", "status": "no"}]},
+        {"label": "You want to set everything up on a laptop", "cells": [{"text": "Not yet. Most setup is in the phone or iPad app", "status": "no"}]},
         {"label": "You run one small free event, and a group chat already works", "cells": [{"text": "Probably not. Keep the group chat", "status": "no"}]}
       ]
     },
@@ -103,7 +103,7 @@
         {"question": "Will {{brand.name}} fill my event?", "answer": "Don’t count on it alone. Your page is listed for people looking for plans, but most hosts should expect to bring their own guests. You can make a tracked link for each post or promoter and see which ones sell."},
         {"question": "Can I move my existing guests over?", "answer": "Yes. Import a guest list from a CSV or Excel file. An imported guest hasn’t agreed to hear from you on WhatsApp, so ask them first."},
         {"question": "What happens if I stop using {{brand.name}}?", "answer": "Export your contacts and each event’s guest list, bookings and payments first. The fee is only on what you sell, so with no sales there’s nothing to pay."},
-        {"question": "Can my AI assistant work with {{brand.name}}?", "answer": "Yes, if it can connect to outside tools through MCP. Add {{brand.web.origin}}/mcp as a custom connector, then sign in with your phone number. It can draft events, add a guest list and make tracked links. It can’t publish an event or pay a bill."}
+        {"question": "Can my AI assistant work with {{brand.name}}?", "answer": "Yes, if it can connect to outside tools through MCP. Add {{brand.web.origin}}/mcp as a custom connector, then sign in with your phone number. It can draft events, add a guest list and make tracked links. It can’t publish an event or pay a bill, and it can’t message guests until you approve the message."}
       ],
       "action": {"label": "Ask us on WhatsApp", "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I’m deciding whether it’s right for my events. Can you help?"}}
     },

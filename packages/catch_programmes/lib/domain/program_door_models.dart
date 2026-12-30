@@ -74,16 +74,6 @@ class ProgramDoorCounts {
     required this.walkInCount,
   });
 
-  factory ProgramDoorCounts.fromMap(Map<Object?, Object?> map) =>
-      ProgramDoorCounts(
-        listedCount: requiredInt(map, 'listedCount'),
-        expectedHeads: requiredInt(map, 'expectedHeads'),
-        checkedInHeads: requiredInt(map, 'checkedInHeads'),
-        checkedInParties: requiredInt(map, 'checkedInParties'),
-        noShowCount: requiredInt(map, 'noShowCount'),
-        walkInCount: requiredInt(map, 'walkInCount'),
-      );
-
   final int listedCount;
   final int expectedHeads;
   final int checkedInHeads;
@@ -179,29 +169,6 @@ class ProgramDoorView {
     required this.guests,
     required this.journal,
   });
-
-  factory ProgramDoorView.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program door view');
-    return ProgramDoorView(
-      programId: requiredString(map, 'programId'),
-      organizerId: map['organizerId'] as String?,
-      functionId: requiredString(map, 'functionId'),
-      serverTime: requiredDateTime(map, 'serverTimeMillis'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      function: ProgramDoorFunction.fromMap(
-        requiredMap(map['function'], 'function'),
-      ),
-      counts: ProgramDoorCounts.fromMap(requiredMap(map['counts'], 'counts')),
-      guests: mapList(
-        map['guests'],
-        'guests',
-      ).map(ProgramDoorGuest.fromMap).toList(growable: false),
-      journal: mapList(
-        map['journal'],
-        'journal',
-      ).map(ProgramDoorJournalEntry.fromMap).toList(growable: false),
-    );
-  }
 
   final String programId;
 

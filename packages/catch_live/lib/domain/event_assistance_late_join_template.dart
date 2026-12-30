@@ -1,4 +1,3 @@
-import 'package:catch_live/domain/event_assistance_late_join_destination.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_parsing.dart';
 
@@ -48,34 +47,12 @@ final class AssistanceTemplateDisabled extends AssistanceTemplateSetting {
 
 /// Reusable configuration, without a runtime subject or provider authority.
 final class AssistanceLateJoinTemplate {
-  AssistanceLateJoinTemplate({
-    required AssistanceTemplateSetting setting,
-    required LateJoinDestination destination,
-    required LateJoinCutoff cutoff,
-    required int maxMessagesPerEpisode,
-    required int minimumMinutesBetweenMessages,
-    required LateJoinUnansweredRule unanswered,
-  }) : this.withRules(
-         setting: setting,
-         rules: AssistanceLateJoinRules(
-           destination: destination,
-           cutoff: cutoff,
-           maxMessagesPerEpisode: maxMessagesPerEpisode,
-           minimumMinutesBetweenMessages: minimumMinutesBetweenMessages,
-           unanswered: unanswered,
-         ),
-       );
   const AssistanceLateJoinTemplate.withRules({
     required this.setting,
     required this.rules,
   });
   final AssistanceTemplateSetting setting;
   final AssistanceLateJoinRules rules;
-  LateJoinDestination get destination => rules.destination;
-  LateJoinCutoff get cutoff => rules.cutoff;
-  int get maxMessagesPerEpisode => rules.maxMessagesPerEpisode;
-  int get minimumMinutesBetweenMessages => rules.minimumMinutesBetweenMessages;
-  LateJoinUnansweredRule get unanswered => rules.unanswered;
 
   factory AssistanceLateJoinTemplate.fromJson(Object? value) {
     final map = assistanceObject(value, {

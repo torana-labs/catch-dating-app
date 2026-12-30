@@ -4,6 +4,7 @@ import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -88,7 +89,8 @@ class OrganizerDetailBody extends StatelessWidget {
       );
     }
 
-    return CatchPageBody(
+    // The margins grow with the window, so the page starts where its bar does.
+    return CatchPageBody.screen(
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -176,6 +178,7 @@ class OrganizerDetailSection extends StatelessWidget {
         onLinkSelected: body.onLinkSelected,
         onActionSelected: body.onContactSelected,
       ),
+      OrganizerPageSection.notes => OrganizerNotesSection(notes: page.notes),
       OrganizerPageSection.moreDates => OrganizerEventsSection(
         organizerWomenLed: page.womenLed,
         events: state.laterEvents,

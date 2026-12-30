@@ -15,9 +15,11 @@ Widget paneStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.screen_body.pane',
   children: [
     for (final split in [false, true]) ...[
-      CatchMetadataText(
+      CatchText(
         split ? 'Beside another pane' : 'Alone on screen',
-        color: CatchTokens.of(context).ink2,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
       ),
       WidgetbookLayoutViewport(
         size: Size(
@@ -53,45 +55,6 @@ Widget paneStates(BuildContext context) => WidgetbookCatalogFrame(
 );
 
 @widgetbook.UseCase(
-  name: 'Bounded scene geometry',
-  type: CatchViewport,
-  path: '[Core patterns]/Viewport',
-)
-Widget sceneViewportStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Scene viewport',
-  catalogId: 'catch.viewport',
-  children: [
-    for (final maximum in [240.0, 520.0]) ...[
-      CatchMetadataText(
-        'Maximum width ${maximum.toInt()}',
-        color: CatchTokens.of(context).ink2,
-      ),
-      MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          padding: const EdgeInsets.only(
-            top: WidgetbookPreviewLayout.previewTopSafeAreaInset,
-            bottom: WidgetbookPreviewLayout.previewBottomSafeAreaInset,
-          ),
-        ),
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.layoutStageHeight,
-          child: CatchViewport.scene(
-            maxWidth: maximum,
-            builder: (BuildContext context, CatchViewportSceneData viewport) =>
-                WidgetbookLayoutPane(
-                  label:
-                      '${viewport.width.toInt()} × ${viewport.height.toInt()}\n'
-                      'Insets ${viewport.mediaPadding.top.toInt()} / '
-                      '${viewport.mediaPadding.bottom.toInt()}',
-                ),
-          ),
-        ),
-      ),
-    ],
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'Compact and split panes',
   type: CatchNavigationViewport,
   path: '[Core patterns]/Viewport',
@@ -101,9 +64,11 @@ Widget masterDetailStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.screen_body.navigation_workspace',
   children: [
     for (final expanded in [false, true]) ...[
-      CatchMetadataText(
+      CatchText(
         expanded ? 'Split panes' : 'Compact pane',
-        color: CatchTokens.of(context).ink2,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
       ),
       WidgetbookLayoutViewport(
         size: Size(
@@ -144,9 +109,11 @@ Widget adaptiveMasterDetailStates(BuildContext context) =>
           _justAbove(CatchComponentLayout.navigationViewportSplitMinWidth),
           WidgetbookPreviewLayout.wideDesktopWindowWidth,
         ]) ...[
-          CatchMetadataText(
+          CatchText(
             'Route body ${width.toInt()}',
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
           ),
           WidgetbookLayoutViewport(
             size: Size(width, WidgetbookPreviewLayout.layoutStageHeight),

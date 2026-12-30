@@ -5,7 +5,7 @@ const {initializeTestEnvironment, assertFails} =
   require("@firebase/rules-unit-testing");
 const {doc, collection, getDoc, getDocs, setDoc} = require("firebase/firestore");
 
-// The organizer agent door's OAuth records (functions/src/commands/agentDoor)
+// The organizer agent door's OAuth records (functions/src/surfaces/website/commands/agentDoor)
 // are server-only: no browser, not even the team member the connection acts
 // as, reads or writes them. The member sees and revokes connections through
 // callables only.
@@ -13,7 +13,7 @@ const privatePaths = [
   "agentOAuthClients/client-one", "agentOAuthRequests/request-one",
   "agentOAuthGrants/grant-one", "agentDoorBudgets/budget-one",
   "agentDoorActivity/entry-one", "agentApprovals/approval-one",
-  "agentAppBlocks/block-one",
+  "agentAppBlocks/block-one", "agentFeatureRequests/request-one",
 ];
 let env;
 

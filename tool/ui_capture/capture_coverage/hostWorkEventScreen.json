@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_work_event",
+    "host_work_event_groups",
     "host_work_event_cancelled",
     "host_work_event_loading",
     "host_work_event_error"

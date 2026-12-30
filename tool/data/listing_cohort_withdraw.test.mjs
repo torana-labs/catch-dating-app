@@ -108,7 +108,7 @@ test("the cohort and city patterns match the shared contracts", () => {
   assert.ok(CITY_SLUG_PATTERN.test("indore") && !CITY_SLUG_PATTERN.test("x".repeat(81)));
 });
 
-test("the patch matches the single-organiser suspend and the projection reads no name", () => {
+test("the patch matches the single-organizer suspend and the projection reads no name", () => {
   assert.deepEqual(WITHDRAW_PATCH, {"publicPage.publishStatus": "suppressed", "publicPage.indexStatus": "noindex",
     "publicPage.robots": "noindex, follow"});
   for (const field of ORGANIZER_FIELDS) {
@@ -153,7 +153,7 @@ test("plan selects public, unclaimed cohort pages, counts the rest, prints count
   const before = snapshotOf(w.db);
   const {result, output} = await plan(w);
   const {summary} = result;
-  assert.equal(summary.matched, 8, "only the cohort's organisers match");
+  assert.equal(summary.matched, 8, "only the cohort's organizers match");
   assert.equal(summary.withdraw, 3);
   assert.equal(summary.claimPending, 1, "a pending claim is withdrawn and counted");
   assert.equal(summary.claimed, 2);
@@ -172,7 +172,7 @@ test("plan selects public, unclaimed cohort pages, counts the rest, prints count
   assert.match(output, /Dry run only\. Nothing was changed\./u);
   assert.equal(hashFrom(output), summary.sha256);
   assertCountsOnly(output);
-  // Every read is a field projection, and none names the organiser.
+  // Every read is a field projection, and none names the organizer.
   assert.ok(w.db.log.projections.length > 0);
   for (const fields of w.db.log.projections) {
     assert.ok(Array.isArray(fields), "every read is projected");
@@ -338,7 +338,7 @@ test("each page is re-checked at write time and skipped if it changed after the 
   assertCountsOnly(output);
 });
 
-test("large cohorts are written in transactions of at most 100 organisers", async () => {
+test("large cohorts are written in transactions of at most 100 organizers", async () => {
   const docs = {};
   for (let index = 0; index < 205; index += 1) {
     const id = `org-brindle-bulk-${String(index).padStart(3, "0")}`;

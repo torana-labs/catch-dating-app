@@ -115,7 +115,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
             tone: CatchNoticeTone.neutral,
           )
         else ...[
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfilePersonalize,
             children: [
               CatchField.input(
@@ -154,7 +154,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfileCore,
             children: [
               for (final field in current.settings.coreFields)
@@ -174,7 +174,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                 ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfilePhoto,
             children: [
               if (current.settings.photoIds.isEmpty)
@@ -204,7 +204,7 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                   ),
             ],
           ),
-          CatchSection.fieldRows(
+          CatchSection(
             title: l.eventProfileCard,
             children: [
               CatchText(

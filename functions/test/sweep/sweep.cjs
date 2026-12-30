@@ -5,7 +5,7 @@
 // crash, a query with no index, or a stored record that breaks its contract
 // is not. See docs/testing/function_sweep.md.
 
-module.exports = {exploreAll, openWorld, sweep};
+module.exports = {askAgain, exploreAll, openWorld, sweep};
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -30,6 +30,7 @@ function sampleCredentials() {
 }
 
 function prepareEnvironment(project) {
+  forgetProxy();
   const readiness = require(path.join(FUNCTIONS, "../tool/firebase/environment_readiness.json"));
   Object.assign(process.env, {
     GCLOUD_PROJECT: project, GOOGLE_CLOUD_PROJECT: project,
@@ -50,7 +51,7 @@ function prepareEnvironment(project) {
 /** Loads every Function behind the watch points. */
 function openStage({project = "demo-catch-sweep"} = {}) {
   prepareEnvironment(project);
-  const seen = {outside: [], written: new Set(), payloadContracts: new Set(), missing: [], unhandled: [],
+  const seen = {written: new Set(), payloadContracts: new Set(), missing: [], unhandled: [],
     read: new Map(), empty: [], ownSchemas: [], badAnswers: []};
   // Work a call left running and nobody waits for: its failure would vanish.
   process.on("unhandledRejection", (error) => seen.unhandled.push(error));
@@ -66,12 +67,13 @@ function openStage({project = "demo-catch-sweep"} = {}) {
   enforceIndexes({onMissing: (needed) => seen.missing.push(...needed)});
   const callables = Object.fromEntries(Object.entries(entry).filter(([, value]) => value?.__endpoint?.callableTrigger)
     .sort(([left], [right]) => left < right ? -1 : 1));
-  const {getEmulatorFirestore} = require(path.join(LIB, "shared/testing/emulatorFirestore.js"));
-  return {seen, callables, db: getEmulatorFirestore()};
+  const {getEmulatorFirestore} = require(path.join(LIB, "platform/testing/emulatorFirestore.js"));
+  return {seen, callables, entry, db: getEmulatorFirestore()};
 }
 
-const {PEOPLE, PHONES, bind, contractsAt, hydrate, recordContracts, records, written} = require("./world.cjs");
+const {PEOPLE, PHONES, bind, contractsAt, hydrate, operationContracts, recordContracts, records, written} = require("./world.cjs");
 const {build, failures} = require("./contractValues.cjs");
+const {followCall, forgetProxy, refusedHost} = require("./outsideCalls.cjs");
 const {explore, follow, guess, recordAt} = require("./explore.cjs");
 
 /** Writes the practice world and returns how to put any part of it back. */
@@ -138,8 +140,15 @@ function requestFrom(person, data) {
 function outcomeOf(error, noted) {
   if (noted.missing.length) return {kind: "broken", why: `no index: ${noted.missing[0]}`};
   if (!error) return {kind: "ok"};
-  if (noted.outside.length) return {kind: "outside", why: noted.outside[0]};
   const {HttpsError} = require("firebase-functions/v2/https");
+  // Nothing outside answers here, as on a day it is down. Saying so is right; crashing is not.
+  const outside = noted.outside[0] ?? refusedHost(error);
+  if (outside) {
+    const told = (error instanceof HttpsError || error?.httpErrorCode) && !["internal", "unknown"].includes(error.code);
+    const at = String(error?.stack ?? "").split("\n").find((line) => line.includes("/functions/lib/"))?.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "");
+    return told ? {kind: "outside", why: outside} :
+      {kind: "broken", why: `crashes when ${outside} ${process.env.SWEEP_OUTSIDE === "refuse" ? "refuses" : "is down"}: ${String(error?.message ?? error).split("\n")[0].slice(0, 160)}`, where: at ?? ""};
+  }
   const frames = String(error.stack ?? "").split("\n").filter((line) => line.includes("/functions/lib/"))
     .map((line) => line.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "")).slice(0, 5);
   const where = frames[0] ?? "";
@@ -150,13 +159,41 @@ function outcomeOf(error, noted) {
   return {kind: "broken", why: `${error?.name ?? "Error"}: ${String(error?.message ?? error).split("\n")[0]}`, where};
 }
 
-function makeCaller({seen, callables, db}, world, contracts) {
-  return async function call(name, person, payload, {times = 1, overlay = null, keep = false} = {}) {
+/** Asks a Function that serves web requests, and waits for its whole answer. */
+async function visit(page, {method, path: at, query = {}, headers = {}, body = {}}) {
+  const {EventEmitter} = require("node:events");
+  const named = Object.fromEntries(Object.entries({"user-agent": "sweep", ...headers}).map(([name, value]) => [name.toLowerCase(), value]));
+  const get = (name) => named[name.toLowerCase()];
+  return await new Promise((resolve, reject) => {
+    const answer = {status: 200, headers: {}, body: undefined, location: undefined};
+    const finish = (rest) => {
+      Object.assign(answer, rest);
+      res.emit("finish");
+      resolve(answer);
+      return res;
+    };
+    const res = Object.assign(new EventEmitter(), {
+      status: (status) => Object.assign(res, {statusCode: Object.assign(answer, {status}).status}),
+      set: (name, value) => {
+        answer.headers[name.toLowerCase()] = value;
+        return res;
+      },
+      json: (value) => finish({body: structuredClone(value)}),
+      send: (value) => finish({body: value}),
+      end: () => finish({}),
+      redirect: (status, location) => finish({status, location}),
+    });
+    const req = {method, path: at, url: at, query, headers: named, header: get, get, body, protocol: "https", ip: "127.0.0.1", socket: {remoteAddress: "127.0.0.1"}};
+    Promise.resolve(page(req, res)).catch(reject);
+  });
+}
+
+function makeCaller({seen, callables, entry, db}, world, contracts) {
+  const watched = async (work, {times = 1, overlay = null, keep = false, leave = false} = {}) => {
     await world.layOver(overlay);
     seen.read.clear();
     seen.empty.length = 0;
     seen.ownSchemas.length = 0;
-    seen.outside.length = 0;
     seen.missing.length = 0;
     seen.written.clear();
     seen.payloadContracts.clear();
@@ -168,7 +205,7 @@ function makeCaller({seen, callables, db}, world, contracts) {
         timer = setTimeout(() => reject(new Error(`No answer in ${CALL_LIMIT_MS / 1000} seconds`)), CALL_LIMIT_MS);
       });
       try {
-        const result = await Promise.race([callables[name].run(requestFrom(person, structuredClone(payload))), limit]);
+        const result = await Promise.race([work(), limit]);
         return {result};
       } catch (error) {
         return {error};
@@ -177,8 +214,9 @@ function makeCaller({seen, callables, db}, world, contracts) {
       }
     };
     seen.skipRateLimit = times > 1;
-    const answers = await Promise.all(Array.from({length: times}, attempt));
-    const noted = {outside: [...seen.outside], missing: [...seen.missing],
+    const began = Date.now();
+    const {answer: answers, outside} = await followCall(() => Promise.all(Array.from({length: times}, attempt)));
+    const noted = {outside: [...outside], missing: [...seen.missing],
       badAnswer: seen.badAnswers.length ? ` [answer ${seen.badAnswers[0]}]` : ""};
     const paths = [...seen.written];
     const outcomes = [...answers.map(({error}) => error), ...seen.unhandled].map((error) => outcomeOf(error, noted));
@@ -186,10 +224,12 @@ function makeCaller({seen, callables, db}, world, contracts) {
     const contractsUsed = [...seen.payloadContracts];
     // A record the call left behind must still follow its contract.
     const invalid = [];
+    const made = [];
     for (let at = 0; at < paths.length; at += 200) {
       const snaps = await db.getAll(...paths.slice(at, at + 200).map((entry) => db.doc(entry)));
       for (const snap of snaps) {
         if (!snap.exists) continue;
+        if (snap.createTime.toMillis() >= began) made.push(snap.ref.path);
         const value = written(snap.data());
         const options = contractsAt(contracts, snap.ref.path);
         if (!options.length) invalid.push(`${snap.ref.path.split("/")[0]}: no contract describes this record`);
@@ -208,9 +248,45 @@ function makeCaller({seen, callables, db}, world, contracts) {
     const empty = [...seen.empty];
     const ownSchemas = [...seen.ownSchemas];
     if (keep) await world.adopt(paths);
-    else await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
-    return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result, error: answers[0].error};
+    // The caller puts these back itself, once nothing needs them.
+    else if (!leave) await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
+    return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, made, unchanged, result: answers[0].result, error: answers[0].error};
   };
+  const call = (name, person, payload, options) => watched(() => callables[name].run(requestFrom(person, structuredClone(payload))), options);
+  // The same watch over a Function that serves web requests instead.
+  call.page = (name, request, options) => watched(() => visit(entry[name], structuredClone(request)), options);
+  return call;
+}
+
+/** Fields that carry an id made up by whoever asks, so that asking again is safe. */
+const REPEAT_IDS = ["requestId", "clientRequestId", "idempotencyKey", "clientOperationId", "operationId", "attemptId", "commandId"];
+/** Records that count every call, repeated or not. */
+const COUNTS_CALLS = new Set(["rateLimits"]);
+
+/**
+ * Calls whose id is not one the caller made up for a repeat. In the first
+ * five it names the thing being decided, and a second decision is refused,
+ * or for a recommendation written down again. The last never keeps the reply
+ * it wrote, so it has nothing to give back.
+ */
+const ONCE_ONLY = new Set(["adminDecideAssistantConnection", "adminDecideOrganizerClaim", "adminRecommendOrganizerClaim",
+  "adminUpdateTakedownRequest", "decideAgentConnection", "previewProgramAssistantReply"]);
+
+/**
+ * Sends a call that has just worked again, a moment later, as an app does
+ * when the first answer never arrived. It must work, and make nothing new.
+ * The first call's records must still be there.
+ */
+async function askAgain(call, name, person, payload) {
+  if (ONCE_ONLY.has(name) || !REPEAT_IDS.some((key) => typeof payload?.[key] === "string")) return null;
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const answer = await call(name, person, payload, {leave: true});
+  const added = answer.made.filter((at) => !COUNTS_CALLS.has(at.split("/").at(-2)));
+  const faults = [
+    ...(answer.outcome.kind === "ok" ? [] : [`refuses the same request sent again: ${answer.outcome.why}`]),
+    ...(added.length ? [`does its work twice when the same request is sent again: another ${[...new Set(added.map((at) => at.split("/").at(-2)))].sort().join(", ")}`] : []),
+  ];
+  return {answer, faults};
 }
 
 /** The inputs worth trying for one contract: least, most, and one at a time. */
@@ -246,10 +322,10 @@ const WAYS_IN = path.join(__dirname, "ways_in.json");
 const readWaysIn = () => fs.existsSync(WAYS_IN) ? JSON.parse(fs.readFileSync(WAYS_IN, "utf8")).functions : {};
 
 /** A stage with the practice world on it, ready to call any Function. */
-async function openWorld({shard, optional, make}) {
+async function openWorld({shard, optional, make, project = `demo-catch-sweep-${optional}-${shard}`}) {
   const now = new Date();
-  const stage = openStage({project: `demo-catch-sweep-${optional}-${shard}`});
-  const contracts = recordContracts();
+  const stage = openStage({project});
+  const contracts = [...recordContracts(), ...operationContracts()];
   const world = await seedWorld(stage.db, {now, optional, make});
   const call = makeCaller(stage, world, contracts);
   const schemas = require("./contractRegistry.cjs").schemas();
@@ -294,10 +370,11 @@ const EVERYONE = ["nobody", "stranger", "guest", "host", "owner", "staff"];
  */
 async function sweep({shard = 1, shards = 1, only = null, optional = "all", waysIn = {}, log = () => {}} = {}) {
   const {now, stage, contracts, world, call, inputFor} = await openWorld({shard, optional});
+  const policies = require(path.join(LIB, "platform/callables/callable.js")).declaredCallables();
   const rows = [];
   for (const name of inShard(Object.keys(stage.callables), {shard, shards, only})) {
     const began = Date.now();
-    const row = {name, reached: {}, broken: [], payloads: 0, contract: null, best: null};
+    const row = {name, policy: policies.get(name)?.policy.name ?? null, reached: {}, broken: [], payloads: 0, contract: null, best: null};
     const note = (person, label, answer) => {
       if (answer.outcome.kind === "broken") row.broken.push({person, label, ...answer.outcome});
       for (const why of answer.invalid) row.broken.push({person, label, why: `stores a record outside its contract: ${why}`});
@@ -327,10 +404,28 @@ async function sweep({shard = 1, shards = 1, only = null, optional = "all", ways
     row.best = [way?.person ?? input.first, "owner", "guest", "host", "staff", "stranger", "nobody"]
       .reduce((best, person) => RANK[row.reached[person].kind] > RANK[row.reached[best].kind] ? person : best);
     for (const [label, payload] of input.payloads.slice(2, 60)) note(row.best, label, await attempt(row.best, payload));
+    if (row.reached[row.best].kind === "ok") {
+      for (const [label, payload] of start.slice(0, 2)) {
+        const stageFor = prepared(payload, way?.steps ?? []);
+        const first = await call(name, row.best, stageFor.payload, {overlay: stageFor.overlay, leave: true});
+        const again = first.outcome.kind === "ok" ? await askAgain(call, name, row.best, stageFor.payload) : null;
+        await world.putBack(new Set([...first.paths, ...(again?.answer.paths ?? []), ...(stageFor.overlay?.keys() ?? [])]));
+        for (const why of again?.faults ?? []) row.broken.push({person: row.best, label: `${label}, sent again`, why});
+      }
+    }
     note(row.best, "twice at once", await attempt(row.best, start[0][1], {times: 2}));
     // Records written before a field existed lack it, and some were never
     // written at all. A call that works must cope with both.
     const usual = await attempt(row.best, start[0][1]);
+    if (usual.outcome.kind === "outside") {
+      // The other bad day: they answer, and say no.
+      process.env.SWEEP_OUTSIDE = "refuse";
+      try {
+        note(row.best, "refused outside", await attempt(row.best, start[0][1]));
+      } finally {
+        delete process.env.SWEEP_OUTSIDE;
+      }
+    }
     if (usual.outcome.kind === "ok") {
       const stageFor = prepared(start[0][1], way?.steps ?? []);
       const again = async (label, documentPath, value) => {

@@ -36,19 +36,9 @@ class FoundationShapeTokens extends StatelessWidget {
               WidgetbookFoundationMetricSpec('sm', CatchRadius.sm),
               WidgetbookFoundationMetricSpec('md', CatchRadius.md),
               WidgetbookFoundationMetricSpec('lg', CatchRadius.lg),
-              WidgetbookFoundationMetricSpec('infoTile', CatchRadius.infoTile),
               WidgetbookFoundationMetricSpec(
                 'interactiveTile',
                 CatchRadius.interactiveTile,
-              ),
-              WidgetbookFoundationMetricSpec('heroCard', CatchRadius.heroCard),
-              WidgetbookFoundationMetricSpec(
-                'profilePhotoBottom',
-                CatchRadius.profilePhotoBottom,
-              ),
-              WidgetbookFoundationMetricSpec(
-                'attendedEventTile',
-                CatchRadius.attendedEventTile,
               ),
               WidgetbookFoundationMetricSpec('pill', CatchRadius.pill),
             ],

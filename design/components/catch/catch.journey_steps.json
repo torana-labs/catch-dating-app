@@ -94,7 +94,7 @@
       "CatchLayout.journeyStepsRailColumnWidth",
       "CatchLayout.journeyStepsNodeExtent",
       "CatchTextStyles.mono",
-      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.bodyInput",
       "CatchTextStyles.supporting"
     ],
     "goldens": [],

@@ -176,7 +176,7 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      expect(find.text('MEMBERSHIPS'), findsOneWidget);
+      expect(find.text('Memberships'), findsOneWidget);
       expect(find.textContaining('Events included'), findsOneWidget);
       await tester.tap(
         find.byKey(const ValueKey('host-membership-plan-$testPlanId')),

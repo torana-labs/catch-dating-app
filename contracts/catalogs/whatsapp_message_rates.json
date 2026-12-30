@@ -1,0 +1,250 @@
+{
+ "schemaVersion": 1,
+ "kind": "whatsappMessageRates",
+ "description": "What WhatsApp charges per delivered message, in millionths of a rupee, by market and category. Each version applies from its effectiveFrom date, India time. Read from WhatsApp's public price page. Add a version when WhatsApp announces one; never edit a version that has priced a message.",
+ "currency": "INR",
+ "versions": [
+  {
+   "version": "2026-10-01",
+   "effectiveFrom": "2026-10-01",
+   "readOn": "2026-12-27",
+   "markets": {
+    "IN": {
+     "marketing": 863100,
+     "utility": 115000,
+     "service": 115000
+    },
+    "NP": {
+     "marketing": 5366400,
+     "utility": 249200,
+     "service": 249200
+    },
+    "AR": {
+     "marketing": 4529300,
+     "utility": 1906200,
+     "service": 1906200
+    },
+    "BD": {
+     "marketing": 5366400,
+     "utility": 271200,
+     "service": 271200
+    },
+    "BR": {
+     "marketing": 4580800,
+     "utility": 498400,
+     "service": 498400
+    },
+    "CL": {
+     "marketing": 6513500,
+     "utility": 1465400,
+     "service": 1465400
+    },
+    "CO": {
+     "marketing": 916100,
+     "utility": 58800,
+     "service": 58800
+    },
+    "EG": {
+     "marketing": 4719100,
+     "utility": 263900,
+     "service": 263900
+    },
+    "FR": {
+     "marketing": 6299000,
+     "utility": 2199400,
+     "service": 2199400
+    },
+    "DE": {
+     "marketing": 10007300,
+     "utility": 4032200,
+     "service": 4032200
+    },
+    "HK": {
+     "marketing": 5366400,
+     "utility": 1905600,
+     "service": 1905600
+    },
+    "HU": {
+     "marketing": 6299700,
+     "utility": 2558300,
+     "service": 2558300
+    },
+    "ID": {
+     "marketing": 3011100,
+     "utility": 1831600,
+     "service": 1831600
+    },
+    "IQ": {
+     "marketing": 2499300,
+     "utility": 578600,
+     "service": 578600
+    },
+    "IL": {
+     "marketing": 2587100,
+     "utility": 388500,
+     "service": 388500
+    },
+    "IT": {
+     "marketing": 5820600,
+     "utility": 2197400,
+     "service": 2197400
+    },
+    "KZ": {
+     "marketing": 4424800,
+     "utility": 1318700,
+     "service": 1318700
+    },
+    "KW": {
+     "marketing": 5805900,
+     "utility": 3222600,
+     "service": 3222600
+    },
+    "MY": {
+     "marketing": 6303700,
+     "utility": 1026200,
+     "service": 1026200
+    },
+    "MX": {
+     "marketing": 2906400,
+     "utility": 622600,
+     "service": 622600
+    },
+    "MA": {
+     "marketing": 3035400,
+     "utility": 1684800,
+     "service": 1684800
+    },
+    "NL": {
+     "marketing": 11707800,
+     "utility": 3665600,
+     "service": 3665600
+    },
+    "NG": {
+     "marketing": 3785100,
+     "utility": 491500,
+     "service": 491500
+    },
+    "NAM": {
+     "marketing": 1831300,
+     "utility": 249100,
+     "service": 249100
+    },
+    "OM": {
+     "marketing": 2499300,
+     "utility": 1809100,
+     "service": 1809100
+    },
+    "PK": {
+     "marketing": 3468300,
+     "utility": 1100000,
+     "service": 1100000
+    },
+    "PE": {
+     "marketing": 5153600,
+     "utility": 2199300,
+     "service": 2199300
+    },
+    "PL": {
+     "marketing": 2675400,
+     "utility": 891800,
+     "service": 891800
+    },
+    "QA": {
+     "marketing": 2499300,
+     "utility": 878900,
+     "service": 878900
+    },
+    "RO": {
+     "marketing": 6299700,
+     "utility": 2119700,
+     "service": 2119700
+    },
+    "RU": {
+     "marketing": 5876700,
+     "utility": 2931100,
+     "service": 2931100
+    },
+    "SA": {
+     "marketing": 4211400,
+     "utility": 783400,
+     "service": 783400
+    },
+    "SG": {
+     "marketing": 5366400,
+     "utility": 1172700,
+     "service": 1172700
+    },
+    "ZA": {
+     "marketing": 2782100,
+     "utility": 697400,
+     "service": 697400
+    },
+    "ES": {
+     "marketing": 5180100,
+     "utility": 1464800,
+     "service": 1464800
+    },
+    "LK": {
+     "marketing": 5366400,
+     "utility": 146600,
+     "service": 146600
+    },
+    "TR": {
+     "marketing": 798900,
+     "utility": 66000,
+     "service": 66000
+    },
+    "UA": {
+     "marketing": 6299700,
+     "utility": 2178200,
+     "service": 2178200
+    },
+    "AE": {
+     "marketing": 4211400,
+     "utility": 1150900,
+     "service": 1150900
+    },
+    "GB": {
+     "marketing": 4649600,
+     "utility": 1612200,
+     "service": 1612200
+    },
+    "GLO": {
+     "marketing": 4424800,
+     "utility": 564100,
+     "service": 564100
+    },
+    "AFR": {
+     "marketing": 1649700,
+     "utility": 293000,
+     "service": 293000
+    },
+    "APAC": {
+     "marketing": 6171400,
+     "utility": 828200,
+     "service": 828200
+    },
+    "CEEU": {
+     "marketing": 6299700,
+     "utility": 1549600,
+     "service": 1549600
+    },
+    "LATAM": {
+     "marketing": 5420700,
+     "utility": 827800,
+     "service": 827800
+    },
+    "MDE": {
+     "marketing": 2874200,
+     "utility": 666500,
+     "service": 666500
+    },
+    "WEU": {
+     "marketing": 4337800,
+     "utility": 1251600,
+     "service": 1251600
+    }
+   }
+  }
+ ]
+}

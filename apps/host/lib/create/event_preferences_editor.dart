@@ -36,7 +36,6 @@ abstract class EventPreferencesEditorState with _$EventPreferencesEditorState {
   }) = _EventPreferencesEditorState;
   String? get eventName => published ? displayName : event?.name;
   bool get hasLoadedEvent => published ? configuration != null : event != null;
-  bool get isPrivateEvent => !published;
   bool get hasPending => privatePending != null || offerPending != null;
   PrivateEventPreferenceIntents get intents =>
       (published

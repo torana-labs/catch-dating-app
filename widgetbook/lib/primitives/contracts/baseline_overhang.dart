@@ -15,6 +15,7 @@ Widget _section({required String title}) => CatchSection(
       title: 'Sunday Run Club',
       subtitle: 'Every Sunday · 6:30 AM',
       onTap: null,
+      end: CatchRowEnd.none(),
     ),
   ],
 );

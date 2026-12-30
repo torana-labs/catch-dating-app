@@ -1,9 +1,13 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
 /// One day of arrivals: the day and how many people land.
 typedef HostProgramArrivalDay = ({DateTime day, int people});
+
+/// One day of departures; [day] is null for those with no time yet.
+typedef HostProgramDepartureDay = ({DateTime? day, int people});
 
 /// Travel for the planner: the program (pickup points and hotels), the
 /// arrivals roster (`getProgramArrivalsRoster`), the suggested cars
@@ -16,6 +20,11 @@ class HostProgramTravelState {
     this.roster,
     this.plan,
     this.trips,
+    this.vendors,
+    this.vendorsError,
+    this.planError,
+    this.departures,
+    this.departuresError,
     this.error,
   });
 
@@ -25,6 +34,23 @@ class HostProgramTravelState {
   final ProgramArrivalsRoster? roster;
   final ProgramTransportPlan? plan;
   final ProgramTripList? trips;
+
+  /// The car companies on this program; null while they load or when that
+  /// failed.
+  final List<ProgramVendorOption>? vendors;
+
+  /// Why the car companies could not be read; [vendors] is null then.
+  final Object? vendorsError;
+
+  /// Why the suggested cars could not be worked out; [plan] is null then.
+  final Object? planError;
+
+  /// Everyone leaving, from every hotel; null while any hotel loads or when
+  /// one failed, so a part is never shown as the whole.
+  final List<ProgramDepartureRow>? departures;
+
+  /// Why the departures could not be read; [departures] is null then.
+  final Object? departuresError;
 
   /// The first travel read that failed.
   final Object? error;
@@ -47,18 +73,112 @@ class HostProgramTravelState {
   /// People whose flight number is in.
   int get withFlight => _people(rows.where((row) => row.flightNumber != null));
 
-  /// People with no flight or no landing time yet.
-  int get missing => _people(
-    rows.where(
-      (row) =>
-          row.flightNumber == null ||
-          row.unavailableReason == TimingUnavailableReason.missingTiming,
-    ),
-  );
+  /// People whose arrival is not known yet: no flight or landing time on their
+  /// journey, or no journey at all, except those who are not coming and those
+  /// their household's journey already has a seat for. Null
+  /// until the guests are read, because the count would be too low.
+  int? get missing {
+    if (program.guests == null) return null;
+    return _people(
+          rows.where(
+            (row) =>
+                row.flightNumber == null ||
+                row.unavailableReason == TimingUnavailableReason.missingTiming,
+          ),
+        ) +
+        _withNoJourney;
+  }
+
+  int get _withNoJourney {
+    final households = {
+      for (final guest in program.guests!.guests)
+        guest.guestId: guest.householdId,
+    };
+    // One arrival added for a family of four brings three more of them.
+    final seats = <String, int>{};
+    for (final row in rows) {
+      if (households[row.guestId] case final household?) {
+        seats[household] = (seats[household] ?? 0) + row.passengers - 1;
+      }
+    }
+    var count = 0;
+    for (final guest in guestsWithoutArrival) {
+      if (guest.rsvpStatus == 'declined') continue;
+      final free = seats[guest.householdId] ?? 0;
+      if (free > 0) {
+        seats[guest.householdId!] = free - 1;
+      } else {
+        count++;
+      }
+    }
+    return count;
+  }
 
   /// Legs that were diverted, cancelled or are missing a time.
   List<ArrivalsRosterRow> get needsYou =>
       rows.where((row) => row.needsAttention).toList();
+
+  /// Guests with no way in yet, by name.
+  List<ProgramGuestRow> get guestsWithoutArrival {
+    return _guestsExcept({
+      for (final row in rows) ...{row.guestId, ...row.partyGuestIds},
+    });
+  }
+
+  /// Guests with no way home yet, by name.
+  List<ProgramGuestRow> get guestsWithoutDeparture => _guestsExcept({
+    for (final row in departures ?? const <ProgramDepartureRow>[]) row.guestId,
+  });
+
+  List<ProgramGuestRow> _guestsExcept(Set<String> guestIds) =>
+      [
+        for (final guest in program.guests?.guests ?? const <ProgramGuestRow>[])
+          if (!guestIds.contains(guest.guestId)) guest,
+      ]..sort(
+        (a, b) =>
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+      );
+
+  /// Who has to leave their hotel on [day], in that order; null is everyone
+  /// with no time yet.
+  List<ProgramDepartureRow> departuresOn(DateTime? day) =>
+      [
+        for (final row in departures ?? const <ProgramDepartureRow>[])
+          if (_dayOf(row.leaveBy) == day) row,
+      ]..sort(
+        (a, b) => day == null
+            ? a.guestDisplayName.toLowerCase().compareTo(
+                b.guestDisplayName.toLowerCase(),
+              )
+            : a.leaveBy!.compareTo(b.leaveBy!),
+      );
+
+  static DateTime? _dayOf(DateTime? at) =>
+      at == null ? null : DateTime(at.year, at.month, at.day);
+
+  /// People leaving per day, in day order, then those with no time yet.
+  List<HostProgramDepartureDay> get departureDays {
+    final byDay = <DateTime?, int>{};
+    for (final row in departures ?? const <ProgramDepartureRow>[]) {
+      final day = _dayOf(row.leaveBy);
+      byDay[day] = (byDay[day] ?? 0) + row.passengers;
+    }
+    final days = byDay.keys.nonNulls.toList()..sort();
+    return [
+      for (final day in days) (day: day, people: byDay[day]!),
+      if (byDay[null] case final people?) (day: null, people: people),
+    ];
+  }
+
+  /// Who reaches the curb on [day], in that order.
+  List<ArrivalsRosterRow> arrivalsOn(DateTime day) => [
+    for (final row in rows)
+      if (row.curbAt case final at?
+          when at.year == day.year &&
+              at.month == day.month &&
+              at.day == day.day)
+        row,
+  ]..sort((a, b) => a.curbAt!.compareTo(b.curbAt!));
 
   /// People landing per day, in day order.
   List<HostProgramArrivalDay> get days {

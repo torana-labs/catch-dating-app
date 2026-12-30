@@ -37,9 +37,4 @@ class HostOrganizerPublicationState {
   final HostOrganizerPublicationKind kind;
   final bool catchAppVisible;
   final bool websiteEnabled;
-
-  /// The existing owner mutation intentionally brings the two public channels
-  /// back into sync: enable both unless both are already enabled.
-  bool get targetPublicListingEnabled =>
-      kind != HostOrganizerPublicationKind.everywhere;
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {eligibleHomeCatchEvents} from "../src/features/organizers/homeEventEligibility.ts";
+import {eligibleHomeCatchEvents} from "../src/features/organizers/model/homeEventEligibility.ts";
 
 const market = {
   cities: [

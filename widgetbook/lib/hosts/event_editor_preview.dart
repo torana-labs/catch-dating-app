@@ -4,6 +4,7 @@ import 'package:catch_forms/data/event_offer_configuration_reads.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/host_event_offer_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
+import 'package:catch_test_support/event_setup_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,8 +32,7 @@ Widget eventPreferencesPreview(
     managerEventSetupDefaultsViewProvider(
       previewEventScope.organizerId,
     ).overrideWith(
-      (ref) =>
-          Stream.value(ManagerEventSetupDefaultsView.complete(state.defaults!)),
+      (ref) => Stream.value(managerDefaultsViewOf(state.defaults!)),
     ),
     eventOfferPreferencesDependenciesProvider.overrideWithValue(
       EventOfferPreferencesDependencies(

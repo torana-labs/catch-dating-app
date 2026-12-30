@@ -8,7 +8,6 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_operation_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
-import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,7 +36,7 @@ class HostRehearsalPracticeScoresSection extends ConsumerStatefulWidget {
 
 class _HostRehearsalPracticeScoresSectionState
     extends ConsumerState<HostRehearsalPracticeScoresSection> {
-  final _points = <String, int>{};
+  var _entered = const <String, int>{};
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +69,9 @@ class _HostRehearsalPracticeScoresSectionState
     final submitting = operation.isSubmitting;
     return HostLiveScoresBody(
       state: state,
-      points: Map.unmodifiable(_points),
-      onPoints: (unitId, points) => setState(() => _points[unitId] = points),
+      entered: _entered,
+      onEnter: (sideId, value) =>
+          setState(() => _entered = state.enter(_entered, sideId, value)),
       onSave: () => unawaited(_save(actions, practice.scores)),
       onReveal: () => unawaited(_reveal(actions, practice.scores)),
       onStopCountdown: state.countingDown
@@ -105,17 +105,10 @@ class _HostRehearsalPracticeScoresSectionState
       rehearsal,
       expectedRevision: state.standingsRevision,
       roundIndex: state.roundIndex,
-      entries: [
-        for (final unit in state.units)
-          EventSuccessScoreOutcomeInput(
-            unitId: unit.id,
-            unitLabel: unit.label,
-            score: _points[unit.id] ?? 0,
-          ),
-      ],
+      entries: state.outcomes(_entered),
     );
-    // A failed save keeps the points to retry.
-    if (saved && mounted) setState(_points.clear);
+    // A failed save keeps the entries to retry.
+    if (saved && mounted) setState(() => _entered = const {});
   }
 
   Future<void> _reveal(

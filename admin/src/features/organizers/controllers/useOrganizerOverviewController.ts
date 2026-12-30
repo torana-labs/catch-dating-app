@@ -1,5 +1,6 @@
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
@@ -75,7 +76,7 @@ export function useOrganizerOverviewController(
       onNotice(`Reading ${result.urls.length} page${result.urls.length === 1 ? "" : "s"} for new events. ` +
         "Any that need a person reach the Inbox when the read finishes.");
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The check for new events did not start. Try again."));
     } finally {
       endOperation(operation);
     }
@@ -87,8 +88,8 @@ export function useOrganizerOverviewController(
     checkForEvents,
     isCheckingForEvents: checking.isPending,
     overview: query.data ?? null,
-    loadState: query.isError ? "error" : query.data ? "ready" : "loading",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "This organizer could not be loaded. Try again.") : null,
     refresh: () => void query.refetch(),
   };
 }

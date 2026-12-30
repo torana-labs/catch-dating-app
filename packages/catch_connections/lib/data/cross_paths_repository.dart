@@ -199,6 +199,7 @@ class CrossPathsRepository {
         ),
       );
 
+  /// @feature cross-paths
   Stream<List<CrossPathsInvitation>> watchIncomingInvitations(String uid) =>
       withBackendErrorStream(
         () => _db
@@ -346,6 +347,7 @@ Stream<CrossPathsInvitation?> watchCrossPathsInvitation(
 Stream<CrossPathsPairHold?> watchCrossPathsPairHold(Ref ref, String holdId) =>
     ref.watch(crossPathsRepositoryProvider).watchPairHold(holdId);
 
+/// @feature cross-paths
 @riverpod
 Stream<List<CrossPathsInvitation>> watchIncomingCrossPathsInvitations(
   Ref ref,

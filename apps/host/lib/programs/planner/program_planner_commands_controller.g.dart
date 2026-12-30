@@ -55,7 +55,7 @@ final class HostProgramPlannerCommandsProvider
 }
 
 String _$hostProgramPlannerCommandsHash() =>
-    r'e2de81c2b6d0b38147824557f9ef811691ac112e';
+    r'fc09395399ae05c9aeceb238ab6de5cfbdafc21d';
 
 /// The planner's own commands: branding, links, messages, guest IDs, photos
 /// and vendor bills. Planner screens go through this controller rather than

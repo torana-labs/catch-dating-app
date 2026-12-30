@@ -41,8 +41,8 @@ Widget eventSuccessStrictPreview(
     EventSuccessStrictSurface.defaults => StrictCoverageScaffold(
       componentName: componentName,
       child: EventSuccessDefaultsSection(
-        defaults: EventSuccessDefaults.recommendedForActivity(
-          ActivityKind.socialRun,
+        defaults: EventSuccessDefaults.recommendedForFormat(
+          EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
           enabled: true,
           targetAttendeeCount: 24,
           attendeePrompt: "Ask three people what made them choose this event.",

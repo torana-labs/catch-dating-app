@@ -9,6 +9,7 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -71,16 +72,27 @@ class HostPeopleRequest {
   const HostPeopleRequest({
     required this.organizerId,
     this.filter = HostPeopleFilter.everyone,
+    this.more = const <HostAudienceSegment>{},
+    this.tagIds = const <String>{},
     this.search = '',
   });
 
   final String organizerId;
   final HostPeopleFilter filter;
+
+  /// The other segments that are on; see [HostAudienceFilterGroup] for how
+  /// they combine.
+  final Set<HostAudienceSegment> more;
+
+  /// Tags of which a person needs any one.
+  final Set<String> tagIds;
   final String search;
 
   HostAudienceQuery get query => HostAudienceQuery(
     search: search.trim().isEmpty ? null : search.trim(),
     segment: filter.segment,
+    segments: more,
+    manualTagIds: tagIds,
   );
 
   @override
@@ -88,10 +100,18 @@ class HostPeopleRequest {
       other is HostPeopleRequest &&
       other.organizerId == organizerId &&
       other.filter == filter &&
+      const SetEquality<HostAudienceSegment>().equals(other.more, more) &&
+      const SetEquality<String>().equals(other.tagIds, tagIds) &&
       other.search == search;
 
   @override
-  int get hashCode => Object.hash(organizerId, filter, search);
+  int get hashCode => Object.hash(
+    organizerId,
+    filter,
+    search,
+    Object.hashAllUnordered(more),
+    Object.hashAllUnordered(tagIds),
+  );
 }
 
 /// The directory rows shown so far for one request.
@@ -120,6 +140,7 @@ class HostPeopleDirectoryPage {
 }
 
 /// How many People rows one screen shows before asking for more.
+/// @internal tests check the page People asks for against this size.
 const hostPeoplePageSize = ReadLimitPolicy.directoryPage;
 
 /// The request's contacts, a page at a time, every row shown live. Each
@@ -189,7 +210,8 @@ Future<int> hostPeopleSegmentCount(
 }
 
 /// The People list, composed from the CRM summary (everyone), the segment
-/// counts, the saved group directory and the contact directory.
+/// counts, the organizer's tags, the saved group directory and the contact
+/// directory. Tags that cannot be read are left out; the list still shows.
 @riverpod
 HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
   final organizerId = request.organizerId;
@@ -221,6 +243,19 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
           count: group.lastPreviewMatchCount,
         ),
   ];
+  final moreCounts = {
+    for (final segment in hostPeopleMoreFilters.values.flattened)
+      segment:
+          catchAsyncStateFromAsyncValue(
+            ref.watch(hostPeopleSegmentCountProvider(organizerId, segment)),
+          ).value ??
+          0,
+  };
+  final tags =
+      catchAsyncStateFromAsyncValue(
+        ref.watch(hostSavedAudienceFilterOptionsStreamProvider(organizerId)),
+      ).value?.tags ??
+      const <HostManualTag>[];
   final directory = catchAsyncStateFromAsyncValue(
     ref.watch(hostPeopleDirectoryProvider(request)),
   );
@@ -231,6 +266,10 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
             status: HostPeopleStatus.error,
             filter: request.filter,
             filters: filters,
+            more: request.more,
+            moreCounts: moreCounts,
+            tags: tags,
+            tagIds: request.tagIds,
             groups: groups,
             search: request.search,
             error: directory.error,
@@ -239,6 +278,10 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
             status: HostPeopleStatus.loading,
             filter: request.filter,
             filters: filters,
+            more: request.more,
+            moreCounts: moreCounts,
+            tags: tags,
+            tagIds: request.tagIds,
             groups: groups,
             search: request.search,
           );
@@ -247,12 +290,17 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
     status: HostPeopleStatus.ready,
     filter: request.filter,
     filters: filters,
+    more: request.more,
+    moreCounts: moreCounts,
+    tags: tags,
+    tagIds: request.tagIds,
     groups: groups,
     people: page.contacts,
     matchCount: page.matchCount,
     atLeast: page.atLeast,
     canLoadMore: page.hasMore,
     loadingMore: page.loadingMore,
+    loadMoreError: page.loadMoreError,
     search: request.search,
   );
 }

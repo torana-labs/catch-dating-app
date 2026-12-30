@@ -28,6 +28,12 @@ if [[ "$functions_node_version" != "$NODE_VERSION" ]]; then
   exit 1
 fi
 
+pubspec_flutter="$(awk '$1 == "flutter:" && $2 ~ /^">=/ { gsub(/[">=]/, "", $2); print $2; exit }' "$repo_root/pubspec.yaml")"
+if [[ "$pubspec_flutter" != "$FLUTTER_VERSION" ]]; then
+  echo "pubspec.yaml's environment accepts Flutter ${pubspec_flutter:-of any version}, but tool/ci/toolchain.env FLUTTER_VERSION is $FLUTTER_VERSION. Set flutter: \">=$FLUTTER_VERSION\"."
+  exit 1
+fi
+
 version_at_least() {
   local current_version="$1"
   local required_version="$2"
@@ -103,6 +109,22 @@ apple_native_workflows=(
 for workflow in "${apple_native_workflows[@]}"; do
   if ! grep -Eq "^[[:space:]]*runs-on:.*${APPLE_CI_RUNNER}" "$repo_root/$workflow"; then
     echo "$workflow must use $APPLE_CI_RUNNER on a runs-on line to satisfy XCODE_MIN_VERSION $XCODE_MIN_VERSION."
+    exit 1
+  fi
+done
+
+# Without git's low-speed limit a download on a bad connection crawls until the
+# job times out, and checkout never retries it. A called workflow does not inherit
+# its caller's env, so each workflow that checks out code sets the limit itself.
+for workflow in "$repo_root"/.github/workflows/*.yml; do
+  grep -q "uses: actions/checkout@" "$workflow" || continue
+  if ! awk '
+    /^[^[:space:]#]/ { in_env = ($0 ~ /^env:/) }
+    in_env && /^  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"$/ { limit = 1 }
+    in_env && /^  GIT_HTTP_LOW_SPEED_TIME: "60"$/ { time = 1 }
+    END { exit !(limit && time) }
+  ' "$workflow"; then
+    echo ".github/workflows/${workflow##*/} checks out code, so its top-level env must set GIT_HTTP_LOW_SPEED_LIMIT: \"1000000\" and GIT_HTTP_LOW_SPEED_TIME: \"60\"."
     exit 1
   fi
 done

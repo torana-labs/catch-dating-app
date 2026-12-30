@@ -1,21 +1,18 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {FieldPath, Firestore, Transaction} from "firebase-admin/firestore";
-import {operationContentHash as hash} from "../../operations/durableActions";
+import {operationContentHash as hash} from "../../platform/operations/durableActions";
 import type {EventAttendanceReportCallableResponse as Response} from
-  "../../shared/generated/eventAttendanceReportCallableResponse";
-import {validateGetEventAttendanceReportCallablePayload} from
-  "../../shared/generated/validators/getEventAttendanceReportInput";
+  "../../platform/generated/eventAttendanceReportCallableResponse";
 import {validateEventAttendanceReportCallableResponse} from
-  "../../shared/generated/validators/eventAttendanceReportOutput";
+  "../../platform/generated/validators/eventAttendanceReportOutput";
 import {guestCollections, guestIdentity} from
-  "../../eventSuccess/operations/guestRecords";
+  "./eventSuccess/operations/guestRecords";
 import {invalidSource, timestampEvidence} from
-  "../../eventSuccess/operations/groupProgressSource";
+  "./eventSuccess/operations/groupProgressSource";
 import {attendanceClosure, dispositionIdentity, dispositionView, View} from
   "./attendanceDispositionPolicy";
-import {attendanceEventAuthority, attendanceDispositionStateFromSnapshots,
-  attendanceEventSource, dispositionCollections} from
-  "./attendanceDispositionReader";
+import {attendanceDispositionStateFromSnapshots, attendanceEventSource,
+  dispositionCollections} from "./attendanceDispositionReader";
 
 export type Report = Response["view"];
 type Authority = ReturnType<typeof attendanceEventSource>;
@@ -23,33 +20,10 @@ type Classification = Report["members"][number]["classification"];
 const rosterLimit = 1000;
 const batchSize = 100;
 
-/** Canonical Host roster, including guests without profiles or bookings. */
-export class EventAttendanceReportStore {
-  constructor(private readonly db: Firestore,
-    private readonly clock: () => number = Date.now) {}
-
-  async get(actorUid: string, input: unknown): Promise<Response> {
-    if (!validateGetEventAttendanceReportCallablePayload(input)) {
-      throw new HttpsError("invalid-argument", "Invalid attendance scope.");
-    }
-    const {context} = input;
-    return this.db.runTransaction(async (tx) => {
-      const [eventSnap, organizerSnap, planSnap] = await tx.getAll(
-        this.db.collection("events").doc(context.eventId),
-        this.db.collection("organizers").doc(context.organizerId),
-        this.db.collection("eventSuccessPlans").doc(context.eventId));
-      const authority = attendanceEventAuthority(actorUid, context, eventSnap,
-        organizerSnap, planSnap);
-      return {view: await buildEventAttendanceReport(this.db, tx, authority,
-        this.clock())};
-    }, {readOnly: true});
-  }
-}
-
 /**
  * The canonical roster report for one validated event, read in [tx]: every
- * attendee's classification and the counts. The callable and the Host read
- * model both build it here.
+ * attendee's classification and the counts, including guests without
+ * profiles or bookings.
  * @param {Firestore} db Firestore.
  * @param {Transaction} tx A read transaction.
  * @param {Authority} authority The validated event sources.

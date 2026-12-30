@@ -1,5 +1,5 @@
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen_state.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
+import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

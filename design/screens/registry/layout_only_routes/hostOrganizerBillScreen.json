@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerBillScreen"
+      ],
+      "file": "apps/host/lib/organizer/bill_screen.dart",
+      "symbol": "OrganizerBillScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The owner reads the platform plan, trial and bills, status only, on a page of its own opened from the Organizer tab."
+}

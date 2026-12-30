@@ -60,8 +60,9 @@ Future<void> showHostFormQuestionSheet(
   return null;
 }
 
-/// Everything about one question past its wording, choices and Required:
-/// its answer type, help text, the person field it fills, where the answer
+/// Everything about one question past its wording and Required: removing a
+/// choice while enough are left, its answer type, help text, the person
+/// field it fills, where the answer
 /// goes and whether event members see it, its section and place, how it
 /// is classified, prefilled and shown to the host, and its answer rules.
 /// Each change goes straight to the draft through [editor].
@@ -102,6 +103,8 @@ class HostFormQuestionSheet extends StatelessWidget {
       HostFormPrivacyClass? privacyClass,
       HostFormPrefillPolicy? prefillPolicy,
       HostFormPresentation? hostPresentation,
+      bool? usedForGrouping,
+      bool? allowsOther,
     }) => editor.updateQuestion(
       sectionIndex,
       questionIndex,
@@ -115,6 +118,8 @@ class HostFormQuestionSheet extends StatelessWidget {
       privacyClass: privacyClass,
       prefillPolicy: prefillPolicy,
       hostPresentation: hostPresentation,
+      usedForGrouping: usedForGrouping,
+      allowsOther: allowsOther,
     );
     // A person field another question already fills is not offered again.
     final personFields = [
@@ -233,8 +238,64 @@ class HostFormQuestionSheet extends StatelessWidget {
                       'policy and a later attendee sharing receipt.',
                   onChanged: (value) => update(eventProfileAudience: value),
                 ),
+              if (question.canOfferOther)
+                CatchField.toggle(
+                  key: ValueKey<String>('host-form-question-other-$id'),
+                  copy: copy,
+                  title: l10n.hostFormAllowOther,
+                  helperText: l10n.hostFormAllowOtherHelp,
+                  value: question.allowsOther,
+                  contractExemption:
+                      'A plain yes or no the server checks against the '
+                      'question type before publishing.',
+                  onChanged: (value) => update(allowsOther: value),
+                ),
+              if (question.canUseForGrouping)
+                CatchField.toggle(
+                  key: ValueKey<String>('host-form-question-groups-$id'),
+                  copy: copy,
+                  title: l10n.hostFormUseForGroups,
+                  helperText: question.groupingNeedsOwnYes
+                      ? l10n.hostFormUseForGroupsOwnYesHelp
+                      : l10n.hostFormUseForGroupsHelp,
+                  value: question.usedForGrouping,
+                  contractExemption:
+                      'A plain yes or no the server checks against the '
+                      'question type before publishing.',
+                  onChanged: (value) => update(usedForGrouping: value),
+                ),
             ],
           ),
+          if (question.canRemoveOption)
+            CatchSection(
+              title: l10n.hostFormsQuestionsAddChoices,
+              children: [
+                for (final (index, option) in question.options.indexed)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-form-question-choice-${option.optionId}',
+                    ),
+                    title: option.label,
+                    titleMaxLines: 3,
+                    density: CatchIndexRowSize.compact,
+                    end: CatchRowEnd.action(
+                      key: ValueKey<String>(
+                        'host-form-question-choice-remove-${option.optionId}',
+                      ),
+                      label: l10n.hostResponseQueryRemove,
+                      semanticLabel: context.l10n.hostFormsQuestionRemoveChoice(
+                        choice: option.label,
+                      ),
+                      onPressed: () => editor.removeOption(
+                        sectionIndex,
+                        questionIndex,
+                        index,
+                      ),
+                    ),
+                    onTap: null,
+                  ),
+              ],
+            ),
           CatchSection(
             title: l10n.hostFormsQuestionPlace,
             dividers: CatchSectionPlacement.none,

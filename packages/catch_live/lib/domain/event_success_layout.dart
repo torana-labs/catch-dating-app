@@ -117,63 +117,7 @@ final class EventSuccessLayout {
   final String layoutId;
   final String label;
   final List<EventSuccessLayoutUnit> units;
-
-  Map<String, Object?> toJson() => {
-    'layoutId': layoutId,
-    'label': label,
-    'units': units.map((unit) => unit.toJson()).toList(growable: false),
-  };
 }
-
-final class NormalizedEventSuccessLayoutUnit {
-  const NormalizedEventSuccessLayoutUnit({
-    required this.id,
-    required this.left,
-    required this.top,
-    required this.width,
-    required this.height,
-  });
-
-  final String id;
-  final double left;
-  final double top;
-  final double width;
-  final double height;
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'left': left,
-    'top': top,
-    'width': width,
-    'height': height,
-  };
-}
-
-List<NormalizedEventSuccessLayoutUnit> normalizeEventSuccessLayoutUnits(
-  Iterable<EventSuccessLayoutUnit> units,
-) {
-  final stableUnits = units.toList()
-    ..sort(
-      (a, b) => a.order.compareTo(b.order) != 0
-          ? a.order.compareTo(b.order)
-          : a.id.compareTo(b.id),
-    );
-  if (stableUnits.isEmpty) return const [];
-  final columns = stableUnits.map((unit) => unit.gridX).reduce(math.max) + 1;
-  final rows = stableUnits.map((unit) => unit.gridY).reduce(math.max) + 1;
-  return [
-    for (final unit in stableUnits)
-      NormalizedEventSuccessLayoutUnit(
-        id: unit.id,
-        left: _rounded(unit.gridX / columns),
-        top: _rounded(unit.gridY / rows),
-        width: _rounded(1 / columns),
-        height: _rounded(1 / rows),
-      ),
-  ];
-}
-
-double _rounded(num value) => (value * 1000000).roundToDouble() / 1000000;
 
 enum EventSuccessSpatialScope { thisRound, pinned }
 

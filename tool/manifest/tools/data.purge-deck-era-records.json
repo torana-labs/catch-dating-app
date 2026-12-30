@@ -2,27 +2,10 @@
   "id": "data:purge-deck-era-records",
   "category": "data",
   "path": "tool/data/purge_deck_era_records.mjs",
-  "command": "node tool/data/purge_deck_era_records.mjs --env <dev|prod>",
-  "surface": "remote-destructive",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "description": "One-off purge of the retired swipe deck's likes, passes, comments and the chats and signal facts derived from them; dry run by default.",
-  "checks": [
-    "node --check tool/data/purge_deck_era_records.mjs",
-    "npm --prefix functions run build && node --test tool/data/purge_deck_era_records.test.mjs"
-  ],
-  "impactPaths": [
-    "tool/data/purge_deck_era_records.test.mjs",
-    "tool/data/fixtures/deck_era_purge/fake_firestore.mjs",
-    "tool/data/fixtures/deck_era_purge/world.mjs",
-    "functions/src/matching/deckEraDecision.ts"
-  ],
+  "status": "retired",
   "role": "generator",
-  "runbook": "docs/release_operations.md#retired-swipe-deck-purge-one-off"
+  "description": "One-off purge of the retired swipe deck's likes, passes, comments and the chats and signal facts derived from them; dry run by default.",
+  "retiredOn": "2026-12-29",
+  "reason": "Finished: a dry run on 29 December 2026 found nothing left in production. The live rule stays in deckEraDecision.ts.",
+  "lastCommit": "c7546f1c8fb30188762e54b52dd3b3699ef9192a"
 }

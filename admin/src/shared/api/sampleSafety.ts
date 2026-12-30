@@ -134,7 +134,11 @@ let actions = seedActions();
 let settings = seedSettings();
 let counter = 0;
 
-/** Restores the seed state between tests and stories. */
+/**
+ * Restores the seed state.
+ *
+ * @internal each test starts from the seed
+ */
 export function resetSampleSafety(): void {
   actions = seedActions();
   settings = seedSettings();

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_events/events.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:meta/meta.dart';
@@ -40,6 +41,7 @@ class OrganizerPage {
     this.formats = const [],
     this.facts = const [],
     this.links = const [],
+    this.notes = const [],
     this.upcomingEvents = const [],
     this.pastEvents = const [],
     this.reviewSummary = const OrganizerPageReviewSummary(),
@@ -98,6 +100,9 @@ class OrganizerPage {
         [] => _sourceLinks(_maps(listing['sources'])),
         final own => [for (final link in own) OrganizerPageLink.fromPage(link)],
       },
+      notes: [
+        for (final note in _maps(data['notes'])) OrganizerNote.fromJson(note),
+      ],
       upcomingEvents: [
         for (final event in _maps(data['upcomingEvents']))
           PageEvent.fromPage(event),
@@ -162,6 +167,9 @@ class OrganizerPage {
   /// listing came from.
   final List<OrganizerPageLink> links;
 
+  /// Short lines from the team: the pinned one, then the newest.
+  final List<OrganizerNote> notes;
+
   /// Soonest first.
   final List<PageEvent> upcomingEvents;
 
@@ -170,6 +178,44 @@ class OrganizerPage {
   final OrganizerPageReviewSummary reviewSummary;
   final List<PageReview> latestReviews;
   final int followerCount;
+
+  /// This page with other words on it, as the Host app's editor shows it
+  /// before they are saved.
+  OrganizerPage withWords({
+    required String name,
+    required String description,
+    required String city,
+    required String? area,
+    required String? category,
+    required String? instagramHandle,
+  }) => OrganizerPage(
+    organizerId: organizerId,
+    path: path,
+    name: name,
+    description: description,
+    city: city,
+    verified: verified,
+    claim: claim,
+    claimable: claimable,
+    ownerMade: ownerMade,
+    womenLed: womenLed,
+    category: category,
+    headline: headline,
+    area: area,
+    instagramHandle: instagramHandle,
+    mainActivity: mainActivity,
+    logoUrl: logoUrl,
+    photos: photos,
+    formats: formats,
+    facts: facts,
+    links: links,
+    notes: notes,
+    upcomingEvents: upcomingEvents,
+    pastEvents: pastEvents,
+    reviewSummary: reviewSummary,
+    latestReviews: latestReviews,
+    followerCount: followerCount,
+  );
 
   /// The record keeps this many ended events.
   static const int pastEventLimit = 24;
@@ -384,7 +430,7 @@ List<OrganizerPageLink> _sourceLinks(List<Map<String, dynamic>> sources) {
 }
 
 /// What an organizer's events are usually like, as the website works it out
-/// (`usualFacts` in website/src/features/organizers/organizerPageView.ts).
+/// (`usualFacts` in website/src/features/organizers/model/organizerPageView.ts).
 /// Each part is null until enough events say it.
 @immutable
 class OrganizerPageHabits {
@@ -501,13 +547,7 @@ String? _ownLine(Object? headline, {required String name}) =>
 
 /// A record's timestamp: Firestore's own from the published page, its parts
 /// from the team's preview.
-DateTime? _instant(Object? value) => switch (value) {
-  {'_seconds': final int seconds} => DateTime.fromMillisecondsSinceEpoch(
-    seconds * 1000,
-    isUtc: true,
-  ),
-  _ => nullableDateTimeFromFirestoreValue(value),
-};
+DateTime? _instant(Object? value) => nullableDateTimeFromFirestoreValue(value);
 
 List<Map<String, dynamic>> _maps(Object? value) => [
   if (value is List)

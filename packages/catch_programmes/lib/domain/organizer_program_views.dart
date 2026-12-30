@@ -66,7 +66,7 @@ OrganizerProgramSummary organizerProgramSummaryFromView(
 );
 
 /// One row of the organiser's program list from its
-/// `organizerProgramViews` document, as `listOrganizerPrograms` returned it:
+/// `organizerProgramViews` document:
 /// the counts the server keeps on the view, the replied share derived from
 /// them (to three decimals, absent with no guests), and archive authority
 /// for the program's creator, [uid], by its status. A view not counted yet

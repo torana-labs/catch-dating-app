@@ -1,34 +1,33 @@
-/* eslint-disable max-len */
 import crypto from "node:crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import type {AdminApproveOrganizerListingCallablePayload} from "../../shared/generated/adminApproveOrganizerListingCallablePayload";
-import type {AdminApproveOrganizerListingCallableResponse} from "../../shared/generated/adminApproveOrganizerListingCallableResponse";
+import type {AdminApproveOrganizerListingCallablePayload} from "../../platform/generated/adminApproveOrganizerListingCallablePayload";
+import type {AdminApproveOrganizerListingCallableResponse} from "../../platform/generated/adminApproveOrganizerListingCallableResponse";
 import type {
   OrganizerDocument,
   OrganizerIntakeCurationDecisionDocument,
   OrganizerIntakeReviewDecisionDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {validateOperationWorkItem} from "../../operations/validation";
-import type {OperationWorkItem} from "../../operations/models";
-import {supplyIntakeCollections} from "../../operations/supplyIntake/worker";
-import {marketForIdOrAlias} from "../../locations/marketConfig";
-import {checkRateLimit as defaultCheckRateLimit} from "../../shared/rateLimit";
-import {organizerSupplyCapabilitiesFor} from "../../shared/organizerSupplyCapabilities";
-import {assertOrganizerPublicContent} from "../../organizers/organizerPublicContent";
-import type {AdminContext} from "../../platform/adminAuth";
-import {setAdminAuditLogInTransaction} from "../../platform/adminAudit";
+} from "../../platform/generated/firestoreAdminTypes";
+import {validateOperationWorkItem} from "../../platform/operations/validation";
+import type {OperationWorkItem} from "../../platform/operations/models";
+import {supplyIntakeCollections} from "./supplyIntake/worker";
+import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
+import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
+import {organizerSupplyCapabilitiesFor} from "../../platform/access/organizerSupplyCapabilities";
+import {assertOrganizerPublicContent} from "../organizers/organizerPublicContent";
+import type {AdminContext} from "../../platform/access/adminAuth";
+import {setAdminAuditLogInTransaction} from "../../platform/access/adminAudit";
 import {buildOrganizerAdminSearchProjection} from "../organizers/organizerAdminSearch";
 import {reserveOrganizerCanonicalRoute} from "../organizers/organizerPublishingGuards";
 import {assertProgrammaticListingChecklist} from "./supplyVisibilityPolicy";
 import {formatsForListingCategories, labelsForFormats, type ProgrammaticListingFormat} from "./listingProgramFormats";
 import {assertListingProgramOpen} from "./listingProgramState";
-import {stageListingGrowthFacts} from "../../growth/organizerGrowthFacts";
+import {stageListingGrowthFacts} from "../payments/growth/organizerGrowthFacts";
 import {stageNewOrganizer} from "../organizers/organizerPageWrites";
 import {prepareInboundIntentLink} from "../sales/inboundIntents";
 import {stageListingSalesRecords} from "../sales/listingSales";
-import {checkListingSuppression, suppressionModule} from "../../listingSuppressions/registry";
-import {BRAND} from "../../shared/generated/brand";
+import {checkListingSuppression, suppressionModule} from "../../platform/listingSuppressions/registry";
+import {BRAND} from "../../platform/generated/brand";
 
 const curationCollection = "organizerIntakeCurationDecisions";
 const reviewDecisionCollection = "organizerIntakeReviewDecisions";
@@ -312,10 +311,10 @@ async function assertListingNotSuppressed(tx: FirebaseFirestore.Transaction, db:
   {data, listing, request}: {data: ListingApprovalInput; listing: ReviewedListing; request: StoredRequest["request"]}): Promise<void> {
   const module = await suppressionModule();
   const keys = [...new Set([
-    ...module.suppressionKeysForIdentity({names: data.name, slugs: data.publicSlug,
+    ...module.suppressionKeysForCheck({names: data.name, slugs: data.publicSlug,
       urls: listing.links.map((link) => link.url)}),
     ...listing.links.map((link) => link.normalizedKey).filter((key) => typeof key === "string" && key.length > 0),
-    ...module.suppressionKeysForIntakeRequest(request),
+    ...module.suppressionKeysForIntakeCheck(request),
   ])];
   const suppression = await checkListingSuppression(tx, db, keys);
   if (suppression.state === "unavailable") {

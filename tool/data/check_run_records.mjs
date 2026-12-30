@@ -15,16 +15,11 @@ const WRITING_SURFACES = new Set(["remote-write", "remote-destructive"]);
 /** Writing tools written before run records; convert them, then drop them. */
 export const LEGACY = new Set([
   "tool/data/backfill_algolia_explore_search.mjs",
-  "tool/data/backfill_city_interest.mjs",
   "tool/data/backfill_event_admin_search.mjs",
   "tool/data/backfill_event_discovery_fields.mjs",
   "tool/data/backfill_organizer_admin_search.mjs",
-  "tool/data/delete_firestore_reviews.mjs",
-  "tool/data/hygiene_media_paths.mjs",
   "tool/data/listing_cohort_withdraw.mjs",
-  "tool/data/migrate_form_domains_to_custom_domains.mjs",
   "tool/data/organizer_takedown.mjs",
-  "tool/data/purge_deck_era_records.mjs",
   "tool/data/recompute_event_aggregate_counts.mjs",
   "tool/data/recompute_organizer_follower_counts.mjs",
   "tool/data/recompute_organizer_host_profiles.mjs",

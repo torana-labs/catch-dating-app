@@ -21,7 +21,6 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 export const inputs = {
   catalog: "design/tokens/catch.icons.json",
   schema: "design/tokens/catch.icons.schema.json",
-  legacy: "design/tokens/catch.icons.legacy_flutter.json",
   eventCommon: "contracts/shared/event_common.schema.json",
   packageLock: "package-lock.json",
 };
@@ -67,7 +66,7 @@ export function activityRoleName(kind) {
  * `lockVersion` of the React package, `reactExports` (the set of exported
  * component names) and `iconNode(glyph)` (Lucide node data or null).
  */
-export function buildIconOutputs({catalog, legacy, activityKinds, family, schemaErrors = []}) {
+export function buildIconOutputs({catalog, activityKinds, family, schemaErrors = []}) {
   const errors = [...schemaErrors];
   if (errors.length) return {errors, outputs: null};
 
@@ -133,18 +132,11 @@ export function buildIconOutputs({catalog, legacy, activityKinds, family, schema
   const duplicateKinds = declaredKinds.filter((kind, index) => declaredKinds.indexOf(kind) !== index);
   for (const kind of new Set(duplicateKinds)) errors.push(`activityKind '${kind}' has more than one role.`);
 
-  const aliases = Object.entries(legacy?.aliases ?? {});
-  for (const [alias, target] of aliases) {
-    if (!/^[a-z][A-Za-z0-9]*$/u.test(alias)) errors.push(`Legacy alias '${alias}' is not a Dart identifier.`);
-    if (roleNames.has(alias)) errors.push(`Legacy alias '${alias}' shadows a role of the same name.`);
-    if (!roleNames.has(target)) errors.push(`Legacy alias '${alias}' targets unknown role '${target}'.`);
-  }
-
   if (errors.length) return {errors, outputs: null};
   return {
     errors,
     outputs: {
-      dart: renderDart(catalog, aliases, family.codepoints),
+      dart: renderDart(catalog, family.codepoints),
       roles: renderRoles(catalog),
       glyphs: renderGlyphs(catalog),
       nodes: renderNodes(catalog, family.iconNode),
@@ -199,7 +191,7 @@ function dartDoc(text, indent = "  ", marker = "///") {
   return lines.join("\n");
 }
 
-function renderDart(catalog, aliases, codepoints) {
+function renderDart(catalog, codepoints) {
   const {flutter} = catalog.family;
   const roles = Object.entries(catalog.roles);
   const platformRoles = roles.filter(([, role]) => role.platformGlyphs);
@@ -229,20 +221,6 @@ function renderDart(catalog, aliases, codepoints) {
       `      _ => ${name},`,
       "    };",
       "  }",
-    ].join("\n"));
-  }
-  if (aliases.length) {
-    sections.push([
-      dartDoc(
-        "Pre-Lucide names kept while call sites migrate to role names, from " +
-        `${inputs.legacy}. Use the role names above in new code.`,
-        "  ",
-        "//",
-      ),
-      ...aliases.map(([alias, target]) => {
-        const line = `  static IconData get ${alias} => ${target};`;
-        return line.length <= 80 ? line : `  static IconData get ${alias} =>\n      ${target};`;
-      }),
     ].join("\n"));
   }
   const imports = [
@@ -382,8 +360,6 @@ async function runCli(argv) {
   }
   const check = argv.includes("--check");
   const catalog = readJson(inputs.catalog);
-  const legacyPath = fromRepo(inputs.legacy);
-  const legacy = fs.existsSync(legacyPath) ? readJson(inputs.legacy) : null;
   const ajv = new Ajv2020({allErrors: true, strict: false});
   const validate = ajv.compile(readJson(inputs.schema));
   const schemaErrors = validate(catalog)
@@ -391,7 +367,7 @@ async function runCli(argv) {
     : validate.errors.map((error) => `${inputs.catalog}${error.instancePath}: ${error.message}`);
   const activityKinds = readJson(inputs.eventCommon).definitions.activityKind.enum;
   const family = schemaErrors.length ? null : await loadFamily(catalog);
-  const {errors, outputs: generated} = buildIconOutputs({catalog, legacy, activityKinds, family, schemaErrors});
+  const {errors, outputs: generated} = buildIconOutputs({catalog, activityKinds, family, schemaErrors});
   if (errors.length) {
     console.error("Icon role catalog is invalid:");
     for (const error of errors) console.error(`- ${error}`);

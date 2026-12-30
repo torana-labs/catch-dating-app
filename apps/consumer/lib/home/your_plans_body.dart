@@ -237,6 +237,7 @@ class YourPlansBody extends StatelessWidget {
                 if (event.isCancelled) l10n.dashboardPlansCancelled,
               ].join(' · '),
               onTap: () => onOpenEvent(event),
+              end: const CatchRowEnd.opens(),
             ),
         ],
     ];
@@ -258,7 +259,7 @@ class YourPlansBody extends StatelessWidget {
         title: l10n.dashboardPlansSavedTitle,
         action: state.saved.isEmpty
             ? null
-            : CatchSectionAction(
+            : CatchSectionAction.opens(
                 label: l10n.dashboardPlansAllSaved,
                 onPressed: onAllSaved,
               ),
@@ -312,6 +313,7 @@ class YourPlansBody extends StatelessWidget {
               meta: nightsOut == null || planned.isEmpty ? null : planned,
               titleMaxLines: 2,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
           );
 
@@ -351,6 +353,7 @@ class YourPlansSkeleton extends StatelessWidget {
       meta: l10n.dashboardPlansSavedTitle,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
     return CatchSkeleton.content(
       child: CatchStack(

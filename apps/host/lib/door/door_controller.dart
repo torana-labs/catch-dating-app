@@ -15,9 +15,12 @@ import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -28,7 +31,7 @@ part 'door_controller.g.dart';
 /// in the participation listener.
 enum DoorAwaiting { letIn, offer }
 
-/// The door's own state for one event: the filter, the search, the local
+/// The door's own state for one event: the filters, the search, the local
 /// attendance outbox, check-ins in flight and roster commands not yet seen
 /// by the listeners. None of it is server data.
 @immutable
@@ -36,6 +39,7 @@ class DoorSessionState {
   const DoorSessionState({
     this.filter = DoorFilter.arriving,
     this.query = '',
+    this.label = HostRosterInsightFilter.all,
     this.outbox = const HostAttendanceOutboxSummary([]),
     this.flips = const <String, bool>{},
     this.awaiting = const <String, DoorAwaiting>{},
@@ -44,6 +48,7 @@ class DoorSessionState {
 
   final DoorFilter filter;
   final String query;
+  final HostRosterInsightFilter label;
   final HostAttendanceOutboxSummary outbox;
 
   /// Check-ins in flight, by attendee id: where each row is going until the
@@ -61,6 +66,7 @@ class DoorSessionState {
   DoorSessionState copyWith({
     DoorFilter? filter,
     String? query,
+    HostRosterInsightFilter? label,
     HostAttendanceOutboxSummary? outbox,
     Map<String, bool>? flips,
     Map<String, DoorAwaiting>? awaiting,
@@ -69,6 +75,7 @@ class DoorSessionState {
   }) => DoorSessionState(
     filter: filter ?? this.filter,
     query: query ?? this.query,
+    label: label ?? this.label,
     outbox: outbox ?? this.outbox,
     flips: flips ?? this.flips,
     awaiting: awaiting ?? this.awaiting,
@@ -127,6 +134,10 @@ class DoorSession extends _$DoorSession {
         decision: decision,
         attendeeId: attendeeId,
       );
+
+  /// Narrows the list to one label, or back to everyone.
+  void setLabel(HostRosterInsightFilter label) =>
+      state = state.copyWith(label: label);
 
   void setQuery(String query) => state = state.copyWith(query: query);
 
@@ -374,11 +385,13 @@ String doorOperationId(String attendeeId) =>
 /// roster labels: staff see the booked guests only, as the rules allow.
 @riverpod
 DoorState doorController(Ref ref, String eventId, {bool manage = true}) {
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(eventId));
+  final attendeesValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(eventId)),
+  );
   final attendees = attendeesValue.value;
   if (attendees == null) {
     return switch (attendeesValue) {
-      AsyncValue(:final error?, :final stackTrace) => DoorState(
+      CatchAsyncState(:final error?, :final stackTrace) => DoorState(
         status: DoorStatus.error,
         error: error,
         stackTrace: stackTrace,
@@ -387,28 +400,38 @@ DoorState doorController(Ref ref, String eventId, {bool manage = true}) {
     };
   }
   final participations = manage
-      ? ref.watch(watchEventParticipationsForEventProvider(eventId)).value
-      : null;
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventParticipationsForEventProvider(eventId)),
+        )
+      : const CatchAsyncState.data(<EventParticipation>[]);
   final insights = manage
-      ? ref.watch(hostEventRosterInsightsProvider(eventId)).value
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(hostEventRosterInsightsProvider(eventId)),
+        ).value
       : null;
   final session = ref.watch(doorSessionProvider(eventId));
   return DoorState(
     status: DoorStatus.content,
-    event: ref.watch(watchEventProvider(eventId)).value,
+    event: catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventProvider(eventId)),
+    ).value,
     guests: doorGuests(
       attendees: attendees,
-      participations: participations ?? const [],
+      participations: participations.value ?? const [],
       insights: insights,
       session: session,
     ),
     filter: session.filter,
     query: session.query,
+    label: session.label,
     needsReview: session.outbox.needsReviewCount,
+    requests: participations.whenData((_) {}),
     scannedAttendeeId: session.scannedAttendeeId,
     team: doorTeam(
-      presence: ref.watch(watchEventStaffPresenceProvider(eventId)).value,
-      selfUid: ref.watch(uidProvider).value,
+      presence: catchAsyncStateFromAsyncValue(
+        ref.watch(watchEventStaffPresenceProvider(eventId)),
+      ).value,
+      selfUid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value,
       now: DateTime.now(),
     ),
   );
@@ -459,11 +482,7 @@ List<HostDoorGuest> doorGuests({
 }) {
   final byUid = {for (final p in participations) p.uid: p};
   final labels =
-      insights == null ||
-          insights.sourceCoverage == HostRosterInsightCoverage.missing ||
-          insights.sourceCoverage == HostRosterInsightCoverage.invalidSource
-      ? const <String, HostEventRosterInsight>{}
-      : insights.byAttendeeId;
+      insights?.byAttendeeId ?? const <String, HostEventRosterInsight>{};
   final waitlisted =
       participations
           .where(
@@ -513,6 +532,7 @@ List<HostDoorGuest> doorGuests({
         firstTime:
             label?.signals.contains(HostRosterInsightSignal.firstTime) ?? false,
         priorNights: label?.priorAttendedEventCount,
+        insight: label,
         paidMinor: attendee.revenueAmountMinor,
         paidCurrency: attendee.revenueCurrency,
         partySize: attendee.partySize,

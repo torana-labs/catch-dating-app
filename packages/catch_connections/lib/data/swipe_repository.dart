@@ -2,7 +2,6 @@ import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_schema_contracts.g.dart'
     as schema_contracts;
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -28,22 +27,6 @@ class SwipeRepository {
       );
 
   // ── Read ──────────────────────────────────────────────────────────────────
-
-  /// Returns the set of user IDs this user has already made a decision on.
-  Future<Set<String>> fetchSwipedUserIds({required String uid}) =>
-      withBackendErrorContext(
-        () async {
-          final snap = await _outgoingProfileDecisionsRef(
-            uid,
-          ).limit(ReadLimitPolicy.boundedWorkingSet).get();
-          return {for (final doc in snap.docs) doc.id};
-        },
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'fetch swiped users',
-          resource: _collectionPath,
-        ),
-      );
 
   // ── Write ─────────────────────────────────────────────────────────────────
 

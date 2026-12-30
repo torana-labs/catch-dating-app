@@ -326,85 +326,6 @@ final class HostEventRosterInsightsFamily extends $Family
   String toString() => r'hostEventRosterInsightsProvider';
 }
 
-@ProviderFor(hostAudience)
-final hostAudienceProvider = HostAudienceFamily._();
-
-final class HostAudienceProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<HostAudiencePage>,
-          HostAudiencePage,
-          FutureOr<HostAudiencePage>
-        >
-    with $FutureModifier<HostAudiencePage>, $FutureProvider<HostAudiencePage> {
-  HostAudienceProvider._({
-    required HostAudienceFamily super.from,
-    required (String, HostAudienceQuery) super.argument,
-  }) : super(
-         retry: null,
-         name: r'hostAudienceProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$hostAudienceHash();
-
-  @override
-  String toString() {
-    return r'hostAudienceProvider'
-        ''
-        '$argument';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<HostAudiencePage> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<HostAudiencePage> create(Ref ref) {
-    final argument = this.argument as (String, HostAudienceQuery);
-    return hostAudience(ref, argument.$1, argument.$2);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is HostAudienceProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$hostAudienceHash() => r'2f0fe5ec04e5ef6ddd0f588c95694b2a7b302b28';
-
-final class HostAudienceFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          FutureOr<HostAudiencePage>,
-          (String, HostAudienceQuery)
-        > {
-  HostAudienceFamily._()
-    : super(
-        retry: null,
-        name: r'hostAudienceProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  HostAudienceProvider call(String organizerId, HostAudienceQuery query) =>
-      HostAudienceProvider._(argument: (organizerId, query), from: this);
-
-  @override
-  String toString() => r'hostAudienceProvider';
-}
-
 /// One person's directory row: name, endpoints, tags and revision. It is a
 /// Firestore listener: writes never invalidate it, the server's projector
 /// delivers them.
@@ -609,12 +530,12 @@ final class HostContactDetailFactsFamily extends $Family
   String toString() => r'hostContactDetailFactsProvider';
 }
 
-/// The team's newest note on one person, as a listener.
+/// The team's newest notes on one person, as a listener.
 
 @ProviderFor(hostContactNotes)
 final hostContactNotesProvider = HostContactNotesFamily._();
 
-/// The team's newest note on one person, as a listener.
+/// The team's newest notes on one person, as a listener.
 
 final class HostContactNotesProvider
     extends
@@ -624,7 +545,7 @@ final class HostContactNotesProvider
           Stream<HostContactNotes>
         >
     with $FutureModifier<HostContactNotes>, $StreamProvider<HostContactNotes> {
-  /// The team's newest note on one person, as a listener.
+  /// The team's newest notes on one person, as a listener.
   HostContactNotesProvider._({
     required HostContactNotesFamily super.from,
     required (String, String) super.argument,
@@ -671,7 +592,7 @@ final class HostContactNotesProvider
 
 String _$hostContactNotesHash() => r'89c21620e8d4b1fe461a556dba556fded8f82faf';
 
-/// The team's newest note on one person, as a listener.
+/// The team's newest notes on one person, as a listener.
 
 final class HostContactNotesFamily extends $Family
     with $FunctionalFamilyOverride<Stream<HostContactNotes>, (String, String)> {
@@ -684,7 +605,7 @@ final class HostContactNotesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The team's newest note on one person, as a listener.
+  /// The team's newest notes on one person, as a listener.
 
   HostContactNotesProvider call(String organizerId, String contactId) =>
       HostContactNotesProvider._(
@@ -694,4 +615,383 @@ final class HostContactNotesFamily extends $Family
 
   @override
   String toString() => r'hostContactNotesProvider';
+}
+
+/// The newest calls logged with one person, as a listener.
+
+@ProviderFor(hostContactCalls)
+final hostContactCallsProvider = HostContactCallsFamily._();
+
+/// The newest calls logged with one person, as a listener.
+
+final class HostContactCallsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostContactCalls>,
+          HostContactCalls,
+          Stream<HostContactCalls>
+        >
+    with $FutureModifier<HostContactCalls>, $StreamProvider<HostContactCalls> {
+  /// The newest calls logged with one person, as a listener.
+  HostContactCallsProvider._({
+    required HostContactCallsFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostContactCallsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostContactCallsHash();
+
+  @override
+  String toString() {
+    return r'hostContactCallsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<HostContactCalls> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<HostContactCalls> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return hostContactCalls(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostContactCallsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostContactCallsHash() => r'dd3161f447b9fa5e9a6f33401b13e09c35b1bebe';
+
+/// The newest calls logged with one person, as a listener.
+
+final class HostContactCallsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<HostContactCalls>, (String, String)> {
+  HostContactCallsFamily._()
+    : super(
+        retry: null,
+        name: r'hostContactCallsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The newest calls logged with one person, as a listener.
+
+  HostContactCallsProvider call(String organizerId, String contactId) =>
+      HostContactCallsProvider._(
+        argument: (organizerId, contactId),
+        from: this,
+      );
+
+  @override
+  String toString() => r'hostContactCallsProvider';
+}
+
+/// One person's whole record with its history, read each time their page
+/// opens.
+
+@ProviderFor(hostContactRecord)
+final hostContactRecordProvider = HostContactRecordFamily._();
+
+/// One person's whole record with its history, read each time their page
+/// opens.
+
+final class HostContactRecordProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostAudienceContactDetail>,
+          HostAudienceContactDetail,
+          FutureOr<HostAudienceContactDetail>
+        >
+    with
+        $FutureModifier<HostAudienceContactDetail>,
+        $FutureProvider<HostAudienceContactDetail> {
+  /// One person's whole record with its history, read each time their page
+  /// opens.
+  HostContactRecordProvider._({
+    required HostContactRecordFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostContactRecordProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostContactRecordHash();
+
+  @override
+  String toString() {
+    return r'hostContactRecordProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostAudienceContactDetail> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostAudienceContactDetail> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return hostContactRecord(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostContactRecordProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostContactRecordHash() => r'9f9a63ea0c4b2201f893f536f80c74efd969373a';
+
+/// One person's whole record with its history, read each time their page
+/// opens.
+
+final class HostContactRecordFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<HostAudienceContactDetail>,
+          (String, String)
+        > {
+  HostContactRecordFamily._()
+    : super(
+        retry: null,
+        name: r'hostContactRecordProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One person's whole record with its history, read each time their page
+  /// opens.
+
+  HostContactRecordProvider call(String organizerId, String contactId) =>
+      HostContactRecordProvider._(
+        argument: (organizerId, contactId),
+        from: this,
+      );
+
+  @override
+  String toString() => r'hostContactRecordProvider';
+}
+
+/// The people removed from People, read when their list opens.
+
+@ProviderFor(hostRemovedPeople)
+final hostRemovedPeopleProvider = HostRemovedPeopleFamily._();
+
+/// The people removed from People, read when their list opens.
+
+final class HostRemovedPeopleProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostRemovedPeople>,
+          HostRemovedPeople,
+          FutureOr<HostRemovedPeople>
+        >
+    with
+        $FutureModifier<HostRemovedPeople>,
+        $FutureProvider<HostRemovedPeople> {
+  /// The people removed from People, read when their list opens.
+  HostRemovedPeopleProvider._({
+    required HostRemovedPeopleFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostRemovedPeopleProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostRemovedPeopleHash();
+
+  @override
+  String toString() {
+    return r'hostRemovedPeopleProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostRemovedPeople> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostRemovedPeople> create(Ref ref) {
+    final argument = this.argument as String;
+    return hostRemovedPeople(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostRemovedPeopleProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostRemovedPeopleHash() => r'8b2a02ea04dc85f7d8adc8bab9d1a2751c48914c';
+
+/// The people removed from People, read when their list opens.
+
+final class HostRemovedPeopleFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<HostRemovedPeople>, String> {
+  HostRemovedPeopleFamily._()
+    : super(
+        retry: null,
+        name: r'hostRemovedPeopleProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The people removed from People, read when their list opens.
+
+  HostRemovedPeopleProvider call(String organizerId) =>
+      HostRemovedPeopleProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostRemovedPeopleProvider';
+}
+
+/// What one person was sent with others or automatically, read when their
+/// conversation opens.
+
+@ProviderFor(hostContactMessages)
+final hostContactMessagesProvider = HostContactMessagesFamily._();
+
+/// What one person was sent with others or automatically, read when their
+/// conversation opens.
+
+final class HostContactMessagesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostContactMessages>,
+          HostContactMessages,
+          FutureOr<HostContactMessages>
+        >
+    with
+        $FutureModifier<HostContactMessages>,
+        $FutureProvider<HostContactMessages> {
+  /// What one person was sent with others or automatically, read when their
+  /// conversation opens.
+  HostContactMessagesProvider._({
+    required HostContactMessagesFamily super.from,
+    required (String, {String? contactId, String? linkedUid}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostContactMessagesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostContactMessagesHash();
+
+  @override
+  String toString() {
+    return r'hostContactMessagesProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostContactMessages> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostContactMessages> create(Ref ref) {
+    final argument =
+        this.argument as (String, {String? contactId, String? linkedUid});
+    return hostContactMessages(
+      ref,
+      argument.$1,
+      contactId: argument.contactId,
+      linkedUid: argument.linkedUid,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostContactMessagesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostContactMessagesHash() =>
+    r'7070b3ba1dc2570f8585d6f5a723bd1a1b0b075a';
+
+/// What one person was sent with others or automatically, read when their
+/// conversation opens.
+
+final class HostContactMessagesFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<HostContactMessages>,
+          (String, {String? contactId, String? linkedUid})
+        > {
+  HostContactMessagesFamily._()
+    : super(
+        retry: null,
+        name: r'hostContactMessagesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What one person was sent with others or automatically, read when their
+  /// conversation opens.
+
+  HostContactMessagesProvider call(
+    String organizerId, {
+    String? contactId,
+    String? linkedUid,
+  }) => HostContactMessagesProvider._(
+    argument: (organizerId, contactId: contactId, linkedUid: linkedUid),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostContactMessagesProvider';
 }

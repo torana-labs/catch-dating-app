@@ -112,9 +112,6 @@ class ProgramDutyAssignment {
           duty == ProgramStaffDuty.functionCheckIn ||
           duty == ProgramStaffDuty.functionLead);
 
-  bool get coversAllStations => pickupPointIds.isEmpty;
-  bool get coversAllHotels => hotelIds.isEmpty;
-  bool get coversAllFunctions => functionIds.isEmpty;
   bool coversPickupPoint(String id) =>
       pickupPointIds.isEmpty || pickupPointIds.contains(id);
   bool coversHotel(String id) => hotelIds.isEmpty || hotelIds.contains(id);
@@ -171,6 +168,8 @@ class ProgramHotel {
     required this.hotelId,
     required this.name,
     this.address,
+    this.latitude,
+    this.longitude,
     this.receptionContact,
     this.active,
     this.revision,
@@ -180,6 +179,8 @@ class ProgramHotel {
     hotelId: requiredString(map, 'hotelId'),
     name: requiredString(map, 'name'),
     address: map['address'] as String?,
+    latitude: (map['latitude'] as num?)?.toDouble(),
+    longitude: (map['longitude'] as num?)?.toDouble(),
     receptionContact: map['receptionContact'] as String?,
     active: map['active'] as bool?,
     revision: map['revision'] as int?,
@@ -188,6 +189,10 @@ class ProgramHotel {
   final String hotelId;
   final String name;
   final String? address;
+
+  /// Where it is on the map; null until the planner picks the place.
+  final double? latitude;
+  final double? longitude;
   final String? receptionContact;
   final bool? active;
   final int? revision;
@@ -418,20 +423,6 @@ class ProgramStaffMember {
     required this.revision,
   });
 
-  factory ProgramStaffMember.fromMap(Map<Object?, Object?> map) =>
-      ProgramStaffMember(
-        uid: requiredString(map, 'uid'),
-        displayName: requiredString(map, 'displayName'),
-        phoneLastFour: requiredString(map, 'phoneLastFour'),
-        duties: mapList(
-          map['duties'],
-          'duties',
-        ).map(ProgramDutyAssignment.fromMap).toList(growable: false),
-        status: ProgramStaffStatus.values.byName(requiredString(map, 'status')),
-        expiresAt: requiredDateTime(map, 'expiresAtMillis'),
-        revision: requiredInt(map, 'revision'),
-      );
-
   final String uid;
   final String displayName;
   final String phoneLastFour;
@@ -442,25 +433,8 @@ class ProgramStaffMember {
 }
 
 class ProgramStaffList {
-  const ProgramStaffList({
-    required this.programId,
-    required this.members,
-    required this.nextCursor,
-  });
-
-  factory ProgramStaffList.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program staff list');
-    return ProgramStaffList(
-      nextCursor: requiredNullableString(map, 'nextCursor'),
-      programId: requiredString(map, 'programId'),
-      members: mapList(
-        map['members'],
-        'members',
-      ).map(ProgramStaffMember.fromMap).toList(growable: false),
-    );
-  }
+  const ProgramStaffList({required this.programId, required this.members});
 
   final String programId;
   final List<ProgramStaffMember> members;
-  final String? nextCursor;
 }

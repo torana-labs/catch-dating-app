@@ -14,6 +14,20 @@ mixin _EventSuccessStandingsRepository on _EventSuccessRepositoryCore {
         ),
       );
 
+  /// The board of a night that records who finished; hosts only.
+  Stream<EventSuccessStandings?> watchCompletionForEvent(String eventId) =>
+      withBackendErrorStream(
+        () => _completionRef
+            .doc(eventId)
+            .snapshots()
+            .map((doc) => doc.exists ? doc.data() : null),
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'load who finished',
+          resource: _unitOutcomesPath,
+        ),
+      );
+
   Future<void> recordUnitOutcomes({
     required String eventId,
     required int expectedRevision,

@@ -42,11 +42,13 @@ class HostProgramPlannerCommands extends _$HostProgramPlannerCommands {
     subjectId: subjectId,
   );
 
+  String newMessageId() => _planner.newMessageId();
+
   Future<String> saveMessage({
     required String programId,
     required String senderConnectionId,
     required ProgramMessageDraft draft,
-    String? momentId,
+    required String momentId,
     bool approve = false,
   }) => _planner.saveMessage(
     programId: programId,
@@ -54,6 +56,20 @@ class HostProgramPlannerCommands extends _$HostProgramPlannerCommands {
     draft: draft,
     momentId: momentId,
     approve: approve,
+  );
+
+  Future<String> saveAlert({
+    required String programId,
+    required String momentId,
+    required String name,
+    required ProgramStaffAlert alert,
+    required bool turnOn,
+  }) => _planner.saveAlert(
+    programId: programId,
+    momentId: momentId,
+    name: name,
+    alert: alert,
+    turnOn: turnOn,
   );
 
   Future<ProgramGuestIdResult> decideGuestId({

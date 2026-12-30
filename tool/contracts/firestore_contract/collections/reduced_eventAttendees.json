@@ -1,0 +1,19 @@
+{
+  "id": "reduced_eventAttendees",
+  "path": "hostReducedCopies/{level}/eventAttendees/{attendeeId}",
+  "schemaContract": "contracts/firestore/event_attendees.schema.json",
+  "rulesMatch": "/hostReducedCopies/{level}/eventAttendees/{attendeeId}",
+  "typescriptInterface": "EventAttendeeDocument",
+  "rulesTestFile": "functions/test/rules/host_permissions.rules.test.cjs",
+  "owner": "Host read model projector (reducedCopies)",
+  "writerContext": "host",
+  "read": "a guest without what they paid, or without contact details either: hosts the owner has not given the full record",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Rules allow or refuse a whole document and cannot hide a field, so a host without contact details or ticket sales needs a document that never held them. The copies share one parent, hostReducedCopies, and the record's own shape and indexes.",
+    "readers": [
+      "packages/catch_bookings/lib/data/event_attendee_repository.dart",
+      "packages/catch_live/lib/data/event_rehearsal_source_repository.dart"
+    ]
+  }
+}

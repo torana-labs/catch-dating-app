@@ -1,10 +1,10 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {weddingsCopy as copy} from "@content/weddings";
-import {WeddingsApplicationPage} from "../features/weddings/WeddingsApplicationPage";
-import {WeddingsPage} from "../features/weddings/WeddingsPage";
+import {WeddingsApplicationPage} from "../features/weddings/ui/WeddingsApplicationPage";
+import {WeddingsPage} from "../features/weddings/ui/WeddingsPage";
 import {marketingCaptures} from "../app/marketingCaptures";
-import type {WeddingsStepOneDraft} from "../features/weddings/weddingsModel";
+import type {WeddingsStepOneDraft} from "../features/weddings/model/weddingsModel";
 
 // Catch for weddings at the RbWebWeddings board's widths, and the application
 // (RbWebWeddingsApply) at the phone width. The step-1 answers are the board's

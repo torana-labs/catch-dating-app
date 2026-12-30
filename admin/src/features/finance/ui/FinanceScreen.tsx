@@ -3,13 +3,14 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchDialog,
+  CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetricSection,
   CatchPaneLayout,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
 } from "@catch/web-ui";
@@ -90,12 +91,12 @@ function Line({title, subtitle, amount, action}: {title: string; subtitle?: stri
     <CatchIndexRow
       subtitle={subtitle}
       title={title}
-      titleVariant="titleS"
+      titleVariant="label-action"
       trailing={(
-        <CatchGap crossAxisAlignment="center" direction="horizontal" size="related">
-          <CatchLegacyText as="span" variant="supportingStrong">{amount}</CatchLegacyText>
+        <CatchStack align="center" direction="row" gap={12}>
+          <CatchText as="span" variant="label-action">{amount}</CatchText>
           {action}
-        </CatchGap>
+        </CatchStack>
       )}
     />
   );
@@ -138,9 +139,9 @@ export function FinanceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
-            {controller.loadState === "error" ? controller.loadError ?? "Finance could not load." : "Loading the month"}
-          </CatchLegacyText>}
+          main={controller.loadState === "error" ? <CatchEmptyState title="This month could not be loaded" message={controller.loadError ?? undefined}
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            <CatchText as="p" tone="secondary" variant="body-small">Loading the month</CatchText>}
           pattern="feed"
         />
       </>
@@ -161,7 +162,7 @@ export function FinanceScreen({
     {label: "Left over", value: money(data.leftOverMinor), note: "before salaries", noteTone: data.leftOverMinor >= 0 ? "success" : "danger"},
   ];
   const main = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchMetricSection label="The month at a glance" metrics={stats} />
       <CatchSection title={`Ticket sales through ${brand.name}`}>
         <Line amount={money(sales.grossMinor)} subtitle={`${sales.events} events by ${sales.organizers} organizers · paid into their own payment accounts`} title="Ticket sales" />
@@ -182,6 +183,8 @@ export function FinanceScreen({
         ) : null}
         <Line amount={money(earned.billedMinor)} subtitle={`Billed this month · ${money(earned.paidMinor)} paid so far`} title="Earned" />
         {earned.writtenOffMinor > 0 ? <Line amount={money(-earned.writtenOffMinor)} title="Written off" /> : null}
+        {data.messages?.billedMinor ? <Line amount={money(data.messages.billedMinor)}
+          subtitle="On this month's bills at what WhatsApp charged. Not earned: it covers the WhatsApp cost below" title="Message charges passed on" /> : null}
       </CatchSection>
       <CatchSection title="What it cost">
         {costs.lines.map((line) => (
@@ -190,7 +193,8 @@ export function FinanceScreen({
             amount={money(line.amountMinor)}
             key={line.category}
             subtitle={line.category === "whatsapp" ?
-              `${costs.whatsappMessages.toLocaleString("en-IN")} messages${costs.whatsappIsEstimate ? " · estimated until the invoice is entered" : ""}` :
+              `${costs.whatsappMessages.toLocaleString("en-IN")} messages${line.source === "estimate" ? " · estimated until the invoice is entered" :
+                line.source === "recorded" ? " · recorded message by message until the invoice is entered" : ""}` :
               costSubtitle(line)}
             title={costTitles[line.category]}
           />
@@ -206,11 +210,11 @@ export function FinanceScreen({
           title="GST"
         />
       </CatchSection>
-      {controller.actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{controller.actionError}</CatchLegacyText> : null}
-    </CatchGap>
+      {controller.actionError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.actionError}</CatchText> : null}
+    </CatchStack>
   );
   const aside = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
@@ -229,10 +233,10 @@ export function FinanceScreen({
         <CatchIndexRow
           subtitle="Admin keeps the ledger: bills, payments, credit and costs. Each month's export goes into Zoho Books, and the accountant files from there."
           title="The books live with the accountant"
-          titleVariant="titleS"
+          titleVariant="label-action"
         />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
   return (
     <>
@@ -260,7 +264,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
   onSave: (rupees: number | null, note: string | null) => Promise<void>;
   onClose: () => void;
 }) {
-  const [amount, setAmount] = useState(line.source === "estimate" ? "" : String(Math.round(line.amountMinor / 100)));
+  const [amount, setAmount] = useState(line.source === "estimate" || line.source === "recorded" ? "" : String(Math.round(line.amountMinor / 100)));
   const [note, setNote] = useState(line.note ?? "");
   const value = amount.trim() === "" ? null : Number(amount.replace(homeSymbol, "").replace(/[,\s]/gu, ""));
   const invalid = value !== null && (!Number.isFinite(value) || value < 0);
@@ -269,13 +273,13 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
       cancel={{label: "Cancel", onPressed: onClose}}
       confirm={{label: value === null ? "Clear" : "Save", onPressed: isSaving || invalid ? null : () => void onSave(value, note)}}
       message={line.category === "whatsapp" ?
-        "Enter the invoice total. Until then Finance shows the reserved message cost, an upper bound." :
+        "Enter the invoice total. Until then Finance shows what was recorded for each message, or an upper bound for a month with none recorded." :
         "Enter the month's total from the provider's invoice. Leave it empty to clear it."}
       onClose={onClose}
       open
       title={`${costTitles[line.category]} for ${monthName(month)}`}
     >
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField
           errorText={invalid ? "Enter an amount, like 4600." : undefined}
           keyboardType="decimal"
@@ -286,7 +290,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
           value={amount}
         />
         <CatchField maxLength={200} onChanged={setNote} recipe="input" title="Note" value={note} />
-      </CatchGap>
+      </CatchStack>
     </CatchDialog>
   );
 }

@@ -2,9 +2,9 @@ import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {eventRehearsalCopy} from "../content/eventRehearsal";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import type {EventRehearsalGuestBootstrap} from "../firebase";
+import type {EventRehearsalGuestBootstrap} from "../shared/firebase/firebase";
 import {EventRehearsalPreview} from
-  "../features/eventRehearsal/EventRehearsalPage";
+  "../features/eventRehearsal/ui/EventRehearsalPage";
 
 const fixture: EventRehearsalGuestBootstrap = {
   slotToken: "slot_1234567890123456_token_12345678901234567890",
@@ -106,7 +106,7 @@ function EventRehearsalPreviewStory() {
 }
 
 const joining: EventRehearsalGuestBootstrap = {
-  ...fixture, session: {...fixture.session, title: "Friday neighbourhood crawl"},
+  ...fixture, session: {...fixture.session, title: "Friday neighborhood crawl"},
   actor: {...fixture.actor, status: "expected", guestMoment: "checkIn",
     assistanceMessage: {messageId: `outbox:${"a".repeat(64)}`,
       intentId: `message:${"b".repeat(64)}`, intentRevision: 1,

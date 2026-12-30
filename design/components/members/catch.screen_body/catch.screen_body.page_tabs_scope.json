@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen_body.page_tabs_scope",
+  "symbol": "CatchPageTabsScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_page_tabs_scope.dart",
+  "summary": "Tells a page that it sits under a view switcher, so its content starts the same distance below it as below a bar.",
+  "states": [
+    "bar",
+    "tabs"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.screen_body"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "PageTabs",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "Published by CatchViewScreen and read by CatchPageBody; it draws nothing."
+  }
+}

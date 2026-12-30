@@ -36,16 +36,23 @@ DateTime dateTimeFromFirestoreValue(Object? value, {String? field}) {
   throw FormatException('Expected Firestore Timestamp$suffix, got $value.');
 }
 
-DateTime? nullableDateTimeFromFirestoreValue(Object? value) {
-  if (value == null) return null;
-  if (value is Timestamp) return value.toDate();
-  if (value is DateTime) return value;
-  return null;
-}
+/// Reads a time as a record holds it, or as [firestoreCallableJsonValue]
+/// writes it for a Function. Null when [value] is neither.
+DateTime? nullableDateTimeFromFirestoreValue(Object? value) => switch (value) {
+  Timestamp() => value.toDate(),
+  DateTime() => value,
+  {'_seconds': final int seconds, '_nanoseconds': final int nanoseconds}
+      when nanoseconds >= 0 && nanoseconds < 1000000000 =>
+    Timestamp(seconds, nanoseconds).toDate(),
+  _ => null,
+};
 
 Object firestoreTimestampFromDateTime(DateTime value) =>
     Timestamp.fromDate(value);
 
+/// [value] as Functions send and accept it: every time as `_seconds` and
+/// `_nanoseconds`. The only place that spells those names; read them back with
+/// [nullableDateTimeFromFirestoreValue].
 Object? firestoreCallableJsonValue(Object? value) {
   if (value is Timestamp) {
     return {'_seconds': value.seconds, '_nanoseconds': value.nanoseconds};

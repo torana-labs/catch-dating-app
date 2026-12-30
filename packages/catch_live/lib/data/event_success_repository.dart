@@ -29,6 +29,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         GetEventSuccessSpatialLayoutCallableRequest,
         OverrideEventSuccessGroupsCallableRequest,
         OverrideEventSuccessRotationsCallableRequest,
+        PrepareEventSuccessGroupsCallableRequest,
         PrepareEventSuccessRotationDraftCallableRequest,
         PreviewEventAssignmentFeaturesCallableRequest,
         PublishEventSuccessRotationRoundCallableRequest,
@@ -37,6 +38,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         ChangeEventCrawlStopCallableRequest,
         ResolveEventSuccessLateArrivalCallableRequest,
         SaveEventPlanStepCallableRequest,
+        SaveEventGuestOptionsCallableRequest,
         SaveEventSuccessPlanSetupCallableRequest,
         SetEventSuccessAccountabilityResolutionCallableRequest,
         StartEventSuccessFirstHelloMissionCallableRequest,
@@ -74,6 +76,7 @@ const _wingmanRequestsPath = 'eventSuccessWingmanRequests';
 const _arrivalMissionsPath = 'eventSuccessArrivalMissions';
 const _compatibilityResponsesPath = 'eventSuccessCompatibilityResponses';
 const _standingsPath = 'eventSuccessStandings';
+const _unitOutcomesPath = 'eventSuccessUnitOutcomes';
 const _layoutsPath = 'organizerEventSuccessLayouts';
 const _lateArrivalsPath = 'eventSuccessLateArrivals';
 
@@ -97,12 +100,12 @@ abstract class _EventSuccessRepositoryCore {
   FirebaseFirestore get _db;
   FirebaseFunctions? get _functions;
 
-  CollectionReference<EventSuccessFeedback> get _feedbackRef;
   CollectionReference<EventSuccessAssignment> get _assignmentsRef;
   CollectionReference<EventSuccessAssignmentDraft> get _assignmentDraftsRef;
   CollectionReference<EventSuccessPreference> get _preferencesRef;
   CollectionReference<EventSuccessWingmanRequest> get _wingmanRequestsRef;
   CollectionReference<EventSuccessStandings> get _standingsRef;
+  CollectionReference<EventSuccessStandings> get _completionRef;
   CollectionReference<EventSuccessLayout> get _layoutsRef;
 
   DocumentReference<EventSuccessPlan> _planRef(String eventId);
@@ -169,7 +172,6 @@ class EventSuccessRepository extends _EventSuccessRepositoryCore
         toJson: _eventSuccessPlanToClientJson,
       );
 
-  @override
   CollectionReference<EventSuccessFeedback> get _feedbackRef => _db
       .collection(_feedbackPath)
       .withDocumentIdConverter<EventSuccessFeedback>(
@@ -205,6 +207,16 @@ class EventSuccessRepository extends _EventSuccessRepositoryCore
         idField: 'id',
         fromJson: EventSuccessStandings.fromJson,
         toJson: (standings) => standings.toJson(),
+      );
+
+  @override
+  CollectionReference<EventSuccessStandings> get _completionRef => _db
+      .collection(_unitOutcomesPath)
+      .withDocumentIdConverter<EventSuccessStandings>(
+        idField: 'id',
+        fromJson: EventSuccessStandings.fromCompletionRounds,
+        toJson: (_) =>
+            throw UnsupportedError('Saved outcomes are server-owned.'),
       );
 
   @override

@@ -55,14 +55,14 @@ class LivePlanStepRow extends StatelessWidget {
           variant: CatchMarkerVariant.ring,
         ),
       },
-      status: switch (status) {
-        LivePlanStepStatus.done => l10n.hostLiveStepDone,
-        LivePlanStepStatus.now => l10n.hostLiveStepNow,
-        LivePlanStepStatus.next => l10n.hostLiveStepNext,
-      },
       emphasis: status == LivePlanStepStatus.done
           ? CatchIndexRowEmphasis.done
           : CatchIndexRowEmphasis.regular,
+      end: CatchRowEnd.value(switch (status) {
+        LivePlanStepStatus.done => l10n.hostLiveStepDone,
+        LivePlanStepStatus.now => l10n.hostLiveStepNow,
+        LivePlanStepStatus.next => l10n.hostLiveStepNext,
+      }),
     );
   }
 }

@@ -87,6 +87,27 @@ export function openIssueOnce(api, {title, body, labels = [], onExisting = null}
 }
 
 /**
+ * Keeps one issue in step with a check: opened on its first findings, its text
+ * replaced while they change, closed when `body` is null.
+ *
+ * @returns {"none"|"opened"|"updated"|"closed"}
+ */
+export function keepIssue(api, {title, body}) {
+  const existing = oldestOpen(api.listOpen(), title);
+  if (body === null) {
+    if (existing) api.close(existing.number);
+    return existing ? "closed" : "none";
+  }
+  if (!existing) {
+    openIssueOnce(api, {title, body});
+    return "opened";
+  }
+  if (existing.body?.trim() === body.trim()) return "none";
+  api.update(existing.number, body);
+  return "updated";
+}
+
+/**
  * The issue api over `gh` for one repository, limited to the issues the
  * Actions bot opened.
  *

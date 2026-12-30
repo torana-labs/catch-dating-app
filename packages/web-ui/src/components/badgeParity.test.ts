@@ -49,7 +49,6 @@ describe("CatchBadge parity", () => {
       ["--catch-badge-subtle-border-alpha", "subtleBorder"],
       ["--catch-badge-on-dark-fill-alpha", "badgeOnDarkFill"],
       ["--catch-badge-on-dark-border-alpha", "badgeOnDarkBorder"],
-      ["--catch-badge-dark-pill-fill-alpha", "darkPillFill"],
     ];
     for (const [property, name] of alphas) {
       expect(Number(cssValue(property)), property).toBe(dartNumber(opacityDart, name));
@@ -71,7 +70,6 @@ describe("CatchBadge parity", () => {
       return value!.trim();
     };
     expect(expand(token("--catch-badge-editorial-white", "white"))).toBe(hex("editorialWhite"));
-    expect(expand(token("--catch-badge-editorial-black", "black"))).toBe(hex("editorialBlack"));
   });
 
   it("sizes the action badge and its icons as CatchLayout and CatchIconSize", () => {
@@ -97,8 +95,7 @@ describe("CatchBadge parity", () => {
     expect(badgeCss).toContain("--catch-badge-dot-size: var(--catch-badge-md-dot-extent);");
   });
 
-  it("pads the md badge by CatchLayout.badgeMdVerticalPadding", () => {
-    expect(dartValue(layoutDart, "badgeMdVerticalPadding")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
+  it("pads the md badge by micro6 and a hairline", () => {
     expect(badgeCss).toContain(
       "--catch-badge-padding: calc(var(--catch-space-micro6) + var(--catch-stroke-hairline))",
     );
@@ -111,7 +108,7 @@ describe("CatchBadge parity", () => {
   });
 });
 
-it("shares the system's tint fills, quiet inks and pigment derivation with Flutter", () => {
+it("shares the system's tint fills and quiet inks with Flutter", () => {
   for (const [tone, fill, ink] of [
     ["success", "tintMint", "deepMint"],
     ["warning", "tintYellow", "deepYellow"],
@@ -132,8 +129,4 @@ it("shares the system's tint fills, quiet inks and pigment derivation with Flutt
   expect(badgeDart).toContain("foreground: error ? t.deepCoral : t.ink2,");
   expect(badgeDart).not.toContain("foreground: t.ink3");
   expect(badgeCss).not.toContain("--catch-badge-ink: var(--catch-theme-ink3)");
-  expect(badgeDart).toContain("alpha: GeneratedCatchOpacityTokens.badgePigmentInk");
-  const weight = dartNumber(generatedDart, "badgePigmentInk");
-  expect(generatedCss).toContain(`--catch-opacity-badge-pigment-ink: ${weight};`);
-  expect(badgeCss).toContain("calc(var(--catch-opacity-badge-pigment-ink) * 100%)");
 });

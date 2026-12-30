@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:catch_host_app/live/assistance/event_assistance_departure_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_departure.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
@@ -11,25 +12,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_departure_controller.g.dart';
 
-typedef EventDepartureMutationKey = ({
-  EventDepartureAccount account,
-  EventAssistanceGroupScope scope,
-});
-
 final class EventDeparturePendingAction {
   const EventDeparturePendingAction._(this.session, this.change);
   final EventDepartureSession session;
   final EventAssistanceDepartureChange change;
-
-  EventDepartureMutationKey get mutationKey =>
-      (account: session.account, scope: session.view.scope);
 }
 
 @riverpod
 class EventAssistanceDepartureController
     extends _$EventAssistanceDepartureController {
-  static final confirmMutation = Mutation<EventAssistanceGroupProgressResult>();
-
   /// The event lead's route change, keyed by group like a departure.
   static final routeMutation = Mutation<EventAssistanceGroupProgressResult>();
 
@@ -84,6 +75,7 @@ class EventAssistanceDepartureController
         .confirm(action.change);
     requireDepartureAccount(ref, action.session.account);
     action.change.requireResult(result);
+    refreshGroupDuty(ref, action.session.view.scope);
     // The group's view is a listener; the trigger delivers this departure.
     return result;
   }

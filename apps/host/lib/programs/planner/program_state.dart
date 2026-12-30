@@ -43,6 +43,8 @@ class HostProgramHousehold {
     required this.groups,
     required this.cells,
     required this.replied,
+    this.revision = 1,
+    this.contactGuestId,
   });
 
   final String id;
@@ -55,6 +57,20 @@ class HostProgramHousehold {
 
   /// Every invited member has answered every function.
   final bool replied;
+  final int revision;
+
+  /// The member its link goes to; null when no member was chosen.
+  final String? contactGuestId;
+
+  /// The member to call: the chosen contact, or else the first member with a
+  /// phone number.
+  ProgramGuestRow? get contact {
+    final chosen = members
+        .where((member) => member.guestId == contactGuestId)
+        .firstOrNull;
+    if (chosen?.phoneE164 != null) return chosen;
+    return members.where((member) => member.phoneE164 != null).firstOrNull;
+  }
 }
 
 /// One function's answers across the guest list.
@@ -78,6 +94,48 @@ class HostProgramFunctionReplies {
 /// The guest list filters on the Guests view.
 enum HostProgramGuestFilter { all, noReply }
 
+/// How the Guests view lists guests: each person, or by household.
+enum HostProgramGuestLayout { people, households }
+
+/// One guest on the people list, with their household and their answer for
+/// each function in schedule order.
+@immutable
+class HostProgramPerson {
+  const HostProgramPerson({
+    required this.guest,
+    required this.replies,
+    required this.groups,
+    this.household,
+  });
+
+  final ProgramGuestRow guest;
+  final List<HostProgramReply> replies;
+
+  /// Group labels (side first), such as "Aditi's side".
+  final List<String> groups;
+
+  /// The household's name.
+  final String? household;
+
+  /// Every function they are invited to has an answer.
+  bool get replied => !replies.contains(HostProgramReply.noReply);
+}
+
+/// People with no household who may be one: they share a phone number, or
+/// a last name. Only ever offered; nobody is grouped until a host says so.
+@immutable
+class HostProgramHouseholdSuggestion {
+  const HostProgramHouseholdSuggestion({
+    required this.guests,
+    required this.lastName,
+  });
+
+  final List<ProgramGuestRow> guests;
+
+  /// The last name all of them share, when they do.
+  final String? lastName;
+}
+
 /// The program the planner works on: its settings, schedule, pickup
 /// points and hotels from `getOrganizerProgram`, and its guests,
 /// households, groups and function answers from `listProgramGuests`.
@@ -97,6 +155,14 @@ class HostProgramState {
       error = null;
 
   final HostProgramStatus status;
+
+  /// [status] for a page that needs the guest list too.
+  HostProgramStatus get guestsStatus =>
+      status != HostProgramStatus.ready || guests != null
+      ? status
+      : error != null
+      ? HostProgramStatus.error
+      : HostProgramStatus.loading;
   final OrganizerProgramDetail? detail;
 
   /// Null while the guest list is still on its way (the schedule shows
@@ -188,16 +254,11 @@ class HostProgramState {
     final rows = _rows;
     final schedule = functions;
     final guestById = {for (final guest in page.guests) guest.guestId: guest};
-    final groups = {for (final group in page.groups) group.groupId: group};
     final households = <HostProgramHousehold>[];
     for (final household in page.households) {
       final members = [
         for (final id in household.memberGuestIds) ?guestById[id],
       ];
-      final groupRows = <ProgramGuestGroupRow>{
-        for (final member in members)
-          for (final id in member.groupIds) ?groups[id],
-      }.toList()..sort((a, b) => _groupRank(a).compareTo(_groupRank(b)));
       var replied = true;
       final cells = <HostProgramCell>[];
       for (final function in schedule) {
@@ -241,14 +302,105 @@ class HostProgramState {
           id: household.householdId,
           label: household.label,
           members: members,
-          groups: [for (final group in groupRows) group.label],
+          groups: _groupLabels({
+            for (final member in members) ...member.groupIds,
+          }),
           cells: cells,
           replied: replied,
+          revision: household.revision,
+          contactGuestId: household.contactGuestId,
         ),
       );
     }
     households.sort((a, b) => a.label.compareTo(b.label));
     return households;
+  }
+
+  List<String> _groupLabels(Set<String> ids) {
+    final rows = [
+      for (final group in guests?.groups ?? const <ProgramGuestGroupRow>[])
+        if (ids.contains(group.groupId)) group,
+    ]..sort((a, b) => _groupRank(a).compareTo(_groupRank(b)));
+    return [for (final row in rows) row.label];
+  }
+
+  /// Every guest by name, with their household and answers.
+  List<HostProgramPerson> get people {
+    final page = guests;
+    if (page == null) return const [];
+    final rows = _rows;
+    final schedule = functions;
+    final labels = {
+      for (final household in page.households)
+        for (final id in household.memberGuestIds) id: household.label,
+    };
+    return [
+      for (final guest in page.guests)
+        HostProgramPerson(
+          guest: guest,
+          household: labels[guest.guestId],
+          groups: _groupLabels(guest.groupIds.toSet()),
+          replies: [
+            for (final function in schedule) reply(guest, function, rows),
+          ],
+        ),
+    ]..sort(
+      (a, b) => a.guest.displayName.toLowerCase().compareTo(
+        b.guest.displayName.toLowerCase(),
+      ),
+    );
+  }
+
+  List<HostProgramPerson> filteredPeople(HostProgramGuestFilter filter) =>
+      switch (filter) {
+        HostProgramGuestFilter.all => people,
+        HostProgramGuestFilter.noReply =>
+          people.where((person) => !person.replied).toList(),
+      };
+
+  /// Households to offer for the guests who have none, largest first.
+  List<HostProgramHouseholdSuggestion> get householdSuggestions {
+    final byPhone = <String, List<ProgramGuestRow>>{};
+    final byName = <String, List<ProgramGuestRow>>{};
+    final open = unaffiliated;
+    for (final guest in open) {
+      if (guest.phoneE164 case final phone?) {
+        byPhone.putIfAbsent(phone, () => []).add(guest);
+      }
+    }
+    final placed = <String>{};
+    final found = <List<ProgramGuestRow>>[];
+    void take(Iterable<List<ProgramGuestRow>> sets) {
+      for (final set in sets) {
+        if (set.length < 2 || set.length > 50) continue;
+        found.add(set);
+        placed.addAll([for (final guest in set) guest.guestId]);
+      }
+    }
+
+    take(byPhone.values);
+    for (final guest in open) {
+      if (placed.contains(guest.guestId)) continue;
+      if (_lastName(guest.displayName) case final name?) {
+        byName.putIfAbsent(name.toLowerCase(), () => []).add(guest);
+      }
+    }
+    take(byName.values);
+    found.sort((a, b) => b.length.compareTo(a.length));
+    return [
+      for (final set in found)
+        HostProgramHouseholdSuggestion(
+          guests: set,
+          lastName:
+              {
+                    for (final guest in set)
+                      _lastName(guest.displayName)?.toLowerCase(),
+                  }.length ==
+                  1
+              ? _lastName(set.first.displayName)
+              : null,
+        ),
+    ];
   }
 
   /// Guests who belong to no household, by name.
@@ -266,9 +418,6 @@ class HostProgramState {
 
   HostProgramHousehold? household(String householdId) =>
       households.where((h) => h.id == householdId).firstOrNull;
-
-  /// Households that have answered for everyone they were invited with.
-  int get repliedHouseholds => households.where((h) => h.replied).length;
 
   /// Households with at least one invited member still to answer.
   int get waitingHouseholds => households.where((h) => !h.replied).length;
@@ -288,6 +437,13 @@ class HostProgramState {
     final first = DateTime(start.year, start.month, start.day);
     return first.difference(today).inDays;
   }
+}
+
+/// The last word of a name of two words or more, unless it is an initial.
+String? _lastName(String name) {
+  final words = name.trim().split(RegExp(r'\s+'));
+  final last = words.last.replaceAll('.', '');
+  return words.length < 2 || last.length < 2 ? null : last;
 }
 
 int _groupRank(ProgramGuestGroupRow group) =>

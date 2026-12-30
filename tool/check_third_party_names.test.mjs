@@ -19,7 +19,7 @@ const allowlist = loadAllowlist();
 const scan = (file, text) => scanText(file, text, allowlist).map(({rule, line}) => `${rule}:${line}`);
 const checkPath = fileURLToPath(new URL("./check_third_party_names.mjs", import.meta.url));
 
-// "Kestrel Point Runners" and its handles stand in for a real organiser: the
+// "Kestrel Point Runners" and its handles stand in for a real organizer: the
 // planted violations below must be caught, and the fictional ones must pass.
 test("social URLs naming an unlisted account fail in any tracked file", () => {
   assert.deepEqual(scan("functions/src/organizers/links.ts", [
@@ -32,7 +32,7 @@ test("social URLs naming an unlisted account fail in any tracked file", () => {
 });
 
 test("fictional accounts, reserved domains, templates and platform routes pass", () => {
-  assert.deepEqual(scan("functions/src/organizers/links.test.ts", [
+  assert.deepEqual(scan("functions/src/domain/supply/instantDrafts/links.test.ts", [
     'const a = "https://www.instagram.com/moonmoth.example/";',
     'const b = "https://lu.ma/lanternlanesocial";',
     'const c = "https://instagram.com/brindle.fixture";',
@@ -51,7 +51,7 @@ test("@handles are checked in fixture, story, test, design and doc files only", 
   assert.deepEqual(scan("docs/plans/launch.md", text), ["social-handle:1"]);
   assert.deepEqual(scan("design/source_packs/website-v2/boards/WebOrgV2.dc.html", text), ["social-handle:1"]);
   assert.deepEqual(scan("admin/src/shared/api/sampleData.ts", text), ["social-handle:1"]);
-  assert.deepEqual(scan("functions/src/organizers/mutateOrganizer.ts", text), []);
+  assert.deepEqual(scan("functions/src/domain/organizers/mutateOrganizer.ts", text), []);
 });
 
 test("code annotations, at-rules, e-mail addresses and npm scopes are not handles", () => {
@@ -88,7 +88,7 @@ test("helpers classify accounts, files, annotations and fictional names", () => 
   assert.equal(socialAccount("instagram.com", "/explore/tags/run"), null);
   assert.equal(socialAccount("graph.instagram.com", "/v26.0/me"), null);
   assert.equal(isDataFile("website/src/stories/fixtures/syntheticHostListings.json"), true);
-  assert.equal(isDataFile("website/src/features/organizers/data.ts"), false);
+  assert.equal(isDataFile("website/src/features/organizers/model/data.ts"), false);
   assert.equal(isCodeAnnotation("lib/main.dart", "Riverpod"), true);
   assert.equal(isCodeAnnotation("docs/a.md", "KestrelPoint"), false);
   assert.equal(isFictional("ShopName.Example", allowlist), true);

@@ -10,6 +10,7 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

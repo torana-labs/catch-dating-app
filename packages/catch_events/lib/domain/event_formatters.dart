@@ -25,11 +25,24 @@ class EventFormatters {
 
   static String time(DateTime dateTime) => AppTimeFormatters.time(dateTime);
 
+  /// The clock times. An event that ends another day names it; one that only
+  /// runs past midnight does not.
   static String timeRange(
     DateTime startTime,
     DateTime endTime, {
     String separator = ' – ',
-  }) => '${time(startTime)}$separator${time(endTime)}';
+  }) {
+    final end = endsAnotherDay(startTime, endTime)
+        ? '${shortDate(endTime)}, ${time(endTime)}'
+        : time(endTime);
+    return '${time(startTime)}$separator$end';
+  }
+
+  /// Whether the end needs its day: it falls at noon the next day or later.
+  static bool endsAnotherDay(DateTime startTime, DateTime endTime) =>
+      !endTime.isBefore(
+        DateTime(startTime.year, startTime.month, startTime.day + 1, 12),
+      );
 
   static String distanceKm(double distanceKm, {bool includeUnit = true}) {
     final value = distanceKm == distanceKm.roundToDouble()
@@ -68,10 +81,6 @@ extension GuestEventCardFormattingX on GuestEventCard {
   };
 
   String get longDateLabel => EventFormatters.longDate(localStartTime);
-  String get activitySummaryLabel => eventFormat.isDistanceBased
-      ? '${EventFormatters.distanceKm(distanceKm ?? 0)} · '
-            '${pace?.label ?? ''}'
-      : eventFormat.label;
   String get timeRangeLabel => switch (localEndTime) {
     final end? => EventFormatters.timeRange(localStartTime, end),
     null => EventFormatters.time(localStartTime),
@@ -95,14 +104,8 @@ extension EventFormattingX on Event {
       EventFormatters.timeRange(localStartTime, localEndTime);
   String get compactTimeRangeLabel =>
       EventFormatters.timeRange(localStartTime, localEndTime, separator: '–');
-  String get distanceLabel => eventFormat.isDistanceBased
-      ? EventFormatters.distanceKm(distanceKm)
-      : eventFormat.label;
-  String get distanceValueLabel => eventFormat.isDistanceBased
-      ? EventFormatters.distanceKm(distanceKm, includeUnit: false)
-      : eventFormat.label;
+
   String get activitySummaryLabel => eventFormat.isDistanceBased
       ? '${EventFormatters.distanceKm(distanceKm)} · ${pace.label}'
       : eventFormat.label;
-  String get spotsLabel => '$signedUpCount/$capacityLimit';
 }

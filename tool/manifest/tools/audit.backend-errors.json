@@ -11,7 +11,8 @@
     "packages/platform/lib/**/*.dart",
     "packages/catch_*/lib/**/*.dart",
     "tool/architecture/context_map.json",
-    "test/**/*.dart"
+    "test/**/*.dart",
+    "packages/*/test/**/*.dart"
   ],
   "ciRequirements": {
     "repositoryView": "full",

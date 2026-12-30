@@ -2,7 +2,7 @@ import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {afterEach, expect, it, vi} from "vitest";
 import {useSalesHistoryController} from "./useSalesHistoryController";
-import type {SalesHistoryApi} from "../api/salesHistoryTypes";
+import type {SalesHistoryApi} from "../model/salesHistoryTypes";
 
 const api: SalesHistoryApi = {listRecords: vi.fn(), listRows: vi.fn()};
 afterEach(() => {

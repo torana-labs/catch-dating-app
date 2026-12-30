@@ -99,27 +99,27 @@ These are deferred to phase 2 or later:
 
 | Concern | Current source | What it means for memberships |
 | --- | --- | --- |
-| Commercial terms | `functions/src/commercialTerms/` | What Catch charges: platform defaults plus organizer overrides, resolved and frozen per charge. Memberships use the `hostMembership` purpose. |
-| Money flow | `functions/src/payments/paymentRouting.ts`, `paymentRoutingPolicies` | The `hostMembership` route selects the mode: `razorpayOAuth` is `hostCollected`, `razorpayRoute` is `platformSplit`. |
-| Organizer OAuth connection | `functions/src/payments/formPayments/organizerRazorpayConnection.ts`, `formPaymentCredentials.ts`, `organizerPaymentConnections` | `hostCollected` reuses the organizer's ready connection, its credential vault and refresh lease, exactly as ticketing does. |
-| Route platform config | `functions/src/payments/razorpayPlatformPaymentConfig.ts` | `platformSplit` only. The pinned Secret Manager JSON holds credentials (`keyId`, `keySecret`, `webhookSecret`, `platformAccountId`); fees are commercial terms. |
-| Linked accounts | `functions/src/payments/hostPaymentAccounts.ts`, `functions/src/payments/razorpayHostAccounts.ts`, `contracts/firestore/host_payment_accounts.schema.json` | `platformSplit` only. `hostPaymentAccounts/{ownerUid}_razorpay` is the Route linked account. Readiness is `readReadyRouteAccount` in `functions/src/payments/formPayments/razorpayRouteFormAuthority.ts`, keyed through `organizerOwnerUserId` (`functions/src/shared/organizerHosts.ts`). |
-| Razorpay REST client | `functions/src/payments/formPayments/razorpayPaymentProvider.ts`, `functions/src/payments/formPayments/razorpayRouteProvider.ts` | It uses `fetch` with strict parsers, but has no plan, subscription or payment-transfer endpoints and supports only `order_id` checkout signatures. Memberships add a separate subscription client in the same style, with an injected `fetchImpl` for tests. |
+| Commercial terms | `functions/src/domain/payments/commercialTerms/` | What Catch charges: platform defaults plus organizer overrides, resolved and frozen per charge. Memberships use the `hostMembership` purpose. |
+| Money flow | `functions/src/domain/payments/paymentRouting.ts`, `paymentRoutingPolicies` | The `hostMembership` route selects the mode: `razorpayOAuth` is `hostCollected`, `razorpayRoute` is `platformSplit`. |
+| Organizer OAuth connection | `functions/src/domain/payments/formPayments/organizerRazorpayConnection.ts`, `formPaymentCredentials.ts`, `organizerPaymentConnections` | `hostCollected` reuses the organizer's ready connection, its credential vault and refresh lease, exactly as ticketing does. |
+| Route platform config | `functions/src/domain/payments/razorpayPlatformPaymentConfig.ts` | `platformSplit` only. The pinned Secret Manager JSON holds credentials (`keyId`, `keySecret`, `webhookSecret`, `platformAccountId`); fees are commercial terms. |
+| Linked accounts | `functions/src/domain/payments/hostPaymentAccounts.ts`, `functions/src/domain/payments/razorpayHostAccounts.ts`, `contracts/firestore/host_payment_accounts.schema.json` | `platformSplit` only. `hostPaymentAccounts/{ownerUid}_razorpay` is the Route linked account. Readiness is `readReadyRouteAccount` in `functions/src/domain/payments/formPayments/razorpayRouteFormAuthority.ts`, keyed through `organizerOwnerUserId` (`functions/src/platform/organizerHosts.ts`). |
+| Razorpay REST client | `functions/src/domain/payments/formPayments/razorpayPaymentProvider.ts`, `functions/src/domain/payments/formPayments/razorpayRouteProvider.ts` | It uses `fetch` with strict parsers, but has no plan, subscription or payment-transfer endpoints and supports only `order_id` checkout signatures. Memberships add a separate subscription client in the same style, with an injected `fetchImpl` for tests. |
 | Transfers | `razorpayRouteProvider.ts` `orderFields` (order-level `transfers[]`), `eventCheckout/eventPaymentSettlement.ts` | `platformSplit` only. Subscriptions cannot carry order transfers, so each `subscription.charged` payment is split with `POST /v1/payments/{id}/transfers`. `hostCollected` makes no transfer. |
-| Existing Route webhook | `functions/src/payments/formPayments/formPaymentTriggers.ts` (`organizerFormPaymentWebhook`), `razorpayFormProvider.ts` (`formWebhookEvents`) | It accepts only `payment.*` and `refund.*` and dispatches by receipt prefix. Memberships get their own endpoint, so the form and event inbox stays unchanged. |
-| Legacy Razorpay | `functions/src/payments/razorpayWebhook.ts` (bills and payment links only; the native checkout is retired) | Not used. |
-| Event pricing and admission | `functions/src/events/eventPolicy.ts`: `quotePriceInPaise`, `signupPolicyDecision`, `requiresCommunityMembership` | The list price stays the policy quote. Membership evaluation runs **after** the policy quote and does not change the policy hash (`seatAuthority/firestoreAdapter.ts` `deriveEventSeatPolicy`), so policy locks are unaffected. |
+| Existing Route webhook | `functions/src/domain/forms/formPayments/formPaymentTriggers.ts` (`organizerFormPaymentWebhook`), `razorpayFormProvider.ts` (`formWebhookEvents`) | It accepts only `payment.*` and `refund.*` and dispatches by receipt prefix. Memberships get their own endpoint, so the form and event inbox stays unchanged. |
+| Legacy Razorpay | `functions/src/domain/payments/razorpayWebhook.ts` (bills and payment links only; the native checkout is retired) | Not used. |
+| Event pricing and admission | `functions/src/domain/events/eventPolicy.ts`: `quotePriceInPaise`, `signupPolicyDecision`, `requiresCommunityMembership` | The list price stays the policy quote. Membership evaluation runs **after** the policy quote and does not change the policy hash (`seatAuthority/firestoreAdapter.ts` `deriveEventSeatPolicy`), so policy locks are unaffected. |
 | Viewer quote and route | `packages/catch_bookings/lib/domain/event_viewer_composition.dart` (`composeEventViewerState`, from listeners; the `getEventViewerState` callable is retired), `packages/catch_events/lib/domain/event_viewer_state.dart` | The single read the app uses for price and route. A 0 quote routes to `catchFreeBooking`; anything else routes to `catchCheckout`. Membership adds `memberPricing` and `membershipOffer` facts and two restrictions. |
-| Free booking | `functions/src/events/signUpForFreeEvent.ts`, `functions/src/events/signUpUserForEvent.ts` | Rejects any non-zero quote. An included member's quote becomes 0, so this path must evaluate membership too. |
-| Paid INR checkout | `functions/src/events/publicRegistration/` (`managePublicEventCheckout`): `policy.ts` `publicCheckoutQuote`, `reservation.ts`, `admission.ts` | Today the price is the flat `event.priceInPaise`, and the quote is frozen and compared as canonical JSON. The app's native INR order flow is retired, so discounted members pay through this path on the website. |
-| Community membership | `functions/src/memberships/communityMembershipAuthority.ts`, `organizerCommunityMemberships` | A host-approved, unpaid admission entitlement behind `admission.format: "membersOnly"`. It is **not** the paid membership; see [D-1](#decisions). |
-| Organizer entitlements | `functions/src/entitlements/*`, `organizerEntitlements` | SKUs that Catch sells to hosts. Unrelated. |
-| CRM projection | `functions/src/organizers/organizerAudienceModel.ts` (`organizerContactTraits`), `organizerAudienceProjection.ts`, `organizerContactFilters.ts`, `functions/src/hostReadModels/*` | Traits and segment ids are rebuilt on server triggers. `projectOrganizerCommunicationPreference` is the uid-to-contact projection pattern that memberships copy. |
+| Free booking | `functions/src/domain/bookings/signUpForFreeEvent.ts`, `functions/src/domain/bookings/signUpUserForEvent.ts` | Rejects any non-zero quote. An included member's quote becomes 0, so this path must evaluate membership too. |
+| Paid INR checkout | `functions/src/domain/bookings/publicRegistration/` (`managePublicEventCheckout`): `policy.ts` `publicCheckoutQuote`, `reservation.ts`, `admission.ts` | Today the price is the flat `event.priceInPaise`, and the quote is frozen and compared as canonical JSON. The app's native INR order flow is retired, so discounted members pay through this path on the website. |
+| Community membership | `functions/src/domain/payments/memberships/communityMembershipAuthority.ts`, `organizerCommunityMemberships` | A host-approved, unpaid admission entitlement behind `admission.format: "membersOnly"`. It is **not** the paid membership; see [D-1](#decisions). |
+| Organizer entitlements | `functions/src/domain/payments/entitlements/*`, `organizerEntitlements` | SKUs that Catch sells to hosts. Unrelated. |
+| CRM projection | `functions/src/domain/audience/organizerAudienceModel.ts` (`organizerContactTraits`), `organizerAudienceProjection.ts`, `organizerContactFilters.ts`, `functions/src/surfaces/host/hostReadModels/*` | Traits and segment ids are rebuilt on server triggers. `projectOrganizerCommunicationPreference` is the uid-to-contact projection pattern that memberships copy. |
 | CRM client | `packages/catch_audience/lib/domain/crm/host_audience_query.dart` (`HostAudienceSegment`), `apps/host/lib/presentation/customers/*`, `packages/catch_audience/lib/data/read_models/host_contact_summary_reads.dart` | Segment chips and the exhaustive enum switches gain the four membership segments. |
-| Attendee and check-in rows | `apps/host/lib/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/organizers/eventRosterInsights.ts`, `packages/catch_audience/lib/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
+| Attendee and check-in rows | `apps/host/lib/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/domain/audience/eventRosterInsights.ts`, `packages/catch_audience/lib/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
 | Event dock | `lib/pages/event/event_detail_dock.dart`, `widgets/event_booking_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
 | Host event editor | `apps/host/lib/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
-| Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_field_layout.dart` (`CatchRowBadge`) | Reused. No new primitive. |
+| Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_index_row.dart` (`CatchIndexRowBadge`) | Reused. No new primitive. |
 | Profiles | `apps/consumer/lib/profile/profile_screen.dart`, `packages/catch_profiles/lib/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
 
 ## 4. Data model
@@ -276,7 +276,7 @@ gain:
 ## 5. Entitlement evaluation at checkout
 
 Evaluation is one pure function, `evaluateHostMembershipEntitlement`, in
-`functions/src/hostMemberships/entitlement.ts`. Every server path uses it.
+`functions/src/domain/payments/hostMemberships/entitlement.ts`. Every server path uses it.
 Clients never compute it.
 
 ```ts
@@ -414,7 +414,7 @@ activation and recurring payment methods (UPI Autopay, card e-mandate, eNACH)
 on the account.
 
 All provider calls go through `HostMembershipBillingProvider`, defined in
-`functions/src/hostMemberships/billingProvider.ts`. One instance acts on one
+`functions/src/domain/payments/hostMemberships/billingProvider.ts`. One instance acts on one
 account:
 
 ```ts
@@ -574,7 +574,7 @@ Processing steps:
 ## 7. Membership state machine
 
 The pure transition is `nextMembershipState(current, input)`, defined in
-`functions/src/hostMemberships/stateMachine.ts`. Its inputs are a provider
+`functions/src/domain/payments/hostMemberships/stateMachine.ts`. Its inputs are a provider
 snapshot or a local intent (`memberPause`, `memberResume`, `memberCancel`,
 `hostPause`, `hostResume`), plus `nowMillis`.
 
@@ -733,7 +733,7 @@ Segments never use dating-private data. They follow the guardrails in
 
 Host managers read members only through the CRM and roster callables, which
 already enforce `requireOrganizerManager`
-(`functions/src/shared/organizerManagerAuthority.ts`). Callables use
+(`functions/src/platform/organizerManagerAuthority.ts`). Callables use
 `appCheckCallableOptionsWithLimits` and per-uid `checkRateLimit`, and validate
 input against Ajv contracts.
 
@@ -783,7 +783,7 @@ Functions unit tests use `node:test` beside the source:
   callables, covering authority, validation, cap and pause gates, every
   unavailable reason, and checkout failing closed when the bound mode can no
   longer run.
-- `functions/src/commercialTerms/*.test.ts`: merge and override precedence,
+- `functions/src/domain/payments/commercialTerms/*.test.ts`: merge and override precedence,
   snapshots, the resolver and the audited admin callable.
 - `organizerAudienceModel.test.ts` additions: the four segments and window
   boundaries.
@@ -928,7 +928,7 @@ review.
   membership") is an unpaid, host-approved admission grant. `organizerMemberships`
   are follows, and `organizerEntitlements` are SKUs Catch sells to hosts. The
   paid feature therefore uses the distinct prefix `hostMembership*` and the code
-  roots `functions/src/hostMemberships/`, `lib/host_memberships/` and
+  roots `functions/src/domain/payments/hostMemberships/`, `lib/host_memberships/` and
   `apps/host/lib/presentation/memberships/`. The existing `admission.format:
   "membersOnly"` keeps meaning community membership. The paid members-only flag
   lives in `eventMembershipRules.membersOnly`.

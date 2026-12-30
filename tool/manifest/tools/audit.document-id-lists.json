@@ -1,0 +1,38 @@
+{
+  "id": "audit:document-id-lists",
+  "category": "audit",
+  "path": "tool/architecture/check_document_id_lists.mjs",
+  "command": "node tool/architecture/check_document_id_lists.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Checks that app code never asks Firestore for a list by document id, which one missing or hidden record refuses whole.",
+  "checks": [
+    "node --test tool/architecture/check_document_id_lists.test.mjs",
+    "node --check tool/architecture/check_document_id_lists.mjs",
+    "node tool/architecture/check_document_id_lists.mjs"
+  ],
+  "role": "gate",
+  "rules": [
+    {
+      "id": "DOCUMENT-ID-LIST-001",
+      "title": "Records named by id are read one by one",
+      "appliesTo": [
+        "packages/catch_*/lib/**",
+        "packages/platform/lib/**",
+        "apps/*/lib/**"
+      ],
+      "instruction": "Read a list of known ids with watchDocumentsOneByOne instead of a FieldPath.documentId whereIn query: Firestore checks such a query against every document it names, so one missing or hidden record refuses the whole list."
+    }
+  ],
+  "impactPaths": [
+    "tool/architecture/check_document_id_lists.test.mjs",
+    "tool/architecture/check_document_id_lists.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "queueGate": "always"
+}

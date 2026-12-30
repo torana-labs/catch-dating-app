@@ -11,6 +11,7 @@ import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {scanDartSource, tokenizeDartSyntax} from "../lib/dart_source.mjs";
 import {
   findL10nMemberReferences,
+  orphanedStructuredCopy,
   scanL10nKeyUsage,
   stableJson,
   tokenizeDartIdentifiers,
@@ -52,6 +53,24 @@ test("known-bad fixture reports every orphaned key", () => {
     "newOrphan",
     "stringOnly",
   ]);
+});
+
+test("a structured copy constant no Dart file names is reported", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "structured-copy-"));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, "copy"));
+  fs.mkdirSync(path.join(root, "lib"));
+  fs.writeFileSync(path.join(root, "copy/structured_domain_copy_en.json"),
+    JSON.stringify({constants: {shown: {}, generated: {}, comment: {}, gone: {}}}));
+  fs.writeFileSync(path.join(root, "lib/a.dart"),
+    "final a = StructuredDomainCopy.shown; // StructuredDomainCopy.comment\n" +
+    "final gone = 1;\n");
+  fs.writeFileSync(path.join(root, "lib/b.dart"),
+    "// GENERATED CODE - DO NOT EDIT.\nfinal b = StructuredDomainCopy.generated;\n");
+  assert.deepEqual(orphanedStructuredCopy({
+    repoRoot: root,
+    sourceRoots: [path.join(root, "lib")],
+  }), ["comment", "gone"]);
 });
 
 test("no-orphans fixture has nothing to report", () => {
@@ -146,6 +165,12 @@ test("inventory generation is deterministic JSON", () => {
   assert.equal(firstCli.status, 0, firstCli.stderr);
   assert.equal(secondCli.status, 0, secondCli.stderr);
   assert.equal(firstCli.stdout, secondCli.stdout);
+});
+
+test("one interpolation right after another keeps both names", () => {
+  const names = tokenizeDartIdentifiers("final a = '$age${l10n.years}$unit$rest';")
+    .map(({identifier}) => identifier);
+  assert.deepEqual(names, ["final", "a", "age", "l10n", "years", "unit", "rest"]);
 });
 
 test("shared tokenizer preserves l10n APIs and UTF-16 offsets through nested interpolation", () => {

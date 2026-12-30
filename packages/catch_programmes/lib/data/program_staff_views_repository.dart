@@ -82,17 +82,7 @@ class ProgramStaffViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: _context,
     );
-    // The team shows everyone, so each next page opens as soon as the one
-    // before it has arrived.
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 }
 
@@ -108,12 +98,10 @@ ProgramStaffViewsRepository programStaffViewsRepository(Ref ref) =>
 
 /// The program's staff, live.
 @riverpod
-Stream<ProgramStaffList> programStaffStream(Ref ref, String programId) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the team'));
-  }
-  return ref
-      .watch(programStaffViewsRepositoryProvider)
-      .watchStaff(programId, uid);
-}
+Stream<ProgramStaffList> programStaffStream(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view the team',
+      (uid) => ref
+          .watch(programStaffViewsRepositoryProvider)
+          .watchStaff(programId, uid),
+    );

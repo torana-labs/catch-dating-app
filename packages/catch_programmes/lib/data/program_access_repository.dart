@@ -125,10 +125,9 @@ ProgramAccessRepository programAccessRepository(Ref ref) =>
 /// approval or expiry. Program listeners read through this so cached rows
 /// stop at the instant the grant does.
 @riverpod
-Stream<ProgramAccessState> programAccessState(Ref ref, String programId) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view program work'));
-  }
-  return ref.watch(programAccessRepositoryProvider).watchState(programId, uid);
-}
+Stream<ProgramAccessState> programAccessState(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view program work',
+      (uid) =>
+          ref.watch(programAccessRepositoryProvider).watchState(programId, uid),
+    );

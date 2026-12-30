@@ -17,7 +17,7 @@ const sessionId = 'practice-room';
 Map<String, Object?> sample(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/settings_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/settings_reviews.json',
               ).readAsStringSync(),
             )
             as Map)[name]

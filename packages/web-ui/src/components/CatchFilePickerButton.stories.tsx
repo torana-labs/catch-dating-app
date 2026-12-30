@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchFilePickerButton} from "./CatchFilePickerButton";
-import {CatchGap} from "./CatchGap";
-import {CatchLegacyIcon} from "./CatchLegacyIcon";
+import {CatchStack} from "./CatchStack";
+import {CatchIcon} from "./CatchIcon";
 
 const meta = {
   title: "Web UI/CatchFilePickerButton",
@@ -14,10 +14,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Contract: Story = {
   render: (args) => (
-    <CatchGap direction="horizontal" size="related" wrap>
+    <CatchStack direction="row" gap={12} wrap>
       <CatchFilePickerButton {...args} />
-      <CatchFilePickerButton {...args} label="With an icon" leading={<CatchLegacyIcon icon="upload" size="sm" />} />
+      <CatchFilePickerButton {...args} label="With an icon" leading={<CatchIcon name="upload" size={16} />} />
       <CatchFilePickerButton {...args} label="Disabled" onChanged={null} />
-    </CatchGap>
+    </CatchStack>
   ),
 };

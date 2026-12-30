@@ -157,6 +157,7 @@ bool isDefinitivePublicationRejection(
   Object error,
   EventPublicationRequest request,
 ) {
+  if (isBackendCommandRefusal(error)) return true;
   Object? cause = error;
   for (var depth = 0; depth < 8 && cause is AppException; depth++) {
     cause = cause.cause;

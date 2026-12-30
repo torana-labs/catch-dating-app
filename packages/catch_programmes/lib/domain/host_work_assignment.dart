@@ -2,9 +2,9 @@
 ///
 /// They are read from the account's own `hostAssignmentViews` rows (#1339),
 /// one per program grant, event grant and team membership, which a trigger
-/// keeps with the facts `listMyHostAssignments` filtered on. The phone keeps
-/// the rows live at its clock (approval start, grant and duty expiry) and
-/// works out the shell entry the callable decided. The list grants nothing:
+/// keeps with the facts that decide whether each is live. The phone checks
+/// the rows against its clock (approval start, grant and duty expiry) and
+/// works out the shell entry from them. The list grants nothing:
 /// every destination re-checks its own authorization.
 library;
 
@@ -106,10 +106,10 @@ class HostWorkAssignments {
     this.nextChangeAt,
   });
 
-  /// The account's assignments at [now] from its `hostAssignmentViews` rows,
-  /// as `listMyHostAssignments` resolved them: a program or event row is
-  /// live while it is active, its approval has begun, its grant has not
-  /// expired and one of its duties is live; only the live duties are listed,
+  /// The account's assignments at [now] from its `hostAssignmentViews` rows.
+  /// A program or event row is live while it is active, its approval has
+  /// begun, its grant has not expired and one of its duties is live; only the
+  /// live duties are listed,
   /// and access ends at the grant's expiry or the soonest live duty's. Events
   /// sort before programs, then by id. An active team membership lands the
   /// account in the manager shell; otherwise one live assignment lands it in
@@ -203,8 +203,6 @@ class HostWorkAssignments {
   /// When an approval begins or a grant or duty ends, so the list is
   /// rebuilt then without a new snapshot.
   final DateTime? nextChangeAt;
-
-  bool get isEmpty => assignments.isEmpty;
 }
 
 /// A duty a newer server may name that this build does not know is skipped.

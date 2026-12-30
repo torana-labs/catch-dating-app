@@ -123,8 +123,6 @@ const _localDesignConstantWords = <String>{
 };
 
 const _tokenPrefixes = <String>{
-  'CatchFormWorkspaceTokens',
-  'CatchWelcomeTokens',
   'CatchIconSize',
   'CatchLayout',
   'CatchGaps',
@@ -254,7 +252,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const eventDetailPrefersPhotoThumbnail = LintCode(
     'catch_event_detail_prefers_photo_thumbnail',
-    'Event detail visuals must use EventThumbnail so photos lead when available and activity artwork is only the fallback.',
+    'Event detail screens must show the event photo through CatchHeroImage; activity artwork is for share cards of events without one.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -402,12 +400,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  static const useNamedCatchSectionConstructor = LintCode(
-    'catch_use_named_catch_section_constructor',
-    'Use a named CatchSection constructor so section anatomy is selected by contract.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
   static const mutationPendingRequiresError = LintCode(
     'catch_mutation_pending_requires_error',
     'Mutation "{0}" is used for isPending without hasError or a Catch mutation error surface.',
@@ -494,7 +486,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const fieldRequiresSectionContext = LintCode(
     'catch_field_requires_section_context',
-    'Place CatchField inside CatchSection, fieldRows or CatchFieldLanes.',
+    'Place CatchField inside CatchSection or CatchFieldLanes.',
     severity: DiagnosticSeverity.INFO,
   );
 
@@ -524,19 +516,19 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const asyncRequiresRetry = LintCode(
     'catch_async_requires_retry',
-    'CatchAsyncBoundary and its sliver constructor must declare onRetry so both provider errors and initial-load timeouts have an actionable recovery path.',
+    'CatchAsyncBoundary must declare onRetry so both provider errors and initial-load timeouts have an actionable recovery path.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   static const errorStateRequiresAction = LintCode(
     'catch_error_state_requires_action',
-    'Full-screen and sliver Catch error states must declare onRetry or nonempty actions so the user always has a recovery or exit path.',
+    'Full-screen Catch error states must declare onRetry or nonempty actions so the user always has a recovery or exit path.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   static const noRawErrorSurface = LintCode(
     'catch_no_raw_error_surface',
-    'Use CatchErrorState with an appropriate mode, or CatchSliverErrorState, instead of a raw Center(Text(...)) failure surface.',
+    'Use CatchErrorState with an appropriate mode instead of a raw Center(Text(...)) failure surface.',
     severity: DiagnosticSeverity.INFO,
   );
 
@@ -580,7 +572,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     noAllowDebt,
     noWidgetReturningMethod,
     useNamedCatchFieldConstructor,
-    useNamedCatchSectionConstructor,
     mutationPendingRequiresError,
     noRawNetworkImage,
     noPresentationPlatformImport,
@@ -716,6 +707,12 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
         path.contains('/presentation/');
   }
 }
+
+/// Flutter's own pickers and the shared ones that also draw the iOS wheel.
+const _catchPickers = {
+  'showDatePicker': 'showCatchDatePicker',
+  'showTimePicker': 'showCatchTimePicker',
+};
 
 class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   _CatchUiLayoutVisitor(
@@ -936,7 +933,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
           'CatchDividedFieldInteractionScope',
           'CatchFieldGeometryScope',
           'CatchFieldInteractionPlaneScope',
-          'CatchSectionSurface',
         }.contains(typeName)) {
       _reportAtNode(node, CatchUiLayoutRules.fieldGeometryIsSectionOwned);
     }
@@ -948,18 +944,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       _reportAtNode(node, CatchUiLayoutRules.fieldDividerIsSectionOwned);
     }
 
-    // Under the D24 roots the unnamed constructor is the system Section;
-    // legacy screens keep choosing a named recipe.
-    if (typeName == 'CatchSection' &&
-        constructorName == null &&
-        !isZeroDrawingPath &&
-        !_isCatchSectionImplementationPath &&
-        !_systemSectionContractPaths.any(path.endsWith)) {
-      _reportAtNode(node, CatchUiLayoutRules.useNamedCatchSectionConstructor);
-    }
-
     if (typeName == 'CatchSectionList' &&
-        constructorName != 'panes' &&
         !_hasNamedArgument(node, 'emptyBuilder') &&
         !_hasNamedArgument(node, 'emptyStateOmitted')) {
       _reportAtNode(node, CatchUiLayoutRules.sectionListRequiresEmptyPolicy);
@@ -974,10 +959,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (isFeaturePresentationPath &&
         (typeName == 'CatchErrorState' ||
             typeName == 'CatchErrorScaffold' ||
-            typeName == 'CatchSliverErrorState' ||
             typeName == 'CatchLocalizedErrorState' ||
-            typeName == 'CatchLocalizedErrorScaffold' ||
-            typeName == 'CatchLocalizedSliverErrorState') &&
+            typeName == 'CatchLocalizedErrorScaffold') &&
         !_isInlineErrorState(node, typeName) &&
         !_hasErrorRecovery(node)) {
       _reportAtNode(node, CatchUiLayoutRules.errorStateRequiresAction);
@@ -1244,6 +1227,11 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (isFeaturePresentationPath && _isMediaQuerySizeRead(node)) {
       _reportAtNode(node, CatchUiLayoutRules.noShellLocalMeasurement);
     }
+    if (_catchPickers[node.methodName.name] case final picker?
+        when !_isCatchUiLibraryPath) {
+      const code = CatchUiLayoutRules.noRawMaterialControl;
+      _reportAtNode(node, code, arguments: [picker]);
+    }
   }
 
   @override
@@ -1333,9 +1321,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (_isCatchFieldImplementationPath) return true;
     var current = node.parent;
     while (current != null) {
-      if (current is NamedArgument &&
-          (current.name.lexeme == 'fieldRows' ||
-              current.name.lexeme == 'fields')) {
+      if (current is NamedArgument && current.name.lexeme == 'fields') {
         return true;
       }
       if (current is InstanceCreationExpression) {
@@ -2134,12 +2120,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchFieldImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_field.dart',
-    );
-  }
-
-  bool get _isCatchSectionImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_section.dart',
     );
   }
 

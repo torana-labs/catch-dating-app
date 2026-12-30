@@ -15,6 +15,8 @@ part of 'explore_feed_providers.dart';
 ///
 /// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
 /// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+///
+/// It moves on when a guest comes back to a stale Explore, with the lists.
 
 @ProviderFor(exploreDiscoveryReferenceNow)
 final exploreDiscoveryReferenceNowProvider =
@@ -27,6 +29,8 @@ final exploreDiscoveryReferenceNowProvider =
 ///
 /// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
 /// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+///
+/// It moves on when a guest comes back to a stale Explore, with the lists.
 
 final class ExploreDiscoveryReferenceNowProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
@@ -38,6 +42,8 @@ final class ExploreDiscoveryReferenceNowProvider
   ///
   /// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
   /// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
+  ///
+  /// It moves on when a guest comes back to a stale Explore, with the lists.
   ExploreDiscoveryReferenceNowProvider._()
     : super(
         from: null,
@@ -72,7 +78,7 @@ final class ExploreDiscoveryReferenceNowProvider
 }
 
 String _$exploreDiscoveryReferenceNowHash() =>
-    r'468ed73ce0457934a1dd1a9294eefbc1b371b82e';
+    r'a11410bf8af0fe31ed9baf7722d5b8f2e81ed9a7';
 
 @ProviderFor(exploreViewerCohortId)
 final exploreViewerCohortIdProvider = ExploreViewerCohortIdProvider._();

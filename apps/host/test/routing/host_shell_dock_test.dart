@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/misc.dart' show Override;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/hosts/people/people_captures.dart';
+import '../support/people/people_captures.dart';
 import '../ui_captures/shared/host_routed_shell_capture.dart';
 
 /// The Host app's own router and shell: a page with a dock takes the place of

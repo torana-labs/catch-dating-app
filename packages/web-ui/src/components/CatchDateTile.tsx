@@ -1,4 +1,4 @@
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 import styles from "./CatchDateTile.module.css";
 
@@ -14,7 +14,7 @@ export interface CatchDateTileProps {
   /** The short weekday, such as "Sun". */
   weekday: string;
   /**
-   * md (the default): 72 × 78px, the organiser page's event rows. sm: the
+   * md (the default): 72 × 78px, the organizer page's event rows. sm: the
    * canvas's date square (.date), 48 × 52px (40 × 44 on phones) with the
    * weekday over the day; the month is read, not shown.
    */
@@ -42,10 +42,10 @@ export function CatchDateTile({dateTime, day, ground = "paper", month, size = "m
       data-ground={ground}
       dateTime={dateTime}
     >
-      <CatchLegacyText as="span" color="inherit" variant="statusLabel">{weekday}</CatchLegacyText>
+      <CatchText variant="label-badge">{weekday}</CatchText>
       {/* The spaces keep the date one phrase when read aloud. */}
-      <CatchLegacyText as="span" color="inherit" variant="displayS">{` ${day} `}</CatchLegacyText>
-      <CatchLegacyText as="span" color="inherit" variant="statusLabel">{month}</CatchLegacyText>
+      <CatchText variant="display-section">{` ${day} `}</CatchText>
+      <CatchText variant="label-badge">{month}</CatchText>
     </time>
   );
 }

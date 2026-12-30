@@ -97,11 +97,11 @@ admin intake-badge shell, admin quality-row shell, admin quality-list shell, or 
 `react-component-governance-allow: <debt-id>` override is present and tracked.
 
 Storybook stories that render query-backed website sections must wrap them in
-`WebsiteQueryProvider`, matching the production React root in
-`website/src/main.tsx`. Do this in the story when the global preview does not
+`WebsiteQueryProvider`, matching the site's own providers in
+`website/src/app/next/PublicProviders.tsx`. Do this in the story when the global preview does not
 provide the runtime wrapper.
 
-Failure modes to avoid: route metadata drifting from postbuild output, generated
+Failure modes to avoid: route metadata drifting from the route contract, generated
 organizer URLs changing without contract review, `noindex`/canonical behavior
 hydrating differently from static HTML, CI building after silently mutating
 generated listings, component review beginning before public routes have an
@@ -111,6 +111,6 @@ provider, feature code hand-rolling native interactive controls instead of
 using shared primitives, or raw governed component shells such as featured
 organizer card shells instead of shared component-family primitives, or
 passing governed route-shell class names through generic primitives instead of
-adding a named shared wrapper, or recreating/importing
-`website/src/components/site.tsx` instead of importing from `shared/site`,
+adding a named shared wrapper, or recreating/importing the
+retired `website/src/components/site.tsx` instead of importing from `shared/site`,
 `shared/ui/primitives`, or a feature-owned adapter.

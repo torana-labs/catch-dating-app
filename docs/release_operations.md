@@ -60,9 +60,15 @@ application data. Artifact Registry executes cleanup asynchronously, and storage
 reclamation can lag version deletion. The immutable source-bound GitHub delivery
 packages retain their separate 90-day recovery window.
 
-The combined `Catch pre-launch` billing budget is ₹400 per calendar month,
-scoped to the three Catch projects, with actual-spend alerts at 50%, 80%, and
-100% plus a forecast alert at 100%. Budgets send alerts; they do not cap spending.
+`tool/firebase/website_artifact_cleanup_policy.json` owns the policy for the
+website's own images, `catch-website` in `asia-south1` in production. It deletes
+images older than 30 days but always keeps the newest 30, so the running website
+and a rollback have theirs. The website workflow applies it when it creates the
+repository; after editing the file, apply it by hand with the same two commands.
+
+The `Catch monthly budget` is ₹2,000 per calendar month for the whole billing
+account, with actual-spend alerts at 50%, 90%, and 100% plus a forecast alert at
+100%. Budgets send alerts; they do not cap spending.
 Keep unrelated project budgets separate. Attribute changes by project and SKU
 before removing resources or claiming savings from the invoice.
 
@@ -126,6 +132,26 @@ Manager resource-name metadata; it never requests a secret version or payload.
 Authentication, authorization, tooling, and malformed-metadata failures fail
 closed.
 
+### What is on and what is off
+
+`tool/firebase/feature_states.json` is the one list of every feature that can be
+on or off: what people get, its state, why it isn't on, what happens next, who
+that waits on and when to look again. Run
+`node tool/firebase/feature_states.mjs` to read it.
+
+- **States:** `on`, `test`, `off` (waiting on something), `unfinished` (built,
+  but the last step is missing) and `parked` (off for now, on purpose).
+- **On every change** `--check` refuses a feature switch, a never-released
+  Function, a hard-coded off value or a backend action no screen calls that the
+  list doesn't explain, and an entry the code no longer matches.
+- **Every day** `feature-states.yml` compares the list with production and
+  keeps one issue open while anything disagrees or a review date has passed.
+
+Change the entry in the same pull request that switches the feature. A feature
+that was built and never switched on is not dead code: it gets an entry here,
+not a deletion. The repository is public, so keep entries free of strategy,
+prices and names.
+
 ### Dormant scheduled Functions
 
 Catch's bounded deployment policy in
@@ -133,11 +159,8 @@ Catch's bounded deployment policy in
 Functions implemented and testable but excludes them from logical and exact
 Function deployment plans:
 
-- `dispatchPendingOrganizerFollowerUpdates`
-- `dispatchScheduledOrganizerCampaigns`
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
-- `expireEventRehearsals`
 
 They were undeployed from dev and production on 2026-09-02 after live
 queries found no pending campaigns, delivery operations, rehearsal sessions,
@@ -150,7 +173,23 @@ minutes (Asia/Kolkata), warns guests an hour before an offer lapses and expires
 lapsed `active` and `accepted` offers, 200 of each per run, through the
 `eventWaitlistOffers (status, expiresAt)` index. Its four empty-or-small
 queries per run cost about 35,000 Firestore reads and one Scheduler job a
-month, well under a dollar. Re-enabling one is a deliberate source-policy change: prove the
+month, well under a dollar.
+
+`dispatchScheduledOrganizerCampaigns` and
+`dispatchPendingOrganizerFollowerUpdates` left it on 25 Dec 2026 (owner
+decision to switch on what is built). The Host app lets a host pick a send
+time, so with the first one undeployed a scheduled campaign was accepted and
+never sent. Both run every five minutes and read three small, indexed queries
+each: about 52,000 Firestore reads and two Scheduler jobs a month while there
+is nothing to send, well under a dollar.
+
+`expireEventRehearsals` left it the same day (owner decision). A practice event
+is promised to last 24 hours, and without this hourly job none was ever
+removed. Each run deletes up to 200 expired practice events with their guests,
+actions, messages, cases and movements, and nothing else.
+
+A job behind something a person can press may not be on this list. Re-enabling
+one is a deliberate source-policy change: prove the
 corresponding live workload, define its environment scope and monthly budget,
 run its focused Functions tests, deploy dev then production, and
 verify both the Function and Scheduler job after each environment. Do not use a
@@ -298,8 +337,7 @@ reused run ID in its summary. The proof is the queue run's `Required CI` job
 exactly that commit, with exactly one `Required CI` job, succeeded, in the
 run's current attempt. The run's own conclusion is not required, because the
 queue merges on `Required CI` while reporting lanes may still be running.
-Marketing Website reads the queue run's Marketing and capture evidence,
-validating its own source when the queue run selected neither. App builds then
+Website Release reads the queue run's Marketing and capture evidence. App builds then
 run in nightly validation, and signed store builds come from
 [Mobile releases](#mobile-releases). Without that proof for the same commit, `main`
 runs every selected lane.
@@ -555,7 +593,7 @@ Root and app-package Flutter unit/widget tests are selected by
 objects. Dart's parser follows imports, exports, conditional imports and parts
 in both snapshots, so deleted or moved dependencies remain covered. Every
 ancestor `flutter_test_config.dart` counts as an import of the tests beneath it.
-A test that reaches a file-reading file under `test/`, `tool/`, an app
+A test that reaches a file-reading file under `test/`, `tool/`, an app's or
 package's `test/` or `packages/catch_test_support/lib/` runs only when a
 changed path is one that file can read, if those reads are bounded
 (`tool/harness/lib/flutter_test_reads.dart`). A file reads files when it
@@ -615,21 +653,22 @@ binding any lane inputs or artifacts. Nightly and explicit full runs
 also execute every test. Native, package, golden, integration, analyzer and
 contract checks retain their separate owners.
 
-The selected tests include the app packages' own: every
-`apps/<app>/test/**_test.dart` outside `apps/<app>/test/goldens/`. An app's
-`lib/` and `test/` need import proof like the root package's, while its native
-folders, `integration_test/` and goldens stay probe-only. The plan records the
-package directory of each file. Each shard lists its files in groups, one per
-package, and runs each group's `flutter test` from that directory. Each group
-is its own run and pays a cold compile, so app-package tests fill the shards in
-order and root tests spread over the room left. A dart:io test file in an app
-package bounds its relative reads against that package's directory, and a test
+The selected tests include every app's and package's own
+(`apps/<app>/test`, `packages/<package>/test`) but the two suites the
+package-tests job runs, and never a `goldens/` or `integration/` folder. Their
+`lib/` and `test/` need import proof like the root package's, while an app's
+native folders, `integration_test/` and goldens stay probe-only. The plan
+records the package directory of each file. Each shard lists its files in
+groups, one per package, and runs each group's `flutter test` from that
+directory. Each group is its own run and pays a cold compile, counted as 15
+test files, so the planner places whole packages, largest first, and splits
+only one too large for a shard. A dart:io test file in an app or package
+bounds its relative reads against that package's directory, and a test
 that reaches a reader bounded for another package always runs. A test config
 counts only up to the test's package directory. Coverage includes
 `catch_host_app` and `catch_consumer_app`.
 `tool/test/flutter_coverage_report.mjs --package-lcov <directory>` rebases each
-group's LCOV to repository paths, so an app's `lib/` stays apart from the
-root's.
+group's LCOV to repository paths, so each package's `lib/` stays apart.
 
 One job, "Kernel, Catch UI & Widgetbook package tests", runs the Kernel and
 Catch UI package suites and then the Widgetbook dependency resolution, golden
@@ -668,7 +707,7 @@ decision, 22 Nov 2026; evidence in
 - A check is in the gate when its own manifest file, `tool/manifest/tools/<id>.json`, carries `"queueGate": "always"`. There is no shared list.
 - `"candidate"` marks a check still gathering history: it runs and reports, and never blocks.
 - Three checks joined the gate with a short but clean replay (21 to 27 commits, no failures) at the architecture sign-off (#2445): `audit:functions-contexts`, `contracts:client-write-contracts` and `contracts:bigquery-export-paths`. They also block in the functions and contracts lanes, which run them only when Nx selects the lane; the gate blocks every merge-queue entry, so a change to a file only the check reads (the context map, an export env file) cannot skip them.
-- `contracts:account-deletion-erasure` joined the gate with sign-off condition 3 (#2444): every registered collection whose schema holds a uid needs an entry in `functions/src/safety/accountDeletionErasure.json`. It also blocks in the contracts lane.
+- `contracts:account-deletion-erasure` joined the gate with sign-off condition 3 (#2444): every registered collection whose schema holds a uid needs an entry in `functions/src/domain/safety/accountDeletionErasure.json`. It also blocks in the contracts lane.
 - Three checks joined the gate on 24 Nov 2026 after #2496 merged with `tool/contracts/schema_modules.test.mjs` failing. That test ran only in the Tools lane, which reports and does not block, so main went red. The three are:
   - `contracts:schema-modules`: the checks of `contracts:generate-schemas` (the schema module and schema spec tests) as their own whole-repo tool, about 2-4 s. The generator itself cannot gate, because the gate runs a tool's manifest command and `validateQueueGates` refuses generators.
   - `docs:function-catalog`: promoted from candidate, 0.1 s.
@@ -776,7 +815,7 @@ Preserve these contracts when narrowing work:
 | App journeys and rendering; app platform | App source changes select visual/integration obligations | Independent Ubuntu headless journeys; macOS goldens, repeated Widgetbook rendering and native smoke remain separate required jobs | Fix the earliest behavior/render assertion; native dependency retry never retries a product assertion |
 | Generated schema freshness; backend platform | Generated schema bindings and backend package inputs select Contracts, including output-only edits | Contracts installs Functions generator dependencies and executes checked-source freshness commands | Run the named generator, inspect the diff and rerun freshness; a plan's codegen ID alone proves nothing |
 | Component/route/design source integrity; design system | Existing semantic checks and seeded dedupe probes remain blocking | Design parity retains component, route, screen, feature and preview contracts; focused similarity tests exercise reporting code | Repair the named source invariant; metadata checks do not establish live Figma or pixel parity |
-| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: Marketing Website produces captures for that commit before it publishes | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. The merge queue skips the macOS render; there the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred, and the main push and nightly render | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven queue deferral |
+| Capture provenance and website image copies; marketing website | Website, shared React, capture-tool and capture-image inputs select capture freshness and full React validation. App inputs select neither: the next website release's CI run of main renders them | Pinned macOS canonical producer renders or validates exact-source captures; Linux consumers verify immutable artifact identity and import before builds; selected lane must succeed in finalization and Required CI. The merge queue skips the macOS render; there the marketing lane builds with the tracked images only when the run's own jobs prove the render was deferred, and the main push and nightly render | Repair the source or producer failure; never replace missing artifact proof with stale tracked images or restamped PNGs outside that proven queue deferral |
 
 Whole-product widget similarity is advisory and has no product acceptance
 threshold. Request it explicitly with `check_design_parity.mjs --check --reports`
@@ -815,10 +854,11 @@ runs only outside pull requests and queue groups (nightly and unverified main
 runs); a pull request does not wait a runner turn for it. Compare nightly
 reports for full-suite trends. A shard
 containing only repository probes can legitimately observe no product lines.
-The planner sizes the matrix to the selection: one shard per 110 selected
-files, rounded up, between one and four (`shardCount` in
-`tool/harness/lib/flutter_test_selection.dart`), so a small selection doesn't
-pay the setup and runner wait of four shards. The matrix contains at most four nonempty shards and the required aggregate
+The planner sizes the matrix to the selection: one shard per 125 files of
+work, where each package adds 15 for its compile, between one and five
+(`shardCount` in `tool/harness/lib/flutter_test_shards.dart`), so a small
+selection doesn't pay the setup and runner wait of five shards. The matrix
+contains at most five nonempty shards and the required aggregate
 rejects missing planner or test results, and a missing coverage result outside
 pull requests and queue groups.
 
@@ -848,27 +888,14 @@ default to executing their own browser checks. No result crosses source commits
 or CI attempts, and altered commands lose the omission until their equivalence
 is verified again.
 
-On a Marketing main push, `ci.yml` owns React validation and its canonical
-native capture producer. `marketing-website.yml` waits up to 90 minutes for the
-exact source/workflow/run/attempt. It verifies executed-job timestamps against
-the attempt start and selects only the exact attempt's capture artifact by name,
-ID and digest. Rehydrated old job results cannot authorize a new attempt. The
-consumer independently verifies the artifact and its bytes again before import.
-Missing, failed, cancelled or ambiguous evidence blocks packaging.
-
-An explicitly skipped Marketing lane requires standalone React validation. If
-that same CI attempt produced captures for a native-only change, its exact bundle
-is reused; otherwise standalone validation requests the existing producer once.
-Manual validation uses the same path. Native source, fixture, package/font and
-capture helper changes trigger Marketing Website so refreshed media can reach
-its existing main release path. No source or attempt crosses this boundary.
-
-Production packaging still materializes read-only live organizer listings,
-validates production environment inputs and builds exact production bytes. It
-compares the built image and manifest bytes with the verified capture bundle
-before the existing Hosting package inventory and promotion checks. Recovery
-promotes an existing package without regeneration. A PR bundle never supplies
-production bytes. The contracts remain `ci:main-marketing-validation` and
+The website release takes its evidence from `ci.yml` alone: React validation and
+the canonical capture producer. `tool/ci/wait_main_marketing_validation.mjs`
+requires the exact source, workflow, run and attempt. It verifies executed-job
+timestamps against the attempt start and selects only that attempt's capture
+artifact by name, ID and digest. Rehydrated old job results cannot authorize a
+new attempt. The preview verifies the artifact and its bytes again before import.
+Missing, failed, cancelled or ambiguous evidence blocks the release, and a pull
+request's bundle never supplies production bytes. The contracts remain `ci:main-marketing-validation` and
 `ci:web-hosting-delivery-workflow`.
 
 
@@ -943,9 +970,9 @@ The current workflows are:
 | `.github/workflows/data-validation.yml` | Read-only Firestore data validation, nightly and manual. |
 | `.github/workflows/app-check-watch.yml` | Daily, report-only prod watch of iOS App Check: DeviceCheck or failed App Attest exchanges, or an iOS app's ALLOW verifications dropping to none, keep one issue open. See "iOS App Check provider check". |
 | `.github/workflows/booking-check.yml` | Daily, report-only prod check that phone codes and walkthrough bookings still add up; keeps one count-free issue open while a rule fires. See "Walkthrough booking check". |
-| `.github/workflows/_web-hosting-build.yml` | Builds one production Admin or Marketing Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
+| `.github/workflows/_web-hosting-build.yml` | Builds one production Admin Vite bundle or standalone Host Flutter web bundle, packages one lifecycle-hook-free Hosting target, and publishes workflow/run/source-bound bytes with an exact file inventory. |
 | `.github/workflows/_web-hosting-promote.yml` | Downloads one Hosting artifact by immutable id, installs the pinned Firebase CLI before credentials, verifies the GitHub digest and every packaged byte, then promotes without installing source dependencies, rebuilding frontend bytes, or rematerializing organizer data. |
-| `.github/workflows/marketing-website.yml` | Validates marketing source and Storybook accessibility, calls the exact build/promote adapters on matching `main` pushes, then requires production 404 and launch-route postconditions. |
+| `.github/workflows/marketing-website.yml` | Validates the website on request and captures its Ubuntu reference pictures. Releases nothing. |
 | `.github/workflows/admin-website.yml` | Reuses the merge queue's Admin validation of the exact commit, or validates Admin source itself when the queue did not run it, then calls the exact build/promote adapters, which check live callable dependencies, for the production `admin` target. |
 | `.github/workflows/host-website.yml` | Validates the Host target, then reuses the merge queue's Flutter validation of the exact commit, or runs standalone roster tests and Host-owned Flutter analysis itself when the queue did not run it, then builds and promotes the independent production `host` target. |
 | `.github/workflows/release-readiness.yml` | Manual prod release gate. Fails first while an open issue carries `release-block:mobile` (see Main CI alert). |
@@ -1079,7 +1106,7 @@ before each website release is the first line for that.
 
 A failed sign-in step on the website also reaches Sentry, as a `SignInFailure`
 named `sign-in <send-code|verify> failed: <reason>`
-(`website/src/features/account/signInFailure.ts`). The reason is a Firebase
+(`website/src/features/account/model/signInFailure.ts`). The reason is a Firebase
 Auth code from a fixed list of ones that are ours to fix (reCAPTCHA, App Check,
 quotas, project settings, the network, Firebase itself, and its own refusal to
 send a text, `auth/error-code:-39`; a trailing dot the SDK keeps from the
@@ -1094,7 +1121,7 @@ site's other error reports.
 
 The booking itself reports the same way, as a `WalkthroughBookingFailure`
 named `booking <slots|book> failed: <problem>`
-(`website/src/features/walkthroughs/walkthroughBookingFailure.ts`). The problem
+(`website/src/features/walkthroughs/model/walkthroughBookingFailure.ts`). The problem
 is the one the page already chose from its closed list (`app_check`,
 `rate_limited`, `invalid`, `not_configured`, `offline`, `not_found`,
 `not_yours`, `failed`, and `request_changed` when the fresh request is
@@ -1146,10 +1173,9 @@ path both re-clone a version already on Hosting without a rebuild, so the
 preview job never runs:
 `firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51`,
 with `<version>` from the failed promotion run's `rollback.json` artifact (see
-"Website rollback to the static Vite build", step 2). That version passed this
+"Website rollback to the previous release", step 2). That version passed this
 check only if its own preview ran it. Releases previewed before the check was
-wired, and the static Vite build, never did; a version older than #3212 also
-has the reload the check catches.
+wired never did; a version older than #3212 also has the reload the check catches.
 
 ### Apple builds run the target they name
 
@@ -1160,7 +1186,7 @@ to `Generated.xcconfig`, so a flavored `flutter run`, `build` or `test` with
 another target used to build and run the normal app without a word: the App
 Check probe first, and the Consumer's native-prod payment acceptance run
 (`-t integration_test/cat151_razorpay_acceptance_harness.dart`, whose
-`Profile-prod` build resolved `FLUTTER_TARGET` to `lib/main_prod.dart`).
+`Profile-prod` build resolved `FLUTTER_TARGET` to the app's `main_prod.dart`).
 `tool/flutter_with_env.sh` now writes the command's own target (the `-t` it
 passes, or a single device integration-test file) to
 `<app>/build/flutter_target_override.xcconfig` and exports it as
@@ -1299,11 +1325,10 @@ uses only the existing Firestore read-only web identity; it cannot publish the
 live Hosting channel. The separate promotion workflow accepts only a successful
 preview, releases that preview's own source, verifies the tested image and Hosting
 bytes before OIDC, preserves the prior live version, tests an expiring production
-channel and clones that exact Hosting version to live. It shares the marketing
-Hosting lock; the legacy promoter checks actual live runtime ownership and
-skips static mutation after Next takes over. See `docs/web_surface_architecture.md`
+channel and clones that exact Hosting version to live. It holds the marketing
+Hosting lock. See `docs/web_surface_architecture.md`
 for the preview, production limits, rollback and acceptance contracts, and
-[Website rollback to the static Vite build](#website-rollback-to-the-static-vite-build)
+[Website rollback to the previous release](#website-rollback-to-the-previous-release)
 for the operator steps. `prod-mobile` is approval-free and `main`-only; it contains
 only mobile signing, Maps, App Store Connect, and Play-publisher credentials, and
 `Mobile Beta` checks the ref again before building. `prod-mobile-release` holds
@@ -1362,7 +1387,7 @@ identity to sign private photo viewing links. Other functions keep the shared Co
 runtime identity, which cannot sign as itself and must never be allowed to. For
 a private file link or upload form they ask `catch-form-review@` or
 `catch-form-upload@` to sign, through
-`functions/src/platform/privateFileLink.ts`. A test refuses any other way of
+`functions/src/platform/links/privateFileLink.ts`. A test refuses any other way of
 making one.
 
 The dedicated account has `roles/datastore.user` to validate draft/version
@@ -1421,68 +1446,33 @@ Rollback the function through the normal source delivery path before removing
 its dedicated account grants. Removing the self-signing binding disables new
 signed uploads; previously issued upload policies can remain valid until expiry.
 
-### Read-only Marketing snapshot identity
+### The website's read-only identity
 
-Marketing production packaging reads two bounded organizer-listing JSON inputs
-from production Firestore before the Vite build. That read is intentionally
-separate from both the uncredentialed build job and the Hosting deploy identity.
-Target state: the `prod-hosting` environment must define:
+The website's Cloud Run services run as
+`github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com`. Its
+only project role is `roles/datastore.viewer`; do not grant it Hosting,
+Functions, Rules, Storage, Secret Manager, or Firestore write authority. The
+preview and promotion check the account before they deploy.
 
-- `GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER`
-- `GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL`
-
-The production values are the existing provider
-`projects/574779808785/locations/global/workloadIdentityPools/github-actions/providers/catch-dating-app`
-and the dedicated service account
-`github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com`.
-The service account's only project role must be `roles/datastore.viewer`; do not
-grant it Hosting, Functions, Rules, Storage, Secret Manager, or Firestore write
-authority. Its impersonation policy must be narrower than the shared provider:
-only `principalSet://iam.googleapis.com/projects/574779808785/locations/global/workloadIdentityPools/github-actions/attribute.repository_environment/1170579691:prod-hosting`
-(the immutable repository ID plus the `prod-hosting` environment) may use it.
-
-Live state verified on 2026-08-08: the dedicated service account has only
-`roles/datastore.viewer` and no user-managed keys. CAT-210 (2026-10-22) added
-the ID-based `prod-hosting` binding above and retires the earlier name-based
-subject after the organization transfer. Both GitHub
-Environment variables are present with the expected provider and service
-account values. The first main proof completed successfully in Marketing run
-`31254427583`: the environment-scoped job authenticated, materialized the two
-bounded Firestore listing inputs, removed its credentials, and handed only the
-snapshot artifact to the uncredentialed build job.
-
-Provision and reproduce that boundary with:
+To provision it again:
 
 ```sh
 gcloud iam service-accounts create github-actions-web-reader \
   --project=catch-dating-app-64e51 \
-  --display-name='GitHub Actions Web Hosting Read-Only Snapshot' \
-  --description='Read-only Firestore materialization for prod-hosting web builds'
+  --display-name='Website read-only runtime' \
+  --description='Read-only Firestore access for the website'
 
 gcloud projects add-iam-policy-binding catch-dating-app-64e51 \
   --member='serviceAccount:github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com' \
   --role='roles/datastore.viewer' \
   --condition=None
-
-gcloud iam service-accounts add-iam-policy-binding \
-  github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com \
-  --project=catch-dating-app-64e51 \
-  --role='roles/iam.workloadIdentityUser' \
-  --member='principalSet://iam.googleapis.com/projects/574779808785/locations/global/workloadIdentityPools/github-actions/attribute.repository_environment/1170579691:prod-hosting'
-
-gh variable set GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER \
-  --env prod-hosting \
-  --body 'projects/574779808785/locations/global/workloadIdentityPools/github-actions/providers/catch-dating-app'
-
-gh variable set GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL \
-  --env prod-hosting \
-  --body 'github-actions-web-reader@catch-dating-app-64e51.iam.gserviceaccount.com'
 ```
 
-Before merging a workflow that requires this identity, verify the service
-account's project roles, its exact impersonation principal, and both GitHub
-environment variables. A repository-wide principal is not an acceptable
-substitute for the environment-scoped attribute.
+The retired static build also signed in as this account from GitHub. Its
+workload identity binding and the `prod-hosting` variables
+`GCP_WEB_HOSTING_READONLY_WORKLOAD_IDENTITY_PROVIDER` and
+`GCP_WEB_HOSTING_READONLY_SERVICE_ACCOUNT_EMAIL` still exist, and no workflow
+uses them.
 
 ## Cloudflare edge
 
@@ -1548,8 +1538,8 @@ These checks don't prove that a visitor at catchdates.com sees correct page cont
 The trusted operator command is `node tool/firebase/form_domain_operator.mjs`.
 It defaults to status and read-only plans. Form domains are `customDomains`
 records with `target.kind: "form"` on the `firebaseHosting` provider, the same
-registry as organiser page domains (#1110), so the same Public Suffix List,
-blocklist and one-domain-per-organiser rules apply. A future client supplies a dedicated
+registry as organizer page domains (#1110), so the same Public Suffix List,
+blocklist and one-domain-per-organizer rules apply. A future client supplies a dedicated
 subdomain and controls its DNS; no client domain is required to ship this tooling.
 Source/CI acceptance does not establish a deployed website, provider readiness or
 successful browser submission for a particular client.
@@ -1642,27 +1632,6 @@ claim all provider trust is removed when `providerTrustRemoved` is false. Hostin
 resource deletion and client DNS removal are separate explicit operator actions;
 this command never deletes the Hosting domain. Reassignment requires a fresh
 reservation and DNS proof after coordinating remaining provider/DNS ownership.
-
-### Folding the retired `organizerFormDomains` registry
-
-Before the Functions release that ships the shared registry reaches an
-environment, count the legacy collection there. The dry run is read-only and
-prints the legacy count and each document's planned `customDomains` record:
-
-```sh
-bash tool/git/bootstrap_worktree.sh --target functions
-npm --prefix functions run build
-node tool/data/migrate_form_domains_to_custom_domains.mjs --env dev
-node tool/data/migrate_form_domains_to_custom_domains.mjs --env prod
-```
-
-A legacy count of 0 needs nothing more. Otherwise resolve every `blocked` row
-(a host the Public Suffix List policy refuses, an unready active record, or a
-different `customDomains` record already on the host), then run `--apply` to
-copy and, after checking the copies, `--apply --retire-legacy` to delete the
-exactly copied legacy documents. Production writes also need `--allow-prod`.
-Re-running either step is safe: copied records are recognised and never
-overwritten. Record the per-environment counts in the release PR.
 
 ## Public Provider IDs and Server-Side Search Secrets
 
@@ -2256,9 +2225,27 @@ description:
 - the released Host clients expose provider unavailability and setup blockers
   rather than enabling a campaign composer optimistically.
 
+#### Before switching WhatsApp replies on for another number or project
+
+Each of these is checked by a person, apart from the setup scripts:
+
+1. Audit the saved message history and where it came from for every STOP.
+2. Verify the deployed function that records STOP in one step, and the exact
+   time it took over.
+3. Verify the current staff member, recipient, preferences and permanent STOP
+   state.
+4. Approve how readiness is granted, when it expires and how it is revoked.
+5. Approve the exact deployment change and the settings it needs.
+6. Verify the pinned sender credential's metadata and that few can read it.
+7. Review one inbound message and its exact reply through the signed-in App
+   Check path.
+8. After an unknown outcome keep the consumed claim; never reset it to retry.
+
+#### Follower updates
+
 Follower updates on WhatsApp (route `organizerFollowerWhatsapp`) need one more
-step per organiser, after their number is connected and its test message is
-delivered: the organiser submits the `organizer_follower_update` template on
+step per organizer, after their number is connected and its test message is
+delivered: the organizer submits the `organizer_follower_update` template on
 their own WhatsApp Business account and Meta approves it. Catch only syncs it
 (`syncOrganizerWhatsappTemplates`); nothing provisions it. The template must
 have exactly one named body variable, no media header and no URL parameters.
@@ -2274,12 +2261,12 @@ Reply STOP to stop these updates.
 ```
 
 The spec lives in `organizerFollowerUpdateTemplateSpec`
-(`functions/src/organizers/organizerFollowerWhatsapp.ts`). Until the template
+(`functions/src/domain/messaging/organizerFollowerWhatsapp.ts`). Until the template
 is approved, Host and the website owner view keep the WhatsApp choice off and
 `createOrganizerPost` refuses `channels: ["app", "whatsapp"]`. Followers are
 reached only when they ticked WhatsApp updates on follow-by-phone (consent
 purpose `followerUpdates`, bound to their verified phone); Meta bills the
-organiser's WABA per message.
+organizer's WABA per message.
 
 Catch-owned WhatsApp is a separate activation. It requires a separate Catch
 WABA/number, credentials, templates, consent/suppression ledger, webhook/thread
@@ -2289,7 +2276,7 @@ provider activation and generates no Catch delivery receipt.
 
 ### Instagram claim verification activation
 
-Organisers prove a claim by sending a code from the listing's Instagram
+Organizers prove a claim by sending a code from the listing's Instagram
 account to @catch_dates. `instagramClaimWebhook` uses the Instagram API with
 Instagram Login (`graph.instagram.com`) and deploys everywhere. Only prod
 names Catch's account, so only prod answers Meta. Dev returns 503.
@@ -2422,223 +2409,7 @@ or after a password change on @catch_dates:
 4. Wait a day, then Force run the job. It refreshes the pinned token and
    records it.
 
-### Protected Catch WhatsApp operator CLI
-
-The CLI composes the merged operator planner, protected sources, Firestore
-journal and existing authority store. It is not exported from Functions or
-invoked by deployment. Source publication and backend deployment do not approve
-operator execution, Auth grants, history publication, provider activation or
-sending. Before a separately authorized production bootstrap, review the exact
-plan/source/executable artifact, fixed identity/sender, current guards and the
-concrete external Auth race. This source task uses synthetic tests only.
-
-The executable sequence after authorization is:
-
-```sh
-npm --prefix functions run build
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs fingerprint
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs plan
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs apply --plan-id <id>
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs reconcile --plan-id <id>
-```
-
-`fingerprint` is offline and requires clean tracked source at the reviewed Git
-HEAD. Other commands require `CATCH_WHATSAPP_OPERATOR_HOME` to select a private
-non-symlink directory outside the checkout, owned by the explicitly delegated
-policy/configuration writer with mode 0700. Regular bounded files must be
-owner-only mode 0600, single-link, opened with `O_NOFOLLOW` and checked after open.
-JSON records use compact `JSON.stringify` encoding; duplicate keys and ambiguous
-encodings are rejected. Private subdirectories are also mode 0700. This POSIX
-trust root does not certify independent human review or protect against a hostile
-same-UID process. Do not create it from public request facts, commit it, or publish
-its contents. Existing ADC and existing IAM are reused; no executor credentials,
-users, secrets or IAM grants are created by this runner.
-
-Required private inputs:
-
-- `profile.json`: exact keys `schemaVersion` (1), `scope` (existing
-  `OperatorSetupScope`), `sourceSha`, `executionSha256`,
-  `credentialVersionName`, `runtimePrincipal`. The credential is the existing
-  numeric `CATCH_WHATSAPP_ACCESS_TOKEN` version in the scope's project;
-  `scope.credentialVersionSha256` is SHA-256 of its UTF-8 resource name. The
-  principal is the existing deployed runtime service account, not CLI ADC.
-  Source/execution fields match `fingerprint`; never update an approved digest
-  automatically after changing source or compiled files.
-- `actor-id-token.txt`: the existing Google actor's current Firebase ID token,
-  provided through the protected session path, never argv, logs or token-valued
-  environment variables. Current signature, project and revocation are verified.
-
-Planning reads current state and creates only `pending-plans/<id>.json`
-(`plan`, `executionSha256`) and `requests/<id>.json` (existing strict request with
-a stable private replay key). It never creates approval. The separately
-authorized policy writer reviews that envelope and the account consequences,
-then writes only the plan to `reviewed-plans/<id>.json`, and writes
-`approvals/<id>.json` with exact keys `schemaVersion` (1), `action`
-(`bootstrap-apply`), `planSha256`, `scopeSha256`, `sourceSha`, `executionSha256`,
-`replaySha256`, `expiresAtMillis`. Scope, plan and replay hashes use `setupHash`;
-the execution hash comes from `fingerprint`. Approval cannot outlive the plan's
-15-minute expiry. There is no `--yes`, approval command, Remote Config approval
-or automatic promotion. Missing/mismatched approval fails before SDK/ADC access;
-policy is checked again at each mutation admission, including after OAuth header
-waits immediately before the single Auth request. A runtime instance retains one
-exact plan/request binding; concurrent different-plan apply cannot replace it.
-Preserve the exact request.
-
-**Account consequence:** bootstrap adds project-wide `adminOwner=true` and the
-canonical `adminRoleAssignments` projection to the existing Google UID,
-preserving other claims. This grants broad existing Admin access, including role
-management; it is not a WhatsApp-only role. Separately, Catch root revision 2 has
-only `review`/`reply`, and the pinned recipient gets only endpoint-bound `receive`.
-The operator must accept the broader Admin grant before live approval. Readiness
-revoke does not remove that Admin claim or undo a send. There is no second user,
-Google identity, new IAM role or global Auth mutex.
-
-The existing recipient's exact `{admin: true}` claim may be preserved by the
-reviewed plan. Its exact UID and full claim hash remain bound to source and
-approval and are rechecked before bootstrap mutations and during reconciliation. The CLI never writes recipient
-claims or strips existing general Admin access; that legacy claim supplies no
-Catch review/reply authority. Receive still requires its separate endpoint-bound
-Catch authority. Any claim drift or broader privileged recipient shape fails
-closed. The Google actor's broad `adminOwner` grant remains part of the exact reviewed
-bootstrap approval.
-
-A consolidated Google-and-phone Admin may be both actor and recipient. Use that
-single verified UID in both profile fields; do not create another account for
-testing. This mode requires exact existing `{admin: true}` claims and an active,
-enabled `admin`-only role assignment. Planning binds the entire assignment hash;
-concurrent changes reject dispatch or seed. Bootstrap preserves profile/history
-and assignment metadata, adds `adminOwner` alongside `admin`, and creates one
-endpoint-bound authority with `review`, `reply`, and `receive`. The broader role
-consequence still applies. A fresh Google sign-in after seed is required. The
-normal readiness/history/publication and send approvals remain mandatory; a
-consolidated profile or successful login does not activate production messaging.
-
-After the seed receipt, `fresh-sign-in-required` means a new Google sign-in after
-the seed's next-second cutoff; refreshing the old token is insufficient. Replace
-only the private session token through the existing protected path and resume the
-same approved `apply` request before expiry. The guarded claim setter uses a
-single authenticated REST request; the Admin SDK's automatic mutation retry is
-not used. Connection reset, lost committed response and 503 remain unknown
-without another dispatch. Unknown effects use read-only `reconcile`; it never
-dispatches another setter, advances a phase, resumes revoke or renews readiness.
-Expired plans remain readable. Never reset/delete the
-permanent project slot or change the replay key to retry. Unsupported
-inherited/group/conditional Secret Manager access is unproven by the direct-IAM
-adapter, not evidence of missing IAM or a request to expand it.
-
-`complete` establishes bootstrap only. Readiness uses the same immutable plan,
-request and permanent project slot, with separate short-lived stage approvals.
-It can follow bootstrap plan expiry without modifying that expiry. It cannot
-reactivate or renew existing readiness.
-
-Before readiness planning, the separately authorized audit custodian supplies
-these fixed private files keyed by the original plan's `createReviewRef` (`ref`).
-They must contain actual owner-audited sources. A JSON shape, digest, file mode or
-source publication does not establish provenance or delegate live authority.
-
-| Private input | Required binding |
-|---|---|
-| `readiness-audit-delegation.json` | Schema 1, `authorityRef`, `delegationRef`, `ingressOwnerRef`, `historyOwnerRef`; the separately authorized custody delegation, with no default owner. |
-| `audit-admissions/<ref>.json` | Custodian/delegation, full original operator scope, `ingressAuditSha256`, `historyAuditSha256`, `archiveSha256`, bounded `admittedAtMillis`/`expiresAtMillis`. Record hashes use `setupHash`; archive hash uses exact raw bytes. |
-| `ingress-audits/<ref>.json` | Schema 1, full scope, canonical active ingress `document`, actual authenticated deployment `sourceAudit`; sender, revision, cutover, verified time and document evidence hash must agree. |
-| `history-audits/<ref>.json` | Schema 1, full scope, existing `trustedPin`, actual authenticated `sourceAudit` for archive path/generation/bytes, epoch-to-exact-cutover coverage and independent source authenticity, retention, normalization and late-arrival audit bodies. |
-| `archives/<ref>.json` | Exact authorized custody copy of the audited generation, at most 512 KiB. Nonempty supported untruncated text, complete epoch-to-cutover segments and STOP absence remain enforced by the existing verifier; no retained-receipt query substitutes for it. |
-
-The executable stage sequence after those inputs and separate execution
-authorization is:
-
-```sh
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs readiness-plan --plan-id <id>
-# Custodian reviews the private pending candidate and writes exact review/action approval.
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs readiness-ingress --plan-id <id>
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs readiness-publish --plan-id <id>
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs readiness-review --plan-id <id>
-# Independent publication admission and exact readiness-apply approval are required.
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs readiness-apply --plan-id <id>
-node functions/scripts/operations/setup-catch-whatsapp-reply.cjs reconcile --plan-id <id>
-```
-
-`readiness-plan` reads live current authority and derives a receipt-backed Google
-review session. It creates only `authentication-audits/<ref>.json` and
-`pending-readiness/<ref>.json`. The receipt binds actual verified Auth/session,
-roles, decision and authority observations without retaining a token. The pending
-candidate is **not approved**. The authorized custodian independently reviews it
-and writes the exact candidate to `reviewed-readiness/<ref>.json`. No command
-copies, approves or refreshes it automatically; approval lifetime is at most ten
-minutes and is bounded by the current token and evidence admission.
-
-For each mutating stage, the policy writer supplies
-`approvals/<id>.<action>.json`, where action is `readiness-ingress`,
-`readiness-publish` or `readiness-apply`. It has the bootstrap approval's exact
-keys and original plan/scope/source/execution/replay bindings, its own bounded
-expiry, plus `readinessSha256` (hash of the reviewed candidate) and
-`auditBindingSha256` (hash of the exact delegation/admission/ingress/history
-bundle). Apply also requires `publicationAuditSha256`. All action approvals fail
-before SDK/ADC initialization when missing or mismatched. Each invocation pins
-its first admitted full approval/evidence binding and rereads it before commit;
-changes during Auth waits fail closed.
-
-Only the bootstrap-complete phase admits ingress. It creates the exact audited
-canonical record or observes that same record; a conflicting or revoked record is never reset. Publication
-uses the existing publisher and permanent phase receipts. Its actual transaction
-captures `pending-publications/<ref>.json` before the create, binding the exact
-publication digest including `authorityFenceSha256`. A lost response is reconciled
-against the committed publication without republishing. A witness alone cannot
-approve apply, even if it was created before a transaction failed.
-
-`readiness-review` uses a read-only current-authority transaction to verify the
-actual publication, full archive, pin and witness at a published-or-later phase.
-It returns `approved=false` and opaque publication/witness hashes. The independent
-custodian then supplies `publication-audits/<ref>.json`: schema 1, custodian and
-delegation refs, approval ID, original plan/scope/source/execution bindings,
-publication/witness hashes and fresh bounded review/expiry times. This audit must
-come from a separately authorized independent review; the CLI never authors it.
-The exact audit hash is bound by the readiness-apply action approval. Existing
-provisioning then rechecks current authority, recipient, transactional STOP,
-preferences, deletion and active ingress before create-only readiness. The CLI
-has no revoke command; the merged root-only revoke model remains unchanged.
-
-Read-only reconciliation never dispatches effects. It reports
-`readinessVerified=true` only after proving a current unexpired, unsuppressed
-ready record, consumed approval/audit, actual publication and current authorities.
-Historical publication inspection can outlive stage or bootstrap expiry; it cannot
-approve or renew anything. Unknown outcomes retain the exact slot and request.
-
-The production Admin overview reuses its existing human inbound/reply review and
-one-shot send flow. Google sign-in is added to existing Firebase Auth so the
-configured Google operator can meet the required post-seed sign-in cutoff; phone
-sign-in remains available. Normal existing Admin roles, App Check and backend
-Catch capabilities still authorize access. This source adds no role writer or
-auth framework. Standard Firebase Google sign-in may create an unclaimed account
-for a previously unknown identity; that account receives no Admin grant here.
-Use the existing configured operator for authorized setup.
-
-The panel uses the initialized Firebase project's regional callable endpoint
-(`asia-south1`) for `adminReviewCatchWhatsappInbound` and
-`adminSendCatchWhatsappReply`. There is no DEV prerequisite or trial build flag.
-Availability requires successful remote-origin `true` for the canonical
-`catch_whatsapp_support_enabled` Remote Config key, plus live Auth, App Check and
-current session in the initialized project. The client and checked-in Remote
-Config template declare `false` defaults; no build-time key-name input is required.
-Absent, local/default or remote-false values, failed fetch or retired session
-keep it closed.
-This source declaration does not prove the live parameter exists, create it or
-enable it. Availability cannot approve bootstrap or a reply; exact human
-confirmation, pre-resolved one-use
-tokens, synchronous final dispatch guard and no automatic send retry remain.
-
-Live custody delegation, actual audited history/cutover/publication, private
-profile/session/approvals, live canonical Remote Config availability and deployed
-atomic ingress must be supplied or verified by their authorized owners before
-live execution. Missing input is not evidence of missing IAM or grounds to
-recreate the existing token. Source/tests/PR publication do not authorize live
-execution, provider activation, flags, deployment or sends. See
-[First Catch WhatsApp operator source boundary](data_contracts.md#first-catch-whatsapp-operator-source-boundary).
-
-Backend webhook, receipt, reply and atomic-ingress switches remain Firebase
-Functions `defineBoolean` deployment parameters. This Admin availability contract
-does not migrate their activation mechanism; any backend switch migration or
-live activation requires its own authorized source and release work.
+### Mobile builds
 
 Mobile builds stay separate from backend deployment. `Mobile Beta` builds,
 verifies and uploads each selected app and platform in one job, so the signed
@@ -2649,7 +2420,7 @@ Production` promotes a build already in the store and rebuilds nothing. See
 The mobile package receipt intentionally reports two repository-controlled
 measurements: compressed bytes in the signed IPA/AAB and the sum of raw archive
 member lengths. `tool/platform/mobile_package_policy.json` records the signed
-integration baseline for each role/platform and permits at most 20% budget
+integration baseline for each role/platform and permits at most 25% budget
 headroom. Reports also expose remaining bytes and the remaining fraction of
 each budget, including negative values on overruns. App Store Connect and Play report processed download/install
 estimates; those values are not compared to either archive metric. Similar
@@ -2657,8 +2428,8 @@ store-displayed sizes do not imply identical applications: the release gate
 also requires different compiled binaries and entry sets, and rejects Health
 or Razorpay native payloads in Host.
 
-Marketing and admin Hosting deploys require explicit Vite Firebase/App Check
-environment variables. The exact Hosting build job runs
+Website and Admin releases require explicit Firebase and App Check build
+variables. The website preview and the Admin build job run
 `tool/env/check_web_hosting_env.mjs` before producing the bundle, so packaging
 fails if the site would fall back to dev Firebase config, sample admin mode, or
 missing App Check. The packaged Firebase config contains one production target,
@@ -2740,6 +2511,26 @@ publishes a complete immutable artifact set.
 If a `Deploy backend` run fails, fix forward: merge the fix or re-run the
 workflow. The `deploy:backend` record only moves after success, so the next run
 redeploys everything since the last successful deploy.
+
+### Stalled checkouts
+
+A git download from GitHub can land on a bad connection and crawl at tens of
+kilobytes a second. Git accepts that by default, so the job sits in its checkout
+step until its own timeout. From 25 to 27 December 2026, 17 of about 7,500 CI
+checkouts took ten minutes or more; a normal one takes 16 seconds.
+
+Every workflow that uses `actions/checkout` therefore sets
+`GIT_HTTP_LOW_SPEED_LIMIT: "1000000"` and `GIT_HTTP_LOW_SPEED_TIME: "60"` in its
+top-level `env`. Git stops a transfer that stays below 1 MB a second for a
+minute, and checkout then retries it on a new connection, up to three attempts in
+all. Normal downloads finish in under a minute, so they cannot reach the limit.
+Other git downloads in those jobs stop the same way, but nothing retries them. A
+called workflow does not inherit its caller's `env`, so each file sets the limit
+itself; `tool/ci/check_toolchain_consistency.sh` fails when one does not.
+
+The limit does not apply while git is still connecting. If all three attempts of
+a checkout end with "Operation too slow", re-run the whole run: Required CI
+refuses a partial retry.
 
 ### Main CI alert
 
@@ -3150,7 +2941,7 @@ of producing an image whose production stage answers 503 on every public page
 
 These gates stay. The preview and the promotion each require the source's
 own successful CI with Marketing validation and captures. The source must be
-on main and not older than the live release (`deployed/prod-website`). Both
+on main and not older than the live release (its release record, below). Both
 recheck this right before they sign in, and promotion rechecks it before
 every production step. A train's commit that a newer release has overtaken is
 refused, so live only moves forward.
@@ -3215,7 +3006,27 @@ tested version to live and runs two checks:
   hosts, so the check sends the `X-Forwarded-Host` form Hosting uses for a
   production preview channel, which gets no canonical redirect.
 
-`deployed/prod-website` moves only after both checks pass.
+**The release record.** Only after both checks pass, the promotion records the
+release as a GitHub deployment on the exact commit (task `website-release`,
+environment `prod-hosting`; `website/scripts/next/releaseRecord.mjs`). The
+train, the preview, the promotion and the rollback decision all read the newest
+delivered record as the live release. A record counts as delivered when any of
+its statuses is a success: GitHub marks it inactive during the next release.
+
+The `deployed/prod-website` tag then moves too, when GitHub allows it. GitHub
+refuses a workflow token that tags a commit unless each of that commit's
+workflow files still exists, unchanged, on some branch, so a workflow edit
+merged during a release can leave the tag behind (27 Dec 2026). The promotion
+then prints a notice and still succeeds, and the tag catches up at a later
+release. Don't read the tag as the exact live commit; list the records:
+
+```sh
+gh api 'repos/{owner}/{repo}/deployments?task=website-release&environment=prod-hosting&per_page=1' --jq '.[0].sha'
+```
+
+If recording fails for another reason, the site is updated but the release is
+not on record. Later trains don't release that commit again (`already_served`);
+the next release records itself as usual.
 
 If either check fails, or the clone step fails after it started, the
 promotion decides what to do (`decideRollback` in
@@ -3227,7 +3038,7 @@ guard holds:
   it alone and reports.
 - The target is exactly the version preserved before this promotion, and the
   Cloud Run revision it pins is still tagged.
-- That revision serves the commit `deployed/prod-website` names. The tag moves
+- That revision serves the commit the release record names. The record is written
   only after a release passes its live checks, so a release that failed them
   is never a rollback target.
 - The repository variable `WEBSITE_AUTO_ROLLBACK` is `on`.
@@ -3261,49 +3072,30 @@ still receives the service's own traffic. The first visits after a rollback
 wait for a cold start until the next promotion. Shifting service traffic back
 too is a possible follow-up for the owner to decide.
 
-### Website rollback to the static Vite build
+### Website rollback to the previous release
 
-`catchdates.com` has served the Next runtime since 20 October 2026. Fix forward
-through the release train when you can. Roll back to the static Vite build only
-when the Next runtime is failing and a fix cannot be released quickly. The owner
-decides; it changes production traffic. Run it from a shell signed in to
-`firebase` and `gcloud` with production Hosting rights.
+Fix forward through the release train when you can. Roll back when the live
+release is failing and a fix cannot be released quickly. The owner decides; it
+changes production traffic. Run it from a shell signed in to `firebase` with
+production Hosting rights.
 
-1. Find the newest static version that live Hosting has served. This lists
-   only finalized versions without the `catch-website-next` catch-all; on
-   25 October 2026 it was `95ea758d07cb4ac2`, released 20 October:
-
-   ```sh
-   curl -s -H "Authorization: Bearer $(gcloud auth print-access-token)" \
-     -H "x-goog-user-project: catch-dating-app-64e51" \
-     "https://firebasehosting.googleapis.com/v1beta1/sites/catch-dating-app-64e51/channels/live/releases?pageSize=100" |
-     jq -r '[.releases[] | select(.version.status == "FINALIZED" and all(.version.config.rewrites[]?; .run.serviceId != "catch-website-next"))][0] | "\(.version.name | split("/") | last) \(.releaseTime)"'
-   ```
-
-   That version carries its own build-time organiser and event snapshot. A
-   listing withdrawn after its release date reappears on the static pages, so
-   check withdrawals since then before choosing it.
+1. Find the version that was live before the failing release: it is in the
+   `rollback.json` artifact of that release's `Next Website Promotion` run.
 2. Clone it to live:
    `firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51`.
-3. Verify: `curl -sI https://catchdates.com/` has no `x-catch-release` header,
-   the page source has no `/_next/static/`, and
-   `node website/scripts/probeProduction.mjs --json` passes when run from your
-   own machine. `Website Production Observability` fails while the site is
-   rolled back, because the static site carries no release header.
+3. Verify: `curl -sI` of the site's home page shows the previous release in
+   `x-catch-release`, and `node website/scripts/probeProduction.mjs --json`
+   passes when run from your own machine.
 4. Hold the train. Add a required reviewer to the `prod` environment and
    reject `Website Release` approvals while rolled back, because a promotion
-   moves live back to Next.
-5. Refresh the static build. The `Marketing Website` promoter only skips
-   while Next owns live, so the next website-relevant merge deploys a current
-   Vite build. It needs a green package build; check the latest run first.
-6. Stop paying for the idle warm instance:
-   `gcloud run services update catch-website-next --project catch-dating-app-64e51 --region asia-south1 --min default`.
-   The next promotion sets it back to one.
+   moves live forward again. Remove that reviewer once the fix is on main.
 
-To return to Next, remove that reviewer (or approve the next `Website Release`
-train) once the fix is on main. To roll back to the previous Next release instead, clone the version in
-that promotion run's `rollback.json` artifact the same way (step 2). The warm
-instance stays with the newest Cloud Run revision, not the older pinned one.
+The warm instance stays with the newest Cloud Run revision, not the older
+pinned one, so the first visits after a rollback wait for a cold start.
+
+The static Vite build that served the site before 20 October 2026 is retired. Its
+last versions hold organizers and events as they were then, so they are not a
+rollback target.
 
 ## Exact-Artifact Promotion And Resume
 
@@ -4041,243 +3833,23 @@ projection. External-event publication/takedown must be smoke-tested through
 the Admin dry-run-then-apply actions so the immutable receipt, organizer
 ceiling, and outbound-only behavior are verified together.
 
-### Retired swipe deck purge (one-off)
+### Organizer takedown
 
-The owner decided in November 2026 to purge everything the retired swipe deck
-stored. `tool/data/purge_deck_era_records.mjs` is the one-off tool, and it
-runs through the `Deck-era purge` workflow described below. The deck-era rule lives in
-`functions/src/matching/deckEraDecision.ts` and the tool loads it from the
-Functions build. A `profileDecisions` document is deck-era when any of these
-holds:
-
-- it is a pass;
-- it has any reaction field or a comment;
-- it was created before 2026-11-12T12:50:04Z, when the deck was retired
-  (`ec12ccadb`) and the first pick writer merged.
-
-Only a like that matches none of these is a current Stay in touch pick.
-
-The tool deletes the following, in this order, so a failed run finishes when
-it runs again:
-
-1. **Chats made by deck likes.** These are `matches` with conversationType
-   `match` (or none) where both people liked each other and at least one of
-   the likes is deck-era. For each one it deletes:
-   - the chat's `participantSignalFacts` (matched by `matchId`);
-   - both `notifications/{uid}/items/match_{matchId}` items;
-   - every message in the chat;
-   - the chat document.
-
-   It keeps a chat when both likes are current picks. It keeps blocked chats
-   untouched for safety review. It never deletes Cross Paths plans or Host
-   inquiries.
-2. **Deck-era like facts.** These are `outgoing_like`, `incoming_like` and
-   `private_interest_*` facts in `participantSignalFacts`.
-3. **`profileReaction_*` messages** left in chats it kept.
-4. **The deck-era `profileDecisions` documents**, which takes every like
-   comment with them.
-
-Before applying anywhere:
-
-- The owner confirmed in November 2026 that no data hold covers these
-  collections, and that chats made by one deck like plus one current pick are
-  deleted.
-- The tool keeps no backup of deleted content, on purpose, so nothing deleted
-  survives it. Firestore point-in-time recovery, where enabled, still keeps
-  the old versions for its retention window.
-
-**Run it through the workflow.** `.github/workflows/deck-era-purge.yml`
-(Actions, "Deck-era purge") is the only way to run the purge against a real
-environment. It is dispatch only, from main only, with two inputs:
-
-- `environment`: `dev` or `prod`, default `dev`;
-- `mode`: `dry-run` or `apply`, default `dry-run`.
-
-The workflow runs in the chosen GitHub environment, so a prod run waits for
-the `prod` environment approval. It signs in with that environment's deploy
-identity through Workload Identity, with no key. It builds Functions so the
-tool can load the deck-era rule, and runs the tool with `--summary-only`, so
-the job summary holds counts only: no match ids, document paths or contacts.
-On a prod apply it adds `--allow-prod`. On apply it uploads the deleted
-`participantSignalFacts` and `matches` ids as the artifact
-`deck-era-purge-manifest-<env>`, kept for one day, for the Storage and
-BigQuery steps below.
-
-```bash
-gh workflow run deck-era-purge.yml --ref main -f environment=dev -f mode=dry-run
-gh workflow run deck-era-purge.yml --ref main -f environment=dev -f mode=apply
-gh workflow run deck-era-purge.yml --ref main -f environment=prod -f mode=dry-run
-gh workflow run deck-era-purge.yml --ref main -f environment=prod -f mode=apply
-```
-
-The local CLI (`node tool/data/purge_deck_era_records.mjs --emulator`) is for
-the emulator and fixtures only.
-
-**Order: purge first, then the live-code change.** The change that makes
-`onSwipeCreated` and `fetchSwipeCandidates` ignore deck-era decisions shipped
-in a separate PR, after the prod purge.
-
-- **Status.** The prod purge ran on 17 Nov 2026. It deleted 38 deck-era like
-  facts and adjusted 16 counters, and found 0 deck-era decisions and 0 chats
-  to delete. A re-check afterwards found 0 deck-era decisions, facts or
-  chats. The live-code change then shipped in its own PR, after #1944.
-- Purging first was safe with the Functions of the time. Once the deck
-  documents are gone, nothing deck-era is left for them to count.
-- Shipping the live change first would not have been safe. The new
-  `fetchSwipeCandidates` stops hiding people a guest liked or passed in the
-  deck. If that guest picks one of them before the purge, the pick fails: the
-  old document still exists, and the rules allow create only.
-- Old app builds can still write deck-shaped decisions until the follow-ups
-  below land. So dispatch a dry run again after the live change deploys, and
-  apply again if it finds anything. The tool is idempotent.
-
-**Check the dry-run counts before applying:**
-
-- `plain likes caught only by the timestamp` are plain likes that only the
-  cutoff marks as deck-era. Expect them to be dated before the deck had
-  reactions.
-- Check the warning count. Unresolved facts and chats of unknown origin are
-  kept and reported, never guessed at. The warnings themselves contain
-  document paths, so they never go in the job summary; the counts are what the
-  owner reviews.
-- Note the chat counts. Deleting a chat ends the conversation for both
-  people.
-
-**Apply** dev first, then prod. After an apply, the tool plans again and
-prints the result in the same summary. Expect zero deck-era decisions, zero
-deck-era like facts and zero chats left to delete.
-
-**Delete chat images from Storage.** Download the apply run's manifest
-artifact within a day:
-
-```bash
-gh run download <run-id> -n deck-era-purge-manifest-<env> -D build/deck-purge/<env>
-```
-
-Each `{"collection":"matches","document_id":"<matchId>"}` line is a deleted
-chat whose images live under `matches/<matchId>/images/`. The bucket is the
-`storageBucket` in `lib/firebase_options_<env>.dart`. For prod:
-
-```bash
-jq -r 'select(.collection == "matches") | .document_id' build/deck-purge/prod/manifest.ndjson |
-  while read -r id; do
-    gcloud storage rm --recursive "gs://catch-dating-app-64e51.firebasestorage.app/matches/$id/images/" || true
-  done
-```
-
-A chat with no images returns "No URLs matched"; that is not an error here.
-
-**Remove the BigQuery rows (ops SQL).** The Firestore export extensions keep
-every past version of `participantSignalFacts` and `matches` in their
-`_raw_changelog` tables. Those versions include `peerUid`, and for chats, both
-participants. The repo's BigQuery tooling is `bq` scripts, and the extension
-owns these tables. So this is reviewed SQL, run by hand, not part of the
-tool.
-
-Run it at least 90 minutes after the Firestore apply. Until then the delete
-rows the extension streams sit in the streaming buffer, and DML that touches
-them fails. Use the manifest artifact from the apply run, with `PROJECT` set
-to the environment's project id and `--location=asia-south1`.
-
-```bash
-bq --project_id="$PROJECT" --location=asia-south1 load --replace \
-  --source_format=NEWLINE_DELIMITED_JSON \
-  catch_marketplace_metrics.deck_era_purge_manifest \
-  build/deck-purge/prod/manifest.ndjson collection:STRING,document_id:STRING
-```
-
-Dry run. Expect the row counts to cover every manifest id that was ever
-exported:
-
-```sql
-SELECT 'participant_signal_facts' AS source, COUNT(*) AS changelog_rows,
-  COUNT(DISTINCT document_id) AS documents
-FROM `PROJECT.catch_marketplace_metrics.participant_signal_facts_raw_changelog`
-WHERE document_id IN (
-  SELECT document_id FROM `PROJECT.catch_marketplace_metrics.deck_era_purge_manifest`
-  WHERE collection = 'participantSignalFacts')
-UNION ALL
-SELECT 'matches', COUNT(*), COUNT(DISTINCT document_id)
-FROM `PROJECT.catch_analytics.matches_raw_changelog`
-WHERE document_id IN (
-  SELECT document_id FROM `PROJECT.catch_marketplace_metrics.deck_era_purge_manifest`
-  WHERE collection = 'matches');
-```
-
-Validate the deletes with `bq query --dry_run --use_legacy_sql=false`, then
-run them:
-
-```sql
-DELETE FROM `PROJECT.catch_marketplace_metrics.participant_signal_facts_raw_changelog`
-WHERE document_id IN (
-  SELECT document_id FROM `PROJECT.catch_marketplace_metrics.deck_era_purge_manifest`
-  WHERE collection = 'participantSignalFacts');
-
-DELETE FROM `PROJECT.catch_analytics.matches_raw_changelog`
-WHERE document_id IN (
-  SELECT document_id FROM `PROJECT.catch_marketplace_metrics.deck_era_purge_manifest`
-  WHERE collection = 'matches');
-```
-
-Rerun the count query and expect zero. Then drop
-`catch_marketplace_metrics.deck_era_purge_manifest`, and refresh the marts so
-the daily aggregates drop the deck likes and chats:
-
-```bash
-tool/analytics/deploy_user_analytics_bigquery.sh <env> --refresh-only
-tool/analytics/deploy_host_analytics_bigquery.sh <env> --refresh-only
-```
-
-BigQuery keeps deleted rows for its time-travel and fail-safe windows (7 days
-each by default) before they are gone for good.
-
-Firestore `eventSuccessScorecards` for past events keep aggregate counts until
-they are next refreshed.
-
-The `matches` and `participantMetricCounters` exports were removed because
-nothing reads them (FIX-5, #2447); the `participantMetricCounters` collection
-itself was removed later (FIX-14, #2450). Once the owner uninstalls `bq-host-matches`
-and drops `catch_analytics.matches_raw_changelog`, every exported chat row is
-gone, deck-era ones included, and the `matches` statements above no longer
-apply. The `Deck-era purge` workflow's `bigquery` mode cleans only the signal
-facts changelog; it accepts and ignores the manifest's `matches` ids.
-
-**Follow-ups.** Today's rules still accept deck-shaped decisions (passes,
-reaction fields, comments) from old app builds. Pick one of these:
-
-- **Tighten the rules.** This is not a rules-only change, because
-  `tool/contracts/check_firestore_rules_semantics.mjs` pins
-  `hasValidSwipeCreate` to the stored `swipes.schema.json` fields. So it
-  belongs in a change that also removes `pass` and the reaction fields from
-  `contracts/firestore/swipes.schema.json`, the `profileDecisions` operation
-  in `tool/contracts/firestore_contract/collections/`, the Dart `Swipe` model and the
-  rules tests. Ship it after the prod purge, so stored documents still
-  validate until then.
-- **Raise `min_build_*`** in Remote Config to the first released build without
-  the deck, the one carrying `ec12ccadb`. Follow the force-update steps above.
-
-Until one of them lands, the Functions ignore new deck-shaped decisions, and
-rerunning the dry run shows any that accumulate. Publish the privacy-policy
-wording that says this data was deleted only after the prod purge, Storage and
-BigQuery steps are all done.
-
-### Organiser takedown
-
-When an organiser asks to be removed (or a trademark, copyright, privacy,
+When an organizer asks to be removed (or a trademark, copyright, privacy,
 court-order or impersonation request requires it), Catch preserves the
 records, deletes them from every live store, and blocks re-listing. The tool
 is `tool/data/organizer_takedown.mjs`; it runs through the dispatch-only
-`Organiser takedown` workflow (`.github/workflows/organizer-takedown.yml`).
+`Organizer takedown` workflow (`.github/workflows/organizer-takedown.yml`).
 The registry it writes is described in
 [data contracts](data_contracts.md#listing-suppressions); the bucket in
 [infrastructure as code](infrastructure_as_code.md#takedown-preservation-bucket).
 
-**Nothing about the organiser goes into GitHub.** This repository is public:
+**Nothing about the organizer goes into GitHub.** This repository is public:
 Actions inputs, logs, step summaries and artifacts are readable by anyone.
-Never put an organiser name, handle, slug, URL or document id in a workflow
+Never put an organizer name, handle, slug, URL or document id in a workflow
 input, issue, PR, commit or chat that is pasted into one. Every case has an
 opaque id, `TD-` and four digits (for example `TD-0001`), which is the only
-thing the workflow takes. Organiser ids can contain the name (older slug-style
+thing the workflow takes. Organizer ids can contain the name (older slug-style
 ids such as `<name>-run-club-<city>`), so they count as identifying too. The
 tool prints counts only; manifests and snapshots go to the restricted bucket,
 never to an artifact.
@@ -4352,9 +3924,9 @@ of what the case covers. Example with fictional values:
   "receivedAt": "2026-11-01T09:00:00Z",
   "reviewAt": null,
   "record": {
-    "requestedBy": "The organiser, by email to support",
+    "requestedBy": "The organizer, by email to support",
     "requested": "Remove the listing, preserve then delete, do not list again",
-    "legalBasis": "Organiser request; see the counsel file"
+    "legalBasis": "Organizer request; see the counsel file"
   },
   "targets": {
     "organizerIds": ["<organizer document id>"],
@@ -4379,11 +3951,11 @@ reason. `reviewAt` defaults to three years after the suppression is written.
 policy refuses overwrites, so a correction is a new file, `case-01.json`,
 `case-02.json` and so on; the tool reads the highest number.
 
-What the tool matches: organisers by the listed ids, exact Instagram handle
-and slug lookups, and any organiser that shares a link, id or slug key with
-the case (an organiser that shares only a name is counted, never included:
+What the tool matches: organizers by the listed ids, exact Instagram handle
+and slug lookups, and any organizer that shares a link, id or slug key with
+the case (an organizer that shares only a name is counted, never included:
 add its id if it belongs). Supply Intake requests approved as, or targeting,
-a case organiser, or whose seed name, links or handles match the case.
+a case organizer, or whose seed name, links or handles match the case.
 
 #### Running it
 
@@ -4405,7 +3977,7 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    `redact` (admin audit logs keep the action and lose the target), and
    `retain_*` (money records, safety reports, the support conversation that
    is the legal record of the request, and the Sales privacy fence). It also
-   counts peers' recommendation rails, Storage objects, name-only organiser
+   counts peers' recommendation rails, Storage objects, name-only organizer
    matches and stores it could not scan. Any scan error stops preserve and
    apply.
 2. **preserve** copies every planned document with its subcollections, every
@@ -4415,27 +3987,27 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    the manifest's SHA-256 (from the bucket, not the log) on the case.
 3. **suppress** writes `listingSuppressions/<caseId>` with keyed hashes of
    the case targets plus the names, handles, links and slugs preserve read
-   from the organisers. From then on Supply Intake refuses the organiser and
+   from the organizers. From then on Supply Intake refuses the organizer and
    listing approval refuses its listings. Run it before apply so nothing can
    be re-nominated in between.
 4. **apply** refuses unless the latest preserve covers every record it would
    delete or redact. It patches peers' rails, redacts audit logs, deletes
-   children before parents and the organisers last, deletes the Storage
+   children before parents and the organizers last, deletes the Storage
    snapshots and images, writes `cases/<caseId>/apply/<time>.json`, and plans
    again. The deletes fire the derived rebuilds: public pages, event pages and
    city plans (page triggers), `publicOrganizers` and Algolia (organizer
    triggers); matching admin inbox items are deleted directly, and the
    nightly reconcile settles the rest. A rerun is safe and finds nothing.
 5. **verify** fails unless nothing is left to delete, redact or patch, no
-   Storage object remains, no city plan names a case organiser, the
+   Storage object remains, no city plan names a case organizer, the
    suppression is active and covers every key, and (in prod) every preserved
    public path answers 404 or 410 and none is in the sitemap. It prints the
    backup expiry dates. If the page-build marker reappears (a trigger
    rewrote it after apply), run apply again. The website serves 404 for a
    removed page; a 410 needs a website change, not this tool. Cloudflare
-   answers the runner's requests for organiser pages with a 403 bot
+   answers the runner's requests for organizer pages with a 403 bot
    challenge, which verify counts as still served: when every other count is
-   clear, open each preserved organiser path in a browser and record on the
+   clear, open each preserved organizer path in a browser and record on the
    case that it shows the not-found page.
 6. **bigquery** waits until 90 minutes after apply and refuses tables whose
    streaming buffer may still hold the apply's rows. For each export
@@ -4444,7 +4016,7 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    parameterised delete, recounts, and fails if any remain. The workflow then
    refreshes the host analytics marts.
 
-Then, by hand: confirm in the Algolia console that the organiser and its
+Then, by hand: confirm in the Algolia console that the organizer and its
 events are gone; request removal of the old URLs in Google Search Console;
 check the admin inbox shows nothing for the case.
 
@@ -4452,9 +4024,9 @@ Not covered by the tool, review by hand: raw WhatsApp or Instagram nomination
 messages (`catchWhatsappWebhookEvents`, `catchWhatsappIngressEvidence`,
 `catchWhatsappClarifications`, `organizerClaimInstagramMessages`) if the
 nomination came by message; `organizerPolicyGapReviewDecisions` and
-`adminActionExecutions` (no organiser field to match on); retained money,
+`adminActionExecutions` (no organizer field to match on); retained money,
 safety and support records; nested collections under parents the case does
-not delete; Cloud Logging (Functions log organiser ids; default retention);
+not delete; Cloud Logging (Functions log organizer ids; default retention);
 external caches; and git history, which is rewritten only after the hold ends
 and counsel agrees.
 
@@ -4467,7 +4039,7 @@ recovery) and in **daily backups for 14 days**
 backup 14 days after apply; verify prints the exact dates. State this in the
 confirmation:
 
-> We have removed every listing and record about [organisation] from Catch's
+> We have removed every listing and record about [organization] from Catch's
 > live systems on [apply date]. Copies remain only in our encrypted, rotating
 > backups, which expire automatically; the last of them expires on
 > [apply date + 14 days], after which the data is gone from every backup. As
@@ -4484,9 +4056,9 @@ deletes `cases/<caseId>/` from the preservation bucket (the retention policy
 allows it then; a temporary hold placed for a longer matter must be released
 first with `gcloud storage objects update --no-temporary-hold`) and certifies
 the destruction. The suppression entry stays, reviewed every three years; to
-lift it (for example the organiser later claims its page on its own
+lift it (for example the organizer later claims its page on its own
 instruction), an owner sets `active` to false on `listingSuppressions/<caseId>`.
-Self-created organisers that matched a case are listed in its `reviewFlags`;
+Self-created organizers that matched a case are listed in its `reviewFlags`;
 review them (they start private and unpublished).
 
 ### Listing cohort withdraw
@@ -4496,36 +4068,36 @@ is stopped, or a problem is found with how a batch was sourced), the owner
 withdraws it in one approved run. The tool is
 `tool/data/listing_cohort_withdraw.mjs`; it runs through the dispatch-only
 `Listing cohort withdraw` workflow
-(`.github/workflows/listing-cohort-withdraw.yml`). It selects organisers whose
+(`.github/workflows/listing-cohort-withdraw.yml`). It selects organizers whose
 `listingProgram.cohortId` is the cohort (see
 [data contracts](data_contracts.md#programmatic-listings)), optionally only
 those whose page is in one city, and withdraws each one whose page is
 `published` and that no owner has claimed. It writes the same fields as the
-single-organiser suspend from a takedown request
+single-organizer suspend from a takedown request
 (`publicPage.publishStatus: suppressed`, `indexStatus: noindex`,
-`robots: noindex, follow`) and one `adminAuditLogs` row per organiser
+`robots: noindex, follow`) and one `adminAuditLogs` row per organizer
 (`action: listingCohortWithdraw`, actor `workflow:listing-cohort-withdraw`,
 `after.cohortId`, `after.reason: cohortWithdrawal`, the manifest hash and the
-run id). The organiser triggers then rebuild the public page, city plans,
+run id). The organizer triggers then rebuild the public page, city plans,
 `publicOrganizers` and search. A withdrawal deletes nothing; to stop new
 listings as well, also pause the programme (`adminManageListingProgram`).
 
 It skips, and counts: pages already `suppressed` or `removed`, pages not
-`published` (`draft`, `qa` or none), and claimed organisers (an owner or host
+`published` (`draft`, `qa` or none), and claimed organizers (an owner or host
 user id, ownership `claimed` or `transferred`, or claim `claimed` or
 `verified`). A page with a claim still pending is withdrawn with the rest and
 counted on its own line.
 
-**Nothing about an organiser goes into GitHub.** The inputs are the
+**Nothing about an organizer goes into GitHub.** The inputs are the
 environment, the mode, the cohort id (such as `pilot-indore-1`), an optional
 city slug, and for apply the manifest SHA-256. The tool prints counts only.
-Organiser ids can carry a name, so the manifest of ids is never printed or
+Organizer ids can carry a name, so the manifest of ids is never printed or
 uploaded as an artifact; apply instead re-reads the cohort and proves it is
 the approved selection by recomputing the hash.
 
 Before the first prod run, check that the `prod-takedown` environment requires
 the owner as reviewer (see
-[Organiser takedown](#before-the-first-production-run-one-time), step 4).
+[Organizer takedown](#before-the-first-production-run-one-time), step 4).
 Only a prod apply waits there; prod plan and verify only read.
 
 Dispatch from `main`, one mode at a time, reading each summary before the
@@ -4543,7 +4115,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
    withdraw (and how many of those have a claim pending), already withdrawn by
    this cohort withdrawal, skipped already suppressed or removed, skipped
    claimed, skipped not published, matched and would withdraw by city, and
-   `Manifest: N organiser(s), SHA-256 <hash>`. The manifest is the cohort id,
+   `Manifest: N organizer(s), SHA-256 <hash>`. The manifest is the cohort id,
    the city filter and the sorted ids it would withdraw plus those an earlier
    apply of this cohort already withdrew. Read the counts; if they are what
    you expect, copy the hash.
@@ -4552,7 +4124,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
    hash equals `manifest_sha256`. If anything changed since the plan (a page
    was claimed, published or taken down), run plan again and approve the new
    hash; a refused apply never prints a hash to copy. It writes in
-   transactions of 100 organisers, re-reading each one and skipping (and
+   transactions of 100 organizers, re-reading each one and skipping (and
    counting) any that is no longer in the cohort, no longer published or now
    claimed. It ends with a re-check that should show `would withdraw 0`.
    Re-running the same apply changes nothing: withdrawn pages stay in the
@@ -4561,7 +4133,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
 3. **verify** passes when nothing in the cohort (and city) is left to
    withdraw.
 
-A withdrawn page comes back one organiser at a time through the audited Admin
+A withdrawn page comes back one organizer at a time through the audited Admin
 index review (`adminSetOrganizerIndexStatus`); there is no bulk undo. For a
 local run against the emulator, `--manifest-out <file>` on plan writes the
 manifest with its ids to a local file; never use it in CI.
@@ -5071,7 +4643,7 @@ Storing credentials authorizes no provider activity. A later reviewed source
 and rollout change must admit the bounded polling pilot only after plan-specific
 observation retention, subscription cleanup, and runtime-identity acceptance.
 Alerts and webhook ingestion remain disabled. See the
-[flight preparation guide](../functions/src/transport/README.md) for secure
+[flight preparation guide](../functions/src/domain/programmes/transport/README.md) for secure
 user-only credential entry, exact controls, and activation blockers.
 
 ## Host App Icons
@@ -5246,12 +4818,3 @@ programs; allowed-HTTPS proxy placeholders cannot supply a compile-time SDK key.
 Do not distribute PROD secrets to developer VMs or publish a key-used filesystem.
 Changes to saved setup configuration require separate coordination; source helper
 changes must first pass offline fake-input tests.
-
-## City interest backfill
-
-`.github/workflows/city-interest-backfill.yml` runs `tool/data/backfill_city_interest.mjs` against one Firebase environment as that environment's deploy identity (Workload Identity, the same account the brand publish uses; it needs `roles/datastore.user`). It is dispatch-only and runs only from main.
-
-1. Dispatch with `environment` (`dev` or `prod`) and `mode: dry-run`, the default. The job summary shows the plan: rows read, rows gaining a catalog `cityId`, people to count per city key, and the free-text cities that match no single catalog city. It never shows a contact.
-2. Review the numbers with the owner.
-3. Dispatch again with `mode: apply`. That passes `--apply`, plus `--allow-prod` for prod. The GitHub environment's protection applies. Markers make a rerun count nobody twice.
-

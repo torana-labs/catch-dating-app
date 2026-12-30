@@ -16,7 +16,7 @@
     "onHostFormAutomationRuleChanged"
   ],
   "migrationNotes": [
-    "row equals the rule row listOrganizerFormAutomationRuns returns: the webhook secret is only webhookSecretConfigured. The host-form-automation-views copy-forward migration creates views for rules saved before the trigger.",
+    "row equals the rule row listOrganizerFormAutomationRuns returns: the webhook secret is only webhookSecretConfigured. A finished one-off (host-form-automation-views) created views for rules saved before the trigger.",
     "Saves and the on/off switch stay on createOrganizerFormAutomation and setOrganizerFormAutomationState: the rule revision is their write fence."
   ]
 }

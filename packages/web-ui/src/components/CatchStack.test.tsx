@@ -22,7 +22,7 @@ describe("CatchStack", () => {
     expect(stack.dataset).toMatchObject({align: "baseline", direction: "row", equal: "", gap: "section", justify: "between", wrap: ""});
   });
 
-  it("marks an equal row with a minimum share and gives it the narrowest row that still fits", () => {
+  it("breaks an equal row with a minimum share into full lines", () => {
     render(
       <>
         <CatchStack data-testid="pair" direction="row" equal gap={8} minShare={140}><span>A</span><span>B</span></CatchStack>
@@ -33,11 +33,25 @@ describe("CatchStack", () => {
     );
     const pair = screen.getByTestId("pair");
     expect(pair.dataset.minShare).toBe("");
-    expect(pair.style.getPropertyValue("--catch-stack-min-row")).toBe("288px");
+    // Two to a line from 288px (140 + 8 + 140), and a line each below it.
+    expect(pair.style.getPropertyValue("--catch-stack-share"))
+      .toBe("min(100%, max((100% - 8px) / 2 - 0.5px, (288px - 100%) * 9999))");
     for (const id of ["column", "wrapped", "plain"]) {
       expect(screen.getByTestId(id).hasAttribute("data-min-share")).toBe(false);
-      expect(screen.getByTestId(id).style.getPropertyValue("--catch-stack-min-row")).toBe("");
+      expect(screen.getByTestId(id).style.getPropertyValue("--catch-stack-share")).toBe("");
     }
+  });
+
+  it("offers only line lengths that leave every line full, with a named gap at its size", () => {
+    render(
+      <CatchRoot size="expanded">
+        <CatchStack data-testid="four" direction="row" equal gap="section" minShare={96}><span>A</span><span>B</span>{null}<span>C</span><span>D</span></CatchStack>
+        <CatchStack data-testid="three" direction="row" equal gap={8} minShare={96}><span>A</span><span>B</span><span>C</span></CatchStack>
+      </CatchRoot>,
+    );
+    const share = (id: string) => screen.getByTestId(id).style.getPropertyValue("--catch-stack-share");
+    expect(share("four")).toBe("min(100%, max((100% - 120px) / 4 - 0.5px, (504px - 100%) * 9999), max((100% - 40px) / 2 - 0.5px, (232px - 100%) * 9999))");
+    expect(share("three")).toBe("min(100%, max((100% - 16px) / 3 - 0.5px, (304px - 100%) * 9999))");
   });
 
   it("takes the website's own gaps and a hairline above", () => {
@@ -89,14 +103,27 @@ describe("CatchStack", () => {
     render(
       <CatchRoot size="expanded">
         <CatchStack collapseBelow="expanded" data-testid="booking" direction="row" railWidth="narrow" stickyRail><main /><aside /></CatchStack>
-        <CatchStack data-testid="organiser" direction="row" railSide="start" railWidth="wide"><aside /><main /></CatchStack>
+        <CatchStack data-testid="organizer" direction="row" railSide="start" railWidth="wide"><aside /><main /></CatchStack>
         <CatchStack data-testid="rating" direction="row" railSide="start" railWidth="sidebar"><div /><div /></CatchStack>
       </CatchRoot>,
     );
     expect(screen.getByTestId("rating").dataset).toMatchObject({rail: "sidebar", railSide: "start"});
     expect(screen.getByTestId("booking").dataset).toMatchObject({rail: "narrow", railSide: "end", stickyRail: ""});
-    expect(screen.getByTestId("organiser").dataset).toMatchObject({rail: "wide", railSide: "start"});
-    expect(screen.getByTestId("organiser").hasAttribute("data-sticky-rail")).toBe(false);
+    expect(screen.getByTestId("organizer").dataset).toMatchObject({rail: "wide", railSide: "start"});
+    expect(screen.getByTestId("organizer").hasAttribute("data-sticky-rail")).toBe(false);
+  });
+
+  it("steps a set of cards by its own width, never past the cards it has", () => {
+    render(<>
+      <CatchStack columns={4} data-testid="tiles"><p>One</p>{null}<p>Two</p><p>Three</p></CatchStack>
+      <CatchStack aria-label="Photos" as="ul" columns={2} compactColumns={2} gap={8}><p>One</p>{null}<p>Two</p><p>Three</p></CatchStack>
+    </>);
+    const tiles = screen.getByTestId("tiles");
+    expect(tiles.dataset).toMatchObject({columns: "3", compactColumns: "1", gap: "12"});
+    expect(tiles.children).toHaveLength(3);
+    const photos = screen.getByRole("list", {name: "Photos"});
+    expect(photos.dataset).toMatchObject({columns: "2", compactColumns: "2", gap: "8"});
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("drops the rail when the row stacks, and on a column", () => {

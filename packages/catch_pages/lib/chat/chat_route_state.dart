@@ -78,8 +78,3 @@ class ChatRouteState {
       !_blocksThreadUi && isSuvbot && routeError == null;
   bool get showComposer => !_blocksThreadUi && !isSuvbot && routeError == null;
 }
-
-extension ChatRouteCatchAsyncStateX<T> on CatchAsyncState<T> {
-  bool get isLoading => status == CatchAsyncStatus.loading;
-  bool get hasError => status == CatchAsyncStatus.error;
-}

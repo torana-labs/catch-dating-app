@@ -22,6 +22,7 @@
     "nextCycleNumber": {"type": "integer", "minimum": 1},
     "nextCycleStartMillis": {"$ref": "#/definitions/millis"},
     "lastBillId": {"type": ["string", "null"], "maxLength": 200},
+    "messagesBilledThroughMillis": {"$ref": "#/definitions/millis", "description": "Message charges priced before this are on a bill already (organizerMessageCharges.chargedAtMillis). Absent until the first bill that carries them, which starts from the organizer's first message, the free trial included."},
     "createdAtMillis": {"$ref": "#/definitions/millis"},
     "updatedAtMillis": {"$ref": "#/definitions/millis"},
     "sendHold": {"description": "A staff hold on sending this organizer's cycle bills automatically, with who placed it and why; null or absent when not held. While held, every cycle bill waits for staff to send it.", "anyOf": [{"type": "object", "additionalProperties": false, "required": ["atMillis", "byUid", "note"], "properties": {"atMillis": {"$ref": "#/definitions/millis"}, "byUid": {"type": ["string", "null"], "maxLength": 128}, "note": {"type": ["string", "null"], "maxLength": 500}}}, {"type": "null"}]}

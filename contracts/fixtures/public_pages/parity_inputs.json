@@ -1,5 +1,5 @@
 {
-  "description": "Shared inputs for the public page parity check. The website reader (website/src/server/publicPageParity.test.ts) writes parity_expected.json from these; the Functions read-model projector (functions/src/publicPages/parity.test.ts) must produce the same output.",
+  "description": "Shared inputs for the public page parity check. The website reader (website/src/server/publicPageParity.test.ts) writes parity_expected.json from these; the Functions read-model projector (functions/src/surfaces/website/publicPages/parity.test.ts) must produce the same output.",
   "now": 1778716800000,
   "liveMarkets": [
     "indore",
@@ -1672,7 +1672,9 @@
             "externalBooking": {
               "provider": "luma",
               "url": "https://lu.ma/owner-upcoming"
-            }
+            },
+            "eventCityId": "in-mh-mumbai",
+            "eventMarketId": "in-mh-mumbai"
           }
         },
         {

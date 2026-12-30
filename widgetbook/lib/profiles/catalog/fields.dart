@@ -52,7 +52,7 @@ Widget profileFieldRowStates(BuildContext context) {
 )
 Widget profileFieldRowSectionStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'CatchSection.fieldRows',
+    title: 'CatchSection',
     contractId: 'screen.profile.edit_tab.field_row_section',
     children: [
       WidgetbookProfileStateCard(
@@ -62,7 +62,7 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Running',
                 children: [
                   CatchField.nav(
@@ -102,10 +102,9 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Prompts',
-                count: '3 of 3 answered',
-                first: true,
+                note: '3 of 3 answered',
                 children: [
                   CatchField.nav(
                     copy: catchFieldCopy(context.l10n),
@@ -132,7 +131,7 @@ Widget profileFieldRowSectionStates(BuildContext context) {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              CatchSection.fieldRows(
+              CatchSection(
                 title: 'Privacy & safety',
                 footer: const Text(
                   'Footer content stays below the field-row section.',
@@ -173,7 +172,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'selected collapsed',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
+          height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
             saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
@@ -217,64 +216,6 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Multi enum entry adapter states',
-  type: ProfileMultiEnumRow,
-  path: '[P1 product surfaces]/Profiles/Sections',
-)
-Widget profileMultiEnumEntryStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileMultiEnumRow',
-    contractId: 'screen.profile.edit_tab.multi_enum_entry',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'selected collapsed',
-        child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
-          child: ProfileMultiEnumRow<Language>(
-            saver: widgetbookProfileFieldSaver,
-            icon: CatchIcons.web,
-            label: 'Languages',
-            contract: CatchContractConstraints.updateUserProfilePatchLanguages,
-            contractValue: (value) => value.name,
-            values: Language.values,
-            selected: const [Language.english, Language.hindi],
-            fieldName: 'languages',
-            patchForValues: (values) =>
-                UpdateUserProfilePatch(languages: values),
-            isExpanded: false,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'empty expanded',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
-          child: ProfileMultiEnumRow<Language>(
-            saver: widgetbookProfileFieldSaver,
-            icon: CatchIcons.web,
-            label: 'Languages',
-            contract: CatchContractConstraints.updateUserProfilePatchLanguages,
-            contractValue: (value) => value.name,
-            values: Language.values,
-            selected: const [],
-            fieldName: 'languages',
-            patchForValues: (values) =>
-                UpdateUserProfilePatch(languages: values),
-            isExpanded: true,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Prompt entry adapter states',
   type: ProfilePromptRow,
   path: '[P1 product surfaces]/Profiles/Sections',
@@ -295,10 +236,9 @@ Widget profilePromptEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'collapsed prompt',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
+          height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfilePromptRow(
             saver: widgetbookProfileFieldSaver,
-            user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: false,
             onTap: () {},
@@ -310,10 +250,9 @@ Widget profilePromptEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'expanded prompt',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.eventDetailHeroTicketWideHeight,
+          height: WidgetbookPreviewLayout.wideTicketHeight,
           child: ProfilePromptRow(
             saver: widgetbookProfileFieldSaver,
-            user: widgetbookProfileViewer,
             slot: slot,
             isExpanded: true,
             onTap: () {},
@@ -329,7 +268,7 @@ Widget profilePromptEntryStates(BuildContext context) {
 class _ProfileFieldRowCatalog extends StatefulWidget {
   const _ProfileFieldRowCatalog({required this.rows});
 
-  final List<SelfProfileFieldRowDescriptor> rows;
+  final List<SelfProfileSingleChoiceFieldRowDescriptor> rows;
 
   @override
   State<_ProfileFieldRowCatalog> createState() =>

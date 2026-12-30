@@ -9,7 +9,6 @@ export default defineArea({
   path: "/people",
   title: "People",
   icon: "people",
-  frame: "redrawn",
   roles: ["admin", "adminOwner", "safetyReviewer", "support"],
   navigation: {
     owner: {order: 90, section: "Records"},

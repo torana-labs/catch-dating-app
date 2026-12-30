@@ -16,7 +16,8 @@ export interface CatchVideoEmbedProps {
   title: string;
   /** A line under the title, such as when it was filmed. */
   caption?: string;
-  still: CatchVideoEmbedStill;
+  /** The picture until play; without one the frame stays dark. */
+  still?: CatchVideoEmbedStill;
   /** Where the video lives and whose it is ("YouTube · Lantern Lane Social"), on the frame's foot. */
   source: string;
   /** The running time as the page shows it ("6:12"). */
@@ -29,14 +30,16 @@ export interface CatchVideoEmbedProps {
   embedSrc: string;
   /** The play button's name; defaults to "Play {title}". */
   playLabel?: string;
+  /** Pressing play, such as to count it. */
+  onPlay?: () => void;
 }
 
 /**
- * Proposal WebEventVideo: one video on an event or organiser page, as a still
+ * One video on an event or organizer page, as a still
  * with a play button, its source and running time. Pressing play swaps the
  * still for the player in place, at 16:9; the page never navigates away.
  */
-export function CatchVideoEmbed({title, caption, still, source, duration, embedSrc, playLabel}: CatchVideoEmbedProps) {
+export function CatchVideoEmbed({title, caption, still, source, duration, embedSrc, playLabel, onPlay}: CatchVideoEmbedProps) {
   const [playing, setPlaying] = useState(false);
   return (
     <figure className={styles.video}>
@@ -52,13 +55,13 @@ export function CatchVideoEmbed({title, caption, still, source, duration, embedS
           />
         ) : (
           <>
-            <img alt={still.alt} className={styles.image} decoding="async" loading="lazy" src={still.src} />
+            {still ? <img alt={still.alt} className={styles.image} decoding="async" loading="lazy" src={still.src} /> : null}
             <span className={styles.foot}>
               <span>{source}</span>
               {duration ? <span className={styles.duration}>{duration}</span> : null}
             </span>
             {/* The whole still plays; only the disc is drawn inside the button, so its name is all it says. */}
-            <button aria-label={playLabel ?? `Play ${title}`} className={styles.still} onClick={() => setPlaying(true)} type="button">
+            <button aria-label={playLabel ?? `Play ${title}`} className={styles.still} onClick={() => {onPlay?.(); setPlaying(true);}} type="button">
               <span aria-hidden="true" className={styles.play}><CatchIcon name="play" size={24} /></span>
             </button>
           </>

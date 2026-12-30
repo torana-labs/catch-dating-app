@@ -10,7 +10,7 @@ import {collectFunctionBindingIntent, collectSecretConsumers, discoverFunctionEx
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // sendProgramWhatsappReply (#1627) sends a planner's reply on a programme
-// thread exactly as sendOrganizerWhatsappReply does on an organiser thread.
+// thread exactly as sendOrganizerWhatsappReply does on an organizer thread.
 // Every WhatsApp token consumer except the two connection writers runs as the
 // reader identity. The scheduled dispatcher and the inbound guest-message
 // trigger joined it on 14 Nov 2026: as the default identity they inherited the
@@ -78,8 +78,8 @@ test("a consumer resolves through the entry point's area entry, and only that st
   const files = {
     "index.ts": `import {setGlobalOptions} from "firebase-functions";
       setGlobalOptions({serviceAccount: "global-runner@"});
-      export * from "./sales/functions";`,
-    "sales/functions.ts": `export {selected} from "./consumer";`,
+      export * from "./entries/sales/functions";`,
+    "entries/sales/functions.ts": `export {selected} from "../../sales/consumer";`,
     "sales/consumer.ts": `${imports}
       const apiKey = secret("AREA_SECRET");
       export const selected = request({secrets: [apiKey], serviceAccount: "area-runner@test-project.iam.gserviceaccount.com"}, () => {});`,
@@ -90,8 +90,8 @@ test("a consumer resolves through the entry point's area entry, and only that st
     serviceAccount: "area-runner@test-project.iam.gserviceaccount.com", secretNames: ["AREA_SECRET"]}]);
   // Any other star in the entry point is refused, as is a star inside an area entry.
   for (const [file, source] of [
-    ["index.ts", files["index.ts"].replace("./sales/functions", "./sales/consumer")],
-    ["sales/functions.ts", `export * from "./consumer";`],
+    ["index.ts", files["index.ts"].replace("./entries/sales/functions", "./entries/sales/consumer")],
+    ["entries/sales/functions.ts", `export * from "../../sales/consumer";`],
   ]) {
     const root = fixture(t, {...files, [file]: source});
     assert.throws(() => collect(root), unresolved, `${file}: ${source}`);
@@ -102,11 +102,11 @@ test("known helper bodies and form identity shorthand are inspected, not assumed
   const sourceRoot = fixture(t, {
     "index.ts": `export {selected} from "./consumer";`,
     "consumer.ts": `${imports}
-      import {appCheckCallableOptionsForFormUpload} from "./shared/organizerFormUploadIdentity";
+      import {appCheckCallableOptionsForFormUpload} from "./platform/media/organizerFormUploadIdentity";
       export const selected = request(appCheckCallableOptionsForFormUpload({timeoutSeconds:30}), () => {});`,
-    "shared/callableOptions.ts": `export function appCheckCallableOptionsWithLimits(limits) {
+    "platform/callables/callableOptions.ts": `export function appCheckCallableOptionsWithLimits(limits) {
       return {enforceAppCheck: true, ...limits}; }`,
-    "shared/organizerFormUploadIdentity.ts": `import {appCheckCallableOptionsWithLimits} from "./callableOptions";
+    "platform/media/organizerFormUploadIdentity.ts": `import {appCheckCallableOptionsWithLimits} from "../callables/callableOptions";
       export function appCheckCallableOptionsForFormUpload(limits) {
       return {...appCheckCallableOptionsWithLimits(limits), serviceAccount: "catch-form-upload@"}; }`,
   });
@@ -115,7 +115,7 @@ test("known helper bodies and form identity shorthand are inspected, not assumed
     serviceAccount: "catch-form-upload@test-project.iam.gserviceaccount.com",
     secretNames: [],
   });
-  fs.appendFileSync(path.join(sourceRoot, "functions/src/shared/callableOptions.ts"),
+  fs.appendFileSync(path.join(sourceRoot, "functions/src/platform/callables/callableOptions.ts"),
     "\nappCheckCallableOptionsWithLimits = () => ({secrets:[]});");
   assert.throws(() => collect(sourceRoot), unresolved);
 });
@@ -322,17 +322,16 @@ test("export discovery reads a source root's entry point without executing it", 
 
 test("reviewed endpoint wrappers, storage overload and imported selectors resolve", (t) => {
   const root = fixture(t, {
-    "index.ts": `export {selected} from './admin/sales/callables';
-      export {partner} from './partners/callables';
+    "index.ts": `export {selected, partner} from './sales';
       export {image, document} from './events';`,
-    "admin/sales/callables.ts": `${imports}
-      const read = (opts) => request(opts, () => {});
-      export const selected = read({serviceAccount:'sales-reader@test-project.iam.gserviceaccount.com',secrets:['SALES_SECRET']});`,
-    "partners/callables.ts": `${imports}
-      function callable(action, employee, validator, service, maxRequests) {
+    "platform/callables/callable.ts": `${imports}
+      export const callableWithLimits = (opts, spec) => request(opts, () => {});
+      export function callable(spec) {
         return request({maxInstances:5}, () => {});
-      }
-      export const partner = callable('review', false, null, null, 20);`,
+      }`,
+    "sales.ts": `import {callable, callableWithLimits} from './platform/callables/callable';
+      export const selected = callableWithLimits({serviceAccount:'sales-reader@test-project.iam.gserviceaccount.com',secrets:['SALES_SECRET']}, {name:'selected'});
+      export const partner = callable({name:'partner'});`,
     "events.ts": `import {onObjectFinalized} from 'firebase-functions/v2/storage';
       import {onDocumentCreated} from 'firebase-functions/v2/firestore';
       import {selector} from './selector';
@@ -349,8 +348,9 @@ test("reviewed endpoint wrappers, storage overload and imported selectors resolv
   for (const body of ["{const copy = opts; return request(copy,()=>{});}",
     "process.env.CHANGED ? request(opts,()=>{}) : request({},()=>{})",
     "request({...opts,serviceAccount:process.env.IDENTITY},()=>{})"]) {
-    fs.writeFileSync(path.join(root, 'functions/src/admin/sales/callables.ts'),
-      `${imports} const read=(opts)=>${body}; export const selected=read({});`);
+    fs.writeFileSync(path.join(root, 'functions/src/platform/callables/callable.ts'),
+      `${imports} export const callableWithLimits=(opts, spec)=>${body};
+      export const callable=callableWithLimits;`);
     assert.throws(() => collect(root), unresolved);
   }
 });
@@ -587,9 +587,9 @@ test("project expression rejects arbitrary interpolation, shadowing and builtin 
   }
   for (const parameter of ["expr", "projectID"]) {
     const root = fixture(t, {"index.ts": `${imports}
-      import {appCheckCallableOptionsWithLimits} from './shared/callableOptions';
+      import {appCheckCallableOptionsWithLimits} from './platform/callables/callableOptions';
       export const selected=request(appCheckCallableOptionsWithLimits({}),()=>{});`,
-      "shared/callableOptions.ts": `import {expr, projectID} from "firebase-functions/params";
+      "platform/callables/callableOptions.ts": `import {expr, projectID} from "firebase-functions/params";
         export function appCheckCallableOptionsWithLimits(${parameter}) {
           return {serviceAccount:${exact}}; }`});
     assert.throws(() => collect(root), unresolved);

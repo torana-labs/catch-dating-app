@@ -96,9 +96,9 @@ void main() {
       expect(state.actionLabel, 'Show 0+ plans');
       expect(state.actionLoading, isFalse);
 
-      final loading = state.withLiveResults(
+      final loading = ExploreFilterSheetState.from(
         filters: const ExploreFilterSelection(highRatedOnly: true),
-        viewModel: null,
+        sourceOrganizers: const [],
         feedLoading: true,
         l10n: _l10n,
       );
@@ -112,9 +112,9 @@ void main() {
       addTearDown(container.dispose);
 
       final filters = container.read(exploreFiltersProvider.notifier);
-      filters.toggleThisWeekOnly();
+      filters.setTimeFilter(ExploreTimeFilter.nextWeek);
       filters.toggleHighRatedOnly();
-      filters.toggleDistanceFilter(ExploreDistanceFilter.threeKm);
+      filters.setDistanceFilter(ExploreDistanceFilter.threeKm);
       filters.toggleActivityTag('tempo');
       filters.toggleArea('Bandra');
 
@@ -123,8 +123,7 @@ void main() {
           .setCity(_city('delhi'));
 
       final selection = container.read(exploreFiltersProvider);
-      expect(selection.timeFilter, ExploreTimeFilter.thisWeek);
-      expect(selection.thisWeekOnly, isTrue);
+      expect(selection.timeFilter, ExploreTimeFilter.nextWeek);
       expect(selection.distanceFilter, ExploreDistanceFilter.any);
       expect(selection.highRatedOnly, isTrue);
       expect(selection.activityTag, isNull);
@@ -441,13 +440,6 @@ class _FakeExternalEventRepository extends Fake
   _FakeExternalEventRepository(this.events);
 
   final List<ExternalEvent> events;
-
-  @override
-  Future<List<ExternalEvent>> fetchDiscoverableExternalEvents(
-    ExternalEventDiscoveryQuery query,
-  ) async {
-    return events;
-  }
 
   @override
   Future<CursorPage<ExternalEvent, PageCursor<ExternalEvent>>>

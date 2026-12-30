@@ -43,7 +43,7 @@ const requiredFoundationSpecimens = [
   },
   {
     component: "FoundationDataPhotoTokens",
-    useCase: "Data pairs and photo grade",
+    useCase: "Photo grade",
     builder: "foundationDataPhotoTokens",
   },
   {

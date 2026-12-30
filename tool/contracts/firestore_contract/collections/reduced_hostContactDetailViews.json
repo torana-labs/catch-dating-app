@@ -1,0 +1,18 @@
+{
+  "id": "reduced_hostContactDetailViews",
+  "path": "hostReducedCopies/{level}/hostContactDetailViews/{contactId}",
+  "schemaContract": "contracts/firestore/host_contact_detail_views.schema.json",
+  "rulesMatch": "/hostReducedCopies/{level}/hostContactDetailViews/{contactId}",
+  "typescriptInterface": "HostContactDetailViewDocument",
+  "rulesTestFile": "functions/test/rules/host_permissions.rules.test.cjs",
+  "owner": "Host read model projector (reducedCopies)",
+  "writerContext": "host",
+  "read": "a person's page without money: hosts the owner has not given the full record",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Rules allow or refuse a whole document and cannot hide a field, so a host without contact details or ticket sales needs a document that never held them. The copies share one parent, hostReducedCopies, and the record's own shape and indexes.",
+    "readers": [
+      "packages/catch_audience/lib/data/read_models/host_contact_detail_reads.dart"
+    ]
+  }
+}

@@ -10,7 +10,7 @@ Map<String, Object?> checkpointVisitBootstrap(String name) {
   final samples =
       jsonDecode(
             repoFile(
-              'test/event_rehearsal/fixtures/checkpoint_visits.json',
+              'packages/catch_test_support/lib/event_rehearsal/fixtures/checkpoint_visits.json',
             ).readAsStringSync(),
           )
           as Map<String, Object?>;

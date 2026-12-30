@@ -10,11 +10,15 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/event/attendee_event_share_controller.dart';
+import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/payments/payment_test_fakes.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +48,7 @@ Future<void> _pumpReturn(
   final shown = buildEvent(priceInPaise: 60000);
   await tester.pumpWidget(
     ProviderScope(
-      // The screen's Try again owns retries, not Riverpod's backoff.
+      // The screen's Check again owns retries, not Riverpod's backoff.
       retry: (_, _) => null,
       overrides: [
         paymentReturnProvider(
@@ -79,7 +83,70 @@ Future<void> _pumpReturn(
   }
 }
 
+/// The ledger as the server answers for a guest who came back from paying.
+PaymentRepository _ledger({required bool admitted}) {
+  final functions = TestFirebaseFunctions();
+  functions.callables['managePublicEventCheckout'] =
+      TestHttpsCallable('managePublicEventCheckout')
+        ..onCall = (_) async => {
+          'quote': null,
+          'payment': {
+            'paymentId': _paymentId,
+            'status': admitted ? 'admitted' : 'checkoutReady',
+            'amountPaise': 60000,
+            'currency': 'NPR',
+            'mode': 'test',
+            'refundedAmountPaise': 0,
+            'expiresAtMillis': DateTime(2100).millisecondsSinceEpoch,
+            'checkout': null,
+            'cancellationReason': null,
+            'cancellationPolicy': {
+              'refundDeadlineMillis': 50,
+              'eventStartsAtMillis': 100,
+            },
+            'cancellationQuote': null,
+            'eventId': 'event-1',
+            'eventName': 'Sunday Run',
+            'startTimeMillis': 100,
+          },
+          'admission': admitted
+              ? {
+                  'eventId': 'event-1',
+                  'attendeeId': 'attendee-1',
+                  'status': 'registered',
+                }
+              : null,
+          'serverTimeMillis': 1,
+        };
+  return PaymentRepository(functions);
+}
+
 void main() {
+  for (final (admitted, steps) in [
+    (true, [AnalyticsEvents.eventBooked]),
+    (false, <String>[]),
+  ]) {
+    test('coming back with admitted $admitted records $steps', () async {
+      final analytics = RecordingAnalyticsReporter();
+      final container = ProviderContainer(
+        overrides: [
+          appAnalyticsProvider.overrideWithValue(analytics.guestAnalytics),
+          paymentRepositoryProvider.overrideWithValue(
+            _ledger(admitted: admitted),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final payment = paymentReturnProvider(
+        eventId: 'event-1',
+        paymentId: _paymentId,
+      );
+      container.listen(payment, (_, _) {});
+      await container.read(payment.future);
+      expect(analytics.names, steps);
+    });
+  }
+
   testWidgets('waits on the loading screen while the payment is read', (
     tester,
   ) async {
@@ -146,6 +213,20 @@ void main() {
     expect(find.text("You're in."), findsNothing);
   });
 
+  testWidgets('a payment that can’t be read is never called failed', (
+    tester,
+  ) async {
+    await _pumpReturn(
+      tester,
+      payment: () async =>
+          throw const PaymentFailedException('Unable to reach checkout.'),
+    );
+    expect(find.text('Payment failed'), findsNothing);
+    expect(find.text('Try payment again'), findsNothing);
+    expect(find.textContaining('don’t pay again'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
+  });
+
   testWidgets('another guest’s payment shows an error, not the payment', (
     tester,
   ) async {
@@ -154,8 +235,8 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('Payment unavailable.'),
     );
-    expect(find.text('Payment failed'), findsOneWidget);
-    expect(find.text('Try payment again'), findsOneWidget);
+    expect(find.text('We’re still checking your payment'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text(_paymentId), findsNothing);
     expect(find.text("You're in."), findsNothing);
@@ -170,7 +251,7 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('This payment link is not valid.'),
     );
-    expect(find.text('Payment failed'), findsOneWidget);
+    expect(find.text('We’re still checking your payment'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);
   });

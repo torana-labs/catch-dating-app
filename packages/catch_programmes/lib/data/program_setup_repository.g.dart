@@ -251,16 +251,16 @@ final class OrganizerProgramDetailFamily extends $Family
   String toString() => r'organizerProgramDetailProvider';
 }
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
 @ProviderFor(programGuestList)
 final programGuestListProvider = ProgramGuestListFamily._();
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
@@ -274,8 +274,8 @@ final class ProgramGuestListProvider
     with
         $FutureModifier<ProgramGuestListPage>,
         $FutureProvider<ProgramGuestListPage> {
-  /// The program's first guest page with its households, function rows and
-  /// groups, from the trigger-kept guest directory (#2306) rather than the
+  /// The program's guests with their households, function rows and groups,
+  /// from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
   ProgramGuestListProvider._({
@@ -324,8 +324,8 @@ final class ProgramGuestListProvider
 
 String _$programGuestListHash() => r'e9d14bc8ae09d991b52c4aefb28de914c2d97738';
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
@@ -340,8 +340,8 @@ final class ProgramGuestListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The program's first guest page with its households, function rows and
-  /// groups, from the trigger-kept guest directory (#2306) rather than the
+  /// The program's guests with their households, function rows and groups,
+  /// from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
 
@@ -549,4 +549,97 @@ final class ProgramHouseholdListFamily extends $Family
 
   @override
   String toString() => r'programHouseholdListProvider';
+}
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+@ProviderFor(programGuestDifferences)
+final programGuestDifferencesProvider = ProgramGuestDifferencesFamily._();
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+final class ProgramGuestDifferencesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ProgramGuestDifferences>,
+          ProgramGuestDifferences,
+          FutureOr<ProgramGuestDifferences>
+        >
+    with
+        $FutureModifier<ProgramGuestDifferences>,
+        $FutureProvider<ProgramGuestDifferences> {
+  /// The guests a later guest list described differently, read when the
+  /// import page opens and again after a list is added or one is settled.
+  ProgramGuestDifferencesProvider._({
+    required ProgramGuestDifferencesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'programGuestDifferencesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$programGuestDifferencesHash();
+
+  @override
+  String toString() {
+    return r'programGuestDifferencesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ProgramGuestDifferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ProgramGuestDifferences> create(Ref ref) {
+    final argument = this.argument as String;
+    return programGuestDifferences(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProgramGuestDifferencesProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$programGuestDifferencesHash() =>
+    r'77ab387c70223754541fe505af797313a208ff2b';
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+
+final class ProgramGuestDifferencesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ProgramGuestDifferences>, String> {
+  ProgramGuestDifferencesFamily._()
+    : super(
+        retry: null,
+        name: r'programGuestDifferencesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The guests a later guest list described differently, read when the
+  /// import page opens and again after a list is added or one is settled.
+
+  ProgramGuestDifferencesProvider call(String programId) =>
+      ProgramGuestDifferencesProvider._(argument: programId, from: this);
+
+  @override
+  String toString() => r'programGuestDifferencesProvider';
 }

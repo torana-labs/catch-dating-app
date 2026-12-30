@@ -2,23 +2,23 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   FunctionGuestRowLike,
   FunctionLike,
-} from "../../programRsvp/functionInvitation";
+} from "./programRsvp/functionInvitation";
 import {
   type ProgramSelectionResolution,
   resolveProgramSelection,
   type SelectionGuest,
-} from "../../programRsvp/programSelection";
+} from "./programRsvp/programSelection";
 import type {
   OrganizerProgramDocument,
-  ProgramFunctionDocument,
   ProgramFunctionGuestDocument,
   ProgramGuestDocument,
   ProgramHouseholdDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {readProgramGuestFields} from
-  "../../workspaces/workspaceFieldAuthority";
+  "./workspaces/workspaceFieldAuthority";
 import type {ProgramAudienceRecipient, ReadProgramAudience} from
   "../messaging/programAudience";
+import {programFunctionOf} from "../../platform/records/programEvents";
 
 /** A guest's phone as the organizer may see it. */
 export async function readProgramGuestPhone(params: {
@@ -53,7 +53,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
   const [programSnap, functionsSnap, guestsSnap, rowsSnap,
     householdsSnap] = await Promise.all([
     params.tx ? params.tx.get(programRef) : programRef.get(),
-    getQuery(params.db.collection("programFunctions")
+    getQuery(params.db.collection("events")
       .where("programId", "==", programId)),
     getQuery(params.db.collection("programGuests")
       .where("programId", "==", programId)),
@@ -69,8 +69,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
   }
   const functions = new Map<string, FunctionLike>();
   for (const doc of functionsSnap.docs) {
-    const fn = doc.data() as ProgramFunctionDocument;
-    if (fn.programId !== programId ||
+    const fn = programFunctionOf(doc.data());
+    if (fn?.programId !== programId ||
         fn.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
         "Program audience ownership needs reconciliation.");

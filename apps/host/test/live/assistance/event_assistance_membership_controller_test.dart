@@ -136,10 +136,6 @@ void main() {
             .groupId,
         'easy',
       );
-      expect(EventAssistanceMembershipController.mutationKey(session), (
-        scope: membershipScope,
-        account: session.account,
-      ));
       confirm(0);
       final result = await pending;
       await container.pump();
@@ -341,7 +337,7 @@ void main() {
       final fresh = container.read(query).requireValue;
       expect(first.isCurrent, isFalse);
       expect(fresh.isCurrent, isTrue);
-      expect(fresh.view.accepted?.groupId, 'easy');
+      expect(fresh.view.facts.accepted?.groupId, 'easy');
     },
   );
 }

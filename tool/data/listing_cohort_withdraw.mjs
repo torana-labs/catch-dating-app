@@ -17,12 +17,12 @@ import {
 
 /**
  * Listing cohort withdraw (docs/release_operations.md, "Listing cohort
- * withdraw"): take every public, unclaimed organiser page in one listing
+ * withdraw"): take every public, unclaimed organizer page in one listing
  * cohort (organizers.listingProgram.cohortId) off the site in one
  * owner-approved run. It runs through the dispatch-only `Listing cohort
  * withdraw` workflow; GitHub shows workflow inputs and logs publicly, so the
  * only inputs are the environment, the mode, the cohort id, an optional city
- * slug and the approved manifest hash, and output is counts only: no organiser
+ * slug and the approved manifest hash, and output is counts only: no organizer
  * ids, paths, names, handles or URLs.
  *
  * Modes:
@@ -42,8 +42,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     await main();
   } catch (error) {
-    // Firestore errors can carry document paths, and older organiser ids carry
-    // the organiser's name, so only our own messages and error codes print.
+    // Firestore errors can carry document paths, and older organizer ids carry
+    // the organizer's name, so only our own messages and error codes print.
     console.error(error instanceof WithdrawError ? `Error: ${error.message}` :
       `Error: the run failed (${String(error?.code ?? error?.name ?? "unknown")}). Rerun locally with --debug for details.`);
     if (process.argv.includes("--debug")) console.error(error);
@@ -132,8 +132,8 @@ function printSummary(summary, {withHash}) {
     ...(Object.keys(summary.byCity).length === 0 ? ["  (none)"] :
       Object.entries(summary.byCity).map(([city, counts]) =>
         `  ${city}: matched ${counts.matched}, would withdraw ${counts.withdraw}`)),
-    withHash ? `Manifest: ${summary.manifestOrganizers} organiser(s), SHA-256 ${summary.sha256}` :
-      `Manifest: ${summary.manifestOrganizers} organiser(s)`,
+    withHash ? `Manifest: ${summary.manifestOrganizers} organizer(s), SHA-256 ${summary.sha256}` :
+      `Manifest: ${summary.manifestOrganizers} organizer(s)`,
   ]);
 }
 
@@ -147,7 +147,7 @@ async function run({args, projectId, deps}) {
   if (args.mode === "plan") {
     printSummary(summary, {withHash: true});
     if (args.manifestOut) {
-      // Local runs only: the manifest lists organiser ids, which can carry a
+      // Local runs only: the manifest lists organizer ids, which can carry a
       // name, so the workflow never writes or uploads it.
       fs.mkdirSync(path.dirname(path.resolve(args.manifestOut)), {recursive: true});
       fs.writeFileSync(args.manifestOut, `${JSON.stringify({...plan.manifest, sha256: plan.sha256}, null, 2)}\n`);
@@ -180,7 +180,7 @@ async function run({args, projectId, deps}) {
   printSummary(summary, {withHash: true});
   const passed = summary.withdraw === 0;
   console.log(`Verify: ${passed ? "passed" : "FAILED"}`);
-  if (!passed) throw new WithdrawError("Public, unclaimed organisers are still in this cohort. Run plan, then apply.");
+  if (!passed) throw new WithdrawError("Public, unclaimed organizers are still in this cohort. Run plan, then apply.");
   return {summary};
 }
 
@@ -188,16 +188,16 @@ function printHelp() {
   console.log(`Usage: node tool/data/listing_cohort_withdraw.mjs (--env <name> | --project <id> | --emulator) \\
   --cohort-id <cohort> [--mode plan|apply|verify] [options]
 
-Takes every public, unclaimed organiser page in one listing cohort off the site.
+Takes every public, unclaimed organizer page in one listing cohort off the site.
 Output is counts only. plan (the default) prints the manifest SHA-256 the owner
 approves; apply needs that hash and refuses if the cohort changed since.
 
 Options:
-  --city <slug>              Only organisers whose page is in this city.
+  --city <slug>              Only organizers whose page is in this city.
   --manifest-sha256 <hash>   apply only: the approved plan's manifest SHA-256.
   --allow-prod               Required for apply in prod.
   --request-id <id>          apply only: recorded on each audit row (the workflow passes its run id).
-  --manifest-out <file>      plan only, local runs: write the manifest (organiser ids) to this file.
+  --manifest-out <file>      plan only, local runs: write the manifest (organizer ids) to this file.
   --debug                    Print full errors (may include paths; never in CI).
   -h, --help                 Show this help.
 `);

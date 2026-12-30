@@ -23,7 +23,7 @@ const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();
-  assert.equal(inventory.summary.facadeCount, 16);
+  assert.equal(inventory.summary.facadeCount, 13);
   assert.equal(inventory.summary.saveStateCount, 3);
   assert.equal(inventory.source.catchFieldStatus, statusPath);
   assert.match(inventory.source.catchFieldStatusApiSha256, /^[a-f0-9]{64}$/u);
@@ -60,9 +60,7 @@ test("extracts every current facade and semantic slot", () => {
     [
       "read",
       "content",
-      "navigate",
       "nav",
-      "sortable",
       "action",
       "toggle",
       "input",
@@ -70,7 +68,6 @@ test("extracts every current facade and semantic slot", () => {
       "choices",
       "optionCards",
       "stepper",
-      "slider",
       "inputActions",
       "add",
       "select",
@@ -81,52 +78,16 @@ test("extracts every current facade and semantic slot", () => {
   assert.ok(facades.find((entry) => entry.mode === "control").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "select").slots.includes("error"));
   assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("actions"));
-  assert.deepEqual(facades.find((entry) => entry.mode === "navigate").slots, [
-    "content", "secondary-action",
-  ]);
-  assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("content"));
   assert.ok(facades.find((entry) => entry.mode === "inputActions").slots.includes("feedback"));
-  assert.deepEqual(extractCatchSectionVariants(sectionSource), [
-    "divided",
-    "fieldRows",
-    "choiceGroup",
-    "containedFieldRows",
-    "containedFieldGroups",
-    "contained",
-    "plain",
-    "horizontal",
-    "rows",
-    "loadingRows",
-    "controls",
-    "containedRows",
-    "containedLoadingRows",
-    "dependentFieldRows",
-    "action",
-    "collection",
-    "status",
-    "content",
-    "sliverRows",
-    "sliverLoadingRows",
-  ]);
+  assert.deepEqual(extractCatchSectionVariants(sectionSource), ["section"]);
   assert.deepEqual(extractCatchSectionContract(sectionSource).slots, [
     "title",
-    "subtitle",
-    "trailing",
-    "count",
-    "footer",
-    "groups",
+    "kicker",
+    "note",
+    "action",
+    "empty",
     "children",
-    "child",
-    "leading",
-    "message",
-    "details",
-    "action-label",
-    "on-action",
-    "action-key",
-    "icon",
-    "action-emphasis",
-    "action-status",
-    "feedback",
+    "footer",
   ]);
 });
 
@@ -137,7 +98,7 @@ test("known-bad deleted facade changes generated inventory", () => {
   );
   const modes = extractCatchFieldFacades(deleted).map((entry) => entry.mode);
   assert.ok(!modes.includes("add"));
-  assert.equal(modes.length, 15);
+  assert.equal(modes.length, 12);
 });
 
 test("known-bad added slot parameter changes generated inventory", () => {
@@ -175,27 +136,14 @@ test("private named initializing formals retain public parameter and slot names"
   assert.deepEqual(facades[0].slots, ["title", "support", "feedback", "actions"]);
 });
 
-test("section factories preserve source order and omit package-internal adapters", () => {
+test("the section lists its one shape and any named constructor added beside it", () => {
   const contract = extractCatchSectionContract(`
-    const CatchSection.content({required Widget child});
-    @internal
-    factory CatchSection.formRows({required List<Widget> children});
-    factory CatchSection.sliverRows({required CatchField Function(BuildContext, int) itemBuilder});
+    const CatchSection({this.title, this.footer, required this.children});
+    const CatchSection.boxed({required Widget child});
     const CatchSection._rows({required Widget child});
   `);
-  assert.deepEqual(contract.variants, ["content", "sliverRows"]);
-  assert.deepEqual(contract.slots, ["children", "child"]);
-});
-
-test("action section meta and footer retain details and feedback semantics", () => {
-  const action = extractCatchSectionContract(`
-    factory CatchSection.action({required String message, Widget? meta, Widget? footer});
-  `);
-  assert.deepEqual(action.slots, ["message", "details", "feedback"]);
-  const ordinary = extractCatchSectionContract(`
-    const CatchSection.rows({Widget? footer});
-  `);
-  assert.deepEqual(ordinary.slots, ["footer"]);
+  assert.deepEqual(contract.variants, ["section", "boxed"]);
+  assert.deepEqual(contract.slots, ["title", "children", "footer"]);
 });
 
 test("canonical slots retain their recipe-specific placement without former aliases", () => {

@@ -4,7 +4,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {afterEach, expect, it, vi} from "vitest";
 import {AdminPendingOperationProvider} from
   "../../../shared/pendingOperation";
-import type {PrivacyApi, PrivacyCase} from "../api/salesPrivacyTypes";
+import type {PrivacyApi, PrivacyCase} from "../model/salesPrivacyTypes";
 import {renderSalesPrivacyWorkspace} from "./SalesPrivacyWorkspace";
 
 const mocks = vi.hoisted(() => ({mode: "live" as "live" | "sample",

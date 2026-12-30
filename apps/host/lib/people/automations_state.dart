@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:flutter/foundation.dart';
 
@@ -19,9 +20,6 @@ class HostAutomationsState {
     this.error,
   });
 
-  const HostAutomationsState.loading()
-    : this(status: HostAutomationsStatus.loading);
-
   final HostAutomationsStatus status;
 
   /// A WhatsApp sender is connected and active; null while reading.
@@ -33,7 +31,8 @@ class HostAutomationsState {
   /// Rules that run on form answers.
   final List<HostFormAutomationRule> keepingPeople;
 
-  /// Runs that finished this month, in the latest page of runs.
+  /// Messages the rules sent on WhatsApp this month, in the latest page of
+  /// runs. The two built-in messages are not counted.
   final int sentThisMonth;
 
   /// More runs exist than the page read, so [sentThisMonth] is a floor.
@@ -43,8 +42,6 @@ class HostAutomationsState {
 
   int get onCount =>
       [...aroundEvents, ...keepingPeople].where((rule) => rule.enabled).length;
-
-  bool get isEmpty => aroundEvents.isEmpty && keepingPeople.isEmpty;
 }
 
 /// Whether a rule runs around a night rather than on a form answer.
@@ -56,3 +53,42 @@ bool hostAutomationRunsAroundEvents(HostFormAutomationTrigger trigger) =>
       HostFormAutomationTrigger.responseWithdrawn ||
       HostFormAutomationTrigger.answerMatches => false,
     };
+
+/// The two messages sent around every event, which the organizer
+/// only switches on or off. They are saved with the event defaults, so only
+/// someone who may change events sees them.
+@immutable
+sealed class HostEventMessages {
+  const HostEventMessages();
+}
+
+/// This person can't change events, or the defaults are not prepared yet.
+class HostEventMessagesHidden extends HostEventMessages {
+  const HostEventMessagesHidden();
+}
+
+class HostEventMessagesLoading extends HostEventMessages {
+  const HostEventMessagesLoading();
+}
+
+class HostEventMessagesFailed extends HostEventMessages {
+  const HostEventMessagesFailed();
+}
+
+class HostEventMessagesReady extends HostEventMessages {
+  const HostEventMessagesReady(this.preferences);
+
+  /// The defaults the switches change; both messages are off until set.
+  final ManagerEventSetupPreferences preferences;
+
+  bool get reminder => preferences.autoMessages?.arrival ?? false;
+  bool get thanks => preferences.autoMessages?.thankYou ?? false;
+
+  ManagerEventSetupPreferences withMessages({bool? reminder, bool? thanks}) =>
+      preferences.copyWith(
+        autoMessages: EventAutoMessages(
+          thankYou: thanks ?? this.thanks,
+          arrival: reminder ?? this.reminder,
+        ),
+      );
+}

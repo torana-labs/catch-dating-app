@@ -5,8 +5,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
 
   bool get _showsProviderSource {
     final provider = widget.bookingProvider;
-    return widget._view == _HostOperationalRosterView.guestIntake &&
-        provider != null &&
+    return provider != null &&
         provider != ExternalBookingProvider.catchPlatform;
   }
 
@@ -375,8 +374,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
           label: context.l10n.hostsOperationalRosterImportResultDone,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        child: CatchSection.fieldRows(
-          first: true,
+        child: CatchSection(
           children: [
             CatchField.read(
               copy: catchFieldCopy(context.l10n),
@@ -462,39 +460,6 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     }
   }
 
-  Future<void> _reviewClaim(
-    EventRuntimeClaimRequest claim,
-    EventRuntimeClaimDecision decision, {
-    String? attendeeId,
-  }) async {
-    if (_pendingClaimUid != null) return;
-    _setLocalState(() {
-      _pendingClaimUid = claim.uid;
-      _mutationError = null;
-    });
-    try {
-      await ref
-          .read(hostOperationalRosterControllerProvider)
-          .reviewRuntimeClaim(
-            eventId: widget.eventId,
-            uid: claim.uid,
-            decision: decision,
-            attendeeId: attendeeId,
-          );
-      if (!mounted) return;
-      showCatchNotice(
-        context,
-        decision == EventRuntimeClaimDecision.approve
-            ? context.l10n.hostsOperationalRosterClaimApproved
-            : context.l10n.hostsOperationalRosterClaimRejected,
-      );
-    } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
-    } finally {
-      if (mounted) _setLocalState(() => _pendingClaimUid = null);
-    }
-  }
-
   Future<void> _importRows({
     required int generation,
     required String eventId,
@@ -569,62 +534,6 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     } catch (error) {
       if (sameScope()) _setLocalState(() => _mutationError = error);
       rethrow;
-    }
-  }
-
-  Future<void> _toggleAttendance(EventAttendee attendee) async {
-    if (_pendingAttendanceId != null) return;
-    _setLocalState(() {
-      _pendingAttendanceId = attendee.id;
-      _mutationError = null;
-    });
-    try {
-      final outbox = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .setAttendance(
-            eventId: widget.eventId,
-            attendee: attendee,
-            clientOperationId: _newAttendanceOperationId(attendee.id),
-          );
-      if (mounted) _setLocalState(() => _attendanceOutbox = outbox);
-    } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
-    } finally {
-      if (mounted) _setLocalState(() => _pendingAttendanceId = null);
-    }
-  }
-
-  Future<void> _loadAttendanceOutbox() async {
-    try {
-      final outbox = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .loadAttendanceOutbox(widget.eventId);
-      if (mounted) _setLocalState(() => _attendanceOutbox = outbox);
-    } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
-    }
-  }
-
-  Future<void> _flushAttendanceOutbox() async {
-    try {
-      final outbox = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .flushAttendanceOutbox(widget.eventId);
-      if (!mounted) return;
-      _setLocalState(() => _attendanceOutbox = outbox);
-    } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
-    }
-  }
-
-  Future<void> _clearAttendanceConflicts() async {
-    try {
-      final outbox = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .clearAttendanceConflicts(widget.eventId);
-      if (mounted) _setLocalState(() => _attendanceOutbox = outbox);
-    } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
     }
   }
 }

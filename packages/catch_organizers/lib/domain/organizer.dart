@@ -1,6 +1,7 @@
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -43,6 +44,11 @@ abstract class Organizer with _$Organizer {
     @Default([])
     List<UploadedPhoto> organizerPhotos,
     UploadedPhoto? logoPhoto,
+
+    /// What the team wrote on their page. Only the server writes these.
+    @JsonKey(name: 'publicNotes', includeToJson: false)
+    @Default([])
+    List<OrganizerNote> notes,
     @Default([]) List<String> tags,
     @JsonKey(name: 'followerCount') @Default(0) int memberCount,
     @Default(0.0) double rating,

@@ -1,0 +1,13 @@
+{
+  "routeId": "hostOrganizerHostAccessScreen",
+  "status": "captured",
+  "priority": "P2",
+  "captureIds": [
+    "host_organizer_host_access",
+    "host_organizer_host_access_check",
+    "host_clubs_team_pending",
+    "host_clubs_team_error",
+    "host_clubs_team_offline"
+  ],
+  "reason": "The route's own screen has deterministic captures of the states an owner meets."
+}

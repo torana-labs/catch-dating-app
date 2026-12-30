@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -54,8 +55,8 @@ export function sameDiscoveryRules(
 }
 
 /**
- * Settings → Discovery: where organisers on Catch and organisers not on
- * Catch yet appear on the website, the homepage organisers band minimum and
+ * Settings → Discovery: where organizers on Catch and organizers not on
+ * Catch yet appear on the website, the homepage organizers band minimum and
  * the claim-your-page button. Only the owner edits; ops read.
  */
 export function useDiscoverySettingsController({
@@ -80,7 +81,7 @@ export function useDiscoverySettingsController({
       return false;
     }
     if (!validHomeOrganizersMinimum(update.homeOrganizersMinimum)) {
-      onError("Choose a number of organisers from 1 to 24.");
+      onError("Choose a number of organizers from 1 to 24.");
       return false;
     }
     const operation = beginOperation();
@@ -92,8 +93,7 @@ export function useDiscoverySettingsController({
       onNotice("Discovery settings saved.");
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        "Unable to save discovery settings.");
+      onError(errorText(error, "Discovery settings were not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);

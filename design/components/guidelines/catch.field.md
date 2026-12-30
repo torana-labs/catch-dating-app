@@ -19,10 +19,8 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 
 `catch.field`:
 - `CatchField.read`
-- `CatchField.navigate`
 - `CatchField.content`
 - `CatchField.nav`
-- `CatchField.sortable`
 - `CatchField.action`
 - `CatchField.toggle`
 - `CatchField.input`
@@ -31,7 +29,6 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 - `CatchField.choices`
 - `CatchField.optionCards`
 - `CatchField.stepper`
-- `CatchField.slider`
 - `CatchField.add`
 - `CatchField.select`
 `catch.search_field`:

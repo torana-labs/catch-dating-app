@@ -1,12 +1,9 @@
-import {isCatchCheckoutCurrency} from "../../../platform/paymentRoutes";
+import {isCatchCheckoutCurrency} from "../../../platform/payments/paymentRoutes";
 import {
-  EventPaymentTerms, EventPreferenceError, OfferPaymentSnapshot,
-  PaymentTermsSnapshot,
+  EventPaymentTerms, EventPreferenceError, PaymentTermsSnapshot,
 } from "./types";
-import {
-  canonicalJson, eventPaymentTermsHash, validateEventPaymentTerms,
-} from "./resolve";
-import {BRAND} from "../../../shared/generated/brand";
+import {eventPaymentTermsHash} from "./resolve";
+import {BRAND} from "../../../platform/generated/brand";
 
 /** Freezes event-local terms for one explicit offer, never for admission. */
 export function snapshotOfferPaymentTerms(input: {
@@ -88,45 +85,5 @@ export function snapshotOfferPaymentTerms(input: {
     currency,
     messageTemplate: terms.offerMessageTemplate,
     expiresAtMillis,
-  };
-}
-
-export interface PaymentChangePreview {
-  changedFields: string[];
-  candidateRevision: number;
-  priorOfferCount: number;
-  existingOffersKeepOriginalTerms: true;
-  requiresOfferReview: boolean;
-}
-
-/** Preview only. Persisting terms and reissuing offers are separate actions. */
-export function previewEventPaymentChange(input: {
-  current: EventPaymentTerms;
-  candidate: EventPaymentTerms;
-  expectedRevision: number;
-  existingOffers: readonly (OfferPaymentSnapshot | PaymentTermsSnapshot)[];
-}): PaymentChangePreview {
-  const {current, candidate, expectedRevision, existingOffers} = input;
-  validateEventPaymentTerms(current);
-  validateEventPaymentTerms(candidate);
-  if (current.revision !== expectedRevision ||
-      candidate.revision !== current.revision + 1) {
-    throw new EventPreferenceError("stale",
-      "Event payment settings changed. Reload before saving.");
-  }
-  const fields = [
-    "preferredCollection", "paymentLink", "paymentInstructions",
-    "expectedAmountMinor", "currency", "offerValidityMinutes",
-    "offerMessageTemplate",
-  ] as const;
-  const changedFields = fields.filter((field) =>
-    canonicalJson(current[field]) !== canonicalJson(candidate[field]));
-  return {
-    changedFields,
-    candidateRevision: candidate.revision,
-    priorOfferCount: existingOffers.length,
-    existingOffersKeepOriginalTerms: true,
-    requiresOfferReview: changedFields.length > 0 &&
-      existingOffers.length > 0,
   };
 }

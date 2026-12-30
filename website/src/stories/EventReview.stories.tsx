@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {eventReviewCopy} from "../content/eventReview";
-import {EventReviewView} from "../features/eventReview/EventReviewPage";
-import type {ReviewedEvent, ReviewedOrganizer} from "../features/eventReview/eventReviewModel";
-import type {EventReviewController} from "../features/eventReview/useEventReviewController";
+import {EventReviewView} from "../features/eventReview/ui/EventReviewPage";
+import type {ReviewedEvent, ReviewedOrganizer} from "../features/eventReview/model/eventReviewModel";
+import type {EventReviewController} from "../features/eventReview/controllers/useEventReviewController";
 
 // The event review page (/host/events/review/): drawn from the system (no
 // board) and reviewed at the phone's 390 and a desktop's 1280. Every name

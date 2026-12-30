@@ -39,14 +39,13 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
             for (final row in items)
               CatchIndexRow(
                 key: ValueKey('delivery.message.${row.messageId}'),
-                icon: CatchIcons.chatCircle,
+                icon: CatchIcons.chat,
                 title:
                     row.displayName ?? l10n.eventAssistanceDeliveryUnknownGuest,
                 end: CatchRowEnd.value(deliveryStatusLabel(l10n, row.status)),
                 subtitle: deliveryPurposeLabel(l10n, row.purpose),
                 body: deliveryHandlingLabel(l10n, row.handling, actorUid),
                 meta: deliveryTimeLabel(context, row.createdAt),
-                density: CatchIndexRowSize.regular,
                 onTap: () => onReview(row.messageId),
               ),
           ],

@@ -33,15 +33,6 @@ class OrganizerFollowHandlers {
 /// cover height, lower below the expanded size class. It keeps the explore
 /// card's hero tag, so the card's picture grows into it.
 class OrganizerPageCover extends StatelessWidget {
-  const OrganizerPageCover({
-    super.key,
-    required this.organizerId,
-    required this.name,
-    required this.imageUrl,
-    required this.bleed,
-    this.color,
-  });
-
   OrganizerPageCover.of(OrganizerPage page, {super.key, required this.bleed})
     : organizerId = page.organizerId,
       name = page.name,

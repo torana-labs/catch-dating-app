@@ -10,9 +10,7 @@
   --catch-badge-subtle-border-alpha: 0.22;
   --catch-badge-on-dark-fill-alpha: 0.12;
   --catch-badge-on-dark-border-alpha: 0.18;
-  --catch-badge-dark-pill-fill-alpha: 0.68;
   --catch-badge-editorial-white: var(--catch-palette-white);
-  --catch-badge-editorial-black: var(--catch-palette-black);
   --catch-badge-action-height: 33px;
   --catch-badge-action-icon-size: 15px;
   --catch-badge-icon-sm: 14px;
@@ -111,7 +109,7 @@
   text-transform: uppercase;
 }
 
-/* Sizes (default constructor, functional, solid, solidStatus, live). */
+/* Sizes (default constructor, functional, solid, live). */
 
 .badge[data-size="md"] {
   --catch-badge-padding: calc(var(--catch-space-micro6) + var(--catch-stroke-hairline))
@@ -197,7 +195,7 @@
 /*
  * The website's soft source tags (WebOrgV2 .src), beyond Flutter's tones:
  * coral for an event on Catch, indigo for one sold elsewhere. The board draws
- * them on white, so they keep these day colours.
+ * them on white, so they keep these day colors.
  */
 
 .badge[data-tone="coral"] {
@@ -240,7 +238,7 @@
   overflow: visible;
 }
 
-.badge:is([data-recipe="solid"], [data-recipe="solidStatus"]) {
+.badge[data-recipe="solid"] {
   --catch-badge-ink: var(--catch-theme-surface);
   --catch-badge-fill: var(--catch-theme-ink);
   --catch-badge-border: transparent;
@@ -252,7 +250,7 @@
   --catch-badge-border: transparent;
 }
 
-.badge:is([data-recipe="onDark"], [data-recipe="onDarkStatus"]) {
+.badge[data-recipe="onDark"] {
   --catch-badge-padding: var(--catch-space-s2) var(--catch-space-s3);
   --catch-badge-ink: var(--catch-badge-editorial-white);
   --catch-badge-fill: color-mix(in srgb, var(--catch-badge-editorial-white)
@@ -266,30 +264,6 @@
   --catch-badge-ink: var(--catch-theme-ink2);
   --catch-badge-fill: transparent;
   --catch-badge-border: var(--catch-theme-line2);
-}
-
-/* Functional too, so it outranks the functional size rules. */
-.badge[data-recipe="ticketStatus"][data-functional] {
-  --catch-badge-padding: var(--catch-space-s1) var(--catch-space-s2);
-  --catch-badge-border-width: 0;
-  --catch-badge-ink: color-mix(in srgb, var(--catch-theme-ink)
-    calc(var(--catch-opacity-badge-pigment-ink) * 100%), var(--catch-badge-pigment, var(--catch-theme-ink2)));
-  --catch-badge-fill: color-mix(in srgb, var(--catch-badge-pigment, var(--catch-theme-ink2))
-    calc(var(--catch-badge-subtle-fill-alpha) * 100%), transparent);
-  --catch-badge-font: var(--catch-typography-brand-mono-label-family), var(--catch-font-mono), monospace;
-  --catch-badge-size: var(--catch-typography-brand-mono-label-size);
-  --catch-badge-line-height: var(--catch-typography-brand-mono-label-line-height);
-  --catch-badge-weight: var(--catch-typography-brand-mono-label-weight);
-  --catch-badge-tracking: var(--catch-typography-brand-mono-label-tracking);
-
-  transition: background-color var(--catch-motion-fast, 150ms) ease, color var(--catch-motion-fast, 150ms) ease;
-}
-
-.badge[data-recipe="ticketStatus"][data-functional][data-emphasis="strong"] {
-  --catch-badge-padding: var(--catch-space-s1) var(--catch-space-s3);
-  --catch-badge-ink: var(--catch-badge-editorial-white);
-  --catch-badge-fill: color-mix(in srgb, var(--catch-badge-editorial-black)
-    calc(var(--catch-badge-dark-pill-fill-alpha) * 100%), transparent);
 }
 
 .badge[data-recipe="optional"] {

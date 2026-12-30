@@ -78,14 +78,13 @@ test("scanFunctionReadmeInventory rejects stale active rows but permits historic
       "| `organizerMomentSweep` | `src/moments/` | Current |\n" +
       "| `dormantSweep` | `src/moments/` | Dormant pending activation |\n" +
       "| `sendEventReminders` | `src/events/` | Every 15 minutes |\n",
-    "baseline.json": JSON.stringify({allowedFindings: []}),
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const readme = path.join(root, "functions/README.md");
   const check = () => {
     const result = spawnSync(process.execPath, [
       fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)),
-      "--root", root, "--baseline", path.join(root, "baseline.json"), "--json",
+      "--root", root, "--json",
     ], {encoding: "utf8"});
     return {status: result.status, report: JSON.parse(result.stdout)};
   };
@@ -102,64 +101,33 @@ test("scanFunctionReadmeInventory rejects stale active rows but permits historic
   assert.deepEqual(current.report.documented, ["dormantSweep", "organizerMomentSweep"]);
 });
 
-test("scanFunctionReadmeInventory ratchets baseline findings", () => {
-  const root = createFixture({
-    "functions/src/index.ts": `
-      export {createEvent, updateEvent} from "./events/mutateEvent";
-      export {deleteEvent} from "./events/deleteEvent";
-    `,
-    "functions/README.md": "## Function inventory\n| `createEvent` | `src/events/` |\n",
-  });
-  const baseline = {
-    allowedFindings: [
-      {rule: "missingReadmeFunction", function: "updateEvent"},
-    ],
-  };
-
-  const result = scanFunctionReadmeInventory({root, baseline});
-
-  assert.deepEqual(result.baselineFindings.map((finding) => finding.function), [
-    "updateEvent",
-  ]);
-  assert.deepEqual(result.findings.map((finding) => finding.function), [
-    "deleteEvent",
-  ]);
-});
-
-test("README baseline cleanup rejects resolved, removed and reintroduced omissions through the CLI", (t) => {
-  const allowance = {rule: "missingReadmeFunction", function: "createEvent"};
+test("a row that does not say what its function does fails until it is described", (t) => {
+  const row = (purpose) => "## Function inventory\n| Function | File | Purpose |\n|---|---|---|\n" +
+    `| \`createEvent\` | \`src/events.ts\` | ${purpose} |\n`;
   const root = createFixture({
     "functions/src/index.ts": "export {createEvent} from './events';\n",
-    "functions/README.md": "# Functions\n## Function inventory\n",
-    "baseline.json": JSON.stringify({allowedFindings: [allowance]}),
+    "functions/README.md": row("Not yet described."),
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  const readme = path.join(root, "functions/README.md");
-  const baseline = path.join(root, "baseline.json");
-  const index = path.join(root, "functions/src/index.ts");
-  const check = (status, rules = []) => {
-    const before = [readme, baseline, index].map(file => fs.readFileSync(file, "utf8"));
+  const check = () => spawnSync(process.execPath, [
+    fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)), "--root", root,
+  ], {encoding: "utf8"});
+  const undescribed = check();
+  assert.equal(undescribed.status, 1);
+  assert.match(undescribed.stderr, /createEvent: Say what it does in one sentence/u);
+  assert.doesNotMatch(undescribed.stderr, /--write/u, "--write cannot describe a function");
+  fs.writeFileSync(path.join(root, "functions/README.md"), row("Creates one event."));
+  assert.equal(check().status, 0);
+});
+
+test("there is no list of exceptions to add a function to", () => {
+  for (const flag of ["--baseline", "--write-baseline"]) {
     const result = spawnSync(process.execPath, [
-      fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)),
-      "--root", root, "--baseline", baseline, "--json",
+      fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)), flag,
     ], {encoding: "utf8"});
-    assert.equal(result.status, status, result.stderr);
-    const report = JSON.parse(result.stdout);
-    assert.deepEqual(report.findings.map(finding => finding.rule), rules);
-    assert.deepEqual([readme, baseline, index].map(file => fs.readFileSync(file, "utf8")), before);
-    return report;
-  };
-  assert.equal(check(0).baselineFindings.length, 1);
-  fs.writeFileSync(readme, "## Function inventory\n| `createEvent` | documented |\n");
-  assert.deepEqual(check(1, ["staleBaselineAllowance"]).allFindings, []);
-  fs.writeFileSync(index, "// Export was removed.\n");
-  check(1, ["staleReadmeFunction", "staleBaselineAllowance"]);
-  fs.writeFileSync(baseline, JSON.stringify({allowedFindings: []}));
-  fs.writeFileSync(readme, "# Functions\n## Function inventory\n");
-  check(0);
-  fs.writeFileSync(index, "export {createEvent} from './events';\n");
-  fs.writeFileSync(readme, "# Functions\n## Function inventory\n");
-  check(1, ["missingReadmeFunction"]);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Unknown argument/u);
+  }
 });
 
 const markedReadme = (rows) => "# Functions\n## Function inventory\nIntro prose.\n\n" +
@@ -188,7 +156,8 @@ test("writeFunctionReadmeInventory changes only missing and removed rows", (t) =
     "`--write` adds each export missing from this inventory here; move its row to its section and describe it.\n\n" +
     "| Function | File | Purpose |\n|----------|------|---------|\n" +
     "| `added` | `src/events/added.ts` | Not yet described. |\n" + INVENTORY_END_MARKER));
-  assert.deepEqual(scanFunctionReadmeInventory({root}).findings, []);
+  assert.deepEqual(scanFunctionReadmeInventory({root}).findings.map(({rule, function: name}) => [rule, name]),
+    [["undescribedReadmeFunction", "added"]]);
   assert.equal(writeFunctionReadmeInventory({root}).changed, false, "a second write is a no-op");
 
   // Once the export goes, its undescribed row and the empty section go too.
@@ -199,16 +168,14 @@ test("writeFunctionReadmeInventory changes only missing and removed rows", (t) =
     "| `kept` | `src/kept.ts` | Kept as written. |\n"));
 });
 
-test("--check fails on drift and names --write, which repairs it and leaves baseline omissions", (t) => {
+test("--check fails on drift and names --write, which adds the row and asks for its description", (t) => {
   const root = createFixture({
-    "functions/src/index.ts": "export {kept, added, legacy} from './kept';\n",
+    "functions/src/index.ts": "export {kept, added} from './kept';\n",
     "functions/README.md": markedReadme("| `kept` | `src/kept.ts` | Kept. |\n| `retired` | `src/old.ts` | Gone. |\n"),
-    "baseline.json": JSON.stringify({allowedFindings: [{rule: "missingReadmeFunction", function: "legacy"}]}),
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const run = (...args) => spawnSync(process.execPath, [
-    fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)),
-    "--root", root, "--baseline", path.join(root, "baseline.json"), ...args,
+    fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)), "--root", root, ...args,
   ], {encoding: "utf8"});
 
   const drift = run("--check");
@@ -219,11 +186,14 @@ test("--check fails on drift and names --write, which repairs it and leaves base
   assert.equal(run().status, 1, "the default mode is --check");
 
   const write = run("--write");
-  assert.equal(write.status, 0, write.stderr);
+  assert.equal(write.status, 1, "the new row still has to be described");
   assert.match(write.stdout, /1 row\(s\) added, 1 removed export\(s\) dropped/);
-  const source = fs.readFileSync(path.join(root, "functions/README.md"), "utf8");
+  assert.match(write.stderr, /added: Say what it does/);
+  const readme = path.join(root, "functions/README.md");
+  const source = fs.readFileSync(readme, "utf8");
   assert.match(source, /\| `added` \| `src\/kept` \| Not yet described\. \|/);
-  assert.doesNotMatch(source, /`retired`|`legacy`/);
+  assert.doesNotMatch(source, /`retired`/);
+  fs.writeFileSync(readme, source.replace("Not yet described. |", "Adds one. |"));
   assert.equal(run("--check").status, 0);
 });
 
@@ -236,7 +206,7 @@ test("--write refuses a README without inventory markers", (t) => {
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const result = spawnSync(process.execPath, [
     fileURLToPath(new URL("./check_fn_readme_inventory.mjs", import.meta.url)),
-    "--root", root, "--baseline", path.join(root, "missing-baseline.json"), "--write",
+    "--root", root, "--write",
   ], {encoding: "utf8"});
   assert.equal(result.status, 1);
   assert.match(result.stderr, /needs the .*fn-inventory:start.* markers/);

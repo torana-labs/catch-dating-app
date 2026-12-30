@@ -4,7 +4,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import type {DraftSourceRequest} from "../../../shared/domain/salesOutreach";
 import {partnerOutreachApi} from "../api/partnerOutreachRepository";
 import type {PartnerOutreachApi, PartnerGeneration, PartnerDraft, PartnerCopy,
-  PartnerPreparation} from "../api/partnerOutreachTypes";
+  PartnerPreparation} from "../model/partnerOutreachTypes";
 
 type Work = {kind: "generate" | "review" | "copy" | "record";
   requestId: string; run: () => Promise<unknown>};

@@ -1,12 +1,13 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
+  CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchPaneLayout,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
 } from "@catch/web-ui";
@@ -24,7 +25,7 @@ import {
   supportReplyHelp,
   supportWaitingLabel,
   supportWaitingTone,
-} from "../controllers/supportLabels";
+} from "../model/supportLabels";
 import type {SupportInboxController} from
   "../controllers/useSupportInboxController";
 import {
@@ -68,14 +69,13 @@ function row(item: SupportSummary, nowMs: number): SupportRow {
  * WhatsApp, Instagram and logged email, longest waiting first, with the
  * conversation beside them. A WhatsApp reply is sent from Catch's number
  * inside the 24-hour window when sending is on; any other reply is recorded
- * here. The WhatsApp reply trial stays one link away.
+ * here.
  */
 export function SupportScreen({
   adMatching,
   detailOpen,
   inbox,
   nowMs,
-  onOpenTrial,
   onSelect,
   userUid,
 }: {
@@ -85,7 +85,6 @@ export function SupportScreen({
   detailOpen: boolean;
   inbox: SupportInboxController;
   nowMs: number;
-  onOpenTrial: () => void;
   onSelect: (conversationId: string) => void;
   userUid: string | null;
 }) {
@@ -100,13 +99,15 @@ export function SupportScreen({
       detail={inbox.detail ? (
         <ConversationDetail adMatching={adMatching} detail={inbox.detail}
           inbox={inbox} nowMs={nowMs} userUid={userUid} />
+      ) : inbox.detailState === "error" ? (
+        <CatchEmptyState title="This conversation could not be loaded"
+          actions={<CatchButton label="Try again" onPressed={inbox.retryDetail}
+            size="sm" variant="secondary" />} />
       ) : undefined}
-      detailOpen={detailOpen && inbox.detail !== null}
+      detailOpen={detailOpen && (inbox.detail !== null || inbox.detailState === "error")}
       main={
         <>
           <CatchWorkspaceHeader
-            actions={<CatchButton label="WhatsApp reply trial"
-              onPressed={onOpenTrial} size="sm" variant="secondary" />}
             count={counts?.open}
             filters={{chips: audiences.map((chip) => ({label: chip.label,
               selected: inbox.audience === chip.value,
@@ -126,11 +127,11 @@ export function SupportScreen({
             }}
           />
           {rows.length === 0 ? (
-            <CatchLegacyText as="p" color="ink2" variant="bodyM">
+            <CatchText as="p" tone="secondary" variant="body-small">
               {inbox.loadState === "loading" ? "Loading conversations" :
                 inbox.loadState === "error" ? "Conversations couldn't be loaded." :
                 "No one is waiting."}
-            </CatchLegacyText>
+            </CatchText>
           ) : (
             <CatchTable
               columns={columns}
@@ -149,11 +150,11 @@ export function SupportScreen({
 }
 
 function Fact({label, value, tone}: {label: string; value: string;
-  tone?: "attentionText"}) {
+  tone?: "warning"}) {
   return (
-    <CatchIndexRow title={label} titleVariant="supporting"
-      trailing={<CatchLegacyText as="span" color={tone ?? "ink"}
-        variant="supportingStrong">{value}</CatchLegacyText>} />
+    <CatchIndexRow title={label} titleVariant="body-small"
+      trailing={<CatchText as="span" tone={tone ?? "primary"}
+        variant="label-action">{value}</CatchText>} />
   );
 }
 
@@ -203,13 +204,13 @@ function ConversationDetail({
   return (
     <>
       <CatchWorkspaceHeader kicker="Support" title={conversation.subject} />
-      <CatchGap size="section">
-        <CatchGap size="related">
+      <CatchStack gap={28}>
+        <CatchStack gap={12}>
           <Fact label={supportFromLabel(conversation)} value={name} />
           <Fact label="Channel" value={`${channelLabel[conversation.channel]}` +
             ` · ${conversation.contactAddress}`} />
           <Fact label="Waiting" tone={supportWaitingTone(
-            conversation.waitingSinceMillis, nowMs) ? "attentionText" :
+            conversation.waitingSinceMillis, nowMs) ? "warning" :
             undefined} value={waiting ?? "Not waiting"} />
           <Fact label="Owner" value={conversation.ownerUid === userUid &&
             userUid ? "You" : conversation.ownerUid ?? "No one yet"} />
@@ -217,9 +218,9 @@ function ConversationDetail({
             <Fact key={link.path} label={linkKinds[link.kind]}
               value={link.label} />
           ))}
-        </CatchGap>
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">Conversation</CatchLegacyText>
+        </CatchStack>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">Conversation</CatchText>
           {detail.messages.map((message) => {
             const delivery = supportDeliveryLabel(message.deliveryState);
             return (
@@ -230,13 +231,13 @@ function ConversationDetail({
                   .filter(Boolean).join(" · ")}
                 title={message.text}
                 titleMaxLines={6}
-                titleVariant="bodyM"
+                titleVariant="body-small"
               />
             );
           })}
-        </CatchGap>
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">Reply</CatchLegacyText>
+        </CatchStack>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">Reply</CatchText>
           {inbox.savedReplies.length > 0 ? (
             <CatchField<SavedReply>
               hintText="Start from a saved reply"
@@ -251,6 +252,15 @@ function ConversationDetail({
               value={savedReply}
               values={inbox.savedReplies}
             />
+          ) : inbox.savedRepliesFailed ? (
+            <CatchStack align="center" direction="row" gap={12} wrap>
+              <CatchText as="p" tone="secondary" variant="body-small">
+                Saved replies could not be loaded.
+              </CatchText>
+              <CatchButton label="Try again" onPressed={inbox.retrySavedReplies}
+                semanticsLabel="Try loading saved replies again" size="sm"
+                variant="secondary" />
+            </CatchStack>
           ) : null}
           <CatchField
             helperText={supportReplyHelp(replyState,
@@ -262,7 +272,7 @@ function ConversationDetail({
             title={`Reply to ${name}`}
             value={text}
           />
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             {sending ? (
               <CatchButton label="Send reply"
                 onPressed={canSend && text.trim() && !busy ?
@@ -289,8 +299,8 @@ function ConversationDetail({
                 onPressed={busy ? null : () => void inbox.setStatus("open")}
                 size="sm" variant="secondary" />
             )}
-          </CatchGap>
-        </CatchGap>
+          </CatchStack>
+        </CatchStack>
         <AdMatchingOptOutPanel
           controller={adMatching}
           initialEmail={conversation.channel === "email" ?
@@ -299,7 +309,7 @@ function ConversationDetail({
             conversation.contactAddress : ""}
           key={conversation.conversationId}
         />
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }
@@ -326,13 +336,13 @@ function AdMatchingOptOutPanel({
   const contact = {phone, email, note};
   const status = adMatchingStatusLabel(controller.result);
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="h2" variant="sectionTitle">Ad matching</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="bodyM">
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">Ad matching</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-small">
         If they ask {brand.name} to stop sharing their details with advertising
         partners, record it here. {brand.name} stops sending their details at once
         and removes them from any shared list within seven days.
-      </CatchLegacyText>
+      </CatchText>
       <CatchField
         maxLength={32}
         onChanged={(value) => {
@@ -362,11 +372,11 @@ function AdMatchingOptOutPanel({
         value={note}
       />
       {status ? (
-        <CatchLegacyText as="p" color="ink" variant="supportingStrong">
+        <CatchText as="p" tone="primary" variant="label-action">
           {status}
-        </CatchLegacyText>
+        </CatchText>
       ) : null}
-      <CatchGap direction="horizontal" size="related" wrap>
+      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Stop ad matching"
           onPressed={ready ? () => void controller.record(contact) : null}
           size="sm" />
@@ -376,7 +386,7 @@ function AdMatchingOptOutPanel({
         <CatchButton label="Resume ad matching"
           onPressed={ready ? () => void controller.remove(contact) : null}
           size="sm" variant="secondary" />
-      </CatchGap>
-    </CatchGap>
+      </CatchStack>
+    </CatchStack>
   );
 }

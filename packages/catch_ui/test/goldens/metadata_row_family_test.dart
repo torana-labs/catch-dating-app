@@ -15,7 +15,7 @@ void main() {
         tester,
         'metadata_row_family@$scale',
         textScale: scale,
-        size: const Size(400, 1100),
+        size: const Size(400, 160),
         builder: (context) {
           final t = CatchTokens.of(context);
           return Padding(
@@ -24,61 +24,12 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 24,
               children: [
-                const CatchMetaRow(icon: Icons.place, label: 'Bandra West'),
+                CatchMetaRow(icon: CatchIcons.location, label: 'Bandra West'),
                 CatchMetaRow(
-                  icon: Icons.event,
+                  icon: CatchIcons.event,
                   label: 'Friday evening',
                   color: t.ink2,
                   labelColor: t.primary,
-                ),
-                const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchMetaRow.entry(
-                    entry: CatchMetaEntry(label: 'Tonight'),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchMetaRow.entry(
-                    entry: CatchMetaEntry(
-                      label: 'Bandra West',
-                      icon: Icons.place,
-                      iconColor: t.primary,
-                      color: t.ink,
-                    ),
-                    isStrong: true,
-                  ),
-                ),
-                const CatchMetaRow.flow(
-                  entries: [
-                    CatchMetaEntry(label: 'Friday evening', icon: Icons.event),
-                    CatchMetaEntry(label: 'Bandra West'),
-                    CatchMetaEntry(label: 'Easy pace'),
-                  ],
-                ),
-                const CatchMetaRow.flow(
-                  maxLines: 2,
-                  entries: [
-                    CatchMetaEntry(label: 'Friday evening', icon: Icons.event),
-                    CatchMetaEntry(label: 'A longer location label'),
-                  ],
-                ),
-                const CatchMetaRow.group(
-                  entries: [
-                    CatchMetaEntry(label: 'Tonight', icon: Icons.event),
-                    CatchMetaEntry(label: 'Bandra West'),
-                  ],
-                  trailing: CatchMetaEntry(label: '2.4 km'),
-                ),
-                const Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: CatchMetaRow.group(
-                    entries: [
-                      CatchMetaEntry(label: 'Tonight', icon: Icons.event),
-                      CatchMetaEntry(label: 'Bandra West'),
-                    ],
-                    trailing: CatchMetaEntry(label: '2.4 km'),
-                  ),
                 ),
               ],
             ),

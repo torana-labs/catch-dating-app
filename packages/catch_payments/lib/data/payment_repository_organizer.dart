@@ -29,8 +29,8 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       }, eventId: eventId);
       final quote = quoted.quote;
       if (quote == null) {
-        throw const PaymentFailedException(
-          'This event is not taking paid bookings right now.',
+        throw const PaidBookingUnavailableException(
+          PaidBookingUnavailableReason.notOfferedInApp,
         );
       }
       _requireCurrentSession();
@@ -51,11 +51,13 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     if (payment == null) {
       throw const PaymentFailedException(
         'Your payment is being checked. Open the event again in a moment.',
+        reason: PaymentFailureReason.unconfirmed,
       );
     }
     if (!response.admitted && payment.nextAction == null) {
       throw const PaymentFailedException(
         'Your payment is being checked. Open the event again in a moment.',
+        reason: PaymentFailureReason.unconfirmed,
       );
     }
     return OrganizerCheckoutSession(
@@ -97,6 +99,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     if (_activeAttempt != null) {
       throw const PaymentFailedException(
         'Another payment is already in progress.',
+        reason: PaymentFailureReason.inProgress,
       );
     }
     final payment = session.payment;
@@ -104,6 +107,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     if (action == null) {
       throw const PaymentFailedException(
         'Your payment is being checked. Open the event again in a moment.',
+        reason: PaymentFailureReason.unconfirmed,
       );
     }
     // An SDK this app has no checkout for takes the unsupported path before
@@ -148,11 +152,13 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       {'action': 'status', 'paymentId': paymentId, 'callback': null},
       eventId: eventId,
       paymentId: paymentId,
+      paying: false,
     );
     final refund = current.payment?.refundQuotePaise;
     if (refund == null) {
       throw const PaymentFailedException(
         'This booking can no longer be cancelled.',
+        reason: PaymentFailureReason.cancellationClosed,
       );
     }
     _requireCurrentSession();
@@ -164,6 +170,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       },
       eventId: eventId,
       paymentId: paymentId,
+      paying: false,
     );
   }
 
@@ -235,6 +242,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         attempt,
         const PaymentFailedException(
           'The payment took too long. Please check its status before retrying.',
+          reason: PaymentFailureReason.unconfirmed,
         ),
       );
     });
@@ -281,6 +289,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
           attempt,
           const PaymentFailedException(
             'The payment took too long. Please check its status before retrying.',
+            reason: PaymentFailureReason.unconfirmed,
           ),
         );
       });
@@ -321,6 +330,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       if (current.payment?.isConfirming ?? false) {
         throw const PaymentFailedException(
           'Your payment is being confirmed. Open the event again in a moment.',
+          reason: PaymentFailureReason.unconfirmed,
         );
       }
       throw const PaymentFailedException(
@@ -470,6 +480,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       if (!current.admitted) {
         throw const PaymentFailedException(
           'Your payment is being confirmed. Open the event again in a moment.',
+          reason: PaymentFailureReason.unconfirmed,
         );
       }
       _completeOrganizerAttempt(
@@ -486,6 +497,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
           error,
           stackTrace: stackTrace,
           fallbackMessage: 'Unable to complete the payment verification.',
+          reason: PaymentFailureReason.unconfirmed,
         ),
         stackTrace,
       );
@@ -514,6 +526,8 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     Map<String, Object?> command, {
     required String eventId,
     String? paymentId,
+    // Cancelling takes no payment, so its failures don't speak of one.
+    bool paying = true,
   }) async {
     final result = await withBackendErrorContext(
       () => _functions
@@ -524,9 +538,15 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         action: 'organizer checkout',
         resource: 'payments',
       ),
-      mapper: _paymentErrorMapper(
-        fallbackMessage: 'Unable to reach checkout right now.',
-      ),
+      mapper: !paying
+          ? null
+          : _paymentErrorMapper(
+              fallbackMessage: 'Unable to reach checkout right now.',
+              // Reading a payment failed, which says nothing about the payment.
+              reason: command['action'] == 'status'
+                  ? PaymentFailureReason.unconfirmed
+                  : PaymentFailureReason.notCompleted,
+            ),
     );
     try {
       return OrganizerCheckoutResponse.fromCallableData(

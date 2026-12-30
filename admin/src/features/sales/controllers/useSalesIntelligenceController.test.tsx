@@ -2,7 +2,7 @@ import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import type {ReactNode} from "react";
 import {afterEach, expect, it, vi} from "vitest";
-import type {IntelligenceApi} from "../api/salesIntelligenceTypes";
+import type {IntelligenceApi} from "../model/salesIntelligenceTypes";
 import {useSalesIntelligenceController} from "./useSalesIntelligenceController";
 
 afterEach(cleanup);
@@ -21,7 +21,7 @@ function fixture() {
   drafts: vi.fn(async () => ({rows: []})), draft: vi.fn(),
   job: vi.fn(), assess: vi.fn(), savePolicy: vi.fn(), saveClause: vi.fn(),
   reviewClause: vi.fn(),
-  generate: vi.fn(), copy: vi.fn()} as IntelligenceApi;
+  draftFacts: vi.fn(), generate: vi.fn(), copy: vi.fn()} as IntelligenceApi;
   const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
   const wrapper = ({children}: {children: ReactNode}) =>
     <QueryClientProvider client={client}>{children}</QueryClientProvider>;

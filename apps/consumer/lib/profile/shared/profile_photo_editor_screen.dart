@@ -8,6 +8,7 @@ import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
@@ -47,12 +48,18 @@ Future<bool?> openProfilePhotoEditor({
 }) async {
   Uint8List? initialImageBytes;
   if (photo == null) {
-    final initialImage = await ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).read(photoUploadControllerProvider.notifier).pickPhoto();
-    if (initialImage == null || !context.mounted) return false;
-    initialImageBytes = await initialImage.readAsBytes();
+    try {
+      final initialImage = await ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(photoUploadControllerProvider.notifier).pickPhoto();
+      if (initialImage == null || !context.mounted) return false;
+      initialImageBytes = await initialImage.readAsBytes();
+    } on Object catch (error) {
+      // Such as photos not being allowed in the phone's settings.
+      if (context.mounted) showCatchNoticeError(context, error);
+      return false;
+    }
   }
 
   if (!context.mounted) return false;
@@ -101,6 +108,8 @@ class _ProfilePhotoEditorScreenState
       final bytes = await image?.readAsBytes();
       if (!mounted) return;
       if (bytes != null) setState(() => _imageBytes = bytes);
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
     } finally {
       if (mounted) setState(() => _loadingImage = false);
     }

@@ -9,7 +9,7 @@
   "x-firestore-path": "cityPlans/{citySlug}",
   "x-document-id-field": "citySlug",
   "x-catch-ownership": "trigger-owned",
-  "x-owner": "functions/src/cityPlans: the organizer page trigger and the hourly rebuild. No client reads or writes.",
+  "x-owner": "functions/src/surfaces/website/cityPlans: the organizer page trigger and the hourly rebuild. No client reads or writes.",
   "required": [
     "schemaVersion",
     "citySlug",
@@ -47,7 +47,7 @@
     },
     "marketStatus": {
       "type": "string",
-      "description": "The market's launch status in functions/src/locations/marketConfig.ts.",
+      "description": "The market's launch status in functions/src/platform/locations/marketConfig.ts.",
       "enum": ["launched", "planned"]
     },
     "status": {

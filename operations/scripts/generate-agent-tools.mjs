@@ -12,10 +12,14 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 
 // Writes the organizer agent door's tool list from contracts/commands/
 // catalog.json, so nobody writes MCP tools by hand. Functions can't read the
-// catalog at run time, so the door (functions/src/commands/agentDoor) reads
+// catalog at run time, so the door (functions/src/surfaces/website/commands/agentDoor) reads
 // this generated copy: every command that lists the agent surface, with its
 // scope, effect and input schema, every read, and every scope the consent
 // screen shows.
+//
+// It also writes the server's copy of contracts/shared/organizer_permissions
+// .schema.json, the one document that says what hosts can be let do and what
+// each agent scope needs, so an agent's reach is never written down twice.
 //
 //   node operations/scripts/generate-agent-tools.mjs          write the copy
 //   node operations/scripts/generate-agent-tools.mjs --check  fail on drift
@@ -29,7 +33,9 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(scriptDirectory, "..", "..");
-export const OUTPUT_PATH = "functions/src/shared/generated/agentCommandTools.ts";
+export const OUTPUT_PATH = "functions/src/platform/generated/agentCommandTools.ts";
+export const PERMISSIONS_PATH = "contracts/shared/organizer_permissions.schema.json";
+export const PERMISSIONS_OUTPUT_PATH = "functions/src/platform/generated/organizerPermissionMap.ts";
 const GENERATOR = "operations/scripts/generate-agent-tools.mjs";
 const EVENT_ID_DESCRIPTION =
   "The event, which must belong to the organizer this agent is connected to.";
@@ -46,7 +52,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
   const catalog = await loadCommandCatalog({repoRoot});
   const scopes = Object.entries(catalog.scopes).map(([id, scope]) => ({
     id, title: scope.title, description: scope.description,
-    sensitive: scope.sensitive, ownerOnly: scope.ownerOnly === true,
+    sensitive: scope.sensitive,
   }));
   const tools = catalog.commands
     .filter((command) => command.surfaces.includes("agent"))
@@ -57,6 +63,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
       callable: command.callable,
       effect: command.effect,
       scope: command.scope,
+      alsoNeeds: command.alsoNeeds ?? [],
       target: agentTarget(catalog, command),
       summary: command.summary,
       inputSchema: agentInputSchema(catalog, command),
@@ -84,8 +91,6 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  title: string;",
     "  description: string;",
     "  sensitive: boolean;",
-    "  /** Only the organizer's owner can use it, so only they may grant it. */",
-    "  ownerOnly: boolean;",
     "}",
     "",
     "/** A catalog command the agent door offers as a tool. */",
@@ -97,6 +102,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  callable: string;",
     "  effect: string;",
     "  scope: string;",
+    "  /** Other scopes the grant must hold too. */",
+    "  alsoNeeds: string[];",
     "  /** event: the input names one. organizer: the door fills it in. */",
     "  target: \"event\" | \"organizer\";",
     "  summary: string;",
@@ -121,6 +128,50 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     `export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = ${JSON.stringify(tools, null, 2)};`,
     "",
     `export const AGENT_READ_TOOLS: readonly AgentReadTool[] = ${JSON.stringify(reads, null, 2)};`,
+    "",
+  ].join("\n");
+}
+
+/** The server's copy of the permissions document, checked against the catalog. */
+export async function permissionMapSource({repoRoot = defaultRepoRoot} = {}) {
+  const document = JSON.parse(await fs.readFile(path.join(repoRoot, PERMISSIONS_PATH), "utf8"));
+  const permissions = document.definitions.permissions.items.enum;
+  const brings = document["x-permission-brings"];
+  const before = document["x-before-permissions"];
+  const scopes = document["x-agent-scopes"];
+  const page = document["x-page-capabilities"];
+  const named = [...Object.keys(brings), ...Object.values(brings).flat(), ...before,
+    ...[...Object.values(scopes), ...Object.values(page)].filter(Array.isArray).flat()];
+  const unknown = named.filter((name) => !permissions.includes(name));
+  if (unknown.length) throw new Error(`${PERMISSIONS_PATH} names no such permission: ${unknown.join(", ")}.`);
+  const {scopes: offered} = await loadCommandCatalog({repoRoot});
+  const missing = Object.keys(offered).filter((id) => !scopes[id]?.length);
+  const extra = Object.keys(scopes).filter((id) => !offered[id]);
+  if (missing.length || extra.length) {
+    throw new Error(`${PERMISSIONS_PATH} must say what each agent scope needs: ${[...missing, ...extra].join(", ")}.`);
+  }
+  return [
+    `// AUTO-GENERATED by ${GENERATOR}`,
+    `// Source: ${PERMISSIONS_PATH}`,
+    "// DO NOT EDIT DIRECTLY.",
+    "/* eslint-disable max-len, quotes, quote-props */",
+    "",
+    "/** What an owner can let a host do, in the order lists are kept. */",
+    `export const ORGANIZER_PERMISSIONS = ${JSON.stringify(permissions)} as const;`,
+    "",
+    "export type OrganizerPermission = typeof ORGANIZER_PERMISSIONS[number];",
+    "",
+    "/** Turning one on also turns these on. */",
+    `export const PERMISSION_BRINGS: Readonly<Partial<Record<OrganizerPermission, readonly OrganizerPermission[]>>> = ${JSON.stringify(brings)};`,
+    "",
+    "/** What hosts keep while the owner has not chosen yet. */",
+    `export const BEFORE_PERMISSIONS: readonly OrganizerPermission[] = ${JSON.stringify(before)};`,
+    "",
+    "/** What a member must hold, any one of a list, to let an agent use a scope. */",
+    `export const AGENT_SCOPE_NEEDS: Readonly<Record<string, readonly OrganizerPermission[] | "owner">> = ${JSON.stringify(scopes, null, 2)};`,
+    "",
+    "/** What a member must hold for each part of the organizer's view of its page. */",
+    `export const PAGE_CAPABILITY_NEEDS = ${JSON.stringify(page, null, 2)} as const;`,
     "",
   ].join("\n");
 }
@@ -166,14 +217,17 @@ function agentInputSchema(catalog, command) {
 }
 
 export async function writeAgentTools({repoRoot = defaultRepoRoot, check = false} = {}) {
-  const target = path.join(repoRoot, OUTPUT_PATH);
-  const expected = await agentToolsSource({repoRoot});
+  const files = [[OUTPUT_PATH, await agentToolsSource({repoRoot})],
+    [PERMISSIONS_OUTPUT_PATH, await permissionMapSource({repoRoot})]];
   if (check) {
-    const current = await fs.readFile(target, "utf8").catch(() => null);
-    return current === expected ? {ok: true, path: OUTPUT_PATH} :
-      {ok: false, path: OUTPUT_PATH,
-        message: `Run node ${GENERATOR} to refresh the agent door's tool list.`};
+    for (const [file, expected] of files) {
+      const current = await fs.readFile(path.join(repoRoot, file), "utf8").catch(() => null);
+      if (current !== expected) {
+        return {ok: false, path: file, message: `Run node ${GENERATOR} to refresh it.`};
+      }
+    }
+    return {ok: true, path: OUTPUT_PATH};
   }
-  await fs.writeFile(target, expected);
+  for (const [file, expected] of files) await fs.writeFile(path.join(repoRoot, file), expected);
   return {ok: true, path: OUTPUT_PATH, written: true};
 }

@@ -1,4 +1,3 @@
-import 'package:catch_account/account.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -87,9 +86,3 @@ class OrganizerDraftRepository {
 @riverpod
 OrganizerDraftRepository organizerDraftRepository(Ref ref) =>
     OrganizerDraftRepository(ref.watch(errorLoggerProvider));
-
-@riverpod
-Future<OrganizerDraft?> organizerDraft(Ref ref) async {
-  final uid = requireSignedInUid(ref, action: 'load organizer draft');
-  return ref.read(organizerDraftRepositoryProvider).loadDraft(userId: uid);
-}

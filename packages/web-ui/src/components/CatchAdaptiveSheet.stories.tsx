@@ -4,10 +4,10 @@ import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAdaptiveSheet, type CatchAdaptiveSheetWide} from "./CatchAdaptiveSheet";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchField} from "./CatchField";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
 
 const meta = {
@@ -26,10 +26,10 @@ function SignIn({initiallyOpen = false}: {initiallyOpen?: boolean}) {
     <CatchAdaptiveSheet closeLabel="Close" footer={<CatchText as="p" tone="secondary" variant="body-meta">We reply on WhatsApp.</CatchText>}
       onClose={() => setOpen(false)} open={open} subtitle={`One ${brand.name} account for your plans, follows and reviews.`} title="Sign in"
       trigger={<CatchButton label="Sign in" onPressed={() => setOpen((value) => !value)} size="sm" variant="quiet" />} wide="dropdown" width={380}>
-      <CatchGap size="formField">
+      <CatchStack gap={16}>
         <CatchField autoComplete="tel" keyboardType="phone" onChanged={setPhone} recipe="input" title="Phone number" value={phone} />
         <CatchButton fullWidth label="Text me a code" onPressed={() => undefined} />
-      </CatchGap>
+      </CatchStack>
     </CatchAdaptiveSheet>
   );
 }
@@ -51,18 +51,18 @@ function Launcher({label, wide, align, width}: {label: string; wide: CatchAdapti
  * catch.sheet's adaptive member on the web: under 900px every launcher opens
  * the bottom sheet; at 900px and wider a top-bar control drops a panel down
  * (Sign in at its start edge, the city at its end edge) and page content
- * opens a centred dialog.
+ * opens a centered dialog.
  */
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Adaptive sheets" pb="compact" pt="compact">
-        <CatchGap direction="horizontal" size="inline" wrap>
+      <CatchSurface aria-label="Adaptive sheets" as="section" block="band" padding="compact">
+        <CatchStack direction="row" gap={8} wrap>
           <SignIn />
           <Launcher align="end" label="Mumbai" wide="dropdown" width={340} />
           <Launcher label="View pass" wide="dialog" />
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {
@@ -89,9 +89,9 @@ export const Contract: Story = {
 export const SignInOpen: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Top bar" pb="compact" pt="compact">
+      <CatchSurface aria-label="Top bar" as="section" block="band" padding="compact">
         <SignIn initiallyOpen />
-      </CatchBand>
+      </CatchSurface>
     </StoryPage>
   ),
 };

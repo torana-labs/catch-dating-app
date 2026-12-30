@@ -8,6 +8,7 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
@@ -74,7 +75,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     final read = ref.watch(
       hostOrganizerScopeProvider(organizerId: widget.initialOrganizerId),
     );
-    final organizer = read.scope?.organizer;
+    final scope = read.scope;
+    final organizer = scope?.organizer;
     listenToCatchMutationErrors(
       context,
       ref,
@@ -82,7 +84,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       errorContext: AppErrorContext.organizer,
     );
     final Widget body;
-    if (organizer == null) {
+    if (scope == null || organizer == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
@@ -108,12 +110,19 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           if (next is AsyncData && !next.isLoading) _changed.clear();
         });
       }
+      final limits = catchAsyncStateFromAsyncValue(
+        ref.watch(watchOrganizerAccessProvider(organizer.id)),
+      );
+      final access = limits.value;
       final asked = approvals?.value;
       final askedFailed =
           asked == null &&
           (signedIn.hasError || (approvals?.hasError ?? false));
-      // Both are read at once; a request never pops in over the agents.
-      if (agents != null && (asked != null || askedFailed)) {
+      // All are read at once, so nothing pops in over the agents. Limits that
+      // can't be read only go unsaid: the server applies them either way.
+      if (agents != null &&
+          (asked != null || askedFailed) &&
+          (access != null || limits.hasError)) {
         body = OrganizerAgentsBody(
           state: OrganizerAgentsState(
             agents: [
@@ -122,6 +131,13 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ],
             now: ref.watch(appClockProvider).now(),
             disconnectingId: _disconnectingId,
+            limits: access == null
+                ? null
+                : OrganizerAgentLimits(
+                    organizer: organizer,
+                    access: access,
+                    uid: scope.uid,
+                  ),
             approvals: OrganizerAgentApprovalsState(
               approvals: [
                 for (final approval in asked ?? const <AgentApproval>[])
@@ -147,6 +163,11 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             },
           ),
           onDisconnect: (agent) => unawaited(_disconnect(organizer.id, agent)),
+          onChangeAccess: (host) => context.goNamed(
+            Routes.hostOrganizerHostAgentsScreen.name,
+            pathParameters: {'hostId': host.uid},
+            queryParameters: {'organizerId': organizer.id},
+          ),
           onCopyAddress: () => unawaited(_copyAddress()),
         );
       } else if (error != null && !value.isLoading) {
@@ -177,10 +198,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
 
   void _close() => context.goNamed(
     Routes.hostOrganizerScreen.name,
-    queryParameters: {
-      'organizerId': ?widget.initialOrganizerId,
-      'tab': 'settings',
-    },
+    queryParameters: {'organizerId': ?widget.initialOrganizerId},
   );
 
   Future<void> _disconnect(String organizerId, AgentConnection agent) async {

@@ -4,6 +4,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -104,6 +105,7 @@ class HostProgramTripsBody extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTripsTrips,
@@ -160,58 +162,81 @@ class HostProgramTripsBody extends StatelessWidget {
             ),
           ],
         ),
-        CatchSurface(
-          block: CatchSurfaceBlock.floating,
-          child: CatchTable(
-            label: l10n.hostProgramTravelTrips,
-            columns: [
-              CatchTableColumn(label: l10n.hostProgramTripsColumnTrip),
-              CatchTableColumn(label: l10n.hostProgramTripsColumnLeft),
-              CatchTableColumn(
-                label: l10n.hostProgramTripsColumnVendor,
-                variant: CatchTableColumnVariant.title,
-                flex: 2,
-              ),
-              CatchTableColumn(
-                label: l10n.hostProgramTripsColumnRoute,
-                flex: 2,
-              ),
-              CatchTableColumn(
-                label: l10n.hostProgramTripsColumnPeople,
-                variant: CatchTableColumnVariant.number,
-              ),
-              CatchTableColumn(
-                label: l10n.hostProgramTripsColumnState,
-                variant: CatchTableColumnVariant.badge,
-              ),
-            ],
+        // Six columns leave a phone about four letters each, so there a trip is
+        // a row.
+        if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact)
+          CatchSection(
             children: [
               for (final trip in shown)
-                CatchTableRow.cells(
+                CatchIndexRow(
                   key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
+                  title: trip.vendorName ?? l10n.hostProgramTripsNoVendor,
+                  subtitle: [
+                    AppTimeFormatters.time(trip.departedAt),
+                    trip.destinationLabel,
+                    l10n.hostProgramGuestCount(count: trip.passengerCount),
+                  ].join(' · '),
+                  meta: trip.plateDisplay,
+                  end: CatchRowEnd.valueBadge(
+                    programTripRowBadge(l10n, trip, now),
+                  ),
                   onTap: () => onOpenTrip(trip),
-                  cells: [
-                    CatchTableCell.text(
-                      trip.tripId.length > 8
-                          ? trip.tripId.substring(0, 8)
-                          : trip.tripId,
-                    ),
-                    CatchTableCell.text(
-                      AppTimeFormatters.time(trip.departedAt),
-                      tone: CatchTableCellTone.secondary,
-                    ),
-                    CatchTableCell.title(
-                      trip.vendorName ?? l10n.hostProgramTripsNoVendor,
-                      subtitle: trip.plateDisplay,
-                    ),
-                    CatchTableCell.text(trip.destinationLabel),
-                    CatchTableCell.number(trip.passengerCount),
-                    CatchTableCell.badge(programTripBadge(l10n, trip, now)),
-                  ],
                 ),
             ],
+          )
+        else
+          CatchSurface(
+            block: CatchSurfaceBlock.floating,
+            child: CatchTable(
+              label: l10n.hostProgramTravelTrips,
+              columns: [
+                CatchTableColumn(label: l10n.hostProgramTripsColumnTrip),
+                CatchTableColumn(label: l10n.hostProgramTripsColumnLeft),
+                CatchTableColumn(
+                  label: l10n.hostProgramTripsColumnVendor,
+                  variant: CatchTableColumnVariant.title,
+                  flex: 2,
+                ),
+                CatchTableColumn(
+                  label: l10n.hostProgramTripsColumnRoute,
+                  flex: 2,
+                ),
+                CatchTableColumn(
+                  label: l10n.hostProgramTripsColumnPeople,
+                  variant: CatchTableColumnVariant.number,
+                ),
+                CatchTableColumn(
+                  label: l10n.hostProgramTripsColumnState,
+                  variant: CatchTableColumnVariant.badge,
+                ),
+              ],
+              children: [
+                for (final trip in shown)
+                  CatchTableRow.cells(
+                    key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
+                    onTap: () => onOpenTrip(trip),
+                    cells: [
+                      CatchTableCell.text(
+                        trip.tripId.length > 8
+                            ? trip.tripId.substring(0, 8)
+                            : trip.tripId,
+                      ),
+                      CatchTableCell.text(
+                        AppTimeFormatters.time(trip.departedAt),
+                        tone: CatchTableCellTone.secondary,
+                      ),
+                      CatchTableCell.title(
+                        trip.vendorName ?? l10n.hostProgramTripsNoVendor,
+                        subtitle: trip.plateDisplay,
+                      ),
+                      CatchTableCell.text(trip.destinationLabel),
+                      CatchTableCell.number(trip.passengerCount),
+                      CatchTableCell.badge(programTripBadge(l10n, trip, now)),
+                    ],
+                  ),
+              ],
+            ),
           ),
-        ),
         if (shown.isEmpty)
           CatchText(
             l10n.hostProgramTripsEmpty,
@@ -249,3 +274,13 @@ CatchBadge programTripBadge(
     tone: CatchBadgeTone.info,
   ),
 };
+
+/// [programTripBadge] as a row draws it.
+CatchIndexRowBadge programTripRowBadge(
+  AppLocalizations l10n,
+  ProgramTripSummary trip,
+  DateTime now,
+) {
+  final badge = programTripBadge(l10n, trip, now);
+  return CatchIndexRowBadge(label: badge.label, tone: badge.tone);
+}

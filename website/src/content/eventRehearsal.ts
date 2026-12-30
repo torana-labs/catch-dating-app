@@ -1,10 +1,6 @@
-import {brand} from "./brand.ts";
 
 export const eventRehearsalCopy = {
-  brand: brand.name,
-  brandWord: "catch",
   practiceBanner: "Practice mode · This phone controls a synthetic guest only",
-  nowKicker: "Now",
   actorBadge: (name: string, status: string) => `${name} · ${status}`,
   headMeta: (location: string, clock: string) => `${location} · Virtual time ${clock}`,
   loading: "Opening the practice room…",
@@ -30,7 +26,6 @@ export const eventRehearsalCopy = {
   actionsTitle: "Try the guest controls",
   joiningTitle: "Your joining instructions",
   joiningBody: "Tell the Host your plan. This reply does not check you in.",
-  replyPending: "Saving your reply…",
   replySaved: (label: string) => `Reply saved: ${label}`,
   replyClosed: "Replies to this instruction are closed. Refresh for the latest update.",
   replyUncertain: "We could not confirm your reply. Refresh or retry the same response.",
@@ -71,7 +66,6 @@ export const eventRehearsalCopy = {
   optIn: "Opt back in",
   askForHelp: "Ask the Host for help",
   completePrompt: "Mark prompt complete",
-  actionPending: "Updating practice room…",
   actionSuccess: "The Host practice screen has your update.",
   refreshNotice: "Your practice room may have changed. Refresh to continue.",
   waitingTitle: "Waiting for the Host",

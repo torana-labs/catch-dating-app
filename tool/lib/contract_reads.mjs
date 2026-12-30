@@ -5,13 +5,13 @@ import path from "node:path";
 // when the source names the whole file: a string path such as
 // "../contracts/firestore/organizers.schema.json", a join of literal segments
 // such as path.join(root, "contracts", "firestore", "organizers.schema.json"),
-// or a call to a helper in functions/src/shared/contractFixtures.ts with one
+// or a call to a helper in functions/src/platform/testing/contractFixtures.ts with one
 // literal argument: contractFixture("organizer_doc") reads
 // contracts/fixtures/valid/organizer_doc.json and contractFile("firestore/x.json")
 // reads contracts/firestore/x.json. Anything else that reaches into contracts/
 // (a directory string, a computed name, a template) is dynamic: the source may
 // read any contract, so every contract change selects it.
-export const contractFixtureHelper = "src/shared/contractFixtures.ts";
+export const contractFixtureHelper = "src/platform/testing/contractFixtures.ts";
 const helperCall = /\b(contractFixture|contractFile)(?:<[^>()]*>)?\(\s*(["'])([A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*)\2\s*\)/gu;
 const helperCallAny = /\b(?:contractFixture|contractFile)(?:<[^>()]*>)?\(/gu;
 

@@ -69,8 +69,9 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
         message: "A scope needs a consent-screen description of 1 to 240 characters."});
     }
     if (typeof entry?.sensitive !== "boolean") findings.push({id: "scope-sensitive", scope});
-    if (![undefined, true].includes(entry?.ownerOnly)) {
-      findings.push({id: "scope-owner-only", scope, message: "Set ownerOnly to true, or leave it out."});
+    if (entry && "ownerOnly" in entry) {
+      findings.push({id: "scope-owner-only", scope,
+        message: "Say what a scope needs in contracts/shared/organizer_permissions.schema.json."});
     }
     if (!usedScopes.has(scope)) findings.push({id: "scope-unused", scope});
   }
@@ -93,6 +94,14 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
         message: "Only organizer_manager commands may list the agent surface."});
     }
   }
+  for (const entry of [...(raw.commands ?? []), ...reads]) {
+    for (const scope of entry.alsoNeeds ?? []) {
+      if (!Object.hasOwn(scopes, scope) || scope === entry.scope) {
+        findings.push({id: "also-needs", commandId: entry.commandId ?? entry.readId, scope,
+          message: "alsoNeeds names other declared scopes."});
+      }
+    }
+  }
   for (const read of reads) {
     const at = read.readId ?? "(missing readId)";
     if (seen.has(at)) findings.push({id: "duplicate-command", commandId: at});
@@ -100,12 +109,6 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
     if (!Object.hasOwn(scopes, read.scope) || !String(read.scope).endsWith(":read")) {
       findings.push({id: "read-scope", commandId: at, scope: read.scope ?? null,
         message: "A read needs a declared scope that ends in :read."});
-    }
-    for (const scope of read.alsoNeeds ?? []) {
-      if (!Object.hasOwn(scopes, scope) || scope === read.scope) {
-        findings.push({id: "read-also-needs", commandId: at, scope,
-          message: "alsoNeeds names other declared scopes."});
-      }
     }
     for (const surface of read.surfaces ?? []) {
       if (!surfaces.has(surface)) findings.push({id: "unknown-surface", commandId: at, surface});

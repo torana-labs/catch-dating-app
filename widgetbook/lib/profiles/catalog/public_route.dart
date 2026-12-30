@@ -1,4 +1,4 @@
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:material_ui/material_ui.dart';

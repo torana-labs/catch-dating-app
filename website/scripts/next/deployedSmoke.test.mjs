@@ -18,7 +18,7 @@ function responder(base, change = () => {}) {
     let body = "<h1>Content</h1>", status = path.includes("not-a-real") ? 404 : 200;
     const titles = {"/": homePageCopy.hero.title, "/host/": hostLandingCopy.hero.title, "/explore/": explorePageCopy.lead, "/mumbai/": explorePageCopy.lead};
     if (titles[path]) body = `<h1>${titles[path]}</h1>`;
-    if (path === "/organizers/?q=run") {status = 301; headers.location = `${base}/explore/?q=run&show=organisers`;}
+    if (path === "/organizers/?q=run") {status = 301; headers.location = `${base}/explore/?q=run&show=organizers`;}
     if (path === "/host/apply/") {status = 301; headers.location = `${base}/host/#start`;}
     if (path === "/api/public-catalog") body = JSON.stringify({listings: [], directory: [{path: "/organizers/mumbai/club/"}]});
     if (path === "/api/public-catalog?path=%2Forganizers%2Fmumbai%2Fclub%2F") body = JSON.stringify(organizerPage);
@@ -62,7 +62,7 @@ test("deployed acceptance rejects stale builds, bad status, indexing leaks and b
     (path, result) => {if (path === "/") delete result.headers["x-robots-tag"];},
     (path, result) => {if (path.startsWith("/f/")) result.body = "next-release-private-marker";},
     (path, result) => {if (path === "/api/public-catalog") result.headers["cache-control"] = "public, max-age=600";},
-    (path, result) => {if (path === "/organizers/?q=run") result.headers.location = "https://unrelated.example/explore/?q=run&show=organisers";},
+    (path, result) => {if (path === "/organizers/?q=run") result.headers.location = "https://unrelated.example/explore/?q=run&show=organizers";},
   ]) await assert.rejects(verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, change)}));
   await assert.rejects(verifyDeployedWebsite("https://unrelated.example", sourceSha));
   await assert.rejects(verifyDeployedWebsite(brand.web.origin, sourceSha, {fetchImpl: responder(brand.web.origin, (path, result) => {result.headers["x-robots-tag"] = "noindex";})}));
@@ -90,10 +90,10 @@ test("only a positive shared lifetime counts as a shared cache", async () => {
     "public", "max-age=600", "private, max-age=600, s-maxage=60"].map(sharedCacheSeconds), [0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(["public, s-maxage=60", "s-maxage=60", "public, max-age=600", "Public, Max-Age=300, S-MaxAge=3600"].map(sharedCacheSeconds), [60, 60, 600, 3600]);
 });
-test("the preview proves private shell metadata; promotion and live stay release-neutral", async () => {
+test("the preview proves private page metadata; promotion and live stay release-neutral", async () => {
   const candidate = preview.replace("next-release", "next-candidate");
   const bare = (path, result) => {if (path.startsWith("/f/")) result.body = `<title>${brand.name}</title>`;};
-  await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate, bare)}), /route-family title/u);
+  await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate, bare)}), /its own title/u);
   await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate,
     (path, result) => {if (path.startsWith("/f/")) result.body = `<title>Organizer form | ${brand.name}</title>`;})}), /canonical/u);
   await verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, bare)});

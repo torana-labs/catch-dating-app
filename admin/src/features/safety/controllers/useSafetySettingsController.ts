@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -15,6 +16,7 @@ export interface SafetySettingsController {
   loadState: "loading" | "error" | "ready";
   isSaving: boolean;
   canEdit: boolean;
+  refresh: () => void;
   save: (update: SafetySettingsUpdate) => Promise<boolean>;
 }
 
@@ -62,8 +64,7 @@ export function useSafetySettingsController({
       onNotice("Safety settings saved.");
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        "Unable to save safety settings.");
+      onError(errorText(error, "Safety settings were not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -72,8 +73,8 @@ export function useSafetySettingsController({
     queryClient]);
   return {
     snapshot: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" :
-      "ready",
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    refresh: () => void query.refetch(),
     isSaving: mutation.isPending,
     canEdit,
     save,

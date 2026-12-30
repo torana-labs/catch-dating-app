@@ -184,14 +184,18 @@ test("the responsive text variants resolve by size class on both platforms", asy
   assert.match(dart, /pageTitleCompact =\s+GeneratedCatchTypeRoleTokens\.displayTitle;/u);
 });
 
-test("the field label and value paint their system role on every platform", async () => {
+test("the field label and value paint their system role, and an app's value is the size of a row's title", async () => {
   const {files} = await generateTokenOutputs();
   const css = files.find(({destination}) => destination.endsWith(".css")).output;
   const value = (name) => css.match(new RegExp(`--catch-typography-${name}: ([^;]+);`, "u"))?.[1];
   for (const platform of ["ios", "android", "web"]) {
     for (const [field, role] of [["field-label", "label-action"], ["field-value", "body-input"]]) {
       for (const leaf of ["size", "weight", "tracking"]) {
-        assert.equal(value(`${platform}-${field}-${leaf}`), value(`role-${role}-${leaf}`), `${platform} ${field} ${leaf}`);
+        // In the apps a field's value sits on its row's title line, so the two share a size.
+        const sharesRowTitle = platform !== "web" && field === "field-value" && leaf === "size";
+        const expected = value(sharesRowTitle ? `${platform}-name-size` : `role-${role}-${leaf}`);
+        assert.ok(expected, `${platform} ${field} ${leaf} has a source`);
+        assert.equal(value(`${platform}-${field}-${leaf}`), expected, `${platform} ${field} ${leaf}`);
       }
       const line = Number.parseFloat(value(`role-${role}-size`)) * Number(value(`role-${role}-line-height`));
       const painted = Number.parseFloat(value(`${platform}-${field}-line-height`));

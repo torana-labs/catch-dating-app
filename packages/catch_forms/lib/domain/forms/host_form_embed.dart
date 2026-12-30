@@ -2,10 +2,8 @@ import 'dart:convert';
 import 'dart:math';
 
 /// The public link and hosted embed code of one published form, built on the
-/// device exactly as `getOrganizerFormShareAssets` built them on the server
-/// (`publicFormUrl` and `organizerFormEmbedAssets` in
-/// functions/src/organizers). Test `host_form_share_assets_test.dart` pins
-/// the output to the server builder's strings.
+/// device. Organizers paste the code into their own sites, so test
+/// `host_form_share_assets_test.dart` pins the output string for string.
 
 final _embedIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,80}$');
 

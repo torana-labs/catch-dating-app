@@ -58,7 +58,7 @@ final class PrivateEventDetailsDependenciesProvider
 }
 
 String _$privateEventDetailsDependenciesHash() =>
-    r'1e6facabe630255702096a2e75be7244b1db7653';
+    r'5e0cee092ff828a764472c11a8b0c590a52e4654';
 
 /// Exact-command journal makes a lost details response safe to retry after
 /// app restart or manager access changes, without creating another mutation.
@@ -123,7 +123,7 @@ final class PrivateEventDetailsControllerProvider
 }
 
 String _$privateEventDetailsControllerHash() =>
-    r'8e469119a21e59155628979487823ace1870e779';
+    r'2bf430de7230e488ef1536fd6b8015a17217e95e';
 
 /// Exact-command journal makes a lost details response safe to retry after
 /// app restart or manager access changes, without creating another mutation.

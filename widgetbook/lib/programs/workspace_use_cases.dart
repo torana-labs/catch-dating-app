@@ -1,8 +1,15 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
+import 'package:catch_host_app/programs/planner/parts/program_guest_reply_row.dart';
+import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -204,7 +211,7 @@ class _DialogFrame extends StatelessWidget {
 }
 
 @widgetbook.UseCase(
-  name: 'Add a guest',
+  name: 'Edit a guest',
   type: HostProgramGuestSheet,
   path: '[P1 product surfaces]/Program guests',
 )
@@ -217,8 +224,143 @@ Widget hostProgramGuestSheetStates(BuildContext context) {
         label: 'households and groups',
         child: _DialogFrame(
           child: HostProgramGuestSheet(
+            guest: _guestPage.guests.first,
             households: _guestPage.households,
             groups: _guestPage.groups,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'New and existing household',
+  type: HostProgramHouseholdSheet,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget hostProgramHouseholdSheetStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'HostProgramHouseholdSheet',
+    contractId: 'component.host.programme.guests',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'new household',
+        child: _DialogFrame(
+          child: HostProgramHouseholdSheet(
+            guests: _guestPage.guests,
+            households: _guestPage.households,
+          ),
+        ),
+      ),
+      if (_guestPage.households.isNotEmpty)
+        WidgetbookPageStateCard(
+          label: 'existing household',
+          child: _DialogFrame(
+            child: HostProgramHouseholdSheet(
+              guests: _guestPage.guests,
+              households: _guestPage.households,
+              household: _guestPage.households.first,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Phone with its country code',
+  type: ProgramPhoneField,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget programPhoneFieldStates(BuildContext context) =>
+    WidgetbookPageCatalogFrame(
+      title: 'ProgramPhoneField',
+      contractId: 'component.host.programme.guests',
+      children: [
+        WidgetbookPageStateCard(
+          label: 'India first',
+          child: _DialogFrame(
+            child: ProgramPhoneField(title: 'Phone', onChanged: (_) {}),
+          ),
+        ),
+      ],
+    );
+
+const _savedReply = ProgramCannedReply(
+  cannedReplyId: 'parking',
+  label: 'Parking',
+  variants: [
+    ProgramCannedReplyVariant(
+      language: ProgramAssistantLanguage.en,
+      text: 'Park at the north gate. A buggy brings you to the lawn.',
+    ),
+  ],
+  sortOrder: 0,
+  archived: false,
+  revision: 1,
+);
+
+@widgetbook.UseCase(
+  name: 'Saved, none yet and not loaded',
+  type: HostProgramSavedRepliesSheet,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget hostProgramSavedRepliesSheetStates(BuildContext context) =>
+    WidgetbookPageCatalogFrame(
+      title: 'HostProgramSavedRepliesSheet',
+      contractId: 'component.host.programme.guests',
+      children: [
+        for (final (label, replies, error) in [
+          ('one saved', const [_savedReply], null),
+          ('none yet', const <ProgramCannedReply>[], null),
+          ('not loaded', null, StateError('offline')),
+        ])
+          WidgetbookPageStateCard(
+            label: label,
+            child: _DialogFrame(
+              child: HostProgramSavedRepliesSheet(
+                replies: replies,
+                error: error,
+                onOpen: (_) {},
+                onNew: (_) {},
+                onRetry: () {},
+              ),
+            ),
+          ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'New and existing saved reply',
+  type: HostProgramSavedReplySheet,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget hostProgramSavedReplySheetStates(BuildContext context) {
+  Future<void> save({
+    required String label,
+    required List<ProgramCannedReplyVariant> variants,
+    required bool archived,
+    required int attempt,
+  }) async {}
+  return WidgetbookPageCatalogFrame(
+    title: 'HostProgramSavedReplySheet',
+    contractId: 'component.host.programme.guests',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'new',
+        child: _DialogFrame(
+          child: HostProgramSavedReplySheet(isNew: true, onSave: save),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'existing',
+        child: _DialogFrame(
+          child: HostProgramSavedReplySheet(
+            isNew: false,
+            label: _savedReply.label,
+            variants: _savedReply.variants,
+            onSave: save,
           ),
         ),
       ),
@@ -275,6 +417,95 @@ Widget programGuestGroupsSectionStates(BuildContext context) {
       const WidgetbookPageStateCard(
         label: 'none yet, read-only',
         child: ProgramGuestGroupsSection(groups: [], hotels: []),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'One person',
+  type: ProgramGuestReplyRow,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget programGuestReplyRowStates(BuildContext context) {
+  final guest = _guestPage.guests.first;
+  return WidgetbookPageCatalogFrame(
+    title: 'ProgramGuestReplyRow',
+    contractId: 'component.host.programme.guests',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'with a household and replies',
+        child: ProgramGuestReplyRow(
+          person: HostProgramPerson(
+            guest: guest,
+            household: 'The Mehra family',
+            groups: const ['Aditi’s side'],
+            replies: const [
+              HostProgramReply.coming,
+              HostProgramReply.maybe,
+              HostProgramReply.noReply,
+            ],
+          ),
+          onTap: () {},
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'only a name, read-only',
+        child: ProgramGuestReplyRow(
+          person: HostProgramPerson(
+            guest: guest,
+            groups: const [],
+            replies: const [],
+          ),
+          onTap: null,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Households worth making',
+  type: ProgramHouseholdSuggestionsSection,
+  path: '[P1 product surfaces]/Program guests',
+)
+Widget programHouseholdSuggestionsSectionStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'ProgramHouseholdSuggestionsSection',
+    contractId: 'component.host.programme.guests',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'a shared last name',
+        child: ProgramHouseholdSuggestionsSection(
+          state: const HostProgramState(
+            status: HostProgramStatus.ready,
+            guests: ProgramGuestListPage(
+              programId: 'programme',
+              households: [],
+              functionGuests: [],
+              groups: [],
+              guests: [
+                ProgramGuestRow(
+                  guestId: 'neha',
+                  displayName: 'Neha Mehra',
+                  groupIds: [],
+                  invitationStatus: 'notInvited',
+                  rsvpStatus: 'pending',
+                  revision: 1,
+                ),
+                ProgramGuestRow(
+                  guestId: 'raj',
+                  displayName: 'Raj Mehra',
+                  groupIds: [],
+                  invitationStatus: 'notInvited',
+                  rsvpStatus: 'pending',
+                  revision: 1,
+                ),
+              ],
+            ),
+          ),
+          onNewHousehold: (_) {},
+        ),
       ),
     ],
   );

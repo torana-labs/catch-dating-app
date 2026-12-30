@@ -6,8 +6,8 @@ import guestsPage from "@content/playbook/pages/product/guests.json";
 import {livePlaybookPage, validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {tryItCopy} from "@content/tryIt";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {provideGuestImportDeps, type GuestImportToolDeps} from "../features/guestImportTryIt/useGuestImportController";
-import {PlaybookPage} from "../features/playbook/PlaybookPage";
+import {provideGuestImportDeps, type GuestImportToolDeps} from "../features/guestImportTryIt/controllers/useGuestImportController";
+import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {PageShell} from "../shared/site";
 import {guestImportFixtures as fixtures, guestSampleCsv, scriptedGuestClient} from "./fixtures/guestImportTryIt";
 

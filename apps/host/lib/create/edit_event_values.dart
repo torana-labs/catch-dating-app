@@ -106,7 +106,7 @@ EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
         ? EventFormatters.distanceKm(event.distanceKm, includeUnit: false)
         : null,
     capacity: '${event.capacityLimit}',
-    price: CreateEventPolicyState.minorUnitsText(
+    price: minorCurrencyAmountInputText(
       event.priceInPaise,
       currencyCode: event.currency,
     ),
@@ -132,11 +132,11 @@ EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
         ? editFixedCohortCapsPreset
         : preset.name,
     dynamicPricingEnabled: policy.usesDemandPricing,
-    dynamicPricingStep: CreateEventPolicyState.minorUnitsText(
+    dynamicPricingStep: minorCurrencyAmountInputText(
       demand?.stepAdjustment.inPaise,
       currencyCode: event.currency,
     ),
-    dynamicPricingMax: CreateEventPolicyState.minorUnitsText(
+    dynamicPricingMax: minorCurrencyAmountInputText(
       demand?.maxAdjustment.inPaise,
       currencyCode: event.currency,
     ),
@@ -421,6 +421,18 @@ EventDraft editDraftWithDemandPricing(EventDraft draft, bool on) =>
       dynamicPricingMax: on && (draft.dynamicPricingMax ?? '').isEmpty
           ? '1500'
           : draft.dynamicPricingMax,
+    );
+
+/// Places kept for a guest and the person they ask along. Two are kept when
+/// the field is empty; no form asks for this yet.
+///
+/// @feature cross-paths
+EventDraft editDraftWithCrossPathsPairs(EventDraft draft, bool on) =>
+    draft.copyWith(
+      crossPathsPairInventoryEnabled: on,
+      crossPathsPairCapacity: on && (draft.crossPathsPairCapacity ?? '').isEmpty
+          ? '2'
+          : draft.crossPathsPairCapacity,
     );
 
 /// The age range, stored with 0 and 99 as no limit.

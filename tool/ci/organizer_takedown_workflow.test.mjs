@@ -32,7 +32,7 @@ test("runs only when dispatched from main, with exactly environment, mode and ca
   assert.match(workflow, /mode:\n[\s\S]*?options: \[plan, preserve, apply, suppress, verify, bigquery\]\n {8}default: plan\n/u);
   assert.match(workflow, /case_id:\n {8}description: [^\n]+\n {8}required: true\n {8}type: string\n/u);
   assert.deepEqual([...workflow.matchAll(/\n {6}([a-z_-]+):\n {8}description:/gu)].map((m) => m[1]),
-    ["environment", "mode", "case_id"], "no organiser id, handle, slug or URL can be an input");
+    ["environment", "mode", "case_id"], "no organizer id, handle, slug or URL can be an input");
 });
 
 test("runs in the target's GitHub environment with keyless Workload Identity and least permissions", () => {
@@ -72,7 +72,7 @@ test("installs and builds Functions and signs in before the tool runs", () => {
   assert.match(install.run, /\nbash tool\/git\/bootstrap_worktree\.sh --target functions$/u);
   const build = step("Build Functions");
   assert.match(build.run, /\nnpm --prefix functions run build\n/u);
-  assert.match(build.run, /\ntest -f functions\/lib\/listingSuppressions\/registry\.js$/u);
+  assert.match(build.run, /\ntest -f functions\/lib\/platform\/listingSuppressions\/registry\.js$/u);
   const names = steps.map((candidate) => candidate.name ?? candidate.uses ?? "");
   for (const before of ["Run only from main", "Check the inputs", "Install the Functions dependencies",
     "Build Functions", "Authenticate to Google Cloud"]) {
@@ -108,7 +108,7 @@ function run(env) {
   const argsFile = path.join(directory, "args.txt");
   const summary = path.join(directory, "summary.md");
   fs.writeFileSync(path.join(directory, "bin", "node"),
-    "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$NODE_ARGS_FILE\"\necho 'Organiser takedown TD-0001: counts'\nexit \"${NODE_EXIT:-0}\"\n",
+    "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"$NODE_ARGS_FILE\"\necho 'Organizer takedown TD-0001: counts'\nexit \"${NODE_EXIT:-0}\"\n",
     {mode: 0o755});
   try {
     const result = bash(step("Run the takedown").run, {cwd: directory, env: {
@@ -148,10 +148,10 @@ test("each mode runs the tool with the case id, adding --allow-prod only for pro
 test("the summary holds the tool's counts-only report, and a failed run fails the job after writing it", () => {
   const ok = run({MODE: "plan"});
   assert.equal(ok.result.status, 0, ok.result.stderr);
-  assert.equal(ok.summary, "## Organiser takedown TD-0001: dev (plan)\n\n```text\nOrganiser takedown TD-0001: counts\n```\n");
+  assert.equal(ok.summary, "## Organizer takedown TD-0001: dev (plan)\n\n```text\nOrganizer takedown TD-0001: counts\n```\n");
   const failed = run({MODE: "verify", NODE_EXIT: "1"});
   assert.notEqual(failed.result.status, 0);
-  assert.match(failed.summary, /Organiser takedown TD-0001: counts/u);
+  assert.match(failed.summary, /Organizer takedown TD-0001: counts/u);
 });
 
 test("the mart refresh runs the host analytics refresh for the chosen environment", () => {

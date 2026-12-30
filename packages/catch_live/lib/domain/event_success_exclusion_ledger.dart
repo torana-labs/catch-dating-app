@@ -6,14 +6,10 @@ final class EventSuccessExclusionLedgerEntry {
   const EventSuccessExclusionLedgerEntry({
     required this.uid,
     required this.cumulativeExclusion,
-    required this.isAccumulating,
-    this.accumulationResumesIn,
   });
 
   final String uid;
   final Duration cumulativeExclusion;
-  final bool isAccumulating;
-  final Duration? accumulationResumesIn;
 }
 
 final class EventSuccessExclusionLedgerSnapshot {
@@ -28,21 +24,6 @@ final class EventSuccessExclusionLedgerSnapshot {
   List<EventSuccessExclusionLedgerEntry> get alertEntries => List.unmodifiable(
     entries.where((entry) => entry.cumulativeExclusion >= alertThreshold),
   );
-
-  Duration? get nextAlertDelay {
-    Duration? next;
-    for (final entry in entries) {
-      final remaining = alertThreshold - entry.cumulativeExclusion;
-      if (remaining <= Duration.zero) continue;
-      final resumesIn = entry.isAccumulating
-          ? Duration.zero
-          : entry.accumulationResumesIn;
-      if (resumesIn == null) continue;
-      final delay = resumesIn + remaining;
-      if (next == null || delay < next) next = delay;
-    }
-    return next;
-  }
 }
 
 EventSuccessExclusionLedgerSnapshot buildEventSuccessExclusionLedger({
@@ -58,7 +39,6 @@ EventSuccessExclusionLedgerSnapshot buildEventSuccessExclusionLedger({
   final safeThreshold = alertThreshold > Duration.zero
       ? alertThreshold
       : defaultEventSuccessExclusionAlertThreshold;
-  final staticEngagedUids = <String>{};
   final engagementIntervalsByUid = <String, List<_ExclusionInterval>>{};
   for (final assignment in assignments) {
     final hasTimedEngagement =
@@ -66,7 +46,6 @@ EventSuccessExclusionLedgerSnapshot buildEventSuccessExclusionLedger({
         assignment.groupRotationSlots.isNotEmpty;
     if (assignment.peerUids.isNotEmpty && !hasTimedEngagement) {
       final staticUids = [assignment.uid, ...assignment.peerUids];
-      staticEngagedUids.addAll(staticUids);
       final interval = _ExclusionInterval(
         assignment.createdAt,
         trackingEndedAt ?? now,
@@ -101,16 +80,10 @@ EventSuccessExclusionLedgerSnapshot buildEventSuccessExclusionLedger({
         ? trackingEndedAt
         : now;
     if (!endsAt.isAfter(startsAt)) {
-      final eventStillTracking =
-          trackingEndedAt == null || now.isBefore(trackingEndedAt);
       entries.add(
         EventSuccessExclusionLedgerEntry(
           uid: uid,
           cumulativeExclusion: Duration.zero,
-          isAccumulating: eventStillTracking && !now.isBefore(startsAt),
-          accumulationResumesIn: eventStillTracking && now.isBefore(startsAt)
-              ? startsAt.difference(now)
-              : null,
         ),
       );
       continue;
@@ -128,44 +101,10 @@ EventSuccessExclusionLedgerSnapshot buildEventSuccessExclusionLedger({
     );
     final trackingDuration = endsAt.difference(startsAt);
     final exclusion = trackingDuration - engagedDuration;
-    final rawEngagement = engagementIntervalsByUid[uid] ?? const [];
-    final activeEngagementEndsAt = rawEngagement
-        .where(
-          (interval) =>
-              !now.isBefore(interval.startsAt) && now.isBefore(interval.endsAt),
-        )
-        .map((interval) => interval.endsAt)
-        .fold<DateTime?>(
-          null,
-          (latest, end) => latest == null || end.isAfter(latest) ? end : latest,
-        );
-    final eventStillTracking =
-        trackingEndedAt == null || now.isBefore(trackingEndedAt);
-    final staticEngagement = staticEngagedUids.contains(uid);
-    final accumulationResumesAt = activeEngagementEndsAt == null
-        ? null
-        : trackingEndedAt != null &&
-              trackingEndedAt.isBefore(activeEngagementEndsAt)
-        ? trackingEndedAt
-        : activeEngagementEndsAt;
-    final accumulationResumesIn =
-        eventStillTracking &&
-            !staticEngagement &&
-            accumulationResumesAt != null &&
-            (trackingEndedAt == null ||
-                accumulationResumesAt.isBefore(trackingEndedAt))
-        ? accumulationResumesAt.difference(now)
-        : null;
-    final isAccumulating =
-        !staticEngagement &&
-        eventStillTracking &&
-        activeEngagementEndsAt == null;
     entries.add(
       EventSuccessExclusionLedgerEntry(
         uid: uid,
         cumulativeExclusion: exclusion.isNegative ? Duration.zero : exclusion,
-        isAccumulating: isAccumulating,
-        accumulationResumesIn: accumulationResumesIn,
       ),
     );
   }

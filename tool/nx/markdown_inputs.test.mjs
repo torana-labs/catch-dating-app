@@ -11,12 +11,12 @@
 // lanes fails.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {createRequire} from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
+import {globMatcher} from "./lane_key.mjs";
 
 import {matchesGlobPath} from "../lib/path_glob.mjs";
 import {callerGraph, selectNxLanes, targets} from "./lanes.mjs";
@@ -53,7 +53,6 @@ export const markdownReaders = {
 // Scripts that name Markdown without CI reading it: a pointer in a message, a
 // path filter that skips documents, an output, or a local-only tool.
 export const markdownMentions = {
-  "tool/architecture/promote_pages_package.mjs": "the one-off pages move run by hand; it rewrites path mentions in Markdown and carries the code map into the package, and CI runs only its fixture tests and --verify",
   "tool/architecture/promote_context_package.mjs": "the new-context scaffolder run by hand; it adds the context's row to docs/app_architecture.md and writes the package's README, and CI runs only its fixture tests and --verify",
   "tool/ci/flutter_package_scope.mjs": "classifies Markdown as outside package code",
   "tool/ci/ci_metrics.mjs": "names the ci-metrics.md report it writes; the file it reads is the previous run's JSON artifact",
@@ -75,7 +74,6 @@ export const markdownMentions = {
   "tool/nx/lanes.mjs": "lane rules that classify Markdown paths (queue capture inputs, native build inputs)",
   "tool/nx/shadow_plan.mjs": "selection logic that classifies Markdown paths",
   "tool/nx/workflow_callers.mjs": "lists the pull request template as CI configuration no workflow runs",
-  "tool/scaffold.mjs": "names the READMEs the generator writes",
 };
 
 const scanRoots = ["tool", "website/scripts", "admin/scripts", "functions/src", "functions/scripts", "test",
@@ -105,10 +103,6 @@ export function manifestMarkdown(manifest = loadToolsManifest()) {
   return byPath;
 }
 
-// Nx reads input globs with minimatch; lane_key.mjs matches them the same way.
-const minimatchRe = createRequire(path.join(workspaceRoot, "package.json"))("minimatch").makeRe;
-const globToRegExp = (glob) => minimatchRe(glob, {dot: true});
-
 /** The lane-tools inputs, named inputs expanded, that name a file (file or glob), with the negations applied. */
 export function laneToolsCovers(nxJson, file) {
   const options = nxJson.plugins.find((entry) => entry.plugin === "./tool/nx/catch_projects.mjs").options;
@@ -118,8 +112,8 @@ export function laneToolsCovers(nxJson, file) {
     .filter((input) => typeof input === "string" &&
       (input.startsWith("{workspaceRoot}/") || input.startsWith("!{workspaceRoot}/")));
   const strip = (input) => input.replace(/^!?\{workspaceRoot\}\//u, "");
-  const included = inputs.filter((input) => !input.startsWith("!")).some((input) => globToRegExp(strip(input)).test(file));
-  const excluded = inputs.filter((input) => input.startsWith("!")).some((input) => globToRegExp(strip(input)).test(file));
+  const included = inputs.filter((input) => !input.startsWith("!")).some((input) => globMatcher(strip(input)).test(file));
+  const excluded = inputs.filter((input) => input.startsWith("!")).some((input) => globMatcher(strip(input)).test(file));
   return included && !excluded;
 }
 
@@ -141,7 +135,7 @@ function lanesFor(file) {
 
 const tracked = execFileSync("git", ["ls-files", "--", "*.md"], {cwd: workspaceRoot, encoding: "utf8"}).trim().split("\n");
 // One tracked document per path or glob: the lanes a glob selects are the same for each file it matches.
-const sample = (glob) => tracked.find((file) => globToRegExp(glob).test(file));
+const sample = (glob) => tracked.find((file) => globMatcher(glob).test(file));
 
 test("every script that reads files and names Markdown is a listed reader or mention", () => {
   const scanned = markdownNamingScripts();

@@ -44,36 +44,6 @@ class HostInboxScope {
   int get hashCode => Object.hash(kind, eventId, programId);
 }
 
-/// The audience a program scope can prove belongs to it: guest contactIds
-/// from the program guest directory plus the app uids those contacts are
-/// linked to on WhatsApp thread summaries. Nothing is inferred from phone
-/// numbers.
-@immutable
-class HostInboxProgramAudience {
-  const HostInboxProgramAudience({
-    required this.contactIds,
-    required this.linkedUids,
-  });
-
-  final Set<String> contactIds;
-  final Set<String> linkedUids;
-}
-
-HostInboxProgramAudience hostInboxProgramAudience({
-  required Iterable<String?> guestContactIds,
-  required List<HostWhatsappThreadSummary> whatsappThreads,
-}) {
-  final contactIds = guestContactIds.nonNulls.toSet();
-  return HostInboxProgramAudience(
-    contactIds: contactIds,
-    linkedUids: {
-      for (final thread in whatsappThreads)
-        if (thread.linkedUid != null && contactIds.contains(thread.contactId))
-          thread.linkedUid!,
-    },
-  );
-}
-
 HostInboxScope resolveHostInboxScope({
   required List<Event> events,
   required DateTime now,
@@ -142,7 +112,6 @@ class HostInboxPerson {
   String get key => '$organizerId/$personId';
   String? get linkedUid =>
       personId.startsWith('uid:') ? personId.substring(4) : null;
-  String? get contactId => whatsappThreads.firstOrNull?.contactId;
   String get displayName =>
       whatsappThreads.firstOrNull?.displayName ??
       catchThreads.first.displayName;
@@ -157,16 +126,6 @@ class HostInboxPerson {
         : whatsappTime;
   }
 
-  String get previewText {
-    final whatsapp = whatsappThreads.firstOrNull;
-    return whatsapp != null && whatsapp.lastMessageAt == timestamp
-        ? whatsapp.lastMessageBody
-        : catchThreads.first.previewText;
-  }
-
-  int get knownUnreadCount =>
-      catchThreads.fold(0, (sum, thread) => sum + thread.unreadCount);
-  bool get unreadCountIsComplete => whatsappThreads.isEmpty;
   bool containsEndpoint(String id) =>
       personId == id ||
       catchThreads.any((t) => t.matchId == id) ||
@@ -195,7 +154,6 @@ HostInboxPeople composeHostInboxPeople({
   required List<HostWhatsappThreadSummary> whatsappThreads,
   required List<EventParticipation>? participations,
   String query = '',
-  HostInboxProgramAudience? programAudience,
 }) {
   // Identity links prove who a guest is, not which program a message belongs to.
   // No current source carries per-message program provenance.

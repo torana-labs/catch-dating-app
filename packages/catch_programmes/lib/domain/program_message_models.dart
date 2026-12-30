@@ -1,10 +1,19 @@
 import 'package:catch_programmes/domain/program_models.dart';
 
 /// What a planned program message is tied to on the planner board.
-enum ProgramMessageAnchorKind { function, flight, date }
+/// The server stores [deadline] as a date whose send time follows the
+/// program's reply-by date, which every app version can read.
+enum ProgramMessageAnchorKind { function, flight, date, deadline }
+
+/// When a message tied to the reply-by date goes out, in minutes. The reply-by
+/// date ends at 11:59 PM, so these are 10 AM a week, three days and one day
+/// before it, and on the day.
+const programDeadlineMessageOffsets = [-10919, -5159, -2279, -839];
 
 /// The planner board's state for one planned message.
-enum ProgramMessageState { draft, planned, next, sent, paused, done }
+/// `on` is a staff alert that is waiting for something to happen, so it has
+/// no send time.
+enum ProgramMessageState { draft, planned, next, on, sent, paused, done }
 
 /// Who a planned message goes to, as the Message screen offers it.
 enum ProgramMessageAudience { everyone, notReplied, coming, comingOrMaybe }
@@ -21,8 +30,106 @@ enum ProgramMessageTemplate {
 
   final String key;
 
+  /// How long before its function it goes out, unless the planner changes it.
+  int get leadMinutes => switch (this) {
+    functionStarting => -120,
+    transportReady => -30,
+    getReady || rsvpReminder => -1440,
+  };
+
   static ProgramMessageTemplate? fromKey(String? key) =>
       values.where((value) => value.key == key).firstOrNull;
+}
+
+/// How loudly a staff alert shows. The names are the server's.
+enum ProgramAlertLevel { info, warning, urgent }
+
+/// What sets a staff alert off. The names are the server's.
+enum ProgramAlertTrigger { lateArrivalAtHotel, flightDisrupted }
+
+/// An alert to the program's own staff, in the app. It never goes to guests
+/// and needs no WhatsApp number.
+class ProgramStaffAlert {
+  const ProgramStaffAlert({
+    required this.duty,
+    required this.level,
+    required this.title,
+    required this.initiation,
+    required this.audience,
+  });
+
+  /// Tells the door staff that a guest reached their hotel after a function
+  /// started. It covers every function, so one alert serves the program.
+  factory ProgramStaffAlert.lateArrival({required String title}) {
+    final duty = ProgramStaffDuty.functionCheckIn.name;
+    return ProgramStaffAlert(
+      duty: duty,
+      level: ProgramAlertLevel.warning,
+      title: title,
+      initiation: {
+        'kind': 'triggered',
+        'triggerKind': ProgramAlertTrigger.lateArrivalAtHotel.name,
+        'functionId': null,
+      },
+      audience: {'kind': 'staffDuty', 'duty': duty, 'scopeIds': null},
+    );
+  }
+
+  /// The alert a moment holds, or null for a message to guests.
+  static ProgramStaffAlert? fromMoment(Map<Object?, Object?> moment) {
+    final action = requiredMap(moment['action'], 'action');
+    if (action['kind'] != 'staffAttention') return null;
+    return ProgramStaffAlert(
+      duty: requiredString(action, 'duty'),
+      level:
+          nullableEnum(action['severity'], ProgramAlertLevel.values) ??
+          ProgramAlertLevel.info,
+      title: requiredString(action, 'titleTemplate'),
+      initiation: requiredMap(
+        moment['initiation'],
+        'initiation',
+      ).cast<String, Object?>(),
+      audience: requiredMap(
+        moment['audience'],
+        'audience',
+      ).cast<String, Object?>(),
+    );
+  }
+
+  /// The staff duty it goes to, by its server name.
+  final String duty;
+  final ProgramAlertLevel level;
+
+  /// What the staff member reads.
+  final String title;
+
+  /// When it goes and to whom, kept as stored so that changing the level
+  /// changes nothing else.
+  final Map<String, Object?> initiation;
+  final Map<String, Object?> audience;
+
+  /// Null for an alert set to a time.
+  ProgramAlertTrigger? get trigger =>
+      nullableEnum(initiation['triggerKind'], ProgramAlertTrigger.values);
+
+  ProgramStaffDuty? get staffDuty =>
+      nullableEnum(duty, ProgramStaffDuty.values);
+
+  ProgramStaffAlert withLevel(ProgramAlertLevel level) => ProgramStaffAlert(
+    duty: duty,
+    level: level,
+    title: title,
+    initiation: initiation,
+    audience: audience,
+  );
+
+  /// The `upsertOrganizerMoment` action.
+  Map<String, Object?> actionJson() => {
+    'kind': 'staffAttention',
+    'duty': duty,
+    'severity': level.name,
+    'titleTemplate': title,
+  };
 }
 
 /// One program moment as the planner board shows it: the moment's own
@@ -42,6 +149,7 @@ class ProgramPlannedMessage {
     required this.audience,
     required this.audienceFunctionId,
     required this.template,
+    this.alert,
   });
 
   final String momentId;
@@ -62,6 +170,10 @@ class ProgramPlannedMessage {
   final String? audienceFunctionId;
   final ProgramMessageTemplate? template;
 
+  /// Set when this goes to staff, not guests; [audience] and [template] are
+  /// null then.
+  final ProgramStaffAlert? alert;
+
   /// The time to show: the next run, else the fixed date.
   DateTime? get when => nextRunAt ?? scheduledAt;
 }
@@ -70,28 +182,11 @@ class ProgramPlannedMessage {
 class ProgramPlannedMessages {
   const ProgramPlannedMessages({required this.messages});
 
-  /// Parses a `listOrganizerMoments` response for a program scope. An
-  /// older server without `plans` reads every moment as planned.
-  factory ProgramPlannedMessages.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'planned messages');
-    final plans = <String, Map<Object?, Object?>>{
-      for (final plan
-          in map['plans'] == null
-              ? const <Map<Object?, Object?>>[]
-              : mapList(map['plans'], 'plans'))
-        requiredString(plan, 'momentId'): plan,
-    };
-    return ProgramPlannedMessages._sorted([
-      for (final moment in mapList(map['moments'], 'moments'))
-        _message(moment, plans[requiredString(moment, 'momentId')]),
-    ]);
-  }
-
   /// The program's `organizerMomentViews` rows: each moment and its plan
-  /// summary. The board state that compares moments is worked out here, as
-  /// `listOrganizerMoments` did: the armed moment with the soonest planned
-  /// run is next (ties by id), an armed moment with sends and nothing
-  /// planned has sent, and a done moment that sent anything has sent.
+  /// summary. The board state that compares moments is worked out here: the
+  /// armed moment with the soonest planned run is next (ties by id), an armed
+  /// moment with sends and nothing planned has sent, and a done moment that
+  /// sent anything has sent.
   factory ProgramPlannedMessages.fromViews(List<Map<Object?, Object?>> rows) {
     String? nextId;
     int? nextAt;
@@ -120,11 +215,13 @@ class ProgramPlannedMessages {
             'paused' => ProgramMessageState.paused,
             'done' =>
               sent > 0 ? ProgramMessageState.sent : ProgramMessageState.done,
+            _ when ProgramStaffAlert.fromMoment(moment)?.trigger != null =>
+              ProgramMessageState.on,
             _ when id == nextId => ProgramMessageState.next,
             _ when due == null && sent > 0 => ProgramMessageState.sent,
             _ => ProgramMessageState.planned,
           };
-          return _message(moment, {...plan, 'state': state.name});
+          return _message(moment, plan, state);
         }(),
     ]);
   }
@@ -143,7 +240,12 @@ class ProgramPlannedMessages {
 
   final List<ProgramPlannedMessage> messages;
 
-  /// How many are still to go out.
+  /// Whether an alert for [trigger] is here, on or off.
+  bool hasAlert(ProgramAlertTrigger trigger) =>
+      messages.any((message) => message.alert?.trigger == trigger);
+
+  /// How many are still to go out. An alert waits for something to happen,
+  /// so it is not counted.
   int get plannedCount => messages
       .where(
         (message) =>
@@ -155,52 +257,30 @@ class ProgramPlannedMessages {
   ProgramPlannedMessage? get next => messages
       .where((message) => message.state == ProgramMessageState.next)
       .firstOrNull;
-
-  /// The messages tied to [functionId].
-  List<ProgramPlannedMessage> forFunction(String functionId) => [
-    for (final message in messages)
-      if (message.anchorKind == ProgramMessageAnchorKind.function &&
-          message.anchorId == functionId)
-        message,
-  ];
 }
 
 ProgramPlannedMessage _message(
   Map<Object?, Object?> moment,
-  Map<Object?, Object?>? plan,
+  Map<Object?, Object?> plan,
+  ProgramMessageState state,
 ) {
   final initiation = requiredMap(moment['initiation'], 'initiation');
   final audience = requiredMap(moment['audience'], 'audience');
   final action = requiredMap(moment['action'], 'action');
-  final anchor = plan == null
-      ? (moment['anchor'] == null
-            ? null
-            : requiredMap(moment['anchor'], 'anchor'))
-      : requiredMap(plan['anchor'], 'anchor');
-  final status = requiredString(moment, 'status');
+  final anchor = requiredMap(plan['anchor'], 'anchor');
   final at = initiation['atMillis'];
   final offset = initiation['offsetMinutes'];
-  final nextRun = plan?['nextRunAtMillis'];
   return ProgramPlannedMessage(
     momentId: requiredString(moment, 'momentId'),
     name: requiredString(moment, 'name'),
     revision: requiredInt(moment, 'revision'),
-    anchorKind: anchor == null
-        ? _derivedAnchor(initiation)
+    anchorKind: initiation['anchorKind'] == 'rsvpDeadline'
+        ? ProgramMessageAnchorKind.deadline
         : nullableEnum(anchor['kind'], ProgramMessageAnchorKind.values)!,
-    anchorId: anchor == null
-        ? initiation['anchorId'] as String?
-        : anchor['id'] as String?,
-    state: plan == null
-        ? switch (status) {
-            'draft' => ProgramMessageState.draft,
-            'paused' => ProgramMessageState.paused,
-            'done' => ProgramMessageState.done,
-            _ => ProgramMessageState.planned,
-          }
-        : nullableEnum(plan['state'], ProgramMessageState.values)!,
-    sentCount: plan == null ? 0 : requiredInt(plan, 'sentCount'),
-    nextRunAt: nullableDateTime(nextRun),
+    anchorId: anchor['id'] as String?,
+    state: state,
+    sentCount: requiredInt(plan, 'sentCount'),
+    nextRunAt: nullableDateTime(plan['nextRunAtMillis']),
     scheduledAt: initiation['kind'] == 'scheduled'
         ? nullableDateTime(at)
         : null,
@@ -219,15 +299,9 @@ ProgramPlannedMessage _message(
     },
     audienceFunctionId: audience['functionId'] as String?,
     template: ProgramMessageTemplate.fromKey(action['templateId'] as String?),
+    alert: ProgramStaffAlert.fromMoment(moment),
   );
 }
-
-ProgramMessageAnchorKind _derivedAnchor(Map<Object?, Object?> initiation) =>
-    switch (initiation['anchorKind']) {
-      'functionStart' || 'functionEnd' => ProgramMessageAnchorKind.function,
-      'travelLegTime' => ProgramMessageAnchorKind.flight,
-      _ => ProgramMessageAnchorKind.date,
-    };
 
 /// A planned message the planner is writing, before it is saved.
 class ProgramMessageDraft {
@@ -239,11 +313,12 @@ class ProgramMessageDraft {
     required this.audience,
     required this.template,
     required this.name,
+    this.audienceFunctionId,
   });
 
   final ProgramMessageAnchorKind anchorKind;
 
-  /// The function or travel leg; null for a date.
+  /// The function or travel leg; null for a date or the reply-by date.
   final String? anchorId;
   final int offsetMinutes;
 
@@ -253,10 +328,42 @@ class ProgramMessageDraft {
   final ProgramMessageTemplate template;
   final String name;
 
-  bool get isComplete => switch (anchorKind) {
-    ProgramMessageAnchorKind.date => scheduledAt != null,
-    _ => anchorId != null,
+  /// Whose guests get a flight or date message, when it goes to the guests
+  /// coming to a function. A function message goes to its own.
+  final String? audienceFunctionId;
+
+  /// The function whose guests get it.
+  String? get guestsFunctionId =>
+      anchorKind == ProgramMessageAnchorKind.function
+      ? anchorId
+      : audienceFunctionId;
+
+  /// Whether [audience] is the guests of one function.
+  bool get goesToFunctionGuests => switch (audience) {
+    ProgramMessageAudience.coming ||
+    ProgramMessageAudience.comingOrMaybe => true,
+    ProgramMessageAudience.everyone ||
+    ProgramMessageAudience.notReplied => false,
   };
+
+  /// Whether it goes out earlier to guests at hotels farther from the
+  /// function: it says their car is leaving.
+  bool get leavesByHotel =>
+      template == ProgramMessageTemplate.transportReady &&
+      anchorKind == ProgramMessageAnchorKind.function &&
+      goesToFunctionGuests;
+
+  /// Whether it goes out during quiet hours: cars leaving within three hours,
+  /// as the server's `isTimeCriticalMoment` decides.
+  bool get goesOutAtNight => leavesByHotel && offsetMinutes >= -180;
+
+  bool get isComplete =>
+      (!goesToFunctionGuests || guestsFunctionId != null) &&
+      switch (anchorKind) {
+        ProgramMessageAnchorKind.date => scheduledAt != null,
+        ProgramMessageAnchorKind.deadline => true,
+        _ => anchorId != null,
+      };
 
   /// The `upsertOrganizerMoment` initiation.
   Map<String, Object?> initiationJson() => switch (anchorKind) {
@@ -276,36 +383,88 @@ class ProgramMessageDraft {
       'anchorId': anchorId,
       'offsetMinutes': offsetMinutes,
     },
+    ProgramMessageAnchorKind.deadline => {
+      'kind': 'anchored',
+      'anchorKind': 'rsvpDeadline',
+      'anchorId': null,
+      'offsetMinutes': offsetMinutes,
+    },
   };
 
-  /// The `upsertOrganizerMoment` audience. Guests coming to something need
-  /// a function, so without one they fall back to every household.
-  Map<String, Object?> audienceJson() {
-    final functionId = anchorKind == ProgramMessageAnchorKind.function
-        ? anchorId
-        : null;
-    return switch (audience) {
-      ProgramMessageAudience.coming ||
-      ProgramMessageAudience.comingOrMaybe when functionId != null => {
-        'kind': 'functionGuests',
-        'functionId': functionId,
-        'rsvp': [
-          'attending',
-          if (audience == ProgramMessageAudience.comingOrMaybe) 'maybe',
-        ],
-        'householdDedupe': true,
-        'travelTimeLead': false,
-      },
-      ProgramMessageAudience.notReplied => {
-        'kind': 'households',
-        'rsvpPendingOnly': true,
-      },
-      _ => {'kind': 'households', 'rsvpPendingOnly': false},
-    };
-  }
+  /// The `upsertOrganizerMoment` audience. Only a complete draft has one:
+  /// guests coming to something need a function.
+  Map<String, Object?> audienceJson() => goesToFunctionGuests
+      ? {
+          'kind': 'functionGuests',
+          'functionId': guestsFunctionId!,
+          'rsvp': [
+            'attending',
+            if (audience == ProgramMessageAudience.comingOrMaybe) 'maybe',
+          ],
+          'householdDedupe': true,
+          'travelTimeLead': leavesByHotel,
+        }
+      : {
+          'kind': 'households',
+          'rsvpPendingOnly': audience == ProgramMessageAudience.notReplied,
+        };
 
-  Map<String, Object?> anchorJson() => {
-    'kind': anchorKind.name,
-    'id': anchorKind == ProgramMessageAnchorKind.date ? null : anchorId,
+  Map<String, Object?> anchorJson() => switch (anchorKind) {
+    ProgramMessageAnchorKind.date || ProgramMessageAnchorKind.deadline => {
+      'kind': ProgramMessageAnchorKind.date.name,
+      'id': null,
+    },
+    _ => {'kind': anchorKind.name, 'id': anchorId},
   };
 }
+
+/// A message worth planning that the program does not have yet; [function] is
+/// null when it goes out on a date.
+typedef ProgramReadyMessage = ({
+  ProgramMessageTemplate template,
+  OrganizerFunctionDetail? function,
+});
+
+/// How many ready-made messages show at once; more follow as they are planned.
+const programReadyMessageLimit = 6;
+
+/// The messages [planned] lacks: one asking for replies, then for each function
+/// still to come a reminder that it starts soon, what to wear when it has a
+/// dress code, and that the cars are leaving when a guest hotel in [hotels] is
+/// not its venue.
+List<ProgramReadyMessage> programReadyMessages(
+  ProgramPlannedMessages planned,
+  List<OrganizerFunctionDetail> functions,
+  DateTime now, {
+  List<ProgramHotel> hotels = const [],
+}) {
+  bool has(ProgramMessageTemplate template, [String? functionId]) =>
+      planned.messages.any(
+        (message) =>
+            message.template == template &&
+            (functionId == null || message.anchorId == functionId),
+      );
+  final coming = [
+    for (final function in functions)
+      if (function.status == ProgramFunctionStatus.scheduled &&
+          function.startsAt.isAfter(now))
+        function,
+  ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+  return [
+    if (coming.isNotEmpty && !has(ProgramMessageTemplate.rsvpReminder))
+      (template: ProgramMessageTemplate.rsvpReminder, function: null),
+    for (final function in coming) ...[
+      if ((function.dressCode ?? '').trim().isNotEmpty &&
+          !has(ProgramMessageTemplate.getReady, function.functionId))
+        (template: ProgramMessageTemplate.getReady, function: function),
+      if (hotels.any((hotel) => !_sameVenue(hotel.name, function.venueName)) &&
+          !has(ProgramMessageTemplate.transportReady, function.functionId))
+        (template: ProgramMessageTemplate.transportReady, function: function),
+      if (!has(ProgramMessageTemplate.functionStarting, function.functionId))
+        (template: ProgramMessageTemplate.functionStarting, function: function),
+    ],
+  ].take(programReadyMessageLimit).toList(growable: false);
+}
+
+bool _sameVenue(String hotel, String venue) =>
+    hotel.trim().toLowerCase() == venue.trim().toLowerCase();

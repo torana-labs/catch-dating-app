@@ -132,11 +132,14 @@ bool _probeOnlyInput(String name) =>
 // An app package's lib/ and test/ are sources the shards test, so they need
 // import proof like the root package's. Its native folders, integration
 // suites (integration_test/ and their headless test/integration/ entrypoints)
-// and goldens have their own gates. The shared test-support package's
+// and goldens have their own gates, as a package's do. The shared test-support package's
 // lib/ reaches shard tests through the import graph; nothing else in it does.
 bool _appProbeOnly(String name) {
   if (name.startsWith('packages/catch_test_support/')) {
     return !name.startsWith(testSupportLib);
+  }
+  if (RegExp(r'^packages/[^/]+/test/(goldens|integration)/').hasMatch(name)) {
+    return true;
   }
   final rest = RegExp(r'^apps/[^/]+/(.*)$').firstMatch(name)?.group(1);
   return rest != null &&

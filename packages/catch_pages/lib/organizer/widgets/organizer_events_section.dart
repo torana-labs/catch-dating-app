@@ -39,7 +39,6 @@ class OrganizerEventsSection extends StatelessWidget {
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,
             titleMaxLines: 2,
-            density: CatchIndexRowSize.regular,
             date: CatchIndexRowDate(
               day: EventFormatters.shortMonth(event.localStartTime),
               date: '${event.localStartTime.day}',
@@ -83,10 +82,8 @@ class OrganizerPhotosSection extends StatelessWidget {
           gap: CatchStackGap.g8,
           children: [
             for (var start = 0; start < photos.length; start += perRow)
-              CatchStack(
-                direction: CatchStackDirection.row,
+              CatchStack.gridLine(
                 gap: CatchStackGap.g8,
-                equal: true,
                 children: [
                   for (var index = start; index < start + perRow; index++)
                     index < photos.length

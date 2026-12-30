@@ -14,7 +14,7 @@ Own the organizer as an operating entity: profile and media, publication readine
 Current implementation roots:
 
 - `apps/host/lib/organizer`
-- `apps/host/lib/presentation/payments`
+- `apps/host/lib/organizer/payments`
 - `apps/host/lib/insights`
 
 ## This feature owns
@@ -56,7 +56,11 @@ Typed handoffs:
 |---|---|---|
 | `OrganizerScreen` | `apps/host/lib/organizer/organizer_screen.dart` | Actions: sign_in, retry_organizer_workspace, switch_organizer, open_organizer_setting. |
 | `OrganizerPageEditScreen` | `apps/host/lib/organizer/page_edit_screen.dart` | Actions: update_organizer, update_organizer_media. |
-| `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out. |
+| `OrganizerPageNotesScreen` | `apps/host/lib/organizer/page_notes_screen.dart` | Actions: pin_page_note, remove_page_note. |
+| `OrganizerPageNoteScreen` | `apps/host/lib/organizer/page_note_screen.dart` | Actions: add_page_note. |
+| `OrganizerWebAddressScreen` | `apps/host/lib/organizer/web_address_screen.dart` | Actions: add_web_address, check_web_address, remove_web_address, open_web_address, copy_web_address_record. |
+| `OrganizerSettingsScreen` | `apps/host/lib/organizer/settings_screen.dart` | Actions: open_legal_link, request_account_deletion, sign_out. |
+| `HostProfileEditScreen` | `apps/host/lib/organizer/profile_edit_screen.dart` | Actions: save_host_profile. |
 | `OrganizerAgentsScreen` | `apps/host/lib/organizer/agents_screen.dart` | Actions: approve_agent_request, decline_agent_request, open_agent_activity, disconnect_agent, copy_agent_address. |
 | `OrganizerAgentActivityScreen` | `apps/host/lib/organizer/agent_activity_screen.dart` | Actions: load_more_agent_activity. |
 | `HostOrganizerEditController` | `apps/host/lib/organizer/edit/host_organizer_edit_controller.dart` | Actions: update_organizer, update_organizer_media. |
@@ -67,8 +71,6 @@ Typed handoffs:
 | `OrganizerTeamScreen` | `apps/host/lib/organizer/team_screen.dart` | Actions: add_host, remove_host, transfer_organizer_ownership. |
 | `OrganizerPaymentsScreen` | `apps/host/lib/organizer/payments_screen.dart` | Actions: connect_razorpay, refresh_razorpay, disconnect_razorpay, pay_bill. |
 | `HostEventDefaultsScreen` | `apps/host/lib/events/event_defaults_screen.dart` | Actions: save_event_defaults, retry_event_defaults_save. |
-| `HostEventDefaultsDetailsScreen` | `apps/host/lib/events/event_defaults_details_screen.dart` | Structural owner. |
-| `OrganizerEventPolicyScreen` | `apps/host/lib/organizer/event_policy_screen.dart` | Actions: save_event_defaults. |
 | `OrganizerLiveGuideScreen` | `apps/host/lib/organizer/live_guide_screen.dart` | Actions: save_event_defaults. |
 | `HostTeamManagementController` | `apps/host/lib/organizer/team/host_team_management_controller.dart` | Actions: add_host, remove_host, transfer_organizer_ownership. |
 | `HostProfileController` | `apps/host/lib/organizer/host_profile_controller.dart` | Actions: create_host_profile, save_host_profile. |
@@ -115,22 +117,23 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/host_organizer_defaults_saver_test.dart`
-- `apps/host/test/hosts/host_organizer_identity_switcher_test.dart`
-- `apps/host/test/hosts/host_team_management_controller_test.dart`
-- `apps/host/test/hosts/organizer/team_screen_test.dart`
-- `test/payments/host_payment_account_test.dart`
-- `apps/host/test/hosts/insights/host_insights_body_test.dart`
-- `apps/host/test/hosts/insights/host_event_report_body_test.dart`
-- `apps/host/test/hosts/insights/host_insights_controller_test.dart`
-- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
-- `apps/host/test/hosts/organizer/page_edit_test.dart`
-- `apps/host/test/hosts/organizer/settings_screen_test.dart`
-- `apps/host/test/hosts/organizer/team_settings_memberships_test.dart`
-- `apps/host/test/hosts/organizer/payments_body_test.dart`
-- `apps/host/test/hosts/events/event_defaults_details_test.dart`
-- `apps/host/test/hosts/events/event_defaults_retry_test.dart`
+- `apps/host/test/organizer/edit/host_organizer_defaults_saver_test.dart`
+- `apps/host/test/organizer/selection/host_organizer_identity_switcher_test.dart`
+- `apps/host/test/organizer/team/host_team_management_controller_test.dart`
+- `apps/host/test/organizer/team_screen_test.dart`
+- `packages/catch_payments/test/domain/host_payment_account_test.dart`
+- `apps/host/test/insights/host_insights_body_test.dart`
+- `apps/host/test/insights/host_event_report_body_test.dart`
+- `apps/host/test/insights/host_insights_controller_test.dart`
+- `apps/host/test/organizer/organizer_screen_test.dart`
+- `apps/host/test/organizer/page_edit_test.dart`
+- `apps/host/test/organizer/settings_screen_test.dart`
+- `apps/host/test/organizer/team_settings_memberships_test.dart`
+- `apps/host/test/organizer/payments_body_test.dart`
+- `apps/host/test/events/event_defaults_details_test.dart`
+- `apps/host/test/events/event_defaults_retry_test.dart`
 - `apps/host/test/organizer/agents_screen_test.dart`
+- `apps/host/test/organizer/web_address_screen_test.dart`
 
 ## Maintenance
 

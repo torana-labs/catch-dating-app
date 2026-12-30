@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/catches/filters_screen.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_screen.dart';
+import 'package:catch_consumer_app/events/event_team_link_screen.dart';
 import 'package:catch_consumer_app/explore/explore_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
@@ -21,7 +22,6 @@ import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
 import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
 import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
@@ -36,9 +36,12 @@ import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
+import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -188,6 +191,14 @@ GoRouter consumerGoRouter(Ref ref) {
         // one later.
         redirect: (context, state) => Routes.myMembershipsScreen.path,
       ),
+      GoRoute(
+        path: Routes.eventTeamLinkScreen.path,
+        name: Routes.eventTeamLinkScreen.name,
+        builder: (context, state) => EventTeamLinkScreen(
+          eventId: state.pathParameters['eventId']!,
+          entryId: state.uri.queryParameters[AppDeepLinks.teamParam],
+        ),
+      ),
       ..._eventChatRoutes(),
       GoRoute(
         path: Routes.settingsScreen.path,
@@ -203,6 +214,12 @@ GoRouter consumerGoRouter(Ref ref) {
         path: Routes.launchAccessScreen.path,
         name: Routes.launchAccessScreen.name,
         builder: (context, state) => const LaunchAccessApplicationScreen(),
+      ),
+      GoRoute(
+        path: Routes.reviewReplyScreen.path,
+        name: Routes.reviewReplyScreen.name,
+        builder: (context, state) =>
+            ReviewReplyScreen(reviewId: state.pathParameters['reviewId']!),
       ),
       GoRoute(
         path: Routes.publicProfileScreen.path,
@@ -294,8 +311,6 @@ GoRouter consumerGoRouter(Ref ref) {
                             parentNavigatorKey: keys.root,
                             builder: (context, state) =>
                                 EventSuccessCompanionRouteScreen(
-                                  organizerId:
-                                      state.pathParameters['organizerId']!,
                                   eventId: state.pathParameters['eventId']!,
                                   initialEvent: routeEventExtra(state),
                                 ),

@@ -42,7 +42,6 @@ void main() {
         isEmpty,
         reason: 'a disconnected phone supplies no simulated heartbeat',
       );
-      expect(runtime.presence.likelyDeparted, isEmpty);
     },
   );
 
@@ -63,7 +62,7 @@ void main() {
       EventSuccessPresenceState.idle,
       EventSuccessPresenceState.likelyDeparted,
     ]);
-    expect(runtime.presence.likelyDeparted.single.uid, 'departed');
+    expect(runtime.presence.entries.map((e) => e.uid), contains('departed'));
   });
 
   test(
@@ -97,7 +96,6 @@ void main() {
         runtime.presence.entries.single.state,
         EventSuccessPresenceState.idle,
       );
-      expect(runtime.presence.likelyDeparted, isEmpty);
     },
   );
 

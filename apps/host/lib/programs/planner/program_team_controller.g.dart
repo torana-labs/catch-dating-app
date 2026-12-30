@@ -8,22 +8,28 @@ part of 'program_team_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The team: the program and the live `programStaffViews` rows.
+/// The team: the program, the live `programStaffViews` rows and the pending
+/// invites. It waits for both lists, so nobody looks uninvited while theirs is
+/// loading. Invites that fail don't hide the team; the page says so instead.
 
 @ProviderFor(hostProgramTeamController)
 final hostProgramTeamControllerProvider = HostProgramTeamControllerFamily._();
 
-/// The team: the program and the live `programStaffViews` rows.
+/// The team: the program, the live `programStaffViews` rows and the pending
+/// invites. It waits for both lists, so nobody looks uninvited while theirs is
+/// loading. Invites that fail don't hide the team; the page says so instead.
 
 final class HostProgramTeamControllerProvider
     extends
         $FunctionalProvider<
-          HostProgramReport<ProgramStaffList>,
-          HostProgramReport<ProgramStaffList>,
-          HostProgramReport<ProgramStaffList>
+          HostProgramReport<HostProgramTeam>,
+          HostProgramReport<HostProgramTeam>,
+          HostProgramReport<HostProgramTeam>
         >
-    with $Provider<HostProgramReport<ProgramStaffList>> {
-  /// The team: the program and the live `programStaffViews` rows.
+    with $Provider<HostProgramReport<HostProgramTeam>> {
+  /// The team: the program, the live `programStaffViews` rows and the pending
+  /// invites. It waits for both lists, so nobody looks uninvited while theirs is
+  /// loading. Invites that fail don't hide the team; the page says so instead.
   HostProgramTeamControllerProvider._({
     required HostProgramTeamControllerFamily super.from,
     required String super.argument,
@@ -47,21 +53,21 @@ final class HostProgramTeamControllerProvider
 
   @$internal
   @override
-  $ProviderElement<HostProgramReport<ProgramStaffList>> $createElement(
+  $ProviderElement<HostProgramReport<HostProgramTeam>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  HostProgramReport<ProgramStaffList> create(Ref ref) {
+  HostProgramReport<HostProgramTeam> create(Ref ref) {
     final argument = this.argument as String;
     return hostProgramTeamController(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HostProgramReport<ProgramStaffList> value) {
+  Override overrideWithValue(HostProgramReport<HostProgramTeam> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<HostProgramReport<ProgramStaffList>>(
+      providerOverride: $SyncValueProvider<HostProgramReport<HostProgramTeam>>(
         value,
       ),
     );
@@ -80,13 +86,14 @@ final class HostProgramTeamControllerProvider
 }
 
 String _$hostProgramTeamControllerHash() =>
-    r'd38af834f427533a89f75f0baabcff747c9aeabd';
+    r'db440655782b82d89dd9fb1eb5e54a61fe3b0ef1';
 
-/// The team: the program and the live `programStaffViews` rows.
+/// The team: the program, the live `programStaffViews` rows and the pending
+/// invites. It waits for both lists, so nobody looks uninvited while theirs is
+/// loading. Invites that fail don't hide the team; the page says so instead.
 
 final class HostProgramTeamControllerFamily extends $Family
-    with
-        $FunctionalFamilyOverride<HostProgramReport<ProgramStaffList>, String> {
+    with $FunctionalFamilyOverride<HostProgramReport<HostProgramTeam>, String> {
   HostProgramTeamControllerFamily._()
     : super(
         retry: null,
@@ -96,7 +103,9 @@ final class HostProgramTeamControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The team: the program and the live `programStaffViews` rows.
+  /// The team: the program, the live `programStaffViews` rows and the pending
+  /// invites. It waits for both lists, so nobody looks uninvited while theirs is
+  /// loading. Invites that fail don't hide the team; the page says so instead.
 
   HostProgramTeamControllerProvider call(String programId) =>
       HostProgramTeamControllerProvider._(argument: programId, from: this);

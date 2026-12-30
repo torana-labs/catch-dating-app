@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +22,11 @@ class HostEventShareBody extends StatelessWidget {
     required this.inviteOnly,
     required this.onCopy,
     required this.onShare,
+    this.linkError,
+    this.codeMissing = false,
     this.inviteLinks,
+    this.inviteLinksError,
+    this.onRetry,
     this.newLabel = '',
     this.labelController,
     this.onNewLabel,
@@ -32,6 +38,12 @@ class HostEventShareBody extends StatelessWidget {
 
   final String? link;
 
+  /// Why the private link could not be read; [link] is null then.
+  final Object? linkError;
+
+  /// The event has no invite code, so there is no private link to make.
+  final bool codeMissing;
+
   /// The night is invite-only: the link is its private link, and named
   /// invite links show.
   final bool inviteOnly;
@@ -40,6 +52,12 @@ class HostEventShareBody extends StatelessWidget {
 
   /// Named invite links, newest first; null while they are read.
   final List<EventInviteLink>? inviteLinks;
+
+  /// Why the named links could not be read; [inviteLinks] is null then.
+  final Object? inviteLinksError;
+
+  /// Reads the private link and the named links again.
+  final VoidCallback? onRetry;
   final String newLabel;
 
   /// The new link's name field, which the screen clears after a create.
@@ -69,7 +87,20 @@ class HostEventShareBody extends StatelessWidget {
                 ? l10n.hostEventsShareInviteLinkNote
                 : l10n.hostEventsShareLinkNote,
             children: [
-              if (link == null)
+              if (link == null && linkError != null)
+                CatchLocalizedErrorBanner(
+                  linkError!,
+                  key: const ValueKey<String>('host-event-share-link-error'),
+                  context: AppErrorContext.event,
+                  onRetry: onRetry,
+                )
+              else if (codeMissing)
+                CatchText(
+                  l10n.hostEventsShareCodeMissing,
+                  key: const ValueKey<String>('host-event-share-code-missing'),
+                  tone: CatchTextTone.secondary,
+                )
+              else if (link == null)
                 const CatchLoadingIndicator()
               else
                 CatchStack(
@@ -121,7 +152,16 @@ class HostEventShareBody extends StatelessWidget {
                   ? null
                   : l10n.hostEventsShareNamedEmpty,
               children: [
-                if (inviteLinks == null)
+                if (inviteLinks == null && inviteLinksError != null)
+                  CatchLocalizedErrorBanner(
+                    inviteLinksError!,
+                    key: const ValueKey<String>(
+                      'host-event-invite-links-error',
+                    ),
+                    context: AppErrorContext.event,
+                    onRetry: onRetry,
+                  )
+                else if (inviteLinks == null)
                   const CatchLoadingIndicator()
                 else
                   for (final invite in inviteLinks)

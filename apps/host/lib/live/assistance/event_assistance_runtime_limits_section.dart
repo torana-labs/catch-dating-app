@@ -63,7 +63,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
       ),
     );
     if (!enabled) {
-      return CatchSection.fieldRows(
+      return CatchSection(
         children: [
           CatchField.content(
             copy: catchFieldCopy(l),
@@ -95,7 +95,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
         ],
       );
     }
-    return CatchSection.fieldRows(
+    return CatchSection(
       children: [
         CatchField.action(
           copy: catchFieldCopy(l),

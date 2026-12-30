@@ -190,18 +190,6 @@ class HostEventBookingController extends _$HostEventBookingController {
         );
   }
 
-  /// Toggles attendance for a single user on an event.
-  /// Only callable by the club host.
-  Future<void> markAttendance({
-    required String eventId,
-    required String userId,
-  }) async {
-    _requireSignedIn(action: 'mark attendance');
-    await ref
-        .read(eventRepositoryProvider)
-        .markAttendance(eventId: eventId, userId: userId);
-  }
-
   String _requireSignedIn({required String action}) {
     return requireSignedInUid(ref, action: action);
   }

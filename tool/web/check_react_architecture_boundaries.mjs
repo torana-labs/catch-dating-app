@@ -9,7 +9,7 @@ const boundaryRules = [
   {
     id: "website-claim-route-state-owner",
     surface: "website",
-    path: "website/src/features/claims/useClaimFlowController.ts",
+    path: "website/src/features/claims/controllers/useClaimFlowController.ts",
     forbidden: [
       {
         pattern: /\bwindow\.location\b/u,
@@ -38,7 +38,7 @@ const boundaryRules = [
   {
     id: "website-claim-routing-feature-owner",
     surface: "website",
-    path: "website/src/features/organizers/routing.ts",
+    path: "website/src/features/organizers/model/routing.ts",
     forbidden: [
       {
         pattern: /\bClaimUrlState\b/u,
@@ -54,12 +54,12 @@ const boundaryRules = [
       },
     ],
     guidance:
-      "Keep organizer routing focused on organizer listing paths; claim URL parsing belongs in website/src/features/claims/claimRouting.ts.",
+      "Keep organizer routing focused on organizer listing paths; claim URL parsing belongs in website/src/features/claims/model/claimRouting.ts.",
   },
   {
     id: "website-claim-section-routing-import",
     surface: "website",
-    path: "website/src/features/claims/sections/ClaimPageSections.tsx",
+    path: "website/src/features/claims/ui/sections/ClaimPageSections.tsx",
     forbidden: [
       {
         pattern: /from\s+["'][^"']*organizers\/routing["']/u,
@@ -75,18 +75,14 @@ const requiredRules = [
   {
     id: "website-claim-route-state-shell",
     surface: "website",
-    path: "website/src/app/App.tsx",
+    path: "website/src/app/next/PublicPage.tsx",
     required: [
       {
         pattern: /\bclaimRouteStateForLocation\b/u,
-        description: "React Router shell derives ClaimRouteState",
+        description: "the public page derives ClaimRouteState",
       },
       {
-        pattern: /\buseParams\b/u,
-        description: "React Router shell reads the claim listing path param",
-      },
-      {
-        pattern: /<ClaimPage\b[\s\S]*\brouteState=/u,
+        pattern: /<Claim\b[^>]*\brouteState=/u,
         description: "ClaimPage receives explicit routeState",
       },
     ],
@@ -96,7 +92,7 @@ const requiredRules = [
   {
     id: "website-claim-routing-module",
     surface: "website",
-    path: "website/src/features/claims/claimRouting.ts",
+    path: "website/src/features/claims/model/claimRouting.ts",
     required: [
       {
         pattern: /\bexport function claimRouteStateForLocation\b/u,

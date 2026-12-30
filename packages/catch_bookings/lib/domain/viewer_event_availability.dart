@@ -55,20 +55,6 @@ class ViewerEventAvailability {
       status == ViewerEventAvailabilityStatus.open ||
       status == ViewerEventAvailabilityStatus.saved ||
       status == ViewerEventAvailabilityStatus.approvedToBook;
-
-  bool get canJoinWaitlist =>
-      status == ViewerEventAvailabilityStatus.waitlistAvailable;
-
-  bool get isBlocked =>
-      status == ViewerEventAvailabilityStatus.full ||
-      status == ViewerEventAvailabilityStatus.fullForViewer ||
-      status == ViewerEventAvailabilityStatus.inviteRequired ||
-      status == ViewerEventAvailabilityStatus.membershipRequired ||
-      status == ViewerEventAvailabilityStatus.runPreferencesRequired ||
-      status == ViewerEventAvailabilityStatus.profileRequired ||
-      status == ViewerEventAvailabilityStatus.ageRestricted ||
-      status == ViewerEventAvailabilityStatus.past ||
-      status == ViewerEventAvailabilityStatus.cancelled;
 }
 
 ViewerEventAvailability resolveViewerEventAvailability({

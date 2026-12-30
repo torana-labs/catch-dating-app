@@ -6,7 +6,6 @@ import {
   componentAbsorptionProblems,
   componentAliasIndex,
   componentAliasProblems,
-  roleNounRedirectProblems,
   componentTierProblems,
   conceptMetrics,
   conceptTopologyProblems,
@@ -15,6 +14,8 @@ import {
   normalizeSymbol,
   publicWidgetNamingProblems,
   reactSymbolFiles,
+  roleNounRedirectProblems,
+  staleDartRoles,
 } from "./component_concepts.mjs";
 
 const primary = (id, symbol) => ({
@@ -118,8 +119,8 @@ test("screens, bodies, states and widgets/ under the new roots take no Widgetboo
     ["TodayState", "apps/host/lib/today/today_state.dart"],
     ["TodayRow", "apps/host/lib/today/widgets/today_row.dart"],
     ["ExploreBody", "apps/consumer/lib/explore/explore_body.dart"],
-    ["WelcomeBody", "lib/pages/welcome/welcome_body.dart"],
-    ["WelcomeRow", "lib/pages/welcome/widgets/welcome_row.dart"],
+    ["WelcomeBody", "packages/catch_pages/lib/welcome/welcome_body.dart"],
+    ["WelcomeRow", "packages/catch_pages/lib/welcome/widgets/welcome_row.dart"],
   ]) {
     assert.deepEqual(newWidgetPolicyIssues({name, file, visibility: "public"}, uncovered), [], file);
   }
@@ -410,10 +411,10 @@ test("parity tiers are required, keep React implementations off Flutter-only ent
 test("styled React records find each additional symbol in its own file", () => {
   assert.deepEqual(reactSymbolFiles({
     symbol: "CatchPageBody", file: "packages/web-ui/src/components/CatchPageBody.tsx",
-    api: "styled", additionalSymbols: ["CatchGap"],
+    api: "styled", additionalSymbols: ["CatchPageMain"],
   }), [
     ["CatchPageBody", "packages/web-ui/src/components/CatchPageBody.tsx"],
-    ["CatchGap", "packages/web-ui/src/components/CatchGap.tsx"],
+    ["CatchPageMain", "packages/web-ui/src/components/CatchPageMain.tsx"],
   ]);
   assert.deepEqual(reactSymbolFiles({
     symbol: "TextInputControl", file: "packages/web-ui/src/primitives.tsx",
@@ -547,4 +548,10 @@ test("absorbs holds claimed names once; any other name belongs in aliases", () =
     ["catch.notice: absorbs its own symbol CatchNotice"]);
   assert.deepEqual(componentAbsorptionProblems([owner, {...banner, id: "catch.other", absorbs: ["CatchBanner"], dart: {symbol: "CatchOther"}}, banner]),
     ["catch.other: CatchBanner is already absorbed by catch.notice"]);
+});
+
+test("a record may not name a Dart style, size or icon that is gone", () => {
+  const components = [{id: "catch.x", contract: {dartRoles: ["CatchRadius.md", "CatchIcons.gone", "CatchBadge"]}}, {id: "catch.y"}];
+  assert.deepEqual(staleDartRoles(components, new Set(["CatchRadius", "md", "CatchIcons", "CatchBadge"])),
+    ["catch.x: contract.dartRoles names 'CatchIcons.gone', which no Dart source has"]);
 });

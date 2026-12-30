@@ -208,7 +208,6 @@ List<Object> doorCaptureOverrides() => [
 ];
 
 Widget doorCapture({DoorFilter? filter}) => DoorScreen(
-  organizerId: hostTodayOrganizer.id,
   eventId: doorEvent.id,
   initialEvent: doorEvent,
   initialFilter: filter,

@@ -8,7 +8,6 @@ String? _routeOrganizerIdExtra(GoRouterState state) => switch (state.extra) {
 };
 
 String? _routeOrganizerQueryId(GoRouterState state) =>
-    state.uri.queryParameters['organizerId'] ??
     state.uri.queryParameters['organizerId'];
 
 /// Tear-off redirects keep the legacy redirect tables to one line per path.
@@ -49,6 +48,7 @@ String? _organizerAudienceUriRedirect(BuildContext _, GoRouterState state) {
     Routes.hostOrganizerLiveGuideScreen,
     Routes.hostOrganizerTeamScreen,
     Routes.hostOrganizerPaymentsScreen,
+    Routes.hostOrganizerBillScreen,
     Routes.hostOrganizerSalesScreen,
     Routes.hostOrganizerMembershipsScreen,
   }.where((route) => route.name == setting).firstOrNull;

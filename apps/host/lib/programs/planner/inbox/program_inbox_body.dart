@@ -31,6 +31,7 @@ class HostProgramInboxBody extends StatelessWidget {
     required this.onOpenHousehold,
     required this.onHandling,
     required this.onCanned,
+    required this.onSavedReplies,
     required this.onSend,
     required this.onRetry,
     this.selectedThreadId,
@@ -63,6 +64,9 @@ class HostProgramInboxBody extends StatelessWidget {
   )
   onHandling;
   final ValueChanged<ProgramCannedReply> onCanned;
+
+  /// Opens the saved replies, to add or change one.
+  final VoidCallback onSavedReplies;
   final ValueChanged<String> onSend;
   final VoidCallback onRetry;
 
@@ -187,6 +191,7 @@ class HostProgramInboxBody extends StatelessWidget {
                 onOpenHousehold: onOpenHousehold,
                 onHandling: onHandling,
                 onCanned: onCanned,
+                onSavedReplies: onSavedReplies,
                 onSend: onSend,
               ),
       ),
@@ -213,6 +218,7 @@ class HostProgramInboxThreadSection extends StatelessWidget {
     required this.onOpenHousehold,
     required this.onHandling,
     required this.onCanned,
+    required this.onSavedReplies,
     required this.onSend,
   });
 
@@ -230,6 +236,9 @@ class HostProgramInboxThreadSection extends StatelessWidget {
   )
   onHandling;
   final ValueChanged<ProgramCannedReply> onCanned;
+
+  /// Opens the saved replies, to add or change one.
+  final VoidCallback onSavedReplies;
   final ValueChanged<String> onSend;
 
   @override
@@ -310,6 +319,12 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             onTap: null,
             end: const CatchRowEnd.none(),
           ),
+        if (thread.truncated)
+          CatchText(
+            l10n.hostInboxHistoryCoverage,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         for (final message in thread.messages)
           HostProgramInboxMessageBubble(
             message: message,
@@ -337,7 +352,7 @@ class HostProgramInboxThreadSection extends StatelessWidget {
                           ),
                   ),
           ),
-        if (canReply && cannedReplies.isNotEmpty)
+        if (canReply)
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g6,
@@ -352,6 +367,13 @@ class HostProgramInboxThreadSection extends StatelessWidget {
                   size: CatchChipSize.sm,
                   onPressed: () => onCanned(reply),
                 ),
+              CatchChip.filter(
+                key: const ValueKey<String>('host-programme-inbox-saved'),
+                label: l10n.hostProgramSavedReplies,
+                leading: CatchIcon(CatchIcons.edit),
+                size: CatchChipSize.sm,
+                onPressed: onSavedReplies,
+              ),
             ],
           ),
         CatchComposerInput(

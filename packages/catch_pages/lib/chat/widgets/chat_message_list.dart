@@ -74,7 +74,7 @@ class ChatMessageList extends StatelessWidget {
       controller: scrollController,
       messages: messages,
       header: header,
-      itemBuilder: (context, msg, previous, next) {
+      itemBuilder: (context, msg, previous, _) {
         final sentAt = msg.sentAt;
         final bubble = MessageBubble(
           key: ValueKey<String>('chat-message-${msg.id}'),
@@ -85,9 +85,6 @@ class ChatMessageList extends StatelessWidget {
           isFirstInGroup:
               previous?.senderId != msg.senderId ||
               !_sameMessageDay(previous?.sentAt, sentAt),
-          isLastInGroup:
-              next?.senderId != msg.senderId ||
-              !_sameMessageDay(next?.sentAt, sentAt),
           otherName: otherName,
           otherPhotoUrl: otherPhotoUrl,
         );

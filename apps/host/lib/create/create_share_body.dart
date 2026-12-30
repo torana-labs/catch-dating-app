@@ -89,12 +89,18 @@ class CreateShareBody extends StatelessWidget {
             ],
           ),
         ),
-        CatchIndexRow(
-          title: context.l10n.hostCreateQrTitle,
-          subtitle: context.l10n.hostCreateQrNote,
-          icon: CatchIcons.qrCode,
-          onTap: onPrint,
-          end: const CatchRowEnd.opens(),
+        // Boxed by name: this page speaks in the guest app's look.
+        CatchSection(
+          container: CatchSectionVariant.menu,
+          children: [
+            CatchIndexRow(
+              title: context.l10n.hostCreateQrTitle,
+              subtitle: context.l10n.hostCreateQrNote,
+              icon: CatchIcons.qrCode,
+              onTap: onPrint,
+              end: const CatchRowEnd.opens(),
+            ),
+          ],
         ),
         CatchStack(
           gap: CatchStackGap.g8,

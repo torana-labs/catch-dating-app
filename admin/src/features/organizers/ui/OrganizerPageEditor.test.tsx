@@ -6,7 +6,7 @@ import {
   emptyPublishChecklist,
   formFromOrganizerProfile,
   validateOrganizerPublishingForm,
-} from "../controllers/organizerPublishingHelpers";
+} from "../model/organizerPublishingHelpers";
 import type {OrganizerPageEditorController} from "../controllers/useOrganizerPageEditorController";
 import {organizerPageEditorPanels} from "./OrganizerPageEditor";
 
@@ -99,6 +99,23 @@ describe("OrganizerPageEditor", () => {
     fireEvent.click(screen.getByRole("button", {name: "Add a link"}));
     expect(setForm).toHaveBeenCalled();
     expect(setForm.mock.calls[0]![0].ownerLinks.length).toBe(organizer.ownerLinks.length + 1);
+  });
+
+  it("takes a note off the page, and lets staff change their mind", () => {
+    const setForm = vi.fn();
+    const form = formFromOrganizerProfile(organizer);
+    const {rerender} = render(<organizerPageEditorPanels.OrganizerPageEditorForm editor={editor({form, setForm})} />);
+    expect(screen.getByText("Notes on the page")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", {name: "Remove"})[0]!);
+    const removed = setForm.mock.calls[0]![0];
+    expect(removed.removedNoteIds).toEqual([organizer.publicNotes![0]!.id]);
+    rerender(<organizerPageEditorPanels.OrganizerPageEditorForm editor={editor({form: removed, setForm})} />);
+    expect(screen.getByText("Comes off when you save")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Keep"}));
+    expect(setForm.mock.calls[1]![0].removedNoteIds).toEqual([]);
+    rerender(<organizerPageEditorPanels.OrganizerPageEditorForm
+      editor={editor({form, organizer: {...organizer, publicNotes: undefined}})} />);
+    expect(screen.queryByText("Notes on the page")).toBeNull();
   });
 
   it("shows search as read-only, changing only on publish", () => {

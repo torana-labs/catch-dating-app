@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_relative_lib_imports
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -37,7 +35,7 @@ void main() {
       containsAll([
         'CatchSpacing',
         'CatchTokens',
-        'CatchWelcomeTokens',
+        'CatchFieldTokens',
         'CatchTextStyles',
       ]),
     );

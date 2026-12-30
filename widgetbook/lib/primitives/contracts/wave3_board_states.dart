@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -454,38 +452,6 @@ Widget catchSliderInputContractStates(BuildContext context) {
           label: 'Rounds',
           valueLabelBuilder: rounds,
           onChanged: null,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
-  type: CatchField,
-  path: '[Core primitives]/Fields',
-)
-Widget catchFieldWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchField',
-    contractId: 'catch.field',
-    states: const ['slider'],
-    children: [
-      _state(
-        context,
-        label: 'slider',
-        description:
-            'A disclosure holding one slider; the value shows in the row.',
-        child: CatchField<void>.slider(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Rounds',
-          value: 4,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          valueLabelBuilder: (value) => '${value.round()} rounds',
-          onChanged: (_) {},
-          disclosureMode: CatchFieldMode.localExpanded,
         ),
       ),
     ],

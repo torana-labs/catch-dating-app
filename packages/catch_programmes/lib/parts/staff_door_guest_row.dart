@@ -68,9 +68,9 @@ class StaffDoorGuestRow extends StatelessWidget {
         null => null,
       },
       onTap: onTap,
-      action: !doorOpen || footer != null
-          ? null
-          : CatchIndexRowAction(
+      end: !doorOpen || footer != null
+          ? const CatchRowEnd.opens()
+          : CatchRowEnd.action(
               label: checkedIn
                   ? l10n.hostStaffDoorUndo
                   : party > 1

@@ -1,5 +1,5 @@
 /*
- * Website v2 organiser card (CAT-260): a paper card with the monogram, name
+ * Website v2 organizer card (CAT-260): a paper card with the monogram, name
  * and subtitle, the next plan, and the foot row held to the bottom.
  */
 .card {
@@ -80,9 +80,9 @@
 }
 
 /*
- * The system OrganiserCard (.c-org-card): a tile row, 12px apart, with a 48px
- * logo square in the format colour (10px corners) and two one-line texts; the
- * name and logo link to the organiser's page.
+ * The system OrganizerCard (.c-org-card): a tile row, 12px apart, with a 48px
+ * logo square in the format color (10px corners) and two one-line texts; the
+ * name and logo link to the organizer's page.
  */
 .system { flex-direction: row; align-items: center; gap: var(--catch-space-s3); }
 

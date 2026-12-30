@@ -208,88 +208,6 @@ final class WatchOrganizersByLocationFamily extends $Family
   String toString() => r'watchOrganizersByLocationProvider';
 }
 
-@ProviderFor(watchOrganizersByLocationSortedByRating)
-final watchOrganizersByLocationSortedByRatingProvider =
-    WatchOrganizersByLocationSortedByRatingFamily._();
-
-final class WatchOrganizersByLocationSortedByRatingProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<Organizer>>,
-          List<Organizer>,
-          Stream<List<Organizer>>
-        >
-    with $FutureModifier<List<Organizer>>, $StreamProvider<List<Organizer>> {
-  WatchOrganizersByLocationSortedByRatingProvider._({
-    required WatchOrganizersByLocationSortedByRatingFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'watchOrganizersByLocationSortedByRatingProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() =>
-      _$watchOrganizersByLocationSortedByRatingHash();
-
-  @override
-  String toString() {
-    return r'watchOrganizersByLocationSortedByRatingProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<List<Organizer>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<Organizer>> create(Ref ref) {
-    final argument = this.argument as String;
-    return watchOrganizersByLocationSortedByRating(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is WatchOrganizersByLocationSortedByRatingProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$watchOrganizersByLocationSortedByRatingHash() =>
-    r'2e0ab2ea935e6bfa9e07ec4e238f2721a41d744f';
-
-final class WatchOrganizersByLocationSortedByRatingFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<Organizer>>, String> {
-  WatchOrganizersByLocationSortedByRatingFamily._()
-    : super(
-        retry: null,
-        name: r'watchOrganizersByLocationSortedByRatingProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  WatchOrganizersByLocationSortedByRatingProvider call(String location) =>
-      WatchOrganizersByLocationSortedByRatingProvider._(
-        argument: location,
-        from: this,
-      );
-
-  @override
-  String toString() => r'watchOrganizersByLocationSortedByRatingProvider';
-}
-
 @ProviderFor(watchOrganizersHostedBy)
 final watchOrganizersHostedByProvider = WatchOrganizersHostedByFamily._();
 
@@ -442,6 +360,82 @@ final class WatchOrganizersOwnedByFamily extends $Family
 
   @override
   String toString() => r'watchOrganizersOwnedByProvider';
+}
+
+@ProviderFor(watchOrganizerAccess)
+final watchOrganizerAccessProvider = WatchOrganizerAccessFamily._();
+
+final class WatchOrganizerAccessProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<OrganizerAccess>,
+          OrganizerAccess,
+          Stream<OrganizerAccess>
+        >
+    with $FutureModifier<OrganizerAccess>, $StreamProvider<OrganizerAccess> {
+  WatchOrganizerAccessProvider._({
+    required WatchOrganizerAccessFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchOrganizerAccessProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchOrganizerAccessHash();
+
+  @override
+  String toString() {
+    return r'watchOrganizerAccessProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<OrganizerAccess> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<OrganizerAccess> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchOrganizerAccess(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchOrganizerAccessProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchOrganizerAccessHash() =>
+    r'bf7e13be1fb94e5bc98e6b9665dee6e2a21ff51f';
+
+final class WatchOrganizerAccessFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<OrganizerAccess>, String> {
+  WatchOrganizerAccessFamily._()
+    : super(
+        retry: null,
+        name: r'watchOrganizerAccessProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchOrganizerAccessProvider call(String id) =>
+      WatchOrganizerAccessProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'watchOrganizerAccessProvider';
 }
 
 @ProviderFor(fetchOrganizer)
@@ -745,7 +739,7 @@ final class HostOperableOrganizersProvider
 }
 
 String _$hostOperableOrganizersHash() =>
-    r'a619204f5c273dd1d7d520d813d505bb2d0462e7';
+    r'd6ed4bb54982fc590751a3f8a5732729f562a4aa';
 
 final class HostOperableOrganizersFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<List<Organizer>>, String> {

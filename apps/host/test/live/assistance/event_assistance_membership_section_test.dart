@@ -174,7 +174,7 @@ void main() {
         }
 
         for (final unavailable in AssistanceMembershipAction.values.where(
-          (a) => !view.actions.contains(a),
+          (a) => !view.facts.actions.contains(a),
         )) {
           expect(
             find.byKey(ValueKey('membership.choose.${unavailable.name}')),

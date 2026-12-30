@@ -1,7 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/host_provider_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
@@ -12,7 +10,6 @@ import 'package:catch_host_app/events/roster/host_booking_provider_section.dart'
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
-import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,42 +119,6 @@ Widget hostLumaEventChoiceSheetStates(BuildContext context) =>
                           truncated: false,
                         ),
                 ),
-              ),
-            ),
-          ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Pending and review states',
-  type: HostAttendanceOutboxNotice,
-  path: '[P1 product surfaces]/Host/Roster',
-)
-Widget hostAttendanceOutboxNoticeStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'HostAttendanceOutboxNotice',
-      catalogId: 'host.attendance_outbox_notice',
-      children: [
-        for (final status in HostAttendanceOutboxStatus.values)
-          WidgetbookPageStateCard(
-            label: status == HostAttendanceOutboxStatus.pending
-                ? 'Waiting to sync'
-                : 'Needs review',
-            child: WidgetbookContentFrame(
-              child: HostAttendanceOutboxNotice(
-                summary: HostAttendanceOutboxSummary([
-                  HostAttendanceOutboxEntry(
-                    eventId: 'preview-event',
-                    attendeeId: 'preview-attendee',
-                    desiredCheckedIn: true,
-                    expectedRevision: 1,
-                    clientOperationId: 'preview-operation',
-                    createdAt: DateTime(2026, 7, 14, 20),
-                    status: status,
-                  ),
-                ]),
-                onRetry: _noop,
-                onDiscardConflicts: _noop,
               ),
             ),
           ),
@@ -279,54 +240,6 @@ Widget hostGuestIntakeFieldState(BuildContext context) => _RosterScope(
 );
 
 @widgetbook.UseCase(
-  name: 'Live roster with claims and insights',
-  type: HostOperationalRosterSection,
-  path: '[P1 product surfaces]/Host/Roster',
-)
-Widget hostOperationalRosterSectionState(BuildContext context) =>
-    const _RosterScope(
-      child: WidgetbookContentFrame(
-        child: SingleChildScrollView(
-          child: HostOperationalRosterSection(
-            eventId: _previewEventId,
-            organizerId: _previewOrganizerId,
-            allowManualGuest: true,
-          ),
-        ),
-      ),
-    );
-
-@widgetbook.UseCase(
-  name: 'Audience filter states',
-  type: HostRosterInsightRail,
-  path: '[P1 product surfaces]/Host/Roster',
-)
-Widget hostRosterInsightRailStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'HostRosterInsightRail',
-      catalogId: 'host.roster_insight_rail',
-      children: [
-        for (final (label, value)
-            in <(String, AsyncValue<HostEventRosterInsights>)>[
-              ('Loaded', AsyncData(_insights)),
-              ('Loading', const AsyncLoading()),
-            ])
-          WidgetbookPageStateCard(
-            label: label,
-            child: WidgetbookContentFrame(
-              child: HostRosterInsightRail(
-                insightsAsync: value,
-                attendeeCount: _attendees.length,
-                selected: HostRosterInsightFilter.all,
-                onSelected: (_) {},
-                onRetry: _noop,
-              ),
-            ),
-          ),
-      ],
-    );
-
-@widgetbook.UseCase(
   name: 'Pending claim review',
   type: HostRuntimeClaimList,
   path: '[P1 product surfaces]/Host/Roster',
@@ -341,6 +254,22 @@ Widget hostRuntimeClaimListState(BuildContext context) =>
         onReject: (_) {},
       ),
     );
+
+@widgetbook.UseCase(
+  name: 'One likely match',
+  type: HostRuntimeClaimRow,
+  path: '[P1 product surfaces]/Host/Roster',
+)
+Widget hostRuntimeClaimRowState(BuildContext context) => WidgetbookContentFrame(
+  child: HostRuntimeClaimRow(
+    claim: _claim,
+    attendeesById: {for (final attendee in _attendees) attendee.id: attendee},
+    pending: false,
+    enabled: true,
+    onApprove: (_) {},
+    onReject: () {},
+  ),
+);
 
 const _previewEventId = 'preview-event';
 const _previewOrganizerId = 'preview-organizer';
@@ -383,44 +312,6 @@ final _attendees = [
   ),
 ];
 
-HostEventRosterInsight _insight(
-  String attendeeId,
-  Set<HostRosterInsightSignal> signals,
-  int attended,
-) => HostEventRosterInsight(
-  attendeeId: attendeeId,
-  contactId: 'contact-$attendeeId',
-  availability: HostRosterInsightAvailability.ready,
-  signals: signals,
-  priorAttendedEventCount: attended,
-  priorExpectedEventCount: attended,
-  priorNoShowCount: 0,
-  lastAttendedAt: attended == 0 ? null : DateTime(2026, 7, 1),
-  attendanceRate: attended == 0 ? null : 1,
-  catchSpend: const [],
-);
-
-final _insights = HostEventRosterInsights(
-  eventId: _previewEventId,
-  organizerId: _previewOrganizerId,
-  cutoffAt: DateTime(2026, 7, 14, 20),
-  sourceCoverage: HostRosterInsightCoverage.exact,
-  spendCoverage: HostRosterSpendCoverage.catchPaymentsOnly,
-  rows: [
-    _insight('preview-attendee-1', const {
-      HostRosterInsightSignal.regular,
-      HostRosterInsightSignal.reliable,
-    }, 6),
-    _insight('preview-attendee-2', const {
-      HostRosterInsightSignal.returning,
-    }, 2),
-    _insight('preview-attendee-3', const {
-      HostRosterInsightSignal.firstTime,
-    }, 0),
-  ],
-  computedAt: DateTime(2026, 7, 14, 18),
-);
-
 final _claim = EventRuntimeClaimRequest(
   id: 'preview-claim',
   eventId: _previewEventId,
@@ -451,9 +342,6 @@ class _RosterScope extends StatelessWidget {
       watchEventAttendeesProvider(
         _previewEventId,
       ).overrideWith((ref) => Stream.value(_attendees)),
-      hostEventRosterInsightsProvider(
-        _previewEventId,
-      ).overrideWith((ref) => Stream.value(_insights)),
       watchPendingEventRuntimeClaimsProvider(
         _previewEventId,
       ).overrideWith((ref) => Stream.value([_claim])),

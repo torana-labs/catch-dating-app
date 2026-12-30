@@ -10,12 +10,11 @@ const minimumHeightCm = schemaMinimumHeightCm;
 const maximumHeightCm = schemaMaximumHeightCm;
 const defaultHeightCm = 170;
 const maximumProfilePromptAnswerLength = schemaMaximumProfilePromptAnswerLength;
-const maximumPhotoPromptCaptionLength = schemaMaximumPhotoPromptCaptionLength;
+
 const maximumDisplayNameLength = 80;
 const maximumProfileEmailLength = 320;
 const maximumProfileShortTextLength = 120;
-const maximumConsecutivePromptNewlines = 2;
-final RegExp _stackedPromptNewlinePattern = RegExp(r'\n[ \t]*\n[ \t]*\n+');
+
 final RegExp _stackedPromptNewlineCollapsePattern = RegExp(
   r'\n[ \t]*\n(?:[ \t]*\n)+',
 );
@@ -126,17 +125,6 @@ String? validateOptionalProfilePromptAnswer(String? value) {
   return null;
 }
 
-String? validateOptionalPhotoPromptCaption(String? value) {
-  final caption = collapseStackedPromptBlankLines(value ?? '').trim();
-  if (caption.length > maximumPhotoPromptCaptionLength) {
-    return '${StructuredDomainCopy.profileValidationCaption}'
-        '${StructuredDomainCopy.profileValidationMaxLengthInfix}'
-        '$maximumPhotoPromptCaptionLength'
-        '${StructuredDomainCopy.profileValidationCharactersOrFewerSuffix}';
-  }
-  return null;
-}
-
 String normalizePromptLineEndings(String value) =>
     value.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 
@@ -145,9 +133,6 @@ String collapseStackedPromptBlankLines(String value) {
     value,
   ).replaceAll(_stackedPromptNewlineCollapsePattern, '\n\n');
 }
-
-bool hasStackedPromptBlankLines(String value) =>
-    _stackedPromptNewlinePattern.hasMatch(normalizePromptLineEndings(value));
 
 String normalizeInstagramHandle(String value) {
   final trimmed = value.trim();
@@ -187,21 +172,6 @@ String? validateRequiredDateOfBirth(
   return null;
 }
 
-String? validateOptionalHeightCm(int? heightCm) {
-  if (heightCm == null) {
-    return null;
-  }
-  if (heightCm < minimumHeightCm) {
-    return '${StructuredDomainCopy.profileValidationHeightMinimumPrefix}'
-        '$minimumHeightCm${StructuredDomainCopy.profileValidationCentimetresSuffix}';
-  }
-  if (heightCm > maximumHeightCm) {
-    return '${StructuredDomainCopy.profileValidationHeightMaximumPrefix}'
-        '$maximumHeightCm${StructuredDomainCopy.profileValidationCentimetresSuffix}';
-  }
-  return null;
-}
-
 int normalizeHeightCm(int? heightCm) =>
     (heightCm ?? defaultHeightCm).clamp(minimumHeightCm, maximumHeightCm);
 
@@ -230,14 +200,3 @@ int preferredMatchAgeStorageValue(int displayAge) =>
     displayAge >= preferredMatchAgeOpenEndedDisplayAge
     ? maximumPreferredMatchAge
     : displayAge;
-
-String formatPreferredMatchAgeRange({
-  required int minAgePreference,
-  required int maxAgePreference,
-}) {
-  final range = normalizeAgePreferenceRange(
-    minAgePreference: minAgePreference,
-    maxAgePreference: maxAgePreference,
-  );
-  return '${range.minAge} – ${formatPreferredMatchAge(range.maxAge)}';
-}

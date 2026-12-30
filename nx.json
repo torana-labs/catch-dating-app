@@ -328,6 +328,7 @@
                 "command": "true",
                 "cache": false,
                 "inputs": [
+                  "{workspaceRoot}/packages/catch_test_support/lib/**/*",
                   "{workspaceRoot}/tool/**/*",
                   "{workspaceRoot}/design/**/*",
                   "toolImpactPaths",
@@ -352,8 +353,7 @@
                   "{workspaceRoot}/admin/src/app/App.tsx",
                   "{workspaceRoot}/admin/src/shared/pendingOperation.tsx",
                   "{workspaceRoot}/admin/src/shared/pendingOperation.test.tsx",
-                  "{workspaceRoot}/admin/src/shared/ui/AdminPrimitives/actions.tsx",
-                  "{workspaceRoot}/admin/src/shared/ui/AdminPrimitives/shell.tsx",
+                  "{workspaceRoot}/admin/src/app/AdminShellFrame.tsx",
                   "{workspaceRoot}/apps/*/ios/**/*",
                   "{workspaceRoot}/firebase/*/android/**/*",
                   "{workspaceRoot}/firebase/*/ios/**/*",
@@ -372,6 +372,7 @@
                   "{workspaceRoot}/lib/hosts/*/README.md",
                   "{workspaceRoot}/apps/host/lib/**/README.md",
                   "{workspaceRoot}/copy/notifications_en.json",
+                  "{workspaceRoot}/copy/structured_domain_copy_en.json",
                   "{workspaceRoot}/firestore.indexes.json",
                   "!{workspaceRoot}/tool/**/*.md",
                   "!{workspaceRoot}/analytics/**/*.md",
@@ -536,6 +537,7 @@
                 "inputs": [
                   "{workspaceRoot}/lib/**/*",
                   "{workspaceRoot}/test/**/*",
+                  "{workspaceRoot}/packages/*/test/**/*",
                   "{workspaceRoot}/integration_test/**/*",
                   "{workspaceRoot}/apps/**/*",
                   "{workspaceRoot}/assets/**/*",
@@ -640,7 +642,6 @@
                 "!{projectRoot}/src/**/*.md",
                 "{workspaceRoot}/tool/audit/check_fn_rate_limits.mjs",
                 "{workspaceRoot}/tool/audit/check_fn_readme_inventory.mjs",
-                "{workspaceRoot}/tool/audit/fn_readme_inventory_baseline.json",
                 "{workspaceRoot}/tool/run.mjs",
                 "{workspaceRoot}/tool/lib/tools_manifest.mjs",
                 "{workspaceRoot}/tool/manifest/**/*"

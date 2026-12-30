@@ -2,12 +2,14 @@
   "id": "catch.section.list",
   "symbol": "CatchListSection",
   "file": "packages/catch_ui/lib/src/components/catch_list_section.dart",
-  "summary": "The system Section's layout behind the unnamed CatchSection constructor: the section title with a quiet action or a muted note at its end, 8 px above rows of any widget, with the lines the section places (between, all, none) or the empty copy. Product code calls CatchSection().",
+  "summary": "The system Section's layout behind CatchSection: the section title with a quiet action or a muted note at its end, 8 px above rows of any widget, with the lines the section places (between, all, none) or the empty copy. Product code calls CatchSection().",
   "states": [
     "system-note",
     "system-action",
     "system-empty",
-    "system-no-dividers"
+    "system-spaced",
+    "system-no-dividers",
+    "host-boxed"
   ],
   "governance": {
     "conceptRole": "member",
@@ -21,10 +23,8 @@
   "naming": {
     "useCase": "List",
     "comparedWith": [
-      "catch.section",
-      "catch.section.rows",
-      "catch.section.content"
+      "catch.section"
     ],
-    "reason": "Lays out any row widgets (system CatchIndexRow rows, a stat row) under the system section header, owning the lines between them. CatchRowSection takes CatchField rows under the field-section kicker header and rule; CatchContentSection insets one child under that same legacy header."
+    "reason": "The layout behind CatchSection: any row widgets under the section title, with the lines between them. Product code calls CatchSection."
   }
 }

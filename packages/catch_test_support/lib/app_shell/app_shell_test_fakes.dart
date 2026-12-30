@@ -252,13 +252,27 @@ class FakeShellReviewsRepository implements ReviewsRepository {
   String? deletedReviewId;
 
   @override
+  Stream<List<Review>> watchReviewsForEvent(String eventId) {
+    return Stream.value(eventReviews[eventId] ?? const []);
+  }
+
+  @override
   Stream<List<Review>> watchReviewsForOrganizer(String organizerId) {
     return Stream.value(organizerReviews[organizerId] ?? const []);
   }
 
   @override
-  Stream<List<Review>> watchReviewsForEvent(String eventId) {
-    return Stream.value(eventReviews[eventId] ?? const []);
+  Stream<Review?> watchReview(String reviewId) {
+    for (final review in [
+      for (final reviews in [
+        ...organizerReviews.values,
+        ...eventReviews.values,
+      ])
+        ...reviews,
+    ]) {
+      if (review.id == reviewId) return Stream.value(review);
+    }
+    return Stream.value(null);
   }
 
   @override
@@ -335,12 +349,6 @@ class FakeShellEventDraftRepository implements EventDraftRepository {
     required String organizerId,
     required String userId,
     required String draftId,
-  }) async {}
-
-  @override
-  Future<void> deleteAllDrafts({
-    required String organizerId,
-    required String userId,
   }) async {}
 
   @override
@@ -435,14 +443,6 @@ class FakeShellSwipeRepository implements SwipeRepository {
   }
 
   @override
-  Future<Set<String>> fetchSwipedUserIds({required String uid}) async {
-    return recordedSwipes
-        .where((swipe) => swipe.swiperId == uid)
-        .map((swipe) => swipe.targetId)
-        .toSet();
-  }
-
-  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -462,11 +462,6 @@ class FakeShellSafetyRepository implements SafetyRepository {
   @override
   Stream<List<BlockedUser>> watchBlockedUsers({required String uid}) {
     return Stream.value(blockedUsers);
-  }
-
-  @override
-  Future<Set<String>> fetchBlockedUserIds({required String uid}) async {
-    return const {};
   }
 
   @override

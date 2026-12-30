@@ -20,7 +20,7 @@
     "onHostApplicationDetailViewMembershipWritten"
   ],
   "migrationNotes": [
-    "detail equals what getOrganizerApplicationDetail returns; the callable and the view share one projection. The host-application-detail-views copy-forward migration creates views for applications recorded before the triggers.",
+    "detail equals what getOrganizerApplicationDetail returns; the callable and the view share one projection. A finished one-off (host-application-detail-views) created views for applications recorded before the triggers.",
     "Review and membership decisions stay callables that reread every source in their transactions and check the revisions the phone saw."
   ]
 }

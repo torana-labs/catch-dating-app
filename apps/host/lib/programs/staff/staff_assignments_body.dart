@@ -1,6 +1,8 @@
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,12 +11,14 @@ enum StaffAssignmentsStatus { loading, content, error }
 
 /// Every program and event this account works at, grouped by organiser,
 /// each with its jobs and when access ends. A program admin also gets the
-/// team beside it.
+/// team beside it. Invites waiting for this person come first.
 class StaffAssignmentsBody extends StatelessWidget {
   const StaffAssignmentsBody({
     super.key,
     required this.status,
     required this.assignments,
+    this.invites = const [],
+    this.onJoinInvite,
     required this.onOpen,
     required this.onTeam,
     required this.onRetry,
@@ -22,6 +26,8 @@ class StaffAssignmentsBody extends StatelessWidget {
 
   final StaffAssignmentsStatus status;
   final List<HostWorkAssignment> assignments;
+  final List<ProgramStaffInvite> invites;
+  final ValueChanged<ProgramStaffInvite>? onJoinInvite;
   final ValueChanged<HostWorkAssignment> onOpen;
   final ValueChanged<HostWorkAssignment> onTeam;
   final VoidCallback onRetry;
@@ -44,7 +50,7 @@ class StaffAssignmentsBody extends StatelessWidget {
       case StaffAssignmentsStatus.content:
         break;
     }
-    if (assignments.isEmpty) {
+    if (assignments.isEmpty && invites.isEmpty) {
       return CatchPageBody.screen(
         child: CatchEmptyState(
           icon: CatchIcons.locked,
@@ -59,6 +65,11 @@ class StaffAssignmentsBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
+        if (invites.isNotEmpty)
+          StaffInvitesSection(
+            invites: invites,
+            onJoin: (invite) => onJoinInvite?.call(invite),
+          ),
         for (final group in groups.entries)
           CatchSection(
             title: group.key,

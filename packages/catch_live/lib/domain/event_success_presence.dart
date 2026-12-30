@@ -98,10 +98,6 @@ final class EventSuccessPresenceSummary {
   final EventSuccessPresencePolicy policy;
   final List<EventSuccessPresenceEntry> entries;
   final List<EventSuccessLateArrivalCandidate> lateArrivals;
-
-  List<EventSuccessPresenceEntry> get likelyDeparted => entries
-      .where((entry) => entry.state == EventSuccessPresenceState.likelyDeparted)
-      .toList(growable: false);
 }
 
 final class EventSuccessLateArrivalResolution {

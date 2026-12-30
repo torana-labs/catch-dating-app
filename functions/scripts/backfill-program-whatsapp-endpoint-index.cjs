@@ -15,7 +15,7 @@ const {
   applyEndpointClaimChange,
   guestEndpointClaim,
   householdEndpointClaim,
-} = require("../lib/programs/programWhatsapp/endpointIndex");
+} = require("../lib/domain/programmes/programWhatsapp/endpointIndex");
 
 async function main(argv = process.argv.slice(2)) {
   const args = new Map();

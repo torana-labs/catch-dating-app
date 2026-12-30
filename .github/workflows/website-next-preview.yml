@@ -14,11 +14,19 @@ on:
 permissions:
   actions: read
   contents: read
+  # The last released commit is a deployment record (releaseRecord.mjs).
+  deployments: read
 
 concurrency:
   group: website-next-preview
   cancel-in-progress: false
   queue: max
+
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
 
 jobs:
   build:
@@ -148,8 +156,8 @@ jobs:
       # already on Hosting without a rebuild:
       #   firebase hosting:clone catch-dating-app-64e51@<version> catch-dating-app-64e51:live --project catch-dating-app-64e51
       # with <version> from the failed promotion run's rollback.json artifact
-      # (docs/release_operations.md, "Website rollback to the static Vite
-      # build"). That version passed this check only if its own preview ran it.
+      # (docs/release_operations.md, "Website rollback to the previous
+      # release"). That version passed this check only if its own preview ran it.
       - name: Check the walkthrough booking from a chosen time to the confirmation
         timeout-minutes: 5
         env:
@@ -187,6 +195,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      deployments: read
       id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -233,7 +242,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node website/scripts/next/previewRelease.mjs authorize
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
@@ -269,6 +278,8 @@ jobs:
           if [[ "$count" == 0 ]]; then
             gcloud artifacts repositories create catch-website --project "$project" --location "$region" \
               --repository-format=docker --description='Verified Catch website runtime images'
+            gcloud artifacts repositories set-cleanup-policies catch-website --project "$project" --location "$region" \
+              --policy tool/firebase/website_artifact_cleanup_policy.json --no-dry-run
           fi
           gcloud auth configure-docker asia-south1-docker.pkg.dev --quiet
           image="asia-south1-docker.pkg.dev/$project/catch-website/next:$RELEASE_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"

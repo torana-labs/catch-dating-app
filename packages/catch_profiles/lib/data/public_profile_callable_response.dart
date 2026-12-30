@@ -1,5 +1,5 @@
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 List<PublicProfile> publicProfilesFromCallableResponse(
   Object? data, {
@@ -30,19 +30,20 @@ Map<String, dynamic> _publicProfileJson(Map<Object?, Object?> raw) {
         .map((photo) {
           if (photo is! Map<Object?, Object?>) return photo;
           final normalized = Map<String, dynamic>.from(photo);
-          normalized['createdAt'] = _timestampFromCallableJson(
+          normalized['createdAt'] = nullableDateTimeFromFirestoreValue(
             normalized['createdAt'],
           );
-          normalized['updatedAt'] = _timestampFromCallableJson(
+          normalized['updatedAt'] = nullableDateTimeFromFirestoreValue(
             normalized['updatedAt'],
           );
 
           final moderation = normalized['moderation'];
           if (moderation is Map<Object?, Object?>) {
             final normalizedModeration = Map<String, dynamic>.from(moderation);
-            normalizedModeration['reviewedAt'] = _timestampFromCallableJson(
-              normalizedModeration['reviewedAt'],
-            );
+            normalizedModeration['reviewedAt'] =
+                nullableDateTimeFromFirestoreValue(
+                  normalizedModeration['reviewedAt'],
+                );
             normalized['moderation'] = normalizedModeration;
           }
 
@@ -51,16 +52,4 @@ Map<String, dynamic> _publicProfileJson(Map<Object?, Object?> raw) {
         .toList(growable: false);
   }
   return profile;
-}
-
-Object? _timestampFromCallableJson(Object? value) {
-  if (value == null || value is Timestamp) return value;
-  if (value case final Map<Object?, Object?> map) {
-    final seconds = map['_seconds'] ?? map['seconds'];
-    final nanoseconds = map['_nanoseconds'] ?? map['nanoseconds'];
-    if (seconds is num && nanoseconds is num) {
-      return Timestamp(seconds.toInt(), nanoseconds.toInt());
-    }
-  }
-  return value;
 }

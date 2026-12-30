@@ -21,12 +21,6 @@ class ProgramAttendanceExceptions {
   final List<String> declinedCheckedInGuestIds;
   final List<String> noShowGuestIds;
   final List<String> walkInGuestIds;
-
-  int get count =>
-      invitedNoResponseGuestIds.length +
-      declinedCheckedInGuestIds.length +
-      noShowGuestIds.length +
-      walkInGuestIds.length;
 }
 
 /// One function's RSVP-vs-door attendance reconciliation counts.

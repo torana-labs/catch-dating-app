@@ -1,0 +1,63 @@
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
+import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+/// The notes on your page, a row each, under what they are for, and the button
+/// for a new one.
+class OrganizerPageNotesSection extends StatelessWidget {
+  const OrganizerPageNotesSection({
+    super.key,
+    required this.notes,
+    required this.onAdd,
+    required this.onNote,
+    this.busy = false,
+  });
+
+  /// In the page's order.
+  final List<OrganizerNote> notes;
+  final VoidCallback onAdd;
+  final ValueChanged<OrganizerNote> onNote;
+
+  /// A note is on its way to the page or off it.
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g16,
+      align: CatchStackAlign.start,
+      children: [
+        CatchText(
+          l10n.hostOrganizerPageNotesHelp(count: organizerNoteLimit),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+        if (notes.isNotEmpty)
+          CatchSection(
+            container: CatchSectionVariant.menu,
+            children: [
+              for (final note in notes)
+                CatchIndexRow(
+                  key: ValueKey<String>('page-notes-${note.id}'),
+                  title: note.text,
+                  titleMaxLines: 3,
+                  subtitle: organizerNoteDetail(note, l10n),
+                  end: const CatchRowEnd.opens(),
+                  onTap: busy ? null : () => onNote(note),
+                ),
+            ],
+          ),
+        CatchButton(
+          key: const ValueKey<String>('page-notes-add'),
+          label: l10n.hostOrganizerPageNoteAdd,
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.sm,
+          onPressed: busy || notes.length >= organizerNoteLimit ? null : onAdd,
+        ),
+      ],
+    );
+  }
+}

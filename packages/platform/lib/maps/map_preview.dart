@@ -32,8 +32,6 @@ class MapPreview extends StatelessWidget {
   final bool enableNetworkTiles;
   final double zoom;
 
-  bool get showsGoogleMap => coordinate != null && enableNetworkTiles;
-
   @override
   Widget build(BuildContext context) {
     final coordinate = this.coordinate;

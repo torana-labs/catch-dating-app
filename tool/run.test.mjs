@@ -92,6 +92,19 @@ test("direct check selection rejects inactive and unknown ids", () => {
   }
 });
 
+test("check --help prints the usage and an unknown option runs nothing", () => {
+  for (const args of [["check", "--help"], ["check", "-h"], ["list", "--help"]]) {
+    const help = run(args);
+    assert.equal(help.status, 0, help.stderr);
+    assert.match(help.stdout, /^Usage: node tool\/run\.mjs/u);
+    assert.doesNotMatch(help.stdout, /==>/u);
+  }
+  const unknown = run(["check", "--list"]);
+  assert.equal(unknown.status, 64);
+  assert.match(unknown.stderr, /Unknown check option: --list/u);
+  assert.equal(unknown.stdout, "");
+});
+
 test("platform declarations remain deterministic", () => {
   const darwinOnly = {id: "fixture:darwin-only", platforms: ["darwin"]};
   assert.equal(toolSupportsPlatform(darwinOnly, "darwin"), true);
@@ -342,6 +355,7 @@ test("a bucket with two failing checks runs every tool and reports both failures
 const restoredProofOwners = [
   ["audit:mutation-error-surfaces", "tool/architecture/check_mutation_error_surfaces.test.mjs"],
   ["audit:route-string-literals", "tool/architecture/check_route_string_literals.test.mjs"],
+  ["audit:document-id-lists", "tool/architecture/check_document_id_lists.test.mjs"],
   ["web:admin-callable-validators", "tool/admin/callable_inventory.test.mjs"],
   ["demo:ops", "tool/demo/demo_seed_scenario_catalog.test.mjs"],
   ["design:component-enforcement-coverage", "tool/design/check_component_enforcement_coverage.test.mjs"],
@@ -406,7 +420,7 @@ test("scenario fixture changes select the active demo consumer", () => {
 // either must select it, or a query can ship without its Firestore index.
 test("a context package repository or custom-domain change selects the index check", () => {
   for (const changedPath of ["packages/catch_account/lib/data/auth_repository.dart",
-    "functions/src/customDomains/domainPolicy.ts"]) {
+    "functions/src/domain/organizers/customDomains/domainPolicy.ts"]) {
     const result = run(["affected-tools", "--paths", changedPath, "--json"]);
     assert.equal(result.status, 0, result.stderr);
     const plan = JSON.parse(result.stdout);

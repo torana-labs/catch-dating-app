@@ -2,7 +2,7 @@ import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import {usePartnerOutreachController} from "./usePartnerOutreachController";
-import type {PartnerDraft, PartnerOutreachApi, PartnerPreparation} from "../api/partnerOutreachTypes";
+import type {PartnerDraft, PartnerOutreachApi, PartnerPreparation} from "../model/partnerOutreachTypes";
 const hash = "a".repeat(64);
 const scope = {organizerId: "synthetic", expectedAssignmentRevision: 1};
 function fixture() {

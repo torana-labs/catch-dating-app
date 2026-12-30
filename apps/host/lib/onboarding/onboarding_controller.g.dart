@@ -87,14 +87,16 @@ abstract class _$HostSetupController extends $Notifier<HostSetupState> {
   }
 }
 
-/// The pages Catch found for the signed-in person's number. A failed read
-/// counts as nothing found: setup starts a new page, as it did before.
+/// The pages Catch found for the signed-in person's number. An account with
+/// no confirmed number has none. Any other failure is passed on, so setup can
+/// say the search did not run before someone makes a second page.
 
 @ProviderFor(hostClaimableOrganizers)
 final hostClaimableOrganizersProvider = HostClaimableOrganizersProvider._();
 
-/// The pages Catch found for the signed-in person's number. A failed read
-/// counts as nothing found: setup starts a new page, as it did before.
+/// The pages Catch found for the signed-in person's number. An account with
+/// no confirmed number has none. Any other failure is passed on, so setup can
+/// say the search did not run before someone makes a second page.
 
 final class HostClaimableOrganizersProvider
     extends
@@ -106,8 +108,9 @@ final class HostClaimableOrganizersProvider
     with
         $FutureModifier<ClaimableOrganizers>,
         $FutureProvider<ClaimableOrganizers> {
-  /// The pages Catch found for the signed-in person's number. A failed read
-  /// counts as nothing found: setup starts a new page, as it did before.
+  /// The pages Catch found for the signed-in person's number. An account with
+  /// no confirmed number has none. Any other failure is passed on, so setup can
+  /// say the search did not run before someone makes a second page.
   HostClaimableOrganizersProvider._()
     : super(
         from: null,
@@ -135,7 +138,7 @@ final class HostClaimableOrganizersProvider
 }
 
 String _$hostClaimableOrganizersHash() =>
-    r'd4e0fe1cd1167994799ab43f58aa8ef4ca1b93d7';
+    r'e5e819b590a89ce41dc59cc451562a844ded55db';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

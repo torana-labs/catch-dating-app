@@ -2,13 +2,19 @@ import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
+import 'package:catch_host_app/events/widgets/guest_labels_notice.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The event's guests in board order: four numbers, the lists
-/// with their counts, the chosen list's rows with Let in or Offer, and
-/// Message all and Download the list.
+/// with their counts, the labels the chosen list can be narrowed to, its
+/// rows with Let in or Offer, and Message all and Download the list.
 ///
 /// Tapping a guest opens them ([onGuest]); on the waitlist, Offer the next
 /// places offers every open place at once when there are two or more.
@@ -25,6 +31,8 @@ class HostEventGuestsBody extends StatelessWidget {
     required this.onMessageAll,
     required this.onDownload,
     required this.onRetry,
+    this.label = HostRosterInsightFilter.all,
+    this.onLabel,
     this.pending = const <String>{},
     this.downloading = false,
     this.offeringAll = false,
@@ -36,6 +44,12 @@ class HostEventGuestsBody extends StatelessWidget {
   final HostEventGuestsState state;
   final HostEventGuestList list;
   final ValueChanged<HostEventGuestList> onList;
+
+  /// The one label the list is narrowed to.
+  final HostRosterInsightFilter label;
+
+  /// Narrows the list to a label; null hides the labels' filter.
+  final ValueChanged<HostRosterInsightFilter>? onLabel;
   final ValueChanged<HostEventGuest> onLetIn;
   final ValueChanged<HostEventGuest> onOffer;
 
@@ -82,7 +96,29 @@ class HostEventGuestsBody extends StatelessWidget {
         : catchFormatForActivity(event.activityKind);
     final placesLeft = state.placesLeft;
     final firstTime = state.firstTime;
-    final offerAll = list == HostEventGuestList.waitlist
+    final requests =
+        list == HostEventGuestList.asked || list == HostEventGuestList.waitlist
+        ? state.requests
+        : const CatchAsyncState<void>.data(null);
+    final listed = state.listOf(list);
+    final onLabel = this.onLabel;
+    final label = onLabel == null ? HostRosterInsightFilter.all : this.label;
+    final narrowed = label != HostRosterInsightFilter.all;
+    final labels = onLabel == null
+        ? null
+        : HostRosterLabelRail(
+            insights: listed.map((guest) => guest.insight),
+            selected: label,
+            onSelected: onLabel,
+          );
+    final shown = [
+      for (final guest in listed)
+        if (hostRosterInsightMatches(label, guest.insight)) guest,
+    ];
+    // Offering the next places goes by the whole line, so it waits until the
+    // whole line shows.
+    final offerAll =
+        list == HostEventGuestList.waitlist && requests.hasData && !narrowed
         ? state.offerAllUids.length
         : 0;
     return CatchPageBody.screen(
@@ -92,28 +128,25 @@ class HostEventGuestsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            minShare: 96,
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostEventsGuestsStatBooked,
                 value: '${state.booked}',
-                mode: CatchMetricTileMode.plain,
               ),
               if (placesLeft != null)
                 CatchMetricTile.stat(
                   label: l10n.hostEventsGuestsStatLeft,
                   value: '$placesLeft',
-                  mode: CatchMetricTileMode.plain,
                 ),
               CatchMetricTile.stat(
                 label: l10n.hostEventsGuestsStatWaitlist,
                 value: '${state.listOf(HostEventGuestList.waitlist).length}',
-                mode: CatchMetricTileMode.plain,
               ),
               if (firstTime != null)
                 CatchMetricTile.stat(
                   label: l10n.hostEventsGuestsStatFirstTime,
                   value: '$firstTime',
-                  mode: CatchMetricTileMode.plain,
                 ),
             ],
           ),
@@ -135,10 +168,26 @@ class HostEventGuestsBody extends StatelessWidget {
                     HostEventGuestList.cancelled =>
                       l10n.hostEventsGuestsCancelled,
                   },
-                  count: state.listOf(value).length,
+                  // Asked is not a count until the requests are read.
+                  count:
+                      value == HostEventGuestList.asked &&
+                          !state.requests.hasData
+                      ? null
+                      : state.listOf(value).length,
                 ),
             ],
           ),
+          if (labels?.hasLabels ?? false) ?labels,
+          if (label == HostRosterInsightFilter.topCatchSpender)
+            CatchText(
+              l10n.hostsOperationalRosterInsightsSpendFootnote,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          if (onLabel != null &&
+              listed.isNotEmpty &&
+              state.labels != HostEventGuestLabels.ready)
+            HostGuestLabelsNotice(labels: state.labels, onRetry: onRetry),
           if (offerAll > 1 && onOfferAll != null)
             CatchButton(
               key: const ValueKey<String>('host-event-guests-offer-all'),
@@ -148,10 +197,23 @@ class HostEventGuestsBody extends StatelessWidget {
               fullWidth: true,
               onPressed: offeringAll ? null : onOfferAll,
             ),
+          if (requests.error case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('host-event-guests-requests-error'),
+              context: AppErrorContext.event,
+              onRetry: onRetry,
+            ),
           CatchSection(
-            empty: l10n.hostEventsGuestsEmpty,
+            empty: !requests.hasData
+                ? null
+                : narrowed
+                ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
+                : l10n.hostEventsGuestsEmpty,
             children: [
-              for (final guest in state.listOf(list))
+              if (requests.isLoading && shown.isEmpty)
+                const CatchLoadingIndicator(),
+              for (final guest in shown)
                 HostEventGuestRow(
                   key: ValueKey<String>('host-event-guest-${guest.id}'),
                   name: guest.name,
@@ -168,14 +230,13 @@ class HostEventGuestsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
+            railWidth: CatchStackSize.fit,
             children: [
-              Expanded(
-                child: CatchButton(
-                  label: l10n.hostEventsGuestsMessageAll(count: state.booked),
-                  leading: CatchIcon(CatchIcons.chat),
-                  fullWidth: true,
-                  onPressed: state.booked == 0 ? null : onMessageAll,
-                ),
+              CatchButton(
+                label: l10n.hostEventsGuestsMessageAll(count: state.booked),
+                leading: CatchIcon(CatchIcons.chat),
+                fullWidth: true,
+                onPressed: state.booked == 0 ? null : onMessageAll,
               ),
               CatchButton(
                 label: l10n.hostEventsGuestsDownload,
@@ -197,19 +258,20 @@ class HostEventGuestsBody extends StatelessWidget {
     );
   }
 
-  CatchIndexRowAction? _action(BuildContext context, HostEventGuest guest) {
+  CatchRowEndAction? _action(BuildContext context, HostEventGuest guest) {
     final l10n = context.l10n;
     if (guest.uid == null) return null;
     final busy = pending.contains(guest.id);
     return switch (list) {
-      HostEventGuestList.asked => CatchIndexRowAction(
+      HostEventGuestList.asked => CatchRowEndAction(
         label: l10n.hostEventsGuestsLetIn,
         onPressed: busy ? null : () => onLetIn(guest),
       ),
-      HostEventGuestList.waitlist when guest.offered => CatchIndexRowAction(
+      HostEventGuestList.waitlist when guest.offered => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffered,
+        onPressed: null,
       ),
-      HostEventGuestList.waitlist => CatchIndexRowAction(
+      HostEventGuestList.waitlist => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffer,
         onPressed: busy || offeringAll ? null : () => onOffer(guest),
       ),

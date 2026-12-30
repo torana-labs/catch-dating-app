@@ -9,7 +9,7 @@ import * as admin from "firebase-admin";
 import type {
   EventAttendeeDocument,
   EventDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 
 type WriteTime = FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 type WalkInPolicy = NonNullable<EventDocument["runtimeAccess"]>[

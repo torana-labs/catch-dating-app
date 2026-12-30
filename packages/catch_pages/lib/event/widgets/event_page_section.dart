@@ -266,7 +266,6 @@ class EventFactsSection extends StatelessWidget {
                 )
               : null,
           subtitle: organizer.detail,
-          density: CatchIndexRowSize.regular,
           end: message == null
               ? const CatchRowEnd.opens()
               : CatchRowEnd.action(
@@ -279,7 +278,6 @@ class EventFactsSection extends StatelessWidget {
           icon: CatchIcons.event,
           title: state.when.value,
           subtitle: state.when.note,
-          density: CatchIndexRowSize.regular,
           end: const CatchRowEnd.none(),
           onTap: null,
         ),
@@ -288,7 +286,6 @@ class EventFactsSection extends StatelessWidget {
           title: state.where.value,
           titleMaxLines: 3,
           subtitle: state.where.note,
-          density: CatchIndexRowSize.regular,
           end: onOpenMap == null
               ? const CatchRowEnd.none()
               : const CatchRowEnd.opens(),
@@ -299,7 +296,6 @@ class EventFactsSection extends StatelessWidget {
             icon: CatchIcons.ticket,
             title: state.price.label,
             subtitle: state.price.unit,
-            density: CatchIndexRowSize.regular,
             end: const CatchRowEnd.none(),
             onTap: null,
           ),
@@ -348,7 +344,6 @@ class EventYourBookingSection extends StatelessWidget {
             subtitle: over
                 ? l10n.eventPageCompanionAfter
                 : l10n.eventPageCompanionBefore,
-            density: CatchIndexRowSize.regular,
             end: const CatchRowEnd.opens(),
             onTap: onOpenCompanion,
           ),
@@ -361,7 +356,6 @@ class EventYourBookingSection extends StatelessWidget {
                 : over
                 ? l10n.eventPageChatAfter
                 : l10n.eventChatEntryBody,
-            density: CatchIndexRowSize.regular,
             end: state.chat == EventPageChat.failed
                 ? CatchRowEnd.action(
                     label: l10n.eventPageChatRetry,
@@ -379,7 +373,6 @@ class EventYourBookingSection extends StatelessWidget {
             subtitle: state.canLeave
                 ? l10n.eventPageManageBody
                 : l10n.eventPagePreferencesBody,
-            density: CatchIndexRowSize.regular,
             end: const CatchRowEnd.opens(),
             onTap: onManage,
           ),
@@ -432,7 +425,6 @@ class EventWelcomeSection extends StatelessWidget {
                   EventPageWelcome.sharedActivities =>
                     l10n.eventPageWelcomeTogetherBody,
                 },
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.none(),
                 onTap: null,
               ),
@@ -502,24 +494,22 @@ class EventGettingThereSection extends StatelessWidget {
     return CatchSection(
       title: l10n.eventPageWhereTitle,
       dividers: CatchSectionPlacement.none,
+      footer: coordinate == null || note.isEmpty ? null : CatchText(note),
       children: [
-        CatchStack(
-          children: [
-            if (coordinate != null)
-              AspectRatio(
-                aspectRatio: CatchAspectRatio.wide16x9,
-                child: CatchPosterImage(
-                  media: MapPreview(
-                    coordinate: coordinate,
-                    path: place.routePath,
-                    fallbackLabel: l10n.eventPageMap,
-                    enableNetworkTiles: enableNetworkTiles,
-                  ),
-                ),
+        if (coordinate != null)
+          AspectRatio(
+            aspectRatio: CatchAspectRatio.wide16x9,
+            child: CatchPosterImage(
+              media: MapPreview(
+                coordinate: coordinate,
+                path: place.routePath,
+                fallbackLabel: l10n.eventPageMap,
+                enableNetworkTiles: enableNetworkTiles,
               ),
-            if (note.isNotEmpty) CatchText(note),
-          ],
-        ),
+            ),
+          )
+        else if (note.isNotEmpty)
+          CatchText(note),
       ],
     );
   }
@@ -538,7 +528,6 @@ class EventGoodToKnowSection extends StatelessWidget {
         CatchIndexRow(
           title: note.label,
           body: note.body,
-          density: CatchIndexRowSize.regular,
           end: const CatchRowEnd.none(),
           onTap: null,
         ),
@@ -553,13 +542,9 @@ class EventGoingSection extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g4,
+  Widget build(BuildContext context) => CatchSection(
+    title: context.l10n.eventPageGoingTitle(count: count),
     children: [
-      CatchText(
-        context.l10n.eventPageGoingTitle(count: count),
-        variant: CatchTextVariant.sectionTitle,
-      ),
       CatchText(context.l10n.eventPageGoingNote, tone: CatchTextTone.secondary),
     ],
   );
@@ -630,7 +615,6 @@ class EventMoreSection extends StatelessWidget {
           title: event.title,
           titleMaxLines: 2,
           subtitle: detail,
-          density: CatchIndexRowSize.regular,
           end: CatchRowEnd.value(event.priceLabel),
           onTap: () => onOpenEvent(event),
         ),

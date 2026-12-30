@@ -94,9 +94,11 @@ class _HostFormatsRulesScreenState
                   key: ValueKey<String?>(_editing?.rule.featureId),
                   sources: state.sources,
                   current: _editing?.rule,
+                  coverage: _editing?.coverage,
+                  typedAnswers: _editing?.typedAnswers,
                   saving: saving,
-                  onSave: (rule) => unawaited(_save(state, rule)),
-                  onRemove: () => unawaited(_save(state, null)),
+                  onSave: (rule, typed) => unawaited(_save(state, rule, typed)),
+                  onRemove: () => unawaited(_save(state, null, null)),
                 )
               : null,
         ),
@@ -110,19 +112,21 @@ class _HostFormatsRulesScreenState
   }
 
   /// Saves the rules with [rule] added or put in place of the one being
-  /// changed; a null [rule] removes it.
+  /// changed; a null [rule] removes it. [typed] is what its typed answers
+  /// were sorted into, or null to leave every rule's sorting alone.
   Future<void> _save(
     HostFormatsRulesState state,
     EventSuccessAssignmentFeatureRule? rule,
+    List<EventSuccessTypedAnswerGroup>? typed,
   ) async {
     final replaced = _editing?.rule.featureId;
-    final rules = [
+    final kept = [
       for (final saved in state.rules)
         if (saved.rule.featureId != replaced &&
             saved.rule.featureId != rule?.featureId)
-          saved.rule,
-      ?rule,
+          saved,
     ];
+    final rules = [for (final saved in kept) saved.rule, ?rule];
     final random = Random.secure();
     final requestId = List.generate(
       16,
@@ -139,6 +143,13 @@ class _HostFormatsRulesScreenState
               expectedRevision: state.revision,
               requestId: 'rules:$requestId',
               rules: rules,
+              typedAnswers: rule == null || typed == null
+                  ? null
+                  : {
+                      for (final saved in kept)
+                        saved.rule.featureId: ?saved.typedAnswers,
+                      rule.featureId: typed,
+                    },
             ),
       );
     } on Object {

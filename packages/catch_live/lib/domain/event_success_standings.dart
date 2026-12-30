@@ -56,6 +56,50 @@ final class EventSuccessStandings {
     );
   }
 
+  /// The board of a night that records who finished. The server keeps no
+  /// standings for those, so it is read from the rounds the host saved: an
+  /// entry's value is how many rounds that group has finished.
+  factory EventSuccessStandings.fromCompletionRounds(
+    Map<String, dynamic> json,
+  ) {
+    if (json['unitOutcome'] != EventSuccessUnitOutcome.completion.name) {
+      throw const FormatException('Saved outcomes do not record completion.');
+    }
+    final saved = [
+      for (final round in json['rounds'] as List<dynamic>? ?? const [])
+        (
+          roundIndex: (round as Map)['roundIndex'] as int,
+          entries: [
+            for (final entry in round['entries'] as List<dynamic>)
+              EventSuccessCompletionOutcomeInput(
+                unitId: (entry as Map)['unitId'] as String,
+                unitLabel: entry['unitLabel'] as String,
+                completed: entry['completed'] as bool,
+              ),
+          ],
+        ),
+    ];
+    final rounds = eventSuccessCompletionRounds(saved);
+    return EventSuccessStandings(
+      id: json['id'] as String,
+      eventId: json['eventId'] as String,
+      organizerId: json['organizerId'] as String,
+      unitOutcome: EventSuccessUnitOutcome.completion,
+      revision: json['revision'] as int,
+      latestRoundIndex: rounds.isEmpty ? -1 : rounds.last.roundIndex,
+      rounds: rounds,
+      entries: rounds.isEmpty ? const [] : rounds.last.entries,
+      createdAt: dateTimeFromFirestoreValue(
+        json['createdAt'],
+        field: 'createdAt',
+      ),
+      updatedAt: dateTimeFromFirestoreValue(
+        json['updatedAt'],
+        field: 'updatedAt',
+      ),
+    );
+  }
+
   final String id;
   final String eventId;
   final String organizerId;
@@ -209,6 +253,51 @@ final class EventSuccessRankOutcomeInput
     'unitLabel': unitLabel,
     'rank': rank,
   };
+}
+
+/// The board after each saved round of a night that records who finished:
+/// most rounds finished first, then by name.
+List<EventSuccessStandingRound> eventSuccessCompletionRounds(
+  Iterable<({int roundIndex, List<EventSuccessCompletionOutcomeInput> entries})>
+  saved,
+) {
+  final finished = <String, int>{};
+  final recorded = <String, int>{};
+  return [
+    for (final round
+        in saved.toList()..sort((a, b) => a.roundIndex.compareTo(b.roundIndex)))
+      EventSuccessStandingRound(
+        roundIndex: round.roundIndex,
+        entries: _completionEntries(round.entries, finished, recorded),
+      ),
+  ];
+}
+
+List<EventSuccessStandingEntry> _completionEntries(
+  List<EventSuccessCompletionOutcomeInput> entries,
+  Map<String, int> finished,
+  Map<String, int> recorded,
+) {
+  for (final entry in entries) {
+    recorded[entry.unitId] = (recorded[entry.unitId] ?? 0) + 1;
+    finished[entry.unitId] =
+        (finished[entry.unitId] ?? 0) + (entry.completed ? 1 : 0);
+  }
+  final ordered = [...entries]
+    ..sort((a, b) {
+      final byFinished = finished[b.unitId]!.compareTo(finished[a.unitId]!);
+      return byFinished != 0 ? byFinished : a.unitLabel.compareTo(b.unitLabel);
+    });
+  return [
+    for (final (index, entry) in ordered.indexed)
+      EventSuccessStandingEntry(
+        unitId: entry.unitId,
+        unitLabel: entry.unitLabel,
+        position: index + 1,
+        value: finished[entry.unitId]!,
+        roundsRecorded: recorded[entry.unitId]!,
+      ),
+  ];
 }
 
 List<EventSuccessStandingEntry> _standingEntries(Object? value) =>

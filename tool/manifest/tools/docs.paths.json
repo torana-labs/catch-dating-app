@@ -1,0 +1,25 @@
+{
+  "id": "docs:paths",
+  "category": "audit",
+  "path": "tool/docs/check_doc_paths.mjs",
+  "impactPaths": [
+    "tool/docs/check_doc_paths.test.mjs"
+  ],
+  "command": "node tool/docs/check_doc_paths.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "index",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Every source file a maintained document names in backticks exists, unless the same paragraph or list item says it was retired. Dated plans, audits, trackers and imported design packs are left alone.",
+  "checks": [
+    "node --check tool/docs/check_doc_paths.mjs",
+    "node --test tool/docs/check_doc_paths.test.mjs",
+    "node tool/docs/check_doc_paths.mjs"
+  ],
+  "role": "gate",
+  "queueGate": "always"
+}

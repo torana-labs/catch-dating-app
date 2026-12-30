@@ -591,6 +591,7 @@ EventSignUpStatus eventSignUpStatusForViewerAvailability(
   ViewerEventAvailabilityStatus.cancelled => EventSignUpStatus.ineligible,
 };
 
+/// @internal Waiting for the owner: should the event page hide the live companion when the event has no plan?
 EventDetailCompanionState eventDetailCompanionStateFrom<T>({
   required EventParticipation? participation,
   required bool showConsumerActions,
@@ -617,20 +618,21 @@ EventDetailCompanionState eventDetailCompanionStateFrom<T>({
   };
 }
 
+/// Whether the guest has a place at the event, checked in or not.
+bool eventDetailHoldsPlace(EventParticipation? participation) =>
+    switch (participation?.status) {
+      EventParticipationStatus.signedUp ||
+      EventParticipationStatus.attended => true,
+      EventParticipationStatus.waitlisted ||
+      EventParticipationStatus.cancelled ||
+      EventParticipationStatus.deleted ||
+      null => false,
+    };
+
 bool eventDetailCanOpenCompanion({
   required EventParticipation? participation,
   required bool showConsumerActions,
-}) {
-  if (!showConsumerActions) return false;
-  return switch (participation?.status) {
-    EventParticipationStatus.signedUp ||
-    EventParticipationStatus.attended => true,
-    EventParticipationStatus.waitlisted ||
-    EventParticipationStatus.cancelled ||
-    EventParticipationStatus.deleted ||
-    null => false,
-  };
-}
+}) => showConsumerActions && eventDetailHoldsPlace(participation);
 
 EventDetailHostState eventDetailHostStateFrom({
   required CatchAsyncState<Organizer?> organizerState,

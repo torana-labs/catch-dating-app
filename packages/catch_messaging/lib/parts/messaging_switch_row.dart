@@ -23,11 +23,13 @@ class MessagingSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
     subtitle: note,
-    trailing: CatchToggleInput(
-      value: value,
-      onChanged: onChanged,
-      semanticLabel: title,
-      contractExemption: 'Automatic message on or off.',
+    end: CatchRowEnd.control(
+      CatchToggleInput(
+        value: value,
+        onChanged: onChanged,
+        semanticLabel: title,
+        contractExemption: 'Automatic message on or off.',
+      ),
     ),
     onTap: onChanged == null ? null : () => onChanged!(!value),
   );

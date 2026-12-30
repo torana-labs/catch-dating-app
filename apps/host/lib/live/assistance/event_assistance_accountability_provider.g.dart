@@ -73,7 +73,7 @@ final class EventAssistanceAccountabilityProvider
 }
 
 String _$eventAssistanceAccountabilityHash() =>
-    r'0e14d319b88967d168dd7afebeee2b3b49d4daaf';
+    r'9322b6cd0e41df8a911624b9aeb5a9ead4d4a29c';
 
 /// The route consumes this outer provider; old-account data is never rendered.
 
@@ -227,7 +227,7 @@ final class EventAssistanceAccountabilityForAccountProvider
 }
 
 String _$eventAssistanceAccountabilityForAccountHash() =>
-    r'f4dfd007d36922b1f1406973e8bad072144862f8';
+    r'20ea409f1fae8d1e3430c2f112b185724cf965df';
 
 /// The guest's visit review for one sign-in period. It is a Firestore
 /// listener: it declares no cache tags or lifetime and writes never

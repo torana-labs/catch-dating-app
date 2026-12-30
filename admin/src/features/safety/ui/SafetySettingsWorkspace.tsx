@@ -1,33 +1,33 @@
 import {
   CatchButton,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SafetySettingsUpdate} from "../api/accountSafetyRepository";
-import {ACTION_STEPS} from "../controllers/safetyActionSheet";
+import {ACTION_STEPS} from "../model/safetyActionSheet";
 import type {SafetySettingsController} from
   "../controllers/useSafetySettingsController";
 
 function Row({title, value, subtitle}: {title: string; value: string;
   subtitle?: string}) {
   return (
-    <CatchIndexRow subtitle={subtitle} title={title} titleVariant="supporting"
-      trailing={<CatchLegacyText as="span" variant="supportingStrong">{value}
-      </CatchLegacyText>} />
+    <CatchIndexRow subtitle={subtitle} title={title} titleVariant="body-small"
+      trailing={<CatchText as="span" variant="label-action">{value}
+      </CatchText>} />
   );
 }
 
 function Section({title, children}: {title: string;
   children: React.ReactNode}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="h2" variant="sectionTitle">{title}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">{title}</CatchText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -48,10 +48,14 @@ export function SafetySettingsWorkspace({
     return (
       <>
         <CatchWorkspaceHeader kicker="Settings" title="Safety" />
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+        <CatchText as="p" tone="secondary" variant="body-small">
           {settings.loadState === "error" ? "Safety settings didn't load." :
             "Loading safety settings"}
-        </CatchLegacyText>
+        </CatchText>
+        {settings.loadState === "error" ? (
+          <CatchButton label="Try again" onPressed={settings.refresh}
+            size="sm" variant="secondary" />
+        ) : null}
       </>
     );
   }
@@ -81,16 +85,16 @@ export function SafetySettingsWorkspace({
         note={settings.canEdit ? undefined : "Only the owner changes these"}
         title="Safety"
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Section title="Steps, and who may take them">
           {ACTION_STEPS.map((step) => (
             <Row key={step.kind} subtitle={step.subtitle} title={step.title}
               value={stepRoles[step.kind] === "owner" ? "Owner" :
                 "Ops or owner"} />
           ))}
-          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+          <CatchText as="p" tone="secondary" variant="body-meta">
             Appeals go to whoever did not decide.
-          </CatchLegacyText>
+          </CatchText>
         </Section>
         <Section title="Rules">
           <CatchField
@@ -153,11 +157,11 @@ export function SafetySettingsWorkspace({
           <Row title="Case records after an account is deleted"
             value={`${snapshot.retentionDaysAfterDeletion} days`} />
         </Section>
-        <CatchLegacyText as="p" color="attentionText" variant="bodyS">
+        <CatchText as="p" tone="warning" variant="body-meta">
           The deadlines and the grievance wording follow our reading of
           India&apos;s IT Rules; a lawyer confirms them before launch.
-        </CatchLegacyText>
-      </CatchGap>
+        </CatchText>
+      </CatchStack>
     </>
   );
 }

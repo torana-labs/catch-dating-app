@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   actOnNominatorCredit,
@@ -20,8 +21,12 @@ export interface GrowthController {
   range: GrowthRange;
   data: Growth | null;
   credits: NominatorCredits | null;
+  creditsFailed: boolean;
+  retryCredits: () => void;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   nominatorFilter: NominatorFilter;
   bestFilter: BestFilter;
   search: string;
@@ -111,14 +116,17 @@ export function useGrowthController({initialView = "cohorts", view:
   };
   return {
     view, range, data: growth.data ?? null, credits: credits.data ?? null,
-    loadState: growth.isPending ? "loading" : growth.isError ? "error" :
-      "ready",
-    loadError: growth.error instanceof Error ? growth.error.message : null,
+    creditsFailed: credits.isError && !credits.data,
+    retryCredits: () => void credits.refetch(),
+    loadState: growth.data ? "ready" : growth.isError ? "error" : "loading",
+    loadError: growth.error ? errorText(growth.error, "") || null : null,
+    retry: () => void growth.refetch(),
     nominatorFilter, bestFilter, search, nominators, best, selectedNominator,
     selectedCredit: credits.data?.nominators.find((row) =>
       row.nominatorUid === selectedNominator?.uid) ?? null,
     isActing: action.isPending,
-    actionError: action.error instanceof Error ? action.error.message : null,
+    actionError: action.error ?
+      errorText(action.error, "The credit was not updated. Try again.") : null,
     setView, setRange, setNominatorFilter, setBestFilter, setSearch,
     selectNominator: (uid) => {
       setLocalSelection(uid);

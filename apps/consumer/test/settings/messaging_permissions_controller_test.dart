@@ -252,9 +252,10 @@ void main() {
       MessagingPermissionPurpose.eventOperations,
     );
     repository.withdrawals.single.$3.complete(
-      permission.afterWithdrawal(
-        MessagingPermissionPurpose.eventOperations,
+      _stopped(
+        permission,
         'ops-stop',
+        only: MessagingPermissionPurpose.eventOperations,
       ),
     );
     await action;
@@ -317,7 +318,7 @@ void main() {
       expect(repository.withdrawals, hasLength(1));
       expect(repository.withdrawnPurposes.single, isNull);
       repository.withdrawals.single.$3.complete(
-        permission.afterWithdrawal(null, 'stop-all'),
+        _stopped(permission, 'stop-all'),
       );
       await action;
       final saved = container
@@ -334,5 +335,34 @@ void main() {
         isTrue,
       );
     },
+  );
+}
+
+/// The server's answer to a stop: one purpose when [only] names it, else all.
+MessagingPermission _stopped(
+  MessagingPermission before,
+  String receiptId, {
+  MessagingPermissionPurpose? only,
+}) {
+  final purposes = {
+    for (final MapEntry(:key, :value) in before.purposes.entries)
+      key: only == null || key == only
+          ? MessagingPurposeDecision(
+              status: MessagingPermissionStatus.optedOut,
+              receiptId: receiptId,
+            )
+          : value,
+  };
+  return MessagingPermission(
+    organizerId: before.organizerId,
+    organizerName: before.organizerName,
+    status:
+        purposes.values.any(
+          (row) => row.status == MessagingPermissionStatus.optedIn,
+        )
+        ? MessagingPermissionStatus.optedIn
+        : MessagingPermissionStatus.optedOut,
+    receiptId: only == null ? receiptId : before.receiptId,
+    purposes: purposes,
   );
 }

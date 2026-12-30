@@ -7,6 +7,8 @@ import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 /// inside reusable components. Feature screens should prefer these
 /// relationship tokens so the code says why a gap exists, not only how large
 /// it is.
+///
+/// @public the web kit and the layout lint use the same names.
 abstract final class CatchGaps {
   /// Tight icon/label or metadata pair spacing.
   static const double inline = GeneratedCatchGapTokens.inline;

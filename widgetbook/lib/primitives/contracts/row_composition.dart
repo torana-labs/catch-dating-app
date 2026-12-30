@@ -2,14 +2,21 @@
 // catch_row_geometry_is_internal still forbids direct renderer construction.
 // ignore_for_file: implementation_imports
 
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage. Public
 // Section and Field APIs construct every specimen below.
-import 'package:catch_ui/src/components/catch_content_section.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
-import 'package:catch_ui/src/components/catch_row_section.dart';
+import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -19,39 +26,28 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
   title: 'Section owns the perimeter; Field owns interaction',
   contractId: 'catch.section',
-  states: const ['resting', 'hovered', 'disabled', 'contained'],
+  states: const ['resting'],
   children: [
-    CatchSection.containedRows(
+    CatchSection(
       title: 'People',
       children: [
-        CatchField.navigate(
-          content: const CatchPersonLayout(
-            name: 'Riya',
-            supportingText: '2 events',
-          ),
-          onActivate: () {},
-          states: const {WidgetState.hovered},
+        CatchField.nav(
+          copy: catchFieldCopy(context.l10n),
+          title: 'Riya',
+          body: '2 events',
+          onTap: () {},
         ),
-        CatchField.navigate(
-          content: const CatchPersonLayout(
-            name: 'Manan',
-            supportingText: 'New',
-          ),
-          onActivate: () {},
-          states: const {WidgetState.disabled},
+        CatchField.nav(
+          copy: catchFieldCopy(context.l10n),
+          title: 'Manan',
+          body: 'New',
+          onTap: () {},
         ),
-        const CatchField.read(content: CatchPersonLayout(name: 'Suvrat')),
+        CatchField.read(copy: catchFieldCopy(context.l10n), title: 'Asha'),
       ],
     ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Typed row boundaries',
-  type: CatchRowSection,
-  path: '[Core primitives]/Layout',
-)
-Widget catchRowSectionContract(BuildContext context) => _fieldGroup(context);
 
 @widgetbook.UseCase(
   name: 'Field active handoff',
@@ -74,7 +70,9 @@ Widget catchInternalRowPressContract(BuildContext context) =>
   path: '[Core primitives]/Layout',
 )
 Widget catchRowViewportContract(BuildContext context) =>
-    CatchSectionList.panes(body: _fieldGroup(context));
+    CatchNavigationViewport(
+      panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
+    );
 
 @widgetbook.UseCase(
   name: 'Published pane width',
@@ -82,32 +80,8 @@ Widget catchRowViewportContract(BuildContext context) =>
   path: '[Core primitives]/Layout',
 )
 Widget catchRowViewportScopeContract(BuildContext context) =>
-    CatchSectionList.panes(body: _fieldGroup(context));
-
-@widgetbook.UseCase(
-  name: 'Content-width rule',
-  type: CatchContentSectionHeader,
-  path: '[Core primitives]/Layout',
-)
-Widget catchSectionHeaderContract(BuildContext context) =>
-    catchContentSectionContract(context);
-
-@widgetbook.UseCase(
-  name: 'Non-row section header',
-  type: CatchContentSection,
-  path: '[Core primitives]/Layout',
-)
-Widget catchContentSectionContract(BuildContext context) =>
-    WidgetbookContractFrame(
-      title: 'Content uses the same header rule',
-      contractId: 'catch.section',
-      states: const ['titled'],
-      children: [
-        CatchSection.content(
-          title: 'Media',
-          child: const Text('Photos and supporting content'),
-        ),
-      ],
+    CatchNavigationViewport(
+      panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
     );
 
 @widgetbook.UseCase(
@@ -150,5 +124,386 @@ Widget catchRowEndLayoutContractStates(BuildContext context) =>
               ),
             ),
           ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowTextLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowTextLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowTextLayout',
+      contractId: 'catch.index_row.text',
+      states: const ['marked'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'marked',
+          description: 'The mark is not drawn; the section reads it.',
+          child: WidgetbookContractFieldWidth(
+            child: const CatchRowTextLayout(child: CatchText('Guest list')),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchDisclosureIcon,
+  path: '[Core primitives]/Rows',
+)
+Widget catchDisclosureIconContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchDisclosureIcon',
+      contractId: 'catch.index_row.disclosure',
+      states: const ['row', 'link'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'row',
+          description: 'It ends on the edge of the row.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchIndexRow(
+              title: 'Sales',
+              onTap: widgetbookNoop,
+              end: const CatchRowEnd.opens(),
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'link',
+          description: 'It ends a link to another screen.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              title: 'This week',
+              action: const CatchSectionAction.opens(
+                label: 'All events',
+                onPressed: widgetbookNoop,
+              ),
+              children: const [],
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowDividerLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowDividerLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowDividerLayout',
+      contractId: 'catch.section.row_divider',
+      states: const ['edge', 'text'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'edge',
+          description: 'Rows of text alone: the line starts at the edge.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              children: [
+                CatchIndexRow(
+                  title: 'Sales',
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+                CatchIndexRow(
+                  title: 'Sales',
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'text',
+          description: 'Rows with a picture: the line starts under the text.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              children: [
+                CatchIndexRow(
+                  title: 'Guest list',
+                  icon: CatchIcons.download,
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+                CatchIndexRow(
+                  title: 'Payments',
+                  icon: CatchIcons.download,
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSectionContentLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchSectionContentLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchSectionContentLayout',
+      contractId: 'catch.section.content',
+      states: const ['rows', 'box'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'rows',
+          description: 'A row brings its own space.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              title: 'Money',
+              children: [
+                CatchIndexRow(
+                  title: 'Sales',
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'box',
+          description: 'Anything else gets a gap.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              title: 'Money',
+              children: const [CatchSurface(child: CatchText('Ticket sales'))],
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchOverhangFitLayout,
+  path: '[Core primitives]/Sections',
+)
+Widget catchOverhangFitLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchOverhangFitLayout',
+      contractId: 'catch.section.overhang_fit',
+      states: const ['beside', 'below'],
+      children: [
+        for (final (state, description, label) in const [
+          ('beside', 'A short link ends the title line.', 'Change'),
+          (
+            'below',
+            'A long link drops under the title.',
+            'Change what happens after the answer',
+          ),
+        ])
+          WidgetbookContractStateCard(
+            label: state,
+            description: description,
+            child: WidgetbookContractFieldWidth(
+              child: CatchSection(
+                title: 'What happens next',
+                action: CatchSectionAction(
+                  label: label,
+                  onPressed: widgetbookNoop,
+                ),
+                children: const [CatchText('The guest gets a message.')],
+              ),
+            ),
+          ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSectionSurface,
+  path: '[Core primitives]/Sections',
+)
+Widget catchSectionSurfaceContractStates(
+  BuildContext context,
+) => WidgetbookContractFrame(
+  title: 'CatchSectionSurface',
+  contractId: 'catch.section.surface',
+  states: const ['list', 'row'],
+  children: [
+    WidgetbookContractStateCard(
+      label: 'list',
+      description: 'A whole list in one box, as on iPhone.',
+      child: WidgetbookContractFieldWidth(
+        child: CatchSectionSurface(
+          child: CatchStack(
+            children: [
+              CatchIndexRow(
+                title: 'Sales',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.opens(),
+              ),
+              CatchIndexRow(
+                title: 'Getting paid',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.opens(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    WidgetbookContractStateCard(
+      label: 'row',
+      description:
+          'The first row of a list on Android: tight corners toward the next one.',
+      child: WidgetbookContractFieldWidth(
+        child: CatchSectionSurface(
+          corners: const BorderRadius.vertical(
+            top: Radius.circular(CatchRadius.lg),
+            bottom: Radius.circular(CatchSpacing.s1),
+          ),
+          child: CatchIndexRow(
+            title: 'Sales',
+            onTap: widgetbookNoop,
+            end: const CatchRowEnd.opens(),
+          ),
+        ),
+      ),
+    ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSectionSurfaceLayout,
+  path: '[Core primitives]/Sections',
+)
+Widget catchSectionSurfaceLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchSectionSurfaceLayout',
+      contractId: 'catch.section.surface_layout',
+      states: const ['rows', 'copy'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'rows',
+          description: 'A row meets the edge of the box.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              child: CatchSectionSurface(
+                child: CatchIndexRow(
+                  title: 'Sales',
+                  onTap: widgetbookNoop,
+                  end: const CatchRowEnd.opens(),
+                ),
+              ),
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'copy',
+          description: 'A paragraph gets the inset of the box.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              child: const CatchSectionSurface(
+                child: CatchText('Nothing is planned yet.'),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchBoxScope,
+  path: '[Core primitives]/Sections',
+)
+Widget catchBoxScopeContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchBoxScope',
+      contractId: 'catch.surface.box_scope',
+      states: const ['page', 'in-box'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'page',
+          description: 'A Host list on the page draws its box.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              // The card stands for the page here.
+              child: CatchBoxScope(
+                inBox: false,
+                child: CatchSection(
+                  children: [
+                    CatchIndexRow(
+                      title: 'Sales',
+                      onTap: widgetbookNoop,
+                      end: const CatchRowEnd.opens(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'in-box',
+          description: 'The same list in a tile draws none.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchRoot(
+              register: CatchRegister.quiet,
+              child: CatchSurface(
+                child: CatchSection(
+                  children: [
+                    CatchIndexRow(
+                      title: 'Sales',
+                      onTap: widgetbookNoop,
+                      end: const CatchRowEnd.opens(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchPageTabsScope,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchPageTabsScopeContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchPageTabsScope',
+      contractId: 'catch.screen_body.page_tabs_scope',
+      states: const ['bar', 'tabs'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'bar',
+          description: 'The page starts a step below a bar.',
+          child: WidgetbookContractFieldWidth(
+            child: const CatchRoot(
+              register: CatchRegister.quiet,
+              child: CatchPageBody.screen(children: [CatchText('Tonight')]),
+            ),
+          ),
+        ),
+        WidgetbookContractStateCard(
+          label: 'tabs',
+          description: 'Under a view switcher it starts a little higher.',
+          child: WidgetbookContractFieldWidth(
+            child: const CatchRoot(
+              register: CatchRegister.quiet,
+              child: CatchPageTabsScope(
+                child: CatchPageBody.screen(children: [CatchText('Tonight')]),
+              ),
+            ),
+          ),
+        ),
       ],
     );

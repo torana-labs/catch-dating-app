@@ -38,6 +38,7 @@ export const Contract: Story = {
           <State label="square"><CatchIconAction icon="more" label="More" onPressed={noop} shape="square" /></State>
           <State label="badge"><CatchIconAction badge={3} icon="notifications" label="Notifications" onPressed={noop} /></State>
           <State label="pressed"><CatchIconAction icon="bookmark" label="Saved" onPressed={noop} pressed /></State>
+          <State label="disabled"><CatchIconAction icon="share" label="Share" onPressed={null} /></State>
           <State label="on-tile"><CatchSurface padding="md"><CatchIconAction icon="share" label="Share" onPressed={noop} /></CatchSurface></State>
         </CatchStack>
       </CatchSurface>

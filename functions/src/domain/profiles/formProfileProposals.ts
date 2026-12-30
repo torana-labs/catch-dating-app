@@ -3,10 +3,10 @@ import type {
   OrganizerFormResponseDocument as Response,
   OrganizerFormVersionDocument as Version,
   ParticipantFormProfileProposalDocument as Proposal,
-} from "../../shared/generated/firestoreAdminTypes";
-import {requireDoc} from "../../shared/validation";
+} from "../../platform/generated/firestoreAdminTypes";
+import {requireDoc} from "../../platform/callables/validation";
 import type {OrganizerFormDraftDocument} from
-  "../../shared/generated/organizerFormDraftDocument";
+  "../../platform/generated/organizerFormDraftDocument";
 
 /** One owner-only projection for claim and organizer-card review callers. */
 export async function readParticipantFormProfileProposal(params: {

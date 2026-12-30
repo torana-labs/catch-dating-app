@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_details_body.dart';
@@ -14,10 +16,14 @@ class HostSetupDetailsScreen extends ConsumerWidget {
   const HostSetupDetailsScreen({
     super.key,
     required this.onPickLogo,
+    this.logoBytes,
     required this.onCreate,
   });
 
   final VoidCallback onPickLogo;
+
+  /// The picked logo, shown until it uploads.
+  final Uint8List? logoBytes;
 
   /// Creates the page from the draft.
   final VoidCallback onCreate;
@@ -50,6 +56,7 @@ class HostSetupDetailsScreen extends ConsumerWidget {
         body: HostSetupDetailsBody(
           state: state,
           onPickLogo: submit.isPending ? null : onPickLogo,
+          logoBytes: logoBytes,
           onDescriptionChanged: setup.setDescription,
           onToggleFormat: setup.toggleFormat,
           onSignupSourceChanged: setup.setSignupSource,

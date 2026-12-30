@@ -21,5 +21,5 @@
       "node"
     ]
   },
-  "runbook": "functions/src/salesAssistant/README.md"
+  "runbook": "functions/src/domain/sales/salesAssistant/README.md"
 }

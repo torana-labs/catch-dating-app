@@ -1,8 +1,15 @@
-import {renderHook, waitFor} from "@testing-library/react";
+import {cleanup, fireEvent, render, renderHook, screen, waitFor} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import type {AdminOverviewResponse} from "../../../shared/types/adminTypes";
+import {loadNowRequests, loadNowSnapshot} from "../api/nowRepository";
+import {NowRouteScreen} from "../ui/NowRouteScreen";
 import {buildNowModel, useNowController, waitingLabel} from "./useNowController";
+
+vi.mock("../api/nowRepository", async (importActual) => {
+  const actual = await importActual<typeof import("../api/nowRepository")>();
+  return {loadNowSnapshot: vi.fn(actual.loadNowSnapshot), loadNowRequests: vi.fn(actual.loadNowRequests)};
+});
 
 const now = Date.parse("2026-11-01T12:00:00Z");
 const hoursAgo = (hours: number) => new Date(now - hours * 3600_000).toISOString();
@@ -63,5 +70,36 @@ describe("useNowController", () => {
     const sample = renderHook(() => useNowController({isSessionReady: true, mode: "sample"}), {wrapper: createQueryHarness().wrapper});
     await waitFor(() => expect(sample.result.current.model).not.toBeNull());
     expect(sample.result.current.model!.items.length).toBeGreaterThan(0);
+  });
+});
+
+describe("Now, when one part did not load", () => {
+  afterEach(cleanup);
+
+  const draw = () => {
+    const {wrapper: Wrapper} = createQueryHarness();
+    render(<Wrapper><NowRouteScreen canOpen={() => true} isSessionReady mode="live" onOpen={vi.fn()} onOpenRequest={vi.fn()} /></Wrapper>);
+  };
+
+  it("says the assistants' requests are missing beside a queue that is empty, and asks again", async () => {
+    const quiet = overview();
+    vi.mocked(loadNowSnapshot).mockResolvedValueOnce({...quiet, queues: {...quiet.queues, safetyReports: [],
+      accessApplications: [], organizerClaimRequests: [], paymentIssues: []}});
+    vi.mocked(loadNowRequests).mockRejectedValueOnce(new Error("The connection dropped."));
+    draw();
+    expect(await screen.findByText("Your assistants' requests could not be loaded")).toBeTruthy();
+    await screen.findByText("Nothing else is waiting on you.");
+    expect(screen.queryByText("Nothing is waiting on you.")).toBeNull();
+    const asked = vi.mocked(loadNowRequests).mock.calls.length;
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    await waitFor(() => expect(vi.mocked(loadNowRequests).mock.calls.length).toBe(asked + 1));
+  });
+
+  it("says the queues did not load", async () => {
+    vi.mocked(loadNowSnapshot).mockRejectedValueOnce(new Error("The queues are not answering."));
+    vi.mocked(loadNowRequests).mockResolvedValueOnce([]);
+    draw();
+    expect(await screen.findByText("The queues are not answering.")).toBeTruthy();
+    expect(screen.queryByText("Nothing is waiting on you.")).toBeNull();
   });
 });

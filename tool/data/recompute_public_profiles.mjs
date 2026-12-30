@@ -201,10 +201,10 @@ function deleteRepair(uid, current, reason) {
 
 function loadProfileProjection() {
   try {
-    return requireFromFunctions("./lib/shared/profileProjection.js");
+    return requireFromFunctions("./lib/platform/profiles/profileProjection.js");
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/shared/profileProjection.js. " +
+      "Could not load functions/lib/platform/profiles/profileProjection.js. " +
       "Event `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );
@@ -213,10 +213,10 @@ function loadProfileProjection() {
 
 function loadProfileReadiness() {
   try {
-    return requireFromFunctions("./lib/shared/profileReadiness.js");
+    return requireFromFunctions("./lib/platform/profiles/profileReadiness.js");
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/shared/profileReadiness.js. " +
+      "Could not load functions/lib/platform/profiles/profileReadiness.js. " +
       "Event `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

@@ -13,6 +13,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/data/program_door_live_repository.dart';
@@ -211,7 +212,9 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   /// until the organizer has loaded, or where Catch has no market.
   String? _currency(String? organizerId) {
     if (organizerId == null) return null;
-    final organizer = ref.watch(watchOrganizerProvider(organizerId)).value;
+    final organizer = catchAsyncStateFromAsyncValue(
+      ref.watch(watchOrganizerProvider(organizerId)),
+    ).value;
     if (organizer == null) return null;
     final market = organizer.locationMarketId;
     return cityOptionByName(

@@ -16,7 +16,6 @@ class StaffAlertsBody extends StatelessWidget {
   const StaffAlertsBody({
     super.key,
     required this.status,
-    required this.now,
     required this.onRetry,
     required this.filter,
     required this.onFilter,
@@ -27,7 +26,6 @@ class StaffAlertsBody extends StatelessWidget {
 
   final StaffAlertsStatus status;
   final ProgramLiveBoard? board;
-  final DateTime now;
   final VoidCallback onRetry;
   final StaffAlertsFilter filter;
   final ValueChanged<StaffAlertsFilter> onFilter;

@@ -271,7 +271,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
         CatchIndexRow(
           key: const ValueKey<String>('host-event-team'),
           title: l10n.hostEventsTeam,
-          subtitle: door.isEmpty
+          subtitle: !state.door.hasData
+              ? null
+              : door.isEmpty
               ? l10n.hostEventsTeamNobody
               : l10n.hostEventsTeamDoor(names: door.map(_firstName).join(', ')),
           end: const CatchRowEnd.opens(),

@@ -1,4 +1,4 @@
-import {CatchEmptyState, CatchPaneLayout, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchButton, CatchEmptyState, CatchPaneLayout, CatchSkeleton, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import type {SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {SalesApprovalsWorkspace, SalesApprovalWorkspace} from "./SalesApprovalsWorkspace";
@@ -21,9 +21,13 @@ export function SalesMessagesScreen({approvals, proposals, outreach, view, onVie
 }) {
   const {data: status} = outreach.status;
   const toSend = status ? status.waiting + outreach.items.length + (status.unconfirmed?.count ?? 0) : undefined;
+  // Both lists hold messages to approve, so a count or "not waiting" needs both.
+  const lists = [approvals.approvals, ...(proposals ? [proposals.proposals] : [])];
+  const loaded = lists.every((list) => list.data);
+  const failed = lists.filter((list) => list.isError && !list.data);
   const header = <CatchWorkspaceHeader title="Messages" filters={{chips: [
     {label: "To approve", selected: view === "approve", onPressed: () => onView("approve"),
-      ...(approvals.approvals.data ? {count: approvals.waiting + (proposals?.waiting ?? 0)} : {})},
+      ...(loaded ? {count: approvals.waiting + (proposals?.waiting ?? 0)} : {})},
     {label: "To send", selected: view === "send", onPressed: () => onView("send"), ...(toSend === undefined ? {} : {count: toSend})},
   ]}} />;
   if (view === "send") {
@@ -45,9 +49,11 @@ export function SalesMessagesScreen({approvals, proposals, outreach, view, onVie
       detail={proposal && proposals ? <SalesProposalWorkspace key={proposal.proposalId} card={proposal} controller={proposals}
         onClose={() => onSelect(null)} onSelect={onSelect} /> : selected ? <SalesApprovalWorkspace key={selected.draftId} card={selected} controller={approvals}
         onClose={() => onSelect(null)} onSelect={onSelect} /> :
-        selectedDraftId && approvals.approvals.data ? <>
+        selectedDraftId ? <>
           <CatchWorkspaceHeader title="Message" kicker="Messages" back={{label: "Back to messages", onPressed: () => onSelect(null), close: true}} />
-          {approvals.moreWaiting ? <CatchEmptyState title="This message isn't in the oldest 25" message="It opens here once the older ones are decided, unless someone already decided it." /> :
+          {failed.length ? <CatchEmptyState title="This message could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm"
+            onPressed={() => failed.forEach((list) => void list.refetch())} />} /> :
+            !loaded ? <CatchSkeleton label="Loading this message" shape="rows" /> : approvals.moreWaiting ? <CatchEmptyState title="This message isn't in the oldest 25" message="It opens here once the older ones are decided, unless someone already decided it." /> :
             <CatchEmptyState title="This message isn't waiting any more" message="It was approved, sent back or replaced." />}
         </> : <CatchEmptyState title="Pick a message" message="The exact words, who gets them and what they rest on open here." />} />
   );

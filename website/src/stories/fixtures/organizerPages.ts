@@ -1,9 +1,9 @@
-import type {OrganizerPageEvent, OrganizerPageRecord, OrganizerPageReview} from "../../features/organizers/organizerPage";
-import type {HostListing} from "../../features/organizers/types";
+import type {OrganizerPageEvent, OrganizerPageRecord, OrganizerPageReview} from "../../features/organizers/model/organizerPage";
+import type {HostListing} from "../../features/organizers/model/types";
 import {hostListings} from "./hostListings";
 
 /**
- * Organiser page fixtures for the Website v2 board's states. The organisers,
+ * Organizer page fixtures for the Website v2 board's states. The organizers,
  * people and places are fictional. Times are fixed against `organizerPageReadAt`
  * so countdowns and "2 weeks ago" read the same in every capture.
  */
@@ -115,13 +115,19 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
     {id: "youtube", label: "YouTube", subtitle: null, url: "https://www.youtube.com/@lanternlaneruns", icon: "social",
       pinned: false, showUntil: null},
   ],
+  notes: [
+    {id: "note-lights", text: "Bring a light on Wednesdays: the jetty path is dark after seven.", pinned: true,
+      createdAt: "2026-10-12T06:30:00.000Z"},
+    {id: "note-coffee", text: "This Sunday’s coffee is on the terrace, so stay after your run.", pinned: false,
+      createdAt: "2026-10-26T06:30:00.000Z"},
+  ],
   upcomingEvents: upcoming,
   pastMoments: past,
   reviewSummary: {readState: "enabled", rating: 4.8, count: 186, verifiedCount: 120, distribution: {"1": 1, "2": 3, "3": 8, "4": 32, "5": 142}},
   latestReviews: [
     review("r1", "Riya S.", 5, 14, "Came on my own, left with a pace group and a coffee plan. Kabir does a round of names before the start, which made it easy.",
       {eventId: "lantern-sun-oct-25", verified: true, reply: ["Kabir", "See you Sunday, Riya!"]}),
-    review("r2", "Arjun M.", 5, 31, "Best organised run-and-party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
+    review("r2", "Arjun M.", 5, 31, "Best organized run-and-party I’ve been to. Bag drop, water at the halfway point, and the playlist kept everyone going.",
       {eventId: "lantern-night-oct"}),
     review("r3", "Neha K.", 4, 33, "Lovely crowd. The 6:00 per km group was a bit fast for a first-timer, but the leader waited for me at the turn.",
       {eventId: "lantern-sun-oct-25", verified: true, reply: ["Meera", "Thanks Neha. From this Sunday there’s a 7:30 per km group too."]}),
@@ -177,6 +183,7 @@ export const generatedOrganizerPage: OrganizerPageRecord = {
     formats: ["Social runs", "Sunset runs"],
   },
   links: [],
+  notes: [],
   upcomingEvents: [
     lumaEvent("harbour-sun-1", "Sunday Social Run", "2026-11-01T06:30:00", "Harbour walk, Colaba", "Free"),
     lumaEvent("harbour-sunset-14", "Sunset Run: Harbour Edition", "2026-11-14T17:30:00", "Gateway promenade", "₹799"),

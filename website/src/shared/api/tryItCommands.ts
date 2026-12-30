@@ -1,4 +1,4 @@
-import type {TryItCaller, TryItCommandCallables} from "../../firebase";
+import type {TryItCaller, TryItCommandCallables} from "../firebase/firebase";
 
 /**
  * The website's command client for the try-it tools
@@ -127,11 +127,11 @@ export type TryItInvoke = <Name extends keyof TryItCommandCallables>(callable: N
 
 async function siteInvoke<Name extends keyof TryItCommandCallables>(callable: Name,
   payload: TryItCommandCallables[Name]["payload"]): Promise<TryItCommandCallables[Name]["response"]> {
-  return (await import("../../firebase")).invokeTryItCommand(callable, payload);
+  return (await import("../firebase/firebase")).invokeTryItCommand(callable, payload);
 }
 
 async function siteCaller(): Promise<TryItCaller | null> {
-  return (await import("../../firebase")).readTryItCaller();
+  return (await import("../firebase/firebase")).readTryItCaller();
 }
 
 export interface TryItCommandClient {

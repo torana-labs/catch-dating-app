@@ -36,8 +36,6 @@ class HostSendsAnnouncement {
   final Event? event;
   final int booked;
   final int prospective;
-
-  bool get hasAudience => booked + prospective > 0;
 }
 
 /// Everything the Sends history and the send intents show, as plain

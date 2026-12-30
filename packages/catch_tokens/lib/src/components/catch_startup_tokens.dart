@@ -1,5 +1,4 @@
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
-import 'package:catch_tokens/src/semantic/catch_layout.dart';
 
 /// Shared native/Flutter launch and authentication presentation geometry.
 abstract final class CatchStartupTokens {
@@ -23,10 +22,7 @@ abstract final class CatchStartupTokens {
   static const double startupLogoTopInset = CatchSpacing.s2;
   static const double startupIndicatorExtent = CatchSpacing.s7;
   static const double startupIndicatorOffsetY = 76.0;
-  static const double authContentEntranceOffset = CatchSpacing.s8;
 
   /// The phone field's dial-code chip, centred in the field's height.
   static const double authCountryCodeChipHeight = CatchSpacing.s9;
-  static const double authOtpDigitHeight = CatchLayout.controlCompactMinHeight;
-  static const double authOtpDigitGap = CatchSpacing.s2;
 }

@@ -5,7 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Internal callable identity for exact domain recovery classification. Never
-/// render provider messages as UI copy. Wrapped causes are bounded to eight.
+/// render its message; `refusalReason` says which ones people may read. Wrapped causes are bounded to eight.
 ({String code, String? message})? backendCallableErrorIdentity(Object error) {
   Object? cause = error;
   for (var depth = 0; depth < 8 && cause is AppException; depth++) {
@@ -14,6 +14,17 @@ import 'package:firebase_auth/firebase_auth.dart';
   if (cause is! FirebaseFunctionsException) return null;
   return (code: cause.code, message: cause.message);
 }
+
+/// Whether the server answered and turned the command down as it stands.
+///
+/// The event setup commands look for an earlier receipt before they check
+/// anything else, so either code proves the request never took effect. Sending
+/// it again could only be refused again. A lost connection or a sign-in problem
+/// proves nothing and is not included.
+bool isBackendCommandRefusal(Object error) => const {
+  'failed-precondition',
+  'invalid-argument',
+}.contains(backendCallableErrorIdentity(error)?.code);
 
 typedef BackendErrorMapper =
     AppException? Function(

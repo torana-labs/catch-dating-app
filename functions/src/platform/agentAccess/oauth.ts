@@ -1,6 +1,6 @@
-/* eslint-disable max-len */
 import {createHash, randomBytes, timingSafeEqual} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
+import {randomId} from "../records/randomId";
 
 // The OAuth 2.1 authorization server behind every agent door (README.md).
 // An MCP client registers itself (RFC 7591), sends a person to the door's
@@ -89,7 +89,7 @@ function secret(): string {
 }
 
 function opaqueId(): string {
-  return randomBytes(18).toString("base64url");
+  return randomId(18);
 }
 
 export function sha256(value: string): string {

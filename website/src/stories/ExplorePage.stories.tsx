@@ -3,9 +3,9 @@ import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {marketingCaptures} from "../app/marketingCaptures";
 import {expect, userEvent, within} from "storybook/test";
-import {ExplorePage} from "../features/home/ExplorePage";
-import type {HomeCatalog} from "../features/home/homeTypes";
-import {mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "../features/discovery/discoveryCatalogFixtures";
+import {ExplorePage} from "../features/home/ui/ExplorePage";
+import type {HomeCatalog} from "../features/home/model/homeTypes";
+import {mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
 import {homeCatalogFixture, mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "./fixtures/homeCatalogs";
 
 const meta = {
@@ -34,8 +34,8 @@ const page = (catalog: HomeCatalog, url: string, width: 390 | 1280 = 1280) => (
 export const CityPlans: Story = {
   name: "/mumbai/ · plans · 1280",
   parameters: {
-    catchRoute: {id: "visitor_discovery", path: "/explore/", reviewStates: ["city-plans", "phone", "search-and-filters", "organisers", "launching-soon", "no-results", "catalog-unavailable"],
-      stateCoverage: {storybook: ["city-plans", "phone", "search-and-filters", "organisers", "launching-soon", "no-results", "catalog-unavailable"], manual: []}},
+    catchRoute: {id: "visitor_discovery", path: "/explore/", reviewStates: ["city-plans", "phone", "search-and-filters", "organizers", "launching-soon", "no-results", "catalog-unavailable"],
+      stateCoverage: {storybook: ["city-plans", "phone", "search-and-filters", "organizers", "launching-soon", "no-results", "catalog-unavailable"], manual: []}},
     catchComponent: {id: "route_visitor_discovery", routeIds: ["visitor_discovery"], states: ["city-plans"]},
   },
   render: () => page(mumbaiLiveCatalog, "/mumbai/"),
@@ -85,18 +85,18 @@ export const SearchAndFilters: Story = {
   },
 };
 
-/** The Organisers tab, where the old directory now lands. */
+/** The Organizers tab, where the old directory now lands. */
 export const Organisers: Story = {
-  name: "/explore/?show=organisers · 1280",
+  name: "/explore/?show=organizers · 1280",
   parameters: {catchComponent: {id: "city_site_chrome", routeIds: ["visitor_discovery"], states: ["organisers-link"]}},
-  render: () => page(mumbaiLiveCatalog, "/explore/?show=organisers"),
+  render: () => page(mumbaiLiveCatalog, "/explore/?show=organizers"),
 };
 
 /** A city that has not opened: who is joining, and the live city meanwhile. */
 export const LaunchingSoon: Story = {
   name: "/pune/ · launching soon · 1280",
   parameters: {catchComponent: {id: "route_visitor_discovery", routeIds: ["visitor_discovery"], states: ["launching-soon"]}},
-  render: () => page(puneLaunchingSoonCatalog, "/pune/?show=organisers"),
+  render: () => page(puneLaunchingSoonCatalog, "/pune/?show=organizers"),
 };
 
 /** Filters that match nothing offer to clear them. */

@@ -3,12 +3,12 @@ import crypto from "node:crypto";
 /**
  * Listing cohort withdraw: the selection, manifest and writes behind
  * tool/data/listing_cohort_withdraw.mjs (docs/release_operations.md,
- * "Listing cohort withdraw"). Pure functions take plain organiser data; the
+ * "Listing cohort withdraw"). Pure functions take plain organizer data; the
  * Firestore functions take an injected db so the tests run against a fake.
  *
- * Nothing here returns a name. Organiser ids stay inside the plan object and
+ * Nothing here returns a name. Organizer ids stay inside the plan object and
  * the optional local manifest file: older ids are slug-style and carry the
- * organiser's name, so they never reach a log, summary or artifact.
+ * organizer's name, so they never reach a log, summary or artifact.
  */
 
 export class WithdrawError extends Error {}
@@ -25,13 +25,13 @@ export const AUDIT_ACTOR = "workflow:listing-cohort-withdraw";
 export const AUDIT_ROLES = Object.freeze(["adminOwner"]);
 export const WITHDRAW_REASON = "cohortWithdrawal";
 export const MANIFEST_VERSION = 1;
-/** Two writes per organiser (page and audit row) stay well under the 500-write transaction limit. */
+/** Two writes per organizer (page and audit row) stay well under the 500-write transaction limit. */
 export const CHUNK_SIZE = 100;
 
 /**
  * What a withdrawal writes: off the site, out of search and every format page
- * count. The same values as the single-organiser suspend from a takedown
- * request (organizerSuspensionPatch in functions/src/takedownRequests/admin.ts).
+ * count. The same values as the single-organizer suspend from a takedown
+ * request (organizerSuspensionPatch in functions/src/surfaces/admin/takedownRequests/admin.ts).
  */
 export const WITHDRAW_PATCH = Object.freeze({
   "publicPage.publishStatus": "suppressed",
@@ -39,7 +39,7 @@ export const WITHDRAW_PATCH = Object.freeze({
   "publicPage.robots": "noindex, follow",
 });
 
-/** The only organiser fields the tool reads. No name, handle, source or contact field. */
+/** The only organizer fields the tool reads. No name, handle, source or contact field. */
 export const ORGANIZER_FIELDS = Object.freeze([
   "listingProgram.cohortId",
   "publicPage.publishStatus",
@@ -60,7 +60,7 @@ export const OUTCOMES = Object.freeze(["withdraw", "alreadyWithdrawn", "alreadyO
 
 /**
  * Claimed by its owner: the same signals as assertCanBeClaimed in
- * functions/src/organizers/organizerClaimApproval.ts, plus the forward owner
+ * functions/src/domain/organizers/organizerClaimApproval.ts, plus the forward owner
  * model. A pending claim is not a claim yet.
  */
 export function isClaimed(organizer) {
@@ -72,7 +72,7 @@ export function isClaimed(organizer) {
 }
 
 /**
- * Where one cohort organiser lands. `withdrawnIds` holds the organisers an
+ * Where one cohort organizer lands. `withdrawnIds` holds the organizers an
  * earlier apply of this cohort withdrew (from the audit log), so a re-run
  * keeps them in the manifest and the approved hash stays valid.
  */
@@ -89,7 +89,7 @@ export function inScope(organizer, {cohortId, city}) {
   return city === null || organizer?.publicPage?.citySlug === city;
 }
 
-/** The manifest an apply must match: the cohort, the city filter and the sorted organiser ids. */
+/** The manifest an apply must match: the cohort, the city filter and the sorted organizer ids. */
 export function buildManifest({cohortId, city, organizerIds}) {
   return {version: MANIFEST_VERSION, cohortId, city, organizerIds: [...organizerIds].sort()};
 }
@@ -101,7 +101,7 @@ export function manifestSha256(manifest) {
   return crypto.createHash("sha256").update(canonical).digest("hex");
 }
 
-/** Pure: the plan from already-read organisers ([{id, data}]). */
+/** Pure: the plan from already-read organizers ([{id, data}]). */
 export function planFromOrganizers({organizers, withdrawnIds, cohortId, city}) {
   const counts = Object.fromEntries(OUTCOMES.map((outcome) => [outcome, 0]));
   const byCity = new Map();
@@ -165,7 +165,7 @@ async function* paged(query, pageSize = 300) {
   }
 }
 
-/** The organisers an earlier apply of this cohort withdrew, from their audit rows. */
+/** The organizers an earlier apply of this cohort withdrew, from their audit rows. */
 export async function readWithdrawnIds(db, cohortId) {
   const ids = new Set();
   const query = db.collection("adminAuditLogs").where("action", "==", AUDIT_ACTION).select("targetPath", "after.cohortId");
@@ -198,10 +198,10 @@ export function assertApprovedHash(plan, expected) {
 }
 
 /**
- * Writes the plan's withdrawals in transactions of CHUNK_SIZE organisers.
- * Each organiser is re-read inside its transaction and written only if it is
+ * Writes the plan's withdrawals in transactions of CHUNK_SIZE organizers.
+ * Each organizer is re-read inside its transaction and written only if it is
  * still in the cohort (and city), still published and still unclaimed;
- * anything else is skipped and counted. One audit row per organiser written.
+ * anything else is skipped and counted. One audit row per organizer written.
  */
 export async function applyPlan({db, plan, serverTimestamp, requestId = null}) {
   const result = {withdrawn: 0, changedSincePlan: 0, transactions: 0};

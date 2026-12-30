@@ -1,11 +1,11 @@
 import {
-  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchTable, CatchText,
+  CatchButton, CatchDock, CatchEmptyState, CatchField, CatchIndexRow, CatchMetaRow, CatchSection, CatchSkeleton, CatchTable, CatchText,
   CatchWorkspaceHeader, type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {SalesProposal} from "../api/salesProposalsRepository";
-import {evidenceClaimLabels} from "../controllers/salesLabels";
+import {evidenceClaimLabels} from "../model/salesLabels";
 import type {SalesProposalsController} from "../controllers/useSalesProposalsController";
 import {salesMessageText, salesRecipientLabel, salesRecipientText} from "./salesMessageText";
 
@@ -31,6 +31,7 @@ export function SalesProposalsWorkspace({controller, selectedId, onSelect}: {
     return <CatchEmptyState title="New hosts could not be loaded" message="Nothing was approved or sent back."
       actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void proposals.refetch()} />} />;
   }
+  if (proposals.isPending) return <CatchSkeleton label="Loading new hosts" shape="rows" />;
   if (!rows.length) return null;
   return <>
     <CatchTable columns={columns} label="New hosts to approve" rowKey="key" density="compact" selectedKey={selectedId}

@@ -85,7 +85,7 @@ final class HostProgramControllerProvider
 }
 
 String _$hostProgramControllerHash() =>
-    r'639b8007b70d30a875d9bede2151800dd569e04f';
+    r'75449c10c99db5cfd8ecf2b81a19d247ca1e5a3e';
 
 /// The program the planner screens read: `getOrganizerProgram` for the
 /// settings, schedule, pickup points and hotels, and `listProgramGuests`

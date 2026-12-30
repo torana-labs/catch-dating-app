@@ -16,11 +16,11 @@ describe("CatchProfileHeader", () => {
         monogramGround="coral"
         name="Lantern Lane Runners"
         stats={[{label: "followers", value: "2,140"}, {label: "events hosted", value: "12"}]}
-        verifiedLabel="Claimed by the organiser"
+        verifiedLabel="Claimed by the organizer"
       />,
     );
     expect(screen.getByRole("heading", {level: 1, name: "Lantern Lane Runners"})).toBeTruthy();
-    expect(screen.getByRole("img", {name: "Claimed by the organiser"})).toBeTruthy();
+    expect(screen.getByRole("img", {name: "Claimed by the organizer"})).toBeTruthy();
     expect(screen.getByRole("img", {name: "Runners at sunset"}).getAttribute("src")).toBe("/cover.jpg");
     expect(screen.getByText("Social runs on the sea face.")).toBeTruthy();
     expect(screen.getByText("Bandra West, Mumbai")).toBeTruthy();

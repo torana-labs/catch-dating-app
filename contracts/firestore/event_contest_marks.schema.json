@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/event_contest_marks.schema.json",
+  "title": "EventContestMarkDocument",
+  "description": "One judge's private mark for one stage turn, stored at eventContestMarks/{eventId}__{entryId}__{scorerUid}. The judge and the event's hosts can read it; guests see only the combined mark, after the host reveals it.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "eventContestMarks",
+  "x-firestore-path": "eventContestMarks/{markId}",
+  "x-document-id-field": "id",
+  "x-owner": "event contest callables",
+  "required": [
+    "eventId",
+    "organizerId",
+    "entryId",
+    "scorerUid",
+    "mark",
+    "note",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "entryId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned",
+      "description": "Who the mark is for. It stays theirs if the stage order changes."
+    },
+    "scorerUid": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "mark": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "x-catch-ownership": "callable-owned"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000,
+      "x-catch-ownership": "callable-owned"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    },
+    "updatedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    }
+  }
+}

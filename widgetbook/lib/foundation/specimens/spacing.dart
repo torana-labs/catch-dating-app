@@ -78,14 +78,8 @@ class FoundationSpacingTokens extends StatelessWidget {
           child: _InsetGrid(
             rows: const [
               _InsetSpec('pageBody', CatchInsets.pageBody),
-              _InsetSpec('pageBodyTight', CatchInsets.pageBodyTight),
-              _InsetSpec(
-                'pageBodyUnderHeader',
-                CatchInsets.pageBodyUnderHeader,
-              ),
               _InsetSpec('content', CatchInsets.content),
               _InsetSpec('contentDense', CatchInsets.contentDense),
-              _InsetSpec('cardContent', CatchInsets.cardContent),
             ],
           ),
         ),

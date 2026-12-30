@@ -1,10 +1,10 @@
 import {brand} from "@content/brand";
-import type {TryItCaller} from "../../firebase";
+import type {TryItCaller} from "../../shared/firebase/firebase";
 import type {TryItCall, TryItCommandClient, TryItCommandId, TryItMode, TryItProblem, TryItResponse} from "../../shared/api/tryItCommands";
 
 /**
  * Command envelopes as the callables answer them, for the controller tests
- * and the Storybook tool stories. Fictional organisers and reserved domains
+ * and the Storybook tool stories. Fictional organizers and reserved domains
  * only; tryItCommands.test.ts checks every one against its response schema.
  */
 

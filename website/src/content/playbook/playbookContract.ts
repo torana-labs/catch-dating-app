@@ -10,14 +10,14 @@ import {applyBrandText, brand} from "../brand.ts";
  * - the editor JSON Schema (`playbookPageJsonSchema`), which
  *   playbookPage.schema.json must equal (playbookContract.test.ts).
  *
- * A page is copy and structure only. Colours are `Ground` names, never hex.
+ * A page is copy and structure only. Colors are `Ground` names, never hex.
  * Links name a route id, an anchor on the page or a WhatsApp message, never a
  * URL. Media names a capture slot (a real app screen from the capture
- * pipeline; app screens are never drawn), a photo asset or a QR code. Cards that list live things (plans, organisers, cities, stories)
+ * pipeline; app screens are never drawn), a photo asset or a QR code. Cards that list live things (plans, organizers, cities, stories)
  * name their read model as a `source` and carry no items.
  *
  * Text rules on every copy string: no `[placeholder]` brackets, no hex
- * colours, and no literal brand name (write `{{brand.name}}`, resolved by
+ * colors, and no literal brand name (write `{{brand.name}}`, resolved by
  * applyBrand when the page loads). Rules that need the site's registries
  * (route ids, capture slots) run when `validatePlaybookPage` is given a
  * context; the static schema cannot know those lists, nor the brand name.
@@ -25,7 +25,7 @@ import {applyBrandText, brand} from "../brand.ts";
 
 /**
  * Website v2 grounds, as @catch/web-ui's `Ground` (PlaybookSections.tsx pins
- * the parity): white, paper, ink, the six accents, then the page colours the
+ * the parity): white, paper, ink, the six accents, then the page colors the
  * product pages added (17 Nov 2026), sky and the soft tints.
  */
 export const playbookGrounds = [
@@ -33,7 +33,7 @@ export const playbookGrounds = [
   "sky", "coralSoft", "pinkSoft", "yellowSoft", "mintSoft", "indigoSoft", "magentaSoft", "skySoft",
 ] as const;
 export type PlaybookGround = (typeof playbookGrounds)[number];
-/** The soft tints colour a secondary tile, never a band or a card (the kit's `.tile.s-*`). */
+/** The soft tints color a secondary tile, never a band or a card (the kit's `.tile.s-*`). */
 export const playbookTileOnlyGrounds: ReadonlySet<PlaybookGround> = new Set(["coralSoft", "pinkSoft", "yellowSoft", "mintSoft", "indigoSoft", "magentaSoft", "skySoft"]);
 /** A story's initials sit on one of the grounds the apps share (the avatar's monogram grounds). */
 const avatarGrounds = ["white", "paper", "ink", "coral", "pink", "yellow", "mint", "indigo", "magenta"] as const satisfies readonly PlaybookGround[];
@@ -58,7 +58,7 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * report on Reports and payouts. The /pricing/ bands whose
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
- * examples, the cap, what the plan includes and the organisations band.
+ * examples, the cap, what the plan includes and the organizations band.
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
@@ -196,7 +196,7 @@ export const playbookLeadFieldNames = [
 /**
  * A phone-number capture: the request it files, an optional format tag, any
  * extra fields, and its words. It renders only once its slot is filled
- * (features/playbook/playbookLeadForms.ts), so no form submits to nowhere.
+ * (features/playbook/model/playbookLeadForms.ts), so no form submits to nowhere.
  * A `tool` form asks for a link or a line of text (`input`) for a try-it
  * command; no slot takes one until its command ships.
  */
@@ -255,6 +255,9 @@ const sectionSpec = {
       kicker: copy(),
       ground,
       link: tileLink,
+      /** Hides the tile until its feature is built; the note says why. */
+      status: featureStatus,
+      statusNote: copy(),
     }), 1, 12)}, {...sectionStatus, ...bandOptional, pageTitle: bool(), columns: int([2, 3, 4, 6]), align: oneOfValues(["start", "center"] as const), actions: actions(), foot: copy()}),
     split: obj({...base("split"), ...band}, {
       ...sectionStatus,
@@ -306,7 +309,7 @@ const sectionSpec = {
       t: "oneOf",
       options: [
         obj({kind: constant("cityPlans")}, {format: str(formatPattern)}),
-        obj({kind: constant("organisers")}, {format: str(formatPattern)}),
+        obj({kind: constant("organizers")}, {format: str(formatPattern)}),
         obj({kind: constant("cities")}),
         obj({kind: constant("stories")}, {format: str(formatPattern), city: str(formatPattern)}),
         obj({kind: constant("playbooks")}, {format: str(formatPattern), city: str(formatPattern)}),
@@ -314,7 +317,7 @@ const sectionSpec = {
       ],
     } as OneOfSpec<readonly [
       ObjectSpec<{kind: ConstSpec<"cityPlans">}, {format: StringSpec}>,
-      ObjectSpec<{kind: ConstSpec<"organisers">}, {format: StringSpec}>,
+      ObjectSpec<{kind: ConstSpec<"organizers">}, {format: StringSpec}>,
       ObjectSpec<{kind: ConstSpec<"cities">}>,
       ObjectSpec<{kind: ConstSpec<"stories">}, {format: StringSpec; city: StringSpec}>,
       ObjectSpec<{kind: ConstSpec<"playbooks">}, {format: StringSpec; city: StringSpec}>,
@@ -437,8 +440,6 @@ export interface PlaybookPageEntry {
 }
 export type PlaybookPageIndex = {readonly [contentKey: string]: PlaybookPageEntry};
 
-export const playbookSectionTypes = Object.keys(sectionSpec.variants) as PlaybookSectionType[];
-
 // ---------------------------------------------------------------------------
 // Text rules.
 
@@ -452,7 +453,7 @@ export const playbookCopyPatterns = {placeholder: placeholderPattern.source, hex
 function copyErrors(label: string, value: string): string[] {
   const errors: string[] = [];
   if (placeholderPattern.test(value)) errors.push(`${label} has a [placeholder]; resolve it or remove the line`);
-  if (hexColourPattern.test(value)) errors.push(`${label} has a hex colour; use a ground`);
+  if (hexColourPattern.test(value)) errors.push(`${label} has a hex color; use a ground`);
   if (singleBraceBrandPattern.test(value)) errors.push(`${label} writes a brand token with single braces; use {{brand.name}}`);
   if (brandNamePattern.test(value)) errors.push(`${label} names the brand literally; write {{brand.name}}`);
   try {
@@ -710,7 +711,7 @@ export function livePlaybookPage(page: PlaybookPageDocument): PlaybookPageDocume
     if (section.type === "hero" && section.aside && !liveAction(section.aside)) delete next.aside;
     if (section.type === "faq" && section.action && !liveAction(section.action)) delete next.action;
     if (section.type === "story" && section.link && !liveAction(section.link)) delete next.link;
-    if (section.type === "tiles") next.items = section.items.map((item) => item.link && !playbookIsLive(item.link) ? without(item, "link") : item);
+    if (section.type === "tiles") next.items = section.items.filter(playbookIsLive).map((item) => item.link && !playbookIsLive(item.link) ? without(item, "link") : item);
     if (section.type === "split" && section.groups) {
       next.groups = section.groups.map((group) => {
         const links = group.links?.filter(playbookIsLive);
@@ -785,7 +786,10 @@ export function validatedPlaybookPage(value: unknown, context?: PlaybookValidati
 
 type JsonSchema = {[key: string]: unknown};
 
-/** The JSON Schema (2020-12) playbookPage.schema.json must equal. */
+/**
+ * The JSON Schema (2020-12) playbookPage.schema.json must equal.
+ * @internal The contract test compares it with the file editors check pages against.
+ */
 export function playbookPageJsonSchema(): JsonSchema {
   const defs: {[name: string]: JsonSchema} = {};
   const toSchema = (spec: Spec): JsonSchema => {

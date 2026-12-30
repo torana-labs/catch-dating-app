@@ -55,12 +55,6 @@ final class EventAssistanceCaseQuery {
   final AssistanceCaseStatus status;
   final String? cursor;
 
-  Map<String, Object?> get context => {
-    'mode': 'live',
-    'organizerId': organizerId,
-    'eventId': eventId,
-  };
-
   EventAssistanceCaseScope scopeFor(String caseId) => EventAssistanceCaseScope(
     organizerId: organizerId,
     eventId: eventId,

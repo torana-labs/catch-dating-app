@@ -1,7 +1,7 @@
 import * as crypto from "node:crypto";
 import * as admin from "firebase-admin";
 import type {OrganizerContactChannelStateDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 function sha256(value: crypto.BinaryLike): string {
   return crypto.createHash("sha256").update(value).digest("hex");

@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {getTakedownRequest, sampleTakedownDetail, type TakedownDetail, type TakedownStep} from "../api/takedownRepository";
-import {activeDeadline, deadlineLabel, takedownInfoTemplates} from "../controllers/takedownLabels";
+import {activeDeadline, deadlineLabel, takedownInfoTemplates} from "../model/takedownLabels";
 import {TakedownRequestWorkspace} from "./TakedownRequestWorkspace";
 
 const repository = vi.hoisted(() => ({
@@ -83,7 +83,7 @@ describe("takedown request workspace", () => {
     expect(repository.steps[1]).toMatchObject({declineReason: "couldNotVerify"});
   });
 
-  it("suspends the named organiser's page in one click, only where the server allows it", async () => {
+  it("suspends the named organizer's page in one click, only where the server allows it", async () => {
     const {notices} = draw(sampleTakedownDetail);
     fireEvent.click(await screen.findByRole("button", {name: "Suspend the organizer page"}));
     await waitFor(() => expect(repository.steps).toEqual([{requestId: sampleTakedownDetail.request.requestId, action: "suspendOrganizer"}]));
@@ -109,5 +109,14 @@ describe("takedown request workspace", () => {
     expect(deadlineLabel("2026-11-18T10:00:00.000Z", now)?.tone).toBe("warning");
     expect(deadlineLabel("2026-11-20T10:00:00.000Z", now)?.tone).toBeUndefined();
     expect(activeDeadline({...sampleTakedownDetail.request, status: "received"}).label).toBe("Acknowledge by");
+  });
+
+  it("says a request did not load and opens it on another try", async () => {
+    vi.mocked(getTakedownRequest).mockRejectedValueOnce(new Error("The connection dropped."));
+    draw(sampleTakedownDetail);
+    expect(screen.getByText("Loading the request")).toBeTruthy();
+    await screen.findByText("This request could not be loaded");
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(await screen.findByText("LR-K7Q2M9TX")).toBeTruthy();
   });
 });

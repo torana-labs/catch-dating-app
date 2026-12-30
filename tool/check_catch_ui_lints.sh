@@ -98,7 +98,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -219,15 +218,11 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: EdgeInsets.all(16),
           child: SizedBox.shrink(),
         ),
-        const CatchSectionSurface(
-          padding: EdgeInsets.zero,
-          child: SizedBox.shrink(),
-        ),
         const CatchFieldLanes.single(
           gutterOwnership: CatchFieldGeometryScopeMode.container,
           child: CatchField.read(title: 'Feature-owned gutter'),
         ),
-        const CatchSection.fieldRows(
+        const CatchSection(
           children: [CatchField.read(title: 'Field divider', divider: true)],
         ),
         const Center(child: Text('Failed to load')),
@@ -260,10 +255,7 @@ class CatchUiLintProbe extends StatelessWidget {
           child: const SizedBox.shrink(),
         ),
         const CatchSection(
-          child: CatchField.read(title: 'Name'),
-        ),
-        const CatchSection.contained(
-          child: CatchField.read(title: 'Flat field inside one section'),
+          children: [CatchField.read(title: 'Flat field inside one section')],
         ),
         const CatchField(title: 'Legacy field'),
         _buildHeader(),
@@ -297,7 +289,6 @@ class _ProviderProbe extends ConsumerWidget {
         const CatchErrorState(title: 'Unavailable', message: 'Try elsewhere.'),
         CatchLocalizedErrorState(StateError('Unavailable')),
         CatchLocalizedErrorScaffold(StateError('Unavailable')),
-        CatchLocalizedSliverErrorState(StateError('Unavailable')),
       ],
     );
   }
@@ -359,10 +350,6 @@ expect_code_count \
   "seeded violation corpus" \
   "catch_use_named_catch_field_constructor" \
   1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_use_named_catch_section_constructor" \
-  1
 expect_code_count "seeded violation corpus" "catch_no_raw_network_image" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -391,7 +378,7 @@ expect_code_count \
 expect_code_count \
   "seeded violation corpus" \
   "catch_field_geometry_is_section_owned" \
-  3
+  2
 expect_code_count \
   "seeded violation corpus" \
   "catch_field_divider_is_section_owned" \
@@ -411,7 +398,7 @@ expect_code_count \
 expect_code_count \
   "seeded violation corpus" \
   "catch_error_state_requires_action" \
-  4
+  3
 expect_code_count "seeded violation corpus" "catch_no_raw_error_surface" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -472,6 +459,16 @@ DART
   expect_probe exact catch_no_raw_network_image 2
 done
 
+probe_path="$probe_root/packages/catch_pages/lib/parts/picker_lint_probe.dart"
+stage_probe "Flutter's own pickers are refused" <<'DART'
+import 'package:material_ui/material_ui.dart' as fw;
+Future<void> pickerProbe(fw.BuildContext context, DateTime now) async {
+  await fw.showDatePicker(context: context, firstDate: now, lastDate: now);
+  await fw.showTimePicker(context: context, initialTime: fw.TimeOfDay.now());
+}
+DART
+expect_probe exact catch_no_raw_material_control 2
+
 probe_path="$probe_root/lib/hosts/presentation/error_recovery_lint_probe.dart"
 stage_probe "canonical error recovery rejects empty actions" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -482,7 +479,6 @@ import 'package:material_ui/material_ui.dart';
 final missingRecovery = CatchErrorState(title: 'Error', message: 'Try again');
 final emptyRecovery = CatchErrorState(title: 'Error', message: 'Try again', actions: const []);
 final nullRecovery = CatchErrorState(title: 'Error', message: 'Try again', onRetry: null);
-final emptySliverRecovery = CatchSliverErrorState(title: 'Error', message: 'Try again', actions: const []);
 final explicitFullScreen = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.fullScreen);
 final inline = CatchErrorState(title: 'Error', message: 'Try again', mode: CatchErrorStateMode.inline);
 final compact = CatchErrorState(title: 'Error', message: 'Try again', mode: ui.CatchErrorStateMode.compact);
@@ -491,9 +487,8 @@ final localizedCompact = CatchLocalizedErrorState(Exception('Error'), mode: ui.C
 void recover() {}
 final retry = CatchErrorState(title: 'Error', message: 'Try again', onRetry: recover, retryLabel: 'Retry');
 final exit = CatchErrorState(title: 'Error', message: 'Try again', actions: [CatchButton.text(label: 'Back', onPressed: recover)]);
-final sliverExit = CatchSliverErrorState(title: 'Error', message: 'Try again', actions: [CatchButton.text(label: 'Back', onPressed: recover)]);
 DART
-expect_probe exact catch_error_state_requires_action 5
+expect_probe exact catch_error_state_requires_action 4
 
 probe_path="$probe_root/packages/catch_pages/lib/event/widgets/bottom_bar_lint_probe.dart"
 stage_probe "a bottom bar that paints itself is not a dock" <<'DART'
@@ -1139,7 +1134,7 @@ Widget segmentedView() => CatchPageTabBar<ProbeView>.segmented(
   ],
 );
 
-Widget underlinedTab() => CatchPageTabBar<ProbeTab>(
+Widget segmentedTab() => CatchPageTabBar<ProbeTab>.segmented(
   selected: ProbeTab.first,
   onChanged: (_) {},
   options: const [
@@ -1276,33 +1271,6 @@ Widget view() => CatchViewScreen<String>(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
-# A Host list row names its one end. A row without one, or with a setting the
-# end replaced, is a step back.
-for row_end_scope in \
-  "apps/host/lib/events/row_end_probe_body.dart 3" \
-  "packages/catch_insights/lib/parts/row_end_probe.dart 3" \
-  "apps/host/lib/create/row_end_probe_body.dart 3" \
-  "packages/catch_forms/lib/parts/row_end_probe.dart 0"; do
-  probe_path="$probe_root/${row_end_scope% *}"
-  stage_probe "row without its one end (${row_end_scope% *})" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
-
-List<Widget> rows(VoidCallback open) => [
-  CatchIndexRow(title: 'No end', onTap: open),
-  CatchIndexRow(title: 'Chevron', onTap: open, chevron: true),
-  CatchIndexRow(
-    title: 'Button',
-    onTap: open,
-    action: CatchIndexRowAction(label: 'Review', onPressed: open),
-  ),
-  CatchIndexRow(title: 'Opens', onTap: open, end: const CatchRowEnd.opens()),
-  const CatchIndexRow(title: 'Fact', onTap: null, end: CatchRowEnd.value('3')),
-];
-DART
-  expect_probe exact "catch_index_row_uses_end" "${row_end_scope##* }"
-done
-
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \
@@ -1403,8 +1371,8 @@ class TokenConsumerProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-    width: CatchFormWorkspaceTokens.formBuilderOutlineWidth,
-    height: CatchWelcomeTokens.welcomeReelRowHeight,
+    width: CatchFieldTokens.leadingIconExtent,
+    height: CatchFieldTokens.boxMinHeight,
   );
 }
 DART
@@ -1414,54 +1382,42 @@ expect_probe clean
 probe_path="$probe_root/lib/events/presentation/widgets/row_boundary_probe.dart"
 stage_probe "resolved row geometry boundaries" <<'DART'
 import 'package:catch_ui/catch_ui.dart' as ui;
-import 'package:catch_ui/src/components/catch_row_section.dart' as internal;
-import 'package:catch_ui/src/components/catch_dependent_row_section.dart' as dependent;
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart' as viewport;
 import 'package:flutter/widgets.dart';
 
 typedef SectionAlias = ui.CatchSection;
-final forbiddenFactory = SectionAlias.formRows;
-final forbiddenDependentFactory = dependent.CatchDependentRowSection.new;
-Widget bypass() => internal.CatchRowSection(children: const []);
+const side = EdgeInsets.symmetric(horizontal: 20);
 Widget fabricatedWidth() => viewport.CatchRowViewportScope(width: 20, child: const SizedBox());
-Widget unscopedFactory() => ui.CatchField.navigate(
-  content: const ui.CatchPersonLayout(name: 'Someone'), onActivate: () {});
 Widget inset() => Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
-  child: ui.CatchSection.rows(children: const []));
-Widget content() => ui.CatchSection.content(child: const ui.CatchField.read(
-  content: ui.CatchPersonLayout(name:'Someone')));
-Widget legacy() => ui.CatchSection.divided(children: const [ui.CatchField.read(
- content: ui.CatchPersonLayout(name:'Someone'))]);
-Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(
-  content: ui.CatchPersonLayout(name:'Someone')));
-Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(
-  content: ui.CatchPersonLayout(name:'Someone')));
+  child: ui.CatchSection(children: const []));
+Widget named() => Padding(padding: side, child: SectionAlias(children: const []));
+Widget sliver() => SliverPadding(padding: const EdgeInsets.all(16),
+  sliver: SliverToBoxAdapter(child: ui.CatchSection(children: const [])));
+Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
+  child: ui.CatchSection(children: const []));
+Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(title: 'Someone'));
+Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(title: 'Someone'));
 DART
-expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 4
-expect_code_count "resolved row geometry boundaries" "catch_row_section_fills_viewport" 1
-expect_code_count "resolved row geometry boundaries" "catch_section_content_is_passive" 5
+expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
+expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
 expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
 
 probe_path="$probe_root/lib/events/presentation/widgets/row_valid_probe.dart"
-stage_probe "valid typed row recipes" <<'DART'
+stage_probe "valid section placement" <<'DART'
 import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:flutter/widgets.dart';
-Widget rows() => ui.CatchSection.rows(children: const [ui.CatchField.read(
-  content: ui.CatchPersonLayout(name:'Someone'))]);
-Widget dependent() => ui.CatchSection.dependentFieldRows(
-  leading: const ui.CatchField.read(content: ui.CatchPersonLayout(name:'Owner')),
-  children: const [ui.CatchField.read(content: ui.CatchPersonLayout(name:'Child'))]);
-Widget contained() => Padding(padding: const EdgeInsets.symmetric(horizontal:20),
-  child:ui.CatchSection.containedRows(children:const []));
-Widget vertical() => Padding(padding: const EdgeInsets.only(top:20),
-  child:ui.CatchSection.rows(children:const []));
+const top = EdgeInsets.only(top: 8);
+Widget rows() => ui.CatchSection(children: const [ui.CatchField.read(title: 'Someone')]);
+Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
+  child: ui.CatchSection(children: const []));
+Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
+Widget inside() => ui.CatchSection(children: const [
+  Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
 typedef FieldAlias = ui.CatchField;
-FieldAlias fieldFactory() => const ui.CatchField.read(
-  content: ui.CatchPersonLayout(name:'Someone'));
+FieldAlias fieldFactory() => const ui.CatchField.read(title: 'Someone');
 DART
 expect_probe exact catch_row_geometry_is_internal 0
-expect_probe exact catch_row_section_fills_viewport 0
-expect_probe exact catch_section_content_is_passive 0
+expect_probe exact catch_section_adds_no_side_margin 0
 expect_probe exact catch_field_owns_row_interaction 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only
@@ -2227,9 +2183,8 @@ apps/host/lib/today/today_screen.dart|catch_no_low_level_typography_role|1|TextS
 OWNER
 
 # Widgetbook's pages that show a library API by name own the calls they show:
-# the type specimen names every text role, the system Section's contract pages
-# call its unnamed constructor, and the provider-mounted notice host's page
-# mounts the host. Each exception is one exact file; its neighbours keep the
+# the type specimen names every text role, and the provider-mounted notice
+# host's page mounts the host. Each exception is one exact file; its neighbours keep the
 # rule.
 while IFS='|' read -r page_path page_code page_count page_source; do
   [[ -z "$page_path" ]] && continue
@@ -2239,9 +2194,6 @@ while IFS='|' read -r page_path page_code page_count page_source; do
 done <<'PAGE'
 widgetbook/lib/foundation/specimens/typography.dart|catch_no_low_level_typography_role|0|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
 widgetbook/lib/foundation/specimens/colors.dart|catch_no_low_level_typography_role|1|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);
-widgetbook/lib/primitives/contracts/list_section.dart|catch_use_named_catch_section_constructor|0|final section = CatchSection(children: const []);
-widgetbook/lib/primitives/contracts/baseline_overhang.dart|catch_use_named_catch_section_constructor|0|final section = CatchSection(children: const []);
-widgetbook/lib/primitives/contracts/section.dart|catch_use_named_catch_section_constructor|1|final section = CatchSection(children: const []);
 PAGE
 probe_path="$probe_root/widgetbook/lib/primitives/notice_provider_use_cases.dart"
 stage_probe "widgetbook provider-mounted notice host page" <<'DART'

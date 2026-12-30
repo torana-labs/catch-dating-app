@@ -73,7 +73,7 @@ class _AccordionFieldsState extends State<_AccordionFields> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _controller,
-    builder: (context, _) => CatchSection.fieldRows(
+    builder: (context, _) => CatchSection(
       children: [
         for (final title in ['Timing', 'Channel'])
           CatchField<String>.choices(
@@ -170,14 +170,11 @@ Widget fieldInteractionPlaneStates(BuildContext context) =>
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.primary,
           ),
-          Padding(
+          CatchPageBody(
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
             child: CatchFieldInteractionPlaneScope(
               outsets: EdgeInsets.symmetric(horizontal: outset),
-              child: CatchSection.fieldRows(
-                interaction: CatchDividedFieldInteractionScopeMode.fullBleed,
-                children: [_openField(context)],
-              ),
+              child: CatchSection(children: [_openField(context)]),
             ),
           ),
         ],
@@ -205,7 +202,7 @@ Widget dividedFieldInteractionStates(BuildContext context) =>
             padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
             child: CatchDividedFieldInteractionScope(
               interaction: interaction,
-              child: CatchSection.fieldRows(children: [_openField(context)]),
+              child: CatchSection(children: [_openField(context)]),
             ),
           ),
         ],
@@ -243,9 +240,7 @@ Widget responsiveFieldInteractionStates(BuildContext context) =>
                   ])
                     CatchSectionListItem(
                       lane: lane,
-                      child: CatchSection.fieldRows(
-                        children: [_openField(context)],
-                      ),
+                      child: CatchSection(children: [_openField(context)]),
                     ),
                 ],
               ),
@@ -309,7 +304,7 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
               const SizedBox(
                 height: WidgetbookPreviewLayout.obstructedLeadHeight,
               ),
-              CatchSection.fieldRows(
+              CatchSection(
                 children: [
                   CatchField<String>.choices(
                     copy: catchFieldCopy(context.l10n),

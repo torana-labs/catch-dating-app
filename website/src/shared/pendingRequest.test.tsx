@@ -1,27 +1,32 @@
 import {CatchButton, CatchField, CatchForm} from "@catch/web-ui";
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {act, cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
-import {
-  PendingRequestProvider,
-  usePendingRequestNavigationBlocked,
-  usePendingRequestRegistration,
-} from "./pendingRequest";
+import {PendingRequestProvider, useGuardedRequest, usePendingRequestNavigationBlocked} from "./pendingRequest";
 
-function PendingRequest({pending}: {pending: boolean}) {
-  usePendingRequestRegistration(pending);
-  const blocked = usePendingRequestNavigationBlocked();
-  return <CatchButton href="/host" label="Leave form" onPressed={blocked ? null : undefined} />;
+let guarded: ReturnType<typeof useGuardedRequest>;
+
+function LeaveLink() {
+  guarded = useGuardedRequest();
+  return <CatchButton href="/host" label="Leave form" onPressed={usePendingRequestNavigationBlocked() ? null : undefined} />;
 }
 
-function Page({pending}: {pending: boolean}) {
+function Page() {
   return (
     <PendingRequestProvider>
-      <PendingRequest pending={pending} />
+      <LeaveLink />
       <CatchForm>
         <CatchField recipe="input" id="sibling-field" title="Sibling form field" />
       </CatchForm>
     </PendingRequestProvider>
   );
+}
+
+const formIsLocked = () => screen.getByLabelText("Sibling form field").matches(":disabled");
+const linkWorks = () => screen.getByText("Leave form").closest("a")!.hasAttribute("href");
+function leavingIsQuestioned() {
+  const event = new Event("beforeunload", {cancelable: true});
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
 }
 
 describe("pending request controls", () => {
@@ -40,18 +45,37 @@ describe("pending request controls", () => {
     expect(screen.getByRole("button", {name: "Submit"}).matches(":disabled")).toBe(true);
   });
 
-  it("locks every form and guards leaving the page while any request is pending", async () => {
-    const {rerender} = render(<Page pending />);
+  it("locks every form, link and exit while the server is answering, and lets go before a payment page opens", async () => {
+    render(<Page />);
+    expect([formIsLocked(), linkWorks(), leavingIsQuestioned()]).toEqual([false, true, false]);
 
-    await waitFor(() => expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(true));
-    const beforeUnload = new Event("beforeunload", {cancelable: true});
-    fireEvent(window, beforeUnload);
-    expect(beforeUnload.defaultPrevented).toBe(true);
+    let answer!: (value: string) => void;
+    let questionedAtHandOff: boolean | null = null;
+    let booking!: Promise<unknown>;
+    act(() => {
+      booking = guarded(() => new Promise<string>((resolve) => {answer = resolve;}))
+        // What a checkout does next is open the payment page, in the same turn.
+        .then(() => {questionedAtHandOff = leavingIsQuestioned();});
+    });
+    expect([formIsLocked(), linkWorks(), leavingIsQuestioned()]).toEqual([true, false, true]);
+    await act(async () => {answer("ready"); await booking;});
+    expect(questionedAtHandOff).toBe(false);
+    expect([formIsLocked(), linkWorks(), leavingIsQuestioned()]).toEqual([false, true, false]);
+  });
 
-    rerender(<Page pending={false} />);
-    await waitFor(() => expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(false));
-    const afterSettle = new Event("beforeunload", {cancelable: true});
-    fireEvent(window, afterSettle);
-    expect(afterSettle.defaultPrevented).toBe(false);
+  it("lets go when the server refuses, and waits for the last of two requests", async () => {
+    render(<Page />);
+    let refuse!: (error: Error) => void;
+    let answer!: () => void;
+    let first!: Promise<unknown>;
+    let second!: Promise<unknown>;
+    act(() => {
+      first = guarded(() => new Promise((_resolve, reject) => {refuse = reject;})).catch(() => undefined);
+      second = guarded(() => new Promise<void>((resolve) => {answer = resolve;}));
+    });
+    await act(async () => {refuse(new Error("full")); await first;});
+    expect(leavingIsQuestioned()).toBe(true);
+    await act(async () => {answer(); await second;});
+    expect([formIsLocked(), leavingIsQuestioned()]).toEqual([false, false]);
   });
 });

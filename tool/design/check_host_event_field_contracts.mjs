@@ -9,7 +9,7 @@ const activityChoicePattern =
   /\bCatchField\s*<\s*(ActivityKind|PaceLevel|EventInteractionModel)\s*>\s*\.choices\s*\(/gu;
 const accordionPattern = /\bCatchAccordionController\s*\(/gu;
 const eventDisclosurePaths = [
-  "apps/host/lib/presentation/event_management/",
+  "apps/host/lib/events/",
   "apps/host/lib/create/",
 ];
 
@@ -22,15 +22,10 @@ if (isCliEntrypoint) runCli();
 export function scanHostEventFieldContracts({root = repoRoot} = {}) {
   const findings = [];
   let filesScanned = 0;
-  // Host code lives in both places until the move into apps/host finishes.
-  for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {
-    const hostRoot = path.join(root, hostFolder);
-    if (!fs.existsSync(hostRoot)) continue;
-    for (const relativePath of collectDartFiles(hostRoot, root)) {
-      const source = fs.readFileSync(path.join(root, relativePath), "utf8");
-      filesScanned += 1;
-      findings.push(...scanHostEventFieldSource({relativePath, source}));
-    }
+  for (const relativePath of collectDartFiles(path.join(root, "apps/host/lib"), root)) {
+    const source = fs.readFileSync(path.join(root, relativePath), "utf8");
+    filesScanned += 1;
+    findings.push(...scanHostEventFieldSource({relativePath, source}));
   }
 
   findings.sort(

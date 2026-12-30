@@ -60,12 +60,11 @@ class OrganizerMembershipsBody extends StatelessWidget {
                 direction: CatchStackDirection.row,
                 justify: CatchStackJustify.between,
                 align: CatchStackAlign.center,
+                wrap: true,
                 children: [
-                  Flexible(
-                    child: CatchText(
-                      l10n.hostMembershipsProgramTitle,
-                      variant: CatchTextVariant.titleRow,
-                    ),
+                  CatchText(
+                    l10n.hostMembershipsProgramTitle,
+                    variant: CatchTextVariant.titleRow,
                   ),
                   CatchBadge(
                     label: !program.enabled
@@ -129,8 +128,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                     ? l10n.hostMembershipsPayoutReady
                     : l10n.hostMembershipsPayoutNotReady,
               ),
-              density: CatchIndexRowSize.regular,
-              onTap: !program.routeAccountReady && state.isOwner
+              onTap: !program.routeAccountReady
                   ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
                   : null,
             ),
@@ -138,7 +136,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostMembershipsMemberCount,
                 end: CatchRowEnd.value('${program.memberCount}'),
-                density: CatchIndexRowSize.regular,
                 onTap: null,
               ),
             if (program.enabled)
@@ -158,7 +155,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
                     l10n.hostMembershipsPauseBillingBody,
                 },
                 icon: paused ? CatchIcons.play : CatchIcons.pause,
-                density: CatchIndexRowSize.regular,
                 end: const CatchRowEnd.opens(),
                 onTap: pending
                     ? null
@@ -205,6 +201,8 @@ String _unavailableBody(
 ) => switch (reason) {
   HostMembershipUnavailableReason.notOffered =>
     l10n.hostMembershipsUnavailableNotOffered,
+  HostMembershipUnavailableReason.accountNotConnected =>
+    l10n.hostMembershipsUnavailableNoAccount,
   HostMembershipUnavailableReason.razorpayNotConnected =>
     l10n.hostMembershipsUnavailableConnectAccount(
       providerLabel: signInPaymentProvider.label,

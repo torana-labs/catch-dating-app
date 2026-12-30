@@ -2,6 +2,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -9,11 +10,19 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// Where a Travel row or link leads.
-enum HostProgramTravelLink { trips, rooms, addPickup, addHotel, addVendor }
+enum HostProgramTravelLink {
+  trips,
+  rooms,
+  addArrival,
+  addDeparture,
+  addPickup,
+  addHotel,
+  addVendor,
+}
 
 /// Travel in board order: three numbers, Needs you, the busiest day as a
-/// chart, arrivals by day, pickup points, hotels, cars and trips, and Open
-/// the live airport desk.
+/// chart, arrivals and departures by day, pickup points, hotels, car companies, suggested
+/// cars and trips, and Open the live airport desk.
 class HostProgramTravelBody extends StatelessWidget {
   const HostProgramTravelBody({
     super.key,
@@ -21,6 +30,10 @@ class HostProgramTravelBody extends StatelessWidget {
     required this.onLink,
     required this.onOpenPickup,
     required this.onOpenHotel,
+    required this.onOpenArrival,
+    required this.onOpenDay,
+    required this.onOpenDepartureDay,
+    required this.onOpenVendor,
     required this.onOpenDesk,
     required this.onRetry,
   });
@@ -29,6 +42,12 @@ class HostProgramTravelBody extends StatelessWidget {
   final ValueChanged<HostProgramTravelLink> onLink;
   final ValueChanged<ProgramStation> onOpenPickup;
   final ValueChanged<ProgramHotel> onOpenHotel;
+  final ValueChanged<ArrivalsRosterRow> onOpenArrival;
+  final ValueChanged<DateTime> onOpenDay;
+
+  /// Null opens the departures with no time yet.
+  final ValueChanged<DateTime?> onOpenDepartureDay;
+  final ValueChanged<ProgramVendorOption> onOpenVendor;
 
   /// Null when there is no pickup point yet.
   final VoidCallback? onOpenDesk;
@@ -44,27 +63,25 @@ class HostProgramTravelBody extends StatelessWidget {
     final busiest = state.busiest;
     final needsYou = state.needsYou;
     final groups = state.plan?.groups ?? const <TransportGroupSuggestion>[];
-    final trips = state.trips?.trips ?? const <ProgramTripSummary>[];
+    final trips = state.trips?.trips;
     return CatchPageBody.screen(
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelFlying,
               value: '${state.flyingIn}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelWithFlight,
               value: '${state.withFlight}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramTravelMissing,
-              value: '${state.missing}',
-              mode: CatchMetricTileMode.plain,
+              value: '${state.missing ?? '–'}',
               noteTone: CatchMetricTileTone.warning,
             ),
           ],
@@ -81,8 +98,8 @@ class HostProgramTravelBody extends StatelessWidget {
                   marker: CatchIndexRowTone.warning,
                   title: row.partyTitle,
                   subtitle: _needLine(l10n, row),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
+                  onTap: () => onOpenArrival(row),
+                  end: const CatchRowEnd.opens(),
                 ),
             ],
           ),
@@ -92,7 +109,6 @@ class HostProgramTravelBody extends StatelessWidget {
               day: AppTimeFormatters.weekdayDayMonth(busiest.day),
             ),
             note: l10n.hostProgramPeople(count: busiest.people),
-            dividers: CatchSectionPlacement.none,
             children: [
               CatchBarIndicator.chart(
                 label: l10n.hostProgramTravelChart(
@@ -117,6 +133,10 @@ class HostProgramTravelBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostProgramTravelByDay,
+          action: CatchSectionAction(
+            label: l10n.hostProgramAdd,
+            onPressed: () => onLink(HostProgramTravelLink.addArrival),
+          ),
           empty: l10n.hostProgramTravelByDayEmpty,
           children: [
             for (final day in state.days)
@@ -138,7 +158,51 @@ class HostProgramTravelBody extends StatelessWidget {
                 end: CatchRowEnd.value(
                   l10n.hostProgramPeople(count: day.people),
                 ),
-                onTap: null,
+                onTap: () => onOpenDay(day.day),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramTravelLeavingByDay,
+          // A departure leaves from a hotel, and one added before the others
+          // are read could be a second one for the same guest.
+          action: detail.hotels.isEmpty || state.departures == null
+              ? null
+              : CatchSectionAction(
+                  label: l10n.hostProgramAdd,
+                  onPressed: () => onLink(HostProgramTravelLink.addDeparture),
+                ),
+          empty: state.departures == null
+              ? null
+              : detail.hotels.isEmpty
+              ? l10n.hostProgramTravelLeavingNoHotel
+              : l10n.hostProgramTravelLeavingEmpty,
+          children: [
+            if (state.departuresError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-departures-error'),
+                onRetry: onRetry,
+              )
+            else if (state.departures == null)
+              const CatchLoadingIndicator(),
+            for (final (:day, :people) in state.departureDays)
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'host-programme-travel-leaving-'
+                  '${day?.toIso8601String() ?? 'none'}',
+                ),
+                date: day == null
+                    ? null
+                    : CatchIndexRowDate(
+                        day: AppTimeFormatters.shortWeekday(day),
+                        date: '${day.day}',
+                      ),
+                title: day == null
+                    ? l10n.hostProgramTravelNoTimeYet
+                    : AppTimeFormatters.weekdayDayMonth(day),
+                end: CatchRowEnd.value(l10n.hostProgramPeople(count: people)),
+                onTap: () => onOpenDepartureDay(day),
               ),
           ],
         ),
@@ -191,13 +255,49 @@ class HostProgramTravelBody extends StatelessWidget {
           ],
         ),
         CatchSection(
-          title: l10n.hostProgramTravelCars,
+          title: l10n.hostProgramTravelVendors,
           action: CatchSectionAction(
-            label: l10n.hostProgramTravelAddVendor,
+            label: l10n.hostProgramAdd,
             onPressed: () => onLink(HostProgramTravelLink.addVendor),
           ),
-          empty: l10n.hostProgramTravelCarsEmpty,
+          // No car companies is an answer only once they are read.
+          empty: state.vendors == null
+              ? null
+              : l10n.hostProgramTravelVendorsEmpty,
           children: [
+            if (state.vendorsError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-vendors-error'),
+                onRetry: onRetry,
+              )
+            else if (state.vendors == null)
+              const CatchLoadingIndicator(),
+            for (final vendor in state.vendors ?? const <ProgramVendorOption>[])
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'host-programme-vendor-${vendor.vendorId}',
+                ),
+                icon: CatchIcons.taxi,
+                title: vendor.name,
+                end: const CatchRowEnd.opens(),
+                onTap: () => onOpenVendor(vendor),
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramTravelCars,
+          // No cars is an answer only once the plan is read.
+          empty: state.plan == null ? null : l10n.hostProgramTravelCarsEmpty,
+          children: [
+            if (state.planError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-cars-error'),
+                onRetry: onRetry,
+              )
+            else if (state.plan == null)
+              const CatchLoadingIndicator(),
             for (final group in groups)
               CatchIndexRow(
                 key: ValueKey<String>(
@@ -222,7 +322,9 @@ class HostProgramTravelBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-trips'),
               icon: CatchIcons.route,
               title: l10n.hostProgramTravelTrips,
-              subtitle: l10n.hostProgramTravelTripsBody(count: trips.length),
+              subtitle: trips == null
+                  ? null
+                  : l10n.hostProgramTravelTripsBody(count: trips.length),
               end: const CatchRowEnd.opens(),
               onTap: () => onLink(HostProgramTravelLink.trips),
             ),

@@ -107,10 +107,9 @@ class CatchFieldContentRow extends StatelessWidget {
           CatchFieldLabelText.inline(
             copy: labelCopy,
             label: title.trim(),
-            style: CatchTextStyles.fieldRowValue(
+            style: CatchTextStyles.fieldRowTitle(
               context,
               color: titleColor ?? t.ink,
-              fontWeight: FontWeight.w600,
             ),
             maxLines: titleMaxLines,
             mode: isOptional
@@ -187,10 +186,9 @@ class CatchFieldContentRow extends StatelessWidget {
         (labelEmphasized
             // The first line of a row (`title-row`), on the value lane's
             // line height so the row keeps its geometry.
-            ? CatchTextStyles.fieldRowValue(
+            ? CatchTextStyles.fieldRowTitle(
                 context,
                 color: hasError ? t.danger : toneColor,
-                fontWeight: GeneratedCatchTypeRoleTokens.titleRow.fontWeight,
               )
             : captionStyle(context, color: hasError ? t.danger : t.ink2));
     final effectiveLabelStyle = baseLabelStyle.copyWith(
@@ -203,7 +201,7 @@ class CatchFieldContentRow extends StatelessWidget {
     final effectiveValueStyle =
         valueStyle ??
         (labelEmphasized
-            ? CatchFieldSupportRow.textStyle(context, color: t.ink2)
+            ? CatchTextStyles.supporting(context, color: t.ink2)
             : CatchTextStyles.fieldRowValue(
                 context,
                 color: valueIsPlaceholder ? t.ink2 : toneColor,

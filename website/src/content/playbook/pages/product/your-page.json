@@ -4,7 +4,7 @@
   "route": "product_your_page",
   "meta": {
     "title": "Your page | {{brand.name}} for hosts",
-    "description": "A free organiser page for your bio: your next event, your links, everything coming up, reviews with your replies and followers, with the owner’s numbers. Claim it if it’s already listed.",
+    "description": "A free organizer page for your bio: your next event, your links, everything coming up, reviews with your replies and followers, with the owner’s numbers. Claim it if it’s already listed.",
     "socialDescription": "One page for everything you run. Make yours on {{brand.name}}, or claim it if it’s already listed.",
     "noindex": false
   },
@@ -65,7 +65,7 @@
       "id": "own-domain",
       "ground": "ink",
       "status": "new",
-      "statusNote": "Custom domains for organiser pages and an events embed are not built: they need domain verification, certificates, hosting and an owner settings screen. Show this when they ship.",
+      "statusNote": "Custom domains for organizer pages and an events embed are not built: they need domain verification, certificates, hosting and an owner settings screen. Show this when they ship.",
       "kicker": "On your own website",
       "title": "Put your page on your own domain.",
       "lead": "Point events.yourclub.example at your page, or add your events to the website you already have. Same bookings, same reviews, your address in the browser bar.",
@@ -104,7 +104,7 @@
       "ticks": [
         "Visits, new followers, link clicks and taps on Book",
         "Where clicks came from: Instagram, WhatsApp, a QR code and more",
-        "Every page carries “Made with {{brand.name}}”, so the next organiser can make one too"
+        "Every page carries “Made with {{brand.name}}”, so the next organizer can make one too"
       ],
       "media": {"kind": "capture", "slot": "host-insights"}
     },
@@ -150,7 +150,7 @@
       "status": "built",
       "kicker": "Claim your page",
       "title": "Your page may already be here.",
-      "lead": "{{brand.name}} lists organisers from public sources so guests can find them. If yours is listed, claim it and it’s yours to edit.",
+      "lead": "{{brand.name}} lists organizers from public sources so guests can find them. If yours is listed, claim it and it’s yours to edit.",
       "align": "start",
       "columns": 4,
       "items": [
@@ -218,7 +218,7 @@
         },
         {
           "question": "Why is my club already listed?",
-          "answer": "{{brand.name}} lists organisers from public sources so guests can find them. Claim the page and it’s yours to edit, or ask us to remove it."
+          "answer": "{{brand.name}} lists organizers from public sources so guests can find them. Claim the page and it’s yours to edit, or ask us to remove it."
         },
         {
           "question": "How do I prove the page is mine?",

@@ -3,8 +3,10 @@ import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -61,23 +63,29 @@ HostComposeState hostComposeController(Ref ref, HostComposeRequest request) {
       events: upcoming,
     );
   }
-  final participations = catchAsyncStateFromAsyncValue(
+  final people = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventParticipationsForEventProvider(event.id)),
-  ).value;
-  final roster = participations == null
-      ? null
-      : EventParticipationRoster.fromParticipations(participations);
+  );
+  final participations = people.value;
+  // Until these arrive nobody knows who the message would reach.
+  if (participations == null) {
+    return people.hasError
+        ? HostComposeState(status: HostComposeStatus.error, error: people.error)
+        : const HostComposeState.loading();
+  }
+  final roster = EventParticipationRoster.fromParticipations(participations);
   return HostComposeState(
     status: HostComposeStatus.ready,
     events: upcoming,
     event: event,
-    booked: roster?.bookedCount ?? 0,
-    waitlisted: roster?.waitlistedCount ?? 0,
+    booked: roster.bookedCount,
+    waitlisted: roster.waitlistedCount,
   );
 }
 
-/// The existing event broadcast command: one message to an event's booked
-/// guests, waitlist or both, idempotent by its request id.
+/// One message to an event's booked guests, waitlist or both, idempotent by
+/// its request id: reviewed first from the compose screen, or sent at once
+/// from a running crawl.
 @riverpod
 HostComposeCommands hostComposeCommands(Ref ref) =>
     HostComposeCommands(ref.watch(eventRepositoryProvider));
@@ -86,6 +94,9 @@ class HostComposeCommands {
   const HostComposeCommands(this._events);
 
   static final sendMutation = Mutation<SendEventBroadcastCallableResponse>();
+
+  static final reviewMutation = Mutation<EventUpdateReview>();
+  static final sendReviewedMutation = Mutation<EventUpdateReview>();
 
   final EventRepository _events;
 
@@ -99,13 +110,44 @@ class HostComposeCommands {
   }) => _events.sendEventBroadcast(
     requestId: requestId,
     eventId: eventId,
-    audience: switch (audience) {
-      HostComposeAudience.booked => EventBroadcastAudience.booked,
-      HostComposeAudience.waitlist => EventBroadcastAudience.prospective,
-      HostComposeAudience.everyone => EventBroadcastAudience.everyone,
-    },
+    audience: _broadcastAudience(audience),
     body: body,
   );
+
+  /// Who the message would reach and its exact words; sends nothing.
+  Future<EventUpdateReview> review({
+    required String requestId,
+    required String eventId,
+    required HostComposeAudience audience,
+    required String body,
+  }) => _events.previewEventUpdate(
+    requestId: requestId,
+    eventId: eventId,
+    audience: _broadcastAudience(audience),
+    body: body,
+  );
+
+  /// Sends what the host read in [review].
+  Future<EventUpdateReview> sendReviewed({
+    required String requestId,
+    required String eventId,
+    required HostComposeAudience audience,
+    required String body,
+    required EventUpdateReview review,
+  }) => _events.sendReviewedEventUpdate(
+    requestId: requestId,
+    eventId: eventId,
+    audience: _broadcastAudience(audience),
+    body: body,
+    previewHash: review.previewHash,
+  );
+
+  EventBroadcastAudience _broadcastAudience(HostComposeAudience audience) =>
+      switch (audience) {
+        HostComposeAudience.booked => EventBroadcastAudience.booked,
+        HostComposeAudience.waitlist => EventBroadcastAudience.prospective,
+        HostComposeAudience.everyone => EventBroadcastAudience.everyone,
+      };
 }
 
 /// The commands that start this screen's reads again.
@@ -119,7 +161,7 @@ class HostComposeReadActions {
 
   final Ref _ref;
 
-  /// Reads the compose screen again after a failure.
-  void retryHostComposeReads(String organizerId) =>
-      _ref.invalidate(watchEventsForOrganizerProvider(organizerId));
+  /// Runs the reads that failed with [error] again.
+  void retryHostComposeReads(Object error) =>
+      readsThatFailedWith(error).forEach(_ref.invalidate);
 }

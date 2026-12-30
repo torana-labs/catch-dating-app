@@ -138,29 +138,21 @@ ProgramAssistantViewsRepository programAssistantViewsRepository(Ref ref) =>
 Stream<Map<Object?, Object?>?> programSenderViewStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the programme'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the programme',
+  (uid) => ref
       .watch(programAssistantViewsRepositoryProvider)
-      .watchSenderView(programId, uid);
-}
+      .watchSenderView(programId, uid),
+);
 
 /// The assistant settings and the wedding's number, live.
 @riverpod
 Stream<ProgramAssistantSettings> programAssistantSettingsStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(
-      const SignInRequiredException('view the assistant settings'),
-    );
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the assistant settings',
+  (uid) => ref
       .watch(programAssistantViewsRepositoryProvider)
-      .watchSettings(programId, uid);
-}
+      .watchSettings(programId, uid),
+);

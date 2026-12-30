@@ -5,7 +5,7 @@ import path from "node:path";
 // JavaScript counterpart of tool/harness/lib/flutter_test_reads.dart and uses
 // the same declaration:
 //
-//   // test-selection-reads: website/src/analytics/, docs/
+//   // test-selection-reads: website/src/shared/analytics/analytics/, docs/
 //
 // Without a declaration, every path the file hands to a filesystem read
 // (readFileSync, readdir, stat, createReadStream, copyFile, glob and the rest of

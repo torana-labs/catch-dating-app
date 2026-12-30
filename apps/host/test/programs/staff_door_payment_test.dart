@@ -1,0 +1,170 @@
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/programs/program_operations_controller.dart';
+import 'package:catch_host_app/programs/staff/staff_door_state.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_payments/data/door_payment_repository.dart';
+import 'package:catch_payments/domain/door_payment.dart';
+import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/programs/staff_captures.dart';
+import '../support/programs/staff_fixtures.dart';
+import '../ui_captures/shared/door_capture.dart' show hostTodayOrganizer;
+
+const _organizerId = 'meher-shah';
+
+class _Payments extends Fake implements DoorPaymentRepository {
+  final sent =
+      <({String functionId, String guestId, DoorPaymentEntry entry})>[];
+
+  @override
+  Future<DoorPaymentReceipt> recordForProgram({
+    required String programId,
+    required String functionId,
+    required String guestId,
+    required DoorPaymentEntry entry,
+    required String clientOperationId,
+  }) async {
+    sent.add((functionId: functionId, guestId: guestId, entry: entry));
+    return const DoorPaymentReceipt(
+      paymentId: 'ap_1',
+      alreadyRecorded: false,
+      referenceLooksRight: true,
+    );
+  }
+}
+
+ProgramDoorView _view() {
+  final view = staffDoorView();
+  return ProgramDoorView(
+    programId: view.programId,
+    organizerId: _organizerId,
+    functionId: view.functionId,
+    serverTime: view.serverTime,
+    accessExpiresAt: view.accessExpiresAt,
+    function: view.function,
+    counts: view.counts,
+    guests: view.guests,
+    journal: view.journal,
+  );
+}
+
+Future<_Payments> _pump(WidgetTester tester, {required String market}) async {
+  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final payments = _Payments();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('pooja')),
+        isObviouslyOfflineProvider.overrideWithValue(false),
+        programOperationsStateProvider(
+          staffProgramId,
+        ).overrideWithValue(const AsyncData(ProgramOperationsState())),
+        programFunctionDoorViewWithSnapshotProvider(
+          staffProgramId,
+          staffSangeetId,
+        ).overrideWithValue(
+          AsyncData((
+            value: _view(),
+            snapshotAt: null,
+            snapshotExpiresAt: null,
+          )),
+        ),
+        watchOrganizerProvider(_organizerId).overrideWith(
+          (ref) => Stream.value(
+            hostTodayOrganizer.copyWith(
+              id: _organizerId,
+              locationMarketId: market,
+            ),
+          ),
+        ),
+        doorPaymentRepositoryProvider.overrideWithValue(payments),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
+        builder: catchNoticeOverlayBuilder,
+        home: hostStaffDoorCapture(),
+      ),
+    ),
+  );
+  await pumpFeatureUi(tester);
+  return payments;
+}
+
+Future<void> _openWalkIn(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(CatchPageTabBar<StaffDoorFilter>),
+      matching: find.textContaining('Walk-ins'),
+    ),
+  );
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text('Sameer Gill'));
+  await pumpFeatureUi(tester);
+}
+
+void main() {
+  final record = find.byKey(const ValueKey<String>('staff-door-payment'));
+
+  testWidgets("a walk-in's cash is recorded in the organizer's currency, and "
+      'a second one warns first', (tester) async {
+    final payments = await _pump(tester, market: 'np-p3-kathmandu');
+    await _openWalkIn(tester);
+    await tester.tap(record);
+    await pumpFeatureUi(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('door-payment-amount')),
+        matching: find.byType(EditableText),
+      ),
+      '500',
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('door-payment-save')));
+    await pumpFeatureUi(tester);
+
+    expect(payments.sent.single.functionId, staffSangeetId);
+    expect(payments.sent.single.guestId, 'walk');
+    expect(payments.sent.single.entry.currency, 'NPR');
+    expect(payments.sent.single.entry.amountMinor, 50000);
+
+    await tester.tap(record);
+    await pumpFeatureUi(tester);
+    expect(
+      find.byKey(const ValueKey<String>('door-payment-already')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an invited guest has no payment to record', (tester) async {
+    await _pump(tester, market: 'np-p3-kathmandu');
+    await tester.tap(find.text('Ananya Rao'));
+    await pumpFeatureUi(tester);
+    expect(
+      find.byKey(const ValueKey<String>('staff-door-check-in')),
+      findsOneWidget,
+    );
+    expect(record, findsNothing);
+  });
+
+  testWidgets('a place with no market offers no payment', (tester) async {
+    await _pump(tester, market: 'nowhere');
+    await _openWalkIn(tester);
+    expect(
+      find.byKey(const ValueKey<String>('staff-door-undo')),
+      findsOneWidget,
+    );
+    expect(record, findsNothing);
+  });
+}

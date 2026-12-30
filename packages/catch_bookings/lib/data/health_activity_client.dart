@@ -9,6 +9,7 @@ enum HealthConnectAvailability {
   updateRequired,
 }
 
+/// @feature health-activity
 class HealthActivityCapabilities {
   const HealthActivityCapabilities({
     required this.platform,
@@ -37,6 +38,7 @@ class HealthActivityCapabilities {
   }
 }
 
+/// @feature health-activity
 abstract class HealthActivityClient {
   Future<HealthActivityCapabilities> capabilities();
 

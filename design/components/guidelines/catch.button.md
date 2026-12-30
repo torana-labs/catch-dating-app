@@ -20,7 +20,6 @@ Rest, hover (4% ink layer), pressed (8% and scale 0.98 over 100 ms), focus ring,
 `catch.button`:
 - `CatchButton`
 - `CatchButton.command`
-- `CatchButton.selection`
 - `CatchButton.floating`
 - `CatchButton.text`
 - `CatchButton.sheet`

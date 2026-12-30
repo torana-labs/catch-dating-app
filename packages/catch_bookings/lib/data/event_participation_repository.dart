@@ -66,24 +66,6 @@ class EventParticipationRepository {
     ),
   );
 
-  Future<List<EventParticipation>> fetchParticipationsForEvent({
-    required String eventId,
-  }) => withBackendErrorContext(
-    () async {
-      final snap = await _participationsRef
-          .where('eventId', isEqualTo: eventId)
-          .where('status', whereIn: _rosterVisibleStatuses)
-          .limit(ReadLimitPolicy.boundedWorkingSet)
-          .get();
-      return snap.docs.map((doc) => doc.data()).toList();
-    },
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'fetch event participations',
-      resource: _collectionPath,
-    ),
-  );
-
   /// One participation by its deterministic id, read once.
   Future<EventParticipation?> fetchParticipation({
     required String eventId,

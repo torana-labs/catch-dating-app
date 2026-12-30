@@ -47,6 +47,7 @@
 
 .list { display: flex; flex-direction: column; min-width: 0; }
 .list[data-dividers="between"] > * + * { border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line); }
+.list[data-dividers="spaced"] { row-gap: var(--catch-space-s3); }
 .list[data-dividers="all"] > * { border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line); }
 
 /*
@@ -64,7 +65,7 @@
 
 .list:has([aria-current="true"], [aria-current="page"]) > * { border: 0; }
 
-.section[data-container="tile"] .list {
+.section[data-container="tile"] > .list {
   padding: var(--catch-space-s1) var(--catch-space-s4);
   border-radius: var(--catch-radius-md);
   background: var(--catch-theme-bg);

@@ -33,16 +33,14 @@ describe("CatchSkeleton", () => {
       <>
         <CatchSkeleton lines={4} shape="textBlock" />
         <CatchSkeleton height={72} radius={14} shape="box" width="50%" />
-        <CatchSkeleton shape="circle" size={36} />
       </>,
     );
-    const [block, box, circle] = [...container.children] as HTMLElement[];
+    const [block, box] = [...container.children] as HTMLElement[];
     expect(block.children).toHaveLength(4);
     expect(block.getAttribute("aria-hidden")).toBe("true");
     expect(box.style.cssText).toContain("height: 72px");
     expect(box.style.cssText).toContain("width: 50%");
     expect(box.style.cssText).toContain("border-radius: 14px");
-    expect(circle.style.cssText).toContain("width: 36px");
   });
 
   it("derives paint from content while loading and restores it when done", () => {

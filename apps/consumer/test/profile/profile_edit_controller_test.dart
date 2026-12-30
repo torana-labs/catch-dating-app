@@ -128,7 +128,9 @@ void main() {
       expect(repository.latestProfile?.preferredDistances, [
         PreferredDistance.fiveK,
       ]);
-      expect(repository.latestProfile?.runningReasons, [RunReason.social]);
+      expect(repository.latestProfile?.runningPreferences.runningReasons, [
+        RunReason.social,
+      ]);
     });
   });
 }

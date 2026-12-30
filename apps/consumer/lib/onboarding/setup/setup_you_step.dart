@@ -158,8 +158,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
           ),
         ),
         children: [
-          CatchSection.fieldRows(
-            first: true,
+          CatchSection(
             children: [
               if (state.asksName)
                 CatchField.input(

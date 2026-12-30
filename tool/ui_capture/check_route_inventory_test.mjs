@@ -10,6 +10,7 @@ import {
   extractRuntimeRouteGraph,
   imperativePagePresentationTarget,
   isUnnamedRedirectOnly,
+  linksToMissingPages,
   normalizePresentationExpression,
   routePresentationExpression,
   routePresentationTarget,
@@ -383,4 +384,21 @@ test("typed Host destinations retain canonical wiring and ancestor metadata in i
   assert.notDeepEqual(inventory(typed), inventory(typed.replace("Routes.parent", "Routes.other")));
   assert.throws(() => inventory(typed.replace("Routes.fixture.path", "'/wrong'")), /composed runtime path/);
   assert.throws(() => inventory(typed.replace("HostWorkspaceDestination(root:", "OtherDestination(root:")), /declared but not wired/);
+});
+
+test("a Host page that waits for its organizer still counts as built", () => {
+  const source = `return GoRouter(routes: [HostWorkspaceDestination(path: Routes.offer.path, name: Routes.offer.name,
+    builder: hostOrganizerBuilder((context, state, organizerId) => HostOfferScreen(organizerId: organizerId)))]);`;
+  const graph = extractRuntimeRouteGraph(source, extractGoRouterConfigurationBlock(source));
+  const [route] = extractRuntimeRouteEntries(graph.text, [{id: "offer", path: "/offer"}]);
+  assert.equal(route.presentationTarget, "HostOfferScreen");
+});
+
+test("a link may name only a page its app has", () => {
+  const mounted = {"apps/guest": new Set(["event", "profile"]), "apps/host": new Set(["hostEvent", "profile"])};
+  const links = (path, source) => linksToMissingPages({mounted, sources: [{path, source}], reviewed: {}});
+  assert.deepEqual(links("apps/host/lib/a.dart", "pushNamed(Routes.profile.name)"), []);
+  assert.match(links("apps/host/lib/a.dart", "\npushNamed(Routes.event.name)")[0], /a\.dart:2 opens Routes\.event/u);
+  assert.equal(links("packages/pages/a.dart", "pushNamed(Routes.event.name)").length, 1);
+  assert.deepEqual(links("packages/pages/a.dart", "isHost ? Routes.hostEvent.name\n : Routes.event.name"), []);
 });

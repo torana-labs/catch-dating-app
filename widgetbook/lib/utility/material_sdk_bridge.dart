@@ -21,7 +21,7 @@ Widget materialSdkBridgeState(BuildContext context) {
         label: 'skeleton drawn by a package that builds SDK Material',
         child: MaterialSdkBridge(
           child: CatchSkeleton.content(
-            child: CatchSection.containedFieldRows(
+            child: CatchSection(
               title: 'Guest details',
               children: [
                 CatchField.read(

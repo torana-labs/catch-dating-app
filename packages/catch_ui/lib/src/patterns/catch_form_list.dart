@@ -17,8 +17,7 @@ class CatchFormList<P> extends StatefulWidget {
     required this.errorTextBuilder,
     this.accordion,
     this.title,
-    this.count,
-    this.trailing,
+    this.note,
     this.footer,
     this.textCommitMode = CatchFormListMode.explicit,
   });
@@ -29,8 +28,7 @@ class CatchFormList<P> extends StatefulWidget {
   final CatchFormErrorText errorTextBuilder;
   final CatchAccordionController? accordion;
   final String? title;
-  final Object? count;
-  final Widget? trailing;
+  final String? note;
   final Widget? footer;
   final CatchFormListMode textCommitMode;
 
@@ -86,10 +84,9 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
 
   @override
   Widget build(BuildContext context) {
-    final section = CatchSection.formRows(
+    final section = CatchSection(
       title: widget.title,
-      count: widget.count,
-      trailing: widget.trailing,
+      note: widget.note,
       children: widget.rows.map((row) {
         final scope = _scopeFor(row);
         return row.accept<Widget>((
@@ -141,26 +138,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               errorTextBuilder: widget.errorTextBuilder,
             );
           },
-          range: (descriptor) {
-            final maximumContract =
-                descriptor.maximumContract ?? descriptor.contract;
-            assert(
-              descriptor.contract?.minimum == null ||
-                  descriptor.sliderMin >= descriptor.contract!.minimum!,
-              'The slider minimum cannot undercut the schema contract.',
-            );
-            assert(
-              maximumContract?.maximum == null ||
-                  descriptor.sliderMax <= maximumContract!.maximum!,
-              'The slider maximum cannot exceed the schema contract.',
-            );
-            return CatchFormRangeField<P>(
-              key: ValueKey('catch-form-range-${descriptor.id}'),
-              descriptor: descriptor,
-              scope: scope,
-              errorTextBuilder: widget.errorTextBuilder,
-            );
-          },
           custom: (descriptor) => descriptor.build(context, scope),
         ));
       }).toList(),
@@ -170,7 +147,7 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AbsorbPointer(absorbing: _saving, child: section),
-        if (widget.footer case final footer?) CatchPageBody(child: footer),
+        ?widget.footer,
       ],
     );
   }

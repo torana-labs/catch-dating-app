@@ -65,7 +65,8 @@ enum Routes {
   formProfilesScreen('/you/forms', AppRouteAudience.consumer),
   formProfileReviewScreen('/you/forms/:responseId', AppRouteAudience.consumer),
   reviewsHistoryScreen('/you/reviews', AppRouteAudience.consumer),
-  publicProfileScreen('/profiles/:uid', AppRouteAudience.consumer),
+  publicProfileScreen('/profiles/:uid', AppRouteAudience.shared),
+  reviewReplyScreen('/reviews/:reviewId/reply', AppRouteAudience.shared),
   settingsScreen('/settings', AppRouteAudience.consumer),
   messagingPermissionsScreen('/settings/whatsapp', AppRouteAudience.consumer),
   launchAccessScreen('/settings/launch-access', AppRouteAudience.consumer),
@@ -80,6 +81,10 @@ enum Routes {
   // `?m=<membershipId>`; it redirects to My memberships, where the member
   // renews. The website shows an open-the-app page for a member without it.
   myMembershipsLinkScreen('/app/memberships', AppRouteAudience.consumer),
+  // The website's address for an event, which an invite to a pair or team
+  // uses with `?team=<entryId>`. It names no organizer, so it reads the
+  // event, then goes to its page.
+  eventTeamLinkScreen('/events/:eventId', AppRouteAudience.consumer),
   hostHomeScreen('/host', AppRouteAudience.host),
   hostTodayScreen('/host/today', AppRouteAudience.host),
   hostStartScreen('/host/start', AppRouteAudience.host),
@@ -275,19 +280,25 @@ enum Routes {
     AppRouteAudience.host,
   ),
   hostOrganizerTeamScreen('/host/organizers/team', AppRouteAudience.host),
+  hostOrganizerInviteScreen(
+    '/host/organizers/team/invite',
+    AppRouteAudience.host,
+  ),
+  hostOrganizerHostAccessScreen(
+    '/host/organizers/team/hosts/:hostId',
+    AppRouteAudience.host,
+  ),
+  hostOrganizerHostAgentsScreen(
+    '/host/organizers/team/hosts/:hostId/agents',
+    AppRouteAudience.host,
+  ),
   hostOrganizerPaymentsScreen(
     '/host/organizers/payments',
     AppRouteAudience.host,
   ),
+  hostOrganizerBillScreen('/host/organizers/bill', AppRouteAudience.host),
   hostOrganizerSalesScreen('/host/organizers/sales', AppRouteAudience.host),
-  hostOrganizerAudienceScreen(
-    '/host/organizers/audience',
-    AppRouteAudience.host,
-  ),
-  hostOrganizerEventPolicyScreen(
-    '/host/organizers/event-policy',
-    AppRouteAudience.host,
-  ),
+  hostOrganizerReviewsScreen('/host/organizers/reviews', AppRouteAudience.host),
   hostOrganizerMembershipsScreen(
     '/host/organizers/memberships',
     AppRouteAudience.host,

@@ -5,6 +5,10 @@ import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 
 export type PartnerAssignmentState = "offered" | "accepted" | "declined" | "revoked" | "expired";
+export interface PartnerWordingPermission {
+  grantId: string; revision: number; state: "active" | "expired" | "revoked";
+  campaignId: string; channel: "email" | "whatsapp" | "other"; assetIds: string[]; expiresAt: string;
+}
 export interface PartnerAccess {
   organizerId: string;
   assignment: {
@@ -15,6 +19,8 @@ export interface PartnerAccess {
     partnerUid: string; displayName: string; state: "active" | "revoked" | "expired";
     revision: number; expiresAt: string;
   } | null;
+  /** Wording this partner may use, or could once. Missing until the server that lists them is out. */
+  permissions?: PartnerWordingPermission[];
   evaluatedAt: string;
 }
 /** organizerId set: only this host's reservation. Null: the partner's whole membership. */

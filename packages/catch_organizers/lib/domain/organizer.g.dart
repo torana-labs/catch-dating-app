@@ -41,6 +41,11 @@ _Organizer _$OrganizerFromJson(Map<String, dynamic> json) => _Organizer(
   logoPhoto: json['logoPhoto'] == null
       ? null
       : UploadedPhoto.fromJson(json['logoPhoto'] as Map<String, dynamic>),
+  notes:
+      (json['publicNotes'] as List<dynamic>?)
+          ?.map((e) => OrganizerNote.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
   tags:
       (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],

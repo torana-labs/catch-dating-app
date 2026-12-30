@@ -13,7 +13,7 @@
   "name": "CatchControlSurface",
   "status": "active",
   "kind": "primitive",
-  "tier": "T1",
+  "tier": "T3",
   "aliases": [
     "ControlContainer",
     "InputContainer",
@@ -49,8 +49,7 @@
         "name": "child",
         "type": "widget",
         "required": true,
-        "dartType": "Widget",
-        "tsType": "ReactNode"
+        "dartType": "Widget"
       },
       {
         "name": "size",
@@ -58,7 +57,6 @@
         "required": false,
         "default": "md",
         "dartType": "CatchControlSurfaceSize",
-        "tsType": "CatchControlSurfaceSize",
         "values": [
           "floating",
           "compact",
@@ -71,7 +69,6 @@
         "required": false,
         "default": "surface",
         "dartType": "CatchControlSurfaceTone",
-        "tsType": "CatchControlSurfaceTone",
         "values": [
           "surface",
           "raised"
@@ -82,23 +79,20 @@
         "type": "bool",
         "required": false,
         "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "dartType": "bool"
       },
       {
         "name": "onTap",
         "type": "callback",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "dartType": "VoidCallback?"
       },
       {
         "name": "semanticButton",
         "type": "bool",
         "required": false,
         "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "dartType": "bool"
       },
       {
         "name": "status",
@@ -106,7 +100,6 @@
         "required": false,
         "default": "resting",
         "dartType": "CatchControlSurfaceStatus",
-        "tsType": "CatchControlSurfaceStatus",
         "values": [
           "resting",
           "focused",

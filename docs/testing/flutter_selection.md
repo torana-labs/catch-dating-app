@@ -9,8 +9,8 @@ status: active
 Part of the testing guide: [TESTS.md](../../TESTS.md) holds the standard suites,
 the shared habits and the index of area guides.
 
-Flutter CI runs only the root and app-package unit and widget tests a change
-can reach;
+Flutter CI runs only the unit and widget tests a change can reach, in the root,
+the apps and the packages;
 `docs/release_operations.md` owns the selection rules. To see the selection
 for a change locally, install the contract generator's dependencies once with
 `npm --prefix functions ci --ignore-scripts`, then run
@@ -39,7 +39,7 @@ stays within at the top of the file:
 
 Declared roots are always repository paths. A path given straight to `File`,
 `Directory`, `Link` or `FileSystemEntity` is relative to the directory the
-test runs from, its package directory: in an app package
+test runs from, its package directory: in an app
 (`apps/<app>/test/`), `File('test/fixtures/case.json')` reads
 `apps/<app>/test/fixtures/case.json`. A helper in
 `packages/catch_test_support/lib/` runs from every package's directory, so a

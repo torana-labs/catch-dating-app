@@ -21,7 +21,7 @@ export interface MarketCity {
   readonly legacySlugs: readonly string[];
   readonly timezone: string;
   readonly status: MarketCityStatus;
-  /** Whether an organiser can be created in the city (the catalog's surfaces.hostCreatable). */
+  /** Whether an organizer can be created in the city (the catalog's surfaces.hostCreatable). */
   readonly hostCreatable: boolean;
   /** Planned launch day (YYYY-MM-DD) of a launching city. */
   readonly launchDate?: string;
@@ -43,9 +43,6 @@ export interface MarketPack {
   readonly cities: readonly MarketCity[];
   readonly featuredCityId: string;
   readonly otherCityOptionLabel: string;
-  readonly heroEyebrowTemplate: string;
-  readonly heroTicketLabelTemplate: string;
-  readonly downloadBodyTemplate: string;
   readonly comparisonColumns: readonly string[];
   readonly exampleEvent: {
     readonly name: string;

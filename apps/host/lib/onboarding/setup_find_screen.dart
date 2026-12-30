@@ -23,6 +23,8 @@ class HostSetupFindScreen extends ConsumerWidget {
     required this.onClose,
     required this.onNext,
     this.candidates = const [],
+    this.searchError,
+    this.onRetrySearch,
     this.onSendClaim,
     this.onVerifyClaim,
   });
@@ -34,6 +36,10 @@ class HostSetupFindScreen extends ConsumerWidget {
 
   /// The pages found for the number; empty while the read is off.
   final List<ClaimableOrganizer> candidates;
+
+  /// Why the search for this person's page failed; null when it answered.
+  final Object? searchError;
+  final VoidCallback? onRetrySearch;
 
   /// Sends the claim the form holds.
   final VoidCallback? onSendClaim;
@@ -103,6 +109,8 @@ class HostSetupFindScreen extends ConsumerWidget {
         body: switch (phase) {
           _Phase.start => HostSetupFindBody(
             state: state,
+            searchError: searchError,
+            onRetrySearch: onRetrySearch,
             cities: defaultCityOptions
                 .where((city) => city.hostCreatable)
                 .toList(growable: false),

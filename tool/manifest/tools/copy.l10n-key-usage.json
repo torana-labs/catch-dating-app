@@ -6,6 +6,7 @@
     "tool/copy/check_l10n_key_usage.test.mjs",
     "tool/copy/fixtures/l10n_key_usage/**",
     "packages/l10n/lib/app_en.arb",
+    "copy/structured_domain_copy_en.json",
     "packages/platform/lib/**/*.dart",
     "packages/catch_*/lib/**/*.dart",
     "apps/*/lib/**/*.dart",
@@ -20,7 +21,7 @@
       "node"
     ]
   },
-  "description": "Derives exact handwritten Flutter localization-key usage live and fails on missing catalog getters or any zero-use catalog key; complete JSON evidence is ephemeral.",
+  "description": "Derives exact handwritten Flutter localization-key usage live and fails on missing catalog getters or any zero-use catalog key, including the structured copy constants; complete JSON evidence is ephemeral.",
   "checks": [
     "node --check tool/copy/check_l10n_key_usage.mjs",
     "node --test tool/copy/check_l10n_key_usage.test.mjs",

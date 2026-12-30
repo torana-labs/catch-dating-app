@@ -20,19 +20,16 @@ const number = (source: string, name: string) => String(Number(source.match(new 
 const percent = (source: string, name: string) => `${Math.round(Number(number(source, name)) * 100)}%`;
 
 describe("CatchAvatar parity", () => {
-  it("sizes initials, counts and the veil glyph by Flutter's scales", () => {
+  it("sizes initials and counts by Flutter's scales", () => {
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "personAvatarInitialsScale")})`);
     expect(ts).toContain(`personInitialsScale = ${number(layout, "personAvatarInitialsScale")}`);
-    expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "activityAvatarInitialsScale")})`);
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "avatarCountFontScale")})`);
-    expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "avatarVeilGlyphScale")})`);
   });
 
-  it("obscures, dims and tints as Flutter does", () => {
+  it("obscures and tints as Flutter does", () => {
     expect(css).toContain(`blur(${number(layout, "avatarObscuringBlurSigma")}px)`);
     expect(css).toContain(`scale(${number(layout, "avatarObscuringScale")})`);
     expect(css).toContain(`var(--catch-palette-ink) ${percent(opacity, "avatarPhotoScrim")}`);
-    expect(css).toContain(`var(--catch-palette-ink) ${percent(opacity, "activityAvatarDim")}`);
     expect(css).toContain(`calc(var(--catch-avatar-tone) * ${percent(opacity, "calloutFill")})`);
     expect(css).toContain(`width: ${number(layout, "avatarStatusDotExtent")}px`);
   });
@@ -40,7 +37,7 @@ describe("CatchAvatar parity", () => {
   it("offers the same grounds and recipes as Flutter", () => {
     const dartGrounds = [...ground.matchAll(/^ {2}(\w+)\(\n/gm)].map((match) => match[1]);
     expect(dartGrounds).toEqual([...grounds]);
-    for (const recipe of ["count", "veiled", "monogram"]) {
+    for (const recipe of ["count", "monogram"]) {
       expect(avatar).toContain(`const CatchAvatar.${recipe}(`);
       expect(ts).toContain(`recipe: "${recipe}"`);
     }

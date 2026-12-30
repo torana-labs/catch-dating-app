@@ -67,6 +67,20 @@ export function scanFile({relativePath, source}) {
       });
     }
   }
+  // A link or a notification opens a page with nothing under it, and popping
+  // that throws. `context.pop(result)` closes a sheet, which always has one.
+  for (const match of source.matchAll(/\bcontext\.pop\(\)/gu)) {
+    const offset = match.index ?? 0;
+    if (/canPop\(\)[^;]{0,40}$/u.test(source.slice(0, offset))) continue;
+    findings.push({
+      rule: "uncheckedBack",
+      path: relativePath,
+      line: lineForOffset(source, offset),
+      route: "context.pop()",
+      expression: compactExpression(match[0]),
+      reason: "a page opened by a link has nothing under it: check context.canPop() and otherwise go to its parent (hostWorkspaceBack in the Host app)",
+    });
+  }
   return findings.sort(
     (a, b) => a.line - b.line || a.expression.localeCompare(b.expression),
   );

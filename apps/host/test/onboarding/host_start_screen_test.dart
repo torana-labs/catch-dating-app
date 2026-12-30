@@ -8,13 +8,18 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/programs/staff_invite_fixtures.dart';
 
 const _none = HostWorkAssignments(
   assignments: [],
@@ -81,6 +86,31 @@ void main() {
     expect(harness.location(), Routes.hostTodayScreen.path);
   });
 
+  testWidgets('an invite waiting for this number opens its program', (
+    tester,
+  ) async {
+    await _pump(tester, invites: Stream.value([staffInvite()]));
+
+    expect(find.text(staffInvite().programTitle!), findsOneWidget);
+    await tester.tap(find.text('Join'));
+    await pumpFeatureUi(tester);
+
+    expect(
+      find.text('job ${staffInvite().programId} invite-1'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('invites that fail to load say so and keep both ways in', (
+    tester,
+  ) async {
+    await _pump(tester, invites: Stream.error(StateError('offline')));
+
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(find.byKey(const ValueKey('host-start-own')), findsOneWidget);
+    expect(find.byKey(const ValueKey('host-start-join')), findsOneWidget);
+  });
+
   testWidgets('a duty granted to the account moves on to its work', (
     tester,
   ) async {
@@ -109,6 +139,7 @@ Future<_Harness> _pump(
   WidgetTester tester, {
   Stream<List<Organizer>>? organizers,
   HostWorkAssignments work = _none,
+  Stream<List<ProgramStaffInvite>>? invites,
 }) async {
   final router = GoRouter(
     initialLocation: Routes.hostStartScreen.path,
@@ -118,6 +149,7 @@ Future<_Harness> _pump(
         name: Routes.hostStartScreen.name,
         builder: (_, _) => const HostStartScreen(),
       ),
+      staffInviteJobRoute(),
       for (final (route, label) in [
         (Routes.hostTodayScreen, 'today'),
         (Routes.hostWorkScreen, 'work'),
@@ -132,6 +164,7 @@ Future<_Harness> _pump(
   );
   addTearDown(router.dispose);
   final container = ProviderContainer(
+    retry: (_, _) => null,
     overrides: [
       uidProvider.overrideWith((ref) => Stream.value('host-1')),
       hostSignedInPhoneProvider.overrideWithValue('+91 98200 00000'),
@@ -142,6 +175,9 @@ Future<_Harness> _pump(
         'host-1',
       ).overrideWith((ref) => ref.watch(_organizerFeed)),
       hostWorkAssignmentsProvider.overrideWith((ref) => Stream.value(work)),
+      myProgramStaffInvitesProvider.overrideWith(
+        (ref) => invites ?? Stream.value(const []),
+      ),
     ],
   );
   addTearDown(container.dispose);

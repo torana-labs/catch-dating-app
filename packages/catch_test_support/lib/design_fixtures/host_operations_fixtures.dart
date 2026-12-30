@@ -15,7 +15,6 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 
@@ -55,46 +54,6 @@ final class HostOperationsFixtures {
     linkedOrganizerIds: [primaryOrganizer.id, dinnerOrganizer.id],
     createdAt: now.subtract(const Duration(days: 400)),
     updatedAt: now.subtract(const Duration(days: 2)),
-  );
-
-  static const pendingPaymentAccount = HostPaymentAccount(
-    userId: hostUid,
-    provider: HostPaymentProvider.razorpay,
-    country: 'IN',
-    defaultCurrency: 'INR',
-    providerAccountId: 'acc_design_pending',
-    chargesEnabled: false,
-    payoutsEnabled: false,
-    detailsSubmitted: true,
-    onboardingStatus: HostPaymentOnboardingStatus.pending,
-    requirementsPendingVerification: ['individual.verification.document'],
-  );
-
-  static const readyPaymentAccount = HostPaymentAccount(
-    userId: hostUid,
-    provider: HostPaymentProvider.razorpay,
-    country: 'IN',
-    defaultCurrency: 'INR',
-    providerAccountId: 'acc_design_ready',
-    chargesEnabled: true,
-    payoutsEnabled: true,
-    detailsSubmitted: true,
-    onboardingStatus: HostPaymentOnboardingStatus.complete,
-  );
-
-  static const restrictedPaymentAccount = HostPaymentAccount(
-    userId: hostUid,
-    provider: HostPaymentProvider.razorpay,
-    country: 'IN',
-    defaultCurrency: 'INR',
-    providerAccountId: 'acc_design_restricted',
-    chargesEnabled: false,
-    payoutsEnabled: false,
-    detailsSubmitted: true,
-    onboardingStatus: HostPaymentOnboardingStatus.restricted,
-    disabledReason:
-        'Razorpay needs director verification before payouts resume.',
-    requirementsCurrentlyDue: ['company.directors_provided'],
   );
 
   static final owner = UtilitySurfaceFixtures.viewer.copyWith(
@@ -390,7 +349,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.eventViews,
+        id: 'eventViews',
         label: 'Event views',
         value: 466,
         previousValue: 402,
@@ -406,7 +365,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.attendanceRate,
+        id: 'attendanceRate',
         label: 'Attendance',
         value: 84,
         previousValue: 79,
@@ -422,7 +381,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.checkoutDropoff,
+        id: 'checkoutDropoff',
         label: 'Checkout drop-off',
         value: 12,
         previousValue: 16,
@@ -430,7 +389,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.checkoutConversionRate,
+        id: 'checkoutConversionRate',
         label: 'Checkout conversion',
         value: 82,
         previousValue: 76,
@@ -438,7 +397,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.newReviews,
+        id: 'newReviews',
         label: 'New reviews',
         value: 6,
         previousValue: 4,
@@ -446,7 +405,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.connections,
+        id: 'connections',
         label: 'Connections',
         value: 24,
         previousValue: 18,
@@ -454,7 +413,7 @@ final class HostOperationsFixtures {
         status: HostAnalyticsMetricStatus.ready,
       ),
       HostAnalyticsMetricCard(
-        id: HostAnalyticsMetricIds.chats,
+        id: 'chats',
         label: 'Chats started',
         value: 17,
         previousValue: 12,
@@ -466,26 +425,17 @@ final class HostOperationsFixtures {
       HostAnalyticsTrendPoint(
         periodStart: now.subtract(const Duration(days: 21)),
         periodEnd: now.subtract(const Duration(days: 14)),
-        metrics: const {
-          HostAnalyticsTrendKeys.demand: 42,
-          HostAnalyticsTrendKeys.bookings: 28,
-        },
+        metrics: const {'demand': 42, HostAnalyticsTrendKeys.bookings: 28},
       ),
       HostAnalyticsTrendPoint(
         periodStart: now.subtract(const Duration(days: 14)),
         periodEnd: now.subtract(const Duration(days: 7)),
-        metrics: const {
-          HostAnalyticsTrendKeys.demand: 55,
-          HostAnalyticsTrendKeys.bookings: 41,
-        },
+        metrics: const {'demand': 55, HostAnalyticsTrendKeys.bookings: 41},
       ),
       HostAnalyticsTrendPoint(
         periodStart: now.subtract(const Duration(days: 7)),
         periodEnd: now,
-        metrics: const {
-          HostAnalyticsTrendKeys.demand: 71,
-          HostAnalyticsTrendKeys.bookings: 57,
-        },
+        metrics: const {'demand': 71, HostAnalyticsTrendKeys.bookings: 57},
       ),
     ],
     topEvents: [
@@ -694,11 +644,5 @@ final class HostFixtureEventDraftRepository implements EventDraftRepository {
     required String organizerId,
     required String userId,
     required String draftId,
-  }) async {}
-
-  @override
-  Future<void> deleteAllDrafts({
-    required String organizerId,
-    required String userId,
   }) async {}
 }

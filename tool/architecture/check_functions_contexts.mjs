@@ -78,7 +78,7 @@ export function loadFunctionsContextMap(source, appMap) {
     }
   }
   // An entry is a path, or a path whose one `*` stands for a single folder
-  // name: the area entries (functions/src/<area>/functions.ts) the entry point stars.
+  // name: the area entries (functions/src/entries/<area>/functions.ts) the entry point stars.
   const entries = new Set((map.entry ?? []).filter((entry) => !entry.includes("*")));
   const entryPatterns = (map.entry ?? []).filter((entry) => entry.includes("*")).map((entry) => {
     if (entry.split("*").length !== 2 || !entry.startsWith(sourceRoot)) {

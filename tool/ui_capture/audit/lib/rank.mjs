@@ -50,8 +50,8 @@ export function screenIssues(findings, pageWidth, rules) {
       case "badgeSentence":
         add(`${xs.length} ${plural(xs.length, "badge holds", "badges hold")} a date, time or sentence (for example “${xs[0].label}”); badges are for a short fixed state.`);
         break;
-      case "listInTile":
-        add(`A list of ${xs[0].value} rows sits inside a tile (starting “${(xs[0].label ?? "").split(" | ")[0]}”).`);
+      case "looseRow":
+        add(`${xs.length === 1 ? "A row sits" : `${xs.length} rows sit`} on the page outside a box (starting “${xs[0].label ?? ""}”).`);
         break;
       case "repeat":
         for (const x of xs) {

@@ -116,7 +116,6 @@ Widget catchNumberStepperContractStates(BuildContext context) {
       'custom-format',
       'repeating',
       'keyboard-focused',
-      'explicit-actions',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -212,17 +211,6 @@ Widget catchNumberStepperContractStates(BuildContext context) {
           decreaseSemanticLabel: 'Decrease height',
           increaseSemanticLabel: 'Increase height',
           onChanged: (_) {},
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'explicit-actions',
-        child: CatchStepper.actions(
-          value: 75,
-          unit: 'min',
-          decreaseSemanticLabel: 'Decrease duration',
-          increaseSemanticLabel: 'Increase duration',
-          onDecrease: widgetbookNoop,
-          onIncrease: widgetbookNoop,
         ),
       ),
     ],

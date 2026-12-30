@@ -117,10 +117,10 @@ export async function applyReviewAuthorProfileRepairPlan(firestore, plan) {
 
 function loadProfileProjection() {
   try {
-    return requireFromFunctions("./lib/shared/profileProjection.js");
+    return requireFromFunctions("./lib/platform/profiles/profileProjection.js");
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/shared/profileProjection.js. " +
+      "Could not load functions/lib/platform/profiles/profileProjection.js. " +
       "Event `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

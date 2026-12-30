@@ -41,7 +41,7 @@ let specs = [
     appLabel: "Catch",
     title: "Pick a night worth showing up for",
     subtitle: "See the plan, host, price, and who it is for.",
-    sourcePath: "artifacts/store/app-listing-prototypes/raw/event_detail_member_ticket/light.png",
+    sourcePath: "artifacts/store/app-listing-prototypes/raw/event_detail_photo/light.png",
     treatment: .rawScreen,
     accent: "f5a23a",
     tint: "f7e3c4"

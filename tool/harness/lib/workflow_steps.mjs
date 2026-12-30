@@ -7,6 +7,11 @@ import {matchesCodegenInput, matchesGlob, validateComponentGraph} from "./compon
 
 const GITHUB_COUPLED = /\$\{\{|\$GITHUB_|GITHUB_OUTPUT|GITHUB_ENV|GITHUB_STEP_SUMMARY/;
 
+// Every workflow that checks out code sets git's stall limit
+// (tool/ci/check_toolchain_consistency.sh). It changes no step's result, so a
+// workflow env holding nothing else leaves its steps runnable locally.
+const GIT_STALL_LIMIT = /^GIT_HTTP_LOW_SPEED_(LIMIT|TIME): "\d+"$/u;
+
 // Only structural lines participate in scope discovery. Block scalar contents
 // are opaque, including shell comments and strings that look like YAML keys.
 function workflowStructure(source) {
@@ -46,7 +51,12 @@ function workflowStructure(source) {
   for (const [index, job] of jobs.entries()) {
     job.endLine = jobs[index + 1]?.line ?? (end < 0 ? lines.length + 1 : rows[end].line);
   }
-  const inherited = rows.some(row => row.indent === 0 && /^(env|defaults):/u.test(row.text));
+  const inherited = rows.some((row, index) => {
+    if (row.indent !== 0 || !/^(env|defaults):/u.test(row.text)) return false;
+    const next = rows.findIndex((other, at) => at > index && other.indent === 0);
+    const values = rows.slice(index + 1, next < 0 ? undefined : next);
+    return row.text !== "env:" || !values.length || values.some(value => !GIT_STALL_LIMIT.test(value.text));
+  });
   return {lines, jobs, inherited};
 }
 
@@ -291,6 +301,7 @@ export function planSourcePreflight({targets, sparsePaths = [], executableAvaila
   const commands = [
     ["node tool/architecture/check_mutation_error_surfaces.mjs"],
     ["node tool/architecture/check_route_string_literals.mjs"],
+    ["node tool/architecture/check_document_id_lists.mjs"],
     ["node tool/architecture/check_flutter_source_size.mjs --check"],
     ["node tool/test/check_flutter_test_size.mjs --check"],
     ["node tool/ui_capture/check_route_inventory.mjs --check"],

@@ -6,7 +6,7 @@ import {flutterPackageOf, groupTestsByPackage, parseArgs} from "./run_flutter_te
 test("each test path runs from the package that holds it", () => {
   assert.equal(flutterPackageOf("test/core/forms/contract_alignment_test.dart"), ".");
   assert.equal(flutterPackageOf("apps/host/test/organizer/contract_alignment_test.dart"), "apps/host");
-  assert.equal(flutterPackageOf("packages/catch_ui/test/foundations_test.dart"), "packages/catch_ui");
+  assert.equal(flutterPackageOf("packages/catch_ui/test/foundations/foundations_test.dart"), "packages/catch_ui");
   assert.equal(flutterPackageOf("widgetbook/test/x_test.dart"), "widgetbook");
   assert.deepEqual(groupTestsByPackage([
     "test/a_test.dart",

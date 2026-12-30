@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the create screens do when the host acts, as callbacks the route
@@ -22,6 +24,7 @@ class CreateHandlers {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
     required this.onSellElsewhere,
@@ -42,8 +45,16 @@ class CreateHandlers {
     this.onPlanVisible,
     this.onRepeat,
     this.onBookingLink,
+    this.onKindName,
+    this.onRunStyle,
+    this.onResult,
     this.onIncluded,
     this.onAccessibility,
+    this.onPhoto,
+    this.onRetryPhotos,
+    this.onSavedPlaces,
+    this.onSavePlace,
+    this.onNeed,
   });
 
   /// Back a step, or close on the first.
@@ -63,6 +74,7 @@ class CreateHandlers {
   final VoidCallback onPickDate;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+  final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;
   final ValueChanged<bool> onSellElsewhere;
@@ -88,8 +100,29 @@ class CreateHandlers {
   final ValueChanged<bool>? onRepeat;
   final ValueChanged<String>? onBookingLink;
 
+  /// The name of the host's own kind of event, how it runs and what it
+  /// records; null leaves them off the basics.
+  final ValueChanged<String>? onKindName;
+  final ValueChanged<EventInteractionModel>? onRunStyle;
+  final ValueChanged<EventSuccessUnitOutcome>? onResult;
+
   /// What is included and how accessible it is; null leaves them off the
   /// basics.
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
+
+  /// The options of the photo with this id; null leaves photos untappable.
+  final ValueChanged<String>? onPhoto;
+
+  /// Sends the photos, or the photo change, that did not go through.
+  final VoidCallback? onRetryPhotos;
+
+  /// Choose from the organizer's saved places; null hides the row.
+  final VoidCallback? onSavedPlaces;
+
+  /// Keep the picked place for next time.
+  final VoidCallback? onSavePlace;
+
+  /// Opens the field that publishing still needs.
+  final ValueChanged<CreateProblem>? onNeed;
 }

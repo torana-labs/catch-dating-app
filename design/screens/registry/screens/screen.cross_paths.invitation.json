@@ -118,7 +118,7 @@
       "source": "Accepted invitation exposes the temporary event plan and an explicit cancel-plan inverse without creating dating-match UI.",
       "tests": [
         "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
-        "test/pages/chat/chat_screen_test.dart",
+        "packages/catch_pages/test/chat/chat_screen_test.dart",
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "previewIds": [
@@ -134,7 +134,7 @@
       "tests": [
         "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
         "apps/consumer/test/cross_paths/cross_paths_invitation_controller_test.dart",
-        "functions/src/events/signUpUserForEvent.test.ts"
+        "functions/src/domain/bookings/signUpUserForEvent.test.ts"
       ],
       "previewIds": [
         "CrossPathsInvitationScreen/Cross Paths invitation states"
@@ -147,7 +147,7 @@
       "status": "tested",
       "source": "Expired, cancelled, invalidated, or otherwise inactive holds disable checkout and return the viewer to current Event Detail availability.",
       "tests": [
-        "functions/src/crossPaths/invitations.test.ts",
+        "functions/src/domain/connections/crossPaths/invitations.test.ts",
         "functions/test/rules/relationship_documents.rules.test.cjs"
       ],
       "previewIds": [
@@ -161,7 +161,7 @@
       "status": "tested",
       "source": "Declined, cancelled, expired, and invalidated invitations remain truthful read-only receipts with no illegal action.",
       "tests": [
-        "functions/src/crossPaths/invitations.test.ts"
+        "functions/src/domain/connections/crossPaths/invitations.test.ts"
       ],
       "previewIds": [
         "CrossPathsInvitationScreen/Cross Paths invitation states"

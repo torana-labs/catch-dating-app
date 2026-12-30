@@ -1,9 +1,31 @@
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the guests screen is: reading, showing the lists, or unable to.
 enum HostEventGuestsStatus { loading, ready, error }
+
+/// Whether the guests' labels are complete, still being worked out, or could
+/// not be read.
+enum HostEventGuestLabels {
+  ready,
+  preparing,
+  unavailable;
+
+  /// The state of the labels' read: [insights] once read, [failed] when it
+  /// could not be.
+  static HostEventGuestLabels of(
+    HostEventRosterInsights? insights, {
+    required bool failed,
+  }) => switch (insights?.sourceCoverage) {
+    HostRosterInsightCoverage.exact => ready,
+    HostRosterInsightCoverage.partial ||
+    HostRosterInsightCoverage.missing => preparing,
+    HostRosterInsightCoverage.invalidSource => unavailable,
+    null => failed ? unavailable : ready,
+  };
+}
 
 /// The guest lists the screen switches between.
 enum HostEventGuestList { booked, asked, waitlist, cancelled }
@@ -42,6 +64,8 @@ class HostEventGuestsState {
     this.event,
     this.lists = const <HostEventGuestList, List<HostEventGuest>>{},
     this.firstTime,
+    this.labels = HostEventGuestLabels.ready,
+    this.requests = const CatchAsyncState.data(null),
     this.error,
   });
 
@@ -54,6 +78,11 @@ class HostEventGuestsState {
 
   /// Booked guests coming for the first time; null until counted.
   final int? firstTime;
+  final HostEventGuestLabels labels;
+
+  /// The read of who asked to join and who holds an offer. Until it answers,
+  /// or when it fails, Asked and Waitlist say so instead of looking empty.
+  final CatchAsyncState<void> requests;
   final Object? error;
 
   List<HostEventGuest> listOf(HostEventGuestList list) =>
@@ -61,7 +90,6 @@ class HostEventGuestsState {
 
   int get booked => listOf(HostEventGuestList.booked).length;
 
-  /// Places still free; null when the event sets no capacity.
   /// Waiting guests to offer the places left to, first in line first: those
   /// with an account and no open offer, as many as there are places.
   List<String> get offerAllUids {
@@ -73,6 +101,7 @@ class HostEventGuestsState {
     ].take(left).toList(growable: false);
   }
 
+  /// Places still free; null when the event sets no capacity.
   int? get placesLeft {
     final capacity = event?.capacityLimit ?? 0;
     return capacity <= 0 ? null : (capacity - booked).clamp(0, capacity);

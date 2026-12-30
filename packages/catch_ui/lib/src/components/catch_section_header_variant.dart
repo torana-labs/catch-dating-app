@@ -1,1 +1,0 @@
-enum CatchSectionHeaderVariant { standard, kicker }

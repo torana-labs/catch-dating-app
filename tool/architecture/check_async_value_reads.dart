@@ -16,12 +16,14 @@ import 'check_ui_composition_contracts.dart' show analysisDartSdkPath;
 /// "failed" as "nothing here". Composition code converts each read with
 /// `catchAsyncStateFromAsyncValue` (or switches on the `AsyncValue`) and
 /// decides loading, failure and absence explicitly. A composition read is one
-/// inside a `build` method or a `@riverpod` function; reads in actions and
-/// mutation methods are counted but not ratcheted.
+/// inside a `build` method or a `@riverpod` function, or any read of
+/// `ref.watch(...)`, which only composes wherever the helper holding it sits.
+/// None is allowed. Reads in actions and mutation methods are counted, not
+/// refused: a value read once is often correct there.
 ///
-/// The baseline holds today's composition reads per file and may only shrink.
-const baselinePath = 'tool/architecture/async_value_reads_baseline.json';
-
+/// `ref.read(streamProvider.future)` is refused everywhere. It does not listen,
+/// so a stream nobody else watches is disposed while it loads and the read
+/// fails. `ref.readFirstValue` holds a listener until the value arrives.
 const _scanRoots = <String>[
   'lib',
   'apps/consumer/lib',
@@ -39,7 +41,7 @@ const _ownerPaths = <String>{
 
 const _rawReads = <String>{'value', 'asData', 'requireValue'};
 
-enum ReadKind { composition, action }
+enum ReadKind { composition, action, unheldStream }
 
 class AsyncValueRead {
   const AsyncValueRead(
@@ -68,8 +70,8 @@ class AsyncValueRead {
 Future<void> main(List<String> arguments) async {
   const usage =
       'Usage: dart run tool/architecture/check_async_value_reads.dart '
-      '[--check] [--write] [--list] [--json]';
-  final known = {'--check', '--write', '--list', '--json'};
+      '[--check] [--list] [--json]';
+  final known = {'--check', '--list', '--json'};
   final unknown = arguments.where((a) => !known.contains(a)).toList();
   if (unknown.isNotEmpty || arguments.contains('--help')) {
     stderr.writeln(usage);
@@ -77,7 +79,7 @@ Future<void> main(List<String> arguments) async {
   }
   final root = Directory.current.path;
   final reads = await scanAsyncValueReads(root);
-  final counts = compositionCounts(reads);
+  final composed = compositionReads(reads);
 
   if (arguments.contains('--json')) {
     stdout.writeln(
@@ -87,117 +89,48 @@ Future<void> main(List<String> arguments) async {
     );
     return;
   }
-  if (arguments.contains('--list')) {
-    for (final read in reads.where((r) => r.kind == ReadKind.composition)) {
-      stdout.writeln(
-        '${read.path}:${read.line} .${read.member}  ${read.source}',
-      );
-    }
-  }
-  if (arguments.contains('--write')) {
-    writeBaseline(root, counts);
-    stdout.writeln(
-      'Wrote $baselinePath: ${_total(counts)} composition read(s) in '
-      '${counts.length} file(s).',
-    );
-    return;
-  }
-
-  final baseline = readBaseline(root);
-  final findings = compareWithBaseline(counts, baseline, reads);
-  final actions = reads.where((r) => r.kind == ReadKind.action).length;
+  final unheld = [
+    for (final read in reads)
+      if (read.kind == ReadKind.unheldStream) read,
+  ];
+  final actions = reads.length - composed.length - unheld.length;
   stdout.writeln(
-    'AsyncValue reads: ${_total(counts)} composition read(s) in '
-    '${counts.length} file(s) (baseline ${_total(baseline)}), '
-    '$actions action read(s).',
+    'AsyncValue reads: ${composed.length} composition read(s), '
+    '$actions action read(s), ${unheld.length} unheld stream read(s).',
   );
-  if (findings.isEmpty) {
+  if (composed.isEmpty && unheld.isEmpty) {
     stdout.writeln('Async value read check passed.');
     return;
   }
-  for (final finding in findings) {
-    stdout.writeln('- $finding');
+  for (final read in [...composed, ...unheld]) {
+    stdout.writeln(
+      '- ${read.path}:${read.line} .${read.member}  ${read.source}',
+    );
   }
   if (arguments.contains('--check')) {
-    stdout.writeln(
-      'Async value read check failed. Convert each read with '
-      'catchAsyncStateFromAsyncValue and decide loading and failure '
-      'explicitly (docs/app_architecture.md, "Composing several reads"). '
-      'After removing reads, shrink the baseline with --write.',
-    );
+    stdout.writeln('Async value read check failed.');
+    if (composed.isNotEmpty) {
+      stdout.writeln(
+        'Convert each composed read with catchAsyncStateFromAsyncValue and '
+        'decide loading and failure explicitly (docs/app_architecture.md, '
+        '"Composing several reads").',
+      );
+    }
+    if (unheld.isNotEmpty) {
+      stdout.writeln(
+        'Read a stream once with ref.readFirstValue(provider.future), which '
+        'holds it until its value arrives (docs/app_architecture.md, "Reading '
+        'a stream once").',
+      );
+    }
     exit(1);
   }
 }
 
-int _total(Map<String, int> counts) => counts.values.fold(0, (a, b) => a + b);
-
-Map<String, int> compositionCounts(Iterable<AsyncValueRead> reads) {
-  final counts = <String, int>{};
-  for (final read in reads.where((r) => r.kind == ReadKind.composition)) {
-    counts[read.path] = (counts[read.path] ?? 0) + 1;
-  }
-  return Map.fromEntries(
-    counts.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
-  );
-}
-
-/// Growth fails; a shrunken or deleted file fails too, so the baseline keeps
-/// pace with every fix.
-List<String> compareWithBaseline(
-  Map<String, int> counts,
-  Map<String, int> baseline,
-  List<AsyncValueRead> reads,
-) {
-  final findings = <String>[];
-  for (final MapEntry(key: path, value: count) in counts.entries) {
-    final allowed = baseline[path] ?? 0;
-    if (count > allowed) {
-      final sites = reads
-          .where((r) => r.path == path && r.kind == ReadKind.composition)
-          .map((r) => '$path:${r.line} .${r.member}');
-      findings.add(
-        '$path has $count composition read(s) of AsyncValue, the baseline '
-        'allows $allowed: ${sites.join(', ')}',
-      );
-    }
-  }
-  for (final MapEntry(key: path, value: allowed) in baseline.entries) {
-    final count = counts[path] ?? 0;
-    if (count < allowed) {
-      findings.add(
-        '$path is down to $count composition read(s) from $allowed: run '
-        '--write to shrink the baseline.',
-      );
-    }
-  }
-  return findings;
-}
-
-Map<String, int> readBaseline(String root) {
-  final file = File('$root/$baselinePath');
-  if (!file.existsSync()) return const {};
-  final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-  final files = json['files'] as Map<String, Object?>? ?? const {};
-  return {for (final e in files.entries) e.key: e.value! as int};
-}
-
-void writeBaseline(String root, Map<String, int> counts) {
-  final document = {
-    'owner': 'app_architecture',
-    'targetPhase': 'docs/app_architecture.md#phase-no-raw-composed-reads',
-    'description':
-        'Composition reads of a Riverpod AsyncValue (.value, .asData, '
-        '.requireValue in a build method or a riverpod-annotated function) per '
-        'file, '
-        'as of the gate. The counts may only shrink: convert each read with '
-        'catchAsyncStateFromAsyncValue, then run '
-        'dart run tool/architecture/check_async_value_reads.dart --write.',
-    'files': counts,
-  };
-  File('$root/$baselinePath').writeAsStringSync(
-    '${const JsonEncoder.withIndent('  ').convert(document)}\n',
-  );
-}
+List<AsyncValueRead> compositionReads(Iterable<AsyncValueRead> reads) => [
+  for (final read in reads)
+    if (read.kind == ReadKind.composition) read,
+];
 
 Future<List<AsyncValueRead>> scanAsyncValueReads(
   String root, {
@@ -276,6 +209,23 @@ class _AsyncValueReadVisitor extends RecursiveAstVisitor<void> {
     super.visitPrefixedIdentifier(node);
   }
 
+  /// `ref.read(streamProvider.future)`.
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    super.visitMethodInvocation(node);
+    if (node.methodName.name != 'read') return;
+    final argument = node.argumentList.arguments.firstOrNull;
+    final (Expression? provider, String? member) = switch (argument) {
+      PropertyAccess() => (argument.realTarget, argument.propertyName.name),
+      PrefixedIdentifier() => (argument.prefix, argument.identifier.name),
+      _ => (null, null),
+    };
+    if (member != 'future' || !isStreamProviderType(provider?.staticType)) {
+      return;
+    }
+    _add(node, 'future', ReadKind.unheldStream);
+  }
+
   void _check(AstNode node, Expression target, String member) {
     if (!_rawReads.contains(member)) return;
     final type = target.staticType;
@@ -283,20 +233,42 @@ class _AsyncValueReadVisitor extends RecursiveAstVisitor<void> {
     // AsyncData always holds its value; the risky step is the read that
     // produced it, such as `.asData`.
     if (type is InterfaceType && type.element.name == 'AsyncData') return;
+    _add(
+      node,
+      member,
+      _isRefWatch(target) ? ReadKind.composition : readKind(node),
+    );
+  }
+
+  void _add(AstNode node, String member, ReadKind kind) {
     final line = result.lineInfo.getLocation(node.offset).lineNumber;
     var source = node.toSource();
     if (source.length > 100) source = '${source.substring(0, 97)}...';
-    reads.add(AsyncValueRead(path, line, member, readKind(node), source));
+    reads.add(AsyncValueRead(path, line, member, kind, source));
   }
 }
 
+/// `ref.watch(...)` itself: watching is composing, in a helper too.
+bool _isRefWatch(Expression target) =>
+    target is MethodInvocation && target.methodName.name == 'watch';
+
 /// Whether [type] is Riverpod's `AsyncValue` or one of its subclasses.
-bool isAsyncValueType(DartType? type) {
+bool isAsyncValueType(DartType? type) => _isRiverpodType(type, {'AsyncValue'});
+
+/// Whether [type] is a provider fed by a stream, generated or written by hand.
+bool isStreamProviderType(DartType? type) => _isRiverpodType(type, {
+  r'$StreamProvider',
+  r'$StreamNotifierProvider',
+  'StreamProvider',
+  'StreamNotifierProvider',
+});
+
+bool _isRiverpodType(DartType? type, Set<String> names) {
   if (type is! InterfaceType) return false;
   for (final candidate in [type, ...type.allSupertypes]) {
     final element = candidate.element;
     final uri = element.library.uri.toString();
-    if (element.name == 'AsyncValue' &&
+    if (names.contains(element.name) &&
         (uri.startsWith('package:riverpod/') ||
             uri.startsWith('package:flutter_riverpod/'))) {
       return true;

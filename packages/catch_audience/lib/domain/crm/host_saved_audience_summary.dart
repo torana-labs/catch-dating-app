@@ -1,5 +1,4 @@
 import 'package:catch_audience/domain/crm/crm_response_fields.dart';
-import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 
 /// Directory metadata excludes predicates and selected-member IDs.
 class HostSavedAudienceSummary {
@@ -28,19 +27,6 @@ class HostSavedAudienceSummary {
             : crmRequiredInt(data, 'lastPreviewMatchCount'),
         lastPreviewAt: crmDateTimeFromMillis(data['lastPreviewAtMillis']),
         updatedAt: crmRequiredDateTimeFromMillis(data, 'updatedAtMillis'),
-      );
-
-  factory HostSavedAudienceSummary.fromAudience(HostSavedAudience audience) =>
-      HostSavedAudienceSummary(
-        organizerId: audience.organizerId,
-        audienceId: audience.audienceId,
-        name: audience.name,
-        status: audience.status,
-        isStatic: audience.definition.isStatic,
-        revision: audience.revision,
-        lastPreviewMatchCount: audience.lastPreviewMatchCount,
-        lastPreviewAt: audience.lastPreviewAt,
-        updatedAt: audience.updatedAt,
       );
 
   final String organizerId;

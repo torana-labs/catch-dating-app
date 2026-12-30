@@ -1,6 +1,6 @@
 "use client";
-import type {DiscoveryRoute} from "../../features/discovery/discoveryModel";
-import type {HomeCatalog} from "../../features/home/homeTypes";
+import type {DiscoveryRoute} from "../../features/discovery/model/discoveryModel";
+import type {HomeCatalog} from "../../features/home/model/homeTypes";
 import {publicJsonLd} from "../../shared/next/publicJsonLd";
 import dynamic from "next/dynamic";
 import {useEffect} from "react";
@@ -9,34 +9,36 @@ import {useLocation, useNavigate} from "react-router";
 import {PageShell} from "../../shared/site";
 import {isLegalPageKey, type PageKey} from "../pageMeta";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
-import {usePublicHostListings} from "../../features/organizers/usePublicEventListingsController";
-import {getHostListingRouteForPath} from "../../features/organizers/routing";
-import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../features/events/eventDetailModel";
-import {useEventPage} from "../../features/events/eventPageContext";
-import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/eventBreadcrumbs";
+import {usePublicHostListings} from "../../features/organizers/controllers/usePublicHostListings";
+import {getHostListingRouteForPath} from "../../features/organizers/model/routing";
+import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../features/events/model/eventDetailModel";
+import {useEventPage} from "../../features/events/model/eventPageContext";
+import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/model/eventBreadcrumbs";
 import {publishedLegalContent} from "../../content/legal";
 import type {PublicContact} from "../../content/publicContact";
-import {MarketingConsentBanner} from "../../features/marketing/MarketingConsentBanner";
+import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConsentBanner";
 import {marketingCaptures} from "../marketingCaptures";
-import {claimRouteStateForLocation} from "../../features/claims/claimRouting";
+import {claimRouteStateForLocation} from "../../features/claims/model/claimRouting";
 import {brand} from "@catch/brand";
 
-const Home = dynamic(() => import("../../features/home/HomePage").then(m => m.HomePage));
-const Explore = dynamic(() => import("../../features/home/ExplorePage").then(m => m.ExplorePage));
-const Cities = dynamic(() => import("../../features/home/CitiesPage").then(m => m.CitiesPage));
-const CityFormat = dynamic(() => import("../../features/discovery/CityFormatPage").then(m => m.CityFormatPage));
-const NewToCity = dynamic(() => import("../../features/discovery/NewToCityPage").then(m => m.NewToCityPage));
-const Host = dynamic(() => import("../../features/host/HostPage").then(m => m.HostPage));
-const Weddings = dynamic(() => import("../../features/weddings/WeddingsPage").then(m => m.WeddingsPage));
-const WeddingsApply = dynamic(() => import("../../features/weddings/WeddingsApplicationPage").then(m => m.WeddingsApplicationPage));
-const Listing = dynamic(() => import("../../features/organizers/HostListingPage").then(m => m.HostListingPage));
-const Event = dynamic(() => import("../../features/events/EventDetailPage").then(m => m.EventDetailPage));
-const Claim = dynamic(() => import("../../features/claims/ClaimPage").then(m => m.ClaimPage));
-const ListingRequest = dynamic(() => import("../../features/listingRequests/ListingRequestPage").then(m => m.ListingRequestPage));
-const ListingPolicy = dynamic(() => import("../../features/listingRequests/ListingPolicyPage").then(m => m.ListingPolicyPage));
-const Legal = dynamic(() => import("../../features/legal/LegalPage").then(m => m.LegalPage));
-const AppMemberships = dynamic(() => import("../../features/appMemberships/AppMembershipsPage").then(m => m.AppMembershipsPage));
-const Missing = dynamic(() => import("../../features/notFound/NotFoundPage").then(m => m.NotFoundPage));
+const Home = dynamic(() => import("../../features/home/ui/HomePage").then(m => m.HomePage));
+const Explore = dynamic(() => import("../../features/home/ui/ExplorePage").then(m => m.ExplorePage));
+const Cities = dynamic(() => import("../../features/home/ui/CitiesPage").then(m => m.CitiesPage));
+const CityFormat = dynamic(() => import("../../features/discovery/ui/CityFormatPage").then(m => m.CityFormatPage));
+const NewToCity = dynamic(() => import("../../features/discovery/ui/NewToCityPage").then(m => m.NewToCityPage));
+const Host = dynamic(() => import("../../features/host/ui/HostPage").then(m => m.HostPage));
+const Weddings = dynamic(() => import("../../features/weddings/ui/WeddingsPage").then(m => m.WeddingsPage));
+const WeddingsApply = dynamic(() => import("../../features/weddings/ui/WeddingsApplicationPage").then(m => m.WeddingsApplicationPage));
+const Listing = dynamic(() => import("../../features/organizers/ui/HostListingPage").then(m => m.HostListingPage));
+const Event = dynamic(() => import("../../features/events/ui/EventDetailPage").then(m => m.EventDetailPage));
+const Claim = dynamic(() => import("../../features/claims/ui/ClaimPage").then(m => m.ClaimPage));
+const ListingRequest = dynamic(() => import("../../features/listingRequests/ui/ListingRequestPage").then(m => m.ListingRequestPage));
+const ListingPolicy = dynamic(() => import("../../features/listingRequests/ui/ListingPolicyPage").then(m => m.ListingPolicyPage));
+const Legal = dynamic(() => import("../../features/legal/ui/LegalPage").then(m => m.LegalPage));
+const AppMemberships = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.AppMembershipsPage));
+const MembershipCheckout = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.MembershipCheckoutPage));
+const LinkUnavailable = dynamic(() => import("../../features/linkUnavailable/ui/LinkUnavailablePage").then(m => m.LinkUnavailablePage));
+const Missing = dynamic(() => import("../../features/notFound/ui/NotFoundPage").then(m => m.NotFoundPage));
 
 /**
  * A public page on the Next render. `discovery` is the city-by-format or
@@ -71,7 +73,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const listing = getHostListingRouteForPath(location.pathname, listings)?.listing;
     if (listing) structured = {"@context": "https://schema.org", "@type": "Organization",
       name: listing.name, description: listing.description, url: `${brand.web.origin}${listing.path}`};
-    content = listing ? <Listing listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
+    content = listing && organizerPage ? <Listing listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
   } else if (page === "event_detail") {
     const event = getEventDetailForPath(location.pathname, buildPublicEventDetailRecords(listings, currentReadAt ?? readAt));
     if (event) structured = {"@context": "https://schema.org", "@type": "Event", name: event.title,
@@ -82,7 +84,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const shown = event && eventRoute?.page.eventId === event.eventId ? eventRoute.page : null;
     // Where the event sits in the site, for search only: What's on, the open city, the event.
     if (structured !== null && shown) structured = [structured, eventBreadcrumbJsonLd(
-      eventBreadcrumbs({city: shown.organizer.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
+      eventBreadcrumbs({city: event!.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
     content = event && shown ?
       <Event listing={event.listing} mapImageUrl={eventRoute!.mapImageUrl} page={shown} /> : <Missing />;
   } else if (page === "claim") {
@@ -93,8 +95,12 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
       path === "/listings/notice-and-takedown" ? <ListingPolicy policy="takedownPolicy" /> : <ListingRequest />;
   } else if (page === "app_memberships") {
     content = <AppMemberships />;
+  } else if (page === "membership_checkout") {
+    content = <MembershipCheckout />;
+  } else if (page === "link_unavailable") {
+    content = <LinkUnavailable />;
   } else if (isLegalPageKey(page)) {
     content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
   } else content = <Missing />;
-  return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}<MarketingConsentBanner serverRendered /></PageShell>;
+  return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}{page === "link_unavailable" ? null : <MarketingConsentBanner serverRendered />}</PageShell>;
 }

@@ -34,22 +34,6 @@ abstract final class EventInviteShareCopy {
     );
   }
 
-  static String bookingInviteText(Event event, AppLocalizations l10n) {
-    return _composeInvite(
-      event,
-      l10n: l10n,
-      intro: l10n.eventsInviteShareBookingIntro,
-    );
-  }
-
-  static String referralText(Event event, AppLocalizations l10n) {
-    return _composeInvite(
-      event,
-      l10n: l10n,
-      intro: l10n.eventsInviteShareReferralIntro,
-    );
-  }
-
   static String hostPrivateInviteText({
     required Event event,
     required AppLocalizations l10n,

@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {listConnectedAssistants, updateConnectedAssistant} from "../api/assistantConnectionRepository";
 
@@ -24,7 +25,7 @@ export function useConnectedAssistantsController({enabled, onError, onNotice}: {
       if (askedOwner) onNotice("Sent to the Owner. The change starts when they approve it.");
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : "The change could not be saved.");
+      onError(errorText(error, "The change was not saved. Try again."));
       return false;
     } finally {
       // A refused change means the list was out of date, so reload either way.

@@ -4,7 +4,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {salesIntelligenceApi} from "../api/salesIntelligenceRepository";
 import type {ApprovedClause, DraftSourceRequest, FactorAssessment,
   IntelligencePolicy,
-  IntelligenceApi} from "../api/salesIntelligenceTypes";
+  IntelligenceApi} from "../model/salesIntelligenceTypes";
 
 type Pending = {label: string; kind: "generate" | "mutation";
   requestId: string; run: () => Promise<unknown>;
@@ -224,7 +224,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     selectedDraftId, setSelectedDraftId, jobRequestId,
     pending: retryTicket, busy, error,
     notice, retry, refresh, assess, savePolicy, confirmedPolicy,
-    saveClause, reviewClause, generate,
+    saveClause, reviewClause, draftFacts: api.draftFacts, generate,
     copy,
     contactHistory, evidenceHistory, nextContactPage, previousContactPage,
     nextEvidencePage, previousEvidencePage};

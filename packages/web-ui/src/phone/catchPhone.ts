@@ -2,7 +2,7 @@
 // libphonenumber-js's mobile metadata knows each country's mobile numbers, so a
 // number is valid only when it is a mobile number in its country: in India, 10
 // digits starting with 6 to 9. Functions run the same check on the server
-// (functions/src/shared/phone). WhatsApp offers no lookup that confirms a number
+// (functions/src/platform/contact/mobileNumber.ts). WhatsApp offers no lookup that confirms a number
 // is on WhatsApp, so the check stops at format and mobile type.
 import {
   Metadata,
@@ -47,11 +47,6 @@ export interface CatchPhoneCountry {
   readonly name: string;
   /** Its dialling code with the plus, such as "+91". */
   readonly dialCode: string;
-}
-
-/** Whether a code names a country with mobile numbers the check knows. */
-export function catchPhoneSupportsCountry(countryCode: string): countryCode is CatchPhoneCountryCode {
-  return coreSupportsCountry(countryCode as CountryCode, mobileMetadata);
 }
 
 /** "00" is how most of the world dials out; treat it as the plus. */

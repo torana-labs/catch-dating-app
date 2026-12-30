@@ -32,6 +32,14 @@
       "type": "string",
       "maxLength": 64
     },
+    "rsvpDeadlineAtMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "When the household is asked to reply by; null when none is set. Later replies are still accepted."
+    },
     "householdId": {
       "type": "string",
       "minLength": 1,
@@ -141,6 +149,9 @@
                 }
               }
             }
+          },
+          "foodNeeds": {
+            "$ref": "../shared/program_common.schema.json#/definitions/programFoodNeeds"
           },
           "travel": {
             "type": "array",

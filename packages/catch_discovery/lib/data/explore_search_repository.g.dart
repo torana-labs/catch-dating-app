@@ -119,7 +119,7 @@ final class ExploreServerSearchProvider
 }
 
 String _$exploreServerSearchHash() =>
-    r'dd396053d3599d7e0c053bcc4501e5eee280b611';
+    r'fdfdd0a46606a3a7fddda86e511ff1ff4f113eb9';
 
 final class ExploreServerSearchFamily extends $Family
     with

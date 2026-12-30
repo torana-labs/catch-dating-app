@@ -22,8 +22,6 @@ class HostFormatsCourt {
   /// Doubles: the partnership across the net. Empty for one-on-one games.
   final List<String> opponents;
 
-  bool get isDoubles => opponents.isNotEmpty;
-
   /// When this round's game on the court ends.
   final DateTime? endsAt;
 }

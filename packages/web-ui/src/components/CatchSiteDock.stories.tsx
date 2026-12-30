@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSiteDock} from "./CatchSiteDock";
 import {PageFrame} from "../stories/referenceScreens";
 
@@ -21,12 +21,12 @@ type Story = StoryObj<typeof meta>;
 export const Contract: Story = {
   parameters: {catchComponent: {id: "shared_catch_site_dock", routeIds: ["home"], states: ["two-actions", "whatsapp", "wide-hidden"]}},
   render: (args) => (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <PageFrame width={390}><CatchSiteDock {...args} /></PageFrame>
       <PageFrame width={390}>
         <CatchSiteDock label="Quick actions, kit" primary={{label: "Book a place", href: "#book"}} whatsapp={{label: "Chat on WhatsApp", href: "#chat"}} />
       </PageFrame>
       <PageFrame width={1280}><CatchSiteDock {...args} label="Quick actions, wide" /></PageFrame>
-    </CatchGap>
+    </CatchStack>
   ),
 };

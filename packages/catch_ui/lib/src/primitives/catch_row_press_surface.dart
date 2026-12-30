@@ -169,6 +169,9 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
                   event.pointer == CatchRowPressSurface._shieldedPointer,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                // The row's own words carry the press then.
+                excludeFromSemantics:
+                    widget.semantics == CatchRowPressSurfaceMode.none,
                 onTap: () {
                   if (!_pressIsShielded) widget.onTap?.call();
                 },

@@ -7,9 +7,9 @@ import {
 import {dispositionFor} from "./inventory.mjs";
 
 // The takedown closure: every Firestore document and Storage object that
-// belongs to the case's organisers, resolved from the case file (and, after a
-// preserve run, the organiser ids that run resolved, so a rerun after a
-// partial apply still finds dependants of an already-deleted organiser).
+// belongs to the case's organizers, resolved from the case file (and, after a
+// preserve run, the organizer ids that run resolved, so a rerun after a
+// partial apply still finds dependants of an already-deleted organizer).
 
 const PAGE_SIZE = 300;
 const TARGET_FIELDS = ["organizerIds", "names", "handles", "domains", "urls", "slugs", "supplyIntakeRequestIds"];
@@ -66,7 +66,7 @@ export function caseIdentityKeys(targets) {
     domains: targets.domains, organizerIds: targets.organizerIds, slugs: targets.slugs});
 }
 
-/** A case handle is matched as an Instagram profile too (organiser records store Instagram handles). */
+/** A case handle is matched as an Instagram profile too (organizer records store Instagram handles). */
 function instagramUrl(handle) {
   return `https://www.instagram.com/${encodeURIComponent(String(handle).replace(/^@/u, ""))}/`;
 }
@@ -103,7 +103,7 @@ async function* paged(query) {
 }
 
 /**
- * Builds the plan. `extraOrganizerIds` are organiser ids an earlier preserve
+ * Builds the plan. `extraOrganizerIds` are organizer ids an earlier preserve
  * run resolved (they may already be deleted). Returns entries keyed by path
  * with a disposition, the Storage objects, and counts-only summary data.
  */
@@ -127,8 +127,8 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
   const targets = caseFile.targets;
   const caseKeys = new Set(caseIdentityKeys(targets));
 
-  // 1. Organisers: explicit ids, exact handle and slug lookups, then a scan
-  // that adds any organiser sharing a link, id or slug key with the case and
+  // 1. Organizers: explicit ids, exact handle and slug lookups, then a scan
+  // that adds any organizer sharing a link, id or slug key with the case and
   // counts (never adds) one that shares only a name.
   const organizerIds = new Set([...targets.organizerIds, ...extraOrganizerIds]);
   const organizers = new Map();
@@ -165,7 +165,7 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
   mergeIdentity(identity, {organizerIds: [...organizerIds]});
 
   // 2. Supply Intake requests: explicit ids, requests approved as or
-  // targeting a case organiser, and requests whose seed names the case.
+  // targeting a case organizer, and requests whose seed names the case.
   const requests = new Map();
   await safely("supplyIntakeRequests", async () => {
     for (const id of targets.supplyIntakeRequestIds) {
@@ -228,7 +228,7 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
     for (const intentId of intentIds) add(await db.collection("salesInboundIntents").doc(intentId).get(), "sales");
   });
 
-  // 4. Everything keyed by or carrying a case organiser id.
+  // 4. Everything keyed by or carrying a case organizer id.
   const eventIds = new Set();
   const catchEventIds = new Set();
   const blueprintIds = new Set();
@@ -253,7 +253,7 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
       });
     }
     // Pitch links and their sample sessions point at a blueprint, not the
-    // organiser, and hold the invited contact's digest and account id.
+    // organizer, and hold the invited contact's digest and account id.
     for (const blueprintId of blueprintIds) {
       await safely("salesDemoInvitations", async () => {
         for await (const invitation of paged(db.collection("salesDemoInvitations").where("blueprintId", "==", blueprintId))) {
@@ -300,7 +300,7 @@ export async function buildTakedownPlan({db, bucket, caseFile, inventory, extraO
     }
   });
 
-  // 6. Peers whose recommendation rail still names a case organiser.
+  // 6. Peers whose recommendation rail still names a case organizer.
   const peerRails = [];
   await safely("organizerPublicPage", async () => {
     for await (const doc of paged(db.collection("organizerPublicPage"))) {

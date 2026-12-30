@@ -8,22 +8,22 @@ import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
+import 'package:catch_pages/profile/public_profile_controller.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
-import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -62,7 +62,7 @@ class WidgetbookProfileSelfProfileRouteScope extends StatelessWidget {
           ProfileFixtureUserProfileRepository(profile: widgetbookProfileViewer),
         ),
         photoUploadControllerProvider.overrideWithValue(
-          PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+          photosUploadingAt(uploadLoadingIndices),
         ),
         userAnalyticsRepositoryProvider.overrideWithValue(
           ProfileFixtureUserAnalyticsRepository(

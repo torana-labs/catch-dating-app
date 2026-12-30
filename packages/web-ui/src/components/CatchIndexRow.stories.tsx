@@ -4,11 +4,8 @@ import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryBadge, StoryCta, StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
-import {CatchGap} from "./CatchGap";
 import {CatchIndexRow} from "./CatchIndexRow";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -28,10 +25,10 @@ const noop = () => undefined;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -41,14 +38,14 @@ function Dot() {
 
 function States() {
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <State label="default"><CatchIndexRow onTap={noop} title="Dinner" /></State>
       <State label="selected, leading and trailing">
-        <CatchIndexRow leading={<Dot />} onTap={noop} selected title="Social run" trailing={<CatchLegacyText as="span" variant="bodyS">12</CatchLegacyText>} />
+        <CatchIndexRow leading={<Dot />} onTap={noop} selected title="Social run" trailing={<CatchText tone="secondary" variant="body-meta">12</CatchText>} />
       </State>
       <State label="stacked: subtitle and footer, as a link">
         <CatchIndexRow
-          footer={<><StoryBadge label={`On ${brand.name}`} tone="catch" /><CatchLegacyText as="span" variant="supportingStrong">₹500</CatchLegacyText></>}
+          footer={<><StoryBadge label={`On ${brand.name}`} tone="catch" /><CatchText tone="primary" variant="label-action">₹500</CatchText></>}
           href="#long-run"
           leading={<CatchDateTile dateTime="2026-11-02" day="2" ground="pink" month="Nov" weekday="Sun" />}
           subtitle="6:30 AM · Carter Road jetty"
@@ -57,7 +54,7 @@ function States() {
         />
       </State>
       <State label="disabled"><CatchIndexRow onTap={null} title="Coming soon" /></State>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -65,8 +62,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {
@@ -110,8 +107,8 @@ function EventRows() {
       footer={
         <>
           <StoryBadge label={source === "catch" ? `On ${brand.name}` : "Luma"} tone={source} />
-          <CatchLegacyText as="span" variant="supportingStrong">{price}</CatchLegacyText>
-          <CatchLegacyText as="span" color="ink2" variant="bodyS">{note}</CatchLegacyText>
+          <CatchText tone="primary" variant="label-action">{price}</CatchText>
+          <CatchText tone="secondary" variant="body-meta">{note}</CatchText>
         </>
       }
       href="#event"
@@ -125,7 +122,7 @@ function EventRows() {
   ));
 }
 
-/** The organiser page's "Coming up" list: date tile, two fact lines, source badge and booking call. */
+/** The organizer page's "Coming up" list: date tile, two fact lines, source badge and booking call. */
 export const Reference: Story = {
   render: () => (
     <ReferenceComparison

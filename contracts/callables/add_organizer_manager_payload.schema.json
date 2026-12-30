@@ -13,6 +13,7 @@
   "properties": {
     "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "uid": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
-    "phoneNumber": {"type": "string", "minLength": 6, "maxLength": 32}
+    "phoneNumber": {"type": "string", "minLength": 6, "maxLength": 32},
+    "permissions": {"$ref": "../shared/organizer_permissions.schema.json#/definitions/permissions"}
   }
 }

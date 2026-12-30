@@ -68,7 +68,7 @@ class _EventAssistanceDepartureRosterSectionState
             tone: CatchTextTone.secondary,
           ),
         if (matches.isNotEmpty)
-          CatchSection.containedRows(
+          CatchSection(
             children: [
               for (final guest in matches.skip(page * 12).take(12))
                 CatchField.action(
@@ -80,8 +80,8 @@ class _EventAssistanceDepartureRosterSectionState
                       : const {},
                   leading: CatchIcon(
                     widget.selectedIds.contains(guest.id)
-                        ? CatchIcons.checkCircle
-                        : CatchIcons.circle,
+                        ? CatchIcons.success
+                        : CatchIcons.unselected,
                   ),
                   leadingExtent: CatchSpacing.s10,
                   onTap:

@@ -35,6 +35,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   test-plan:
     name: Plan affected Flutter tests
@@ -134,12 +140,13 @@ jobs:
           overwrite: true
           retention-days: 14
 
+  # Starts with the test plan, not after it: nothing here reads the plan, and
+  # waiting for it cost about 4 minutes a run. The one gate that does read it
+  # is ui-lint-smoke, below.
   analysis-gates:
-    needs: test-plan
     name: Flutter analysis and gates
     runs-on: ubuntu-latest
-    # Eight-package analysis and serial UI lint probes exceed 25 minutes on
-    # hosted Linux runners; retain every probe within a bounded job allowance.
+    # The workspace analysis and the serial UI lint probes share this allowance.
     timeout-minutes: 45
 
     steps:
@@ -218,7 +225,7 @@ jobs:
         run: node tool/check_organizer_nomenclature.mjs
 
       # Every Flutter change runs both: CatchIcons must match the role catalog,
-      # and icon-family references outside the icon layer may only fall.
+      # and nothing outside the icon layer may name an icon family.
       - name: Icon roles and icon-family references
         continue-on-error: true # sprint floor: advisory until the sprint ends
         run: |
@@ -240,10 +247,6 @@ jobs:
       - name: Riverpod lint plugin smoke check
         run: bash tool/check_riverpod_lint.sh
 
-      - name: Catch UI lint plugin smoke check
-        if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
-        run: bash tool/check_catch_ui_lints.sh
-
       - name: Reuse the verified root analyzer diagnostics
         run: |
           test "$(cat /tmp/catch-ui-root-analysis/analyze.status)" = "0"
@@ -264,7 +267,7 @@ jobs:
         continue-on-error: true # sprint floor: advisory until the sprint ends
         run: dart run tool/architecture/check_ui_composition_contracts.dart --check --json /tmp/catch-ui-composition.json
 
-      - name: Composed AsyncValue reads may only shrink
+      - name: No raw AsyncValue reads while composing a screen
         run: dart run tool/architecture/check_async_value_reads.dart --check
 
       - name: Install scanner dependencies
@@ -288,6 +291,28 @@ jobs:
 
       # Schema/codegen drift is covered by Contracts CI, which installs the
       # Node dependencies required by the schema generator.
+
+  # Plants violations of every Catch UI lint and checks that each is reported.
+  # The test plan selects it, so it runs beside the analysis job.
+  ui-lint-smoke:
+    needs: test-plan
+    name: Catch UI lint smoke check
+    if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter pub get
+
+      - name: Catch UI lint plugin smoke check
+        if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+        run: bash tool/check_catch_ui_lints.sh
 
   flutter-test-shards:
     name: Unit & widget tests shard ${{ matrix.shard_label }}/${{ matrix.shard_total }}
@@ -335,8 +360,8 @@ jobs:
             exit 1
           fi
 
-          # Each group runs from its package directory (the root, or
-          # apps/<app>), where its pubspec, dart_test.yaml and relative paths
+          # Each group runs from its package directory (the root, apps/<app>
+          # or packages/<package>), where its pubspec, dart_test.yaml and relative paths
           # apply. A failed group doesn't skip the next; any failure fails the step.
           mapfile -t packages < <(jq -r --argjson index "$SHARD_INDEX" '.shards[$index].groups[].package' "$plan")
           status=0
@@ -358,7 +383,7 @@ jobs:
           done
 
           # Flutter writes each group's paths relative to its package; the shard's
-          # LCOV uses repository paths, so an app's lib/ stays apart from the root's.
+          # LCOV uses repository paths, so each package's lib/ stays apart.
           node tool/test/flutter_coverage_report.mjs "${coverage[@]}" --output coverage/lcov.info
           exit "$status"
 
@@ -493,8 +518,8 @@ jobs:
           retention-days: 14
 
   app-package-tests:
-    # Also builds Widgetbook. The Consumer and Host package tests run in the
-    # test shards, which the selector plans from both app packages.
+    # Also builds Widgetbook. Every other package's and app's tests run in the
+    # test shards, which the selector plans.
     name: Kernel, Catch UI & Widgetbook package tests
     runs-on: ubuntu-latest
     # The package suites' 15 minutes plus Widgetbook's 20.
@@ -576,6 +601,15 @@ jobs:
         if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' }}
         run: node tool/design/lib/widgetbook_use_cases.mjs --verify-generated
 
+      # Every preview mounts, on the pull request. The macOS lane that also
+      # compares the PNGs runs only after the merge, so a preview that no
+      # longer loads would otherwise first fail on main.
+      - name: Widgetbook package tests
+        id: widgetbook
+        if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' && steps.scope.outputs.widgetbook == 'true' }}
+        working-directory: widgetbook
+        run: flutter test --concurrency=2 --exclude-tags=golden
+
       # The golden inventory check renders nothing, so pull requests run it
       # here on Linux instead of waiting for the merge queue's macOS goldens.
       - name: Check the Widgetbook golden inventory
@@ -601,6 +635,7 @@ jobs:
           KERNEL: ${{ steps.kernel.outcome }}
           CATCH_UI: ${{ steps.catch_ui.outcome }}
           WIDGETBOOK_PUB: ${{ steps.widgetbook_pub.outcome }}
+          WIDGETBOOK: ${{ steps.widgetbook.outcome }}
           WIDGETBOOK_INVENTORY: ${{ steps.widgetbook_inventory.outcome }}
           WIDGETBOOK_BUILD: ${{ steps.widgetbook_build.outcome }}
         run: |
@@ -617,6 +652,7 @@ jobs:
             echo "| Kernel package tests | $(outcome "$SCOPE_KERNEL" "$KERNEL") |"
             echo "| Catch UI package tests | $(outcome "$SCOPE_CATCH_UI" "$CATCH_UI") |"
             echo "| Resolve Widgetbook dependencies | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_PUB") |"
+            echo "| Widgetbook package tests | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK") |"
             echo "| Check the Widgetbook golden inventory | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_INVENTORY") |"
             echo "| Build Widgetbook web app | $(outcome "$SCOPE_WIDGETBOOK" "$WIDGETBOOK_BUILD") |"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -627,10 +663,12 @@ jobs:
     needs:
       - test-plan
       - analysis-gates
+      - ui-lint-smoke
       - app-package-tests
       - flutter-coverage
       - flutter-test-shards
       - pr-headless-journeys
+      - app-screens
     if: ${{ !cancelled() }}
     timeout-minutes: 5
 
@@ -643,6 +681,7 @@ jobs:
           COVERAGE_RESULT: ${{ needs['flutter-coverage'].result }}
           TESTS_RESULT: ${{ needs['flutter-test-shards'].result }}
           JOURNEYS_RESULT: ${{ needs['pr-headless-journeys'].result }}
+          SCREENS_RESULT: ${{ needs['app-screens'].result }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           # Coverage is visibility-only and skipped for pull requests and queue groups.
@@ -663,9 +702,24 @@ jobs:
             journeys_ok=true
           fi
           echo "app-shell journeys (pull request): ${JOURNEYS_RESULT}"
-          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" ]]; then
+          screens_ok=false
+          if [[ "${SCREENS_RESULT}" == "success" ]] ||
+            [[ "${SCREENS_RESULT}" == "skipped" && "${EVENT_NAME}" != "pull_request" ]]; then
+            screens_ok=true
+          fi
+          echo "every app screen (pull request): ${SCREENS_RESULT}"
+          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" || "${screens_ok}" != "true" ]]; then
             exit 1
           fi
+
+      # Skipped counts only when the plan did not select it here.
+      - name: Check the Catch UI lint smoke result
+        env:
+          RESULT: ${{ needs['ui-lint-smoke'].result }}
+          SELECTED: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+        run: |
+          echo "Catch UI lint smoke check: ${RESULT} (selected here: ${SELECTED})"
+          [[ "${RESULT}" == "success" || ( "${RESULT}" == "skipped" && "${SELECTED}" == "false" ) ]]
 
   # The app-shell journeys also run in the queue-only visual lane, beside the
   # macOS goldens. On a pull request they run here, on Linux (~2.5 min), so a
@@ -685,6 +739,78 @@ jobs:
       - run: flutter pub get
       - name: Deterministic app-shell integration suites
         run: bash tool/test_app_shell_integration.sh
+
+  # Opens every route of both apps against the real Functions, rules and indexes
+  # on an emulator, makes every load fail once and presses every control, then
+  # opens it again at twice the text size
+  # (docs/testing/screen_sweep.md). A new route is swept the day it is added.
+  app-screens:
+    name: Open every app screen (${{ matrix.name }})
+    if: ${{ github.event_name == 'pull_request' || inputs.full }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: consumer, app: consumer, tests: test/screens}
+          - {name: host 1 of 2, app: host, tests: test/screens/host_screens_1_test.dart test/screens/host_screens_2_test.dart test/screens/host_screens_3_test.dart}
+          - {name: host 2 of 2, app: host, tests: test/screens/host_screens_4_test.dart test/screens/host_screens_5_test.dart}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+
+      - uses: ./.github/actions/setup-flutter
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.java-version }}
+
+      - run: npm --prefix functions ci
+      - run: npm --prefix functions run build
+      - run: flutter pub get
+
+      - name: Restore the Firebase CLI and emulators
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.cache/firebase-tools
+            ~/.cache/firebase/emulators
+          key: firebase-tools-${{ runner.os }}-${{ steps.toolchain.outputs.firebase-tools-version }}
+
+      - name: Install the Firebase CLI
+        env:
+          FIREBASE_TOOLS_VERSION: ${{ steps.toolchain.outputs.firebase-tools-version }}
+        run: |
+          set -euo pipefail
+          prefix="$HOME/.cache/firebase-tools"
+          if [[ ! -x "$prefix/bin/firebase" ]]; then
+            npm install --global --prefix "$prefix" --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS_VERSION"
+          fi
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+
+      - name: Open and use every screen
+        env:
+          APP: ${{ matrix.app }}
+          TESTS: ${{ matrix.tests }}
+          CATCH_SCREENS_DO: open,fail,press
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "cd apps/$APP && flutter test --reporter expanded $TESTS &&
+          CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open flutter test --reporter expanded $TESTS"
 
   # build_runner output does not depend on the platform, so stale generated
   # code is caught here, on Linux, on every pull request and merge-queue entry

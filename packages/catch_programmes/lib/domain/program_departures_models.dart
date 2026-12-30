@@ -16,6 +16,13 @@ class ProgramDepartureRow {
     required this.leaveBy,
     required this.roomLabel,
     required this.state,
+    this.guestId = '',
+    this.hotelId = '',
+    this.partyId,
+    this.pickupPointId,
+    this.requiredCapabilities = const {},
+    this.dedicatedVehicle = false,
+    this.revision = 1,
   });
 
   factory ProgramDepartureRow.fromMap(Map<Object?, Object?> map) =>
@@ -30,6 +37,15 @@ class ProgramDepartureRow {
         leaveBy: nullableDateTime(map['leaveByMillis']),
         roomLabel: map['roomLabel'] as String?,
         state: nullableEnum(map['state'], ProgramDepartureState.values)!,
+        guestId: map['guestId'] as String? ?? '',
+        hotelId: map['hotelId'] as String? ?? '',
+        partyId: map['partyId'] as String?,
+        pickupPointId: map['pickupPointId'] as String?,
+        requiredCapabilities: stringList(
+          map['requiredCapabilities'] ?? const <Object?>[],
+        ).map(ProgramVehicleCapability.values.byName).toSet(),
+        dedicatedVehicle: map['dedicatedVehicle'] == true,
+        revision: map['revision'] as int? ?? 1,
       );
 
   final String legId;
@@ -42,9 +58,22 @@ class ProgramDepartureRow {
   final DateTime? leaveBy;
   final String? roomLabel;
   final ProgramDepartureState state;
+  final String guestId;
+
+  /// The hotel they leave from.
+  final String hotelId;
+
+  /// The car party they ride with; its hotel and drop-off are fixed.
+  final String? partyId;
+
+  /// Where the car takes them; null when they need no car.
+  final String? pickupPointId;
+  final Set<ProgramVehicleCapability> requiredCapabilities;
+  final bool dedicatedVehicle;
+  final int revision;
 }
 
-/// `getProgramDeparturesRoster`: one hotel's departures, soonest first.
+/// One hotel's departures, soonest first.
 class ProgramDeparturesRoster {
   const ProgramDeparturesRoster({
     required this.programId,
@@ -56,23 +85,6 @@ class ProgramDeparturesRoster {
     required this.leavingSoon,
     required this.lateCheckouts,
   });
-
-  factory ProgramDeparturesRoster.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'departures roster');
-    return ProgramDeparturesRoster(
-      programId: requiredString(map, 'programId'),
-      hotelId: requiredString(map, 'hotelId'),
-      hotelName: map['hotelName'] as String? ?? '',
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      rows: mapList(
-        map['rows'],
-        'rows',
-      ).map(ProgramDepartureRow.fromMap).toList(growable: false),
-      checkedOut: requiredInt(map, 'checkedOut'),
-      leavingSoon: requiredInt(map, 'leavingSoon'),
-      lateCheckouts: requiredInt(map, 'lateCheckouts'),
-    );
-  }
 
   final String programId;
   final String hotelId;

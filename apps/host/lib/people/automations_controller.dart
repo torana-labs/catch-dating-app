@@ -1,8 +1,15 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/data/read_models/host_form_automation_reads.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_host_app/events/event_defaults_controller.dart';
+import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/automations_state.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -85,6 +92,13 @@ HostAutomationsState hostAutomationsController(
             !run.createdAt.isBefore(month) &&
             run.createdAt.isBefore(next),
       )
+      .expand((run) => run.actionResults)
+      .where(
+        (result) =>
+            result['kind'] ==
+                HostFormAutomationActionKind.campaignHandoff.name &&
+            result['status'] == HostFormAutomationRunStatus.succeeded.name,
+      )
       .length;
   return HostAutomationsState(
     status: HostAutomationsStatus.ready,
@@ -100,6 +114,43 @@ HostAutomationsState hostAutomationsController(
     sentThisMonth: sent,
     sentMore: page.hasMore,
   );
+}
+
+/// The reminder and the thanks, from the event defaults, for someone who may
+/// change events.
+@riverpod
+HostEventMessages hostEventMessages(Ref ref, String organizerId) {
+  final organizer = catchAsyncStateFromAsyncValue(
+    ref.watch(watchOrganizerProvider(organizerId)),
+  );
+  final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+  if (organizer.value case final value?) {
+    if (account.value case final uid?) {
+      final member = ref.watch(
+        organizerMemberProvider(
+          OrganizerTabRequest(organizer: value, uid: uid),
+        ),
+      );
+      if (!member.has(OrganizerPermission.events)) {
+        return const HostEventMessagesHidden();
+      }
+      final defaults = ref.watch(
+        hostEventDefaultsControllerProvider(organizerId),
+      );
+      return switch (defaults.status) {
+        HostEventDefaultsStatus.loading => const HostEventMessagesLoading(),
+        HostEventDefaultsStatus.error => const HostEventMessagesFailed(),
+        HostEventDefaultsStatus.missing => const HostEventMessagesHidden(),
+        HostEventDefaultsStatus.ready => switch (defaults.preferences) {
+          final preferences? => HostEventMessagesReady(preferences),
+          null => const HostEventMessagesHidden(),
+        },
+      };
+    }
+  }
+  return organizer.isLoading || account.isLoading
+      ? const HostEventMessagesLoading()
+      : const HostEventMessagesFailed();
 }
 
 /// The existing automation command: turn one rule on or off, fenced by its
@@ -154,5 +205,7 @@ class HostAutomationsReadActions {
   void refreshHostAutomations(String organizerId) => _ref
     ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
     ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null))
-    ..invalidate(hostMessagingSetupProvider(organizerId));
+    ..invalidate(hostMessagingSetupProvider(organizerId))
+    ..invalidate(watchOrganizerProvider(organizerId))
+    ..invalidate(managerEventSetupDefaultsViewProvider(organizerId));
 }

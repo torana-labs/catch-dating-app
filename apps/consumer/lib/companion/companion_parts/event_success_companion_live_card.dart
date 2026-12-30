@@ -16,7 +16,6 @@ class AssignmentOptOutActionState {
 class MicroPodCard extends StatelessWidget {
   const MicroPodCard({
     super.key,
-    required this.event,
     required this.assignment,
     required this.peerProfiles,
     required this.peersLoading,
@@ -24,7 +23,6 @@ class MicroPodCard extends StatelessWidget {
     required this.onIncludeChanged,
   });
 
-  final Event event;
   final EventSuccessAssignment? assignment;
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;
@@ -42,7 +40,7 @@ class MicroPodCard extends StatelessWidget {
       for (final profile in peerProfiles) profile.uid: profile,
     };
     return CompanionStageSurface.card(
-      icon: CatchIcons.groups2Outlined,
+      icon: CatchIcons.people,
       kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelStarterGroup,
       title: optedOut
           ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor
@@ -59,7 +57,7 @@ class MicroPodCard extends StatelessWidget {
               CatchBadge(
                 label: l10n
                     .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingGroupMembers,
-                icon: CatchIcons.hourglassEmptyRounded,
+                icon: CatchIcons.pending,
               )
             else
               CatchStack(
@@ -100,7 +98,6 @@ class MicroPodCard extends StatelessWidget {
 class RotationScheduleCard extends StatelessWidget {
   const RotationScheduleCard({
     super.key,
-    required this.event,
     required this.assignment,
     required this.peerProfiles,
     required this.peersLoading,
@@ -108,7 +105,6 @@ class RotationScheduleCard extends StatelessWidget {
     required this.onIncludeChanged,
   });
 
-  final Event event;
   final EventSuccessAssignment? assignment;
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;
@@ -124,7 +120,7 @@ class RotationScheduleCard extends StatelessWidget {
       for (final profile in peerProfiles) profile.uid: profile,
     };
     return CompanionStageSurface.card(
-      icon: CatchIcons.syncAltRounded,
+      icon: CatchIcons.swap,
       kicker:
           l10n.eventSuccessEventSuccessCompanionLiveCardsLabelTimedRotations,
       title: optedOut
@@ -141,7 +137,7 @@ class RotationScheduleCard extends StatelessWidget {
             CatchBadge(
               label: l10n
                   .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
-              icon: CatchIcons.hourglassEmptyRounded,
+              icon: CatchIcons.pending,
             )
           else
             CatchStack(
@@ -203,35 +199,35 @@ class PreCheckInPlanningCard extends StatelessWidget {
     final entries = <CompanionPreviewText>[
       if (microPodsEnabled)
         CompanionPreviewText(
-          icon: CatchIcons.groups2Outlined,
+          icon: CatchIcons.people,
           text: context
               .l10n
               .eventSuccessEventSuccessCompanionLiveCardsTextSmallStarterGroupWhen,
         ),
       if (guidedRotationsEnabled)
         CompanionPreviewText(
-          icon: CatchIcons.syncAltRounded,
+          icon: CatchIcons.swap,
           text: context
               .l10n
               .eventSuccessEventSuccessCompanionLiveCardsTextTimedPartnerRotationsDuring,
         ),
       if (liveRevealEnabled)
         CompanionPreviewText(
-          icon: CatchIcons.boltRounded,
+          icon: CatchIcons.instant,
           text: context
               .l10n
               .eventSuccessEventSuccessCompanionLiveCardsTextSynchronizedPartnerRevealsAs,
         ),
       if (socialMissionsEnabled)
         CompanionPreviewText(
-          icon: CatchIcons.chatBubbleOutlineRounded,
+          icon: CatchIcons.chat,
           text: context
               .l10n
               .eventSuccessEventSuccessCompanionLiveCardsTextLiveConversationPromptsFrom,
         ),
       if (wingmanRequestsEnabled)
         CompanionPreviewText(
-          icon: CatchIcons.volunteerActivismOutlined,
+          icon: CatchIcons.support,
           text: context
               .l10n
               .eventSuccessEventSuccessCompanionLiveCardsTextYouCanAskThe,
@@ -239,7 +235,7 @@ class PreCheckInPlanningCard extends StatelessWidget {
     ];
     final l10n = context.l10n;
     return CompanionStageSurface.card(
-      icon: CatchIcons.eventAvailableOutlined,
+      icon: CatchIcons.eventConfirmed,
       kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelPreview,
       title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextWhatWeLlGuide,
       body: l10n
@@ -271,6 +267,7 @@ class CompanionPreviewText extends StatelessWidget {
       icon: icon,
       density: CatchIndexRowSize.compact,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }
@@ -339,14 +336,14 @@ class _SelfCheckInCardState extends State<SelfCheckInCard> {
     final busy = widget.actionState.isCheckingIn || _checkingIn;
     final l10n = context.l10n;
     return CompanionStageSurface.card(
-      icon: CatchIcons.qrCode2Rounded,
+      icon: CatchIcons.qrCode,
       kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelArrival,
       title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextArrivalCheckIn,
       body: l10n.eventSuccessEventSuccessCompanionLiveCardsTextConfirmYouAreAt,
       children: [
         CatchButton(
           label: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelScanHostQr,
-          leading: CatchIcon(CatchIcons.qrCodeScannerRounded),
+          leading: CatchIcon(CatchIcons.scanQr),
           status: (busy) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: busy ? null : () => _scanHostQr(context),
           fullWidth: true,

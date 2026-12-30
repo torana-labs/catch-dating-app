@@ -8,7 +8,7 @@
   "x-firestore-collection": "hostRosterIntakeReceipts",
   "x-firestore-path": "hostRosterIntakeSessions/{sessionId}/receipts/{receiptId}",
   "x-document-id-field": "receiptId",
-  "x-owner": "manageHostRosterIntake callable; atomically committed with canonical import",
+  "x-owner": "guest-list import sessions; atomically committed with canonical import",
   "required": ["importId", "appliedAtMillis", "preview", "payload"],
   "properties": {
     "importId": {"type": "string", "minLength": 1, "maxLength": 120},

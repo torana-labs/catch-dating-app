@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
@@ -11,9 +12,12 @@ import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_host_app/create/event_photos.dart';
+import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -35,13 +39,18 @@ class EditEventArgs {
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
-/// It reads the event's private access for an invite-only event's code;
-/// it writes nothing itself.
+/// It reads the event's private access for an invite-only event's code. It
+/// uploads picked photos, which join the event with the rest on Save; it
+/// changes nothing on the event itself.
 @riverpod
 class EditEventController extends _$EditEventController
     with CreatePolicyFields {
   ProviderSubscription<AsyncValue<EventPrivateAccess?>>? _invite;
   bool _inviteSeeded = false;
+
+  /// The photos as edited; null until the host changes one.
+  List<UploadedPhoto>? _photos;
+  final _photoQueue = EventPhotoQueue();
 
   DateTime get _now => args.now?.call() ?? DateTime.now();
 
@@ -60,6 +69,7 @@ class EditEventController extends _$EditEventController
       draft: draft,
       eventId: event.id,
       photoUrls: [for (final photo in event.eventPhotos) photo.url],
+      canAddPhotos: !event.isCancelled,
       edit: CreateEditFacts(
         event: event,
         scheduleLocked: scheduleLocked,
@@ -96,15 +106,20 @@ class EditEventController extends _$EditEventController
   /// The end as minutes after the start, crossing midnight when earlier,
   /// kept within the length an event can run.
   void setEnd(int hour, int minute) {
-    final start = createMinutesOf(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    var duration = hour * 60 + minute - start;
-    if (duration <= 0) duration += 24 * 60;
+    final duration = createDurationTo(state.draft, hour, minute);
+    if (duration == null) return;
     final clamped = duration.clamp(
       BusinessRules.eventMinDurationMinutes,
       BusinessRules.eventMaxDurationMinutes,
     );
     edit((draft) => draft.copyWith(durationMinutes: clamped));
+  }
+
+  /// Another day to end on, at the same time.
+  void setEndDate(DateTime date) {
+    final duration = createDurationToDate(state.draft, date);
+    if (duration == null) return;
+    edit((draft) => draft.copyWith(durationMinutes: duration));
   }
 
   /// A picked place; its name replaces the shown name when it has one.
@@ -151,6 +166,73 @@ class EditEventController extends _$EditEventController
     if (preset == EventAdmissionPreset.inviteOnly) _followInviteCode();
   }
 
+  // ---- photos ----
+
+  /// Picks photos and uploads them. Throws why some could not be added, after
+  /// adding the rest and leaving those for [retryPhotos].
+  Future<void> addPhotos() => _photoWork((media, userId) async {
+    final picked = await media.pick(userId: userId);
+    if (picked.isEmpty) return null;
+    _photoQueue.add(picked);
+    return _upload(media, userId);
+  });
+
+  /// Uploads only the photos that failed.
+  Future<void> retryPhotos() => _photoWork(_upload);
+
+  void changePhoto(String url, EventPhotoAction action) {
+    if (!state.canChange || state.uploadingPhotos) return;
+    final photos = eventPhotosAfter(_eventPhotos, url, action);
+    if (photos != null) _setPhotos(photos);
+  }
+
+  List<UploadedPhoto> get _eventPhotos => _photos ?? args.event.eventPhotos;
+
+  void _setPhotos(List<UploadedPhoto> photos) {
+    _photos = photos;
+    state = state.copyWith(photoUrls: [for (final photo in photos) photo.url]);
+  }
+
+  Future<Object?> _upload(PrivateEventMediaService media, String userId) async {
+    final result = await media.upload(
+      userId: userId,
+      eventId: args.event.id,
+      photos: _photoQueue.toUpload,
+    );
+    _photoQueue.settle(result);
+    if (!ref.mounted) return null;
+    if (result.uploaded.isNotEmpty) {
+      _setPhotos(numberedEventPhotos([..._eventPhotos, ...result.uploaded]));
+      _photoQueue.onEvent(result.uploaded);
+    }
+    return result.error;
+  }
+
+  Future<void> _photoWork(
+    Future<Object?> Function(PrivateEventMediaService media, String userId)
+    work,
+  ) async {
+    if (!state.canChange || state.uploadingPhotos) return;
+    state = state.copyWith(uploadingPhotos: true, photosNotAdded: 0);
+    // Listened to, so the service knows who is signed in until it is done.
+    final media = ref.listen(privateEventMediaServiceProvider, (_, _) {});
+    try {
+      final failure = await work(
+        media.read(),
+        requireSignedInUid(ref, action: 'change event photos'),
+      );
+      if (failure != null) throw failure;
+    } finally {
+      media.close();
+      if (ref.mounted) {
+        state = state.copyWith(
+          uploadingPhotos: false,
+          photosNotAdded: _photoQueue.length,
+        );
+      }
+    }
+  }
+
   // ---- saving ----
 
   /// The update the edit becomes, or null with the problems shown on their
@@ -159,7 +241,7 @@ class EditEventController extends _$EditEventController
   /// and error states are the command's own.
   EditEventSaveRequest? checkedRequest() {
     final facts = state.edit;
-    if (facts == null || !state.canChange) return null;
+    if (facts == null || !state.canChange || state.uploadingPhotos) return null;
     final problems = editEventProblems(
       event: facts.event,
       draft: state.draft,
@@ -171,8 +253,14 @@ class EditEventController extends _$EditEventController
       state = state.copyWith(problems: problems, step: _stepOf(problems));
       return null;
     }
+    final photos = _photos;
     return EditEventSaveRequest.fromDraft(
-      event: facts.event,
+      event: photos == null
+          ? facts.event
+          : facts.event.copyWith(
+              eventPhotos: photos,
+              photoUrl: photos.firstOrNull?.url,
+            ),
       draft: state.draft,
       scheduleLocked: facts.scheduleLocked,
       policyLocked: facts.policyLocked,

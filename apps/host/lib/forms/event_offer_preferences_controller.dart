@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_preferences_repository.dart';
 import 'package:catch_events/data/read_model_follower.dart';
@@ -43,7 +43,7 @@ EventOfferPreferencesDependencies eventOfferPreferencesDependencies(Ref ref) {
   return EventOfferPreferencesDependencies(
     write: EventOfferPreferencesRepository(functions).configure,
     readPreview: EventOfferPreferencesRepository(functions).preview,
-    currentUserId: () => ref.read(uidProvider).asData?.value,
+    currentUserId: ref.readSignedInUid,
   );
 }
 

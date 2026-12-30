@@ -42,6 +42,10 @@ function subscribe(listener: () => void) {
 
 const snapshot = () => glyphs;
 
+// What the server drew: it never subscribes, so it never has the glyphs. A
+// part of the page that starts after they arrive must first match that.
+const serverSnapshot = () => undefined;
+
 function pendingGlyph({strokeWidth, ...rest}: LucideProps) {
   return (
     <svg
@@ -59,6 +63,6 @@ function pendingGlyph({strokeWidth, ...rest}: LucideProps) {
 
 /** The component that draws a role: its glyph once loaded, an empty box of the same size before. */
 export function useCatchIconGlyph(name: CatchIconName): ComponentType<LucideProps> {
-  const loaded = useSyncExternalStore(subscribe, snapshot, snapshot);
+  const loaded = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   return loaded?.[name] ?? pendingGlyph;
 }

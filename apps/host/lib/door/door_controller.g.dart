@@ -70,7 +70,7 @@ final class DoorSessionProvider
   }
 }
 
-String _$doorSessionHash() => r'a23804219f1ba7c51991db0ee2ebfb50b3b49f20';
+String _$doorSessionHash() => r'4a1d3e2efc8e38d19dd3fef6aa2176ac036c48ae';
 
 /// The door's commands and local state. Check-in and undo go through the
 /// attendance outbox; let in and offer through the roster commands. After
@@ -213,7 +213,7 @@ final class DoorControllerProvider
   }
 }
 
-String _$doorControllerHash() => r'754c0d6f5114f5987c11ea290191b1da93580207';
+String _$doorControllerHash() => r'902be2aee2c44e9a4fed793ed3418619dc6316f5';
 
 /// The door for one event, composed from its listeners: the attendees
 /// (who is booked and who is in), the participations (who is waiting or

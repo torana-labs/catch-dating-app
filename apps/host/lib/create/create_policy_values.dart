@@ -37,7 +37,7 @@ EventDraft createDraftWithPolicyDefaults(
   String currencyCode = createCurrency,
 }) {
   String major(int? minor) =>
-      CreateEventPolicyState.minorUnitsText(minor, currencyCode: currencyCode);
+      minorCurrencyAmountInputText(minor, currencyCode: currencyCode);
   final caps =
       defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
   final balanced =
@@ -73,10 +73,8 @@ EventDraft createDraftWithSavedPolicy(
   final limits = saved.constraints;
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
   final pairs = policy.admissionPolicy.crossPathsPairInventory;
-  String major(int? minor) => CreateEventPolicyState.minorUnitsText(
-    minor,
-    currencyCode: saved.currency,
-  );
+  String major(int? minor) =>
+      minorCurrencyAmountInputText(minor, currencyCode: saved.currency);
   final cancellation = policy.cancellationPolicy.id;
   return draft.copyWith(
     admissionPreset: policy.usesFixedCohortCaps

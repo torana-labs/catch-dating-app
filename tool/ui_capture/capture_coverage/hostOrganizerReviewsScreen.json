@@ -1,0 +1,14 @@
+{
+  "routeId": "hostOrganizerReviewsScreen",
+  "status": "captured",
+  "priority": "P2",
+  "captureIds": [
+    "host_organizer_reviews",
+    "host_organizer_reviews_all",
+    "host_organizer_reviews_answered",
+    "host_organizer_reviews_empty",
+    "host_organizer_reviews_loading",
+    "host_organizer_reviews_error"
+  ],
+  "reason": "The route's own screen has deterministic captures of the reviews to answer, all of them and none left to answer, and in its empty, error and loading states."
+}

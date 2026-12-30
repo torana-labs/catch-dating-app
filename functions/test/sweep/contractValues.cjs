@@ -181,7 +181,7 @@ function build(rootSchema, options = {}) {
     const {minLength = 0, maxLength = Infinity} = schema;
     const start = /(?:start|begin|from)/iu.test(name);
     const end = /(?:end|until|expire|close|to$|before)/iu.test(name);
-    const moment = end ? ahead(7.125) : start ? ahead(7) : now;
+    const moment = end ? ahead(5.125) : start ? ahead(5) : now;
     if (schema.format === "date-time") return moment.toISOString();
     if (schema.format === "date") return moment.toISOString().slice(0, 10);
     if (schema.format === "email" || (/email$/iu.test(name) && !schema.pattern)) return "guest@example.com";
@@ -204,8 +204,8 @@ function build(rootSchema, options = {}) {
     const low = schema.minimum ?? (schema.exclusiveMinimum !== undefined ? schema.exclusiveMinimum + 1 : undefined);
     const high = schema.maximum ?? (schema.exclusiveMaximum !== undefined ? schema.exclusiveMaximum - 1 : undefined);
     if (/(?:Millis|AtMs)$/u.test(name) && !(high < 1e12)) {
-      return (/(?:end|expire|until|close)/iu.test(name) ? ahead(7.125) :
-        /start/iu.test(name) ? ahead(7) : now).getTime();
+      return (/(?:end|expire|until|close)/iu.test(name) ? ahead(5.125) :
+        /start/iu.test(name) ? ahead(5) : now).getTime();
     }
     const step = schema.multipleOf ?? 1;
     // Room to spare: a full event or an age band of one refuses everybody.
@@ -220,7 +220,7 @@ function build(rootSchema, options = {}) {
     const bound = bind(name, schema, path);
     if (bound !== undefined && failures({...schema, definitions: rootSchema.definitions}, bound).length === 0) return bound;
     if (schema["x-firestore-type"] === "timestamp" && !(ENDED.test(name) && [schema.type].flat().includes("null"))) {
-      return timestamp(/end|expire|close|until/iu.test(name) ? ahead(7.125) : /start|due/iu.test(name) ? ahead(7) :
+      return timestamp(/end|expire|close|until/iu.test(name) ? ahead(5.125) : /start|due/iu.test(name) ? ahead(5) :
         new Date(now.getTime() - 3600000));
     }
     if ("const" in schema) return schema.const;
@@ -235,7 +235,8 @@ function build(rootSchema, options = {}) {
     if (depth && ENDED.test(name) && ([schema.type].flat().includes("null") ||
         choices?.some((choice) => follow(choice, rootSchema).type === "null"))) return null;
     if (choices) {
-      const {oneOf: _one, anyOf: _any, ...rest} = schema;
+      // allOf is merged in above; keeping it would bring these choices back.
+      const {oneOf: _one, anyOf: _any, allOf: _all, ...rest} = schema;
       const options = choices.map((choice) => follow(choice, rootSchema));
       const real = options.filter((choice) => choice.type !== "null");
       const list = real.length ? real : options;

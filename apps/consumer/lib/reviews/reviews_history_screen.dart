@@ -190,14 +190,8 @@ class ReviewHistoryRow extends StatelessWidget {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-      density: CatchIndexRowSize.regular,
-      action: edit == null
-          ? null
-          : CatchIndexRowAction(
-              label: l10n.reviewsHistoryEdit,
-              onPressed: edit,
-            ),
       onTap: edit,
+      end: edit == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
     );
   }
 }
@@ -230,8 +224,8 @@ class ReviewHistoryRowSkeleton extends StatelessWidget {
       subtitle: l10n.reviewsReviewsSectionMessageEditReview,
       meta: l10n.reviewsHistoryRating(rating: 5),
       body: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
-      density: CatchIndexRowSize.regular,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

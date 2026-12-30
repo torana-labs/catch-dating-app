@@ -140,7 +140,6 @@ class HostFormSettingsBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.eventProfilePersonalize,
-            dividers: CatchSectionPlacement.none,
             children: [
               CatchField.toggle(
                 copy: copy,
@@ -310,17 +309,16 @@ class HostFormMessagingSection extends StatelessWidget {
         definition.identityPolicy == HostFormIdentityPolicy.phoneVerified;
     return CatchSection(
       title: l10n.hostFormMessagingTitle,
-      dividers: CatchSectionPlacement.none,
+      footer: CatchText(
+        definition.usesPurposeMessaging
+            ? l10n.hostFormMessagingPurposeHelp
+            : phoneVerified
+            ? l10n.hostFormMessagingHelp
+            : l10n.hostFormMessagingPhoneRequired,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
       children: [
-        CatchText(
-          definition.usesPurposeMessaging
-              ? l10n.hostFormMessagingPurposeHelp
-              : phoneVerified
-              ? l10n.hostFormMessagingHelp
-              : l10n.hostFormMessagingPhoneRequired,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
         if (!definition.usesPurposeMessaging) ...[
           CatchField.toggle(
             copy: copy,

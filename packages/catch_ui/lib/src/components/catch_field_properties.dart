@@ -16,19 +16,22 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       leading != null && (_editConfig != null || _selectConfig != null);
   bool get _hasRowLeading => leading != null && !_hasInputLeading;
   @override
-  double get fieldDividerLeadingInset =>
-      _rowLayout?._leadingInset ??
-      (add
-          ? CatchFieldRow.textLaneInset
-          : _hasRowLeading
-          ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
-                CatchFieldTokens.leadingGap
-          : icon != null || _hasInputLeading
-          ? CatchFieldTokens.textLaneInset
-          : 0);
+  double get fieldDividerLeadingInset => add
+      ? CatchFieldRow.textLaneInset
+      : _hasRowLeading
+      ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
+            CatchFieldTokens.leadingGap
+      : icon != null || _hasInputLeading
+      ? CatchFieldTokens.textLaneInset
+      : 0;
 
   @override
-  bool get suppressesFieldDividers => _outlinedTextEntry;
+  bool get suppressesFieldDividers => _outlinedTextEntry || _outlinedSelect;
+
+  /// A select drawn as the same box as text entry. The unlabelled floating
+  /// one keeps its own chrome, as the unlabelled floating input does.
+  bool get _outlinedSelect =>
+      _selectConfig != null && !(size == CatchFieldSize.floating && !showLabel);
 
   /// Always-editable text entry drawn as the canvas form box: a label above a
   /// bordered box. Explicit-save rows, bare and underline inputs, and the
@@ -65,8 +68,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     _ => null,
   };
 
-  CatchFieldLayout? get _rowLayout => _rowConfig?.layout;
-
   /// End-aligned text for compact read and navigation rows.
   String? get valueText => _rowConfig?.valueText;
   int get valueMaxLines => _rowConfig?.valueMaxLines ?? 1;
@@ -84,7 +85,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     _ => 2,
   };
   bool get _contentRow => _rowConfig?.contentRow ?? false;
-  String? get inlineMetadata => _rowConfig?.inlineMetadata;
   String? get leadingUnit => _editConfig?.leadingUnit;
   bool? get showChevron => _rowConfig?.showChevron;
 
@@ -119,7 +119,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       _controlConfig?.onOpenChanged ?? _editConfig?.onOpenChanged;
   bool get _explicitSaveInput => _editConfig?.explicitSave ?? false;
 
-  bool get usesExplicitSave => _explicitSaveInput;
   bool get add => _rowConfig?.add ?? false;
   bool get addable => _controlConfig?.addable ?? false;
   String? get error => switch (_config) {
@@ -157,7 +156,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
   Iterable<String>? get autofillHints => _inputConfig?.autofillHints;
   CatchTextInputVariant get inputVariant =>
       _inputConfig?.inputVariant ?? CatchTextInputVariant.plain;
-  bool get obscureText => inputVariant == CatchTextInputVariant.obscured;
   int? get maxLines => _inputConfig == null ? 1 : _inputConfig!.maxLines;
   int? get minLines => _inputConfig?.minLines;
   int? get maxLength => CatchContractFieldPolicy.effectiveMaxLength(
@@ -221,7 +219,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
   bool get showClearButton => _inputConfig?.showClearButton ?? false;
   CatchFieldSupportRowMode get counter =>
       _inputConfig?.counter ?? CatchFieldSupportRowMode.whileFocused;
-  bool get floatingLabel => !_explicitSaveInput;
 
   List<Object?>? get _selectValues => _selectConfig?.values;
   String Function(Object? item)? get _selectItemLabel =>

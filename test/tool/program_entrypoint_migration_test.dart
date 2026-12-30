@@ -9,7 +9,7 @@ void main() {
     () {
       expect(
         repoFile(
-          'apps/host/lib/programs/programs/presentation/program_list_screen.dart',
+          'apps/host/lib/programs/program_list_screen.dart',
         ).existsSync(),
         isFalse,
       );
@@ -23,7 +23,7 @@ void main() {
         // The shared pages, once lib/pages/ (#3094).
         'packages/catch_pages/lib',
         'widgetbook/lib',
-        'apps/host/test/programs',
+        'apps/host/lib',
         'apps/host/test',
       ]) {
         for (final file in Directory(

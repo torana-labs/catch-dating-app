@@ -1,7 +1,7 @@
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, beforeAll, expect, it, vi} from "vitest";
-import type {CommercialDetail} from "../api/salesCommercialTypes";
-import type {SalesEvidence, SalesOpportunity} from "../api/salesTypes";
+import type {CommercialDetail} from "../model/salesCommercialTypes";
+import type {SalesEvidence, SalesOpportunity} from "../model/salesTypes";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "./SalesHostCommercialWorkspace";
 
 afterEach(cleanup);
@@ -144,4 +144,23 @@ it("closing as won uses the recorded payment, and only after one exists", async 
   fireEvent.click(sheet().getByRole("button", {name: "Close as won"}));
   await waitFor(() => expect(current.closeWon).toHaveBeenCalledWith({expectedRevision: 7, financeAttestationId: "a1",
     fields: {motion: "first_workflow_pilot", stage: "closed_won", ownerUid: "dev", nextStep: null, nextStepAt: null}}));
+});
+
+it("says evidence could not be loaded in a quote and a pilot, never that there is none", () => {
+  const failed = (current: SalesHostCommercialModel) => <SalesHostCommercialWorkspace model={current} deals={deals} evidence={[]}
+    evidenceProblem={<p>Evidence could not be loaded.</p>} hasMoreEvidence={false} moreEvidence={vi.fn()} isAdminOwner />;
+  render(failed(model(record())));
+  fireEvent.click(screen.getByRole("button", {name: "Write a quote"}));
+  expect(sheet().getByText("Evidence could not be loaded.")).toBeTruthy();
+  expect(sheet().queryByText("No evidence yet")).toBeNull();
+  cleanup();
+  render(failed(model(record())));
+  fireEvent.click(screen.getByRole("button", {name: "Plan a pilot"}));
+  expect(sheet().getByText("Evidence could not be loaded.")).toBeTruthy();
+});
+
+it("says the host's deals are loading, not that there are none", () => {
+  render(view(model(record(), {reportLoading: true})));
+  expect(screen.getByText("Loading deals…")).toBeTruthy();
+  expect(screen.queryByText("No deals yet")).toBeNull();
 });

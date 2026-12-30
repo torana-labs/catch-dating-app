@@ -4,9 +4,9 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesHeldLead, SalesImportPreview} from "../api/salesTypes";
-import {salesErrorMessage, selectChoices} from "../controllers/salesLabels";
-import {salesImportName, salesImportRowProblem, salesListState} from "../controllers/salesImports";
+import type {SalesHeldLead, SalesImportPreview} from "../model/salesTypes";
+import {salesErrorMessage, selectChoices} from "../model/salesLabels";
+import {salesImportName, salesImportRowProblem, salesListState} from "../model/salesImports";
 import {heldLeadDetails, heldLeadTitle, type HeldLeadController, type HeldLeadField} from
   "../controllers/useSalesHeldLeadsController";
 import type {SalesSettingsController} from "../controllers/useSalesSettingsController";
@@ -47,7 +47,7 @@ export function SalesHeldLeadsWorkspace({controller, onOpen}: {
       {state === "loading" ? <CatchText as="p" variant="body-small" tone="secondary" role="status">Loading leads…</CatchText> : null}
       {state === "empty" ? <CatchEmptyState title="No leads are waiting"
         message="Imported rows that can't be tied to a host wait here." /> : null}
-      {leads.map((lead) => <CatchIndexRow key={`${lead.importId}:${lead.rowId}`} title={heldLeadTitle(lead)} titleVariant="bodyM"
+      {leads.map((lead) => <CatchIndexRow key={`${lead.importId}:${lead.rowId}`} title={heldLeadTitle(lead)} titleVariant="body-small"
         subtitle={[missing[lead.reason] ?? salesImportRowProblem(lead.reason), heldLeadDetails(lead).city,
           salesImportName(lead.sourceId)].filter(Boolean).join(" · ")}
         onTap={() => onOpen(lead)} />)}
@@ -94,7 +94,7 @@ export function SalesHeldLeadWorkspace({controller: c, isSaving: saving, lead, o
             value={c.details[key]} inputMode={inputMode} onChanged={(value) => c.setDetail(key, value)} />)}
           {c.preview.isFetching ? <CatchText as="p" variant="body-small" tone="secondary" role="status">Checking…</CatchText> : null}
           {c.preview.isError ? <CatchNotice recipe="inline" tone="danger" title="These details could not be checked"
-            body={salesErrorMessage(c.preview.error)} /> : null}
+            body={salesErrorMessage(c.preview.error, "Nothing was added. Change a detail to check them again.")} /> : null}
           {c.candidates.length ? <CatchField recipe="select" title="Is it one of these hosts?" value={c.picked} inputMode={inputMode}
             onChanged={(value) => c.pickHost(value ?? "")} {...selectChoices([{value: "", label: "None of these"},
               ...c.candidates.map((host) => ({value: host.organizerId, label: [host.name, host.city].filter(Boolean).join(", ")}))])} /> : null}

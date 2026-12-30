@@ -144,6 +144,15 @@
               "maxLength": 180
             }
           },
+          "contactGuestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 180,
+            "description": "The member the household's link goes to; null when the contact is not one of its members."
+          },
           "revision": {
             "type": "integer",
             "minimum": 1

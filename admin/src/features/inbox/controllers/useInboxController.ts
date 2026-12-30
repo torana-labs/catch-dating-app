@@ -1,6 +1,8 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useRef, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
+import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {
   approveListing,
   decideAccess,
@@ -16,6 +18,7 @@ import {
   nominateOrganizer,
   publishListingEvent,
   recommendOrganizerClaim,
+  settleWalkthrough,
   updateInboxItem,
   type ClaimRecommendationInput,
   type InboxItem,
@@ -26,10 +29,10 @@ import {
   type ListingEventRef,
   type NominationInput,
 } from "../api/inboxRepository";
-import {blockerLabel, type ListingEventPublishRequest} from "./listingEventPublish";
+import {blockerLabel, type ListingEventPublishRequest} from "../model/listingEventPublish";
 
 const pageSize = 25;
-const inboxKey = ["inbox"] as const;
+const inboxKey = adminQueryKeys.inbox();
 
 export const inboxTypeLabels: Record<InboxType, string> = {
   listing: "Listings", event: "Events", claim: "Claims", enquiry: "Enquiries", lead: "Leads", access: "Launch access", stuck: "Stuck",
@@ -76,6 +79,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
   const claimDecision = useMutation({mutationFn: decideClaim});
   const accessDecision = useMutation({mutationFn: decideAccess});
   const enquiryLink = useMutation({mutationFn: linkEnquiry});
+  const walkthrough = useMutation({mutationFn: settleWalkthrough});
   const followUp = useMutation({mutationFn: sendLeadFollowUp});
   // A retry after a lost answer keeps its request id, so the server replays it instead of sending again.
   const followUpRequestIds = useRef(new Map<string, string>());
@@ -126,7 +130,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
       await refresh();
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "That was not confirmed. Check the item, then try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -141,6 +145,8 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     setType: (next: InboxType | null) => { setTypeState(next); resetPaging(); },
     setCity: (next: string | null) => { setCityState(next); resetPaging(); },
     page,
+    listState: page.data ? "ready" as const : page.isError ? "error" as const : "loading" as const,
+    retryList: () => void page.refetch(),
     items,
     totals: page.data?.totals ?? null,
     oldestWaitingSince: page.data?.oldestWaitingSince ?? null,
@@ -149,8 +155,10 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     nextPage: () => { if (page.data?.nextCursor) setCursors((stack) => [...stack, page.data?.nextCursor ?? null]); },
     previousPage: () => setCursors((stack) => stack.length > 1 ? stack.slice(0, -1) : stack),
     detail,
+    retryDetail: () => void detail.refetch(),
     claimEvidence: claimRequestId !== null ? claimEvidence.data ?? null : null,
     claimEvidenceFailed: claimRequestId !== null && claimEvidence.isError,
+    retryClaimEvidence: () => void claimEvidence.refetch(),
     position: index >= 0 ? {index: index + 1, of: page.data?.totals.types.all ?? items.length} : null,
     nextItem,
     previousItem,
@@ -169,6 +177,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     openListingReview: setReviewRequestId,
     listingReview: reviewRequestId !== null ? listingReview.data ?? null : null,
     listingReviewFailed: reviewRequestId !== null && listingReview.isError,
+    retryListingReview: () => void listingReview.refetch(),
     approveListing: async (input: Omit<ListingApprovalInput, "requestId">, requestId: string) => {
       const key = JSON.stringify(input);
       const approvalRequestId = approvalRequestIds.current.get(key) ?? crypto.randomUUID();
@@ -186,6 +195,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     openEventReview: setEventRef,
     eventReview: eventRef !== null ? eventReview.data ?? null : null,
     eventReviewFailed: eventRef !== null && eventReview.isError,
+    retryEventReview: () => void eventReview.refetch(),
     publishEvent: async (request: ListingEventPublishRequest, title: string) => {
       const signature = JSON.stringify(request);
       const idempotencyKey = publishKeys.current.get(signature) ?? `admin:${crypto.randomUUID()}`;
@@ -221,8 +231,17 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     hostQuery,
     setHostQuery,
     hostMatches: hostQuery.trim().length >= 2 ? hostSearch.data ?? [] : [],
+    hostSearchFailed: hostSearch.isError && !hostSearch.data,
+    retryHostSearch: () => void hostSearch.refetch(),
     linkEnquiry: (input: Parameters<typeof linkEnquiry>[0], name: string) => run(() => enquiryLink.mutateAsync(input),
       `Linked to ${name}. Their Sales work is open.`, true),
+    /** Records that staff confirmed a walkthrough's time on WhatsApp, or cancels it. */
+    settleWalkthrough: async (input: Parameters<typeof settleWalkthrough>[0], name: string) => {
+      const done = await run(() => walkthrough.mutateAsync(input), input.action === "confirm" ? `${name}'s walkthrough is confirmed.` :
+        `Cancelled. ${name} isn't told, so message them on WhatsApp.`, true);
+      if (done) void queryClient.invalidateQueries({queryKey: adminQueryKeys.walkthroughs.all()});
+      return done;
+    },
     /** Sends the approved WhatsApp follow-up template to a host lead; it shows in their Support thread. */
     sendFollowUp: (intentId: string) => {
       const ids = followUpRequestIds.current;
@@ -240,7 +259,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     },
     isSendingFollowUp: followUp.isPending,
     isWorking: update.isPending || recommend.isPending || claimDecision.isPending || accessDecision.isPending ||
-      enquiryLink.isPending || followUp.isPending,
+      enquiryLink.isPending || followUp.isPending || walkthrough.isPending,
     refresh,
     /** For panels that take their own steps, such as a listing request: refresh the queue after one. */
     refreshItem: () => void refresh(),

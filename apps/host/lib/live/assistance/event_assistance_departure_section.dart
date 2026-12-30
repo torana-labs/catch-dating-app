@@ -303,7 +303,6 @@ class _EventAssistanceDepartureSectionState
                       title: l10n.eventAssistanceDepartureRequestCheckpoint,
                       titleMaxLines: 3,
                       body: l10n.eventAssistanceDepartureReportMyself,
-                      bodyMaxLines: 3,
                       contractExemption:
                           'Explicitly includes a checkpointRequest for the current authenticated operator; current duty is rechecked at confirmation.',
                       value: _requestCheckpoint,

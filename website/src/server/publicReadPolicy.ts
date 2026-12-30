@@ -20,5 +20,3 @@ export function appSharedRecord(pathname: string): {organizerId: string; eventId
   if (!publicDocumentId(organizerId) || (eventId !== null && !publicDocumentId(eventId))) return null;
   return {organizerId, eventId};
 }
-
-export {publicJsonLd} from "../shared/next/publicJsonLd.ts";

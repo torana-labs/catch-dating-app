@@ -17,7 +17,7 @@ interface CatchDockAction {
   onPressed: (() => void) | null;
   leading?: ReactNode;
   isLoading?: boolean;
-  /** A CSS colour for the primary button's activity pigment. */
+  /** A CSS color for the primary button's activity pigment. */
   buttonAccentColor?: string;
   buttonMode?: CatchButtonMode;
   /** A short uppercase line above the action. */

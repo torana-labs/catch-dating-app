@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../api/moneySamples";
+import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../model/moneySamples";
 import type {BillsController} from "../controllers/useBillsController";
 import type {MoneyIssuesController} from "../controllers/useMoneyIssuesController";
 import {MoneyScreen, type MoneyView} from "./MoneyScreen";
@@ -14,14 +14,14 @@ const month = sampleManageOrganizerBills({action: "list", month: "2026-10", orga
 const open = sampleManagePaymentIssues({action: "list", view: "open", issueId: null, note: null}, now);
 
 function billsController(organizerId: string, overrides: Partial<BillsController> = {}): BillsController {
-  return {month: "2026-10", data: month, loadState: "ready", loadError: null, filter: "all", search: "",
+  return {month: "2026-10", data: month, loadState: "ready", loadError: null, retry: () => undefined, filter: "all", search: "",
     rows: month.bills, selected: month.bills.find((bill) => bill.organizerId === organizerId) ?? null,
     isActing: false, actionError: null, setFilter: vi.fn(), setSearch: vi.fn(), select: vi.fn(),
     act: vi.fn(async () => true), generate: vi.fn(async () => true), ...overrides};
 }
 
 function issuesController(issueIndex: number, overrides: Partial<MoneyIssuesController> = {}): MoneyIssuesController {
-  return {view: "open", data: open, loadState: "ready", loadError: null, kind: "all", search: "",
+  return {view: "open", data: open, loadState: "ready", loadError: null, retry: () => undefined, kind: "all", search: "",
     rows: open.issues, selected: open.issues[issueIndex] ?? null, next: open.issues[issueIndex + 1] ?? null,
     isActing: false, actionError: null, lastOutcome: null, setView: vi.fn(), setKind: vi.fn(),
     setSearch: vi.fn(), select: vi.fn(), confirmBooking: vi.fn(async () => true),
@@ -49,6 +49,16 @@ function renderMoney(view: MoneyView, bills: BillsController, issues: MoneyIssue
 }
 
 describe("Money", () => {
+  it.each([["bills", "Bills could not be loaded"], ["issues", "Payment issues could not be loaded"]] as const)(
+    "offers Try again when %s fail to load", (view, title) => {
+      const retry = vi.fn();
+      const failed = {data: null, loadState: "error" as const, rows: [], selected: null, retry};
+      renderMoney(view, billsController("", failed), issuesController(0, failed));
+      expect(screen.getByText(title)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+      expect(retry).toHaveBeenCalledOnce();
+    });
+
   it("states a sent bill line by line and reminds with the note", () => {
     const bills = billsController("sample-lantern");
     renderMoney("bills", bills, issuesController(0));
@@ -109,6 +119,16 @@ describe("Money", () => {
     expect(screen.getByText("−₹25")).toBeTruthy();
   });
 
+  it("states the WhatsApp messages a bill passes on, apart from the commission", () => {
+    const padel = month.bills.find((bill) => bill.organizerId === "sample-padel")!;
+    const charged = {...padel, periodKind: "cycle" as const, cycleNumber: 2, messages: {fromMillis: 0,
+      toMillis: 1, count: 1_200, amountMinor: 13_800, gstMinor: 0, totalMinor: 13_800, byCategory: []}};
+    renderMoney("bills", billsController("sample-padel", {selected: charged, rows: [charged]}), issuesController(0));
+    expect(screen.getByText("WhatsApp messages")).toBeTruthy();
+    expect(screen.getByText(/^1,200 delivered from .*Outside the cap and the free month$/u)).toBeTruthy();
+    expect(screen.getByText("₹138")).toBeTruthy();
+  });
+
   it("offers no decision on a paid bill", () => {
     renderMoney("bills", billsController("sample-moonmoth"), issuesController(0));
     expect(screen.queryByRole("button", {name: "Record a reminder"})).toBeNull();
@@ -120,6 +140,18 @@ describe("Money", () => {
     renderMoney("issues", billsController("sample-lantern"), issues);
     expect(screen.getByText("Then: Refund asked, not sent")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: "Confirm the booking"}));
+    expect(issues.confirmBooking).toHaveBeenCalledWith("");
+  });
+
+  it("checks a membership payment, which has no booking to confirm", () => {
+    const issues = issuesController(0);
+    const membership = {...issues.selected!, issueId: "membership:sample-m1", source: "membership" as const,
+      title: "₹900 paid, membership not updated", subtitle: "A member · Lantern Regulars", eventId: null};
+    renderMoney("issues", billsController("sample-lantern"), {...issues, selected: membership});
+    expect(screen.getByText("Membership payment", {selector: "dd, dd *"})).toBeTruthy();
+    expect(screen.getByText(/adds the period the member paid for/u)).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Confirm the booking"})).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Check the payment"}));
     expect(issues.confirmBooking).toHaveBeenCalledWith("");
   });
 

@@ -1,8 +1,6 @@
 /* Interim component geometry mirrors Dart; chipParity.test.ts pins its values. */
 .chip {
   --catch-chip-icon-size: 14px;
-  --catch-chip-activity-icon-size: 15px;
-  --catch-chip-activity-icon-gap: 7px;
   --catch-chip-check-size: 12px;
   --catch-chip-fill-accent: var(--catch-chip-activity-deep, var(--catch-theme-primary));
   --catch-chip-solid-ink: var(--catch-chip-activity-ink, var(--catch-theme-primary-ink));
@@ -51,8 +49,7 @@
     opacity var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 .chip[data-recipe="selectable"] .surface,
-.chip[data-recipe="choice"] .surface,
-.chip[data-recipe="activity"] .surface { padding: var(--catch-space-micro10) var(--catch-space-s4); }
+.chip[data-recipe="choice"] .surface { padding: var(--catch-space-micro10) var(--catch-space-s4); }
 .chip.control .surface { border-color: var(--catch-chip-resting-border); }
 .chip[data-selected] .surface {
   border-color: var(--catch-chip-fill-accent);
@@ -60,25 +57,8 @@
   color: var(--catch-chip-solid-ink);
   box-shadow: 0 3px 14px color-mix(in srgb, var(--catch-theme-ink) 8%, transparent);
 }
-.chip[data-recipe="activity"] .surface {
-  gap: var(--catch-chip-activity-icon-gap);
-  border-color: transparent;
-  background: var(--catch-chip-activity-soft);
-  color: var(--catch-chip-activity-deep);
-}
 :global([data-catch-theme="dark"]) .chip {
   --catch-chip-resting-border: var(--catch-theme-ink3);
-}
-:global([data-catch-theme="dark"]) .chip[data-recipe="activity"] .surface {
-  background: var(--catch-chip-activity-soft-dark);
-  color: var(--catch-theme-ink);
-}
-:global([data-catch-theme="dark"]) .chip[data-recipe="activity"]:not([data-emphasis="solid"]) .icon {
-  color: var(--catch-chip-activity-accent-dark);
-}
-.chip[data-recipe="activity"][data-emphasis="solid"] .surface {
-  background: var(--catch-chip-fill-accent);
-  color: var(--catch-chip-solid-ink);
 }
 .chip .surface > span:not(.icon) { min-width: 0; overflow-wrap: anywhere; }
 .chip .icon {
@@ -89,7 +69,6 @@
   width: var(--catch-chip-icon-size);
   height: var(--catch-chip-icon-size);
 }
-.chip[data-recipe="activity"] .icon { width: var(--catch-chip-activity-icon-size); height: var(--catch-chip-activity-icon-size); }
 .chip .icon[data-check] { width: var(--catch-chip-check-size); height: var(--catch-chip-check-size); }
 .chip .icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: var(--catch-stroke-emphasis); stroke-linecap: round; stroke-linejoin: round; }
 .chip .surface::before { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; content: ""; }
@@ -105,7 +84,7 @@
     0 0 0 var(--catch-space-micro3) var(--catch-theme-primary-soft);
 }
 .chip[data-disabled] { cursor: default; opacity: 0.40; }
-.chip[data-disabled]:not([data-selected]):not([data-recipe="activity"]) .surface { border-color: var(--catch-theme-line2); }
+.chip[data-disabled]:not([data-selected]) .surface { border-color: var(--catch-theme-line2); }
 @media (prefers-reduced-motion: reduce) {
   .chip .surface { transition: none; }
 }
@@ -114,9 +93,9 @@
 
 /*
  * The system Chip (.c-chip): a 38 or 32px pill with the control line, 14px
- * semibold; the nested fill and no line on a tile, white at the on-colour
- * opacity on a format colour; ink with the on-primary label when chosen, or
- * the dot's format colour with colourWhenSelected.
+ * semibold; the nested fill and no line on a tile, white at the on-color
+ * opacity on a format color; ink with the on-primary label when chosen, or
+ * the dot's format color with colourWhenSelected.
  */
 .system {
   position: relative;

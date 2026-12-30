@@ -10,7 +10,7 @@ The former standalone policy lab is gone; review and QA use those production
 surfaces and their focused tests.
 
 This folder is intentional app code. Do not delete `lib/event_policies/**` or
-`test/event_policies/**` as dead code during cleanup passes.
+`packages/catch_events/test/domain/**` as dead code during cleanup passes.
 
 ## Current Behavior
 

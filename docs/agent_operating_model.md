@@ -290,6 +290,7 @@ After creating a worktree, install only its required pinned dependency family
 with the repository command:
 
 ```sh
+node tool/env/check_setup.mjs                         # what this worktree is missing
 bash tool/git/bootstrap_worktree.sh --target root       # root npm checks
 bash tool/git/bootstrap_worktree.sh --target functions  # Functions checks
 bash tool/git/bootstrap_worktree.sh --target flutter    # Flutter checks
@@ -371,6 +372,21 @@ The guard does not fetch, install dependencies, run checks, push, merge, delete
 refs, or authorize commands. `retire` checks live remote refs read-only and
 requires manual owner clearance and normal cleanup admission. Ordinary Git remains appropriate inside an
 existing task worktree; new task creation goes through the guard.
+
+### Commands That Need One Form
+
+Each of these fails quietly in its obvious form. The ones a tool could fix are
+fixed there; these are left.
+
+| Instead of | Use | Because |
+|---|---|---|
+| `git grep -E '\bname\b'` | `git grep -P '\bname\b'` | `-E` has no `\b` and finds nothing |
+| `sed 's/Name\b/…/'` on a Mac | `perl -pi -e` | the same, and it changes nothing |
+| `git show $REV:tool/x`, `for f in $files` in zsh | `"${REV}:tool/x"`, `while IFS= read -r f` | zsh reads `:t` as a modifier and doesn't split variables |
+| `npx tsc` in `functions/` | `npm run build` | the build also writes files the tests load |
+| `dart analyze <files>` before a push | `node <root>/tool/ci/complete_dart_analysis.mjs lib test --fatal-infos` in each package | plain analyze exits before the lint plugins finish |
+| `dart run build_runner build --build-filter …` | the same without the filter | the filter deletes the other generated files |
+| `verify_local.mjs --json` or `--list` as a check | `node tool/ci/local_pr_gates.mjs` | they print the gates and run none |
 
 ### Delegation Flow
 
@@ -656,6 +672,6 @@ zero governance-file churn.
 
 ## Generated Contract Outputs
 
-The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/shared/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
+The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/platform/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
 
 Three more outputs are generated on demand, not tracked. Every workspace `flutter pub get` writes the Flutter localizations (`packages/l10n/lib/generated/app_localizations*.dart`) from `app_en.arb`; `node packages/l10n/generate.mjs` does the same alone. Run `flutter pub get` after a pull that removes them. The checks that read the route inventory and the widget inventory derive both from live source; `node tool/ui_capture/check_route_inventory.mjs --update` and `node tool/design/generate_widget_catalog.mjs --write` write copies to `build/generated/` for reading.

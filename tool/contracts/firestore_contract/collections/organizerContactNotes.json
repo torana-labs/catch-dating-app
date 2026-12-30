@@ -18,6 +18,6 @@
     "Existing contacts require no backfill because notes are separate append-only records with optimistic edits."
   ],
   "rulesTestNames": [
-    "lets managers read their contact notes and keeps outreach and manual-tag vocabularies callable-only"
+    "lets managers read their contact notes and logged calls and keeps manual-tag vocabularies callable-only"
   ]
 }

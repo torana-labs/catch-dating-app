@@ -172,8 +172,9 @@ test("target and capability filtering selects only relevant prerequisites", () =
     22,
   );
   // The event-assistance guest keyring is read only by dormant Functions.
-  // The ad conversions Meta token is an optional pinned reference.
-  assert.equal(selected("dev", ["functions"]).length, 36);
+  // The ad conversions Meta token and the web address token are optional
+  // pinned references.
+  assert.equal(selected("dev", ["functions"]).length, 37);
   for (const environment of ["dev", "prod"]) {
     for (const [target, secrets] of [
       ["flightAlertWebhook", []],
@@ -1366,6 +1367,15 @@ test("offline direct-reader coverage rejects omitted and unsupported consumers",
   const unsupported = structuredClone(authoredManifest); unsupported.directReaders[0].consumers.push("missingFunction");
   assert.throws(() => executeReadinessCli(["--manifest-only"], {manifest: unsupported, repoRoot}),
     /unsupported direct-reader consumer/u);
+  // Staff and automatic replies read two references of one secret in one file.
+  const copied = structuredClone(authoredManifest);
+  const reply = copied.directReaders.find((reader) => reader.id === "functions.reference.catch-reply");
+  for (const binding of [{parameter: "CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION"},
+    {secret: "ORGANIZER_WHATSAPP_ACCESS_TOKENS"}, {kind: "record"}]) {
+    const original = reply.binding; reply.binding = {...original, ...binding};
+    assert.throws(() => executeReadinessCli(["--manifest-only"], {manifest: copied, repoRoot}), /duplicate reader source/u);
+    reply.binding = original;
+  }
   assert.deepEqual([...discoverDirectSecretReaders([
     {path: "functions/src/direct.ts", contents: "client.accessSecretVersion({name});"},
     {path: "functions/src/delegated.ts", contents: "readRcsSecret(client, version);"},
@@ -1522,8 +1532,8 @@ function validateConsumerExclusions(facts, manifest) {
 function validateFlightConsumerWitnesses(facts, manifest) {
   const reader = manifest.directReaders.find(r => r.id === 'functions.reference.flight');
   if (!reader) throw new Error('Flight reader contract missing');
-  const refresh = 'functions/src/transport/programFlightRefresh.ts';
-  const retention = 'functions/src/programs/programRetention.ts';
+  const refresh = 'functions/src/domain/programmes/transport/programFlightRefresh.ts';
+  const retention = 'functions/src/domain/programmes/programRetention.ts';
   const witnesses = [
     ['refreshProgramFlightStatuses', refresh, [
       ['refreshProgramFlightStatuses', 'loadFlightProviderConfig'],
@@ -1579,7 +1589,7 @@ test("authored source witnesses catch omitted flight retention and unrelated dir
   assert.throws(() => validateConsumerExclusions(facts, unrelated), /Unrelated direct-reader/u);
   const moduleOnly = structuredClone(manifest); moduleOnly.directReaders[0].consumers.push("archiveProgram");
   assert.throws(() => validateFlightConsumerWitnesses(facts, moduleOnly), /Flight consumer contract/u);
-  const changed = new Map(sources), source = "functions/src/programs/programRetention.ts";
+  const changed = new Map(sources), source = "functions/src/domain/programmes/programRetention.ts";
   changed.set(source, sources.get(source).replace("await deps.loadFlightApiKey()", "await deps.unrelatedOperation()"));
   assert.throws(() => validateFlightConsumerWitnesses(sourceConsumerFacts(ts, changed), manifest), /Review changed flight runtime edge/u);
 });

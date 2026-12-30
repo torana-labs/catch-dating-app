@@ -45,9 +45,6 @@ class EventCheckInQrPayload extends EventCheckInQrCode {
   @override
   final String eventId;
 
-  String encode() =>
-      jsonEncode({'kind': eventCheckInQrKind, 'v': 1, 'eventId': eventId});
-
   static EventCheckInQrPayload? tryParse(String rawValue) {
     try {
       final decoded = jsonDecode(rawValue);

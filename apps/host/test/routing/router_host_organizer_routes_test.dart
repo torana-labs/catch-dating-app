@@ -1,7 +1,10 @@
+import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
-import 'package:catch_host_app/organizer/event_policy_screen.dart';
+import 'package:catch_host_app/organizer/help_screen.dart';
+import 'package:catch_host_app/organizer/journey_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/routing/host_legacy_redirects.dart';
 import 'package:catch_host_app/routing/host_router.dart';
@@ -162,6 +165,7 @@ void main() {
         Routes.hostOrganizerPaymentsScreen.path,
         '/host/organizers/payments',
       );
+      expect(Routes.hostOrganizerBillScreen.path, '/host/organizers/bill');
       expect(
         Routes.hostEventRehearsalStartScreen.path,
         '/host/organizers/:organizerId/rehearsals/new',
@@ -180,6 +184,7 @@ void main() {
         Routes.hostOrganizerLiveGuideScreen,
         Routes.hostOrganizerTeamScreen,
         Routes.hostOrganizerPaymentsScreen,
+        Routes.hostOrganizerBillScreen,
         Routes.hostOrganizerMessagingScreen,
       ]) {
         expect(route.audience, AppRouteAudience.host);
@@ -196,11 +201,12 @@ void main() {
         'ageRange',
         'cancellationPolicyId',
       ]) {
-        final policy = screen(
-          'organizerId=club-1&tab=insights&editField=$field',
-        );
-        expect(policy, isA<OrganizerEventPolicyScreen>(), reason: field);
-        expect((policy as OrganizerEventPolicyScreen).organizerId, 'club-1');
+        final route =
+            screen('organizerId=club-1&tab=insights&editField=$field')
+                as HostOrganizerRouteScreen;
+        final policy = route.builder(_NoContext(), route.organizerId!);
+        expect(policy, isA<HostEventDefaultsScreen>(), reason: field);
+        expect((policy as HostEventDefaultsScreen).organizerId, 'club-1');
       }
       final page = screen(
         'organizerId=club-1&tab=insights&editField=description',
@@ -209,7 +215,10 @@ void main() {
       expect((page as OrganizerPageEditScreen).initialOrganizerId, 'club-1');
       expect(screen('tab=edit'), isA<OrganizerPageEditScreen>());
       expect(screen('tab=page'), isA<OrganizerPageEditScreen>());
+      expect(screen('tab=notes'), isA<OrganizerPageNotesScreen>());
       expect(screen('tab=settings'), isA<OrganizerSettingsScreen>());
+      expect(screen('tab=help'), isA<OrganizerHelpScreen>());
+      expect(screen('tab=journey'), isA<OrganizerJourneyScreen>());
       final insights = screen('organizerId=club-1&tab=insights');
       expect(insights, isA<HostInsightsScreen>());
       expect((insights as HostInsightsScreen).initialOrganizerId, 'club-1');
@@ -233,6 +242,15 @@ void main() {
           Uri.parse('/host/organizer?organizerId=club-1&tab=insights'),
         ),
         isNull,
+      );
+    });
+
+    test('redirects the retired Audience page into Insights', () {
+      expect(
+        hostAudiencePageRedirect(
+          Uri.parse('/host/organizers/audience?organizerId=club-1'),
+        ),
+        '/host/organizer?organizerId=club-1&tab=insights',
       );
     });
 
@@ -287,3 +305,6 @@ void main() {
     });
   });
 }
+
+/// Building a route's screen from its organizer reads nothing from the tree.
+class _NoContext extends Fake implements BuildContext {}

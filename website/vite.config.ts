@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import {fileURLToPath} from "node:url";
 import {createCatchReactViteConfig} from "../packages/web-config/vite-react.js";
 
+/** For Storybook and the unit tests; Next builds and serves the site. */
 export default defineConfig({
   ...createCatchReactViteConfig({
     plugins: [react()],

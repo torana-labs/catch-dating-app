@@ -21,7 +21,7 @@ test("only untracked generated contract Dart is collected", () => {
     "packages/platform/lib/schema_contracts/contracts.dart",
     "lib/contexts/events/data/generated/create_event_callable_request.g.dart",
     "packages/catch_events/lib/data/generated.dart",
-    "functions/src/shared/generated/schemas.ts",
+    "functions/src/platform/generated/schemas.ts",
   ]) assert.equal(isGeneratedContractDart(name, []), false, name);
 });
 

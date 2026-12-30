@@ -3,7 +3,7 @@
 // account that is not a collaborator, or name a social account (Instagram,
 // Facebook, Luma, Meetup) outside the fictional allowlist. A bare @name in
 // GitHub text notifies that account, and this repository is public: real
-// organisers live only in the production database.
+// organizers live only in the production database.
 //
 // The workflow runs this file from the base commit with the pull_request
 // event's read-only token. It reads the event payload and the GitHub API only,
@@ -12,6 +12,11 @@
 // run log is public.
 //
 //   GITHUB_EVENT_PATH=event.json GITHUB_TOKEN=... node tool/ci/pr_text_guard.mjs
+// Before anything is on GitHub, the commit-msg hook (and anyone about to open a
+// pull request) checks a file. It can't ask GitHub who collaborates, so every
+// bare @name is a finding:
+//
+//   node tool/ci/pr_text_guard.mjs --text body.md
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -65,7 +70,7 @@ export async function guardText({sections, owner, isCollaborator, allowlist}) {
     }
     for (const {line, login, team} of mentionsIn(text)) {
       if (team !== null) {
-        if (login !== owner.toLowerCase()) findings.push(`${label} line ${line}: mentions a team outside this organisation`);
+        if (login !== owner.toLowerCase()) findings.push(`${label} line ${line}: mentions a team outside this organization`);
         continue;
       }
       if (allowedBots.has(login)) continue;
@@ -115,7 +120,27 @@ export async function ownCommitMessages({api, repo, base, head, token,
   return messages;
 }
 
+/** Findings for text that isn't on GitHub yet. Git drops a commit message's `#` lines, and all after its scissors line. */
+export async function localFindings(text, {label, owner, allowlist}) {
+  const kept = label === "COMMIT_EDITMSG" ? text.split(/^# -+ >8 -+$/mu)[0].replace(/^#.*$/gmu, "") : text;
+  return (await guardText({sections: [{label, text: kept}], owner, allowlist, isCollaborator: async () => null}))
+    .map((finding) => finding.replace("an account whose collaborator status could not be checked", "an account"));
+}
+
+async function checkFiles(files) {
+  const findings = [];
+  for (const file of files) {
+    findings.push(...await localFindings(fs.readFileSync(file, "utf8"),
+      {label: path.basename(file), owner: "torana-labs", allowlist: loadAllowlist()}));
+  }
+  if (findings.length === 0) return;
+  console.error([...findings, "", "A bare @name notifies that account, and this repository is public.",
+    "Put code, handles, sizes such as `@2.0` and placeholders in backticks."].join("\n"));
+  process.exitCode = 1;
+}
+
 async function main() {
+  if (process.argv[2] === "--text") return checkFiles(process.argv.slice(3));
   const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
   const pr = event.pull_request;
   if (!pr) {
@@ -149,7 +174,7 @@ async function main() {
   const report = [
     ...findings,
     "",
-    "Real organisers live only in the production database. Describe one generically or by a case id,",
+    "Real organizers live only in the production database. Describe one generically or by a case id,",
     "put code, handles and placeholders in backticks, and @-mention only collaborators you mean to notify.",
     "Edit the title or body to rerun this check; reword a commit message with a new commit or on merge.",
     "A notification already sent cannot be withdrawn.",

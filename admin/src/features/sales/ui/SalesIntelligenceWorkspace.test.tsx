@@ -3,7 +3,7 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from
   "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {afterEach, expect, it, vi} from "vitest";
-import type {IntelligenceApi} from "../api/salesIntelligenceTypes";
+import type {IntelligenceApi} from "../model/salesIntelligenceTypes";
 import {SalesIntelligenceWorkspace} from "./SalesIntelligenceWorkspace";
 
 afterEach(() => {cleanup(); vi.unstubAllGlobals();});
@@ -52,6 +52,7 @@ function fixture() {
         outputTokens: 0, costMicros: 0}}, sentences: []}})),
   job: vi.fn(), assess: vi.fn(), savePolicy: vi.fn(),
   saveClause: vi.fn(), reviewClause: vi.fn(),
+  draftFacts: vi.fn(),
   generate: vi.fn(async () => ({status: "completed" as const,
     result: {draftId: "draft-one", contentHash: hash}})),
   copy: vi.fn(async () => ({draftId: "draft-one",
@@ -298,4 +299,23 @@ it("says nothing is missing before the policy and wording have been read", async
   expect(await screen.findByText("Loading the private fit policy…")).toBeTruthy();
   expect(screen.getByText("Loading reviewed wording…")).toBeTruthy();
   expect(screen.queryByText(/No private fit policy|No reviewed wording|needs a qualified/u)).toBeNull();
+});
+
+it("doesn't offer to set up a policy, or call wording and evidence missing, when they could not be loaded", async () => {
+  const {api, view} = fixture();
+  vi.mocked(api.catalog).mockRejectedValue(new Error("Offline"));
+  vi.mocked(api.evidence).mockRejectedValue(new Error("Offline"));
+  view(true);
+  expect(await screen.findByText("The private fit policy could not be loaded.")).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "Set up private fit policy"})).toBeNull();
+  expect(screen.getByText("Approved wording could not be loaded.")).toBeTruthy();
+  expect(await screen.findByText("Reviewed evidence could not be loaded.")).toBeTruthy();
+});
+
+it("says the fit could not be checked, not that evidence is missing", async () => {
+  const {api, view} = fixture();
+  vi.mocked(api.score).mockRejectedValue(new Error("Offline"));
+  view();
+  expect(await screen.findByText("Could not be checked")).toBeTruthy();
+  expect(screen.queryByText("Unknown · more reviewed evidence needed")).toBeNull();
 });

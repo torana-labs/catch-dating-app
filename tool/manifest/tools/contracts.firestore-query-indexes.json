@@ -9,9 +9,8 @@
   "impactPaths": [
     "firestore.indexes.json",
     "packages/catch_*/lib/data/**/*repository*.dart",
-    "functions/src/programs/**/*.ts",
-    "functions/src/transport/**/*.ts",
-    "functions/src/customDomains/**/*.ts"
+    "functions/src/domain/programmes/**/*.ts",
+    "functions/src/domain/organizers/customDomains/**/*.ts"
   ],
   "ciRequirements": {
     "repositoryView": "full",

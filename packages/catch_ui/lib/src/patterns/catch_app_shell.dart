@@ -65,9 +65,6 @@ class CatchShellScope extends InheritedWidget {
   static CatchShellDocks? docksOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CatchShellScope>()?.docks;
 
-  /// Whether a shell holds this screen.
-  static bool inShellOf(BuildContext context) => maybeOf(context) != null;
-
   @override
   bool updateShouldNotify(CatchShellScope oldWidget) =>
       data != oldWidget.data || docks != oldWidget.docks;

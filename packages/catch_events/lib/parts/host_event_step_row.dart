@@ -53,6 +53,7 @@ class HostEventStepRow extends StatelessWidget {
               ).format(startsAt),
         density: CatchIndexRowSize.compact,
         onTap: null,
+        end: const CatchRowEnd.none(),
       );
     }
     return CatchIndexRow(
@@ -76,6 +77,7 @@ class HostEventStepRow extends StatelessWidget {
           : CatchIndexRowEmphasis.regular,
       density: CatchIndexRowSize.compact,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

@@ -6,6 +6,7 @@ enum CrossPathsInvitationStatus {
   expired,
   invalidated;
 
+  /// @feature cross-paths
   bool get isTerminal => this != pending && this != accepted;
 }
 

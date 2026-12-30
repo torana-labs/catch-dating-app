@@ -78,7 +78,6 @@ Widget eventSuccessCompanionCapture({
   bool guidedRotationsOptedOut = false,
   EventSuccessArrivalMission? arrivalMission,
   DateTime? now,
-  Future<void> Function(List<String> answerIds)? onSaveCompatibilityAnswers,
   Future<void> Function()? onStartArrivalMission,
   Future<void> Function(EventSuccessArrivalMission mission, String answerId)?
   onCompleteArrivalMission,
@@ -109,7 +108,7 @@ Widget eventSuccessCompanionCapture({
     guidedRotationsOptedOut: guidedRotationsOptedOut,
     arrivalMission: arrivalMission,
     now: now,
-    onSaveCompatibilityAnswers: onSaveCompatibilityAnswers,
+    onSaveCompatibilityAnswers: (_) async {},
     onStartArrivalMission: onStartArrivalMission,
     onCompleteArrivalMission: onCompleteArrivalMission,
     onSkipArrivalMission: onSkipArrivalMission,

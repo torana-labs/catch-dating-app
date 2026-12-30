@@ -5,20 +5,21 @@ import {
   CatchCheckboxInput,
   CatchDialog,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {MoneySettings} from "../api/paymentSettingsRepository";
 import {
   parseTermsField,
+  revisionChanges,
   termsFields,
   termsSummaryRows,
   type TermsField,
-} from "../controllers/commercialTermsForm";
+} from "../model/commercialTermsForm";
 import type {CommercialTermsController} from "../controllers/useCommercialTermsController";
 import type {PaymentSettingsController} from "../controllers/usePaymentSettingsController";
 import type {PaymentRoutingController} from "../controllers/usePaymentRoutingController";
@@ -37,7 +38,7 @@ import {
   storedSelection,
   type RoutingChoice,
   type RoutingScope,
-} from "../controllers/paymentRoutingForm";
+} from "../model/paymentRoutingForm";
 import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
 
 const everyMarket = "all";
@@ -74,8 +75,8 @@ const roleLabels: Record<MoneySettings["nominatorCredit"]["earningRoles"][number
   organizer: "organizers",
 };
 
-function Value({children, tone}: {children: ReactNode; tone?: "positiveText" | "attentionText" | "ink2"}) {
-  return <CatchLegacyText as="span" color={tone} variant="supportingStrong">{children}</CatchLegacyText>;
+function Value({children, tone}: {children: ReactNode; tone?: "success" | "warning" | "secondary"}) {
+  return <CatchText as="span" tone={tone} variant="label-action">{children}</CatchText>;
 }
 
 function Row({title, subtitle, value, action}: {title: string; subtitle?: string; value?: ReactNode; action?: ReactNode}) {
@@ -83,12 +84,12 @@ function Row({title, subtitle, value, action}: {title: string; subtitle?: string
     <CatchIndexRow
       subtitle={subtitle}
       title={title}
-      titleVariant="titleS"
+      titleVariant="label-action"
       trailing={value || action ? (
-        <CatchGap crossAxisAlignment="center" direction="horizontal" size="related">
+        <CatchStack align="center" direction="row" gap={12}>
           {value}
           {action}
-        </CatchGap>
+        </CatchStack>
       ) : undefined}
     />
   );
@@ -96,6 +97,17 @@ function Row({title, subtitle, value, action}: {title: string; subtitle?: string
 
 function change(onPressed: (() => void) | null, label = "Change") {
   return <CatchButton label={label} onPressed={onPressed} size="sm" variant="secondary" />;
+}
+
+/** Stands where settings would be until they load: what is missing, and a way to ask again. */
+function NotLoaded({what, read}: {what: string; read: Pick<CommercialTermsController, "loadState" | "loadError"> & {canManage?: boolean; refresh?: () => void}}) {
+  if (read.loadState !== "error") return <CatchText as="p" tone="secondary" variant="body-small">{`Loading ${what}`}</CatchText>;
+  return (
+    <Row
+      action={read.refresh && read.canManage !== false ? change(read.refresh, "Try again") : undefined}
+      title={read.loadError ?? "This could not be loaded."}
+    />
+  );
 }
 
 function percentOf(basisPoints: number): string {
@@ -108,6 +120,37 @@ const homeMinorPerMajor = 10 ** currencyExponent(homeCurrency);
 
 function homeAmount(minor: number): string {
   return formatHomeAmount(minor, {whole: true});
+}
+
+const recentRevisions = 3;
+
+/** What changed in the platform terms, newest first: when, why, and which terms. */
+function TermsHistory({listing}: {listing: NonNullable<CommercialTermsController["listing"]>}) {
+  const [showAll, setShowAll] = useState(false);
+  const {history, historyComplete} = listing;
+  if (history.length === 0) return null;
+  const shown = showAll ? history : history.slice(0, recentRevisions);
+  return (
+    <CatchSection
+      container="tile"
+      note={historyComplete ? undefined : `The latest ${history.length}`}
+      title="Changes to the terms"
+    >
+      {shown.map((entry, index) => {
+        const previous = history[index + 1];
+        const changed = previous ? revisionChanges("platform", previous.terms, entry.terms) : [];
+        return (
+          <Row
+            key={entry.revision}
+            subtitle={previous ? changed.join(", ") || "Nothing changed" : entry.revision === 1 ? "First saved" : undefined}
+            title={entry.reason}
+            value={<Value tone="secondary">{`${entry.revision} · ${dateTime.format(entry.createdAtMillis)}`}</Value>}
+          />
+        );
+      })}
+      {history.length > recentRevisions ? change(() => setShowAll(!showAll), showAll ? "Show fewer" : `Show all ${history.length}`) : null}
+    </CatchSection>
+  );
 }
 
 /** Settings → Payments as drawn: terms, who collects, partner credit, tax and invoices, own terms. */
@@ -124,19 +167,23 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
   const settings = money.state?.settings ?? null;
   const credit = settings?.nominatorCredit ?? null;
   const canEditTerms = terms.canManage && terms.loadState === "ready";
+  const termsMissing = !listing && terms.loadState !== "ready";
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection
         container="tile"
         note={platform ? `Revision ${platform.revision}, saved ${dateTime.format(platform.updatedAtMillis)} · every change is kept` :
-          terms.loadState === "error" ? terms.loadError ?? "Terms could not load" : "Not saved yet"}
+          termsMissing ? undefined : "Not saved yet"}
         title="Platform terms"
       >
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={<Value>{value("rate")}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={<Value>{platform ? `${value("cap")} a cycle` : "Not set"}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
-        <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
+        {termsMissing ? <NotLoaded read={terms} what="the terms" /> : <>
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Commission on tickets" value={<Value>{value("rate")}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Cap per organizer" value={<Value>{platform ? `${value("cap")} a cycle` : "Not set"}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
+          <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
+        </>}
       </CatchSection>
+      {listing ? <TermsHistory listing={listing} /> : null}
       {foundingPlaces}
       <CatchSection container="tile" title="Who collects what">
         <CatchField
@@ -159,13 +206,16 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
               key={purpose}
               subtitle={inherits ? marketDefaultLabel : legacy ? legacyFormFeeLabel : current.route}
               title={routingPurposeLabels[purpose]}
-              value={<Value tone={mode === "Live" ? "positiveText" : mode === "Off" ? "ink2" : "attentionText"}>{mode}</Value>}
+              value={<Value tone={mode === "Live" ? "success" : mode === "Off" ? "secondary" : "warning"}>{mode}</Value>}
             />
           );
-        }) : <CatchLegacyText as="p" color={routing.loadState === "error" ? "danger" : "ink2"} variant="bodyS">
-          {routing.loadState === "error" ? routing.loadError ?? "Payment routing could not load." : "Loading who collects"}
-        </CatchLegacyText>}
+        }) : <NotLoaded read={routing} what="who collects" />}
       </CatchSection>
+      {settings ? null : (
+        <CatchSection container="tile" title="Partner credit, tax and invoices">
+          <NotLoaded read={money} what="payment settings" />
+        </CatchSection>
+      )}
       {credit ? (
         <CatchSection container="tile" note="decided 1 Nov" title="Partner credit">
           <Row action={change(() => onEdit("credit"))} title="Credit" subtitle={`${percentOf(credit.rateBasisPoints)} of what the organizer pays ${brand.name}`} />
@@ -222,6 +272,10 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           })}
           <OrganizerSearch onOpen={(organizerId) => onEdit("organizer-terms", organizerId)} terms={terms} />
         </CatchSection>
+      ) : termsMissing ? (
+        <CatchSection title="Organizers on their own terms">
+          <NotLoaded read={terms} what="organizers" />
+        </CatchSection>
       ) : null}
       <CatchSection title="Granted by hand">
         <Row
@@ -235,7 +289,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           title="Messaging budgets"
         />
       </CatchSection>
-      {money.saveError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{money.saveError}</CatchLegacyText> : null}
+      {money.saveError ? <CatchText as="p" tone="danger" variant="body-meta">{money.saveError}</CatchText> : null}
       <CatchDialog
         cancel={{label: "Cancel", onPressed: () => setConfirmingGst(null)}}
         confirm={{
@@ -254,14 +308,14 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         open={confirmingGst !== null}
         title={confirmingGst ? `${brand.name} is GST registered?` : `${brand.name} is no longer GST registered?`}
       />
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function OrganizerSearch({terms, onOpen}: {terms: CommercialTermsController; onOpen: (organizerId: string) => void}) {
   return (
-    <CatchGap size="related">
-      <CatchGap crossAxisAlignment="end" direction="horizontal" size="related">
+    <CatchStack gap={12}>
+      <CatchStack align="end" direction="row" gap={12}>
         <CatchField
           inputHint="Organizer name"
           onChanged={terms.setSearchText}
@@ -271,10 +325,10 @@ function OrganizerSearch({terms, onOpen}: {terms: CommercialTermsController; onO
           value={terms.searchText}
         />
         {change(terms.canManage ? terms.search : null, "Find")}
-      </CatchGap>
-      {terms.searchState === "loading" ? <CatchLegacyText as="p" color="ink2" variant="bodyS">Searching organizers</CatchLegacyText> :
-        terms.searchState === "error" ? <CatchLegacyText as="p" color="danger" variant="bodyS">Organizers could not be searched. Try again.</CatchLegacyText> :
-          terms.searchState === "ready" && terms.searchMatches.length === 0 ? <CatchLegacyText as="p" color="ink2" variant="bodyS">No organizer matches that name.</CatchLegacyText> :
+      </CatchStack>
+      {terms.searchState === "loading" ? <CatchText as="p" tone="secondary" variant="body-meta">Searching organizers</CatchText> :
+        terms.searchState === "error" ? <CatchText as="p" tone="danger" variant="body-meta">Organizers could not be searched. Try again.</CatchText> :
+          terms.searchState === "ready" && terms.searchMatches.length === 0 ? <CatchText as="p" tone="secondary" variant="body-meta">No organizer matches that name.</CatchText> :
             terms.searchMatches.map((match) => (
               <Row
                 action={change(() => onOpen(match.organizerId), "Open")}
@@ -283,7 +337,7 @@ function OrganizerSearch({terms, onOpen}: {terms: CommercialTermsController; onO
                 title={match.organizerName ?? match.organizerId}
               />
             ))}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -342,20 +396,18 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
       <>
         {header}
         {controller.loadState === "ready" && !listing?.platform && organizer ?
-          <CatchLegacyText as="p" color="attentionText" variant="bodyM">Save {brand.name}'s platform terms before giving this organizer their own.</CatchLegacyText> :
+          <CatchText as="p" tone="warning" variant="body-small">Save {brand.name}'s platform terms before giving this organizer their own.</CatchText> :
           controller.loadState === "ready" && !listing?.platform ? (
-            <CatchGap crossAxisAlignment="start" size="related">
-              <CatchLegacyText as="p" color="attentionText" variant="bodyM">
+            <CatchStack align="start" gap={12}>
+              <CatchText as="p" tone="warning" variant="body-small">
                 Platform terms are not saved yet. Until they are, payments {brand.name} splits and host memberships stay unavailable, and host-collected payments record no terms for the bills.
-              </CatchLegacyText>
-              <CatchGap direction="horizontal" size="related" wrap>
+              </CatchText>
+              <CatchStack direction="row" gap={12} wrap>
                 <CatchButton label="Start from the owner's 30 Oct decision" onPressed={controller.startFromOwnerDecision} size="sm" />
                 <CatchButton label="Enter terms by hand" onPressed={controller.startEdit} size="sm" variant="secondary" />
-              </CatchGap>
-            </CatchGap>
-          ) : <CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
-            {controller.loadState === "error" ? controller.loadError ?? "Terms could not load." : "Loading terms"}
-          </CatchLegacyText>}
+              </CatchStack>
+            </CatchStack>
+          ) : <NotLoaded read={controller} what="terms" />}
       </>
     );
   }
@@ -364,25 +416,25 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
     return (
       <>
         {header}
-        <CatchGap size="section">
-          <CatchLegacyText as="p" color="ink2" variant="bodyM">
+        <CatchStack gap={28}>
+          <CatchText as="p" tone="secondary" variant="body-small">
             {`${changed.length} ${changed.length === 1 ? "term changes" : "terms change"} against ${editor.baseRevision === 0 ? "the unsaved state" : `revision ${editor.baseRevision}`}. ` +
               "New payments use the saved terms; payments already recorded keep the terms they were taken under."}
-          </CatchLegacyText>
+          </CatchText>
           <CatchSection title="What changes">
             {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
           </CatchSection>
           <Row subtitle={editor.reason.trim()} title="Reason" />
-          {editor.unconfirmed ? <CatchLegacyText as="p" color="attentionText" variant="bodyS">{brand.name} did not confirm the last save. Retrying sends exactly the same change, and it is applied only once.</CatchLegacyText> : null}
-          <CatchGap direction="horizontal" size="related" wrap>
+          {editor.unconfirmed ? <CatchText as="p" tone="warning" variant="body-meta">{brand.name} did not confirm the last save. Retrying sends exactly the same change, and it is applied only once.</CatchText> : null}
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton
               label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : `Save as revision ${editor.baseRevision + 1}`}
               onPressed={controller.isSaving ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
               size="sm"
             />
             <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} size="sm" variant="secondary" />
-          </CatchGap>
-        </CatchGap>
+          </CatchStack>
+        </CatchStack>
       </>
     );
   }
@@ -391,14 +443,14 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
   return (
     <>
       {header}
-      <CatchGap size="section">
-        {organizer ? <CatchLegacyText as="p" color="ink2" variant="bodyM">Tick a term to set it for this organizer. Unticked terms follow the platform terms when they change.</CatchLegacyText> : null}
+      <CatchStack gap={28}>
+        {organizer ? <CatchText as="p" tone="secondary" variant="body-small">Tick a term to set it for this organizer. Unticked terms follow the platform terms when they change.</CatchText> : null}
         {groups(termsFields).map(([group, fields]) => (
           <CatchSection key={group} title={group}>
             {fields.map((field) => {
               const own = field.id in editor.draft;
               return (
-                <CatchGap key={field.id} size="related">
+                <CatchStack key={field.id} gap={12}>
                   {organizer ? (
                     <CatchCheckboxInput
                       label={`Set ${field.label.toLowerCase()} for this organizer`}
@@ -411,7 +463,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
                   ) : (
                     <Row subtitle={`Platform: ${inherited.find((row) => row.id === field.id)?.value ?? "Not set"}`} title={field.label} />
                   )}
-                </CatchGap>
+                </CatchStack>
               );
             })}
           </CatchSection>
@@ -425,12 +477,12 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
           title="Reason for this change"
           value={editor.reason}
         />
-        {editor.errors.length > 0 ? <CatchLegacyText as="p" color="danger" variant="bodyS">{editor.errors.join(" ")}</CatchLegacyText> : null}
-        <CatchGap direction="horizontal" size="related" wrap>
+        {editor.errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{editor.errors.join(" ")}</CatchText> : null}
+        <CatchStack direction="row" gap={12} wrap>
           <CatchButton label="Review the change" onPressed={controller.review} size="sm" />
           <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} size="sm" variant="secondary" />
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </>
   );
 }
@@ -447,16 +499,14 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
   const market = controller.scope === null ? "every market" : scopeLabel(controller.scope);
   const header = <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: () => { controller.cancelEdit(); onDone(); }}} kicker={`Settings · Payments · ${controller.scope === null ? "Every market" : market}`} title="Who collects what" />;
   if (!editor) {
-    return <>{header}<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
-      {controller.loadState === "error" ? controller.loadError ?? "Payment routing could not load." : "Loading who collects"}
-    </CatchLegacyText></>;
+    return <>{header}<NotLoaded read={controller} what="who collects" /></>;
   }
   if (editor.preview) {
     const changed = editor.preview.filter((row) => row.changed);
     return (
       <>
         {header}
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchSection note={editor.base.revision === 0 ? "creates revision 1" : `replaces revision ${editor.base.revision}`} title="What changes">
             {changed.map((row) => <Row key={row.purpose} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
           </CatchSection>
@@ -470,16 +520,16 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
               value={editor.typed[confirmation.id] ?? ""}
             />
           ))}
-          {editor.error ? <CatchLegacyText as="p" color="danger" variant="bodyS">{editor.error}</CatchLegacyText> : null}
-          <CatchGap direction="horizontal" size="related" wrap>
+          {editor.error ? <CatchText as="p" tone="danger" variant="body-meta">{editor.error}</CatchText> : null}
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton
               label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : "Save who collects"}
               onPressed={controller.isSaving || !controller.confirmed ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
               size="sm"
             />
             <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} size="sm" variant="secondary" />
-          </CatchGap>
-        </CatchGap>
+          </CatchStack>
+        </CatchStack>
       </>
     );
   }
@@ -487,10 +537,10 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
   return (
     <>
       {header}
-      <CatchGap size="section">
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+      <CatchStack gap={28}>
+        <CatchText as="p" tone="secondary" variant="body-small">
           {`Who collects each kind of payment in ${market}, and whether it is real money. Only routes built for this market are offered. An organizer override still takes precedence, and a route here does not prove the account behind it is ready.`}
-        </CatchLegacyText>
+        </CatchText>
         {routingPurposes.map((purpose) => {
           const draft = editor.draft[purpose];
           const stored = describeSelection(editor.base, storedSelection(editor.base, purpose));
@@ -520,16 +570,16 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
           );
         })}
         {live.length > 0 ? (
-          <CatchLegacyText as="p" color="attentionText" variant="bodyS">
+          <CatchText as="p" tone="warning" variant="body-meta">
             {`Live mode moves real money: ${live.map((purpose) => routingPurposeLabels[purpose]).join(", ")} ${live.length === 1 ? "is" : "are"} set to live.`}
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
-        {editor.error ? <CatchLegacyText as="p" color="danger" variant="bodyS">{editor.error}</CatchLegacyText> : null}
-        <CatchGap direction="horizontal" size="related" wrap>
+        {editor.error ? <CatchText as="p" tone="danger" variant="body-meta">{editor.error}</CatchText> : null}
+        <CatchStack direction="row" gap={12} wrap>
           <CatchButton label="Review the change" onPressed={controller.review} size="sm" />
           <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} size="sm" variant="secondary" />
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </>
   );
 }
@@ -538,7 +588,12 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
 
 /** The nominator credit rule and the bill due day. */
 export function renderCreditEditor(controller: PaymentSettingsController, onDone: () => void) {
-  return controller.state ? <CreditEditor controller={controller} key={controller.state.revision} onDone={onDone} settings={controller.state.settings} /> : null;
+  return controller.state ? <CreditEditor controller={controller} key={controller.state.revision} onDone={onDone} settings={controller.state.settings} /> : (
+    <>
+      <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: onDone}} kicker="Settings · Payments" title="Partner credit and bills" />
+      <NotLoaded read={controller} what="payment settings" />
+    </>
+  );
 }
 
 const roleOptions: MoneySettings["nominatorCredit"]["earningRoles"] = ["partner", "guest", "organizer"];
@@ -580,7 +635,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
   return (
     <>
       <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: onDone}} kicker="Settings · Payments" title="Partner credit and bills" />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchSection title="Partner credit">
           <CatchField keyboardType="decimal" onChanged={setRate} recipe="input" suffixText="%" title={`Credit, of what the organizer pays ${brand.name} before GST`} value={rate} />
           <CatchField keyboardType="number" onChanged={setMonths} recipe="input" suffixText="months" title="For, from their first paid bill" value={months} />
@@ -599,13 +654,13 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
         <CatchSection title="Bills">
           <CatchField keyboardType="number" onChanged={setDueDay} recipe="input" title="Bills are due on this day of the next month" value={dueDay} />
         </CatchSection>
-        {errors.length > 0 ? <CatchLegacyText as="p" color="danger" variant="bodyS">{errors.join(" ")}</CatchLegacyText> : null}
-        {controller.saveError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{controller.saveError}</CatchLegacyText> : null}
-        <CatchGap direction="horizontal" size="related" wrap>
+        {errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{errors.join(" ")}</CatchText> : null}
+        {controller.saveError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.saveError}</CatchText> : null}
+        <CatchStack direction="row" gap={12} wrap>
           <CatchButton label={controller.isSaving ? "Saving" : "Save"} onPressed={controller.isSaving || errors.length > 0 ? null : () => void save()} size="sm" />
           <CatchButton label="Cancel" onPressed={onDone} size="sm" variant="secondary" />
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </>
   );
 }

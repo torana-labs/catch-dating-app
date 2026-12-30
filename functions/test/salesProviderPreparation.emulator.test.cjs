@@ -2,19 +2,19 @@
 const assert = require("node:assert/strict");
 const {before, after, test: nodeTest} = require("node:test");
 const admin = require("firebase-admin");
-const {getEmulatorFirestore} = require("../lib/shared/testing/emulatorFirestore");
-const {createSalesWritingPreparationWorker} = require("../lib/admin/salesIntelligence/providerRuntime");
+const {getEmulatorFirestore} = require("../lib/platform/testing/emulatorFirestore");
+const {createSalesWritingPreparationWorker} = require("../lib/domain/sales/salesIntelligence/providerRuntime");
 const {providerAttemptId, providerBudgetIds, reserveProviderAttempt,
-  completeProviderAttempt} = require("../lib/admin/salesIntelligence/providerAttempt");
-const {validateSalesProviderAttemptDocument} = require("../lib/shared/generated/validators/salesProviderAttemptDocument");
-const {claimDraftJob, claimPartnerDraftJob} = require("../lib/admin/salesIntelligence/job");
-const {hash, parsePolicy} = require("../lib/admin/salesIntelligence/model");
-const {qualificationPolicyHash} = require("../lib/admin/sales/qualificationPolicy");
-const {salesRelationshipId} = require("../lib/admin/sales/records");
-const {PARTNER_TERMS_VERSION} = require("../lib/partners/model");
-const {inventorySalesOrganizer, firestoreInventoryPort} = require("../lib/admin/salesPrivacy/inventory");
+  completeProviderAttempt} = require("../lib/domain/sales/salesIntelligence/providerAttempt");
+const {validateSalesProviderAttemptDocument} = require("../lib/platform/generated/validators/salesProviderAttemptDocument");
+const {claimDraftJob, claimPartnerDraftJob} = require("../lib/domain/sales/salesIntelligence/job");
+const {hash, parsePolicy} = require("../lib/domain/sales/salesIntelligence/model");
+const {qualificationPolicyHash} = require("../lib/domain/sales/qualificationPolicy");
+const {salesRelationshipId} = require("../lib/domain/sales/records");
+const {PARTNER_TERMS_VERSION} = require("../lib/domain/sales/partners/model");
+const {inventorySalesOrganizer, firestoreInventoryPort} = require("../lib/domain/sales/salesPrivacy/inventory");
 const {restrictSalesOrganizer, reviewSalesPrivacyPolicy, previewSalesPrivacyPlan,
-  reviewSalesPrivacyPlan, applySalesPrivacyBatch} = require("../lib/admin/salesPrivacy/service");
+  reviewSalesPrivacyPlan, applySalesPrivacyBatch} = require("../lib/domain/sales/salesPrivacy/service");
 const enabled = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 const test = (name, fn) => nodeTest(name, {skip: !enabled}, fn);
 let app, db, serial = 0;

@@ -4,7 +4,7 @@ import {loadAdminCallableValidators} from
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import type {FitQueueApi, FitQueuePage, FitQueueView,
-  FitRefreshResult, FitBatchResult} from "./salesFitQueueTypes";
+  FitRefreshResult, FitBatchResult} from "../model/salesFitQueueTypes";
 
 async function call<Request, Response>(name: string,
   payload: Request): Promise<Response> {

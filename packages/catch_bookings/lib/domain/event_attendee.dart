@@ -91,7 +91,6 @@ abstract class EventAttendee with _$EventAttendee {
       _$EventAttendeeFromJson(json);
 
   bool get isCheckedIn => status == EventAttendeeStatus.checkedIn;
-  bool get hasEventIdentity => linkedUid != null;
 
   EventSuccessAccountabilityResolution? get currentAccountabilityResolution {
     final checkIn = checkedInAt;

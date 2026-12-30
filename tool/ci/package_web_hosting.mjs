@@ -32,13 +32,6 @@ const SURFACES = Object.freeze({
     stage: "hosting-host",
     target: "host",
   }),
-  marketing: Object.freeze({
-    artifactName: "web-hosting-marketing.tar.gz",
-    publicDir: "website/dist",
-    site: "catch-dating-app-64e51",
-    stage: "hosting-marketing",
-    target: "marketing",
-  }),
 });
 
 function assert(condition, message) {
@@ -60,7 +53,7 @@ function assertExactKeys(value, keys, label) {
 
 function selectedSurface(value) {
   const config = SURFACES[value];
-  assert(config, "surface must be exactly 'admin', 'host', or 'marketing'.");
+  assert(config, "surface must be exactly 'admin' or 'host'.");
   return {name: value, ...config};
 }
 

@@ -1,15 +1,15 @@
 import type {
   OrganizerClaimRequestDocument,
   OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {organizerRelationshipId} from "../../shared/relationshipDocuments";
+} from "../../platform/generated/firestoreAdminTypes";
+import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 import {organizerRouteReservationId} from "./organizerPublishingGuards";
 
 /**
  * Organizers-owned writes to organizers/{organizerId} and the records beside
  * it, for the callers that decide them: Admin edits and indexes a page,
- * Supply publishes and suspends one, the owner page sets its links and photo
- * order, reviews refresh its rating, and an unused try-it workspace is
+ * Supply publishes and suspends one, the owner page sets its links, notes and
+ * photo order, reviews refresh its rating, and an unused try-it workspace is
  * removed. Every function but the review totals stages its write on the
  * caller's transaction, so the caller's order and atomicity are unchanged.
  */
@@ -72,6 +72,12 @@ export function stageOrganizerSuspension(tx: Tx, db: Db,
 export function stageOrganizerOwnerLinks(tx: Tx, db: Db, organizerId: string,
   ownerLinks: OrganizerDocument["ownerLinks"]): void {
   tx.update(organizerRef(db, organizerId), {ownerLinks});
+}
+
+/** Stages the notes on the page. */
+export function stageOrganizerNotes(tx: Tx, db: Db, organizerId: string,
+  publicNotes: OrganizerDocument["publicNotes"]): void {
+  tx.update(organizerRef(db, organizerId), {publicNotes});
 }
 
 /** Stages a reordered gallery, whose first photo is the page's cover. */

@@ -10,84 +10,6 @@ import '../../preview_layout_contracts.dart';
 import '../section_layout_use_cases.dart' show WidgetbookScrolledSectionPage;
 
 @widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchRecordLayout,
-  path: '[Core primitives]/Content',
-)
-Widget catchRecordRowContractStates(
-  BuildContext context,
-) => WidgetbookContractFrame(
-  title: 'CatchRecordLayout in Field',
-  contractId: 'catch.field',
-  states: const ['read-only', 'navigable', 'multiline', 'facts'],
-  children: [
-    WidgetbookContractStateCard(
-      label: 'facts',
-      child: CatchSection.rows(
-        children: [
-          CatchField.navigate(
-            onActivate: widgetbookNoop,
-            content: CatchRecordLayout(
-              title: 'Friday Evening Trivia Night at The Salt Air Bar',
-              icon: CatchIcons.eventConfirmed,
-              facts: const [
-                '8:00 PM · The Salt Air Bar',
-                '24 of 30 registered',
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-    WidgetbookContractStateCard(
-      label: 'read-only',
-      child: CatchSection.rows(
-        children: [
-          CatchField.read(
-            content: CatchRecordLayout(
-              title: 'WhatsApp permission',
-              description: 'No participant permission is recorded.',
-              icon: CatchIcons.verified,
-            ),
-          ),
-        ],
-      ),
-    ),
-    WidgetbookContractStateCard(
-      label: 'navigable',
-      child: CatchSection.rows(
-        children: [
-          CatchField.navigate(
-            onActivate: widgetbookNoop,
-            content: CatchRecordLayout(
-              title: 'Sunday Run sign-up',
-              metadata: 'Form response · 20 May 2026',
-              icon: CatchIcons.document,
-            ),
-          ),
-        ],
-      ),
-    ),
-    WidgetbookContractStateCard(
-      label: 'multiline',
-      child: CatchSection.rows(
-        children: [
-          CatchField.read(
-            content: CatchRecordLayout(
-              title: 'Message received',
-              metadata: 'Catch · 18 June 2026',
-              description:
-                  'I’ll bring two friends next week. We would prefer the smaller weekend event, if there is space.',
-              icon: CatchIcons.chat,
-            ),
-          ),
-        ],
-      ),
-    ),
-  ],
-);
-
-@widgetbook.UseCase(
   name: 'Inset sections',
   type: CatchSectionList,
   path: '[Core primitives]/Sections',
@@ -103,27 +25,29 @@ Widget catchSectionInsetStates(BuildContext context) {
           emptyStateOmitted: true,
           padding: EdgeInsets.zero,
           children: [
-            CatchSection.divided(
-              first: true,
-
+            CatchSection(
               title: 'Room',
-              count: 2,
-              child: WidgetbookContractBodySpec(
-                label: 'Lead section keeps no top rule.',
-              ),
+              note: '2',
+              children: [
+                WidgetbookContractBodySpec(
+                  label: 'Lead section keeps no top rule.',
+                ),
+              ],
             ),
-            CatchSection.divided(
+            CatchSection(
               title: 'Guests',
-              count: 24,
-              child: WidgetbookContractBodySpec(
-                label: 'Next sections own the divider.',
-              ),
+              note: '24',
+              children: [
+                WidgetbookContractBodySpec(
+                  label: 'Next sections own the divider.',
+                ),
+              ],
             ),
-            CatchSection.divided(
+            CatchSection(
               title: 'Follow up',
-              child: WidgetbookContractBodySpec(
-                label: 'No ad-hoc gaps needed.',
-              ),
+              children: [
+                WidgetbookContractBodySpec(label: 'No ad-hoc gaps needed.'),
+              ],
             ),
           ],
         ),
@@ -159,7 +83,7 @@ Widget catchSectionInsetStates(BuildContext context) {
           emptyStateOmitted: true,
           padding: EdgeInsets.zero,
           children: [
-            CatchSection.contained(
+            CatchSection(
               children: [
                 CatchField.read(
                   copy: catchFieldCopy(context.l10n),
@@ -194,7 +118,6 @@ Widget catchSectionListContractStates(BuildContext context) {
       'handoff-sections',
       'plain-sections',
       'zero-padding',
-      'detail-gutter',
       'section-owned-rhythm',
       'centered',
       'compact-fallback',
@@ -269,27 +192,29 @@ Widget catchSectionListContractStates(BuildContext context) {
           emptyStateOmitted: true,
           padding: EdgeInsets.zero,
           children: [
-            CatchSection.divided(
-              first: true,
-
+            CatchSection(
               title: 'Room',
-              count: 2,
-              child: WidgetbookContractBodySpec(
-                label: 'Lead section keeps no top rule.',
-              ),
+              note: '2',
+              children: [
+                WidgetbookContractBodySpec(
+                  label: 'Lead section keeps no top rule.',
+                ),
+              ],
             ),
-            CatchSection.divided(
+            CatchSection(
               title: 'Guests',
-              count: 24,
-              child: WidgetbookContractBodySpec(
-                label: 'Next sections own the divider.',
-              ),
+              note: '24',
+              children: [
+                WidgetbookContractBodySpec(
+                  label: 'Next sections own the divider.',
+                ),
+              ],
             ),
-            CatchSection.divided(
+            CatchSection(
               title: 'Follow up',
-              child: WidgetbookContractBodySpec(
-                label: 'No ad-hoc gaps needed.',
-              ),
+              children: [
+                WidgetbookContractBodySpec(label: 'No ad-hoc gaps needed.'),
+              ],
             ),
           ],
         ),
@@ -325,7 +250,7 @@ Widget catchSectionListContractStates(BuildContext context) {
           emptyStateOmitted: true,
           padding: EdgeInsets.zero,
           children: [
-            CatchSection.contained(
+            CatchSection(
               children: [
                 CatchField.read(
                   copy: catchFieldCopy(context.l10n),
@@ -335,63 +260,6 @@ Widget catchSectionListContractStates(BuildContext context) {
               ],
             ),
           ],
-        ),
-      ),
-
-      WidgetbookContractStateCard(
-        label: 'detail-gutter',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                children: [
-                  CatchSection.divided(
-                    first: true,
-
-                    title: 'Overview',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Detail body starts inset.',
-                    ),
-                  ),
-                  CatchSection.divided(
-                    title: 'Plan',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Section owns its divider rhythm.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-gap',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                gap: CatchSpacing.s4,
-                topPadding: CatchSpacing.s4,
-                bottomPadding: CatchSpacing.s4,
-                children: [
-                  CatchSection.contained(
-                    child: WidgetbookContractBodySpec(
-                      label: 'Contained card section',
-                    ),
-                  ),
-                  CatchSection.plain(
-                    title: 'Notes',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Custom sliver gap.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ),
       ),
 
@@ -439,7 +307,7 @@ Widget catchSectionListContractStates(BuildContext context) {
                       lane: index == 1 && setup.secondary
                           ? CatchSectionListPlacement.secondary
                           : CatchSectionListPlacement.primary,
-                      child: CatchSection.fieldRows(
+                      child: CatchSection(
                         children: [
                           CatchField.read(
                             copy: catchFieldCopy(context.l10n),
@@ -473,76 +341,6 @@ Widget catchSectionListContractStates(BuildContext context) {
       const WidgetbookContractStateCard(
         label: 'Explicit omission',
         child: CatchSectionList(emptyStateOmitted: true, children: []),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Sliver section insets',
-  type: CatchSectionList,
-  path: '[Core primitives]/Sections',
-)
-Widget catchSectionSliverStates(BuildContext context) {
-  return const WidgetbookCatalogFrame(
-    title: 'Sliver section insets',
-    catalogId: 'catch.section_stack',
-    children: [
-      WidgetbookContractStateCard(
-        label: 'detail-gutter',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                children: [
-                  CatchSection.divided(
-                    first: true,
-
-                    title: 'Overview',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Detail body starts inset.',
-                    ),
-                  ),
-                  CatchSection.divided(
-                    title: 'Plan',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Section owns its divider rhythm.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-gap',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                gap: CatchSpacing.s4,
-                topPadding: CatchSpacing.s4,
-                bottomPadding: CatchSpacing.s4,
-                children: [
-                  CatchSection.contained(
-                    child: WidgetbookContractBodySpec(
-                      label: 'Contained card section',
-                    ),
-                  ),
-                  CatchSection.plain(
-                    title: 'Notes',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Custom sliver gap.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     ],
   );

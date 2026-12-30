@@ -3,7 +3,7 @@ import test from "node:test";
 import * as admin from "firebase-admin";
 import type {
   ProgramAccessViewDocument,
-} from "../../shared/generated/firestoreAdminTypes";
+} from "../../platform/generated/firestoreAdminTypes";
 import {
   accessGrantId,
   programAccessGrant,

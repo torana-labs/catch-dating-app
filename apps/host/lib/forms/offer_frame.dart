@@ -8,6 +8,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
     HostEventOfferWorkspaceState ws,
     HostManualPaymentReviewState? manual,
     HostFormAdmissionState? admission,
+    HostOfferRequestView? paymentRequest,
   ) {
     String? nameOf(String? contactId) => ws.details
         .where((detail) => detail.contactId == contactId)
@@ -99,6 +100,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
               name: nameOf(selected.contactId),
               status: selected.effectiveStatus,
               expiresAt: selected.expiresAt,
+              signedInAt: selected.guestSignedInAt,
               message: handoff?.kind == 'prepared'
                   ? handoff?.editableText
                   : null,
@@ -106,6 +108,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
               copied: ws.messageCopied,
               openFailed: ws.handoffOpenFailed,
               canOpenWhatsapp: handoff?.whatsappUrl != null,
+              paymentRequest: paymentRequest,
               manual: _HostOfferFrameState._manualApplies(selected)
                   ? HostOfferManual(
                       status: selected.manualPayment.status,

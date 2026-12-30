@@ -6,7 +6,10 @@ import 'package:catch_events/data/read_models/host_event_setup_default_view_read
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,20 +23,22 @@ HostEventPublishState hostEventPublishController(
   Ref ref,
   HostEventRequest request,
 ) {
-  final viewValue = ref.watch(
-    privateEventSetupViewProvider(
-      organizerId: request.organizerId,
-      eventId: request.eventId,
+  final viewValue = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      privateEventSetupViewProvider(
+        organizerId: request.organizerId,
+        eventId: request.eventId,
+      ),
     ),
   );
-  final defaults = ref
-      .watch(managerEventSetupDefaultsViewProvider(request.organizerId))
-      .value
-      ?.defaults;
+  final defaultsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(managerEventSetupDefaultsViewProvider(request.organizerId)),
+  );
+  final defaults = defaultsRead.value?.defaults;
   final view = viewValue.value;
   if (view == null) {
     return switch (viewValue) {
-      AsyncValue(:final error?) => HostEventPublishState(
+      CatchAsyncState(:final error?) => HostEventPublishState(
         status: HostEventPublishStatus.error,
         error: error,
       ),
@@ -69,6 +74,7 @@ HostEventPublishState hostEventPublishController(
     },
     canChangeBooking:
         summary.status == 'active' && (published || defaults != null),
+    bookingError: published || defaultsRead.hasData ? null : defaultsRead.error,
   );
 }
 
@@ -122,7 +128,7 @@ class HostEventPublishCommands extends _$HostEventPublishCommands {
     required HostEventBookingMode mode,
   }) async {
     final uid = requireSignedInUid(ref, action: 'change who can book');
-    final view = await ref.read(
+    final view = await ref.readFirstValue(
       privateEventSetupViewProvider(
         organizerId: request.organizerId,
         eventId: request.eventId,
@@ -145,7 +151,7 @@ class HostEventPublishCommands extends _$HostEventPublishCommands {
           );
       return;
     }
-    final defaults = (await ref.read(
+    final defaults = (await ref.readFirstValue(
       managerEventSetupDefaultsViewProvider(request.organizerId).future,
     )).requireDefaults();
     final saved = summary.eventPreferences;

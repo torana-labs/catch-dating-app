@@ -18,7 +18,6 @@
         "metadataRuntime",
         "metadataContent",
         "metadataSchema",
-        "staticOutput",
         "hostingConfig"
       ],
       "additionalProperties": {"type": "string"},
@@ -29,7 +28,6 @@
         "metadataRuntime": {"type": "string"},
         "metadataContent": {"type": "string"},
         "metadataSchema": {"type": "string"},
-        "staticOutput": {"type": "string"},
         "hostingConfig": {"type": "string"}
       }
     },
@@ -58,7 +56,7 @@
           "kind",
           "pageKey",
           "source",
-          "staticOutput",
+          "renderedBy",
           "indexing",
           "sitemap",
           "review"
@@ -80,14 +78,15 @@
           },
           "pageKey": {
             "type": "string",
-            "enum": ["home", "visitor_discovery", "cities", "host", "weddings", "organizers", "listing", "event_detail", "event_runtime", "event_rehearsal", "sales_demo", "event_assistance", "event_offer", "account", "host_billing", "app_memberships", "host_agents", "event_review", "agent_connect", "walkthrough_manage", "event_booking", "event_invite", "household_rsvp", "programme_link", "public_form", "claim", "privacy", "terms", "help", "account_deletion", "refunds", "contact", "not_found", "playbook", "discovery"]
+            "enum": ["home", "visitor_discovery", "cities", "host", "weddings", "organizers", "listing", "event_detail", "event_runtime", "event_rehearsal", "event_judging", "event_screen", "sales_demo", "event_assistance", "event_offer", "account", "host_billing", "app_memberships", "link_unavailable", "host_agents", "event_review", "agent_connect", "walkthrough_manage", "event_booking", "event_invite", "household_rsvp", "programme_link", "public_form", "claim", "privacy", "terms", "help", "account_deletion", "refunds", "contact", "not_found", "playbook", "discovery"]
           },
           "source": {"type": "string"},
           "metaKey": {"type": "string"},
           "metaFactory": {"type": "string"},
-          "staticOutput": {
+          "renderedBy": {
+            "description": "public-page: website/app/[[...path]]/page.tsx draws it from published data. private-page: website/app/private-page/[family]/page.tsx answers with a prebuilt page, and the browser alone reads the link or sign-in in its address. website/src/server/routeContract.test.ts asks the site's own code about each.",
             "type": "string",
-            "enum": ["postbuild", "generated-postbuild", "spa-rewrite", "content-postbuild", "server-render"]
+            "enum": ["public-page", "private-page"]
           },
           "httpStatus": {"type": "integer", "enum": [200, 404]},
           "indexing": {

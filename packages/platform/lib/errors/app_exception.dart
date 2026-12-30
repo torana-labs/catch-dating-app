@@ -162,14 +162,33 @@ class PaymentCancelledException extends AppException {
        );
 }
 
+/// What a guest should understand from a payment that did not complete. The
+/// screen's words follow this, never the exception's own English detail.
+enum PaymentFailureReason {
+  /// Nothing was paid; trying again is safe.
+  notCompleted,
+
+  /// The guest may have paid and we don't know yet, so paying again is wrong.
+  unconfirmed,
+
+  /// Another payment on this phone is still open.
+  inProgress,
+
+  /// The booking can no longer be cancelled in the app.
+  cancellationClosed,
+}
+
 class PaymentFailedException extends AppException {
   const PaymentFailedException(
     String detail, {
+    this.reason = PaymentFailureReason.notCompleted,
     super.debugMessage,
     super.cause,
     super.stackTrace,
     super.context,
   }) : super('payment-failed', 'Payment failed: $detail');
+
+  final PaymentFailureReason reason;
 }
 
 class PaymentVerificationFailedException extends AppException {
@@ -217,7 +236,7 @@ class PaidBookingUnavailableException extends AppException {
   }) : super(
          'paid-booking-unavailable',
          reason == PaidBookingUnavailableReason.organizerPaymentsNotReady
-             ? 'The organiser has not finished connecting their payment account.'
+             ? 'The organizer has not finished connecting their payment account.'
              : 'This event is not taking paid bookings in the app.',
        );
 

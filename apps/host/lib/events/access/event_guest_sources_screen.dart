@@ -7,7 +7,10 @@ import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every control is the old event screen's own: [HostPublicRegistrationField]
 /// (`configureEventRegistration`), [HostGuestIntakeField]
-/// (`manageHostRosterIntake`, `importEventAttendees`, the Luma provider
+/// (`importGuestList`, `importEventAttendees`, the Luma provider
 /// callables, `createEventRosterHandoff`) and [HostEventCheckInQrSection]
 /// (`createEventVenueSession`).
 class HostEventGuestSourcesScreen extends ConsumerWidget {
@@ -43,10 +46,12 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
           .then<void>((_) {}, onError: (Object _) {});
     }
 
-    final event = ref.watch(watchEventProvider(request.eventId)).value;
-    final organizer = ref
-        .watch(watchOrganizerProvider(request.organizerId))
-        .value;
+    final eventRead = ref.watch(watchEventProvider(request.eventId));
+    final organizerRead = ref.watch(
+      watchOrganizerProvider(request.organizerId),
+    );
+    final event = catchAsyncStateFromAsyncValue(eventRead).value;
+    final organizer = catchAsyncStateFromAsyncValue(organizerRead).value;
     final registration = ref.watch(
       HostEventBookingController.publicRegistrationMutation,
     );
@@ -60,12 +65,15 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
           title: l10n.hostEventsGuestSourcesTitle,
         ),
         body: event == null || organizer == null
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? CatchAwaitedBody([
+                eventRead,
+                organizerRead,
+              ], errorContext: AppErrorContext.event)
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.section,
                   children: [
-                    CatchSection.fieldRows(
+                    CatchSection(
                       children: [
                         HostPublicRegistrationField(
                           organizer: organizer,
@@ -83,7 +91,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                       ],
                     ),
                     if (event.isExternalCompanion && event.hasWebRuntime)
-                      CatchSection.fieldRows(
+                      CatchSection(
                         children: [
                           CatchField.control(
                             copy: catchFieldCopy(l10n),

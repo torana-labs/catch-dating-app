@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/messaging_stops.schema.json",
+  "title": "MessagingStopsDocument",
+  "description": "The channels staff have stopped for every message we send, set in Admin Settings → Messages (platform/messaging/stop.ts reads it, at most ten seconds old). Absent means nothing is stopped. A document that cannot be read stops everything.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "messagingStops",
+  "x-firestore-path": "messagingStops/{stopId}",
+  "x-document-id-field": "stopId",
+  "x-owner": "Admin messaging stop callables",
+  "required": [
+    "schemaVersion",
+    "channels",
+    "updatedAt",
+    "updatedByUid"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "channels": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "enum": [
+          "app",
+          "whatsapp",
+          "rcs",
+          "sms",
+          "email"
+        ]
+      }
+    },
+    "updatedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "updatedByUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

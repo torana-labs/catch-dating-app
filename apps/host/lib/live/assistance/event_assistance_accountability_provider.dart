@@ -1,4 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -74,6 +75,7 @@ class EventAssistanceAccountability extends _$EventAssistanceAccountability {
   /// Restarts the listener only after it ended in an error; a healthy one
   /// already delivers every change.
   void reload() {
+    refreshGroupDuty(ref, scope.group);
     final auth = ref.read(authenticatedSessionProvider);
     final authState = catchAsyncStateFromAsyncValue(auth);
     if (!authState.isSettledData || authState.value == null) {
@@ -113,17 +115,25 @@ eventAssistanceAccountabilityForAccount(
   requireAccountabilityAccount(ref, account);
   EventAssistanceAccountabilitySession? latest;
   ref.onDispose(() => latest?._current = false);
-  return ref
-      .watch(eventAssistanceAccountabilityRepositoryProvider)
-      .watch(scope)
-      .map((view) {
-        requireAccountabilityAccount(ref, account);
-        if (view.scope != scope) {
-          throw const FormatException('Foreign accountability review.');
-        }
-        latest?._current = false;
-        return latest = EventAssistanceAccountabilitySession._(account, view);
-      });
+  final views = scope.group.asStaff
+      ? watchGroupDuty(
+          ref,
+          scope.group,
+          account,
+          (duty) => duty.guests
+              .where((guest) => guest.visit?.scope == scope)
+              .firstOrNull
+              ?.visit,
+        )
+      : ref.watch(eventAssistanceAccountabilityRepositoryProvider).watch(scope);
+  return views.map((view) {
+    requireAccountabilityAccount(ref, account);
+    if (view.scope != scope) {
+      throw const FormatException('Foreign accountability review.');
+    }
+    latest?._current = false;
+    return latest = EventAssistanceAccountabilitySession._(account, view);
+  });
 }
 
 // A listener error is shown with a retry; it is never retried silently.

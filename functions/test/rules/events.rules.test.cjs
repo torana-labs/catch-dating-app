@@ -69,6 +69,7 @@ describe("firestore.rules", () => {
       const {publicationState: _omitted, ...unlabelled} = event();
       await seed(["events", "unlabelled"], unlabelled);
       await seed(["events", "malformed"], event({publicationState: null}));
+      await seed(["events", "program"], event({publicationState: "program"}));
 
       // A team edge alone is not organiser management (#2474 step 3): the
       // organiser's access documents, written with its manager fields, are.
@@ -87,6 +88,11 @@ describe("firestore.rules", () => {
       await assertFails(getDoc(doc(authedDb("operator-1"), "events", "event-1")));
       for (const id of ["private", "unlabelled", "malformed"]) {
         await assertFails(getDoc(doc(anonymous, "events", id)));
+      }
+      // A program's function is read through the program, so not even its
+      // organizer opens the event document directly.
+      for (const db of [anonymous, authedDb("guest-1"), authedDb("host-1")]) {
+        await assertFails(getDoc(doc(db, "events", "program")));
       }
       await seed(["deletedUsers", "host-1"], {});
       await assertFails(getDoc(doc(authedDb("host-1"), "events", "event-1")));
@@ -169,7 +175,7 @@ describe("firestore.rules", () => {
     it("the copy a guest reads carries no gender counts and no hidden price or counts", async () => {
       // The rules test builds the copy with the Functions projection the
       // events trigger runs, so what anonymous readers get is the real thing.
-      const {projectPublicEvent} = require("../../lib/events/publicEventProjection");
+      const {projectPublicEvent} = require("../../lib/domain/events/publicEventProjection");
       const anonymous = testEnv.unauthenticatedContext().firestore();
       await seed(["organizers", "club-1"], organizer());
       const canonical = event({genderCounts: {man: 3, woman: 1},

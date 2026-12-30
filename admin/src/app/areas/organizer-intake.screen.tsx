@@ -8,6 +8,7 @@ const InboxRouteScreen = lazy(() => import("../../features/inbox/ui/InboxRouteSc
 const render: AdminAreaRender = ({canOpen, navigate, route, setError, setNotice, userUid, mode}) => (
   <InboxRouteScreen
     canFillIn={canOpen("sales")}
+    canSettleWalkthroughs={canOpen("walkthroughs")}
     onError={setError}
     onNotice={setNotice}
     onSelect={(itemId) => navigate(itemId ? `${adminPathForNav("organizer-intake")}/${encodeURIComponent(itemId)}` :

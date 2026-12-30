@@ -81,7 +81,7 @@ test("an entry that runs a changed entry through alsoCheckIds changes too", () =
   assert.ok(manifestChange(baseText, head).ids.includes(owner.id));
 });
 
-test("changes the diff does not recognise select every lane", () => {
+test("changes the diff does not recognize select every lane", () => {
   const cases = {
     "ciImpact": edit((manifest) => { manifest.ciImpact.mandatoryCheckIds.push("meta:nx-shadow-plan"); }),
     "new top-level key": edit((manifest) => { manifest.extra = true; }),

@@ -1,16 +1,16 @@
-name: Organiser takedown
+name: Organizer takedown
 
 # Runs tool/data/organizer_takedown.mjs against one Firebase environment with
 # that environment's deploy identity: preserve, then delete, then block one
-# organiser takedown case. This repository's Actions inputs, logs and
+# organizer takedown case. This repository's Actions inputs, logs and
 # summaries are public, so the only inputs are the environment, the mode and
-# an opaque case id (TD-nnnn). Which organisers the case covers is read from
+# an opaque case id (TD-nnnn). Which organizers the case covers is read from
 # the case file in the restricted preservation bucket
 # (gs://<project>-takedown-preservation/cases/<case_id>/case.json), the tool
 # prints counts only, and manifests and snapshots go to that bucket, never to
 # an artifact. Modes, in order: plan (dry run), preserve, apply, suppress,
 # verify, and bigquery at least 90 minutes after apply. Dispatch only, from
-# main only. Operator guide: docs/release_operations.md, "Organiser takedown".
+# main only. Operator guide: docs/release_operations.md, "Organizer takedown".
 
 on:
   workflow_dispatch:
@@ -35,6 +35,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   # Every prod mode waits here for the owner. `prod-takedown` holds no
   # credentials and requires a reviewer; the takedown job below signs in
@@ -55,7 +61,7 @@ jobs:
           TARGET_ENV: ${{ inputs.environment }}
 
   takedown:
-    name: Organiser takedown in ${{ inputs.environment }} (${{ inputs.mode }})
+    name: Organizer takedown in ${{ inputs.environment }} (${{ inputs.mode }})
     needs: approve
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -78,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "::error::The organiser takedown runs only from main, not $GITHUB_REF."
+            echo "::error::The organizer takedown runs only from main, not $GITHUB_REF."
             exit 1
           fi
 
@@ -134,10 +140,10 @@ jobs:
         run: |
           set -euo pipefail
           npm --prefix functions run build
-          test -f functions/lib/listingSuppressions/registry.js
+          test -f functions/lib/platform/listingSuppressions/registry.js
 
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
@@ -173,7 +179,7 @@ jobs:
           node tool/data/organizer_takedown.mjs "${args[@]}" > takedown-report.txt 2>&1 || status=$?
           cat takedown-report.txt
           {
-            echo "## Organiser takedown $CASE_ID: $TARGET_ENV ($MODE)"
+            echo "## Organizer takedown $CASE_ID: $TARGET_ENV ($MODE)"
             echo
             echo '```text'
             cat takedown-report.txt
@@ -181,7 +187,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
-      # The host marts count organisers and their events from the export
+      # The host marts count organizers and their events from the export
       # tables, so refresh them now rather than waiting for the nightly run.
       - name: Refresh the host analytics marts
         if: ${{ inputs.mode == 'bigquery' }}

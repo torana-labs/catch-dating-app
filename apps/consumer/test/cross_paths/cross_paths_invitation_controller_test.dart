@@ -120,7 +120,6 @@ void main() {
     await controller.completePairBooking(
       hold: _pairHold(priceInPaise: 0),
       event: buildEvent(),
-      user: buildUser(),
     );
 
     expect(payments.bookFreeEventCalled, isTrue);
@@ -141,7 +140,6 @@ void main() {
     await controller.completePairBooking(
       hold: _pairHold(priceInPaise: 2500),
       event: buildEvent(priceInPaise: 2500),
-      user: buildUser(),
     );
 
     expect(payments.processPaymentCalled, isTrue);

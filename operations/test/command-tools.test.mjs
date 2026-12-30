@@ -158,7 +158,7 @@ test("only the person can confirm, and apply carries the reviewed hash", async (
     {code: "COMMAND_TOOL_PENDING_UNKNOWN"});
 });
 
-for (const effect of ["messages-guests", "moves-money"]) {
+for (const effect of ["changes-event", "messages-guests", "moves-money"]) {
   test(`${effect} needs the person to confirm the exact preview hash`, async () => {
     const catalog = await catalogWithEffect(effect);
     const client = fakeClient();

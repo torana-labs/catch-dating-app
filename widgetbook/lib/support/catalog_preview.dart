@@ -19,13 +19,12 @@ class WidgetbookCatalogStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return WidgetbookFrame(
       padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchKickerText(label: label, color: t.primary),
+          CatchText(label, variant: CatchTextVariant.labelKicker),
           if (description != null) ...[
             gapH6,
             Text(description!, style: CatchTextStyles.supporting(context)),
@@ -74,10 +73,3 @@ class WidgetbookCatalogPhoneFrame extends StatelessWidget {
 
 Widget widgetbookCatalogTextData(String value) =>
     WidgetbookFrame(child: Text(value));
-
-Widget widgetbookCatalogSliverTextData(String value) => SliverToBoxAdapter(
-  child: Padding(
-    padding: const EdgeInsets.all(CatchSpacing.s4),
-    child: WidgetbookFrame(child: Text(value)),
-  ),
-);

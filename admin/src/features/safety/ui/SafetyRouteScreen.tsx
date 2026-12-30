@@ -1,8 +1,8 @@
 import {useEffect, useMemo, useState} from "react";
 import {useAccessReviewController} from
   "../controllers/useAccessReviewController";
-import {safetyJob} from "../controllers/safetyActionSheet";
-import type {SafetyCaseKind} from "../controllers/safetyCases";
+import {safetyJob} from "../model/safetyActionSheet";
+import type {SafetyCaseKind} from "../model/safetyCases";
 import {useAccountSafetyController} from
   "../controllers/useAccountSafetyController";
 import {useSafetyActionSheetController} from
@@ -60,6 +60,7 @@ export function SafetyRouteScreen({
   const reasons = useMemo(() => settings.snapshot?.settings.reasons ?? [],
     [settings.snapshot]);
   const sheet = useSafetyActionSheetController({job, reasons,
+    reasonsState: settings.loadState, retryReasons: settings.refresh,
     take: actions.take});
   const [caseKind, setCaseKind] = useState<SafetyCaseKind | "all">("all");
   const {setView, select} = actions;

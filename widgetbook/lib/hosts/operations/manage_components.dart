@@ -120,8 +120,7 @@ Widget hostEventLiveLocationFieldStates(BuildContext context) {
             const _PreviewLivePositionPublisher(),
           ),
         ],
-        child: CatchSection.fieldRows(
-          first: true,
+        child: CatchSection(
           children: [HostEventLiveLocationField(event: event)],
         ),
       ),

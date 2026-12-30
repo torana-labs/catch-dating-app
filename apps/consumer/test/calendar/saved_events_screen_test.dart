@@ -3,12 +3,13 @@ import 'package:catch_bookings/bookings.dart' show watchSavedEventCardsProvider;
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_ui/catch_ui.dart';
@@ -21,25 +22,25 @@ void main() {
   group('SavedEventsListState', () {
     test('orders upcoming saved events before past saved events', () {
       final now = DateTime(2026, 7, 1, 12);
-      final laterUpcoming = GuestEventCard.fromEvent(
+      final laterUpcoming = guestEventCardOf(
         buildEvent(
           id: 'later-upcoming',
           startTime: now.add(const Duration(days: 3)),
         ),
       );
-      final nextUpcoming = GuestEventCard.fromEvent(
+      final nextUpcoming = guestEventCardOf(
         buildEvent(
           id: 'next-upcoming',
           startTime: now.add(const Duration(hours: 6)),
         ),
       );
-      final recentPast = GuestEventCard.fromEvent(
+      final recentPast = guestEventCardOf(
         buildEvent(
           id: 'recent-past',
           startTime: now.subtract(const Duration(hours: 4)),
         ),
       );
-      final olderPast = GuestEventCard.fromEvent(
+      final olderPast = guestEventCardOf(
         buildEvent(
           id: 'older-past',
           startTime: now.subtract(const Duration(days: 4)),
@@ -63,7 +64,6 @@ void main() {
       ]);
       expect(state.next?.eventId, 'next-upcoming');
       expect(state.later.map((event) => event.eventId), ['later-upcoming']);
-      expect(state.today, DateUtils.dateOnly(now));
       expect(state.organizerIds, [
         nextUpcoming.organizerId,
         laterUpcoming.organizerId,
@@ -151,6 +151,39 @@ void main() {
         tester.getTopLeft(find.textContaining('Future Park')).dy,
         lessThan(tester.getTopLeft(find.textContaining('Past Park')).dy),
       );
+    });
+
+    testWidgets('a price that moves with demand says From', (tester) async {
+      final now = DateTime.now();
+      await _pumpSavedEvents(
+        tester,
+        savedEvents: [
+          buildEvent(
+            id: 'moving',
+            startTime: now.add(const Duration(days: 1)),
+            meetingPoint: 'Moving Park',
+            priceInPaise: 50000,
+            eventPolicy: EventPolicyBundle.demandPricedBalancedSinglesEvent(
+              capacityLimit: 20,
+              basePriceInPaise: 50000,
+              stepAdjustmentInPaise: 5000,
+              maxAdjustmentInPaise: 20000,
+            ),
+          ),
+          buildEvent(
+            id: 'fixed',
+            startTime: now.add(const Duration(days: 2)),
+            meetingPoint: 'Fixed Park',
+            priceInPaise: 70000,
+          ),
+        ],
+        child: SavedEventsScreen(referenceNow: now),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('From ₹500'), findsOneWidget);
+      expect(find.textContaining('₹700'), findsOneWidget);
+      expect(find.textContaining('From ₹700'), findsNothing);
     });
 
     testWidgets('opens saved event detail from the list', (tester) async {

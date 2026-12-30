@@ -1,23 +1,26 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/widgets/create_kind_section.dart';
+import 'package:catch_host_app/create/widgets/create_optional_section.dart';
+import 'package:catch_host_app/create/widgets/create_photos_section.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/media/ordered_photo_grid.dart';
-import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Step one in board order: the photos and one add card, the name, the
-/// format chips with the chosen format's note, and what it is like. A
-/// social run adds distance and pace, as its note says. With [onIncluded]
-/// and [onAccessibility] it adds the guest details shown on the event: what
-/// is included and how accessible it is.
+/// Step one: what an event cannot do without comes first, then the extras.
+/// The name, the format chips with the chosen format's note, and the distance
+/// and pace of a social run; then the photos and what it is like. With
+/// [onIncluded] and [onAccessibility] it ends with the guest information
+/// shown on the event, folded into one row until the host opens it.
 ///
-/// Editing a saved event keeps its format and photos as they are, checks
-/// the distance of a moving event, and adds [trailing] fields under the
-/// guest details.
+/// Photos can be picked before the event exists; see [CreatePhotosSection].
+/// Editing a saved event keeps its format, checks the distance of a moving
+/// event, and adds [trailing] fields under the guest information.
 class CreateBasicsBody extends StatelessWidget {
   const CreateBasicsBody({
     super.key,
@@ -28,6 +31,11 @@ class CreateBasicsBody extends StatelessWidget {
     required this.onDistance,
     required this.onPace,
     required this.onAddPhoto,
+    this.onPhoto,
+    this.onRetryPhotos,
+    this.onKindName,
+    this.onRunStyle,
+    this.onResult,
     this.onIncluded,
     this.onAccessibility,
     this.maxPhotos,
@@ -42,6 +50,18 @@ class CreateBasicsBody extends StatelessWidget {
   final ValueChanged<String> onDistance;
   final ValueChanged<String> onPace;
   final VoidCallback onAddPhoto;
+
+  /// The options of the photo with this id; null leaves photos untappable.
+  final ValueChanged<String>? onPhoto;
+
+  /// Sends the photos, or the photo change, that did not go through.
+  final VoidCallback? onRetryPhotos;
+
+  /// The host's own kind of event: its name, how it runs and what it records.
+  /// Null leaves them off; a saved event keeps its format.
+  final ValueChanged<String>? onKindName;
+  final ValueChanged<EventInteractionModel>? onRunStyle;
+  final ValueChanged<EventSuccessUnitOutcome>? onResult;
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
 
@@ -54,9 +74,6 @@ class CreateBasicsBody extends StatelessWidget {
 
   /// Fields an edit adds under the description.
   final List<Widget> trailing;
-
-  static const _photoContract = CatchContractConstraints
-      .updatePrivateEventDetailsCallablePayloadDetailsEventPhotos;
 
   static const _paces = ['easy', 'moderate', 'fast', 'competitive'];
 
@@ -72,9 +89,8 @@ class CreateBasicsBody extends StatelessWidget {
     final moving =
         edit?.event.eventFormat.activityKind.isDistanceBased ??
         format == CreateFormat.run;
-    final addPhoto = state.canAddPhotos && !state.uploadingPhotos
-        ? onAddPhoto
-        : null;
+    final ownKind =
+        edit == null && draft.activityKind == ActivityKind.openActivity.name;
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
@@ -83,30 +99,6 @@ class CreateBasicsBody extends StatelessWidget {
             context.l10n.hostCreateStepTitle(step: CreateStep.basics.name),
             variant: CatchTextVariant.displaySection,
           ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            OrderedPhotoGrid(
-              photos: [
-                for (final url in state.photoUrls)
-                  OrderedPhotoPreview(id: url, imageUrl: url),
-              ],
-              maxPhotos: maxPhotos ?? _photoContract.maxItems,
-              addLabel: context.l10n.hostCreateAddPhoto,
-              addKey: const ValueKey<String>('create-add-photo'),
-              contract: _photoContract,
-              // Editing keeps the photos as they are.
-              showAdd: edit == null,
-              onAdd: addPhoto,
-            ),
-            if (state.eventId == null)
-              CatchText(
-                context.l10n.hostCreateAddPhotoLater,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-          ],
-        ),
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('create-name'),
@@ -149,19 +141,28 @@ class CreateBasicsBody extends StatelessWidget {
                   ),
               ],
             ),
-            CatchText(
-              state.problems.contains(CreateProblem.format)
-                  ? context.l10n.hostCreateFormatNeeded
-                  : context.l10n.hostCreateFormatNote(
-                      format: (format ?? CreateFormat.quiz).name,
-                    ),
-              variant: CatchTextVariant.bodySmall,
-              tone: state.problems.contains(CreateProblem.format)
-                  ? CatchTextTone.danger
-                  : CatchTextTone.secondary,
-            ),
+            if (state.problems.contains(CreateProblem.format))
+              CatchText(
+                context.l10n.hostCreateFormatNeeded,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.danger,
+              )
+            else if (format != null)
+              CatchText(
+                context.l10n.hostCreateFormatNote(format: format.name),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
         ),
+        if (ownKind && onKindName != null)
+          CreateKindSection(
+            draft: draft,
+            enabled: state.canChange,
+            onName: onKindName!,
+            onRunStyle: onRunStyle,
+            onResult: onResult,
+          ),
         if (moving) ...[
           CatchFieldLanes.single(
             child: CatchField.input(
@@ -209,9 +210,22 @@ class CreateBasicsBody extends StatelessWidget {
                     ),
                 ],
               ),
+              if (state.problems.contains(CreateProblem.pace))
+                CatchText(
+                  context.l10n.hostCreatePaceNeeded,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.danger,
+                ),
             ],
           ),
         ],
+        CreatePhotosSection(
+          state: state,
+          maxPhotos: maxPhotos,
+          onAdd: onAddPhoto,
+          onPhoto: onPhoto,
+          onRetry: onRetryPhotos,
+        ),
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('create-description'),
@@ -219,6 +233,7 @@ class CreateBasicsBody extends StatelessWidget {
             title: context.l10n.hostCreateWhatsItLike,
             contract: CatchContractConstraints
                 .updatePrivateEventDetailsCallablePayloadDetailsDescription,
+            labelMode: CatchFieldLabelTextMode.optional,
             initialValue: draft.description ?? '',
             onChanged: onDescription,
             states: states,
@@ -228,49 +243,63 @@ class CreateBasicsBody extends StatelessWidget {
             maxLength: 2000,
           ),
         ),
-        if (onIncluded != null && onAccessibility != null) ...[
-          CatchText(
-            context.l10n.hostsEventGuestDetailsTitle,
-            variant: CatchTextVariant.labelAction,
-          ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: CreateEventFormKeys.included,
-              copy: copy,
-              title: context.l10n.hostsEventIncludedTitle,
-              helperText: context.l10n.hostsEventGuestDetailsVisibility,
-              placeholder: context.l10n.hostsEventIncludedHint,
-              contract: CatchContractConstraints
-                  .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsIncluded,
-              labelMode: CatchFieldLabelTextMode.optional,
-              initialValue: draft.included ?? '',
-              states: states,
-              minLines: 2,
-              maxLines: 4,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: onIncluded!,
+        if (onIncluded != null && onAccessibility != null)
+          CreateOptionalSection(
+            key: const ValueKey<String>('create-guest-details'),
+            title: context.l10n.hostsEventGuestDetailsTitle,
+            summary: context.l10n.hostCreateGuestDetailsNote,
+            // What is already said shows, and an edit shows every field.
+            open:
+                edit != null ||
+                (draft.included ?? '').isNotEmpty ||
+                (draft.accessibility ?? '').isNotEmpty,
+            child: CatchStack(
+              gap: CatchStackGap.g24,
+              children: [
+                CatchText(
+                  context.l10n.hostsEventGuestDetailsTitle,
+                  variant: CatchTextVariant.labelAction,
+                ),
+                CatchFieldLanes.single(
+                  child: CatchField.input(
+                    key: CreateEventFormKeys.included,
+                    copy: copy,
+                    title: context.l10n.hostsEventIncludedTitle,
+                    helperText: context.l10n.hostsEventGuestDetailsVisibility,
+                    placeholder: context.l10n.hostsEventIncludedHint,
+                    contract: CatchContractConstraints
+                        .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsIncluded,
+                    labelMode: CatchFieldLabelTextMode.optional,
+                    initialValue: draft.included ?? '',
+                    states: states,
+                    minLines: 2,
+                    maxLines: 4,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: onIncluded!,
+                  ),
+                ),
+                CatchFieldLanes.single(
+                  child: CatchField.input(
+                    key: CreateEventFormKeys.accessibility,
+                    copy: copy,
+                    title: context.l10n.hostsEventAccessibilityTitle,
+                    placeholder: context.l10n.hostsEventAccessibilityHint,
+                    contract: CatchContractConstraints
+                        .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsAccessibility,
+                    labelMode: CatchFieldLabelTextMode.optional,
+                    initialValue: draft.accessibility ?? '',
+                    states: states,
+                    minLines: 2,
+                    maxLines: 4,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: onAccessibility!,
+                  ),
+                ),
+              ],
             ),
           ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: CreateEventFormKeys.accessibility,
-              copy: copy,
-              title: context.l10n.hostsEventAccessibilityTitle,
-              placeholder: context.l10n.hostsEventAccessibilityHint,
-              contract: CatchContractConstraints
-                  .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsAccessibility,
-              labelMode: CatchFieldLabelTextMode.optional,
-              initialValue: draft.accessibility ?? '',
-              states: states,
-              minLines: 2,
-              maxLines: 4,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: onAccessibility!,
-            ),
-          ),
-        ],
         ...trailing,
       ],
     );

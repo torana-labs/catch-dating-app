@@ -1,8 +1,8 @@
 {
   "id": "marketing:website-a11y-debt",
   "category": "marketing",
-  "path": "website/scripts/checkStorybookA11yDebt.mjs",
-  "command": "node website/scripts/checkStorybookA11yDebt.mjs",
+  "path": "website/scripts/checkStorybookA11y.mjs",
+  "command": "node website/scripts/checkStorybookA11y.mjs",
   "surface": "local-read",
   "status": "active",
   "ciRequirements": {
@@ -11,13 +11,12 @@
       "node"
     ]
   },
-  "description": "Ratchets Storybook accessibility todo annotations against the exact reasoned WEB-A11Y-001 registry.",
+  "description": "Refuses any website, Admin or web-ui story, or preview, that turns its Storybook accessibility check down.",
   "checks": [
-    "node --check website/scripts/checkStorybookA11yDebt.mjs",
-    "node website/scripts/checkStorybookA11yDebt.mjs --self-test",
-    "node website/scripts/checkStorybookA11yDebt.mjs"
+    "node --check website/scripts/checkStorybookA11y.mjs",
+    "node website/scripts/checkStorybookA11y.mjs --self-test",
+    "node website/scripts/checkStorybookA11y.mjs"
   ],
-  "role": "ratchet",
-  "baseline": "design/website/a11y.todo.json",
+  "role": "gate",
   "queueGate": "always"
 }

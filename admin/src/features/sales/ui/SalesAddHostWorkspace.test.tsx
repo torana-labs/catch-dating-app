@@ -52,7 +52,7 @@ it("retries a failed nomination under the same request id, so the server replays
   fireEvent.change(screen.getByLabelText(/^City/u), {target: {value: "Mumbai"}});
   fireEvent.click(screen.getByRole("checkbox", {name: "Run clubs"}));
   fireEvent.click(screen.getByRole("button", {name: "Nominate"}));
-  await waitFor(() => expect(props.onError).toHaveBeenLastCalledWith("offline"));
+  await waitFor(() => expect(props.onError).toHaveBeenLastCalledWith("The change was not confirmed. Your edits are still here. Try again."));
   expect(props.onClose).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", {name: "Nominate"}));
   await waitFor(() => expect(props.onClose).toHaveBeenCalled());

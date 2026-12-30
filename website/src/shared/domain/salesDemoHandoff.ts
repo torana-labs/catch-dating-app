@@ -32,8 +32,9 @@ export interface SalesDemoContinuationApi {
   prepare(input: {continuationId: string; setupHash: string}): Promise<SalesDemoContinuation>;
 }
 /** The Forms editor is a Flutter route on the consumer/Host origin. */
-export function salesDemoFormEditorUrl(editorPath: string | null): string | null {
-  if (!editorPath || !/^\/host\/audience\/forms\/[A-Za-z0-9_-]+$/u
+/** The Host app opens a form for the organizer the link names. */
+export function salesDemoFormEditorUrl(editorPath: string | null, organizerId: string | null): string | null {
+  if (!organizerId || !editorPath || !/^\/host\/audience\/forms\/[A-Za-z0-9_-]+$/u
     .test(editorPath)) return null;
   const configured = import.meta.env.VITE_CONSUMER_APP_URL;
   const origin = configured || (import.meta.env.VITE_FIREBASE_PROJECT_ID ===
@@ -45,7 +46,7 @@ export function salesDemoFormEditorUrl(editorPath: string | null): string | null
       ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if ((url.protocol !== "https:" && !local) || url.username || url.password ||
         url.pathname !== "/" || url.search || url.hash) return null;
-    url.hash = editorPath;
+    url.hash = `${editorPath}?organizerId=${encodeURIComponent(organizerId)}`;
     return url.toString();
   } catch {return null;}
 }

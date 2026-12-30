@@ -1,5 +1,5 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
+import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 
 /** Approval alone cannot substitute for cohort, member or pair eligibility. */
 export function assertUnpartitionedAdmission(event: EventDocument): void {
@@ -26,7 +26,6 @@ export function assertUnpartitionedInventory(event: EventDocument): void {
       event.constraints?.maxMen != null ||
       event.constraints?.maxWomen != null) {
     throw new HttpsError("failed-precondition",
-      "This event requires its cohort, membership or Cross Paths admission " +
-      "flow.");
+      "This event chooses its guests, so a place can’t be booked directly.");
   }
 }

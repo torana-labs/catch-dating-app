@@ -6,7 +6,6 @@ import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/events.dart' show GuestEventCard;
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
@@ -14,6 +13,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -451,8 +451,7 @@ Future<void> _pumpPaymentHistory(
             (ref, query) =>
                 (eventStream ?? Stream.value(events.values.toList())).map(
                   (list) => {
-                    for (final event in list)
-                      event.id: GuestEventCard.fromEvent(event),
+                    for (final event in list) event.id: guestEventCardOf(event),
                   },
                 ),
           ),

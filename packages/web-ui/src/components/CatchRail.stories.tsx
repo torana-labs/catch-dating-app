@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchBadge} from "./CatchBadge";
 import {CatchRail} from "./CatchRail";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {CatchViewport} from "./CatchViewport";
 
 const meta = {
@@ -24,7 +24,7 @@ export const Contract: Story = {
           <CatchRail itemWidth={200} label="More from Moonmoth, phone">
             {cards.map((title) => (
               <div key={title} style={{background: "var(--catch-theme-bg)", borderRadius: "var(--catch-radius-md)", height: 120, padding: 16}}>
-                <CatchLegacyText as="span" variant="bodyM">{title}</CatchLegacyText>
+                <CatchText tone="primary" variant="body-small">{title}</CatchText>
               </div>
             ))}
           </CatchRail>
@@ -32,7 +32,7 @@ export const Contract: Story = {
       </div>
       <CatchViewport fill="parent" sizeClass="expanded">
         <CatchRail itemWidth={200} label="More from Moonmoth, desktop">
-          {cards.map((title) => <CatchLegacyText as="span" key={title} variant="bodyM">{title}</CatchLegacyText>)}
+          {cards.map((title) => <CatchText key={title} tone="primary" variant="body-small">{title}</CatchText>)}
         </CatchRail>
       </CatchViewport>
       <CatchRail itemWidth="auto" label="Event formats" wrap="never">

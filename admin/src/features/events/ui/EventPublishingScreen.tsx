@@ -1,4 +1,4 @@
-import {AdminWorkbenchStack, EmptyState} from "../../../shared/ui/AdminPrimitives";
+import {CatchEmptyState} from "@catch/web-ui";
 import {
   type EventPublishingController,
   useEventPublishingController,
@@ -32,13 +32,7 @@ export function EventPublishingWorkspace({
 }: {
   controller: EventPublishingController;
 }) {
-  return (
-    <AdminWorkbenchStack compact>
-      {controller.selectedExternalEventId ? (
-        <eventPublishingDirectoryPanels.ExternalEventDetailView controller={controller} />
-      ) : (
-        <EmptyState variant="workbench">Open an imported event from Events.</EmptyState>
-      )}
-    </AdminWorkbenchStack>
-  );
+  return controller.selectedExternalEventId ? (
+    <eventPublishingDirectoryPanels.ExternalEventDetailView controller={controller} />
+  ) : <CatchEmptyState title="Open an imported event from Events." />;
 }

@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
-import {CitiesPage} from "../features/home/CitiesPage";
-import type {HomeCatalog} from "../features/home/homeTypes";
+import {CitiesPage} from "../features/home/ui/CitiesPage";
+import type {HomeCatalog} from "../features/home/model/homeTypes";
 import {mumbaiLiveCatalog, twentyFiveCityCatalog, twoCityCatalog} from "./fixtures/homeCatalogs";
 
 const meta = {

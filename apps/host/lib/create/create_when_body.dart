@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -17,7 +19,9 @@ import 'package:intl/intl.dart';
 const createDayRailLength = 21;
 
 /// Step two in board order: the date head and three weeks of days, Starts
-/// and Ends side by side, the place on a map, and how to find the host.
+/// and Ends side by side, the place on a map, and how to find the host. An
+/// organizer with saved places can start from one, and a new place can be
+/// kept for next time.
 ///
 /// Editing a saved event names the place as guests see it, shows the date
 /// and times read-only once bookings lock them, and checks that a new start
@@ -31,10 +35,13 @@ class CreateWhenBody extends StatelessWidget {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
     this.onRepeat,
     this.onPlaceName,
+    this.onSavedPlaces,
+    this.onSavePlace,
     this.showTitle = false,
     this.enableNetworkTiles = true,
   });
@@ -47,6 +54,9 @@ class CreateWhenBody extends StatelessWidget {
   final VoidCallback onPickDate;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+
+  /// Ends on another day, for an event that runs over more than one.
+  final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;
 
@@ -55,6 +65,12 @@ class CreateWhenBody extends StatelessWidget {
 
   /// The place's name as guests see it; null hides the field.
   final ValueChanged<String>? onPlaceName;
+
+  /// Choose from the organizer's saved places; null hides the row.
+  final VoidCallback? onSavedPlaces;
+
+  /// Keep the picked place for next time.
+  final VoidCallback? onSavePlace;
   final bool showTitle;
 
   /// False draws the map's no-network fallback (previews and captures).
@@ -77,6 +93,7 @@ class CreateWhenBody extends StatelessWidget {
       draft.eventLocalStartTime,
       draft.durationMinutes,
       locale,
+      date: picked,
     );
     final lat = draft.startingPointLat;
     final lng = draft.startingPointLng;
@@ -87,6 +104,9 @@ class CreateWhenBody extends StatelessWidget {
     final onPlace = frozen ? null : this.onPlace;
     final onPlaceName = this.onPlaceName;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final placeSave = state.placeSave;
+    final offersSaved = state.hasSavedPlaces && onSavedPlaces != null;
+    final offersSave = placeSave != null && onSavePlace != null;
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
@@ -231,6 +251,18 @@ class CreateWhenBody extends StatelessWidget {
               ),
             ],
           ),
+          if (end != null && picked != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: CatchButton(
+                key: const ValueKey<String>('create-end-date'),
+                label: context.l10n.hostCreateEndDate,
+                variant: CatchButtonVariant.quiet,
+                size: CatchButtonSize.sm,
+                leading: CatchIcon(CatchIcons.date),
+                onPressed: onEndDate,
+              ),
+            ),
           if (state.problems.contains(CreateProblem.schedule))
             CatchText(
               context.l10n.hostsEventEditInvalidSchedule,
@@ -280,6 +312,34 @@ class CreateWhenBody extends StatelessWidget {
                       ? context.l10n.hostCreatePlaceNeeded
                       : null,
                 ),
+              ),
+            if (offersSaved || offersSave)
+              CatchFieldLanes.divided(
+                children: [
+                  if (offersSaved)
+                    CatchField.action(
+                      key: const ValueKey<String>('create-saved-places'),
+                      copy: copy,
+                      title: context.l10n.hostCreateSavedPlaces,
+                      icon: CatchIcons.bookmark,
+                      onTap: onSavedPlaces,
+                    ),
+                  if (offersSave)
+                    CatchField.action(
+                      key: const ValueKey<String>('create-save-place'),
+                      copy: copy,
+                      title: placeSave == CreatePlaceSave.saved
+                          ? context.l10n.hostCreatePlaceSaved
+                          : context.l10n.hostCreateSavePlace,
+                      titleMaxLines: 3,
+                      icon: placeSave == CreatePlaceSave.saved
+                          ? CatchIcons.success
+                          : CatchIcons.add,
+                      onTap: placeSave == CreatePlaceSave.offered
+                          ? onSavePlace
+                          : null,
+                    ),
+                ],
               ),
             if (onPlaceName != null)
               CatchFieldLanes.single(
@@ -346,14 +406,26 @@ String? createClock(String? localTime, String locale) {
   return DateFormat.jm(locale).format(DateTime(2000, 1, 1, hour, minute));
 }
 
-/// The end clock, [durationMinutes] after the start.
-String? createEndClock(String? localTime, int durationMinutes, String locale) {
-  final parts = localTime?.split(':');
-  if (parts == null || parts.length != 2) return null;
-  final hour = int.tryParse(parts[0]);
-  final minute = int.tryParse(parts[1]);
-  if (hour == null || minute == null) return null;
-  return DateFormat.jm(
-    locale,
-  ).format(DateTime(2000, 1, 1, hour, minute + durationMinutes));
+/// The end clock, [durationMinutes] after the start. An event that runs past
+/// its night names the day too, such as Sun 5:00 PM.
+String? createEndClock(
+  String? localTime,
+  int durationMinutes,
+  String locale, {
+  DateTime? date,
+}) {
+  final start = createMinutesOf(localTime);
+  if (start == null) return null;
+  final from = date ?? DateTime(2000);
+  final end = DateTime(
+    from.year,
+    from.month,
+    from.day,
+    0,
+    start + durationMinutes,
+  );
+  final clock = DateFormat.jm(locale).format(end);
+  return date != null && EventFormatters.endsAnotherDay(date, end)
+      ? '${DateFormat.E(locale).format(end)} $clock'
+      : clock;
 }

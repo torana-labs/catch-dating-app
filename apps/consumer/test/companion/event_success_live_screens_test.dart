@@ -8,6 +8,7 @@ import 'package:catch_consumer_app/companion/event_success_companion_screen.dart
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';

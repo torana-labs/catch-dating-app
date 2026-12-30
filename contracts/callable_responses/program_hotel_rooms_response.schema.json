@@ -118,6 +118,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "What an edit of the block names, so it never overwrites another. Absent on boards written before it was added."
           }
         }
       }

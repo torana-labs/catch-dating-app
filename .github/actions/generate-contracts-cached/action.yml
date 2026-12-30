@@ -41,11 +41,11 @@ runs:
           tool/contracts/generated
           admin/src/generated/contracts
           website/src/shared/contracts/generated
-          functions/src/shared/generated/*
-          !functions/src/shared/generated/brand.ts
-          !functions/src/shared/generated/notificationCopyEn.ts
-          !functions/src/shared/generated/marketCatalog.ts
-          !functions/src/shared/generated/adminActionCatalog.ts
+          functions/src/platform/generated/*
+          !functions/src/platform/generated/brand.ts
+          !functions/src/platform/generated/notificationCopyEn.ts
+          !functions/src/platform/generated/marketCatalog.ts
+          !functions/src/platform/generated/adminActionCatalog.ts
     # The cache path names the whole generated folder, so the `!` exclusions
     # above do not keep the tracked outputs of other generators (brand.ts and
     # friends) out of an entry saved before they changed. Put every tracked
@@ -53,7 +53,7 @@ runs:
     - name: Restore tracked generator outputs from the checkout
       if: ${{ steps.restore.outputs.cache-hit == 'true' }}
       shell: bash
-      run: git ls-files -z -- functions/src/shared/generated | xargs -0 -r git checkout HEAD --
+      run: git ls-files -z -- functions/src/platform/generated | xargs -0 -r git checkout HEAD --
     # Nightly proves the key is complete: it regenerates from scratch and fails
     # if the restored outputs differ, which would mean a missing key input.
     - name: Record the restored outputs for the nightly comparison
@@ -105,11 +105,11 @@ runs:
           tool/contracts/generated
           admin/src/generated/contracts
           website/src/shared/contracts/generated
-          functions/src/shared/generated/*
-          !functions/src/shared/generated/brand.ts
-          !functions/src/shared/generated/notificationCopyEn.ts
-          !functions/src/shared/generated/marketCatalog.ts
-          !functions/src/shared/generated/adminActionCatalog.ts
+          functions/src/platform/generated/*
+          !functions/src/platform/generated/brand.ts
+          !functions/src/platform/generated/notificationCopyEn.ts
+          !functions/src/platform/generated/marketCatalog.ts
+          !functions/src/platform/generated/adminActionCatalog.ts
     # packages/catch_ui/lib/catch_ui.dart exports this list. It needs only node
     # and takes milliseconds, so it is written on every run and never cached.
     - name: Write the catch_ui export list

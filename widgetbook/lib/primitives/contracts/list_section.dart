@@ -1,5 +1,9 @@
+// The Host sample clears the internal box scope its card sets.
+// ignore_for_file: implementation_imports
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -18,7 +22,9 @@ Widget catchListSectionContractStates(BuildContext context) {
       'system-note',
       'system-action',
       'system-empty',
+      'system-spaced',
       'system-no-dividers',
+      'host-boxed',
     ],
     children: [
       for (final (label, description, section) in [
@@ -33,23 +39,23 @@ Widget catchListSectionContractStates(BuildContext context) {
                 title: '2 people want in',
                 subtitle: 'Ishaan and Zoya asked to join tonight',
                 marker: CatchIndexRowTone.warning,
-                action: CatchIndexRowAction(
+                density: CatchIndexRowSize.roomy,
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: 'Review',
                   onPressed: widgetbookNoop,
                 ),
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
               ),
               CatchIndexRow(
                 title: 'A place opened up',
                 subtitle: 'Offer it to Nikhil, first on the waitlist',
                 marker: CatchIndexRowTone.info,
-                action: CatchIndexRowAction(
+                density: CatchIndexRowSize.roomy,
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: 'Offer',
                   onPressed: widgetbookNoop,
                 ),
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
               ),
             ],
           ),
@@ -67,7 +73,6 @@ Widget catchListSectionContractStates(BuildContext context) {
               CatchIndexRow(
                 title: 'Salt Air Social Run',
                 meta: '6:30 AM · 32 of 40 booked',
-                status: '8 left',
                 progress: CatchIndexRowProgress(
                   value: 32,
                   max: 40,
@@ -80,12 +85,11 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
+                end: CatchRowEnd.value('8 left'),
               ),
               CatchIndexRow(
                 title: 'Long Table Supper',
                 meta: '8:00 PM · 14 of 14 booked',
-                status: 'Full',
-                statusTone: CatchIndexRowTone.success,
                 progress: CatchIndexRowProgress(
                   value: 14,
                   max: 14,
@@ -98,6 +102,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
+                end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
               ),
             ],
           ),
@@ -109,6 +114,18 @@ Widget catchListSectionContractStates(BuildContext context) {
             title: 'Needs you',
             empty: 'Nothing needs you before doors.',
             children: const [],
+          ),
+        ),
+        (
+          'system-spaced',
+          'Separate cards: no lines, 12 px between them.',
+          CatchSection(
+            title: 'What matters most',
+            dividers: CatchSectionPlacement.spaced,
+            children: const [
+              CatchSurface(child: CatchText('Meet as many people as possible')),
+              CatchSurface(child: CatchText('Close games')),
+            ],
           ),
         ),
         (
@@ -140,6 +157,45 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ],
               ),
             ],
+          ),
+        ),
+        (
+          'host-boxed',
+          'In Host a list boxes itself and its heading lines up with the text: '
+              'one box on iPhone, one piece per row on Android. A row on its '
+              'own is its own box.',
+          CatchRoot(
+            register: CatchRegister.quiet,
+            // The card stands for the page here.
+            child: CatchBoxScope(
+              inBox: false,
+              child: CatchStack(
+                children: [
+                  CatchSection(
+                    title: 'Drafts',
+                    children: const [
+                      CatchIndexRow(
+                        title: 'Rooftop Quiz',
+                        meta: '8:00 PM · details to add',
+                        onTap: widgetbookNoop,
+                        end: CatchRowEnd.value('Draft'),
+                      ),
+                      CatchIndexRow(
+                        title: 'Clay and Coffee',
+                        meta: '11:00 AM · details to add',
+                        onTap: widgetbookNoop,
+                        end: CatchRowEnd.value('Draft'),
+                      ),
+                    ],
+                  ),
+                  const CatchIndexRow(
+                    title: 'Export people',
+                    onTap: widgetbookNoop,
+                    end: CatchRowEnd.opens(),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ])

@@ -8,7 +8,7 @@
   "rulesTestNames": [
     "keeps the founding-host offer config, organizer places and owner guards server-only"
   ],
-  "owner": "the founding place grant (functions/src/foundingHosts)",
+  "owner": "the founding place grant (functions/src/domain/payments/foundingHosts)",
   "writerContext": "payments",
   "read": "server only; the founding place grant and its daily reconcile",
   "write": "create-only in the transaction that increments foundingHostOffers takenCount, creates the owner's foundingHostOwnerPlaces guard and writes the founding trial into the organizer's commercial terms override; its existence makes the grant idempotent. Records the organizer's canonical owner when the place was taken",

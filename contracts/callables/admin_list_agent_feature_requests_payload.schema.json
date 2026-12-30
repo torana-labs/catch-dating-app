@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_list_agent_feature_requests_payload.schema.json",
+  "title": "AdminListAgentFeatureRequestsCallablePayload",
+  "description": "Callable payload accepted by adminListAgentFeatureRequests (Admin Owner). cursor is the nextCursor of the previous page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "cursor": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

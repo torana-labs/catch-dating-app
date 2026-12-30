@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchToggleInput} from "./CatchToggleInput";
-import {CatchGap} from "./CatchGap";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchStack} from "./CatchStack";
+import {CatchText} from "./CatchText";
 import {CatchPageBody} from "./CatchPageBody";
 const noop = () => {};
 const meta = {title: "Web UI/CatchToggleInput", component: CatchToggleInput,
@@ -11,17 +11,17 @@ const meta = {title: "Web UI/CatchToggleInput", component: CatchToggleInput,
 export default meta;
 type Story = StoryObj<typeof CatchToggleInput>;
 function States() {
-  return <CatchPageBody constrainToContentWidth><CatchGap size="formField">
-    {(["toggle", "field"] as const).map((recipe) => <CatchGap key={recipe} size="inline">
-      <CatchLegacyText variant="bodyM">{`${recipe} settings controls`}</CatchLegacyText>
-      <CatchGap direction="horizontal" size="inline" wrap>
+  return <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
+    {(["toggle", "field"] as const).map((recipe) => <CatchStack key={recipe} gap={8}>
+      <CatchText as="p" tone="primary" variant="body-small">{`${recipe} settings controls`}</CatchText>
+      <CatchStack direction="row" gap={8} wrap>
         <CatchToggleInput recipe={recipe} value={false} onChanged={noop} semanticLabel={`${recipe} setting off`} />
         <CatchToggleInput recipe={recipe} value onChanged={noop} semanticLabel={`${recipe} setting on`} />
         <CatchToggleInput recipe={recipe} value={false} onChanged={null} semanticLabel={`${recipe} disabled off`} />
         <CatchToggleInput recipe={recipe} value onChanged={null} semanticLabel={`${recipe} disabled on`} />
-      </CatchGap>
-    </CatchGap>)}
-  </CatchGap></CatchPageBody>;
+      </CatchStack>
+    </CatchStack>)}
+  </CatchStack></CatchPageBody>;
 }
 export const Contract: Story = {render: () => <><States /><div data-catch-theme="dark" style={{background: "var(--catch-theme-bg)"}}><States /></div></>};
 export const Off: Story = {};

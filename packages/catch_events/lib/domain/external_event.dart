@@ -96,15 +96,6 @@ abstract class ExternalEvent with _$ExternalEvent {
   bool get isActive => status == 'active';
   bool isUpcomingAt(DateTime now) => isActive && startTime.isAfter(now);
   bool isDiscoverableAt(DateTime now) => isPublic && isUpcomingAt(now);
-  bool get isBookableOnCatch => organizerCapabilities.bookable;
-  bool get canJoinCatchWaitlist => organizerCapabilities.waitlistEnabled;
-  bool get canContactHostOnCatch => organizerCapabilities.hostContactEnabled;
-  bool get canRequestOrganizerClaim => organizerCapabilities.claimable;
-  bool isReviewableAt(DateTime now) {
-    final eventEnd = endTime;
-    return eventEnd != null &&
-        organizerCapabilities.reviewableAt(eventEnd: eventEnd, now: now);
-  }
 
   ExternalEventLink? get primaryExternalLink {
     for (final link in externalLinks) {

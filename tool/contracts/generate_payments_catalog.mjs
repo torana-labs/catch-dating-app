@@ -23,7 +23,7 @@ import {
 const generator = "tool/contracts/generate_payments_catalog.mjs";
 
 export const outputPaths = Object.freeze({
-  functions: "functions/src/shared/generated/paymentsCatalog.ts",
+  functions: "functions/src/platform/generated/paymentsCatalog.ts",
   dart: "packages/catch_payments/lib/domain/payments_catalog.dart",
   website: "website/src/shared/payments/generated/paymentsCatalog.ts",
 });
@@ -49,14 +49,12 @@ export function schemaErrors(catalog, root = repoRoot) {
 }
 
 export function renderFunctionsModule(catalog) {
-  const data = {providers: catalog.providers, formats: catalog.formats,
-    transferRails: catalog.transferRails,
-    organizerTypes: catalog.organizerTypes};
+  const data = {providers: catalog.providers,
+    transferRails: catalog.transferRails};
   return `${header}
 
-/** Payment providers, the ways organizers charge, local bank-transfer rails,
- * and what each organizer type usually wants. Countries and currencies live
- * in the market catalog. */
+/** Payment providers and local bank-transfer rails. Countries and currencies
+ * live in the market catalog. */
 export const paymentsCatalog = ${JSON.stringify(data, null, 2)} as const;
 `;
 }
@@ -108,6 +106,13 @@ function dartList(name, values, indent) {
     `${indent}],`].join("\n");
 }
 
+// Matches dart format: a map entry over 80 columns splits its list.
+function dartMapEntry(key, items) {
+  const line = `  ${dartString(key)}: [${items.join(", ")}],`;
+  return line.length <= 80 ? line : [`  ${dartString(key)}: [`,
+    ...items.map((item) => `    ${item},`), "  ],"].join("\n");
+}
+
 // Matches dart format: a string that passes 80 columns moves to its own line.
 function dartStringField(name, value, indent) {
   const line = `${indent}${name}: ${dartString(value)},`;
@@ -150,8 +155,30 @@ export function renderDartModule(catalog) {
     dartList("countries", rail.countries, "    "),
     dartStringField("referenceLabel", rail.reference.label, "    "),
     dartStringField("referenceHint", rail.reference.hint, "    "),
+    // A rail without a payee or a QR of ours leaves these out: null is the
+    // constructor's own default.
+    ...(rail.payee ? [
+      dartStringField("payeeLabel", rail.payee.label, "    "),
+      dartStringField("payeePattern", rail.payee.pattern, "    "),
+      dartStringField("payeeExample", rail.payee.example, "    "),
+    ] : []),
+    ...(rail.qr.kind === "generated" ?
+      [dartStringField("qrUriTemplate", rail.qr.uriTemplate, "    ")] : []),
+    ...(rail.qr.kind === "uploaded" ? ["    payeeIsQr: true,"] : []),
     "  )",
   ].join("\n"));
+  const formats = Object.entries(catalog.formats);
+  const needed = [...new Set(formats.flatMap(([, format]) =>
+    Object.keys(format.needs)))];
+  const formatValues = formats.map(([id, format]) =>
+    [`  ${dartIdentifier(id)}(`, "    needs: {",
+      ...Object.entries(format.needs).map(([ability, values]) =>
+        `      ${dartString(ability)}: [${
+          values.map(dartString).join(", ")}],`),
+      "    },", "  )"].join("\n"));
+  const organizerTypes = Object.entries(catalog.organizerTypes)
+    .map(([type, wanted]) => dartMapEntry(type, wanted.map((format) =>
+      `CatalogPaymentFormat.${dartIdentifier(format)}`)));
   return `// copy:allow-file(Generated payment provider brand names)
 ${header}
 
@@ -164,7 +191,31 @@ ${abilities.map(([ability]) => `    required this.${ability},`).join("\n")}
   });
 
 ${abilities.map(([ability, type]) => `  final ${type} ${ability};`).join("\n")}
+
+  /// The ability a [CatalogPaymentFormat] needs, by its catalog name.
+  String? needed(String ability) => switch (ability) {
+${needed.map((ability) => `    ${dartString(ability)} => ${
+    abilityTypes.get(ability) === "String" ? ability : `'$${ability}'`},`)
+    .join("\n")}
+    _ => null,
+  };
 }
+
+/// The ways organizers charge, each with the ability values it works with,
+/// best first.
+enum CatalogPaymentFormat {
+${formatValues.join(",\n")};
+
+  const CatalogPaymentFormat({required this.needs});
+
+  final Map<String, List<String>> needs;
+}
+
+/// What each organizer type usually charges for, most important first. The
+/// keys are the organizer types' names.
+const catalogFormatsByOrganizerType = <String, List<CatalogPaymentFormat>>{
+${organizerTypes.join("\n")}
+};
 
 /// The payment providers in catalog order. A provider's catalog id is its
 /// \`name\`. Countries and currencies live in the market catalog.
@@ -196,6 +247,11 @@ ${rails.join(",\n")};
     required this.countries,
     required this.referenceLabel,
     required this.referenceHint,
+    this.payeeLabel,
+    this.payeePattern,
+    this.payeeExample,
+    this.qrUriTemplate,
+    this.payeeIsQr = false,
   });
 
   /// The method's name, as guests know it.
@@ -209,6 +265,20 @@ ${rails.join(",\n")};
 
   /// Where the guest finds that reference.
   final String referenceHint;
+
+  /// What the organizer's own address on this method is called, the rule it
+  /// passes and an example; null for a method that has none.
+  final String? payeeLabel;
+  final String? payeePattern;
+  final String? payeeExample;
+
+  /// The text of a payment QR built for this method; null when its QR is the
+  /// organizer's own, or it has none.
+  final String? qrUriTemplate;
+
+  /// Whether the organizer's address is the text inside their own payment
+  /// QR: shown as that QR again, and never as text.
+  final bool payeeIsQr;
 }
 `;
 }

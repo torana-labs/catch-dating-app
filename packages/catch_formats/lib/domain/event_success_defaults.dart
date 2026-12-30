@@ -66,18 +66,6 @@ abstract class EventSuccessDefaults with _$EventSuccessDefaults {
     );
   }
 
-  factory EventSuccessDefaults.recommendedForActivity(
-    ActivityKind activityKind, {
-    bool enabled = false,
-    int? targetAttendeeCount,
-    String? attendeePrompt,
-  }) => EventSuccessDefaults.recommendedForFormat(
-    EventFormatSnapshot.fromActivityKind(activityKind),
-    enabled: enabled,
-    targetAttendeeCount: targetAttendeeCount,
-    attendeePrompt: attendeePrompt,
-  );
-
   factory EventSuccessDefaults.recommendedForFormat(
     EventFormatSnapshot format, {
     bool enabled = false,

@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {hostLandingCopy as copy} from "@content/hostLanding";
 import {hostFeeCalculatorCopy} from "@content/pricing";
 import {marketingCaptures} from "../app/marketingCaptures";
-import {HostPage} from "../features/host/HostPage";
+import {HostPage} from "../features/host/ui/HostPage";
 
 const meta = {
   title: "Marketing Website/Host/Sections",

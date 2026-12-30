@@ -2,7 +2,7 @@
   "id": "data:migrate-firestore-consolidation",
   "category": "data",
   "path": "tool/data/migrate_firestore_consolidation.mjs",
-  "command": "node tool/data/migrate_firestore_consolidation.mjs --migration <name|all>",
+  "command": "node tool/data/migrate_firestore_consolidation.mjs --migration guest-event-cards",
   "surface": "remote-write",
   "guard": "apply-and-prod-flag",
   "status": "active",
@@ -12,7 +12,7 @@
       "node"
     ]
   },
-  "description": "Copies documents from retired collections into their November 2026 consolidation replacements; never deletes or overwrites; each applied run leaves a dataToolRuns record.",
+  "description": "Runs the copy steps production still needs, now only guest-event-cards; never deletes or overwrites; each applied run leaves a dataToolRuns record.",
   "checks": [
     "node --check tool/data/migrate_firestore_consolidation.mjs",
     "npm --prefix functions run build && node --test tool/data/migrate_firestore_consolidation.test.mjs tool/data/migrate_firestore_consolidation_run_record.test.mjs"
@@ -21,14 +21,7 @@
     "tool/data/migrate_firestore_consolidation.test.mjs",
     "tool/data/lib/firestore_consolidation_migrations.mjs",
     "tool/data/lib/copy_forward.mjs",
-    "functions/src/events/eventPolicy.ts",
-    "functions/src/hostReadModels/**",
-    "functions/src/programs/**",
-    "functions/src/events/**",
-    "functions/src/guestEvents/**",
-    "functions/src/domain/access/**",
-    "functions/src/shared/eventContactPermissions.ts",
-    "contracts/firestore/**",
+    "functions/src/domain/discovery/guestEvents/**",
     "tool/data/migrate_firestore_consolidation_run_record.test.mjs",
     "tool/data/lib/run_record.mjs",
     "tool/data/lib/run_record_test_support.mjs"

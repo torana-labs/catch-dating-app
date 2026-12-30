@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {fakeIssueApi, headAlertState, movedDuplicates, newerHeadRun, oldestOpen, openIssueOnce, settleDuplicates,
+import {fakeIssueApi, headAlertState, keepIssue, movedDuplicates, newerHeadRun, oldestOpen, openIssueOnce, settleDuplicates,
   settleToHead} from "./github_issues.mjs";
 
 const TITLE = "Main CI is red";
@@ -24,6 +24,17 @@ test("two runs racing to open the same issue end with exactly one open issue", (
   assert.match(kept.comments[0], /^#2 was opened by a parallel run and closed as a duplicate of this issue\. Its content:\n\nrun A failed\n/u);
   assert.deepEqual([closed.state, closed.stateReason], ["closed", "not_planned"]);
   assert.match(closed.comments.at(-1), /^Duplicate of #1/u);
+});
+
+test("an issue kept in step with a check is opened, updated and closed", () => {
+  const {api, state} = fakeIssueApi({issues: [{number: 2, title: "Findings", body: "", pull_request: {}}]});
+  assert.equal(keepIssue(api, {title: "Findings", body: null}), "none");
+  assert.equal(keepIssue(api, {title: "Findings", body: "- one"}), "opened");
+  assert.equal(keepIssue(api, {title: "Findings", body: "- one\n"}), "none");
+  assert.equal(keepIssue(api, {title: "Findings", body: "- two"}), "updated");
+  assert.equal(state.issues.at(-1).body, "- two");
+  assert.equal(keepIssue(api, {title: "Findings", body: null}), "closed");
+  assert.deepEqual(state.issues.map((issue) => issue.state), ["open", "closed"]);
 });
 
 test("an issue already open gets a comment, and labels, instead of a second issue", () => {

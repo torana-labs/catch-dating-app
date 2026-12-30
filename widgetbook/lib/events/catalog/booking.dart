@@ -142,7 +142,6 @@ Widget eventDetailDockStates(BuildContext context) {
           child: EventDetailDock(
             event: widgetbookEvent,
             userProfile: widgetbookEventsViewer,
-            organizerId: widgetbookEventsOrganizerId,
             participation: null,
             now: widgetbookEventsNow,
           ),
@@ -190,7 +189,6 @@ Widget eventManageBookingSheetState(BuildContext context) {
         booking: EventDetailDock(
           event: widgetbookEvent,
           userProfile: widgetbookEventsViewer,
-          organizerId: widgetbookEventsOrganizerId,
           participation: widgetbookEventsSignedUp,
           now: widgetbookEventsNow,
         ),

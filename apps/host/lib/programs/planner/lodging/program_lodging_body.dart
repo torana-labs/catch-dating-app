@@ -207,21 +207,19 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          minShare: 96,
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramLodgingParties,
               value: '${review.parties.length}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramRoomsTitle,
               value: '${review.units.length}',
-              mode: CatchMetricTileMode.plain,
             ),
             CatchMetricTile.stat(
               label: l10n.hostProgramRoomsWaiting,
               value: '${proposal.unplacedPartyIds.length}',
-              mode: CatchMetricTileMode.plain,
             ),
           ],
         ),

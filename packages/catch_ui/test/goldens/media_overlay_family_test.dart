@@ -9,9 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/golden_pump.dart';
 
 void main() {
-  testWidgets('transparent thumbnail recipe paints and lets taps through', (
-    tester,
-  ) async {
+  testWidgets('the overlay lets taps through', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
       MaterialApp(
@@ -26,9 +24,7 @@ void main() {
                   onTap: () => taps++,
                   child: const ColoredBox(color: Colors.white),
                 ),
-                const CatchMediaOverlay.thumbnail(
-                  variant: CatchMediaOverlayVariant.none,
-                ),
+                const CatchMediaOverlay.detailHero(),
               ],
             ),
           ),
@@ -46,7 +42,7 @@ void main() {
     await matchCatchGolden(
       tester,
       'media_overlay_family',
-      size: const Size(440, 570),
+      size: const Size(440, 200),
       builder: (context) => Padding(
         padding: const EdgeInsets.all(20),
         child: Wrap(
@@ -55,14 +51,7 @@ void main() {
           children: [
             for (final overlay in [
               const CatchMediaOverlay.detailHero(),
-              const CatchMediaOverlay.photoFrame(),
-              CatchMediaOverlay.heroTint(base: CatchTokens.of(context).ink),
-              const CatchMediaOverlay.thumbnail(
-                variant: CatchMediaOverlayVariant.bottom,
-              ),
-              const CatchMediaOverlay.thumbnail(
-                variant: CatchMediaOverlayVariant.full,
-              ),
+              CatchMediaOverlay.mapChrome(base: CatchTokens.of(context).ground),
             ])
               SizedBox(
                 width: 190,

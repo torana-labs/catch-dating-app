@@ -8,9 +8,9 @@ import {
 } from "../api/salesRepository";
 import type {
   SalesCreateCustomFieldInput, SalesHeldLead, SalesHeldLeadInput, SalesImportCompensationInput, SalesImportPacket,
-} from "../api/salesTypes";
-import {salesErrorMessage} from "./salesLabels";
-import {salesImportGroups} from "./salesImports";
+} from "../model/salesTypes";
+import {salesErrorMessage} from "../model/salesLabels";
+import {salesImportGroups} from "../model/salesImports";
 
 /** Settings → Sales: private host fields, the imports applied so far, and the owner's privacy search. */
 export function useSalesSettingsController({canCorrect, onError, onNotice}: {

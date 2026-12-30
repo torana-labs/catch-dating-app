@@ -1,4 +1,3 @@
-import 'package:catch_connections/domain/match.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/celebration/celebration_screen.dart';
@@ -12,13 +11,11 @@ import 'package:material_ui/material_ui.dart';
 class MatchCelebrationDialog extends ConsumerWidget {
   const MatchCelebrationDialog({
     super.key,
-    required this.match,
     required this.otherUid,
     required this.onSendMessage,
     required this.onKeepSwiping,
   });
 
-  final Match match;
   final String otherUid;
   final VoidCallback onSendMessage;
   final VoidCallback onKeepSwiping;

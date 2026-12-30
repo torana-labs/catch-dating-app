@@ -12,10 +12,14 @@ Use one apex domain with separate subdomains for distinct web products:
 
 | Domain | Surface | Repo source | Firebase Hosting target |
 |---|---|---|---|
-| `catchdates.com` | Public marketing site, public host pages, SEO pages, legal/support pages, app-link files, and public lead capture | `website/` | `marketing` |
-| `www.catchdates.com` | Redirect to `catchdates.com` | Firebase custom domain redirect | `marketing` |
-| `app.catchdates.com` | Consumer app on Flutter web | `apps/consumer/build/web` | `app` |
-| `admin.catchdates.com` | Internal admin and analytics console | `admin/` | `admin` |
+| `joinoutmore.com` | Public marketing site, public host pages, SEO pages, legal/support pages, app-link files, and public lead capture | `website/` | `marketing` |
+| `www.joinoutmore.com` | Redirect to `joinoutmore.com` | Firebase custom domain redirect | `marketing` |
+| `app.joinoutmore.com` | Consumer app on Flutter web | `apps/consumer/build/web` | `app` |
+| `admin.joinoutmore.com` | Internal admin and analytics console | `admin/` | `admin` |
+| No custom domain yet: `catchdates-host.web.app` | Host app on Flutter web ([Host Web Product](#host-web-product)) | `apps/host/build/web` | `host` |
+
+`web` in `packages/brand/brand.json` owns these addresses. `catchdates.com`, the
+domain before the rebrand, redirects to `joinoutmore.com`.
 
 Keep the Flutter web app separate from the public website. The Flutter web app is
 the consumer app surface and should continue sharing mobile app code. The
@@ -23,8 +27,8 @@ marketing and admin surfaces are web-native products and should use the same
 React + TypeScript stack where practical.
 
 **Web code unification (owner decision, 2026-10-22).** The website and Admin
-stay separate deployables on separate origins. `catchdates.com` keeps
-server-rendered public pages; `admin.catchdates.com` keeps its signed-in
+stay separate deployables on separate origins. `joinoutmore.com` keeps
+server-rendered public pages; `admin.joinoutmore.com` keeps its signed-in
 single-page app with its own security headers, App Check settings and Firebase
 Auth origin, so a script injected into a public page cannot reach an operator
 session. Everything above the deployable is shared rather than duplicated:
@@ -47,9 +51,10 @@ the Consumer Flutter application.
 
 The public website is a Next.js 16 App Router render on Cloud Run. Production
 has served it since 20 October 2026, released through the train below.
-`npm run build --workspace catch-marketing` still validates and builds the Vite
-`website/dist` artifact too, which is the rollback build
-([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
+`npm run build --workspace catch-marketing` checks types and contracts, then
+builds the Next app, private pages included. A bad release goes back to the
+previous one
+([release operations](release_operations.md#website-rollback-to-the-previous-release)).
 The consumer Flutter and admin applications are unchanged.
 
 The candidate uses Node 24 and standalone output, including traced monorepo
@@ -96,13 +101,13 @@ Only on the two named website runtime services, and only for their matching
 an existing Catch public domain. Forwarding never authorizes authentication,
 tenant ownership or document publication; those gates remain independent.
 Local, customer and unrelated runtime hosts ignore forwarding. Missing,
-ambiguous or unknown forwarded origins retain the private shell/noindex policy.
+ambiguous or unknown forwarded origins get the private custom-domain page and its noindex policy.
 Do not infer the visitor origin from Next's normalized URL.
-On Cloud Run the proxy's rewrite to the private shell is internal, and the
-shell handler sees the visitor's original URL without the rewrite's `?surface=`.
-The shell therefore takes its route family from the original path. Local and
-container runs proxy the rewrite back to themselves and keep the query, so only
-the deployed preview's smoke check proves the family metadata.
+The proxy's rewrite of a private address names the page in the path
+(`/private-page/<page>`), because Cloud Run drops a rewrite's query. Behind
+Hosting, Next can send that rewrite back through the proxy as its own request;
+the proxy then sets the same private headers and passes it on. The deployed
+preview's smoke check proves the page's metadata through that real path.
 An explicitly configured preview hostname only enables the public server surface;
 private/custom-form acceptance still needs a recognized Hosting preview origin.
 
@@ -140,9 +145,9 @@ identities are retained as workflow artifacts for browser and host-forwarding
 acceptance. A successful preview deployment is not production cutover or proof
 of authenticated/payment flows; the existing cutover gates above still apply.
 
-### Organiser-review index
+### Organizer-review index
 
-The public organiser review query needs the `reviews` collection index
+The public organizer review query needs the `reviews` collection index
 `organizerId ASC / createdAt DESC`. It is checked in to `firestore.indexes.json`,
 so Deploy backend creates it with the other indexes and waits for `READY`
 ([release operations](release_operations.md#deploy-backend)). Next production
@@ -174,11 +179,8 @@ live. The request proxy denies indexing on preview/default/custom hosts even
 when they use the production image. `X-Catch-Release` identifies the serving
 source for automated and manual acceptance.
 
-The Next promotion and legacy Hosting promoter share `web-hosting-marketing`.
-The legacy promoter reads the live Hosting configuration under that lock and
-skips static mutation once `catch-website-next` owns it. Future Next releases
-use the preview/promotion pair; a later automatic Vite build cannot overwrite
-Next. A failed metadata read fails closed. No retry, provider activation,
+The Next promotion holds the `web-hosting-marketing` lock, and nothing else
+deploys the `marketing` site. A failed metadata read fails closed. No retry, provider activation,
 database mutation or IAM role grant is added. A failure before the clone to
 live preserves source/image/service/Hosting identities and the prior version
 for operator-reviewed recovery. After the clone, promotion checks live and,
@@ -211,7 +213,7 @@ main's Explore). Main's checkout supplies every other promotion script.
 ### Release train
 
 `Website Release` (`.github/workflows/website-release.yml`) takes main to
-catchdates.com without hand dispatches. It runs when main CI (push, nightly or
+joinoutmore.com without hand dispatches. It runs when main CI (push, nightly or
 dispatched) completes and hourly as a fallback:
 
 1. **Plan** (no credentials). It skips when main's head is already live.
@@ -264,11 +266,12 @@ both and the train passed without releasing (run 41092948800).
 
 Trains queue (`cancel-in-progress: false`), so a newer merge never resets an
 approval; the newest pending train waits behind it. After the live checks pass,
-promotion moves the `deployed/prod-website` tag forward to the released commit
-(never backwards), so "what is live" has the same answer as the backend's
-`deployed/<environment>` tags. Before the first tagged release, the live
-runtime's `X-Catch-Release` header is the live commit. Both workflows can still
-be dispatched by hand for recovery, with the same checks.
+promotion records the release as a GitHub deployment on the released commit, as
+backend deploys do. That record answers "what is live". The
+`deployed/prod-website` tag moves forward too when GitHub allows it, so it can
+lag ([release operations](release_operations.md), "Post-deploy checks and
+automatic rollback"). Both workflows can still be dispatched by hand for
+recovery, with the same checks.
 
 ### Public contact configuration
 
@@ -278,8 +281,8 @@ integer, supportEmail: lowercase email}` with no additional fields. The server
 projects only `supportEmail` into rendered public pages, replacing the canonical
 address in source-controlled legal prose and using the same value for both
 mailto links. Legal wording, operator name, postal address and policy dates
-remain in source control. Other public routes make no contact-config read. The
-legacy Vite artifact uses the source-controlled fallback (`brand.support.email`).
+remain in source control. Other public routes make no contact-config read. Storybook
+uses the source-controlled fallback (`brand.support.email`).
 
 The existing `github-actions-web-reader` runtime identity is checked by the
 website preview workflow for its sole `roles/datastore.viewer` project role and
@@ -323,23 +326,22 @@ direct Catch link remains available if the site blocks scripts or if embedding
 is unsupported. Site-specific CSP, keyboard, mobile scroll, checkout popups,
 and browser storage need real browser validation before a client page goes live.
 
-The custom domain registry (`functions/src/customDomains/domainRegistry.ts`,
+The custom domain registry (`functions/src/domain/organizers/customDomains/domainRegistry.ts`,
 `customDomains/{hostname}`) is the server-side ownership and routing policy for
-a Catch-served customer subdomain, for organiser pages and forms alike. It
+a Catch-served customer subdomain, for organizer pages and forms alike. It
 stores one exact hostname per record, binds a form record to a published
 organizer form, issues a fresh TXT challenge for every reservation, requires a
 matching CNAME and current DNS probe, and requires trusted certificate
 evidence for the exact provider hostname before activation. An unverified
 reservation expires after 7 days; reclaim rotates both the challenge and
 generation, while verified and active bindings do not expire into another
-organizer's control. An organiser holds at most one live domain.
+organizer's control. An organizer holds at most one live domain.
 Resolution also rechecks form ownership and publication. Removal stops
 resolution; reassignment starts with a rotated challenge and generation.
 The public `/api/form-domain` endpoint resolves only active, still-owned
 bindings, and the React host gate shows only the bound form. Unknown or
-removed hosts cannot render other marketing or form routes. No client callable
-writes the registry yet; form domains are onboarded only through the trusted
-operator CLI. `FORM_DOMAIN_CNAME_TARGET` is deployment-owned and defaults to an
+removed hosts cannot render other marketing or form routes. Form
+domains are onboarded only through the trusted operator CLI. `FORM_DOMAIN_CNAME_TARGET` is deployment-owned and defaults to an
 unusable placeholder. Only the trusted hosting operator can mark certificate
 readiness and activate a verified record. No custom hostname is enabled by
 these source changes alone: DNS/TLS provisioning, the exact Firebase Hosting
@@ -350,6 +352,30 @@ site names and their preview channels. A client-owned `/apply` page can instead 
 iframe without changing the form origin. Serving `/apply` directly on an
 existing client origin requires that site's supported proxy or native routing;
 DNS alone cannot select a URL path.
+
+### An organizer's own web address
+
+An owner can also show their organizer page on an address they own (#1110). It
+is off until the owner of this project sets it up
+([`infra/custom-domain-worker/README.md`](../infra/custom-domain-worker/README.md)):
+
+- **Host app:** Organizer, Web address. `ownerDomains.ts` holds the callables:
+  a manager may read, only the owner may add, check or remove, and removing
+  works while the feature is off.
+- **Checks:** `advanceDomain.ts` moves an address on from its DNS records to a
+  Cloudflare custom hostname and then to live. The owner's Check now and the
+  15-minute `reconcileCustomDomains` run the same step. Three failed checks in
+  a row stop a live address; 14 days later it is removed.
+- **Review:** an address that looks like another brand waits in Admin,
+  Settings, Web addresses, where staff can also suspend one. An owner cannot
+  remove a suspended address and add it again.
+- **Page:** the public page record carries `customDomain` only while the
+  address is live. The Worker reads `/site/<hostname>` on the website's Firebase
+  Hosting address, where the website looks the hostname up and answers with
+  that organizer's page or a 404. Following, reviewing, booking and claiming
+  open on the main site. Nothing is tracked there.
+- **Search:** while it is live, the page on the main site names the organizer's
+  address as its canonical and leaves the sitemap; its events stay.
 
 ## Cross-Surface Feature Identity
 
@@ -442,7 +468,7 @@ The gate validates source enums, route ownership, tuple uniqueness, explicit
 exclusions, enabled-action witnesses, verified status, and exact proof-harness
 coverage. `apps/consumer/test/explore/public_surface_behavior_test.dart` executes every app
 row against production decision helpers, and
-`website/src/features/organizers/publicSurfaceBehavior.test.ts` executes every
+`website/src/features/organizers/ui/publicSurfaceBehavior.test.ts` executes every
 website row against the generated-listing policy and the same claim/review
 presentation adapters consumed by the rendered sections. The current contract
 contains 123 configurations across 16 surfaces, including source-aware
@@ -483,23 +509,21 @@ The public website reads Firestore only on the server, through these layers:
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
 
 Every public route reads Functions-maintained read models
-(`functions/src/publicPages`, CAT-250), and publication is decided only where
+(`functions/src/surfaces/website/publicPages`, CAT-250), and publication is decided only where
 they are built. A cancelled event keeps its page, marked `cancelled`, for
 people who have its link; it leaves every list, the sitemap and search. Each document holds exactly what one page shows, built by the
 public projectors there (`publicReadPolicy`, `projectPublicOrganizer`,
 `projectLivePublicCatchEvent`, `publicExternalEvent`, `projectPublicReview`).
-`functions/src/publicPages/projections.test.ts` holds their rules, and the
+`functions/src/surfaces/website/publicPages/projections.test.ts` holds their rules, and the
 golden output in `contracts/fixtures/public_pages` holds their result
-(`functions/src/publicPages/parity.test.ts`; rewrite it deliberately with
-`UPDATE_PUBLIC_PAGE_FIXTURES=1`). The website's live event list still projects
-`publicEvents` copies in the browser, and
-`website/src/server/publicCatchEventParity.test.ts` holds that
-projection to the same golden output. Catch is not a dating product (CAT-247),
+(`functions/src/surfaces/website/publicPages/parity.test.ts`; rewrite it deliberately with
+`UPDATE_PUBLIC_PAGE_FIXTURES=1`). Storybook draws demo events through its own
+copy of that projection, and
+`website/src/stories/fixtures/publicCatchEventParity.test.ts` holds it to the
+same golden output. Catch is not a dating product (CAT-247),
 so dating framing (the `balanced` label, the `rotations` experience, the
 `singlesMixer` activity and the Event Success scorecard) is dropped where
-events are arranged for a page: by the read models, and on the website by the
-live event listing (`website/src/features/organizers/publicDatingFraming.ts`).
-The reader refuses a read model that carries it
+the read models arrange events for a page. The website's reader refuses a read model that carries it
 (`website/src/server/publicDatingFraming.test.ts`). Readers treat an event that
 ended after its page was built as past.
 
@@ -528,7 +552,7 @@ sitemap rather than leave that city's organizers out; every other page keeps
 serving. Only a city without a valid `cityPlans` document still reads whole
 pages, 400 at a time up to 2,000, and crossing that bound fails home, Explore
 and that city page. `/organizers/` is a 301 to Explore's
-organisers view. `website/scripts/next/lifecycleAcceptance.mjs` and
+organizers view. `website/scripts/next/lifecycleAcceptance.mjs` and
 `failureAcceptance.mjs` exercise both behaviors against the isolated emulator.
 
 ### Unavailable Public Reads
@@ -569,7 +593,7 @@ share one read every two minutes per instance
 without paying for the read every 50 seconds. Every other caller, including the
 browser's live check and the release gates, reads live, and the response stays
 `private, no-store`. Firebase Hosting's CDN
-keeps the rendered HTML of home, Explore, organiser and event pages for up to
+keeps the rendered HTML of home, Explore, organizer and event pages for up to
 60 seconds
 ([marketing website architecture](marketing_website_architecture.md#nextjs-public-rendering-migration)).
 Unpublishing takes effect on the next server render for discovery routes, and
@@ -585,9 +609,9 @@ window for withdrawals, or invalidate from the backend when a listing or event
 is published or withdrawn. The second needs backend Functions delivery.
 Neither is adopted.
 
-Browser code reaches callables through `website/src/firebase.ts`, which only
+Browser code reaches callables through `website/src/shared/firebase/firebase.ts`, which only
 re-exports one service module per backend domain under
-`website/src/services/firebase/`: `auth`, `account`, `forms`, `eventRuntime`,
+`website/src/shared/firebase/`: `auth`, `account`, `forms`, `eventRuntime`,
 `events`, `claims`, `organizers`, `eventMessaging`, `programmes`, `tryIt` and
 `salesDemo`. Each calls Functions through the shared runtime in `runtime.ts`
 (the public and signed-in Firebase runtimes, the bounded App Check wait and
@@ -602,20 +626,12 @@ modules import the generated callable types.
 - `packages/web-config/` contains shared Vite, TypeScript, and token/base CSS
   plumbing for React web surfaces.
 - `packages/web-ui/` is the pure presentational React workspace. It has no
-  Firebase, router, query, or feature dependencies. Today both apps consume its
-  structural `*Control` components through surface-owned adapters that keep
-  class names and visual variants local.
-- **Ratified target (2026-10-17, UI blueprint D9–D10).** `@catch/web-ui` ships
-  styled `Catch*` components that implement the registry contracts in
-  `design/components/catch.components.json`, under the same names and prop
-  names as Flutter (`CatchButton`, `variant`, `onPressed`). Surface
-  differences such as admin density become a prop or a scope, never a second
-  component. Surface adapters such as `AdminButton`, `StatusChip`, and
-  `AdminTextField` are deleted as each surface adopts the shared component, and
-  `*Control` exports become package internals. Blueprint Phase 7 owns the
-  migration; until it lands, the adapter split described below remains the
-  running architecture. Naming is binding in the Cross-Framework Names
-  subsection of `docs/app_architecture.md`, and parity tiers in
+  Firebase, router, query, or feature dependencies. It ships the styled
+  `Catch*` components both apps draw with, under the same names and prop names
+  as Flutter (`CatchButton`, `variant`, `onPressed`; UI blueprint D9 and D10).
+  A surface difference such as Admin's density is a prop or a scope, never a
+  second component. Naming is binding in the Cross-Framework Names subsection
+  of `docs/app_architecture.md`, and parity tiers in
   `design/components/README.md`.
 - The `web:shared-ui-adoption` gate is the generated React component
   inventory (UI blueprint Phase 7d). A TypeScript reference graph of
@@ -632,23 +648,16 @@ modules import the generated callable types.
   exports on both surfaces must name one contract. `--write` saves the
   inventory to ignored `build/react_component_inventory.json`. The gate also
   holds the shared focus contract and package CI wiring.
-- The adopted package layer now owns compatible native behavior for buttons,
-  checkboxes, text/select/textarea controls, labelled toggle groups, badges,
-  empty states, and named keyboard-scrollable data tables. Website/admin
-  adapters still own density, visual classes, domain tones, option mapping, and
-  feature composition. `ToggleGroupControl`/`ToggleButtonControl` remain the
-  reference implementation for this split.
 - Cross-stack labels deliberately separate hierarchy from status:
-  `catch.typography` binds `CatchKickerText`, React `UiLabel`, website
-  `UiLabel`, and admin `AdminEyebrow`; `catch.badge` binds `CatchBadge`, React
-  `BadgeControl`, and the website `StatusBadge` and admin `StatusChip`
-  adapters. The lexicon test rejects future semantic collapse.
-- `website/` is a Vite + React + TypeScript marketing app.
-- `website/src/app/App.tsx` uses React Router for the client route shell and
+  every line of text is `catch.text` (`CatchText`), and `catch.badge` binds
+  `CatchBadge` in both. The lexicon test rejects future semantic collapse.
+- `website/` is a Next.js + React + TypeScript marketing app. Vite builds only
+  its Storybook and its unit tests.
+- `website/src/app/next/` draws the page the server chose, with
   `website/src/app/routeRegistry.ts` for runtime route patterns; the route
-  contract and postbuild output remain the public SEO source of truth.
+  contract remains the public SEO source of truth.
 - `website/src/content/meta.json` is the validated static metadata source read
-  by both `website/src/app/pageMeta.ts` and `website/scripts/postbuild.mjs`.
+  by `website/src/app/pageMeta.ts`.
 - `@catch/web-ui` (`packages/web-ui`) is the React primitive owner for both
   apps; `website/src/shared/site/**` holds website chrome composed from it and
   `admin/src/shared/ui/**` holds admin primitives awaiting their move. Feature,
@@ -724,14 +733,10 @@ modules import the generated callable types.
   panel modules below 1,200 lines through `web:admin-feature-ui-size`. Large
   workflows use lower-case module APIs so route/workspace exports remain the
   only public feature component boundary enforced by `web:admin-feature-exports`.
-- `website/public/` contains Vite public assets, including `.well-known/`, fonts,
+- `website/public/` contains the site's public assets, including `.well-known/`, fonts,
   app-sourced marketing screenshots, and the favicon.
-- `website/dist/` is the deployable marketing build.
-- `website/scripts/postbuild.mjs` writes route-specific static HTML after the
-  Vite build for `/host/`, `/claim/`, `/organizers/`, canonical organizer
-  listings, legacy organizer routes, `robots.txt`, and `sitemap.xml`.
 - `admin/` remains the separate Vite + React + TypeScript admin app.
-- `apps/consumer/build/web` is the Flutter web deploy artifact for `app.catchdates.com`; the `app` target's predeploy builds it with `./tool/flutter_with_env.sh prod --role consumer build web --release`.
+- `apps/consumer/build/web` is the Flutter web deploy artifact for `app.joinoutmore.com`; the `app` target's predeploy builds it with `./tool/flutter_with_env.sh prod --role consumer build web --release`.
 
 Design-token CSS and web font copies are generated into
 `packages/web-config/generated/` by `node tool/design_tokens.mjs`, then
@@ -788,7 +793,7 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   `docs/plans/ui_system_blueprint_and_conformance_audit.md`). Anything that
   decides how something looks belongs in `@catch/web-ui`, even when one
   feature uses it. Feature and app-shell code arranges library components
-  with `CatchGap`, `CatchInset`, `CatchPageBody` and `CatchSectionList`, and
+  with `CatchStack`, `CatchSurface` and `CatchPageBody`, and
   passes data and callbacks to their props. A one-off is a T4 component under
   `packages/web-ui/src/components/`, registered in the registry of the one
   surface that renders it. It never stays private inside a feature.
@@ -845,23 +850,19 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   fails that gate. Marking a candidate adopted also requires both surface
   adapters to import and use a classified package symbol.
 
-  The same adoption check enforces `tool/web/react_consolidation_baseline.json`:
+  The same adoption check holds consolidation at zero debt:
   missing styled T1/priority T2 contracts, headless controls, catalog-parity
   gaps, adapters and single-owner shared components cannot gain debt identities.
   Page CSS outside the two website foundation layers has a separate newline
   ceiling for each file, so another file or surface cannot spend its allowance.
   That ceiling is the file's line count on the fetched-main merge base, so a
-  merged reduction lowers it with no edit. Only growth fails: a fixed identity
-  passes and may stay in the baseline as a ceiling. Drop fixed identities when
-  convenient with `node tool/web/check_shared_web_ui_adoption.mjs
-  --update-consolidation-baseline`; the generator rejects growth against both
-  the local baseline and fetched-main merge base. `--write` still writes only
-  the ignored inventory. Bare `--json` is the scorecard's read-only inventory
+  merged reduction lowers it with no edit. Only growth fails. `--write` writes
+  only the ignored inventory. Bare `--json` is the scorecard's read-only inventory
   feed; `--check --json` also enforces the ratchet.
 
 ## Admin Console Route and Information Architecture
 
-The admin shell has one product identity, `Catch Admin`, and one plain route
+The admin shell has one product identity and one plain route
 title in the global top bar. Prototype labels such as `sample console`, route
 kickers, and decorative subtitles are not production chrome. The production
 environment badge is omitted; Development or Local is shown only when
@@ -869,29 +870,25 @@ the non-production context changes operator risk. Account identity, roles,
 local-data context, and sign-out live in the account disclosure.
 
 Operational directories and record review use URL-owned master-detail routes.
-Canonical list/workspace roots are `/overview`, `/safety`, `/access`, `/growth`,
-`/organizers`, `/inbox`, `/events`,
-`/events/external`, `/people`, `/finance`, `/system`, and `/admin-roles`.
+Each area owns its addresses in `admin/src/app/areas/`: its root, its detail
+pages and the redirects its retired addresses need. `/now` is the first page;
+its siblings are `/inbox`, `/requests`, `/support`, `/people`, `/organizers`,
+`/events`, `/safety`, `/money`, `/finance`, `/growth`, `/marketplace`,
+`/marketing`, `/city-interest`, `/walkthroughs`, `/system`, `/settings` and the
+Sales pages under `/sales/`. Read the area's file for the rest, not a list here.
 
-The Inbox owns `/inbox`; old `/intake/*` addresses and `/organizers/claims` open it.
-Marketing owns `/marketing` (default Posts), `/marketing/posts`,
-`/marketing/new`, `/marketing/events`, `/marketing/media`,
-`/marketing/activity`, and `/marketing/diagnostics`; draft composition uses
-`/marketing/drafts/{draftId}/{source|copy|compliance|export}`.
-
-URL-owned detail families are `/safety/{targetPath}`, `/access/{uid}`,
-`/organizers/{organizerId}`, `/inbox/{itemId}`, `/events/{eventId}`,
-`/events/external/{candidateId}`,
-`/growth/nominators/{nominatorUid}`, `/finance/issues/{issueId}`, and
-`/admin-roles/{uid}`. A missing direct record
+A record's own page carries its id in the address, such as `/inbox/{itemId}`,
+`/organizers/{organizerId}` or `/settings/team/{uid}`. A missing direct record
 stays unavailable; controllers must never auto-select another row to make a
 deep link appear valid.
 
 Route shells own path and search-param parsing. Feature controllers accept
 explicit selected ids and navigation callbacks, while repositories keep remote
-sources independent where partial results are useful. Overview, Growth,
-Finance, and System therefore retain successful source data when another
-query fails and expose retry at the smallest truthful source boundary.
+sources independent where partial results are useful. A page therefore keeps
+the data that loaded when another query fails, says what did not load, and
+offers a retry at the smallest truthful source boundary: a failure never reads
+as an empty list. `admin/src/shared/errors/errorText.ts` turns an error into
+words for every screen.
 
 Loaded lists must disclose their scope. A returned preview, local search result,
 or 50-row assignment register is not a complete directory. Dates and ranges
@@ -952,19 +949,6 @@ summary. Partially upgraded, contradictory, or unknown shapes fail closed.
 This reader boundary does not relax the current operations schema or permit an
 old packet to be mutated in place; producers must create a new run for a
 changed projection.
-
-For a reviewed candidate with no existing-entity match, the detail pane exposes
-a bounded organizer name, independent public slug, type, and review-note form.
-The source-evidence section reports how many candidate fields have artifact
-lineage. The retired `adminCreateOrganizerDraftFromCandidate` allocated the opaque
-document id and created only the fail-closed canonical draft; unverified member-facing
-description, locality, and listing descriptor remain blank. The Admin route
-then opens `/organizers/{organizerId}` for the separately governed publishing
-workflow, while the website URL comes from `publicPage.canonicalPath`. Intake
-reloads the callable-projected curation receipt and keeps that candidate in
-Ready. The candidate queue and detail pane scroll independently inside a
-viewport-bounded workbench so a 25-candidate market does not stretch the entire
-Admin page.
 
 ## Admin Activity Log
 
@@ -1039,25 +1023,28 @@ Run the route gate before component-first or visual-review work:
 node tool/run.mjs check marketing:website-routes
 ```
 
-The checker compares the route contract with `website/src/app/App.tsx`,
-`website/src/app/routeRegistry.ts`, `website/src/content/meta.json`,
-`website/src/app/pageMeta.ts`, `website/scripts/postbuild.mjs`, generated
-organizer listings, and source component paths. It also validates the metadata
+The checker compares the route contract with
+`website/src/app/next/PublicPage.tsx`, `website/src/content/meta.json`,
+`website/src/app/pageMeta.ts`, generated organizer listings, and source
+component paths. `website/src/server/routeContract.test.ts` then asks the live
+site's own code about every registered page: which page its address opens, its
+title, its search setting, and whether the sitemap lists it. It also validates the metadata
 content contract and is wired into
 `npm --workspace catch-marketing run typecheck` and the marketing GitHub
 workflow so public-route changes cannot ship as prose-only decisions.
 
-Component-first review is the next layer, not a replacement for route review.
-When the website gets a Storybook/Widgetbook-equivalent workbench, its stories
-should attach state coverage to the route ids in `design/website/routes.json`
-instead of creating a separate website inventory.
+Component review is the next layer, not a replacement for route review. The
+website's Storybook attaches its state coverage to the route ids in
+`design/website/routes.json` (`review.stateCoverage`) instead of keeping a
+separate website inventory.
 
 ## Firebase Hosting Setup
 
-`firebase.json` declares three Hosting targets:
+`website/next-hosting.preview.json` holds the website's Hosting setup, which its
+release deploys to the `marketing` target. `firebase.json` declares the others:
 
-- `marketing`: builds `website/` and deploys `website/dist`.
 - `app`: deploys `apps/consumer/build/web` for the Flutter web app.
+- `host`: deploys `apps/host/build/web` for the Host app on the web.
 - `admin`: builds `admin/` and deploys `admin/dist` with `X-Robots-Tag:
   noindex, nofollow`.
 
@@ -1066,46 +1053,27 @@ site:
 
 - `marketing` -> `catch-dating-app-64e51`
 - `app` -> `catchdates-app`
+- `host` -> `catchdates-host`
 - `admin` -> `catchdates-admin`
 
-The admin build is deployed at `https://catchdates-admin.web.app`. On
-2026-07-12, Cloudflare began serving the Firebase-required DNS-only CNAME for
-`admin.catchdates.com` plus its ACME TXT proof. Firebase Hosting detected the
-records and began ownership/certificate reconciliation. Do not call the custom
-domain live until Firebase reports active ownership and certificate state and a
-normal HTTPS request succeeds.
+The site names keep the old brand: Firebase cannot rename a site, and nobody
+sees them behind the custom domains:
 
-Custom-domain ownership remains:
-
-- `catchdates.com` and `www.catchdates.com` to the marketing site.
-- `app.catchdates.com` to the app site.
-- `admin.catchdates.com` to the admin site.
+- `joinoutmore.com` and `www.joinoutmore.com` to the marketing site.
+- `app.joinoutmore.com` to the app site.
+- `admin.joinoutmore.com` to the admin site, also at
+  `https://catchdates-admin.web.app`.
 
 ## Marketing CI/CD
 
-`.github/workflows/marketing-website.yml` is the marketing site's scoped
-pipeline:
+CI validates the website on pull requests and in the merge queue, and `Website
+Release` previews and promotes a commit of main that CI validated.
+`.github/workflows/marketing-website.yml` runs the same validation on request and
+captures the Ubuntu reference pictures. It releases nothing.
 
-- pull requests validate generated web tokens, app-derived screenshot assets,
-  marketing screenshot design context, the Vite production build, and all
-  Storybook stories through a Playwright Chromium axe gate;
-- pushes to `main` that touch marketing-site inputs deploy only
-  `hosting:marketing` to the production Firebase project;
-- the deploy job reads canonical `organizers/{id}` documents from production
-  Firestore and materializes the production-only organizer projection in the
-  ephemeral runner checkout before Firebase invokes the normal predeploy
-  build; pull requests validate the committed build projection without
-  treating it as mutable operational state;
-- generated public routes are served as static files; only explicit host,
-  claim, and API rewrites remain, so unknown paths use `dist/404.html` with an
-  actual HTTP 404 instead of the root SPA shell;
-- the deploy job probes a unique unknown `catchdates.com` URL and fails unless
-  the response status is 404;
-- the deploy job also probes every launch-critical route for HTTP 200,
-  route-specific canonical metadata, and required public content markers;
 - `.github/workflows/website-production-observability.yml` runs
   `website/scripts/next/liveOriginCheck.mjs` every 15 minutes and can be
-  dispatched manually. Cloudflare challenges GitHub's runners on catchdates.com,
+  dispatched manually. Cloudflare challenges GitHub's runners on joinoutmore.com,
   so the workflow reads the live release from the Firebase host and only checks
   that the edge answers
   ([release operations](release_operations.md#release-and-monitoring-checks-behind-the-edge));
@@ -1122,321 +1090,6 @@ changes, including `/api/join-waitlist`, still go through the guarded Firebase
 deploy workflow so hosting and backend release risk stay independently
 controlled.
 
-## Marketing Website Audit And Remediation
-
-The 2026-06-23 audit covered the React marketing app, public organizer pages,
-generated listing pipeline, public callables used by the website, shared web
-tooling, and the marketing deploy path. It used three read-only subagent slices:
-UI/component architecture, data/contracts/API boundaries, and
-delivery/SEO/performance.
-
-Original verification run during the audit. The first command is historical
-and its audit writer has been retired; current changes use the focused checks
-that follow:
-
-- Historical only: audit-registry refresh (command retired)
-- `npm --workspace catch-marketing run build`
-- `node --test website/scripts/checkOrganizerBuildOutputs.test.mjs website/scripts/generateOrganizerListings.test.mjs website/scripts/postbuild.test.mjs`
-- `node website/scripts/checkOrganizerBuildOutputs.mjs`
-- `git diff --check -- website package.json packages/web-config firebase.json .github/workflows/marketing-website.yml contracts/callables/request_organizer_claim_payload.schema.json contracts/callables/create_public_organizer_review_payload.schema.json contracts/callables/list_public_organizer_reviews_payload.schema.json contracts/callables/record_organizer_analytics_event_payload.schema.json contracts/firestore/organizers.schema.json functions/src/clubs/organizerClaims.ts functions/src/reviews/mutateReview.ts functions/src/analytics/organizerAnalyticsEvents.ts`
-
-The original marketing build passed. It reported a single JS bundle of 484.71 KB
-raw, 139.82 KB gzip, a 92.02 KB CSS bundle, and a 2.1 MB public source map. The
-generated organizer output check reported 3 listing routes, 2 legacy routes, and
-2 sitemap listing routes.
-
-### Remediation Status 2026-06-25
-
-Current verification:
-
-- `npm --workspace catch-marketing run typecheck`
-- `node --test website/scripts/checkOrganizerBuildOutputs.test.mjs website/scripts/postbuild.test.mjs website/scripts/generateOrganizerListings.test.mjs`
-- `npm --workspace catch-marketing run build`
-- `node website/scripts/checkOrganizerBuildOutputs.mjs`
-- `find website/dist/assets -maxdepth 1 -type f -name '*.map' -print`
-- `node tool/contracts/generate_schema_contracts.mjs`
-- `npm --prefix functions run build`
-- `node --test functions/lib/clubs/organizerClaims.test.js functions/lib/reviews/mutateReview.test.js functions/lib/analytics/organizerAnalyticsEvents.test.js`
-
-Current build output reports `index-BKnP8e8u.js` at 487.92 KB raw / 143.12 KB
-gzip and `index-C-RDtpwQ.css` at 92.02 KB raw / 14.41 KB gzip. No public
-`.map` artifact is emitted by default. The generated organizer output check
-reports 3 listing routes, 2 legacy routes, and 2 sitemap listing routes.
-
-| Original finding | Status | Evidence |
-|---|---|---|
-| Legacy organizer routes can hydrate from `noindex` to `index`. | Resolved | Route metadata now preserves legacy `noindex`; postbuild and output tests cover listing, legacy, and sitemap outputs. |
-| `/claim/` has client-side metadata but no generated static route. | Resolved | `website/dist/claim/index.html` is emitted during postbuild and covered by build-output checks. |
-| Public source maps are deployed with full source content. | Resolved | Public sourcemaps are opt-in through `CATCH_WEB_PUBLIC_SOURCEMAPS`; the current build emits no `.map` files. |
-| The marketing app is not feature-first yet. | Resolved | `website/src/App.tsx` is a 66-line shell; pages, controllers, selectors, models, and styles live under feature folders. |
-| Website types duplicate contract-owned backend schemas. | Resolved | Organizer listings and callable DTOs import generated contract types from `functions/src/shared/generated`. |
-| Static website data can drift from Firestore API state. | Resolved | Generated listings include `publicApi`; claim/review/analytics clients disable public APIs when claim-target sync is not verified. |
-| Public review and organizer analytics scope checks are too broad. | Resolved | `assertPublicOrganizerPageEligible` gates public reviews and organizer analytics by publish state, robots/index status, canonical path, and club state. |
-| Approved cleaned event data is not yet an app event feed. | Closed as boundary | Public event evidence remains separate from app-bookable Catch events. An app feed import remains a separate product/data migration decision, not a marketing-site side effect. |
-| The website has repeated hand-rolled primitives. | Resolved | Shared primitives now cover buttons, links, fields, checkbox fields, form status, rails, chips, choice cards, metric cards, and auth rows; feature/site screens have no native form/action controls outside primitives. |
-| Controller seams are missing for complex flows. | Resolved | Feature-owned controllers now cover organizer directory, claim flow, listing claims, listing reviews, host application, and waitlist submission. |
-| Search and listing selectors need scalable selectors before inventory grows. | Resolved | Organizer filtering, URL state, cached search text, future-event lookup, profile strength, and summary counts live in selectors/controllers. |
-| Marketing workflow path filters miss helper scripts used by deploy. | Resolved | `.github/workflows/marketing-website.yml` watches `tool/env/check_web_hosting_env.mjs`, `tool/firebase_with_env.sh`, and `tool/marketing/**`. |
-| Generated listing drift is masked by build-time regeneration. | Resolved | CI runs `npm --workspace catch-marketing run check:organizer-listings` before the marketing build. |
-| Hosting validation and deployment rebuild different bytes. | Resolved | Main source validation skips the redundant deployable bundle; `_web-hosting-build.yml` builds once and packages one lifecycle-hook-free target, while `_web-hosting-promote.yml` verifies its immutable artifact id, GitHub digest, and exact file inventory before deploying without installing source dependencies or rebuilding Vite. |
-| Above-fold media is heavy. | Resolved | The homepage/host hero use responsive JPEG variants under `website/public/assets/marketing/` instead of the original PNG. |
-| Direct organizer analytics is not consent-gated. | Resolved | Organizer analytics suppresses session id creation, callable writes, and dataLayer mirrors until analytics consent is accepted; `docs/ads_conversion_spec.md` records the rule. |
-
-The original findings are retained below for traceability. They describe the
-June 23 audit baseline, not the current implementation unless reflected in the
-remediation table above.
-
-### Original Strengths
-
-- The repo keeps marketing, admin, and Flutter web as separate deployable
-  products. This remains the correct boundary.
-- `packages/web-config/` already centralizes shared Vite, TypeScript, generated
-  token CSS, font assets, and browser baseline styles for React web surfaces.
-- `website/scripts/postbuild.mjs` writes route-specific HTML, canonical tags,
-  robots metadata, `robots.txt`, and `sitemap.xml`.
-- `website/scripts/checkOrganizerBuildOutputs.mjs` validates generated listing
-  routes, legacy routes, robots metadata, and sitemap inclusion.
-- The backend claim, public review, and organizer analytics callables validate
-  generated contract schemas and enforce App Check through
-  `functions/src/shared/callableOptions.ts`.
-- The host application flow is already progressive-disclosure in UI behavior:
-  one active step renders at a time, and submission waits until required steps
-  are complete.
-
-### Original P0 Findings
-
-1. Legacy organizer routes can hydrate from `noindex` to `index`.
-
-   `postbuild.mjs` writes legacy listing routes with `noindex, follow`, but the
-   client resolves a legacy path back to the listing and reapplies
-   `listing.indexing`. Current intake listings have canonical `index, follow`
-   and legacy paths, so a crawler or previewer that runs JavaScript can observe
-   the legacy page as indexable after hydration.
-
-   Evidence:
-
-   - `website/scripts/postbuild.mjs` writes legacy route metadata.
-   - `website/src/App.tsx` resolves `listing.legacyPaths` in
-     `getHostListingForPath`.
-   - `website/src/App.tsx` builds hydrated listing metadata from
-     `pageMetaForListing`.
-   - `website/dist/organizers/indore/moonmoth-run-club/index.html` is static
-     `noindex, follow`, while `website/src/generated/hostListings.json` marks
-     the canonical listing `index, follow`.
-
-2. `/claim/` has client-side metadata but no generated static route.
-
-   `pageMeta.claim` defines `noindex, follow`, but `postbuild.mjs` only writes
-   `/`, `/host/`, `/organizers/`, listing routes, and legacy routes. Firebase
-   falls unknown marketing paths through to root `index.html`, so `/claim/` can
-   expose homepage metadata to crawlers, link unfurlers, or no-JS clients.
-
-   Evidence:
-
-   - `website/src/App.tsx` defines claim metadata.
-   - `website/scripts/postbuild.mjs` omits `/claim/`.
-   - `firebase.json` rewrites `**` to `/index.html`.
-   - Fresh build output had no `website/dist/claim/index.html`.
-
-3. Public source maps are deployed with full source content.
-
-   Shared Vite config sets `sourcemap: true`, Firebase deploys `website/dist`,
-   and the generated public JS references a `.js.map` file. The map contains
-   source content for app code and dependencies. This is useful for debugging
-   but should not be the default public production posture.
-
-   Evidence:
-
-   - `packages/web-config/vite-react.ts` enables sourcemaps.
-   - `website/dist/assets/index-*.js` contains `sourceMappingURL`.
-   - `website/dist/assets/index-*.js.map` is about 2.0 MB and includes
-     `sourcesContent`.
-
-### Original P1 Findings
-
-4. The marketing app is not feature-first yet.
-
-   `website/src/App.tsx` is 6,235 lines and owns routing, page composition,
-   organizer/listing types, static content, filtering, form orchestration,
-   metadata hooks, local storage helpers, analytics helpers, and URL helpers.
-   `website/src/styles.css` is 5,155 lines and mixes global primitives,
-   homepage, host page, organizer directory, claim, listing review, and host
-   application styles.
-
-   Target structure:
-
-   ```text
-   website/src/app/
-   website/src/features/home/
-   website/src/features/host/
-   website/src/features/organizers/
-   website/src/features/claims/
-   website/src/features/reviews/
-   website/src/features/waitlist/
-   website/src/shared/ui/
-   website/src/shared/lib/
-   website/src/shared/firebase/
-   website/src/shared/analytics/
-   ```
-
-5. Website types duplicate contract-owned backend schemas.
-
-   `website/src/App.tsx` hand-defines `HostListing` and casts
-   `hostListingsJson as HostListing[]`. `website/src/firebase.ts` hand-defines
-   callable payload and response types that Functions already validate through
-   generated contract validators. This creates a real drift risk between
-   website, admin intake, Functions, and app consumers.
-
-   Target: generate or expose shared TypeScript DTOs for website/admin clients,
-   including public listing projections and callable request/response types.
-   The website should consume generated types, not local copies.
-
-6. Static generated website data can drift from Firestore API state.
-
-   The website renders from `website/src/generated/hostListings.json`, but
-   claim, review, and organizer analytics callables require backing Firestore
-   club docs. Current organizer-intake sync preview shows 2 claim targets and
-   2 writes needed. That means pages can be generated before the public APIs
-   they call are backed by remote documents.
-
-   Target: the generator or CI should fail public API-enabled listing output
-   unless the corresponding Firestore claim target sync has been verified for
-   the target environment, or the page renders an intentionally disabled API
-   state.
-
-7. Public review and organizer analytics scope checks are too broad.
-
-   Public review writes are App Check/IP limited, but the server-side guard only
-   checks that the club exists and is not archived. Organizer analytics validates
-   club/event existence and event ownership, but does not verify canonical page
-   path, publish status, or whether the page is public/indexable. This allows
-   review or metric pollution against any non-archived club id if the caller has
-   a valid App Check token.
-
-   Target: public website callables should enforce public-page eligibility:
-   publish status, claim/listing state, canonical path, and public review or
-   analytics enablement.
-
-8. Approved cleaned event data is not yet an app event feed.
-
-   `external_events` are reviewed external evidence, not Catch-bookable events.
-   Admin event-intake approval is still blocked from import by policy, and the
-   website organizer-intake projection currently emits empty `eventEvidence`.
-   Approved organizer records can feed the website today; app discoverability
-   requires the Firestore claim-target sync and a separate app visibility gate.
-
-   Target: keep "public event evidence" and "bookable Catch event" separate.
-   If event intake should become consumable by the app, define an explicit
-   import path into canonical `events`, with booking/payment/waitlist policy,
-   host ownership, and provenance preserved.
-
-### Original P2 Findings
-
-9. The website has repeated hand-rolled primitives.
-
-   Closed in #1466. The retired `website/src/components/site.tsx` barrel was
-   followed by the `website/src/shared/ui` kit and every website stylesheet:
-   the website now draws only from `@catch/web-ui`, with neutral site chrome in
-   `website/src/shared/site/**` and domain adapters in their feature folders.
-
-10. Controller seams are missing for complex flows.
-
-    No external state manager is needed at this point. The right next step is
-    feature-owned hooks/controllers, matching the admin direction:
-
-    - `useOrganizerDirectoryController`
-    - `useClaimFlowController`
-    - `useListingClaimController`
-    - `useListingReviewsController`
-    - `useHostApplicationController`
-    - `useWaitlistFormController`
-    - `organizerAnalyticsService`
-    - `savedOrganizerStorage`
-
-    These should own URL parsing, validation decisions, mutation orchestration,
-    analytics side effects, and local persistence. UI components should render
-    controller state and dispatch explicit actions.
-
-11. Search and listing selectors are fine at 3 listings but need scalable
-    selectors before the directory grows.
-
-    Organizer search recomputes search text per listing during filtering,
-    counts iterate `hostListings` multiple times, review sections repeatedly
-    filter/reduce/map reviews during render, and `nextFutureCatchEvent` sorts
-    to find one earliest event. These are not current performance incidents, but
-    they will become visible as approved organizer inventory grows.
-
-12. Marketing workflow path filters miss helper scripts used by deploy.
-
-    `.github/workflows/marketing-website.yml` executes
-    `tool/env/check_web_hosting_env.mjs` and `tool/firebase_with_env.sh`, but
-    those paths are not listed as workflow triggers. Changes to deploy helpers
-    may not run the marketing workflow.
-
-13. Generated listing drift is masked by build-time regeneration.
-
-    `pretypecheck` runs `generate:organizer-listings`, so stale checked-in
-    `hostListings.json` can be silently corrected during build. CI should also
-    run `node website/scripts/generateOrganizerListings.mjs --check` before any
-    mutating generation step, or move the generated listing file out of
-    checked-in source.
-
-14. Above-fold media is heavy.
-
-    The home hero uses `website/public/assets/marketing/catch-hero-event.png`,
-    currently about 1.7 MB in source and about 2.1 MB in the built output. The
-    page should use responsive image variants, modern formats, explicit
-    dimensions, and a deliberate preload/fetch priority strategy.
-
-15. Direct organizer analytics is not consent-gated.
-
-    The GTM layer waits for consent, but host-visible organizer analytics calls
-    can create a local session id and call the Firebase analytics callable
-    independent of the consent banner. Decide whether this is essential
-    first-party operational telemetry or marketing analytics; then encode that
-    rule in `docs/ads_conversion_spec.md`, client code, and server retention.
-
-### Original Refactor Order
-
-1. Fix production delivery hardening first:
-   legacy route hydration metadata, `/claim/` static HTML, source-map posture,
-   marketing workflow path filters, and generated listing drift checks.
-
-2. Add contract-backed website DTOs:
-   public listing projection type, callable payload/response types, and a
-   generator check that validates `hostListings.json` against the DTO/schema.
-
-3. Extract feature-first folders without changing behavior:
-   app routing/meta shell, organizer data/routing/search, listing page,
-   claims, reviews, host application, waitlist, and shared UI primitives.
-
-4. Add controllers/hooks:
-   move URL parsing, validation, mutation orchestration, analytics, and local
-   persistence out of page components.
-
-5. Harden public callables:
-   enforce public-page publish/canonical eligibility for reviews and analytics,
-   and decide the exact app visibility boundary for approved intake records.
-
-6. Optimize public performance:
-   responsive hero assets, conditional Firebase loading, precomputed search
-   index, selector memoization, and source-map/dependency splitting decisions.
-
-### Consolidation Decision
-
-Do not merge `website/` and `admin/` into one React runtime. Keep them as
-separate deployable apps because the website is public, SEO-sensitive,
-anonymous/lead-oriented, and cacheable, while admin is private, role-gated,
-dense, and privileged.
-
-Do consolidate shared layers:
-
-- generated contracts and DTOs;
-- design tokens and web config;
-- neutral React primitives in a future `packages/web-ui`;
-- safe callable client helpers;
-- media/token/build validators.
-
 ## Website Component And Organizer Functionality
 
 The completed website mockup functionality tracker is folded into this
@@ -1452,8 +1105,8 @@ feature folders.
 
 Implemented website behavior:
 
-- `/explore/` owns consumer discovery with generated organiser projections and
-  the live published-event feed. `/` is the short organiser-first introduction.
+- `/` is one city's page: its plans this week, how a night works and its
+  organizers. `/explore/` owns search across plans and organizers.
 - Directory filters are URL-backed for query, city, format, status, upcoming,
   rating, and sort.
 - Organizer listing pages support event-aware search results, claim pressure,
@@ -1466,35 +1119,26 @@ Implemented website behavior:
   CSV-based roster import, verified attendance, the no-download guest runtime,
   First Hello, wingman, pairing/grouping/rotations, feedback, Audience/CRM,
   consent-gated WhatsApp invitations, share attribution limits, optional live
-  modules, and selective free beta access. Catch-native booking, full profiles,
+  modules, and the free trial that starts in the Host app. Catch-native booking, full profiles,
   persistent matching/chat, universal provider sync and exact external revenue
   are not prerequisites and must not be presented as current dependencies.
 
 The public sitemap, content destinations and retired URL redirects are owned by
 `docs/marketing_website_architecture.md#public-sitemap-and-conversion-ownership`.
-The real pilot form lives at `/host/apply/`; `/host/` owns product detail.
+`/host/` owns product detail. The pilot form retired; `/host/apply/` redirects
+to `/host/#start`.
 
-Catch event discovery is live. `PublicEventListingsProvider` subscribes through
-`firebase.ts` to explicitly published events; `usePublicEventListingsController` owns the
-TanStack Query cache used by discovery, directory, organiser, and event-detail routes.
-Cache-only snapshots, pending writes, subscription failures, and oversized feeds
-withhold Catch rows. The current bounded feed supports at most 400 published
-records; overflow fails closed and requires a paginated discovery service before
-that scale. No cached Catch rows are used as an offline fallback. Restricted
-admission terms render without an open registration CTA; the server remains the
-booking authority. A missing static organizer profile still excludes its events.
-
-Production organizer generation reads organizer documents and external evidence
-only. Catch event details are absent from generated JSON, prerendered event HTML,
-Event JSON-LD, and sitemaps. Postbuild removes old generated event pages before
-writing external event pages and a generic noindex event shell; `/events/**`
-rewrites to that shell with `no-store`. Explicit synthetic Storybook data remains
-separate. Rollout requires replacing previously deployed static exports; this
-cannot retract historical browser caches or copies made while an event was public.
+Catch events reach the public pages through the server: each page reads the
+published page documents for its request, and the open page rechecks them through
+`/api/public-catalog` ([Next implementation](marketing_website_architecture.md)).
+The browser reads no public event list of its own. Restricted admission terms
+render without an open registration button; the server remains the booking
+authority. Generated organizer JSON holds organizer documents and external
+evidence only, never Catch events. Synthetic Storybook data stays separate.
 
 Deferred website decisions:
 
-- Fabricated prototype organisers remain excluded from real listings. The old
+- Fabricated prototype organizers remain excluded from real listings. The old
   marketing concept pages and their simulated sample rows are retired.
 - Add an Instagram DM code-verification backend path before promising that as
   an automated claim option.
@@ -1510,12 +1154,12 @@ Host Flutter app, not a future parallel dashboard. Prefer:
 
 | Domain | Surface | Stack | Permission model |
 |---|---|---|---|
-| `hosts.catchdates.com` | Authenticated standalone Host product for private workspaces, imported/manual rosters, Event Success, reviews, scoped analytics, public-event readiness, payouts, and event operations | Flutter web using the Host app root/router | Server-side Functions authorize organizer ownership or management per organizer/event |
+| `catchdates-host.web.app`, until it gets a custom domain | Authenticated standalone Host product for private workspaces, imported/manual rosters, Event Success, reviews, scoped analytics, public-event readiness, payouts, and event operations | Flutter web using the Host app root/router | Server-side Functions authorize organizer ownership or management per organizer/event |
 
-Do not put host tools under `admin.catchdates.com`. Hosts are external operators,
-not internal admins. Keep `/host/` on `catchdates.com` as the public host
-marketing/acquisition page, and use `hosts.catchdates.com` only for authenticated
-host workflows. The Host web target deploys independently from the Consumer web
+Do not put host tools under `admin.joinoutmore.com`. Hosts are external operators,
+not internal admins. Keep `/host/` on `joinoutmore.com` as the public host
+marketing/acquisition page, and use the Host app's own address only for
+authenticated host workflows. The Host web target deploys independently from the Consumer web
 target and the React marketing/admin surfaces through the dedicated `host`
 Firebase Hosting target and `.github/workflows/host-website.yml` exact-byte
 delivery path.
@@ -1649,7 +1293,7 @@ Both surfaces can observe only use of the Catch share/copy control and later
 token use; neither can inspect an ordinary WhatsApp send or forward.
 
 The no-download runtime consumes the generated Event Success moment
-presentation catalog from `functions/src/shared/generated/` through its pure
+presentation catalog from `functions/src/platform/generated/` through its pure
 feature model. Its Firestore plan projection retains `revealStartedAt` in
 milliseconds plus the saved reveal-countdown value, and the generated resolver
 computes the same anticipation, climax, settle, completion, and deterministic
@@ -1672,13 +1316,13 @@ attendee identities. Web audio remains intentionally absent.
 Subdomains keep each surface independently deployable and reduce routing
 conflicts:
 
-- Flutter web can own `app.catchdates.com/**` without sharing a catch-all with
+- Flutter web can own `app.joinoutmore.com/**` without sharing a catch-all with
   the marketing site.
 - Marketing can own SEO pages, `/host/`, `.well-known/`, and public Functions
   rewrites.
 - Admin can use separate security headers, App Check settings, auth behavior,
   and release cadence.
-- A future host portal can be added without overloading either the consumer app
+- The Host app on the web releases without overloading either the consumer app
   or the internal admin console.
 
 ## Private Sales acquisition surfaces
@@ -1698,6 +1342,14 @@ revokes this host only, or the partner's whole membership, through
 `adminRevokeSalesPartnerAccess` at the revision just read. Both are admin and
 owner only, and an unconfirmed revoke retries its frozen request.
 
+The same row lets the reserved partner use approved wording about this host.
+Staff choose the pieces, the campaign, the channel and an end date;
+`adminPreviewSalesPartnerMarketing` shows the exact words, and
+`adminApproveSalesPartnerMarketing` accepts them only while they and the
+partner's reservation are unchanged. The partner reads and copies them in the
+Partners area through `getSalesPartnerMarketingAssets` until the date passes
+or staff end it. Nothing is sent or published.
+
 The marketing `/demo/:invitationId` route is a lazy transactional surface. Its
 fragment grant is removed after capture and retained only in page memory.
 Route keys, hash scrolling, marketing analytics and the consent banner exclude
@@ -1711,7 +1363,7 @@ start remain separate from anonymous preview and organizer claim approval.
 
 Source inventory on 2026-09-30 verified that website claims, forms, booking,
 offers and runtime already share the lazy Firebase Auth runtime in
-`website/src/firebase.ts`: `watchClaimAuthState` has public form/runtime aliases,
+`website/src/shared/firebase/firebase.ts`: `watchClaimAuthState` has public form/runtime aliases,
 and `beginPublicEventPhoneVerification` is the existing reCAPTCHA/OTP transport.
 Claims currently expose Google popup; forms also support email links and
 policy-specific anonymous drafts. Admin retains its Firebase app adapter,
@@ -1726,9 +1378,9 @@ deployed variable values. No source Auth tenantId assignment was found. Live
 provider/domain/tenant reads returned HTTP403: settings remain unverified, not
 proven absent. No settings, grants or credentials were changed.
 
-Keep identity → claim proof/review → organiser management → event/operator
+Keep identity → claim proof/review → organizer management → event/operator
 permissions → privileged admin claims separate. Approval transactions create
-scoped organiser membership; authentication alone does not grant ownership.
+scoped organizer membership; authentication alone does not grant ownership.
 No provider linking or explicit persistence was found; shared project configuration
 does not imply one UID across Google/phone or a cross-subdomain session.
 
@@ -1743,7 +1395,7 @@ the existing form policy allows; current booking quote/history still require OTP
 The public event page keeps informational listing data separate from the
 guest's account-scoped state, which it reads from listeners:
 `eventGuestEntries/{eventId}`, the guest's own `guestEventStatuses/{eventId}_{uid}`
-row and `guestBookingFacts/{uid}` (`website/src/features/events/guestEventState.ts`
+row and `guestBookingFacts/{uid}` (`website/src/features/events/model/guestEventState.ts`
 decides the step). That state covers linked attendees, native participation,
 application review, offer and public payment recovery, and runtime entry. It
 requires a current verified Auth phone but no consumer profile. Guests never
@@ -1791,7 +1443,7 @@ presentation and optional-content contract.
 ### Approval notification transport boundary
 
 The selected transactional email transport is Resend, behind the server-only
-`TransactionalEmailProvider` port in `functions/src/email/emailProvider.ts`.
+`TransactionalEmailProvider` port in `functions/src/platform/email/emailProvider.ts`.
 Application code must depend on that port; provider-specific HTTP, credentials,
 response parsing and error classification remain in `ResendEmailProvider`.
 The adapter has no automatic retries, SDK client, subscription provisioning or

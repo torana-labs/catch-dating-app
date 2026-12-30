@@ -1,9 +1,12 @@
 import 'package:catch_platform/schema_contracts/generated/event_assistance_kinds.g.dart';
 
+/// @feature event-assistance-plan
 enum EventAssistanceExecutionMode { live, rehearsal }
 
+/// @feature event-assistance-plan
 enum EventAssistanceCommandActor { automatic, host, guest }
 
+/// @feature event-assistance-plan
 enum EventAssistanceWorkflowImplementationStatus {
   external,
   complete,
@@ -11,6 +14,7 @@ enum EventAssistanceWorkflowImplementationStatus {
   unavailable,
 }
 
+/// @feature event-assistance-plan
 final class EventAssistanceOperatingCapabilities {
   const EventAssistanceOperatingCapabilities({
     this.moving = false,
@@ -62,6 +66,7 @@ final class EventAssistanceOperatingCapabilities {
       };
 }
 
+/// @feature event-assistance-plan
 final class EventAssistancePlannedCommand {
   const EventAssistancePlannedCommand({
     required this.kind,
@@ -74,6 +79,7 @@ final class EventAssistancePlannedCommand {
   final EventAssistanceModeBinding binding;
 }
 
+/// @feature event-assistance-plan
 final class EventAssistanceWorkflowAction {
   const EventAssistanceWorkflowAction({
     required this.workflow,
@@ -87,6 +93,8 @@ final class EventAssistanceWorkflowAction {
 }
 
 /// Projects the closed workflow catalog for one Host surface and event mode.
+///
+/// @feature event-assistance-plan
 List<EventAssistanceWorkflowAction> eventAssistanceActionPlan({
   required EventAssistanceHostSurface surface,
   required EventAssistanceExecutionMode mode,

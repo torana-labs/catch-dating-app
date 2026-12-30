@@ -29,6 +29,7 @@ enum HostMembershipPaymentMode {
 enum HostMembershipUnavailableReason {
   notOffered,
   termsNotConfigured,
+  accountNotConnected,
   razorpayNotConnected,
   razorpayNeedsAttention,
   subscriptionsNotEnabled,
@@ -126,20 +127,6 @@ class HostMembershipPlanDraft {
     this.sortOrder = 0,
   });
 
-  factory HostMembershipPlanDraft.fromPlan(HostMembershipPlan plan) =>
-      HostMembershipPlanDraft(
-        name: plan.name,
-        description: plan.description,
-        monthlyPriceInPaise: plan.monthlyPriceInPaise,
-        annualPriceInPaise: plan.annualPriceInPaise,
-        memberCap: plan.memberCap,
-        trialDays: plan.trialDays,
-        benefits: plan.benefits,
-        perks: plan.perks,
-        maxUpcomingMemberPricedBookings: plan.maxUpcomingMemberPricedBookings,
-        sortOrder: plan.sortOrder,
-      );
-
   /// Plan prices stay within the RBI e-mandate no-re-authentication ceiling.
   static const minPriceInPaise = 1000;
   static const maxPriceInPaise = 1500000;
@@ -213,8 +200,6 @@ class HostEventMemberPriceOverride {
   final String planId;
   final int? priceInPaise;
   final int? percentOff;
-
-  bool get included => priceInPaise == 0 || percentOff == 100;
 
   Map<String, Object?> toPayload() => {
     'planId': planId,

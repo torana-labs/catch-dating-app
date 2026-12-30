@@ -5,7 +5,7 @@
 // for founding hosts; venues and companies pay the same. On 19 Nov 2026 the
 // owner added host referrals: a referred host gets 60 free days instead of
 // 30 (a founding host keeps 90), and the referring host a month of fees free
-// once the referred host pays its first bill (functions/src/money/
+// once the referred host pays its first bill (functions/src/domain/payments/money/
 // organizerReferrals.ts grants the same 60 days). Every figure a page shows is
 // worked out here from these facts, never typed as a string, so a
 // change to the rate or the cap reaches every page at once. Marketing pages
@@ -88,10 +88,8 @@ export const hostPricingFacts = {
   rate: formatPricingRate(hostPricing.rateBasisPoints / 100),
   cap: formatPricingMoney(hostPricing.cap),
   capReachedAt: formatPricingMoney(hostFeeCapReachedAt),
-  cycleDays: hostPricing.cycleDays,
   trialDays: hostPricing.trialDays,
   foundingTrialDays: hostPricing.foundingTrialDays,
-  referralTrialDays: hostPricing.referralTrialDays,
   zero: formatPricingMoney(0),
 } as const;
 
@@ -193,8 +191,6 @@ export const hostPricingLines = {
     "Free for {trialDays} days from your first event · then {rate} of ticket sales, never more than {cap} a month · iPhone, Android and iPad",
     {trialDays: facts.trialDays, rate: facts.rate, cap: facts.cap},
   ),
-  /** Venues and companies pay the same. */
-  organisations: fill("Venues and companies pay the same {rate}, with the same {cap} monthly cap.", {rate: facts.rate, cap: facts.cap}),
 } as const;
 
 /** The /host/ pricing band's three worked examples. */

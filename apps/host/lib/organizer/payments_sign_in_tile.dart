@@ -1,12 +1,41 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
+/// Where an organizer without an account opens one.
+// copy:allow-inline(The provider's own web address)
+const _providerWebsite = 'razorpay.com';
+
+/// What a payment connection reads as on its card.
+String paymentsConnectionLabel(
+  AppLocalizations l10n,
+  HostPaymentConnectionState connection,
+) => switch (connection) {
+  HostPaymentConnectionState.ready => l10n.hostOrganizerPaymentAccountConnected,
+  HostPaymentConnectionState.connecting =>
+    l10n.hostOrganizerPaymentAccountConnecting,
+  HostPaymentConnectionState.needsReconnect =>
+    l10n.hostOrganizerPaymentAccountNeedsReconnect,
+  HostPaymentConnectionState.notConnected =>
+    l10n.hostOrganizerPaymentAccountNotConnected,
+};
+
+/// How its card colors that. An unfinished sign-in waits on the organizer.
+HostConnectionStatus paymentsConnectionStatus(
+  HostPaymentConnectionState connection,
+) => switch (connection) {
+  HostPaymentConnectionState.ready => HostConnectionStatus.connected,
+  HostPaymentConnectionState.connecting => HostConnectionStatus.stepLeft,
+  HostPaymentConnectionState.needsReconnect => HostConnectionStatus.broken,
+  HostPaymentConnectionState.notConnected => HostConnectionStatus.notConnected,
+};
+
 /// The connection of the provider that connects by sign-in: whether guests
-/// can pay the organizer, and the one command that moves it on.
+/// can pay the organizer, and the commands that fit where it stands.
 class PaymentsSignInTile extends StatelessWidget {
   const PaymentsSignInTile({
     super.key,
@@ -24,18 +53,14 @@ class PaymentsSignInTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final setup = state.setup;
-    final connection = state.connectionOf(provider);
     final error = state.connectionError;
     void send(HostPaymentConnectionAction action) =>
         onConnection(provider, action);
     if (setup == null) {
       return error == null
-          ? CatchSkeleton.content(
-              child: CatchSurface(
-                child: CatchText(
-                  l10n.hostOrganizerPaymentAccountTitle,
-                  variant: CatchTextVariant.titleRow,
-                ),
+          ? HostConnectionCard.loading(
+              title: l10n.hostPaymentConnectionAccountTitle(
+                providerLabel: provider.label,
               ),
             )
           : CatchNotice.inline(
@@ -49,117 +74,105 @@ class PaymentsSignInTile extends StatelessWidget {
               ),
             );
     }
-    final (label, tone) = switch (connection) {
+    final connection = setup.connectionState;
+    final keyPrefix = 'payments-${provider.name}';
+    final name = provider.label;
+    HostConnectionCommand command(
+      HostPaymentConnectionAction action,
+      String label, {
+      bool opensBrowser = false,
+      bool running = false,
+    }) => HostConnectionCommand(
+      id: '$keyPrefix-${action.name}',
+      label: label,
+      opensBrowser: opensBrowser,
+      running: running,
+      onPressed: state.connectionPending ? null : () => send(action),
+    );
+    final pending = state.connectionPending;
+    final card = switch (connection) {
       HostPaymentConnectionState.ready => (
-        l10n.hostOrganizerPaymentAccountConnected,
-        CatchBadgeTone.success,
+        lines: [l10n.hostOrganizerPaymentAccountReadyBody(providerLabel: name)],
+        command: null,
       ),
       HostPaymentConnectionState.connecting => (
-        l10n.hostOrganizerPaymentAccountConnecting,
-        CatchBadgeTone.warning,
+        lines: [l10n.hostPayoutsProviderConnectingBody(providerLabel: name)],
+        command: command(
+          HostPaymentConnectionAction.reconnect,
+          l10n.hostOrganizerPaymentAccountReconnect(providerLabel: name),
+          opensBrowser: true,
+          running: pending,
+        ),
       ),
       HostPaymentConnectionState.needsReconnect => (
-        l10n.hostOrganizerPaymentAccountNeedsReconnect,
-        CatchBadgeTone.warning,
+        lines: [
+          setup.authorizationRevoked
+              ? l10n.hostOrganizerPaymentAccountRevokedBody(providerLabel: name)
+              : l10n.hostPayoutsProviderReconnectBody(providerLabel: name),
+        ],
+        command: command(
+          HostPaymentConnectionAction.reconnect,
+          l10n.hostOrganizerPaymentAccountReconnect(providerLabel: name),
+          opensBrowser: true,
+          running: pending,
+        ),
       ),
-      HostPaymentConnectionState.notConnected || null => (
-        l10n.hostOrganizerPaymentAccountNotConnected,
-        CatchBadgeTone.neutral,
+      HostPaymentConnectionState.notConnected => (
+        lines: [
+          l10n.hostOrganizerPaymentAccountConnectBody(providerLabel: name),
+          l10n.hostPayoutsProviderConnectHelp(providerLabel: name),
+          l10n.hostPaymentsNoProviderAccount(
+            providerLabel: name,
+            providerWebsite: _providerWebsite,
+          ),
+        ],
+        command: command(
+          HostPaymentConnectionAction.connect,
+          l10n.hostOrganizerPaymentAccountConnect(providerLabel: name),
+          opensBrowser: true,
+          running: pending,
+        ),
       ),
     };
-    final pending = state.connectionPending;
-    final keyPrefix = 'payments-${provider.name}';
-    final CatchButton? button = !setup.available
-        ? null
-        : switch (connection) {
-            HostPaymentConnectionState.ready => CatchButton(
-              key: ValueKey<String>('$keyPrefix-refresh'),
-              label: l10n.hostOrganizerPaymentAccountRefresh,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              status: pending
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: pending
-                  ? null
-                  : () => send(HostPaymentConnectionAction.refresh),
-            ),
-            HostPaymentConnectionState.notConnected || null => CatchButton(
-              key: ValueKey<String>('$keyPrefix-connect'),
-              label: l10n.hostOrganizerPaymentAccountConnect(
-                providerLabel: provider.label,
-              ),
-              size: CatchButtonSize.sm,
-              trailing: CatchIcon(CatchIcons.openExternal),
-              status: pending
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: pending
-                  ? null
-                  : () => send(HostPaymentConnectionAction.connect),
-            ),
-            _ => CatchButton(
-              key: ValueKey<String>('$keyPrefix-reconnect'),
-              label: l10n.hostOrganizerPaymentAccountReconnect(
-                providerLabel: provider.label,
-              ),
-              size: CatchButtonSize.sm,
-              trailing: CatchIcon(CatchIcons.openExternal),
-              status: pending
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: pending
-                  ? null
-                  : () => send(HostPaymentConnectionAction.reconnect),
-            ),
-          };
-    return CatchSurface(
+    return HostConnectionCard(
       key: ValueKey<String>('$keyPrefix-card'),
-      child: CatchStack(
-        children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
-            children: [
-              Flexible(
-                child: CatchText(
-                  l10n.hostOrganizerPaymentAccountTitle,
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-              CatchBadge(label: label, tone: tone, dot: true),
-            ],
+      title: l10n.hostPaymentConnectionAccountTitle(providerLabel: name),
+      status: paymentsConnectionStatus(connection),
+      statusLabel: paymentsConnectionLabel(l10n, connection),
+      accountDetail: connection == HostPaymentConnectionState.ready
+          ? state.readyConnection?.accountId
+          : null,
+      lines: setup.available
+          ? [
+              ...card.lines,
+              if (!state.canDisconnect &&
+                  connection != HostPaymentConnectionState.notConnected)
+                l10n.hostOrganizerPaidOwnerDisconnects(owner: state.ownerName),
+            ]
+          : [l10n.hostOrganizerPaymentAccountUnavailable(providerLabel: name)],
+      warnings: [
+        // Nobody is charged in test mode, so the organizer must know.
+        if (state.liveConnection?.mode == HostFormPaymentMode.test)
+          l10n.hostFormPaymentTest,
+        if (error != null)
+          l10n.hostOrganizerPaymentAccountFailed(providerLabel: name),
+      ],
+      command: setup.available ? card.command : null,
+      quietCommands: [
+        if (setup.available && connection == HostPaymentConnectionState.ready)
+          command(
+            HostPaymentConnectionAction.refresh,
+            l10n.hostOrganizerPaymentAccountRefresh,
+            running: pending,
           ),
-          CatchText(
-            !setup.available
-                ? l10n.hostOrganizerPaymentAccountUnavailable(
-                    providerLabel: provider.label,
-                  )
-                : connection == HostPaymentConnectionState.ready
-                ? l10n.hostOrganizerPaymentAccountReadyBody(
-                    providerLabel: provider.label,
-                  )
-                : setup.authorizationRevoked
-                ? l10n.hostOrganizerPaymentAccountRevokedBody(
-                    providerLabel: provider.label,
-                  )
-                : l10n.hostOrganizerPaymentAccountConnectBody(
-                    providerLabel: provider.label,
-                  ),
-            variant: CatchTextVariant.bodySmall,
+        if (setup.available &&
+            state.canDisconnect &&
+            connection != HostPaymentConnectionState.notConnected)
+          command(
+            HostPaymentConnectionAction.disconnect,
+            l10n.hostOrganizerPaymentAccountDisconnect,
           ),
-          if (button != null)
-            CatchStack(direction: CatchStackDirection.row, children: [button]),
-          if (error != null)
-            CatchNotice.inline(
-              body: l10n.hostOrganizerPaymentAccountFailed(
-                providerLabel: provider.label,
-              ),
-              tone: CatchNoticeTone.warning,
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

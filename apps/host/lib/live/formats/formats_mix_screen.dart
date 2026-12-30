@@ -18,16 +18,16 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Mixing the quiz teams at half-time, on the night theme, with the reveal
 /// in an accent dock.
 ///
-/// It watches [hostFormatsMixControllerProvider]. Shuffle again makes the
-/// tables again with the existing `generateEventSuccessPods`; Reveal new
-/// tables starts the existing `startRevealCountdown`, fenced by the plan's
-/// live-control revision, and the dock counts down while phones do; the
+/// It watches [hostFormatsMixControllerProvider]. Shuffle again and Edit
+/// groups change a draft only the host sees; the dock shows it to guests and,
+/// for tables mixed during the night, counts down while phones do. The
 /// first-hello switch is the guide's plan save. Not yet goes back.
 class HostFormatsMixScreen extends ConsumerStatefulWidget {
   const HostFormatsMixScreen({super.key, required this.event, this.now});
@@ -52,11 +52,10 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     final l10n = context.l10n;
     final event = widget.event;
     final state = ref.watch(hostFormatsMixControllerProvider(event));
-    final shuffling = ref
-        .watch(EventSuccessController.generateMicroPodsMutation)
-        .isPending;
+    final shuffle = ref.watch(EventSuccessController.generateMicroPodsMutation);
+    final shuffling = shuffle.isPending;
     final revealing = ref
-        .watch(EventSuccessController.startRevealCountdownMutation)
+        .watch(EventSuccessController.publishGroupsMutation)
         .isPending;
     final savingOpeners = ref
         .watch(HostFormatsCommands.openersMutation)
@@ -66,7 +65,7 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
       ref,
       mutations: [
         EventSuccessController.generateMicroPodsMutation,
-        EventSuccessController.startRevealCountdownMutation,
+        EventSuccessController.publishGroupsMutation,
         HostFormatsCommands.openersMutation,
         EventSuccessController.overrideGroupAssignmentsMutation,
       ],
@@ -84,8 +83,12 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
           body: HostFormatsMixBody(
             state: state,
             shuffling: shuffling,
+            ruleResults: switch (shuffle) {
+              MutationSuccess(:final value) => value,
+              _ => const [],
+            },
             savingOpeners: savingOpeners,
-            onShuffle: () => unawaited(_shuffle()),
+            onShuffle: () => unawaited(_shuffle(state)),
             onOpeners: (on) => unawaited(_openers(state, on)),
             onEditTables: () => unawaited(_editTables(state)),
             onRetry: () => ref.retryFailedReads(
@@ -103,15 +106,11 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
                         )
                       : null,
                   primary: CatchDockAction(
-                    label: state.revealed
-                        ? l10n.hostFormatsRevealDone
-                        : seconds > 0
-                        ? l10n.hostFormatsReveal(seconds: seconds)
-                        : l10n.hostFormatsRevealNow,
+                    label: hostFormatsShowLabel(l10n, state),
                     emphasis: CatchDockActionEmphasis.accent,
                     loading: revealing,
                     onPressed:
-                        state.revealed ||
+                        !state.canShow ||
                             state.countingDown ||
                             state.tables.isEmpty ||
                             revealing
@@ -128,13 +127,18 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     );
   }
 
-  Future<void> _shuffle() async {
+  Future<void> _shuffle(HostFormatsMixState state) async {
+    final plan = state.plan;
+    if (plan == null) return;
     try {
       await EventSuccessController.generateMicroPodsMutation.run(
         ref,
         (tx) => tx
             .get(eventSuccessControllerProvider.notifier)
-            .generateMicroPods(eventId: widget.event.id),
+            .generateMicroPods(
+              eventId: widget.event.id,
+              expectedRevision: plan.liveControlRevision,
+            ),
       );
     } on Object {
       // The mutation's error shows as a notice.
@@ -163,7 +167,6 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     await showCatchBottomSheet<void>(
       context: context,
       builder: (_) => EventSuccessGroupOverrideSheet(
-        event: event,
         assignments: state.editable,
         participantProfiles: profiles,
         onOverride: (rounds) =>
@@ -171,7 +174,11 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
               ref,
               (tx) => tx
                   .get(eventSuccessControllerProvider.notifier)
-                  .overrideGroupAssignments(eventId: event.id, rounds: rounds),
+                  .overrideGroupAssignments(
+                    eventId: event.id,
+                    expectedRevision: state.plan!.liveControlRevision,
+                    rounds: rounds,
+                  ),
             ),
       ),
     );
@@ -181,17 +188,20 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     final plan = state.plan;
     if (plan == null) return;
     try {
-      await EventSuccessController.startRevealCountdownMutation.run(
-        ref,
-        (tx) => tx
-            .get(eventSuccessControllerProvider.notifier)
-            .startRevealCountdown(
-              eventId: widget.event.id,
-              roundIndex: state.revealRoundIndex,
-              expectedRevision: plan.liveControlRevision,
-              confirmed: true,
-            ),
-      );
+      await EventSuccessController.publishGroupsMutation.run(ref, (tx) {
+        final controller = tx.get(eventSuccessControllerProvider.notifier);
+        return state.countsDown
+            ? controller.revealGroups(
+                eventId: widget.event.id,
+                roundIndex: state.revealRoundIndex,
+                expectedRevision: plan.liveControlRevision,
+                publish: state.waiting,
+              )
+            : controller.publishGroups(
+                eventId: widget.event.id,
+                expectedRevision: plan.liveControlRevision,
+              );
+      });
     } on Object {
       // The mutation's error shows as a notice.
     }

@@ -15,7 +15,7 @@ test("a valid area file has the header, rows of five cells and one trailing newl
 
 test("malformed area files are named with the rule they break", () => {
   const cases = [
-    ["Chats.md", `${head}${row}\n`, /name the file after its functions\/src area/u],
+    ["Chats.md", `${head}${row}\n`, /name the file after its functions\/src\/entries area/u],
     ["chats.md", `${head}${row}`, /exactly one newline/u],
     ["chats.md", `${head}${row}\n\n`, /exactly one newline/u],
     ["chats.md", `| Function | Notes |\n|---|---|\n${row}\n`, /start with the table header/u],

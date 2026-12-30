@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import 'gallery_title.dart';
 import 'widgetbook_frame.dart';
 
 const widgetbookCatalogScrollKey = ValueKey<String>(
@@ -44,9 +45,14 @@ class WidgetbookCatalogFrame extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(title, style: CatchTextStyles.headline(context)),
+                  Text(title, style: galleryTitleStyle(context)),
                   gapH4,
-                  CatchMetadataText(catalogId, color: tokens.ink3),
+                  CatchText(
+                    catalogId,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.tertiary,
+                    maxLines: 1,
+                  ),
                   gapH20,
                   for (final child in children) ...[
                     child,

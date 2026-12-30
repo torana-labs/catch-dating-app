@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/event_typed_answer_sortings.schema.json",
+  "title": "EventTypedAnswerSortingDocument",
+  "description": "What an event's organizer said guests' typed Other answers mean, at eventTypedAnswerSortings/{eventId}. Kept apart from eventSuccessPlans because guests can read the plan. It names no guest, and the TTL policy deletes it 90 days after the event ends.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "organizerId", "sortings", "updatedAt", "expiresAt"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "sortings": {"$ref": "../shared/assignment_feature_common.schema.json#/definitions/typedAnswerSortings"},
+    "updatedAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},
+    "expiresAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"}
+  },
+  "x-firestore-collection": "eventTypedAnswerSortings",
+  "x-firestore-path": "eventTypedAnswerSortings/{eventId}",
+  "x-document-id-field": "id",
+  "x-owner": "configureEventAssignmentFeatures; private server read"
+}

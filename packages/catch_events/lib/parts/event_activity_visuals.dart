@@ -50,25 +50,6 @@ const primaryBrowseActivityKinds = <ActivityKind>[
   ActivityKind.openActivity,
 ];
 
-const allActivityKindsForVisuals = <ActivityKind>[
-  ActivityKind.socialRun,
-  ActivityKind.running,
-  ActivityKind.walking,
-  ActivityKind.pickleball,
-  ActivityKind.padel,
-  ActivityKind.tennis,
-  ActivityKind.badminton,
-  ActivityKind.cycling,
-  ActivityKind.spinClass,
-  ActivityKind.yoga,
-  ActivityKind.strengthTraining,
-  ActivityKind.dinner,
-  ActivityKind.pubQuiz,
-  ActivityKind.barCrawl,
-  ActivityKind.singlesMixer,
-  ActivityKind.openActivity,
-];
-
 /// Resolves the presentation spec for [kind]. Colors come from the centralized,
 /// dark-aware [ActivityPalette] (`docs/ui_rules.md` R9); label + pattern are
 /// mode-independent metadata. The required [context] resolves both the active

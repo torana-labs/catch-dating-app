@@ -161,7 +161,10 @@ function lexDartSource(source) {
           interpolated = true;
           const tokenStart = index + 1;
           index = tokenStart + 1;
-          while (isIdentifierPart(source[index])) index += 1;
+          // `$age${unit}`: a dollar sign ends the name and starts the next one.
+          while (isIdentifierPart(source[index]) && source[index] !== "$") {
+            index += 1;
+          }
           addToken(tokenStart, index);
           continue;
         }

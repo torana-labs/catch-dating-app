@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchRouteTrace} from "./CatchRouteTrace";
 import {CatchStack} from "./CatchStack";
 
@@ -24,11 +24,11 @@ const storyRoutes = ["event_runtime", "event_rehearsal"];
 export const States: Story = {
   parameters: {catchComponent: {id: "shared_route_trace", routeIds: storyRoutes, states: ["with-marker", "route-only"]}},
   render: (args) => (
-    <CatchBand aria-label="Route" pb="compact" pt="compact">
+    <CatchSurface aria-label="Route" as="section" block="band" padding="compact">
       <CatchStack gap={32}>
         <CatchRouteTrace {...args} />
         <CatchRouteTrace {...args} help="Your position shows once the run starts." marker={null} />
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   ),
 };

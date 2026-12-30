@@ -438,20 +438,23 @@ final class HostPeopleSegmentCountFamily extends $Family
 }
 
 /// The People list, composed from the CRM summary (everyone), the segment
-/// counts, the saved group directory and the contact directory.
+/// counts, the organizer's tags, the saved group directory and the contact
+/// directory. Tags that cannot be read are left out; the list still shows.
 
 @ProviderFor(hostPeopleController)
 final hostPeopleControllerProvider = HostPeopleControllerFamily._();
 
 /// The People list, composed from the CRM summary (everyone), the segment
-/// counts, the saved group directory and the contact directory.
+/// counts, the organizer's tags, the saved group directory and the contact
+/// directory. Tags that cannot be read are left out; the list still shows.
 
 final class HostPeopleControllerProvider
     extends
         $FunctionalProvider<HostPeopleState, HostPeopleState, HostPeopleState>
     with $Provider<HostPeopleState> {
   /// The People list, composed from the CRM summary (everyone), the segment
-  /// counts, the saved group directory and the contact directory.
+  /// counts, the organizer's tags, the saved group directory and the contact
+  /// directory. Tags that cannot be read are left out; the list still shows.
   HostPeopleControllerProvider._({
     required HostPeopleControllerFamily super.from,
     required HostPeopleRequest super.argument,
@@ -504,10 +507,11 @@ final class HostPeopleControllerProvider
 }
 
 String _$hostPeopleControllerHash() =>
-    r'7f876cd5cf05e1d3e3110b3bf677c63e518b7781';
+    r'50f644f257709a0486f6169d68181bc20784f2d8';
 
 /// The People list, composed from the CRM summary (everyone), the segment
-/// counts, the saved group directory and the contact directory.
+/// counts, the organizer's tags, the saved group directory and the contact
+/// directory. Tags that cannot be read are left out; the list still shows.
 
 final class HostPeopleControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostPeopleState, HostPeopleRequest> {
@@ -521,7 +525,8 @@ final class HostPeopleControllerFamily extends $Family
       );
 
   /// The People list, composed from the CRM summary (everyone), the segment
-  /// counts, the saved group directory and the contact directory.
+  /// counts, the organizer's tags, the saved group directory and the contact
+  /// directory. Tags that cannot be read are left out; the list still shows.
 
   HostPeopleControllerProvider call(HostPeopleRequest request) =>
       HostPeopleControllerProvider._(argument: request, from: this);

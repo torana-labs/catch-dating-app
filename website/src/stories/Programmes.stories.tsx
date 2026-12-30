@@ -1,15 +1,15 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {householdRsvpViewFixture} from "../content/householdRsvp";
-import {programmeFixtures as fixtures} from "../content/programmes";
-import {ProgrammeDriverTripView} from "../features/programmes/ProgrammeDriverTripPage";
-import {ProgrammeFamilyView} from "../features/programmes/ProgrammeFamilyPage";
-import {ProgrammeGuestIdsView} from "../features/programmes/ProgrammeGuestIdsPage";
-import {ProgrammeHampersView} from "../features/programmes/ProgrammeHampersPage";
-import {ProgrammeHotelHandoverView} from "../features/programmes/ProgrammeHotelHandoverPage";
-import {ProgrammeItineraryView} from "../features/programmes/ProgrammeItineraryPage";
-import {ProgrammeRunSheetView} from "../features/programmes/ProgrammeRunSheetPage";
-import type {GuestIdDraft} from "../features/programmes/useProgrammeGuestIdsController";
-import type {HampersDraft} from "../features/programmes/useProgrammeHampersController";
+import {householdRsvpViewFixture} from "./fixtures/householdRsvp";
+import {programmeFixtures as fixtures} from "./fixtures/programmes";
+import {ProgrammeDriverTripView} from "../features/programmes/ui/ProgrammeDriverTripPage";
+import {ProgrammeFamilyView} from "../features/programmes/ui/ProgrammeFamilyPage";
+import {ProgrammeGuestIdsView} from "../features/programmes/ui/ProgrammeGuestIdsPage";
+import {ProgrammeHampersView} from "../features/programmes/ui/ProgrammeHampersPage";
+import {ProgrammeHotelHandoverView} from "../features/programmes/ui/ProgrammeHotelHandoverPage";
+import {ProgrammeItineraryView} from "../features/programmes/ui/ProgrammeItineraryPage";
+import {ProgrammeRunSheetView} from "../features/programmes/ui/ProgrammeRunSheetPage";
+import type {GuestIdDraft} from "../features/programmes/controllers/useProgrammeGuestIdsController";
+import type {HampersDraft} from "../features/programmes/controllers/useProgrammeHampersController";
 
 // The programme's token links, each a board on the white ground: the
 // itinerary, IDs, driver, run sheet, hampers and family at the boards' phone width
@@ -120,6 +120,9 @@ export const HotelHandoverReady: Story = {
 };
 export const HotelHandoverPhone: Story = {
   render: () => <ProgrammeHotelHandoverView download={noop} screen={hotelReady} {...read} />,
+};
+export const HotelHandoverNoCars: Story = {
+  render: () => <ProgrammeHotelHandoverView download={noop} screen={{kind: "ready", view: {...fixtures.hotelHandover, incomingCars: []}}} {...read} />,
 };
 export const HotelHandoverUnavailable: Story = {
   globals: desktop,

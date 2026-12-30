@@ -266,22 +266,15 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       gap: CatchSpacing.s3,
       children: [
         if (widget.showHeader)
-          CatchSection.plain(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  context.l10n.eventSuccessRoomMapTitle,
-                  variant: CatchTextVariant.titleBar,
-                ),
-                gapH4,
-                CatchText(
-                  context.l10n.eventSuccessRoomMapSubtitle,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
+          CatchSection(
+            title: context.l10n.eventSuccessRoomMapTitle,
+            children: [
+              CatchText(
+                context.l10n.eventSuccessRoomMapSubtitle,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
           ),
         if (widget.interactive && _error != null)
           CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),
@@ -326,9 +319,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               gap: CatchStackGap.g8,
               children: [
                 for (var start = 0; start < tiles.length; start += columns)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    equal: true,
+                  CatchStack.gridLine(
                     gap: CatchStackGap.g8,
                     children: [
                       for (var index = start; index < start + columns; index++)
@@ -344,13 +335,14 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           },
         ),
         if (widget.interactive) ...[
-          CatchSection.fieldRows(
+          CatchSection(
             title: context.l10n.eventSuccessRoomMapSelectAttendee,
             children: [
               for (final assignment in widget.assignments)
                 EventSuccessAttendeeSpatialRow(
                   assignment: assignment,
                   profile: profileByUid[assignment.uid],
+                  unitLabel: unitById(assignment.layoutUnitId)?.label,
                   selected: _selected?.uid == assignment.uid,
                   pending: _pending,
                   canDrag: canDrag,

@@ -34,8 +34,7 @@ vi.mock("../shared/api/firebase", () => ({
 
 vi.mock("../features/marketing/ui/MarketingOpsScreen", async () => {
   const {useState} = await import("react");
-  const {AdminButton} = await import("../shared/ui/AdminPrimitives");
-  const {CatchField} = await import("@catch/web-ui");
+  const {CatchButton, CatchField} = await import("@catch/web-ui");
   return {
     MarketingOpsScreen: ({
       onTabChange,
@@ -56,7 +55,7 @@ vi.mock("../features/marketing/ui/MarketingOpsScreen", async () => {
               onUnsavedChangesChange(true);
             }}
           />
-          <AdminButton onClick={() => onTabChange("posts")}>Posts within Marketing</AdminButton>
+          <CatchButton label="Posts within Marketing" onPressed={() => onTabChange("posts")} />
         </section>
       );
     },
@@ -268,7 +267,6 @@ describe("Marketing unsaved route transitions", () => {
     const user = userEvent.setup();
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false)
       .mockReturnValueOnce(true);
-    // Marketing is parked out of the navigation; reach it by address after Needs you.
     // The router's back guard reads its own entry index from history state.
     window.history.replaceState({usr: null, key: "now", idx: 0}, "", "/now");
     window.history.pushState({usr: null, key: "marketing", idx: 1}, "", "/marketing");

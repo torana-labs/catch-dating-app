@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 @widgetbook.UseCase(
@@ -171,5 +172,46 @@ class _Root extends StatelessWidget {
     size: CatchWindowSize.compact,
     register: register,
     child: child,
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchTextFitLayout,
+  path: '[Core primitives]/Typography',
+)
+Widget catchTextFitLayoutContractStates(BuildContext context) {
+  // Text at twice its size in a narrow column, whatever the reader's setting.
+  const scaler = TextScaler.linear(2);
+  final style = CatchTextVariant.displaySm
+      .style(CatchWindowSize.compact)
+      .copyWith(color: CatchTokens.of(context).ink);
+  const width = WidgetbookPreviewLayout.compactBadgeWidth;
+  return WidgetbookContractFrame(
+    title: 'CatchTextFitLayout',
+    contractId: 'catch.text.fit',
+    states: const ['fits', 'cut-without-it'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'fits',
+        description: 'The longest word takes the whole width, in one piece.',
+        child: SizedBox(
+          width: width,
+          child: CatchTextFitLayout(
+            textScaler: scaler,
+            fontSize: style.fontSize!,
+            child: Text('Reception', style: style),
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'cut-without-it',
+        description: 'The same text at the same size on its own.',
+        child: SizedBox(
+          width: width,
+          child: Text('Reception', style: style, textScaler: scaler),
+        ),
+      ),
+    ],
   );
 }

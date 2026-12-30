@@ -38,7 +38,7 @@ Widget catchActivityCoverContractStates(BuildContext context) {
 
   return WidgetbookContractFrame(
     title: 'CatchActivityCover',
-    contractId: 'catch.pattern_cover.activity_cover',
+    contractId: 'catch.pattern_cover',
     states: const ['full-artwork', 'dense', 'activity-pigment'],
     children: [
       WidgetbookContractStateCard(

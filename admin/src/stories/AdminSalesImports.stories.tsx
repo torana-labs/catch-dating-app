@@ -1,7 +1,7 @@
 import {CatchStack} from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import type {SalesHeldLead, SalesImportPreview, SalesImportResult} from "../features/sales/api/salesTypes";
-import {matchSalesImportColumns, noSalesColumns} from "../features/sales/controllers/salesImportColumns";
+import type {SalesHeldLead, SalesImportPreview, SalesImportResult} from "../features/sales/model/salesTypes";
+import {matchSalesImportColumns, noSalesColumns} from "../features/sales/model/salesImportColumns";
 import {heldLeadDetails, type HeldLeadController} from "../features/sales/controllers/useSalesHeldLeadsController";
 import type {SalesImportSheetController} from "../features/sales/controllers/useSalesImportSheetController";
 import type {SalesSettingsController} from "../features/sales/controllers/useSalesSettingsController";

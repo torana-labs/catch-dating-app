@@ -3,18 +3,21 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
+import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,10 +33,16 @@ class HostProgramMessageScreen extends ConsumerStatefulWidget {
     super.key,
     required this.programId,
     this.momentId,
+    this.functionId,
+    this.template,
   });
 
   final String programId;
   final String? momentId;
+
+  /// What a new message starts as: tied to this function, with this text.
+  final String? functionId;
+  final ProgramMessageTemplate? template;
 
   @override
   ConsumerState<HostProgramMessageScreen> createState() =>
@@ -42,6 +51,9 @@ class HostProgramMessageScreen extends ConsumerStatefulWidget {
 
 class _HostProgramMessageScreenState
     extends ConsumerState<HostProgramMessageScreen> {
+  late final String _momentId =
+      widget.momentId ??
+      ref.read(hostProgramPlannerCommandsProvider.notifier).newMessageId();
   ProgramMessageDraft? _draft;
   bool _saving = false;
   String? _error;
@@ -62,18 +74,42 @@ class _HostProgramMessageScreenState
         audience: existing.audience ?? ProgramMessageAudience.everyone,
         template: existing.template ?? ProgramMessageTemplate.functionStarting,
         name: existing.name,
+        audienceFunctionId: existing.audienceFunctionId,
       );
     }
-    final function = program.functions.firstOrNull;
+    final template = widget.template ?? ProgramMessageTemplate.functionStarting;
+    // Asking for replies goes before the reply-by date, or on a date the
+    // planner picks, to whoever has not answered.
+    final asksReply = template == ProgramMessageTemplate.rsvpReminder;
+    final function = asksReply
+        ? null
+        : program.functions
+                  .where((function) => function.functionId == widget.functionId)
+                  .firstOrNull ??
+              program.functions.firstOrNull;
+    final byDeadline =
+        asksReply &&
+        hostProgramRepliesOpen(
+          program.program,
+          ref.read(appClockProvider).now(),
+        );
     return ProgramMessageDraft(
-      anchorKind: function == null
+      anchorKind: byDeadline
+          ? ProgramMessageAnchorKind.deadline
+          : function == null
           ? ProgramMessageAnchorKind.date
           : ProgramMessageAnchorKind.function,
       anchorId: function?.functionId,
-      offsetMinutes: -1440,
+      offsetMinutes: byDeadline
+          ? hostProgramReplyReminderOffset
+          : template.leadMinutes,
       scheduledAt: null,
-      audience: ProgramMessageAudience.everyone,
-      template: ProgramMessageTemplate.functionStarting,
+      audience: asksReply
+          ? ProgramMessageAudience.notReplied
+          : function == null || widget.template == null
+          ? ProgramMessageAudience.everyone
+          : ProgramMessageAudience.coming,
+      template: template,
       name: '',
     );
   }
@@ -99,6 +135,7 @@ class _HostProgramMessageScreenState
         audience: draft.audience,
         template: draft.template,
         name: draft.name,
+        audienceFunctionId: draft.audienceFunctionId,
       ),
     );
   }
@@ -109,6 +146,9 @@ class _HostProgramMessageScreenState
     required bool approve,
   }) async {
     final l10n = context.l10n;
+    final functions = ref
+        .read(hostProgramControllerProvider(widget.programId))
+        .functions;
     setState(() {
       _saving = true;
       _error = null;
@@ -119,7 +159,7 @@ class _HostProgramMessageScreenState
           .saveMessage(
             programId: widget.programId,
             senderConnectionId: sender,
-            momentId: widget.momentId,
+            momentId: _momentId,
             approve: approve,
             draft: ProgramMessageDraft(
               anchorKind: draft.anchorKind,
@@ -128,13 +168,27 @@ class _HostProgramMessageScreenState
               scheduledAt: draft.scheduledAt,
               audience: draft.audience,
               template: draft.template,
+              audienceFunctionId: draft.audienceFunctionId,
               name: draft.name.isEmpty
-                  ? hostProgramMessageTemplateLabel(l10n, draft.template)
+                  ? hostProgramMessageName(
+                      l10n,
+                      draft.template,
+                      functions
+                          .where((f) => f.functionId == draft.anchorId)
+                          .firstOrNull,
+                    )
                   : draft.name,
             ),
           );
       // The planned messages are a listener and show the saved one.
-      if (mounted) context.pop();
+      if (!mounted) return;
+      hostWorkspaceBack(
+        context,
+        fallback: context.namedLocation(
+          Routes.hostProgramWorkspaceScreen.name,
+          pathParameters: {'programId': widget.programId},
+        ),
+      );
     } on Object {
       if (mounted) {
         setState(() {
@@ -152,12 +206,25 @@ class _HostProgramMessageScreenState
     final messages = catchAsyncStateFromAsyncValue(
       ref.watch(programPlannedMessagesProvider(widget.programId)),
     );
-    final roster = ref.watch(
-      programArrivalsStreamProvider(widget.programId, null),
+    final roster = catchAsyncStateFromAsyncValue(
+      ref.watch(programArrivalsStreamProvider(widget.programId, null)),
     );
     final loaded = messages.value;
     final ready = program.status == HostProgramStatus.ready && loaded != null;
-    final draft = ready ? _draft ??= _initial(program, loaded) : null;
+    // Only a new message starts from nothing: an id this program does not have
+    // would otherwise be saved over another message. A staff alert has its own
+    // page, and saving it here would send it to guests.
+    final missing =
+        ready &&
+        _draft == null &&
+        widget.momentId != null &&
+        !loaded.messages.any(
+          (message) =>
+              message.momentId == widget.momentId && message.alert == null,
+        );
+    final draft = ready && !missing
+        ? _draft ??= _initial(program, loaded)
+        : null;
     final senderRead = catchAsyncStateFromAsyncValue(
       ref.watch(programMessageSenderProvider(widget.programId)),
     );
@@ -165,7 +232,7 @@ class _HostProgramMessageScreenState
     final canSave =
         draft != null && draft.isComplete && sender != null && !_saving;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program.program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-message-screen'),
         topBar: CatchTopBar(
@@ -197,7 +264,16 @@ class _HostProgramMessageScreenState
                       : null,
                 ),
               ),
-        body: draft == null
+        body: missing
+            ? CatchPageBody.screen(
+                child: CatchErrorState(
+                  key: const ValueKey<String>('host-programme-message-missing'),
+                  title: l10n.hostProgramMessageMissingTitle,
+                  message: l10n.hostProgramMessageMissingBody,
+                  actions: const [CatchErrorBackButton()],
+                ),
+              )
+            : draft == null
             ? HostProgramStateBody(
                 status: messages.error != null
                     ? HostProgramStatus.error
@@ -226,6 +302,11 @@ class _HostProgramMessageScreenState
                           ' · ${row.partyLabel ?? row.guestDisplayName}',
                     ),
                 ],
+                flightsError: roster.hasData ? null : roster.error,
+                onRetryFlights: () => ref.invalidate(
+                  programArrivalsStreamProvider(widget.programId, null),
+                ),
+                hasReplyBy: program.program?.replyBy != null,
                 hostName: program.program?.title ?? '',
                 // Say there is no sender only once the read has answered.
                 hasSender: sender != null || senderRead.isLoading,

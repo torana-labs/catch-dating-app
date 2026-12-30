@@ -7,7 +7,7 @@ import {
   supportFromLabel,
   supportWaitingLabel,
   supportWaitingTone,
-} from "./supportLabels";
+} from "../model/supportLabels";
 
 describe("useSupportInboxController", () => {
   beforeEach(() => resetSampleSupport());

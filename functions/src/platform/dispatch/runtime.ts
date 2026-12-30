@@ -1,5 +1,4 @@
 import {createHash} from "node:crypto";
-import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import {
   Timestamp,
@@ -14,7 +13,8 @@ import {
   type FirestoreEvent,
 } from "firebase-functions/v2/firestore";
 import type {DispatchDeadLetterDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../generated/firestoreAdminTypes";
+import {isProgramEvent} from "../records/programEvents";
 
 /**
  * One Firestore trigger per source collection (issue #2451).
@@ -38,7 +38,7 @@ import type {DispatchDeadLetterDocument} from
  * trigger.
  *
  * Each context exports its specs with `defineProjections`. A generated
- * registry per source (`functions/src/<area>/dispatch/<source>.generated.ts`,
+ * registry per source (`functions/src/entries/<area>/dispatch/<source>.generated.ts`,
  * written by tool/architecture/generate_dispatch_registries.mjs from
  * functions/dispatch-sources.json) imports them and calls `dispatchTrigger`.
  * That generated file is the one module the Functions context check lets
@@ -109,6 +109,11 @@ interface SpecBase {
   readonly when: (change: DispatchChange) => boolean;
   readonly run: (change: DispatchChange, ctx: DispatchContext) =>
     unknown | Promise<unknown>;
+  /**
+   * Source `events` only: also run for a program's functions. Off unless a
+   * spec asks, because ordinary event views must not list them.
+   */
+  readonly includeProgramEvents?: boolean;
   /** The dispatcher's timeout is the largest its specs ask for. */
   readonly timeoutSeconds?: number;
   /** The dispatcher's memory is the largest its specs ask for. */
@@ -285,13 +290,6 @@ export function dispatcherConcurrency(sets: readonly ProjectionSet[]): number {
     Math.floor(SINGLE_TRIGGER_CONCURRENCY * memoryShare / specCount)));
 }
 
-/** True when any of `fields` differs between before and after. */
-export function fieldsChanged(change: DispatchChange,
-  fields: readonly string[]): boolean {
-  return fields.some((field) =>
-    !isDeepStrictEqual(change.before?.[field], change.after?.[field]));
-}
-
 /** The dead letter's document id: `{specId}_{eventId}`, bounded. */
 export function deadLetterId(specId: string, eventId: string): string {
   const part = RAW_ID.test(eventId) ? eventId :
@@ -350,7 +348,10 @@ export async function dispatchEvent(source: string,
   const failures: {spec: DispatchSpec; error: unknown}[] = [];
   const matching: DispatchSpec[] = [];
   const matched: string[] = [];
+  const programEvent = source === "events" &&
+    isProgramEvent(input.after ?? input.before);
   for (const spec of specs) {
+    if (programEvent && !spec.includeProgramEvents) continue;
     try {
       if (!spec.when(change)) continue;
       matching.push(spec);

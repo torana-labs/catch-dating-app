@@ -23,6 +23,7 @@ import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
+import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -46,13 +47,11 @@ class EventDetailDock extends ConsumerStatefulWidget {
     super.key,
     required this.event,
     required this.userProfile,
-    required this.organizerId,
     required this.participation,
     this.organizerCapabilities =
         const OrganizerSupplyCapabilities.claimedManaged(),
     this.isSaved = false,
     this.isHosted = false,
-    this.isOrganizerMember = false,
     this.inviteCode,
     this.inviteLinkId,
     this.now,
@@ -61,12 +60,10 @@ class EventDetailDock extends ConsumerStatefulWidget {
 
   final Event event;
   final UserProfile userProfile;
-  final String organizerId;
   final EventParticipation? participation;
   final OrganizerSupplyCapabilities organizerCapabilities;
   final bool isSaved;
   final bool isHosted;
-  final bool isOrganizerMember;
   final String? inviteCode;
   final String? inviteLinkId;
   final DateTime? now;
@@ -269,8 +266,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     // Pays an organizer-collected seat inside a booking mutation. Book and an
     // accepted paid waitlist offer both run it, so the two cannot drift
     // apart. Prepare resumes a payment the guest already started, so backing
-    // out of the method sheet or the provider leaves nothing to undo.
-    Future<void> payThroughOrganizerCheckout(
+    // out of the method sheet or the provider leaves nothing to undo. True
+    // once the guest has their place.
+    Future<bool> payThroughOrganizerCheckout(
       MutationTransaction tx, {
       required GoRouter? router,
       required NavigatorState navigator,
@@ -285,9 +283,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           navigator: navigator,
           paymentData: checkout.alreadyBooked(session),
         );
-        return;
+        return true;
       }
-      if (!navigator.mounted) return;
+      if (!navigator.mounted) return false;
       // A provider's checkout SDK opens on the method picked on Catch's
       // payment page, which shows the server quote, not a local price. A
       // provider's hosted page offers its own methods, so it opens directly.
@@ -305,7 +303,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
                 : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
           ),
         );
-        if (method == null) return;
+        if (method == null) return false;
       }
       final paid = await checkout.pay(
         event: event,
@@ -314,12 +312,14 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         method: method,
       );
       // The payment return link's screen already shows it.
-      if (paid == null) return;
+      if (paid == null) return false;
       handleBookingCompletion(
         router: router,
         navigator: navigator,
         paymentData: paid,
       );
+      // A provider can still be confirming it; its own screen says so.
+      return paid.status == PaymentStatus.completed;
     }
 
     Future<void> runBookAction(BuildContext context) async {
@@ -345,12 +345,11 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           // Paid seats in an organizer-collected event go to the organizer's
           // own provider account; free seats keep the native booking path.
           if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
-            await payThroughOrganizerCheckout(
+            return payThroughOrganizerCheckout(
               tx,
               router: router,
               navigator: navigator,
             );
-            return;
           }
           final data = await tx
               .get(eventBookingControllerProvider.notifier)
@@ -366,6 +365,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
             navigator: navigator,
             paymentData: data,
           );
+          return data == null || data.status == PaymentStatus.completed;
         }),
       );
     }
@@ -387,7 +387,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           // The accepted offer keeps its seat; a guest who backs out of
           // paying sees the same accept action again and resumes here.
           case WaitlistOfferAwaitingOrganizerPayment():
-            await payThroughOrganizerCheckout(
+            return payThroughOrganizerCheckout(
               tx,
               router: router,
               navigator: navigator,
@@ -398,6 +398,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
               navigator: navigator,
               paymentData: payment,
             );
+            return payment == null || payment.status == PaymentStatus.completed;
         }
       });
     }

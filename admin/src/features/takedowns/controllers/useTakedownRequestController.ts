@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   getTakedownRequest,
@@ -9,7 +10,7 @@ import {
   type TakedownOutcome,
   type TakedownStep,
 } from "../api/takedownRepository";
-import {takedownStepNotices} from "./takedownLabels";
+import {takedownStepNotices} from "../model/takedownLabels";
 
 const caseIdPattern = /^TD-[0-9]{4,6}$/u;
 
@@ -43,7 +44,7 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
       await queryClient.invalidateQueries({queryKey: key});
       onChanged?.();
     },
-    onError: (error) => onError(error instanceof Error ? error.message : "That step did not save. Try again."),
+    onError: (error) => onError(errorText(error, "That step was not saved. Try again.")),
   });
 
   const caseNeeded = outcome !== null && (detail.data?.caseOutcomes ?? []).includes(outcome);
@@ -66,7 +67,10 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
   return {
     detail: detail.data ?? null,
     loading: detail.isPending,
-    failed: detail.isError,
+    failed: detail.isError && !detail.data,
+    retry: () => {
+      void detail.refetch();
+    },
     busy: step.isPending,
     infoTemplate, setInfoTemplate,
     outcome, setOutcome,
@@ -83,7 +87,7 @@ export function useTakedownRequestController({requestId, onError, onNotice, onCh
     recordAppeal: () => run({action: "recordAppeal"}),
     decideAppeal: (appealDecision: "upheld" | "overturned") => run({action: "decideAppeal", appealDecision}),
     close: () => run({action: "close"}),
-    /** One click takes the named organiser's page down; null when this caller or request cannot. */
+    /** One click takes the named organizer's page down; null when this caller or request cannot. */
     suspendOrganizer: detail.data?.canSuspendOrganizer ? () => run({action: "suspendOrganizer"}) : null,
   };
 }

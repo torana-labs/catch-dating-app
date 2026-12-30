@@ -3,6 +3,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,10 +56,18 @@ class HostProgramFunctionBody extends StatelessWidget {
         ? HostProgramInvitation.handPicked
         : HostProgramInvitation.everyone;
     final dressCode = function.dressCode;
-    final instructions = function.instructions;
+    final where = [
+      ?function.venuePin?.address,
+      if (function.instructions case final note? when note.isNotEmpty) note,
+    ].join('\n');
     return CatchPageBody.screen(
       children: [
-        _HostProgramFunctionSpotlight(function: function, replies: replies),
+        _HostProgramFunctionSpotlight(
+          brandColor:
+              (state.program?.branding ?? ProgramBranding.standard).color,
+          function: function,
+          replies: replies,
+        ),
         if (replies != null && replies.invited > 0)
           CatchMeter(
             variant: CatchMeterVariant.stack,
@@ -88,32 +97,38 @@ class HostProgramFunctionBody extends StatelessWidget {
           note: l10n.hostProgramFunctionInvitedNote,
           dividers: CatchSectionPlacement.none,
           children: [
-            for (final option in HostProgramInvitation.values)
-              CatchChoiceTile(
-                key: ValueKey<String>(
-                  'host-programme-invitation-${option.name}',
-                ),
-                variant: CatchChoiceTileVariant.row,
-                contractExemption: 'Function invitation mode.',
-                title: switch (option) {
-                  HostProgramInvitation.everyone =>
-                    l10n.hostProgramFunctionEveryone,
-                  HostProgramInvitation.handPicked =>
-                    l10n.hostProgramFunctionHandPicked,
-                },
-                subtitle: switch (option) {
-                  HostProgramInvitation.everyone =>
-                    l10n.hostProgramFunctionEveryoneBody,
-                  HostProgramInvitation.handPicked =>
-                    l10n.hostProgramFunctionHandPickedBody,
-                },
-                selected: invitation == option,
-                onTap: busy || cancelled
-                    ? null
-                    : () {
-                        if (invitation != option) onInvitation(option);
-                      },
-              ),
+            // Separate cards stand apart.
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                for (final option in HostProgramInvitation.values)
+                  CatchChoiceTile(
+                    key: ValueKey<String>(
+                      'host-programme-invitation-${option.name}',
+                    ),
+                    variant: CatchChoiceTileVariant.row,
+                    contractExemption: 'Function invitation mode.',
+                    title: switch (option) {
+                      HostProgramInvitation.everyone =>
+                        l10n.hostProgramFunctionEveryone,
+                      HostProgramInvitation.handPicked =>
+                        l10n.hostProgramFunctionHandPicked,
+                    },
+                    subtitle: switch (option) {
+                      HostProgramInvitation.everyone =>
+                        l10n.hostProgramFunctionEveryoneBody,
+                      HostProgramInvitation.handPicked =>
+                        l10n.hostProgramFunctionHandPickedBody,
+                    },
+                    selected: invitation == option,
+                    onTap: busy || cancelled
+                        ? null
+                        : () {
+                            if (invitation != option) onInvitation(option);
+                          },
+                  ),
+              ],
+            ),
           ],
         ),
         if (dressCode != null && dressCode.isNotEmpty)
@@ -132,7 +147,7 @@ class HostProgramFunctionBody extends StatelessWidget {
           title: l10n.hostProgramFunctionNightTitle,
           action: cancelled
               ? null
-              : CatchSectionAction(
+              : CatchSectionAction.opens(
                   label: l10n.hostProgramFunctionOpenDoor,
                   onPressed: onOpenDoor,
                 ),
@@ -159,9 +174,7 @@ class HostProgramFunctionBody extends StatelessWidget {
           children: [
             CatchIndexRow(
               title: function.venueName,
-              subtitle: instructions == null || instructions.isEmpty
-                  ? null
-                  : instructions,
+              subtitle: where.isEmpty ? null : where,
               icon: CatchIcons.location,
               onTap: null,
               end: const CatchRowEnd.none(),
@@ -183,10 +196,12 @@ class HostProgramFunctionBody extends StatelessWidget {
 
 class _HostProgramFunctionSpotlight extends StatelessWidget {
   const _HostProgramFunctionSpotlight({
+    required this.brandColor,
     required this.function,
     required this.replies,
   });
 
+  final ProgramBrandColor brandColor;
   final OrganizerFunctionDetail function;
   final HostProgramFunctionReplies? replies;
 
@@ -196,7 +211,7 @@ class _HostProgramFunctionSpotlight extends StatelessWidget {
     final replies = this.replies;
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
-      color: CatchSurfaceColor.nightsOut,
+      color: programBrandSurface(brandColor),
       child: CatchStack(
         children: [
           CatchText(
@@ -217,17 +232,17 @@ class _HostProgramFunctionSpotlight extends StatelessWidget {
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionComing,
                   value: '${replies.coming}',
-                  mode: CatchMetricTileMode.plain,
+                  mode: CatchMetricTileMode.tinted,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionMaybe,
                   value: '${replies.maybe}',
-                  mode: CatchMetricTileMode.plain,
+                  mode: CatchMetricTileMode.tinted,
                 ),
                 CatchMetricTile.stat(
                   label: l10n.hostProgramFunctionNoReply,
                   value: '${replies.noReply}',
-                  mode: CatchMetricTileMode.plain,
+                  mode: CatchMetricTileMode.tinted,
                 ),
               ],
             ),

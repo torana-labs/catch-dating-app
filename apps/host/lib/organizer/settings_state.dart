@@ -5,16 +5,13 @@ enum OrganizerSettingsAction {
   editName,
   previewProfile,
   switchOrganizer,
-  connectedAgents,
-  guides,
-  terms,
-  privacy,
+  help,
   deleteAccount,
   signOut,
 }
 
 /// Settings as plain values: the host's name and number, the organizers
-/// they run, the one notification switch with a backend, and the build.
+/// they run and the one notification switch with a backend.
 @immutable
 class OrganizerSettingsState {
   const OrganizerSettingsState({
@@ -22,12 +19,11 @@ class OrganizerSettingsState {
     this.phone,
     this.organizerNames = const <String>[],
     this.messagesOn,
-    this.version,
-    this.guidesAvailable = false,
-    this.termsAvailable = false,
-    this.privacyAvailable = false,
+    this.sharesUsage = false,
     this.busy = false,
     this.hasProfile = false,
+    this.profileRead = true,
+    this.accountError,
   });
 
   /// The host profile name, else the account first name.
@@ -40,19 +36,22 @@ class OrganizerSettingsState {
   /// Push for guest messages; null until the profile is read.
   final bool? messagesOn;
 
-  /// The installed build, such as 4.0.1.
-  final String? version;
-  final bool guidesAvailable;
-  final bool termsAvailable;
-  final bool privacyAvailable;
+  /// Whether this device shares how the app is used. Off until the host
+  /// turns it on, and off again after the choice runs out.
+  final bool sharesUsage;
 
-  /// Signing out, deleting the account or opening a page.
+  /// Signing out or deleting the account.
   final bool busy;
 
   /// Whether the host has a professional profile to preview.
   final bool hasProfile;
 
-  bool get hasHelp => guidesAvailable || termsAvailable || privacyAvailable;
+  /// Whether the host profile has been read. Until it has, editing would
+  /// start from an empty form and could save over the profile there is.
+  final bool profileRead;
+
+  /// Why the account or the host profile could not be read.
+  final Object? accountError;
 }
 
 /// [phone] with its last five digits hidden, as the board prints it.

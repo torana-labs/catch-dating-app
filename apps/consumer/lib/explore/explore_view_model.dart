@@ -10,6 +10,7 @@ import 'package:catch_kernel/sentinels.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/cache/cache_time_bucket.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -81,15 +82,25 @@ ExploreTimeWindow exploreTimeWindowFor(ExploreTimeFilter filter, DateTime now) {
 /// The window Explore reads for [filter]. Tonight falls inside the coming
 /// week, so both read the same window and switching between them filters
 /// what is already loaded.
+///
+/// It moves by whole hours and covers the shown window: a refresh within the
+/// hour asks for the same list again, so the events on screen stay while it
+/// loads.
 ExploreTimeWindow exploreQueryWindowFor(
   ExploreTimeFilter filter,
   DateTime now,
-) => exploreTimeWindowFor(
-  filter == ExploreTimeFilter.nextWeek
-      ? ExploreTimeFilter.nextWeek
-      : ExploreTimeFilter.thisWeek,
-  now,
-);
+) {
+  final window = exploreTimeWindowFor(
+    filter == ExploreTimeFilter.nextWeek
+        ? ExploreTimeFilter.nextWeek
+        : ExploreTimeFilter.thisWeek,
+    CacheTimeBucket.hour(now).start,
+  );
+  return ExploreTimeWindow(
+    start: window.start,
+    end: window.end.add(const Duration(hours: 1)),
+  );
+}
 
 /// What Explore lists: a stretch of time, optionally one format from the
 /// chips above the feed, and the narrower choices of the Filters sheet
@@ -115,8 +126,6 @@ class ExploreFilterSelection {
   final bool joinedOnly;
   final String? activityTag;
   final String? area;
-
-  bool get thisWeekOnly => timeFilter == ExploreTimeFilter.thisWeek;
 
   /// True when the selection differs from the cold-load default.
   bool get hasActiveFilters =>
@@ -202,8 +211,6 @@ abstract class ExploreViewModel with _$ExploreViewModel {
     @Default({}) Set<String> followedOrganizerIds,
   }) = _ExploreViewModel;
 
-  bool get isEmpty => allOrganizers.isEmpty;
-
   factory ExploreViewModel.partition({
     required List<Organizer> organizers,
     required Set<String> joinedOrganizerIds,
@@ -266,12 +273,6 @@ class SelectedExploreCity extends _$SelectedExploreCity {
       ref.read(exploreSearchQueryProvider.notifier).clear();
       ref.read(exploreFiltersProvider.notifier).clearLocalScope();
     }
-  }
-
-  void autoSelectCityByName(String? cityName) {
-    final city = cityOptionByName(cityName)?.toCityData();
-    if (city == null) return;
-    autoSelectCity(city);
   }
 }
 
@@ -357,18 +358,6 @@ class ExploreFilters extends _$ExploreFilters {
     state = state.copyWith(format: format);
   }
 
-  void toggleTimeFilter(ExploreTimeFilter filter) {
-    final isCurrentlyActive = state.timeFilter == filter;
-    final next = isCurrentlyActive && filter != defaultExploreTimeFilter
-        ? defaultExploreTimeFilter
-        : filter;
-    setTimeFilter(next);
-  }
-
-  void toggleThisWeekOnly() {
-    toggleTimeFilter(ExploreTimeFilter.thisWeek);
-  }
-
   void setDistanceFilter(ExploreDistanceFilter filter) {
     state = state.copyWith(distanceFilter: filter);
   }
@@ -399,13 +388,6 @@ class ExploreFilters extends _$ExploreFilters {
 
     setDistanceFilter(filter);
     return null;
-  }
-
-  void toggleDistanceFilter(ExploreDistanceFilter filter) {
-    final next = state.distanceFilter == filter
-        ? ExploreDistanceFilter.any
-        : filter;
-    setDistanceFilter(next);
   }
 
   void toggleHighRatedOnly() {

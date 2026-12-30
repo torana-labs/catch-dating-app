@@ -33,13 +33,9 @@
       "CatchBadge",
       "CatchBadge.functional",
       "CatchBadge.solid",
-      "CatchBadge.solidStatus",
       "CatchBadge.live",
       "CatchBadge.onDark",
-      "CatchBadge.onDarkStatus",
       "CatchBadge.privacy",
-      "CatchBadge.status",
-      "CatchBadge.ticketStatus",
       "CatchBadge.optional"
     ]
   },
@@ -60,10 +56,22 @@
         "live",
         "on-dark",
         "privacy",
-        "ticket-status",
         "optional-field",
         "icon",
-        "dark"
+        "dark",
+        "truncated"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "system-tones",
+            "system-solid",
+            "system-format",
+            "system-dot",
+            "system-outline"
+          ],
+          "reason": "The system badge (info, social and format tones, solid, dot, dashed outline) is drawn by the apps only; the web keeps the named recipes until a web screen needs one of these."
+        }
       ]
     },
     "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor). Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."
@@ -203,19 +211,10 @@
         "tsType": "CatchBadgeEmphasis",
         "values": [
           "soft",
-          "strong",
           "solid",
           "outline"
         ],
-        "notes": "The default constructor: soft is the pale tint, solid (or strong) the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet). CatchBadge.ticketStatus keeps its soft pigment and strong dark recipes."
-      },
-      {
-        "name": "color",
-        "type": "color",
-        "required": false,
-        "dartType": "Color",
-        "tsType": "string",
-        "notes": "Ticket-status recipe only: the caller's pigment, a CSS colour on the web."
+        "notes": "The default constructor: soft is the pale tint, solid the tone at full strength, ink for neutral, outline no fill under a dashed ink3 edge (no reply yet)."
       },
       {
         "name": "hasError",
@@ -268,8 +267,6 @@
       "on-dark",
       "privacy",
       "truncated",
-      "readable-status",
-      "ticket-status",
       "optional-field",
       "system-tones",
       "system-solid",
@@ -304,7 +301,6 @@
       "CatchLayout.badgeActionHeight",
       "CatchCountBadge",
       "CatchStatusIndicator",
-      "CatchStatusRow",
       "CatchTextStyles.statusLabel"
     ],
     "goldens": [
@@ -334,7 +330,7 @@
       "Use for short factual labels only; long prose belongs in supporting text.",
       "Use activity accent overrides only when the badge meaning is activity-scoped.",
       "Use the named solid, live, and on-dark constructors; those fixed recipes are not generic tone values.",
-      "CatchCountBadge owns numeric overlays, while CatchStatusRow owns quiet unboxed status.",
+      "CatchCountBadge owns numeric overlays.",
       "The default CatchBadge is the system Badge: tone (with info and social), emphasis soft or solid, a format that wins over tone, and a dot. CatchIndexRowBadge carries the same fields.",
       "Outline is the waiting badge of the reply grid: no fill, ink2 on a dashed ink3 edge, whatever the tone. Give a terse label a semanticLabel."
     ]
@@ -357,6 +353,12 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_note_card",
+      "reason": "One note from an organizer's team on their public page. It composes catch.badge to say the note is pinned; the card itself is the note's date, words, optional photo and optional link on a tile, not a status label."
+    }
+  ],
   "system": {
     "name": "Badge",
     "states": [

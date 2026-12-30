@@ -179,7 +179,10 @@ String? _price(AppLocalizations l10n, GuestEventCard event) {
   final paise = event.priceInPaise;
   if (paise == null || paise == 0) return l10n.eventsSavedFree;
   final currency = event.currency;
-  return currency == null
+  final price = currency == null
       ? EventFormatters.priceInPaise(paise)
       : EventFormatters.priceInPaise(paise, currencyCode: currency);
+  return event.demandPricing
+      ? l10n.eventsEventPriceCopyFromPrice(price: price)
+      : price;
 }

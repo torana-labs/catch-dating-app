@@ -53,12 +53,6 @@ class EventParticipationRoster {
     );
   }
 
-  factory EventParticipationRoster.empty() => const EventParticipationRoster(
-    bookedIds: [],
-    checkedInIds: [],
-    waitlistedIds: [],
-  );
-
   final List<String> bookedIds;
   final List<String> checkedInIds;
   final List<String> waitlistedIds;
@@ -67,11 +61,6 @@ class EventParticipationRoster {
   int get bookedCount => bookedIds.length;
   int get checkedInCount => checkedInIds.length;
   int get waitlistedCount => waitlistedIds.length;
-
-  bool get isBookedEmpty => bookedIds.isEmpty;
-  bool get isWaitlistEmpty => waitlistedIds.isEmpty;
-
-  bool isCheckedIn(String uid) => checkedInIds.contains(uid);
 }
 
 List<String> _uniqueUids(List<EventParticipation> participations) {

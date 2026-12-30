@@ -1,0 +1,795 @@
+part of 'catch_primitives_test.dart';
+
+void _registerCatchPrimitivesAsyncFeedbackTests() {
+  for (final variant in CatchEmptyStateVariant.values) {
+    testWidgets(
+      'empty state action list reflows and activates both commands: $variant',
+      (tester) async {
+        final pressed = <String>[];
+        await tester.pumpWidget(
+          _wrap(
+            SizedBox(
+              width: 300,
+              child: CatchEmptyState(
+                variant: variant,
+                title: 'No results',
+                actions: [
+                  CatchButton(
+                    label: 'Explore',
+                    onPressed: () => pressed.add('explore'),
+                  ),
+                  CatchButton(
+                    label: 'Change filters',
+                    onPressed: () => pressed.add('filters'),
+                  ),
+                ],
+              ),
+            ),
+            textScale: 2,
+          ),
+        );
+        await tester.tap(find.text('Explore'));
+        await tester.tap(find.text('Change filters'));
+        expect(pressed, ['explore', 'filters']);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('error state keeps retry and every additional recovery command', (
+    tester,
+  ) async {
+    final pressed = <String>[];
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 320,
+          child: CatchErrorState(
+            title: 'Could not load',
+            message: 'Try again.',
+            mode: CatchErrorStateMode.compact,
+            retryLabel: 'Retry',
+            onRetry: () => pressed.add('retry'),
+            actions: [
+              CatchButton(
+                label: 'Go back',
+                onPressed: () => pressed.add('back'),
+              ),
+              CatchButton(label: 'Help', onPressed: () => pressed.add('help')),
+            ],
+          ),
+        ),
+        textScale: 2,
+      ),
+    );
+    for (final label in ['Retry', 'Go back', 'Help']) {
+      await tester.tap(find.text(label));
+    }
+    expect(pressed, ['retry', 'back', 'help']);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('CatchHeroImage composes fallback and scrim renderers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(const SizedBox(width: 220, height: 140, child: CatchHeroImage())),
+    );
+
+    expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
+    expect(find.byType(CatchMediaOverlay), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrap(
+        const SizedBox(
+          width: 220,
+          height: 140,
+          child: CatchHeroImage(showScrim: false),
+        ),
+      ),
+    );
+
+    expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
+    expect(find.byType(CatchMediaOverlay), findsNothing);
+  });
+
+  testWidgets('CatchStepList numbers instructional rows', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const CatchStepList(
+          steps: [
+            CatchStepRowData(title: 'Arrive', body: 'Check in with the host.'),
+            CatchStepRowData(title: 'Meet', body: 'Start the first round.'),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('01'), findsOneWidget);
+    expect(find.text('02'), findsOneWidget);
+    expect(find.text('Arrive'), findsOneWidget);
+    expect(find.text('Meet'), findsOneWidget);
+  });
+
+  testWidgets('CatchTabBar labels every destination and badges icons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchTabBar<String>(
+          active: 'chats',
+          items: [
+            CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
+            CatchTabBarItem(
+              id: 'chats',
+              icon: CatchIcons.chat,
+              activeIcon: CatchIcons.conversations,
+              label: 'Chats',
+              badgeCount: 104,
+            ),
+          ],
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.byType(CatchNavigationButton<String>), findsNWidgets(2));
+    expect(find.byIcon(CatchIcons.home), findsOneWidget);
+    expect(find.byIcon(CatchIcons.conversations), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Chats'), findsOneWidget);
+    expect(find.text('99+'), findsOneWidget);
+  });
+
+  testWidgets('CatchTabBar keeps four animated destinations within 390px', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    var active = 'home';
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) => CatchTabBar<String>(
+            active: active,
+            items: [
+              CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
+              CatchTabBarItem(
+                id: 'explore',
+                icon: CatchIcons.explore,
+                label: 'Explore',
+              ),
+              CatchTabBarItem(
+                id: 'chats',
+                icon: CatchIcons.chat,
+                label: 'Chats',
+              ),
+              CatchTabBarItem(
+                id: 'profile',
+                icon: CatchIcons.person,
+                label: 'You',
+              ),
+            ],
+            onChanged: (next) => setState(() => active = next),
+          ),
+        ),
+      ),
+    );
+
+    final originalElements = <String, Element>{
+      for (final id in const ['home', 'explore', 'chats', 'profile'])
+        id: tester.element(
+          find.byKey(ValueKey<Object>('catch_tab_bar.slot.$id')),
+        ),
+    };
+    await tester.tap(find.bySemanticsLabel('Explore'));
+    await pumpFeatureUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Explore'), findsOneWidget);
+    for (final entry in originalElements.entries) {
+      expect(
+        identical(
+          entry.value,
+          tester.element(
+            find.byKey(ValueKey<Object>('catch_tab_bar.slot.${entry.key}')),
+          ),
+        ),
+        isTrue,
+        reason: '${entry.key} should keep its element while selection moves',
+      );
+    }
+
+    final iconRect = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey<Object>('catch_tab_bar.pill.explore')),
+        matching: find.byIcon(CatchIcons.explore),
+      ),
+    );
+    final labelRect = tester.getRect(find.text('Explore'));
+    // The label sits under its icon, centred on it.
+    expect(labelRect.top, greaterThanOrEqualTo(iconRect.bottom));
+    expect(iconRect.center.dx, closeTo(labelRect.center.dx, 0.5));
+
+    await tester.tap(find.bySemanticsLabel('You'));
+    await pumpFeatureUi(tester);
+    final compactWidths = const ['home', 'explore', 'chats']
+        .map(
+          (id) => tester
+              .getRect(find.byKey(ValueKey<Object>('catch_tab_bar.slot.$id')))
+              .width,
+        )
+        .toList();
+    expect(compactWidths[0], closeTo(compactWidths[1], 0.5));
+    expect(compactWidths[1], closeTo(compactWidths[2], 0.5));
+  });
+
+  testWidgets('CatchPageBody owns the page gutter in a pane scroll', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 480,
+            child: CatchPane(
+              child: CatchPageBody.screen(
+                pt: CatchSpacing.s2,
+                pb: CatchSpacing.s8,
+                child: SizedBox(height: 900, child: Text('Body')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final bodyFinder = find.byType(CatchPageBody);
+    final padding = tester.widget<Padding>(
+      find.descendant(
+        of: bodyFinder,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Padding &&
+              widget.child is CatchFieldInteractionPlaneScope,
+        ),
+      ),
+    );
+    final minHeight = tester.widget<ConstrainedBox>(
+      find
+          .descendant(
+            of: find.byType(CatchPane),
+            matching: find.byType(ConstrainedBox),
+          )
+          .first,
+    );
+
+    // The pane is the one scroll; the body adds none.
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    expect(
+      padding.padding,
+      const EdgeInsets.fromLTRB(
+        CatchSpacing.screenPx,
+        CatchSpacing.s2,
+        CatchSpacing.screenPx,
+        CatchSpacing.s8,
+      ),
+    );
+    expect(minHeight.constraints.minHeight, 480);
+  });
+
+  testWidgets('CatchPageBody can drop the gutter without owning scroll', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const CatchPageBody.screen(
+          gutter: false,
+          child: Text('Full bleed body'),
+        ),
+      ),
+    );
+
+    final padding = tester.widget<Padding>(
+      find
+          .descendant(
+            of: find.byType(CatchPageBody),
+            matching: find.byType(Padding),
+          )
+          .first,
+    );
+
+    expect(find.byType(SingleChildScrollView), findsNothing);
+    expect(
+      padding.padding,
+      const EdgeInsets.fromLTRB(
+        CatchSpacing.s0,
+        CatchSpacing.screenPt,
+        CatchSpacing.s0,
+        CatchSpacing.screenPb,
+      ),
+    );
+  });
+
+  testWidgets('compact core atoms render with shared primitives', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CatchMetaRow(icon: CatchIcons.date, label: 'Tonight'),
+              gapH12,
+              CatchField.read(
+                copy: catchFieldCopy(AppLocalizationsEn()),
+                title: 'Payment ID',
+                body: 'pay_123',
+              ),
+              gapH12,
+              gapH12,
+              const CatchGradedImage(
+                enabled: false,
+                child: SizedBox.square(
+                  dimension: 12,
+                  child: ColoredBox(color: Colors.red),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Tonight'), findsOneWidget);
+    expect(find.byIcon(CatchIcons.date), findsOneWidget);
+    expect(find.text('Payment ID'), findsOneWidget);
+    expect(find.text('pay_123'), findsOneWidget);
+    expect(find.byType(ListTile), findsNothing);
+  });
+
+  testWidgets('SplashScreen delays slow-boot spinner', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.light, home: const SplashScreen()),
+    );
+
+    expect(find.bySemanticsLabel(Brand.name), findsOneWidget);
+    final logo = tester.widget<Image>(_startupLogoFinder);
+    expect((logo.image as AssetImage).assetName, SplashScreen.lightIconAsset);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+
+    await tester.pump(CatchMotion.startupIndicatorDelay);
+    await tester.pump(CatchMotion.fast);
+
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+  });
+
+  testWidgets('SplashScreen uses dark splash mark in dark mode', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: AppTheme.dark, home: const SplashScreen()),
+    );
+
+    final logo = tester.widget<Image>(_startupLogoFinder);
+    expect((logo.image as AssetImage).assetName, SplashScreen.darkIconAsset);
+  });
+
+  testWidgets(
+    'CatchPaintSurface supports padding, fixed size, and tap handling',
+    (tester) async {
+      var tapped = false;
+
+      await tester.pumpWidget(
+        _wrap(
+          CatchPaintSurface(
+            width: 180,
+            padding: const EdgeInsets.all(16),
+            tone: CatchSurfaceTone.raised,
+            borderRole: CatchBorderRole.boundary,
+            onTap: () => tapped = true,
+            child: const Text('Surface content'),
+          ),
+        ),
+      );
+
+      expect(find.text('Surface content'), findsOneWidget);
+      expect(tester.getSize(find.byType(CatchPaintSurface)).width, 180);
+
+      await tester.tap(find.text('Surface content'));
+      await tester.pump();
+      expect(tapped, isTrue);
+    },
+  );
+
+  testWidgets('CatchBanner renders inline title and tone content', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const CatchBanner(
+          title: 'Host tip',
+          message: 'Keep the first message short and specific.',
+          tone: CatchBannerTone.warning,
+        ),
+      ),
+    );
+
+    final messageSurfaceFinder = find.byType(CatchBanner);
+    final renderedSurfaceFinder = find.descendant(
+      of: messageSurfaceFinder,
+      matching: find.byType(CatchPaintSurface),
+    );
+    final messageSurface = tester.widget<CatchBanner>(messageSurfaceFinder);
+    final renderedSurface = tester.widget<CatchPaintSurface>(
+      renderedSurfaceFinder,
+    );
+    expect(find.text('Host tip'), findsOneWidget);
+    expect(
+      find.text('Keep the first message short and specific.'),
+      findsOneWidget,
+    );
+    expect(messageSurfaceFinder, findsOneWidget);
+    expect(renderedSurfaceFinder, findsOneWidget);
+    expect(messageSurface.variant, CatchBannerVariant.message);
+    expect(renderedSurface.radius, CatchRadius.md);
+  });
+
+  testWidgets('CatchEmptyState defaults to the handoff quiet placeholder', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchEmptyState(
+          icon: CatchIcons.search,
+          title: 'Nothing here yet',
+          message: 'Try another filter or check back soon.',
+          actions: [CatchButton(label: 'Browse events', onPressed: () {})],
+        ),
+      ),
+    );
+
+    expect(find.byType(CatchPaintSurface), findsNothing);
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byType(CatchIconTile), findsOneWidget);
+
+    final icon = tester.widget<Icon>(find.byIcon(CatchIcons.search));
+    final title = tester.widget<Text>(find.text('Nothing here yet'));
+    final message = tester.widget<Text>(
+      find.text('Try another filter or check back soon.'),
+    );
+    final titleContext = tester.element(find.text('Nothing here yet'));
+    final messageContext = tester.element(
+      find.text('Try another filter or check back soon.'),
+    );
+
+    expect(icon.size, 34);
+    expect(icon.color, CatchTokens.editorialLight.ink3);
+    expect(
+      title.style?.fontSize,
+      CatchTextStyles.cardTitle(titleContext).fontSize,
+    );
+    expect(
+      message.style?.fontSize,
+      CatchTextStyles.bodyS(messageContext).fontSize,
+    );
+    expect(message.style?.color, CatchTokens.editorialLight.ink2);
+    expect(find.text('Browse events'), findsOneWidget);
+  });
+
+  testWidgets('CatchSheet renders the handoff plain sheet', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchSheet(
+          title: 'Filters',
+          subtitle: 'Tune what shows up first.',
+          badge: '2',
+          badgeTone: CatchBadgeTone.gold,
+          footer: CatchButton(label: 'Apply', onPressed: () {}),
+          child: const Text('Sheet body'),
+        ),
+      ),
+    );
+
+    expect(find.byType(CatchSheetDragIndicator), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CatchSheetHeader &&
+            widget.variant == CatchSheetHeaderVariant.plain,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CatchSheetHeader &&
+            widget.variant == CatchSheetHeaderVariant.branded,
+      ),
+      findsNothing,
+    );
+    expect(find.text('Filters'), findsOneWidget);
+    expect(find.text('Tune what shows up first.'), findsOneWidget);
+    expect(find.widgetWithText(CatchBadge, '2'), findsOneWidget);
+    expect(find.text('Sheet body'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
+  });
+
+  testWidgets('CatchSheet renders the branded sheet header', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchSheet(
+          title: 'Set up payouts',
+          subtitle: 'Powered by Stripe',
+          glyph: CatchIcons.host,
+          trailing: const Text('Soon'),
+          grabber: false,
+          child: const Text('Stripe body'),
+        ),
+      ),
+    );
+
+    expect(find.byType(CatchSheetDragIndicator), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CatchSheetHeader &&
+            widget.variant == CatchSheetHeaderVariant.plain,
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CatchSheetHeader &&
+            widget.variant == CatchSheetHeaderVariant.branded,
+      ),
+      findsOneWidget,
+    );
+    final glyph = tester.widget<Icon>(find.byIcon(CatchIcons.host));
+    expect(glyph.size, CatchLayout.sheetGlyphIconSize);
+    expect(glyph.color, CatchTokens.editorialLight.primaryInk);
+    expect(find.text('Set up payouts'), findsOneWidget);
+    expect(find.text('Powered by Stripe'), findsOneWidget);
+    expect(find.text('Soon'), findsOneWidget);
+    expect(find.text('Stripe body'), findsOneWidget);
+  });
+
+  testWidgets('CatchSheet reserves device inset plus terminal gap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(viewPadding: EdgeInsets.only(bottom: 34)),
+          child: CatchSheet(grabber: false, child: Text('Sheet body')),
+        ),
+      ),
+    );
+
+    expect(
+      _bottomSheetContentPadding(tester),
+      const EdgeInsets.fromLTRB(
+        CatchLayout.sheetHorizontalPadding,
+        CatchLayout.sheetTopPadding,
+        CatchLayout.sheetHorizontalPadding,
+        34 + CatchLayout.sheetBottomSafeAreaGap,
+      ),
+    );
+  });
+
+  testWidgets('CatchSheet keeps the visual minimum without an inset', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(),
+          child: CatchSheet(grabber: false, child: Text('Sheet body')),
+        ),
+      ),
+    );
+
+    expect(
+      _bottomSheetContentPadding(tester).bottom,
+      CatchLayout.sheetBottomPadding,
+    );
+  });
+
+  testWidgets('CatchSheet uses keyboard obstruction when requested', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(
+            viewPadding: EdgeInsets.only(bottom: 34),
+            viewInsets: EdgeInsets.only(bottom: 300),
+          ),
+          child: CatchSheet(
+            grabber: false,
+            keyboardSafe: true,
+            child: Text('Sheet body'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      _bottomSheetContentPadding(tester).bottom,
+      300 + CatchLayout.sheetBottomSafeAreaGap,
+    );
+  });
+
+  testWidgets('CatchSheet enforces terminal space with custom padding', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(viewPadding: EdgeInsets.only(bottom: 34)),
+          child: CatchSheet(
+            grabber: false,
+            padding: EdgeInsetsDirectional.fromSTEB(12, 8, 20, 0),
+            child: Text('Sheet body'),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      _bottomSheetContentPadding(tester),
+      const EdgeInsets.fromLTRB(
+        12,
+        8,
+        20,
+        34 + CatchLayout.sheetBottomSafeAreaGap,
+      ),
+    );
+  });
+
+  testWidgets(
+    'CatchPaintSurface disables chrome animation when reduced motion is on',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: CatchPaintSurface(child: Text('Panel')),
+          ),
+        ),
+      );
+
+      final surface = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(CatchPaintSurface),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+
+      expect(surface.duration, Duration.zero);
+    },
+  );
+
+  testWidgets('CatchFrameworkErrorState renders branded recovery UI', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchFrameworkErrorState(
+          copy: catchFrameworkErrorCopy(AppLocalizationsEn()),
+          details: FlutterErrorDetails(exception: StateError('boom')),
+          showDebugDetails: false,
+        ),
+      ),
+    );
+
+    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(
+      find.textContaining('This screen hit a temporary app error'),
+      findsOneWidget,
+    );
+    expect(find.text('Developer details'), findsNothing);
+    expect(find.textContaining('boom'), findsNothing);
+  });
+
+  testWidgets('CatchIconTile.error renders the shared branded medallion', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(const CatchIconTile.error()));
+
+    expect(find.byType(CatchIconTile), findsOneWidget);
+    expect(find.byIcon(CatchIcons.error), findsOneWidget);
+  });
+
+  testWidgets('CatchFrameworkErrorState can expose debug details', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchFrameworkErrorState(
+          copy: catchFrameworkErrorCopy(AppLocalizationsEn()),
+          details: FlutterErrorDetails(exception: StateError('boom')),
+        ),
+      ),
+    );
+
+    expect(find.text('Developer details'), findsOneWidget);
+    expect(find.byType(CatchErrorDetailsAccordion), findsOneWidget);
+    expect(find.byType(ExpansionTile), findsNothing);
+    await tester.tap(find.text('Developer details'));
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Bad state: boom'), findsOneWidget);
+  });
+
+  testWidgets('CatchErrorDetailsAccordion renders expanded details', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchErrorDetailsAccordion(
+          label: AppLocalizationsEn()
+              .coreCatchFrameworkErrorViewTextDeveloperDetails,
+          details: 'debug exception details',
+          initiallyExpanded: true,
+        ),
+      ),
+    );
+
+    expect(find.text('Developer details'), findsOneWidget);
+    expect(find.text('debug exception details'), findsOneWidget);
+  });
+
+  testWidgets('debug disclosure honors reduced motion', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: CatchErrorDetailsAccordion(
+            label: 'Developer details',
+            details: 'debug exception details',
+          ),
+        ),
+      ),
+    );
+
+    final disclosure = find.byType(CatchErrorDetailsAccordion);
+    await tester.tap(find.text('Developer details'));
+    await tester.pump();
+    expect(find.text('debug exception details').hitTestable(), findsOneWidget);
+    final initialBounds = tester.getRect(find.text('debug exception details'));
+    await tester.pump(CatchMotion.fast);
+    expect(tester.getRect(find.text('debug exception details')), initialBounds);
+    expect(
+      tester
+          .widget<AnimatedRotation>(
+            find.descendant(
+              of: disclosure,
+              matching: find.byType(AnimatedRotation),
+            ),
+          )
+          .duration,
+      Duration.zero,
+    );
+    await tester.tap(find.text('Developer details'));
+    await tester.pump();
+    expect(find.text('debug exception details'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+EdgeInsets _bottomSheetContentPadding(WidgetTester tester) {
+  return tester
+          .widget<Padding>(
+            find.byKey(
+              const ValueKey<String>('catch-bottom-sheet-content-padding'),
+            ),
+          )
+          .padding
+      as EdgeInsets;
+}

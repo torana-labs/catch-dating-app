@@ -42,8 +42,11 @@ describe("CatchButton", () => {
     const {rerender} = render(<CatchButton href="https://lu.ma/x" label="Tickets" newTab onPressed={() => undefined} />);
     const link = screen.getByRole("link", {name: "Tickets"});
     expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual(["_blank", "noopener noreferrer"]);
+    // Said after the name, which stays the label.
+    expect(document.getElementById(link.getAttribute("aria-describedby")!)!.textContent).toBe("Opens in a new tab");
     rerender(<CatchButton href="/events/x/" label="Tickets" onPressed={() => undefined} />);
     expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual([null, null]);
+    expect(link.hasAttribute("aria-describedby")).toBe(false);
   });
 
   it("maps the sheet role to its variant and fills the width", () => {
@@ -70,10 +73,8 @@ describe("CatchButton", () => {
     expect(screen.getByText("Booked").closest("[data-static]")).toBeTruthy();
   });
 
-  it("gives the selection recipe its tooltip and the text recipe its tone", () => {
-    render(<><CatchButton label="Sunday Social Run" onPressed={() => undefined} recipe="selection" tooltip="Sunday Social Run, 6:30 AM" />
-      <CatchButton label="Delete" onPressed={() => undefined} recipe="text" tone="danger" /></>);
-    expect(screen.getByRole("button", {name: "Sunday Social Run"}).title).toBe("Sunday Social Run, 6:30 AM");
+  it("gives the text recipe its tone", () => {
+    render(<CatchButton label="Delete" onPressed={() => undefined} recipe="text" tone="danger" />);
     expect(screen.getByRole("button", {name: "Delete"}).dataset).toMatchObject({recipe: "text", tone: "danger"});
   });
 });

@@ -1,6 +1,6 @@
 import {Children, type ReactNode} from "react";
 import {CatchIconTile} from "./CatchIconTile";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchEmptyState.module.css";
 
 export type CatchEmptyStateVariant = "stacked" | "inline";
@@ -32,7 +32,7 @@ const doneGlyph = (
 );
 
 /**
- * Flutter's CatchEmptyState: successful-empty content, stacked and centred
+ * Flutter's CatchEmptyState: successful-empty content, stacked and centered
  * under its icon tile or inline with the icon in the title line, with
  * optional actions.
  */
@@ -63,11 +63,11 @@ export function CatchEmptyState({
       {title ? (
         <span className={styles.title}>
           {!stacked && icon != null ? <span aria-hidden="true" className={styles.inlineIcon}>{icon}</span> : null}
-          <CatchLegacyText as="span" textAlign={stacked ? "center" : undefined} variant="sectionTitle">{title}</CatchLegacyText>
+          <CatchText align={stacked ? "center" : undefined} tone="primary" variant="title-row">{title}</CatchText>
         </span>
       ) : null}
       {message ? (
-        <CatchLegacyText as="p" color="ink2" textAlign={stacked ? "center" : undefined} variant={stacked ? "bodyS" : "supporting"}>{message}</CatchLegacyText>
+        <CatchText as="p" tone="secondary" align={stacked ? "center" : undefined} variant={stacked ? "body-meta" : "body-small"}>{message}</CatchText>
       ) : null}
       {actionList.length > 0 ? <div className={styles.actions}>{actionList}</div> : null}
     </div>

@@ -66,100 +66,102 @@ class EventRehearsalStaffSection extends ConsumerWidget {
       }
     }
 
-    return CatchSection.divided(
+    return CatchSection(
       title: l10n.hostEventRehearsalStaffTitle,
-      child: CatchAsyncBoundary<RehearsalAssistanceReview>(
-        value: page,
-        initialLoadTimeout: null,
-        onRetry: () => ref.read(query.notifier).reload(),
-        loadingBuilder: (_) => const CatchLoadingIndicator(),
-        errorBuilder: (_, error, _, retry) =>
-            CatchLocalizedErrorBanner(error, onRetry: retry),
-        builder: (context, review) {
-          final staff = review.snapshot.staffReview;
-          if (staff == null) {
-            return CatchText(
-              l10n.hostEventRehearsalStaffReadOnly,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatchText(
-                l10n.hostEventRehearsalStaffBody,
+      children: [
+        CatchAsyncBoundary<RehearsalAssistanceReview>(
+          value: page,
+          initialLoadTimeout: null,
+          onRetry: () => ref.read(query.notifier).reload(),
+          loadingBuilder: (_) => const CatchLoadingIndicator(),
+          errorBuilder: (_, error, _, retry) =>
+              CatchLocalizedErrorBanner(error, onRetry: retry),
+          builder: (context, review) {
+            final staff = review.snapshot.staffReview;
+            if (staff == null) {
+              return CatchText(
+                l10n.hostEventRehearsalStaffReadOnly,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
-              ),
-              if (!staff.canAssign) ...[
-                gapH8,
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 CatchText(
-                  l10n.hostEventRehearsalStaffReadOnly,
+                  l10n.hostEventRehearsalStaffBody,
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                 ),
-              ],
-              // No staff yet: only Add staff below.
-              if (staff.operators.isNotEmpty) ...[
-                gapH12,
-                CatchFieldLanes.divided(
-                  children: [
-                    for (final operator in staff.operators.values)
-                      for (final String? groupId in <String?>[
-                        ...operator.duties.keys,
-                        if (operator.duties.isEmpty) null,
-                      ])
-                        CatchField.content(
-                          copy: catchFieldCopy(l10n),
-                          title: operator.displayName,
-                          bodyMaxLines: 8,
-                          body: groupId == null
-                              ? l10n.hostEventRehearsalStaffNoDuty
-                              : '${staff.groups[groupId]?.label ?? l10n.hostEventRehearsalStaffFormerGroup} · ${assistanceGroupDutyLabel(l10n, operator.duties[groupId]!.duty)}\n${operator.duties[groupId]!.expiresAt <= staff.serverTime || operator.duties[groupId]!.sourceHash != staff.groups[groupId]?.sourceHash ? l10n.hostEventRehearsalStaffExpired : l10n.hostEventRehearsalStaffUntil(time: DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(DateTime.fromMillisecondsSinceEpoch(operator.duties[groupId]!.expiresAt)))}',
-                          actions: Wrap(
-                            children: [
-                              if (staff.canAssign)
-                                CatchButton(
-                                  label: l10n.hostEventRehearsalStaffEdit,
-                                  variant: CatchButtonVariant.quiet,
-                                  size: CatchButtonSize.md,
-                                  onPressed: () => open(
-                                    review,
-                                    operatorId: operator.id,
-                                    groupId: groupId,
+                if (!staff.canAssign) ...[
+                  gapH8,
+                  CatchText(
+                    l10n.hostEventRehearsalStaffReadOnly,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+                // No staff yet: only Add staff below.
+                if (staff.operators.isNotEmpty) ...[
+                  gapH12,
+                  CatchFieldLanes.divided(
+                    children: [
+                      for (final operator in staff.operators.values)
+                        for (final String? groupId in <String?>[
+                          ...operator.duties.keys,
+                          if (operator.duties.isEmpty) null,
+                        ])
+                          CatchField.content(
+                            copy: catchFieldCopy(l10n),
+                            title: operator.displayName,
+                            bodyMaxLines: 8,
+                            body: groupId == null
+                                ? l10n.hostEventRehearsalStaffNoDuty
+                                : '${staff.groups[groupId]?.label ?? l10n.hostEventRehearsalStaffFormerGroup} · ${assistanceGroupDutyLabel(l10n, operator.duties[groupId]!.duty)}\n${operator.duties[groupId]!.expiresAt <= staff.serverTime || operator.duties[groupId]!.sourceHash != staff.groups[groupId]?.sourceHash ? l10n.hostEventRehearsalStaffExpired : l10n.hostEventRehearsalStaffUntil(time: DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(DateTime.fromMillisecondsSinceEpoch(operator.duties[groupId]!.expiresAt)))}',
+                            actions: Wrap(
+                              children: [
+                                if (staff.canAssign)
+                                  CatchButton(
+                                    label: l10n.hostEventRehearsalStaffEdit,
+                                    variant: CatchButtonVariant.quiet,
+                                    size: CatchButtonSize.md,
+                                    onPressed: () => open(
+                                      review,
+                                      operatorId: operator.id,
+                                      groupId: groupId,
+                                    ),
                                   ),
-                                ),
-                              if (groupId != null)
-                                CatchButton(
-                                  label: l10n.hostEventRehearsalStaffRemove,
-                                  variant: CatchButtonVariant.quiet,
-                                  size: CatchButtonSize.md,
-                                  onPressed: () => open(
-                                    review,
-                                    operatorId: operator.id,
-                                    groupId: groupId,
-                                    remove: true,
+                                if (groupId != null)
+                                  CatchButton(
+                                    label: l10n.hostEventRehearsalStaffRemove,
+                                    variant: CatchButtonVariant.quiet,
+                                    size: CatchButtonSize.md,
+                                    onPressed: () => open(
+                                      review,
+                                      operatorId: operator.id,
+                                      groupId: groupId,
+                                      remove: true,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
+                if (staff.canAssign && staff.operators.length < 50) ...[
+                  gapH12,
+                  CatchButton(
+                    label: l10n.hostEventRehearsalStaffAdd,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: () => open(review),
+                  ),
+                ],
               ],
-              if (staff.canAssign && staff.operators.length < 50) ...[
-                gapH12,
-                CatchButton(
-                  label: l10n.hostEventRehearsalStaffAdd,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => open(review),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

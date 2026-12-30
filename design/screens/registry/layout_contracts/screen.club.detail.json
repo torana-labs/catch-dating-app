@@ -5,7 +5,7 @@
         "organizerDetailScreen"
       ],
       "file": "packages/catch_pages/lib/organizer/organizer_detail_screen.dart",
-      "symbol": "OrganizerDetailScreen",
+      "symbol": "_OrganizerDetailScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "mixed",

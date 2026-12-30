@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
@@ -10,6 +11,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_pages/frame/notifications/foreground_notification_controller.dart';
 import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_pages/frame/routing/shell/shell_chrome.dart';
@@ -177,6 +179,15 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
             )
         ? selectedOrganizer
         : null;
+    final canCreateEvents =
+        selectedOrganizer != null &&
+        ref
+            .watch(
+              organizerMemberProvider(
+                OrganizerTabRequest(organizer: selectedOrganizer, uid: uid),
+              ),
+            )
+            .has(OrganizerPermission.events);
     final header = selectedOrganizer == null
         ? null
         : CatchTabBarIdentity(
@@ -204,8 +215,10 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
             layout: placement,
             label: l10n.hostPlannerNavigationLabel,
             active:
-                GoRouter.of(context).state.uri.path ==
-                    Routes.hostOrganizerTeamScreen.path
+                // The invite and each host's own screens open over the team.
+                GoRouter.of(
+                  context,
+                ).state.uri.path.startsWith(Routes.hostOrganizerTeamScreen.path)
                 ? HostPlannerDestination.crew
                 : HostPlannerDestination.weddings,
             onChanged: (destination) => context.go(
@@ -244,7 +257,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
             ),
             primaryAction: hostShellNewEvent(
               l10n: l10n,
-              onPressed: selectedOrganizer == null
+              onPressed: selectedOrganizer == null || !canCreateEvents
                   ? null
                   : () => unawaited(_openCreateEvent(selectedOrganizer)),
             ),

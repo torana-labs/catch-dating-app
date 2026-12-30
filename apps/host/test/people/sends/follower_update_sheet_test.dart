@@ -1,0 +1,184 @@
+import 'dart:async';
+
+import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('submits trimmed follower copy and closes after acceptance', (
+    tester,
+  ) async {
+    String? submitted;
+    String? submittedRequestId;
+    var requestSequence = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: catchNoticeOverlayBuilder,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => unawaited(
+                  showHostFollowerUpdateSheet(
+                    context: context,
+                    remainingQuota: 2,
+                    weeklyQuota: 3,
+                    requestIdFactory: () => 'request-${requestSequence++}',
+                    onSubmitPost: ({required requestId, required text}) async {
+                      submittedRequestId = requestId;
+                      submitted = text;
+                      return null;
+                    },
+                  ),
+                ),
+                child: const Text('Open composer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open composer'));
+    await pumpFeatureUi(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-follower-update-text')),
+        matching: find.byType(EditableText),
+      ),
+      '  Meet by the east gate.  ',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
+    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 1));
+
+    expect(submitted, 'Meet by the east gate.');
+    expect(submittedRequestId, 'request-1');
+    expect(find.text('Post to followers'), findsNothing);
+    expect(find.text('Posted to followers.'), findsOneWidget);
+  });
+
+  testWidgets('retry reuses the request id until the copy changes', (
+    tester,
+  ) async {
+    final requestIds = <String>[];
+    var requestSequence = 0;
+    var attempts = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: catchNoticeOverlayBuilder,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => unawaited(
+                  showHostFollowerUpdateSheet(
+                    context: context,
+                    remainingQuota: 2,
+                    weeklyQuota: 3,
+                    requestIdFactory: () => 'request-${requestSequence++}',
+                    onSubmitPost: ({required requestId, required text}) async {
+                      requestIds.add(requestId);
+                      attempts += 1;
+                      if (attempts == 1) {
+                        throw StateError('temporary failure');
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                child: const Text('Open composer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open composer'));
+    await pumpFeatureUi(tester);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-follower-update-text')),
+        matching: find.byType(EditableText),
+      ),
+      'Meet by the east gate.',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
+    await pumpFeatureUi(tester);
+    expect(
+      find.text('Could not post this update. Please try again.'),
+      findsOneWidget,
+    );
+
+    // The error line grows the sheet, so bring the button back into view.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('host-follower-update-submit')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
+    await pumpFeatureUi(tester);
+
+    expect(requestIds, ['request-1', 'request-1']);
+    expect(find.text('Posted to followers.'), findsOneWidget);
+  });
+
+  testWidgets('says where the update goes, and offers no channel to pick', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: catchNoticeOverlayBuilder,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => unawaited(
+                  showHostFollowerUpdateSheet(
+                    context: context,
+                    remainingQuota: 2,
+                    weeklyQuota: 3,
+                    requestIdFactory: () => 'request-1',
+                    // The server chose WhatsApp for four followers.
+                    onSubmitPost: ({required requestId, required text}) async =>
+                        4,
+                  ),
+                ),
+                child: const Text('Open composer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open composer'));
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Home and Activity'), findsOneWidget);
+    expect(find.byType(CatchToggleInput), findsNothing);
+    expect(find.textContaining('WhatsApp'), findsNothing);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-follower-update-text')),
+        matching: find.byType(EditableText),
+      ),
+      'New Sunday run.',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('host-follower-update-submit')));
+    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 1));
+    expect(
+      find.text('Posted to followers. Sending on WhatsApp to 4 followers.'),
+      findsOneWidget,
+    );
+  });
+}

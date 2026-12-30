@@ -119,7 +119,7 @@ final class ProgramStaffStreamProvider
 }
 
 String _$programStaffStreamHash() =>
-    r'124f296083063033af0a31f227ecf1b40aea6c83';
+    r'8b755c31e6e1dfff4c806fc49c8918fa9c193598';
 
 /// The program's staff, live.
 

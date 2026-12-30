@@ -2,6 +2,8 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
+import 'package:catch_host_app/create/create_saved_places.dart';
+import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -62,8 +64,8 @@ enum CreateFormat {
   }
 }
 
-/// What the create command has not been sent yet, why a step cannot move,
-/// or what an edit cannot be saved without.
+/// Why a step cannot move on, what publishing still needs, or what an edit
+/// cannot be saved without.
 enum CreateProblem {
   name,
   format,
@@ -73,10 +75,17 @@ enum CreateProblem {
   place,
   price,
 
-  /// Editing: the distance of a moving event is missing or not above zero.
+  /// The distance of a moving event is missing or not above zero.
   distance,
 
-  /// Editing: the new start is not in the future.
+  /// A run has no pace.
+  pace,
+
+  /// Tickets are sold elsewhere and the page to buy them is missing or not a
+  /// whole link.
+  bookingLink,
+
+  /// The start is not in the future.
   schedule,
 
   /// Editing: the place has no name guests will see.
@@ -93,6 +102,25 @@ enum CreateProblem {
 
   /// Demand pricing's step or maximum is missing.
   demandPricing,
+
+  /// Guests cannot see the organizer's page yet. Nothing here can set that.
+  organizer,
+
+  /// The server needs something this flow has no field for.
+  review;
+
+  /// The step that holds the field, if any does.
+  CreateStep? get step => switch (this) {
+    name || format || distance || pace => CreateStep.basics,
+    date || start || end || place || placeName || schedule => CreateStep.when,
+    price ||
+    bookingLink ||
+    capacity ||
+    inviteCode ||
+    cohortCaps ||
+    demandPricing => CreateStep.tickets,
+    organizer || review => null,
+  };
 }
 
 /// What editing a saved event adds to the editor: the event as saved, what
@@ -155,8 +183,14 @@ class CreateFlowState {
     this.uploadingPhotos = false,
     this.canAddPhotos = false,
     this.photoUrls = const <String>[],
+    this.pickedPhotos = const <CreatePickedPhoto>[],
+    this.photosNotAdded = 0,
+    this.photoChangeUnsaved = false,
+    this.hasSavedPlaces = false,
+    this.placeSave,
     this.problems = const <CreateProblem>{},
     this.stillToSet = const <String>[],
+    this.publishRefused = false,
     this.published = false,
     this.waitlist = true,
     this.approveEach = false,
@@ -181,15 +215,35 @@ class CreateFlowState {
   final bool savingDraft;
   final bool uploadingPhotos;
 
-  /// Photos can be added once the event exists and the details read is in.
+  /// The event's own photos can be added to, moved and removed: it exists and
+  /// the details read is in.
   final bool canAddPhotos;
   final List<String> photoUrls;
+
+  /// Photos picked before the event existed, sent once it does.
+  final List<CreatePickedPhoto> pickedPhotos;
+
+  /// Photos the host picked that failed and wait for a retry.
+  final int photosNotAdded;
+
+  /// Moving or removing a photo got no answer and waits for a retry.
+  final bool photoChangeUnsaved;
+
+  /// The organizer has saved places to choose from.
+  final bool hasSavedPlaces;
+
+  /// Where keeping the picked place for next time stands; null offers
+  /// nothing.
+  final CreatePlaceSave? placeSave;
 
   /// What the current step still needs, shown on its fields.
   final Set<CreateProblem> problems;
 
   /// The server's list of what publishing still needs.
   final List<String> stillToSet;
+
+  /// The host asked to publish while something was still to set.
+  final bool publishRefused;
   final bool published;
 
   /// Waitlist when it's full: the event's waitlist preference.
@@ -222,18 +276,6 @@ class CreateFlowState {
   CreateFormat? get format => CreateFormat.fromActivityKind(draft.activityKind);
   List<EventItineraryItem> get plan => draft.itinerary;
 
-  /// The steps the rail and Still to set name as not yet done.
-  List<CreateStep> get unsetSteps => [
-    if ((draft.name ?? '').trim().isEmpty || format == null) CreateStep.basics,
-    if (draft.eventLocalDate == null ||
-        draft.eventLocalStartTime == null ||
-        draft.meetingPoint == null)
-      CreateStep.when,
-    if (!draft.externalBookingMode && (draft.capacity ?? '').isEmpty)
-      CreateStep.tickets,
-    if (draft.itinerary.isEmpty) CreateStep.plan,
-  ];
-
   CreateFlowState copyWith({
     EventDraft? draft,
     CreateStep? step,
@@ -244,8 +286,14 @@ class CreateFlowState {
     bool? uploadingPhotos,
     bool? canAddPhotos,
     List<String>? photoUrls,
+    List<CreatePickedPhoto>? pickedPhotos,
+    int? photosNotAdded,
+    bool? photoChangeUnsaved,
+    bool? hasSavedPlaces,
+    CreatePlaceSave? placeSave,
     Set<CreateProblem>? problems,
     List<String>? stillToSet,
+    bool? publishRefused,
     bool? published,
     bool? waitlist,
     bool? approveEach,
@@ -267,8 +315,14 @@ class CreateFlowState {
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
     canAddPhotos: canAddPhotos ?? this.canAddPhotos,
     photoUrls: photoUrls ?? this.photoUrls,
+    pickedPhotos: pickedPhotos ?? this.pickedPhotos,
+    photosNotAdded: photosNotAdded ?? this.photosNotAdded,
+    photoChangeUnsaved: photoChangeUnsaved ?? this.photoChangeUnsaved,
+    hasSavedPlaces: hasSavedPlaces ?? this.hasSavedPlaces,
+    placeSave: placeSave ?? this.placeSave,
     problems: problems ?? this.problems,
     stillToSet: stillToSet ?? this.stillToSet,
+    publishRefused: publishRefused ?? this.publishRefused,
     published: published ?? this.published,
     waitlist: waitlist ?? this.waitlist,
     approveEach: approveEach ?? this.approveEach,
@@ -292,6 +346,7 @@ class CreateFlowArgs {
     this.initialPrefill,
     this.initialSavedEventId,
     this.externalBookingMode = false,
+    this.now,
   });
 
   final Organizer organizer;
@@ -300,4 +355,7 @@ class CreateFlowArgs {
   final CreateEventPrefill? initialPrefill;
   final String? initialSavedEventId;
   final bool externalBookingMode;
+
+  /// A fixed clock for previews and tests.
+  final DateTime? now;
 }

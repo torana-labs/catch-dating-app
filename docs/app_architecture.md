@@ -59,7 +59,7 @@ section under 120 lines.
 
 Shared foundations are imported through `package:catch_ui/catch_ui.dart`.
 That barrel is a tracked stub that exports
-`lib/src/generated/catch_ui_exports.dart`, which
+`packages/catch_ui/lib/src/generated/catch_ui_exports.dart`, which
 `node tool/design/generate_catch_ui_barrel.mjs` writes and git never tracks.
 Every library under `lib/src/` is exported, sorted, except `part of` files,
 generated `.g.dart` and `.freezed.dart` files, and libraries that mark
@@ -247,8 +247,8 @@ in `tool/lib/organizer_name_findings.mjs`.
    Do not rename `data` to `repositories`.
 
 2. A data-using screen does not have to use `CatchAsyncBoundary` directly.
-   It does have to use a named async state boundary: `CatchAsyncBoundary`,
-   `CatchAsyncBoundary.sliver`, or a feature-owned typed UI-state adapter.
+   It does have to use a named async state boundary: `CatchAsyncBoundary`
+   or a feature-owned typed UI-state adapter.
 
 3. Widgets should not read repository providers directly. Plugin, platform, and
    local side effects must go through a provider, controller, repository, or
@@ -483,7 +483,7 @@ module sits in one of four places, recorded in
 - **surfaces:** endpoints and read models built for one client: `admin`,
   `host`, `website` and `ops`. Target root `functions/src/surfaces/<surface>/`.
 - **entry:** `functions/src/index.ts` and the area entries it stars,
-  `functions/src/<area>/functions.ts` (named re-exports only; see
+  `functions/src/entries/<area>/functions.ts` (named re-exports only; see
   `functions/README.md`, Function inventory).
 
 Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
@@ -501,8 +501,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
 4. A collection is written only from the `writerContext` its entry in
    `tool/contracts/firestore_contract/collections/<id>.json` names: a domain context, a
    surface for its own read models, `platform`, or `shared` for a deliberate
-   shared outbox (today only `deliveryMessages`, which says why in
-   `sharedWriterReason`). Other contexts call the owner's functions inside
+   shared record (its `sharedWriterReason` says why). Other contexts call the owner's functions inside
    their own transaction (`foreignWrite`, `writerContext`). The write
    detector reads the syntax tree and follows references it can see, so it
    is a lower bound. `knownCrossContextWrites` (file and collection, printed
@@ -516,7 +515,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    projections for it with `export const <name> =
    defineProjections("<source>", [...])` beside the code they run, and
    `node tool/architecture/generate_dispatch_registries.mjs` writes the
-   generated registry `functions/src/<area>/dispatch/<source>.generated.ts`
+   generated registry `functions/src/entries/<area>/dispatch/<source>.generated.ts`
    from `functions/dispatch-sources.json`. That registry is the one module
    that may import any context or surface (the map's `dispatchRegistries`
    pattern); only its area's `functions.ts` imports it
@@ -525,7 +524,7 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    effect names the `commandReceipts` command it dedupes with by event id.
 7. When a handler needs a step from a context declared after its own, or from
    a surface, it takes that step as a required dependency, and a wiring module
-   passes the real one. `functions/src/<area>/wiring/<name>.ts` (the map's
+   passes the real one. `functions/src/entries/<area>/wiring/<name>.ts` (the map's
    `wiringModules` pattern) holds the deployed endpoint and the dependency
    objects it hands over, and may import any context or surface. Only an area
    entry, a dispatch registry or another wiring module imports it
@@ -543,14 +542,22 @@ does not, a `stage...` function stages it. For example, a public registration
 starts the guest's onboarding draft with `prepareOnboardingDraft`
 (`functions/src/domain/profiles/onboardingDrafts.ts`).
 
-Until the scripted move, the map's `legacy` list places today's folders; the
-longest path wins, and a path that does not end in `/` places one file, so a
-mixed folder can be placed file by file. Code moved before the scripted move
-goes under its target root, and its legacy entry goes with it. Moving a file
-that `index.ts` exports from changes its deploy codebase
-(`functions/deploy-codebases.json` groups exports by top-level folder), so an
-exported endpoint in the wrong folder is placed by a file entry until the
-scripted move handles codebases.
+Contracts take their area from this code, not from a label in each file:
+`node tool/contracts/contract_areas.mjs --list --area <name>` prints the
+contracts a context, a surface or platform owns. A Firestore contract belongs
+to its collection's `writerContext`, any other to the code that uses it.
+`--check` fails on a contract nothing uses: delete it, or name the file that
+reads it in `tool/contracts/contract_areas.json`.
+
+Keep a folder under its context when it groups a real topic
+(`domain/live/eventSuccess/`). The map's `legacy` list is empty; a path in it
+would place a folder that has not moved yet, longest path first.
+
+A Function's deploy codebase comes from the entry folder that lists it, not
+from where its code lives: `functions/deploy-codebases.json` names the areas
+under `functions/src/entries/`. Moving a module between folders is free.
+Moving its line to another area's `functions.ts` can change its codebase, and
+Firebase may then delete and recreate the Function.
 
 ### Host destinations
 
@@ -650,16 +657,15 @@ a time, so every legacy screen moves as it is, with no behavior change:
   `canonicalRouterFiles`, each as its own graph, and
   `test/routing/router_topology_test.dart` holds both routers' routes against
   committed snapshots, which the split must leave unchanged.
-- **The codemod.** `tool/architecture/move_screens.mjs` made every move from
+- **The codemod.** The retired `tool/architecture/move_screens.mjs` made every move from
   the `moveTo` and `group` fields of the map's legacy entries. A library moved
   with its parts and generated parts, tests followed the files they import into
   the app package, path mentions outside Dart were rewritten, generated outputs
   were regenerated rather than edited, and `--plan` refused a move that would
   land a legacy file under a new root (see [Carried screens](#carried-screens)).
   Each move wrote its
-  own record, `tool/architecture/screen_moves/<group>.json`, so `--verify` and
-  `--imports-only` worked after a squash merge, and replays followed each record's
-  `sequence`. Moves ran in parallel: no two edited the same record, and the map's
+  own record, so `--verify` worked after a squash merge. Moves ran in parallel:
+  no two edited the same record, and the map's
   legacy entries kept one entry per line with a blank line between neighbors,
   so moves that dropped different entries touched no shared line. A move PR's diff was renames plus directive and path lines; a
   conflict was resolved by rerunning the codemod on the latest main, never by
@@ -672,8 +678,9 @@ a time, so every legacy screen moves as it is, with no behavior change:
   (`git show 922406976c:tool/architecture/move_screens.mjs`), with its
   libraries under `tool/architecture/lib/screen_move_*.mjs` and the
   analyzer-resolved import graph it planned with,
-  `tool/architecture/dart_symbol_imports.dart`. The records stay:
-  `design:new-widget-inventory` reads them so a carried widget keeps its name.
+  `tool/architecture/dart_symbol_imports.dart`. The move records and the
+  one-time pages mover went in December 2026, once no open branch needed them;
+  Git history before then keeps them.
   What `--check` held lives on: `platform:app-package-graphs` keeps every shared
   package free of app imports and each app free of the other's, and
   `audit:context-map` checks every `moveTo`.
@@ -696,11 +703,10 @@ and its README.
 
 Done (#1481): all seventeen contexts left `lib/contexts/<id>/` for
 `packages/catch_<id>/lib/`, one per pull request, `formats` first in #2924.
-`tool/architecture/context_promotions/<id>.json` records each one's moves.
-Their tests stay in the root and app suites, which also measure their
-coverage; a context's tests move into its package only when most of them use
-nothing else. `lib/contexts/` is retired, and the shared pages in `packages/catch_pages/lib/`
-get their own package in #3094.
+Each context's tests sit beside its code in the package's `test/`
+(`architecture:test-moves` checks every test's place). `lib/contexts/` is
+retired, and the shared pages have their own package, `packages/catch_pages/`
+(#3094).
 
 ### Adding a context
 
@@ -845,16 +851,10 @@ applied after this spec uses these owners:
 
 ### Explore discovery scope and filter boundary
 
-Explore display models are split by responsibility: `explore_screen_state.dart`
-owns route branches and empty recovery; `explore_chrome_state.dart` owns search,
-city and map-launcher display; `explore_filter_state.dart` owns filter choices
-and live counts; `explore_event_display_state.dart` and
-`explore_organizer_display_state.dart` own event and organizer labels;
-`explore_mixed_feed_state.dart` owns feed ordering and grouping. These libraries
-accept plain values and keep provider reads in the route boundary.
-The screen mounts `ExploreScreenEmptyState`, `ExploreClearButton`, and
-`ExploreFeedSkeleton` from their component files; empty-state callbacks and
-loading shapes retain their existing contracts.
+Explore display models are split by responsibility: `explore_state.dart` owns
+what the page shows, `explore_filter_state.dart` owns filter choices and live
+counts, and `explore_organizer_display_state.dart` owns organizer labels. These
+libraries accept plain values and keep provider reads in the route boundary.
 `explore_feed_view_model.dart` owns feed values and cover selection;
 `explore_feed_providers.dart` owns Riverpod reads, discovery orchestration, and
 recommendation loading. Screens import the provider seam explicitly.
@@ -1093,36 +1093,34 @@ Screen composition should be predictable:
   -> mutation listener(s), if actions can fail transiently
   -> one approved screen-family owner
   -> one scroll owner or one body shell
-  -> CatchAsyncBoundary / CatchAsyncBoundary.sliver / typed UI-state adapter
+  -> CatchAsyncBoundary / typed UI-state adapter
   -> <Feature>Body / sliver body / state-specific widgets
   -> feature widgets and core primitives
 ```
 
 Row pages use a full-width body.
-`CatchSection.rows` / `.sliverRows` own the content gutter and the complete
+`CatchSection.rows` owns the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
-owns interaction and takes sealed `CatchRecordLayout`, `CatchPersonLayout` or
-`CatchConversationLayout` data. These layouts cannot be arbitrary Widgets and
+owns interaction and takes sealed `CatchRecordLayout` or
+`CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
 cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal
-page inset. `CatchScreen`, `CatchNavigationViewport` and
-`CatchSectionList.panes` publish local viewport bounds for geometry assertions.
+page inset. `CatchScreen` and `CatchNavigationViewport` publish local viewport
+bounds for geometry assertions.
 Square full-width feedback requires a matching published paint extent. Missing
 geometry context uses rounded containment; a known mismatch asserts in debug
 and remains rounded in release. The Field paint owner checks legacy geometry
 declarations too, so omitting Section cannot authorize an inset square highlight.
-`CatchScrollTerminalGap` owns terminal clearance, with `.sliver` for a sliver
-scroll owner. `CatchStateViewport` owns the visible area for empty/error
-placement, also with `.sliver`; both protocols share one obstruction policy.
+`CatchScrollTerminalGap` owns terminal clearance. `CatchStateViewport` owns the
+visible area for empty/error placement; both share one obstruction policy.
 The state viewport does not select responsive layouts or own state content.
 
 Screen-level padding belongs at the screen/body boundary, not scattered across
 unrelated child widgets. Use `CatchInsets`, `CatchGaps`, `CatchPageBody`,
-`CatchPageBody.sliver`, `CatchSectionList`, `CatchSectionList.sliver`, and
-other semantic layout primitives described below.
+`CatchSectionList`, and other semantic layout primitives described below.
 
 If a parent owns a `CustomScrollView`, async loading/error/empty/data branches
 should usually be sliver-native. Box widgets can still be used at composition
@@ -1164,7 +1162,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
 Root, view-switching and pushed screens are one frame, `CatchScreen`, which
 owns the single scroll view; `CatchViewScreen` gives each peer view its own
 body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
-`CatchWorkspacePaneScaffold` gives each full-height pane its title, actions,
+`CatchPaneHeader` and `CatchPane` give each full-height pane its title, actions,
 peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
 unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
@@ -1211,9 +1209,8 @@ scroll or on content left under the bar.
 Call sites select a recipe rather than combining layout booleans. An
 intrinsically edge-owned body, such as a conversation canvas, media hero, map,
 or embedded preview, omits the page inset; it does not create a second body
-standard. A nested content lane may use a named semantic gutter, such as
-`CatchInsets.chatListGutter`, which maps Consumer Chats and Host Inbox to the
-same 20 pt horizontal rhythm. There is no compact body role. Feature code
+standard. A nested content lane, such as the lists in Consumer Chats and Host
+Inbox, keeps the same 20 pt rhythm with `CatchInsets.pageHorizontal`. There is no compact body role. Feature code
 selects one of these semantic roles; it does not restate its horizontal gutter,
 title gap, terminal spacer, or field interaction plane.
 
@@ -1321,7 +1318,7 @@ Bottom sheets must be opened through `showCatchBottomSheet` from
 `packages/catch_ui/lib/src/components/catch_sheet.dart`. It presents above shell
 chrome on the root navigator. Raw Material sheet calls belong only in that
 shared presenter; Cupertino date/time popups belong only in the shared adaptive
-picker. `test/core/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
+picker. `test/architecture/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
 
 Host, private-program operations, Event Assistance and rehearsal use
 `CatchSheet.standard` or `.filter`. Natural-height
@@ -1334,7 +1331,7 @@ and capturable share cards retain their distinct shared interaction contracts.
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
 on tap. Immediate filters use `.filter`: no instructional subtitle, an owned
-pinned secondary Close action, and muted ruled `CatchSection.fieldRows` groups.
+pinned secondary Close action, and muted ruled `CatchSection` groups.
 Other sheet footer actions use `CatchButton.sheet` with dismiss, alternative or
 commit roles; width never selects emphasis. Shared headers move trailing actions
 below the heading at large text scales. Editors put their
@@ -1345,18 +1342,17 @@ Root-screen overlays that still coexist with the floating tab bar should use
 `CatchTabViewportScope.bottomOverlayClearanceOf(context, minimum: ...)`; feature
 code should not recompute the tab-bar height, safe-area subtraction, or platform
 floating inset. Root scroll views without tab chrome should end with a semantic
-terminal sliver such as `CatchScrollTerminalGap.sliver` instead of hard-coded
-bottom spacers. When a route uses this terminal sliver inside a `SafeArea`, the
+terminal gap, `CatchScrollTerminalGap`, instead of hard-coded
+bottom spacers. When a route uses this gap inside a `SafeArea`, the
 screen-level `SafeArea` must leave `bottom: false` so the device bottom inset
-remains visible to the sliver and becomes scrollable clearance.
+remains visible to the gap and becomes scrollable clearance.
 
 `CatchTabViewportScopePlacement` is the shell-to-scroll-owner contract:
 `floating` publishes the complete physical obstruction and terminal padding
 consumes it; `anchored` means the scaffold already reduced the body viewport,
 so only the requested breathing room is added; `none` (and routes outside a
 shell) falls back to the larger of the device padding and view padding. Product
-screens consume that contract through `CatchScrollTerminalGap` or
-`CatchScrollTerminalGap.sliver`; they never read safe-area bottom values directly.
+screens consume that contract through `CatchScrollTerminalGap`; they never read safe-area bottom values directly.
 
 Software-keyboard visibility is defined by `MediaQuery.viewInsets.bottom > 0`,
 not by focus. While that inset is nonzero, bottom navigation is omitted, the
@@ -1392,8 +1388,7 @@ AdaptiveTabScaffold(
 
 Side navigation consumes horizontal layout space and therefore publishes
 `CatchTabViewportScopePlacement.none` with zero bottom obstruction. Root scroll
-owners continue to use `CatchScrollTerminalGap` or
-`CatchScrollTerminalGap.sliver`; they never special-case tablet or desktop
+owners continue to use `CatchScrollTerminalGap`; they never special-case tablet or desktop
 navigation. Each shell builds one `CatchTabBar` and lets it place itself, so
 labels, selected icons, unread badges, semantics, haptics, and `goBranch`
 behavior cannot drift among bottom, rail, and sidebar chrome.
@@ -1471,8 +1466,7 @@ The pane combines authorized history but requires an explicit reply route; no
 transport fallback or fan-out is permitted. New message chooses a person and
 then an available route. Partial source coverage is shown as partial, including
 counts; unknown booking membership never becomes a prospective classification.
-`HostInboxCatchPages`, `HostInboxWhatsappPages` and `HostConversationHistory`
-controllers own pagination and generation fences. `hostConversationController`
+`HostInboxCatchPages` and `HostConversationHistory` controllers own pagination and generation fences. `hostConversationController`
 composes the person's authorized sources and `HostConversationCommands` owns
 WhatsApp reply and read IO; the screen owns only presentation and ephemeral
 selection. Reply drafts (owned by Messages) are scoped by account,
@@ -1622,24 +1616,16 @@ Use semantic gaps for common relationships:
 Use semantic inset contracts for repeated shells:
 
 - `CatchInsets.pageBody` for default page or scroll-body padding.
-- `CatchInsets.pageBodyRelaxed` when the scroll end needs extra breathing room.
-- `CatchInsets.pageBodyTight`, `CatchInsets.pageBodyRelaxedTight`, and
-  `CatchInsets.pageBodyUnderHeader` when local chrome or dense headers already
-  provide some top separation.
 - Loading skeletons inherit the same semantic body inset as the loaded branch.
-  A loading state is not, by itself, permission to substitute
-  `pageBodyUnderHeader` and collapse the app-bar-to-content rhythm.
-- `CatchInsets.pageHeaderBody`, `CatchInsets.pageHeaderCompact`, and
-  `CatchInsets.sectionHeader` for page intro rows and compact rail/list headers.
-- `CatchInsets.pageHorizontal` and `CatchInsets.pageHorizontalWide` when a
-  page/list owns only horizontal gutters.
-- `CatchInsets.formStepBody` and `CatchInsets.formStepBodyRelaxed` for
-  create/edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, `CatchInsets.listBody*`, and
+  A loading state is not, by itself, permission to collapse the
+  app-bar-to-content rhythm.
+- `CatchInsets.sectionHeader` for compact rail and list headers.
+- `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
+  gutters.
+- `CatchInsets.formStepBody` for create and edit form steps.
+- `CatchInsets.content*`, `CatchInsets.tile*`, and
   `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
   compact-control internals.
-- `CatchInsets.chatBubble*` for message bubble content and sender-group
-  spacing shared between live chat bubbles and generated share cards.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
@@ -1655,8 +1641,7 @@ roles upward only when they recur.
 `package:catch_tokens/catch_tokens.dart`; generated scales live in
 `lib/generated`, handwritten scales in `lib/src/primitives`, semantic roles in
 `lib/src/semantic`, and component token contracts in `lib/src/components`.
-`CatchWelcomeTokens` owns Welcome reel geometry and `CatchFormWorkspaceTokens`
-owns form-builder pane geometry. Import the public entrypoint instead of
+Import the public entrypoint instead of
 package internals. Read `CatchTokens.of(context)` inside the leaf widget rather
 than passing `CatchTokens` through constructors, unless the widget deliberately
 renders with a token set other than the current one. The package uses the repository Dart workspace and its only
@@ -1749,19 +1734,12 @@ family's font and codepoints, and regenerate; call sites do not change. Add a
 role when a meaning has none; never reuse a role for a different meaning
 because its glyph looks right.
 
-`design/tokens/catch.icons.legacy_flutter.json` keeps the pre-Lucide `CatchIcons`
-names as aliases of their roles while call sites migrate. It only shrinks, and
-it is deleted once no call site uses an old name.
-
 #### Phase Icon Role Adoption
 
-Migrate legacy names and direct icon-family references to semantic roles in
-each owned feature slice. The target is zero in every category of
-`tool/design/icon_family_usage_baseline.json`; the baseline belongs to this
-document. `check_icon_family_usage.mjs` rejects growth and requires each
-reduction to be recorded with `--update`. Keep family-specific code inside
-the icon layer, retain the existing vendored-package exemption, and remove
-legacy aliases only after their callers have migrated.
+Flutter code names only `CatchIcons` roles, in tests and Widgetbook too:
+`check_icon_family_usage.mjs` refuses any Material, Cupertino or Phosphor glyph,
+and any import of an icon family in React outside `packages/web-ui/src/icons/`.
+There is no list of exceptions. Keep family-specific code inside the icon layer.
 
 ### Sizing And Constraints
 
@@ -1834,11 +1812,9 @@ Sliver rules:
 - Use `SliverList.builder`, `SliverList.separated`, or `SliverGrid` for
   repeated content that can grow.
 - Avoid a vertical `ListView` or large `Column` inside `SliverToBoxAdapter`.
-- Use `CatchStateViewport.sliver`, `CatchSliverEmptyState`, or
-  `CatchSliverErrorState` for centered sliver empty/error states. They preserve
-  responsive overflow and subtract the floating shell's published bottom
-  obstruction from the optical center through the same `CatchStateViewport`
-  geometry as box screens. Do not compose a feature-local
+- An empty or error state that fills the screen replaces the scroll view with a
+  `CatchStateViewport`, which subtracts the floating shell's published bottom
+  obstruction from the optical center. Do not compose a feature-local
   `SliverFillRemaining` around `CatchEmptyState` or `CatchErrorState`.
 - If a parent owns a sliver scroll view, async loading/error/empty/data state
   widgets should usually return slivers too.
@@ -1848,9 +1824,8 @@ contracts. Header overflows usually mean the declared extent does not fit text
 line height, gaps, padding, icons, or control height. Do not fix those by
 negative padding or feature-local nudges.
 
-Pinned bottom rows must not visually cover a collapsing title. Shared feature
-headers should use `CatchSliverHeader` from `packages/catch_ui/lib/src/patterns/catch_sliver_header.dart`
-and its title-height contracts before adding local header math.
+Pinned bottom rows must not visually cover a collapsing title. A screen's title belongs
+to `CatchScreen`'s top bar, which owns that geometry.
 
 ### Screens With Peer Views
 
@@ -1883,7 +1858,7 @@ Team) draws `CatchViewScreen`:
 
 | Surface | Direction |
 |---|---|
-| Home dashboard | Keep one `CustomScrollView` with `CatchSliverHeader(title: CatchTopBar.primaryRail(...))`; do not reintroduce Dashboard/Activity tabs without a product decision. |
+| Home dashboard | Keep one scroll view under `CatchScreen`; do not reintroduce Dashboard/Activity tabs without a product decision. |
 | Explore | Keep sliver-native. This remains the strongest mixed event/club discovery pattern. |
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
 | Event detail | Keep sliver-native because the collapsing hero justifies it. |
@@ -2041,9 +2016,8 @@ empty, retry, stale data, and mutation failure are handled.
 | State category | Owner | UI primitive or pattern |
 |---|---|---|
 | Full-screen initial load | Screen | `CatchAsyncBoundary`, `CatchErrorScaffold`, or typed screen-state adapter |
-| Sliver initial load | Screen/sliver body | `CatchAsyncBoundary.sliver`, `CatchSliverErrorState`, or typed sliver adapter |
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
-| Empty success | Screen/body/section | `CatchEmptyState`, `CatchSliverEmptyState`, or a domain-specific empty widget, never an error primitive |
+| Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
 | Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation`, `listenToCatchMutationErrors`, or `showCatchNoticeError` |
 | Form validation | Form/controller/domain validator | field error text or inline form banner |
@@ -2058,29 +2032,24 @@ surface its error.
 
 Use `CatchAsyncBoundary` for simple body screens with one async value.
 
-Use `CatchAsyncBoundary.sliver` for simple sliver surfaces.
-
 When the loaded detail, form, card, or collection composition is known, render
 that same composition with representative branch data inside
 `CatchSkeleton.content`. `CatchSkeleton.content` suppresses pointer input and
 placeholder semantics while the real layout supplies shape and reflow.
-Ordinary row collections use `CatchSection.loadingRows`,
-`CatchSection.sliverLoadingRows`, or `CatchSection.containedLoadingRows` to
+Contained row collections use `CatchSection.containedLoadingRows` to
 match the loaded Section perimeter with the eventual `CatchFieldLayout` anatomy;
 the Section and Field still own gutters, dividers, interaction shape, and
 disclosure slots. A loading branch may estimate count, but it must not invent a
-second row tree or enclosing card. Leaf `CatchSkeleton.box/text/circle` shapes
+second row tree or enclosing card. Leaf `CatchSkeleton.box/text` shapes
 remain appropriate only where no actual child layout exists yet, such as an
 unknown remote image or chart.
 
 When the fetched data determines whether the screen has a conversation, form,
 roster, card, or empty state, there is no honest layout to skeletonize yet.
 Keep the known header and controls mounted and use
-`CatchStateViewport.sliverLoading` below them, or
-`CatchStateViewport.loading` in a bounded, non-scrolling route body. These
-variants center progress in the remaining visible area and account for a
-floating bottom navigation bar. `CatchAsyncBoundary.sliver` uses the sliver
-variant by default when `fillRemaining` is true. Do not fabricate a likely
+`CatchStateViewport.loading` in the bounded body below them. It centers
+progress in the remaining visible area and accounts for a floating bottom
+navigation bar. Do not fabricate a likely
 card or row collection while the route structure is unresolved.
 
 The screen and its body geometry belong outside async state switches.
@@ -2170,18 +2139,28 @@ yet" while the plan is still loading.
   through `ref.retryFailedReads`. A healthy read that gets invalidated keeps
   showing its value while it reloads.
 
-#### Phase: no raw composed reads
+#### Reading a stream once
+
+A controller or an action that needs one value from a stream provider calls
+`ref.readFirstValue(provider.future)`. `ref.read(provider.future)` does not
+listen, so a stream nothing else watches is disposed while it loads and the read
+fails. `tool/architecture/check_async_value_reads.dart` refuses it.
+
+#### No raw composed reads
 
 `dart run tool/architecture/check_async_value_reads.dart --check`
 (`audit:async-value-reads`, blocking in Flutter CI) uses analyzer types to
-count these raw reads per file against
-`tool/architecture/async_value_reads_baseline.json`. Counts may only shrink,
-and the phase ends when the baseline lists no file.
-After removing reads, run the tool with `--write`. The tool also reports, but
-does not yet ratchet, raw reads in actions and event handlers, where a value
-read once is often correct. A closure passed to `listen`, `listenManual` or
-`listenSelf`, or as an `on…` argument such as `onPressed`, counts as an
-action even inside `build`. The Host event workspace
+refuse any of these raw reads. A raw read of `ref.watch(...)` is refused
+wherever it sits, a helper included. The tool also counts, but does not refuse,
+raw reads in actions and event handlers, where a value read once is often
+correct. A closure passed to `listen`, `listenManual` or `listenSelf`, or as an
+`on…` argument such as `onPressed`, counts as an action even inside `build`.
+
+A handler that needs a value the screen does not already show waits for it
+(`await ref.read(provider.future)`) inside its mutation. Returning early when it
+is not loaded makes a button that does nothing. A provider that belongs to the
+signed-in account uses `ref.watchSignedIn` or `ref.readSignedIn`, which stay
+loading while sign-in loads. The Host event workspace
 (`apps/host/lib/events/event_workspace_controller.dart`) is the worked example.
 
 ## Error Handling Contract
@@ -2200,12 +2179,11 @@ delivery channels:
   Both use `CatchErrorStateMode` for placement within their owning content.
   Full-screen, inline, and compact modes never invent a new fill or outline; they inherit containment
   from the route or section that owns the failed content.
-- `CatchErrorScaffold` and `CatchSliverErrorState` adapt the root-page and
-  sliver protocols. Section errors use the inline/compact modes of
+- `CatchErrorScaffold` adapts the root page. Section errors use the inline/compact modes of
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
 - `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchSliverEmptyState` owns sliver placement.
+  selects stacked or inline content; `CatchStateViewport` owns full-screen placement.
   Their `actions` list shares the same slot spelling while empty results retain
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
@@ -2338,7 +2316,6 @@ Surface rules:
 | Surface | Use when | Required behavior |
 |---|---|---|
 | `CatchErrorScaffold` | Root screen/tab cannot load | Title/message/retry from descriptor; never raw exception text. |
-| `CatchSliverErrorState` | Sliver-native load failure | Same descriptor, sliver-compatible layout. |
 | `CatchErrorState` in inline/compact mode | Section/card-level failure | Compact descriptor copy and retry when retryable. |
 | `CatchLocalizedErrorBanner` / `.mutation` | Persistent form/mutation failure | Preserve explicit recovery; no retry unless action exists; avoid duplicating field validation. |
 | `showCatchNoticeError` | Transient action failure | Descriptor message and retry action if the failed action can safely rerun. |
@@ -2359,7 +2336,6 @@ Rules:
 - UI never shows raw `error.toString()`, raw Firebase messages, stack traces,
   or vendor/plugin objects.
 - Full-screen data errors use `CatchErrorScaffold` or `CatchErrorState`.
-- Sliver data errors use `CatchSliverErrorState`.
 - Section errors use `CatchErrorState` with an inline or compact mode. Use
   `CatchLocalizedErrorState` when the input is an app error object.
 - Persistent mutation/form failures use `CatchLocalizedErrorBanner` or
@@ -2608,13 +2584,10 @@ dart tool/audit/frontend_error_candidates.dart --check
 ```
 
 Both scanners use stable buckets: `mustMigrate`, `review`, `verified`,
-`intentional`, `fixture`, and `migrated`. `mustMigrate` and `review` should stay
-at zero. The frontend check uses
-`tool/audit/frontend_error_candidates_baseline.json` as a temporary ratchet for
-reviewed legacy candidates, so new unbaselined `review` or `mustMigrate`
-findings fail without requiring unrelated Flutter edits in the same pass. The
-scanner is not proof by itself; it gives a single source of truth for what still
-needs migration and what was intentionally retained.
+`intentional`, `fixture`, and `migrated`. The frontend check fails on any
+`mustMigrate` or `review` finding; there is no list of exceptions. The scanner
+is not proof by itself; it gives a single source of truth for what still needs
+migration and what was intentionally retained.
 
 Candidate patterns:
 
@@ -2690,11 +2663,8 @@ the keyboard and replaces the composer until the selection closes.
 Consumer `/chats` opens an Events directory independently of dating-profile
 setup and dating-match providers. Direct messages remain a separate tab, and
 individual direct-message routes retain their profile prerequisites. Host inbox
-composition is unchanged. `EventChatDirectoryController` deduplicates candidate
-pages by event ID and revalidates previously loaded windows on refresh or load
-more; errors and account changes discard old entries. The directory refreshes
-on returning from a room, resuming the app while visible, or explicit refresh.
-Empty filtered pages retain a continuation action until all sources are scanned.
+composition is unchanged. `EventChatDirectoryRepository` listens to the person's
+own directory rows, so the list needs no paging or refresh.
 
 `EventProfileEditorController` owns account-bound sharing reads, card pagination,
 reviewed revisions and payload-bound save retries. Card choices retain organizer
@@ -2771,7 +2741,7 @@ Reference files:
 - `packages/catch_pages/lib/sign_in/auth_controller.dart`
 - `packages/catch_pages/lib/sign_in/auth_presentation_state.dart`
 - `packages/catch_pages/lib/sign_in/sign_in_screen.dart`
-- `test/pages/sign_in/auth_controller_test.dart`
+- `packages/catch_pages/test/sign_in/auth_controller_test.dart`
 - `apps/consumer/test/auth/auth_screen_test.dart`
 
 An in-flight request owns the exact input snapshot that was submitted. A
@@ -3321,21 +3291,19 @@ folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero
 
-A library PR may leave an absorbed component as a `@Deprecated` wrapper while
-legacy screens still call it, raising `shims` in
-`tool/design/library_shims_baseline.json` by hand so the rise is in its diff.
-Each redrawn screen removes the shims whose last caller it was and records the
-fall with `--update`. The count reaches 0 in P7.
+Reached on 25 December 2026. A library change that absorbs a component moves
+its callers and deletes the old one in the same change.
+`tool/design/check_library_shims.mjs` refuses a `@Deprecated` wrapper left in
+`catch_ui`; there is no list of exceptions.
 
-A legacy member counts too: a component-registry record or contract member
+A legacy member is refused too: a component-registry record or contract member
 with the `legacy` qualifier, the retiring implementation of its record's
 responsibility (see the Naming Grammar). Legacy status lives in the registry,
 not in `@Deprecated`; each legacy member must be exported by `catch_ui`, and the
 new roots may neither name nor import one. P2.1 gave the system names to
 `CatchSurface`, `CatchText` and `CatchTextVariant`, and the pre-redesign
 surface, text and top bar lived on under `CatchLegacy*` names until P7 deleted
-them. `CatchMetadataText` and `CatchCountText`, which the system Text absorbs,
-carry the qualifier where they are recorded. A codemod renamed the callers and is
+them. A codemod renamed the callers and is
 retired (`node tool/run.mjs list --closed`); a branch cut before that rename
 recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbols.mjs`.
 
@@ -3409,7 +3377,7 @@ the most callers determines the winner.
 
 For shared public Widgets the spelling is `Catch[<UseCase>]<RoleNoun>`: the base
 role is unqualified (`CatchMenu`), and the responsibility precedes the role
-(`CatchSelectionMenu`). This resolves the earlier summary's ambiguous variant
+(`CatchActionMenu`). This resolves the earlier summary's ambiguous variant
 ordering. Each shared Widget records `level`, `roleNoun`, and `naming.useCase`
 in the existing component registry. An empty use case selects the base role.
 Qualified entries record `naming.comparedWith` (existing contracts with the
@@ -3430,7 +3398,8 @@ retiring implementation of its record's responsibility, and it may lead its use
 case with `Legacy` when its parent record holds the canonical Dart symbol in the
 same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
 `naming.comparedWith`, its `naming.reason` names the PR that retired it, and
-`tool/design/check_library_shims.mjs` counts it until it is deleted.
+`tool/design/check_library_shims.mjs` refuses it, so nothing carries the
+qualifier today.
 
 - **Prefixes.** `Catch` is reserved for design-system symbols (L0–L4a).
   Public feature widgets are `<Feature><RoleNoun>`. Private widget classes
@@ -3507,9 +3476,9 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   Sliver is the role's `.sliver` named constructor; Controller is reserved for
   state controllers, never a widget.
 - **Materials and bindings.** A domain-free visual material (`CatchTicket`,
-  `CatchPoster`, `CatchTable`) lives in the design system in both
+  `CatchPolaroid`, `CatchTable`) lives in the design system in both
   frameworks. A feature binding maps domain data onto it under the name an
-  agent would write (`EventCard`, `OrganizerCard`, `ParticipantTable`), one per
+  agent would write (`HostEventPoster`, `ParticipantTable`), one per
   framework with the same name. A new entity card binds an existing material;
   it never draws its own geometry.
 - **Role selection.** Classify the public responsibility, not a child it
@@ -3544,8 +3513,7 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
   `CatchSelectionField` is the form-value and validation member used by
   `CatchField.select`. It owns a nullable selection and reconciles removed
-  options; `CatchSelectionMenu` requires a supported current value and owns
-  the adaptive trigger. Both delegate the panel to `CatchMenu`.
+  options and delegates the panel to `CatchMenu`.
   `CatchFieldTrailingRow` owns the field's bounded trailing lane; it composes
   the status indicator and toggle input while `CatchFieldRow` owns the full
   leading/body/trailing layout. Its native input suffix recipe retains clear
@@ -3558,8 +3526,7 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   actions; HeaderTitle owns the title itself. Section and sheet presentation
   recipes use `CatchSectionHeader.kicker` and `CatchSheetHeader.branded`.
   Screen and step-progress headers retain their independently consumed layout
-  or behavior. `CatchCollapsedHeaderTitle`
-  reacts to inherited header-collapse progress without owning the sliver.
+  or behavior.
 - **Files.** Snake case of the primary public class; suffix vocabulary
   `_screen`, `_controller`, `_view_model`, `_state`, `_repository`,
   `_service`, `_providers`, or a role-noun widget suffix. One primary public
@@ -3782,7 +3749,7 @@ Reference implementation:
   remain stable identifiers;
 - `copy/native_en.json` and `tool/copy/sync_native_copy.mjs` — native copy lane;
 - `copy/notifications_en.json` and
-  `functions/src/shared/notificationCopy.ts` — server notification lane; and
+  `functions/src/platform/push/notificationCopy.ts` — server notification lane; and
 - `copy/structured_domain_copy_en.json` and
   `tool/copy/sync_structured_domain_copy.dart` — schema-checked synchronous
   content lane for domain models that cannot depend on `BuildContext`;
@@ -3897,9 +3864,9 @@ Rules:
 
 ### Host Audience CRM, Provider, Staff, And Offline Boundaries
 
-- `HostCrmRepository` is the single Flutter Functions facade for organizer
-  customer summary, directory/detail, contact controls/export, Meta sender
-  setup and campaign lifecycle. The top-level Audience branch owns peer People,
+- The repositories in `packages/catch_audience/lib/data/crm/` are the only
+  Flutter facade for organizer customer summary, directory/detail, contact
+  controls/export, Meta sender setup and campaign lifecycle. The top-level Audience branch owns peer People,
   Audiences, Forms, and Responses workspaces: People owns the organizer CRM
   directory and customer detail; Audiences owns reusable definition authoring
   and exact previews; Forms and Responses own intake and review. The top-level
@@ -4455,8 +4422,7 @@ Every handwritten `Scaffold.appBar` is registered by exact file, role,
 expression, and canonical owner in `tool/design/screen_top_bar_contracts.json`.
 `CatchTopBar` is the single renderer: `.route` owns compact pushed task titles,
 `.identity` owns avatar-backed conversation identity, `.screen` owns a standalone
-root app bar, and `.primaryRail` owns embedded root titles whose scroll parent
-supplies safe area. Root recipes default to no navigation. Search is a typed
+root app bar, embedded or not. Root recipes default to no navigation. Search is a typed
 capability, not a different typography family. Navigation remains a typed mode,
 icon treatment and callback; actions and preferred-size footers retain their
 functional slots.
@@ -4508,7 +4474,7 @@ this boundary rather than copying `Scaffold(backgroundColor:, appBar:)` flags.
 
 Pushed routes that must always expose an exit declare `leading: "back"` in
 the same manifest entry. The gate then requires an explicit
-`CatchTopBarNavigation(mode: CatchTopBarNavigationMode.back)` configuration, so a
+`back: CatchTopBarBack(...)`, so a
 correct primitive name cannot hide a navigation dead end. Screens that can be
 entered as a root deep link should also provide a navigation `onPressed` fallback to their
 owning root destination.
@@ -4651,7 +4617,7 @@ markers and rejects known stale snippets from prior reference shapes.
 Reference files:
 
 - `functions/src/domain/audience/organizerCommunicationPlan.ts`
-- `functions/src/organizers/organizerManualSendTasks.ts`
+- `functions/src/domain/messaging/organizerManualSendTasks.ts`
 - `packages/catch_audience/lib/domain/crm/host_communication_plan.dart`
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
@@ -4684,18 +4650,6 @@ export function resolveIndividualCommunicationPlan(
 }
 ```
 
-The route screen starts the secondary request only after its primary customer
-resource exists, so loading, primary failure, secondary loading, secondary
-failure, and loaded states cannot masquerade as one another:
-
-```dart
-final communicationPlan = detailState.value == null
-    ? null
-    : ref.watch(
-        hostCommunicationPlanProvider(widget.organizerId, widget.contactId),
-      );
-```
-
 Every delivery mutation must recheck the authoritative facts. A previously
 resolved plan may explain the current UI, but it never authorizes a later send.
 External handoff means the host owns the final send; it must never generate a
@@ -4708,13 +4662,13 @@ Catch delivery receipt until a later verified receipt workflow exists.
 Reference files:
 
 - `contracts/firestore/organizer_manual_send_tasks.schema.json`
-- `functions/src/organizers/organizerManualSendTasks.ts`
+- `functions/src/domain/messaging/organizerManualSendTasks.ts`
 - `packages/catch_audience/lib/domain/crm/host_manual_send_task.dart`
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`
 - `apps/host/lib/people/person_screen.dart`
 - `apps/host/lib/people/sends/sends_sheets_body.dart`
-- `apps/host/test/hosts/host_crm_repository_test.dart`
-- `apps/host/test/hosts/people/sends/sends_body_test.dart`
+- `packages/catch_audience/test/domain/crm/host_crm_repository_test.dart`
+- `apps/host/test/people/sends/sends_body_test.dart`
 
 External handoff uses two durable phases. Before Flutter launches WhatsApp, the
 prepare callable reauthorizes the organizer manager, re-resolves the named
@@ -4771,8 +4725,8 @@ the organizer is deciding what to do.
 Reference files:
 
 - `contracts/firestore/organizer_saved_audiences.schema.json`
-- `functions/src/organizers/organizerSavedAudiences.ts`
-- `functions/src/organizers/organizerCampaigns.ts`
+- `functions/src/domain/audience/organizerSavedAudiences.ts`
+- `functions/src/domain/messaging/organizerCampaigns.ts`
 - `packages/catch_audience/lib/domain/crm/host_saved_audience.dart`
 - `packages/catch_audience/lib/data/crm/host_saved_audience_repository.dart`
 - `apps/host/lib/people/people_screen.dart`
@@ -4804,9 +4758,8 @@ Preview is an exact server computation or an explicit failure. It refuses
 partial source coverage and refuses organizers above the bounded 2,500-contact
 evaluation limit rather than returning a plausible-looking subset. The client
 labels stored counts as last-preview facts and never presents them as live.
-`HostSavedAudienceSection` owns rule summaries, evaluated time, reach, member
-links and the scoped Inbox handoff. `HostSavedAudienceMembersController` pages
-exact membership; cursors bind organizer, audience revision and all ordered
+The saved group screen owns rule summaries, evaluated time, reach, member
+links and the scoped Inbox handoff, and pages exact membership; cursors bind organizer, audience revision and all ordered
 member ids. Membership changes require a refresh instead of mixing pages.
 Source joins are capped at 5,000 records; authoring catalogs are bounded at 200
 records per source category and 100 filterable versioned questions. Exceeding
@@ -4827,13 +4780,13 @@ but new campaign writes cannot submit legacy segment ids.
 
 Reference files:
 
-- `functions/src/shared/organizerContactOrigins.ts`
-- `functions/src/shared/contactPermissions.ts`
-- `functions/src/events/eventAttendees.ts`
-- `functions/src/organizers/organizerAudienceProjection.ts`
-- `functions/src/organizers/organizerContactMerges.ts`
-- `functions/src/organizers/organizerCampaigns.ts`
-- `functions/src/organizers/organizerCampaignDispatcher.ts`
+- `functions/src/platform/contact/organizerContactOrigins.ts`
+- `functions/src/platform/contact/contactPermissions.ts`
+- `functions/src/domain/bookings/eventAttendees.ts`
+- `functions/src/domain/audience/organizerAudienceProjection.ts`
+- `functions/src/domain/audience/organizerContactMerges.ts`
+- `functions/src/domain/messaging/organizerCampaigns.ts`
+- `functions/src/domain/messaging/organizerCampaignDispatcher.ts`
 
 Contact creation, identity convergence, communication permission, and
 operational suppression are separate authorities. Every approved contact
@@ -4872,17 +4825,15 @@ missing canonical evidence, and records zero inferred grants.
 
 Reference files:
 
-- `packages/catch_ui/lib/src/components/catch_poster.dart`
+- `packages/catch_ui/lib/src/components/catch_poster_image.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `apps/consumer/lib/explore/widgets/organizer_card.dart`
-- `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
+- `packages/catch_pages/lib/profile/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
-- `widgetbook/lib/organizers/catalog/poster.dart`
 - `widgetbook/lib/catches/catalog/profile_media.dart`
 
 Entity material is a presentation contract, not feature-local decoration:
-events use the ticket family, organizer identity uses
-`CatchPoster`, and person identity uses `CatchPolaroid`.
+events use the event card and ticket, and person identity uses
+`CatchPolaroid`.
 Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
@@ -4953,13 +4904,13 @@ Reference files:
 - `packages/catch_pages/lib/event/cross_paths_event_consent_section.dart`
 - `packages/catch_events/lib/domain/event.dart`
 - `apps/consumer/lib/settings/settings_screen.dart`
-- `functions/src/crossPaths/pilotPolicy.ts`
-- `functions/src/crossPaths/setCrossPathsEventConsent.ts`
-- `functions/src/crossPaths/invitations.ts`
-- `functions/src/crossPaths/pairHolds.ts`
-- `functions/src/events/eventPolicy.ts`
-- `functions/src/events/signUpUserForEvent.ts`
-- `test/pages/event/cross_paths_event_consent_section_test.dart`
+- `functions/src/domain/connections/crossPaths/pilotPolicy.ts`
+- `functions/src/domain/connections/crossPaths/setCrossPathsEventConsent.ts`
+- `functions/src/domain/connections/crossPaths/invitations.ts`
+- `functions/src/domain/connections/crossPaths/pairHolds.ts`
+- `functions/src/domain/events/eventPolicy.ts`
+- `functions/src/domain/bookings/signUpUserForEvent.ts`
+- `packages/catch_pages/test/event/cross_paths_event_consent_section_test.dart`
 
 Use layered consent for an identifiable people surface: a private default-false
 global preference is the master permission, a deterministic caller-scoped edge
@@ -5064,9 +5015,9 @@ Reference files:
 
 - `packages/catch_pages/lib/event/event_detail_screen.dart`
 - `packages/catch_pages/lib/event/event_detail_controller.dart`
-- `packages/catch_pages/lib/event/widgets/event_detail_body.dart`
-- `test/pages/event/event_detail_controller_test.dart`
-- `test/events/event_detail_widgets_test.dart`
+- `packages/catch_pages/lib/event/event_detail_body.dart`
+- `packages/catch_pages/test/event/event_detail_controller_test.dart`
+- `packages/catch_pages/test/event/event_detail_widgets_test.dart`
 - `design/screens/catch.screens.json`
 - `widgetbook/lib/events/catalog/detail_screen.dart`
 
@@ -5149,12 +5100,7 @@ Widget build(BuildContext context) {
       isHost: viewerIsHost,
       now: now,
     );
-    final isSpotlightDark =
-        widget.presentationMode == EventDetailPresentationMode.spotlightDark;
-    final style = _eventDetailSurfaceStyle(
-      context,
-      presentationMode: widget.presentationMode,
-    );
+    final style = _eventDetailSurfaceStyle(context);
     final saveMutation = ref.watch(
       EventDetailController.toggleSavedEventMutation,
     );
@@ -5276,7 +5222,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        presentationMode: widget.presentationMode,
         heroTag: widget.heroTag,
       ),
       bottomNavigationBar: _eventDetailBottomNavigationBar(
@@ -5288,7 +5233,6 @@ Widget build(BuildContext context) {
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
         now: now,
-        darkSurface: isSpotlightDark,
         sectionVisibility: sectionVisibility,
         onGuestBook: () => _openEventSignIn(
           context,
@@ -5305,7 +5249,6 @@ Widget build(BuildContext context) {
     return EventDetailOptimisticBody(
       event: widget.initialEvent!,
       organizerId: widget.organizerId,
-      presentationMode: widget.presentationMode,
       heroTag: widget.heroTag,
       inviteCode: widget.inviteCode,
       inviteLinkId: widget.inviteLinkId,
@@ -5313,9 +5256,7 @@ Widget build(BuildContext context) {
   }
 
   if (vmAsync.isLoading) {
-    return EventDetailLoadingScreen(
-      presentationMode: widget.presentationMode,
-    );
+    return const EventDetailLoadingScreen();
   }
 
   if (vmAsync.hasError) {
@@ -5343,14 +5284,12 @@ Widget build(BuildContext context) {
 Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
-- `apps/consumer/lib/home/dashboard_home_screen.dart`
-- `packages/catch_pages/lib/inbox/widgets/chats_sliver_header.dart`
-- `apps/consumer/lib/explore/widgets/explore_header.dart`
+- `apps/consumer/lib/home/dashboard_screen.dart`
+- `apps/consumer/lib/explore/explore_screen.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.
-Scroll-owned root titles use `CatchTopBar.primaryRail`; standalone root app bars
-use `.screen`. Both use the platform `headline` role, optional contextual
+Root titles use `CatchTopBar.screen`, with the platform `headline` role, optional contextual
 `bodyS`, and leading/action/search slots in the canonical renderer.
 The former `CatchScreenHeader` renderer is retired.
 
@@ -5383,13 +5322,10 @@ represent a functional need; cosmetic variants and legacy exceptions are not
 valid reasons to expand the API.
 
 ```dart
-CatchTopBar.route(
+CatchTopBar(
+  variant: CatchTopBarVariant.tool,
   title: 'Event recap',
-  subtitle: event.title,
-  navigation: CatchTopBarNavigation(
-    mode: CatchTopBarNavigationMode.back,
-    onPressed: onBack,
-  ),
+  back: CatchTopBarBack(onPressed: onBack),
   actions: actions,
 )
 ```
@@ -5400,36 +5336,34 @@ CatchTopBar.route(
 
 Reference files:
 
-- `apps/consumer/lib/calendar/calendar_screen_state.dart`
-- `test/calendar/calendar_screen_state_test.dart`
-- `apps/consumer/lib/calendar/calendar_screen.dart`
+- `apps/consumer/lib/calendar/saved_events_state.dart`
+- `apps/consumer/lib/calendar/saved_events_body.dart`
+- `apps/consumer/test/calendar/saved_events_screen_test.dart`
 
 Current Host adopters:
 
 - `apps/host/lib/today/host_today_state.dart`
 - `apps/host/lib/today/host_today_body.dart`
-- `apps/host/test/hosts/today/host_today_body_test.dart`
-- `apps/host/lib/events/presentation/host_events_state.dart`
-- `apps/host/lib/events/presentation/host_events_view_model.dart`
-- `apps/host/lib/events/presentation/widgets/host_events_list.dart`
-- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
+- `apps/host/test/today/host_today_body_test.dart`
+- `apps/host/lib/events/events_state.dart`
+- `apps/host/lib/events/events_controller.dart`
+- `apps/host/lib/events/events_body.dart`
+- `apps/host/test/organizer/organizer_screen_test.dart`
 
 The host event route keeps its section and lifecycle phase helpers in
 `host_event_manage_screen_state.dart`; they receive plain data. The booking
 controller owns single-versus-bulk mutation key selection; provider reads and
 route effects remain at their existing edges.
 
-`HostTodayState` and `HostTodayAttentionData` apply the boundary to the
+`HostTodayState` applies the boundary to the
 command-centre projection: `HostTodayScreen` translates provider snapshots at
 the route edge, the provider-free builder prioritizes live before upcoming,
 keeps every supported event-identified attention item, and prepares the bounded
-Later preview. `HostAttentionPolicy` owns whether backend event facts qualify
-as actionable work, applies the named seven-day Today horizon, and orders work
-by immediate, soon, then upcoming urgency. Widgets render that result and emit
+Later preview. Widgets render that result and emit
 typed callbacks; they do not inspect repositories, admission policy, or route
 state.
 
-`HostEventsWorkspaceState` applies the same boundary to inventory lifecycle
+`HostEventsState` applies the same boundary to inventory lifecycle
 policy: the provider adapter supplies events and an injected clock once; the
 state object owns cancellation exclusion, exact Upcoming/Live/Past
 classification, ordering, month/year grouping, Repeat availability, fill
@@ -5558,11 +5492,11 @@ class CalendarEventSummary {
 Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormRangeField` members
+- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField` and `CatchFormChoiceField` members
 - `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `apps/host/lib/organizer/page_edit_body.dart`
-- `test/core/forms/catch_form_descriptors_test.dart`
+- `packages/platform/test/catch_ui/patterns/catch_form_descriptors_test.dart`
 - `apps/host/test/organizer/contract_alignment_test.dart`
 - `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
 - on-demand `build/reports/flutter_form_contract_inventory.json`
@@ -5581,9 +5515,7 @@ each choice row's item type; the form list owns all row construction, schema
 assertions and editor keys inside `build`. Descriptors have no rendering methods.
 
 `CatchFormChoiceField.single` and `.multiple` share selection draft, save and
-error handling. `CatchFormTextField` retains text normalization and validation;
-`CatchFormRangeField` retains atomic range editing and follows changed
-caller values. These are public members of the field concept, constructed by
+error handling. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 
@@ -5597,7 +5529,7 @@ models.
 
 The mapper accepts semantic section content (`title`, `count`, `trailing`, and
 `footer`) but does not forward colors, divider roles/insets, gaps, lead/first
-position, or internal-divider switches. `CatchSection.fieldRows` owns those
+position, or internal-divider switches. `CatchSection` owns those
 visual defaults and infers its field divider alignment. If a form genuinely
 needs a different section role, add a reviewed semantic composition rather
 than reopening raw styling parameters on the descriptor mapper.
@@ -5608,31 +5540,11 @@ adopter: both sections use typed `UpdateOrganizerPatch` descriptors and one save
 delegate. Running/Lifestyle retain their existing self-profile descriptors, and
 onboarding retains its step-specific composition.
 
-Conditional forms use `CatchFormDependencies<K>` with stable typed IDs.
-Each node declares one presentation `parent`, optional additional
-`prerequisites`, and a local `when` evaluated from feature state. Applicability
-is the conjunction of that local condition and all prerequisite applicability.
-The immutable snapshot rejects duplicate IDs, missing references, and cycles
-even in inactive branches. Its iterative evaluation imposes no small
-logical-depth limit.
-
-Each presentation region allows two ownership edges below its root. A deeper
-branch must declare a `continuation` or `step` boundary. The declaration
-preserves the full ownership path for ancestor summaries and error recovery;
-it does not render those summaries, navigate, or open a modal. The feature
-must implement and test its chosen boundary. Additional prerequisites never
-add visual depth. Event Policy is the initial applicability and attached-group adopter. The
-shared model lives in `packages/catch_ui/lib/src/patterns/catch_form_dependencies.dart`;
-Section consumes typed Fields rather than arbitrary nested widget shells.
-
-This model is complementary to flat typed row descriptors, not a universal
-form renderer. Values, validation policy, draft retention, and serialization
-remain feature-owned. An inactive field must not validate as an active input
-or affect submitted behavior merely because its draft value was retained.
-Collapsing an active editor does not deactivate it. The section primitive owns
-group geometry; the feature owns decision meaning and state. See
-[`design_language.md` §7.4](design_language.md#74-conditional-hierarchy) for
-the presentation rule and required visual review.
+A form's feature state decides which fields apply. An inactive field must not
+validate as an active input or affect submitted behavior merely because its
+draft value was retained, and collapsing an active editor does not deactivate
+it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy)
+for the presentation rule and required visual review.
 
 Schema-derived configuration is broader than descriptor adoption. Every
 editable canonical control and descriptor instance in both installable apps
@@ -5726,7 +5638,7 @@ architecture cleanup within a feature or context:
    - Move body sections into feature widgets.
 
 5. Establish the state boundary.
-   - Simple async screen: `CatchAsyncBoundary` or `CatchAsyncBoundary.sliver`.
+   - Simple async screen: `CatchAsyncBoundary`.
    - Complex async screen: typed `UiState` and adapter.
    - Preserve section/partial/stale/mutation states explicitly.
 

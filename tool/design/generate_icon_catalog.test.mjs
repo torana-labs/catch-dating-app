@@ -31,7 +31,6 @@ const catalog = (roles = {}) => ({
 
 const build = (overrides = {}) => buildIconOutputs({
   catalog: catalog(),
-  legacy: null,
   activityKinds: ["running"],
   family: family(),
   ...overrides,
@@ -101,16 +100,6 @@ test("platform glyphs render a platform method beside the role", () => {
   assert.match(outputs.dart, /static IconData platformShare\(\{TargetPlatform\? platform\}\)/u);
   assert.match(outputs.dart, /TargetPlatform\.iOS => _shareIos,/u);
   assert.match(outputs.dart, /show TargetPlatform, defaultTargetPlatform;/u);
-});
-
-test("legacy aliases must target a role and must not shadow one", () => {
-  const ok = build({legacy: {aliases: {arrowBackRounded: "back"}}});
-  assert.deepEqual(ok.errors, []);
-  assert.match(ok.outputs.dart, /static IconData get arrowBackRounded => back;/u);
-
-  const bad = build({legacy: {aliases: {back: "back", chevronLeft: "previous"}}}).errors;
-  assert.ok(bad.includes("Legacy alias 'back' shadows a role of the same name."), bad.join("\n"));
-  assert.ok(bad.includes("Legacy alias 'chevronLeft' targets unknown role 'previous'."), bad.join("\n"));
 });
 
 test("reserved words cannot name a role", () => {

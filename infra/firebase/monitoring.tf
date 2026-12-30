@@ -11,6 +11,8 @@ locals {
   # of memory. The errors alert excludes these, so one event alerts once.
   functions_logs = "((resource.type=\"cloud_run_revision\" AND labels.\"goog-managed-by\"=\"cloudfunctions\") OR resource.type=\"cloud_function\")"
   oom_pattern    = "(textPayload=~\"(?i)(memory limit|out of memory|oomkilled|heap out of memory)\" OR jsonPayload.message=~\"(?i)(memory limit|out of memory|oomkilled|heap out of memory)\")"
+  # Google's record of admin actions, such as a release changing a Function.
+  audit_logs = "logName:\"cloudaudit.googleapis.com\""
 }
 
 data "google_monitoring_notification_channel" "prod_alerts" {
@@ -66,7 +68,7 @@ resource "google_monitoring_alert_policy" "functions_errors" {
   conditions {
     display_name = "Catch prod Functions errors"
     condition_matched_log {
-      filter = "${local.functions_logs} AND severity>=ERROR AND NOT ${local.oom_pattern}"
+      filter = "${local.functions_logs} AND severity>=ERROR AND NOT ${local.oom_pattern} AND NOT ${local.audit_logs}"
     }
   }
 
@@ -78,7 +80,7 @@ resource "google_monitoring_alert_policy" "functions_errors" {
   }
 
   documentation {
-    content   = "A production Cloud Function emitted an error. Inspect the affected function and request in Cloud Logging. Memory-limit events are handled by the OOM policy."
+    content   = "A production Cloud Function emitted an error. Inspect the affected function and request in Cloud Logging. Memory-limit events are handled by the OOM policy, and Google's record of admin actions is left out."
     mime_type = "text/markdown"
   }
 

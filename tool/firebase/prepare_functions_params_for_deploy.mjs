@@ -28,13 +28,8 @@ export const materializedNonSecretParams = [
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED",
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED",
   "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED",
-  "CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY",
-  "CATCH_WHATSAPP_REPLY_ACTOR_UID",
-  "CATCH_WHATSAPP_REPLY_RECIPIENT_UID",
-  "CATCH_WHATSAPP_REPLY_RECIPIENT_E164",
   "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION",
   "CATCH_WHATSAPP_REPLY_GRAPH_VERSION",
-  "CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256",
   "CATCH_WHATSAPP_WABA_ID",
   "CATCH_WHATSAPP_PHONE_NUMBER_ID",
   "CATCH_INSTAGRAM_CLAIMS_ENABLED",
@@ -70,8 +65,14 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED",
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
+  "EVENT_RUN_UPDATES_ENABLED",
+  "EVENT_RUN_UPDATE_EMAIL_ENABLED",
   "PAYMENT_REQUEST_EMAIL_ENABLED",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED",
+  "CUSTOM_DOMAINS_ENABLED",
+  "CUSTOM_DOMAINS_CNAME_TARGET",
+  "CUSTOM_DOMAINS_ZONE_ID",
+  "CUSTOM_DOMAINS_TOKEN_VERSION",
 ];
 
 function option(name) {
@@ -123,8 +124,6 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED");
   const catchRepliesEnabled = normalizedBooleanParam(
     environment, "CATCH_WHATSAPP_REPLIES_ENABLED");
-  const catchAtomicIngressReady = normalizedBooleanParam(
-    environment, "CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY");
   // The automatic host_app_link template to "Text me the link" leads. Off
   // by default; it sends with the Support reply sender, so it needs replies.
   const catchHostAppLinkEnabled = normalizedBooleanParam(
@@ -139,53 +138,26 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED");
   const catchWalkthroughBookedEnabled = normalizedBooleanParam(
     environment, "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED");
-  // These are configuration checks, not historical STOP attestation or sending
-  // authority. The runtime still requires current Auth/App Check, independently
-  // reviewed readiness, verified recipient consent and an atomic one-shot claim.
-  // Support conversation replies need only the pinned sender credential and
-  // Graph version; the four trial fields scope the one-recipient reply trial
-  // and are complete or entirely unconfigured on their own.
+  // Staff replies need a pinned sender credential and its Graph version. The
+  // runtime still checks STOP, the 24-hour window and one send per request.
   const catchReplySender = Object.fromEntries([
     "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION",
     "CATCH_WHATSAPP_REPLY_GRAPH_VERSION",
   ].map((name) => [name, environment[name]?.trim() ?? ""]));
-  const catchReplyTrial = Object.fromEntries([
-    "CATCH_WHATSAPP_REPLY_ACTOR_UID",
-    "CATCH_WHATSAPP_REPLY_RECIPIENT_UID",
-    "CATCH_WHATSAPP_REPLY_RECIPIENT_E164",
-    "CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256",
-  ].map((name) => [name, environment[name]?.trim() ?? ""]));
-  const catchReplyScope = {...catchReplySender, ...catchReplyTrial};
-  const hasReplyTrial = Object.values(catchReplyTrial).some(Boolean);
-  const hasReplyScope = Object.values(catchReplyScope).some(Boolean);
-  if (hasReplyTrial) {
-    assert(Object.values(catchReplyTrial).every(Boolean),
-      "Catch reply trial scope must be complete or entirely unconfigured");
-    for (const name of ["CATCH_WHATSAPP_REPLY_ACTOR_UID",
-      "CATCH_WHATSAPP_REPLY_RECIPIENT_UID"]) {
-      assert(/^[A-Za-z0-9_-]{1,128}$/.test(catchReplyScope[name]),
-        `${name} must be a controlled Firebase UID`);
-    }
-    assert(/^\+[1-9][0-9]{6,14}$/.test(
-      catchReplyScope.CATCH_WHATSAPP_REPLY_RECIPIENT_E164),
-    "CATCH_WHATSAPP_REPLY_RECIPIENT_E164 must be an E.164 endpoint");
-    assert(/^[a-f0-9]{64}$/.test(
-      catchReplyScope.CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256),
-    "CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256 must be a lowercase SHA-256 digest");
-  }
-  if (hasReplyScope || catchRepliesEnabled === "true") {
+  const hasReplySender = Object.values(catchReplySender).some(Boolean);
+  if (hasReplySender || catchRepliesEnabled === "true") {
     assert(Object.values(catchReplySender).every(Boolean),
       "Catch reply sender credential and Graph version must be complete " +
         "or entirely unconfigured");
     const credentialPrefix = secretPrefix +
       "CATCH_WHATSAPP_ACCESS_TOKEN/versions/";
-    const credential = catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION;
+    const credential = catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION;
     assert(credential.startsWith(credentialPrefix) &&
       /^[1-9][0-9]*$/.test(credential.slice(credentialPrefix.length)),
     "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION must pin a numeric " +
       "CATCH_WHATSAPP_ACCESS_TOKEN version in this project");
     assert(/^v[1-9][0-9]*\.[0-9]+$/.test(
-      catchReplyScope.CATCH_WHATSAPP_REPLY_GRAPH_VERSION),
+      catchReplySender.CATCH_WHATSAPP_REPLY_GRAPH_VERSION),
     "CATCH_WHATSAPP_REPLY_GRAPH_VERSION must be an explicit Graph version");
   }
   const catchWabaId = environment.CATCH_WHATSAPP_WABA_ID?.trim() ?? "";
@@ -200,22 +172,17 @@ function normalizedProviderParams(environment = process.env, projectId) {
   // The receiver is credential-activated: configured account ids (with the
   // runtime's app secret and verify token) are the only ingress switch.
   const catchWebhookConfigured = Boolean(catchWabaId && catchPhoneNumberId);
-  if (hasReplyScope) {
+  if (hasReplySender) {
     assert(catchWebhookConfigured,
-      "Catch WABA and phone number ids are required for reply scope");
-  }
-  if (catchAtomicIngressReady === "true") {
-    assert(catchWebhookConfigured,
-      "Catch atomic STOP ingress requires configured webhook account ids");
+      "Catch WABA and phone number ids are required for the reply sender");
   }
   if (catchConsumersEnabled === "true") {
-    assert(catchWebhookConfigured && catchAtomicIngressReady === "true",
-      "CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED requires configured atomic ingress");
+    assert(catchWebhookConfigured,
+      "CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED requires configured webhook account ids");
   }
   if (catchRepliesEnabled === "true") {
-    assert(catchWebhookConfigured && catchAtomicIngressReady === "true" &&
-      catchConsumersEnabled === "true",
-    "CATCH_WHATSAPP_REPLIES_ENABLED requires configured atomic ingress and consumers");
+    assert(catchWebhookConfigured && catchConsumersEnabled === "true",
+      "CATCH_WHATSAPP_REPLIES_ENABLED requires configured ingress and consumers");
   }
   for (const [name, value] of [
     ["CATCH_WHATSAPP_HOST_APP_LINK_ENABLED", catchHostAppLinkEnabled],
@@ -353,6 +320,12 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "CATCH_WHATSAPP_REPLIES_ENABLED");
   const prepaidExpiryEnabled = normalizedBooleanParam(
     environment, "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED");
+  // News of a running event for its guests: in the app, and by email for
+  // guests the app can't reach, which needs the first switch too.
+  const eventRunUpdatesEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATES_ENABLED");
+  const eventRunUpdateEmailEnabled = normalizedBooleanParam(
+    environment, "EVENT_RUN_UPDATE_EMAIL_ENABLED");
   // Requests to pay an event offer off-checkout, through the same bridge.
   const paymentRequestEmailEnabled = normalizedBooleanParam(
     environment, "PAYMENT_REQUEST_EMAIL_ENABLED");
@@ -362,6 +335,31 @@ function normalizedProviderParams(environment = process.env, projectId) {
     catchRepliesEnabled === "true",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED requires " +
     "CATCH_WHATSAPP_REPLIES_ENABLED");
+  // Organizers' own web addresses need our neutral zone and the host in it
+  // that their CNAME points at.
+  const customDomainsEnabled = normalizedBooleanParam(
+    environment, "CUSTOM_DOMAINS_ENABLED");
+  const customDomainsTarget =
+    environment.CUSTOM_DOMAINS_CNAME_TARGET?.trim() || "";
+  const customDomainsZone = environment.CUSTOM_DOMAINS_ZONE_ID?.trim() || "";
+  assert(customDomainsTarget === "" ||
+    /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/.test(
+      customDomainsTarget),
+  "CUSTOM_DOMAINS_CNAME_TARGET must be a lowercase hostname");
+  assert(customDomainsZone === "" || /^[a-f0-9]{32}$/.test(customDomainsZone),
+    "CUSTOM_DOMAINS_ZONE_ID must be a Cloudflare zone id");
+  const customDomainsToken =
+    environment.CUSTOM_DOMAINS_TOKEN_VERSION?.trim() || "";
+  const customDomainsPrefix =
+    `projects/${projectId}/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/`;
+  assert(customDomainsToken === "" ||
+    customDomainsToken.startsWith(customDomainsPrefix) &&
+    /^[1-9][0-9]*$/.test(customDomainsToken.slice(customDomainsPrefix.length)),
+  "CUSTOM_DOMAINS_TOKEN_VERSION must pin CATCH_CUSTOM_DOMAINS_TOKEN in this project");
+  assert(customDomainsEnabled === "false" || [customDomainsTarget,
+    customDomainsZone, customDomainsToken].every((value) => value !== ""),
+  "CUSTOM_DOMAINS_ENABLED requires CUSTOM_DOMAINS_CNAME_TARGET, " +
+    "CUSTOM_DOMAINS_ZONE_ID and CUSTOM_DOMAINS_TOKEN_VERSION");
   // Ad conversions stay off unless an environment names a mode and both
   // credentials (docs/ads_conversion_spec.md, Server delivery).
   const adMode = environment.AD_CONVERSIONS_MODE?.trim() || "off";
@@ -397,7 +395,7 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "AD_AUDIENCES_MODE live requires AD_CONVERSIONS_META_TOKEN_VERSION");
   // The daily ad spend import stays off unless an environment turns it on;
   // it reads Meta with the same pinned CatchAds token and Google Ads as the
-  // same ads service account (functions/src/money/adSpendImport.ts).
+  // same ads service account (functions/src/domain/payments/money/adSpendImport.ts).
   const spendImportMode = environment.AD_SPEND_IMPORT_MODE?.trim() || "off";
   assert(["off", "live"].includes(spendImportMode),
     "AD_SPEND_IMPORT_MODE must be off or live");
@@ -433,19 +431,10 @@ function normalizedProviderParams(environment = process.env, projectId) {
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED: catchHostLeadWelcomeEnabled,
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED: catchHostLeadWelcomeMetaEnabled,
     CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: catchWalkthroughBookedEnabled,
-    CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: catchAtomicIngressReady,
-    CATCH_WHATSAPP_REPLY_ACTOR_UID:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_ACTOR_UID || " ",
-    CATCH_WHATSAPP_REPLY_RECIPIENT_UID:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_RECIPIENT_UID || " ",
-    CATCH_WHATSAPP_REPLY_RECIPIENT_E164:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_RECIPIENT_E164 || " ",
     CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION || " ",
+      catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION || " ",
     CATCH_WHATSAPP_REPLY_GRAPH_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_GRAPH_VERSION || " ",
-    CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256 || " ",
+      catchReplySender.CATCH_WHATSAPP_REPLY_GRAPH_VERSION || " ",
     CATCH_WHATSAPP_WABA_ID: catchWabaId || " ",
     CATCH_WHATSAPP_PHONE_NUMBER_ID: catchPhoneNumberId || " ",
     CATCH_INSTAGRAM_CLAIMS_ENABLED: instagramClaimsEnabled,
@@ -482,8 +471,14 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED:
       renewalReminderWhatsappEnabled,
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
+    EVENT_RUN_UPDATES_ENABLED: eventRunUpdatesEnabled,
+    EVENT_RUN_UPDATE_EMAIL_ENABLED: eventRunUpdateEmailEnabled,
     PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
     PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
+    CUSTOM_DOMAINS_ENABLED: customDomainsEnabled,
+    CUSTOM_DOMAINS_CNAME_TARGET: customDomainsTarget || " ",
+    CUSTOM_DOMAINS_ZONE_ID: customDomainsZone || " ",
+    CUSTOM_DOMAINS_TOKEN_VERSION: customDomainsToken || " ",
   };
   assert(
     Object.keys(params).join(",") === materializedNonSecretParams.join(","),

@@ -135,24 +135,15 @@ MyMembershipsState widgetbookMyMembershipsState({
 HostMembershipEventOffer widgetbookMembershipOffer({
   bool unlocksAccess = false,
   int memberPriceInPaise = 0,
-}) => EventHostMembershipFacts.fromMap({
-  'member': null,
-  'listPriceInPaise': 50000,
-  'memberPriceApplied': false,
-  'memberPriceBlockedReason': null,
-  'savingsInPaise': 0,
-  'membersOnly': unlocksAccess,
-  'generalSaleOpensAtMillis': null,
-  'offer': {
-    'planId': widgetbookMembershipPlanId,
-    'planName': 'Sunday Runners',
-    'interval': 'monthly',
-    'planPriceInPaise': 49900,
-    'memberPriceInPaise': memberPriceInPaise,
-    'savingsInPaise': 50000 - memberPriceInPaise,
-    'unlocksAccess': unlocksAccess,
-  },
-}).offer!;
+}) => HostMembershipEventOffer(
+  planId: widgetbookMembershipPlanId,
+  planName: 'Sunday Runners',
+  interval: HostMembershipInterval.monthly,
+  planPriceInPaise: 49900,
+  memberPriceInPaise: memberPriceInPaise,
+  savingsInPaise: 50000 - memberPriceInPaise,
+  unlocksAccess: unlocksAccess,
+);
 
 HostMembershipProgramView widgetbookMembershipProgram({
   bool enabled = true,

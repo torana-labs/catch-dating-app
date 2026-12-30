@@ -487,6 +487,61 @@
         }
       }
     },
+    "organizerNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One short note the organizer's team wrote on their page. At most one is pinned, and it leads.",
+      "required": [
+        "id",
+        "text",
+        "pinned",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/publicDocumentId"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "$ref": "event_common.schema.json#/definitions/timestamp"
+        }
+      }
+    },
+    "organizerNoteView": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "An organizer note as the owner view and Admin read it. createdAt is an ISO date-time.",
+      "required": [
+        "id",
+        "text",
+        "pinned",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/publicDocumentId"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
     "listing": {
       "description": "Today's organizer listing projection without its events, so the current pages render from the read model unchanged. Events live in the page sections and are attached at read time.",
       "allOf": [

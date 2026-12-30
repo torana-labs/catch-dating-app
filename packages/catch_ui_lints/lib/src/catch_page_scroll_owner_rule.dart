@@ -41,7 +41,6 @@ class CatchPageScrollOwnerRule extends AnalysisRule {
     'CatchPane',
     'CatchMessageList',
     'CatchNavigationViewport',
-    'CatchWorkspacePaneScaffold',
   };
 
   /// Flutter scroll views; a horizontal one is not a page scroll.

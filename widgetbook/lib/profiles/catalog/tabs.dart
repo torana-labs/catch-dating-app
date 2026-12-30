@@ -26,7 +26,12 @@ Widget profileTabContentStates(BuildContext context) {
             user: widgetbookProfileViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
             builder: (context, children) => ListView(
-              padding: CatchInsets.formEditBodyRelaxed,
+              padding: const EdgeInsets.fromLTRB(
+                CatchSpacing.screenPx,
+                CatchSpacing.s4,
+                CatchSpacing.screenPx,
+                CatchSpacing.s7,
+              ),
               children: children,
             ),
             saver: widgetbookProfileFieldSaver,
@@ -58,7 +63,12 @@ Widget profileEditorStates(BuildContext context) {
             user: widgetbookProfileViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
             builder: (context, children) => ListView(
-              padding: CatchInsets.formEditBodyRelaxed,
+              padding: const EdgeInsets.fromLTRB(
+                CatchSpacing.screenPx,
+                CatchSpacing.s4,
+                CatchSpacing.screenPx,
+                CatchSpacing.s7,
+              ),
               children: children,
             ),
           ),

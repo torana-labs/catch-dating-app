@@ -9,7 +9,6 @@ export default defineArea({
   path: "/city-interest",
   title: "Interest by city",
   icon: "insights",
-  frame: "redrawn",
   roles: owner,
   navigation: {
     owner: {order: 115, section: "Insights"},

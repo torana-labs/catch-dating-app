@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "x-firestore-collection": "commandReceipts",
   "x-firestore-path": "commandReceipts/{receiptId}",
-  "x-owner": "every command that dedupes its retries (functions/src/shared/commandReceipts.ts)",
+  "x-owner": "every command that dedupes its retries (functions/src/platform/records/commandReceipts.ts)",
   "required": [
     "command",
     "createdAt",

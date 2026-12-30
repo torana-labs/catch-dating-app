@@ -139,7 +139,7 @@ export function FramedRendering({children, region}: {children: ReactNode; region
 
 /**
  * Shows the board's crop at 1280 and at 390 beside the library rendering on a
- * page of the same width. Full-width parts render in a CatchBand; a part that
+ * page of the same width. Full-width parts render in a CatchSurface band; a part that
  * sits in a column renders bare, so the frame is its page.
  */
 export function ReferenceComparison({

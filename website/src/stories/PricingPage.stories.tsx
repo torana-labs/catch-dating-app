@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {applyBrand} from "@content/brand";
 import pricing from "@content/playbook/pages/product/pricing.json";
 import {validatedPlaybookPage, type PlaybookSectionOf} from "@content/playbook/playbookContract";
-import {PricingCapBand, PricingExamplesBand, PricingIncludedBand, PricingOrganisationsBand} from "../features/marketing/PricingBands";
+import {PricingCapBand, PricingExamplesBand, PricingIncludedBand, PricingOrganisationsBand} from "../features/marketing/ui/PricingBands";
 import {CatchRoot} from "@catch/web-ui";
 
 const meta = {
@@ -30,7 +30,7 @@ const customSection = (id: string): PlaybookSectionOf<"custom"> => {
   return section;
 };
 const examplesSection = customSection("examples");
-const organisationsSection = customSection("organisations");
+const organizationsSection = customSection("organizations");
 const capSection = customSection("cap");
 const label = (section: PlaybookSectionOf<"custom">, key: string) => section.labels?.find((item) => item.key === key)?.text ?? "";
 const includedSection = customSection("included");
@@ -74,13 +74,13 @@ export const ExamplesBand: Story = {
 
 /** Venues, companies and programmes: the walkthrough and weddings buttons in the second column. */
 export const OrganisationsBand: Story = {
-  name: "/pricing/ · organisations",
+  name: "/pricing/ · organizations",
   parameters: {layout: "fullscreen", catchComponent: {id: "pricing_organisations_band", routeIds: ["pricing"], states: ["organisations"]}},
   render: () => (
     <CatchRoot theme="day">
       <PricingOrganisationsBand
-        actions={[{label: label(organisationsSection, "walkthrough"), href: "#walkthrough"}, {label: label(organisationsSection, "weddings"), href: "/weddings/", variant: "secondary"}]}
-        id="organisations" kicker={organisationsSection.kicker} lead={organisationsSection.lead} title={organisationsSection.title ?? ""} />
+        actions={[{label: label(organizationsSection, "walkthrough"), href: "#walkthrough"}, {label: label(organizationsSection, "weddings"), href: "/weddings/", variant: "secondary"}]}
+        id="organizations" kicker={organizationsSection.kicker} lead={organizationsSection.lead} title={organizationsSection.title ?? ""} />
     </CatchRoot>
   ),
 };

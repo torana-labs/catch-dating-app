@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
+import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
     show chooseRuntimeTime;
@@ -13,6 +14,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_live/domain/event_rehearsal_assistance_view.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -33,7 +35,8 @@ part 'rehearsal_late_join_sheet.g.dart';
 /// assistance editor ([EventRehearsalAssistanceEditor]), which sends
 /// `controlEventRehearsal` assistance commands: `publish` (Publish
 /// directions), `configureAutomation` (Save update settings),
-/// `pauseAutomation` and `resumeAutomation`. The editor keeps one
+/// `pauseAutomation`, `resumeAutomation`, `dispatch` (Send in practice)
+/// and `receipt` (a later report for one attempt). The editor keeps one
 /// unresolved command per rehearsal and retries it unchanged.
 @riverpod
 HostRehearsalLateJoinActions hostRehearsalLateJoinActions(Ref ref) =>
@@ -156,7 +159,13 @@ class _HostRehearsalLateJoinSheetState
       final settings = reviewed!.settingsReview!;
       void choose(HostRehearsalLateJoinChoices next) =>
           setState(() => _choices = next);
-      body = HostRehearsalLateJoinForm(
+      final message = actor.assistanceMessage;
+      final settled =
+          fresh != null &&
+          (form == null ||
+              form.phase == RehearsalAssistancePhase.choosing ||
+              form.phase == RehearsalAssistancePhase.applied);
+      final directions = HostRehearsalLateJoinForm(
         view: plan.view,
         onGroup: (id) => choose(choices.copyWith(groupId: id)),
         onPoint: (id) => choose(choices.copyWith(joiningPointId: id)),
@@ -213,6 +222,47 @@ class _HostRehearsalLateJoinSheetState
                 ),
               ),
       );
+      body = message == null
+          ? directions
+          : CatchStack(
+              gap: CatchStackGap.g24,
+              children: [
+                directions,
+                HostRehearsalLateJoinMessageSection(
+                  canSend:
+                      message.lifecycle == RehearsalMessageLifecycle.active,
+                  attempts: actor.assistanceDelivery?.attempts ?? const [],
+                  conflicting:
+                      actor.assistanceDelivery?.conflictingEvidence ?? false,
+                  held: _held(form),
+                  onSend: settled
+                      ? (outcome) => _command(
+                          fresh,
+                          (editor) => editor.select(
+                            RehearsalDispatchMessage(
+                              actorId: actor.actorId,
+                              messageId: message.messageId,
+                              outcome: outcome,
+                            ),
+                          ),
+                        )
+                      : null,
+                  onReport: settled
+                      ? (attemptId, outcome) => _command(
+                          fresh,
+                          (editor) => editor.select(
+                            RehearsalRecordReceipt(
+                              actorId: actor.actorId,
+                              messageId: message.messageId,
+                              attemptId: attemptId,
+                              outcome: outcome,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+              ],
+            );
     }
     return PopScope(
       canPop: editorState.canDismiss,
@@ -413,6 +463,23 @@ class _HostRehearsalLateJoinSheetState
       ),
     );
   }
+}
+
+/// Whether the send just applied added no attempt: the delivery rules held
+/// it back.
+bool _held(RehearsalAssistanceForm? form) {
+  final result = form?.result;
+  final command = form?.change?.command;
+  if (result == null || command is! RehearsalDispatchMessage) return false;
+  int attempts(EventRehearsalBootstrap rehearsal) =>
+      rehearsal.actors
+          .where((a) => a.actorId == command.actorId)
+          .firstOrNull
+          ?.assistanceDelivery
+          ?.attempts
+          .length ??
+      0;
+  return attempts(result) <= attempts(form!.review.snapshot);
 }
 
 /// The newer of two rehearsal reads, by runtime revision.

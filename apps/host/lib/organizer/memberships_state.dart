@@ -19,7 +19,6 @@ class OrganizerMembershipsState {
   const OrganizerMembershipsState({
     this.program,
     this.plans = const <HostMembershipPlan>[],
-    this.isOwner = false,
     this.pending = false,
     this.error,
   });
@@ -28,8 +27,6 @@ class OrganizerMembershipsState {
   final HostMembershipProgramView? program;
   final List<HostMembershipPlan> plans;
 
-  /// Only the owner sets up payouts.
-  final bool isOwner;
   final bool pending;
 
   /// The programme could not be read.

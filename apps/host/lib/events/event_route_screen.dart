@@ -12,7 +12,6 @@ import 'package:catch_host_app/live/formats/formats_run_screen.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -179,12 +178,11 @@ class HostEventManageRouteScreen extends ConsumerWidget {
           pathParameters: {'organizerId': organizer.id, 'eventId': event.id},
           extra: event,
         );
-        final plan = ref.watch(watchEventSuccessPlanProvider(event.id)).value;
         final destination = hostEventRouteDestination(
           section: initialSection,
           phase: hostEventWorkspacePhaseFor(event: event, now: now),
-          liveConsoleFits: hostLiveConsoleFits(event, plan: plan),
-          movingNight: hostMovingNightView(event, plan: plan),
+          liveConsoleFits: hostLiveConsoleFits(event),
+          movingNight: hostMovingNightView(event),
         );
         return switch (destination) {
           HostEventRouteDestination.report => HostEventReportScreen(

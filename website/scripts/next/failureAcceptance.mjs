@@ -4,6 +4,7 @@ import {spawn} from "node:child_process";
 import {once} from "node:events";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {loopbackServer} from "./prepareStandalone.mjs";
 
 // Read-only fault injection against the isolated emulator. Never a live backend.
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8765") throw new Error("Isolated emulator required");
@@ -32,9 +33,9 @@ gateway.on("stream", (stream, headers) => {
 });
 await new Promise(resolve => gateway.listen(0, "127.0.0.1", resolve));
 const output = [];
-const server = spawn(process.execPath, ["server.js"], {
+const server = spawn(process.execPath, [...loopbackServer.args, "server.js"], {
   cwd: path.join(root, ".next/standalone/website"), stdio: ["ignore", "pipe", "pipe"],
-  env: {...process.env, HOSTNAME: "127.0.0.1", PORT: "3122", CATCH_WEBSITE_STAGE: "preview",
+  env: {...process.env, ...loopbackServer.env, PORT: "3122", CATCH_WEBSITE_STAGE: "preview",
     CATCH_PUBLIC_FIRESTORE_PROJECT: "demo-catch-nextjs", FIRESTORE_EMULATOR_HOST: `127.0.0.1:${gateway.address().port}`},
 });
 server.stdout.on("data", value => output.push(value.toString()));

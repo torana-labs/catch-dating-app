@@ -140,7 +140,7 @@ export const weddingsCopy = {
     after: {
       kicker: "06 · After",
       title: "Close the weekend with numbers, not arguments.",
-      body: "Attendance for every function, for the family’s records. Every car trip as it was recorded, matched against what each vendor bills. Then the guest data is archived and anonymised.",
+      body: "Attendance for every function, for the family’s records. Every car trip as it was recorded, matched against what each vendor bills. Then the guest data is archived and anonymized.",
       points: [
         {icon: "checklist", title: "Attendance per function", body: "Exported for the family and your own report."},
         {icon: "receipt", title: "A vendor ledger by default", body: "Plates, vehicle types and times, recorded as the work happened."},
@@ -302,7 +302,7 @@ export const weddingsCopy = {
       {title: "Do guests need to download an app?", body: "No. Each household gets a link on WhatsApp. They reply, share their flight and see their itinerary in the browser. Your staff use a link too."},
       {title: "Can we keep our spreadsheet?", body: `Yes. Import it as it is and keep using your car vendors, hotels and agencies. ${brand.name} runs the coordination between them.`},
       {title: "What does the family see?", body: "A view-only link with numbers: who is coming to what, food needs, rooms and replies. No names, phone numbers or money unless you choose to share them."},
-      {title: "What happens to guest data after the wedding?", body: "It is used only for this wedding. Guests are never added to anyone’s marketing list, and the wedding is archived and anonymised after you close it."},
+      {title: "What happens to guest data after the wedding?", body: "It is used only for this wedding. Guests are never added to anyone’s marketing list, and the wedding is archived and anonymized after you close it."},
       {title: "Who sees guests’ IDs?", body: "Only your team and the hotel they’re staying at, and only that hotel’s guests. Every view is logged, and IDs are deleted three days after checkout."},
       {title: "Can guests message us back?", body: "Yes, on the wedding’s own WhatsApp number. The assistant answers from each family’s itinerary and passes everything else to your team."},
       {title: "Does it work at the airport without signal?", body: "Yes. Greeters and door staff keep working offline; their updates go through when the phone reconnects."},

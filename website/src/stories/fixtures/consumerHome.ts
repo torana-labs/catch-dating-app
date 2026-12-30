@@ -1,5 +1,5 @@
 import {hostListings} from "./hostListings";
-import type {HostListing} from "../../features/organizers/types";
+import type {HostListing} from "../../features/organizers/model/types";
 // Stable, explicitly illustrative Storybook data; never loaded by public routes.
 export const consumerHomeStoryListings: HostListing[] = [{
   ...hostListings[0], id: "storybook-club", name: "Preview Club", city: "Mumbai", citySlug: "mumbai", path: "/organizers/preview-club/",

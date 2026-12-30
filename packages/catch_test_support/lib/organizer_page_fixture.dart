@@ -4,13 +4,14 @@ import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_reviews/domain/review.dart';
 
 /// A page record for [organizer] with [events] and [reviews] on it, for tests
 /// and catalogs that already have those. The real one is built on the server;
-/// `test/organizers/organizer_page_test.dart` reads the contract's own.
+/// `packages/catch_organizers/test/domain/organizer_page_test.dart` reads the contract's own.
 OrganizerPage buildOrganizerPage(
   Organizer organizer, {
   List<Event> events = const [],
@@ -22,6 +23,7 @@ OrganizerPage buildOrganizerPage(
   String? headline,
   List<OrganizerPageFact> facts = const [],
   List<OrganizerPageLink> links = const [],
+  List<OrganizerNote> notes = const [],
   List<Event> pastEvents = const [],
   bool womenLed = false,
 }) {
@@ -43,6 +45,7 @@ OrganizerPage buildOrganizerPage(
     headline: headline,
     facts: facts,
     links: links,
+    notes: notes,
     logoUrl: organizer.logoPhotoUrl,
     photos: [
       for (final photo in organizer.organizerPhotos)

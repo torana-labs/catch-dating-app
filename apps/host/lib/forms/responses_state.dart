@@ -11,10 +11,6 @@ enum HostResponsesStatus { loading, content }
 /// form builder's job, a header action away.
 enum HostResponsesView { responses, results }
 
-/// The view a link's `section` names; null when it names none.
-HostResponsesView? hostResponsesViewFromName(String? name) =>
-    HostResponsesView.values.where((view) => view.name == name).firstOrNull;
-
 /// The status filters, in board order: All, the review statuses, Offered
 /// (a live event offer, not a review status), then Withdrawn.
 enum HostResponsesFilter {
@@ -72,7 +68,6 @@ class HostResponsesQueue {
 class HostResponsesState {
   const HostResponsesState({
     required this.status,
-    this.forForm = true,
     this.filter,
     this.counts = const <HostResponsesFilter, int>{},
     this.entries = const <HostFormInboxEntry>[],
@@ -81,6 +76,7 @@ class HostResponsesState {
     this.loadMoreError,
     this.results = const <HostFormQuestionAggregate>[],
     this.resultsPending = false,
+    this.resultsError,
     this.oldestFirst = false,
     this.canFilter = false,
     this.filterCount = 0,
@@ -89,10 +85,6 @@ class HostResponsesState {
   });
 
   final HostResponsesStatus status;
-
-  /// One form's answers; false lists every form's answers, each row naming
-  /// its form.
-  final bool forForm;
 
   /// The status filter; null hides the filter bar.
   final HostResponsesFilter? filter;
@@ -109,6 +101,9 @@ class HostResponsesState {
   /// Per-question results of the published version.
   final List<HostFormQuestionAggregate> results;
   final bool resultsPending;
+
+  /// Why the results could not be read.
+  final Object? resultsError;
 
   final bool oldestFirst;
 

@@ -1,11 +1,8 @@
 import 'package:catch_consumer_app/payments/payment_confirmation_controller.dart';
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/data/event_calendar_links.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-final _l10n = AppLocalizationsEn();
 
 void main() {
   test('builds a native calendar event from event details', () {
@@ -16,7 +13,7 @@ void main() {
       endTime: DateTime.utc(2026, 5, 5, 19, 30),
     );
 
-    final calendarEvent = PaymentConfirmationController.calendarEvent(event);
+    final calendarEvent = calendarEventPayloadForEvent(event);
 
     expect(calendarEvent.title, 'Tuesday Evening Run');
     expect(calendarEvent.startTime, DateTime.utc(2026, 5, 5, 18, 30));
@@ -54,25 +51,4 @@ void main() {
       expect(uri.queryParameters['query'], 'Carter Road');
     },
   );
-
-  test('builds invite and referral text without widget dependencies', () {
-    final event = buildEvent(meetingPoint: 'Bandra');
-
-    expect(
-      PaymentConfirmationController.inviteSubject(event, _l10n),
-      'Join me at ${event.title}',
-    );
-    expect(
-      PaymentConfirmationController.inviteText(event, _l10n),
-      contains('I just booked this. Come with me?'),
-    );
-    expect(
-      PaymentConfirmationController.inviteText(event, _l10n),
-      contains(Brand.webOrigin),
-    );
-    expect(
-      PaymentConfirmationController.referralText(event, _l10n),
-      contains('thought of you'),
-    );
-  });
 }

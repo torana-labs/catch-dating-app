@@ -214,9 +214,13 @@ class _LaunchAccessApplicationFormState
   void _seedFromApplication() {
     final application = widget.application;
     if (_seededFromApplication || application == null) return;
-    ref
-        .read(launchAccessControllerProvider.notifier)
-        .seedFromApplication(application);
+    // A provider may not change while the screen is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(launchAccessControllerProvider.notifier)
+          .seedFromApplication(application);
+    });
     _inviteCodeController.text = application.inviteCode ?? '';
     _instagramController.text = application.instagramHandle ?? '';
     _referralController.text = application.referralSource ?? '';

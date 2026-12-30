@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
+import 'package:catch_host_app/programs/program_create_controller.dart';
+import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';

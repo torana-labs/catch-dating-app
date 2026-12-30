@@ -146,6 +146,12 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
       row.mapping = {kind: "t4", owner: owners.length === 1 ? owners[0] : `${entry.surface}:shared`};
     } else if (!isPassThroughArea(area)) {
       row.mapping = {kind: "t4", owner: area};
+    } else if (area !== "web-ui" && owners.length === 1 && /:app$/u.test(owners[0])) {
+      // The app shell wraps every page, so what it mounts from the surface's
+      // shared layer (a provider whose hook the features call, the page root)
+      // serves all of them. Moving it into app/ would only force features to
+      // import from the shell.
+      row.mapping = {kind: "t4", owner: owners[0]};
     } else if (owners.length === 1) {
       // A single-use shared export is debt until it is a registered T4
       // component in @catch/web-ui (D18), never moved into its feature.

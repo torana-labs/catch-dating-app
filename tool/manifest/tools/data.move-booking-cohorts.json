@@ -2,25 +2,10 @@
   "id": "data:move-booking-cohorts",
   "category": "data",
   "path": "tool/data/move_booking_cohorts.mjs",
-  "command": "node tool/data/move_booking_cohorts.mjs --env <dev|prod>",
-  "surface": "remote-write",
-  "guard": "apply-and-prod-flag",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
+  "status": "retired",
+  "role": "operator",
   "description": "One-off move of booking cohorts (a guest's orientation) from eventBookings, eventParticipations and eventWaitlistOffers into the server-only eventBookingPrivateFacts (#2493); dry run by default.",
-  "checks": [
-    "node --check tool/data/move_booking_cohorts.mjs",
-    "node --test tool/data/move_booking_cohorts.test.mjs"
-  ],
-  "impactPaths": [
-    "tool/data/move_booking_cohorts.test.mjs",
-    "functions/src/shared/bookingPrivateFacts.ts"
-  ],
-  "role": "generator",
-  "runbook": "docs/data_contracts.md#booking-cohorts-stay-server-only"
+  "retiredOn": "2026-12-29",
+  "reason": "Finished. It was applied to catch-dating-app-64e51 on 26 Nov 2026 (run record in dataToolRuns). A dry run on 29 Dec 2026 against catch-dating-app-64e51 and catchdates-dev found no booking, offer or old copy left to move, and the writers store cohorts only in eventBookingPrivateFacts.",
+  "lastCommit": "b0b380e030bcafefb05a9539af39dd1656798bdb"
 }

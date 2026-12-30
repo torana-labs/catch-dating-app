@@ -2,12 +2,16 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/insights/host_insights_body.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
+import 'package:catch_host_app/organizer/locked_body.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -62,6 +66,14 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
                 : null,
           );
 
+    final member = organizer == null || uid == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: uid),
+            ),
+          );
+
     Widget? body;
     HostInsightsState? insights;
     VoidCallback? retryRefresh;
@@ -99,6 +111,13 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
                 context.pushNamed(Routes.hostCreateOrganizerScreen.name),
           ),
         ],
+      );
+    } else if (member != null &&
+        !member.has(OrganizerPermission.events) &&
+        !member.has(OrganizerPermission.sales)) {
+      body = OrganizerLockedBody(
+        member: member,
+        permission: OrganizerPermission.events,
       );
     } else {
       final request = HostInsightsRequest(
@@ -143,6 +162,20 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
               onRangeChanged: (range) => setState(() => _range = range),
               onOpenNight: (night) => _openNight(organizer, night),
               onRetryRefresh: retryRefresh,
+              allTime: organizer == null
+                  ? null
+                  : ref.watch(hostInsightsAllTimeProvider(organizer.id)),
+              onOpenReviews: () => context.pushNamed(
+                Routes.hostOrganizerReviewsScreen.name,
+                queryParameters: {'organizerId': ?organizer?.id},
+              ),
+              onOpenCameBack: () => context.pushNamed(
+                Routes.hostAudienceScreen.name,
+                queryParameters: {
+                  'organizerId': ?organizer?.id,
+                  'filter': HostPeopleFilter.cameBack.name,
+                },
+              ),
             ),
       ),
     );

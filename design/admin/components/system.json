@@ -40,6 +40,25 @@
         ]
       },
       "notes": "Lazy live route wrapper owns the System controller/query seam; deterministic prop-driven visual coverage remains on route_system."
+    },
+    {
+      "id": "route_system_features",
+      "kind": "route",
+      "owner": "features/system",
+      "source": "admin/src/features/system/ui/FeatureStatesScreen.tsx",
+      "exportName": "FeatureStatesScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesSystem.stories.tsx",
+        "exportName": "SystemFeaturesRouteStory",
+        "states": [
+          "groups",
+          "search",
+          "review-due"
+        ]
+      },
+      "notes": "What is on: every feature with a switch or a missing last step, from tool/firebase/feature_states.json, grouped by state with what still needs someone first, and searchable. A row opens why it is off, what is next, who it waits for and when to look again."
     }
   ]
 }

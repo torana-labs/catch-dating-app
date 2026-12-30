@@ -537,7 +537,7 @@ extension _CatchFieldBehavior on _CatchFieldState {
       ? (widget.leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
             CatchFieldTokens.leadingGap
       : CatchFieldRow.textLaneInset;
-  String? get _title => widget._rowLayout?._subject ?? widget.title;
+  String? get _title => widget.title;
   String? get _body => widget.body;
   String? get _displayError => widget.errorText ?? widget.error;
   String? get _placeholderText => widget.placeholder;

@@ -46,10 +46,10 @@ const dartRoots = ["lib/", "test/", "integration_test/", "apps/", "widgetbook/",
 // Dart files whose paths say organizer; the generated contracts follow their
 // contracts and gen-l10n writes the localizations.
 const namedRoots = ["lib/", "test/", "integration_test/", "apps/", "widgetbook/", "packages/"];
-const unnamed = [/^packages\/platform\/lib\/schema_contracts\//u, /^lib\/l10n\/generated\//u];
+const unnamed = [/^packages\/platform\/lib\/schema_contracts\//u, /^packages\/l10n\/lib\/generated\//u];
 // The tools' tests read synthetic fixture sources; app fixtures say organizer.
 const toolFixtures = /^(?:test\/)?tool\/(?:.*\/)?fixtures\//u;
-const unread = [/^lib\/l10n\/generated\//u, toolFixtures];
+const unread = [/^packages\/l10n\/lib\/generated\//u, toolFixtures];
 const contractDeclarations = /^packages\/platform\/lib\/schema_contracts\/generated\//u;
 export const keptEnumConstants = new Map([
   ["OrganizerType", new Set(["club"])],
@@ -173,7 +173,7 @@ const generated = [
   /(?:^|\/)generated\//u,
   /\.g\.dart$/u,
   /\.freezed\.dart$/u,
-  /^lib\/l10n\/generated\//u,
+  /^packages\/l10n\/lib\/generated\//u,
   /^design\/source_packs\//u,
 ];
 // This detection, the nomenclature gate and their tests name club on purpose.

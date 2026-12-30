@@ -7,7 +7,7 @@ import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 
-import '../../support/hosts/live/formats_captures.dart';
+import '../../support/live/formats_captures.dart';
 import '../shared/host_live_capture.dart';
 
 final hostFormatsCourtsPhoneCapture = ScreenCaptureEntry(

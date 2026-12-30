@@ -2,14 +2,13 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchField} from "./CatchField";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchGroundCard} from "./CatchGroundCard";
 import {CatchQrCode} from "./CatchQrCode";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {grounds} from "./palette";
 
 const meta = {
@@ -29,29 +28,29 @@ export const Grounds: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["grounds", "compact", "spacious", "dark-ground", "outlined"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Grounds" pb="compact" pt="compact">
-        <CatchGap size="section">
-          <CatchGrid columns={3} compactColumns={1}>
+      <CatchSurface aria-label="Grounds" as="section" block="band" padding="compact">
+        <CatchStack gap={28}>
+          <CatchStack columns={3}>
             {grounds.map((ground) => (
               <CatchGroundCard ground={ground} key={ground}>
-                <CatchGap size="headerTitleToSubtitle">
-                  <CatchLegacyText variant="sectionTitle">{`On ${ground}`}</CatchLegacyText>
-                  <CatchLegacyText color="ink2" variant="bodyM">Library text takes the ground’s inks.</CatchLegacyText>
-                </CatchGap>
+                <CatchStack gap={4}>
+                  <CatchText as="p" tone="primary" variant="title-row">{`On ${ground}`}</CatchText>
+                  <CatchText as="p" tone="secondary" variant="body-small">Library text takes the ground’s inks.</CatchText>
+                </CatchStack>
               </CatchGroundCard>
             ))}
-          </CatchGrid>
+          </CatchStack>
           <CatchGroundCard ground="white" outlined>
-            <CatchLegacyText variant="bodyM">An outlined white card, for a white page.</CatchLegacyText>
+            <CatchText as="p" tone="primary" variant="body-small">An outlined white card, for a white page.</CatchText>
           </CatchGroundCard>
           <CatchGroundCard ground="indigo" padding="spacious">
-            <CatchGrid columns={2} compactColumns={1}>
-              <CatchGroundCard ground="white" padding="compact"><CatchLegacyText variant="bodyM">A compact card inside a spacious one.</CatchLegacyText></CatchGroundCard>
-              <CatchGroundCard ground="white" padding="compact"><CatchLegacyText variant="bodyM">Radius md at the compact padding.</CatchLegacyText></CatchGroundCard>
-            </CatchGrid>
+            <CatchStack columns={2}>
+              <CatchGroundCard ground="white" padding="compact"><CatchText as="p" tone="primary" variant="body-small">A compact card inside a spacious one.</CatchText></CatchGroundCard>
+              <CatchGroundCard ground="white" padding="compact"><CatchText as="p" tone="primary" variant="body-small">Radius md at the compact padding.</CatchText></CatchGroundCard>
+            </CatchStack>
           </CatchGroundCard>
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -66,21 +65,21 @@ export const WithFields: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["boxed-fields"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Fields in cards" pb="compact" pt="compact">
-        <CatchGrid columns={3} compactColumns={1}>
+      <CatchSurface aria-label="Fields in cards" as="section" block="band" padding="compact">
+        <CatchStack columns={3}>
           {(["paper", "white", "ink"] as const).map((ground) => (
             <CatchGroundCard ground={ground} key={ground} outlined={ground === "white"}>
-              <CatchGap size="formField">
+              <CatchStack gap={16}>
                 <CatchField id={`ground-card-name-${ground}`} recipe="input" title="Name" />
                 <CatchField<string> hintText="Choose a city" id={`ground-card-city-${ground}`} itemLabelBuilder={(city) => city}
                   recipe="select" title="City" values={["Mumbai", "Pune", "Bengaluru"]} />
                 <CatchField errorText="Enter a 10-digit mobile number" id={`ground-card-phone-${ground}`} initialValue="98765"
                   keyboardType="phone" recipe="input" title="Phone number" />
-              </CatchGap>
+              </CatchStack>
             </CatchGroundCard>
           ))}
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {
@@ -90,51 +89,51 @@ export const WithFields: Story = {
   },
 };
 
-/** The organiser page's share card: the page's QR code, its address and a copy action. */
+/** The organizer page's share card: the page's QR code, its address and a copy action. */
 export const ShareCard: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["share-card"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Share card" pb="compact" pt="compact">
+      <CatchSurface aria-label="Share card" as="section" block="band" padding="compact">
         <CatchGroundCard>
-          <CatchGap crossAxisAlignment="center" direction="horizontal" size="formField">
+          <CatchStack align="center" direction="row" gap={16}>
             <CatchQrCode label="QR code for joinoutmore.com/organizers/lantern-lane-runners" value="https://joinoutmore.com/organizers/lantern-lane-runners/" />
-            <CatchGap size="inline">
-              <CatchLegacyText color="ink2" variant="bodyM">Print it on a poster or show it at the start line.</CatchLegacyText>
-              <CatchLegacyText variant="sectionTitle">joinoutmore.com/organizers/lantern-lane-runners</CatchLegacyText>
-              <CatchGap crossAxisAlignment="start" size="inline">
+            <CatchStack gap={8}>
+              <CatchText as="p" tone="secondary" variant="body-small">Print it on a poster or show it at the start line.</CatchText>
+              <CatchText as="p" tone="primary" variant="title-row">joinoutmore.com/organizers/lantern-lane-runners</CatchText>
+              <CatchStack align="start" gap={8}>
                 <CatchButton label="Copy link" onPressed={() => undefined} size="md" />
-              </CatchGap>
-            </CatchGap>
-          </CatchGap>
+              </CatchStack>
+            </CatchStack>
+          </CatchStack>
         </CatchGroundCard>
-      </CatchBand>
+      </CatchSurface>
     </StoryPage>
   ),
 };
 
 const pitch = () => (
   <CatchGroundCard ground="indigo" padding="spacious">
-    <CatchGap size="formField">
-      <CatchLegacyText color="inherit" variant="titleS">Is this your club?</CatchLegacyText>
-      <CatchLegacyText as="h2" variant="displayM">This page is already working for you.</CatchLegacyText>
-      <CatchLegacyText variant="bodyL">
-        <CatchLegacyText as="strong" variant="sectionTitle">38 people</CatchLegacyText>{" asked to hear about your next event, and "}
-        <CatchLegacyText as="strong" variant="sectionTitle">2 people</CatchLegacyText>{" left reviews. We built this page from your public Luma and Instagram pages. Claim it free and make it yours."}
-      </CatchLegacyText>
-      <CatchGrid columns={2} compactColumns={1}>
+    <CatchStack gap={16}>
+      <CatchText as="p" variant="label-action">Is this your club?</CatchText>
+      <CatchText as="h2" tone="primary" variant="display-title">This page is already working for you.</CatchText>
+      <CatchText as="p" tone="primary" variant="body-input">
+        <CatchText as="strong" tone="primary" variant="title-row">38 people</CatchText>{" asked to hear about your next event, and "}
+        <CatchText as="strong" tone="primary" variant="title-row">2 people</CatchText>{" left reviews. We built this page from your public Luma and Instagram pages. Claim it free and make it yours."}
+      </CatchText>
+      <CatchStack columns={2}>
         {["Your Instagram link.", "Every event in one place.", "Your links.", "Who clicks."].map((title) => (
           <CatchGroundCard ground="white" key={title} padding="compact">
-            <CatchLegacyText variant="bodyM"><CatchLegacyText as="strong" variant="titleS">{title}</CatchLegacyText>{" What claiming adds."}</CatchLegacyText>
+            <CatchText as="p" tone="primary" variant="body-small"><CatchText as="strong" tone="primary" variant="label-action">{title}</CatchText>{" What claiming adds."}</CatchText>
           </CatchGroundCard>
         ))}
-      </CatchGrid>
-      <CatchGap crossAxisAlignment="start" size="inline"><CatchButton label="Claim this page" onPressed={() => undefined} /></CatchGap>
-    </CatchGap>
+      </CatchStack>
+      <CatchStack align="start" gap={8}><CatchButton label="Claim this page" onPressed={() => undefined} /></CatchStack>
+    </CatchStack>
   </CatchGroundCard>
 );
 
-/** The generated organiser page's claim pitch. */
+/** The generated organizer page's claim pitch. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (

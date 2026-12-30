@@ -2,11 +2,11 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSheet, type CatchSheetProps} from "./CatchSheet";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchSheet",
@@ -24,8 +24,8 @@ const ticket = (
   </svg>
 );
 
-const body = <CatchLegacyText as="p" color="ink2" variant="bodyM">Pick 6:00, 6:45 or 7:30 per km when you book. Nobody gets dropped.</CatchLegacyText>;
-const long = Array.from({length: 14}, (_, index) => <CatchLegacyText as="p" key={index} variant="bodyM">{`Choice ${index + 1}`}</CatchLegacyText>);
+const body = <CatchText as="p" tone="secondary" variant="body-small">Pick 6:00, 6:45 or 7:30 per km when you book. Nobody gets dropped.</CatchText>;
+const long = Array.from({length: 14}, (_, index) => <CatchText as="p" key={index} tone="primary" variant="body-small">{`Choice ${index + 1}`}</CatchText>);
 
 type WithoutState<T> = T extends unknown ? Omit<T, "onClose" | "open"> : never;
 type Variant = {label: string; props: WithoutState<CatchSheetProps>};
@@ -60,11 +60,11 @@ function Launcher({label, props}: Variant) {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Sheets" pb="compact" pt="compact">
-        <CatchGap direction="horizontal" size="inline" wrap>
+      <CatchSurface aria-label="Sheets" as="section" block="band" padding="compact">
+        <CatchStack direction="row" gap={8} wrap>
           {variants.map((variant) => <Launcher key={variant.label} {...variant} />)}
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

@@ -63,7 +63,9 @@ export function assertProdWriteAllowed({
   if (approved) return;
   if (!isFirebaseProductionTarget({env, projectId, project})) return;
   throw new Error(
-    `Refusing to ${action ?? "write"} prod without --allow-prod or ` +
-      "--confirm-prod. Run a dry run first, then rerun intentionally."
+    `Refusing to ${action ?? "write"} prod without --allow-prod` +
+      // A tool that leaves confirmProd out does not take that flag.
+      (confirmProd === undefined ? "" : " or --confirm-prod") +
+      ". Run a dry run first, then rerun intentionally."
   );
 }
