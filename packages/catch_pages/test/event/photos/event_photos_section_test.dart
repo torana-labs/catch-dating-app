@@ -246,7 +246,7 @@ void main() {
       find.text('You’re offline. You can add photos once you’re back.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Add photos'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Add photos')));
     expect(calls.add, 0);
     await tester.tap(find.byKey(const ValueKey('event-photo-one')));
     expect(calls.opened, ['one']);
