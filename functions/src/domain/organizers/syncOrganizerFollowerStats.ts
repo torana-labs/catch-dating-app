@@ -3,7 +3,7 @@ import * as admin from "firebase-admin";
 import type {
   OrganizerFollowDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {readRecordIfAny} from
+import {readRecordIfAny, readBefore} from
   "../../platform/records/checkedReads";
 import {validateOrganizerFollowDocument} from
   "../../platform/generated/validators/organizerFollowDocument";
@@ -55,7 +55,7 @@ export async function syncOrganizerFollowerStatsHandler(
 export const syncOrganizerFollowerStats = onDocumentWritten(
   "organizerFollows/{followId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateOrganizerFollowDocument);
     const after = readRecordIfAny(event.data?.after,
       validateOrganizerFollowDocument);

@@ -1,3 +1,5 @@
+import {seedDoc, seededRecord} from
+  "../../platform/testing/storedRecord";
 import {importProgramManifestHandler} from "./programManifestImport";
 import {deleteProgramGuestGroupHandler} from "./programGuestGroups";
 import {planImportedMembership} from
@@ -50,12 +52,10 @@ test("Firestore paginates equal names and serializes household moves",
       db.doc(`programHouseholds/${firstHousehold}`),
       db.doc(`programHouseholds/${secondHousehold}`)];
     try {
-      await db.doc(`organizers/${organizerId}`)
-        .set(seed["organizers/org-1"]);
-      await db.doc(`organizerPrograms/${programId}`)
-        .set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(db.doc(`organizers/${organizerId}`), seed["organizers/org-1"]);
+      await seedDoc(db.doc(`organizerPrograms/${programId}`), {...seed["organizerPrograms/program-1"], organizerId});
       await Promise.all(guestIds.map((guestId) =>
-        db.doc(`programGuests/${guestId}`).set({
+        seedDoc(db.doc(`programGuests/${guestId}`), {
           ...seed["programGuests/guest-1"], programId, organizerId,
           displayName: "Same Name",
         })));
@@ -145,15 +145,15 @@ test("Firestore serializes room sharing and cross-hotel assignments",
       ...guests.map((guestId) => db.doc(`programGuests/${guestId}`)),
       ...hotels.map((hotelId) => db.doc(`programHotels/${hotelId}`))];
     try {
-      await refs[0].set(seed["organizers/org-1"]);
-      await refs[1].set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(refs[0], seed["organizers/org-1"]);
+      await seedDoc(refs[1], {...seed["organizerPrograms/program-1"], organizerId});
       for (const guestId of guests) {
-        await db.doc(`programGuests/${guestId}`).set({
+        await seedDoc(db.doc(`programGuests/${guestId}`), {
           ...seed["programGuests/guest-1"], programId, organizerId,
         });
       }
       for (const hotelId of hotels) {
-        await db.doc(`programHotels/${hotelId}`).set({
+        await seedDoc(db.doc(`programHotels/${hotelId}`), {
           ...seed["programHotels/hotel-1"], programId, organizerId,
         });
       }
@@ -247,21 +247,21 @@ test("Firestore lodging commits one publication and rolls back prepared writes",
       "programLodgingProposals", "programLodgingWorkflows",
       "programLodgingReceipts"];
     try {
-      await roots[0].set(seed["organizers/org-1"]);
-      await roots[1].set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(roots[0], seed["organizers/org-1"]);
+      await seedDoc(roots[1], {...seed["organizerPrograms/program-1"], organizerId});
       for (const guestId of guestIds) {
-        await db.doc(`programGuests/${guestId}`).set({
+        await seedDoc(db.doc(`programGuests/${guestId}`), {
           ...seed["programGuests/guest-1"], ...scope});
       }
-      await db.doc(`programHotels/${hotelId}`).set({
+      await seedDoc(db.doc(`programHotels/${hotelId}`), {
         ...seed["programHotels/hotel-1"], ...scope});
-      await db.doc(`programRoomBlocks/${blockId}`).set({...scope, hotelId,
+      await seedDoc(db.doc(`programRoomBlocks/${blockId}`), {...scope, hotelId,
         label: "Synthetic block", roomType: "standard", totalRooms: 1,
         assignedCount: 0, maxOccupantsPerRoom: 2, heldForGroupIds: [],
         startsAt: Timestamp.fromMillis(start),
         endsAt: Timestamp.fromMillis(end),
         createdAt: now, updatedAt: now, revision: 1});
-      await db.doc(`programLodgingConfigs/${programId}`).set(config);
+      await seedDoc(db.doc(`programLodgingConfigs/${programId}`), config);
       const configEdits = await Promise.allSettled([0, 1].map(() =>
         saveCanonicalLodgingConfig(dependencies, programId, "manager-1",
           fields, 1, [])));
@@ -381,8 +381,8 @@ test("Firestore imports preserve manual includes/excludes and exact replay",
       request({programId, mode: "commit", clientOperationId: operation,
         rows: [row]}, "manager-1"), dependencies);
     try {
-      await roots[0].set(seed["organizers/org-1"]);
-      await roots[1].set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(roots[0], seed["organizers/org-1"]);
+      await seedDoc(roots[1], {...seed["organizerPrograms/program-1"], organizerId});
       const first = await importList("initial-list");
       assert.deepEqual(first.rowErrors, []);
       assert.equal(first.guestsCreated, 1);
@@ -542,8 +542,8 @@ test("Firestore group cleanup traverses unchanged pages and frees exclusions",
       return result;
     };
     try {
-      await roots[0].set(seed["organizers/org-1"]);
-      await roots[1].set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(roots[0], seed["organizers/org-1"]);
+      await seedDoc(roots[1], {...seed["organizerPrograms/program-1"], organizerId});
       const entries = [...unchangedIds.map((guestId) =>
         [db.doc(`programGuests/${guestId}`), guest] as const),
       ...[...groupIds, newGroupId].map((groupId) =>
@@ -551,7 +551,7 @@ test("Firestore group cleanup traverses unchanged pages and frees exclusions",
       for (let i = 0; i < entries.length; i += 400) {
         const batch = db.batch();
         for (const [ref, value] of entries.slice(i, i + 400)) {
-          batch.set(ref, value);
+          batch.set(ref, seededRecord(ref.path, value));
         }
         await batch.commit();
       }
@@ -564,16 +564,16 @@ test("Firestore group cleanup traverses unchanged pages and frees exclusions",
         observedAtMillis: now.toMillis()});
       const batch = db.batch();
       for (const write of [...imported.writes, ...suggested.writes]) {
-        batch.create(db.doc(write.path), write.data);
+        batch.create(db.doc(write.path), seededRecord(db.doc(write.path).path, write.data));
       }
-      batch.set(db.doc(`programGuests/${excludedId}`), {...guest,
-        membershipSuggestions: imported.projection.suggestions});
-      batch.set(db.doc(`programGuests/${suggestedId}`), {...guest,
-        membershipSuggestions: suggested.projection.suggestions});
+      batch.set(db.doc(`programGuests/${excludedId}`), seededRecord(db.doc(`programGuests/${excludedId}`).path, {...guest,
+        membershipSuggestions: imported.projection.suggestions}));
+      batch.set(db.doc(`programGuests/${suggestedId}`), seededRecord(db.doc(`programGuests/${suggestedId}`).path, {...guest,
+        membershipSuggestions: suggested.projection.suggestions}));
       const foreignData = {...guest, programId: `foreign-${id}`,
         organizerId: `foreign-org-${id}`,
         membershipSuggestions: suggested.projection.suggestions};
-      batch.set(foreign, foreignData);
+      batch.set(foreign, seededRecord(foreign.path, foreignData));
       await batch.commit();
       const excluded = db.doc(`programGuests/${excludedId}`);
       await upsertProgramGuestHandler(request({programId, guestId: excludedId,

@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {initializeApp, deleteApp} from "firebase-admin/app";
@@ -134,13 +136,13 @@ test("the exported trigger updates a sent reply once, for its own number",
     const at = () => Timestamp.fromMillis(start);
     const conversationId = supportConversationId("whatsapp",
       "+919000000001");
-    const reply = {conversationId, messageId: "cwsupport_1", bodyHash: "hash"};
+    const reply = {conversationId, messageId: "cwsupport_1", bodyHash: "a".repeat(64)};
     const messageRef = db.doc(
       `supportConversations/${conversationId}/messages/${reply.messageId}`);
     const deliver = async (status: string) => {
       const receipt = statusReceipt(status, start);
       const ref = db.collection(CATCH_RECEIPTS).doc(receipt.eventId);
-      await ref.set(receipt);
+      await seedDoc(ref, receipt);
       const data = await ref.get();
       for (let run = 0; run < 2; run++) {
         await onCatchWhatsappWebhookEventCreated.run(

@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {randomBytes, randomUUID} from "node:crypto";
 import {after, before, test} from "node:test";
@@ -27,7 +29,7 @@ test("real operator alert transactions send once and hold past the cap",
     const intentIds = [0, 1, 2].map(() => randomBytes(32).toString("hex"));
     const clock = Date.now();
     // This file's emulator project is its own, so the fixed path is safe.
-    await db.doc(SETTINGS_PATH).set({schemaVersion: 1,
+    await seedDoc(db.doc(SETTINGS_PATH), {schemaVersion: 1,
       email: {provider: "resend", accountId: "account-fixture",
         from: "billing@catch.example",
         credentialVersion: "projects/demo/secrets/EMAIL/versions/1"},
@@ -69,8 +71,8 @@ test("competing reviewed check-ins create one private activation receipt",
   {skip: !enabled}, async () => {
     const organizerId = randomUUID();
     const eventId = randomUUID();
-    await db.doc(`organizers/${organizerId}`).set({});
-    await db.doc(`events/${eventId}`).set({
+    await seedDoc(db.doc(`organizers/${organizerId}`), {});
+    await seedDoc(db.doc(`events/${eventId}`), {
       organizerId, publicationState: "published",
       status: "active", startTime: Timestamp.fromMillis(now - 1000),
       endTime: Timestamp.fromMillis(now + 1000),
@@ -79,7 +81,7 @@ test("competing reviewed check-ins create one private activation receipt",
       priceInPaise: 10000, meetingPoint: "Synthetic Venue",
       meetingLocation: {name: "Synthetic Venue", latitude: 19, longitude: 73},
     });
-    await db.doc(`hostPilotEventReviews/${eventId}`).set(nextPilotReview({
+    await seedDoc(db.doc(`hostPilotEventReviews/${eventId}`), nextPilotReview({
       eventId, organizerId, realEvent: true, actorUid: "synthetic-staff",
       expectedRevision: 0, current: undefined, now: now - 1000,
     }));
@@ -87,7 +89,7 @@ test("competing reviewed check-ins create one private activation receipt",
       checkedInAt: Timestamp.fromMillis(now)};
     const ids = [randomUUID(), randomUUID()];
     await Promise.all(ids.map((id) =>
-      db.doc(`eventAttendees/${id}`).set(after)));
+      seedDoc(db.doc(`eventAttendees/${id}`), after)));
     const run = (attendeeId: string) => recordHostPilotActivation({
       db, attendeeId, before: {status: "registered"}, after, now: () => now,
     });
@@ -97,7 +99,7 @@ test("competing reviewed check-ins create one private activation receipt",
     const receipt = (await ref.get()).data()!;
     assert.equal(receipt.eventId, eventId);
     assert.equal(ids.some((id) => JSON.stringify(receipt).includes(id)), false);
-    await db.doc(`salesPrivacyRestrictions/${organizerId}`).set({});
+    await seedDoc(db.doc(`salesPrivacyRestrictions/${organizerId}`), {});
     await ref.delete();
     assert.equal(await run(ids[0]), false,
       "privacy restriction prevents resurrection after cleanup");

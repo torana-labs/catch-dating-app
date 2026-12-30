@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -16,12 +18,13 @@ async function seeded() {
   const h = harness();
   h.session.organizerId = "host-view-" + h.id;
   const batch = db.batch();
-  batch.set(db.collection("eventRehearsals").doc(h.id), h.session);
+  batch.set(db.collection("eventRehearsals").doc(h.id), seededRecord(db.collection("eventRehearsals").doc(h.id).path, h.session));
   batch.set(db.collection("organizers").doc(h.session.organizerId),
-    h.authority.organizer);
+    seededRecord(db.collection("organizers").doc(h.session.organizerId).path, h.authority.organizer));
   for (const actor of h.actors) {
     batch.set(db.collection("eventRehearsalActors")
-      .doc(h.id + "_" + actor.actorId), actor);
+      .doc(h.id + "_" + actor.actorId), seededRecord(db.collection("eventRehearsalActors")
+      .doc(h.id + "_" + actor.actorId).path, actor));
   }
   await batch.commit();
   return {db, h};
@@ -86,8 +89,9 @@ test("a publish computed from an older session version never lands", {
   const {db, h} = await seeded();
   const sessionRef = db.collection("eventRehearsals").doc(h.id);
   const project = async (session: {runtimeRevision: number}) =>
-      ({session: {id: h.id, runtimeRevision: session.runtimeRevision}}) as
-        unknown as Bootstrap;
+    seededRecord(`eventRehearsalHostViews/${h.id}`, {view: {
+      session: {id: h.id, runtimeRevision: session.runtimeRevision},
+    }}).view as unknown as Bootstrap;
   let nested = false;
   await publishRehearsalHostView(db, h.id, async (session, owner) => {
     if (!nested) {

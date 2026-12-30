@@ -8,7 +8,7 @@ import type {
   OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {isTypedAnswer} from "./formTypedAnswers";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readBefore} from
   "../../platform/records/checkedReads";
 import {validateOrganizerFormResponseDocument} from
   "../../platform/generated/validators/organizerFormResponseDocument";
@@ -310,7 +310,7 @@ function digestId(prefix: string, ...parts: string[]): string {
 export const onOrganizerFormResponseAggregated = onDocumentWritten(
   "organizerFormResponses/{responseId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateOrganizerFormResponseDocument);
     const after = readRecordIfAny(event.data?.after,
       validateOrganizerFormResponseDocument);

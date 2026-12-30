@@ -30,10 +30,9 @@ export async function endAccountHostMemberships(uid: string,
   const db = runtime.db();
   const memberships = await db.collection(collections.memberships)
     .where("uid", "==", uid).limit(100).get();
-  const live = memberships.docs.filter((doc) => {
-    const data = doc.data();
-    return validateHostMembershipDocument(data) && data.status !== "expired";
-  });
+  // A damaged membership may still be billing, so it goes on to be reported.
+  const live = memberships.docs.filter((doc) =>
+    doc.data().status !== "expired");
   if (live.length === 0) return 0;
   let ended = 0;
   for (const doc of live) {

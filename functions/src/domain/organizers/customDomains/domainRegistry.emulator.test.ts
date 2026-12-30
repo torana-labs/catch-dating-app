@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import test from "node:test";
@@ -28,9 +30,9 @@ async function fixture() {
   const organizer = db.doc(`organizers/${organizerId}`);
   const form = db.doc(`organizerForms/${formId}`);
   const domain = db.doc(`customDomains/${hostname}`);
-  await organizer.set({hostUserId: actorUid, ownerUserId: actorUid,
+  await seedDoc(organizer, {hostUserId: actorUid, ownerUserId: actorUid,
     hostUserIds: [actorUid], hostProfiles: []});
-  await form.set({organizerId, status: "published",
+  await seedDoc(form, {organizerId, status: "published",
     publicFormId: `domain-public-${id}`});
   const reserve = () => reserveCustomDomain(db, {hostname,
     provider: "firebaseHosting", expectedCname: target, actor,
@@ -125,7 +127,7 @@ for (const change of ["manager", "unpublished", "reassigned"] as const) {
       try {
         const proof = await h.provisioned();
         if (change === "manager") {
-          await h.organizer.set({hostUserId: "replacement",
+          await seedDoc(h.organizer, {hostUserId: "replacement",
             ownerUserId: "replacement", hostUserIds: ["replacement"],
             hostProfiles: []});
         } else if (change === "unpublished") {

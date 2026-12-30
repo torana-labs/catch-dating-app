@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -26,9 +28,9 @@ test("Firestore serializes same-phone invite issuance, including empty queries",
     const issue = (patch: object = {}) => inviteProgramStaffHandler(
       request({...payload, ...patch}, "manager-1"), deps);
     try {
-      await organizer.set({...seed["organizers/org-1"],
+      await seedDoc(organizer, {...seed["organizers/org-1"],
         name: "Synthetic Weddings"});
-      await program.set({...seed["organizerPrograms/program-1"], organizerId});
+      await seedDoc(program, {...seed["organizerPrograms/program-1"], organizerId});
       const same = await Promise.all([issue(), issue(), issue()]);
       assert.equal(new Set(same.map((result) => result.entityId)).size, 1);
       assert.equal(same.filter((result) => !result.alreadyApplied).length, 1);

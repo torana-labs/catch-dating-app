@@ -96,7 +96,7 @@ import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {eitherSide, eligibleGuests} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecord, readRecordIfAny, readRecords} from
+import {readRecord, readRecordIfAny, readRecords, readBefore} from
   "../../../platform/records/checkedReads";
 import {validateCrossPathsInvitationDocument} from
   "../../../platform/generated/validators/crossPathsInvitationDocument";
@@ -1064,7 +1064,7 @@ export const onCrossPathsParticipationWritten = onDocumentWritten(
   async (event) => {
     const after = readRecordIfAny(event.data?.after,
       validateEventBookingDocument);
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateEventBookingDocument);
     const row = after ?? before;
     if (!row || after?.status === "signedUp") return;
@@ -1096,7 +1096,7 @@ export const onCrossPathsConsentWritten = onDocumentWritten(
 export const onCrossPathsEventWritten = onDocumentWritten(
   "events/{eventId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before, validateEventDocument);
+    const before = readBefore(event.data?.before, validateEventDocument);
     const after = readRecordIfAny(event.data?.after, validateEventDocument);
     const invalidationMode = crossPathsEventWriteInvalidationMode(
       before,

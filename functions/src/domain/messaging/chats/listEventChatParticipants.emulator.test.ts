@@ -1,9 +1,11 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {deleteApp, initializeApp} from "firebase-admin/app";
-import {Timestamp} from "firebase-admin/firestore";
+import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {listEventChatParticipantsHandler as list} from
   "./listEventChatParticipants";
@@ -36,7 +38,7 @@ test("Firestore room participants are current, bounded and private",
     const put = async (collection: string, id: string, value: object) => {
       const doc = ref(collection, id);
       refs.push(doc);
-      await doc.set(value);
+      await seedDoc(doc, value);
       return doc;
     };
     const deps = {db: () => db, now: () => now,
@@ -124,7 +126,7 @@ test("Firestore room participants are current, bounded and private",
           [admission, {status: "cancelled"}, {status: "signedUp"}],
           [ref("eventChatMemberships", memberId(eventId, person)),
             {status: "left"}, {status: "joined"}],
-          [ref("users", person), {profileClaimedAt: null},
+          [ref("users", person), {profileClaimedAt: FieldValue.delete()},
             {profileClaimedAt: now}],
         ];
         for (const [doc, removed, restore] of checks) {

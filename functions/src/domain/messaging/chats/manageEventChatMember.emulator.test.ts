@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -42,13 +44,13 @@ test("manager moderation fences old access and requires a fresh rejoin",
       {eventId, targetUid: person, action, expectedRevision: revision,
         requestId}), deps);
     try {
-      await ref("events", eventId).set({organizerId, name: "Room",
+      await seedDoc(ref("events", eventId), {organizerId, name: "Room",
         status: "active"});
-      await ref("organizers", organizerId).set({ownerUserId: host,
+      await seedDoc(ref("organizers", organizerId), {ownerUserId: host,
         hostUserId: host, hostUserIds: [], hostProfiles: []});
-      await participation.set({eventId, organizerId, uid: person,
+      await seedDoc(participation, {eventId, organizerId, uid: person,
         status: "signedUp"});
-      await ref("users", person).set({displayName: "Participant",
+      await seedDoc(ref("users", person), {displayName: "Participant",
         profileRevision: 1, profileComplete: false,
         profileClaimedAt: Timestamp.now(), prefsShowInCrossPaths: false});
       await change(host, "open", 0);

@@ -52,7 +52,7 @@ import {
   SourceVersion,
   sourceVersionOf,
 } from "../../platform/records/sourceVersion";
-import {readCopy, readListed, readRecord, readRecordIfAny} from
+import {readBefore, readListed, readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -836,8 +836,8 @@ export const onHostMembershipAudienceProjected = onDocumentWritten(
       event.data?.after.data())) return;
     const membership = readRecordIfAny(event.data?.after,
       validateHostMembershipDocument) ??
-      (readCopy(event.data?.before,
-        validateHostMembershipDocument) ?? undefined);
+      readBefore(event.data?.before,
+        validateHostMembershipDocument);
     if (!membership?.organizerId || !membership.uid) return;
     await projectHostMembershipToContacts({
       organizerId: membership.organizerId, uid: membership.uid,
@@ -865,7 +865,7 @@ export async function projectContactPermissionWrite(params: {
     return;
   }
   await projectContactPermission(uid, senderKey,
-    (readCopy(before, validateContactPermissionDocument) ?? undefined) as
+    readBefore(before, validateContactPermissionDocument) as
       ContactPermission | undefined,
     readRecordIfAny(after, validateContactPermissionDocument) as
       ContactPermission | undefined,

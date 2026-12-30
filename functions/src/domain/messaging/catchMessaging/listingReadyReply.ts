@@ -7,7 +7,7 @@ import {nominationLabel, replyCopy} from "./inboundRouter";
 import {catchAutoReply, messageNominationsEnabled} from "./inboundRouterRuntime";
 import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
 import {configuredConsumerScope} from "./whatsappReceiptConsumer";
-import {readCopy, readRecordIfAny} from
+import {readBefore, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateSupplyIntakeRequestsDocument} from
   "../../../platform/generated/validators/supplyIntakeRequestsDocument";
@@ -63,7 +63,7 @@ export async function answerFinishedNomination(
   const db = getFirestore();
   await replyWhenListingReady({db, reply: catchAutoReply(db, scope),
     publish}, event.params.requestId,
-  (readCopy(event.data.before,
-    validateSupplyIntakeRequestsDocument) ?? undefined), readRecordIfAny(event.data.after,
+  readBefore(event.data.before,
+    validateSupplyIntakeRequestsDocument), readRecordIfAny(event.data.after,
     validateSupplyIntakeRequestsDocument));
 }

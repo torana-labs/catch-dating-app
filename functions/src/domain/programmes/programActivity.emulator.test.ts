@@ -1,3 +1,5 @@
+import {seedDoc, seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createHash, randomUUID} from "node:crypto";
@@ -90,19 +92,19 @@ async function fixture() {
   const item = raw.doc(`notifications/${uid}/items/organizerUpdate_${runId}`);
   const until = ACTIVITY_NOW + 2 * ACTIVITY_WINDOW;
   const batch = raw.batch();
-  batch.set(program, {organizerId, status: "active", title: "Synthetic travel",
+  batch.set(program, seededRecord(program.path, {organizerId, status: "active", title: "Synthetic travel",
     kind: "wedding", timezone: "UTC", revision: 1, createdBy: "mgr",
     startsAt: Timestamp.fromMillis(ACTIVITY_NOW - 1),
-    endsAt: Timestamp.fromMillis(until), capabilities: ["messaging"]});
-  batch.set(moment, momentToDocument(request.moment, ACTIVITY_NOW, true));
-  batch.set(run, request.run);
-  batch.set(grant, {programId, organizerId, uid, status: "active",
+    endsAt: Timestamp.fromMillis(until), capabilities: ["messaging"]}));
+  batch.set(moment, seededRecord(moment.path, momentToDocument(request.moment, ACTIVITY_NOW, true)));
+  batch.set(run, seededRecord(run.path, request.run));
+  batch.set(grant, seededRecord(grant.path, {programId, organizerId, uid, status: "active",
     createdBy: "mgr", revision: 1, expiresAt: Timestamp.fromMillis(until),
     duties: [{duty: "airportGreeter", pickupPointIds: ["airport"],
-      hotelIds: [], expiresAtMillis: until}]});
-  batch.set(user, {});
+      hotelIds: [], expiresAtMillis: until}]}));
+  batch.set(user, seededRecord(user.path, {}));
   batch.set(user.collection("pushInstallations").doc("host-device"),
-    {token: "synthetic-token", appRole: "host"});
+    seededRecord(user.collection("pushInstallations").doc("host-device").path, {token: "synthetic-token", appRole: "host"}));
   await batch.commit();
   const messages: Message[] = [];
   const send = async (message: Message) => {
@@ -224,7 +226,7 @@ test("Firestore unknown receipt repairs after journal failure without resend",
       h.controls.failJournal = false;
       h.clock.now += ACTIVITY_WINDOW + 1;
       await h.moment.delete();
-      await h.user.set({prefsRunStatusUpdates: false});
+      await seedDoc(h.user, {prefsRunStatusUpdates: false});
       await h.dispatch();
       assert.equal((await h.journal.get()).data()?.deliveryState, "unknown");
       assert.equal(h.messages.length, 1);

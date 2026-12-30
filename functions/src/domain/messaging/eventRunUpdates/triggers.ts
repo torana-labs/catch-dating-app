@@ -11,7 +11,7 @@ import {runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps,
   type Telling} from "./tellGuests";
 import {boardUpdatesDue, groupUpdateDue, type RunMessage} from "./updatesDue";
-import {readCopy, readRecordIfAny, readRecords} from
+import {readBefore, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -131,7 +131,7 @@ export const onEventContestsRunUpdate = onDocumentWritten(
   {document: "eventContests/{eventId}", ...limits}, async (event) => {
     if (isOld(event.time)) return;
     await boardChanged(firestore(), event.params.eventId,
-      (readCopy(event.data?.before, validateEventContestDocument) ?? undefined),
+      readBefore(event.data?.before, validateEventContestDocument),
       readRecordIfAny(event.data?.after, validateEventContestDocument));
   });
 
@@ -140,8 +140,8 @@ export const onEventGroupRunUpdate = onDocumentWritten(
   async (event) => {
     if (isOld(event.time)) return;
     await groupChanged(firestore(),
-      (readCopy(event.data?.before,
-        validateEventSuccessAssignmentDocument) ?? undefined),
+      readBefore(event.data?.before,
+        validateEventSuccessAssignmentDocument),
       readRecordIfAny(event.data?.after,
         validateEventSuccessAssignmentDocument));
   });
@@ -150,7 +150,7 @@ export const onEventPlanRunUpdate = onDocumentWritten(
   {document: "eventSuccessPlans/{eventId}", ...limits}, async (event) => {
     if (isOld(event.time)) return;
     await planChanged(firestore(), event.params.eventId,
-      (readCopy(event.data?.before,
-        validateEventSuccessPlanDocument) ?? undefined),
+      readBefore(event.data?.before,
+        validateEventSuccessPlanDocument),
       readRecordIfAny(event.data?.after, validateEventSuccessPlanDocument));
   });

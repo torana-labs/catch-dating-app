@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -58,11 +60,11 @@ test("Firestore room access follows current authority and explicit choices",
       ...[host, person, imported, stranger].flatMap((uid) =>
         [ref("users", uid), ref("deletedUsers", uid), member(uid)])];
     try {
-      await ref("events", eventId).set({organizerId, name: "Demo event",
+      await seedDoc(ref("events", eventId), {organizerId, name: "Demo event",
         status: "active"});
-      await ref("organizers", organizerId).set({ownerUserId: host,
+      await seedDoc(ref("organizers", organizerId), {ownerUserId: host,
         hostUserId: host, hostUserIds: [], hostProfiles: []});
-      await participation.set({eventId, organizerId, uid: person,
+      await seedDoc(participation, {eventId, organizerId, uid: person,
         status: "signedUp"});
       assert.equal((await view(person)).room.status, "notCreated");
       const open = change(host, "open", 0);
@@ -81,12 +83,12 @@ test("Firestore room access follows current authority and explicit choices",
       const profile = {displayName: "Sara Demo", profileRevision: 1,
         profileComplete: false, profileClaimedAt: Timestamp.now(),
         prefsShowInCrossPaths: false};
-      await ref("users", person).set({displayName: "Private draft",
+      await seedDoc(ref("users", person), {displayName: "Private draft",
         profileRevision: 1, profileComplete: false});
       assert.equal((await view(person)).canJoin, false);
       await assert.rejects(update(change(person, "join", 0), deps),
         {code: "permission-denied"});
-      await ref("users", person).set(profile);
+      await seedDoc(ref("users", person), profile);
       const join = change(person, "join", 0);
       await assert.rejects(update({...join, data: {...join.data as object,
         termsVersion: null}}, deps), {code: "failed-precondition"});
@@ -100,8 +102,8 @@ test("Firestore room access follows current authority and explicit choices",
       const oldClose = change(host, "close", 1);
       const sha = (value: unknown) => createHash("sha256")
         .update(JSON.stringify(value)).digest("hex");
-      await ref("commandReceipts", `updateEventChatAccess_${sha([host,
-        (oldClose.data as {requestId: string}).requestId])}`).set({
+      await seedDoc(ref("commandReceipts", `updateEventChatAccess_${sha([host,
+        (oldClose.data as {requestId: string}).requestId])}`), {
         command: "updateEventChatAccess",
         requestHash: commandRequestHash(host, eventId,
           sha([eventId, "close", 1, null, null, null])),
@@ -134,13 +136,13 @@ test("Firestore room access follows current authority and explicit choices",
       await update(join, deps);
       assert.equal((await member(person).get()).data()?.status, "left");
 
-      await ref("users", imported).set(profile);
+      await seedDoc(ref("users", imported), profile);
       const attendee = {eventId, organizerId, linkedUid: imported,
         status: "registered"};
-      await ref("eventAttendees", attendeeId).set(attendee);
+      await seedDoc(ref("eventAttendees", attendeeId), attendee);
       await update(change(imported, "join", 0), deps);
       assert.equal((await view(imported)).canReadMessages, true);
-      await ref("eventAttendees", duplicateId).set(attendee);
+      await seedDoc(ref("eventAttendees", duplicateId), attendee);
       await assert.rejects(view(imported), {code: "permission-denied"});
       await ref("eventAttendees", duplicateId).delete();
       await ref("eventAttendees", attendeeId).update({status: "waitlisted"});
@@ -153,7 +155,7 @@ test("Firestore room access follows current authority and explicit choices",
         {code: "permission-denied"});
       await ref("events", eventId).delete();
       await update(change(imported, "leave", 1), deps);
-      await ref("deletedUsers", person).set({status: "processing"});
+      await seedDoc(ref("deletedUsers", person), {status: "processing"});
       await assert.rejects(update(join, deps), {code: "permission-denied"});
     } finally {
       const batch = db.batch();

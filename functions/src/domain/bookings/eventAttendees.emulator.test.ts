@@ -1,3 +1,4 @@
+import {seededRecord, seededRecords, written} from "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
@@ -133,7 +134,9 @@ class TransactionConflict extends Error {}
 class FakeFirestore {
   afterRead: ((path: string) => void) | null = null;
   private readonly versions = new Map<string, number>();
-  constructor(private readonly docs: Record<string, FakeData | undefined>) {}
+  constructor(private readonly docs: Record<string, FakeData | undefined>) {
+    seededRecords(docs);
+  }
   collection(path: string) {
     return new FakeCollectionRef(this, path);
   }
@@ -156,7 +159,7 @@ class FakeFirestore {
   update(path: string, data: FakeData) {
     const existing = this.docs[path];
     if (!existing) throw new Error(`Document missing: ${path}`);
-    this.docs[path] = {...existing, ...data};
+    this.docs[path] = {...existing, ...written(data, existing)};
     this.bump(path);
   }
   create(path: string, data: FakeData) {
@@ -255,7 +258,7 @@ test("ready OTP links an imported external-ID guest at full capacity",
       status: "active", startTime, endTime, capacityLimit: 1,
       priceInPaise: 0, publicRegistrationEnabled: true,
       eventFormat: {version: 1, activityKind: "running",
-        interactionModel: "open"}, meetingPoint: "Park",
+        interactionModel: "freeFormMixer"}, meetingPoint: "Park",
       meetingLocation: {name: "Park", latitude: 12, longitude: 77},
       constraints: {minAge: 0, maxAge: 99, maxMen: null, maxWomen: null}});
     const policy = deriveEventSeatPolicy(event);
@@ -1140,10 +1143,9 @@ test("ready Host attendance reserves and releases one canonical guest seat",
       expectedRevision: 2, clientOperationId: "ready-recheck-in-0001",
     }), deps);
     firestore.update("eventAttendees/attendee-1", {linkedUid: "user-1"});
-    firestore.set("eventBookings/event-1_user-1", {
-      eventId: "event-1", organizerId: "organizer-1", uid: "user-1",
-      status: "signedUp",
-    });
+    firestore.set("eventBookings/event-1_user-1", seededRecord(
+      "eventBookings/event-1_user-1", {eventId: "event-1",
+        organizerId: "organizer-1", uid: "user-1", status: "signedUp"}));
     firestore.set(`eventSeatIdentityAliases/${seatIdentityAliasId(
       "event-1", "uid", "user-1")}`, {eventId: "event-1",
       organizerId: "organizer-1", kind: "uid",

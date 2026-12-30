@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -54,10 +56,9 @@ test("a grant and its revocation are in force for rules and callables the " +
   const viewRef = db.doc(`programAccessViews/${programId}__desk-1`);
   const grantRef = db.doc(`accessGrants/program__${programId}__desk-1`);
   try {
-    await db.doc("organizers/org-1").set(seed["organizers/org-1"]);
-    await db.doc(`organizerPrograms/${programId}`).set(
-      seed["organizerPrograms/program-1"]);
-    await db.doc("programGuestDirectoryViews/guest__g1").set({programId,
+    await seedDoc(db.doc("organizers/org-1"), seed["organizers/org-1"]);
+    await seedDoc(db.doc(`organizerPrograms/${programId}`), seed["organizerPrograms/program-1"]);
+    await seedDoc(db.doc("programGuestDirectoryViews/guest__g1"), {programId,
       organizerId: "org-1", kind: "guest", sourceId: "g1", version: 1});
     // The owner's access document exists only from programme creation; the
     // seed bypassed it, and the callables read the programme itself.
@@ -94,7 +95,7 @@ test("a grant and its revocation are in force for rules and callables the " +
     await assertFails(readDirectory());
 
     // A stale view that still says live changes nothing for either side.
-    await viewRef.set(liveView);
+    await seedDoc(viewRef, liveView);
     await assertFails(readDirectory());
     await assert.rejects(requireProgramAccess({db, programId,
       actorUid: "desk-1"}), {code: "permission-denied"});

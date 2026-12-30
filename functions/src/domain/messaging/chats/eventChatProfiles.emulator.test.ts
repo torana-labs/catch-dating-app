@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -61,7 +63,7 @@ test(
     const put = async (collection: string, id: string, data: object) => {
       const doc = ref(collection, id);
       refs.push(doc);
-      await doc.set(data);
+      await seedDoc(doc, data);
       return doc;
     };
     const deps = {

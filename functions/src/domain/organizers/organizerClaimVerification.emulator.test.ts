@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
@@ -62,13 +64,13 @@ test("a signed Instagram message claims the listing end to end",
       handleInstagramClaimWebhook(signedDelivery(mid, sender, text), webhook,
         (messages) => processInstagramClaimMessages(messages, deps));
     try {
-      await db.doc(`organizers/${organizerId}`).set({
+      await seedDoc(db.doc(`organizers/${organizerId}`), {
         name: "Driftwood Bay Runners", instagramHandle: "@DriftwoodBayRunners",
         ownership: {state: "programmatic"},
         claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null},
         provenance: {origin: "import"}, publicSources: [],
       });
-      await db.doc(`users/${uid}`).set({name: "Asha Rao",
+      await seedDoc(db.doc(`users/${uid}`), {name: "Asha Rao",
         displayName: "Asha Rao", phoneNumber: "+919800000001",
         profileComplete: false});
       const started = await startOrganizerClaimVerificationHandler({
@@ -137,7 +139,7 @@ test("a code on the listing's Luma calendar claims it end to end",
     const call = (data: unknown) => ({auth: {uid, token: {}},
       rawRequest: {headers: {}}, data}) as unknown as CallableRequest<unknown>;
     try {
-      await db.doc(`organizers/${organizerId}`).set({
+      await seedDoc(db.doc(`organizers/${organizerId}`), {
         name: "Harbour Line Run Club", instagramHandle: null,
         ownership: {state: "programmatic"},
         claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null},
@@ -145,7 +147,7 @@ test("a code on the listing's Luma calendar claims it end to end",
           label: "luma page", detail: "Public luma page.", href: calendar,
           confidence: "medium", lastCheckedAt: null}],
       });
-      await db.doc(`users/${uid}`).set({name: "Ravi Menon",
+      await seedDoc(db.doc(`users/${uid}`), {name: "Ravi Menon",
         displayName: "Ravi Menon", phoneNumber: "+919800000002",
         profileComplete: false});
       const started = await startOrganizerClaimVerificationHandler(

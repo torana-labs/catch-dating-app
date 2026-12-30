@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import {contractValidator, storedKinds} from
+  "../../platform/testing/contractTestValidators";
+import {isDeepStrictEqual} from "node:util";
+import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import * as admin from "firebase-admin";
 import {requestAccountDeletionHandler, type AccountDeletionContextSteps} from
   "./accountDeletion";
@@ -34,6 +38,72 @@ interface SetWrite {
 interface UpdateWrite {
   path: string;
   data: FakeDocumentData;
+}
+
+/**
+ * What deletion scrubs must still fit its contract: a record that doesn't is
+ * refused by everyone who reads it afterwards. A seed names only the fields a
+ * test cares about, so what it already lacked is not held against the write.
+ * @param {string} path The written record.
+ * @param {FakeDocumentData|undefined} before What the seed holds.
+ * @param {FakeDocumentData} fields What the update writes.
+ */
+function assertStillFits(path: string, before: FakeDocumentData | undefined,
+  fields: FakeDocumentData) {
+  const breaks = (kind: string, record: FakeDocumentData) => {
+    const validate = contractValidator(kind);
+    return validate(record) ? [] : (validate.errors ?? [])
+      .map(({instancePath, message}) =>
+        `${instancePath.replace(/\/(?:\d+|[a-f0-9]{64})(?=\/|$)/gu, "/*")} ` +
+          message);
+  };
+  const seeded = structuredCopy(before ?? {});
+  const added = storedKinds(path).map((kind) => {
+    const known = new Set(breaks(kind, seeded));
+    return breaks(kind, updated(seeded, fields))
+      .filter((error) => !known.has(error));
+  });
+  assert.ok(added.length === 0 || added.some((errors) => errors.length === 0),
+    `Deletion breaks ${path}: ${added[0]?.join("; ")}`);
+}
+
+/** The record once an update with dotted paths and field values lands. */
+function updated(record: FakeDocumentData, fields: FakeDocumentData) {
+  const after = structuredCopy(record);
+  for (const [path, value] of Object.entries(fields)) {
+    const keys = path.split(".");
+    const last = keys.pop()!;
+    const parent = keys.reduce<FakeDocumentData>((held, key) =>
+      (held[key] ??= {}) as FakeDocumentData, after);
+    if (value instanceof FieldValue) {
+      const {elements} = value as {elements?: unknown[]};
+      if (value.isEqual(FieldValue.delete())) delete parent[last];
+      else if (value.isEqual(FieldValue.serverTimestamp())) {
+        parent[last] = Timestamp.fromMillis(1);
+      } else if (elements && value.isEqual(FieldValue.arrayRemove(...elements)) &&
+          Array.isArray(parent[last])) {
+        parent[last] = (parent[last] as unknown[])
+          .filter((item) => !elements.some((gone) =>
+            isDeepStrictEqual(gone, item)));
+      }
+    } else if ((value as {kind?: unknown} | null)?.kind ===
+        "serverTimestamp") {
+      parent[last] = Timestamp.fromMillis(1);
+    } else {
+      parent[last] = value;
+    }
+  }
+  return after;
+}
+
+/** A copy whose nested objects can be changed; times are kept as they are. */
+function structuredCopy(value: FakeDocumentData): FakeDocumentData {
+  const copy = (inner: unknown): unknown => Array.isArray(inner) ?
+    inner.map(copy) : inner && typeof inner === "object" &&
+      Object.getPrototypeOf(inner) === Object.prototype ?
+      Object.fromEntries(Object.entries(inner)
+        .map(([key, field]) => [key, copy(field)])) : inner;
+  return copy(value) as FakeDocumentData;
 }
 
 export function createAccountDeletionHarness(params: {
@@ -175,6 +245,7 @@ export function createAccountDeletionHarness(params: {
         update: (ref: FakeDocumentReference, data: FakeDocumentData) =>
           pending.push(() => {
             assert.ok(seed[ref.path]);
+            assertStillFits(ref.path, seed[ref.path], data);
             updateWrites.push({path: ref.path, data});
             seed[ref.path] = {...seed[ref.path], ...data};
           }),
@@ -206,6 +277,7 @@ export function createAccountDeletionHarness(params: {
           data: FakeDocumentData
         ) => {
           paths.push(ref.path);
+          assertStillFits(ref.path, seed[ref.path], data);
           updateWrites.push({path: ref.path, data});
         },
         delete: (ref: FakeDocumentReference) => {

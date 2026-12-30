@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -38,14 +40,14 @@ test("scheduled, announcement-only, paused and archived room authority",
       {text: "Room update", replyToMessageId: null, kind,
         requestId: randomUUID()}), deps);
     try {
-      await ref("events", eventId).set({organizerId, name: "Room",
+      await seedDoc(ref("events", eventId), {organizerId, name: "Room",
         status: "active"});
-      await ref("organizers", organizerId).set({ownerUserId: host,
+      await seedDoc(ref("organizers", organizerId), {ownerUserId: host,
         hostUserId: host, hostUserIds: [], hostProfiles: []});
-      await ref("eventBookings", `${eventId}_${person}`).set({
+      await seedDoc(ref("eventBookings", `${eventId}_${person}`), {
         eventId, organizerId, uid: person, status: "signedUp"});
       for (const uid of [host, person]) {
-        await ref("users", uid).set({displayName: uid,
+        await seedDoc(ref("users", uid), {displayName: uid,
           profileComplete: true, profileRevision: 1});
       }
       await change(host, "schedule", 0, {opensAtMillis: 1000,

@@ -12,7 +12,7 @@ import {
   dispatchOrganizerAttendanceAutomations,
   processDueOrganizerAutomations,
 } from "../../../domain/messaging/organizerFormAutomations";
-import {readRecordIfAny} from
+import {readRecordIfAny, readBefore} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerApplicationDocument} from
   "../../../platform/generated/validators/organizerApplicationDocument";
@@ -38,7 +38,7 @@ export const onOrganizerFormResponseAutomated = onDocumentWritten(
   (event) =>
     automateFormResponse(
       event.params.responseId,
-      readRecordIfAny(event.data?.before,
+      readBefore(event.data?.before,
         validateOrganizerFormResponseDocument),
       readRecordIfAny(event.data?.after, validateOrganizerFormResponseDocument),
       automationRunDeps,
@@ -56,7 +56,7 @@ export const onOrganizerApplicationAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerApplicationAutomations(
       event.params.applicationId,
-      readRecordIfAny(event.data?.before, validateOrganizerApplicationDocument),
+      readBefore(event.data?.before, validateOrganizerApplicationDocument),
       readRecordIfAny(event.data?.after, validateOrganizerApplicationDocument),
       automationRunDeps,
     ),
@@ -73,7 +73,7 @@ export const onOrganizerAttendanceAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerAttendanceAutomations(
       event.params.edgeId,
-      readRecordIfAny(event.data?.before,
+      readBefore(event.data?.before,
         validateOrganizerContactEventEdgeDocument),
       readRecordIfAny(event.data?.after,
         validateOrganizerContactEventEdgeDocument),

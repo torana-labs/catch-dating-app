@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {before, after, test: nodeTest} = require("node:test");
 const admin = require("firebase-admin");
 const {getEmulatorFirestore} = require("../lib/platform/testing/emulatorFirestore");
+const {seededRecord} = require("../lib/platform/testing/storedRecord");
 const {createSalesWritingPreparationWorker} = require("../lib/domain/sales/salesIntelligence/providerRuntime");
 const {providerAttemptId, providerBudgetIds, reserveProviderAttempt,
   completeProviderAttempt} = require("../lib/domain/sales/salesIntelligence/providerAttempt");
@@ -113,10 +114,10 @@ async function fixture({provider = "deepseek", billing, monthly = limits, partic
     publicReview: {reviewId: `public-review-${tag}`, reviewedByUid: "owner-synthetic", expiresAt: later,
       dataClassification: "reviewed_public", promptHash: hash(policy.writing.prompt), clauses: publicClauses}};
   if (participant) {
-    values[`salesPartnerMemberships/${uid}`] = {schemaVersion: 1, classification: "sales_private",
-      uid, status: "active", termsVersion: PARTNER_TERMS_VERSION, expiresAt: later};
-    values[`salesPartnerAssignments/${organizerId}`] = {schemaVersion: 1, classification: "sales_private",
-      organizerId, partnerUid: uid, revision: 2, status: "accepted", expiresAt: later};
+    values[`salesPartnerMemberships/${uid}`] = seededRecord(`salesPartnerMemberships/${uid}`, {schemaVersion: 1, classification: "sales_private",
+      uid, status: "active", termsVersion: PARTNER_TERMS_VERSION, expiresAt: later});
+    values[`salesPartnerAssignments/${organizerId}`] = seededRecord(`salesPartnerAssignments/${organizerId}`, {schemaVersion: 1, classification: "sales_private",
+      organizerId, partnerUid: uid, revision: 2, status: "accepted", expiresAt: later});
   }
   const batch = db.batch();
   for (const [key, value] of Object.entries(values)) batch.set(db.doc(key), value);

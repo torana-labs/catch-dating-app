@@ -1,3 +1,5 @@
+import {seedDoc, seededRecord} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -56,10 +58,10 @@ test("Firestore serializes payment reservations, finalization and late capture",
       }
       const seed = db.batch();
       for (const [path, value] of fixture.store.records) {
-        seed.set(db.doc(path), value);
+        seed.set(db.doc(path), seededRecord(db.doc(path).path, value));
       }
       await seed.commit();
-      await db.doc("organizers/org").set({ownerUserId: "host",
+      await seedDoc(db.doc("organizers/org"), {ownerUserId: "host",
         hostUserId: "host", hostUserIds: ["host"], hostProfiles: []});
       const now = Timestamp.fromMillis(1000);
       const reserve = () => reserveFormPayment({db, request: fixture.request,
@@ -68,7 +70,7 @@ test("Firestore serializes payment reservations, finalization and late capture",
       assert.equal(first.paymentId, replay.paymentId);
       assert.equal((await db.doc("organizerForms/form").get())
         .get("pendingPaymentCount"), 1);
-      await db.doc("organizerFormResponseDrafts/other").set({
+      await seedDoc(db.doc("organizerFormResponseDrafts/other"), {
         ...fixture.draft, respondentUid: "other"});
       await assert.rejects(reserveFormPayment({db, now,
         data: {...fixture.data, draftId: "other"},
@@ -216,7 +218,7 @@ test("Firestore serializes payment reservations, finalization and late capture",
       // Each payment has its own row for its own organizer, without the
       // respondent or their unsubmitted answers.
       const foreignId = `fp_${"f".repeat(32)}`;
-      await db.doc(`guestPayments/${foreignId}`).set({
+      await seedDoc(db.doc(`guestPayments/${foreignId}`), {
         ...(await paymentRef.get()).data(), organizerId: "foreign-org"});
       for (const id of [first.paymentId, late.paymentId, foreignId]) {
         await reconcileFormPaymentView(db, id);
@@ -232,7 +234,7 @@ test("Firestore serializes payment reservations, finalization and late capture",
         assert.equal("draftId" in row, false);
       }
       // Financial review must not reserve the form's only capacity forever.
-      await db.doc("organizerFormResponseDrafts/manual").set(fixture.draft);
+      await seedDoc(db.doc("organizerFormResponseDrafts/manual"), fixture.draft);
       const manual = await reserveFormPayment({db, now,
         data: {...fixture.data, draftId: "manual"}, request: fixture.request});
       const manualRef = db.doc(`guestPayments/${manual.paymentId}`);

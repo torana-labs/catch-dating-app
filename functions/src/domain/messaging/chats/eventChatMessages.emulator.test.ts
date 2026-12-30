@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -67,14 +69,14 @@ test("event messages fence retries, protect replies and expire typing",
       ...[host, person, stranger].flatMap((uid) =>
         [ref("users", uid), ref("deletedUsers", uid)])];
     try {
-      await ref("events", eventId).set({organizerId, name: "Demo event",
+      await seedDoc(ref("events", eventId), {organizerId, name: "Demo event",
         status: "active"});
-      await ref("organizers", organizerId).set({ownerUserId: host,
+      await seedDoc(ref("organizers", organizerId), {ownerUserId: host,
         hostUserId: host, hostUserIds: [], hostProfiles: []});
-      await participation.set({eventId, organizerId, uid: person,
+      await seedDoc(participation, {eventId, organizerId, uid: person,
         status: "signedUp"});
       for (const uid of [host, person]) {
-        await ref("users", uid).set({
+        await seedDoc(ref("users", uid), {
           displayName: uid === host ? "Host" : "Sara",
           profileComplete: false, profileClaimedAt: now,
           occupation: "Never expose the entire profile"});
@@ -180,7 +182,7 @@ test("event messages fence retries, protect replies and expire typing",
           for (const edge of [block, reverseBlock]) {
             await typing(request(host, {isTyping: true,
               expectedRevision: (await page(host)).ownTypingRevision}), deps);
-            await edge.set({createdAt: now});
+            await seedDoc(edge, {createdAt: now});
             const hidden = await page();
             assert.equal(hidden.messages.find((m) =>
               m.messageId === first.messageId)!.text, null);
@@ -238,7 +240,7 @@ test("event messages fence retries, protect replies and expire typing",
           (old.data as {requestId: string}).requestId]);
         const source = (await ref("eventChatMessages", first.messageId).get())
           .data()!;
-        await ref("eventChatMessages", oldId).set({...source,
+        await seedDoc(ref("eventChatMessages", oldId), {...source,
           uid: person, sequence: 100, text: "Legacy replay",
           replyToMessageId: null,
           payloadHash: chatHash(["Legacy replay", null])});
@@ -262,7 +264,7 @@ test("event messages fence retries, protect replies and expire typing",
           await typing(request(person, {isTyping: false, expectedRevision: 1}),
             deps);
           await participation.update({status: "signedUp"});
-          await ref("deletedUsers", host).set({status: "processing"});
+          await seedDoc(ref("deletedUsers", host), {status: "processing"});
           const result = await page();
           assert.ok(result.messages.filter((m) => m.senderUid === host)
             .every((m) => !m.available));

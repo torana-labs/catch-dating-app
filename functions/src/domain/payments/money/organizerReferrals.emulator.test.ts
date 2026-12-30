@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import test from "node:test";
@@ -45,7 +47,7 @@ test("a host referral in the Firestore emulator: trial, reward and free month",
     const put = async (path: string, data: Record<string, unknown>) => {
       const ref = db.doc(path);
       refs.push(ref);
-      await ref.set(data);
+      await seedDoc(ref, data);
     };
     const lead = (id: string, organizerId: string, referrerUid: string) =>
       put(`salesInboundIntents/${id}`, {leadKind: "referral",
@@ -59,7 +61,7 @@ test("a host referral in the Firestore emulator: trial, reward and free month",
       phoneOf: async () => null});
     try {
       // Shared with other emulator tests, so it is written, never deleted.
-      await db.doc("commercialTerms/platform").set(platformTermsDocument());
+      await seedDoc(db.doc("commercialTerms/platform"), platformTermsDocument());
       await put(`organizers/${referrer}`, {name: "Lantern Lane Runners",
         ownerUserId: `${run}-referrer-owner`, ownership: {state: "claimed"},
         createdAt: Timestamp.fromMillis(firstEvent - 200 * dayMillis)});
@@ -69,7 +71,8 @@ test("a host referral in the Firestore emulator: trial, reward and free month",
       for (const id of [referred, selfReferred, late]) {
         await put(`organizers/${id}`, {name: "Kestrel Supper Club",
           ownerUserId: id === selfReferred ? `${run}-referrer-owner` :
-            `${id}-owner`, ownership: {state: "claimed"}});
+            `${id}-owner`, ownership: {state: "claimed"},
+          createdAt: Timestamp.fromMillis(firstEvent)});
         await put(`organizerGrowthFacts/${id}`, {organizerId: id,
           ...emptyFacts});
         await lead(`${id}-lead`, id, `${run}-referrer-owner`);

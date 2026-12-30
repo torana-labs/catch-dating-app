@@ -131,7 +131,7 @@ test("deletion redacts the account as submitter of listing work items",
 test("deletion redacts the account from its intake requests", async () => {
   const harness = await deleteRunnerOne({
     "supplyIntakeRequests/request-1": {tryItImport: {uid: "runner-1",
-      organizerId: "org1"}, request: {submittedBy: {role: "organizer",
+      organizerId: "org1"}, request: {kind: "self_submission", submittedBy: {role: "organizer",
       uid: "runner-1", partnerId: null}}},
     "supplyIntakeRequests/request-2": {request: {submittedBy: {
       role: "associate", uid: "runner-1", partnerId: null}}},

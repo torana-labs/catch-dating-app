@@ -3,7 +3,7 @@ import * as admin from "firebase-admin";
 import {AggregateField} from "firebase-admin/firestore";
 import {saveOrganizerReviewTotals} from
   "../organizers/organizerPageWrites";
-import {readCopy, readRecordIfAny} from
+import {readBefore, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateReviewDocument} from
   "../../platform/generated/validators/reviewDocument";
@@ -105,8 +105,8 @@ export async function syncOrganizerReviewStatsHandler(
 export const syncOrganizerReviewStats = onDocumentWritten(
   "reviews/{reviewId}",
   async (event) => {
-    const before = (readCopy(event.data?.before,
-      validateReviewDocument) ?? undefined);
+    const before = readBefore(event.data?.before,
+      validateReviewDocument);
     const after = readRecordIfAny(event.data?.after, validateReviewDocument);
     await syncOrganizerReviewStatsHandler(before, after);
   }

@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -39,7 +41,7 @@ test("message safety actions enforce authority and replay boundaries",
     const put = async (collection: string, id: string, value: object) => {
       const doc = ref(collection, id);
       refs.push(doc);
-      await doc.set(value);
+      await seedDoc(doc, value);
       return doc;
     };
     const request = (uid: string, data: object) => ({auth: {uid,

@@ -10,7 +10,7 @@ import type {
 import {asksForContactDetails, withoutContactDetails} from
   "../../../platform/access/contactDetails";
 import {defineProjections} from "../../../platform/dispatch/runtime";
-import {readRecordIfAny} from
+import {readCopy} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -173,8 +173,9 @@ export async function reconcileAttendeeCopies(db: FirebaseFirestore.Firestore,
   attendeeId: string): Promise<void> {
   await db.runTransaction(async (tx) => {
     const source = await tx.get(db.collection("eventAttendees").doc(attendeeId));
+    // A damaged guest record has no copies, so no host reads a stale one.
     stageReducedCopies(tx, db, "eventAttendees", attendeeId,
-      readRecordIfAny(source, validateEventAttendeeDocument) ?? null);
+      readCopy(source, validateEventAttendeeDocument));
   });
 }
 

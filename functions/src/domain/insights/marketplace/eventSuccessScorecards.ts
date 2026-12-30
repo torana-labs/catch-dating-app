@@ -22,7 +22,7 @@ import {
   recordParticipantSignalFactsBestEffort,
 } from "./participantSignals";
 import {defineProjections} from "../../../platform/dispatch/runtime";
-import {readCopy, readRecord, readRecordIfAny, readRecords} from
+import {readBefore, readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
@@ -558,8 +558,8 @@ export const onEventSuccessFeedbackWritten = onDocumentWritten(
   "eventSuccessFeedback/{feedbackId}",
   async (event) => {
     const feedbackId = event.params.feedbackId;
-    const before = (readCopy(event.data?.before,
-      validateEventSuccessFeedbackDocument) ?? undefined);
+    const before = readBefore(event.data?.before,
+      validateEventSuccessFeedbackDocument);
     const after = readRecordIfAny(event.data?.after,
       validateEventSuccessFeedbackDocument);
     await onEventSuccessFeedbackWrittenHandler(feedbackId, before, after);
@@ -578,7 +578,7 @@ export async function onEventSuccessConversationGraphWrittenHandler(
 export const onEventSuccessConversationGraphWritten = onDocumentWritten(
   "eventSuccessConversationGraphs/{graphId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateEventSuccessConversationGraphDocument);
     const after = readRecordIfAny(event.data?.after,
       validateEventSuccessConversationGraphDocument);
@@ -603,7 +603,7 @@ export async function onEventParticipationWrittenHandler(
 export const onEventParticipationWritten = onDocumentWritten(
   "eventBookings/{participationId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateEventBookingDocument);
     const after = readRecordIfAny(event.data?.after,
       validateEventBookingDocument);
@@ -656,7 +656,7 @@ export async function onEventWaitlistOfferWrittenHandler(
 export const onEventWaitlistOfferWritten = onDocumentWritten(
   "eventWaitlistOffers/{offerId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateEventWaitlistOfferDocument);
     const after = readRecordIfAny(event.data?.after,
       validateEventWaitlistOfferDocument);
@@ -682,7 +682,7 @@ export async function onEventInviteLinkWrittenHandler(
 export const onEventInviteLinkWritten = onDocumentWritten(
   "eventInviteLinks/{inviteLinkId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
+    const before = readBefore(event.data?.before,
       validateEventInviteLinkDocument);
     const after = readRecordIfAny(event.data?.after,
       validateEventInviteLinkDocument);

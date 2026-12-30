@@ -62,6 +62,12 @@ export function seededRecord<T extends object>(path: string, data: T):
   return (found?.record ?? data) as T & Fields;
 }
 
+/** Stores a test's record in the emulator, completed like seededRecord. */
+export function seedDoc(ref: FirebaseFirestore.DocumentReference,
+  data: object): Promise<FirebaseFirestore.WriteResult> {
+  return ref.set(seededRecord(ref.path, data));
+}
+
 /** Completes every record of a test's own store, in place, before it is used. */
 export function seededRecords<V>(records: Map<string, V>): Map<string, V>;
 export function seededRecords<T extends object>(records: T): T;

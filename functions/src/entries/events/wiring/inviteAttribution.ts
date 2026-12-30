@@ -1,3 +1,5 @@
+import {readBefore} from
+  "../../../platform/records/checkedReads";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {rebuildOrganizerContact} from
   "../../../domain/audience/organizerAudienceProjection";
@@ -7,8 +9,6 @@ import {
   attributionProjectionPlatformDeps,
   projectEventInviteAttributionEvent,
 } from "../../../domain/events/eventInviteAttributionProjection";
-import {readRecordIfAny} from
-  "../../../platform/records/checkedReads";
 import {validateOrganizerContactEventEdgeDocument} from
   "../../../platform/generated/validators/organizerContactEventEdgeDocument";
 
@@ -21,7 +21,7 @@ export const onOrganizerContactEventEdgeInviteAttributed = onDocumentWritten(
   {document: "organizerContactEventEdges/{edgeId}", retry: true},
   async (event) => {
     await projectEventInviteAttributionEvent(event.params.edgeId,
-      readRecordIfAny(event.data?.before,
+      readBefore(event.data?.before,
         validateOrganizerContactEventEdgeDocument),
       sourceVersionOf(event.data?.after), attributionProjectionDeps);
   }

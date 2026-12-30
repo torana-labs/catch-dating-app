@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -33,17 +35,17 @@ async function room() {
       termsVersion: action === "join" ? "event-chat-v1" : null,
     }} as CallableRequest<unknown>, {db: () => db,
       now: () => Timestamp.now(), rateLimit: async () => undefined});
-  await ref("events", eventId).set({organizerId, name: "Supper at Six",
+  await seedDoc(ref("events", eventId), {organizerId, name: "Supper at Six",
     status: "active"});
-  await ref("organizers", organizerId).set({ownerUserId: host,
+  await seedDoc(ref("organizers", organizerId), {ownerUserId: host,
     hostUserId: host, hostUserIds: [], hostProfiles: []});
   for (const uid of [host, sara, omar]) {
-    await ref("users", uid).set({displayName: uid.split("-")[0],
+    await seedDoc(ref("users", uid), {displayName: uid.split("-")[0],
       profileComplete: true});
-    await ref("users", uid).collection("pushInstallations").doc("phone").set({
+    await seedDoc(ref("users", uid).collection("pushInstallations").doc("phone"), {
       appRole: uid === host ? "host" : "consumer", token: `token-${uid}`});
     if (uid === host) continue;
-    await ref("eventBookings", `${eventId}_${uid}`).set({eventId, organizerId,
+    await seedDoc(ref("eventBookings", `${eventId}_${uid}`), {eventId, organizerId,
       uid, status: "signedUp"});
   }
   await change(host, "open", 0);
@@ -58,9 +60,9 @@ async function room() {
     }};
   const post = async (uid: string, overrides: object = {}) => {
     const id = `message-${randomUUID()}`;
-    await ref("eventChatMessages", id).set({eventId, organizerId, uid,
+    await seedDoc(ref("eventChatMessages", id), {eventId, organizerId, uid,
       sequence: ++sequence, text: "Private message body", kind: "text",
-      replyToMessageId: null, status: "visible", payloadHash: "hash",
+      replyToMessageId: null, status: "visible", payloadHash: "a".repeat(64),
       reactionCounts: {like: 0, love: 0, laugh: 0, wow: 0, sad: 0, thanks: 0},
       createdAt: Timestamp.fromMillis(clock), removedAt: null, ...overrides});
     return id;
@@ -137,7 +139,7 @@ test("nobody is alerted about what they cannot or do not want to read",
       eventChatMembershipId(r.eventId, r.omar));
     try {
       const block = r.ref("blocks", blockDocId(r.omar, r.host));
-      await block.set({blockerUserId: r.omar, blockedUserId: r.host,
+      await seedDoc(block, {blockerUserId: r.omar, blockedUserId: r.host,
         createdAt: Timestamp.now(), source: "chat"});
       assert.deepEqual(await notify(), ["sara"]);
       await block.delete();

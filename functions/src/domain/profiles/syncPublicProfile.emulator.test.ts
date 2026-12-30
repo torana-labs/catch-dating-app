@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
@@ -98,7 +100,7 @@ test("removal and transfer fence stale sync and callable/rules access",
     const directRead = (uid: string) => getDoc(doc(
       env.authenticatedContext(uid).firestore(), venueRef.path));
     const seed = async () => {
-      await organizerRef.set({ownerUserId: owner, hostUserId: owner,
+      await seedDoc(organizerRef, {ownerUserId: owner, hostUserId: owner,
         hostUserIds: [owner, manager], status: "active", archived: false,
         hostName: "Owner", hostAvatarUrl: null, hostProfiles: [
           {uid: owner, displayName: "Owner", avatarUrl: null, role: "owner"},
@@ -107,20 +109,19 @@ test("removal and transfer fence stale sync and callable/rules access",
       // The organiser's access documents, which every command writes with
       // the manager fields and the rules read (#2474 step 3).
       for (const [uid, role] of [[owner, "owner"], [manager, "manager"]]) {
-        await db.collection("accessGrants")
-          .doc(`organizer__${organizerId}__${uid}`)
-          .set({scopeType: "organizer", scopeId: organizerId, uid,
-            organizerId, role, status: "active", activeFromMillis: 0,
-            expiresAtMillis: null, reach: {}, assignments: [],
-            grantedBy: null, revision: 0, updatedAt: new Date(), version: 1});
+        await seedDoc(db.collection("accessGrants")
+          .doc(`organizer__${organizerId}__${uid}`), {scopeType: "organizer", scopeId: organizerId, uid,
+          organizerId, role, status: "active", activeFromMillis: 0,
+          expiresAtMillis: null, reach: {}, assignments: [],
+          grantedBy: null, revision: 0, updatedAt: new Date(), version: 1});
       }
-      await teamRef(manager).set({organizerId, uid: manager,
+      await seedDoc(teamRef(manager), {organizerId, uid: manager,
         status: "active", role: "manager"});
-      await teamRef(owner).set({organizerId, uid: owner,
+      await seedDoc(teamRef(owner), {organizerId, uid: owner,
         status: "active", role: "owner"});
-      await profileRef(manager).set({displayName: "Manager", avatarUrl: null});
-      await profileRef(owner).set({displayName: "Owner", avatarUrl: null});
-      await venueRef.set({organizerId});
+      await seedDoc(profileRef(manager), {displayName: "Manager", avatarUrl: null});
+      await seedDoc(profileRef(owner), {displayName: "Owner", avatarUrl: null});
+      await seedDoc(venueRef, {organizerId});
     };
     const runDelayed = async (uid: string, mutate: () => Promise<unknown>) => {
       const gate = delayedDiscovery(db);

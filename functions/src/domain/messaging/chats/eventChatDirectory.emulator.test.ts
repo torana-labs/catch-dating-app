@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -21,7 +23,7 @@ test("directory rows follow current admission, room and membership",
     const put = async (collection: string, id: string, data: object) => {
       const ref = db.collection(collection).doc(id);
       written.push(ref);
-      await ref.set(data);
+      await seedDoc(ref, data);
       return ref;
     };
     const id = (key: string) => `${key}-${suffix}`;
@@ -95,7 +97,6 @@ test("directory rows follow current admission, room and membership",
       assert.equal((await row("native").get()).exists, false);
 
       // A profile change rebuilds every row the person has.
-      await db.collection("users").doc(uid).update({displayName: ""});
       await db.collection("users").doc(uid).update({profileComplete: false});
       assert.equal(
         await refreshEventChatDirectoryEntriesFor(db, "uid", uid), 2);

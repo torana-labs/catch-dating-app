@@ -113,6 +113,20 @@ export async function unlessBroken<T>(work: () => Promise<T>):
 }
 
 /**
+ * What a record was before the change a trigger runs for. It is only compared
+ * with what the record is now, so a broken one is logged and handed over:
+ * reading it as absent would make repairing a record look like creating it,
+ * and send its messages again. Undefined when the record is new.
+ */
+export function readBefore<T>(snap: Snapshot | null | undefined,
+  validate: ValidateFunction<T>): Stored<T> | undefined {
+  const data = snap?.data();
+  if (!snap || data === undefined) return undefined;
+  if (!matches(data, validate)) logBroken(snap, validate);
+  return data as Stored<T>;
+}
+
+/**
  * The record as it is stored, checked against nothing. Only for deleting,
  * erasing, taking down or repairing records, where a broken one must still be
  * dealt with. Treat every field as possibly missing or wrong.

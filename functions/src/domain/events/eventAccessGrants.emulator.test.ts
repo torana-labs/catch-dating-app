@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -48,12 +50,12 @@ test("an event staff grant and its revocation are in force for rules the " +
   const grantRef = db.doc(`eventStaffGrants/${eventId}__operator-1`);
   const accessRef = db.doc(`accessGrants/event__${eventId}__operator-1`);
   try {
-    await db.doc("organizers/club-1").set({hostUserId: "host-1",
+    await seedDoc(db.doc("organizers/club-1"), {hostUserId: "host-1",
       ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: [],
       name: "Sunset Striders"});
-    await db.doc(`events/${eventId}`).set({organizerId: "club-1",
+    await seedDoc(db.doc(`events/${eventId}`), {organizerId: "club-1",
       publicationState: "private", title: "Synthetic Evening Run"});
-    await db.doc("eventAttendees/attendee-1").set({eventId,
+    await seedDoc(db.doc("eventAttendees/attendee-1"), {eventId,
       organizerId: "club-1", displayName: "Asha Shah",
       phoneE164: "+919876543210", status: "registered"});
 
@@ -76,7 +78,7 @@ test("an event staff grant and its revocation are in force for rules the " +
 
     // A grant record written back to live outside the commands changes
     // nothing: rules read only the access document.
-    await grantRef.set(liveGrant);
+    await seedDoc(grantRef, liveGrant);
     await assertFails(readRoster());
   } finally {
     await env.cleanup();

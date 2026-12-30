@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import {getEmulatorFirestore} from "../../../platform/testing/emulatorFirestore";
 import assert from "node:assert/strict";
 import {createHash, randomBytes} from "node:crypto";
@@ -63,13 +65,13 @@ async function runMembershipRace(
     const batch = db.batch();
     for (const [path, value] of h.store.rows) {
       if (path.startsWith("eventSeat")) continue;
-      batch.set(db.doc(path), value);
+      batch.set(db.doc(path), seededRecord(db.doc(path).path, value));
     }
-    batch.set(db.doc("events/event1"), event);
+    batch.set(db.doc("events/event1"), seededRecord(db.doc("events/event1").path, event));
     // Every event has its seat ledger.
-    batch.set(db.doc("eventSeatLedgers/event1"), withEventSeatLedgers(
-      {"events/event1": event})["eventSeatLedgers/event1"]);
-    batch.set(db.doc(`users/${h.uid}`), user);
+    batch.set(db.doc("eventSeatLedgers/event1"), seededRecord(db.doc("eventSeatLedgers/event1").path, withEventSeatLedgers(
+      {"events/event1": event})["eventSeatLedgers/event1"]));
+    batch.set(db.doc(`users/${h.uid}`), seededRecord(db.doc(`users/${h.uid}`).path, user));
     await batch.commit();
     const decide = (data: Record<string, unknown>) =>
       decideOrganizerCommunityMembershipHandler({
@@ -106,13 +108,13 @@ async function runMembershipRace(
 
     // A different event exercises the existing atomic last-seat owner.
     const setup = db.batch();
-    setup.set(db.doc("events/capacityEvent"), event);
-    setup.set(db.doc("eventSeatLedgers/capacityEvent"), withEventSeatLedgers(
-      {"events/capacityEvent": event})["eventSeatLedgers/capacityEvent"]);
+    setup.set(db.doc("events/capacityEvent"), seededRecord(db.doc("events/capacityEvent").path, event));
+    setup.set(db.doc("eventSeatLedgers/capacityEvent"), seededRecord(db.doc("eventSeatLedgers/capacityEvent").path, withEventSeatLedgers(
+      {"events/capacityEvent": event})["eventSeatLedgers/capacityEvent"]));
     for (const uid of ["capacity1", "capacity2"]) {
-      setup.set(db.doc(`users/${uid}`), user);
+      setup.set(db.doc(`users/${uid}`), seededRecord(db.doc(`users/${uid}`).path, user));
       for (const [path, value] of Object.entries(
-        communityMembershipRows(org, uid))) setup.set(db.doc(path), value);
+        communityMembershipRows(org, uid))) setup.set(db.doc(path), seededRecord(db.doc(path).path, value));
     }
     await setup.commit();
     const raced = await Promise.allSettled(["capacity1", "capacity2"].map(

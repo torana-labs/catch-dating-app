@@ -1,3 +1,5 @@
+import {seedDoc} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import test from "node:test";
@@ -64,7 +66,7 @@ test("message charges in the Firestore emulator: both orders, then a bill",
     const refs: FirebaseFirestore.DocumentReference[] = [];
     const put = async (path: string, data: Record<string, unknown>) => {
       refs.push(db.doc(path));
-      await db.doc(path).set(data);
+      await seedDoc(db.doc(path), data);
     };
 
     /** One receipt message; the report comes after, before or is missed. */
@@ -127,7 +129,7 @@ test("message charges in the Firestore emulator: both orders, then a bill",
 
     try {
       // Shared with other emulator tests, so it is written, never deleted.
-      await db.doc("commercialTerms/platform").set(platformTermsDocument());
+      await seedDoc(db.doc("commercialTerms/platform"), platformTermsDocument());
       await put(`organizers/${organizerId}`, {name: "Lantern Walks",
         ownerUserId: `${run}-owner`});
       await put(`events/${eventId}`, {name: "River Walk Social",
