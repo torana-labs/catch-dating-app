@@ -843,9 +843,11 @@ catalog `createOrganizerForm` materializes forms from.
 - `requestOrganizerFormExport`
 - `createOrganizerFormAutomation`
 - `setOrganizerFormAutomationState`
-- `listOrganizerFormAutomationRuns`
 - `previewOrganizerFormConversion`
 - `convertOrganizerFormResponse`
+
+Automation rules and their runs are read from `hostFormAutomationRuleViews` and
+`hostFormAutomationRunViews`, not from a callable (#2174).
 
 All manager callables require organizer authority, App Check, rate limits,
 schema validation, optimistic revisions, and bounded reads. Public callables

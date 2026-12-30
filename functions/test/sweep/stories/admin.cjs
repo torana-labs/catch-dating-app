@@ -4,6 +4,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const {PHONES} = require("../world.cjs");
 const {EVENT, HASH, ORGANIZER, newId} = require("./common.cjs");
 
 /** The saved calendar page, with its event moved to a day still ahead. */
@@ -12,7 +13,98 @@ function datedPage(day) {
   return fs.readFileSync(saved, "utf8").replace(/\d{4}-\d{2}-\d{2}T(?=\d{2}:\d{2}:\d{2}\.000\+05:30)/gu, `${day.toISOString().slice(0, 10)}T`);
 }
 
+/** Has BigQuery answer with these rows, by table; a column the query names and the row lacks stops the story. */
+function numbersFrom({provider, swap, lib}, tables) {
+  const {defaultBigQueryClient} = lib("platform/services/bigQuery.js");
+  swap(defaultBigQueryClient.auth, "getClient", async () => ({getRequestHeaders: async () => new Headers({authorization: "Bearer sample"})}));
+  provider("bigquery.googleapis.com", ({body: {query}}) => {
+    const table = Object.keys(tables).find((name) => query.includes(`.${name}\``));
+    if (!table) throw new Error(`no numbers for ${query.match(/FROM \S+/u)?.[0]}`);
+    // Each line of the SELECT names its column last: "SUM(x) AS name," or "name,".
+    const names = query.slice(0, query.indexOf("FROM `")).split("\n").map((line) => line.match(/(?:\bAS |^ {2})([A-Za-z]+),?$/u)?.[1]).filter(Boolean);
+    return {jobComplete: true, schema: {fields: names.map((name) => ({name}))}, rows: tables[table].map((row) => ({f: names.map((name) => {
+      if (!(name in row)) throw new Error(`${table} was asked for ${name}`);
+      // BigQuery writes whole numbers as text.
+      return {v: typeof row[name] === "number" ? String(row[name]) : row[name]};
+    })}))};
+  });
+}
+
+const zeros = (names) => Object.fromEntries(names.split(" ").map((name) => [name, 0]));
+
+/** Catch's own WhatsApp number, switched on for one story; returns what it was asked to send. */
+function ownNumber({settings, provider}) {
+  const wabaId = "1001", phoneNumberId = "2002", sent = [];
+  settings({CATCH_WHATSAPP_REPLIES_ENABLED: "true", CATCH_WHATSAPP_WABA_ID: wabaId, CATCH_WHATSAPP_PHONE_NUMBER_ID: phoneNumberId, CATCH_WHATSAPP_REPLY_GRAPH_VERSION: "v23.0",
+    CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION: `projects/${process.env.GCLOUD_PROJECT}/secrets/CATCH_WHATSAPP_ACCESS_TOKEN/versions/1`});
+  provider("secretmanager.googleapis.com", () => [{payload: {data: JSON.stringify({schema: "catch.whatsapp-sender-token/v1", wabaId, phoneNumberId, accessToken: "sample-token"})}}]);
+  provider("graph.facebook.com", ({body}) => {
+    sent.push(body);
+    return {messaging_product: "whatsapp", contacts: [{input: body.to, wa_id: body.to}], messages: [{id: `wamid.story${sent.length}`}]};
+  });
+  return {sent, scope: {wabaId, phoneNumberId}};
+}
+
 module.exports = {
+  "staff read an organizer's numbers": async (t) => {
+    const {step, check, db, now} = t;
+    const today = new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);
+    const row = {...zeros("waitlistedCount checkoutStartedCount checkoutDropoffCount paymentCompletedCount paymentFailedCount paymentRefundedCount reviewCount ratingTotal verifiedReviewCount publicReviewCount ownerResponseCount demandCount inviteOpenCount mutualMatchCount chatStartedCount repeatAttendeeCount searchAppearances organizerSaves eventSaves contactClicks claimClicks outboundClicks linkClicks"),
+      date: today, organizerId: ORGANIZER, organizerName: null, eventId: EVENT, eventTitle: null, eventStartTime: null, eventStatus: "active", capacityLimit: 20, bookedCount: 8, checkedInCount: 6, grossRevenueMinor: 120000, currency: "INR",
+      listingViews: 40, eventViews: 12, outboundBookingClicks: null};
+    numbersFrom(t, {mart_host_event_daily: [row], mart_host_link_daily: [{organizerId: ORGANIZER, linkId: "link1", trafficSource: "instagram", linkClicks: 3}]});
+    const card = ({summaryCards}, id) => summaryCards.find((entry) => entry.id === id)?.value;
+    for (const [what, payload] of [["organizer", {organizerId: ORGANIZER}], ["event", {eventId: EVENT}], ["whole platform", {}]]) {
+      const answer = await step("adminGetHostAnalytics", "staff", {rangePreset: "30d", granularity: "day", timezone: "Asia/Kolkata", ...payload});
+      check(card(answer, "bookings") === 8 && card(answer, "listingViews") === 40, `the ${what}'s numbers are not the ones we keep: ${JSON.stringify(answer.summaryCards).slice(0, 400)}`);
+    }
+    const audits = await db.collection("adminAuditLogs").where("action", "==", "adminGetHostAnalytics").get();
+    check(audits.size >= 3, "reading an organizer's numbers leaves no trace");
+  },
+  "staff read one person's numbers": async (t) => {
+    const {step, check, PEOPLE, now, db} = t;
+    const row = {...zeros("privateInterestSentCount chatStartedReceivedCount chatMessageSentCount chatMessageReceivedCount feedbackSubmittedCount uniqueProfileViewerCount profileDwellMs photoImpressionCount photoDwellMs topPhotoScore appActiveMinutes appEventCount outgoingLikeCount incomingLikeCount privateInterestReceivedCount matchCount chatStartedSentCount"),
+      date: now.toISOString().slice(0, 10), uid: PEOPLE.guest, eventsBookedCount: 3, eventsAttendedCount: 2, profileViewCount: 5, topPhotoId: null, dataCompletenessScore: 1};
+    const ask = () => step("adminGetUserAnalytics", "staff", {userId: PEOPLE.guest, rangePreset: "7d"});
+    numbersFrom(t, {mart_user_analytics_daily: [row]});
+    check((await ask()).connectionSummary.eventsAttended === 2, "the person's events are missing");
+    // The guest sees the same numbers in the app.
+    check((await step("getUserAnalytics", "guest", {rangePreset: "7d"})).connectionSummary.eventsAttended === 2, "the guest's own numbers differ");
+    // Someone new has no rows at all.
+    numbersFrom(t, {mart_user_analytics_daily: []});
+    check((await ask()).connectionSummary.eventsAttended === 0, "someone with no numbers yet has some");
+    const audits = await db.collection("adminAuditLogs").where("action", "==", "adminGetUserAnalytics").get();
+    check(audits.docs.some((doc) => doc.data().targetPath === `users/${PEOPLE.guest}/analytics`), "reading a person's numbers leaves no trace");
+  },
+  "staff answer someone on WhatsApp, until they say stop": async (t) => {
+    const {step, refuses, check, put, db, now, stamp, lib} = t;
+    const {sent, scope} = ownNumber(t);
+    const {supportConversationId} = lib("domain/messaging/supportInbox/conversations.js");
+    const [practice] = (await db.collection("supportConversations").limit(1).get()).docs;
+    const conversationId = supportConversationId("whatsapp", PHONES.guest);
+    await put(`supportConversations/${conversationId}`, {...practice.data(), conversationId, channel: "whatsapp", contactAddress: PHONES.guest, status: "open", expiresAt: null, lastInboundAt: stamp(new Date(now.getTime() - 60000))});
+    const reply = (body) => ({purpose: "supportConversation", conversationId, clientRequestId: newId("reply"), body, savedReplyId: null});
+    const {messageId} = await step("adminSendCatchWhatsappReply", "staff", reply("The doors open at seven."), {unsure: "couldn't confirm whether WhatsApp got this"});
+    check(sent.length === 1 && sent[0].text.body === "The doors open at seven.", `one reply was sent ${sent.length} times`);
+    const kept = (await db.doc(`supportConversations/${conversationId}/messages/${messageId}`).get()).data();
+    check(kept?.providerMessageId === "wamid.story1", "the reply isn't in the conversation");
+    const {catchEndpointHash, catchStopId} = lib("domain/messaging/catchMessaging/whatsappReply.js");
+    await put(`catchWhatsappEndpointStops/${catchStopId(scope, catchEndpointHash(PHONES.guest))}`, {stopped: true});
+    await refuses("adminSendCatchWhatsappReply", "staff", reply("One more thing."), "stop messaging them");
+    check(sent.length === 1, "someone who said stop got another message");
+  },
+  "staff follow up with someone who asked about hosting": async (t) => {
+    const {step, refuses, check, put, db} = t;
+    const {sent} = ownNumber(t);
+    const [practice] = (await db.collection("salesInboundIntents").limit(1).get()).docs;
+    const intentId = HASH, phone = "+919800000099";
+    await put(`salesInboundIntents/${intentId}`, {...practice.data(), intentId, source: "meta_lead_ad", status: "needs_identity_review", fullName: "Sample Lead", phone});
+    const ask = () => ({purpose: "hostLeadFollowUp", intentId, clientRequestId: newId("follow")});
+    await step("adminSendCatchWhatsappReply", "staff", ask(), {unsure: "couldn't confirm whether WhatsApp got this"});
+    check(sent.length === 1 && sent[0].template?.name === "host_lead_follow_up", `the follow-up was sent ${sent.length} times`);
+    await refuses("adminSendCatchWhatsappReply", "staff", ask(), "one a week at most");
+    check(sent.length === 1, "a second follow-up went out in the same week");
+  },
   "each kind of safety item is opened": async ({step, db, put, now}) => {
     const at = now.getTime() - 60000;
     const [practice] = (await db.collection("eventAssistanceCases").limit(1).get()).docs;

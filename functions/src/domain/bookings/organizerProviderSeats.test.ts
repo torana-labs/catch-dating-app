@@ -410,6 +410,50 @@ test("all-inactive ready sync rejects malformed ledger before attendee writes",
     }
   });
 
+test("a sync that failed runs when the host asks again with the same request",
+  async () => {
+    const outages = [new Error("no answer"),
+      new LumaProviderError("Luma had a bad moment", 500, "invalid")];
+    for (const outage of outages) {
+      const h = reconcileFixture({ready: true, withoutRun: true});
+      let down = true;
+      const sync = () => syncOrganizerProviderEventHandler({
+        auth: {uid: "host1"}, data: {organizerId, eventId,
+          clientOperationId: operationId},
+      } as never, {firestore: () => h.db,
+        checkRateLimit: async () => undefined,
+        luma: () => ({listGuests: async () => {
+          if (down) throw outage;
+          return {entries: [guest], nextCursor: null, hasMore: false};
+        }}) as never,
+        credentialStore: {access: async () => "test-key"} as never,
+        now: () => now});
+      await assert.rejects(sync());
+      down = false;
+      const response = await sync();
+      assert.deepEqual([response.status, response.createdCount,
+        response.replayed], ["completed", 1, false]);
+      assert.equal(h.docs["organizerProviderConnections/connection1"].status,
+        "active");
+      assert.equal((await sync()).replayed, true);
+    }
+  });
+
+test("a refused calendar key still has to be connected again", async () => {
+  const h = reconcileFixture({ready: true, withoutRun: true});
+  const sync = () => syncOrganizerProviderEventHandler({
+    auth: {uid: "host1"}, data: {organizerId, eventId,
+      clientOperationId: operationId},
+  } as never, {firestore: () => h.db, checkRateLimit: async () => undefined,
+    luma: () => ({listGuests: async () => {
+      throw new LumaProviderError("refused", 401, "unauthorized");
+    }}) as never,
+    credentialStore: {access: async () => "test-key"} as never,
+    now: () => now});
+  await assert.rejects(sync(), /rejected this calendar credential/u);
+  await assert.rejects(sync(), /must be reconnected/u);
+});
+
 test("provider failure cannot revoke a concurrently rotated credential",
   async () => {
     const h = reconcileFixture({ready: true, withoutRun: true});

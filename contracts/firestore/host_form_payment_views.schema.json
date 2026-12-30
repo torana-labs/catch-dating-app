@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/host_form_payment_views.schema.json",
   "title": "HostFormPaymentViewDocument",
-  "description": "Server-maintained manager read view of one form fee payment for the Host form payments section, with exactly the ledger row listOrganizerFormPayments returns: status, mode, amounts, times, receipt and provider reference ids. The view id is the guestPayments id. Written by a trigger on guestPayments documents whose purpose is form. Never answers, the respondent's identity or contact, the payment connection or account, hashes or provider secrets, and never identity, permission or mutation authority.",
+  "description": "Server-maintained manager read view of one form fee payment for the Host form payments section, with exactly the ledger row the retired listOrganizerFormPayments returned: status, mode, amounts, times, receipt and provider reference ids. The view id is the guestPayments id. Written by a trigger on guestPayments documents whose purpose is form. Never answers, the respondent's identity or contact, the payment connection or account, hashes or provider secrets, and never identity, permission or mutation authority.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "hostFormPaymentViews",

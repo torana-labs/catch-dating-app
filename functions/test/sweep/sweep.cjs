@@ -30,6 +30,7 @@ function sampleCredentials() {
 }
 
 function prepareEnvironment(project) {
+  forgetProxy();
   const readiness = require(path.join(FUNCTIONS, "../tool/firebase/environment_readiness.json"));
   Object.assign(process.env, {
     GCLOUD_PROJECT: project, GOOGLE_CLOUD_PROJECT: project,
@@ -72,7 +73,7 @@ function openStage({project = "demo-catch-sweep"} = {}) {
 
 const {PEOPLE, PHONES, bind, contractsAt, hydrate, operationContracts, recordContracts, records, written} = require("./world.cjs");
 const {build, failures} = require("./contractValues.cjs");
-const {followCall, refusedHost} = require("./outsideCalls.cjs");
+const {followCall, forgetProxy, refusedHost} = require("./outsideCalls.cjs");
 const {explore, follow, guess, recordAt} = require("./explore.cjs");
 
 /** Writes the practice world and returns how to put any part of it back. */
@@ -258,7 +259,7 @@ function makeCaller({seen, callables, entry, db}, world, contracts) {
 }
 
 /** Fields that carry an id made up by whoever asks, so that asking again is safe. */
-const REPEAT_IDS = ["requestId", "idempotencyKey", "clientOperationId", "operationId", "attemptId", "commandId"];
+const REPEAT_IDS = ["requestId", "clientRequestId", "idempotencyKey", "clientOperationId", "operationId", "attemptId", "commandId"];
 /** Records that count every call, repeated or not. */
 const COUNTS_CALLS = new Set(["rateLimits"]);
 

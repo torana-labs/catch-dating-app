@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/host_form_automation_rule_views.schema.json",
   "title": "HostFormAutomationRuleViewDocument",
-  "description": "Server-maintained manager read view of one organizer automation rule for Host automations and the rule editor, with exactly the rule row listOrganizerFormAutomationRuns returns: the definition, with the webhook secret reduced to whether one is set. The view id is the rule id. Written by a trigger on organizerFormAutomationRules. Never the webhook secret, and never identity, permission or mutation authority: saves stay on the revision-fenced createOrganizerFormAutomation and setOrganizerFormAutomationState callables.",
+  "description": "Server-maintained manager read view of one organizer automation rule for Host automations and the rule editor, with exactly the rule row the retired listOrganizerFormAutomationRuns returned: the definition, with the webhook secret reduced to whether one is set. The view id is the rule id. Written by a trigger on organizerFormAutomationRules. Never the webhook secret, and never identity, permission or mutation authority: saves stay on the revision-fenced createOrganizerFormAutomation and setOrganizerFormAutomationState callables.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "hostFormAutomationRuleViews",

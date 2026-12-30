@@ -671,7 +671,9 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
                   (candidate) => candidate.uid === controller.wingmanTargetUid) ?? null}
                 values={controller.wingmanCandidates}
               />
-            ) : <CatchText tone="secondary" variant="body-small">{copy.wingmanEmpty}</CatchText>}
+            ) : <CatchText tone="secondary" variant="body-small">
+              {controller.wingmanCandidatesFailed ? copy.wingmanLoadFailed : copy.wingmanEmpty}
+            </CatchText>}
             {controller.liveState.wingmanTargetUid ? (
               <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()}
                 size="sm" variant="secondary" />
