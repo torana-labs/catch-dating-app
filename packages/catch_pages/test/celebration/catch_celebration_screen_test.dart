@@ -155,6 +155,7 @@ void main() {
       find.text("You're in."),
       const Offset(0, -220),
     );
+    await tester.pump();
     expect(find.text('Invite a friend').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
