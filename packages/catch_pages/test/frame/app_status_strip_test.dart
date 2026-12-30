@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_discovery/actions/profile_location_initializer.dart';
 import 'package:catch_pages/frame/app_router_root.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -100,6 +102,77 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  for (final says in [false, true]) {
+    testWidgets(
+      says
+          ? 'a part that says it failed keeps the missing notice away'
+          : 'a failure no part mentions is said once by the app',
+      (tester) async {
+        final broken = FutureProvider<int>(
+          (ref) => Future.error(StateError('unavailable')),
+          retry: (_, _) => null,
+        );
+        final router = GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => CatchScreen(
+                topBar: const CatchTopBar(
+                  variant: CatchTopBarVariant.tabHome,
+                  title: 'Today',
+                ),
+                body: CatchPageBody.screen(
+                  child: Consumer(
+                    builder: (context, ref, _) =>
+                        ref.watch(broken).hasError && says
+                        ? CatchSection.failed(
+                            title: 'People',
+                            message: 'We couldn’t load people',
+                            retryLabel: 'Try again',
+                            onRetry: () {},
+                          )
+                        : const CatchSection(
+                            title: 'People',
+                            children: [CatchText('Nobody yet')],
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        final routerProvider = Provider<GoRouter>((ref) => router);
+        await tester.pumpWidget(
+          ProviderScope(
+            observers: [FailedReadRecorder()],
+            overrides: [
+              uidProvider.overrideWithValue(const AsyncData(null)),
+              appConnectivityProvider.overrideWith(
+                (ref) => Stream.value([ConnectivityResult.wifi]),
+              ),
+              forceUpdateRequiredProvider.overrideWith(
+                (ref) => const AsyncData(false),
+              ),
+              profileLocationInitializerProvider.overrideWith(
+                _NoLocationInitializer.new,
+              ),
+            ],
+            child: AppRouterRoot(routerProvider: routerProvider),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+        expect(
+          find.byKey(const ValueKey('status_strip.load.incomplete')),
+          says ? findsNothing : findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 }
 
 class _NoLocationInitializer extends ProfileLocationInitializer {

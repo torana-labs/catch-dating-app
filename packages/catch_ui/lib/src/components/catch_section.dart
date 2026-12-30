@@ -1,5 +1,6 @@
 import 'package:catch_ui/src/components/catch_empty_reason.dart';
 import 'package:catch_ui/src/components/catch_empty_reason_rows.dart';
+import 'package:catch_ui/src/components/catch_failed_row.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
@@ -134,17 +135,10 @@ class CatchSection extends StatelessWidget {
           ),
       ],
       (_, final failure?, _) => [
-        CatchIndexRow(
-          title: failure.message,
-          titleMaxLines: 3,
-          onTap: null,
-          end: switch (failure.onRetry) {
-            null => const CatchRowEnd.none(),
-            final onRetry => CatchRowEnd.action(
-              label: failure.retryLabel,
-              onPressed: onRetry,
-            ),
-          },
+        CatchFailedRow(
+          message: failure.message,
+          retryLabel: failure.retryLabel,
+          onRetry: failure.onRetry,
         ),
       ],
       (_, _, final reason?) when children.isEmpty => catchEmptyReasonRows(

@@ -69,14 +69,10 @@ class _EventAssistanceGroupRosterSectionState
       children: [
         // The guests it already knows stay open to review.
         if (widget.error != null)
-          CatchIndexRow(
-            title: l10n.loadFailedTheRoster,
-            titleMaxLines: 3,
-            onTap: null,
-            end: CatchRowEnd.action(
-              label: l10n.sharedActionTryAgain,
-              onPressed: widget.onReload,
-            ),
+          CatchFailedRow(
+            message: l10n.loadFailedTheRoster,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: widget.onReload,
           ),
         CatchStack(
           children: [

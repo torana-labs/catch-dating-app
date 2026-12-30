@@ -182,16 +182,12 @@ class HostFormatsPodsBody extends StatelessWidget {
             ),
             children: [
               if (state.podsError != null)
-                CatchIndexRow(
+                CatchFailedRow(
                   key: const ValueKey<String>('formats-pods-error'),
-                  title: l10n.loadFailedRunners,
-                  titleMaxLines: 3,
+                  message: l10n.loadFailedRunners,
+                  retryLabel: l10n.sharedActionTryAgain,
+                  onRetry: onRetry,
                   density: CatchIndexRowSize.roomy,
-                  onTap: null,
-                  end: CatchRowEnd.action(
-                    label: l10n.sharedActionTryAgain,
-                    onPressed: onRetry,
-                  ),
                 ),
               for (final runner in state.unplaced)
                 FormatsPersonRow(

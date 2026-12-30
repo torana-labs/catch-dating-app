@@ -351,16 +351,12 @@ class HostLiveNeedsSection extends StatelessWidget {
       children: [
         ...leading,
         if (error != null)
-          CatchIndexRow(
+          CatchFailedRow(
             key: const ValueKey<String>('host-live-needs-error'),
-            title: l10n.loadFailedWhatNeedsYou,
-            titleMaxLines: 3,
+            message: l10n.loadFailedWhatNeedsYou,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
             density: density,
-            onTap: null,
-            end: CatchRowEnd.action(
-              label: l10n.sharedActionTryAgain,
-              onPressed: onRetry,
-            ),
           ),
         if (alerts.leftOut.isNotEmpty)
           CatchIndexRow(

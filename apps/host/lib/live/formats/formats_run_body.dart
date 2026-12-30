@@ -157,15 +157,11 @@ class HostFormatsRunBody extends StatelessWidget {
                 : null,
             children: [
               if (state.podsError != null)
-                CatchIndexRow(
+                CatchFailedRow(
                   key: const ValueKey<String>('formats-run-pods-error'),
-                  title: l10n.loadFailedRunners,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: CatchRowEnd.action(
-                    label: l10n.sharedActionTryAgain,
-                    onPressed: onRetry,
-                  ),
+                  message: l10n.loadFailedRunners,
+                  retryLabel: l10n.sharedActionTryAgain,
+                  onRetry: onRetry,
                 ),
               for (final pod in pods)
                 CatchIndexRow(

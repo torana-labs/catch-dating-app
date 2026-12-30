@@ -84,37 +84,43 @@ class AppRouterRoot extends ConsumerWidget {
               ref.read(forceUpdateRefreshProvider)(invalidatePackageInfo: true),
             );
           },
-          child: CatchNoticeOverlay(
-            child: ForegroundNotificationListener(
-              router: goRouter,
-              child: CatchBannerStatusScope(
-                statuses: [
-                  if (isOffline)
-                    CatchBannerStatus(
-                      id: 'connectivity.offline',
-                      label: context.l10n.sharedOfflineTitle,
-                      message: context.l10n.sharedOfflineBody,
-                      icon: CatchIcons.offline,
-                      color: CatchTokens.of(context).warning,
-                    )
-                  else if (isIncomplete)
-                    CatchBannerStatus(
-                      id: 'load.incomplete',
-                      label: context.l10n.sharedIncompleteTitle,
-                      message: context.l10n.sharedIncompleteBody,
-                      icon: CatchIcons.warning,
-                      color: CatchTokens.of(context).warning,
-                      actions: [
-                        CatchBannerAction(
-                          label: context.l10n.sharedActionTryAgain,
-                          onPressed: ref
-                              .read(unexplainedFailuresProvider.notifier)
-                              .retry,
-                        ),
-                      ],
-                    ),
-                ],
-                child: child ?? const SizedBox.shrink(),
+          child: NotificationListener<CatchFailureShownNotification>(
+            onNotification: (_) {
+              ref.read(unexplainedFailuresProvider.notifier).shown();
+              return true;
+            },
+            child: CatchNoticeOverlay(
+              child: ForegroundNotificationListener(
+                router: goRouter,
+                child: CatchBannerStatusScope(
+                  statuses: [
+                    if (isOffline)
+                      CatchBannerStatus(
+                        id: 'connectivity.offline',
+                        label: context.l10n.sharedOfflineTitle,
+                        message: context.l10n.sharedOfflineBody,
+                        icon: CatchIcons.offline,
+                        color: CatchTokens.of(context).warning,
+                      )
+                    else if (isIncomplete)
+                      CatchBannerStatus(
+                        id: 'load.incomplete',
+                        label: context.l10n.sharedIncompleteTitle,
+                        message: context.l10n.sharedIncompleteBody,
+                        icon: CatchIcons.warning,
+                        color: CatchTokens.of(context).warning,
+                        actions: [
+                          CatchBannerAction(
+                            label: context.l10n.sharedActionTryAgain,
+                            onPressed: ref
+                                .read(unexplainedFailuresProvider.notifier)
+                                .retry,
+                          ),
+                        ],
+                      ),
+                  ],
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

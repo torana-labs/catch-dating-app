@@ -11,6 +11,12 @@ part 'failed_reads.g.dart';
 
 final _readsByError = Expando<List<ProviderBase<Object?>>>('failed reads');
 
+/// What has failed and not recovered, for each app container a recorder sees.
+final _failuresIn = Expando<Map<ProviderBase<Object?>, Object>>('failures');
+
+/// Failures that a part of the screen says it has.
+final _shown = Expando<bool>('shown failures');
+
 /// How long a screen has to explain a failure itself before the frame does.
 const _explainWithin = Duration(milliseconds: 400);
 
@@ -26,6 +32,15 @@ class UnexplainedFailures extends _$UnexplainedFailures {
   List<Object> build() => const [];
 
   void report(List<Object> errors) => state = errors;
+
+  /// A part of the screen now says that it could not be loaded. Whatever has
+  /// failed by now is on screen, so there is nothing left for the frame to add.
+  void shown() {
+    for (final error in {...?_failuresIn[ref.container]?.values}) {
+      _shown[error] = true;
+    }
+    if (state.isNotEmpty) state = const [];
+  }
 
   /// Runs every read that failed again.
   void retry() {
@@ -80,6 +95,7 @@ final class FailedReadRecorder extends ProviderObserver {
       _telling?.cancel();
 
   void _note(ProviderObserverContext context, Object? value) {
+    _failuresIn[context.container] = _failed;
     // A read that is about to try again by itself is loading, not failed.
     if (value case AsyncError(:final error) when _worthSaying(error)) {
       _failed[context.provider] = error;
@@ -99,7 +115,7 @@ final class FailedReadRecorder extends ProviderObserver {
       _telling = container.read(appClockProvider).timer(_explainWithin, () {
         container.read(unexplainedFailuresProvider.notifier).report([
           for (final error in {..._failed.values})
-            if (!isExplained(error)) error,
+            if (!isExplained(error) && _shown[error] == null) error,
         ]);
       });
     } on StateError {

@@ -124,6 +124,15 @@ void main() {
       });
     });
 
+    test('are not reported while a part of the screen says so', () {
+      final failure = StateError('unavailable');
+      reading(failure, (container, reported, mend) {
+        expect(reported(), [failure]);
+        container.read(unexplainedFailuresProvider.notifier).shown();
+        expect(reported(), isEmpty);
+      });
+    });
+
     test('leave out finding nothing', () {
       reading(const DocumentNotFoundException('event'), (_, reported, _) {
         expect(reported(), isEmpty);
@@ -144,7 +153,7 @@ void main() {
         ),
       );
       await show([const AsyncData(1), const AsyncLoading<int>()]);
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
 
       await show([
         const AsyncLoading<int>(),
