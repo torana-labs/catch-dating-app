@@ -174,16 +174,37 @@ class EventSuccessHostDraft {
             false,
           )
         : this;
-    return moved.copyWith(
-      progression: next.advancePerPool < next.poolSize
-          ? next
-          : next.copyWith(advancePerPool: next.poolSize - 1),
-      result: after,
-      structureConfig: kind.hasContests
-          ? moved.structureConfig.copyWith(rotationIntervalMinutes: null)
-          : null,
-    );
+    return moved
+        .copyWith(
+          progression: next.advancePerPool < next.poolSize
+              ? next
+              : next.copyWith(advancePerPool: next.poolSize - 1),
+          result: after,
+          structureConfig: kind.hasContests
+              ? moved.structureConfig.copyWith(rotationIntervalMinutes: null)
+              : null,
+        )
+        .withPlacesToPlay();
   }
+
+  /// Matches need a place to be played at, so an event that has none starts
+  /// with one the host can see and change.
+  EventSuccessHostDraft withPlacesToPlay() =>
+      (progression?.kind.hasMatches ?? false) &&
+          structureConfig.resourceCapacity?.concurrentUnits == null
+      ? withCourts(1)
+      : this;
+
+  /// How many matches can be played at once.
+  EventSuccessHostDraft withCourts(int courts) => copyWith(
+    structureConfig: structureConfig.copyWith(
+      resourceCapacity: EventSuccessResourceCapacity(
+        concurrentUnits: courts,
+        resourceLabelId: EventSuccessResourceLabelId.court,
+        seatsPerUnit: null,
+      ),
+    ),
+  );
 
   /// Whether the live reveal can show score or rank standings on its own,
   /// without a pod or rotation assignment to reveal. Mirrors the runtime's

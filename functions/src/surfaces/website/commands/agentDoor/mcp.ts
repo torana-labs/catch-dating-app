@@ -17,7 +17,8 @@ import {appName} from "../../../../platform/agentAccess/appBlocks";
 import type {CommandSummary} from "../../../../platform/commands/envelope";
 import {requireLiveMember, type AccountOf} from "./access";
 import {recordActivity, type ActivityOutcome} from "./activity";
-import {APPROVAL_HOURS, approvalsOf, askForApproval} from "./approvals";
+import {eventReviewUrl} from "../eventReviewLink";
+import {APPROVAL_HOURS, approvalsOf, approvalTool, askForApproval, plannedEvent} from "./approvals";
 import {canonical} from "./canonical";
 import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
 import {
@@ -39,7 +40,8 @@ import {isProgramEvent} from "../../../../platform/records/programEvents";
 // is saved by apply_draft with the preview's hash; the command refuses the
 // apply when anything changed since the preview. Anything that reaches guests
 // is never the agent's to apply: ask_for_approval hands the preview to the
-// person (approvals.ts). Reads (reads.ts) come from the catalog too, and
+// person (approvals.ts), and so does publishing a saved event plan, whose
+// approval is a command no agent has as a tool. Reads (reads.ts) come from the catalog too, and
 // answer at once. Every call is logged (activity.ts).
 
 export const APPLY_DRAFT = "apply_draft";
@@ -83,7 +85,12 @@ function describe(tool: AgentCommandTool): string {
     "Calling this tool only previews: show the person the summary.",
     tool.effect === "draft" ?
       `To save it, call ${APPLY_DRAFT} with this tool's name, the same ` +
-      "input and the preview's previewHash. The draft stays private." :
+      "input and the preview's previewHash. The draft stays private." +
+      (tool.approval ? " Once it is saved, offer to ask for the person's " +
+        `approval: call ${ASK_FOR_APPROVAL} with this tool's name, only ` +
+        "eventId as the input, and the previewHash you have. It answers " +
+        "with what they would approve; show them, then ask again with its " +
+        "previewHash." : "") :
       `When the person is happy with it, call ${ASK_FOR_APPROVAL} with this ` +
       "tool's name, the same input and the preview's previewHash. They " +
       `approve it in ${BRAND.name}; you can't.`].join(" ");
@@ -106,7 +113,7 @@ function toolsFor(scope: string): McpTool[] {
     annotations: {readOnlyHint: false, destructiveHint: false,
       idempotentHint: true, openWorldHint: false},
   }));
-  const forApproval = tools.filter((tool) => tool.effect !== "draft");
+  const forApproval = tools.filter((tool) => approvalTool(tool) !== null);
   const carryOut = (names: string[]) => ({type: "object",
     additionalProperties: false, required: ["tool", "input", "previewHash"],
     properties: {tool: {type: "string", enum: names}, input: {type: "object"},
@@ -191,10 +198,11 @@ interface Trace {
   files: number;
 }
 
-/** Where the person answers what an agent asked for. */
-export function approveUrl(approvalId: string): string {
-  return `${BRAND.web.origin}/host/agents/?approval=${
-    encodeURIComponent(approvalId)}`;
+/** Where the person answers what an agent asked for: a whole event plan has its own page. */
+export function approveUrl(approvalId: string, eventId?: string): string {
+  return eventId ? eventReviewUrl(eventId) :
+    `${BRAND.web.origin}/host/agents/?approval=${
+      encodeURIComponent(approvalId)}`;
 }
 
 function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
@@ -273,13 +281,21 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     return response;
   };
 
-  const ask = async (tool: AgentCommandTool, args: Data, caller: Member,
+  const ask = async (named: AgentCommandTool, args: Data, caller: Member,
     trace: Trace): Promise<Data> => {
+    const tool = approvalTool(named)!;
     const response = await command(tool, args.input, caller,
       {mode: "preview"});
     if (response.status !== "previewed") {
       trace.outcome = "refused";
       return response;
+    }
+    if (response.previewHash !== args.previewHash && tool !== named) {
+      // The draft's own preview doesn't show what approving it does.
+      trace.outcome = "previewed";
+      return {...response, nextStep: "Nothing was asked yet. Show the person " +
+        `this summary, then call ${ASK_FOR_APPROVAL} again with tool ` +
+        `"${named.name}", the same input and this previewHash.`};
     }
     if (response.previewHash !== args.previewHash) {
       throw new AgentDoorRefusal("This changed since your preview. Show the " +
@@ -299,7 +315,8 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     }
     trace.outcome = "asked";
     return {approvalId: view.approvalId, status: view.status,
-      approveBy: view.approveBy, approveUrl: approveUrl(view.approvalId),
+      approveBy: view.approveBy, approveUrl: approveUrl(view.approvalId,
+        plannedEvent({commandId: tool.commandId, input: args.input})),
       nextStep: "Give the person approveUrl. Nothing happens until they " +
         `approve it there. ${APPROVALS_STATUS} says what they decided.`};
   };
@@ -374,7 +391,7 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
 
   const named = (tools: AgentCommandTool[], args: Data, draft: boolean) => {
     const tool = tools.find((candidate) => candidate.name === args.tool &&
-      (candidate.effect === "draft") === draft);
+      (draft ? candidate.effect === "draft" : approvalTool(candidate) !== null));
     if (!tool) {
       const waits = tools.some(({name}) => draft && name === args.tool);
       throw new AgentDoorRefusal(waits ?
@@ -401,10 +418,10 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
         return traced({action: tool.commandId, scope: tool.scope},
           (caller, trace) => applyDraft(tool, args, caller, trace));
       }
-      const approvable = tools.find((tool) => tool.effect !== "draft");
+      const approvable = tools.find((tool) => approvalTool(tool) !== null);
       if (name === ASK_FOR_APPROVAL) {
         const tool = named(tools, args, false);
-        return traced({action: tool.commandId, scope: tool.scope},
+        return traced({action: approvalTool(tool)!.commandId, scope: tool.scope},
           (caller, trace) => ask(tool, args, caller, trace));
       }
       if (name === APPROVALS_STATUS && approvable) {

@@ -1,23 +1,11 @@
-import {armDefaultMomentsOnPublish} from "../../../domain/live/publishMoments";
-import {prepareNewEventSuccessPlan} from "../../../domain/live/eventSuccessPlan";
-import {
-  type PublicationCallableDependencies,
-  setEventPublicationHandler,
-  setupCallableDependencies,
-} from "../../../domain/events/progressiveSetup/callables";
+import {setEventPublicationHandler} from
+  "../../../domain/events/progressiveSetup/callables";
+import {publicationDependencies} from
+  "../../../surfaces/website/commands/eventPublication";
 import {eventManagers} from "../../../platform/callables/policies";
 import {validateSetEventPublicationCallablePayload} from
   "../../../platform/generated/validators/setEventPublicationInput";
 import {callable} from "../../../platform/callables/callable";
-
-export const publicationDependencies: PublicationCallableDependencies = {
-  ...setupCallableDependencies,
-  service: (db) => ({
-    ...setupCallableDependencies.service(db),
-    prepareNewPlan: prepareNewEventSuccessPlan,
-  }),
-  armDefaultMoments: armDefaultMomentsOnPublish,
-};
 
 export const setEventPublication = callable({
   name: "setEventPublication",

@@ -3,55 +3,18 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {test} from "node:test";
-import {FieldValue, Timestamp} from "firebase-admin/firestore";
+import {Timestamp} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
-import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {BRAND} from "../../../platform/generated/brand";
 import {validateEventDocument} from "../../../platform/generated/validators/eventDocument";
 import {asAgentOf} from "../../../platform/access/agentActor";
-import {schemaErrorMessages} from "../../../platform/generated/schemaValidationRuntime";
-import {FakeFirestore, type FakeData} from "../../../platform/testing/fakeFirestore";
-import {ACTIVITY_FORMATS, draftEventHandler} from "./draftEvent";
+import type {FakeData} from "../../../platform/testing/fakeFirestore";
+import {ACTIVITY_FORMATS} from "./eventPlanActivities";
+import {FULL, harness, NEW, NOW, UID} from "./eventPlanTestFixture";
+import {planEventHandler} from "./planEvent";
 
-// event.draft end to end through the real event setup services, on the shared
+// event.plan end to end through the real event setup services, on the shared
 // in-memory Firestore: what an agent's preview promises is what gets saved.
-
-const UID = "member-uid";
-const NOW = new Date("2026-12-23T08:00:00.000Z");
-const validate = contractValidator("DraftEventCallableResponse");
-const NEW = {name: "Harbor Lane Run", localDate: "2027-01-10", localStartTime: "07:00"};
-const FULL = {...NEW, durationMinutes: 90, activity: "socialRun", description: "An easy 5K by the water.",
-  venueName: "Harbor Gate", capacity: 30, priceMinor: 50000, cancellationPolicy: "standard", distanceKm: 5, pace: "easy"};
-
-function harness(permissions = ["events", "money"]) {
-  const db = new FakeFirestore({"organizers/org-one": {name: "Harbor Lane Runners", hostUserId: "owner-uid",
-    ownerUserId: "owner-uid", hostUserIds: ["owner-uid", UID], hostPermissions: {[UID]: permissions}, hostProfiles: [], status: "active", archived: false,
-    appVisibility: "hidden", location: "in-mh-mumbai", locationCityId: "in-mh-mumbai", locationMarketId: "in-mh-mumbai"}});
-  const deps = {firestore: () => db as unknown as FirebaseFirestore.Firestore, now: () => NOW,
-    serverTimestamp: () => FieldValue.serverTimestamp(), timestampFromMillis: (millis: number) => Timestamp.fromMillis(millis),
-    checkRateLimit: (async () => undefined) as never};
-  let keys = 0;
-  const send = async (mode: "preview" | "apply", input: FakeData, extra: FakeData = {}, uid = UID) => {
-    const request = {data: {mode, idempotencyKey: `draft-request-${String(keys += 1).padStart(6, "0")}`, surface: "agent",
-      input: {organizerId: "org-one", ...input}, ...extra},
-    auth: {uid, token: {phone_number: "+919800000001"}}, rawRequest: {headers: {}}} as unknown as CallableRequest<unknown>;
-    const response = await draftEventHandler(request, deps);
-    assert.equal(validate(response), true, schemaErrorMessages(validate as never).join("; "));
-    return response;
-  };
-  /** Preview, then apply exactly what was previewed. */
-  const save = async (input: FakeData) => {
-    const preview = await send("preview", input);
-    assert.equal(preview.status, "previewed", JSON.stringify(preview.summary));
-    const applied = await send("apply", input, {confirm: {commandId: "event.draft", previewHash: preview.previewHash}});
-    assert.equal(applied.status, "applied");
-    assert.deepEqual(applied.result.draft, preview.result.draft);
-    return {preview, applied, eventId: applied.result.eventId as string};
-  };
-  const event = (id: string) => db.get(`events/${id}`) as FakeData;
-  const events = () => db.children("events").length;
-  return {db, deps, send, save, event, events};
-}
 
 test("a preview writes nothing, and its apply saves the same private draft", async () => {
   const h = harness();
@@ -96,13 +59,13 @@ test("a retried create replays its receipt, and one that stopped halfway makes n
   const h = harness();
   const preview = await h.send("preview", FULL);
   assert.equal(h.events(), 0);
-  const request = {idempotencyKey: "draft-retry-key-0001", confirm: {commandId: "event.draft", previewHash: preview.previewHash}};
+  const request = {idempotencyKey: "draft-retry-key-0001", confirm: {commandId: "event.plan", previewHash: preview.previewHash}};
   const applied = await h.send("apply", FULL, request);
   const replayed = await h.send("apply", FULL, request);
   assert.equal(replayed.status, "replayed");
   assert.equal(replayed.result.eventId, applied.result.eventId);
   // As if the last write never landed: the setup services replay their own.
-  const [receipt] = h.db.children("commandReceipts").filter(([, data]) => JSON.stringify(data).includes("event.draft"));
+  const [receipt] = h.db.children("commandReceipts").filter(([, data]) => JSON.stringify(data).includes("event.plan"));
   await h.db.collection("commandReceipts").doc(receipt[0]).delete();
   const again = await h.send("apply", FULL, request);
   assert.equal(again.status, "applied");
@@ -133,7 +96,7 @@ test("a draft that changed after its preview is previewed again", async () => {
   const preview = await h.send("preview", {eventId, capacity: 40});
   await h.save({eventId, name: "Harbor Lane Long Run"});
   await assert.rejects(h.send("apply", {eventId, capacity: 40},
-    {confirm: {commandId: "event.draft", previewHash: preview.previewHash}}), /changed/iu);
+    {confirm: {commandId: "event.plan", previewHash: preview.previewHash}}), /changed/iu);
   assert.equal(h.event(eventId).capacityLimit, 30);
 });
 
@@ -187,7 +150,7 @@ test("it asks for what a new event needs and refuses what can't be saved", async
 test("only a manager with a verified phone can draft", async () => {
   const h = harness();
   await assert.rejects(h.send("preview", NEW, {}, "stranger-uid"), /owners and managers/u);
-  await assert.rejects(draftEventHandler({data: {}, auth: {uid: UID, token: {}}} as unknown as CallableRequest<unknown>, h.deps),
+  await assert.rejects(planEventHandler({data: {}, auth: {uid: UID, token: {}}} as unknown as CallableRequest<unknown>, h.deps),
     /phone/iu);
 });
 
