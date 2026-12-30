@@ -24,25 +24,30 @@ import '../../support/programs/planner_storage_fixtures.dart';
 void main() {
   setUpAll(loadCatchTestFonts);
 
-  for (final (name, screen, choose, button) in [
+  for (final (name, screen, choose, button, size) in [
     (
       'ID tracker send to hotels',
       plannerIdTrackerCapture,
       // With two hotels, sending waits for one to be chosen.
       find.text('Lakeview Haveli 162'),
       find.byKey(const ValueKey<String>('host-programme-ids-send')),
+      plannerDesktopSize,
     ),
-    (
-      'guests share with family',
-      plannerGuestsCapture,
-      // On a wide window the grid's Share sits in the header's More menu.
-      find.byKey(const ValueKey<String>('host-programme-more')),
-      find.text('Share with the family'),
-    ),
+    for (final (window, size) in [
+      ('a wide window', plannerDesktopSize),
+      ('a phone', const Size(390, 844)),
+    ])
+      (
+        'share with family on $window',
+        plannerGuestsCapture,
+        find.byKey(const ValueKey<String>('host-programme-more')),
+        find.text('Share with the family'),
+        size,
+      ),
   ]) {
     group(name, () {
       testWidgets('shares the link while the screen is open', (tester) async {
-        final probe = await _Probe.open(tester, screen(), choose);
+        final probe = await _Probe.open(tester, screen(), choose, size);
         await tester.tap(button);
         await tester.pump();
         expect(probe.links, 1);
@@ -59,7 +64,7 @@ void main() {
 
       testWidgets('a link that lands after the screen closes opens no share '
           'sheet', (tester) async {
-        final probe = await _Probe.open(tester, screen(), choose);
+        final probe = await _Probe.open(tester, screen(), choose, size);
         await tester.tap(button);
         await tester.pump();
         expect(probe.links, 1);
@@ -92,8 +97,9 @@ class _Probe {
     WidgetTester tester,
     Widget screen,
     Finder? choose,
+    Size size,
   ) async {
-    tester.view.physicalSize = plannerDesktopSize;
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final probe = _Probe._(tester);

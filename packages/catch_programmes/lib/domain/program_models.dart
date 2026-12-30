@@ -467,6 +467,12 @@ class ProgramHotelOccupancy {
   final int legCount;
 }
 
+/// A food need a guest can share with the caterer. The names are the server's.
+enum ProgramFoodNeed { vegetarian, jain, vegan, halal, glutenFree, nutAllergy }
+
+/// How many guests who are coming have one food need.
+typedef ProgramFoodNeedCount = ({ProgramFoodNeed need, int guests});
+
 class ProgramStakeholderCounts {
   const ProgramStakeholderCounts({
     required this.programId,
@@ -476,6 +482,7 @@ class ProgramStakeholderCounts {
     required this.householdCount,
     required this.functions,
     required this.hotels,
+    this.foodNeeds = const [],
   });
 
   factory ProgramStakeholderCounts.fromCallableData(Object? value) {
@@ -494,6 +501,12 @@ class ProgramStakeholderCounts {
         map['hotels'],
         'hotels',
       ).map(ProgramHotelOccupancy.fromMap).toList(growable: false),
+      foodNeeds: [
+        for (final row in mapList(map['foodNeeds'] ?? const [], 'foodNeeds'))
+          // A need this version doesn't know is left out, not an error.
+          if (ProgramFoodNeed.values.asNameMap()[row['need']] case final need?)
+            (need: need, guests: requiredInt(row, 'guestCount')),
+      ],
     );
   }
 
@@ -504,6 +517,9 @@ class ProgramStakeholderCounts {
   final int householdCount;
   final List<ProgramFunctionCounts> functions;
   final List<ProgramHotelOccupancy> hotels;
+
+  /// Most first. Empty when nobody has shared one, or from an older server.
+  final List<ProgramFoodNeedCount> foodNeeds;
 }
 
 class ProgramVendorOption {
