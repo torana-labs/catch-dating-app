@@ -17,7 +17,7 @@ function rule(overrides: Record<string, unknown> = {}) {
     triggerEventId: null, delayMinutes: 0, condition: null,
     actions: [{actionId: "a1", kind: "signedWebhook", tagId: null,
       eventId: null, webhookUrl: "https://hooks.example.com/catch",
-      webhookSecret: "whsec-very-private", channel: null}],
+      webhookSecret: "whsec-very-private-signing-secret-01", channel: null}],
     updatedAt: at(5_000), createdAt: at(1_000), ...overrides};
 }
 

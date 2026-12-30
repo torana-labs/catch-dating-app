@@ -20,6 +20,8 @@ const venueRedemptionId = eventVenueSessionRedemptionId({
   uid: "runner-1",
 });
 
+const CREATED_AT = admin.firestore.Timestamp.fromMillis(1_700_000_000_000);
+
 type FakeData = Record<string, unknown>;
 
 class FakeDocRef {
@@ -438,15 +440,15 @@ test("complete First Hello marks attendance", async () => {
       venueSessionId,
       venueSessionRedemptionId: venueRedemptionId,
       status: "active",
-      createdAt: "created",
-      updatedAt: "created",
+      createdAt: CREATED_AT,
+      updatedAt: CREATED_AT,
     },
     [`eventVenueSessionRedemptions/${venueRedemptionId}`]: {
       eventId: "event-1",
       sessionId: venueSessionId,
       uid: "runner-1",
       purpose: "firstHello",
-      redeemedAt: "created",
+      redeemedAt: CREATED_AT,
       consumedAt: null,
       expiresAt: ts("2026-05-03T01:35:00.000Z"),
     },
@@ -493,15 +495,15 @@ test("complete First Hello rejects invalid answers", async () => {
       venueSessionId,
       venueSessionRedemptionId: venueRedemptionId,
       status: "active",
-      createdAt: "created",
-      updatedAt: "created",
+      createdAt: CREATED_AT,
+      updatedAt: CREATED_AT,
     },
     [`eventVenueSessionRedemptions/${venueRedemptionId}`]: {
       eventId: "event-1",
       sessionId: venueSessionId,
       uid: "runner-1",
       purpose: "firstHello",
-      redeemedAt: "created",
+      redeemedAt: CREATED_AT,
       consumedAt: null,
       expiresAt: ts("2026-05-03T01:35:00.000Z"),
     },

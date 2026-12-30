@@ -132,7 +132,7 @@ function linkedHarness(includeHistory?: boolean) {
     linkedUid: "guest-1", identityState: "verified",
   });
   const edge = {organizerId: "org-1", contactId: "person", eventId: "event-1",
-    attendeeId: "attendee-1", source: "catch", status: "checkedIn",
+    attendeeId: "attendee-1", source: "catchBooking", status: "checkedIn",
     expected: true, registered: true, cancelled: false, checkedIn: true,
     eventStartAt: now, eventEndAt: now, registeredAt: now,
     cancelledAt: null, checkedInAt: now};
@@ -236,7 +236,7 @@ test("contact enrichment retains bounded queries and truncation markers",
       if (index < 51) {
         h.store.docs[`organizerContactOrigins/origin-${index}`] = seededRecord(`organizerContactOrigins/origin-${index}`, {
           organizerId: "org-1", currentContactId: "person",
-          sourceKind: "hostManual", sourceEntityKind: "contact",
+          sourceKind: "hostManual", sourceEntityKind: "manualEntry",
           formId: null, eventId: null, observedAt: h.now,
         });
       }

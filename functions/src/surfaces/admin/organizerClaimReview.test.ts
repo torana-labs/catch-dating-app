@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -5,7 +6,8 @@ import {
   adminGetOrganizerClaimRequestDetailsHandler,
   normalizeOrganizerClaimDetailsPayload,
 } from "./organizerClaimReview";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -134,8 +136,8 @@ function pendingClaim(overrides: FakeData = {}): FakeData {
     proofUrls: ["https://example.com/proof"],
     message: "I operate this organizer.",
     status: "pending",
-    createdAt: "2026-07-10T10:00:00.000Z",
-    updatedAt: "2026-07-10T10:00:00.000Z",
+    createdAt: Timestamp.fromDate(new Date("2026-07-10T10:00:00.000Z")),
+    updatedAt: Timestamp.fromDate(new Date("2026-07-10T10:00:00.000Z")),
     decidedAt: null,
     decidedByUid: null,
     decisionReason: null,

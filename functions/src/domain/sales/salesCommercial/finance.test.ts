@@ -8,7 +8,7 @@ import {
 } from "./finance";
 import {commercialQuoteId} from "./ids";
 import {appendOpportunityStageHistory} from "./service";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
 
 type Doc = Record<string, unknown>;
 class Ref {
@@ -32,12 +32,12 @@ class Tx {
   async get(ref: Ref) {
     if (this.writes.length) throw new Error("Firestore read after write");
     const data = this.db.docs.get(ref.path);
-    return {exists: data !== undefined, data: () => structuredClone(data)};
+    return {exists: data !== undefined, data: () => copyRecord(data)};
   }
   create(ref: Ref, value: Doc) {
     this.writes.push(() => {
       if (this.db.docs.has(ref.path)) throw new Error("duplicate create");
-      this.db.docs.set(ref.path, structuredClone(value));
+      this.db.docs.set(ref.path, copyRecord(value));
     });
   }
   commit() {

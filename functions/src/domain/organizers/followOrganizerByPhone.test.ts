@@ -6,7 +6,7 @@ import {followOrganizerByPhoneHandler} from "./followOrganizerByPhone";
 import {effectiveFollowerWhatsappStatus} from "../messaging/organizerFollowerWhatsapp";
 import {organizerCommunicationPreferenceId} from
   "../../platform/contact/organizerCommunicationPreferences";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 
@@ -36,7 +36,7 @@ class MemoryRef {
   snapshot() {
     const value = this.store.docs.get(this.path);
     return {exists: value !== undefined, id: this.id,
-      data: () => value && structuredClone(value),
+      data: () => value && copyRecord(value),
       get: (field: string) => value?.[field]};
   }
 }

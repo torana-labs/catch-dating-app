@@ -284,7 +284,7 @@ const answerable = seededRecords({"organizers/org-1": {name: "Sunday Table",
   ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: []},
 "organizerSenderConnections/sender-1": {provider: "metaCloudApi",
   phoneNumberId: "123456", wabaId: "700123", organizerId: "org-1",
-  channel: "whatsapp", status: "active", secretVersionResource: "secret-1"}});
+  channel: "whatsapp", status: "active", secretVersionResource: "projects/demo/secrets/sender/versions/1"}});
 
 test("a host sees an unknown number and answers it within the day",
   async () => {

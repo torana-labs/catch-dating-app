@@ -36,7 +36,7 @@ export async function publicFixture() {
     eventFormat: {
       version: 1,
       activityKind: "running",
-      interactionModel: "open",
+      interactionModel: "openFormat",
     },
     eventPolicy: {
       version: 2,
@@ -53,6 +53,7 @@ export async function publicFixture() {
     appVisibility: "discoverable",
     publicPage: {publishStatus: "published"},
   });
+  Object.assign(organizer, seededRecord(`organizers/${org}`, {...organizer}));
   const policy = deriveEventSeatPolicy(event);
   Object.assign(h.store.get(`eventSeatLedgers/${eventId}`)!, {
     policyVersion: policy.policyVersion,

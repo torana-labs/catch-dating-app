@@ -6,7 +6,8 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {listOrganizerContactMessagesHandler} from
   "./organizerContactMessages";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type Docs = Record<string, Record<string, unknown>>;
 const at = Timestamp.fromMillis;
@@ -15,7 +16,7 @@ const person: Docs = seededRecords({
   "organizers/org-1": {name: "Sunday Table", ownerUserId: "host-1",
     hostUserIds: ["host-1"], hostProfiles: []},
   "organizerContacts/ana": {organizerId: "org-1", linkedUid: "uid-ana",
-    identityState: "linked", deletedAt: null, mergedIntoContactId: null},
+    identityState: "verified", deletedAt: null, mergedIntoContactId: null},
 });
 
 const broadcast = (over: Record<string, unknown> = {}) => ({
@@ -37,7 +38,7 @@ const moment = (over: Record<string, unknown> = {}) => ({
   sense: "individual", audience: {kind: "subject"},
   action: {kind: "push", notificationType: "eventReminder",
     preferenceKey: "eventReminders"},
-  status: "armed", approval: null, origin: "platformDefault", revision: 1,
+  status: "armed", approval: null, origin: "systemDefault", revision: 1,
   ...over,
 });
 

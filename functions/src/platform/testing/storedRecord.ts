@@ -33,20 +33,25 @@ export function storedRecord<T extends object>(kind: string, fields: T):
  * What an in-memory Firestore starts from: each record as given, plus a plain
  * value for every field its contract requires and the test left out. A field
  * the test did set stays as it is, even a wrong one, so a test about a damaged
- * record sets a wrong value instead of leaving one out.
+ * record sets a wrong value instead of leaving one out. The fields are added
+ * to the test's own object, so a later change to it still reaches the store.
  * @param {string} path The record's path, which says its kind.
  * @param {object} data What the test cares about.
  * @return {object} The seeded record.
  */
 export function seededRecord<T extends object>(path: string, data: T):
   T & Fields {
-  const records = storedKinds(path).map((name) => {
+  const kinds = storedKinds(path);
+  const records = kinds.map((name) => {
     const schema = contractSchema(name);
     const validate = contractValidator(name);
     const idField = schema["x-document-id-field"];
+    // Trying several kinds must not leave one kind's fields on the record.
+    const own = kinds.length > 1 ? copyRecord(data) : data;
     const known = typeof idField === "string" && !(idField in data) &&
       ((schema.required ?? []) as string[]).includes(idField) ?
-      {...data, [idField]: path.split("/").at(-1)} : data;
+      Object.assign(Object.isFrozen(own) ? {...own} : own,
+        {[idField]: path.split("/").at(-1)}) : own;
     const record = complete(known as Fields, schema, validate);
     return {record, fits: validate(record)};
   });
@@ -116,15 +121,20 @@ function fill(value: unknown, schema: Schema, path: string,
   if (isTime(schema)) return time(value);
   if (Array.isArray(value) && isPlain(schema.items)) {
     const items = schema.items;
-    return value.map((item, index) =>
+    const filled = value.map((item, index) =>
       fill(item, items, `${path}/${index}`, added));
+    if (Object.isFrozen(value)) return filled;
+    value.splice(0, value.length, ...filled);
+    return value;
   }
   if (!isPlain(value) || !isPlain(schema.properties)) return value;
   const properties = schema.properties as Record<string, Schema>;
-  const result: Fields = {};
+  // The test's own object, so what it changes later is what the store holds.
+  const result: Fields = Object.isFrozen(value) ? {...value} : value;
   for (const [key, inner] of Object.entries(value)) {
-    result[key] = properties[key] ?
-      fill(inner, properties[key], `${path}/${key}`, added) : inner;
+    if (properties[key]) {
+      result[key] = fill(inner, properties[key], `${path}/${key}`, added);
+    }
   }
   for (const key of (schema.required ?? []) as string[]) {
     if (key in result) continue;
@@ -144,15 +154,17 @@ function time(value: unknown): unknown {
   if (value instanceof Timestamp) return value;
   if (value instanceof Date) return Timestamp.fromDate(value);
   const given = value as {toMillis?: () => number; toDate?: () => Date;
-    seconds?: number; nanoseconds?: number} | null | undefined;
+    seconds?: number; nanoseconds?: number;
+    _seconds?: number; _nanoseconds?: number} | null | undefined;
   if (typeof given?.toMillis === "function") {
     return Timestamp.fromMillis(given.toMillis());
   }
   if (typeof given?.toDate === "function") {
     return Timestamp.fromDate(given.toDate());
   }
-  return typeof given?.seconds === "number" ?
-    new Timestamp(given.seconds, given.nanoseconds ?? 0) : value;
+  const seconds = given?.seconds ?? given?._seconds;
+  return typeof seconds === "number" ? new Timestamp(seconds,
+    given?.nanoseconds ?? given?._nanoseconds ?? 0) : value;
 }
 
 /** The plainest value a schema allows: null, zero, empty, the first choice. */
@@ -174,7 +186,12 @@ function sample(schema: Schema, path: string, added: Set<string>): unknown {
   switch (types.find((type) => type !== "null")) {
   case "string": return text(schema);
   case "integer":
-  case "number": return Math.max(0, Number(schema.minimum ?? 0),
+  case "number":
+    // A limit nobody set, such as maxAge, must not shut everyone out.
+    if (/\/max[A-Z]\w*$/u.test(path) && schema.maximum !== undefined) {
+      return schema.maximum;
+    }
+    return Math.max(0, Number(schema.minimum ?? 0),
     Number(schema.exclusiveMinimum ?? -1) + 1);
   case "boolean": return false;
   case "array": return Array.from({length: Number(schema.minItems ?? 0)},
@@ -196,10 +213,65 @@ function text(schema: Schema): string {
     "INR", "in", "in-mumbai", "a".repeat(64), "0".repeat(64), "a".repeat(40),
     "Asia/Kolkata", "2026-01-01T00:00:00.000Z", "https://example.com/"];
   const min = Number(schema.minLength ?? 0);
+  const max = Number(schema.maxLength ?? Infinity);
   const pattern = new RegExp(String(schema.pattern ?? ""), "u");
-  return [...guesses, "x".repeat(min)].find((guess) =>
-    guess.length >= min && pattern.test(guess) &&
-    guess.length <= Number(schema.maxLength ?? Infinity)) ?? "";
+  return [...guesses, "x".repeat(min), ...[0, 1, min].map((more) =>
+    matching(String(schema.pattern ?? ""), more))].find((guess) =>
+    guess.length >= min && guess.length <= max && pattern.test(guess)) ?? "";
+}
+
+/**
+ * The plainest text for a contract's pattern, such as "events/x/" for
+ * `^events/[^/]+/$`. An open-ended part repeats `more` times beyond its least.
+ */
+function matching(pattern: string, more: number): string {
+  let index = 0;
+  const all = (): string => {
+    let first: string | undefined;
+    let made = "";
+    while (index < pattern.length && pattern[index] !== ")") {
+      if (pattern[index] === "|") {
+        index++;
+        first ??= made;
+        made = "";
+        continue;
+      }
+      const one = part();
+      const [, least, comma, most] =
+        /^\{(\d+)(,?)(\d*)\}/u.exec(pattern.slice(index)) ?? [];
+      const mark = least ? "{" : pattern[index];
+      if (least) index = pattern.indexOf("}", index) + 1;
+      else if ("*+?".includes(mark ?? " ")) index++;
+      const times = least ? Math.min(Number(least) + (comma ? more : 0),
+        most ? Number(most) : comma ? Infinity : Number(least)) :
+        mark === "+" ? Math.max(1, more) : mark === "*" ? more :
+          mark === "?" ? 0 : 1;
+      made += one.repeat(times);
+    }
+    return first ?? made;
+  };
+  const part = (): string => {
+    const char = pattern[index++];
+    if (char === "^" || char === "$") return "";
+    if (char === ".") return "x";
+    if (char === "\\") return ({d: "0", S: "x", s: " "} as
+      Record<string, string>)[pattern[index++]] ?? pattern[index - 1];
+    if (char === "(") {
+      if (pattern.startsWith("?:", index)) index += 2;
+      const inner = all();
+      index++;
+      return inner;
+    }
+    if (char !== "[") return char;
+    const start = index - 1;
+    do {
+      index += pattern[index] === "\\" ? 2 : 1;
+    } while (pattern[index] !== "]");
+    index++;
+    const one = new RegExp(pattern.slice(start, index), "u");
+    return [..."xa0A6/:"].find((letter) => one.test(letter)) ?? "";
+  };
+  return all();
 }
 
 /** What stands at a path of keys inside a record or a schema. */
@@ -211,4 +283,12 @@ function at(value: unknown, keys: string[]): unknown {
 function isPlain(value: unknown): value is Fields {
   return typeof value === "object" && value !== null &&
     Object.getPrototypeOf(value) === Object.prototype;
+}
+
+/** A deep copy that keeps live Timestamps, which structuredClone flattens. */
+export function copyRecord<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(copyRecord) as unknown as T;
+  if (!isPlain(value)) return value;
+  return Object.fromEntries(Object.entries(value)
+    .map(([key, inner]) => [key, copyRecord(inner)])) as T;
 }

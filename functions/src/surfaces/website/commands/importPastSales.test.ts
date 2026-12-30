@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
@@ -11,7 +12,8 @@ import {GATEWAY_NOTE} from "../../../domain/sales/salesReport/pastSalesReport";
 import {ensureTryItWorkspaceHandler} from "./ensureTryItWorkspace";
 import {importPastSalesHandler, type ImportPastSalesDeps} from "./importPastSales";
 import {tryItWorkspaceOrganizerId} from "./workspace";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 // Every name, number and address below is fictional.
 
@@ -66,7 +68,7 @@ function harness(options: {terms?: boolean; mappingProvider?: ImportPastSalesDep
   const deps: ImportPastSalesDeps = {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     now: () => new Date("2026-11-18T08:00:00.000Z"),
-    serverTimestamp: () => "server-time" as unknown as FirebaseFirestore.FieldValue,
+    serverTimestamp: () => Timestamp.fromMillis(0) as unknown as FirebaseFirestore.FieldValue,
     timestampFromMillis: (millis: number) => ({_seconds: Math.floor(millis / 1000), _nanoseconds: 0}) as unknown as
       FirebaseFirestore.Timestamp,
     checkRateLimit: (async () => undefined) as never,

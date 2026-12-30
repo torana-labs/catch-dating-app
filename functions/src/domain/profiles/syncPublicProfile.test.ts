@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -15,7 +16,8 @@ import {isOrganizerManager} from "../../platform/access/organizerHosts";
 import {defaultProfilePromptIds} from
   "../../platform/generated/catalogs/defaultProfilePromptIds";
 import {BRAND} from "../../platform/generated/brand";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 
 type FakeData = Record<string, unknown>;
@@ -155,6 +157,7 @@ function queryRef(
 }
 
 function cloneFakeData<T>(value: T): T {
+  if (value instanceof Timestamp) return value;
   if (Array.isArray(value)) {
     return value.map((item) => cloneFakeData(item)) as T;
   }

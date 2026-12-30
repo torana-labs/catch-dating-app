@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {FcmParams} from "../../../platform/push/notifications";
@@ -5,6 +6,8 @@ import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMatchCreatedHandler} from "./onMatchCreated";
+
+const SERVER_TIME = Timestamp.fromMillis(1_800_000_000_000);
 
 type Notification = FcmParams;
 
@@ -62,7 +65,7 @@ function harness() {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        ({kind: "serverTimestamp"}) as unknown as FirebaseFirestore.FieldValue,
+        SERVER_TIME as unknown as FirebaseFirestore.FieldValue,
       sendNotification: async (notification: Notification) => {
         notifications.push(notification);
       },
@@ -84,7 +87,7 @@ test(
         type: "match",
         title: "You picked each other",
         body: "You and Runner Two picked each other. Say hi!",
-        createdAt: {kind: "serverTimestamp"},
+        createdAt: SERVER_TIME,
         matchId: "match-1",
         eventId: "event-1",
         actorUid: "runner-2",
@@ -99,7 +102,7 @@ test(
         type: "match",
         title: "You picked each other",
         body: "You and Runner One picked each other. Say hi!",
-        createdAt: {kind: "serverTimestamp"},
+        createdAt: SERVER_TIME,
         matchId: "match-1",
         eventId: "event-1",
         actorUid: "runner-1",

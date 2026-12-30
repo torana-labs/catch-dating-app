@@ -9,7 +9,7 @@ import {
   reconcilePublicEvent, PRIVATE_EVENT_FIELDS, PUBLIC_EVENT_DERIVED_FIELDS,
   PUBLIC_EVENT_FIELDS,
 } from "./publicEventProjection";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -38,7 +38,7 @@ class FakeStore {
       get: async (ref) => this.snapshot(ref.path),
       set: (ref, data) => {
         this.writes.push(`set ${ref.path}`);
-        this.rows.set(ref.path, structuredClone(data));
+        this.rows.set(ref.path, copyRecord(data));
       },
       delete: (ref) => {
         this.writes.push(`delete ${ref.path}`);
@@ -49,7 +49,7 @@ class FakeStore {
   snapshot(path: string) {
     const row = this.rows.get(path);
     return {exists: row !== undefined, id: path.split("/").at(-1)!,
-      data: () => row === undefined ? undefined : structuredClone(row)};
+      data: () => row === undefined ? undefined : copyRecord(row)};
   }
   db() {
     return this as unknown as FirebaseFirestore.Firestore;

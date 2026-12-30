@@ -151,7 +151,7 @@ test("a guest with no record of their own has no row", async () => {
 test("a Catch booking registers the guest and shows the runtime",
   async () => {
     const h = await publicFixture();
-    h.event.runtimeAccess = {enabled: true, publicRuntimeId: "runtime1",
+    h.event.runtimeAccess = {enabled: true, publicRuntimeId: "runtime1-public-page-01",
       walkInPolicy: "deny", termsVersion: "v1"};
     h.store.put(`eventBookings/${eventParticipationId(eventId, uid)}`, seededRecord(`eventBookings/${eventParticipationId(eventId, uid)}`, {
       eventId, organizerId: h.event.organizerId, uid, status: "signedUp",
@@ -162,7 +162,7 @@ test("a Catch booking registers the guest and shows the runtime",
       genderAtSignup: "man", paymentId: null, attendeeId: "row_native"}));
     const row = await readStatus(h.store, h.auth);
     assert.equal(row?.booking, "registered");
-    assert.equal(row?.runtimeId, "runtime1");
+    assert.equal(row?.runtimeId, "runtime1-public-page-01");
     assert.equal(row?.paymentRecoverable, false);
   });
 

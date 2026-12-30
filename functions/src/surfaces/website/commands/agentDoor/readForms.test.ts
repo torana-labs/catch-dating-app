@@ -46,12 +46,12 @@ const ANSWERS: Data = {why: "Text me on 98000 00021", diet: ["Vegan", "Nuts"],
 
 function response(formId: string, submittedAt: string, more: Data = {}): Data {
   return {organizerId: "org-one", formId, versionId: `${formId}-v1`,
-    publicFormId: "secret-public", draftId: "secret-draft",
+    publicFormId: "secret-public-form-id-01", draftId: "secret-draft",
     status: "submitted", identityKind: "phoneVerified",
     respondentUid: "secret-uid", identity: {displayName: "Asha Rao",
       email: "asha@guests.example", phoneE164: "+919800000011",
       searchName: "asha rao", origin: "respondentGranted"},
-    withdrawalTokenHash: "secret-hash", answers: {},
+    withdrawalTokenHash: "e".repeat(64), answers: {},
     answerSnapshots: QUESTIONS.map(({questionId, key, label, kind}) => ({
       questionId, key, label, kind, answer: ANSWERS[questionId] ?? 7})),
     consentVersion: "v1", sourceLinkId: "secret-link", completionMillis: 10,
@@ -69,7 +69,7 @@ const summary = (organizerId: string, formId: string, status: string,
   updatedAtMillis: number) => (seededRecords({[`hostFormSummaries/${formId}`]: {organizerId,
   formId, updatedAtMillis, status, purpose: "registration", version: 1,
   row: {title: `Form ${formId}`, submittedResponseCount: 2,
-    templateId: "secret-template", publicFormId: "secret-public"}}}));
+    templateId: "secret-template", publicFormId: "secret-public-form-id-01"}}}));
 
 function fixture() {
   return new FakeFirestore({

@@ -244,7 +244,9 @@ test("each guest, and all guests together, have a limit apart from the host's",
         const id = `photo${String(index).padStart(15, "0")}`;
         return [`eventHostPhotos/event-1_${id}`, {eventId: "event-1",
           organizerId: "org-1", photoId: id, uploadedByUid: uid(index),
-          displayStoragePath: id, thumbnailStoragePath: id,
+          displayStoragePath: `events/event-1/hostPhotos/${id}/display.jpg`,
+          thumbnailStoragePath:
+            `events/event-1/hostPhotos/${id}/thumbnail.jpg`,
           addedBy: "guest", createdAtMillis: index, width: 4, height: 3}];
       }));
     const mine = setup(photos(MAX_PHOTOS_PER_GUEST, () => "asha"));

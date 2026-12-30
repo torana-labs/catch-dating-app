@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
@@ -9,7 +10,8 @@ import {
   ownerViewRequest,
   ownerViewTestStore,
 } from "../../../domain/insights/organizerInsights/ownerViewTestStore";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 function fixture(send?: (request: CallableRequest<unknown>) =>
   Promise<unknown>) {
@@ -31,7 +33,7 @@ function fixture(send?: (request: CallableRequest<unknown>) =>
 
 const link = {id: "supper", label: "Lantern Supper", subtitle: null,
   url: "https://lu.ma/supper", icon: "tickets", pinned: true,
-  showUntil: "2026-12-01T00:00:00.000Z"};
+  showUntil: Timestamp.fromDate(new Date("2026-12-01T00:00:00.000Z"))};
 
 test("owners and editors replace the links through the link policy",
   async () => {
@@ -155,7 +157,8 @@ test("photos reorder in place and the first becomes the cover", async () => {
   const {docs, deps} = fixture();
   const photo = (id: string) => ({id, url: `https://img.test/${id}.jpg`,
     storagePath: `organizers/org-1/${id}.jpg`, thumbnailUrl: null,
-    thumbnailStoragePath: null, position: 0, createdAt: 1, updatedAt: 1});
+    thumbnailStoragePath: null, position: 0, createdAt: Timestamp.fromMillis(1),
+    updatedAt: Timestamp.fromMillis(1)});
   docs["organizers/org-1"].organizerPhotos = [photo("a"), photo("b")];
   const result = await manageOrganizerOwnerPageHandler(ownerViewRequest({
     organizerId: "org-1", requestId: "p", action: "setPhotoOrder",

@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
@@ -24,8 +25,8 @@ function moment(id: string): MomentDefinition {
 function seed(db: FakeFirestore, value: MomentDefinition): void {
   db.setDoc(`${MOMENTS_COLLECTION}/${value.momentId}`, {...value});
   db.setDoc(`events/${value.momentId}`, seededRecord(`events/${value.momentId}`, {
-    status: "active", startTime: NOW + 172_800_000,
-    endTime: NOW + 180_000_000, revision: 1, timezone: "UTC",
+    status: "active", startTime: Timestamp.fromMillis(NOW + 172_800_000),
+    endTime: Timestamp.fromMillis(NOW + 180_000_000), revision: 1, timezone: "UTC",
   }));
   db.setDoc(`users/${value.momentId}`, seededRecord(`users/${value.momentId}`, {}));
   db.setDoc(`users/${value.momentId}/pushInstallations/device`,

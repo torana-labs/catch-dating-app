@@ -25,7 +25,7 @@ function seed(extra: Record<string, Record<string, unknown>> = {}) {
     "organizers/org": {name: "Moonmoth", createdAt: at(100),
       ownerUserId: "owner", hostUserIds: ["owner", "manager"]},
     "supplyIntakeRequests/intake-1": {
-      request: {kind: "organizer_nomination", submittedAt: at(50),
+      request: {kind: "nomination", submittedAt: at(50),
         submittedBy: {uid: "nominator"},
         seed: {urls: ["https://example.test/moonmoth"]}},
       approval: {organizerId: "org", approvedAt: at(60),

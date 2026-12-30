@@ -41,8 +41,8 @@ function setup(event: Record<string, unknown> = {
 }) {
   const db = new NotificationFirestore(seededRecords({
     "events/evt": {status: "active", publicationState: "published",
-      setupRevision: 1, startTime: NOW + 900_000,
-      endTime: NOW + 4_500_000, revision: 1, ...event},
+      setupRevision: 1, startTime: Timestamp.fromMillis(NOW + 900_000),
+      endTime: Timestamp.fromMillis(NOW + 4_500_000), revision: 1, ...event},
     "eventBookings/one":
       {eventId: "evt", uid: "one", status: "signedUp"},
     "users/one": {},

@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {inviteSiteLinkRequest} from "../events/inviteLinkStore";
@@ -5,14 +6,15 @@ import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../../platform/links/siteLinks";
 import {organizerCampaignRecipientId} from "./organizerCampaignModel";
 import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});
 const readers: LinkMessageReaders = {broadcast: broadcastLinkMessage, referral: referralLinkMessage,
   salesOutreach: unread, approval: unread};
 const phone = {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15"};
 const preview = {...phone, userAgent: "facebookexternalhit/1.1"};
-const at = (iso: string) => ({toDate: () => new Date(iso)});
+const at = (iso: string) => Timestamp.fromDate(new Date(iso));
 
 async function world(purpose: "broadcast" | "referral", secret: Record<string, unknown>) {
   const db = new LinkTestDb();

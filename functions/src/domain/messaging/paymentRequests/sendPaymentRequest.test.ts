@@ -215,7 +215,7 @@ test("a phone changed since the channel was recorded gets no WhatsApp",
       organizerContactChannelStateId(ids.organizerId, ids.contactId)] = {
       organizerId: ids.organizerId, contactId: ids.contactId,
       adminSuppressed: false, suppressionStatus: "none",
-      endpointHash: "another-number"};
+      endpointHash: "d".repeat(64)};
     assert.deepEqual((await send()).lanes, lanes("queued", "unreachable"));
   });
 

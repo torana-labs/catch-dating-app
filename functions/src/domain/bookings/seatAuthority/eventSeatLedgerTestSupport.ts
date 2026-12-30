@@ -1,3 +1,4 @@
+import {seededRecord} from "../../../platform/testing/storedRecord";
 import {deriveEventSeatPolicy} from "../../events/eventSeatPolicy";
 
 /**
@@ -13,6 +14,7 @@ export function withEventSeatLedgers<T>(
   for (const [path, value] of Object.entries(docs)) {
     const match = /^events\/([^/]+)$/u.exec(path);
     if (!match || !value || `eventSeatLedgers/${match[1]}` in docs) continue;
+    seededRecord(path, value);
     let policy;
     try {
       policy = deriveEventSeatPolicy(value);

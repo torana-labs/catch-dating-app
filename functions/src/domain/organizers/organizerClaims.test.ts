@@ -4,7 +4,8 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {adminDecideOrganizerClaimHandler,
   requestOrganizerClaimHandler} from "./organizerClaims";
 import {prepareClaimSalesTransition} from "../sales/claimTransition";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 class Ref {
@@ -20,7 +21,7 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
   const docs = seededRecords(new Map<string, Data>([
     ["organizers/example-host", {name: "Example Host",
       ...(visibility ? {appVisibility: visibility} : {}), publicPage,
-      ownership: {state: "unclaimed"},
+      ownership: {state: "programmatic"},
       claim: {state: "claimPending", lastClaimRequestId: "claim-one"}}],
     ["organizerClaimRequests/claim-one", {requestId: "claim-one",
       organizerId: "example-host", requesterUid: "host-one",
@@ -42,7 +43,7 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
     runTransaction: async <T>(run: (tx: unknown) => Promise<T>) => {
       const pending: Array<() => void> = [];
       const set = (ref: Ref, value: Data, options?: {merge?: boolean}) => {
-        pending.push(() => docs.set(ref.path, structuredClone(options?.merge ?
+        pending.push(() => docs.set(ref.path, copyRecord(options?.merge ?
           {...docs.get(ref.path), ...value} : value)));
       };
       const result = await run({
@@ -56,10 +57,10 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
               row[field] === value);
             return {empty: matches.length === 0, docs: matches.map(
               ([key, row]) => ({id: key.split("/")[1], ref: new Ref(key),
-                data: () => structuredClone(row)}))};
+                data: () => copyRecord(row)}))};
           }
           return {exists: docs.has(ref.path), data: () =>
-            structuredClone(docs.get(ref.path))};
+            copyRecord(docs.get(ref.path))};
         },
         set,
         create: (ref: Ref, value: Data) => {
@@ -103,7 +104,7 @@ for (const visibility of ["hidden", "discoverable", undefined] as const) {
 test("claim approval still requires an authorized reviewer", async () => {
   const {docs, deps, request} = fixture("hidden");
   request.auth = {uid: "host-one", token: {}} as CallableRequest["auth"];
-  const before = structuredClone([...docs]);
+  const before = copyRecord([...docs]);
   await assert.rejects(adminDecideOrganizerClaimHandler(request, deps),
     {code: "permission-denied"});
   assert.deepEqual([...docs], before);
@@ -112,7 +113,8 @@ test("claim approval still requires an authorized reviewer", async () => {
 test("claim retries and approval project one private follow-up", async () => {
   const {docs, deps, request} = fixture("hidden");
   const organizer = docs.get("organizers/example-host")!;
-  organizer.claim = {state: "unclaimed"};
+  organizer.claim = {state: "unclaimed", claimHref: null,
+      lastClaimRequestId: null};
   docs.set("organizerSalesAccounts/example-host", seededRecord("organizerSalesAccounts/example-host", {
     classification: "sales_private", organizerId: "example-host",
     assignedOwnerUid: "sales-employee", suppressionStatus: "suppressed",
@@ -153,7 +155,8 @@ test("claim retries and approval project one private follow-up", async () => {
 test("a claim from someone who only uses Catch Host can be approved",
   async () => {
     const {docs, deps, request} = fixture("hidden");
-    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed", claimHref: null,
+      lastClaimRequestId: null};
     docs.delete("users/host-one");
     const claim = {auth: {uid: "host-one",
       token: {phone_number: "+919800000003"}}, data: {
@@ -180,8 +183,9 @@ test("a claim from someone who only uses Catch Host can be approved",
 test("a claim never changes an account, or makes one without a phone",
   async () => {
     const {docs, deps} = fixture("hidden");
-    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
-    const before = structuredClone(docs.get("users/host-one"));
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed", claimHref: null,
+      lastClaimRequestId: null};
+    const before = copyRecord(docs.get("users/host-one"));
     const claimAs = (uid: string, token: Data) => requestOrganizerClaimHandler({
       auth: {uid, token}, data: {organizerId: "example-host",
         requesterName: "Another Name", requesterRole: "owner"},
@@ -189,7 +193,8 @@ test("a claim never changes an account, or makes one without a phone",
     await claimAs("host-one", {phone_number: "+919800000009"});
     assert.deepEqual(docs.get("users/host-one"), before);
 
-    docs.get("organizers/example-host")!.claim = {state: "unclaimed"};
+    docs.get("organizers/example-host")!.claim = {state: "unclaimed", claimHref: null,
+      lastClaimRequestId: null};
     await claimAs("host-two", {});
     assert.equal(docs.has("users/host-two"), false);
   });

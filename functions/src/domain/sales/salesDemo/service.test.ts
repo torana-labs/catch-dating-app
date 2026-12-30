@@ -17,7 +17,7 @@ import {executeDemos} from "../salesAssistant/demos";
 import {GatewayError, type AssistantPrincipal} from
   "../salesAssistant/gateway";
 import {BRAND} from "../../../platform/generated/brand";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
 
 interface Ref {path: string; id: string}
 class MemoryDb {
@@ -25,7 +25,7 @@ class MemoryDb {
   versions = new Map<string, number>();
   writes = 0;
   put(path: string, value: Record<string, unknown>): void {
-    this.docs.set(path, structuredClone(value));
+    this.docs.set(path, copyRecord(value));
     this.versions.set(path, (this.versions.get(path) ?? 0) + 1);
     this.writes++;
   }
@@ -55,7 +55,7 @@ class MemoryDb {
   snap(ref: Ref) {
     const data = this.docs.get(ref.path);
     return {exists: Boolean(data), id: ref.id,
-      data: () => data ? structuredClone(data) : undefined};
+      data: () => data ? copyRecord(data) : undefined};
   }
   async runTransaction<T>(callback: (tx: {
     get(ref: Ref): Promise<ReturnType<MemoryDb["snap"]>>;

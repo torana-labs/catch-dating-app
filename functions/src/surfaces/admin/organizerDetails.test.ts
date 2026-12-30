@@ -6,7 +6,11 @@ import {
   adminListOrganizerDetailsHandler,
   adminUpdateOrganizerDetailsHandler,
 } from "./organizerDetails";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {Timestamp} from "firebase-admin/firestore";
+import {copyRecord, seededRecords} from "../../platform/testing/storedRecord";
+
+const SERVER_TIME = Timestamp.fromMillis(1_800_000_000_000);
+const EARLIER = Timestamp.fromMillis(1_700_000_000_000);
 
 type FakeData = Record<string, unknown>;
 
@@ -30,7 +34,7 @@ class FakeSnapshot {
   }
 
   data(): FakeData | undefined {
-    return this.value === undefined ? undefined : structuredClone(this.value);
+    return this.value === undefined ? undefined : copyRecord(this.value);
   }
 }
 
@@ -166,13 +170,13 @@ class FakeFirestore {
 
   get(path: string): FakeData | undefined {
     const data = this.docs[path];
-    return data === undefined ? undefined : structuredClone(data);
+    return data === undefined ? undefined : copyRecord(data);
   }
 
   entries(): Array<[string, FakeData | undefined]> {
     return Object.entries(this.docs).map(([path, value]) => [
       path,
-      value === undefined ? undefined : structuredClone(value),
+      value === undefined ? undefined : copyRecord(value),
     ]);
   }
 
@@ -225,7 +229,7 @@ class FakeTransaction {
       if (this.firestore.get(ref.path) !== undefined) {
         throw new Error(`Existing doc for create: ${ref.path}`);
       }
-      this.firestore.set(ref.path, structuredClone(data));
+      this.firestore.set(ref.path, copyRecord(data));
     });
   }
 
@@ -235,7 +239,7 @@ class FakeTransaction {
 }
 
 function applyPatch(current: FakeData, patch: FakeData): FakeData {
-  const next = structuredClone(current);
+  const next = copyRecord(current);
   for (const [key, value] of Object.entries(patch)) {
     if (key.includes(".")) {
       setPath(next, key.split("."), value);
@@ -277,7 +281,7 @@ function harness(initialDocs: Record<string, FakeData | undefined>) {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue,
+        SERVER_TIME as unknown as FirebaseFirestore.FieldValue,
       now: () => new Date("2026-06-25T08:30:00.000Z"),
     },
   };
@@ -354,7 +358,7 @@ function organizerDoc(overrides: FakeData = {}): FakeData {
         "moonmoth-run-club",
       ],
       sortKey: "moonmoth",
-      updatedAt: "SERVER_TIMESTAMP",
+      updatedAt: SERVER_TIME,
       updatedBySource: "adminUpdateOrganizerDetails",
     },
     ...overrides,
@@ -412,7 +416,7 @@ test("adminListOrganizerDetailsHandler returns canonical organizer rows",
         adminSearch: {
           tokens: ["bandra", "social", "run", "mumbai"],
           sortKey: "bandra",
-          updatedAt: "SERVER_TIMESTAMP",
+          updatedAt: SERVER_TIME,
           updatedBySource: "adminUpdateOrganizerDetails",
         },
       }),
@@ -541,7 +545,7 @@ test("adminUpdateOrganizerDetailsHandler saves allowed cleanup fields",
     );
     assert.equal(
       (organizer?.provenance as FakeData).lastVerifiedAt,
-      "SERVER_TIMESTAMP"
+      SERVER_TIME
     );
     assert.equal((organizer?.adminSearch as FakeData).updatedBySource,
       "adminUpdateOrganizerDetails");
@@ -555,7 +559,7 @@ test("admins set, clear and release the organizer women-led label",
     const id = "moonmoth-run-club-indore";
     const h = harness(seededRecords({[`organizers/${id}`]: organizerDoc({womenLed: {
       value: true, setByUid: "host-1", setByRole: "owner",
-      setAt: "EARLIER", lockedByAdmin: false}})}));
+      setAt: EARLIER, lockedByAdmin: false}})}));
     const moderate = (womenLed: string, token: FakeData = {admin: true}) =>
       adminUpdateOrganizerDetailsHandler(callableRequest("admin-1", {
         organizerId: id, fields: {womenLed},
@@ -566,7 +570,7 @@ test("admins set, clear and release the organizer women-led label",
     assert.equal(result.updatedFieldCount, 1);
     assert.deepEqual(h.firestore.get(`organizers/${id}`)?.womenLed, {
       value: false, setByUid: "admin-1", setByRole: "admin",
-      setAt: "SERVER_TIMESTAMP", lockedByAdmin: true});
+      setAt: SERVER_TIME, lockedByAdmin: true});
     const [audit] = h.firestore.auditLogs();
     assert.deepEqual((audit.after as FakeData).updatedFields,
       ["adminSearch", "womenLed"]);
@@ -577,7 +581,7 @@ test("admins set, clear and release the organizer women-led label",
     await moderate("release", {support: true});
     assert.deepEqual(h.firestore.get(`organizers/${id}`)?.womenLed, {
       value: false, setByUid: "admin-1", setByRole: "admin",
-      setAt: "SERVER_TIMESTAMP", lockedByAdmin: false});
+      setAt: SERVER_TIME, lockedByAdmin: false});
     await moderate("set");
     assert.equal((h.firestore.get(`organizers/${id}`)?.womenLed as FakeData)
       .value, true);
@@ -712,7 +716,7 @@ test("first edit of source-seeded fields records immutable corrections",
           confidence: 0.8,
         },
       ],
-      capturedAt: "SERVER_TIMESTAMP",
+      capturedAt: SERVER_TIME,
     };
     const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc({

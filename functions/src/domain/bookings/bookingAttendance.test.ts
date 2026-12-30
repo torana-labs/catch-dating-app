@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore, type FakeData} from "../../platform/testing/fakeFirestore";
@@ -95,7 +96,8 @@ test("a booking follows its guest's place on the list, both ways",
   async () => {
     const firestore = seed({inviteLinkId: "link-1"});
     const db = firestore.asFirestore();
-    const now = "now" as unknown as FirebaseFirestore.FieldValue;
+    const now = Timestamp.fromMillis(7) as unknown as
+      FirebaseFirestore.FieldValue;
     const move = async (arrived: boolean) =>
       await db.runTransaction(async (tx) => setBookingArrival({tx,
         bookingSnap: await tx.get(db.collection("eventBookings")
@@ -104,7 +106,7 @@ test("a booking follows its guest's place on the list, both ways",
     assert.deepEqual(await move(true),
       {uid: "runner-1", attended: true, inviteLinkId: "link-1"});
     assert.equal(firestore.get(bookingPath)?.status, "attended");
-    assert.equal(firestore.get(bookingPath)?.attendedAt, "now");
+    assert.equal(firestore.get(bookingPath)?.attendedAt, now);
     assert.equal(await move(true), null);
     assert.equal((await move(false))?.attended, false);
     assert.equal(firestore.get(bookingPath)?.status, "signedUp");

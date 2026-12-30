@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {eventSetupDefaultsDependencies} from "./dependencies";
@@ -8,7 +9,7 @@ import {reviewedDefaults} from "./testDefaults";
 import {defaultCollectionMethods} from "./collectionMethods";
 
 import {paymentsCatalog} from "../../../platform/generated/paymentsCatalog";
-import {seededRecords, seededRecord} from
+import {copyRecord, seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
@@ -17,9 +18,9 @@ function harness() {
   const rows = seededRecords(new Map<string, Row>([["organizers/org1", {
     hostUserId: "host1", ownerUserId: "host1", hostUserIds: [],
     hostProfiles: [], status: "active", archived: false,
-    locationCityId: "city1", locationMarketId: "market1",
+    locationCityId: "in-city1", locationMarketId: "in-market1",
     hostDefaults: {revision: 2},
-  }], ["organizerEventOffers/historical", {status: "offered"}]]));
+      }], ["organizerEventOffers/historical", {status: "offered"}]]));
   let writes = 0;
   const db = {
     collection(name: string) {
@@ -54,7 +55,7 @@ function harness() {
   };
   const deps: EventSetupDefaultsDependencies = {
     db: db as unknown as FirebaseFirestore.Firestore,
-    serverTimestamp: () => "server-time" as unknown as
+    serverTimestamp: () => Timestamp.fromMillis(0) as unknown as
       FirebaseFirestore.FieldValue,
     nowMillis: () => Date.UTC(2026, 10, 19),
     validateAndHashPreferences: eventSetupDefaultsDependencies(
@@ -82,7 +83,7 @@ const update = async (deps: EventSetupDefaultsDependencies,
 test("manager reads coherent public and private defaults", async () => {
   const h = harness();
   const before = await read(h.deps);
-  assert.equal(before.city?.cityId, "city1");
+  assert.equal(before.city?.cityId, "in-city1");
   assert.equal(before.timezone, null);
   assert.equal(before.organizerDefaultsRevision, 2);
   assert.equal(before.preferencesRevision, 0);
@@ -314,7 +315,7 @@ test("a stored page that was never valid is dropped and blocks nothing",
 test("private timezone sets and clears with no public fallback",
   async () => {
     const h = harness();
-    const publicBefore = structuredClone(h.rows.get("organizers/org1"));
+    const publicBefore = copyRecord(h.rows.get("organizers/org1"));
     const initial = await read(h.deps);
     await assert.rejects(update(h.deps, {changes: {
       timezone: {mode: "set", value: "Not/A_Timezone"},

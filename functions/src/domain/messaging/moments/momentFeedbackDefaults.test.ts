@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
@@ -9,7 +10,8 @@ import {momentFromDocument} from "./momentDocuments";
 import {runMomentSweep} from "./momentRunner";
 import {buildMomentRunnerDeps} from "./momentWiring";
 import {programMomentSends} from "../../programmes/momentSends";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 // Times are Asia/Kolkata (UTC+5:30), where default quiet hours are
 // 21:00-08:00 local.
@@ -21,7 +23,8 @@ function event(startMillis: number, endMillis: number) {
   return {
     status: "active", publicationState: "published", setupRevision: 1,
     name: "Sunrise loop", organizerId: "org-1", timezone: "Asia/Kolkata",
-    startTime: startMillis, endTime: endMillis, revision: 1,
+    startTime: Timestamp.fromMillis(startMillis),
+    endTime: Timestamp.fromMillis(endMillis), revision: 1,
   };
 }
 
@@ -34,7 +37,7 @@ function seed(startMillis: number, endMillis: number,
     "eventBookings/missed":
       {eventId: "run", uid: "missed", status: "signedUp"},
     "eventBookings/left": {eventId: "run", uid: "left", status: "attended",
-      cancelledAt: 1},
+      cancelledAt: Timestamp.fromMillis(1)},
     "users/came": {}, "users/missed": {}, "users/left": {},
     ...extra,
   });

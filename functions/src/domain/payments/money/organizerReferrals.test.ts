@@ -26,7 +26,8 @@ import {
   referralWithReward,
   type ReferralDeps,
 } from "./organizerReferrals";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const now = Date.UTC(2026, 10, 19, 6);
 const leadAt = now - 10 * dayMillis;
@@ -200,7 +201,7 @@ test("a referral attaches once, and never from a signed-out lead",
     assert.deepEqual(await attach(seed(lead("lead-1", null))),
       {kind: "skip", reason: "noReferral"});
     const unclaimed = seed(seededRecords({"organizers/referred": {name: "Kestrel",
-      ownership: {state: "unclaimed"}}}));
+      ownership: {state: "programmatic"}}}));
     assert.deepEqual(await attach(unclaimed),
       {kind: "skip", reason: "notOwned"});
     assert.deepEqual(creditableReferralLeads([{id: "x", data: {

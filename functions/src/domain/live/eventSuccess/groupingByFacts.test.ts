@@ -44,7 +44,7 @@ function event(guests: Guest[], plan: object = {}) {
       status: "setup", selectedModuleIds: ["micro_pods", "guided_rotations"],
       liveControlRevision: 0, publishedRotationRoundIndex: -1,
       assignmentFeatureRules: [rule], assignmentFeatureRevision: 1,
-      assignmentFeatureConfigHash: "hash", structureConfig: teams, ...plan},
+      assignmentFeatureConfigHash: "a".repeat(64), structureConfig: teams, ...plan},
     "organizerFormVersions/version": {organizerId: "org", formId: "form",
       definition: {sections: [{questions: [{questionId: "college",
         label: "College", kind: "singleChoice", usedForGrouping: true,

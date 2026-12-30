@@ -59,7 +59,7 @@ function setup({plan = {}, event = {}, enabled = true, email = true}: {
     endTime: Timestamp.fromMillis(NOW + 300 * MINUTE),
     eventFormat: {version: 1, activityKind: "openActivity",
       interactionModel: "teamRotations"},
-    runtimeAccess: {enabled: true, publicRuntimeId: "runtime1"}, ...event}));
+    runtimeAccess: {enabled: true, publicRuntimeId: "runtime1-public-page-01"}, ...event}));
   store.write("eventSuccessPlans/event", seededRecord("eventSuccessPlans/event", {eventId: "event",
     organizerId: "org", status: "live", selectedModuleIds: ["micro_pods"],
     entry: {kind: "pair", minMembers: 1, maxMembers: 2, placeSolo: true},

@@ -8,7 +8,12 @@ import {
   adminListEventDetailsHandler,
   adminUpdateEventDetailsHandler,
 } from "./eventDetails";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {Timestamp} from "firebase-admin/firestore";
+import {copyRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
+
+const SERVER_TIME = Timestamp.fromMillis(1_800_000_000_000);
+const EARLIER = Timestamp.fromMillis(1_700_000_000_000);
 
 type FakeData = Record<string, unknown>;
 
@@ -33,7 +38,7 @@ class FakeSnapshot {
 
   data(): FakeData | undefined {
     if (this.value === undefined) return undefined;
-    const data = structuredClone(this.value);
+    const data = copyRecord(this.value);
     // Firestore returns Timestamp objects; this fake stores Date for queries.
     for (const field of ["startTime", "endTime"]) {
       const date = data[field];
@@ -221,13 +226,13 @@ class FakeFirestore {
 
   get(path: string): FakeData | undefined {
     const data = this.docs[path];
-    return data === undefined ? undefined : structuredClone(data);
+    return data === undefined ? undefined : copyRecord(data);
   }
 
   entries(): Array<[string, FakeData | undefined]> {
     return Object.entries(this.docs).map(([path, value]) => [
       path,
-      value === undefined ? undefined : structuredClone(value),
+      value === undefined ? undefined : copyRecord(value),
     ]);
   }
 
@@ -281,7 +286,7 @@ class FakeTransaction {
 }
 
 function applyPatch(current: FakeData, patch: FakeData): FakeData {
-  const next = structuredClone(current);
+  const next = copyRecord(current);
   for (const [key, value] of Object.entries(patch)) {
     if (key.includes(".")) {
       setPath(next, key.split("."), value);
@@ -336,7 +341,7 @@ function harness(initialDocs: Record<string, FakeData | undefined>) {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue,
+        SERVER_TIME as unknown as FirebaseFirestore.FieldValue,
       now: () => new Date("2026-06-25T08:30:00.000Z"),
     },
   };
@@ -413,7 +418,7 @@ function eventDoc(overrides: FakeData = {}): FakeData {
     adminSearch: {
       tokens: ["moonmoth", "social", "run", "indore", "nehru"],
       sortKey: "social",
-      updatedAt: "SERVER_TIMESTAMP",
+      updatedAt: SERVER_TIME,
       updatedBySource: "adminEventSearchBackfill",
     },
     ...overrides,
@@ -437,7 +442,7 @@ test("adminListEventDetailsHandler returns canonical event rows", async () => {
       adminSearch: {
         tokens: ["bandra", "running", "mumbai"],
         sortKey: "bandra",
-        updatedAt: "SERVER_TIMESTAMP",
+        updatedAt: SERVER_TIME,
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
@@ -481,7 +486,7 @@ test(
         adminSearch: {
           tokens: ["bandra", "running", "mumbai"],
           sortKey: "bandra",
-          updatedAt: "SERVER_TIMESTAMP",
+          updatedAt: SERVER_TIME,
           updatedBySource: "adminEventSearchBackfill",
         },
       }),
@@ -493,7 +498,7 @@ test(
         adminSearch: {
           tokens: ["delhi", "running"],
           sortKey: "delhi",
-          updatedAt: "SERVER_TIMESTAMP",
+          updatedAt: SERVER_TIME,
           updatedBySource: "adminEventSearchBackfill",
         },
       }),
@@ -531,7 +536,7 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
       adminSearch: {
         tokens: ["moonmoth", "old", "indore"],
         sortKey: "old",
-        updatedAt: "SERVER_TIMESTAMP",
+        updatedAt: SERVER_TIME,
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
@@ -542,7 +547,7 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
       adminSearch: {
         tokens: ["moonmoth", "future", "indore"],
         sortKey: "future",
-        updatedAt: "SERVER_TIMESTAMP",
+        updatedAt: SERVER_TIME,
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
@@ -554,7 +559,7 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
       adminSearch: {
         tokens: ["bandra", "future", "mumbai"],
         sortKey: "bandra",
-        updatedAt: "SERVER_TIMESTAMP",
+        updatedAt: SERVER_TIME,
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
@@ -565,7 +570,7 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
       adminSearch: {
         tokens: ["delhi", "future"],
         sortKey: "delhi",
-        updatedAt: "SERVER_TIMESTAMP",
+        updatedAt: SERVER_TIME,
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
@@ -685,7 +690,7 @@ test(
           admission: {
             format: "open",
             capacityLimit: 30,
-            waitlistPolicy: {mode: "fifo", offerWindowMinutes: 20},
+            waitlistPolicy: {mode: "rankedOffer", offerWindowMinutes: 20},
             inviteRequired: false,
             membershipRequired: false,
             manualApprovalRequired: false,
@@ -883,7 +888,7 @@ test("admins clear, release and set an event's women-led override",
     const h = harness(seededRecords({
       "organizers/moonmoth": organizerDoc(),
       "events/moonmoth-social-run-1": eventDoc({womenLed: {value: true,
-        setByUid: "host-1", setByRole: "manager", setAt: "EARLIER",
+        setByUid: "host-1", setByRole: "manager", setAt: EARLIER,
         lockedByAdmin: false}}),
     }));
     const moderate = (womenLed: string) => adminUpdateEventDetailsHandler(
@@ -896,7 +901,7 @@ test("admins clear, release and set an event's women-led override",
     const read = () => h.firestore.get("events/moonmoth-social-run-1")
       ?.womenLed;
     assert.deepEqual(read(), {value: false, setByUid: "admin-1",
-      setByRole: "admin", setAt: "SERVER_TIMESTAMP", lockedByAdmin: true});
+      setByRole: "admin", setAt: SERVER_TIME, lockedByAdmin: true});
     const [audit] = h.firestore.auditLogs();
     assert.deepEqual((audit.after as FakeData).updatedFields, ["womenLed"]);
     assert.equal((((audit.before as FakeData).event as FakeData)
@@ -904,7 +909,7 @@ test("admins clear, release and set an event's women-led override",
 
     await moderate("release");
     assert.deepEqual(read(), {value: null, setByUid: "admin-1",
-      setByRole: "admin", setAt: "SERVER_TIMESTAMP", lockedByAdmin: false});
+      setByRole: "admin", setAt: SERVER_TIME, lockedByAdmin: false});
     await moderate("set");
     assert.equal((read() as FakeData).value, true);
     assert.equal(h.firestore.auditLogs().length, 3);

@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -23,10 +24,7 @@ import {publishedEventSetup} from "../../events/testing/eventSetupFixture";
  * @return {FirebaseFirestore.Timestamp} Timestamp-like test value.
  */
 function timestamp(iso: string) {
-  const millis = Date.parse(iso);
-  return {
-    toMillis: () => millis,
-  } as FirebaseFirestore.Timestamp;
+  return Timestamp.fromMillis(Date.parse(iso));
 }
 
 /**

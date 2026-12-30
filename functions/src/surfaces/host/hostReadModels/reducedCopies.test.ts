@@ -15,7 +15,7 @@ const email = "ada@example.test";
 const attendee = {eventId: "event-1", organizerId: "org-1",
   displayName: "Ada", searchName: "ada", status: "registered", partySize: 2,
   phoneE164: phone, email, revenueAmountMinor: 50000, revenueCurrency: "INR",
-  revenueSource: "catch", revenueOrderReference: "order-1",
+  revenueSource: "providerOrder", revenueOrderReference: "order-1",
   payment: {paymentId: "payment-1"}} as unknown as EventAttendeeDocument;
 
 function assertNoContact(value: unknown) {

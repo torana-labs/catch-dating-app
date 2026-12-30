@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {
@@ -12,7 +13,11 @@ import {
   refreshEventSuccessScorecard,
   writeEventSafetyReportIfNeeded,
 } from "./eventSuccessScorecards";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
+
+const LAST_MESSAGE_AT = Timestamp.fromMillis(2_000);
+const CREATED_AT = Timestamp.fromMillis(1_000);
 
 test("buildEventSuccessScorecard computes event aggregates", () => {
   const scorecard = buildEventSuccessScorecard({
@@ -43,10 +48,10 @@ test("buildEventSuccessScorecard computes event aggregates", () => {
       },
     ],
     matches: [
-      match("match-1", "LAST_MESSAGE_AT" as never),
+      match("match-1", LAST_MESSAGE_AT),
       match("match-2", null),
-      match("match-3", "LAST_MESSAGE_AT" as never, {status: "blocked"}),
-      match("host-inquiry", "LAST_MESSAGE_AT" as never, {
+      match("match-3", LAST_MESSAGE_AT, {status: "blocked"}),
+      match("host-inquiry", LAST_MESSAGE_AT, {
         conversationType: "organizerHostInquiry",
         organizerId: "club-1",
       }),
@@ -234,10 +239,10 @@ test("buildEventHostFunnelMetrics computes the operating funnel", () => {
       {eventId: "event-1", openCount: 4},
     ] as never,
     matches: [
-      match("match-1", "LAST_MESSAGE_AT" as never),
+      match("match-1", LAST_MESSAGE_AT),
       match("match-2", null),
       match("match-3", null, {status: "blocked"}),
-      match("host-inquiry", "LAST_MESSAGE_AT" as never, {
+      match("host-inquiry", LAST_MESSAGE_AT, {
         conversationType: "organizerHostInquiry",
         organizerId: "club-1",
       }),
@@ -364,7 +369,7 @@ test(
         "blocks/block-1": {
           blockerUserId: "user-3",
           blockedUserId: "user-1",
-          createdAt: "CREATED_AT",
+          createdAt: CREATED_AT,
           source: "profile",
         },
       }), writes),
@@ -505,14 +510,14 @@ test(
           eventId: "event-1",
           organizerId: "club-1",
         },
-        "matches/dating": match("dating", "LAST_MESSAGE_AT" as never, {
+        "matches/dating": match("dating", LAST_MESSAGE_AT, {
           user1Id: "user-1",
           user2Id: "user-2",
           participantIds: ["user-1", "user-2"],
         }),
         "matches/host-inquiry": match(
           "host-inquiry",
-          "LAST_MESSAGE_AT" as never,
+          LAST_MESSAGE_AT,
           {
             user1Id: "user-1",
             user2Id: "host-1",
@@ -588,7 +593,7 @@ function match(
     user2Id: `${id}-b`,
     participantIds: [`${id}-a`, `${id}-b`],
     eventIds: ["event-1"],
-    createdAt: "CREATED_AT" as never,
+    createdAt: CREATED_AT as never,
     lastMessageAt,
     unreadCounts: {},
     status: "active",
@@ -621,7 +626,7 @@ function swipe(
     targetId,
     eventId: "event-1",
     direction,
-    createdAt: "CREATED_AT",
+    createdAt: CREATED_AT,
   };
 }
 

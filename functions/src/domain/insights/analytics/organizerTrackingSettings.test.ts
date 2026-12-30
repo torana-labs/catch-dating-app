@@ -13,7 +13,7 @@ function fixture() {
     "organizers/org-1": {ownerUserId: "owner", hostUserId: "owner",
       hostUserIds: [], hostProfiles: [], status: "active", archived: false,
       ownership: {state: "userCreated"}, claim: {state: "verified"},
-      publicPage: {publishStatus: "published", indexStatus: "index",
+      publicPage: {publishStatus: "published", indexStatus: "indexed",
         robots: "index, follow", canonicalPath: "/organizers/org-1/"}},
     "events/event-1": {organizerId: "org-1", publicationState: "published",
       status: "active",

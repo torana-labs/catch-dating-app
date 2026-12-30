@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import test from "node:test";
@@ -18,7 +19,10 @@ import {
 import type {InstagramClaimMessageDeps} from "./organizerClaimVerification";
 import {BRAND} from "../../platform/generated/brand";
 import {prepareClaimSalesTransition} from "../sales/claimTransition";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
+
+const SERVER_TIME = Timestamp.fromMillis(1_800_000_000_000);
 
 type Data = Record<string, unknown>;
 
@@ -115,7 +119,7 @@ function fixture(options: {enabled?: boolean; lumaEnabled?: boolean} = {}) {
   const deps: InstagramClaimMessageDeps = {
     prepareSalesStep: prepareClaimSalesTransition,
     firestore: () => db,
-    serverTimestamp: () => ({kind: "serverTimestamp"}) as unknown as
+    serverTimestamp: () => SERVER_TIME as unknown as
       FirebaseFirestore.FieldValue,
     now: () => clock.now,
     config: () => ({instagramEnabled: options.enabled ?? true,
@@ -462,13 +466,13 @@ function importedWorkspace(options: {verification?: string} = {}) {
       detail: "Public instagram page.",
       href: "https://www.instagram.com/driftwoodbay/", confidence: "medium",
       lastCheckedAt: null}],
-    importProvenance: {requestId: "tryit-0123456789abcdef0123",
+    importProvenance: {requestId: `tryit-${"0123456789".repeat(4)}`,
       listingId: "listing-1", contentHash: "b".repeat(64),
       sourceUrls: [`https://www.instagram.com/${handle}/`, lumaUrl],
       identities: [{platform: "instagram",
         url: `https://www.instagram.com/${handle}/`},
       {platform: "luma", url: "https://lu.ma/driftwood-bay-runners"}],
-      verification: options.verification ?? "unverified", importedAt: null},
+      verification: options.verification ?? "unverified", importedAt: Timestamp.fromMillis(0)},
   });
   return setup;
 }

@@ -441,7 +441,7 @@ test("configured consented answers affect generated rotation drafts",
         liveControlRevision: 0, assignmentDraftRevision: 0,
         publishedRotationRoundIndex: -1,
         assignmentFeatureRules: [rule], assignmentFeatureRevision: 1,
-        assignmentFeatureConfigHash: "hash-1",
+        assignmentFeatureConfigHash: "a".repeat(64),
         structureConfig: {unitKind: "pairs", unitSize: 2,
           rotationIntervalMinutes: 15, revealCountdownSeconds: 10}},
     }));
@@ -923,7 +923,7 @@ test(
       ...participation("nb-1"),
       "users/man-1": user("man", ["woman"]),
       "users/woman-1": user("woman", ["man"]),
-      "users/nb-1": user("nonbinary", ["woman"]),
+      "users/nb-1": user("nonBinary", ["woman"]),
     }));
 
     const result = await generateEventSuccessRotationsHandler(
@@ -1131,7 +1131,7 @@ test(
       "users/man-2": user("man", ["woman"]),
       "users/woman-1": user("woman", ["man"]),
       "users/woman-2": user("woman", ["man"]),
-      "users/nb-1": user("nonbinary", ["woman"]),
+      "users/nb-1": user("nonBinary", ["woman"]),
     }));
 
     const result = await generateEventSuccessRotationsHandler(
@@ -1409,7 +1409,7 @@ test(
       ...participation("woman-1"),
       ...participation("nb-1"),
       "users/woman-1": user("woman", ["man"]),
-      "users/nb-1": user("nonbinary", ["woman"]),
+      "users/nb-1": user("nonBinary", ["woman"]),
     }));
 
     const result = await overrideEventSuccessRotationsHandler(

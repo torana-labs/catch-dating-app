@@ -18,7 +18,7 @@ function contact(id: string, extra: Record<string, unknown> = {}) {
     displayNameOverride: null, phoneE164: null,
     email: `${id}@example.com`, linkedUid: id === "c1" ? "uid-1" : null,
     primarySource: "hostImport", revision: 3, deletedAt: null,
-    hiddenAt: null, identityState: "active", ...extra};
+    hiddenAt: null, identityState: "unlinked", ...extra};
 }
 
 function link(contactId: string, kind: string, identityHash: string,
@@ -40,16 +40,16 @@ function store() {
     "organizerContacts/c9": contact("c9", {organizerId: "other"}),
     // A verified phone the contacts c1 and c2 both claim.
     "organizerContactIdentityClaims/claim-1": {organizerId: "org",
-      kind: "phone", identityHash: "hash-phone", hashVersion: "hmac-sha256-v1",
+      kind: "phone", identityHash: "a".repeat(64), hashVersion: "hmac-sha256-v1",
       state: "conflicted", verifiedContactId: "c1",
       originVerifiedContactId: "c1", conflictingContactIds: ["c2"],
       revision: 1, createdAt: at(1_000), updatedAt: at(2_000)},
     // An imported email c3 and c4 share, and a confirmed one of c4.
-    "organizerContactIdentityLinks/l3": link("c3", "email", "hash-mail",
+    "organizerContactIdentityLinks/l3": link("c3", "email", "b".repeat(64),
       "proposed", 3_000),
-    "organizerContactIdentityLinks/l4": link("c4", "email", "hash-mail",
+    "organizerContactIdentityLinks/l4": link("c4", "email", "b".repeat(64),
       "proposed", 4_000, "hostForm"),
-    "organizerContactIdentityLinks/l9": link("c9", "email", "hash-mail",
+    "organizerContactIdentityLinks/l9": link("c9", "email", "b".repeat(64),
       "proposed", 9_000),
     "organizerContactEventEdges/e1": {organizerId: "org", contactId: "c1",
       eventId: "event-1"},
@@ -107,7 +107,7 @@ test("each pair's view holds its evidence and who can reopen it",
       decisionState: "none", decisionRevision: null,
       reviewedByUid: null, version: 1});
     const json = JSON.stringify(Object.fromEntries(views));
-    for (const hidden of ["hash-phone", "hash-mail", "uid-1"]) {
+    for (const hidden of ["a".repeat(64), "b".repeat(64), "uid-1"]) {
       assert.equal(json.includes(hidden), false, hidden);
     }
   });

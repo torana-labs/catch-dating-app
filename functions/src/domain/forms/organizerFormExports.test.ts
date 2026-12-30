@@ -28,7 +28,7 @@ function exportFixture(overflow: boolean) {
       status, submittedAt: admin.firestore.Timestamp.fromMillis(index + 1000),
       withdrawnAt: null, identityKind: "anonymous",
       identity: {displayName: "Guest", email: null, phoneE164: null,
-        origin: "respondent"}, sourceLinkId: null,
+        origin: "respondentGranted"}, sourceLinkId: null,
       consentVersion: "v1", completionMillis: 10, answerSnapshots: [],
     });
   };
@@ -125,7 +125,7 @@ async function typedFixture(format = "csv") {
       status: "submitted", submittedAt: admin.firestore.Timestamp
         .fromMillis(1000), withdrawnAt: null, identityKind: "anonymous",
       identity: {displayName: "=unsafe", email: null, phoneE164: null,
-        origin: "respondent", searchName: "unsafe"}, sourceLinkId: null,
+        origin: "respondentGranted", searchName: "unsafe"}, sourceLinkId: null,
       consentVersion: "v1", completionMillis: 10,
       answers: {city, score, secret: "do-not-export"}, answerSnapshots: [],
     });

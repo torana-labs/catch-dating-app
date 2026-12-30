@@ -12,7 +12,8 @@ import {externalEventMappingId, lumaAttendeeDocument, providerSyncRunId,
   "./organizerProviderSetup";
 import {prepareProviderSeatChanges, ProviderSeatWrite} from
   "./organizerProviderSeats";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const now = admin.firestore.Timestamp.fromMillis(1000);
 const eventId = "event1";
@@ -31,8 +32,8 @@ const reservationPath = `eventSeatReservations/${digest([eventId, key])}`;
 
 function fixture(options: {active?: boolean; occupied?: number;
   linkedUid?: string | null} = {}) {
-  const event = {organizerId,
-    status: "active", capacityLimit: 2, constraints: {}};
+  const event = seededRecord(`events/${eventId}`, {organizerId,
+    status: "active", capacityLimit: 2, constraints: {}});
   const policy = deriveEventSeatPolicy(event);
   const docs: Record<string, Record<string, unknown>> = seededRecords({
     [`events/${eventId}`]: event,
@@ -178,10 +179,11 @@ function reconcileFixture(options: {revoked?: boolean; ready?: boolean;
   changedMapping?: boolean; checkedInBeforeTx?: boolean;
   uncertainCommit?: boolean; withoutRun?: boolean} = {}) {
   const runId = providerSyncRunId(eventId, "host1", operationId);
-  const event = {organizerId, status: "active",
+  const event = seededRecord(`events/${eventId}`, {organizerId,
+    status: "active",
     eventOrigin: {mode: "externalCompanion", provider: "luma"},
     capacityLimit: 2, constraints: {},
-    bookedCount: 0, checkedInCount: 1};
+    bookedCount: 0, checkedInCount: 1});
   const old = lumaAttendeeDocument({eventId, organizerId,
     connectionId: "connection1", guest, now});
   const docs: Record<string, Record<string, unknown>> = seededRecords({
@@ -192,12 +194,12 @@ function reconcileFixture(options: {revoked?: boolean; ready?: boolean;
       status: "active", connectionId: "connection1", revision: 1,
       externalEventId: "lumaEvent1", lastSyncRunId: runId},
     "organizerProviderConnections/connection1": {organizerId,
-      status: "active", revision: 1, secretVersionResource: "secret1"},
+      status: "active", revision: 1, secretVersionResource: "projects/demo/secrets/sender/versions/1"},
     ...(!options.withoutRun ? {[`providerSyncRuns/${runId}`]: {
       organizerId, eventId,
       connectionId: "connection1", mappingId,
       provider: "luma", clientOperationId: operationId,
-      inputHash: "inputHash", status: "running", pageCount: 0,
+      inputHash: "b".repeat(64), status: "running", pageCount: 0,
       receivedCount: 0, createdCount: 0, updatedCount: 0,
       skippedCount: 0, truncated: false, errorCode: null,
       startedByUid: "host1", startedAt: now, completedAt: null,
@@ -287,7 +289,7 @@ async function reconcileFixtureRun(h: ReturnType<typeof reconcileFixture>) {
   return reconcileLumaGuests({db: h.db, actorUid: "host1",
     connectionId: "connection1", mappingId: mappingId,
     expectedMappingRevision: 1, expectedConnectionRevision: 1,
-    expectedSecretVersionResource: "secret1",
+    expectedSecretVersionResource: "projects/demo/secrets/sender/versions/1",
     expectedExternalEventId: "lumaEvent1", guests: [guest],
     pageCount: 1, truncated: false, now, run: h.run});
 }
@@ -325,7 +327,7 @@ test("ready provider sync rejects roster over fifty without partial writes",
     await assert.rejects(reconcileLumaGuests({db: h.db, actorUid: "host1",
       connectionId: "connection1", mappingId: mappingId,
       expectedMappingRevision: 1, expectedConnectionRevision: 1,
-      expectedSecretVersionResource: "secret1",
+      expectedSecretVersionResource: "projects/demo/secrets/sender/versions/1",
       expectedExternalEventId: "lumaEvent1",
       guests: Array.from({length: 51}, (_, index) => ({...guest,
         id: `guest${index}`})), pageCount: 1, truncated: false, now,
@@ -401,7 +403,7 @@ test("all-inactive ready sync rejects malformed ledger before attendee writes",
       await assert.rejects(reconcileLumaGuests({db: h.db,
         actorUid: "host1", connectionId: "connection1", mappingId,
         expectedMappingRevision: 1, expectedConnectionRevision: 1,
-        expectedSecretVersionResource: "secret1",
+        expectedSecretVersionResource: "projects/demo/secrets/sender/versions/1",
         expectedExternalEventId: "lumaEvent1",
         guests: [{...guest, approvalStatus: "declined"}],
         pageCount: 1, truncated: false, now, run: h.run}));
@@ -466,7 +468,7 @@ test("provider failure cannot revoke a concurrently rotated credential",
       checkRateLimit: async () => undefined,
       luma: () => ({listGuests: async () => {
         Object.assign(h.docs["organizerProviderConnections/connection1"],
-          {revision: 2, secretVersionResource: "secret2"});
+          {revision: 2, secretVersionResource: "projects/demo/secrets/sender/versions/2"});
         throw new LumaProviderError("old credential rejected", 401,
           "unauthorized");
       }}) as never,
@@ -474,7 +476,7 @@ test("provider failure cannot revoke a concurrently rotated credential",
       now: () => now}));
     const connection = h.docs["organizerProviderConnections/connection1"];
     assert.equal(connection.status, "active");
-    assert.equal(connection.secretVersionResource, "secret2");
+    assert.equal(connection.secretVersionResource, "projects/demo/secrets/sender/versions/2");
     assert.equal(connection.revision, 2);
     assert.equal(h.docs[`providerSyncRuns/${providerSyncRunId(eventId,
       "host1", operationId)}`].status, "failed");

@@ -10,7 +10,7 @@ import {
   reconcileHostContactDetailViewsForAccount,
   reconcileHostContactDetailViewsForEvent,
 } from "./contactDetailViewStore";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
@@ -18,7 +18,7 @@ const viewPath = "hostContactDetailViews/person";
 
 const edge = (eventId: string, millis: number, extra = {}) => ({
   organizerId: "org-1", contactId: "person", eventId,
-  attendeeId: `attendee-${eventId}`, source: "catch", status: "checkedIn",
+  attendeeId: `attendee-${eventId}`, source: "catchBooking", status: "checkedIn",
   expected: true, registered: true, cancelled: false, checkedIn: true,
   eventStartAt: at(millis), eventEndAt: at(millis + 10), registeredAt:
     at(millis - 10), cancelledAt: null, checkedInAt: at(millis), ...extra,
@@ -45,7 +45,7 @@ function world(docs: Record<string, Record<string, unknown>> = {}) {
       {revenueAmountMinor: 80000, revenueCurrency: "INR",
         revenueSource: "hostImport"}),
     "organizerContactEventEdges/edge-3": edge("event-3", 3_000,
-      {checkedIn: false, status: "noShow", eventDisplayName: "Old Supper"}),
+      {checkedIn: false, status: "cancelled", eventDisplayName: "Old Supper"}),
     "events/event-1": {organizerId: "org-1", name: "Morning Run"},
     "events/event-2": {organizerId: "org-1", name: "Long Table Supper"},
     "guestPayments/payment-1": {purpose: "booking", userId: "guest-1",

@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
@@ -24,8 +25,8 @@ function activeEvent(startMillis: number) {
     status: "active",
     publicationState: "published",
     setupRevision: 1,
-    startTime: startMillis,
-    endTime: startMillis + 3_600_000,
+    startTime: Timestamp.fromMillis(startMillis),
+    endTime: Timestamp.fromMillis(startMillis + 3_600_000),
     distanceKm: 5,
     meetingPoint: "Gate 3",
     revision: 1,

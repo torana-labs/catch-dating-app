@@ -5,7 +5,8 @@ import * as admin from "firebase-admin";
 import {decideEventJoinRequestHandler} from "./decideEventJoinRequest";
 import type {FcmParams} from "../../platform/push/notifications";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -210,7 +211,7 @@ test("an approval counts places held at checkout, not just bookedCount",
       "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
         capacity: 12, occupied: 10, checkoutHeld: 2, temporaryHeld: 0,
         revision: 3, capacityRevision: 1, policyVersion: "v2",
-        policyHash: "test", migrationRevision: 1},
+        policyHash: "a".repeat(64), migrationRevision: 1},
       "eventBookings/event-1_runner-2": participation("runner-2"),
     }));
 
@@ -334,7 +335,7 @@ function seatLedgerFor(
     capacity: eventDoc.capacityLimit ?? null,
     occupied: Number(eventDoc.bookedCount ?? 0), checkoutHeld: 0,
     temporaryHeld: 0, revision: 1, capacityRevision: 1,
-    policyVersion: "v2", policyHash: "test", migrationRevision: 1}};
+    policyVersion: "v2", policyHash: "a".repeat(64), migrationRevision: 1}};
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {

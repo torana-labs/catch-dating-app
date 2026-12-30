@@ -16,7 +16,8 @@ import {
 
 import {validateHostAnalyticsCallableResponse} from
   "../../../platform/generated/validators/hostAnalyticsOutput";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type AnalyticsRecords = Parameters<typeof buildHostAnalyticsFromRecords>[0];
 
@@ -626,13 +627,13 @@ function hostCallableFixture(moveEvent = false) {
     hostUserId: null;
     hostUserIds: string[];
     hostProfiles: Array<{ uid: string; role: string }>;
-  } = {
+  } = seededRecord("organizers/org", {
     name: "Organizer",
     ownerUserId: "owner",
     hostUserId: null,
     hostUserIds: [],
     hostProfiles: [],
-  };
+  });
   const db = {
     collection(name: string) {
       const query = {
@@ -656,8 +657,8 @@ function hostCallableFixture(moveEvent = false) {
                 name === "organizers" && id === "org" ?
                   organizer :
                   name === "events" && id === "e" ?
-                    {organizerId: moveEvent && ++eventReads > 1 ?
-                      "other" : "org"} :
+                    seededRecord("events/e", {organizerId:
+                      moveEvent && ++eventReads > 1 ? "other" : "org"}) :
                     cached.get(`${name}/${id}`);
               return {exists: data !== undefined, id, data: () => data};
             },

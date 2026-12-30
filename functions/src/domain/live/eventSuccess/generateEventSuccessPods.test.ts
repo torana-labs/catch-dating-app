@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
@@ -9,7 +10,8 @@ import {publishEventSuccessRotationRoundHandler} from "./liveControl";
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {assignmentFeatureConsentId} from
   "./assignmentFeatureConsent";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -225,7 +227,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        ({__serverTimestamp: true} as unknown as
+        (Timestamp.fromMillis(1_800_000_000_000) as unknown as
           FirebaseFirestore.FieldValue),
       checkRateLimit: async (
         _db: FirebaseFirestore.Firestore,
@@ -650,7 +652,7 @@ test("configured consented answers influence published pod groups",
       "eventSuccessPlans/event-1": {eventId: "event-1",
         organizerId: "club-1", selectedModuleIds: ["micro_pods"],
         assignmentFeatureRules: [rule], assignmentFeatureRevision: 1,
-        assignmentFeatureConfigHash: "hash-1",
+        assignmentFeatureConfigHash: "a".repeat(64),
         structureConfig: {unitKind: "pods", unitSize: 2, unitCount: 2}},
     }));
     await generateEventSuccessPodsHandler(callableRequest("host-1"), deps);

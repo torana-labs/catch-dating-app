@@ -1,9 +1,13 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {createOrganizerHandler} from "./createOrganizer";
 import {defaultOrganizerPublicSlug} from "./organizerIdentity";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
+
+const SERVER_TIME = Timestamp.fromMillis(1_800_000_000_000);
 
 type FakeData = Record<string, unknown>;
 
@@ -23,7 +27,7 @@ class FakeSnapshot {
   }
 
   data() {
-    return this.value === undefined ? undefined : structuredClone(this.value);
+    return this.value === undefined ? undefined : copyRecord(this.value);
   }
 }
 
@@ -51,11 +55,11 @@ class FakeFirestore {
   get(path: string) {
     return this.docs[path] === undefined ?
       undefined :
-      structuredClone(this.docs[path]);
+      copyRecord(this.docs[path]);
   }
 
   set(path: string, value: FakeData) {
-    this.docs[path] = structuredClone(value);
+    this.docs[path] = copyRecord(value);
   }
 }
 
@@ -106,7 +110,7 @@ test("app creation keeps opaque identity separate from the public route",
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>
-        ({kind: "serverTimestamp"}) as unknown as
+        SERVER_TIME as unknown as
           FirebaseFirestore.FieldValue,
       reserveCanonicalRoute: async (
         _tx,
@@ -147,7 +151,7 @@ test("setup's answer is stored once with the server time, a skip stores none",
         rawRequest: {headers: {}} as CallableRequest["rawRequest"],
       } as CallableRequest<unknown>, {
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-        serverTimestamp: () => ({kind: "serverTimestamp"}) as unknown as
+        serverTimestamp: () => SERVER_TIME as unknown as
           FirebaseFirestore.FieldValue,
         reserveCanonicalRoute: async () => undefined,
       });
@@ -156,7 +160,7 @@ test("setup's answer is stored once with the server time, a skip stores none",
     await create("SkippedAutoId0000001");
     assert.deepEqual(
       firestore.get("organizers/AnsweredAutoId000001")?.signupSource,
-      {source: "friendOrHost", answeredAt: {kind: "serverTimestamp"}});
+      {source: "friendOrHost", answeredAt: SERVER_TIME});
     assert.equal(
       "signupSource" in (firestore.get("organizers/SkippedAutoId0000001") ??
         {}), false);

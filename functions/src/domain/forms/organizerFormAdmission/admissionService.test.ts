@@ -20,7 +20,7 @@ import {previewOrganizerFormAdmission, formAdmissionOwnershipId,
 import {fixture, Store, org, eventId, responseId, contactId, requestId,
   actorUid, offerId, ts, hash, approvedApplicationFixture, Row, paidOffer,
   putAttestedRecord} from "./admissionTestFixture";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
 
 /**
  * Captures the structured warnings the admission logs.
@@ -669,7 +669,7 @@ async function rejectPreviewAndCommit(
   for (const preview of [true, false]) {
     const current = fixture();
     mutate(current);
-    const before = structuredClone([...current.store.rows]);
+    const before = copyRecord([...current.store.rows]);
     const action = preview ? previewOrganizerFormAdmission({
       db: current.store.db(), actorUid,
       payload: {organizerId: org, eventId, responseId, contactId, offerId},
@@ -678,7 +678,7 @@ async function rejectPreviewAndCommit(
     assert.deepEqual(current.store.writes, []);
     assert.ok(current.store.timeline.every((item) =>
       !item.startsWith("write:")));
-    assert.deepEqual(structuredClone([...current.store.rows]), before);
+    assert.deepEqual(copyRecord([...current.store.rows]), before);
   }
 }
 
@@ -798,13 +798,13 @@ test("exact receipt and ownership agreement fences historical replay",
       mutate(store.get(`organizerFormAdmissionReceipts/${first.receiptId}`)!,
         store.get(`organizerFormAdmissions/${
           formAdmissionOwnershipId(org, eventId, responseId)}`)!);
-      const before = structuredClone([...store.rows]);
+      const before = copyRecord([...store.rows]);
       const writes = store.writes.length;
       store.timeline.length = 0;
       await assert.rejects(commit(), denied);
       assert.equal(store.writes.length, writes);
       assert.ok(store.timeline.every((item) => !item.startsWith("write:")));
-      assert.deepEqual(structuredClone([...store.rows]), before);
+      assert.deepEqual(copyRecord([...store.rows]), before);
     }
     const {store, commit} = fixture();
     const first = await commit();

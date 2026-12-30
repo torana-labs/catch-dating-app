@@ -311,7 +311,7 @@ test("a site link's token stands for its invitation and isn't counted again",
         source: "share", disabledAt: null, openCount: 0,
         tokenHash: inviteLinkTokenHash(token)},
       "eventInviteLinkSecrets/invite-1": {token, ownerUid: "user-1"},
-      "trackedLinks/link-1": {token: siteToken, audience: "shared",
+      [`trackedLinks/${"1".repeat(64)}`]: {token: siteToken, audience: "shared",
         purpose: "referral", messageKey: "invite-1"},
     });
     const links = new LinkTestDb();

@@ -10,6 +10,8 @@ import {
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {seededRecords} from "../../../platform/testing/storedRecord";
 
+const CREATED_AT = admin.firestore.Timestamp.fromMillis(1_700_000_000_000);
+
 type FakeData = Record<string, unknown>;
 
 class FakeDocRef {
@@ -402,8 +404,8 @@ test("withdraw wingman request withdraws caller request", async () => {
       status: "active",
       hostVisibleConsent: true,
       note: "Please introduce us.",
-      createdAt: "created",
-      updatedAt: "old",
+      createdAt: CREATED_AT,
+      updatedAt: CREATED_AT,
     },
   }));
 
@@ -419,7 +421,7 @@ test("withdraw wingman request withdraws caller request", async () => {
   ]);
   assert.equal(saved?.status, "withdrawn");
   assert.equal(saved?.targetUid, "runner-2");
-  assert.equal(saved?.createdAt, "created");
+  assert.equal(saved?.createdAt, CREATED_AT);
 });
 
 function request(

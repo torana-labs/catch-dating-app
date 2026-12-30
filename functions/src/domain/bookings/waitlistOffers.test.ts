@@ -13,7 +13,8 @@ import {
   expireEventWaitlistOffersHandler,
 } from "./waitlistOffers";
 import type {FcmParams} from "../../platform/push/notifications";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -264,7 +265,7 @@ test("an offer counts places held at checkout, not just bookedCount",
       "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
         capacity: 2, occupied: 1, checkoutHeld: 1, temporaryHeld: 0,
         revision: 3, capacityRevision: 1, policyVersion: "v2",
-        policyHash: "test", migrationRevision: 1},
+        policyHash: "a".repeat(64), migrationRevision: 1},
       "organizers/organizer-1": {
         hostUserId: "host-1",
         hostUserIds: ["host-1"],
@@ -455,7 +456,7 @@ function seatLedgerFor(
     capacity: eventDoc.capacityLimit ?? null,
     occupied: Number(eventDoc.bookedCount ?? 0), checkoutHeld: 0,
     temporaryHeld: 0, revision: 1, capacityRevision: 1,
-    policyVersion: "v2", policyHash: "test", migrationRevision: 1}};
+    policyVersion: "v2", policyHash: "a".repeat(64), migrationRevision: 1}};
 }
 
 function harness(initialDocs: Record<string, FakeData | undefined> = {}) {

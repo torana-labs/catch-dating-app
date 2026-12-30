@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
@@ -9,7 +10,8 @@ import {
 import {blockDocId} from "../safety/blocking";
 import {FcmParams} from "../../platform/push/notifications";
 import {sendEventBroadcastHandler} from "./sendEventBroadcast";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -25,6 +27,7 @@ class FakeTimestamp {
 }
 
 function cloneFake<T>(value: T): T {
+  if (value instanceof Timestamp) return value;
   if (value instanceof FakeTimestamp) {
     return new FakeTimestamp(value.millis) as T;
   }

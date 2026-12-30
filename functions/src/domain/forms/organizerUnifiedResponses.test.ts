@@ -45,7 +45,8 @@ function application(id: string, time: number,
     organizerId: "org", applicationId: id, formId: "form",
     formVersionId: "v1", linkedUid: null, source, answers: [],
   }, "organizerFormVersions/v1": {organizerId: "org", formId: "form",
-    version: 1, definition: {sections: []}}});
+    version: 1, definition: {sections: [{sectionId: "s1", title: "Details", description: null,
+      pageBreak: false, questions: []}]}}});
 }
 async function list(docs: Data, overrides: Partial<Query> = {},
   matches: (row: Response) => Promise<boolean> = async () => true,
@@ -343,7 +344,8 @@ test("completed kinds remain bounded and complete beyond 200 receipts",
         hostProfiles: []},
       "organizerForms/form": {organizerId: "org", title: "Form"},
       "organizerFormVersions/v1": {organizerId: "org", formId: "form",
-        version: 1, definition: {sections: []}}});
+        version: 1, definition: {sections: [{sectionId: "s1", title: "Details", description: null,
+      pageBreak: false, questions: []}]}}});
     for (let i = 0; i < 250; i++) {
       docs[`organizerFormConversionReceipts/r${i}`] = seededRecord(`organizerFormConversionReceipts/r${i}`, {
         organizerId: "org", responseId: "early", status: "completed",

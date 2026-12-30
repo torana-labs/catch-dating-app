@@ -11,7 +11,7 @@ import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead,
 import {applySalesPrivacyBatch, previewSalesPrivacyPlan,
   getSalesPrivacyCase, restrictSalesOrganizer, reviewSalesPrivacyPlan,
   reviewSalesPrivacyPolicy, type PrivacyDeps} from "./service";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 class FakeRef {
@@ -59,18 +59,18 @@ class FakeTx {
   create(ref: FakeRef, value: Data) {
     this.operations.push(() => {
       if (this.db.docs.has(ref.path)) throw new Error("already exists");
-      this.db.docs.set(ref.path, structuredClone(value));
+      this.db.docs.set(ref.path, copyRecord(value));
     });
   }
   set(ref: FakeRef, value: Data) {
     this.operations.push(() =>
-      this.db.docs.set(ref.path, structuredClone(value)));
+      this.db.docs.set(ref.path, copyRecord(value)));
   }
   update(ref: FakeRef, value: Data) {
     this.operations.push(() => {
       const current = this.db.docs.get(ref.path);
       if (!current) throw new Error("missing update target");
-      this.db.docs.set(ref.path, {...current, ...structuredClone(value)});
+      this.db.docs.set(ref.path, {...current, ...copyRecord(value)});
     });
   }
   delete(ref: FakeRef) {
@@ -92,7 +92,7 @@ class FakeDb {
   snapshot(path: string) {
     const data = this.docs.get(path);
     return {exists: Boolean(data), id: path.split("/").at(-1)!,
-      ref: this.doc(path), data: () => data ? structuredClone(data) : undefined};
+      ref: this.doc(path), data: () => data ? copyRecord(data) : undefined};
   }
   async runTransaction<T>(run: (tx: FakeTx) => Promise<T>): Promise<T> {
     const tx = new FakeTx(this);
@@ -104,20 +104,20 @@ async function liveInventory(db: FakeDb, organizerId: string) {
   const port: InventoryPort = {
     get: async (path) => {
       const data = db.docs.get(path);
-      return data ? {path, data: structuredClone(data)} : null;
+      return data ? {path, data: copyRecord(data)} : null;
     },
     scan: async (collection, id) => [...db.docs].filter(([path, data]) =>
       path.startsWith(`${collection}/`) && path.split("/").length === 2 &&
       (!id || data.organizerId === id)).map(([path, data]) =>
-      ({path, data: structuredClone(data)})),
+      ({path, data: copyRecord(data)})),
     scanChild: async (parent, child) => [...db.docs]
       .filter(([path]) => path.startsWith(`${parent}/${child}/`) &&
         path.split("/").length === 4)
-      .map(([path, data]) => ({path, data: structuredClone(data)})),
+      .map(([path, data]) => ({path, data: copyRecord(data)})),
     scanSentLinks: async (id) => [...db.docs].filter(([path, data]) =>
       path.startsWith("trackedLinks/") && path.split("/").length === 2 &&
       (data.subject as {id?: string} | undefined)?.id === id)
-      .map(([path, data]) => ({path, data: structuredClone(data)})),
+      .map(([path, data]) => ({path, data: copyRecord(data)})),
   };
   return inventorySalesOrganizer(port, organizerId);
 }

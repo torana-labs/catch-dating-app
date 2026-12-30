@@ -96,10 +96,10 @@ const db = (store: Store) => store as unknown as FirebaseFirestore.Firestore;
 function seed() {
   const store = new Store();
   store.docs.set("organizerSenderConnections/conn-1", seededRecord("organizerSenderConnections/conn-1", {organizerId: "org-1",
-    channel: "whatsapp", status: "active", phoneNumberId: "pn-1",
+    channel: "whatsapp", status: "active", phoneNumberId: "1000001",
     secretVersionResource: "projects/p/secrets/s/versions/1"}));
   store.docs.set("organizerMessageTemplates/tpl-1", seededRecord("organizerMessageTemplates/tpl-1", {organizerId: "org-1",
-    connectionId: "pn-1", name: "organizer_follower_update",
+    connectionId: "1000001", name: "organizer_follower_update",
     status: "APPROVED", hasMediaHeader: false, variableNames: ["update_text"],
     parameterBindings: [{variableName: "update_text", component: "body",
       position: 0, buttonIndex: null}]}));

@@ -4,7 +4,7 @@ import {CallableRequest} from "firebase-functions/v2/https";
 import {
   adminListExternalEventDetailsHandler,
 } from "./externalEventDetails";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -16,7 +16,7 @@ class FakeSnapshot {
   }
 
   data(): FakeData | undefined {
-    return this.value === undefined ? undefined : structuredClone(this.value);
+    return this.value === undefined ? undefined : copyRecord(this.value);
   }
 }
 
@@ -171,7 +171,7 @@ class FakeFirestore {
   entries(): Array<[string, FakeData | undefined]> {
     return Object.entries(this.docs).map(([path, value]) => [
       path,
-      value === undefined ? undefined : structuredClone(value),
+      value === undefined ? undefined : copyRecord(value),
     ]);
   }
 }

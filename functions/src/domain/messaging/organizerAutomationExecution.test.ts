@@ -24,7 +24,7 @@ import {
 import {programMomentSends} from "../programmes/momentSends";
 import {dispatchMomentRun} from "./moments/momentRunner";
 import {buildMomentRunnerDeps} from "./moments/momentWiring";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
 
 const time = 1800000000000;
 const stamp = (offset = 0) => Timestamp.fromMillis(time + offset);
@@ -283,7 +283,7 @@ test("an expired final lease stops without losing successful action receipts",
   async () => {
     const h = await partiallyFailedRunHarness();
     const [path, run] = h.runs()[0];
-    const actionResults = structuredClone(run.actionResults);
+    const actionResults = copyRecord(run.actionResults);
     Object.assign(run, {
       status: "running",
       attemptCount: 5,
@@ -540,7 +540,8 @@ test("acceptance requires current reviewed source access", async () => {
   h.store.docs["organizerFormVersions/version"] = seededRecord("organizerFormVersions/version", {
     organizerId: "org",
     formId: "form",
-    definition: {sections: []},
+    definition: {sections: [{sectionId: "s1", title: "Details", description: null,
+      pageBreak: false, questions: []}]},
   });
   await dispatchOrganizerApplicationAutomations(
     applicationId,
@@ -711,7 +712,8 @@ test("moving a rule updates both form consequence projections", async () => {
     h.store.docs[`organizerFormVersions/${id}`] = seededRecord(`organizerFormVersions/${id}`, {
       organizerId: "org",
       formId: id,
-      definition: {sections: []},
+      definition: {sections: [{sectionId: "s1", title: "Details", description: null,
+      pageBreak: false, questions: []}]},
     });
   }
   await createOrganizerFormAutomationHandler(

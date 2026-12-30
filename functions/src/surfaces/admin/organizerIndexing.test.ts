@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {adminSetOrganizerIndexStatusHandler} from "./organizerIndexing";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -133,13 +133,13 @@ class FakeFirestore {
 
   get(path: string): FakeData | undefined {
     const data = this.docs[path];
-    return data === undefined ? undefined : structuredClone(data);
+    return data === undefined ? undefined : copyRecord(data);
   }
 
   entries(): Array<[string, FakeData | undefined]> {
     return Object.entries(this.docs).map(([path, value]) => [
       path,
-      value === undefined ? undefined : structuredClone(value),
+      value === undefined ? undefined : copyRecord(value),
     ]);
   }
 
@@ -193,7 +193,7 @@ class FakeTransaction {
 }
 
 function applyPatch(current: FakeData, patch: FakeData): FakeData {
-  const next = structuredClone(current);
+  const next = copyRecord(current);
   for (const [key, value] of Object.entries(patch)) {
     if (key.includes(".")) {
       setPath(next, key.split("."), value);

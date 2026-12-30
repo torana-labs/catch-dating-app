@@ -40,7 +40,7 @@ function setup() {
   put("bare");
   put("chosen", {runtimeAccess: {enabled: false, publicRuntimeId: null,
     walkInPolicy: "deny", termsVersion: "event-runtime-v1"}});
-  put("complete", {runtimeAccess: {enabled: true, publicRuntimeId: "page1",
+  put("complete", {runtimeAccess: {enabled: true, publicRuntimeId: "page1-public-runtime-01",
     walkInPolicy: "deny", termsVersion: "event-runtime-v1"}});
   store.put("eventSuccessPlans/complete", seededRecord("eventSuccessPlans/complete", {edited: true}));
   put("past", {startTime: ts(NOW - 2000), endTime: ts(NOW - 1000)});

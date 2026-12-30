@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
@@ -837,7 +838,7 @@ function participation(uid: string, status: string): FakeData {
     cohortAtSignup: uid === "runner-2" ?
       "womenInterestedInMen" :
       "menInterestedInWomen",
-    waitlistedAt: uid === "runner-2" ? 1 : null,
+    waitlistedAt: uid === "runner-2" ? Timestamp.fromMillis(1) : null,
   };
 }
 
@@ -1130,7 +1131,7 @@ for (const blocked of [
         ),
         "eventBookings/event-1_runner-3": {
           ...participation("runner-3", "waitlisted"),
-          waitlistedAt: 2,
+          waitlistedAt: Timestamp.fromMillis(2),
         },
       }));
       await cancelEventSignUpHandler(request("runner-1"), h.deps);

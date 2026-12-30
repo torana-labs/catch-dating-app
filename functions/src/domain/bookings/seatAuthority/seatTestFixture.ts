@@ -137,10 +137,10 @@ export class Store {
 /** A store holding the organizer, its manager, the event and its ledger. */
 export function seatFixtureStore(): Store {
   const store = new Store();
-  const event = {...publishedEventSetup(), organizerId: org, status: "active",
-    startTime: ts(5_000_000),
+  const event = seededRecord(`events/${eventId}`, {...publishedEventSetup(),
+    organizerId: org, status: "active", startTime: ts(5_000_000),
     capacityLimit: 2, bookedCount: 0,
-    eventPolicy: {version: 2, admission: {capacityLimit: 2}}};
+    eventPolicy: {version: 2, admission: {capacityLimit: 2}}});
   const policy = deriveEventSeatPolicy(event);
   store.put(`organizers/${org}`, {ownerUserId: actorUid,
     hostUserId: actorUid, hostUserIds: [actorUid], hostProfiles: [],

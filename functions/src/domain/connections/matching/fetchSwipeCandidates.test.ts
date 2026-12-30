@@ -260,7 +260,7 @@ test("reads candidates from guestProfiles, falling back to publicProfiles",
       }),
       "publicProfiles/runner-7": publicProfile("Card only", 28),
       "guestProfiles/runner-7": {...publicProfile("Asha", 28),
-        relationshipGoal: "longTerm"},
+        relationshipGoal: "relationship"},
     }));
 
     const result = await fetchSwipeCandidatesHandler(
@@ -271,7 +271,7 @@ test("reads candidates from guestProfiles, falling back to publicProfiles",
     const byUid = new Map(result.profiles.map((candidate) =>
       [candidate.uid, candidate]));
     assert.equal(byUid.get("runner-7")?.name, "Asha");
-    assert.equal(byUid.get("runner-7")?.relationshipGoal, "longTerm");
+    assert.equal(byUid.get("runner-7")?.relationshipGoal, "relationship");
     assert.equal(byUid.get("runner-2")?.name, "Rhea");
   });
 

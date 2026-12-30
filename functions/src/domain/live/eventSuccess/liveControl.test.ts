@@ -217,7 +217,7 @@ test("revoked answer blocks publishing a prepared round", async () => {
     [`eventSuccessPlans/${eventId}`]: {eventId, organizerId: "org-1",
       liveControlRevision: 4, assignmentDraftRevision: 1,
       publishedRotationRoundIndex: -1, assignmentFeatureRules: [rule],
-      assignmentFeatureRevision: 1, assignmentFeatureConfigHash: "hash-1"},
+      assignmentFeatureRevision: 1, assignmentFeatureConfigHash: "a".repeat(64)},
     [`eventSuccessAssignmentDrafts/${eventId}_guided_rotations_${uid}`]: {
       eventId, organizerId: "org-1", uid,
       moduleId: "guided_rotations", roundIndex: 0,

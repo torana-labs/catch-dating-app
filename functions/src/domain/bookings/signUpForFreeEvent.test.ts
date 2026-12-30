@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -297,7 +299,7 @@ function deps({
         doc: (id: string) => ({
           get: async () => {
             if (path === "events") onEventRead?.();
-            const data = path === "events" ?
+            const record = path === "events" ?
               events[id] && withStoredEventPolicy({
                 ...configuredEventFixture(), ...events[id]}) :
               path === "users" ?
@@ -306,6 +308,7 @@ function deps({
                   eventPrivateAccess[id] :
                   path === "eventCohortCounts" ? undefined :
                     eventBookings[id];
+            const data = record && seededRecord(`${path}/${id}`, record);
             return {
               exists: data !== undefined,
               data: () => data,

@@ -3,7 +3,8 @@ import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {BigQueryClient} from "../../../platform/services/bigQuery";
 import {recordOrganizerAnalyticsEventHandler} from "./organizerAnalyticsEvents";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -331,9 +332,9 @@ test("organizer preview excludes visitor metrics", async () => {
     eventName: "listingView", pagePath: "/organizers/neemwood-run-club/"});
   request.auth = {uid: "owner-1", token: {}} as CallableRequest["auth"];
   assert.deepEqual(await recordOrganizerAnalyticsEventHandler(request,
-    deps(new FakeFirestore({...baseDocs(), "organizers/club-1": {
+    deps(new FakeFirestore(seededRecords({...baseDocs(), "organizers/club-1": {
       ...organizerDoc(), ownerUserId: "owner-1",
-    }}), bigQuery)), {accepted: true});
+    }})), bigQuery)), {accepted: true});
   assert.equal(bigQuery.inserted.length, 0);
 });
 

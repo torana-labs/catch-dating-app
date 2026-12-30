@@ -9,6 +9,8 @@ import {
 } from "./conversationGraph";
 import {seededRecords} from "../../../platform/testing/storedRecord";
 
+const SERVER_TIME = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
+
 type FakeData = Record<string, unknown>;
 
 class FakeSnapshot {
@@ -168,7 +170,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
     rateLimits,
     deps: {
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-      serverTimestamp: () => "SERVER_TIMESTAMP" as unknown as
+      serverTimestamp: () => SERVER_TIME as unknown as
         FirebaseFirestore.FieldValue,
       nowMillis: () => Date.parse("2026-08-11T15:01:00.000Z"),
       checkRateLimit: async (
@@ -290,8 +292,8 @@ test(
       assignedSelectedCount: 1,
       assignedCandidateCount: 1,
       consentMode: "optIn",
-      createdAt: "SERVER_TIMESTAMP",
-      updatedAt: "SERVER_TIMESTAMP",
+      createdAt: SERVER_TIME,
+      updatedAt: SERVER_TIME,
     });
 
     await submitEventSuccessConversationGraphHandler(request({
@@ -301,7 +303,7 @@ test(
     }), h.deps);
     assert.equal(h.firestore.get(
       "eventSuccessConversationGraphs/event-1_runner-1"
-    )?.createdAt, "SERVER_TIMESTAMP");
+    )?.createdAt, SERVER_TIME);
 
     await assert.rejects(
       () => submitEventSuccessConversationGraphHandler(request({

@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {FcmParams} from "../../../platform/push/notifications";
@@ -5,7 +6,7 @@ import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMessageCreatedHandler} from "./onMessageCreated";
 import {buildChatSignalFacts} from "../../insights/marketplace/signalBuilders";
-import {seededRecords, seededRecord} from
+import {copyRecord, seededRecords, seededRecord} from
   "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
@@ -36,7 +37,7 @@ class FakeSnapshot {
   }
 
   data(): FakeData | undefined {
-    return this.value === undefined ? undefined : structuredClone(this.value);
+    return this.value === undefined ? undefined : copyRecord(this.value);
   }
 }
 
@@ -53,7 +54,7 @@ class FakeFirestore {
         docs: Object.entries(this.docs)
           .filter(([path, data]) =>
             data && path.startsWith(`${collectionPath}/`))
-          .map(([, data]) => ({data: () => structuredClone(data)})),
+          .map(([, data]) => ({data: () => copyRecord(data)})),
       })}),
     };
   }
@@ -69,11 +70,11 @@ class FakeFirestore {
 
   get(path: string): FakeData | undefined {
     const data = this.docs[path];
-    return data === undefined ? undefined : structuredClone(data);
+    return data === undefined ? undefined : copyRecord(data);
   }
 
   set(path: string, data: FakeData | undefined) {
-    this.docs[path] = structuredClone(data);
+    this.docs[path] = copyRecord(data);
   }
 }
 
@@ -114,7 +115,7 @@ class FakeTransaction {
 }
 
 function applyPatch(current: FakeData, patch: FakeData): FakeData {
-  const next = structuredClone(current);
+  const next = copyRecord(current);
   for (const [fieldPath, value] of Object.entries(patch)) {
     setField(next, fieldPath, value);
   }
@@ -148,7 +149,7 @@ function event(eventId: string) {
       data: () => ({
         senderId: "runner-1",
         text: "Hello there",
-        sentAt: {seconds: 1, nanoseconds: 0},
+        sentAt: Timestamp.fromMillis(1000),
       }),
     },
   };
@@ -167,7 +168,7 @@ function harness({
       user2Id: "runner-2",
       participantIds: ["runner-1", "runner-2"],
       eventIds,
-      createdAt: {seconds: 0, nanoseconds: 0},
+      createdAt: Timestamp.fromMillis(0),
       lastMessageAt: null,
       lastMessagePreview: null,
       lastMessageSenderId: null,
@@ -180,7 +181,7 @@ function harness({
     "matches/match-1/messages/message-1": {
       senderId: "runner-1",
       text: "Hello there",
-      sentAt: {seconds: 1, nanoseconds: 0},
+      sentAt: Timestamp.fromMillis(1000),
     },
     "publicProfiles/runner-1": {name: "Runner One"},
     "users/runner-2": {},
@@ -236,8 +237,8 @@ test("onMessageCreatedHandler updates match metadata and notifies recipient",
       user2Id: "runner-2",
       participantIds: ["runner-1", "runner-2"],
       eventIds: ["event-1"],
-      createdAt: {seconds: 0, nanoseconds: 0},
-      lastMessageAt: {seconds: 1, nanoseconds: 0},
+      createdAt: Timestamp.fromMillis(0),
+      lastMessageAt: Timestamp.fromMillis(1000),
       lastMessagePreview: "Hello there",
       lastMessageSenderId: "runner-1",
       unreadCounts: {"runner-1": 0, "runner-2": 1},
@@ -276,13 +277,13 @@ test("messages delivered out of order end at the latest preview", async () => {
   h.firestore.set("users/runner-1", seededRecord("users/runner-1", {}));
   h.firestore.set("matches/match-1/messages/message-2", seededRecord("matches/match-1/messages/message-2", {
     senderId: "runner-2", text: "Newer reply",
-    sentAt: {seconds: 2, nanoseconds: 0},
+    sentAt: Timestamp.fromMillis(2000),
   }));
   const reply = {
     id: "event-2",
     params: {matchId: "match-1", messageId: "message-2"},
     data: {data: () => ({senderId: "runner-2", text: "Newer reply",
-      sentAt: {seconds: 2, nanoseconds: 0}})},
+      sentAt: Timestamp.fromMillis(2000)})},
   };
 
   // The newer message's event lands first, the older one's after it.
@@ -290,7 +291,7 @@ test("messages delivered out of order end at the latest preview", async () => {
   await onMessageCreatedHandler(event("event-1"), h.deps);
 
   const match = h.firestore.get("matches/match-1");
-  assert.deepEqual(match?.lastMessageAt, {seconds: 2, nanoseconds: 0});
+  assert.deepEqual(match?.lastMessageAt, Timestamp.fromMillis(2000));
   assert.equal(match?.lastMessagePreview, "Newer reply");
   assert.equal(match?.lastMessageSenderId, "runner-2");
   assert.deepEqual(match?.unreadCounts, {"runner-1": 1, "runner-2": 0});
@@ -327,7 +328,7 @@ test("onMessageCreatedHandler redacts blocked content in push and preview",
     const h = harness();
     h.firestore.set("matches/match-1/messages/message-1", seededRecord("matches/match-1/messages/message-1", {
       senderId: "runner-1", text: "you stupid kafir",
-      sentAt: {seconds: 1, nanoseconds: 0},
+      sentAt: Timestamp.fromMillis(1000),
     }));
 
     await onMessageCreatedHandler(
@@ -340,7 +341,7 @@ test("onMessageCreatedHandler redacts blocked content in push and preview",
             // Block-list term — the push and the denormalized preview must not
             // carry it (the stored doc is redacted by a separate trigger).
             text: "you stupid kafir",
-            sentAt: {seconds: 1, nanoseconds: 0},
+            sentAt: Timestamp.fromMillis(1000),
           }),
         },
       },
