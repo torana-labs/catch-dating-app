@@ -298,38 +298,6 @@ void main() {
   );
 }
 
-Future<void> _pumpGroups(
-  WidgetTester tester,
-  EventSuccessHostDraft draft,
-  ValueChanged<EventSuccessHostDraft> onDraft,
-) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(430, 3200);
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.view.resetPhysicalSize);
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: EventSuccessSetupBody(
-            draft: draft,
-            eventFormat: EventFormatSnapshot.fromActivityKind(
-              ActivityKind.openActivity,
-            ),
-            targetAttendeeCount: 20,
-            attendeePrompt: null,
-            onChanged: (update) => onDraft(update(draft)),
-            onAttendeePromptChanged: (_) {},
-          ),
-        ),
-      ),
-    ),
-  );
-  await tester.tap(find.text('Customize'));
-  await tester.pump();
-}
-
 Future<void> _tapChoice(WidgetTester tester, String label) async {
   final finder = _choice(label);
   await tester.ensureVisible(finder);

@@ -32,11 +32,10 @@ EventHostPhoto _photo(
 );
 
 class _Photos extends Fake implements EventHostPhotosRepository {
-  _Photos(this.access, this.photos, {this.open = false});
+  _Photos(this.access, this.photos);
 
   final EventHostPhotoAccess access;
   final List<EventHostPhoto> photos;
-  final bool open;
   Object? failure;
   bool hidesReported = false;
   final calls = <String>[];
@@ -51,7 +50,6 @@ class _Photos extends Fake implements EventHostPhotosRepository {
       maxPhotos: 20,
       photos: photos,
       urlsExpireAt: DateTime(2100),
-      open: open,
       guestPhotos: true,
     );
   }

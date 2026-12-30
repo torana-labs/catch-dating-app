@@ -882,27 +882,26 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
 class _HostReportPhotosReadyController extends HostPhotosReadyController {
   @override
   Future<EventPhotosReadyNotice> build(String eventId) async =>
-      const EventPhotosReadyNotice(available: true, newlyTold: 0, toldAt: null);
+      const EventPhotosReadyNotice(available: true);
 }
 
 /// The report's photos while one picked photo uploads and one failed.
 class _HostReportUploadingPhotosController extends EventPhotosController {
   @override
-  Future<EventPhotosState> build(String eventId) async =>
-      EventPhotosState(
-        album: _hostReportPhotoAlbum,
-        uploads: const [
-          EventPhotoUpload(
-            photoId: 'capture-upload-1',
-            stage: EventPhotoUploadStage.uploading,
-            progress: 0.64,
-          ),
-          EventPhotoUpload(
-            photoId: 'capture-upload-2',
-            stage: EventPhotoUploadStage.failed,
-          ),
-        ],
-      );
+  Future<EventPhotosState> build(String eventId) async => EventPhotosState(
+    album: _hostReportPhotoAlbum,
+    uploads: const [
+      EventPhotoUpload(
+        photoId: 'capture-upload-1',
+        stage: EventPhotoUploadStage.uploading,
+        progress: 0.64,
+      ),
+      EventPhotoUpload(
+        photoId: 'capture-upload-2',
+        stage: EventPhotoUploadStage.failed,
+      ),
+    ],
+  );
 }
 
 Future<void> _driveHostReportToPhotos(WidgetTester tester) async {

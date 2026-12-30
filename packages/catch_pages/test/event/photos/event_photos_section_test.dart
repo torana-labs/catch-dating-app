@@ -1,7 +1,7 @@
 import 'package:catch_events/domain/event_host_photos.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_section.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
