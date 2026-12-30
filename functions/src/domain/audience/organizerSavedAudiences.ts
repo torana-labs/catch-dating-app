@@ -55,7 +55,7 @@ import {organizerContactChannelStateId} from
   "./contactChannelState";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerAudienceSummaryDocument} from
   "../../platform/generated/validators/organizerAudienceSummaryDocument";
@@ -362,9 +362,10 @@ export async function resolveSavedAudienceRows(params: {
         `${organizerSavedAudienceEvaluationLimit} contacts.`,
     );
   }
-  const contacts = contactSnap.docs.map((doc) => ({
+  const contacts = readRecords(contactSnap.docs,
+    validateOrganizerContactDocument).map(({snap: doc, data}) => ({
     contactId: doc.id,
-    contact: readRecord(doc, validateOrganizerContactDocument),
+    contact: data,
   }));
   const traitSnaps = await getAllChunked(
     params.db,
@@ -373,9 +374,9 @@ export async function resolveSavedAudienceRows(params: {
     ),
   );
   const traits = new Map(
-    traitSnaps.filter((snap) => snap.exists).map((snap) => [
+    readRecords(traitSnaps, validateOrganizerContactTraitDocument).map(({snap, data}) => [
       snap.id,
-      readRecord(snap, validateOrganizerContactTraitDocument),
+      data,
     ]),
   );
   const linkedContacts = contacts.filter((row) => row.contact.linkedUid);

@@ -175,18 +175,18 @@ export async function adminListSupportConversationsHandler(
       collection.where("status", "==", "closed").limit(500).get() :
       Promise.resolve(null),
   ]);
-  const openItems = open.docs.map((doc) => readRecord(doc,
-    validateSupportConversationDocument));
-  const waitingItems = waiting.docs.map((doc) => readRecord(doc,
-    validateSupportConversationDocument));
+  const openItems = readRecords(open.docs,
+    validateSupportConversationDocument).map(({data}) => data);
+  const waitingItems = readRecords(waiting.docs,
+    validateSupportConversationDocument).map(({data}) => data);
   const mine = openItems.filter((item) => item.ownerUid === context.uid);
   let items: Conversation[];
   if (payload.view === "open") items = openItems;
   else if (payload.view === "mine") items = mine;
   else if (payload.view === "waitingOnThem") items = waitingItems;
   else {
-    items = (closed?.docs ?? []).map((doc) => readRecord(doc,
-      validateSupportConversationDocument));
+    items = readRecords((closed?.docs ?? []),
+      validateSupportConversationDocument).map(({data}) => data);
   }
   if (payload.audience) {
     items = items.filter((item) => item.audience === payload.audience);
@@ -229,11 +229,11 @@ export async function adminGetSupportConversationHandler(
     throw new HttpsError("not-found", "Conversation not found.");
   }
   const conversation = readRecord(snap, validateSupportConversationDocument);
-  const messages = (await db.collection(
+  const messages = readRecords((await db.collection(
     `${SUPPORT_CONVERSATIONS}/${payload.conversationId}/messages`)
     .orderBy("at", "desc").limit(200).get())
-    .docs.map((doc) => readRecord(doc,
-      validateSupportConversationMessageDocument)).reverse();
+    .docs,
+  validateSupportConversationMessageDocument).map(({data}) => data).reverse();
   const reply = await replyStateFor(db, conversation, deps);
   await writeAdminAuditLog(db, context, {
     action: "adminGetSupportConversation",

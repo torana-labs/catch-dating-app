@@ -7,7 +7,7 @@ import {
   organizerJourneyFromSources,
   organizerJourneySourceRefs,
 } from "../../../domain/organizers/organizerJourney";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
@@ -81,12 +81,11 @@ export async function readOrganizerJourneyViews(
   const views = new Map<string, HostOrganizerJourneyViewDocument>();
   const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer) return views;
-  const claims = claimSnap.docs.map((doc) => readRecord(doc,
-    validateOrganizerClaimRequestDocument));
+  const claims = readRecords(claimSnap.docs,
+    validateOrganizerClaimRequestDocument).map(({data}) => data);
   const sources = {
     claims,
-    intake: intakeSnap.docs.map((doc) =>
-      readRecord(doc, validateSupplyIntakeRequestsDocument)),
+    intake: readRecords(intakeSnap.docs, validateSupplyIntakeRequestsDocument).map(({data}) => data),
     firstEvent: readRecordIfAny(eventSnap.docs[0], validateEventDocument),
     growth: readRecordIfAny(growthSnap, validateOrganizerGrowthFactsDocument),
   };

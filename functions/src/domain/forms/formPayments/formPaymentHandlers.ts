@@ -83,7 +83,7 @@ export async function prepareOrganizerFormPaymentHandler(
   });
   const draft = readRecord(await db
     .collection("organizerFormResponseDrafts").doc(data.draftId).get(),
-      validateOrganizerFormResponseDraftDocument);
+  validateOrganizerFormResponseDraftDocument);
   if (draft.respondentUid !== uid) unavailable();
   const paymentId = formPaymentId(data.draftId);
   const existing = await db.collection(GUEST_PAYMENTS)
@@ -97,7 +97,7 @@ export async function prepareOrganizerFormPaymentHandler(
   } else {
     const version = readRecord(await db
       .collection("organizerFormVersions").doc(draft.versionId).get(),
-      validateOrganizerFormVersionDocument);
+    validateOrganizerFormVersionDocument);
     const fee = version.definition.payment;
     if (!fee || version.organizerId !== draft.organizerId ||
         version.formId !== draft.formId) unavailable();
@@ -132,7 +132,7 @@ export async function getOrganizerFormPaymentHandler(
   });
   const current = readRecord(await db
     .collection(GUEST_PAYMENTS).doc(data.paymentId).get(),
-      validateOrganizerFormPaymentDocument);
+  validateOrganizerFormPaymentDocument);
   if (current.respondentUid !== uid) unavailable();
   // Receipts and ended/manual-review attempts remain readable during provider
   // outages. A read is never permission to retry a payment needing review.
@@ -224,7 +224,7 @@ export async function manageOrganizerFormPaymentConnectionHandler(
     if (!data.connectionId) invalidAction();
     const current = readRecord(await db
       .collection("organizerPaymentConnections").doc(data.connectionId).get(),
-      validateOrganizerPaymentConnectionDocument);
+    validateOrganizerPaymentConnectionDocument);
     if (current.organizerId !== data.organizerId) unavailable();
     if (current.status === "ready" && current.accountId) {
       const {credentials} = await deps.runtime();

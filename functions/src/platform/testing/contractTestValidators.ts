@@ -21,14 +21,37 @@ type SchemaRegistry = Record<string, Record<string, unknown>>;
 let registry: SchemaRegistry | undefined;
 const validators = new Map<string, ValidateFunction<unknown>>();
 
-/** The bundled JSON Schema for the schema spec [name], e.g. "EventDocument". */
-export function contractSchema(name: string): Record<string, unknown> {
+function schemas(): SchemaRegistry {
   registry ??= createRequire(__filename)(path.resolve(
     __dirname,
     "../../../../tool/contracts/generated/schema_contract_registry.mjs"
   )) as SchemaRegistry;
+  return registry;
+}
+
+let kindsByCollection: Map<string, string[]> | undefined;
+
+/** The contract names of the records kept where [documentPath] is. */
+export function storedKinds(documentPath: string): string[] {
+  const collectionOf = (value: string) => value.split("/")
+    .filter((_, index) => index % 2 === 0).join("/");
+  if (!kindsByCollection) {
+    kindsByCollection = new Map();
+    for (const [key, schema] of Object.entries(schemas())) {
+      const stored = schema?.["x-firestore-path"];
+      if (typeof stored !== "string" || key.endsWith("ClientWriteSchema")) continue;
+      const at = collectionOf(stored);
+      kindsByCollection.set(at, [...kindsByCollection.get(at) ?? [],
+        key.slice(0, -"Schema".length)]);
+    }
+  }
+  return kindsByCollection.get(collectionOf(documentPath)) ?? [];
+}
+
+/** The bundled JSON Schema for the schema spec [name], e.g. "EventDocument". */
+export function contractSchema(name: string): Record<string, unknown> {
   const key = `${name.charAt(0).toLowerCase()}${name.slice(1)}Schema`;
-  const schema = registry[key];
+  const schema = schemas()[key];
   if (!schema) throw new Error(`No schema contract is named ${name}.`);
   return schema;
 }

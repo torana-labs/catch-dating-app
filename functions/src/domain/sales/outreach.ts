@@ -19,7 +19,7 @@ import {opensNewConversation, prepareSentMessage, readMessageHistory} from
   "./sentMessages";
 import {hasCurrentDraftContact} from "./suppression";
 import type {SalesActivity, SalesPrincipal} from "./types";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerSalesAccountDocument} from
   "../../platform/generated/validators/organizerSalesAccountDocument";
@@ -817,8 +817,9 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
   const policy = snap.data()?.outreach as OutreachPolicy | undefined;
   const queue = db.collection(OUTREACH_QUEUE);
   const inState = async (state: "ready" | "leased", limit: number) =>
-    (await queue.where("state", "==", state).limit(limit).get()).docs
-      .map((doc) => readRecord(doc, validateSalesOutreachQueueEntryDocument))
+    readRecords((await queue.where("state", "==", state).limit(limit).get()).docs,
+      validateSalesOutreachQueueEntryDocument)
+      .map(({data}) => data)
       .filter((entry) => inScope(principal, entry.organizerId));
   const [ready, handedOut, drafts] = await Promise.all([
     inState("ready", SCAN_LIMIT), inState("leased", 1000),

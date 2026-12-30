@@ -51,7 +51,7 @@ import {fetchEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {signedIn} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateCrossPathsShowcaseEligibilityDocument} from
   "../../../platform/generated/validators/crossPathsShowcaseEligibilityDocument";
@@ -442,8 +442,9 @@ async function loadEventContext(params: {
     .where("status", "==", "signedUp")
     .limit(maximumEventRosterCandidates)
     .get();
-  const candidateUids = [...new Set(participationSnap.docs
-    .map((snap) => readRecord(snap, validateEventBookingDocument))
+  const candidateUids = [...new Set(readRecords(participationSnap.docs,
+    validateEventBookingDocument)
+    .map(({data}) => data)
     .filter((participation) =>
       participation.eventId === eventId &&
       participation.status === "signedUp" &&

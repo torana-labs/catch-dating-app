@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {isDeepStrictEqual} from "node:util";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
+import {seededRecord} from "./storedRecord";
 
 /**
  * One in-memory Firestore for unit tests. It keeps Firestore's behaviour where
@@ -377,7 +378,7 @@ export class FakeFirestore {
   constructor(seed: Record<string, FakeData | undefined> = {}) {
     for (const [path, data] of Object.entries(seed)) {
       if (data === undefined) continue;
-      this.docs.set(path, clone(data));
+      this.docs.set(path, seededRecord(path, clone(data)));
       this.touch(path);
     }
   }

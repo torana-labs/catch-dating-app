@@ -22,7 +22,7 @@ import {OUTREACH_PROPOSAL_SCHEMA} from "./outreachProposalSchema";
 import {generateSalesOutreachDraft} from "./runtime";
 import {POLICY_REF, reviewIntelligenceClause, reviewOutreachDraft, saveIntelligenceClause,
   type IntelligenceDeps} from "./service";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerSalesAccountDocument} from
   "../../../platform/generated/validators/organizerSalesAccountDocument";
@@ -489,8 +489,7 @@ export async function proposalOutcomes(db: FirebaseFirestore.Firestore, covers: 
   const collection = db.collection(OUTREACH_PROPOSALS);
   const found = organizerId ? await collection.where("organizerId", "==", organizerId).limit(SCAN_LIMIT).get() :
     await collection.orderBy("createdAt", "desc").limit(SCAN_LIMIT).get();
-  const rows = found.docs.map((doc) => readRecord(doc,
-      validateSalesOutreachProposalDocument)).filter((row) => covers(row.organizerId));
+  const rows = readRecords(found.docs, validateSalesOutreachProposalDocument).map(({data}) => data).filter((row) => covers(row.organizerId));
   const open = await filterSalesPrivacyRows(db, rows) as OutreachProposal[];
   return open.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit).map((row) => ({
     proposalId: row.proposalId, organizerId: row.organizerId, status: row.status, reason: row.reviewReason,
@@ -505,8 +504,9 @@ export async function listOutreachProposals(deps: Pick<ProposalReviewDeps, "db" 
   object(payload, []);
   await deps.authorize(principal, false);
   const {db} = deps;
-  const found = (await db.collection(OUTREACH_PROPOSALS).where("status", "in", WAITING).limit(SCAN_LIMIT + 1).get())
-    .docs.map((doc) => readRecord(doc, validateSalesOutreachProposalDocument));
+  const found = readRecords((await db.collection(OUTREACH_PROPOSALS).where("status", "in", WAITING).limit(SCAN_LIMIT + 1).get())
+    .docs,
+  validateSalesOutreachProposalDocument).map(({data}) => data);
   const open = (await filterSalesPrivacyRows(db, found) as OutreachProposal[]).sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt) || a.proposalId.localeCompare(b.proposalId));
   const proposals = await Promise.all(open.slice(0, LIST_LIMIT).map((row) => proposalCard(deps, row)));

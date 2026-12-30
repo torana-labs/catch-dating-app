@@ -50,14 +50,13 @@ export async function prepareReply(tx: FirebaseFirestore.Transaction,
     opportunityRef ? tx.get(opportunityRef) : Promise.resolve(null),
     ...taskIds.map((id) => tx.get(db.collection("salesTasks").doc(id)))]);
   const openTasks = taskSnaps.flatMap((snap) => {
-    const task = readRecordIfAny(snap,
-      validateSalesTaskDocument);
+    const task = readRecordIfAny(snap, validateSalesTaskDocument);
     return task && task.organizerId === input.organizerId &&
       task.kind === "follow_up" && task.status === "open" ?
       [{ref: snap.ref, task}] : [];
   });
   const current = readRecordIfAny(opportunitySnap,
-      validateSalesOpportunityDocument);
+    validateSalesOpportunityDocument);
   const opportunity = current?.organizerId === input.organizerId ?
     current : null;
   const next: SalesOpportunity | null = opportunity &&

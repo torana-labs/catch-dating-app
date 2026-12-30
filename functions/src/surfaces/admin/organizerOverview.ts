@@ -124,12 +124,13 @@ export async function adminGetOrganizerOverviewHandler(
         readRecord(doc, validateOrganizerPaymentConnectionDocument))),
     db.collection("organizerClaimRequests")
       .where("organizerId", "==", organizerId).limit(20).get()
-      .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        claim: readRecord(doc, validateOrganizerClaimRequestDocument)}))),
+      .then((snap) => readRecords(snap.docs,
+        validateOrganizerClaimRequestDocument).map(({snap: doc, data}) => ({id: doc.id,
+        claim: data}))),
     db.collection("supplyIntakeRequests")
       .where("approval.organizerId", "==", organizerId).limit(10).get()
-      .then((snap) => snap.docs.map((doc) =>
-        readRecord(doc, validateSupplyIntakeRequestsDocument))),
+      .then((snap) => readRecords(snap.docs,
+        validateSupplyIntakeRequestsDocument).map(({data}) => data)),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .orderBy("startTime", "asc").limit(1).get()
@@ -138,16 +139,16 @@ export async function adminGetOrganizerOverviewHandler(
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at).orderBy("startTime", "asc")
       .limit(upcomingShown).get()
-      .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: readRecord(doc, validateEventDocument)}))),
+      .then((snap) => readRecords(snap.docs, validateEventDocument).map(({snap: doc, data}) => ({id: doc.id,
+        event: data}))),
     deps.count(events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at)),
     // An organizer has few imported events; read them and keep the upcoming.
     db.collection("externalEvents")
       .where("canonicalHostId", "==", organizerId).limit(200).get()
-      .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: readRecord(doc, validateExternalEventDocument)}))),
+      .then((snap) => readRecords(snap.docs, validateExternalEventDocument).map(({snap: doc, data}) => ({id: doc.id,
+        event: data}))),
     db.collection("organizerGrowthFacts").doc(organizerId).get()
       .then((snap) => readRecordIfAny(snap,
         validateOrganizerGrowthFactsDocument)),

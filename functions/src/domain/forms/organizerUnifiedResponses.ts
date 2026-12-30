@@ -14,7 +14,7 @@ import {genericFormApplicationId, organizerApplicationAccess,
   organizerApplicationContactId} from "./organizerApplicationAccess";
 import {customerApplicationAccountUid, customerApplicationMatches} from
   "./organizerApplications";
-import {readRecord, readRecordIfAny} from
+import {readCopy, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
@@ -103,10 +103,11 @@ export async function listUnifiedResponses(params: {
       responseExhausted = true; break;
     }
     for (const doc of page.docs) {
+      // A damaged response is left out, but the scan still moves past it.
       scanned++;
       last = doc;
-      const response = readRecord(doc, validateOrganizerFormResponseDocument);
-      if (!after(responsePosition(doc.id, response))) continue;
+      const response = readCopy(doc, validateOrganizerFormResponseDocument);
+      if (!response || !after(responsePosition(doc.id, response))) continue;
       const application = applicationBySource.get(doc.id);
       // The ordered scan can observe a withdrawal committed after hydration.
       // Its newer source state must win over the cached access summary.
@@ -140,7 +141,7 @@ export async function listUnifiedResponses(params: {
     }
   }
   const cutoff = last ? responsePosition(last.id,
-    readRecord(last, validateOrganizerFormResponseDocument)) : null;
+    last.data() as Pick<OrganizerFormResponseDocument, "submittedAt">) : null;
   // An application beyond a response scan boundary must wait: unseen responses
   // may sort before it. A short/empty page advances the scan cursor honestly.
   const safeApplications = responseExhausted ? applicationEntries :
@@ -191,8 +192,8 @@ async function loadApplications(db: FirebaseFirestore.Firestore,
     const ref = db.collection(collection).doc(id);
     refs.set(ref.path, ref);
   };
-  for (const doc of snapshot.docs) {
-    const app = readRecord(doc, validateOrganizerApplicationDocument);
+  for (const {snap: doc, data: app} of readRecords(snapshot.docs,
+    validateOrganizerApplicationDocument)) {
     const generic = app.source.kind === "native" &&
       doc.id === genericFormApplicationId(app.latestResponseId);
     if (generic) {
@@ -218,8 +219,8 @@ async function loadApplications(db: FirebaseFirestore.Firestore,
     if (!snapshot) throw new Error("Application hydration is incomplete.");
     return snapshot;
   };
-  return Promise.all(snapshot.docs.map(async (doc) => {
-    const application = readRecord(doc, validateOrganizerApplicationDocument);
+  return Promise.all(readRecords(snapshot.docs,
+    validateOrganizerApplicationDocument).map(async ({snap: doc, data: application}) => {
     const access = await organizerApplicationAccess({db,
       applicationId: doc.id, application, read});
     // A withdrawn generic response still owns its single row even though its
@@ -284,7 +285,7 @@ function matchesApplication(application: Application, query: Query): boolean {
 }
 
 function responsePosition(id: string,
-  response: OrganizerFormResponseDocument): Position {
+  response: Pick<OrganizerFormResponseDocument, "submittedAt">): Position {
   return {entryId: `response:${id}`,
     submittedAtMillis: response.submittedAt.toMillis()};
 }

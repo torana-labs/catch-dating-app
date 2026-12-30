@@ -165,7 +165,7 @@ export async function catchWithdrewAllWhatsapp(
   if (!grant.receiptId) return true;
   const receipt = readRecordIfAny(await read(contactPermissionReceiptRef(db,
     grant.receiptId)),
-      validateContactPermissionReceiptDocument);
+  validateContactPermissionReceiptDocument);
   return !receipt || receipt.senderKind !== "catch" || !receipt.purpose;
 }
 

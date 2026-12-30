@@ -9,7 +9,7 @@ import type {ListOrganizerSavedAudiencesCallableResponse} from
 import {savedAudienceSpendMatches, staticAudienceMembers} from
   "./organizerSavedAudienceMembership";
 import {isProgramEvent, withoutProgramEvents} from "../../platform/records/programEvents";
-import {readRecord, readRecordIfAny, readRecords} from
+import {readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -144,8 +144,8 @@ export async function savedAudienceSourceMatches(
       .where("organizerId", "==", organizerId)
       .where("sourceKind", "==", "hostForm")) : [];
   const contactsByResponse = new Map<string, string>();
-  for (const doc of origins) {
-    const origin = readRecord(doc, validateOrganizerContactOriginDocument);
+  for (const {data: origin} of readRecords(origins,
+    validateOrganizerContactOriginDocument)) {
     if (origin.sourceEntityKind === "hostFormResponse" ||
         origin.sourceEntityKind === "hostApplicationResponse") {
       contactsByResponse.set(origin.sourceEntityKind + ":" +
@@ -173,9 +173,8 @@ export async function savedAudienceSourceMatches(
     if (predicate.kind === "applicationStatus") {
       const apps = await formDocuments("organizerApplications",
         predicate.formId);
-      for (const doc of apps) {
-        const application = readRecord(doc,
-          validateOrganizerApplicationDocument);
+      for (const {snap: doc, data: application} of readRecords(apps,
+        validateOrganizerApplicationDocument)) {
         if (application.reviewStatus !== predicate.reviewStatus) continue;
         const access = await applicationAccess({db,
           applicationId: doc.id, application});
@@ -188,8 +187,8 @@ export async function savedAudienceSourceMatches(
     } else if (predicate.kind === "formAnswer") {
       const responses = await formDocuments("organizerFormResponses",
         predicate.formId);
-      for (const doc of responses) {
-        const response = readRecord(doc, validateOrganizerFormResponseDocument);
+      for (const {snap: doc, data: response} of readRecords(responses,
+        validateOrganizerFormResponseDocument)) {
         if (response.status !== "submitted" ||
             response.versionId !== predicate.versionId) continue;
         const value = response.answers[predicate.questionId];
@@ -204,8 +203,8 @@ export async function savedAudienceSourceMatches(
       const edges = await bounded(db.collection("organizerContactEventEdges")
         .where("organizerId", "==", organizerId)
         .where("eventId", "==", predicate.eventId));
-      for (const doc of edges) {
-        const edge = readRecord(doc, validateOrganizerContactEventEdgeDocument);
+      for (const {data: edge} of readRecords(edges,
+        validateOrganizerContactEventEdgeDocument)) {
         if (edge.checkedIn && !edge.cancelled) ids.add(edge.contactId);
       }
     }

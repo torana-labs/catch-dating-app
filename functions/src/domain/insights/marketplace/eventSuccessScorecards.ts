@@ -22,7 +22,7 @@ import {
   recordParticipantSignalFactsBestEffort,
 } from "./participantSignals";
 import {defineProjections} from "../../../platform/dispatch/runtime";
-import {readCopy, readRecord, readRecordIfAny} from
+import {readCopy, readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
@@ -190,30 +190,35 @@ export async function refreshEventSuccessScorecard(
     db.collection("eventInviteLinks").where("eventId", "==", eventId).get(),
   ]);
 
-  const feedback = feedbackSnap.docs.map(
-    (doc) => readRecord(doc, validateEventSuccessFeedbackDocument)
+  const feedback = readRecords(feedbackSnap.docs,
+    validateEventSuccessFeedbackDocument).map(
+    ({data}) => data
   );
-  const conversationGraphs = conversationGraphsSnap.docs.map(
-    (doc) => readRecord(doc, validateEventSuccessConversationGraphDocument)
+  const conversationGraphs = readRecords(conversationGraphsSnap.docs,
+    validateEventSuccessConversationGraphDocument).map(
+    ({data}) => data
   );
   // Host inquiries may carry event provenance, but they are support threads,
   // not attendee-to-attendee connections. Keep legacy guest matches whose
   // conversationType predates the discriminator while excluding every
   // organizerHostInquiry before the shared scorecard and funnel paths.
-  const matches = matchesSnap.docs
-    .map((doc) => readRecord(doc, validateMatchDocument))
+  const matches = readRecords(matchesSnap.docs, validateMatchDocument)
+    .map(({data}) => data)
     .filter(isDatingMatch);
-  const participations = participationsSnap.docs.map(
-    (doc) => readRecord(doc, validateEventBookingDocument)
+  const participations = readRecords(participationsSnap.docs,
+    validateEventBookingDocument).map(
+    ({data}) => data
   );
-  const waitlistOffers = waitlistOffersSnap.docs.map(
-    (doc) => readRecord(doc, validateEventWaitlistOfferDocument)
+  const waitlistOffers = readRecords(waitlistOffersSnap.docs,
+    validateEventWaitlistOfferDocument).map(
+    ({data}) => data
   );
   const payments = paymentsSnap.docs.map(
     (doc) => readRecord(doc, validatePaymentDocument)
   );
-  const inviteLinks = inviteLinksSnap.docs.map(
-    (doc) => readRecord(doc, validateEventInviteLinkDocument)
+  const inviteLinks = readRecords(inviteLinksSnap.docs,
+    validateEventInviteLinkDocument).map(
+    ({data}) => data
   );
   const attendedUids = new Set(
     participations
@@ -505,11 +510,10 @@ async function loadRepeatAttendeeCount(params: {
         .where("uid", "==", uid)
         .where("status", "in", statuses)
         .get();
-      return snap.docs.some((doc) => {
-        const participation = readRecord(doc, validateEventBookingDocument);
-        return participation.organizerId === organizerId &&
-          participation.eventId !== params.eventId;
-      });
+      return readRecords(snap.docs, validateEventBookingDocument)
+        .some(({data: participation}) =>
+          participation.organizerId === organizerId &&
+          participation.eventId !== params.eventId);
     })
   );
   return repeatFlags.filter(Boolean).length;
@@ -720,9 +724,7 @@ async function loadCatchAggregates(params: {
   const senderUids = new Set<string>();
   const recipientUids = new Set<string>();
   for (const snap of swipeSnaps) {
-    for (const doc of snap.docs) {
-      const swipe = readRecord(doc,
-      validateSwipeDocument);
+    for (const {data: swipe} of readRecords(snap.docs, validateSwipeDocument)) {
       if (swipe.direction !== "like" || swipe.eventId !== params.eventId) {
         continue;
       }
@@ -779,8 +781,7 @@ async function fetchBlockedPairs(
   const blockedPairs = new Set<string>();
   for (const snap of snaps) {
     for (const doc of snap.docs) {
-      const block = readRecord(doc,
-      validateBlockDocument);
+      const block = readRecord(doc, validateBlockDocument);
       if (
         typeof block.blockerUserId !== "string" ||
         typeof block.blockedUserId !== "string" ||

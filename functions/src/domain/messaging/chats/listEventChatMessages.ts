@@ -12,7 +12,7 @@ import type {ListEventChatMessagesCallableResponse as Result} from
   "../../../platform/generated/listEventChatMessagesCallableResponse";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventChatMessageDocument} from
   "../../../platform/generated/validators/eventChatMessageDocument";
@@ -50,8 +50,9 @@ export async function listEventChatMessagesHandler(
     ]);
     const identity = chatIdentityReader(db, tx, uid);
     const messages: Result["messages"] = [];
-    for (const row of rows.docs.slice(0, data.limit)) {
-      const message = readRecord(row, validateEventChatMessageDocument);
+    const page = rows.docs.slice(0, data.limit);
+    for (const {snap: row, data: message} of readRecords(page,
+      validateEventChatMessageDocument)) {
       const readable = await readableChatMessage(message, data.eventId,
         access.view.organizerId, identity);
       const view: Result["messages"][number] = {
@@ -97,8 +98,8 @@ export async function listEventChatMessagesHandler(
       messages.push(view);
     }
     const typing: Result["typing"] = [];
-    for (const row of activePresence.docs) {
-      const presence = readRecord(row, validateEventChatPresenceDocument);
+    for (const {snap: row, data: presence} of readRecords(activePresence.docs,
+      validateEventChatPresenceDocument)) {
       if (presence.uid === uid || presence.eventId !== data.eventId ||
           row.id !== eventChatMembershipId(data.eventId, presence.uid)) {
         continue;
@@ -120,7 +121,7 @@ export async function listEventChatMessagesHandler(
     const own = ownPresence.exists ? readRecord(ownPresence,
       validateEventChatPresenceDocument) : null;
     return {messages, nextBeforeSequence: rows.size > data.limit ?
-      messages.at(-1)!.sequence : null, typing: typing.slice(0, 10),
+      Number(page[page.length - 1].data().sequence) : null, typing: typing.slice(0, 10),
     typingHasMore: typing.length > 10,
     ownTypingRevision: own?.uid === uid && own.eventId === data.eventId ?
       own.revision : 0, serverTimeMillis: now.toMillis()};

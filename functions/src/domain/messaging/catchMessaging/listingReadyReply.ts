@@ -64,6 +64,6 @@ export async function answerFinishedNomination(
   await replyWhenListingReady({db, reply: catchAutoReply(db, scope),
     publish}, event.params.requestId,
   (readCopy(event.data.before,
-      validateSupplyIntakeRequestsDocument) ?? undefined), readRecordIfAny(event.data.after,
-      validateSupplyIntakeRequestsDocument));
+    validateSupplyIntakeRequestsDocument) ?? undefined), readRecordIfAny(event.data.after,
+    validateSupplyIntakeRequestsDocument));
 }

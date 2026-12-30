@@ -321,8 +321,8 @@ export async function loadAnchorFacts(
         venueLocation: readGeoPoint(fn.venueLocation),
       }]] : [];
     })),
-    travelLegs: Object.fromEntries(legs.docs.map((doc) => {
-      const leg = readRecord(doc, validateProgramTravelLegDocument);
+    travelLegs: Object.fromEntries(readRecords(legs.docs,
+      validateProgramTravelLegDocument).map(({snap: doc, data: leg}) => {
       // The moment anchor follows the leg's effective departure time:
       // an operator-supplied curb time wins over the scheduled arrival.
       return [doc.id, {
@@ -350,15 +350,15 @@ export async function loadTravelFacts(
       .where("programId", "==", programId).get(),
   ]);
   const groupHotelIds: Record<string, string> = {};
-  for (const doc of groups.docs) {
-    const hotelId = readRecord(doc, validateProgramGuestGroupDocument).hotelId;
+  for (const {snap: doc, data} of readRecords(groups.docs,
+    validateProgramGuestGroupDocument)) {
+    const hotelId = data.hotelId;
     if (typeof hotelId === "string" && hotelId.length > 0) {
       groupHotelIds[doc.id] = hotelId;
     }
   }
   const hotelLocations: Record<string, GeoPoint> = {};
-  for (const doc of hotels.docs) {
-    const data = readRecord(doc, validateProgramHotelDocument);
+  for (const {snap: doc, data} of readRecords(hotels.docs, validateProgramHotelDocument)) {
     if (typeof data.latitude === "number" &&
         typeof data.longitude === "number") {
       hotelLocations[doc.id] = {
@@ -453,8 +453,8 @@ export async function resolveMomentRecipients(
       .where("programId", "==", scope.programId)
       .where("functionId", "==", audience.functionId).get();
     const invited = new Map<string, string>();
-    for (const row of joinRows.docs) {
-      const data = readRecord(row, validateProgramFunctionGuestDocument);
+    for (const {data} of readRecords(joinRows.docs,
+      validateProgramFunctionGuestDocument)) {
       if (data.invited !== true) continue;
       if (typeof data.guestId === "string") {
         invited.set(data.guestId,
@@ -475,8 +475,8 @@ export async function resolveMomentRecipients(
       .where("programId", "==", scope.programId).get();
     const recipients: ResolvedRecipient[] = [];
     let suppressedNoEndpoint = 0;
-    for (const doc of households.docs) {
-      const data = readRecord(doc, validateProgramHouseholdDocument);
+    for (const {snap: doc, data} of readRecords(households.docs,
+      validateProgramHouseholdDocument)) {
       if (audience.rsvpPendingOnly &&
           !await householdHasPendingMember(db, scope.programId, doc.id)) {
         continue;
@@ -537,8 +537,8 @@ export async function resolveMomentRecipients(
     const participations = await db.collection("eventBookings")
       .where("eventId", "==", scope.eventId).get();
     const recipients: ResolvedRecipient[] = [];
-    for (const doc of participations.docs) {
-      const data = readRecord(doc, validateEventBookingDocument);
+    for (const {data} of readRecords(participations.docs,
+      validateEventBookingDocument)) {
       if (data.deletedAt != null || data.cancelledAt != null) continue;
       if (!(audience.statuses as ReadonlyArray<string>).includes(
         String(data.status))) continue;
@@ -571,10 +571,10 @@ async function guestsByIds(
   const snap = await db.collection("programGuests")
     .where("programId", "==", programId).get();
   const wanted = new Set(guestIds);
-  return snap.docs
-    .filter((doc) => wanted.has(doc.id))
-    .map((doc) => {
-      const data = readRecord(doc, validateProgramGuestDocument);
+  return readRecords(snap.docs
+    .filter((doc) => wanted.has(doc.id)),
+  validateProgramGuestDocument)
+    .map(({snap: doc, data}) => {
       return {
         guestId: doc.id,
         householdId: typeof data.householdId === "string" ?
@@ -662,8 +662,8 @@ async function householdHasPendingMember(
   const guests = await db.collection("programGuests")
     .where("programId", "==", programId)
     .where("householdId", "==", householdId).get();
-  return guests.docs.some((doc) =>
-    readRecord(doc, validateProgramGuestDocument).rsvpStatus === "pending");
+  return readRecords(guests.docs, validateProgramGuestDocument)
+    .some(({data}) => data.rsvpStatus === "pending");
 }
 
 async function staffGrantsFor(

@@ -35,7 +35,7 @@ import {CATCH_ENDPOINT_STOPS, CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchReplyHash, catchStopId} from
   "./whatsappReply";
 import {BRAND} from "../../../platform/generated/brand";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateCatchWhatsappWebhookEventDocument} from
   "../../../platform/generated/validators/catchWhatsappWebhookEventDocument";
@@ -289,8 +289,8 @@ export async function reconcileEarlyStatuses(db: Firestore,
     .where("eventKind", "==", "status")
     .where("messageId", "==", providerMessageId)
     .limit(STATUS_RECONCILE_LIMIT).get();
-  for (const doc of receipts.docs) {
-    const receipt = readRecord(doc, validateCatchWhatsappWebhookEventDocument);
+  for (const {data: receipt} of readRecords(receipts.docs,
+    validateCatchWhatsappWebhookEventDocument)) {
     const status = receipt.deliveryStatus;
     if ((status !== "sent" && status !== "delivered" && status !== "read" &&
         status !== "failed") || typeof receipt.participantId !== "string" ||

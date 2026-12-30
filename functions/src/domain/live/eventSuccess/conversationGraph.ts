@@ -33,7 +33,7 @@ import {
 } from "./eventSuccessRoster";
 import {eventGuests} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
@@ -289,10 +289,9 @@ function assignedPeerUids(
   uid: string
 ): Set<string> {
   const assigned = new Set<string>();
-  for (const snapshot of snapshots) {
+  for (const {snap: snapshot, data: assignment} of readRecords(snapshots,
+    validateEventSuccessAssignmentDocument)) {
     if (!snapshot.exists) continue;
-    const assignment = readRecord(snapshot,
-      validateEventSuccessAssignmentDocument);
     if (assignment.eventId !== eventId || assignment.uid !== uid) continue;
     for (const peerUid of assignment.peerUids) assigned.add(peerUid);
     for (const slot of assignment.rotationSlots ?? []) {

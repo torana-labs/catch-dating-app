@@ -90,7 +90,7 @@ export async function processFormPaymentWebhook(receiptId: string,
   if (!receipt.connectionId || receipt.platformConfigurationVersion) invalid();
   const connection = readRecord(await deps.db
     .collection("organizerPaymentConnections").doc(receipt.connectionId).get(),
-      validateOrganizerPaymentConnectionDocument);
+  validateOrganizerPaymentConnectionDocument);
   if (connection.accountId !== receipt.accountId ||
       !connection.secretVersionResource) invalid();
   const binding = {

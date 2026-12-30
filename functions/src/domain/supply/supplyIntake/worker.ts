@@ -77,7 +77,7 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
     const attempts = stored.attempts + 1;
     tx.update(ref, {status: "running", attempts, leaseUntil: new Date(now.getTime() + SUPPLY_INTAKE_LEASE_MS).toISOString(),
       updatedAt: now.toISOString()});
-    return {outcome: "claimed" as const, 
+    return {outcome: "claimed" as const,
       // The contract checks the seed's fields; its generated type leaves them out.
       request: stored.request as unknown as SupplyIntakeRequest, attempts};
   });

@@ -4,7 +4,7 @@ import {eventCompanionReadyNotificationCopy} from
   "../../../platform/push/notifications";
 import {sendMessage, type SendToDevice} from
   "../../../platform/messaging/sendMessage";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventSuccessDeferredCueDocument} from
   "../../../platform/generated/validators/eventSuccessDeferredCueDocument";
@@ -104,8 +104,8 @@ export async function releaseDeferredGuestCues(
     .where("eventId", "==", params.eventId)
     .get();
   let sent = 0;
-  for (const doc of snap.docs) {
-    const cue = readRecord(doc, validateEventSuccessDeferredCueDocument);
+  for (const {snap: doc, data: cue} of readRecords(snap.docs,
+    validateEventSuccessDeferredCueDocument)) {
     // Clear first so a retry never sends the same cue twice.
     const clear = db.batch();
     clear.delete(doc.ref);

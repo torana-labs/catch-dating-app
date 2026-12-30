@@ -685,8 +685,8 @@ export async function executeSalesRead(
         "Custom field catalog exceeds the reviewed limit.",
       );
     }
-    const rows = snapshot.docs
-      .map((doc) => readRecord(doc, validateSalesCustomFieldDocument))
+    const rows = readRecords(snapshot.docs, validateSalesCustomFieldDocument)
+      .map(({data}) => data)
       .filter(
         (field) =>
           !principal.clientId || principal.fieldIds?.includes(field.fieldId),
@@ -1386,7 +1386,7 @@ async function getHost(
   const tasks = await filterVisibleTasks(
     db,
     new Map([[organizerId, account]]),
-    tasksSnap.docs.map((doc) => readRecord(doc, validateSalesTaskDocument)),
+    readRecords(tasksSnap.docs, validateSalesTaskDocument).map(({data}) => data),
     now,
   );
   const [channels, imported] = await Promise.all([
@@ -1412,11 +1412,12 @@ async function getHost(
       lifecycle: salesLifecycle(factsSnap.data()),
     },
     tasks,
-    opportunities: opportunitiesSnap.docs.map(
-      (doc) => readRecord(doc, validateSalesOpportunityDocument),
+    opportunities: readRecords(opportunitiesSnap.docs,
+      validateSalesOpportunityDocument).map(
+      ({data}) => data,
     ),
-    activities: activitiesSnap.docs.map((doc) => readRecord(doc,
-      validateSalesActivityDocument)),
+    activities: readRecords(activitiesSnap.docs,
+      validateSalesActivityDocument).map(({data}) => data),
     customValues: valuesSnap.docs
       .map((doc) => doc.data())
       .filter(
@@ -1593,8 +1594,7 @@ function requiredAccount(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Sales account not found.");
   }
-  const account = readRecord(snap,
-      validateOrganizerSalesAccountDocument);
+  const account = readRecord(snap, validateOrganizerSalesAccountDocument);
   if (
     account.schemaVersion !== 1 ||
     account.classification !== "sales_private"

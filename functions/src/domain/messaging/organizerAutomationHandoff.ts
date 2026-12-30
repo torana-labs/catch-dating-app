@@ -25,7 +25,7 @@ import {
   momentFromDocument, momentToDocument, MOMENT_RUNS_COLLECTION,
   MOMENTS_COLLECTION,
 } from "./moments/momentDocuments";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -129,9 +129,9 @@ export async function syncAutomationCompanionMoments(params: {
     readRecordIfAny(recipeSnaps[index], validateOrganizerCampaignDocument),
   ]));
   const wantedIds = new Set(companionIds);
-  const companions = boundSnap.docs
-    .map((doc) => momentFromDocument(readRecord(doc,
-      validateOrganizerMomentDocument)))
+  const companions = readRecords(boundSnap.docs,
+    validateOrganizerMomentDocument)
+    .map(({data}) => momentFromDocument(data))
     .filter((moment): moment is MomentDefinition =>
       moment !== null && moment.initiation.kind === "triggered" &&
       moment.initiation.automation?.ruleId === ruleId);
@@ -190,9 +190,8 @@ export async function syncAutomationCompanionMoments(params: {
     // stale runs stay skipped and the intent stops "superseded" at claim.
     if (rule.enabled && existing?.status === "paused") {
       const skipped = skippedSnaps[companionIds.indexOf(momentId)];
-      for (const doc of skipped.docs) {
-        const data = readRecord(doc,
-      validateOrganizerMomentRunDocument);
+      for (const {snap: doc, data} of readRecords(skipped.docs,
+        validateOrganizerMomentRunDocument)) {
         const automation = data.automation as
           {ruleRevision?: unknown} | undefined;
         const expiresAtMillis = typeof data.expiresAtMillis === "number" ?

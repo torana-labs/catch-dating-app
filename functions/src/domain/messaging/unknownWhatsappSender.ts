@@ -1,5 +1,4 @@
-
-import {readRecord} from
+import {readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
@@ -37,10 +36,11 @@ export async function contactWithWhatsappNumber(
     .limit(SHARED_NUMBER_LIMIT).get();
   // A full page may hide more people, so it never settles on one.
   if (found.size === SHARED_NUMBER_LIMIT) return null;
-  const people = found.docs.filter((doc) => {
-    const contact = readRecord(doc, validateOrganizerContactDocument);
-    return !contact.deletedAt && !contact.hiddenAt &&
-      !contact.mergedIntoContactId && contact.identityState !== "merged";
-  });
-  return people.length === 1 ? people[0].id : null;
+  const contacts = readRecords(found.docs, validateOrganizerContactDocument);
+  // A damaged record could be a second person, so the number stays unknown.
+  if (contacts.length < found.size) return null;
+  const people = contacts.filter(({data: contact}) =>
+    !contact.deletedAt && !contact.hiddenAt &&
+      !contact.mergedIntoContactId && contact.identityState !== "merged");
+  return people.length === 1 ? people[0].snap.id : null;
 }

@@ -399,8 +399,7 @@ function requireWingmanPlan(
       "The host has not enabled live guidance for this event."
     );
   }
-  const plan = readRecord(snap,
-      validateEventSuccessPlanDocument);
+  const plan = readRecord(snap, validateEventSuccessPlanDocument);
   if (
     (plan.eventId !== undefined && plan.eventId !== eventId) ||
     (plan.organizerId !== undefined && plan.organizerId !== organizerId) ||

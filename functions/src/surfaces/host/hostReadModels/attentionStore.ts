@@ -21,7 +21,7 @@ import {
   deriveOrganizerAttention,
   OrganizerAttentionSources,
 } from "../organizerAttentionPolicy";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerAttentionItemDocument} from
   "../../../platform/generated/validators/organizerAttentionItemDocument";
@@ -111,8 +111,8 @@ export async function reconcileOrganizerAttention(
 
     if (organizerMissing) {
       let resolved = 0;
-      for (const doc of openSnapshot.docs) {
-        const current = readRecord(doc, validateOrganizerAttentionItemDocument);
+      for (const {snap: doc, data: current} of readRecords(openSnapshot.docs,
+        validateOrganizerAttentionItemDocument)) {
         if (current.status !== "open") continue;
         tx.update(items.doc(doc.id), attentionResolutionPatch(current, now));
         resolved++;
@@ -167,10 +167,10 @@ export async function reconcileOrganizerAttention(
     const desiredSnapshots = desiredRefs.length > 0 ?
       await tx.getAll(...desiredRefs) : [];
     const existing = new Map<string, OrganizerAttentionItemDocument>();
-    for (const doc of [...openSnapshot.docs, ...desiredSnapshots]) {
+    for (const {snap: doc, data} of readRecords([...openSnapshot.docs, ...desiredSnapshots],
+      validateOrganizerAttentionItemDocument)) {
       if (doc.exists) {
-        existing.set(doc.id, readRecord(doc,
-          validateOrganizerAttentionItemDocument));
+        existing.set(doc.id, data);
       }
     }
     const plan = buildOrganizerAttentionProjectionPlan({

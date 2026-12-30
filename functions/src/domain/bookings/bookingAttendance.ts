@@ -91,7 +91,7 @@ export async function prepareMarkBookingAttended(params: {
   return {
     apply: ({bookingSnap, organizerId}) => {
       const booking = readRecordIfAny(bookingSnap,
-      validateEventBookingDocument);
+        validateEventBookingDocument);
       // Someone the host already checked in was counted then.
       if (slot.existing?.status !== "checkedIn") {
         updateEventBookingCounters(tx, db.collection("events").doc(eventId), {

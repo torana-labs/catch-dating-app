@@ -89,7 +89,7 @@ import {
 import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventSuccessCompatibilityResponseDocument} from
   "../../../platform/generated/validators/eventSuccessCompatibilityResponseDocument";
@@ -628,9 +628,8 @@ async function fetchCompatibilityAnswerIdsByUid(
     .where("eventId", "==", eventId)
     .get();
   const answerIdsByUid = new Map<string, string[]>();
-  for (const doc of snap.docs) {
-    const response = readRecord(doc,
-      validateEventSuccessCompatibilityResponseDocument);
+  for (const {data: response} of readRecords(snap.docs,
+    validateEventSuccessCompatibilityResponseDocument)) {
     if (
       typeof response.uid !== "string" ||
       response.uid.length === 0 ||

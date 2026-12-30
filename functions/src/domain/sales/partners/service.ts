@@ -509,7 +509,7 @@ export async function getPartnerAccess(
   const live = row.status === "offered" || row.status === "accepted";
   const member = readRecordIfAny(await deps.db.collection(MEMBERSHIPS).doc(row.partnerUid)
     .get(),
-      validateSalesPartnerMembershipDocument);
+  validateSalesPartnerMembershipDocument);
   return {
     organizerId,
     assignment: {

@@ -51,7 +51,7 @@ async function removeInTransaction(tx: FirebaseFirestore.Transaction, itemRef: F
   itemId: string, data: Data | undefined, now: Date): Promise<InboxSyncResult> {
   const itemSnap = await tx.get(itemRef);
   const existing = itemSnap.exists ? readRecord(itemSnap,
-      validateAdminInboxItemDocument) : null;
+    validateAdminInboxItemDocument) : null;
   if (!existing || (!data && existing.status === "done")) {
     return {itemId, outcome: "skipped", addedSteps: 0};
   }

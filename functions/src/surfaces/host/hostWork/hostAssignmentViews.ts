@@ -186,14 +186,12 @@ export async function readProgramAssignmentView(
       .doc(programStaffGrantId(programId, uid))),
     tx.get(db.collection("organizerPrograms").doc(programId)),
   ]);
-  const grant = readRecordIfAny(grantSnap,
-      validateProgramStaffGrantDocument);
+  const grant = readRecordIfAny(grantSnap, validateProgramStaffGrantDocument);
   const organizerSnap = typeof grant?.organizerId === "string" &&
     grant.organizerId ?
     await tx.get(db.collection("organizers").doc(grant.organizerId)) : null;
   return programAssignmentView(uid, programId, grant,
-    readRecordIfAny(programSnap,
-      validateOrganizerProgramDocument),
+    readRecordIfAny(programSnap, validateOrganizerProgramDocument),
     organizerSnap ? readRecordIfAny(organizerSnap,
       validateOrganizerDocument) : undefined,
     nowMillis);
@@ -206,8 +204,7 @@ export async function readEventAssignmentView(
     view: HostAssignmentViewDocument | null}> {
   const grantSnap = await tx.get(db.collection("eventStaffGrants")
     .doc(grantId));
-  const grant = readRecordIfAny(grantSnap,
-      validateEventStaffGrantDocument);
+  const grant = readRecordIfAny(grantSnap, validateEventStaffGrantDocument);
   if (!grant || typeof grant.uid !== "string" || !grant.uid ||
       typeof grant.eventId !== "string" || !grant.eventId) {
     return {viewId: null, view: null};
@@ -220,10 +217,9 @@ export async function readEventAssignmentView(
   ]);
   return {viewId: hostAssignmentViewId(grant.uid, "event", grant.eventId),
     view: eventAssignmentView(grant.uid, grant.eventId, grant,
-      readRecordIfAny(eventSnap,
-      validateEventDocument),
+      readRecordIfAny(eventSnap, validateEventDocument),
       organizerSnap ? readRecordIfAny(organizerSnap,
-      validateOrganizerDocument) : undefined)};
+        validateOrganizerDocument) : undefined)};
 }
 
 /** One membership's team row from current sources, read only. */
@@ -233,13 +229,13 @@ export async function readTeamAssignmentView(
     view: HostAssignmentViewDocument | null}> {
   const membership = readRecordIfAny(await tx.get(
     db.collection("organizerTeamMemberships").doc(membershipId)),
-      validateOrganizerTeamMembershipDocument);
+  validateOrganizerTeamMembershipDocument);
   if (!membership || typeof membership.uid !== "string" || !membership.uid ||
       typeof membership.organizerId !== "string" ||
       !membership.organizerId) return {viewId: null, view: null};
   const organizer = readRecordIfAny(await tx.get(
     db.collection("organizers").doc(membership.organizerId)),
-      validateOrganizerDocument);
+  validateOrganizerDocument);
   return {viewId: hostAssignmentViewId(membership.uid, "team",
     membership.organizerId), view: teamAssignmentView(membership.uid,
     membership.organizerId, membership, organizer)};

@@ -22,7 +22,7 @@ import {
 } from "../adMatching/optOuts";
 import {newHostConversions} from "./hostConversions";
 import {sendGoogle, sendMeta} from "./platforms";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../../platform/records/checkedReads";
 import {validateAdConversionDeliveryDocument} from
   "../../../../platform/generated/validators/adConversionDeliveryDocument";
@@ -98,8 +98,8 @@ const STALE_LEASE_MILLIS = 10 * 60_000;
 async function reclaimStaleLeases(deps: WorkerDeps): Promise<void> {
   const leased = await deps.db.collection(AD_CONVERSION_DELIVERIES)
     .where("status", "==", "sending").limit(BATCH).get();
-  for (const doc of leased.docs) {
-    const delivery = readRecord(doc, validateAdConversionDeliveryDocument);
+  for (const {snap: doc, data: delivery} of readRecords(leased.docs,
+    validateAdConversionDeliveryDocument)) {
     if (deps.now() - delivery.updatedAt.toMillis() < STALE_LEASE_MILLIS) {
       continue;
     }
@@ -124,12 +124,10 @@ export async function runAdConversionWorker(deps: WorkerDeps):
   const snap = await deps.db.collection(AD_CONVERSION_DELIVERIES)
     .where("status", "==", "pending").limit(BATCH * 4).get();
   const now = deps.now();
-  const due = snap.docs.filter((doc) =>
-    readRecord(doc,
-      validateAdConversionDeliveryDocument).nextAttemptAt.toMillis() <= now).slice(0, BATCH);
+  const due = readRecords(snap.docs, validateAdConversionDeliveryDocument)
+    .filter(({data}) => data.nextAttemptAt.toMillis() <= now).slice(0, BATCH);
   let attempted = 0;
-  for (const doc of due) {
-    const delivery = readRecord(doc, validateAdConversionDeliveryDocument);
+  for (const {snap: doc, data: delivery} of due) {
     const cancelled = await cancellation(deps, delivery);
     if (cancelled === "opted_out") {
       await doc.ref.update(optedOutCancellation(delivery, deps.now()));

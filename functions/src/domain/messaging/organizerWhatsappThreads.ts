@@ -49,7 +49,7 @@ import {BRAND} from "../../platform/generated/brand";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsWhatsappReader} from "../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerCampaignDocument} from
   "../../platform/generated/validators/organizerCampaignDocument";
@@ -122,9 +122,8 @@ export async function persistInboundWhatsappMessage(params: {
     params.db.collection("organizerContactEventEdges")
       .where("contactId", "==", params.contactId).limit(50).get(),
   ]);
-  const eventIds = new Set(edgeSnapshot.docs.flatMap((document) => {
-    const edge = readRecord(document,
-      validateOrganizerContactEventEdgeDocument);
+  const eventIds = new Set(readRecords(edgeSnapshot.docs,
+    validateOrganizerContactEventEdgeDocument).flatMap(({data: edge}) => {
     return edge.organizerId === organizerId ? [edge.eventId] : [];
   }));
   if (campaignEventId) eventIds.add(campaignEventId);

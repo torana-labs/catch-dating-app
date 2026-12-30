@@ -55,7 +55,7 @@ import {readEventWithCohortCounts} from
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -240,11 +240,9 @@ export async function adminListEventDetailsHandler(
   const snapshot = await query
     .limit(queryLimitForSearch(limit, hasSearchQuery))
     .get();
-  const events = snapshot.docs.map((doc): {eventId: string;
-    event: EventDocument} => ({
-    eventId: doc.id,
-    event: readRecord(doc, validateEventDocument),
-  })).filter((row): row is {eventId: string;
+  const events = readRecords(snapshot.docs, validateEventDocument)
+    .map(({snap, data}): {eventId: string; event: EventDocument} =>
+      ({eventId: snap.id, event: data})).filter((row): row is {eventId: string;
     event: AdminRichEventDocument} => isAdminRichEvent(row.event));
   const organizerNames = await loadOrganizerNames(
     db,
@@ -295,7 +293,7 @@ export async function adminGetEventDetailsHandler(
   const organizer = await loadOrganizer(db, event.organizerId);
   const review = readRecordIfAny(await db.collection(HOST_PILOT_REVIEWS)
     .doc(data.eventId).get(),
-      validateHostPilotEventReviewDocument);
+  validateHostPilotEventReviewDocument);
   const activation = (await db.collection(HOST_ACTIVATIONS)
     .doc(event.organizerId).get()).data();
   return {

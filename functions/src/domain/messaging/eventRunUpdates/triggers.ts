@@ -11,7 +11,7 @@ import {runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps,
   type Telling} from "./tellGuests";
 import {boardUpdatesDue, groupUpdateDue, type RunMessage} from "./updatesDue";
-import {readCopy, readRecord, readRecordIfAny} from
+import {readCopy, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -72,8 +72,8 @@ export async function boardChanged(db: Db, eventId: string,
     db.collection("eventEntries").where("eventId", "==", eventId)
       .limit(MAX_ENTRIES).get(),
     guestsOf(db, eventId)]);
-  const attendeesOf = new Map(entries.docs.map((doc) =>
-    [doc.id, readRecord(doc, validateEventEntryDocument).attendeeIds ?? []]));
+  const attendeesOf = new Map(readRecords(entries.docs,
+    validateEventEntryDocument).map(({snap: doc, data}) => [doc.id, data.attendeeIds ?? []]));
   const guestById = new Map(guests.map((guest) => [guest.attendeeId, guest]));
   const tellings = due.flatMap((update): Telling[] =>
     (attendeesOf.get(update.entryId ?? "") ?? []).flatMap((id) => {
@@ -98,8 +98,9 @@ export async function groupChanged(db: Db,
   const rows = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).where("linkedUid", "==", uid)
     .limit(5).get();
-  const tellings = rows.docs.map((doc) => ({due, guest: {attendeeId: doc.id,
-    row: readRecord(doc, validateEventAttendeeDocument)}}));
+  const tellings = readRecords(rows.docs, validateEventAttendeeDocument)
+    .map(({snap: doc, data}) =>
+      ({due, guest: {attendeeId: doc.id, row: data}}));
   return tellGuests(db, {eventId, event: chosen.event, tellings}, deps);
 }
 

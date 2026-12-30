@@ -28,7 +28,7 @@ export async function momentPushCopy(
       moment.action.notificationType === "eventFeedback") {
     const event = readRecordIfAny(await db.collection("events")
       .doc(moment.scope.eventId).get(),
-      validateEventDocument);
+    validateEventDocument);
     if (event) {
       return eventFeedbackNotificationCopy(event,
         await organizerName(db, event.organizerId));

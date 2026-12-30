@@ -4,7 +4,7 @@ import {mergedHostIds} from "./duplicates";
 import type {OutreachQueueEntry} from "./outreach";
 import type {SalesAccount, SalesActivity, SalesOpportunity,
   SalesOpportunityStage, SalesPrincipal, SalesTask} from "./types";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateSalesOpportunityDocument} from
   "../../platform/generated/validators/salesOpportunityDocument";
@@ -74,12 +74,10 @@ export async function readMessageHistory(tx: FirebaseFirestore.Transaction,
     tx.get(activities.where("type", "==", "reply").limit(HISTORY_LIMIT)),
     tx.get(ofHost("salesOutreachQueue").limit(HISTORY_LIMIT)),
   ]);
-  const queue = queued.docs.map((doc) => readRecord(doc,
-      validateSalesOutreachQueueEntryDocument));
+  const queue = readRecords(queued.docs,
+    validateSalesOutreachQueueEntryDocument).map(({data}) => data);
   const sends = new Map<string, RecordedSend>();
-  for (const doc of sent.docs) {
-    const activity = readRecord(doc,
-      validateSalesActivityDocument);
+  for (const {snap: doc, data: activity} of readRecords(sent.docs, validateSalesActivityDocument)) {
     sends.set(activity.activityId ?? doc.id, {activity,
       occurredAt: activity.occurredAt, opportunityId: activity.opportunityId,
       followUpTaskId: activity.followUpTaskId ?? null,
@@ -98,8 +96,7 @@ export async function readMessageHistory(tx: FirebaseFirestore.Transaction,
   return {queue,
     sends: [...sends.values()].sort((left, right) =>
       at(right.occurredAt) - at(left.occurredAt)),
-    replies: replied.docs.map((doc) => readRecord(doc,
-      validateSalesActivityDocument))};
+    replies: readRecords(replied.docs, validateSalesActivityDocument).map(({data}) => data)};
 }
 
 /** Whether a host's conversation already has a place in a day's count. */
@@ -165,8 +162,7 @@ export async function prepareSentMessage(tx: FirebaseFirestore.Transaction,
     .sort((left, right) => at(right.updatedAt) - at(left.updatedAt));
   const deal = own.find((row) => !CLOSED.has(row.stage)) ?? null;
   const openTasks = taskSnaps.flatMap((snap) => {
-    const task = readRecordIfAny(snap,
-      validateSalesTaskDocument);
+    const task = readRecordIfAny(snap, validateSalesTaskDocument);
     return task?.organizerId === organizerId && task.kind === "follow_up" &&
       task.status === "open" ? [{ref: snap.ref, task}] : [];
   });

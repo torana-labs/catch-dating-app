@@ -42,7 +42,7 @@ import {
   replayCommand,
   requirePhoneVerifiedCaller,
 } from "../../../platform/commands/envelope";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -199,10 +199,8 @@ const ROSTER_STATUSES: Record<Input["audience"], EventAttendeeDocument["status"]
 function unreachable(roster: FirebaseFirestore.QuerySnapshot, reached: string[]): number | null {
   if (roster.size > ROSTER_SCAN_LIMIT) return null;
   const uids = new Set(reached);
-  return roster.docs.filter((doc) => {
-    const {linkedUid} = readRecord(doc, validateEventAttendeeDocument);
-    return !linkedUid || !uids.has(linkedUid);
-  }).length;
+  return readRecords(roster.docs, validateEventAttendeeDocument)
+    .filter(({data: {linkedUid}}) => !linkedUid || !uids.has(linkedUid)).length;
 }
 
 function eventState(event: EventDocument) {

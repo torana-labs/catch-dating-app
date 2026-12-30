@@ -51,7 +51,7 @@ import {
 } from "./organizerCycleBills";
 import {adminRoles} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerBillingCycleDocument} from
   "../../../platform/generated/validators/organizerBillingCycleDocument";
@@ -308,8 +308,7 @@ export async function sendDueCycleBills(deps: BillDeps): Promise<number> {
   const now = deps.now();
   const snap = await db.collection(organizerBillsCollection)
     .where("status", "==", "toSend").limit(500).get();
-  const due = snap.docs.map((doc) => readRecord(doc,
-    validateOrganizerBillDocument)).filter((bill) =>
+  const due = readRecords(snap.docs, validateOrganizerBillDocument).map(({data}) => data).filter((bill) =>
     bill.periodKind === "cycle" && !bill.sendHold &&
     typeof bill.autoSendAtMillis === "number" &&
     bill.autoSendAtMillis <= now + autoSendToleranceMillis);
@@ -320,7 +319,7 @@ export async function sendDueCycleBills(deps: BillDeps): Promise<number> {
   for (const stale of due) {
     const bill = readRecordIfAny(await db.collection(organizerBillsCollection)
       .doc(stale.billId).get(),
-      validateOrganizerBillDocument);
+    validateOrganizerBillDocument);
     // Refunds may have left nothing to bill.
     if (!bill || bill.status !== "toSend") continue;
     try {

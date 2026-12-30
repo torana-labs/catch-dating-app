@@ -1,5 +1,5 @@
 import type {PublicProfileDocument} from "../generated/firestoreAdminTypes";
-import {readRecord} from
+import {readRecords} from
   "../records/checkedReads";
 import {validatePublicProfileDocument} from
   "../generated/validators/publicProfileDocument";
@@ -45,11 +45,6 @@ export async function fetchCandidatePublicProfiles(
     return guest.exists ? guest :
       db.collection("publicProfiles").doc(uid).get();
   }));
-  const profiles: CandidatePublicProfile[] = [];
-  snaps.forEach((snap, index) => {
-    if (!snap.exists) return;
-    const profile = readRecord(snap, validatePublicProfileDocument);
-    profiles.push({uid: uids[index], ...profile});
-  });
-  return profiles;
+  return readRecords(snaps, validatePublicProfileDocument)
+    .map(({snap, data}) => ({uid: uids[snaps.indexOf(snap)], ...data}));
 }

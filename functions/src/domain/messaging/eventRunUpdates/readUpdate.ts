@@ -93,7 +93,7 @@ async function readGroup(
   const moduleId = kind === "start" ? "micro_pods" : "guided_rotations";
   const assignment = readRecordIfAny(await get(db.collection("eventSuccessAssignments")
     .doc(`${eventId}_${moduleId}_${uid}`)),
-      validateEventSuccessAssignmentDocument);
+  validateEventSuccessAssignmentDocument);
   if (!assignment) return null;
   const names = new Map(await Promise.all(
     accountsNamedIn(assignment, roundIndex).map(async (other) => {

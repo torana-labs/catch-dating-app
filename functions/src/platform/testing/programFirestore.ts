@@ -2,6 +2,8 @@
  * rollback, read-before-write checks and optimistic transaction retries.
  * It does not prove production index, IAM or emulator behavior.
  */
+import {seededRecord} from "./storedRecord";
+
 export type FakeData = Record<string, unknown>;
 type Where = {field: string; op: string; value: unknown};
 type Order = {field: string; dir: "asc" | "desc"};
@@ -204,7 +206,8 @@ export class FakeFirestore {
   }
   constructor(seed: Record<string, FakeData | undefined>) {
     this.docs = new Map(Object.entries(copyDataValue(seed))
-      .filter(([, v]) => v !== undefined) as [string, FakeData][]);
+      .flatMap(([path, data]) => data === undefined ? [] :
+        [[path, seededRecord(path, data)] as const]));
   }
   collection(path: string) {
     return new FakeCollectionRef(this, path);

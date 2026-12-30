@@ -9,7 +9,7 @@ import {
   refreshOrganizerEventSummaries,
 } from "./eventOrganizerSummary";
 import {defineProjections} from "../../platform/dispatch/runtime";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
@@ -257,12 +257,11 @@ export async function backfillPublicOrganizers(deps: PublicOrganizerDeps,
       .orderBy(admin.firestore.FieldPath.documentId()).limit(200);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    for (const doc of page.docs) {
+    for (const {snap: doc, data: source} of readRecords(page.docs, validateOrganizerDocument)) {
       if (apply) {
         count(await reconcilePublicOrganizer(doc.id, deps));
         continue;
       }
-      const source = readRecord(doc, validateOrganizerDocument);
       if (!publicOrganizerEligible(source)) count("ineligible");
       else if (!validatePublicOrganizerDocument(
         projectPublicOrganizer(source))) count("invalid");

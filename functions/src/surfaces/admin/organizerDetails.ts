@@ -59,7 +59,7 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import {stageOrganizerDetails} from
   "../../domain/organizers/organizerPageWrites";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
@@ -297,10 +297,8 @@ async function adminListOrganizerDetailsWork(
   const snapshot = await query
     .limit(queryLimitForSearch(limit, hasSearchQuery))
     .get();
-  const rows = snapshot.docs
-    .map((doc) =>
-      publicOrganizerListRow(doc.id, readRecord(doc,
-        validateOrganizerDocument)))
+  const rows = readRecords(snapshot.docs, validateOrganizerDocument)
+    .map(({snap: doc, data}) => publicOrganizerListRow(doc.id, data))
     .filter((row) => organizerListRowMatchesQuery(row, queryText))
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, limit);

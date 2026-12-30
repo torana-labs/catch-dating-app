@@ -1185,7 +1185,7 @@ async function contactWhatsappPermission(params: {
       params.contact.linkedUid
     );
   const receipt = readRecordIfAny(receiptSnapshot,
-      validateContactPermissionReceiptDocument);
+    validateContactPermissionReceiptDocument);
   const validReceipt = receipt && receipt.senderKind === "organizer" &&
     receipt.senderId === params.organizerId &&
     receipt.uid === params.contact.linkedUid &&
@@ -2340,8 +2340,11 @@ async function listDirectContactSort(params: {
     if (eligible.length > params.limit) break;
     if (snapshot.size > allowed.length) throwSortScanLimit();
     if (snapshot.size < batchLimit || allowed.length === 0) break;
-    const lastScanned = rows.at(-1)!;
-    scanValue = contactSortValue(lastScanned, undefined, params.sort);
+    // The last stored row, even a damaged one, so the scan always moves on.
+    const lastScanned = allowed[allowed.length - 1];
+    scanValue = contactSortValue({id: lastScanned.id,
+      data: lastScanned.data() as OrganizerContactDocument}, undefined,
+    params.sort);
     scanContactId = lastScanned.id;
   }
   const selected = eligible.slice(0, params.limit);
@@ -2383,17 +2386,18 @@ async function listDirectAttendanceSort(params: {
       pageQuery = pageQuery.startAfter(Number(scanValue), scanContactId);
     }
     const snapshot = await pageQuery.limit(batchLimit).get();
-    const allowed = readRecords(snapshot.docs.slice(0, remaining),
+    const allowed = snapshot.docs.slice(0, remaining);
+    const rows = readRecords(allowed,
       validateOrganizerContactTraitDocument).map(({snap: document, data: record}) => ({
       id: document.id,
       data: record,
     }));
     const contacts = await getContactsById(
       params.db,
-      allowed.map((row) => row.id)
+      rows.map((row) => row.id)
     );
     const byId = new Map(contacts.map((contact) => [contact.id, contact]));
-    eligible.push(...allowed.map((trait) => {
+    eligible.push(...rows.map((trait) => {
       const contact = byId.get(trait.id);
       return contact ? {contact, trait: trait.data} : null;
     }).filter((row): row is NonNullable<typeof row> => row !== null));
@@ -2401,8 +2405,8 @@ async function listDirectAttendanceSort(params: {
     if (eligible.length > params.limit) break;
     if (snapshot.size > allowed.length) throwSortScanLimit();
     if (snapshot.size < batchLimit || allowed.length === 0) break;
-    const lastScanned = allowed.at(-1)!;
-    scanValue = String(lastScanned.data.attendedEventCount);
+    const lastScanned = allowed[allowed.length - 1];
+    scanValue = String(lastScanned.data().attendedEventCount);
     scanContactId = lastScanned.id;
   }
   const selected = eligible.slice(0, params.limit);
@@ -2598,9 +2602,9 @@ async function getContactsById(
   const snapshots = await db.getAll(...contactIds.map((contactId) =>
     db.collection("organizerContacts").doc(contactId)
   ));
-  return snapshots.filter((snap) => snap.exists).map((snap) => ({
+  return readRecords(snapshots, validateOrganizerContactDocument).map(({snap, data: stored}) => ({
     id: snap.id,
-    data: readRecord(snap, validateOrganizerContactDocument),
+    data: stored,
   })).filter((item) => item.data.deletedAt === null &&
     item.data.hiddenAt == null &&
     item.data.identityState !== "merged");

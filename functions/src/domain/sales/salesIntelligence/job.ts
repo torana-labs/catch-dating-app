@@ -225,7 +225,7 @@ export async function getDraftJob(deps: IntelligenceDeps,
   const expectedId = jobIdFor(principal.uid, request);
   const raw = readRecordIfAny(await deps.db.collection("salesOutreachJobs")
     .doc(expectedId).get(),
-      validateSalesOutreachJobsDocument);
+  validateSalesOutreachJobsDocument);
   const job = raw ? assertStoredJob(raw, expectedId) : undefined;
   if (!job || job.actorUid !== principal.uid) {
     return fail("not-found", "Draft request not found.");

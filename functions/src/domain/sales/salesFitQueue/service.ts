@@ -15,7 +15,7 @@ import {
 import {boundedLimit, decodeCursor, encodeCursor, entryVisible, exactFields,
   failed, identifier, invalid, projectScore, receiptId, stableRequestId,
   viewOf, type FitQueueEntry, type FitQueueView} from "./model";
-import {readRecord, readRecordIfAny} from
+import {readCopy, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerSalesAccountDocument} from
   "../../../platform/generated/validators/organizerSalesAccountDocument";
@@ -169,9 +169,9 @@ export async function refreshFitQueue(deps: FitQueueDeps,
     const assessmentSnaps = await Promise.all(policy.factors.map((factor) =>
       tx.get(deps.db.collection("salesIntelligenceAssessments")
         .doc(assessmentIdFor(organizerId, factor.id)))));
-    const assessments = assessmentSnaps.filter((doc) => doc.exists)
-      .map((doc) => readRecord(doc,
-      validateSalesIntelligenceAssessmentDocument));
+    const assessments = readRecords(assessmentSnaps,
+      validateSalesIntelligenceAssessmentDocument)
+      .map(({data}) => data);
     const evidence = evidenceSnap.docs.map((doc) => doc.data());
     const now = deps.now().toISOString();
     const snapshot = evaluateScore(policy, organizerId, account.revision,
@@ -272,7 +272,8 @@ export async function listFitQueue(deps: FitQueueDeps,
   const now = deps.now().toISOString();
   for (const doc of snapshot.docs) {
     last = doc;
-    const entry = readRecord(doc, validateSalesFitQueueEntryDocument);
+    const entry = readCopy(doc, validateSalesFitQueueEntryDocument);
+    if (!entry) continue;
     if (entry.expiresAt !== null && entry.expiresAt <= now) {
       omittedExpired++;
     } else if (entryVisible(entry, view, policy.revision,

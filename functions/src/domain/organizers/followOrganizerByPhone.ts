@@ -128,7 +128,7 @@ export async function followOrganizerByPhoneHandler(
     }
     if (replaySnap?.exists) {
       const stored = readRecord(replaySnap,
-      validateContactPermissionReceiptDocument);
+        validateContactPermissionReceiptDocument);
       if (stored.uid !== uid || stored.senderId !== data.organizerId ||
           stored.purpose !== "followerUpdates" ||
           stored.endpointE164 !== phone || stored.decision !== "optedIn") {

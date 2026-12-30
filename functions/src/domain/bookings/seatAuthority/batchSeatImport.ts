@@ -161,7 +161,7 @@ export async function readFirestoreBatchImportSeats(params: {
     ]);
     return {row, aliases: keys[index].map((key, i) => ({key,
       value: aliasSnaps[i].exists ? readRecord(aliasSnaps[i],
-      validateEventSeatIdentityAliasDocument) : null})),
+        validateEventSeatIdentityAliasDocument) : null})),
     reservation: reservationSnap.exists ? readRecord(reservationSnap,
       validateEventSeatReservationDocument) : null,
     receipt: receiptSnap.exists ? readRecord(receiptSnap,

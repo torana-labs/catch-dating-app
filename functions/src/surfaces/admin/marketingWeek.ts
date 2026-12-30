@@ -1,7 +1,7 @@
 import type {EventPublicPageDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../platform/generated/brand";
-import {readRecord} from
+import {readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventPublicPageDocument} from
   "../../platform/generated/validators/eventPublicPageDocument";
@@ -53,8 +53,8 @@ export async function readMarketingWeekPages(
     .orderBy("item.event.startTime", "asc")
     .limit(marketingWeekReadLimit)
     .get();
-  return snapshot.docs
-    .map((doc) => readRecord(doc, validateEventPublicPageDocument))
+  return readRecords(snapshot.docs, validateEventPublicPageDocument)
+    .map(({data}) => data)
     .filter((page) => page.cancelled !== true);
 }
 

@@ -140,7 +140,7 @@ export async function promoteFormCommunicationIntentHandler(
       const scope = decision.principal;
       if (receiptSnaps[i].exists) {
         const old = readRecord(receiptSnaps[i],
-      validateContactPermissionReceiptDocument);
+          validateContactPermissionReceiptDocument);
         if (old.uid !== uid || old.sourceResponseId !== data.responseId ||
             old.senderKind !== scope ||
             old.decision !== "optedIn" || old.purpose !== decision.purpose ||

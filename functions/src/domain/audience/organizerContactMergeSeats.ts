@@ -135,8 +135,7 @@ async function aliasesForKey(db: FirebaseFirestore.Firestore,
 function requireAlias(doc: FirebaseFirestore.QueryDocumentSnapshot,
   organizerId: string, values: Map<string, {kind: AliasKind;
     value: string}>): AliasRow | null {
-  const raw = readRecord(doc,
-      validateEventSeatIdentityAliasDocument);
+  const raw = readRecord(doc, validateEventSeatIdentityAliasDocument);
   if (raw.organizerId !== organizerId) return null;
   const expected = values.get(raw.valueHash);
   if (!expected || raw.kind !== expected.kind ||
@@ -224,8 +223,7 @@ export async function prepareContactMergeSeats(params: {
     seatEventGuards: [], seatAdmissionGuards: [],
     survivorOriginIdsBefore: unique(survivorOrigins.map((o) => o.id)),
     sourceOriginAliasIdsBefore: unique(aliasDocs.filter((doc) => {
-      const row = readRecord(doc,
-      validateEventSeatIdentityAliasDocument);
+      const row = readRecord(doc, validateEventSeatIdentityAliasDocument);
       return row.organizerId === organizerId &&
         sourceOrigins.some((o) => row.valueHash ===
           seatIdentityValueHash("contactOrigin", o.id));
@@ -291,8 +289,7 @@ export async function prepareContactMergeSeats(params: {
       }
     }
     for (const doc of keyDocs) {
-      const row = readRecord(doc,
-      validateEventSeatIdentityAliasDocument);
+      const row = readRecord(doc, validateEventSeatIdentityAliasDocument);
       if (row.eventId === eventId && row.organizerId === organizerId &&
           !expectedLosing.has(doc.id)) {
         fail("Seat has verified or operational aliases requiring review.");
@@ -319,9 +316,9 @@ export async function prepareContactMergeSeats(params: {
         validateEventSeatIdentityAliasDocument).organizerId === organizerId)
         .map((doc) => doc.id), ...keyDocs.filter((doc) =>
         readRecord(doc,
-      validateEventSeatIdentityAliasDocument).eventId === eventId &&
+          validateEventSeatIdentityAliasDocument).eventId === eventId &&
       readRecord(doc,
-      validateEventSeatIdentityAliasDocument).organizerId === organizerId)
+        validateEventSeatIdentityAliasDocument).organizerId === organizerId)
         .map((doc) => doc.id)]);
     evidence.seatEventGuards.push({eventId,
       ledgerRevision: ledger.revision,
@@ -478,8 +475,7 @@ export async function prepareContactUnmergeSeats(params: {
       doc.data().eventId === guard.eventId &&
       doc.data().organizerId === organizerId);
     for (const doc of currentAliases) {
-      const alias = readRecord(doc,
-      validateEventSeatIdentityAliasDocument);
+      const alias = readRecord(doc, validateEventSeatIdentityAliasDocument);
       const expectedIdentity = [guard.sourceAlias, guard.survivorAlias,
         ...moves.filter((move) => move.eventId === guard.eventId)
           .map((move) => move.after)].find((candidate) =>

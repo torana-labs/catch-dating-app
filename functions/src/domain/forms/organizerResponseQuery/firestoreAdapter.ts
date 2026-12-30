@@ -15,7 +15,7 @@ import {
   staleResponseQuery,
 } from "./query";
 import type {Predicate, ResponseQueryRow, ResponseQuerySource} from "./query";
-import {readRecord} from
+import {readCopy, readRecord} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerFormDocument} from
   "../../../platform/generated/validators/organizerFormDocument";
@@ -158,8 +158,8 @@ export function firestoreResponseQuerySource(scope: Scope,
           if (page.empty) break;
           for (const doc of page.docs) {
             last = doc;
-            const response = readRecord(doc,
-              validateOrganizerFormResponseDocument);
+            const response = readCopy(doc, validateOrganizerFormResponseDocument);
+            if (!response) continue;
             if (response.organizerId !== scope.organizerId ||
                 response.formId !== scope.formId) {
               throw new HttpsError("permission-denied",

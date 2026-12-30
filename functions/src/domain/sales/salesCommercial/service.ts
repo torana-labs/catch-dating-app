@@ -23,7 +23,7 @@ import type {
   QuoteReviseInput,
   QuoteVersion,
 } from "./types";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateSalesCommercialDecisionsDocument} from
   "../../../platform/generated/validators/salesCommercialDecisionsDocument";
@@ -738,29 +738,29 @@ export async function executeCommercialRead(
   const snap = await query.limit(limit + 1).get();
   const page = snap.docs.slice(0, limit);
   const rows = await Promise.all(
-    page.map(async (doc) => {
-      const opportunity = readRecord(doc, validateSalesOpportunityDocument);
-      const [pilotSnap, quoteSnap] = await Promise.all([
-        db.collection(pilotCollection).doc(opportunity.opportunityId).get(),
-        db
-          .collection(quoteCollection)
-          .doc(commercialQuoteId(opportunity.opportunityId))
-          .get(),
-      ]);
-      const pilotPlan = pilotSnap.exists ?
-        readRecord(pilotSnap, validateSalesPilotPlansDocument) :
-        null;
-      const quote = quoteSnap.exists ? readRecord(quoteSnap,
-        validateSalesQuotesDocument) : null;
-      const settlementSnap = quote ? await db
-        .collection("salesHostSettlementAttestations")
-        .doc(hostSettlementAttestationId(quote.quoteId, quote.termVersion))
-        .get() : null;
-      const settlement = settlementSnap?.exists ?
-        readRecord(settlementSnap,
-      validateSalesHostSettlementAttestationsDocument) : null;
-      if (
-        (pilotPlan &&
+    readRecords(page, validateSalesOpportunityDocument)
+      .map(async ({data: opportunity}) => {
+        const [pilotSnap, quoteSnap] = await Promise.all([
+          db.collection(pilotCollection).doc(opportunity.opportunityId).get(),
+          db
+            .collection(quoteCollection)
+            .doc(commercialQuoteId(opportunity.opportunityId))
+            .get(),
+        ]);
+        const pilotPlan = pilotSnap.exists ?
+          readRecord(pilotSnap, validateSalesPilotPlansDocument) :
+          null;
+        const quote = quoteSnap.exists ? readRecord(quoteSnap,
+          validateSalesQuotesDocument) : null;
+        const settlementSnap = quote ? await db
+          .collection("salesHostSettlementAttestations")
+          .doc(hostSettlementAttestationId(quote.quoteId, quote.termVersion))
+          .get() : null;
+        const settlement = settlementSnap?.exists ?
+          readRecord(settlementSnap,
+            validateSalesHostSettlementAttestationsDocument) : null;
+        if (
+          (pilotPlan &&
           (pilotPlan.organizerId !== input.organizerId ||
             pilotPlan.opportunityId !== opportunity.opportunityId)) ||
         (quote &&
@@ -770,29 +770,29 @@ export async function executeCommercialRead(
           settlement.opportunityId !== opportunity.opportunityId ||
           settlement.quoteId !== quote?.quoteId ||
           settlement.termVersion !== quote.termVersion))
-      ) {
-        throw new HttpsError(
-          "failed-precondition",
-          "Commercial record host mismatch.",
-        );
-      }
-      return {
-        opportunityId: opportunity.opportunityId,
-        stage: opportunity.stage,
-        ownerUid: opportunity.ownerUid,
-        pilotStatus: pilotPlan?.status ?? null,
-        pilotRevision: pilotPlan?.revision ?? null,
-        quoteStatus: quote?.status ?? null,
-        quoteRevision: quote?.revision ?? null,
-        termVersion: quote?.termVersion ?? null,
-        paymentStatus: settlement ? "manual_attested" : "unknown",
-        manuallyAttestedHostRevenue: settlement ? {
-          amountMinor: settlement.amountMinor, currency: settlement.currency,
-          providerConfirmed: false, purpose: "host_subscription",
-        } : null,
-        bookedHostRevenueMinor: null,
-      };
-    }),
+        ) {
+          throw new HttpsError(
+            "failed-precondition",
+            "Commercial record host mismatch.",
+          );
+        }
+        return {
+          opportunityId: opportunity.opportunityId,
+          stage: opportunity.stage,
+          ownerUid: opportunity.ownerUid,
+          pilotStatus: pilotPlan?.status ?? null,
+          pilotRevision: pilotPlan?.revision ?? null,
+          quoteStatus: quote?.status ?? null,
+          quoteRevision: quote?.revision ?? null,
+          termVersion: quote?.termVersion ?? null,
+          paymentStatus: settlement ? "manual_attested" : "unknown",
+          manuallyAttestedHostRevenue: settlement ? {
+            amountMinor: settlement.amountMinor, currency: settlement.currency,
+            providerConfirmed: false, purpose: "host_subscription",
+          } : null,
+          bookedHostRevenueMinor: null,
+        };
+      }),
   );
   const hasMore = snap.docs.length > limit;
   const nextCursor =

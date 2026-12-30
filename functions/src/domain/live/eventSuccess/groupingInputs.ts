@@ -19,7 +19,7 @@ import {
   eventSuccessPresencePolicy,
   loadLikelyDepartedEventSuccessUids,
 } from "./presence";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -208,8 +208,7 @@ async function loadCameWith(
 ): Promise<Map<string, {group: string | null; heldPlaces: number}>> {
   const snap = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
-  const rows = snap.docs.map((doc) => readRecord(doc,
-    validateEventAttendeeDocument));
+  const rows = readRecords(snap.docs, validateEventAttendeeDocument).map(({data}) => data);
   const heldPlaces = (some: EventAttendeeDocument[]) => some.reduce(
     (sum, row) => sum + placesOf(row) - (row.linkedUid ? 1 : 0), 0);
   const cameWith = new Map<string,
@@ -268,8 +267,7 @@ async function loadBlockedPairs(
   for (const snap of snaps) {
     for (const doc of snap.docs) {
       const {blockerUserId, blockedUserId} =
-        readRecord(doc,
-      validateBlockDocument);
+        readRecord(doc, validateBlockDocument);
       if (typeof blockerUserId !== "string" ||
           typeof blockedUserId !== "string" ||
           !here.has(blockerUserId) || !here.has(blockedUserId)) continue;

@@ -7,7 +7,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {catchSpendProjection} from "./eventRosterInsights";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -122,8 +122,8 @@ export async function savedAudienceSpendMatches(params: {
       .limit(maxEvents + 1).get(),
   ]);
   const events = new Map(eventSnapshots.flatMap((snap) =>
-    withoutProgramEvents(snap.docs).map((doc) =>
-      [doc.id, readRecord(doc, validateEventDocument)] as const)));
+    readRecords(withoutProgramEvents(snap.docs), validateEventDocument)
+      .map(({snap: doc, data}) => [doc.id, data] as const)));
   if (events.size > maxEvents ||
       eventSnapshots.some((snap) => snap.size > maxEvents)) {
     throw new HttpsError("resource-exhausted",
@@ -154,8 +154,8 @@ export async function savedAudienceSpendMatches(params: {
   }
   const byUid = new Map<string, string[]>();
   const uidCounts = new Map<string, number>();
-  for (const snap of contacts.docs) {
-    const contact = readRecord(snap, validateOrganizerContactDocument);
+  for (const {snap, data: contact} of readRecords(contacts.docs,
+    validateOrganizerContactDocument)) {
     if (contact.linkedUid && !contact.mergedIntoContactId) {
       uidCounts.set(contact.linkedUid,
         (uidCounts.get(contact.linkedUid) ?? 0) + 1);

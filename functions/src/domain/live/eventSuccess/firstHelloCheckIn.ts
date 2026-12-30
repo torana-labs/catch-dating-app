@@ -643,8 +643,7 @@ function requireFirstHelloPlan(
       "The host has not enabled live guidance for this event."
     );
   }
-  const plan = readRecord(snap,
-      validateEventSuccessPlanDocument);
+  const plan = readRecord(snap, validateEventSuccessPlanDocument);
   if (
     (plan.eventId !== undefined && plan.eventId !== eventId) ||
     (plan.organizerId !== undefined && plan.organizerId !== organizerId) ||
@@ -807,7 +806,7 @@ function requireFirstHelloVenueRedemption(
     );
   }
   const redemption = readRecord(snapshot,
-      validateEventVenueSessionRedemptionDocument);
+    validateEventVenueSessionRedemptionDocument);
   if (
     redemption.eventId !== eventId ||
     redemption.sessionId !== mission.venueSessionId ||

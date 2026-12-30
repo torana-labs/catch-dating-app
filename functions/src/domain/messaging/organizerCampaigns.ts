@@ -73,7 +73,7 @@ import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -1023,15 +1023,17 @@ async function loadLegacyAudienceRows(params: {
   );
   return {
     rows: evaluateAudienceRows(
-      selected.map((traitSnap, index) => ({
-        contactId: traitSnap.id,
-        trait: readRecord(traitSnap, validateOrganizerContactTraitDocument),
-        contact: contacts[index],
-        permission: contacts[index]?.linkedUid ?
-          (permissions.get(contacts[index]?.linkedUid ?? "") ?? null) :
-          null,
-        channelState: channelStates.get(traitSnap.id) ?? null,
-      })),
+      readRecords(selected, validateOrganizerContactTraitDocument)
+        .map(({snap, data: trait}) => {
+          const contact = contacts[selected.indexOf(snap)];
+          return {
+            contactId: snap.id,
+            trait,
+            contact,
+            permission: permissions.get(contact?.linkedUid ?? "") ?? null,
+            channelState: channelStates.get(snap.id) ?? null,
+          };
+        }),
       params.now,
       params.segmentIds,
     ),

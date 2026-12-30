@@ -159,7 +159,7 @@ export function routedFormPaymentProcessor(db: FirebaseFirestore.Firestore) {
   return {reconcile: async (paymentId: string, providerPaymentId?: string) => {
     const payment = readRecord(await db
       .collection(GUEST_PAYMENTS).doc(paymentId).get(),
-      validateOrganizerFormPaymentDocument);
+    validateOrganizerFormPaymentDocument);
     const {processor} = await formPaymentExecutionFor({db, paymentId, payment});
     return processor.reconcile(paymentId, providerPaymentId);
   }};

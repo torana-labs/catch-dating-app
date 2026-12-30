@@ -39,7 +39,7 @@ import {blockDocIdsForPairs} from "../safety/blocking";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
@@ -495,8 +495,9 @@ export async function readBroadcastTargetUids(
     .limit(maxRecipients + 1);
   const participationSnap = await tx.get(participationQuery);
   if (participationSnap.size > maxRecipients) return null;
-  return [...new Set(participationSnap.docs
-    .map((doc) => readRecord(doc, validateEventBookingDocument).uid)
+  return [...new Set(readRecords(participationSnap.docs,
+    validateEventBookingDocument)
+    .map(({data}) => data.uid)
     .filter((uid): uid is string =>
       typeof uid === "string" &&
       uid.length > 0 &&
@@ -513,8 +514,7 @@ export function finishedBroadcast(
   data: SendEventBroadcastCallablePayload,
   actorUid: string
 ): SendEventBroadcastCallableResponse | null {
-  const receipt = readRecord(snap,
-      validateEventBroadcastDocument);
+  const receipt = readRecord(snap, validateEventBroadcastDocument);
   assertMatchingReceipt(receipt, data, actorUid);
   return isReplayableReceipt(receipt) ?
     responseFromReceipt(snap.id, receipt) : null;
@@ -715,8 +715,8 @@ async function resolveBroadcastContactIds(params: {
     const snapshot = await params.db.collection("organizerContacts")
       .where("linkedUid", "in", batch)
       .get();
-    for (const document of snapshot.docs) {
-      const contact = readRecord(document, validateOrganizerContactDocument);
+    for (const {snap: document, data: contact} of readRecords(snapshot.docs,
+      validateOrganizerContactDocument)) {
       if (contact.organizerId !== params.organizerId ||
           contact.identityState !== "verified" ||
           contact.deletedAt !== null) continue;

@@ -45,7 +45,7 @@ import {privateFileLink} from "../../platform/links/privateFileLink";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableAsFormReviewer, callableWithLimits} from
   "../../platform/callables/callable";
-import {readRecord, readRecordIfAny, readRecords} from
+import {readCopy, readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerApplicationDocument} from
   "../../platform/generated/validators/organizerApplicationDocument";
@@ -243,8 +243,8 @@ export async function listOrganizerFormResponsesHandler(
     for (const doc of page.docs) {
       scanned += 1;
       lastScanned = doc;
-      const response = readRecord(doc, validateOrganizerFormResponseDocument);
-      if (matchesResponse(response, data, contactDetails)) {
+      const response = readCopy(doc, validateOrganizerFormResponseDocument);
+      if (response && matchesResponse(response, data, contactDetails)) {
         let matches = true;
         if (answerFilters.length > 0) {
           matches = response.versionId === filterVersionId;
@@ -546,8 +546,8 @@ async function responseRows(
   snapshots: FirebaseFirestore.QueryDocumentSnapshot[]
 ): Promise<ResponseRow[]> {
   if (snapshots.length === 0) return [];
-  const responses = snapshots.map((snap) =>
-    readRecord(snap, validateOrganizerFormResponseDocument));
+  const responses = readRecords(snapshots,
+    validateOrganizerFormResponseDocument).map(({data}) => data);
   const formIds = [...new Set(responses.map((item) => item.formId))];
   const versionIds = [...new Set(responses.map((item) => item.versionId))];
   const sourceIds = [...new Set(responses.flatMap((item) =>

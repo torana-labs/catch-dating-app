@@ -23,7 +23,7 @@ import {
   type HeldAlert,
   type OperatorAlert,
 } from "./alerts";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateHostOperatorAlertWindowDocument} from
   "../../../platform/generated/validators/hostOperatorAlertWindowDocument";
@@ -278,8 +278,8 @@ export async function summariseOverflow(deps: OperatorAlertDeps):
     const heldRows = await db.collection(ALERTS)
       .where("windowId", "==", doc.id).where("status", "==", "overflow")
       .limit(SUMMARY_LIMIT).get();
-    const held: HeldAlert[] = heldRows.docs.map((row) => readRecord(row,
-      validateHostOperatorAlertDocument))
+    const held: HeldAlert[] = readRecords(heldRows.docs,
+      validateHostOperatorAlertDocument).map(({data}) => data)
       .map(({kind, adminPath, occurredAtMillis}) =>
         ({kind, adminPath, occurredAtMillis}))
       .sort((a, b) => a.occurredAtMillis - b.occurredAtMillis);

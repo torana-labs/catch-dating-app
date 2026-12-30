@@ -1,6 +1,6 @@
 import * as admin from "firebase-admin";
 import type {AssignmentHistoryInput} from "./assignmentOptimizer";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventSuccessAssignmentDocument} from
   "../../../platform/generated/validators/eventSuccessAssignmentDocument";
@@ -228,10 +228,8 @@ export async function loadOrganizerMeetingHistory(
     db.collection(ORGANIZER_MEETING_HISTORY_COLLECTION)
       .doc(organizerMeetingHistoryId(organizerId, uid)));
   const snaps = await db.getAll(...refs);
-  const documents = snaps
-    .filter((snap) => snap.exists)
-    .map((snap) => readRecord(snap,
-      validateOrganizerMeetingHistoryDocument));
+  const documents = readRecords(snaps, validateOrganizerMeetingHistoryDocument)
+    .map(({data}) => data);
   return historyInputFromDocuments(documents, new Set(uids), nowMillis);
 }
 
@@ -260,8 +258,7 @@ export async function recordCompletedEventMeetings(
     .where("moduleId", "==", "guided_rotations")
     .get();
   const meetings = meetingsFromPublishedAssignments(
-    snap.docs.map((doc) => readRecord(doc,
-      validateEventSuccessAssignmentDocument)),
+    readRecords(snap.docs, validateEventSuccessAssignmentDocument).map(({data}) => data),
     params.publishedRoundIndex
   );
   return recordOrganizerMeetingHistory({

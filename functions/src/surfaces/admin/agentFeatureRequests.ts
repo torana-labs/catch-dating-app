@@ -46,5 +46,5 @@ export async function listFeatureRequests(deps: {
       eventKind: report.eventKind, fit: report.fit, offered: report.offered,
       at: (report.at as unknown as Timestamp).toDate().toISOString()})),
     nextCursor: found.length > PAGE ?
-      page[page.length - 1].featureRequestId : null};
+      found[PAGE - 1].id : null};
 }

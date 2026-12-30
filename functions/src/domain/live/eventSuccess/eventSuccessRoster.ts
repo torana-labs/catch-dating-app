@@ -8,7 +8,7 @@ import {
   activityAttributesForProfile,
   activityAttributesForRuntimeProfile,
 } from "./assignmentPrimitiveControls";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -58,8 +58,8 @@ export async function loadEventSuccessRoster(
     throw new HttpsError("failed-precondition",
       "Event roster exceeds supported preview cohort.");
   }
-  const consumerEdges = participationSnap.docs.map((snap) =>
-    readRecord(snap, validateEventBookingDocument));
+  const consumerEdges = readRecords(participationSnap.docs,
+    validateEventBookingDocument).map(({data}) => data);
   const [consumerProfiles, publicProfiles, bookingCohorts] =
     await Promise.all([
       Promise.all(consumerEdges.map((edge) =>
@@ -105,8 +105,9 @@ export async function loadEventSuccessRoster(
     });
   });
 
-  const runtimeEdges = runtimeSnap.docs
-    .map((snap) => readRecord(snap, validateEventRuntimeParticipantDocument))
+  const runtimeEdges = readRecords(runtimeSnap.docs,
+    validateEventRuntimeParticipantDocument)
+    .map(({data}) => data)
     .filter((edge) =>
       edge.eventId === eventId &&
       edge.accessStatus === "ready" &&

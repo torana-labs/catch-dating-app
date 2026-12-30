@@ -12,7 +12,7 @@ import {
   eventFeedbackPrompt,
   eventStartReminder,
 } from "./momentTemplates";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
@@ -75,8 +75,7 @@ export async function ensureEventDefaultMoments(
     .limit(PROVISION_LIMIT)
     .get();
   const summary: ProvisionSummary = {scanned: snap.size, created: 0};
-  for (const doc of snap.docs) {
-    const data = readRecord(doc, validateEventDocument);
+  for (const {snap: doc, data} of readRecords(snap.docs, validateEventDocument)) {
     if (!reminderEligible(data)) continue;
     const input = {eventId: doc.id, name: readEventName(data)};
     const armedBy = {approvedByUid: SYSTEM_UID, approvedAtMillis: now};

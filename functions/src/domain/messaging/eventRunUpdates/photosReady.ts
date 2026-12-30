@@ -16,7 +16,7 @@ import {EVENT_HOST_PHOTOS_COLLECTION, isHeld, loadEventAuthority,
 import {EVENT_RUN_UPDATES, runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps}
   from "./tellGuests";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventHostPhotoDocument} from
   "../../../platform/generated/validators/eventHostPhotoDocument";
@@ -75,8 +75,8 @@ async function hasShownPhoto(db: FirebaseFirestore.Firestore,
   eventId: string): Promise<boolean> {
   const photos = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
-  return photos.docs.some((doc) =>
-    !isHeld(readRecord(doc, validateEventHostPhotoDocument)));
+  return readRecords(photos.docs, validateEventHostPhotoDocument)
+    .some(({data}) => !isHeld(data));
 }
 
 async function firstToldAt(db: FirebaseFirestore.Firestore,

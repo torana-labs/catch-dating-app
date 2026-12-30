@@ -1,3 +1,5 @@
+import type {MatchDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
@@ -20,12 +22,10 @@ import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {safetySource} from "./safetySource";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readUncheckedRecord} from
   "../../platform/records/checkedReads";
 import {validateBlockDocument} from
   "../../platform/generated/validators/blockDocument";
-import {validateMatchDocument} from
-  "../../platform/generated/validators/matchDocument";
 
 const BLOCKS_COLLECTION = "blocks";
 const MATCHES_COLLECTION = "matches";
@@ -253,16 +253,17 @@ async function closeMatchesForBlockedPair({
   const batch = db.batch();
   let updates = 0;
   for (const doc of snap.docs) {
-    const match = readRecord(doc, validateMatchDocument);
-    if (!match.participantIds?.includes(userBId)) continue;
+    // A block always closes the match, even one stored damaged.
+    const match = readUncheckedRecord<MatchDocument>(doc);
+    if (!match?.participantIds?.includes(userBId)) continue;
 
     batch.update(doc.ref, {
       status: "blocked",
       blockedBy,
       blockedAt: serverTimestamp(),
       unreadCounts: {
-        [match.user1Id]: 0,
-        [match.user2Id]: 0,
+        [userAId]: 0,
+        [userBId]: 0,
       },
     });
     updates++;

@@ -314,7 +314,7 @@ async function allOrganizerNames(
     .flatMap(({snap, data}) => {
       const name = data.name?.trim();
       return name ? [[snap.id, name] as [string, string]] : [];
-  }));
+    }));
 }
 
 /**

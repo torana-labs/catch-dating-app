@@ -17,7 +17,7 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateExternalEventDocument} from
   "../../platform/generated/validators/externalEventDocument";
@@ -148,10 +148,10 @@ async function adminListExternalEventDetailsWork(
   const snapshot = await query
     .limit(queryLimitForSearch(limit, queryText.length > 0))
     .get();
-  const rows = snapshot.docs
-    .map((doc) => publicExternalEventListRow(
+  const rows = readRecords(snapshot.docs, validateExternalEventDocument)
+    .map(({snap: doc, data}) => publicExternalEventListRow(
       doc.id,
-      readRecord(doc, validateExternalEventDocument)
+      data
     ))
     .filter((row) => externalEventListRowMatchesQuery(row, queryText))
     .sort((a, b) => compareExternalEventRows(a, b, timeWindow))

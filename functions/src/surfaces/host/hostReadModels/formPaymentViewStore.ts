@@ -29,7 +29,7 @@ export async function readHostFormPaymentView(
   const snapshot = await tx.get(db.collection(GUEST_PAYMENTS).doc(paymentId));
   if (snapshot.data()?.purpose !== "form") return null;
   const payment = readRecordIfAny(snapshot,
-      validateOrganizerFormPaymentDocument);
+    validateOrganizerFormPaymentDocument);
   if (!payment || !nonEmpty(payment.organizerId) || !nonEmpty(payment.formId)) {
     return null;
   }

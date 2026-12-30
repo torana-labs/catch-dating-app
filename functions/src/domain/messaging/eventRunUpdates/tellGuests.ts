@@ -19,7 +19,7 @@ import {TransactionalMessageWorker} from "../transactional/worker";
 import {EVENT_RUN_UPDATES, type Get, hasPlace, readUpdateWords, type Update}
   from "./readUpdate";
 import type {DueUpdate} from "./updatesDue";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -151,8 +151,8 @@ export async function guestsOf(db: FirebaseFirestore.Firestore,
   eventId: string): Promise<Guest[]> {
   const rows = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
-  return rows.docs.map((doc) => ({attendeeId: doc.id,
-    row: readRecord(doc, validateEventAttendeeDocument)}))
+  return readRecords(rows.docs, validateEventAttendeeDocument).map(({snap: doc, data}) => ({attendeeId: doc.id,
+    row: data}))
     .filter(({row}) => hasPlace(row));
 }
 

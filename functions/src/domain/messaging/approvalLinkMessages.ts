@@ -60,7 +60,7 @@ export const approvalLinkMessage: LinkMessageReaders["approval"] =
   async (tx, db, link) => {
     const message = readRecordIfAny(await tx.get(db.collection(messages)
       .doc(link.messageKey)),
-      validateEventApprovalNotificationMessageDocument);
+    validateEventApprovalNotificationMessageDocument);
     if (message?.intent.context.uid !== link.subject.id) {
       return {record: false, sendState: "unconfirmed", sentAt: null};
     }

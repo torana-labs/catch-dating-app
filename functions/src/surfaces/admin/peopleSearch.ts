@@ -11,7 +11,7 @@ import {requireAdminRole} from "../../platform/access/adminAuth";
 import {defineProjections} from "../../platform/dispatch/runtime";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateAdminPeopleIndexDocument} from
   "../../platform/generated/validators/adminPeopleIndexDocument";
@@ -140,8 +140,7 @@ export async function adminSearchPeopleHandler(request: CallableRequest<unknown>
       await db.collection(PEOPLE_INDEX_COLLECTION).doc(query).get() : null;
     if (exact?.exists) {
       kind = "uid";
-      rows = [row(readRecord(exact,
-      validateAdminPeopleIndexDocument))];
+      rows = [row(readRecord(exact, validateAdminPeopleIndexDocument))];
     } else {
       kind = "name";
       const words = nameWords(query);
@@ -164,8 +163,7 @@ async function byToken(db: FirebaseFirestore.Firestore, token: string, limit: nu
   keep: (entry: PeopleIndexDocument) => boolean): Promise<Row[]> {
   const snapshot = await db.collection(PEOPLE_INDEX_COLLECTION)
     .where("tokens", "array-contains", token).limit(limit * 4).get();
-  return snapshot.docs.map((doc) => readRecord(doc,
-    validateAdminPeopleIndexDocument))
+  return readRecords(snapshot.docs, validateAdminPeopleIndexDocument).map(({data}) => data)
     .filter(keep).slice(0, limit).map(row);
 }
 

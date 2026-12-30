@@ -13,7 +13,7 @@ import {
   previewHostRosterIntake,
   reviseHostRosterIntakeDraft,
 } from "./hostRosterIntakeCore";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateHostRosterIntakeSessionDocument} from
   "../../platform/generated/validators/hostRosterIntakeSessionDocument";
@@ -82,7 +82,7 @@ export class HostRosterIntakeSessionStore {
       await this.assertManager(tx, proposed, authorize);
       if (snap.exists) {
         const stored = readRecord(snap,
-      validateHostRosterIntakeSessionDocument);
+          validateHostRosterIntakeSessionDocument);
         this.assertActor(stored.draft, proposed.hostUid);
         if (stored.draft.sessionId !== proposed.sessionId ||
             stored.draft.organizerId !== proposed.organizerId ||
@@ -107,8 +107,7 @@ export class HostRosterIntakeSessionStore {
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(params.sessionId));
       if (!snap.exists) return null;
-      const stored = readRecord(snap,
-      validateHostRosterIntakeSessionDocument);
+      const stored = readRecord(snap, validateHostRosterIntakeSessionDocument);
       this.assertActor(stored.draft, params.hostUid);
       await this.assertManager(tx, stored.draft, authorize);
       return stored.draft;
@@ -131,8 +130,8 @@ export class HostRosterIntakeSessionStore {
         .where("draft.hostUid", "==", params.hostUid)
         .where("draft.eventId", "==", params.eventId)
         .where("draft.state", "==", "review").limit(20));
-      const newest = open.docs.map((doc) => readRecord(doc,
-        validateHostRosterIntakeSessionDocument))
+      const newest = readRecords(open.docs,
+        validateHostRosterIntakeSessionDocument).map(({data}) => data)
         .filter((stored) => stored.draft.organizerId === params.organizerId)
         .sort((a, b) => b.updatedAtMillis - a.updatedAtMillis)[0];
       return newest?.draft ?? null;
@@ -146,13 +145,12 @@ export class HostRosterIntakeSessionStore {
       const [snap, receiptSnap] = await tx.getAll(
         this.ref(params.sessionId), this.receiptRef(params.sessionId));
       if (!snap.exists) return null;
-      const stored = readRecord(snap,
-      validateHostRosterIntakeSessionDocument);
+      const stored = readRecord(snap, validateHostRosterIntakeSessionDocument);
       this.assertActor(stored.draft, params.hostUid);
       await this.assertManager(tx, stored.draft, authorize);
       if (!receiptSnap.exists) return null;
       const receipt = readRecord(receiptSnap,
-      validateHostRosterIntakeReceiptDocument);
+        validateHostRosterIntakeReceiptDocument);
       if (stored.draft.state !== "applied" ||
           stored.draft.appliedImportId !== receipt.importId ||
           receipt.preview.sessionId !== stored.draft.sessionId) {
@@ -174,8 +172,7 @@ export class HostRosterIntakeSessionStore {
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
       if (!snap.exists) throw new Error("Host roster intake not found.");
-      const stored = readRecord(snap,
-      validateHostRosterIntakeSessionDocument);
+      const stored = readRecord(snap, validateHostRosterIntakeSessionDocument);
       this.assertActor(stored.draft, params.hostUid);
       await this.assertManager(tx, stored.draft, authorize);
       const draft = reviseHostRosterIntakeDraft({draft: stored.draft,
@@ -207,8 +204,7 @@ export class HostRosterIntakeSessionStore {
     const receiptRef = this.receiptRef(params.sessionId);
     const [snap, receiptSnap] = await params.tx.getAll(ref, receiptRef);
     if (!snap.exists) throw new Error("Host roster intake not found.");
-    const stored = readRecord(snap,
-      validateHostRosterIntakeSessionDocument);
+    const stored = readRecord(snap, validateHostRosterIntakeSessionDocument);
     this.assertActor(stored.draft, params.hostUid);
     await this.assertManager(params.tx, stored.draft, params.authorize);
     if (params.replayed) {
@@ -216,11 +212,11 @@ export class HostRosterIntakeSessionStore {
           stored.draft.appliedImportId !== params.importId ||
           !receiptSnap.exists ||
           readRecord(receiptSnap,
-      validateHostRosterIntakeReceiptDocument).preview.reviewHash !==
+            validateHostRosterIntakeReceiptDocument).preview.reviewHash !==
             params.expectedReviewHash ||
           !isDeepStrictEqual(
             readRecord(receiptSnap,
-      validateHostRosterIntakeReceiptDocument).payload,
+              validateHostRosterIntakeReceiptDocument).payload,
             params.committedPayload)) {
         throw new Error("Unmatched Host roster intake receipt replay.");
       }

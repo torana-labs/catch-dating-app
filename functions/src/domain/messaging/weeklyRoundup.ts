@@ -8,7 +8,7 @@ import {sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
 import {activityNotificationId, createActivityForActiveUserIfAbsent} from
   "../../platform/push/notifications";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateCityPlansDocument} from
   "../../platform/generated/validators/cityPlansDocument";
@@ -128,15 +128,15 @@ async function sendToCity(deps: RoundupDeps, city: City, day: string,
     if (after) query = query.startAfter(after);
     const people = (await query.get()).docs;
     for (let i = 0; i < people.length; i += AT_ONCE) {
-      const told = await Promise.all(people.slice(i, i + AT_ONCE)
-        .map(async (person) => {
+      const told = await Promise.all(readRecords(people.slice(i, i + AT_ONCE),
+        validateUserProfileDocument)
+        .map(async ({snap: person, data}) => {
           const made = await createActivityForActiveUserIfAbsent(db, {
             id, uid: person.id, type, ...copy,
             createdAt: admin.firestore.Timestamp.fromMillis(deps.now())});
           if (made !== "created") return false;
           const outcome = await sendMessage(db, {type: "weeklyRoundup",
-            uid: person.id, person: {settings:
-              readRecord(person, validateUserProfileDocument)},
+            uid: person.id, person: {settings: data},
             content: {type: "weeklyRoundup", ...copy, notificationId: id}},
           deps.sendToDevice);
           return outcome.status === "accepted";

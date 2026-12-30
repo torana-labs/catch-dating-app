@@ -50,7 +50,7 @@ import {
 } from "./organizerReferrals";
 import {billingPlanForCycle, planOfBill, type BillingPlan} from
   "./billingPlan";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerBillingPlanDocument} from
   "../../../platform/generated/validators/organizerBillingPlanDocument";
@@ -257,8 +257,8 @@ async function candidateOrganizers(db: Db):
       .limit(pageSize);
     const snap: FirebaseFirestore.QuerySnapshot = await (cursor ?
       query.startAfter(cursor) : query).get();
-    for (const doc of snap.docs) {
-      const facts = readRecord(doc, validateOrganizerGrowthFactsDocument);
+    for (const {snap: doc, data: facts} of readRecords(snap.docs,
+      validateOrganizerGrowthFactsDocument)) {
       const milestones = facts.milestones;
       if (milestones?.firstEventAt || milestones?.firstPaidBookingAt) {
         result.set(doc.id, facts);

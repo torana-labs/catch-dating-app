@@ -32,7 +32,7 @@ import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   record, requestId, revision} from "./model";
 import {BRAND} from "../../../platform/generated/brand";
 import {organizerPageOff} from "../../organizers/pageStatus";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateSalesDemoBlueprintsDocument} from
   "../../../platform/generated/validators/salesDemoBlueprintsDocument";
@@ -240,8 +240,7 @@ async function currentCapability(deps: DemoDeps,
   tx?: FirebaseFirestore.Transaction): Promise<CapabilityGate> {
   const ref = deps.db.collection(CAPABILITIES).doc(DEMO_CAPABILITY);
   const snap = tx ? await tx.get(ref) : await ref.get();
-  const gate = readRecordIfAny(snap,
-      validateSalesDemoCapabilitiesDocument);
+  const gate = readRecordIfAny(snap, validateSalesDemoCapabilitiesDocument);
   if (!gate || gate.capability !== DEMO_CAPABILITY ||
       gate.enabled !== true || typeof gate.revision !== "string" ||
       gate.revision.length < 3 ||
@@ -631,11 +630,11 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
   return deps.db.runTransaction(async (tx) => {
     const invitation = readRecordIfAny(await tx.get(deps.db.collection(INVITATIONS)
       .doc(invitationId)),
-      validateSalesDemoInvitationsDocument);
+    validateSalesDemoInvitationsDocument);
     if (!invitation) return fail("permission-denied", "Preview unavailable.");
     const blueprint = readRecordIfAny(await tx.get(deps.db.collection(BLUEPRINTS)
       .doc(invitation.blueprintId)),
-      validateSalesDemoBlueprintsDocument);
+    validateSalesDemoBlueprintsDocument);
     await grant(deps, identity, invitation, blueprint,
       String(body.grantToken), tx);
     // Only after the invited contact is verified: their own profile and form.
@@ -1018,9 +1017,8 @@ export async function adminListBlueprints(deps: DemoDeps, identity: Identity,
   await owner(deps, identity);
   const rows = snaps.docs.slice(0, limit);
   await assertSalesPrivacyOpenRead(deps.db, target);
-  return {rows: rows.map((snap) => readRecord(snap,
-    validateSalesDemoBlueprintsDocument)),
-  nextCursor: snaps.docs.length > limit ? rows[rows.length - 1].id : null};
+  return {rows: readRecords(rows, validateSalesDemoBlueprintsDocument).map(({data}) => data),
+    nextCursor: snaps.docs.length > limit ? rows[rows.length - 1].id : null};
 }
 
 export async function adminListInvitations(deps: DemoDeps,
@@ -1039,9 +1037,9 @@ export async function adminListInvitations(deps: DemoDeps,
   }
   const snaps = await query.limit(limit + 1).get();
   await owner(deps, identity);
-  const rows = snaps.docs.slice(0, limit).map((snap) => {
-    const {tokenDigest, contactBinding, ...safe} = readRecord(snap,
-      validateSalesDemoInvitationsDocument);
+  const rows = readRecords(snaps.docs.slice(0, limit),
+    validateSalesDemoInvitationsDocument).map(({data}) => {
+    const {tokenDigest, contactBinding, ...safe} = data;
     void tokenDigest;
     void contactBinding;
     return safe;
@@ -1063,7 +1061,7 @@ export async function salesDemoSetup(deps: DemoDeps, identity: Identity,
   return deps.db.runTransaction(async (tx) => {
     const session = readRecordIfAny(await tx.get(deps.db.collection(SESSIONS)
       .doc(sessionId)),
-      validateSalesDemoSessionsDocument);
+    validateSalesDemoSessionsDocument);
     if (!session || session.actorUid !== identity.uid ||
         session.status !== "completed" ||
         Date.parse(session.expiresAt) <= deps.now().getTime()) {
@@ -1231,7 +1229,7 @@ export async function createDemoContinuation(deps: DemoDeps, identity: Identity,
     const session = readRecordIfAny(await tx.get(
       deps.db.collection(SESSIONS).doc(sessionId)
     ),
-      validateSalesDemoSessionsDocument);
+    validateSalesDemoSessionsDocument);
     if (!session || session.actorUid !== identity.uid ||
         session.status !== "completed" ||
         !Number.isFinite(Date.parse(session.expiresAt)) ||
@@ -1301,7 +1299,7 @@ async function resumeContinuationInTransaction(
   const row = readRecordIfAny(await tx.get(
     deps.db.collection(CONTINUATIONS).doc(continuationId)
   ),
-      validateSalesDemoContinuationDocument);
+  validateSalesDemoContinuationDocument);
   const now = deps.now().getTime();
   if (!row || row.actorUid !== identity.uid || row.schemaVersion !== 1 ||
         row.classification !== "sales_private" ||

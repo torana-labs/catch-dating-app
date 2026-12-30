@@ -12,7 +12,7 @@ import {
   proposedCandidateSeeds,
   verifiedCandidateSeeds,
 } from "../../../domain/audience/organizerContactMergeReview";
-import {readCopy, readRecord, readRecordIfAny} from
+import {readCopy, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateHostContactMergeCandidateViewDocument} from
   "../../../platform/generated/validators/hostContactMergeCandidateViewDocument";
@@ -57,9 +57,8 @@ async function claimsNaming(db: Db, reader: Reader, organizerId: string,
       contactId).limit(limit)),
   ]);
   const byId = new Map<string, OrganizerContactIdentityClaimDocument>();
-  for (const doc of [...verified.docs, ...conflicting.docs]) {
-    const claim = readRecord(doc,
-      validateOrganizerContactIdentityClaimDocument);
+  for (const {snap: doc, data: claim} of readRecords([...verified.docs, ...conflicting.docs],
+    validateOrganizerContactIdentityClaimDocument)) {
     if (claim.organizerId === organizerId && claim.state === "conflicted") {
       byId.set(doc.id, claim);
     }
@@ -72,8 +71,8 @@ async function linksOf(db: Db, reader: Reader, organizerId: string,
   contactId: string) {
   const snap = await reader.get(db.collection("organizerContactIdentityLinks")
     .where("contactId", "==", contactId).limit(mergeCandidatePartnerScan));
-  return snap.docs.map((doc) => ({id: doc.id,
-    data: readRecord(doc, validateOrganizerContactIdentityLinkDocument)}))
+  return readRecords(snap.docs, validateOrganizerContactIdentityLinkDocument)
+    .map(({snap, data}) => ({id: snap.id, data}))
     .filter((link) => link.data.organizerId === organizerId);
 }
 
@@ -83,8 +82,8 @@ async function linksWithHash(db: Db, reader: Reader, organizerId: string,
   const snap = await reader.get(db.collection("organizerContactIdentityLinks")
     .where("identityHash", "==", identityHash)
     .limit(mergeCandidatePartnerScan));
-  return snap.docs.map((doc) => ({id: doc.id,
-    data: readRecord(doc, validateOrganizerContactIdentityLinkDocument)}))
+  return readRecords(snap.docs, validateOrganizerContactIdentityLinkDocument)
+    .map(({snap, data}) => ({id: snap.id, data}))
     .filter((link) => link.data.organizerId === organizerId);
 }
 
@@ -98,8 +97,8 @@ async function eventsOf(db: Db, reader: Reader, organizerId: string,
   contactId: string): Promise<Set<string>> {
   const snap = await reader.get(db.collection("organizerContactEventEdges")
     .where("contactId", "==", contactId));
-  return new Set(snap.docs.map((doc) =>
-    readRecord(doc, validateOrganizerContactEventEdgeDocument))
+  return new Set(readRecords(snap.docs,
+    validateOrganizerContactEventEdgeDocument).map(({data}) => data)
     .filter((edge) => edge.organizerId === organizerId &&
       edge.contactId === contactId)
     .map((edge) => edge.eventId));

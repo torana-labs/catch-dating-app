@@ -1,5 +1,5 @@
 import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
-import {readRecord} from
+import {readRecords} from
   "../../platform/records/checkedReads";
 import {validateSalesImportJobRowDocument} from
   "../../platform/generated/validators/salesImportJobRowDocument";
@@ -79,9 +79,9 @@ export async function openHeldRowsOf(job: FirebaseFirestore.DocumentSnapshot): P
   if (!(Number(job.data()?.counts?.unresolved) > 0)) return [];
   const rows = await job.ref.collection("rows").where("disposition", "==", "unresolved")
     .limit(IMPORT_BATCH_SIZE).get();
-  return rows.docs.filter((row) => isOpenHeldRow(row.data())).map((row) =>
-    ({ref: row.ref, importId: job.id, rowId: row.id, data: readRecord(row,
-      validateSalesImportJobRowDocument)}));
+  return readRecords(rows.docs.filter((row) => isOpenHeldRow(row.data())),
+    validateSalesImportJobRowDocument)
+    .map(({snap, data}) => ({ref: snap.ref, importId: job.id, rowId: snap.id, data}));
 }
 
 /** The open held rows of recent batches. */

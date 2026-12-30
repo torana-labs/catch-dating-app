@@ -24,7 +24,7 @@ import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {isDeckEraDecision} from "./deckEraDecision";
 import {signedIn} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
@@ -175,8 +175,8 @@ function orderedUniqueCandidateIds(
   docs: FirebaseFirestore.QueryDocumentSnapshot[],
   viewerUid: string
 ): string[] {
-  const participations = docs
-    .map((doc) => readRecord(doc, validateEventBookingDocument))
+  const participations = readRecords(docs, validateEventBookingDocument)
+    .map(({data}) => data)
     .filter((participation) =>
       participation.uid !== viewerUid && participation.status === "attended"
     )

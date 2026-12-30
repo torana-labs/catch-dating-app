@@ -13,7 +13,7 @@ import {messageDefaults, type EventChatMessageDeps} from
   "./eventChatMessageShared";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventChatMembershipDocument} from
   "../../../platform/generated/validators/eventChatMembershipDocument";
@@ -46,8 +46,7 @@ export async function listEventChatParticipantsHandler(
     const candidates = await tx.get(query);
     const rows = candidates.docs.slice(0, data.limit);
     const items: Result["items"] = [];
-    for (const row of rows) {
-      const member = readRecord(row, validateEventChatMembershipDocument);
+    for (const {snap: row, data: member} of readRecords(rows, validateEventChatMembershipDocument)) {
       if (member.status === "left") continue;
       if (member.eventId !== data.eventId ||
           member.organizerId !== viewer.view.organizerId ||

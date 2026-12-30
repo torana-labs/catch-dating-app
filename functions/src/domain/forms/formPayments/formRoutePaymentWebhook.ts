@@ -156,7 +156,7 @@ export async function processRecordedFormPaymentWebhook(receiptId: string,
     processor: Pick<FormPaymentProcessor, "reconcile">}): Promise<void> {
   const receipt = readRecord(await context.db
     .collection("organizerFormPaymentWebhooks").doc(receiptId).get(),
-      validateOrganizerFormPaymentWebhookDocument);
+  validateOrganizerFormPaymentWebhookDocument);
   if (receipt.status !== "pending") return;
   if (receipt.platformConfigurationVersion) {
     const runtime = await formRouteWebhookRuntime(

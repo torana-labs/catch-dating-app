@@ -404,8 +404,7 @@ async function loadReadyConnection(
         .limit(2));
     if (snapshot.docs.length !== 1) continue;
     const [doc] = snapshot.docs;
-    const data = readRecord(doc,
-      validateOrganizerPaymentConnectionDocument);
+    const data = readRecord(doc, validateOrganizerPaymentConnectionDocument);
     if (data.organizerId !== organizerId || data.status !== "ready" ||
         data.disconnectedAt || data.lastErrorCode) continue;
     return sourceRowFromSnapshot(doc, {connectionId: doc.id, mode},

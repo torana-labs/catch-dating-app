@@ -487,8 +487,7 @@ function assertCanWriteReview(
 function eventOrganizerId(
   eventSnap: FirebaseFirestore.DocumentSnapshot
 ): string {
-  const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   if (typeof event?.organizerId === "string") return event.organizerId;
   throw new HttpsError("failed-precondition", "Event organizer is missing.");
 }

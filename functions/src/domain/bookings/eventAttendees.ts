@@ -1154,7 +1154,7 @@ function assertPermissionReceiptReplay(
   expected: ContactPermissionReceipt
 ): void {
   const existing = readRecordIfAny(snapshot,
-      validateContactPermissionReceiptDocument);
+    validateContactPermissionReceiptDocument);
   if (!existing || existing.senderKind !== expected.senderKind ||
       existing.senderId !== expected.senderId ||
       existing.uid !== expected.uid || existing.channel !== expected.channel ||

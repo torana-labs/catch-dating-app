@@ -107,8 +107,7 @@ export const syncOrganizerReviewStats = onDocumentWritten(
   async (event) => {
     const before = (readCopy(event.data?.before,
       validateReviewDocument) ?? undefined);
-    const after = readRecordIfAny(event.data?.after,
-      validateReviewDocument);
+    const after = readRecordIfAny(event.data?.after, validateReviewDocument);
     await syncOrganizerReviewStatsHandler(before, after);
   }
 );

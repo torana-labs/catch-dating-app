@@ -19,7 +19,7 @@ import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
-import {type Stored, readRecord, readRecordIfAny, readRecords} from
+import {type Stored, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerBroadcastSummaryDocument} from
   "../../platform/generated/validators/organizerBroadcastSummaryDocument";
@@ -148,11 +148,10 @@ async function resolvePerson(
     .where("linkedUid", "==", uid)
     .limit(5)
     .get();
-  const contact = linked.docs.find((document) => {
-    const value = readRecord(document, validateOrganizerContactDocument);
-    return value.deletedAt === null && value.identityState !== "merged";
-  });
-  return {contactId: contact?.id ?? null, uid};
+  const contact = readRecords(linked.docs, validateOrganizerContactDocument)
+    .find(({data: {deletedAt, identityState}}) =>
+      deletedAt === null && identityState !== "merged");
+  return {contactId: contact?.snap.id ?? null, uid};
 }
 
 /** Reads documents by id into a map; none asked for reads nothing. */

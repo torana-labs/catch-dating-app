@@ -305,7 +305,7 @@ export async function assertCollectionBindingReady(params: {
   if (snapshot.selection.route !== "razorpayOAuth") unavailable();
   const connection = readRecord(await tx.get(db
     .collection("organizerPaymentConnections").doc(snapshot.bindingId)),
-      validateOrganizerPaymentConnectionDocument);
+  validateOrganizerPaymentConnectionDocument);
   const ready = requireReadyFormPaymentConnection(connection,
     snapshot.organizerId, nowMillis);
   if (ready.accountId !== snapshot.merchantAccountId ||

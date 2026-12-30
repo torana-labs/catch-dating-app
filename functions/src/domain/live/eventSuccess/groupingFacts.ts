@@ -3,7 +3,7 @@ import {isActivityListRule, type EventGroupingRule} from
 import type {AssignmentParticipant} from "./assignmentOptimizer";
 import type {AssignmentFeatureMode, GroupingFactValues} from
   "./assignmentFeatureScoring";
-import {readRecord, readRecordIfAny} from
+import {readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerContactTagVocabularyDocument} from
   "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
@@ -122,9 +122,8 @@ async function loadContacts(
       .where("linkedUid", "in", batch)
       .limit(IN_FILTER * CONTACTS_PER_GUEST).get()));
   const contacts = new Map<string, {id: string; tagIds: string[]}>();
-  for (const doc of snaps.flatMap((snap) => snap.docs)) {
-    const contact = readRecord(doc,
-      validateOrganizerContactDocument);
+  for (const {snap: doc, data: contact} of readRecords(snaps.flatMap((snap) => snap.docs),
+    validateOrganizerContactDocument)) {
     const uid = contact.linkedUid;
     if (!uid || contacts.has(uid) || contact.deletedAt ||
         contact.mergedIntoContactId) continue;
@@ -147,7 +146,7 @@ async function loadReturning(
       db.collection("organizerContactTraits").doc(id)));
     snaps.forEach((snap, index) => {
       const first = readRecordIfAny(snap,
-      validateOrganizerContactTraitDocument)?.firstAttendedAt;
+        validateOrganizerContactTraitDocument)?.firstAttendedAt;
       if (first && first.toMillis() < eventStartMillis - CHECK_IN_LEAD_MS) {
         returning.add(batch[index][0]);
       }

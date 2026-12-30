@@ -61,7 +61,7 @@ import {loadTypedAnswerSortings, sortingsFor, withTypedAnswerSortings,
   "./typedAnswerSortings";
 import {eventManagers, recordOwner} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
@@ -135,9 +135,9 @@ export async function listEventAssignmentFeatureChoicesHandler(
           rule.versionId))];
         const versionSnaps = await Promise.all(versionIds.map((id) =>
           db.collection("organizerFormVersions").doc(id).get()));
-        const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-          .map((snap) => [snap.id, readRecord(snap,
-            validateOrganizerFormVersionDocument)]));
+        const versions = new Map(readRecords(versionSnaps,
+          validateOrganizerFormVersionDocument)
+          .map(({snap, data}) => [snap.id, data]));
         const formIds = [...new Set(rules.map((rule) => rule.formId))];
         for (const formId of formIds) {
           const responses = await db.collection("organizerFormResponses")
@@ -146,9 +146,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
             .orderBy("submittedAt", "desc").limit(20).get();
           const latest = responses.docs.find((snap) =>
             snap.data().status === "submitted")?.id;
-          for (const responseSnap of responses.docs) {
-            const response = readRecord(responseSnap,
-              validateOrganizerFormResponseDocument);
+          for (const {snap: responseSnap, data: response} of readRecords(responses.docs,
+            validateOrganizerFormResponseDocument)) {
             if (response.respondentUid !== uid ||
                 response.identityKind !== "phoneVerified" ||
                 response.identity.phoneE164 !== phone ||
@@ -309,8 +308,8 @@ export async function previewEventAssignmentFeaturesHandler(
   if (formIds.length > 8) throw unavailable();
   const formSnaps = await Promise.all(formIds.map((id) =>
     db.collection("organizerForms").doc(id).get()));
-  const forms = new Map(formSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, readRecord(snap, validateOrganizerFormDocument)]));
+  const forms = new Map(readRecords(formSnaps, validateOrganizerFormDocument)
+    .map(({snap, data}) => [snap.id, data]));
   if (formIds.some((id) => forms.get(id)?.organizerId !== organizerId)) {
     throw unavailable();
   }
@@ -321,9 +320,9 @@ export async function previewEventAssignmentFeaturesHandler(
   if (versionIds.length > 8) throw unavailable();
   const versionSnaps = await Promise.all(versionIds.map((id) =>
     db.collection("organizerFormVersions").doc(id).get()));
-  const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, readRecord(snap,
-      validateOrganizerFormVersionDocument)]));
+  const versions = new Map(readRecords(versionSnaps,
+    validateOrganizerFormVersionDocument)
+    .map(({snap, data}) => [snap.id, data]));
   if (rules.some((rule) => {
     const version = versions.get(rule.versionId);
     return !version || !assignmentFeatureRuleMatchesVersion(rule,

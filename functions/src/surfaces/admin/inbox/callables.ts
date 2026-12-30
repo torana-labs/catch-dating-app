@@ -33,7 +33,7 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import {BRAND} from "../../../platform/generated/brand";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateAdminInboxItemDocument} from
   "../../../platform/generated/validators/adminInboxItemDocument";
@@ -120,18 +120,16 @@ async function adminListInboxItemsWork(
     scoped("waiting").orderBy("waitingSince", "asc").limit(1).get(),
   ]);
   const docs = snapshot.docs.slice(0, data.limit);
-  const last = readRecordIfAny(docs.at(-1),
-      validateAdminInboxItemDocument);
+  const last = docs.at(-1);
   const types = Object.fromEntries(INBOX_ITEM_TYPES.map((type, index) => [type, typeCounts[index]])) as Record<InboxItemType, number>;
   return {
     generatedAt: deps.now().toISOString(),
     scope: data.scope,
     type: data.type,
     city: data.city,
-    items: docs.map((doc) => itemRow(readRecord(doc,
-      validateAdminInboxItemDocument))),
+    items: readRecords(docs, validateAdminInboxItemDocument).map(({data}) => itemRow(data)),
     nextCursor: snapshot.docs.length > data.limit && last ?
-      encodeCursor({value: (byDone ? last.doneAt : last.waitingSince) ?? "", itemId: last.itemId}) : null,
+      encodeCursor({value: String(last.data()[orderField] ?? ""), itemId: last.id}) : null,
     totals: {
       scopes: {waiting: scopeCounts[0], mine: scopeCounts[1], snoozed: scopeCounts[2], working: scopeCounts[3]},
       types: {all, ...types},
@@ -186,8 +184,7 @@ async function adminGetInboxItemWork(
     .orderBy("occurredAt", "asc").orderBy(admin.firestore.FieldPath.documentId(), "asc").limit(200).get();
   return {
     item: itemRow(item),
-    journey: journey.docs.map((doc) => {
-      const step = readRecord(doc, validateAdminInboxJourneyStepDocument);
+    journey: readRecords(journey.docs, validateAdminInboxJourneyStepDocument).map(({data: step}) => {
       return {stepId: step.stepId, occurredAt: step.occurredAt, title: step.title, detail: step.detail,
         actorUid: step.actorUid, tone: step.tone};
     }),

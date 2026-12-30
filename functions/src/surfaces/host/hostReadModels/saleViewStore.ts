@@ -155,8 +155,7 @@ export async function readHostSaleView(
       nonEmpty(contactId) ?
         tx.get(db.collection("organizerContacts").doc(contactId)) : null,
     ]);
-    itemName = shownName(readRecordIfAny(event,
-      validateEventDocument)?.name);
+    itemName = shownName(readRecordIfAny(event, validateEventDocument)?.name);
     guestName = contactName(readRecordIfAny(contact,
       validateOrganizerContactDocument), organizerId);
   } else {

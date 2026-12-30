@@ -13,7 +13,7 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
-import {readRecord} from
+import {readRecords} from
   "../../../platform/records/checkedReads";
 import {validateAdminInboxItemDocument} from
   "../../../platform/generated/validators/adminInboxItemDocument";
@@ -89,18 +89,17 @@ async function adminListMyNominationsWork(
   const [snapshot, all, published, waiting, stuck] = await Promise.all([
     page.get(), count("all"), count("published"), count("waiting"), count("stuck"),
   ]);
-  const docs = snapshot.docs.slice(0, data.limit).map((doc) => readRecord(doc,
-      validateAdminInboxItemDocument));
-  const last = docs.at(-1);
+  const shown = snapshot.docs.slice(0, data.limit);
+  const last = shown.at(-1);
   return {
     generatedAt: deps.now().toISOString(),
     filter: data.filter,
-    nominations: docs.map((item) => ({
+    nominations: readRecords(shown, validateAdminInboxItemDocument).map(({data: item}) => ({
       itemId: item.itemId, type: item.type, title: item.title, subtitle: item.subtitle, city: item.city,
       state: item.state, status: item.status, sentAt: item.waitingSince, updatedAt: item.updatedAt, doneAt: item.doneAt,
     })),
     nextCursor: snapshot.docs.length > data.limit && last ?
-      Buffer.from(JSON.stringify({waitingSince: last.waitingSince, itemId: last.itemId}), "utf8").toString("base64url") : null,
+      Buffer.from(JSON.stringify({waitingSince: last.data().waitingSince, itemId: last.id}), "utf8").toString("base64url") : null,
     totals: {all, published, waiting, stuck},
   };
 }

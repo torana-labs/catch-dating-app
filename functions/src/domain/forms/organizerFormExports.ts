@@ -24,7 +24,7 @@ import {BRAND} from "../../platform/generated/brand";
 import {privateFileLink} from "../../platform/links/privateFileLink";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {readRecord} from
+import {readCopy, readRecord} from
   "../../platform/records/checkedReads";
 import {validateOrganizerFormDocument} from
   "../../platform/generated/validators/organizerFormDocument";
@@ -301,8 +301,8 @@ export async function processOrganizerFormExport(
             "Export scan exceeds 50,000 responses. Narrow the filters.");
         }
         last = doc;
-        const response = readRecord(doc, validateOrganizerFormResponseDocument);
-        if (!exportIncludesResponse(document, response)) continue;
+        const response = readCopy(doc, validateOrganizerFormResponseDocument);
+        if (!response || !exportIncludesResponse(document, response)) continue;
         // A further matching row proves the bounded export would be partial.
         // Fail the receipt before writing an apparently complete file.
         if (rows.length === maxExportRows) {
