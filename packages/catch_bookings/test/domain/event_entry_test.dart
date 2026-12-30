@@ -10,6 +10,7 @@ void main() {
     'open': true,
     'mine': null,
     'invited': null,
+    'playing': <Object?>[],
   };
 
   test('reads a guest\'s own team and the one a link points to', () {
@@ -22,11 +23,19 @@ void main() {
         'openPlaces': 2,
       },
       'invited': {'entryId': 'two', 'name': 'Rowan', 'openPlaces': 0},
+      'playing': [
+        {
+          'entryId': 'three',
+          'name': 'Cedar',
+          'memberNames': ['Asha'],
+        },
+      ],
     });
     expect(view.kind, EventEntryKind.team);
     expect(view.mine?.memberNames, ['Asha', 'Dev']);
     expect(view.invited?.name, 'Rowan');
     expect(view.invited?.openPlaces, 0);
+    expect(view.playing.single.name, 'Cedar');
   });
 
   test('coming alone has no team, and an unknown answer fails', () {
@@ -37,6 +46,10 @@ void main() {
       null,
       {...base, 'kind': 'squad'},
       {...base, 'mine': 'Juniper'},
+      {
+        ...base,
+        'playing': ['Juniper'],
+      },
     ]) {
       expect(
         () => EventEntryView.fromCallableData(broken),
