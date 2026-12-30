@@ -53,7 +53,10 @@ import {linkHolder, publicCallable, signedIn, withPhone}
   from "../../../platform/callables/policies";
 import {callableWithLimits, checkedByHandler} from
   "../../../platform/callables/callable";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateWalkthroughBookingDocument} from
+  "../../../platform/generated/validators/walkthroughBookingDocument";
 
 // The website's walkthrough booking (Start / Walkthrough page):
 //
@@ -138,8 +141,8 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
   const ref = bookingRef(db, bookingId);
   const existing = await ref.get();
   if (existing.exists) {
-    return replay(requireDoc<WalkthroughBookingDocument>(existing,
-      "WalkthroughBookingDocument"), data);
+    return replay(readRecord(existing,
+      validateWalkthroughBookingDocument), data);
   }
 
   await deps.checkRateLimit(db, limiterKey("phone", verified.phone), "bookWalkthrough",
@@ -157,8 +160,8 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
     {replayOf: WalkthroughBookingDocument; created?: never} | {created: WalkthroughBookingDocument; replayOf?: never}> => {
     const [bookingSnap, holdSnap, availabilitySnap] = await tx.getAll(ref, slotHold, availabilityRef(db));
     if (bookingSnap.exists) {
-      return {replayOf: requireDoc<WalkthroughBookingDocument>(bookingSnap,
-        "WalkthroughBookingDocument")};
+      return {replayOf: readRecord(bookingSnap,
+        validateWalkthroughBookingDocument)};
     }
     const {settings} = effectiveAvailability(availabilityOf(availabilitySnap)?.settings);
     if (!bookingOpen(settings)) {
@@ -169,8 +172,8 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
     if (heldByOther(holdSnap, bookingId)) {
       throw refusal("already-exists", "Someone just booked that time. Pick another.", "slot_taken");
     }
-    const upcoming = (await tx.get(phoneBookings)).docs.map((doc) => requireDoc<WalkthroughBookingDocument>(doc,
-      "WalkthroughBookingDocument"))
+    const upcoming = (await tx.get(phoneBookings)).docs.map((doc) => readRecord(doc,
+      validateWalkthroughBookingDocument))
       .find((booking) => booking.status === "booked" && booking.slot.endAt > nowIso);
     if (upcoming) {
       throw refusal("failed-precondition", "This number already has a walkthrough booked. Move that one instead.",
@@ -256,8 +259,8 @@ export async function manageWalkthroughBookingHandler(request: CallableRequest<u
   const result = await db.runTransaction(async (tx): Promise<ManageWalkthroughBookingResponse> => {
     const bookingSnap = await tx.get(ref);
     if (!bookingSnap.exists) throw refusal("not-found", "We could not find that booking.", "not_found");
-    const booking = requireDoc<WalkthroughBookingDocument>(bookingSnap,
-      "WalkthroughBookingDocument");
+    const booking = readRecord(bookingSnap,
+      validateWalkthroughBookingDocument);
     const actor = manageTokenMatches(data.manageToken, booking.manageTokenHash) ? "booker_token" as const :
       request.auth?.token?.phone_number === booking.phone ? "booker_phone" as const : null;
     if (!actor) {

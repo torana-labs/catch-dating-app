@@ -12,10 +12,6 @@ import {
   contactPermissionRef, contactPermissionStatus, readContactPermission,
 } from "../../../platform/contact/contactPermissions";
 import {timestampMillis} from "../../../platform/records/dates";
-import type {
-  EventDocument, OrganizerContactChannelStateDocument,
-  OrganizerContactDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../../platform/generated/brand";
 import {whatsappStopId} from "../../../platform/contact/organizerWhatsappStops";
 import {formatMinorAmount} from "../transactional/money";
@@ -23,7 +19,14 @@ import type {
   MessageTypeDefinition,
   RenderedMessage,
 } from "../transactional/registry";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
 
 /** One generation of an offer: a reissued offer is a new request. */
 export interface PaymentRequestSubject {
@@ -194,8 +197,10 @@ export const paymentRequestMessage: MessageTypeDefinition = {
           .doc(organizerContactChannelStateId(offer.organizerId,
             offer.contactId))),
       ]);
-    const event = docIfAny<EventDocument>(eventSnap);
-    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+    const event = readRecordIfAny(eventSnap,
+      validateEventDocument);
+    const contact = readRecordIfAny(contactSnap,
+      validateOrganizerContactDocument);
     if (!event || event.organizerId !== offer.organizerId ||
         !contact || contact.organizerId !== offer.organizerId ||
         contact.identityState === "merged" ||
@@ -225,7 +230,8 @@ export const paymentRequestMessage: MessageTypeDefinition = {
         sender)) : null,
     ]);
     const permission = readContactPermission(permissionSnap?.data(), sender);
-    const channel = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
+    const channel = readRecordIfAny(channelSnap,
+      validateOrganizerContactChannelStateDocument);
     // The host's own share honors the same choices (handoffPresentation).
     const optedOut = stopSnap?.exists === true ||
       contact.whatsappStatus === "optedOut" ||

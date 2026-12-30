@@ -7,11 +7,7 @@ import {
 import {eventAgeEligibility} from "./eventProfileRequirements";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {isAccountReadyUserProfile} from "../../platform/profiles/profileReadiness";
 import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 import {newAccountProfile} from "./newAccount";
@@ -25,9 +21,12 @@ import {userProfileDocumentSchema} from
 import type {ManageWebsiteAccountCallableResponse as Account} from
   "../../platform/generated/manageWebsiteAccountCallableResponse";
 import type {
-  UserProfileDocument as Profile,
   EventDocument,
 } from "../../platform/generated/firestoreAdminTypes";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 export interface AccountDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -81,7 +80,8 @@ export async function manageWebsiteAccountHandler(
           tx.get(db.collection("events").doc(data.eventId)) :
           null,
       ]);
-    const current = docIfAny<Profile>(snapshot);
+    const current = readRecordIfAny(snapshot,
+      validateUserProfileDocument);
     if (
       authUser.uid !== uid ||
       authUser.disabled ||
@@ -95,8 +95,8 @@ export async function manageWebsiteAccountHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = eventSnapshot ?
-      deps.requirePublicEvent(requireDoc<EventDocument>(eventSnapshot,
-        "EventDocument")) :
+      deps.requirePublicEvent(readRecord(eventSnapshot,
+        validateEventDocument)) :
       null;
     const phone = authUser.phoneNumber ?? null;
     let profile = current;

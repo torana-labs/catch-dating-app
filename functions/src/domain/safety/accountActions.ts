@@ -1,3 +1,4 @@
+import {requireDoc} from "../../platform/callables/validation";
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
@@ -63,7 +64,10 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import {BRAND} from "../../platform/generated/brand";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateAccountSafetyStateDocument} from
+  "../../platform/generated/validators/accountSafetyStateDocument";
 
 type ActionDoc = AccountSafetyActionDocument;
 type Kind = ActionDoc["kind"];
@@ -230,9 +234,9 @@ export async function takeAccountSafetyAction(
       createdAt: now,
       updatedAt: now,
     };
-    const previous = docIfAny<AccountSafetyStateDocument>(stateSnap);
-    const others = actives.docs.map((doc) => requireDoc<ActionDoc>(doc,
-      "ActionDoc"));
+    const previous = readRecordIfAny(stateSnap,
+      validateAccountSafetyStateDocument);
+    const others = actives.docs.map((doc) => doc.data() as ActionDoc);
     tx.create(actionRef, action);
     tx.set(stateRef, deriveAccountSafetyState(input.uid, [...others, action],
       nowMillis, previous?.authDisabledBySafety ?? false, now));
@@ -401,9 +405,9 @@ export async function endAccountSafetyAction(
       tx.get(db.collection(ACCOUNT_SAFETY_STATES).doc(action.uid)),
       tx.get(activeActionsQuery(db, action.uid)),
     ]);
-    const previous = docIfAny<AccountSafetyStateDocument>(stateSnap);
-    const remaining = actives.docs.map((doc) => requireDoc<ActionDoc>(doc,
-      "ActionDoc"))
+    const previous = readRecordIfAny(stateSnap,
+      validateAccountSafetyStateDocument);
+    const remaining = actives.docs.map((doc) => doc.data() as ActionDoc)
       .filter((other) => other.actionId !== action.actionId);
     nextState = deriveAccountSafetyState(action.uid, remaining,
       now.toMillis(), previous?.authDisabledBySafety ?? false, now);

@@ -43,7 +43,10 @@ import {
   ViewOutcome,
   ViewOutcomeCounts,
 } from "./support/viewWrite";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readCopy} from
+  "../../../platform/records/checkedReads";
+import {validateHostEventDeliveryViewDocument} from
+  "../../../platform/generated/validators/hostEventDeliveryViewDocument";
 
 export const eventDeliveryViewsCollection = "hostEventDeliveryViews";
 
@@ -136,8 +139,8 @@ export async function reconcileEventDeliveryView(
     const now = deps.now();
     const nowMillis = now.toMillis();
     const previous = viewSnap.exists ?
-      requireDoc<HostEventDeliveryViewDocument>(viewSnap,
-        "HostEventDeliveryViewDocument") : null;
+      readCopy(viewSnap,
+        validateHostEventDeliveryViewDocument) : null;
     let view: HostEventDeliveryViewDocument["view"];
     let relevantUntilMillis: number | null;
     let createdAt: number;

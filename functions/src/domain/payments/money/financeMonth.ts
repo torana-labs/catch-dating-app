@@ -35,7 +35,12 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateNominatorCreditDocument} from
+  "../../../platform/generated/validators/nominatorCreditDocument";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
 
 /**
  * Finance for one month, line by line, from the month's bills, its costs
@@ -174,16 +179,16 @@ async function adminGetFinanceMonthWork(
   ]);
   const billsByMonth = new Map<string, OrganizerBillDocument[]>();
   for (const doc of billsSnap.docs) {
-    const bill = requireDoc<OrganizerBillDocument>(doc,
-      "OrganizerBillDocument");
+    const bill = readRecord(doc,
+      validateOrganizerBillDocument);
     billsByMonth.set(bill.month, [...(billsByMonth.get(bill.month) ?? []),
       bill]);
   }
   const result = buildFinanceMonth({month: data.month, nowMillis: Date.now(),
     billsByMonth, seriesMonths, costs, gstRegistered: settings.gstRegistered,
     creditsPaid: creditsSnap.docs.map((doc) =>
-      requireDoc<NominatorCreditDocument>(doc,
-        "NominatorCreditDocument"))});
+      readRecord(doc,
+        validateNominatorCreditDocument))});
   if (!validateAdminGetFinanceMonthCallableResponse(result)) {
     throw new HttpsError("internal", "Finance could not be read.");
   }

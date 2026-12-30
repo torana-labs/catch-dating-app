@@ -8,7 +8,10 @@ import {agentScopeAllowed} from
   "../../../../platform/access/organizerPermissions";
 import {agentSubject, type AgentSubject} from "./door";
 import {AgentDoorRefusal} from "./refusal";
-import {docIfAny} from "../../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../../platform/generated/validators/organizerDocument";
 
 // Who a connected agent may act as right now, checked before every call and
 // before every approval: a revoked connection, a member who left the team, a
@@ -31,7 +34,8 @@ export const accountOf: AccountOf = async (uid) => {
 /** Refuses unless the member still manages an organizer that isn't off. */
 export async function requireLiveOrganizer(db: FirebaseFirestore.Firestore,
   organizerId: string, memberUid: string): Promise<OrganizerDocument> {
-  const organizer = docIfAny<OrganizerDocument>(await db.collection("organizers").doc(organizerId).get());
+  const organizer = readRecordIfAny((await db.collection("organizers").doc(organizerId).get()),
+    validateOrganizerDocument);
   if (!organizer || !isOrganizerManager(organizer, memberUid)) {
     throw new AgentDoorRefusal("The team member who connected this agent " +
       "no longer manages this organizer.");

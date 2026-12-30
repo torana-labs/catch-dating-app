@@ -72,6 +72,10 @@ import {
 } from "./conversations";
 import {adminRoles} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateSupportSavedReplyDocument} from
+  "../../../platform/generated/validators/supportSavedReplyDocument";
 
 export {SUPPORT_ROLES} from "./conversations";
 
@@ -432,8 +436,8 @@ export async function adminListSupportSavedRepliesHandler(
   const snap = await deps.firestore().collection(SUPPORT_SAVED_REPLIES)
     .limit(200).get();
   return {
-    items: snap.docs.map((doc) => requireDoc<SupportSavedReplyDocument>(doc,
-      "SupportSavedReplyDocument"))
+    items: readRecords(snap.docs,
+      validateSupportSavedReplyDocument).map(({data: record}) => record)
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((reply) => ({
         replyId: reply.replyId,

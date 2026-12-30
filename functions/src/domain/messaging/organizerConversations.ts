@@ -5,7 +5,6 @@ import {requireAuth} from "../../platform/access/auth";
 import type {
   EventDocument,
   MatchDocument,
-  OrganizerContactDocument,
   OrganizerDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
@@ -27,17 +26,17 @@ import {normalizeOrganizerHostPayload} from
   "../organizers/organizerPayloadNormalization";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {BRAND} from "../../platform/generated/brand";
 import {stageOrganizerInquiry} from
   "../connections/organizerInquiry";
 import {organizerManagers, signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -98,7 +97,8 @@ export async function startOrganizerContactConversationHandler(
   });
   const contactSnap = await db.collection("organizerContacts")
     .doc(data.contactId).get();
-  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+  const contact = readRecordIfAny(contactSnap,
+    validateOrganizerContactDocument);
   if (!contact || contact.organizerId !== data.organizerId ||
       contact.deletedAt !== null || contact.hiddenAt != null ||
       contact.mergedIntoContactId !== null ||

@@ -9,9 +9,10 @@ import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
 import {validateOrganizerApplicationDocument} from
   "../../../platform/generated/validators/organizerApplicationDocument";
-import type {EventAttendeeDocument, EventDocument,
-  EventBookingDocument, GuestEventStatusDocument,
-  OrganizerApplicationDocument} from "../../../platform/generated/firestoreAdminTypes";
+import type {
+  EventDocument,
+  GuestEventStatusDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import {organizerApplicationAccess} from
   "../../forms/organizerApplicationAccess";
 import {readVerifiedOfferRecipient} from
@@ -22,7 +23,10 @@ import {guestEventCard} from "./guestEventCard";
 import {offerCollectionMethod} from
   "../../formats/eventSetupPreferences/offerCollectionMethod";
 import {type LoadRecipientAuth} from "../../../platform/access/recipientAuth";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 /**
  * guestEventStatuses/{eventId}_{uid}: what one guest's own records say about
@@ -85,7 +89,8 @@ export async function guestEventStatus(params: {
     tx.get(db.collection("events").doc(eventId)),
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
-  const event = docIfAny<EventDocument>(eventSnap);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   if (!event || deleted.exists || typeof event.organizerId !== "string") {
     return null;
   }
@@ -124,7 +129,8 @@ export async function guestEventStatus(params: {
   // rather than ranked. Names and phone guesses never match.
   row.rosterLink = guestRosterLink(event.status,
     attendees.docs.map((doc) => doc.id));
-  const participation = docIfAny<EventBookingDocument>(native);
+  const participation = readRecordIfAny(native,
+    validateEventBookingDocument);
   if (participation && validateEventBookingDocument(participation) &&
       participation.eventId === eventId && participation.uid === uid &&
       participation.organizerId === organizerId) {
@@ -141,7 +147,8 @@ export async function guestEventStatus(params: {
     row.ambiguous = true;
     return finish(row, event);
   }
-  const attendee = docIfAny<EventAttendeeDocument>(attendees.docs[0]);
+  const attendee = readRecordIfAny(attendees.docs[0],
+    validateEventAttendeeDocument);
   if (attendee && (!validateEventAttendeeDocument(attendee) ||
       attendee.eventId !== eventId || attendee.linkedUid !== uid ||
       attendee.organizerId !== organizerId)) {
@@ -168,7 +175,8 @@ export async function guestEventStatus(params: {
     }
   }
   if (row.booking === "registered") row.paymentRecoverable = false;
-  const application = docIfAny<OrganizerApplicationDocument>(applications.docs[0]);
+  const application = readRecordIfAny(applications.docs[0],
+    validateOrganizerApplicationDocument);
   if (application && validateOrganizerApplicationDocument(application) &&
       application.organizerId === organizerId &&
       application.targetKind === "event" &&

@@ -1,3 +1,4 @@
+import {docIfAny} from "../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
@@ -10,13 +11,11 @@ import {
 } from "../../platform/contact/contactPermissions";
 import type {
   EventAttendeeDocument,
-  EventDocument,
   OrganizerAudienceSummaryDocument,
   OrganizerContactDocument,
   OrganizerContactEventEdgeDocument,
   OrganizerContactIdentityClaimDocument,
   OrganizerContactIdentityLinkDocument,
-  OrganizerContactOriginDocument,
   OrganizerContactTraitDocument,
   HostMembershipDocument,
 } from "../../platform/generated/firestoreAdminTypes";
@@ -43,7 +42,6 @@ import {
   attendeeOrganizerContactOrigin,
   organizerContactOriginId,
 } from "../../platform/contact/organizerContactOrigins";
-
 import {organizerContactProjectedFields} from "./organizerContactFields";
 import {validateHostMembershipDocument} from
   "../../platform/generated/validators/hostMembershipDocument";
@@ -56,7 +54,24 @@ import {
   SourceVersion,
   sourceVersionOf,
 } from "../../platform/records/sourceVersion";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerAudienceSummaryDocument} from
+  "../../platform/generated/validators/organizerAudienceSummaryDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateOrganizerContactIdentityClaimDocument} from
+  "../../platform/generated/validators/organizerContactIdentityClaimDocument";
+import {validateOrganizerContactIdentityLinkDocument} from
+  "../../platform/generated/validators/organizerContactIdentityLinkDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../platform/generated/validators/organizerContactTraitDocument";
 
 export interface AudienceProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -107,7 +122,8 @@ export async function projectEventAttendeeToOrganizerAudience(
   const db = deps.firestore();
   const edgeRef = db.collection("organizerContactEventEdges").doc(attendeeId);
   const existingEdgeSnap = await edgeRef.get();
-  const existingEdge = docIfAny<OrganizerContactEventEdgeDocument>(existingEdgeSnap);
+  const existingEdge = readRecordIfAny(existingEdgeSnap,
+    validateOrganizerContactEventEdgeDocument);
   const affectedContactIds = new Set<string>();
   const receiptBase = projectionEventId ?? deterministicAttendeeReceiptId(
     attendeeId,
@@ -125,7 +141,8 @@ export async function projectEventAttendeeToOrganizerAudience(
           tx.get(db.collection("organizerContactIdentityLinks")
             .where("attendeeId", "==", attendeeId)),
         ]);
-      const current = docIfAny<OrganizerContactEventEdgeDocument>(currentEdgeSnap);
+      const current = readRecordIfAny(currentEdgeSnap,
+        validateOrganizerContactEventEdgeDocument);
       if (!current || currentAttendeeSnap.exists ||
           current.sourceUpdatedAt.toMillis() > before!.updatedAt.toMillis()) {
         return null;
@@ -170,8 +187,8 @@ export async function projectEventAttendeeToOrganizerAudience(
       .limit(21)
       .get();
     for (const candidate of candidates.docs) {
-      const link = requireDoc<OrganizerContactIdentityLinkDocument>(candidate,
-        "OrganizerContactIdentityLinkDocument");
+      const link = readRecord(candidate,
+        validateOrganizerContactIdentityLinkDocument);
       if (link.organizerId === after.organizerId) {
         proposedCandidateIds.add(link.contactId);
       }
@@ -187,8 +204,8 @@ export async function projectEventAttendeeToOrganizerAudience(
     const claimSnaps = await Promise.all(claimRefs.map((ref) => tx.get(ref)));
     const claimedContactIds = new Set(claimSnaps
       .filter((snap) => snap.exists)
-      .map((snap) => requireDoc<OrganizerContactIdentityClaimDocument>(snap,
-        "OrganizerContactIdentityClaimDocument")
+      .map((snap) => readRecord(snap,
+        validateOrganizerContactIdentityClaimDocument)
         .verifiedContactId));
     const contactId = claimedContactIds.size === 1 ?
       [...claimedContactIds][0] : desiredContactId;
@@ -197,7 +214,8 @@ export async function projectEventAttendeeToOrganizerAudience(
     for (let index = 0; index < claimRefs.length; index += 1) {
       const claimRef = claimRefs[index];
       const snap = claimSnaps[index];
-      const existing = docIfAny<OrganizerContactIdentityClaimDocument>(snap);
+      const existing = readRecordIfAny(snap,
+        validateOrganizerContactIdentityClaimDocument);
       const claim: OrganizerContactIdentityClaimDocument = {
         organizerId: after.organizerId,
         kind: verifiedEvidence[index].kind as "uid" | "phone",
@@ -253,7 +271,8 @@ export async function projectEventAttendeeToOrganizerAudience(
   affectedContactIds.add(contactId);
 
   const eventSnap = await db.collection("events").doc(after.eventId).get();
-  const event = docIfAny<EventDocument>(eventSnap);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   const existingContactRef = db.collection("organizerContacts").doc(contactId);
   const sender = {kind: "organizer" as const, organizerId: after.organizerId};
   const permissionRef = after.linkedUid === null ? null :
@@ -263,7 +282,8 @@ export async function projectEventAttendeeToOrganizerAudience(
     permissionRef?.get() ?? Promise.resolve(null),
     originRef.get(),
   ]);
-  const existingContact = docIfAny<OrganizerContactDocument>(existingContactSnap);
+  const existingContact = readRecordIfAny(existingContactSnap,
+    validateOrganizerContactDocument);
   const permission = readContactPermission(permissionSnap?.data(), sender);
   const edge = organizerContactEventEdge({
     attendeeId,
@@ -297,10 +317,14 @@ export async function projectEventAttendeeToOrganizerAudience(
       tx.get(db.collection("organizerContactIdentityLinks")
         .where("attendeeId", "==", attendeeId)),
     ]);
-    const current = docIfAny<OrganizerContactDocument>(currentSnap);
-    const currentEdge = docIfAny<OrganizerContactEventEdgeDocument>(currentEdgeSnap);
-    const currentOrigin = docIfAny<OrganizerContactOriginDocument>(currentOriginSnap);
-    const observedOrigin = docIfAny<OrganizerContactOriginDocument>(originSnap);
+    const current = readRecordIfAny(currentSnap,
+      validateOrganizerContactDocument);
+    const currentEdge = readRecordIfAny(currentEdgeSnap,
+      validateOrganizerContactEventEdgeDocument);
+    const currentOrigin = readRecordIfAny(currentOriginSnap,
+      validateOrganizerContactOriginDocument);
+    const observedOrigin = readRecordIfAny(originSnap,
+      validateOrganizerContactOriginDocument);
     if (currentEdge && currentEdge.sourceUpdatedAt.toMillis() >
         after.updatedAt.toMillis()) return "superseded";
     if (currentEdge?.contactId !== existingEdge?.contactId ||
@@ -331,8 +355,9 @@ export async function projectEventAttendeeToOrganizerAudience(
       const evidenceId = organizerIdentityEvidenceId({
         attendeeId, kind: item.kind, identityHash: item.identityHash,
       });
-      const previous = docIfAny<OrganizerContactIdentityLinkDocument>(currentEvidenceSnap.docs.find((doc) =>
-        doc.id === evidenceId));
+      const previous = readRecordIfAny(currentEvidenceSnap.docs.find((doc) =>
+        doc.id === evidenceId),
+      validateOrganizerContactIdentityLinkDocument);
       const link: OrganizerContactIdentityLinkDocument = {
         organizerId: after.organizerId, contactId,
         originContactId: previous?.originContactId ?? contactId,
@@ -394,7 +419,8 @@ export async function rebuildOrganizerContact(
   const contactRef = db.collection("organizerContacts").doc(contactId);
   const traitRef = db.collection("organizerContactTraits").doc(contactId);
   const contactSnap = await contactRef.get();
-  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+  const contact = readRecordIfAny(contactSnap,
+    validateOrganizerContactDocument);
   if (!contact) return;
   const attributions = db.collection("eventInviteAttributions")
     .where("organizerId", "==", contact.organizerId)
@@ -448,19 +474,20 @@ export async function rebuildOrganizerContact(
         .where("currentContactId", "==", contactId)),
       tx.get(receiptRef), tx.get(summaryRef), tx.get(traitRef),
     ]);
-    const current = docIfAny<OrganizerContactDocument>(currentContactSnap);
+    const current = readRecordIfAny(currentContactSnap,
+      validateOrganizerContactDocument);
     if (classifyCommandReceipt(receiptSnap, {
       command: "rebuildOrganizerContact", nowMillis: now.toMillis(),
     }).kind !== "none" || !current ||
         current.organizerId !== contact.organizerId ||
         current.hiddenAt != null || current.identityState === "merged") return;
     const edges = edgesSnap.docs.map((doc) =>
-      requireDoc<OrganizerContactEventEdgeDocument>(doc,
-        "OrganizerContactEventEdgeDocument")
+      readRecord(doc,
+        validateOrganizerContactEventEdgeDocument)
     ).filter((edge) => edge.organizerId === current.organizerId);
     const origins = originsSnap.docs.map((doc) =>
-      requireDoc<OrganizerContactOriginDocument>(doc,
-        "OrganizerContactOriginDocument"));
+      readRecord(doc,
+        validateOrganizerContactOriginDocument));
     // Origins establish relationship lifetime, not field-specific disclosure.
     const hasStandaloneOrigin = origins.some((origin) =>
       origin.sourceEntityKind === "manualEntry" ||
@@ -506,10 +533,12 @@ export async function rebuildOrganizerContact(
       referredRegistrationCount, referredCheckedInCount,
       referredCheckedIn365DayCount, membership,
     }) ?? undefined : undefined;
-    const beforeTrait = docIfAny<OrganizerContactTraitDocument>(traitSnap);
+    const beforeTrait = readRecordIfAny(traitSnap,
+      validateOrganizerContactTraitDocument);
     const summary = audienceSummaryAfterDelta({
       organizerId: current.organizerId,
-      existing: docIfAny<OrganizerAudienceSummaryDocument>(summarySnap),
+      existing: readRecordIfAny(summarySnap,
+        validateOrganizerAudienceSummaryDocument),
       before: organizerAudienceContribution(beforeTrait),
       after: organizerAudienceContribution(afterTrait), now,
     });
@@ -571,7 +600,8 @@ Promise<string[]> {
         tx.get(permissionRef), tx.get(doc.ref),
       ]);
       if (isStaleSourceEvent(permissionSnap, eventVersion)) return false;
-      const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+      const contact = readRecordIfAny(contactSnap,
+        validateOrganizerContactDocument);
       if (!contact || contact.organizerId !== organizerId ||
           contact.linkedUid !== uid) return false;
       const permission = readContactPermission(permissionSnap.data(),

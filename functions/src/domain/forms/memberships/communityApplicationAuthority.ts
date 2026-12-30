@@ -1,8 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   OrganizerApplicationDocument,
-  OrganizerFormResponseDocument,
-  OrganizerFormVersionDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {validateOrganizerApplicationDocument} from
   "../../../platform/generated/validators/organizerApplicationDocument";
@@ -16,7 +14,8 @@ import {
 } from "../organizerApplicationAccess";
 import type {OrganizerCommunityMembershipDocument} from
   "../../../platform/generated/organizerCommunityMembershipDocument";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
 
 /**
  * Resolve UID-backed submission evidence, without needing a Consumer
@@ -77,8 +76,10 @@ export async function readApprovedCommunityApplication(params: {
     tx.get(db.collection("organizerFormResponses").doc(app.latestResponseId)),
     tx.get(db.collection("organizerFormVersions").doc(app.formVersionId)),
   ]);
-  const response = docIfAny<OrganizerFormResponseDocument>(responseSnap);
-  const version = docIfAny<OrganizerFormVersionDocument>(versionSnap);
+  const response = readRecordIfAny(responseSnap,
+    validateOrganizerFormResponseDocument);
+  const version = readRecordIfAny(versionSnap,
+    validateOrganizerFormVersionDocument);
   if (
     !validateOrganizerFormResponseDocument(response) ||
     !validateOrganizerFormVersionDocument(version) ||

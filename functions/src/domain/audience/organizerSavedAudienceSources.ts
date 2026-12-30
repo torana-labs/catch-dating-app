@@ -1,9 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
-  EventDocument, OrganizerApplicationDocument,
-  OrganizerContactEventEdgeDocument, OrganizerContactOriginDocument,
-  OrganizerContactTagVocabularyDocument, OrganizerFormDocument,
-  OrganizerFormResponseDocument, OrganizerFormVersionDocument,
+  OrganizerApplicationDocument,
+  OrganizerFormVersionDocument,
   OrganizerSavedAudienceDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {ListOrganizerSavedAudiencesCallableResponse} from
@@ -11,7 +9,24 @@ import type {ListOrganizerSavedAudiencesCallableResponse} from
 import {savedAudienceSpendMatches, staticAudienceMembers} from
   "./organizerSavedAudienceMembership";
 import {isProgramEvent, withoutProgramEvents} from "../../platform/records/programEvents";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny, readRecords} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerApplicationDocument} from
+  "../../platform/generated/validators/organizerApplicationDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -51,8 +66,9 @@ export function filterableAudienceQuestion(question: Question): boolean {
 
 async function requireFilterQuestion(db: FirebaseFirestore.Firestore,
   organizerId: string, predicate: Extract<Predicate, {kind: "formAnswer"}>) {
-  const version = docIfAny<OrganizerFormVersionDocument>(await db.collection("organizerFormVersions")
-    .doc(predicate.versionId).get());
+  const version = readRecordIfAny((await db.collection("organizerFormVersions")
+    .doc(predicate.versionId).get()),
+  validateOrganizerFormVersionDocument);
   const question = version?.definition.sections.flatMap((s) => s.questions)
     .find((q) => q.questionId === predicate.questionId);
   if (!version || version.organizerId !== organizerId ||
@@ -90,8 +106,9 @@ export async function assertSavedAudienceSources(
         throw new HttpsError("not-found", "Application form is unavailable.");
       }
     } else if (predicate.kind === "attendedEvent") {
-      const event = docIfAny<EventDocument>(await db.collection("events").doc(predicate.eventId)
-        .get());
+      const event = readRecordIfAny((await db.collection("events").doc(predicate.eventId)
+        .get()),
+      validateEventDocument);
       if (!event || isProgramEvent(event) ||
           event.organizerId !== organizerId) {
         throw new HttpsError("not-found", "Audience event is unavailable.");
@@ -128,8 +145,8 @@ export async function savedAudienceSourceMatches(
       .where("sourceKind", "==", "hostForm")) : [];
   const contactsByResponse = new Map<string, string>();
   for (const doc of origins) {
-    const origin = requireDoc<OrganizerContactOriginDocument>(doc,
-      "OrganizerContactOriginDocument");
+    const origin = readRecord(doc,
+      validateOrganizerContactOriginDocument);
     if (origin.sourceEntityKind === "hostFormResponse" ||
         origin.sourceEntityKind === "hostApplicationResponse") {
       contactsByResponse.set(origin.sourceEntityKind + ":" +
@@ -158,8 +175,8 @@ export async function savedAudienceSourceMatches(
       const apps = await formDocuments("organizerApplications",
         predicate.formId);
       for (const doc of apps) {
-        const application = requireDoc<OrganizerApplicationDocument>(doc,
-          "OrganizerApplicationDocument");
+        const application = readRecord(doc,
+          validateOrganizerApplicationDocument);
         if (application.reviewStatus !== predicate.reviewStatus) continue;
         const access = await applicationAccess({db,
           applicationId: doc.id, application});
@@ -173,8 +190,8 @@ export async function savedAudienceSourceMatches(
       const responses = await formDocuments("organizerFormResponses",
         predicate.formId);
       for (const doc of responses) {
-        const response = requireDoc<OrganizerFormResponseDocument>(doc,
-          "OrganizerFormResponseDocument");
+        const response = readRecord(doc,
+          validateOrganizerFormResponseDocument);
         if (response.status !== "submitted" ||
             response.versionId !== predicate.versionId) continue;
         const value = response.answers[predicate.questionId];
@@ -190,8 +207,8 @@ export async function savedAudienceSourceMatches(
         .where("organizerId", "==", organizerId)
         .where("eventId", "==", predicate.eventId));
       for (const doc of edges) {
-        const edge = requireDoc<OrganizerContactEventEdgeDocument>(doc,
-          "OrganizerContactEventEdgeDocument");
+        const edge = readRecord(doc,
+          validateOrganizerContactEventEdgeDocument);
         if (edge.checkedIn && !edge.cancelled) ids.add(edge.contactId);
       }
     }
@@ -225,18 +242,16 @@ export async function savedAudienceFilterOptions(
     tx.get(tagRef),
   ]);
   const formRows = new Map<string, {formId: string; title: string}>();
-  for (const doc of [...forms, ...legacyForms]) {
-    const form = requireDoc<OrganizerFormDocument>(doc,
-      "OrganizerFormDocument");
+  for (const {snap: doc, data: form} of readRecords([...forms, ...legacyForms],
+    validateOrganizerFormDocument)) {
     formRows.set(doc.id, {formId: doc.id, title: form.title});
   }
-  const activeVersions = new Map(forms.map((doc) => [doc.id,
-    requireDoc<OrganizerFormDocument>(doc,
-      "OrganizerFormDocument").activeVersionId]));
+  const activeVersions = new Map(readRecords(forms,
+    validateOrganizerFormDocument).map(({snap: doc, data: record}) => [doc.id,
+    record.activeVersionId]));
   const questions: Options["questions"] = [];
-  for (const doc of versions) {
-    const version = requireDoc<OrganizerFormVersionDocument>(doc,
-      "OrganizerFormVersionDocument");
+  for (const {snap: doc, data: version} of readRecords(versions,
+    validateOrganizerFormVersionDocument)) {
     if (!formRows.has(version.formId)) continue;
     for (const question of version.definition.sections.flatMap((s) =>
       s.questions)) {
@@ -256,16 +271,17 @@ export async function savedAudienceFilterOptions(
     throw new HttpsError("resource-exhausted",
       "Audience authoring exceeds 100 filterable versioned questions.");
   }
-  const tags = docIfAny<OrganizerContactTagVocabularyDocument>(tagSnap);
+  const tags = readRecordIfAny(tagSnap,
+    validateOrganizerContactTagVocabularyDocument);
   return {
     forms: [...formRows.values()].sort((a, b) => a.title.localeCompare(
       b.title)),
     questions: questions.sort((a, b) => a.formTitle.localeCompare(
       b.formTitle) ||
       b.version - a.version || a.label.localeCompare(b.label)),
-    events: withoutProgramEvents(events).map((doc) => ({eventId: doc.id,
-      title: requireDoc<EventDocument>(doc,
-        "EventDocument").name ?? "Untitled event"})),
+    events: readRecords(withoutProgramEvents(events),
+      validateEventDocument).map(({snap: doc, data: record}) => ({eventId: doc.id,
+      title: record.name ?? "Untitled event"})),
     tags: tags?.organizerId === organizerId ? tags.tags : [],
   };
 }

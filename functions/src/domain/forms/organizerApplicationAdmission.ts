@@ -2,12 +2,15 @@ import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   OrganizerApplicationDocument,
-  OrganizerContactDocument,
-  OrganizerContactOriginDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {OrganizerApplicationAccess} from "./organizerApplicationAccess";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
 
 /** Resolve a unique organizer contact without asserting verified identity. */
 export async function applicationAdmissionContactId(params: {
@@ -26,8 +29,9 @@ export async function applicationAdmissionContactId(params: {
       "hostFormResponse" : "hostApplicationResponse",
     sourceEntityId: application.latestResponseId,
   });
-  const origin = docIfAny<OrganizerContactOriginDocument>(await tx.get(db.collection("organizerContactOrigins")
-    .doc(originId)));
+  const origin = readRecordIfAny((await tx.get(db.collection("organizerContactOrigins")
+    .doc(originId))),
+  validateOrganizerContactOriginDocument);
   const candidates = new Set<string>();
   if (origin?.organizerId === application.organizerId) {
     candidates.add(origin.currentContactId);
@@ -48,8 +52,8 @@ export async function applicationAdmissionContactId(params: {
         "Review duplicate contacts before accepting this application.");
     }
     for (const doc of matches.docs) {
-      const contact = requireDoc<OrganizerContactDocument>(doc,
-        "OrganizerContactDocument");
+      const contact = readRecord(doc,
+        validateOrganizerContactDocument);
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && application.linkedUid &&
@@ -67,8 +71,9 @@ export async function applicationAdmissionContactId(params: {
   }
   const existingId = [...candidates][0];
   if (existingId) {
-    const existing = docIfAny<OrganizerContactDocument>(await tx.get(db.collection("organizerContacts")
-      .doc(existingId)));
+    const existing = readRecordIfAny((await tx.get(db.collection("organizerContacts")
+      .doc(existingId))),
+    validateOrganizerContactDocument);
     if (!existing || existing.organizerId !== application.organizerId ||
         (existing.linkedUid && application.linkedUid &&
         existing.linkedUid !== application.linkedUid)) {

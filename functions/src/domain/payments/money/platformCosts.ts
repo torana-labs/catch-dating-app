@@ -29,7 +29,8 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
 
 export const platformCostsCollection = "platformCosts";
 type Db = FirebaseFirestore.Firestore;
@@ -112,8 +113,8 @@ export async function listMonthCosts(db: Db, month: string): Promise<Result> {
     db.collection(platformCostsCollection).where("month", "==", month)
       .limit(20).get(),
     whatsappMonth(db, month), recordedMessages(db, month)]);
-  const costs = snap.docs.map((doc) => requireDoc<PlatformCostDocument>(doc,
-    "PlatformCostDocument"))
+  const costs = snap.docs.map((doc) => readRecord(doc,
+    validatePlatformCostDocument))
     .sort((a, b) => a.category.localeCompare(b.category));
   const usesEstimate = recorded.recordedCount === 0 &&
     !costs.some((cost) => cost.category === "whatsapp");
@@ -179,7 +180,8 @@ async function adminManagePlatformCostsWork(
     const costId = `${data.month}_${data.category}`;
     const ref = db.collection(platformCostsCollection).doc(costId);
     await db.runTransaction(async (tx) => {
-      const before = docIfAny<PlatformCostDocument>(await tx.get(ref));
+      const before = readRecordIfAny((await tx.get(ref)),
+        validatePlatformCostDocument);
       if (before && before.source !== "manual") {
         throw new HttpsError("failed-precondition",
           "This cost comes from the ad platform and cannot be edited here.");

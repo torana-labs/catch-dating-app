@@ -2,7 +2,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
-  EventAttendeeDocument,
   EventDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {EventSuccessLiveActionCallablePayload} from
@@ -55,6 +54,10 @@ import {integerOr, nextRevision, nonNegativeInteger,
   staleLiveGuideError} from "./liveRevision";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
 
 interface EventSuccessLiveControlDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -433,8 +436,8 @@ export async function controlEventSuccessLiveHandler(
         );
       }
       unresolvedCount = unresolvedAccountabilityCount(
-        attendeeSnap.docs.map((doc) => requireDoc<EventAttendeeDocument>(doc,
-          "EventAttendeeDocument"))
+        attendeeSnap.docs.map((doc) => readRecord(doc,
+          validateEventAttendeeDocument))
       );
     }
   }

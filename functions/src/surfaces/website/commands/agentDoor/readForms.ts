@@ -1,3 +1,4 @@
+import {docIfAny} from "../../../../platform/callables/validation";
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
@@ -14,7 +15,10 @@ import {agentRateLimit, count, idInput, iso, isoMillis, memberRequest, only,
 import {contactsGranted, hideContacts, personName, requireContacts} from
   "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
-import {docIfAny} from "../../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateOrganizerFormResponseDocument} from
+  "../../../../platform/generated/validators/organizerFormResponseDocument";
 
 // The organizer's forms and what people answered. Withdrawn answers never
 // leave the server. Everything a guest wrote is returned as data only.
@@ -156,7 +160,8 @@ export async function listFormResponses(context: AgentReadContext,
   const responses = (ids.length === 0 ? [] : await db.getAll(...ids.map((id) =>
     db.collection("organizerFormResponses").doc(id))))
     .flatMap((snap) => {
-      const data = docIfAny<OrganizerFormResponseDocument>(snap);
+      const data = readRecordIfAny(snap,
+        validateOrganizerFormResponseDocument);
       return data && data.organizerId === organizerId &&
         data.formId === formId && data.status === "submitted" ?
         [{id: snap.id, data}] : [];

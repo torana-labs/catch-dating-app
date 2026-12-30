@@ -6,14 +6,15 @@ import {verifyRazorpayWebhookSignature} from "../razorpay";
 import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {notificationCopy} from "../../../platform/push/notificationCopy";
 import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
-import type {
-  OrganizerDocument,
-  OrganizerPaymentConnectionDocument as Connection,
-} from "../../../platform/generated/firestoreAdminTypes";
 import {formPaymentPartnerWebhookConfig} from "./formPaymentPlatform";
 import {PaymentProviderError} from "../providerPort";
 import {RAZORPAY_OAUTH_CONNECTION} from "./razorpayConnections";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 /**
  * An organizer revoking Catch's Razorpay access (#1255). Razorpay reports it
@@ -64,8 +65,8 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
       .where("accountId", "==", target.accountId)
       .where("connection", "==", RAZORPAY_OAUTH_CONNECTION).limit(20).get())
       .docs
-      .filter((doc) => requireDoc<Connection>(doc,
-        "Connection").mode === target.mode)
+      .filter((doc) => readRecord(doc,
+        validateOrganizerPaymentConnectionDocument).mode === target.mode)
       .map((doc) => doc.ref) :
     target.connectionIds.map((id) => db.collection(connectionsCollection)
       .doc(id));
@@ -73,7 +74,8 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
   for (const ref of refs) {
     const organizerId = await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
-      const connection = docIfAny<Connection>(snap);
+      const connection = readRecordIfAny(snap,
+        validateOrganizerPaymentConnectionDocument);
       if (!connection || !liveStatuses.has(connection.status) ||
           connection.disconnectedAt !== null ||
           connection.lastErrorCode === authorizationRevokedCode) return null;
@@ -152,7 +154,8 @@ export function watchConnectionAuthorization<T extends object>(provider: T,
  * @return {Promise<void>} Resolves once tried.
  */
 async function pushOwner(db: Db, organizerId: string): Promise<void> {
-  const organizer = docIfAny<OrganizerDocument>(await db.collection("organizers").doc(organizerId).get());
+  const organizer = readRecordIfAny((await db.collection("organizers").doc(organizerId).get()),
+    validateOrganizerDocument);
   const ownerUid = organizer ? organizerOwnerUserId(organizer) : null;
   if (!ownerUid) return;
   const copy = notificationCopy("organizerRazorpayRevoked",

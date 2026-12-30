@@ -6,15 +6,23 @@ import type {ListOrganizerFormResponsesCallablePayload as Query} from
 import type {ListOrganizerFormResponsesCallableResponse as Result} from
   "../../platform/generated/listOrganizerFormResponsesCallableResponse";
 import type {
-  OrganizerApplicationDocument, OrganizerContactDocument,
-  OrganizerContactOriginDocument, OrganizerFormResponseDocument,
+  OrganizerApplicationDocument,
+  OrganizerFormResponseDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {requireDoc} from "../../platform/callables/validation";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {genericFormApplicationId, organizerApplicationAccess,
   organizerApplicationContactId} from "./organizerApplicationAccess";
 import {customerApplicationAccountUid, customerApplicationMatches} from
   "./organizerApplications";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
 
 type Entry = NonNullable<Result["entries"]>[number];
 type Application = NonNullable<Entry["application"]>;
@@ -39,8 +47,9 @@ export async function listUnifiedResponses(params: {
   const ascending = data.sortDirection === "asc";
   let accountUid: string | null = null;
   if (data.contactId) {
-    const contact = docIfAny<OrganizerContactDocument>(await db.collection("organizerContacts")
-      .doc(data.contactId).get());
+    const contact = readRecordIfAny((await db.collection("organizerContacts")
+      .doc(data.contactId).get()),
+    validateOrganizerContactDocument);
     accountUid = customerApplicationAccountUid(contact, data.organizerId);
   }
   const applications = await loadApplications(db, data);
@@ -111,10 +120,11 @@ export async function listUnifiedResponses(params: {
       if (data.reviewStatus &&
           application?.summary.reviewStatus !== data.reviewStatus) continue;
       if (data.contactId) {
-        const origin = docIfAny<OrganizerContactOriginDocument>(await db.collection("organizerContactOrigins")
+        const origin = readRecordIfAny((await db.collection("organizerContactOrigins")
           .doc(organizerContactOriginId({organizerId: data.organizerId,
             sourceKind: "hostForm", sourceEntityKind: "hostFormResponse",
-            sourceEntityId: doc.id})).get());
+            sourceEntityId: doc.id})).get()),
+        validateOrganizerContactOriginDocument);
         const originMatches = origin?.organizerId === data.organizerId &&
           origin.currentContactId === data.contactId;
         if (!originMatches && !(application && appMatches(application))) {
@@ -130,8 +140,8 @@ export async function listUnifiedResponses(params: {
     }
   }
   const cutoff = last ? responsePosition(last.id,
-    requireDoc<OrganizerFormResponseDocument>(last,
-      "OrganizerFormResponseDocument")) : null;
+    readRecord(last,
+      validateOrganizerFormResponseDocument)) : null;
   // An application beyond a response scan boundary must wait: unseen responses
   // may sort before it. A short/empty page advances the scan cursor honestly.
   const safeApplications = responseExhausted ? applicationEntries :
@@ -221,8 +231,9 @@ async function loadApplications(db: FirebaseFirestore.Firestore,
     let reviewStatus = application.reviewStatus;
     if (!sourceId && application.source.kind === "native" &&
         doc.id === genericFormApplicationId(application.latestResponseId)) {
-      const source = docIfAny<OrganizerFormResponseDocument>(await read("organizerFormResponses",
-        application.latestResponseId));
+      const source = readRecordIfAny((await read("organizerFormResponses",
+        application.latestResponseId)),
+      validateOrganizerFormResponseDocument);
       if (source?.organizerId === organizerId &&
           source.formId === application.formId &&
           source.versionId === application.formVersionId) {

@@ -1,3 +1,4 @@
+import {requireDoc} from "../../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import {type CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -30,7 +31,10 @@ import type {SortTypedAnswersCallableResponse as Response} from
 import {validateSortTypedAnswersCallablePayload} from
   "../../../platform/generated/validators/sortTypedAnswersInput";
 import {eventTitleLabel} from "../../../platform/profiles/eventLabels";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 // Command groups.sort-answers (contracts/commands/catalog.json). An assistant
 // suggests which typed "Other" answers mean the same thing. The summary lists
@@ -280,8 +284,9 @@ async function apply(run: Run, data: Payload, nowMillis: number):
   // The save and the receipt are two writes. A retry after a crash between
   // them finds its own save, which this request's id marks on the plan.
   const requestId = `sort_${commandReceiptKey(uid, idempotencyKey)}`;
-  const plan = docIfAny<EventSuccessPlanDocument>(await db.collection("eventSuccessPlans").doc(input.eventId)
-    .get());
+  const plan = readRecordIfAny((await db.collection("eventSuccessPlans").doc(input.eventId)
+    .get()),
+  validateEventSuccessPlanDocument);
   if (plan?.assignmentFeatureRequestId !== requestId) {
     assertConfirmMatches(COMMAND_ID, confirm, evaluation.hash);
     if (evaluation.reasons.length > 0) return previewed(run, evaluation);

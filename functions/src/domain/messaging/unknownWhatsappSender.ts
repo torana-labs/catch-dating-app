@@ -1,6 +1,8 @@
-import type {OrganizerContactDocument} from
-  "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
+
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
 
 // Someone can write to an organizer's number before any campaign has: a
 // receipt, a refund or a payment request leaves no record of the number they
@@ -36,8 +38,8 @@ export async function contactWithWhatsappNumber(
   // A full page may hide more people, so it never settles on one.
   if (found.size === SHARED_NUMBER_LIMIT) return null;
   const people = found.docs.filter((doc) => {
-    const contact = requireDoc<OrganizerContactDocument>(doc,
-      "OrganizerContactDocument");
+    const contact = readRecord(doc,
+      validateOrganizerContactDocument);
     return !contact.deletedAt && !contact.hiddenAt &&
       !contact.mergedIntoContactId && contact.identityState !== "merged";
   });

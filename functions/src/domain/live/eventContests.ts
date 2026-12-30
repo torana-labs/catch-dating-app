@@ -13,9 +13,7 @@ import {
 import type {EventContestsCallableResponse} from
   "../../platform/generated/eventContestsCallableResponse";
 import type {
-  EventAttendeeDocument,
   EventContestDocument,
-  EventContestMarkDocument,
   EventDocument,
   EventEntryDocument,
   EventSuccessPlanDocument,
@@ -51,6 +49,14 @@ import {groupingRecords, wholeGrouping} from "./eventSuccess/groupingWrites";
 import {requireEventManager} from "./eventSuccess/liveControl";
 import {loadSelectedEventSuccessLayout, resourceUnits} from
   "./eventSuccess/spatialLayout";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventContestMarkDocument} from
+  "../../platform/generated/validators/eventContestMarkDocument";
+import {validateEventEntryDocument} from
+  "../../platform/generated/validators/eventEntryDocument";
 
 // manageEventContests: the host draws the matches or stage turns, sends them
 // on, settles scores and reveals the judges' marks.
@@ -231,11 +237,11 @@ async function draw(
     throw refuse("tooMany", "This event has too many guests for a draw.");
   }
   const attendees = attendeeSnap.docs.map((doc): AttendeeRow =>
-    ({id: doc.id, row: requireDoc<EventAttendeeDocument>(doc,
-      "EventAttendeeDocument")}));
+    ({id: doc.id, row: readRecord(doc,
+      validateEventAttendeeDocument)}));
   const saved = entrySnap.docs.map((doc) =>
-    ({id: doc.id, entry: requireDoc<EventEntryDocument>(doc,
-      "EventEntryDocument")}));
+    ({id: doc.id, entry: readRecord(doc,
+      validateEventEntryDocument)}));
   const groups = groupSnap === null ? [] : groupsOf(wholeGrouping(groupSnap));
   if (!alone && groups.length === 0) {
     throw refuse("noGroups", `Make the ${settings.kind}s and show them to ` +
@@ -562,8 +568,8 @@ async function reveal(
   }
   const marks = new Map<string, number[]>();
   for (const doc of snap.docs) {
-    const {entryId, mark} = requireDoc<EventContestMarkDocument>(doc,
-      "EventContestMarkDocument");
+    const {entryId, mark} = readRecord(doc,
+      validateEventContestMarkDocument);
     marks.set(entryId, [...marks.get(entryId) ?? [], mark]);
   }
   const marksOf = ({sides: [{entryId}]}: Contest) =>
@@ -592,8 +598,8 @@ async function entriesOf(
   const own = await tx.get(db.collection("eventAttendees")
     .where("eventId", "==", eventId).where("linkedUid", "==", uid).limit(5));
   const playing = await entriesPlayedBy(db, tx, eventId, own.docs
-    .filter((doc) => holdsPlace(requireDoc<EventAttendeeDocument>(doc,
-      "EventAttendeeDocument")))
+    .filter((doc) => holdsPlace(readRecord(doc,
+      validateEventAttendeeDocument)))
     .map(({id}) => id));
   return new Set(playing.map(({id}) => id));
 }

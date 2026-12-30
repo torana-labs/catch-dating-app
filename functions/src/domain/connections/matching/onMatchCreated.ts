@@ -2,8 +2,6 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
   MatchDocument,
-  PublicProfileDocument,
-  UserProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
   activityNotificationId,
@@ -13,7 +11,14 @@ import {
 import {sendMessage, type SendToDevice} from "../../../platform/messaging/sendMessage";
 import {demoMetadataFromSources} from "../../../platform/records/demoMetadata";
 import {withEventReceipt} from "../../../platform/records/eventReceipts";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateMatchDocument} from
+  "../../../platform/generated/validators/matchDocument";
+import {validatePublicProfileDocument} from
+  "../../../platform/generated/validators/publicProfileDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export interface MatchCreatedEvent {
   params: {matchId: string};
@@ -47,7 +52,8 @@ export async function onMatchCreatedHandler(
   deps: MatchCreatedDeps
 ): Promise<void> {
   const {matchId} = event.params;
-  const match = docIfAny<MatchDocument>(event.data);
+  const match = readRecordIfAny(event.data,
+    validateMatchDocument);
   if (!match) return;
   if (match.conversationType && match.conversationType !== "match") {
     logger.info("Skipping non-match conversation notification", {matchId});
@@ -63,10 +69,14 @@ export async function onMatchCreatedHandler(
     db.collection("publicProfiles").doc(user2Id).get(),
   ]);
 
-  const user1 = docIfAny<UserProfileDocument>(user1Doc);
-  const user2 = docIfAny<UserProfileDocument>(user2Doc);
-  const profile1 = docIfAny<PublicProfileDocument>(profile1Doc);
-  const profile2 = docIfAny<PublicProfileDocument>(profile2Doc);
+  const user1 = readRecordIfAny(user1Doc,
+    validateUserProfileDocument);
+  const user2 = readRecordIfAny(user2Doc,
+    validateUserProfileDocument);
+  const profile1 = readRecordIfAny(profile1Doc,
+    validatePublicProfileDocument);
+  const profile2 = readRecordIfAny(profile2Doc,
+    validatePublicProfileDocument);
   const profile1Name = profile1?.name ?? "Someone";
   const profile2Name = profile2?.name ?? "Someone";
   const latestEventId = latestMatchEventId(match);

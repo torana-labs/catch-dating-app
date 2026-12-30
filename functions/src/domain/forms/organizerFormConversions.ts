@@ -11,7 +11,6 @@ import type {ConvertOrganizerFormResponseCallableResponse} from
   "../../platform/generated/convertOrganizerFormResponseCallableResponse";
 import type {
   OrganizerApplicationDocument,
-  OrganizerContactDocument,
   OrganizerContactOriginDocument,
   OrganizerFormConversionReceiptDocument,
   OrganizerFormDocument,
@@ -43,7 +42,6 @@ import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCov
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {authorizeFormMutation} from "./organizerFormTarget";
 import {importEventAttendeesForHost} from "../bookings/eventAttendees";
-
 import {formConversionReceiptId} from "./organizerFormAdmissionIdentity";
 import {BRAND} from "../../platform/generated/brand";
 import {eventAttendeeId, normalizeRosterPhone} from
@@ -52,6 +50,12 @@ import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
   "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerApplicationDocument} from
+  "../../platform/generated/validators/organizerApplicationDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];
@@ -628,8 +632,8 @@ async function applyApplicationConversion(params: {
   const {tx} = params;
   const existing = await tx.get(applicationRef);
   if (existing.exists) {
-    const application = requireDoc<OrganizerApplicationDocument>(existing,
-      "OrganizerApplicationDocument");
+    const application = readRecord(existing,
+      validateOrganizerApplicationDocument);
     if (application.organizerId !== params.data.organizerId ||
         application.formId !== params.context.response.formId ||
         application.formVersionId !== params.context.response.versionId ||
@@ -748,8 +752,8 @@ async function findExistingContact(
         "Review duplicate contacts before converting this response.");
     }
     for (const doc of snapshot.docs) {
-      const contact = requireDoc<OrganizerContactDocument>(doc,
-        "OrganizerContactDocument");
+      const contact = readRecord(doc,
+        validateOrganizerContactDocument);
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && response.respondentUid &&

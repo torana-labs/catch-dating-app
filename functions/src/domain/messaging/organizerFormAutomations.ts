@@ -12,8 +12,6 @@ import type {CreateOrganizerFormAutomationCallableResponse} from
 import type {
   OrganizerApplicationDocument,
   OrganizerContactEventEdgeDocument,
-  OrganizerContactTagVocabularyDocument,
-  OrganizerDocument,
   OrganizerFormAutomationRuleDocument,
   OrganizerFormAutomationRunDocument,
   OrganizerFormDocument,
@@ -36,14 +34,9 @@ import {
   "../../platform/generated/validators/setOrganizerFormAutomationStateInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {convertOrganizerFormResponseHandler} from "../forms/organizerFormConversions";
-
 import {organizerManagerUserIds} from "../../platform/access/organizerHosts";
 import {
   OrganizerAutomationEvent,
@@ -65,6 +58,20 @@ import {
 import {withdrawApplication} from "../forms/applicationWithdrawal";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny, readRecords} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerFormAutomationRuleDocument} from
+  "../../platform/generated/validators/organizerFormAutomationRuleDocument";
+import {validateOrganizerFormAutomationRunDocument} from
+  "../../platform/generated/validators/organizerFormAutomationRunDocument";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type RuleProjection = CreateOrganizerFormAutomationCallableResponse;
 type AutomationAction =
@@ -148,7 +155,8 @@ export async function createOrganizerFormAutomationHandler(
       data.requestId,
     );
   const ruleRef = db.collection("organizerFormAutomationRules").doc(ruleId);
-  const prior = docIfAny<OrganizerFormAutomationRuleDocument>(await ruleRef.get());
+  const prior = readRecordIfAny((await ruleRef.get()),
+    validateOrganizerFormAutomationRuleDocument);
   if (prior && prior.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Automation not found.");
   }
@@ -181,8 +189,10 @@ export async function createOrganizerFormAutomationHandler(
   const rule = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ruleRef);
     const formSnap = form.ref ? await tx.get(form.ref) : null;
-    const currentForm = docIfAny<OrganizerFormDocument>(formSnap);
-    const existing = docIfAny<OrganizerFormAutomationRuleDocument>(snapshot);
+    const currentForm = readRecordIfAny(formSnap,
+      validateOrganizerFormDocument);
+    const existing = readRecordIfAny(snapshot,
+      validateOrganizerFormAutomationRuleDocument);
     if (existing && existing.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Automation not found.");
     }
@@ -191,7 +201,8 @@ export async function createOrganizerFormAutomationHandler(
         db.collection("organizerForms").doc(existing.formId) :
         null;
     const previousForm = previousFormRef ?
-      docIfAny<OrganizerFormDocument>(await tx.get(previousFormRef)) :
+      readRecordIfAny((await tx.get(previousFormRef)),
+        validateOrganizerFormDocument) :
       undefined;
     if (!existing && data.expectedRevision !== null) throw revisionConflict();
     if (
@@ -316,7 +327,8 @@ async function automationFormContext(
     );
   }
   const ref = db.collection("organizerForms").doc(formId);
-  const form = docIfAny<OrganizerFormDocument>(await ref.get());
+  const form = readRecordIfAny((await ref.get()),
+    validateOrganizerFormDocument);
   if (!form && trigger === "applicationAccepted") {
     const legacy = (
       await db.collection("organizerApplicationForms").doc(formId).get()
@@ -334,10 +346,13 @@ async function automationFormContext(
       "Publish the form before adding automations.",
     );
   }
-  const version = docIfAny<OrganizerFormVersionDocument>(await db
-    .collection("organizerFormVersions")
-    .doc(form.activeVersionId)
-    .get());
+  const version = readRecordIfAny((
+    await db
+      .collection("organizerFormVersions")
+      .doc(form.activeVersionId)
+      .get()
+  ),
+  validateOrganizerFormVersionDocument);
   if (
     !version ||
     version.organizerId !== organizerId ||
@@ -370,7 +385,8 @@ export async function setOrganizerFormAutomationStateHandler(
     need: "messages",
   });
   const ref = db.collection("organizerFormAutomationRules").doc(data.ruleId);
-  const current = docIfAny<OrganizerFormAutomationRuleDocument>(await ref.get());
+  const current = readRecordIfAny((await ref.get()),
+    validateOrganizerFormAutomationRuleDocument);
   if (!current || current.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Automation not found.");
   }
@@ -412,9 +428,13 @@ export async function setOrganizerFormAutomationStateHandler(
     );
   }
   const rule = await db.runTransaction(async (tx) => {
-    const live = docIfAny<OrganizerFormAutomationRuleDocument>(await tx.get(ref));
+    const live = readRecord((
+      await tx.get(ref)
+    ),
+    validateOrganizerFormAutomationRuleDocument);
     const formSnap = form.ref ? await tx.get(form.ref) : null;
-    const liveForm = docIfAny<OrganizerFormDocument>(formSnap);
+    const liveForm = readRecordIfAny(formSnap,
+      validateOrganizerFormDocument);
     if (!live || live.revision !== data.expectedRevision) {
       throw revisionConflict();
     }
@@ -557,9 +577,8 @@ async function dispatchAutomationEvent(
   if (rules.size > 100) {
     throw new HttpsError("resource-exhausted", "Automation limit exceeded.");
   }
-  for (const doc of rules.docs) {
-    const rule = requireDoc<OrganizerFormAutomationRuleDocument>(doc,
-      "OrganizerFormAutomationRuleDocument");
+  for (const {snap: doc, data: rule} of readRecords(rules.docs,
+    validateOrganizerFormAutomationRuleDocument)) {
     if (automationEventMatches(rule, event)) {
       await enqueueAutomationRule(event, doc.id, rule, deps);
     }
@@ -710,7 +729,8 @@ export async function processOrganizerAutomationRun(
   const ref = db.collection("organizerFormAutomationRuns").doc(runId);
   const owner = randomUUID();
   const run = await db.runTransaction(async (tx) => {
-    const current = docIfAny<OrganizerFormAutomationRunDocument>(await tx.get(ref));
+    const current = readRecordIfAny((await tx.get(ref)),
+      validateOrganizerFormAutomationRunDocument);
     const now = deps.timestamp();
     if (
       !current ||
@@ -757,7 +777,8 @@ export async function processOrganizerAutomationRun(
   if (!run) return;
   const update = async (data: Partial<OrganizerFormAutomationRunDocument>) =>
     db.runTransaction(async (tx) => {
-      const current = docIfAny<OrganizerFormAutomationRunDocument>(await tx.get(ref));
+      const current = readRecordIfAny((await tx.get(ref)),
+        validateOrganizerFormAutomationRunDocument);
       if (current?.leaseOwner !== owner) {
         throw new HttpsError(
           "aborted",
@@ -768,10 +789,13 @@ export async function processOrganizerAutomationRun(
     });
   const results = [...run.actionResults];
   try {
-    const rule = docIfAny<OrganizerFormAutomationRuleDocument>(await db
-      .collection("organizerFormAutomationRules")
-      .doc(run.ruleId)
-      .get());
+    const rule = readRecordIfAny((
+      await db
+        .collection("organizerFormAutomationRules")
+        .doc(run.ruleId)
+        .get()
+    ),
+    validateOrganizerFormAutomationRuleDocument);
     const event = await readOrganizerAutomationEvent(
       db,
       run.eventKind,
@@ -834,10 +858,13 @@ export async function processOrganizerAutomationRun(
         continue;
       }
       // Recheck between actions too: a pause must stop remaining side effects.
-      const current = docIfAny<OrganizerFormAutomationRuleDocument>(await db
-        .collection("organizerFormAutomationRules")
-        .doc(run.ruleId)
-        .get());
+      const current = readRecord((
+        await db
+          .collection("organizerFormAutomationRules")
+          .doc(run.ruleId)
+          .get()
+      ),
+      validateOrganizerFormAutomationRuleDocument);
       const liveEvent = await readOrganizerAutomationEvent(
         db,
         event.kind,
@@ -1029,11 +1056,13 @@ async function runAutomationAction(
 async function notifyAutomationTeam(
   params: AutomationActionContext,
 ): Promise<string> {
-  const organizer = requireDoc<OrganizerDocument>(await params.db
-    .collection("organizers")
-    .doc(params.event.organizerId)
-    .get(),
-  "OrganizerDocument");
+  const organizer = readRecord((
+    await params.db
+      .collection("organizers")
+      .doc(params.event.organizerId)
+      .get()
+  ),
+  validateOrganizerDocument);
   const uids = organizerManagerUserIds(organizer);
   await Promise.all(
     uids.map((uid) =>
@@ -1211,10 +1240,13 @@ async function validateAutomationInput(
       );
     }
     if (action.kind === "addOrganizerTag") {
-      const vocabulary = docIfAny<OrganizerContactTagVocabularyDocument>(await db
-        .collection("organizerContactTagVocabularies")
-        .doc(data.organizerId)
-        .get());
+      const vocabulary = readRecordIfAny((
+        await db
+          .collection("organizerContactTagVocabularies")
+          .doc(data.organizerId)
+          .get()
+      ),
+      validateOrganizerContactTagVocabularyDocument);
       if (
         !action.tagId ||
         !vocabulary?.tags.some((t) => t.tagId === action.tagId)

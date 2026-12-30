@@ -9,10 +9,7 @@ import {callable} from "../../platform/callables/callable";
 import {eventTeam} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {EventContestMarkDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {SaveEventContestMarkCallablePayload} from
@@ -24,6 +21,10 @@ import {validateSaveEventContestMarkCallablePayload} from
 import {drawnBoard, type EventContestDeps, loadContestState} from
   "./eventContests";
 import {refuse} from "./eventSuccess/contestStore";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventContestMarkDocument} from
+  "../../platform/generated/validators/eventContestMarkDocument";
 
 // saveEventContestMark: one judge's own mark for one stage turn. Judges can
 // all save at once, because each mark is its own record. The host can read the
@@ -74,7 +75,8 @@ export async function saveEventContestMarkHandler(
     }
     const ref = db.collection("eventContestMarks")
       .doc(`${eventId}__${entryId}__${uid}`);
-    const previous = docIfAny<EventContestMarkDocument>(await tx.get(ref));
+    const previous = readRecordIfAny((await tx.get(ref)),
+      validateEventContestMarkDocument);
     tx.set(ref, {
       eventId,
       organizerId: event.organizerId,

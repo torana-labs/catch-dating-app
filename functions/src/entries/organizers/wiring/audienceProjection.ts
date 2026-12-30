@@ -3,8 +3,6 @@ import {enqueueApprovalForChoices} from
   "../../../domain/messaging/approvalNotifications/work";
 import {enqueueEventContactPermissionWork} from
   "../../../domain/live/eventSuccess/operations/eventContactPermissionWork";
-import type {EventAttendeeDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import {
   type AttendeeProjectionDeps,
   audienceProjectionDefaultDeps,
@@ -13,7 +11,10 @@ import {
 } from "../../../domain/audience/organizerAudienceProjection";
 import {organizerContactIdentityKey} from "../../../domain/audience/organizerAudienceSecrets";
 import {formAdmissionContactId} from "../../../domain/forms/organizerFormAdmissionIdentity";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
 
 export const attendeeProjectionDeps: AttendeeProjectionDeps = {
   ...audienceProjectionDefaultDeps,
@@ -42,8 +43,10 @@ export const onEventAttendeeAudienceProjected = onDocumentWritten(
   async (event) => {
     await fileEventAttendee(
       event.params.attendeeId,
-      docIfAny<EventAttendeeDocument>(event.data?.before),
-      docIfAny<EventAttendeeDocument>(event.data?.after),
+      readRecordIfAny(event.data?.before,
+        validateEventAttendeeDocument),
+      readRecordIfAny(event.data?.after,
+        validateEventAttendeeDocument),
       event.id,
       attendeeProjectionDeps
     );

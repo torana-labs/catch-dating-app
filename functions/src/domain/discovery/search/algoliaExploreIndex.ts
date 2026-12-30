@@ -16,7 +16,12 @@ import {
   normalizeSearchMarketId,
 } from "./exploreSearch";
 import {isProgramEvent} from "../../../platform/records/programEvents";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 export const algoliaWriteApiKey = defineSecret("ALGOLIA_WRITE_API_KEY");
 
@@ -287,13 +292,13 @@ async function currentEventRecord(eventId: string,
   const db = deps.firestore();
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return null;
-  const event = requireDoc<EventDocument>(eventSnap,
-    "EventDocument");
+  const event = readRecord(eventSnap,
+    validateEventDocument);
   if (!isEventPubliclyAccessible(event)) return null;
   const organizerSnap = await eventOrganizerRef(db, event).get();
   return organizerSnap.exists ? buildEventSearchRecord(eventId, event,
-    requireDoc<OrganizerDocument>(organizerSnap,
-      "OrganizerDocument")) : null;
+    readRecord(organizerSnap,
+      validateOrganizerDocument)) : null;
 }
 
 /** Current source and a post-write fence repair publication changes.
@@ -529,7 +534,8 @@ export const syncAlgoliaOrganizerIndex = onDocumentWritten(
     secrets: [algoliaWriteApiKey],
   },
   async (event) => {
-    const organizer = docIfAny<OrganizerDocument>(event.data?.after);
+    const organizer = readRecordIfAny(event.data?.after,
+      validateOrganizerDocument);
     await syncOrDropAlgolia(
       "syncAlgoliaOrganizerIndex", event.params.organizerId, event.time,
       () => syncAlgoliaOrganizerIndexHandler(
@@ -547,7 +553,8 @@ export const syncAlgoliaEventIndex = onDocumentWritten(
     secrets: [algoliaWriteApiKey],
   },
   async (event) => {
-    const eventDoc = docIfAny<EventDocument>(event.data?.after);
+    const eventDoc = readRecordIfAny(event.data?.after,
+      validateEventDocument);
     // A program's event is never listed, so there is nothing to remove.
     if (isProgramEvent(eventDoc ?? event.data?.before.data())) return;
     await syncOrDropAlgolia(

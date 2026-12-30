@@ -1,3 +1,4 @@
+import {docIfAny, requireDoc} from "../../platform/callables/validation";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
@@ -18,7 +19,10 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
 import {BRAND} from "../../platform/generated/brand";
 import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
   "../../platform/records/sourceVersion";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 interface SyncPublicProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -102,7 +106,8 @@ export async function syncUserProfileProjectionsHandler(
   const result = await db.runTransaction(async (tx) => {
     const source = await tx.get(userRef);
     if (isStaleSourceEvent(source, eventVersion)) return "stale" as const;
-    const user = docIfAny<UserProfileDocument>(source);
+    const user = readRecordIfAny(source,
+      validateUserProfileDocument);
     const reason = hiddenReason(user);
     if (reason || !user) {
       const copies = await tx.get(eventCopies);

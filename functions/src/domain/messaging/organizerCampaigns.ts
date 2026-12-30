@@ -15,7 +15,6 @@ import type {
   OrganizerContactDocument,
   OrganizerContactTraitDocument,
   OrganizerMessageTemplateDocument,
-  OrganizerProgramDocument,
   OrganizerSavedAudienceDocument,
   OrganizerSenderConnectionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
@@ -38,11 +37,7 @@ import {
 } from "../../platform/contact/contactPermissions";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit, RateLimitConfig} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {campaignInviteLinkRecords} from "../events/inviteLinkWrites";
 import {INVITE_SITE_LINKS_ENABLED, inviteAddress, inviteAddressToken,
   inviteSiteLinkRequest, stageEventInviteLink} from
@@ -78,6 +73,28 @@ import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 import {isProgramEvent} from "../../platform/records/programEvents";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerAudienceSummaryDocument} from
+  "../../platform/generated/validators/organizerAudienceSummaryDocument";
+import {validateOrganizerCampaignDocument} from
+  "../../platform/generated/validators/organizerCampaignDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../platform/generated/validators/organizerContactTraitDocument";
+import {validateOrganizerMessageTemplateDocument} from
+  "../../platform/generated/validators/organizerMessageTemplateDocument";
+import {validateOrganizerProgramDocument} from
+  "../../platform/generated/validators/organizerProgramDocument";
+import {validateOrganizerSavedAudienceDocument} from
+  "../../platform/generated/validators/organizerSavedAudienceDocument";
+import {validateOrganizerSenderConnectionDocument} from
+  "../../platform/generated/validators/organizerSenderConnectionDocument";
 
 
 type CampaignBlocker = OrganizerCampaignCallableResponse["blockers"][number];
@@ -193,9 +210,12 @@ export async function upsertOrganizerCampaignHandler(
       savedAudienceRef ? tx.get(savedAudienceRef) : null,
       programRef ? tx.get(programRef) : null,
     ]);
-    const existing = docIfAny<OrganizerCampaignDocument>(snapshot);
-    const savedAudience = docIfAny<OrganizerSavedAudienceDocument>(savedAudienceSnap);
-    const program = docIfAny<OrganizerProgramDocument>(programSnap);
+    const existing = readRecordIfAny(snapshot,
+      validateOrganizerCampaignDocument);
+    const savedAudience = readRecordIfAny(savedAudienceSnap,
+      validateOrganizerSavedAudienceDocument);
+    const program = readRecordIfAny(programSnap,
+      validateOrganizerProgramDocument);
     if (programSelection && (!program ||
         program.organizerId !== data.organizerId)) {
       throw new HttpsError(
@@ -498,10 +518,13 @@ export async function approveOrganizerCampaignHandler(
         .limit(1),
     );
     const snapshots = await tx.getAll(...refs);
-    const liveCampaign = docIfAny<OrganizerCampaignDocument>(snapshots[0]);
-    const liveSummary = docIfAny<OrganizerAudienceSummaryDocument>(snapshots[1]);
+    const liveCampaign = readRecordIfAny(snapshots[0],
+      validateOrganizerCampaignDocument);
+    const liveSummary = readRecordIfAny(snapshots[1],
+      validateOrganizerAudienceSummaryDocument);
     const liveSavedAudience = savedAudienceRef ?
-      docIfAny<OrganizerSavedAudienceDocument>(snapshots[2]) :
+      readRecordIfAny(snapshots[2],
+        validateOrganizerSavedAudienceDocument) :
       undefined;
     const rowSnapshotOffset = savedAudienceRef ? 3 : 2;
     const liveCoverage = effectiveOrganizerAudienceCoverage(
@@ -692,7 +715,8 @@ export async function cancelOrganizerCampaignHandler(
   const now = deps.now();
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const campaign = docIfAny<OrganizerCampaignDocument>(snap);
+    const campaign = readRecordIfAny(snap,
+      validateOrganizerCampaignDocument);
     if (!campaign || campaign.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Campaign not found.");
     }
@@ -785,7 +809,8 @@ async function campaignContext(
     .collection("organizerCampaigns")
     .doc(campaignId)
     .get();
-  const campaign = docIfAny<OrganizerCampaignDocument>(campaignSnap);
+  const campaign = readRecordIfAny(campaignSnap,
+    validateOrganizerCampaignDocument);
   if (!campaign || campaign.organizerId !== organizerId) {
     throw new HttpsError("not-found", "Campaign not found.");
   }
@@ -810,11 +835,16 @@ async function campaignContext(
         .doc(campaign.savedAudienceId).get() :
       Promise.resolve(null),
   ]);
-  const connection = docIfAny<OrganizerSenderConnectionDocument>(connectionSnap);
-  const template = docIfAny<OrganizerMessageTemplateDocument>(templateSnap);
-  const event = docIfAny<EventDocument>(eventSnap);
-  const summary = docIfAny<OrganizerAudienceSummaryDocument>(summarySnap);
-  const savedAudience = docIfAny<OrganizerSavedAudienceDocument>(savedAudienceSnap);
+  const connection = readRecordIfAny(connectionSnap,
+    validateOrganizerSenderConnectionDocument);
+  const template = readRecordIfAny(templateSnap,
+    validateOrganizerMessageTemplateDocument);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
+  const summary = readRecordIfAny(summarySnap,
+    validateOrganizerAudienceSummaryDocument);
+  const savedAudience = readRecordIfAny(savedAudienceSnap,
+    validateOrganizerSavedAudienceDocument);
   const activeSavedAudience =
     savedAudience?.organizerId === organizerId &&
     savedAudience.scope === "organizerCrm" &&
@@ -967,7 +997,8 @@ async function loadLegacyAudienceRows(params: {
         ),
       );
   const contacts = contactSnaps.map(
-    (snap) => docIfAny<OrganizerContactDocument>(snap),
+    (snap) => readRecordIfAny(snap,
+      validateOrganizerContactDocument),
   );
   const sender = {kind: "organizer" as const,
     organizerId: params.organizerId};
@@ -989,17 +1020,19 @@ async function loadLegacyAudienceRows(params: {
     readContactPermission(permissionSnaps[index]?.data(), sender)]));
   const channelStates = new Map(
     channelSnaps.map((snap) => [
-      docIfAny<OrganizerContactChannelStateDocument>(snap)
+      readRecordIfAny(snap,
+        validateOrganizerContactChannelStateDocument)
         ?.contactId,
-      docIfAny<OrganizerContactChannelStateDocument>(snap),
+      readRecordIfAny(snap,
+        validateOrganizerContactChannelStateDocument),
     ]),
   );
   return {
     rows: evaluateAudienceRows(
       selected.map((traitSnap, index) => ({
         contactId: traitSnap.id,
-        trait: requireDoc<OrganizerContactTraitDocument>(traitSnap,
-          "OrganizerContactTraitDocument"),
+        trait: readRecord(traitSnap,
+          validateOrganizerContactTraitDocument),
         contact: contacts[index],
         permission: contacts[index]?.linkedUid ?
           (permissions.get(contacts[index]?.linkedUid ?? "") ?? null) :
@@ -1022,8 +1055,10 @@ function audienceRowsFromSnapshots(params: {
 }): AudienceRow[] {
   let index = 0;
   const inputs = params.originalRows.map((original) => {
-    const contact = docIfAny<OrganizerContactDocument>(params.snapshots[index++]);
-    const trait = docIfAny<OrganizerContactTraitDocument>(params.snapshots[index++]);
+    const contact = readRecordIfAny(params.snapshots[index++],
+      validateOrganizerContactDocument);
+    const trait = readRecordIfAny(params.snapshots[index++],
+      validateOrganizerContactTraitDocument);
     let permission: ContactPermission | null = null;
     if (original.contact?.linkedUid) {
       permission = readContactPermission(
@@ -1031,7 +1066,8 @@ function audienceRowsFromSnapshots(params: {
         {kind: "organizer", organizerId: params.organizerId});
     }
     const channelState =
-      docIfAny<OrganizerContactChannelStateDocument>(params.snapshots[index++]) ?? null;
+      readRecordIfAny(params.snapshots[index++],
+        validateOrganizerContactChannelStateDocument) ?? null;
     return {
       contactId: original.contactId,
       contact,

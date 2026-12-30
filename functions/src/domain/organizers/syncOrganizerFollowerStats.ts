@@ -3,7 +3,10 @@ import * as admin from "firebase-admin";
 import type {
   OrganizerFollowDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFollowDocument} from
+  "../../platform/generated/validators/organizerFollowDocument";
 
 interface SyncOrganizerFollowerStatsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -52,8 +55,10 @@ export async function syncOrganizerFollowerStatsHandler(
 export const syncOrganizerFollowerStats = onDocumentWritten(
   "organizerFollows/{followId}",
   async (event) => {
-    const before = docIfAny<OrganizerFollowDocument>(event.data?.before);
-    const after = docIfAny<OrganizerFollowDocument>(event.data?.after);
+    const before = readRecordIfAny(event.data?.before,
+      validateOrganizerFollowDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateOrganizerFollowDocument);
     await syncOrganizerFollowerStatsHandler(before, after);
   }
 );

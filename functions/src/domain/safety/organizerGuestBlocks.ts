@@ -4,10 +4,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {OrganizerGuestBlockDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import type {ManageOrganizerGuestBlockCallablePayload} from
@@ -27,6 +24,10 @@ import {ORGANIZER_GUEST_BLOCKS, organizerGuestBlockId} from
 import {millisOf, readSafetySettings} from "./safetyPolicy";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerGuestBlockDocument} from
+  "../../platform/generated/validators/organizerGuestBlockDocument";
 
 export interface OrganizerGuestBlockDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -112,8 +113,8 @@ export async function listOrganizerGuestBlocksHandler(
   const blocks = await db.collection(ORGANIZER_GUEST_BLOCKS)
     .where("organizerId", "==", payload.organizerId).limit(500).get();
   const items = blocks.docs.map((doc) =>
-    requireDoc<OrganizerGuestBlockDocument>(doc,
-      "OrganizerGuestBlockDocument"));
+    readRecord(doc,
+      validateOrganizerGuestBlockDocument));
   const users = await Promise.all(items.map((item) =>
     db.collection("users").doc(item.uid).get()));
   return {

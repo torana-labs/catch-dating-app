@@ -10,11 +10,7 @@ import {
   writeCommandReceipt,
 } from "../../platform/records/commandReceipts";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {validateClaimParticipantFormProfileCallablePayload} from
   "../../platform/generated/validators/claimParticipantFormProfileInput";
 import {userProfileDocumentSchema} from
@@ -41,6 +37,10 @@ import {profilePhotoPolicy} from
   "../../platform/generated/catalogs/profilePhotoPolicy";
 import {recordOwner, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateParticipantIntakeProfileDocument} from
+  "../../platform/generated/validators/participantIntakeProfileDocument";
 
 interface ClaimDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -111,7 +111,8 @@ export async function claimParticipantFormProfileHandler(
         "Only the reviewed profile and organizer-card fields can be claimed.");
     }
     assertReviewedSelections(data, proposal.fields);
-    const intake = docIfAny<Intake>(intakeSnap);
+    const intake = readRecordIfAny(intakeSnap,
+      validateParticipantIntakeProfileDocument);
     if (data.reviewedLinkedinUrl !== undefined &&
         (intake?.revision ?? 0) !== data.expectedIntakeRevision) {
       throw new HttpsError("aborted",

@@ -2,11 +2,7 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
@@ -53,6 +49,12 @@ import {flagPhoto, type ScreenPhoto, screenPhoto} from
 import {eventRunSettingsFor, type EventRunSettingsPlan} from
   "../formats/eventRunSettings";
 import {isProgramEvent} from "../../platform/records/programEvents";
+import {readRecordIfAny, readRecords} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 // An event's photos, for its checked-in guests. The host team stages one
 // original per photo at events/{eventId}/hostPhotoUploads/{photoId}/, and a
@@ -177,7 +179,8 @@ export interface EventAuthority {
 export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   eventId: string, uid: string): Promise<EventAuthority> {
   const eventSnap = await db.collection("events").doc(eventId).get();
-  const event = docIfAny<EventDocument>(eventSnap);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   if (!event || isProgramEvent(event)) {
     throw new HttpsError("not-found", "Event not found.");
   }
@@ -187,7 +190,8 @@ export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   }
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
-  const organizer = docIfAny<OrganizerDocument>(organizerSnap);
+  const organizer = readRecordIfAny(organizerSnap,
+    validateOrganizerDocument);
   if (!organizer) throw new HttpsError("not-found", "Organizer not found.");
   return {event, organizer, organizerId,
     isHost: organizerCan(organizer, uid, ["events", "page"])};
@@ -211,7 +215,8 @@ function millisOf(time: unknown): number | null {
 /** Whether the host lets checked-in guests add photos. */
 async function guestsCanAdd(db: FirebaseFirestore.Firestore, eventId: string,
   event: EventDocument): Promise<boolean> {
-  const plan = docIfAny<EventRunSettingsPlan>(await db.collection("eventSuccessPlans").doc(eventId).get());
+  const plan = (await db.collection("eventSuccessPlans").doc(eventId).get())
+    .data() as EventRunSettingsPlan | undefined;
   return eventRunSettingsFor(plan ?? {}, event.eventFormat).guestPhotos;
 }
 
@@ -368,8 +373,8 @@ async function eventPhotos(db: FirebaseFirestore.Firestore, eventId: string):
   Promise<EventHostPhotoDocument[]> {
   const snap = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
-  return snap.docs.map((doc) => requireDoc<EventHostPhotoDocument>(doc,
-    "EventHostPhotoDocument"));
+  return readRecords(snap.docs, validateEventHostPhotoDocument)
+    .map(({data}) => data);
 }
 
 /**
@@ -427,7 +432,8 @@ export async function addEventHostPhotoHandler(
       urlsExpireAtMillis: expiresAtMillis,
     }, "host photo");
 
-  const existing = docIfAny<EventHostPhotoDocument>(await ref.get());
+  const existing = readRecordIfAny(await ref.get(),
+    validateEventHostPhotoDocument);
   if (existing) return respond(requireOwn(existing, uid, isHost));
 
   const staged = await requireStagedUpload(bucket, isHost ?
@@ -466,7 +472,8 @@ export async function addEventHostPhotoHandler(
       reviewedAtMillis: null,
     };
     const stored = await db.runTransaction(async (tx) => {
-      const current = docIfAny<EventHostPhotoDocument>(await tx.get(ref));
+      const current = readRecordIfAny(await tx.get(ref),
+        validateEventHostPhotoDocument);
       if (current) return requireOwn(current, uid, isHost);
       tx.set(ref, requireValid(validateEventHostPhotoDocument, next,
         "host photo document"));
@@ -556,7 +563,8 @@ export async function deleteEventHostPhotoHandler(
   const ref = db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .doc(eventHostPhotoDocId(data.eventId, data.photoId));
   const removed = await db.runTransaction(async (tx) => {
-    const current = docIfAny<EventHostPhotoDocument>(await tx.get(ref));
+    const current = readRecordIfAny(await tx.get(ref),
+      validateEventHostPhotoDocument);
     if (current === undefined) {
       // Asked again after storage cut out: only leftover files remain, and
       // whoever took the photo back may finish that.

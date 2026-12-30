@@ -1,3 +1,4 @@
+import {docIfAny} from "../../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import type {Firestore} from "firebase-admin/firestore";
 import {
@@ -27,10 +28,6 @@ import {
   createActivityNotificationIfAbsent,
   type ActivityNotificationType,
 } from "../../../platform/push/notifications";
-import type {
-  OrganizerContactChannelStateDocument,
-  OrganizerContactDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import type {MomentScope} from "./momentModel";
 import {ACTIVITY_TYPES, momentPushCopy} from "./momentPushCopy";
 import type {ResolvedRecipient} from "./momentDocuments";
@@ -43,7 +40,12 @@ import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../../../platform/contact/contactPermissions";
 import {organizerContactChannelStateId} from
   "../../audience/contactChannelState";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
 
 /**
  * Production seams for the moment runner. The runner decides who/whether;
@@ -285,7 +287,8 @@ async function consentFacts(
     const contactId = recipient.recipientKey.slice("contact:".length);
     const contactSnap = await db.collection("organizerContacts")
       .doc(contactId).get();
-    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+    const contact = readRecordIfAny(contactSnap,
+      validateOrganizerContactDocument);
     if (!contact) return {communicationPermission: "unknown"};
     const sender = {kind: "organizer" as const,
       organizerId: contact.organizerId};
@@ -298,7 +301,8 @@ async function consentFacts(
           contact.organizerId, contactId)).get(),
     ]);
     const permission = readContactPermission(permissionSnap?.data(), sender);
-    const channel = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
+    const channel = readRecordIfAny(channelSnap,
+      validateOrganizerContactChannelStateDocument);
     facts.communicationPermission = !contact.phoneE164 || !permission ?
       "unknown" :
       contactPermissionStatus(permission, "whatsapp:marketing",

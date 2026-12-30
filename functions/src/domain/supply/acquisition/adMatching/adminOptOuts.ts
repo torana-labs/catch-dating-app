@@ -27,7 +27,10 @@ import {
 } from "../../../../platform/callables/callable";
 import {adminRoles} from "../../../../platform/callables/policies";
 import type {AdminContext} from "../../../../platform/access/adminAuth";
-import {docIfAny} from "../../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateAdMatchingOptOutDocument} from
+  "../../../../platform/generated/validators/adMatchingOptOutDocument";
 
 /** Support and safety staff take opt-out requests; the owner can too. */
 export const AD_MATCHING_OPT_OUT_ROLES = [
@@ -136,7 +139,8 @@ async function adminManageAdMatchingOptOutWork(
     const snaps = await Promise.all(refs.map(({ref}) => tx.get(ref)));
     const touched: Kind[] = [];
     refs.forEach(({kind, ref}, index) => {
-      const existing = docIfAny<AdMatchingOptOutDocument>(snaps[index]);
+      const existing = readRecordIfAny(snaps[index],
+        validateAdMatchingOptOutDocument);
       if (payload.action === "record") {
         if (existing?.status === "active") return;
         tx.set(ref, {

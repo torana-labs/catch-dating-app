@@ -52,8 +52,6 @@ import type {
   OrganizerFormResponseDraftDocument,
   OrganizerFormShareLinkDocument,
   OrganizerFormVersionDocument,
-  ParticipantIntakeProfileDocument,
-  UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   validateBeginOrganizerFormResponseCallablePayload,
@@ -92,11 +90,7 @@ import {requireAuth} from "../../platform/access/auth";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {answersForSubmission, reachableFormSections}
   from "./organizerFormLogic";
 import {incrementOrganizerFormFunnel} from "./organizerFormAggregates";
@@ -115,6 +109,12 @@ import {linkHolder, organizerManagers, publicCallable} from
 import {acceptsSingleChoice} from "./formTypedAnswers";
 import {callableAsFormUploader, callableWithLimits} from
   "../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateParticipantIntakeProfileDocument} from
+  "../../platform/generated/validators/participantIntakeProfileDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -367,8 +367,10 @@ export async function beginOrganizerFormResponseHandler(
     if (!deleted.exists) {
       prefillSuggestions = publicFormPrefillSuggestions({
         definition: resolved.version.definition,
-        intake: docIfAny<ParticipantIntakeProfileDocument>(intake),
-        profile: docIfAny<UserProfileDocument>(profile),
+        intake: readRecordIfAny(intake,
+          validateParticipantIntakeProfileDocument),
+        profile: readRecordIfAny(profile,
+          validateUserProfileDocument),
         verifiedPhone: String(request.auth?.token.phone_number ?? ""),
       });
     }

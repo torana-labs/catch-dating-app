@@ -1,7 +1,10 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {PublicRouteReservationDocument} from
   "../../platform/generated/firestoreAdminTypes";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validatePublicRouteReservationDocument} from
+  "../../platform/generated/validators/publicRouteReservationDocument";
 
 const organizerPathPattern =
   /^\/organizers\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/$/;
@@ -108,7 +111,8 @@ export async function readOrganizerRouteReservationStatus(
     .doc(routeKey)
     .get();
   if (!snap.exists) return "missing";
-  const reservation = docIfAny<PublicRouteReservationDocument>(snap);
+  const reservation = readRecordIfAny(snap,
+    validatePublicRouteReservationDocument);
   if (!reservation || reservation.status !== "active") return "missing";
   const targetPath = `organizers/${organizerId}`;
   return reservation.targetPath === targetPath &&
@@ -157,7 +161,8 @@ export async function reserveOrganizerCanonicalRoute(
   const previousReservationSnap = previousReservationRef ?
     await tx.get(previousReservationRef) :
     null;
-  const existing = docIfAny<PublicRouteReservationDocument>(reservationSnap);
+  const existing = readRecordIfAny(reservationSnap,
+    validatePublicRouteReservationDocument);
   if (existing?.status === "active" &&
       (
         existing.targetPath !== targetPath ||
@@ -193,7 +198,8 @@ export async function reserveOrganizerCanonicalRoute(
     replacementRoutePath: null,
   };
 
-  const previousReservation = docIfAny<PublicRouteReservationDocument>(previousReservationSnap);
+  const previousReservation = readRecordIfAny(previousReservationSnap,
+    validatePublicRouteReservationDocument);
   if (previousReservationRef &&
       previousReservation?.status === "active" &&
       previousReservation.targetPath === targetPath) {

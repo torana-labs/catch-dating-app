@@ -2,11 +2,7 @@
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
 import {planNight as buildNightPlan, type NightPlan} from "../../../domain/live/eventSuccess/nightPlan";
 import {effectiveInteractionModelFor, eventSuccessPrimitivesFor} from "../../../domain/formats/formatPrimitives";
 import {buildEventSuccessPlanDoc, createEventSuccessPlan, type EventSuccessPlanDefaults} from "../../../domain/live/eventSuccessPlan";
@@ -17,7 +13,9 @@ import type {ProgressiveSetupDependencies} from "../../../domain/events/progress
 import {projectManagerEventSetupDefaults} from "../../../domain/formats/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from "../../../domain/formats/eventSetupDefaults/dependencies";
 import {createHash} from "node:crypto";
-import type {EventDocument, OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
+import type {
+  EventDocument,
+} from "../../../platform/generated/firestoreAdminTypes";
 import type {PlanNightCallablePayload} from "../../../platform/generated/planNightCallablePayload";
 import type {PlanNightCallableResponse} from "../../../platform/generated/planNightCallableResponse";
 import {validatePlanNightCallablePayload} from "../../../platform/generated/validators/planNightInput";
@@ -34,6 +32,12 @@ import {currentTryItDraft} from "./guestListTarget";
 import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {signedInWithin, withPhone} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 // Command night.plan (contracts/commands/catalog.json; #2062 C4). A
 // phone-verified visitor with a try-it workspace names a format and a head
@@ -143,7 +147,8 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
     const planRef = db.collection("eventSuccessPlans").doc(eventId);
     const [eventSnap, planSnap] = await Promise.all([tx.get(eventRef), tx.get(planRef)]);
     const current = await readTryItWorkspace(tx, db, ctx.uid);
-    const event = docIfAny<EventDocument>(eventSnap);
+    const event = readRecordIfAny(eventSnap,
+      validateEventDocument);
     const refusal = refusalFor(event, organizerId, plan, planSnap.data());
     if (refusal) return respond(ctx, "refused", {organizerId, plan, hash, eventId, reasons: [refusal]});
 
@@ -188,11 +193,12 @@ async function setTryItDraftActivity(db: FirebaseFirestore.Firestore, deps: Plan
     db.collection("organizers").doc(params.organizerId).get(),
     db.collection("organizerEventSetupDefaults").doc(params.organizerId).get(),
   ]);
-  const event = docIfAny<EventDocument>(eventSnap);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
   if (!event || event.organizerId !== params.organizerId || event.publicationState !== "private" ||
       event.eventFormat?.interactionModel || !organizerSnap.exists) return;
-  const defaults = projectManagerEventSetupDefaults(params.organizerId, requireDoc<OrganizerDocument>(organizerSnap,
-    "OrganizerDocument"),
+  const defaults = projectManagerEventSetupDefaults(params.organizerId, readRecord(organizerSnap,
+    validateOrganizerDocument),
   defaultsSnap.data(), eventSetupDefaultsDependencies(db));
   await deps.updateDraftDetails(db, params.uid, {
     organizerId: params.organizerId, eventId: params.eventId, requestId: params.requestId,

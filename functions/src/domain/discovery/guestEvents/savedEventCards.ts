@@ -1,8 +1,10 @@
 import * as admin from "firebase-admin";
 import {canonicalJson} from "../../formats/eventSetupPreferences/resolve";
-import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {guestEventCard, savedEvents} from "./guestEventCard";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 const pageSize = 300;
 
@@ -30,7 +32,8 @@ export async function refreshSavedEventCard(
       return "skipped" as const;
     }
     const event = await tx.get(db.collection("events").doc(eventId));
-    const card = guestEventCard(eventId, docIfAny<EventDocument>(event));
+    const card = guestEventCard(eventId, readRecord(event,
+      validateEventDocument));
     if (card === null) return "skipped" as const;
     if (sameCard(saved.get("eventCard"), card)) return "unchanged" as const;
     tx.update(ref, {eventCard: card});
@@ -50,7 +53,8 @@ export async function refreshSavedEventCardsForEvent(
   eventId: string,
 ): Promise<number> {
   const event = await db.collection("events").doc(eventId).get();
-  const card = guestEventCard(eventId, docIfAny<EventDocument>(event));
+  const card = guestEventCard(eventId, readRecord(event,
+    validateEventDocument));
   if (card === null) return 0;
   let written = 0;
   let after: FirebaseFirestore.QueryDocumentSnapshot | undefined;

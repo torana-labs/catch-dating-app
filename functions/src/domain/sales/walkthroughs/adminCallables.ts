@@ -43,7 +43,10 @@ import {
 import {adminRoles} from "../../../platform/callables/policies";
 import {callableWithLimits, checkedByHandler} from
   "../../../platform/callables/callable";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateWalkthroughBookingDocument} from
+  "../../../platform/generated/validators/walkthroughBookingDocument";
 
 // Staff side of walkthrough booking, for adminOwner and admin: set the staff
 // calendar, see the bookings, and record a WhatsApp confirmation or cancel for
@@ -143,8 +146,8 @@ export async function adminListWalkthroughBookingsHandler(request: CallableReque
       .orderBy("slot.startAt").limit(MAX_BOOKINGS_READ + 1).get(),
   ]);
   const availability = availabilityOf(availabilitySnap);
-  const read = bookingsSnap.docs.map((doc) => requireDoc<WalkthroughBookingDocument>(doc,
-    "WalkthroughBookingDocument"));
+  const read = readRecords(bookingsSnap.docs,
+    validateWalkthroughBookingDocument).map(({data: record}) => record);
   const bookings = read.slice(0, MAX_BOOKINGS_READ)
     .filter((booking) => data.includeCancelled === true || booking.status === "booked");
   const calendar = effectiveAvailability(availability?.settings);
@@ -190,8 +193,8 @@ export async function adminUpdateWalkthroughBookingHandler(request: CallableRequ
   return db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) throw refusal("not-found", "We could not find that booking.", "not_found");
-    const booking = requireDoc<WalkthroughBookingDocument>(snapshot,
-      "WalkthroughBookingDocument");
+    const booking = readRecord(snapshot,
+      validateWalkthroughBookingDocument);
     const audit = (after: WalkthroughBookingDocument) => setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: `walkthroughs.${data.action}-booking`, targetPath: ref.path, request,
       before: {status: booking.status, slotStartAt: booking.slot.startAt, confirmed: isConfirmed(booking)},

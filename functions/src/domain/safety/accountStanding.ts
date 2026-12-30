@@ -7,7 +7,10 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {millisOf} from "./safetyPolicy";
 import {BRAND} from "../../platform/generated/brand";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateAccountSafetyStateDocument} from
+  "../../platform/generated/validators/accountSafetyStateDocument";
 
 export const ACCOUNT_SAFETY_STATES = "accountSafetyStates";
 export const ACCOUNT_SAFETY_ACTIONS = "accountSafetyActions";
@@ -121,8 +124,8 @@ export async function readAccountStandingInTransaction(
   uid: string
 ): Promise<AccountSafetyStateDocument | null> {
   const snap = await tx.get(db.collection(ACCOUNT_SAFETY_STATES).doc(uid));
-  return snap.exists ? requireDoc<AccountSafetyStateDocument>(snap,
-    "AccountSafetyStateDocument") : null;
+  return snap.exists ? readRecord(snap,
+    validateAccountSafetyStateDocument) : null;
 }
 
 /**

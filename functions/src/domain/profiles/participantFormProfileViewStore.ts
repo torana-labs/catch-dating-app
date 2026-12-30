@@ -3,13 +3,16 @@ import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   ParticipantFormProfileViewDocument as FormProfileView,
-  ParticipantIntakeProfileDocument as Intake,
   ParticipantIntakeProfileViewDocument as IntakeView,
-  ParticipantOrganizerCardDocument as Card,
 } from "../../platform/generated/firestoreAdminTypes";
 import {readParticipantFormProfileProposal} from
   "./formProfileProposals";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateParticipantIntakeProfileDocument} from
+  "../../platform/generated/validators/participantIntakeProfileDocument";
+import {validateParticipantOrganizerCardDocument} from
+  "../../platform/generated/validators/participantOrganizerCardDocument";
 
 export const participantFormProfileViewsCollection =
   "participantFormProfileViews";
@@ -46,7 +49,8 @@ export async function participantFormProfileView(
   }
   const cardSnap = await tx.get(db.collection("participantOrganizerCards")
     .doc(responseId));
-  const card = docIfAny<Card>(cardSnap);
+  const card = readRecordIfAny(cardSnap,
+    validateParticipantOrganizerCardDocument);
   if (card && (card.uid !== uid || card.responseId !== responseId ||
       card.organizerId !== proposal.organizerId)) return null;
   const cardFields = new Set(proposal.fields
@@ -79,8 +83,8 @@ export async function participantIntakeProfileView(
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
   if (!intakeSnap.exists || deleted.exists) return null;
-  const intake = requireDoc<Intake>(intakeSnap,
-    "Intake");
+  const intake = readRecord(intakeSnap,
+    validateParticipantIntakeProfileDocument);
   const linkedin = intake.fields.find((field) =>
     field.canonicalFieldId === "linkedinUrl")?.value;
   return {uid, intakeRevision: intake.revision ?? 0,

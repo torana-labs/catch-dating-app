@@ -1,15 +1,16 @@
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {rebuildOrganizerContact} from
   "../../../domain/audience/organizerAudienceProjection";
-import type {OrganizerContactEventEdgeDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import {sourceVersionOf} from "../../../platform/records/sourceVersion";
 import {
   type AttributionProjectionDeps,
   attributionProjectionPlatformDeps,
   projectEventInviteAttributionEvent,
 } from "../../../domain/events/eventInviteAttributionProjection";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../../platform/generated/validators/organizerContactEventEdgeDocument";
 
 export const attributionProjectionDeps: AttributionProjectionDeps = {
   ...attributionProjectionPlatformDeps,
@@ -20,7 +21,8 @@ export const onOrganizerContactEventEdgeInviteAttributed = onDocumentWritten(
   {document: "organizerContactEventEdges/{edgeId}", retry: true},
   async (event) => {
     await projectEventInviteAttributionEvent(event.params.edgeId,
-      docIfAny<OrganizerContactEventEdgeDocument>(event.data?.before),
+      readRecordIfAny(event.data?.before,
+        validateOrganizerContactEventEdgeDocument),
       sourceVersionOf(event.data?.after), attributionProjectionDeps);
   }
 );

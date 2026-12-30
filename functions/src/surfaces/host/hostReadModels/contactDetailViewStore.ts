@@ -1,10 +1,8 @@
 import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
 import type {
-  EventDocument,
   HostContactDetailViewDocument,
   OrganizerContactDocument,
-  OrganizerContactEventEdgeDocument,
   OrganizerContactTraitDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
@@ -15,7 +13,16 @@ import {
   readActiveContactMerges,
 } from "../../../domain/audience/organizerContacts";
 import {stageWithReducedCopies} from "./reducedCopies";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecordIfAny, readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../../platform/generated/validators/organizerContactTraitDocument";
 
 export const hostContactDetailViewsCollection = "hostContactDetailViews";
 
@@ -61,8 +68,10 @@ export async function readHostContactDetailView(
   const [contactSnap, traitSnap] = await tx.getAll(
     db.collection("organizerContacts").doc(contactId),
     db.collection("organizerContactTraits").doc(contactId));
-  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
-  const traits = docIfAny<OrganizerContactTraitDocument>(traitSnap);
+  const contact = readRecordIfAny(contactSnap,
+    validateOrganizerContactDocument);
+  const traits = readRecordIfAny(traitSnap,
+    validateOrganizerContactTraitDocument);
   if (!contact || !traits || !contactDetailVisible(contact, traits)) {
     return null;
   }
@@ -70,9 +79,9 @@ export async function readHostContactDetailView(
     .where("contactId", "==", contactId)
     .orderBy("eventStartAt", "desc")
     .limit(maxDetailEvents + 1)) as FirebaseFirestore.QuerySnapshot;
-  const edges = edgeSnap.docs.slice(0, maxDetailEvents)
-    .map((doc) => requireDoc<OrganizerContactEventEdgeDocument>(doc,
-      "OrganizerContactEventEdgeDocument"));
+  const edges = readRecords(edgeSnap.docs.slice(0, maxDetailEvents),
+    validateOrganizerContactEventEdgeDocument)
+    .map(({data: record}) => record);
   const eventsTruncated = edgeSnap.size > maxDetailEvents;
   const eventIds = [...new Set(edges.map((edge) => edge.eventId))];
   const [eventSnaps, revenue, activeMerges] = await Promise.all([
@@ -82,10 +91,9 @@ export async function readHostContactDetailView(
       eventHistoryTruncated: eventsTruncated}),
     readActiveContactMerges(db, contact.organizerId, contactId),
   ]);
-  const events = new Map(eventSnaps
-    .filter((snapshot) => snapshot.exists)
-    .map((snapshot) => [snapshot.id, requireDoc<EventDocument>(snapshot,
-      "EventDocument")]));
+  const events = new Map(readRecords(eventSnaps,
+    validateEventDocument)
+    .map(({snap: snapshot, data: record}) => [snapshot.id, record]));
   return {
     organizerId: contact.organizerId,
     contactId,

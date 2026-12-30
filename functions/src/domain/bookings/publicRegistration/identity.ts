@@ -1,7 +1,5 @@
 import {eventParticipationId} from "../../../platform/access/relationshipDocuments";
 import {Timestamp} from "firebase-admin/firestore";
-import type {EventAttendeeDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
 import {eventAttendeeId} from "../../../platform/contact/rosterIdentity";
@@ -14,7 +12,8 @@ import {
 } from "../seatIdentityAuthority";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 
 /** Resolve the existing phone row before inventing an attendee ID. Import
  * provenance survives registration; ambiguity blocks collection of money.
@@ -45,8 +44,8 @@ export async function preparePublicGuestIdentity(input: {
   const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
   const snap = await tx.get(attendeeRef);
   const existing = snap.exists ?
-    requireDoc<EventAttendeeDocument>(snap,
-      "EventAttendeeDocument") :
+    readRecord(snap,
+      validateEventAttendeeDocument) :
     null;
   if (
     existing &&

@@ -1,3 +1,4 @@
+import {docIfAny} from "../../platform/callables/validation";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import type {
@@ -10,7 +11,12 @@ import {
   isStaleSourceEvent,
   type SourceVersion,
 } from "../../platform/records/sourceVersion";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventInviteLinkDocument} from
+  "../../platform/generated/validators/eventInviteLinkDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../platform/generated/validators/organizerContactEventEdgeDocument";
 
 export interface AttributionProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -83,8 +89,8 @@ export async function projectEventInviteAttributionEvent(
   const snap = await edgeRef.get();
   if (isStaleSourceEvent(snap, eventVersion)) return "stale";
   const current = snap.exists ?
-    requireDoc<OrganizerContactEventEdgeDocument>(snap,
-      "OrganizerContactEventEdgeDocument") : undefined;
+    readRecord(snap,
+      validateOrganizerContactEventEdgeDocument) : undefined;
   await projectEventInviteAttributions(before, current, deps, edgeRef);
   return "applied";
 }
@@ -123,7 +129,8 @@ async function projectAttributionTransition(
     ]);
     // The edge as stored now decides; without its reference (direct
     // calls), the event's own transition does.
-    const latest = edgeSnap ? docIfAny<OrganizerContactEventEdgeDocument>(edgeSnap) : undefined;
+    const latest = edgeSnap ? readRecordIfAny(edgeSnap,
+      validateOrganizerContactEventEdgeDocument) : undefined;
     const edge = latest ?? eventEdge;
     const operation: AttributionOperation = edgeSnap ?
       holdsFact(latest, factKind) ? "credit" : "reversal" :
@@ -135,8 +142,8 @@ async function projectAttributionTransition(
     if (attributionSnap.exists || !linkSnap.exists) return null;
     if (latest && (latest.inviteLinkId !== inviteLinkId ||
         !latest.linkedUid)) return null;
-    const link = requireDoc<EventInviteLinkDocument>(linkSnap,
-      "EventInviteLinkDocument");
+    const link = readRecord(linkSnap,
+      validateEventInviteLinkDocument);
     if (link.eventId !== edge.eventId ||
         link.organizerId !== edge.organizerId) return null;
     const people = inviteLinkPeople(link, secretSnap.data());

@@ -20,7 +20,10 @@ import {monthOf, previousMonth} from "./billComputation";
 import {fetchGoogleAdSpend} from "./googleAdSpend";
 import {fetchMetaAdSpend} from "./metaAdSpend";
 import {platformCostsCollection} from "./platformCosts";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validatePlatformCostDocument} from
+  "../../../platform/generated/validators/platformCostDocument";
 
 /**
  * The daily ad spend import: each morning, Meta's and Google's spend for the
@@ -82,8 +85,9 @@ async function monthsToImport(input: {db: FirebaseFirestore.Firestore;
   if (Number(istDay(input.nowMillis).slice(8, 10)) <= settleDays) {
     return [current, previous];
   }
-  const stored = docIfAny<PlatformCostDocument>(await input.db.collection(platformCostsCollection)
-    .doc(adSpendCostId(input.platform, previous)).get());
+  const stored = readRecordIfAny((await input.db.collection(platformCostsCollection)
+    .doc(adSpendCostId(input.platform, previous)).get()),
+  validatePlatformCostDocument);
   return isImported(input.platform, stored) ? [current] : [current, previous];
 }
 
@@ -106,7 +110,8 @@ async function importMonth(deps: AdSpendImportDeps, platform: AdPlatform,
   const importedToday = (cost: PlatformCostDocument | undefined) =>
     isImported(platform, cost) &&
     istDay(cost!.updatedAtMillis) === istDay(deps.now());
-  const before = docIfAny<PlatformCostDocument>(await ref.get());
+  const before = readRecordIfAny((await ref.get()),
+    validatePlatformCostDocument);
   const skipped = (cost: PlatformCostDocument): AdSpendImportOutcome => ({
     platform, month, outcome: "imported_today", amountMinor: cost.amountMinor,
     campaigns: null, replacedManual: false, code: null});
@@ -114,7 +119,8 @@ async function importMonth(deps: AdSpendImportDeps, platform: AdPlatform,
   const rows = await fetchRows();
   const cost = adSpendCost({platform, month, rows, nowMillis: deps.now()});
   return deps.db.runTransaction(async (tx) => {
-    const current = docIfAny<PlatformCostDocument>(await tx.get(ref));
+    const current = readRecordIfAny((await tx.get(ref)),
+      validatePlatformCostDocument);
     if (importedToday(current)) return skipped(current!);
     tx.set(ref, cost);
     return {platform, month, outcome: "imported",

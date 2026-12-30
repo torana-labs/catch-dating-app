@@ -2,10 +2,6 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
   ChatMessageDocument,
-  MatchDocument,
-  PublicProfileDocument,
-  OrganizerDocument,
-  HostProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {notificationProfileAvatar} from
   "../../../platform/push/notifications";
@@ -21,7 +17,18 @@ import {
 import {organizerManagerUserIds} from "../../../platform/access/organizerHosts";
 import {moderateText} from "../../safety/moderation/textFilter";
 import {BRAND} from "../../../platform/generated/brand";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateChatMessageDocument} from
+  "../../../platform/generated/validators/chatMessageDocument";
+import {validateHostProfileDocument} from
+  "../../../platform/generated/validators/hostProfileDocument";
+import {validateMatchDocument} from
+  "../../../platform/generated/validators/matchDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validatePublicProfileDocument} from
+  "../../../platform/generated/validators/publicProfileDocument";
 
 export interface MessageCreatedEvent {
   id?: string;
@@ -104,8 +111,8 @@ export async function onMessageCreatedHandler(
   const messageRef = matchRef.collection("messages").doc(messageId);
   const receiptRef = commandReceiptRef(db, "onMessageCreated", eventId);
   // The stored message, as last read inside the transaction.
-  let message = requireDoc<ChatMessageDocument>(event.data,
-    "ChatMessageDocument");
+  let message = readRecord(event.data,
+    validateChatMessageDocument);
   let displayMessage = message;
 
   let recipientId: string | null = null;
@@ -139,8 +146,8 @@ export async function onMessageCreatedHandler(
     if (receipt.kind !== "none" || !matchDoc.exists || !messageDoc.exists) {
       return;
     }
-    message = requireDoc<ChatMessageDocument>(messageDoc,
-      "ChatMessageDocument");
+    message = readRecord(messageDoc,
+      validateChatMessageDocument);
     // Never surface blocked content through the push or the denormalized
     // lastMessagePreview. moderateChatMessage redacts the stored message on
     // a separate (racing) trigger, so the push/preview redact independently.
@@ -151,8 +158,8 @@ export async function onMessageCreatedHandler(
     const senderProfileDoc = await tx.get(
       db.collection("publicProfiles").doc(message.senderId));
 
-    const match = requireDoc<MatchDocument>(matchDoc,
-      "MatchDocument");
+    const match = readRecord(matchDoc,
+      validateMatchDocument);
     if (match.status === "blocked" || match.status === "closed" ||
         ![match.user1Id, match.user2Id].includes(message.senderId)) {
       logger.info("Skipping notification for blocked match", {matchId});
@@ -169,7 +176,8 @@ export async function onMessageCreatedHandler(
     );
     if (deletedRecipient.exists) return;
     isFirstMessage = match.lastMessageAt == null;
-    const senderProfile = docIfAny<PublicProfileDocument>(senderProfileDoc);
+    const senderProfile = readRecordIfAny(senderProfileDoc,
+      validatePublicProfileDocument);
     let senderName = senderProfile?.name ?? "New message";
     actorAvatarUrl = notificationProfileAvatar(senderProfile);
     if (match.conversationType === "organizerHostInquiry") {
@@ -179,8 +187,8 @@ export async function onMessageCreatedHandler(
         db.collection("organizers").doc(organizerId)
       ) : undefined;
       const managers = organizerSnap?.exists ? organizerManagerUserIds(
-        requireDoc<OrganizerDocument>(organizerSnap,
-          "OrganizerDocument")
+        readRecord(organizerSnap,
+          validateOrganizerDocument)
       ) : [];
       if (managers.includes(recipientId)) pushContext.role = "host";
       else if (!managers.includes(message.senderId)) {
@@ -192,7 +200,8 @@ export async function onMessageCreatedHandler(
         const hostSnap = await tx.get(
           db.collection("hostProfiles").doc(message.senderId)
         );
-        const host = docIfAny<HostProfileDocument>(hostSnap);
+        const host = readRecordIfAny(hostSnap,
+          validateHostProfileDocument);
         // Professional replies must not expose the sender's guest identity.
         senderName = host?.displayName ?? BRAND.stores.hostAppName;
         actorAvatarUrl = host?.avatarUrl ?? undefined;

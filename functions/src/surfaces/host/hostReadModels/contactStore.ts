@@ -1,15 +1,24 @@
 import {isDeepStrictEqual} from "node:util";
 import type {
-  HostDirectorySummaryDocument, HostContactSummaryDocument,
-  OrganizerAudienceSummaryDocument, OrganizerContactDocument,
-  OrganizerContactTraitDocument, OrganizerContactChannelStateDocument,
-  OrganizerContactTagVocabularyDocument,
+  HostDirectorySummaryDocument,
+  HostContactSummaryDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {organizerContactChannelStateId} from
   "../../../domain/audience/contactChannelState";
 import {projectContactSummary} from "./contactSummary";
 import {stageWithReducedCopies} from "./reducedCopies";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerAudienceSummaryDocument} from
+  "../../../platform/generated/validators/organizerAudienceSummaryDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../../platform/generated/validators/organizerContactTraitDocument";
 
 type Directory = HostDirectorySummaryDocument;
 type View = HostContactSummaryDocument;
@@ -60,9 +69,11 @@ export async function reconcileContactSummary(
     const [contactSnap, traitsSnap, oldSnap] = await tx.getAll(
       db.collection("organizerContacts").doc(contactId),
       db.collection("organizerContactTraits").doc(contactId), viewRef);
-    const contact = docIfAny<OrganizerContactDocument>(contactSnap);
-    const traits = docIfAny<OrganizerContactTraitDocument>(traitsSnap);
-    const old = docIfAny<View>(oldSnap);
+    const contact = readRecordIfAny(contactSnap,
+      validateOrganizerContactDocument);
+    const traits = readRecordIfAny(traitsSnap,
+      validateOrganizerContactTraitDocument);
+    const old = oldSnap.data() as View | undefined;
     const organizerIds = [...new Set([contact?.organizerId, old?.organizerId]
       .filter((id): id is string => Boolean(id)))];
     if (!organizerIds.length) return;
@@ -72,15 +83,18 @@ export async function reconcileContactSummary(
         db.collection("organizerContactTagVocabularies").doc(organizerId),
         db.collection("organizers").doc(organizerId),
         db.collection("organizerAudienceSummaries").doc(organizerId));
-      return {organizerId, directory: docIfAny<Directory>(directory),
-        vocabulary: docIfAny<OrganizerContactTagVocabularyDocument>(vocabulary),
-        exists: authority.exists, coverage: docIfAny<OrganizerAudienceSummaryDocument>(coverage)};
+      return {organizerId, directory: directory.data() as Directory | undefined,
+        vocabulary: readRecordIfAny(vocabulary,
+          validateOrganizerContactTagVocabularyDocument),
+        exists: authority.exists, coverage: readRecordIfAny(coverage,
+          validateOrganizerAudienceSummaryDocument)};
     }));
     const current = sources.find((item) =>
       item.organizerId === contact?.organizerId);
-    const channel = contact ? docIfAny<OrganizerContactChannelStateDocument>(await tx.get(db
+    const channel = contact ? readRecordIfAny((await tx.get(db
       .collection("organizerContactChannelStates")
-      .doc(organizerContactChannelStateId(contact.organizerId, contactId)))) : undefined;
+      .doc(organizerContactChannelStateId(contact.organizerId, contactId)))),
+    validateOrganizerContactChannelStateDocument) : undefined;
     const tags = current?.vocabulary?.organizerId === contact?.organizerId ?
       (current?.vocabulary?.tags ?? []).map(({tagId, label}) =>
         ({tagId, label})) : [];

@@ -2,7 +2,10 @@ import {FieldPath} from "firebase-admin/firestore";
 import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
 import type {OrganizerDocument} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 /**
  * The organizers a user owns: ownerUserId, or the legacy hostUserId when no
@@ -35,8 +38,8 @@ export async function ownedOrganizersPage(db: Db, uid: string,
   const byId = new Map<string, OrganizerDocument>();
   for (const snap of snaps) {
     for (const doc of snap.docs) {
-      const data = requireDoc<OrganizerDocument>(doc,
-        "OrganizerDocument");
+      const data = readRecord(doc,
+        validateOrganizerDocument);
       // A legacy hostUserId match counts only when no owner is recorded.
       if (isOrganizerOwner(data, uid)) byId.set(doc.id, data);
     }

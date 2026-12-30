@@ -42,7 +42,10 @@ import {BRAND} from "../../../platform/generated/brand";
 import {formatMinorAmount, HOME_CURRENCY} from "../../../platform/locations/marketConfig";
 import {issueResolutionsCollection, resolutionId, stageIssueResolution} from
   "../../../domain/payments/issueResolutions";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
 
 /**
  * Money's issues: a guest paid and has no booking or membership, a refund was
@@ -257,12 +260,12 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
   const issues = [...checkouts.flat(),
     ...[...signUpFailed.docs, ...refundFailed.docs].map((doc) =>
       nativeIssue(doc.id, doc.data())),
-    ...bills.docs.map((doc) => billIssue(requireDoc<OrganizerBillDocument>(doc,
-      "OrganizerBillDocument"),
+    ...bills.docs.map((doc) => billIssue(readRecord(doc,
+      validateOrganizerBillDocument),
     nowMillis)),
     ...overCap.docs.map((doc) =>
-      overCapWithholdingIssue(requireDoc<OrganizerBillDocument>(doc,
-        "OrganizerBillDocument")))]
+      overCapWithholdingIssue(readRecord(doc,
+        validateOrganizerBillDocument)))]
     .filter((issue): issue is Issue => issue !== null);
   const unique = [...new Map(issues.map((issue) =>
     [issue.issueId, issue])).values()];
@@ -271,8 +274,8 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
       .doc(resolutionId(issue.issueId)))) : [];
   const resolved = new Map(resolutions.filter((snap) => snap.exists)
     .map((snap) => [snap.get("issueId") as string,
-      requireDoc<MoneyIssueResolutionDocument>(snap,
-        "MoneyIssueResolutionDocument")]));
+      readRecord(snap,
+        validateMoneyIssueResolutionDocument)]));
   // A record that moved on after being closed is a new issue.
   const open = unique.filter((issue) =>
     resolved.get(issue.issueId)?.statusAtResolution !== issue.status);
@@ -474,8 +477,8 @@ async function adminManagePaymentIssuesWork(
     const snap = await db.collection(issueResolutionsCollection)
       .orderBy("resolvedAtMillis", "desc").limit(200).get();
     issues = snap.docs.map((doc) => {
-      const resolution = requireDoc<MoneyIssueResolutionDocument>(doc,
-        "MoneyIssueResolutionDocument");
+      const resolution = readRecord(doc,
+        validateMoneyIssueResolutionDocument);
       const [source, ...rest] = resolution.issueId.split(":");
       return {issueId: resolution.issueId, kind: resolution.kind,
         source: source as Issue["source"], targetId: rest.join(":"),

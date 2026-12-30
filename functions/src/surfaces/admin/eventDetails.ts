@@ -49,7 +49,6 @@ import {
   crossPathsPilotMaximumEvents,
   crossPathsPilotMinimumEventLeadMillis,
 } from "../../domain/connections/crossPaths/pilotPolicy";
-
 import {adminEventWomenLed} from "../../domain/events/womenLed";
 import {HOST_PILOT_REVIEWS, HOST_ACTIVATIONS, nextPilotReview} from
   "../../domain/supply/acquisition/pilotActivation";
@@ -60,6 +59,10 @@ import {readEventWithCohortCounts} from
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 const eventDetailsRoles = ["admin", "adminOwner", "support"] as const;
 type EventListTimeWindow = "upcoming" | "past" | "all";
@@ -609,8 +612,8 @@ function assertCrossPathsPilotEventCanBeEnabled(params: {
   }
   const otherActivePilotEvents = selectedEvents.filter((snapshot) => {
     if (snapshot.id === eventId) return false;
-    const selected = requireDoc<EventDocument>(snapshot,
-      "EventDocument");
+    const selected = readRecord(snapshot,
+      validateEventDocument);
     const selectedStartMillis = timestampMillis(selected.startTime);
     return selected.status === "active" &&
       selectedStartMillis !== null &&

@@ -5,7 +5,10 @@ import type {OrganizerGrowthFactsDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerGrowthEvent} from
   "../../../platform/generated/organizerGrowthEvent";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 /**
  * Growth facts: one acquisition channel per organizer, set when its listing
@@ -192,7 +195,8 @@ export async function prepareLinkedLeadChannel(
     organizerId: string; organizer: Record<string, unknown>; now: Date}):
   Promise<() => void> {
   const ref = db.collection(growthFactsCollection).doc(link.organizerId);
-  const facts = docIfAny<OrganizerGrowthFactsDocument>(await tx.get(ref));
+  const facts = readRecordIfAny((await tx.get(ref)),
+    validateOrganizerGrowthFactsDocument);
   const arrivedAt = dateOf(link.intent.createdAt);
   if (!arrivedAt ||
       !leadDecidesChannel(facts, arrivedAt, dateOf(link.organizer.createdAt))) {
@@ -364,7 +368,8 @@ export async function recordOrganizerMilestones(deps: GrowthDeps,
   const ref = db.collection(growthFactsCollection).doc(organizerId);
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    let facts = docIfAny<OrganizerGrowthFactsDocument>(snap);
+    let facts = readRecordIfAny(snap,
+      validateOrganizerGrowthFactsDocument);
     if (!facts) {
       const organizer = (await tx.get(
         db.collection("organizers").doc(organizerId))).data();
@@ -464,8 +469,9 @@ export async function recordOrganizerPayment(deps: GrowthDeps,
     await recordOrganizerMilestones(deps, organizerId,
       {firstPaidBookingAt: Timestamp.fromDate(fact.occurredAt)});
   }
-  const facts = docIfAny<OrganizerGrowthFactsDocument>(await deps.db.collection(growthFactsCollection)
-    .doc(organizerId).get());
+  const facts = readRecordIfAny((await deps.db.collection(growthFactsCollection)
+    .doc(organizerId).get()),
+  validateOrganizerGrowthFactsDocument);
   if (!facts) return;
   const now = (deps.now ?? (() => new Date()))();
   await streamGrowthEvents(deps, [paymentEvent(facts, fact, now)]);

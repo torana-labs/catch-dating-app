@@ -34,7 +34,10 @@ import {
   replaceMetaAudience,
 } from "./metaAudience";
 import {BRAND} from "../../../../platform/generated/brand";
-import {docIfAny} from "../../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateAdAudienceRunDocument} from
+  "../../../../platform/generated/validators/adAudienceRunDocument";
 
 /**
  * The host customer list (docs/ads_conversion_spec.md, Customer lists): one
@@ -299,7 +302,8 @@ const noneExcluded = (): Excluded => ({notOwned: 0, deleted: 0, staff: 0,
 export async function retireHostAudience(deps: HostAudienceDeps):
   Promise<AdAudienceRunDocument | null> {
   const ref = deps.db.collection(AD_AUDIENCE_RUNS).doc(HOST_AUDIENCE_KEY);
-  const last = docIfAny<AdAudienceRunDocument>(await ref.get());
+  const last = readRecordIfAny((await ref.get()),
+    validateAdAudienceRunDocument);
   const audienceId = last?.platformAudienceId;
   if (!audienceId) return null;
   const startedAt = Timestamp.fromMillis(deps.now());

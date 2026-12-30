@@ -1,6 +1,6 @@
+import {docIfAny} from "../../../platform/callables/validation";
 import type {
   HostOrganizerOwnerViewDocument,
-  OrganizerDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {OrganizerInsightsDocument} from
   "../../../platform/generated/organizerInsightsDocument";
@@ -23,7 +23,10 @@ import {
   followerMessageQuotasCollection,
 } from "../../../domain/insights/organizerInsights/followerMessages";
 import {reconcileOrganizerView} from "./organizerAccountViews";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 export const hostOrganizerOwnerViewsCollection = "hostOrganizerOwnerViews";
 
@@ -69,8 +72,8 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snap = await tx.get(db.collection("organizers").doc(organizerId));
   if (!snap.exists) return null;
   // Read as the callable read it: the fields the page shows, unvalidated.
-  const organizer = requireDoc<OrganizerDocument>(snap,
-    "OrganizerDocument");
+  const organizer = readRecord(snap,
+    validateOrganizerDocument);
   const dayRefs = Array.from({length: ownerViewInsightDays}, (_, index) =>
     db.collection(organizerInsightsCollection).doc(organizerInsightsId(
       organizerId, utcDayKey(now, ownerViewInsightDays - index))));

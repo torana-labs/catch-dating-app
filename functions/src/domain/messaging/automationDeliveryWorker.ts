@@ -26,7 +26,6 @@ import type {
   OrganizerCampaignDocument,
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
-  OrganizerDocument,
   OrganizerFormAutomationRuleDocument,
   OrganizerMessageTemplateDocument,
   OrganizerSenderConnectionDocument,
@@ -55,7 +54,26 @@ import {
 import {momentFromDocument} from "./moments/momentDocuments";
 import {countMarketingSendAccepted, organizerContactChannelStateId} from
   "../audience/contactChannelState";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateEventInviteLinkDocument} from
+  "../../platform/generated/validators/eventInviteLinkDocument";
+import {validateOrganizerCampaignDocument} from
+  "../../platform/generated/validators/organizerCampaignDocument";
+import {validateOrganizerContactChannelStateDocument} from
+  "../../platform/generated/validators/organizerContactChannelStateDocument";
+import {validateOrganizerContactDocument} from
+  "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerFormAutomationRuleDocument} from
+  "../../platform/generated/validators/organizerFormAutomationRuleDocument";
+import {validateOrganizerMessageTemplateDocument} from
+  "../../platform/generated/validators/organizerMessageTemplateDocument";
+import {validateOrganizerSenderConnectionDocument} from
+  "../../platform/generated/validators/organizerSenderConnectionDocument";
 
 /** Claim-time submission evidence for webhook status correlation. */
 export const AUTOMATION_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;
@@ -124,10 +142,13 @@ async function readAutomationFacts(
         .doc(context.recipeCampaignId)),
       tx.get(db.collection("organizers").doc(context.organizerId)),
     ]);
-  const rule = docIfAny<OrganizerFormAutomationRuleDocument>(ruleSnap);
-  const momentDoc = docIfAny<Record<string, unknown>>(momentSnap);
-  const recipe = docIfAny<OrganizerCampaignDocument>(recipeSnap);
-  const organizer = docIfAny<OrganizerDocument>(organizerSnap);
+  const rule = readRecordIfAny(ruleSnap,
+    validateOrganizerFormAutomationRuleDocument);
+  const momentDoc = momentSnap.data() as Record<string, unknown> | undefined;
+  const recipe = readRecordIfAny(recipeSnap,
+    validateOrganizerCampaignDocument);
+  const organizer = readRecordIfAny(organizerSnap,
+    validateOrganizerDocument);
 
   // --- Authorization bindings: rule, recipe, and companion revisions.
   if (!rule || rule.organizerId !== context.organizerId || !rule.enabled) {
@@ -207,7 +228,8 @@ async function readAutomationFacts(
   const templateRef = db.collection("organizerMessageTemplates")
     .doc(intent.whatsapp.templateId);
   const contactSnap = await tx.get(contactRef);
-  const contact = docIfAny<OrganizerContactDocument>(contactSnap);
+  const contact = readRecordIfAny(contactSnap,
+    validateOrganizerContactDocument);
   const sender = {kind: "organizer" as const,
     organizerId: context.organizerId};
   const permissionRef = contact?.linkedUid ?
@@ -236,11 +258,16 @@ async function readAutomationFacts(
     inviteSecretRef ? tx.get(inviteSecretRef) : null,
   ]);
   const permission = readContactPermission(permissionSnap?.data(), sender);
-  const channelState = docIfAny<OrganizerContactChannelStateDocument>(channelSnap);
-  const connection = docIfAny<OrganizerSenderConnectionDocument>(connectionSnap);
-  const template = docIfAny<OrganizerMessageTemplateDocument>(templateSnap);
-  const event = docIfAny<EventDocument>(eventSnap);
-  const inviteLink = docIfAny<EventInviteLinkDocument>(inviteLinkSnap);
+  const channelState = readRecordIfAny(channelSnap,
+    validateOrganizerContactChannelStateDocument);
+  const connection = readRecordIfAny(connectionSnap,
+    validateOrganizerSenderConnectionDocument);
+  const template = readRecordIfAny(templateSnap,
+    validateOrganizerMessageTemplateDocument);
+  const event = readRecordIfAny(eventSnap,
+    validateEventDocument);
+  const inviteLink = readRecordIfAny(inviteLinkSnap,
+    validateEventInviteLinkDocument);
   const inviteToken = inviteAddressToken(inviteSecretSnap?.data());
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
   const suppression = automationSuppressionReason({
@@ -343,9 +370,12 @@ async function dispatchAutomationWhatsapp(
           tx.get(db.collection("organizerMessageTemplates")
             .doc(intent.whatsapp.templateId)),
         ]);
-        const contact = docIfAny<OrganizerContactDocument>(contactSnap);
-        const conn = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
-        const tpl = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
+        const contact = readRecordIfAny(contactSnap,
+          validateOrganizerContactDocument);
+        const conn = readRecordIfAny(connSnap,
+          validateOrganizerSenderConnectionDocument);
+        const tpl = readRecordIfAny(tplSnap,
+          validateOrganizerMessageTemplateDocument);
         if (!contact?.phoneE164 ||
             "whatsapp:" + hashEndpoint(contact.phoneE164) !==
               liveAttempt.binding.recipientEndpointId ||
@@ -576,8 +606,10 @@ export class AutomationDeliveryWorker {
       this.db.collection("organizerMessageTemplates")
         .doc(intent.whatsapp.templateId).get(),
     ]);
-    const connection = docIfAny<OrganizerSenderConnectionDocument>(connSnap);
-    const template = docIfAny<OrganizerMessageTemplateDocument>(tplSnap);
+    const connection = readRecordIfAny(connSnap,
+      validateOrganizerSenderConnectionDocument);
+    const template = readRecordIfAny(tplSnap,
+      validateOrganizerMessageTemplateDocument);
     if (!connection || connection.status !== "active" ||
         !connection.phoneNumberId || !connection.secretVersionResource ||
         connection.organizerId !== intent.context.organizerId ||

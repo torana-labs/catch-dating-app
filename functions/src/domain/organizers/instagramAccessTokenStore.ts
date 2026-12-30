@@ -4,7 +4,10 @@ import type {InstagramAccessTokenDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {runtimeProjectId, SecretVersionReferenceGuard} from
   "../../platform/services/secretVersionReference";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateInstagramAccessTokenDocument} from
+  "../../platform/generated/validators/instagramAccessTokenDocument";
 
 export const instagramAccessTokenSecretId = "CATCH_INSTAGRAM_ACCESS_TOKEN";
 const collection = "instagramAccessTokens";
@@ -34,8 +37,8 @@ export class InstagramAccessTokenStore {
   async record(accountId: string):
     Promise<InstagramAccessTokenDocument | null> {
     const snap = await this.ref(accountId).get();
-    return snap.exists ? requireDoc<InstagramAccessTokenDocument>(snap,
-      "InstagramAccessTokenDocument") : null;
+    return snap.exists ? readRecord(snap,
+      validateInstagramAccessTokenDocument) : null;
   }
 
   async readToken(version: string): Promise<string> {
@@ -63,8 +66,8 @@ export class InstagramAccessTokenStore {
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const revision = snap.exists ?
-        requireDoc<InstagramAccessTokenDocument>(snap,
-          "InstagramAccessTokenDocument").revision : null;
+        readRecord(snap,
+          validateInstagramAccessTokenDocument).revision : null;
       if (revision !== expectedRevision) return false;
       const now = Timestamp.fromMillis(refresh.nowMillis);
       tx.set(this.ref(accountId), {
@@ -87,8 +90,8 @@ export class InstagramAccessTokenStore {
     await this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const current = snap.exists ?
-        requireDoc<InstagramAccessTokenDocument>(snap,
-          "InstagramAccessTokenDocument") : null;
+        readRecord(snap,
+          validateInstagramAccessTokenDocument) : null;
       if ((current?.revision ?? null) !== expectedRevision) return;
       tx.set(this.ref(accountId), {
         accountId,

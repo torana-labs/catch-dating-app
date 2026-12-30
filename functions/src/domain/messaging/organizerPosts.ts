@@ -39,6 +39,10 @@ import {
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {usesChannel} from "../../platform/messaging/messageTypes";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerPostDeliveryOperationDocument} from
+  "../../platform/generated/validators/organizerPostDeliveryOperationDocument";
 
 
 const weeklyQuota = 3;
@@ -101,15 +105,15 @@ export async function createOrganizerPostHandler(
     .doc(postId);
   const existingOperation = await operationRef.get();
   if (existingOperation.exists) {
-    const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(existingOperation,
-      "OrganizerPostDeliveryOperationDocument");
+    const operation = readRecord(existingOperation,
+      validateOrganizerPostDeliveryOperationDocument);
     requireMatchingReplay(operation, {authorUid, payloadHash, data});
     const dispatched = await deps.dispatchDelivery?.(postId);
     if (dispatched) return {...dispatched, idempotentReplay: true};
     const refreshed = await operationRef.get();
     return operationResponse(
-      requireDoc<OrganizerPostDeliveryOperationDocument>(refreshed,
-        "OrganizerPostDeliveryOperationDocument"),
+      readRecord(refreshed,
+        validateOrganizerPostDeliveryOperationDocument),
       true,
     );
   }
@@ -150,8 +154,8 @@ export async function createOrganizerPostHandler(
         Promise.resolve(null),
     ]);
     if (operationSnap.exists) {
-      const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(operationSnap,
-        "OrganizerPostDeliveryOperationDocument");
+      const operation = readRecord(operationSnap,
+        validateOrganizerPostDeliveryOperationDocument);
       requireMatchingReplay(operation, {
         authorUid,
         payloadHash,
@@ -256,8 +260,8 @@ export async function createOrganizerPostHandler(
 
   const dispatched = await deps.dispatchDelivery?.(postId);
   if (dispatched) return {...dispatched, idempotentReplay};
-  const operation = requireDoc<OrganizerPostDeliveryOperationDocument>(await operationRef.get(),
-    "OrganizerPostDeliveryOperationDocument");
+  const operation = readRecord((await operationRef.get()),
+    validateOrganizerPostDeliveryOperationDocument);
   return operationResponse(operation, idempotentReplay);
 }
 

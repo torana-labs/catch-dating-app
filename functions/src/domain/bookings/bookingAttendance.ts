@@ -5,6 +5,7 @@
  * attended status, its roster row and the event's checked-in counter.
  */
 
+import {docIfAny} from "../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import type {EventBookingDocument} from
   "../../platform/generated/firestoreAdminTypes";
@@ -16,7 +17,10 @@ import {
   writeCatchBookingRoster,
 } from "./catchBookingRoster";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
 
 /** A booking that moved with its guest's place on the list. */
 export interface MovedBooking {
@@ -42,7 +46,8 @@ export function setBookingArrival(params: {
   now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 }): MovedBooking | null {
   const {tx, bookingSnap, arrived, now} = params;
-  const booking = docIfAny<EventBookingDocument>(bookingSnap);
+  const booking = readRecordIfAny(bookingSnap,
+    validateEventBookingDocument);
   if (!bookingSnap || !booking ||
       booking.status !== (arrived ? "signedUp" : "attended")) return null;
   tx.update(bookingSnap.ref, {

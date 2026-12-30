@@ -7,14 +7,7 @@ import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import {requireAuth} from "../../../platform/access/auth";
 import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
-import type {
-  OrganizerDocument,
-  OrganizerGrowthFactsDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {GetOrganizerBillingStatusCallablePayload as Payload} from
   "../../../platform/generated/getOrganizerBillingStatusCallablePayload";
 import type {GetOrganizerBillingStatusCallableResponse as Result} from
@@ -29,6 +22,12 @@ import {
   trialAnchorsFromFacts,
   type TrialStatus,
 } from "./hostTrial";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 type Db = FirebaseFirestore.Firestore;
 
@@ -64,7 +63,8 @@ export async function readOrganizerTrialStatus(db: Db, organizerId: string,
     terms = null;
   }
   return computeTrialStatus({
-    anchors: trialAnchorsFromFacts(docIfAny<OrganizerGrowthFactsDocument>(factsSnap)),
+    anchors: trialAnchorsFromFacts(readRecordIfAny(factsSnap,
+      validateOrganizerGrowthFactsDocument)),
     terms, nowMillis});
 }
 
@@ -83,7 +83,8 @@ export async function getOrganizerBillingStatusHandler(
   const db = deps.db();
   await deps.checkRateLimit(db, uid, "getOrganizerBillingStatus",
     {maxRequests: 60, windowMs: 60 * 1000});
-  const organizer = docIfAny<OrganizerDocument>(await db.collection("organizers").doc(organizerId).get());
+  const organizer = readRecordIfAny((await db.collection("organizers").doc(organizerId).get()),
+    validateOrganizerDocument);
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can see its billing.");

@@ -61,11 +61,7 @@ import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible} from
   "../../../platform/access/relationshipEligibility";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../../events/configuredEvent";
 import {isEventPubliclyAccessible} from
@@ -104,6 +100,16 @@ import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {eitherSide, eligibleGuests} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateCrossPathsInvitationDocument} from
+  "../../../platform/generated/validators/crossPathsInvitationDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventCrossPathsConsentDocument} from
+  "../../../platform/generated/validators/eventCrossPathsConsentDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;
@@ -963,8 +969,8 @@ export async function invalidateCrossPathsInvitations(params: {
   const batch = db.batch();
   let count = 0;
   for (const doc of snap.docs) {
-    const invitation = requireDoc<CrossPathsInvitationDocument>(doc,
-      "CrossPathsInvitationDocument");
+    const invitation = readRecord(doc,
+      validateCrossPathsInvitationDocument);
     if (eventId && invitation.eventId !== eventId) continue;
     if (peerUid && !invitation.participantIds.includes(peerUid)) continue;
     if (
@@ -1062,8 +1068,10 @@ export const expireCrossPathsInvitations = onSchedule(
 export const onCrossPathsParticipationWritten = onDocumentWritten(
   "eventBookings/{participationId}",
   async (event) => {
-    const after = docIfAny<EventBookingDocument>(event.data?.after);
-    const before = docIfAny<EventBookingDocument>(event.data?.before);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventBookingDocument);
+    const before = readRecordIfAny(event.data?.before,
+      validateEventBookingDocument);
     const row = after ?? before;
     if (!row || after?.status === "signedUp") return;
     await invalidateCrossPathsInvitations({
@@ -1078,7 +1086,8 @@ export const onCrossPathsParticipationWritten = onDocumentWritten(
 export const onCrossPathsConsentWritten = onDocumentWritten(
   "eventCrossPathsConsents/{consentId}",
   async (event) => {
-    const after = docIfAny<EventCrossPathsConsentDocument>(event.data?.after);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventCrossPathsConsentDocument);
     if (!after || after.enabled === true) return;
     await invalidateCrossPathsInvitations({
       db: admin.firestore(),
@@ -1093,8 +1102,10 @@ export const onCrossPathsConsentWritten = onDocumentWritten(
 export const onCrossPathsEventWritten = onDocumentWritten(
   "events/{eventId}",
   async (event) => {
-    const before = docIfAny<EventDocument>(event.data?.before);
-    const after = docIfAny<EventDocument>(event.data?.after);
+    const before = readRecordIfAny(event.data?.before,
+      validateEventDocument);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventDocument);
     const invalidationMode = crossPathsEventWriteInvalidationMode(
       before,
       after

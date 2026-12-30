@@ -11,7 +11,10 @@ import {projectPrivateEventSetupSummary} from
 import {FieldPath} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {emptyDirectory} from "./contactStore";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerSavedAudienceDocument} from
+  "../../../platform/generated/validators/organizerSavedAudienceDocument";
 
 export type SimpleModel = "forms" | "events" | "groups";
 type View = HostFormSummaryDocument | HostEventSummaryDocument |
@@ -110,8 +113,8 @@ export async function reconcileSimpleSummary(db: FirebaseFirestore.Firestore,
     const oldDetail = model === "groups" ? await tx.get(detailRef) : null;
     const detail = model === "groups" && view ? {
       organizerId: view.organizerId, audienceId: id, version: 1,
-      row: savedAudienceResponse(requireDoc<OrganizerSavedAudienceDocument>(source,
-        "OrganizerSavedAudienceDocument")),
+      row: savedAudienceResponse(readRecord(source,
+        validateOrganizerSavedAudienceDocument)),
     } : null;
     if (detail && !validateHostGroupDetailDocument(detail)) {
       throw new Error("Group definition violates its safe read contract.");
@@ -181,8 +184,8 @@ export async function activateSimpleSummaries(db: FirebaseFirestore.Firestore,
           return !validateHostGroupDetailDocument(doc.data()) ||
             !source || !isDeepStrictEqual(doc.data(), {
             organizerId, audienceId: doc.id, version: 1,
-            row: savedAudienceResponse(requireDoc<OrganizerSavedAudienceDocument>(source,
-              "OrganizerSavedAudienceDocument")),
+            row: savedAudienceResponse(readRecord(source,
+              validateOrganizerSavedAudienceDocument)),
           });
         }))) throw new Error("Group definition parity failed; rerun backfill.");
     tx.set(directoryRef, {...(directory.data() ?? emptyDirectory(organizerId)),

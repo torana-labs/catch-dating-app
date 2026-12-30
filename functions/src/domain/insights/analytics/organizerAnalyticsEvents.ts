@@ -3,10 +3,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {BigQueryClient, defaultBigQueryClient} from "../../../platform/services/bigQuery";
 import {checkIpRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {
   RecordOrganizerAnalyticsEventCallablePayload,
@@ -26,6 +23,10 @@ import {organizerCan} from
   "../../../platform/access/organizerPermissions";
 import {publicCallable} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 interface OrganizerAnalyticsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -157,8 +158,8 @@ async function assertOrganizerScope(
   if (!organizerSnapshot.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = requireDoc<OrganizerDocument>(organizerSnapshot,
-    "OrganizerDocument");
+  const organizer = readRecord(organizerSnapshot,
+    validateOrganizerDocument);
   const eventPage = payload.eventId ?
     `/events/${encodeURIComponent(payload.eventId)}/` : null;
   const isEventPage = eventPage !== null &&

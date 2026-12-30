@@ -15,10 +15,7 @@ import {
   validateCallableWithAjv,
 } from "../../../platform/callables/validation";
 import type {
-  OrganizerBillingCycleDocument,
   OrganizerBillingPlanDocument,
-  OrganizerDocument,
-  OrganizerGrowthFactsDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {ManageOrganizerBillingPlanCallablePayload as Payload} from
   "../../../platform/generated/manageOrganizerBillingPlanCallablePayload";
@@ -44,6 +41,14 @@ import {readMoneySettings} from "./moneySettings";
 import {BRAND} from "../../../platform/generated/brand";
 import {organizerOwner} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerBillingCycleDocument} from
+  "../../../platform/generated/validators/organizerBillingCycleDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
 
 /**
  * The tools-only plan (#1126): a host is billed for tools-only OR ticketing in
@@ -130,14 +135,16 @@ export async function nextCycleStartMillis(input: {db: Db;
   const {db, organizerId, terms, nowMillis} = input;
   const length = cycleLengthMillis(terms);
   if (length === null) return null;
-  const pointer = docIfAny<OrganizerBillingCycleDocument>(await db.collection(billingCyclesCollection)
-    .doc(organizerId).get());
+  const pointer = readRecordIfAny((await db.collection(billingCyclesCollection)
+    .doc(organizerId).get()),
+  validateOrganizerBillingCycleDocument);
   let start: number;
   if (pointer) {
     start = pointer.nextCycleStartMillis;
   } else {
-    const facts = docIfAny<OrganizerGrowthFactsDocument>(await db.collection(growthFactsCollection)
-      .doc(organizerId).get());
+    const facts = readRecordIfAny((await db.collection(growthFactsCollection)
+      .doc(organizerId).get()),
+    validateOrganizerGrowthFactsDocument);
     const window = trialWindow(trialAnchorsFromFacts(facts),
       terms.trial.days);
     if (!window) return null;
@@ -211,7 +218,8 @@ export async function manageOrganizerBillingPlanHandler(
     {maxRequests: 30, windowMs: 60 * 1000});
   const organizerSnap = await db.collection("organizers")
     .doc(data.organizerId).get();
-  const organizer = docIfAny<OrganizerDocument>(organizerSnap);
+  const organizer = readRecordIfAny(organizerSnap,
+    validateOrganizerDocument);
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can change its plan.");
@@ -252,8 +260,9 @@ async function buyToolsOnly(deps: PlanDeps, organizerId: string,
   // every cycle of the previous window has been billed as tools-only.
   if (plan?.plan === "toolsOnly" && plan.status === "active" &&
       plan.endsAtMillis !== null) {
-    const pointer = docIfAny<OrganizerBillingCycleDocument>(await db.collection(billingCyclesCollection)
-      .doc(organizerId).get());
+    const pointer = readRecordIfAny((await db.collection(billingCyclesCollection)
+      .doc(organizerId).get()),
+    validateOrganizerBillingCycleDocument);
     if (!pointer || pointer.nextCycleStartMillis < plan.endsAtMillis) {
       throw new HttpsError("failed-precondition",
         "Your last tools-only cycle is still being billed. " +
