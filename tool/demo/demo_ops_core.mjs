@@ -124,9 +124,9 @@ function demoOwnerSeat({admin, marker, organizerId, uid, now}) {
 }
 
 /**
- * The owner's organiser access document beside the owner seat (#2474 step
+ * The owner's organizer access document beside the owner seat (#2474 step
  * 3): rules and requireOrganizerManager decide from it. It carries the demo
- * marker, so the launch cleanup removes it with the organiser.
+ * marker, so the launch cleanup removes it with the organizer.
  */
 function demoOwnerAccess({admin, marker, organizerId, uid, now}) {
   return {

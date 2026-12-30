@@ -1,8 +1,8 @@
-// A fictional listing cohort. Every organiser, handle and domain here is made
+// A fictional listing cohort. Every organizer, handle and domain here is made
 // up; domains use the reserved .example TLD. Cohort pilot-indore-1 holds three
 // public, unclaimed pages (one with a slug-style id that carries its name and
 // one with a claim pending), two claimed pages, two pages already off the
-// site and one draft. Two more organisers sit outside the cohort and must
+// site and one draft. Two more organizers sit outside the cohort and must
 // never be touched.
 
 export const COHORT_ID = "pilot-indore-1";

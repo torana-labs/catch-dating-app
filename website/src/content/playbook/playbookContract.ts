@@ -10,14 +10,14 @@ import {applyBrandText, brand} from "../brand.ts";
  * - the editor JSON Schema (`playbookPageJsonSchema`), which
  *   playbookPage.schema.json must equal (playbookContract.test.ts).
  *
- * A page is copy and structure only. Colours are `Ground` names, never hex.
+ * A page is copy and structure only. Colors are `Ground` names, never hex.
  * Links name a route id, an anchor on the page or a WhatsApp message, never a
  * URL. Media names a capture slot (a real app screen from the capture
  * pipeline; app screens are never drawn), a photo asset or a QR code. Cards that list live things (plans, organizers, cities, stories)
  * name their read model as a `source` and carry no items.
  *
  * Text rules on every copy string: no `[placeholder]` brackets, no hex
- * colours, and no literal brand name (write `{{brand.name}}`, resolved by
+ * colors, and no literal brand name (write `{{brand.name}}`, resolved by
  * applyBrand when the page loads). Rules that need the site's registries
  * (route ids, capture slots) run when `validatePlaybookPage` is given a
  * context; the static schema cannot know those lists, nor the brand name.
@@ -33,7 +33,7 @@ export const playbookGrounds = [
   "sky", "coralSoft", "pinkSoft", "yellowSoft", "mintSoft", "indigoSoft", "magentaSoft", "skySoft",
 ] as const;
 export type PlaybookGround = (typeof playbookGrounds)[number];
-/** The soft tints colour a secondary tile, never a band or a card (the kit's `.tile.s-*`). */
+/** The soft tints color a secondary tile, never a band or a card (the kit's `.tile.s-*`). */
 export const playbookTileOnlyGrounds: ReadonlySet<PlaybookGround> = new Set(["coralSoft", "pinkSoft", "yellowSoft", "mintSoft", "indigoSoft", "magentaSoft", "skySoft"]);
 /** A story's initials sit on one of the grounds the apps share (the avatar's monogram grounds). */
 const avatarGrounds = ["white", "paper", "ink", "coral", "pink", "yellow", "mint", "indigo", "magenta"] as const satisfies readonly PlaybookGround[];
@@ -453,7 +453,7 @@ export const playbookCopyPatterns = {placeholder: placeholderPattern.source, hex
 function copyErrors(label: string, value: string): string[] {
   const errors: string[] = [];
   if (placeholderPattern.test(value)) errors.push(`${label} has a [placeholder]; resolve it or remove the line`);
-  if (hexColourPattern.test(value)) errors.push(`${label} has a hex colour; use a ground`);
+  if (hexColourPattern.test(value)) errors.push(`${label} has a hex color; use a ground`);
   if (singleBraceBrandPattern.test(value)) errors.push(`${label} writes a brand token with single braces; use {{brand.name}}`);
   if (brandNamePattern.test(value)) errors.push(`${label} names the brand literally; write {{brand.name}}`);
   try {

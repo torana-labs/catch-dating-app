@@ -32,7 +32,7 @@ applies it.
 | `google_secret_manager_secret` and `google_secret_manager_secret_iam_member` (google provider) | `catchdates-dev` and `catch-dating-app-64e51` | Forms payment secret containers and their runtime grants, never values; see [Forms payment secrets](#forms-payment-secrets) |
 | `google_firestore_database` and `google_firestore_backup_schedule` (google provider) | The `(default)` database in `catch-dating-app-64e51` | Point-in-time recovery, delete protection and a daily 14-day backup; see [Firestore recovery](#firestore-recovery) |
 | `google_monitoring_alert_policy` and `google_monitoring_uptime_check_config` (google provider) | `catch-dating-app-64e51` | The Functions error and out-of-memory alerts, and the website-origin uptime check with its alert; see [Monitoring](#monitoring) |
-| `google_storage_bucket` and `google_storage_bucket_iam_member` (google provider) | `catchdates-dev` and `catch-dating-app-64e51` | The restricted organiser takedown preservation bucket and its deploy-identity object grants; see [Takedown preservation bucket](#takedown-preservation-bucket) |
+| `google_storage_bucket` and `google_storage_bucket_iam_member` (google provider) | `catchdates-dev` and `catch-dating-app-64e51` | The restricted organizer takedown preservation bucket and its deploy-identity object grants; see [Takedown preservation bucket](#takedown-preservation-bucket) |
 
 The Android inventory lives in `infra/firebase/terraform.tfvars`; the Forms
 payment inputs live in `infra/firebase/form_payments.auto.tfvars`. Everything in it is
@@ -381,11 +381,11 @@ the script refuses to write it inside any Git checkout.
 `infra/firebase/takedown_preservation.tf` creates
 `<project>-takedown-preservation` in `catchdates-dev` and
 `catch-dating-app-64e51` (inputs in
-`infra/firebase/takedown_preservation.auto.tfvars`). The organiser takedown
+`infra/firebase/takedown_preservation.auto.tfvars`). The organizer takedown
 tool reads case files from and writes preservation snapshots, manifests and
 BigQuery exports to `cases/<caseId>/` there, so nothing about a case reaches
 this public repository's Actions artifacts (runbook:
-[Organiser takedown](release_operations.md#organiser-takedown)).
+[Organizer takedown](release_operations.md#organizer-takedown)).
 
 - Uniform bucket-level access, public access prevention enforced, no
   versioning, soft delete off (destruction after the hold is final), no

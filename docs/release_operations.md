@@ -1538,8 +1538,8 @@ These checks don't prove that a visitor at catchdates.com sees correct page cont
 The trusted operator command is `node tool/firebase/form_domain_operator.mjs`.
 It defaults to status and read-only plans. Form domains are `customDomains`
 records with `target.kind: "form"` on the `firebaseHosting` provider, the same
-registry as organiser page domains (#1110), so the same Public Suffix List,
-blocklist and one-domain-per-organiser rules apply. A future client supplies a dedicated
+registry as organizer page domains (#1110), so the same Public Suffix List,
+blocklist and one-domain-per-organizer rules apply. A future client supplies a dedicated
 subdomain and controls its DNS; no client domain is required to ship this tooling.
 Source/CI acceptance does not establish a deployed website, provider readiness or
 successful browser submission for a particular client.
@@ -2265,8 +2265,8 @@ Each of these is checked by a person, apart from the setup scripts:
 #### Follower updates
 
 Follower updates on WhatsApp (route `organizerFollowerWhatsapp`) need one more
-step per organiser, after their number is connected and its test message is
-delivered: the organiser submits the `organizer_follower_update` template on
+step per organizer, after their number is connected and its test message is
+delivered: the organizer submits the `organizer_follower_update` template on
 their own WhatsApp Business account and Meta approves it. Catch only syncs it
 (`syncOrganizerWhatsappTemplates`); nothing provisions it. The template must
 have exactly one named body variable, no media header and no URL parameters.
@@ -2287,7 +2287,7 @@ is approved, Host and the website owner view keep the WhatsApp choice off and
 `createOrganizerPost` refuses `channels: ["app", "whatsapp"]`. Followers are
 reached only when they ticked WhatsApp updates on follow-by-phone (consent
 purpose `followerUpdates`, bound to their verified phone); Meta bills the
-organiser's WABA per message.
+organizer's WABA per message.
 
 Catch-owned WhatsApp is a separate activation. It requires a separate Catch
 WABA/number, credentials, templates, consent/suppression ledger, webhook/thread
@@ -2297,7 +2297,7 @@ provider activation and generates no Catch delivery receipt.
 
 ### Instagram claim verification activation
 
-Organisers prove a claim by sending a code from the listing's Instagram
+Organizers prove a claim by sending a code from the listing's Instagram
 account to @catch_dates. `instagramClaimWebhook` uses the Instagram API with
 Instagram Login (`graph.instagram.com`) and deploys everywhere. Only prod
 names Catch's account, so only prod answers Meta. Dev returns 503.
@@ -3854,23 +3854,23 @@ projection. External-event publication/takedown must be smoke-tested through
 the Admin dry-run-then-apply actions so the immutable receipt, organizer
 ceiling, and outbound-only behavior are verified together.
 
-### Organiser takedown
+### Organizer takedown
 
-When an organiser asks to be removed (or a trademark, copyright, privacy,
+When an organizer asks to be removed (or a trademark, copyright, privacy,
 court-order or impersonation request requires it), Catch preserves the
 records, deletes them from every live store, and blocks re-listing. The tool
 is `tool/data/organizer_takedown.mjs`; it runs through the dispatch-only
-`Organiser takedown` workflow (`.github/workflows/organizer-takedown.yml`).
+`Organizer takedown` workflow (`.github/workflows/organizer-takedown.yml`).
 The registry it writes is described in
 [data contracts](data_contracts.md#listing-suppressions); the bucket in
 [infrastructure as code](infrastructure_as_code.md#takedown-preservation-bucket).
 
-**Nothing about the organiser goes into GitHub.** This repository is public:
+**Nothing about the organizer goes into GitHub.** This repository is public:
 Actions inputs, logs, step summaries and artifacts are readable by anyone.
-Never put an organiser name, handle, slug, URL or document id in a workflow
+Never put an organizer name, handle, slug, URL or document id in a workflow
 input, issue, PR, commit or chat that is pasted into one. Every case has an
 opaque id, `TD-` and four digits (for example `TD-0001`), which is the only
-thing the workflow takes. Organiser ids can contain the name (older slug-style
+thing the workflow takes. Organizer ids can contain the name (older slug-style
 ids such as `<name>-run-club-<city>`), so they count as identifying too. The
 tool prints counts only; manifests and snapshots go to the restricted bucket,
 never to an artifact.
@@ -3945,9 +3945,9 @@ of what the case covers. Example with fictional values:
   "receivedAt": "2026-11-01T09:00:00Z",
   "reviewAt": null,
   "record": {
-    "requestedBy": "The organiser, by email to support",
+    "requestedBy": "The organizer, by email to support",
     "requested": "Remove the listing, preserve then delete, do not list again",
-    "legalBasis": "Organiser request; see the counsel file"
+    "legalBasis": "Organizer request; see the counsel file"
   },
   "targets": {
     "organizerIds": ["<organizer document id>"],
@@ -3972,11 +3972,11 @@ reason. `reviewAt` defaults to three years after the suppression is written.
 policy refuses overwrites, so a correction is a new file, `case-01.json`,
 `case-02.json` and so on; the tool reads the highest number.
 
-What the tool matches: organisers by the listed ids, exact Instagram handle
-and slug lookups, and any organiser that shares a link, id or slug key with
-the case (an organiser that shares only a name is counted, never included:
+What the tool matches: organizers by the listed ids, exact Instagram handle
+and slug lookups, and any organizer that shares a link, id or slug key with
+the case (an organizer that shares only a name is counted, never included:
 add its id if it belongs). Supply Intake requests approved as, or targeting,
-a case organiser, or whose seed name, links or handles match the case.
+a case organizer, or whose seed name, links or handles match the case.
 
 #### Running it
 
@@ -3998,7 +3998,7 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    `redact` (admin audit logs keep the action and lose the target), and
    `retain_*` (money records, safety reports, the support conversation that
    is the legal record of the request, and the Sales privacy fence). It also
-   counts peers' recommendation rails, Storage objects, name-only organiser
+   counts peers' recommendation rails, Storage objects, name-only organizer
    matches and stores it could not scan. Any scan error stops preserve and
    apply.
 2. **preserve** copies every planned document with its subcollections, every
@@ -4008,27 +4008,27 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    the manifest's SHA-256 (from the bucket, not the log) on the case.
 3. **suppress** writes `listingSuppressions/<caseId>` with keyed hashes of
    the case targets plus the names, handles, links and slugs preserve read
-   from the organisers. From then on Supply Intake refuses the organiser and
+   from the organizers. From then on Supply Intake refuses the organizer and
    listing approval refuses its listings. Run it before apply so nothing can
    be re-nominated in between.
 4. **apply** refuses unless the latest preserve covers every record it would
    delete or redact. It patches peers' rails, redacts audit logs, deletes
-   children before parents and the organisers last, deletes the Storage
+   children before parents and the organizers last, deletes the Storage
    snapshots and images, writes `cases/<caseId>/apply/<time>.json`, and plans
    again. The deletes fire the derived rebuilds: public pages, event pages and
    city plans (page triggers), `publicOrganizers` and Algolia (organizer
    triggers); matching admin inbox items are deleted directly, and the
    nightly reconcile settles the rest. A rerun is safe and finds nothing.
 5. **verify** fails unless nothing is left to delete, redact or patch, no
-   Storage object remains, no city plan names a case organiser, the
+   Storage object remains, no city plan names a case organizer, the
    suppression is active and covers every key, and (in prod) every preserved
    public path answers 404 or 410 and none is in the sitemap. It prints the
    backup expiry dates. If the page-build marker reappears (a trigger
    rewrote it after apply), run apply again. The website serves 404 for a
    removed page; a 410 needs a website change, not this tool. Cloudflare
-   answers the runner's requests for organiser pages with a 403 bot
+   answers the runner's requests for organizer pages with a 403 bot
    challenge, which verify counts as still served: when every other count is
-   clear, open each preserved organiser path in a browser and record on the
+   clear, open each preserved organizer path in a browser and record on the
    case that it shows the not-found page.
 6. **bigquery** waits until 90 minutes after apply and refuses tables whose
    streaming buffer may still hold the apply's rows. For each export
@@ -4037,7 +4037,7 @@ gh workflow run organizer-takedown.yml --ref main -f environment=prod -f mode=ve
    parameterised delete, recounts, and fails if any remain. The workflow then
    refreshes the host analytics marts.
 
-Then, by hand: confirm in the Algolia console that the organiser and its
+Then, by hand: confirm in the Algolia console that the organizer and its
 events are gone; request removal of the old URLs in Google Search Console;
 check the admin inbox shows nothing for the case.
 
@@ -4045,9 +4045,9 @@ Not covered by the tool, review by hand: raw WhatsApp or Instagram nomination
 messages (`catchWhatsappWebhookEvents`, `catchWhatsappIngressEvidence`,
 `catchWhatsappClarifications`, `organizerClaimInstagramMessages`) if the
 nomination came by message; `organizerPolicyGapReviewDecisions` and
-`adminActionExecutions` (no organiser field to match on); retained money,
+`adminActionExecutions` (no organizer field to match on); retained money,
 safety and support records; nested collections under parents the case does
-not delete; Cloud Logging (Functions log organiser ids; default retention);
+not delete; Cloud Logging (Functions log organizer ids; default retention);
 external caches; and git history, which is rewritten only after the hold ends
 and counsel agrees.
 
@@ -4060,7 +4060,7 @@ recovery) and in **daily backups for 14 days**
 backup 14 days after apply; verify prints the exact dates. State this in the
 confirmation:
 
-> We have removed every listing and record about [organisation] from Catch's
+> We have removed every listing and record about [organization] from Catch's
 > live systems on [apply date]. Copies remain only in our encrypted, rotating
 > backups, which expire automatically; the last of them expires on
 > [apply date + 14 days], after which the data is gone from every backup. As
@@ -4077,9 +4077,9 @@ deletes `cases/<caseId>/` from the preservation bucket (the retention policy
 allows it then; a temporary hold placed for a longer matter must be released
 first with `gcloud storage objects update --no-temporary-hold`) and certifies
 the destruction. The suppression entry stays, reviewed every three years; to
-lift it (for example the organiser later claims its page on its own
+lift it (for example the organizer later claims its page on its own
 instruction), an owner sets `active` to false on `listingSuppressions/<caseId>`.
-Self-created organisers that matched a case are listed in its `reviewFlags`;
+Self-created organizers that matched a case are listed in its `reviewFlags`;
 review them (they start private and unpublished).
 
 ### Listing cohort withdraw
@@ -4089,36 +4089,36 @@ is stopped, or a problem is found with how a batch was sourced), the owner
 withdraws it in one approved run. The tool is
 `tool/data/listing_cohort_withdraw.mjs`; it runs through the dispatch-only
 `Listing cohort withdraw` workflow
-(`.github/workflows/listing-cohort-withdraw.yml`). It selects organisers whose
+(`.github/workflows/listing-cohort-withdraw.yml`). It selects organizers whose
 `listingProgram.cohortId` is the cohort (see
 [data contracts](data_contracts.md#programmatic-listings)), optionally only
 those whose page is in one city, and withdraws each one whose page is
 `published` and that no owner has claimed. It writes the same fields as the
-single-organiser suspend from a takedown request
+single-organizer suspend from a takedown request
 (`publicPage.publishStatus: suppressed`, `indexStatus: noindex`,
-`robots: noindex, follow`) and one `adminAuditLogs` row per organiser
+`robots: noindex, follow`) and one `adminAuditLogs` row per organizer
 (`action: listingCohortWithdraw`, actor `workflow:listing-cohort-withdraw`,
 `after.cohortId`, `after.reason: cohortWithdrawal`, the manifest hash and the
-run id). The organiser triggers then rebuild the public page, city plans,
+run id). The organizer triggers then rebuild the public page, city plans,
 `publicOrganizers` and search. A withdrawal deletes nothing; to stop new
 listings as well, also pause the programme (`adminManageListingProgram`).
 
 It skips, and counts: pages already `suppressed` or `removed`, pages not
-`published` (`draft`, `qa` or none), and claimed organisers (an owner or host
+`published` (`draft`, `qa` or none), and claimed organizers (an owner or host
 user id, ownership `claimed` or `transferred`, or claim `claimed` or
 `verified`). A page with a claim still pending is withdrawn with the rest and
 counted on its own line.
 
-**Nothing about an organiser goes into GitHub.** The inputs are the
+**Nothing about an organizer goes into GitHub.** The inputs are the
 environment, the mode, the cohort id (such as `pilot-indore-1`), an optional
 city slug, and for apply the manifest SHA-256. The tool prints counts only.
-Organiser ids can carry a name, so the manifest of ids is never printed or
+Organizer ids can carry a name, so the manifest of ids is never printed or
 uploaded as an artifact; apply instead re-reads the cohort and proves it is
 the approved selection by recomputing the hash.
 
 Before the first prod run, check that the `prod-takedown` environment requires
 the owner as reviewer (see
-[Organiser takedown](#before-the-first-production-run-one-time), step 4).
+[Organizer takedown](#before-the-first-production-run-one-time), step 4).
 Only a prod apply waits there; prod plan and verify only read.
 
 Dispatch from `main`, one mode at a time, reading each summary before the
@@ -4136,7 +4136,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
    withdraw (and how many of those have a claim pending), already withdrawn by
    this cohort withdrawal, skipped already suppressed or removed, skipped
    claimed, skipped not published, matched and would withdraw by city, and
-   `Manifest: N organiser(s), SHA-256 <hash>`. The manifest is the cohort id,
+   `Manifest: N organizer(s), SHA-256 <hash>`. The manifest is the cohort id,
    the city filter and the sorted ids it would withdraw plus those an earlier
    apply of this cohort already withdrew. Read the counts; if they are what
    you expect, copy the hash.
@@ -4145,7 +4145,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
    hash equals `manifest_sha256`. If anything changed since the plan (a page
    was claimed, published or taken down), run plan again and approve the new
    hash; a refused apply never prints a hash to copy. It writes in
-   transactions of 100 organisers, re-reading each one and skipping (and
+   transactions of 100 organizers, re-reading each one and skipping (and
    counting) any that is no longer in the cohort, no longer published or now
    claimed. It ends with a re-check that should show `would withdraw 0`.
    Re-running the same apply changes nothing: withdrawn pages stay in the
@@ -4154,7 +4154,7 @@ gh workflow run listing-cohort-withdraw.yml --ref main -f environment=prod -f mo
 3. **verify** passes when nothing in the cohort (and city) is left to
    withdraw.
 
-A withdrawn page comes back one organiser at a time through the audited Admin
+A withdrawn page comes back one organizer at a time through the audited Admin
 index review (`adminSetOrganizerIndexStatus`); there is no bulk undo. For a
 local run against the emulator, `--manifest-out <file>` on plan writes the
 manifest with its ids to a local file; never use it in CI.

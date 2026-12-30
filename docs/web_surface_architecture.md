@@ -145,9 +145,9 @@ identities are retained as workflow artifacts for browser and host-forwarding
 acceptance. A successful preview deployment is not production cutover or proof
 of authenticated/payment flows; the existing cutover gates above still apply.
 
-### Organiser-review index
+### Organizer-review index
 
-The public organiser review query needs the `reviews` collection index
+The public organizer review query needs the `reviews` collection index
 `organizerId ASC / createdAt DESC`. It is checked in to `firestore.indexes.json`,
 so Deploy backend creates it with the other indexes and waits for `READY`
 ([release operations](release_operations.md#deploy-backend)). Next production
@@ -328,14 +328,14 @@ and browser storage need real browser validation before a client page goes live.
 
 The custom domain registry (`functions/src/domain/organizers/customDomains/domainRegistry.ts`,
 `customDomains/{hostname}`) is the server-side ownership and routing policy for
-a Catch-served customer subdomain, for organiser pages and forms alike. It
+a Catch-served customer subdomain, for organizer pages and forms alike. It
 stores one exact hostname per record, binds a form record to a published
 organizer form, issues a fresh TXT challenge for every reservation, requires a
 matching CNAME and current DNS probe, and requires trusted certificate
 evidence for the exact provider hostname before activation. An unverified
 reservation expires after 7 days; reclaim rotates both the challenge and
 generation, while verified and active bindings do not expire into another
-organizer's control. An organiser holds at most one live domain.
+organizer's control. An organizer holds at most one live domain.
 Resolution also rechecks form ownership and publication. Removal stops
 resolution; reassignment starts with a rotated challenge and generation.
 The public `/api/form-domain` endpoint resolves only active, still-owned
@@ -552,7 +552,7 @@ sitemap rather than leave that city's organizers out; every other page keeps
 serving. Only a city without a valid `cityPlans` document still reads whole
 pages, 400 at a time up to 2,000, and crossing that bound fails home, Explore
 and that city page. `/organizers/` is a 301 to Explore's
-organisers view. `website/scripts/next/lifecycleAcceptance.mjs` and
+organizers view. `website/scripts/next/lifecycleAcceptance.mjs` and
 `failureAcceptance.mjs` exercise both behaviors against the isolated emulator.
 
 ### Unavailable Public Reads
@@ -593,7 +593,7 @@ share one read every two minutes per instance
 without paying for the read every 50 seconds. Every other caller, including the
 browser's live check and the release gates, reads live, and the response stays
 `private, no-store`. Firebase Hosting's CDN
-keeps the rendered HTML of home, Explore, organiser and event pages for up to
+keeps the rendered HTML of home, Explore, organizer and event pages for up to
 60 seconds
 ([marketing website architecture](marketing_website_architecture.md#nextjs-public-rendering-migration)).
 Unpublishing takes effect on the next server render for discovery routes, and
@@ -1138,7 +1138,7 @@ evidence only, never Catch events. Synthetic Storybook data stays separate.
 
 Deferred website decisions:
 
-- Fabricated prototype organisers remain excluded from real listings. The old
+- Fabricated prototype organizers remain excluded from real listings. The old
   marketing concept pages and their simulated sample rows are retired.
 - Add an Instagram DM code-verification backend path before promising that as
   an automated claim option.
@@ -1378,9 +1378,9 @@ deployed variable values. No source Auth tenantId assignment was found. Live
 provider/domain/tenant reads returned HTTP403: settings remain unverified, not
 proven absent. No settings, grants or credentials were changed.
 
-Keep identity → claim proof/review → organiser management → event/operator
+Keep identity → claim proof/review → organizer management → event/operator
 permissions → privileged admin claims separate. Approval transactions create
-scoped organiser membership; authentication alone does not grant ownership.
+scoped organizer membership; authentication alone does not grant ownership.
 No provider linking or explicit persistence was found; shared project configuration
 does not imply one UID across Google/phone or a cross-subdomain session.
 

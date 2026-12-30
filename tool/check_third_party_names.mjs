@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Keeps real third-party organisers out of the repository. Real organisers live
+// Keeps real third-party organizers out of the repository. Real organizers live
 // only in the production database: never in code, fixtures, stories, docs,
 // design packs, tests or generated demo data. This check needs no secret, so it
 // cannot know real names. It enforces the structure that let them in:
@@ -208,7 +208,7 @@ function main() {
   const show = process.argv.includes("--show");
   const findings = scanRepository();
   if (findings.length === 0) {
-    console.log("No real third-party organiser handles, social URLs or scraped records found.");
+    console.log("No real third-party organizer handles, social URLs or scraped records found.");
     return;
   }
   for (const finding of findings) {
@@ -217,7 +217,7 @@ function main() {
   }
   console.error([
     "",
-    `${findings.length} finding(s). Real organisers live only in the production database.`,
+    `${findings.length} finding(s). Real organizers live only in the production database.`,
     "Use a fictional name from tool/third_party_names_allowlist.json, a reserved domain",
     "(.example, .test, example.com), or add a clearly fictional name to the allowlist.",
     "Generated listing projections stay empty in Git; the deploy materialises them.",

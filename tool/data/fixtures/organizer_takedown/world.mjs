@@ -1,6 +1,6 @@
-// A fictional takedown world. Every organiser, handle and domain here is made
+// A fictional takedown world. Every organizer, handle and domain here is made
 // up; domains use the reserved .example TLD. Case TD-0042 covers "Lantern
-// Trail Runners" (two organiser copies, a pending nomination and an approved
+// Trail Runners" (two organizer copies, a pending nomination and an approved
 // one). "Harbour Swim Collective" is unrelated and must survive untouched.
 
 export const CASE_ID = "TD-0042";
@@ -19,7 +19,7 @@ export const caseFile = {
   caseId: CASE_ID,
   requestType: "removeAndDoNotList",
   receivedAt: "2026-11-01T09:00:00.000Z",
-  record: {requestedBy: "the organiser (fixture)", legalBasis: "fixture"},
+  record: {requestedBy: "the organizer (fixture)", legalBasis: "fixture"},
   targets: {
     organizerIds: [CASE_ORGANIZER],
     names: ["Lantern Trail Runners"],
@@ -35,7 +35,7 @@ const page = (slug) => ({slug, citySlug: "mumbai", canonicalPath: `/organizers/$
 
 export function takedownWorld() {
   return {
-    // The case organiser, its post and a June-scraper copy that shares its Instagram.
+    // The case organizer, its post and a June-scraper copy that shares its Instagram.
     [`organizers/${CASE_ORGANIZER}`]: {name: "Lantern Trail Runners", instagramHandle: "lanterntrailrunners",
       locationMarketId: "in-mh-mumbai", publicPage: page("lantern-trail-runners"),
       publicSources: [{href: "https://lantern-trail.example"}]},
@@ -56,7 +56,7 @@ export function takedownWorld() {
     "eventPublicPage/evt-lantern-1": {organizerId: CASE_ORGANIZER, path: "/events/night-trail-lantern/"},
     "eventPublicPage/evt-harbour-1": {organizerId: UNRELATED_ORGANIZER, path: "/events/harbour-swim/"},
 
-    // A pending nomination by name, and the approved request behind the organiser.
+    // A pending nomination by name, and the approved request behind the organizer.
     "supplyIntakeRequests/nom-lantern-pending": {request: {kind: "nomination",
       seed: {name: "Lantern Trail Runners", urls: [], notes: null, categories: []}, origin: null},
     status: "completed", approval: null, result: {runId: "run-lantern-1", listingWorkItemId: "wi-lantern-1",
@@ -77,7 +77,7 @@ export function takedownWorld() {
     "organizerIntakeCurationDecisions/listing-1": {sourceWorkItemId: "wi-lantern-1", entityId: CASE_ORGANIZER},
     [`organizerIntakeReviewDecisions/${CASE_ORGANIZER}`]: {decision: "approve_public"},
 
-    // Records keyed by or carrying the organiser id.
+    // Records keyed by or carrying the organizer id.
     [`publicRouteReservations/organizers--lantern-trail-runners`]: {ownerId: CASE_ORGANIZER},
     [`publicRouteReservations/organizers--harbour-swim-collective`]: {ownerId: UNRELATED_ORGANIZER},
     [`organizerGrowthFacts/${CASE_ORGANIZER}`]: {organizerId: CASE_ORGANIZER},

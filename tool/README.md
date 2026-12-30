@@ -1607,12 +1607,12 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 - **Order:** deploy the warehouse, then the Functions that read it, then run
   the status check. Both need `bq` and `firebase` signed in to the project.
 
-### Organiser listings projection
+### Organizer listings projection
 
 `npm --workspace catch-marketing run generate:organizer-listings`
 (`marketing:generate-organizer-listings`, surface `remote-read`).
 
-- **What it does:** projects approved organiser intake and seed organiser
+- **What it does:** projects approved organizer intake and seed organizer
   records into `website/src/generated/hostListings.json`, a committed file.
   Demo listings stay out of production; `generate:organizer-listings:demo`
   writes the separate Storybook projection.
@@ -1631,10 +1631,10 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 (`analytics:listing-program-report`, surface `remote-read`).
 
 - **What it does:** counts, per `organizers.listingProgram.cohortId` and for
-  all cohorts together, the organisers live, suspended and removed; claim
-  requests by status; takedown requests by type for the cohort's organisers;
+  all cohorts together, the organizers live, suspended and removed; claim
+  requests by status; takedown requests by type for the cohort's organizers;
   requested and staff corrections; removals (remove-and-don't-list requests,
-  one per organiser) in the last 7 and 30 days; and the indexed format pages
+  one per organizer) in the last 7 and 30 days; and the indexed format pages
   in the cohort's cities. It also prints re-listing attempts blocked by active
   `listingSuppressions` cases and indexed format pages per city.
 - **Pause thresholds (owner decision 8, 19 Nov 2026):** any legal notice (an

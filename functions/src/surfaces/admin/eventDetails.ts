@@ -397,7 +397,7 @@ export async function adminUpdateEventDetailsHandler(
         .doc(before.organizerId));
       if (restriction.exists) {
         throw new HttpsError("failed-precondition",
-          "This organiser is restricted for private Sales processing.");
+          "This organizer is restricted for private Sales processing.");
       }
       try {
         reviewed = nextPilotReview({eventId: data.eventId,

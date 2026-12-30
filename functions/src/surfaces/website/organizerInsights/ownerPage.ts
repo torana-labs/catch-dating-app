@@ -64,9 +64,9 @@ const defaultDeps: OwnerPageDeps = {
 
 /**
  * The website owner view's writes that no existing command covers (#1109).
- * setLinks lets the organiser's team edit the page's owner links (add,
+ * setLinks lets the organizer's team edit the page's owner links (add,
  * reorder, pin, schedule) through the same owner-link policy the admin
- * editor uses; the page read model rebuilds from the organiser write.
+ * editor uses; the page read model rebuilds from the organizer write.
  * addNote, pinNote and removeNote keep the page's short notes.
  * sendFollowerMessage sends one follower update through createOrganizerPost
  * after reserving one of the month's two sends; the message module decides how
@@ -128,7 +128,7 @@ async function previewPage(
   if (!snap.exists ||
       !ownerViewRole(snap.data() as OrganizerDocument, uid)) {
     throw new HttpsError("permission-denied",
-      "Only this organiser's team can preview the page.");
+      "Only this organizer's team can preview the page.");
   }
   const preview = await deps.previewPages(db, data.organizerId,
     data.eventId ?? null, deps.now().getTime());
