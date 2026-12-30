@@ -3713,6 +3713,24 @@ Nothing reads the event type to decide either.
 - [Data contracts](data_contracts.md) owns how messages go out (Event Run
   Updates) and how photos are checked, reported and removed (Event Host Photos).
 
+**One plan, one approval.** `event.plan`
+(`functions/src/surfaces/website/commands/planEvent.ts`) drafts a whole event
+from flat fields: its basics, who signs up together, the grouping rules, the
+progression and result, messages, photos and the sign-up form.
+
+- `startFrom` fills in saved values for a tournament or a hackathon
+  (`contracts/catalogs/event_plan_presets.json`). The Host app's Start from
+  uses the same catalog (`EventRunPreset`). They are values only: nothing
+  keeps or reads which one it was.
+- Settings that can't run together, or matches that don't fit the time, are
+  refused with the reason and, where one exists, changes that would work.
+- A person reads, changes and approves the plan at `/host/events/review/`.
+  Each change goes through `event.plan`. `event.approve-plan` publishes the
+  event and opens its sign-up form or booking, and only a person can run it.
+  The approval names the exact plan they read, so a later change needs
+  another look. It never sends a message, moves money or changes a published
+  event.
+
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.
 Its current and historical grants remain withdrawable after a mapping or

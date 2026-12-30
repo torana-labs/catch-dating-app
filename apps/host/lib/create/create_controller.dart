@@ -17,6 +17,7 @@ import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_event.dart';
+import 'package:catch_host_app/create/create_schedule_fields.dart';
 import 'package:catch_host_app/create/create_usual_venue.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
@@ -41,7 +42,11 @@ part 'create_controller.g.dart';
 // provider-graph: high-fan-out:createControllerProvider accepted -- The twelve dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 @riverpod
 class CreateController extends _$CreateController
-    with CreatePolicyFields, CreateFormFields, CreatePhotoActions {
+    with
+        CreatePolicyFields,
+        CreateScheduleFields,
+        CreateFormFields,
+        CreatePhotoActions {
   late String _requestId;
   String? _submittedSignature;
   bool _hydrated = false;

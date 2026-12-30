@@ -115,8 +115,33 @@ void main() {
     expect(draft.progression?.advancePerPool, 2);
   });
 
+  testWidgets('starting from a preset fills in values the host can change', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tap(
+      tester,
+      find.byKey(const ValueKey('event-run-preset-tournament')),
+    );
+    expect(draft.progression?.kind, EventProgressionKind.poolsThenKnockout);
+    expect(draft.result?.kind, EventResultKind.match);
+    expect(draft.entry, EventEntrySettings.together(2));
+    final courts = draft.structureConfig.resourceCapacity!.concurrentUnits!;
+    await tap(tester, find.bySemanticsLabel('Higher: Courts'));
+    expect(draft.structureConfig.resourceCapacity?.concurrentUnits, courts + 1);
+
+    await tap(tester, find.byKey(const ValueKey('event-run-preset-hackathon')));
+    expect(draft.progression?.kind, EventProgressionKind.turns);
+    expect(draft.result?.kind, EventResultKind.judged);
+    expect(find.text('Courts'), findsNothing);
+    await tap(tester, find.bySemanticsLabel('Higher: In each team'));
+    expect(draft.entry, EventEntrySettings.together(5));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nothing changes once the event is locked', (tester) async {
     await pump(tester, enabled: false);
+    expect(find.text('Start from'), findsNothing);
     await choose(tester, EventRunStyle.pools);
     expect(draft.hasContests, isFalse);
   });

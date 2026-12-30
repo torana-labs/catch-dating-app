@@ -19,6 +19,7 @@ class OrganizerAgentsBody extends StatelessWidget {
     required this.state,
     required this.address,
     required this.onDecide,
+    required this.onReviewPlan,
     required this.onRetryApprovals,
     required this.onActivity,
     required this.onDisconnect,
@@ -31,6 +32,7 @@ class OrganizerAgentsBody extends StatelessWidget {
   /// What a person adds to their agent as a custom connector.
   final String address;
   final void Function(AgentApproval, AgentApprovalDecision) onDecide;
+  final ValueChanged<String> onReviewPlan;
   final VoidCallback onRetryApprovals;
   final ValueChanged<AgentConnection> onActivity;
   final ValueChanged<AgentConnection> onDisconnect;
@@ -46,6 +48,7 @@ class OrganizerAgentsBody extends StatelessWidget {
       context,
       state: state.approvals,
       onDecide: onDecide,
+      onReviewPlan: onReviewPlan,
       onRetry: onRetryApprovals,
     );
     final limits = state.limits;

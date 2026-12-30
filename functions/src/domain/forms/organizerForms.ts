@@ -135,6 +135,7 @@ export interface FormTemplateQuestion {
   privacyClass: Question["privacyClass"];
   options?: Array<{label: string; value: string}>;
   allowsOther?: true;
+  usedForGrouping?: true;
 }
 
 export interface FormTemplate {
@@ -180,6 +181,8 @@ export function organizerFormTemplateReview(templateId: string): {
  * local id and questions by key.
  */
 export interface ImportedFormContent {
+  /** The template it takes its purpose and identity from; blank if unset. */
+  templateId?: string;
   title: string;
   description: string | null;
   sections: FormTemplate["sections"];
@@ -204,14 +207,14 @@ export function materializeImportedForm(params: {
   defaultTargetKind: FormDefinition["defaultTargetKind"];
   defaultTargetId: string | null;
 }): FormDefinition {
-  const blank = formTemplates.find((item) =>
-    item.id === IMPORTED_FORM_TEMPLATE_ID);
-  if (!blank) {
-    throw new HttpsError("internal", "The blank form template is missing.");
-  }
   const {content, formId} = params;
+  const base = formTemplates.find((item) =>
+    item.id === (content.templateId ?? IMPORTED_FORM_TEMPLATE_ID));
+  if (!base) {
+    throw new HttpsError("internal", "The form's template is missing.");
+  }
   const definition = materializeTemplate({
-    template: {...blank, description: content.description,
+    template: {...base, description: content.description,
       sections: content.sections},
     formId,
     title: content.title,
@@ -248,7 +251,8 @@ export async function createOrganizerFormInTransaction(params: {
     defaultTargetId, publicFormId, timestamp} = params;
   assertTarget(defaultTargetKind, defaultTargetId);
   const templateId = params.imported ?
-    IMPORTED_FORM_TEMPLATE_ID : params.templateId;
+    params.imported.templateId ?? IMPORTED_FORM_TEMPLATE_ID :
+    params.templateId;
   const template = formTemplates.find((item) => item.id === templateId);
   if (!template) {
     throw new HttpsError("invalid-argument", "Form template not found.");
@@ -375,6 +379,76 @@ export async function createOrganizerFormHandler(
   return projectEditor(formId, result.form, result.draft);
 }
 
+/** Replaces a form's draft in the caller's transaction, before its writes. */
+export async function replaceOrganizerFormDraftInTransaction(params: {
+  db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;
+  actorUid: string; organizerId: string; formId: string;
+  expectedRevision: number; definition: FormDefinition;
+  timestamp: () => FirebaseFirestore.Timestamp;
+}): Promise<{form: OrganizerFormDocument; draft: OrganizerFormDraftDocument}> {
+  const {db, tx, actorUid, organizerId, formId, definition} = params;
+  const formRef = db.collection("organizerForms").doc(formId);
+  const draftRef = db.collection("organizerFormDrafts").doc(formId);
+  await authorizeFormMutation({db, tx, actorUid,
+    organizerId});
+  const [formSnap, draftSnap] = await Promise.all([
+    tx.get(formRef),
+    tx.get(draftRef),
+  ]);
+  const current = requireOwnedFormAndDraft({
+    formSnap,
+    draftSnap,
+    organizerId,
+  });
+  if (current.form.status === "archived") {
+    throw new HttpsError(
+      "failed-precondition",
+      "Archived forms cannot be edited. Duplicate this form instead."
+    );
+  }
+  if (current.draft.revision !== params.expectedRevision) {
+    throw revisionConflict();
+  }
+  if (current.form.publishedVersion > 0 &&
+      current.form.purpose !== definition.purpose) {
+    throw new HttpsError(
+      "failed-precondition",
+      "A form purpose cannot change after its first publication."
+    );
+  }
+  await requireOrganizerFormEventTarget({db, tx,
+    organizerId,
+    kind: definition.defaultTargetKind,
+    targetId: definition.defaultTargetId,
+    nowMillis: params.timestamp().toMillis()});
+  const now = params.timestamp();
+  const revision = current.draft.revision + 1;
+  const form: OrganizerFormDocument = {
+    ...current.form,
+    title: definition.title,
+    description: definition.description,
+    purpose: definition.purpose,
+    defaultTargetKind: definition.defaultTargetKind,
+    defaultTargetId: definition.defaultTargetId,
+    consequenceProjection: synchronizeConsequenceIdentity(
+      current.form.consequenceProjection,
+      definition.identityPolicy
+    ),
+    draftRevision: revision,
+    updatedAt: now,
+  };
+  const draft: OrganizerFormDraftDocument = {
+    ...current.draft,
+    revision,
+    definition,
+    updatedByUid: actorUid,
+    updatedAt: now,
+  };
+  tx.set(formRef, form);
+  tx.set(draftRef, draft);
+  return {form, draft};
+}
+
 /** Replaces a draft under an optimistic revision guard. */
 export async function updateOrganizerFormDraftHandler(
   request: CallableRequest<unknown>,
@@ -395,68 +469,11 @@ export async function updateOrganizerFormDraftHandler(
     maxRequests: 120, windowMs: 60 * 1000,
   });
   await requireOrganizerManager({db, organizerId: data.organizerId, actorUid, need: "events"});
-  const formRef = db.collection("organizerForms").doc(data.formId);
-  const draftRef = db.collection("organizerFormDrafts").doc(data.formId);
-  const result = await db.runTransaction(async (tx) => {
-    await authorizeFormMutation({db, tx, actorUid,
-      organizerId: data.organizerId});
-    const [formSnap, draftSnap] = await Promise.all([
-      tx.get(formRef),
-      tx.get(draftRef),
-    ]);
-    const current = requireOwnedFormAndDraft({
-      formSnap,
-      draftSnap,
-      organizerId: data.organizerId,
-    });
-    if (current.form.status === "archived") {
-      throw new HttpsError(
-        "failed-precondition",
-        "Archived forms cannot be edited. Duplicate this form instead."
-      );
-    }
-    if (current.draft.revision !== data.expectedRevision) {
-      throw revisionConflict();
-    }
-    if (current.form.publishedVersion > 0 &&
-        current.form.purpose !== definition.purpose) {
-      throw new HttpsError(
-        "failed-precondition",
-        "A form purpose cannot change after its first publication."
-      );
-    }
-    await requireOrganizerFormEventTarget({db, tx,
-      organizerId: data.organizerId,
-      kind: definition.defaultTargetKind,
-      targetId: definition.defaultTargetId,
-      nowMillis: deps.timestamp().toMillis()});
-    const now = deps.timestamp();
-    const revision = current.draft.revision + 1;
-    const form: OrganizerFormDocument = {
-      ...current.form,
-      title: definition.title,
-      description: definition.description,
-      purpose: definition.purpose,
-      defaultTargetKind: definition.defaultTargetKind,
-      defaultTargetId: definition.defaultTargetId,
-      consequenceProjection: synchronizeConsequenceIdentity(
-        current.form.consequenceProjection,
-        definition.identityPolicy
-      ),
-      draftRevision: revision,
-      updatedAt: now,
-    };
-    const draft: OrganizerFormDraftDocument = {
-      ...current.draft,
-      revision,
-      definition,
-      updatedByUid: actorUid,
-      updatedAt: now,
-    };
-    tx.set(formRef, form);
-    tx.set(draftRef, draft);
-    return {form, draft};
-  });
+  const result = await db.runTransaction((tx) =>
+    replaceOrganizerFormDraftInTransaction({db, tx, actorUid,
+      organizerId: data.organizerId, formId: data.formId,
+      expectedRevision: data.expectedRevision, definition,
+      timestamp: deps.timestamp}));
   return projectEditor(data.formId, result.form, result.draft);
 }
 
@@ -1331,6 +1348,7 @@ function materializeTemplate(params: {
           value: option.value,
         })),
         ...(question.allowsOther ? {allowsOther: true} : {}),
+        ...(question.usedForGrouping ? {usedForGrouping: true} : {}),
         canonicalFieldId: question.canonicalFieldId,
         privacyClass: question.privacyClass,
         prefillPolicy: question.canonicalFieldId ?
@@ -1640,7 +1658,7 @@ function assertTarget(
   }
 }
 
-function deterministicFormId(
+export function deterministicFormId(
   action: string,
   organizerId: string,
   actorUid: string,

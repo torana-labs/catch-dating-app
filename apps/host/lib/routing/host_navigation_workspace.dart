@@ -177,14 +177,23 @@ class HostWorkspaceRouteBody extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<HostWorkspaceContentScope>();
     if (content == null) return builder(context);
     if (HostWorkspaceRouteScope.isNavigatorRoot(context) &&
-        (content.activeId != id ||
-            !(ModalRoute.isCurrentOf(context) ?? true))) {
+        (content.activeId != id || !_isTopPage(context))) {
       return const SizedBox.shrink();
     }
     return KeyedSubtree(
       key: content.keys.putIfAbsent(id, () => GlobalKey(debugLabel: id)),
       child: HostWorkspaceRecordScope(id: id, child: builder(context)),
     );
+  }
+
+  /// Whether no other page of the router lies over this one. A screen a page
+  /// opens itself (a map picker, a preview) is not a page: this one stays
+  /// built under it, or everything typed here would be gone on return.
+  static bool _isTopPage(BuildContext context) {
+    // Both are listened to, so a page pushed or popped rebuilds this one.
+    final current = ModalRoute.isCurrentOf(context) ?? true;
+    final page = ModalRoute.settingsOf(context);
+    return current || page == Navigator.of(context).widget.pages.lastOrNull;
   }
 }
 

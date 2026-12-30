@@ -477,6 +477,88 @@ void main() {
       expect([addSection, moreKinds], [1, 1]);
     });
 
+    testWidgets('clearing a question or a choice to retype it keeps the '
+        'builder open', (tester) async {
+      var draft = _definition().replaceSection(
+        0,
+        HostFormSection.create(
+          sectionId: 'about',
+          title: 'About you',
+        ).addQuestion(
+          formQuestion(
+            'pace',
+            'Untitled question',
+            kind: HostFormQuestionKind.singleChoice,
+            choices: ['Easy', 'Steady'],
+          ),
+        ),
+      );
+      String? openQuestionId = 'pace';
+      void replace(HostFormQuestion question) {
+        final section = draft.sections.first.replaceQuestion(0, question);
+        draft = draft.replaceSection(0, section);
+      }
+
+      HostFormQuestion pace() => draft.sections.first.questions.first;
+      await pumpFormsBody(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => HostFormQuestionsBody(
+            state: HostFormQuestionsState(
+              status: HostFormQuestionsStatus.content,
+              questions: HostFormQuestionsState.slots(draft),
+              sections: HostFormQuestionsState.sectionsOf(draft),
+              openQuestionId: openQuestionId,
+            ),
+            onOpen: (_) => setState(() => openQuestionId = null),
+            onRequiredChanged: (_, _) {},
+            onLabelChanged: (_, label) =>
+                setState(() => replace(pace().copyWith(label: label))),
+            onOptionChanged: (_, index, label) => setState(
+              () => replace(
+                pace().replaceOption(
+                  index,
+                  pace().options[index].copyWith(label: label),
+                ),
+              ),
+            ),
+            onAddOption: (_) {},
+            onRemove: (_) {},
+            onAdd: (_) {},
+            onRetrySave: () {},
+          ),
+        ),
+      );
+      final wording = find.byKey(
+        const ValueKey('host-forms-question-label-pace'),
+      );
+      final choice = find.byKey(const ValueKey('host-forms-option-pace-1'));
+
+      await tester.enterText(wording, '');
+      await tester.enterText(choice, '');
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('A new question'), findsOneWidget);
+      expect(pace().label, isEmpty);
+      expect(pace().options.last.label, isEmpty);
+
+      await tester.enterText(wording, 'Your pace');
+      await tester.pump();
+      expect(pace().label, 'Your pace');
+
+      // Closed, a choice with no wording still has a name.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchIndexRow),
+          matching: find.text('Your pace'),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Choice 2'), findsOneWidget);
+    });
+
     testWidgets('a conflict offers Reload and issues show their count', (
       tester,
     ) async {

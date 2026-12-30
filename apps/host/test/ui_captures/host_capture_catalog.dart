@@ -37,6 +37,7 @@ import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
@@ -560,6 +561,14 @@ CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
       published: step == CreateStep.share,
     );
 
+/// Tuesday evening to Wednesday evening.
+final _createMultiDayState = _createState(
+  CreateStep.when,
+  draft: _createDraft.copyWith(
+    durationMinutes: _createDraft.durationMinutes + Duration.minutesPerDay,
+  ),
+);
+
 void _ignore(Object? _) {}
 
 void _ignoreAges(int _, int _) {}
@@ -579,6 +588,7 @@ final _createHandlers = CreateHandlers(
   onPickDate: () {},
   onStart: () {},
   onEnd: () {},
+  onMultiDay: _ignore,
   onEndDate: () {},
   onPlace: () {},
   onDirections: _ignore,
@@ -2685,6 +2695,45 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         calendarSheet: CreateCalendarSheet(
           today: _createToday,
           value: DateTime(2026, 11, 3),
+          marked: [
+            DateTime(2026, 11),
+            DateTime(2026, 11, 4),
+            DateTime(2026, 11, 7),
+          ],
+          onChanged: _ignore,
+          onUse: () {},
+        ),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_when_multi_day',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_when_end_date',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+        calendarSheet: CreateCalendarSheet(
+          picks: CreateCalendar.endDate,
+          draft: _createMultiDayState.draft,
+          today: _createToday,
+          value: createEndDates(_createMultiDayState.draft)!.now,
           marked: [
             DateTime(2026, 11),
             DateTime(2026, 11, 4),

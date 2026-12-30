@@ -1,16 +1,17 @@
 import {expect, it} from "vitest";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
 import {
-  agentNeeds,
+  currencyOf,
   detailRows,
+  lengthText,
   meetingLocation,
   parseBooking,
   parseReviewedEvent,
   parseReviewedOrganizer,
-  readyToPublish,
   refusal,
   reviewEventId,
   searchArea,
+  stillNeeded,
 } from "./eventReviewModel";
 
 const start = Date.UTC(2027, 0, 10, 1, 30);
@@ -38,6 +39,10 @@ it("shows every detail in the reader's words, at the event's own time", () => {
     [copy.details.refunds]: "Standard", [copy.details.distance]: "5 km · Easy pace", [copy.details.description]: about});
 });
 
+it("says long lengths in hours", () => {
+  expect([90, 240, 270, 1440].map(lengthText)).toEqual(["90 minutes", "4 hours", "4 hours 30 minutes", "24 hours"]);
+});
+
 it("says what isn't set, and leaves out what doesn't apply", () => {
   const bare = detailRows(event({}, {endTimeMillis: null, admissionTerms: null, eventFormat: null, description: null}));
   expect(bare.filter(({value}) => value === copy.details.missing).map(({title}) => title)).toEqual(
@@ -55,21 +60,9 @@ it("reads a missing or broken row as no event", () => {
   expect(parseReviewedEvent({summary: {eventId: "event-one"}})).toBeNull();
 });
 
-it("sends back to the agent only what this page can't fix", () => {
-  expect(agentNeeds(event({publicationReadiness: {missing: ["organizerVisibility", "duration", "venue", "somethingNew"]}})))
-    .toEqual([copy.needs.duration, copy.needs.contract]);
-});
-
-it("publishes only a complete, future draft of a public organizer", () => {
-  const complete = {publicationReadiness: {missing: []}};
-  expect(readyToPublish(event(complete), organizer(), start - 1)).toBe(true);
-  expect(readyToPublish(event(complete), organizer(), start)).toBe(false);
-  expect(readyToPublish(event(), organizer(), start - 1)).toBe(false);
-  expect(readyToPublish(event({...complete, publicationState: "published"}), organizer(), start - 1)).toBe(false);
-  // The organizer's own row decides, before the event's summary catches up.
-  const hidden = event({publicationReadiness: {missing: ["organizerVisibility"]}});
-  expect(readyToPublish(hidden, organizer(), start - 1)).toBe(true);
-  expect(readyToPublish(hidden, organizer({appVisibility: "hidden"}), start - 1)).toBe(false);
+it("lists what is missing, but for the parts that say so themselves", () => {
+  expect(stillNeeded(["organizerVisibility", "duration", "venue", "plan", "payments", "somethingNew"]))
+    .toEqual([copy.needs.duration, copy.needs.payments, copy.needs.contract]);
 });
 
 it("knows the owner, falling back to the older field", () => {
@@ -95,4 +88,8 @@ it("reads booking and refusals", () => {
   expect(refusal(Object.assign(new Error("x"), {code: "functions/aborted", details: {reason: "stale"}})))
     .toEqual({code: "aborted", reason: "stale"});
   expect(refusal(null)).toEqual({code: "", reason: ""});
+});
+
+it("prices an event in its city's currency before it has a price", () => {
+  expect(currencyOf(event({}, {admissionTerms: null}))).toBe("INR");
 });

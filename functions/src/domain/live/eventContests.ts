@@ -22,13 +22,14 @@ import {requireScheduledEvent, type ScheduledEventDocument} from
   "../events/configuredEvent";
 import {resolveEventSuccessResourceCapacity} from
   "../formats/assignmentTopology";
-import {contestProgressionFor, type ContestProgression,
-  eventRunSettingsFor} from
+import {contestProgressionFor, eventRunSettingsFor} from
   "../formats/eventRunSettings";
 import {engineInputsForPlan} from "./eventSuccess/assignmentPrimitiveControls";
 import {type AttendeeRow, type ContestDraw, drawPeople, drawTeams,
   type SavedEntry} from
   "./eventSuccess/contestDraw";
+import {contestsStart, MAX_CONTEST_ENTRIES} from
+  "./eventSuccess/contestFit";
 import {combinedMark} from "./eventSuccess/contestStandings";
 import {
   type Contest, type ContestBoard, contestOf, entriesPlayedBy, entryNameOf,
@@ -61,7 +62,6 @@ import {validateEventSuccessAssignmentDocument} from
 // reportEventContestResult: the people in a match enter its score themselves.
 // Every change goes through replan, so the schedule is always whole.
 
-const MAX_ENTRIES = 128;
 const MAX_ATTENDEES = 1000;
 /** Up to 50 judges on up to 128 turns, with room to notice too many. */
 const MAX_MARKS = 6400;
@@ -245,9 +245,9 @@ async function draw(
   const drawn = alone ? drawPeople(attendees, saved) :
     drawTeams({attendees, groups, saved, settings, newEntryId});
   const entries = inOrder(drawn, payload.entryIds);
-  if (entries.length > MAX_ENTRIES) {
+  if (entries.length > MAX_CONTEST_ENTRIES) {
     throw refuse("tooMany",
-      `A draw can have at most ${MAX_ENTRIES} entries.`);
+      `A draw can have at most ${MAX_CONTEST_ENTRIES} entries.`);
   }
   const left = new Set(previous?.entries.filter((entry) => entry.withdrawn)
     .map((entry) => entry.entryId));
@@ -268,7 +268,8 @@ async function draw(
     progression,
     result: run.result,
     startsAtMillis: payload.startsAtMillis ??
-      firstStart(event, progression, entries.length),
+      contestsStart(progression, entries.length, event.startTime.toMillis(),
+        event.endTime.toMillis()),
     endsAtMillis: 0,
     entries: entries.map(({entryId, name}) =>
       ({entryId, name, withdrawn: left.has(entryId)})),
@@ -280,18 +281,6 @@ async function draw(
   }, now.toMillis(), {newTimes: true});
   saveEntries(state, settings.kind, entries, saved);
   return {board, leftOut: drawn.leftOut};
-}
-
-/** Matches start with the event. Stage turns finish with it. */
-function firstStart(
-  event: ScheduledEventDocument, progression: ContestProgression,
-  count: number
-): number {
-  const start = event.startTime.toMillis();
-  if (progression.kind !== "turns") return start;
-  const {turnMinutes, changeoverMinutes} = progression;
-  const minutes = count * (turnMinutes + changeoverMinutes) - changeoverMinutes;
-  return Math.max(start, event.endTime.toMillis() - minutes * MINUTE);
 }
 
 function groupsOf(

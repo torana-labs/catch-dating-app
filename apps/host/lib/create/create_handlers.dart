@@ -24,6 +24,7 @@ class CreateHandlers {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onMultiDay,
     required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
@@ -74,6 +75,9 @@ class CreateHandlers {
   final VoidCallback onPickDate;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+
+  /// Whether the event ends on a later date than it starts.
+  final ValueChanged<bool> onMultiDay;
   final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;

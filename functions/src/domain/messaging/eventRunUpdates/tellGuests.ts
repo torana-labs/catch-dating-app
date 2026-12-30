@@ -30,6 +30,8 @@ import {validateEventAttendeeDocument} from
 // tells nobody twice.
 
 const enabled = defineBoolean("EVENT_RUN_UPDATES_ENABLED", {default: false});
+/** Whether events tell guests anything at all yet. */
+export const eventRunUpdatesOn = (): boolean => enabled.value();
 /** Guests told at once. */
 const AT_ONCE = 20;
 const RECORDS_KEPT_MILLIS = 90 * 24 * 60 * 60_000;
@@ -51,7 +53,7 @@ export interface TellGuestsDeps {
 }
 
 export const tellGuestsDeps: TellGuestsDeps = {
-  enabled: () => enabled.value(),
+  enabled: eventRunUpdatesOn,
   now: Date.now,
   config: bridgeConfig,
   account: loadAccountContact,

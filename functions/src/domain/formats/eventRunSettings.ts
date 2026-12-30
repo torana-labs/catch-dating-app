@@ -69,6 +69,15 @@ const FORM_MODES = {
   coverAcrossGroups: "oneOfEach",
 } as const satisfies Record<string, GroupingMode>;
 
+/** How a form rule is saved: the inverse of what rulesFromOlderFields reads. */
+export function formRuleChoice({mode, strength}: EventGroupingRule):
+  {mode: keyof typeof FORM_MODES; weight: number} {
+  const saved = (Object.keys(FORM_MODES) as Array<keyof typeof FORM_MODES>)
+    .find((key) => FORM_MODES[key] === mode)!;
+  return {mode: saved,
+    weight: {light: 1, medium: 2, strong: 3}[strength]};
+}
+
 /** The settings an event runs with, saved or worked out from older fields. */
 export function eventRunSettingsFor(
   plan: EventRunSettingsPlan,

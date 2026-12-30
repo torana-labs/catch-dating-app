@@ -262,9 +262,10 @@ export type {
   ListAgentActivityCallableResponse,
   ListAgentApprovalsCallableResponse,
 } from "./agents";
+export {approveEventPlan, previewEventPlan, previewPlanApproval, saveEventPlan} from "./eventPlan";
+export type {EventPlanInput, EventPlanProblem, EventRunPlan} from "./eventPlan";
 export {
   openEventBooking,
-  publishEvent,
   readPlace,
   saveEventDetails,
   saveOrganizerPage,

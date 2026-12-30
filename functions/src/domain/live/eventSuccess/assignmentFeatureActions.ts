@@ -53,6 +53,7 @@ import {type AssignmentFeatureRule, type AssignmentFeatureValue,
   validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
 import {resolveEventSuccessResourceCapacity} from
   "../../formats/assignmentTopology";
+import {draftFormVersion} from "../../forms/formNextVersion";
 import {requireOneOnOneModes} from "./groupingPlan";
 import {typedAnswerMatcher, unsortedTypedAnswers, type TypedAnswerOption,
   type UnsortedTypedAnswer} from "./typedAnswerGroups";
@@ -230,6 +231,41 @@ function ownAnswerLabel(
   return label(value.optionId);
 }
 
+/** The plan fields a new set of form rules is saved as. */
+export function assignmentFeaturePatch(rules: AssignmentFeatureRule[],
+  revision: number, requestId: string) {
+  return {assignmentFeatureRules: rules,
+    assignmentFeatureRevision: revision + 1,
+    assignmentFeatureRequestId: requestId,
+    assignmentFeatureConfigHash: hash(JSON.stringify(rules))};
+}
+
+/** Replaces a plan's form rules in the caller's transaction. */
+export function stageAssignmentFeatureRules(
+  tx: FirebaseFirestore.Transaction,
+  planRef: FirebaseFirestore.DocumentReference,
+  {rules, revision, requestId, updatedAt}: {rules: AssignmentFeatureRule[];
+    revision: number; requestId: string;
+    updatedAt: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue}
+): void {
+  tx.update(planRef, {...assignmentFeaturePatch(rules, revision, requestId),
+    updatedAt});
+}
+
+/** Rules on an event no guest can see yet may read a form still in draft. */
+async function addDraftVersions(
+  db: FirebaseFirestore.Firestore,
+  get: Parameters<typeof draftFormVersion>[0]["get"],
+  rules: AssignmentFeatureRule[], versions: Map<string, Version>
+): Promise<void> {
+  const missing = new Map(rules.filter((rule) => !versions.has(rule.versionId))
+    .map((rule) => [rule.versionId, rule.formId]));
+  await Promise.all([...missing].map(async ([versionId, formId]) => {
+    const version = await draftFormVersion({db, get, formId, versionId});
+    if (version) versions.set(versionId, version);
+  }));
+}
+
 /** What guests typed under "Other" that this rule cannot place yet. */
 export function unsortedAnswersFor(
   rule: AssignmentFeatureRule, version: Version, typed: readonly string[]
@@ -323,6 +359,9 @@ export async function previewEventAssignmentFeaturesHandler(
   const versions = new Map(readRecords(versionSnaps,
     validateOrganizerFormVersionDocument)
     .map(({snap, data}) => [snap.id, data]));
+  if (event.publicationState === "private") {
+    await addDraftVersions(db, (ref) => ref.get(), rules, versions);
+  }
   if (rules.some((rule) => {
     const version = versions.get(rule.versionId);
     return !version || !assignmentFeatureRuleMatchesVersion(rule,
@@ -444,6 +483,9 @@ export async function configureEventAssignmentFeaturesHandler(
     const byVersion = new Map(versions.filter((snap) => snap.exists)
       .map((snap) => [snap.id, readRecord(snap,
         validateOrganizerFormVersionDocument)]));
+    if (event.publicationState === "private") {
+      await addDraftVersions(db, (ref) => tx.get(ref), rules, byVersion);
+    }
     const organizerId = event.organizerId;
     if (withTypedAnswerSortings(rules, sortings).some((rule) => {
       const version = byVersion.get(rule.versionId);
@@ -454,10 +496,8 @@ export async function configureEventAssignmentFeaturesHandler(
         "A matching feature no longer maps to a published custom question.");
     }
     const nextRevision = revision + 1;
-    tx.update(planRef, {assignmentFeatureRules: rules,
-      assignmentFeatureRevision: nextRevision,
-      assignmentFeatureRequestId: data.requestId,
-      assignmentFeatureConfigHash: digest, updatedAt: deps.now()});
+    stageAssignmentFeatureRules(tx, planRef, {rules, revision,
+      requestId: data.requestId, updatedAt: deps.now()});
     if (saved.length > 0 || sortings.length > 0) {
       writeTypedAnswerSortings(tx, db, {eventId: data.eventId, organizerId,
         sortings, now: deps.now(),
