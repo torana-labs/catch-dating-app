@@ -1,3 +1,5 @@
+import {brand} from "./brand.ts";
+
 /** Photos from an event, on a guest's event page. */
 export const eventPhotosCopy = {
   title: "Photos",
@@ -27,14 +29,14 @@ export const eventPhotosCopy = {
   keep: "Keep",
   report: "Report",
   reportTitle: "Report this photo",
-  reportBody: "Choose a reason to send this photo to Outmore for review. Whoever added it won't see your report.",
+  reportBody: `Choose a reason to send this photo to ${brand.name} for review. Whoever added it won't see your report.`,
   reasons: [
     {code: "privacy", label: "I'm in it and don't want to be"},
     {code: "inappropriate", label: "Inappropriate content"},
     {code: "harassment", label: "Harassment or abuse"},
     {code: "other", label: "Something else"},
   ],
-  reported: "Report sent to Outmore.",
+  reported: `Report sent to ${brand.name}.`,
   reportedHidden: "Report sent. The photo is hidden until the host looks at it.",
   back: "Back",
   actionFailed: "That didn't work. Check your connection and try again.",
