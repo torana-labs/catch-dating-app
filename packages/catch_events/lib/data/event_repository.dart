@@ -238,6 +238,29 @@ class EventRepository with EventRepositoryActions {
     );
   }
 
+  /// How many of the organizer's published events have ended, cancelled ones
+  /// left out. One count query; it stops at the working-set ceiling.
+  // firestore-index: events (organizerId:ASCENDING,publicationState:ASCENDING,status:ASCENDING,endTime:ASCENDING,__name__:ASCENDING)
+  Future<int> countHostedEvents(String organizerId) => withBackendErrorContext(
+    () async {
+      final counted =
+          await _organizerEvents(organizerId, EventLifecycleStatus.active)
+              .where(
+                'endTime',
+                isLessThanOrEqualTo: Timestamp.fromDate(_clock.now()),
+              )
+              .limit(ReadLimitPolicy.boundedWorkingSet)
+              .count()
+              .get();
+      return counted.count ?? 0;
+    },
+    context: const BackendErrorContext(
+      service: BackendService.firestore,
+      action: 'count hosted events',
+      resource: _collectionPath,
+    ),
+  );
+
   /// The organizer's published active events that end after [endsAfter],
   /// the soonest ending first, kept current while listened to. A caller's
   /// clock moves an event from upcoming to live to over; [endsAfter] is a
@@ -466,6 +489,11 @@ Stream<List<EventInviteLink>> watchEventInviteLinks(Ref ref, String eventId) =>
 Stream<List<Event>> watchEventsForOrganizer(Ref ref, String organizerId) => ref
     .watch(eventRepositoryProvider)
     .watchEventsForOrganizer(organizerId: organizerId);
+
+/// How many events the organizer has hosted, counted when a screen opens.
+@riverpod
+Future<int> hostedEventCount(Ref ref, String organizerId) =>
+    ref.watch(eventRepositoryProvider).countHostedEvents(organizerId);
 
 /// The organizer's live and coming events, as a Firestore listener: it
 /// declares no cache tags or lifetime, and writes never invalidate it.

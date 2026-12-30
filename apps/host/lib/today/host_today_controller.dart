@@ -12,6 +12,7 @@ import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -71,7 +72,8 @@ Future<HostAttendanceOutboxSummary> hostTodayAttendanceOutbox(
 /// (`hostEventRequestViews`) and the roster of the featured event are
 /// listeners, the thirty-day report is the cached host-reports read, and the
 /// local attendance outbox joins the attention queue. The screen adds what
-/// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+/// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+/// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
 /// invalidates a read after a write.
 @riverpod
 HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
@@ -133,17 +135,53 @@ HostTodayState hostTodayWithAgentApprovals(
 ) {
   if (approvals == null) return state;
   final asked = approvals.value ?? const <AgentApproval>[];
-  return state.withAgentApprovals(
-    asked.isEmpty
-        ? null
-        : HostTodayAgentApprovals(
-            headline: asked.first.headline,
-            count: asked.length,
-          ),
-    // A failed read is left to the push and Connected agents: it is a
-    // function call, so offline at the door it would always fail, while
-    // Today's listeners still answer.
-    checking: approvals.value == null && !approvals.hasError,
+  return state.withNeedsYou(
+    state.needsYou.withAgentApprovals(
+      asked.isEmpty
+          ? null
+          : HostTodayAgentApprovals(
+              headline: asked.first.headline,
+              count: asked.length,
+            ),
+      // A failed read is left to the push and Connected agents: it is a
+      // function call, so offline at the door it would always fail, while
+      // Today's listeners still answer.
+      checking: approvals.value == null && !approvals.hasError,
+    ),
+  );
+}
+
+/// Adds the refunds the organizer's owner still makes by hand to Needs you;
+/// null [refunds] is a host, who can't make them. Oldest due comes first in
+/// the list, so it says how long a guest has waited.
+///
+/// Like the approvals, it is a function call: a failed read stays quiet here
+/// and Sales says so.
+HostTodayState hostTodayWithRefunds(
+  HostTodayState state,
+  CatchAsyncState<List<OrganizerRefund>>? refunds,
+) {
+  if (refunds == null) return state;
+  final owed = refunds.value ?? const <OrganizerRefund>[];
+  final amounts = <String, int>{};
+  for (final refund in owed) {
+    amounts.update(
+      refund.currency,
+      (total) => total + refund.amountMinor,
+      ifAbsent: () => refund.amountMinor,
+    );
+  }
+  return state.withNeedsYou(
+    state.needsYou.withRefunds(
+      owed.isEmpty
+          ? null
+          : HostTodayRefunds(
+              count: owed.length,
+              amounts: amounts,
+              dueSince: owed.first.dueSince,
+            ),
+      checking: refunds.value == null && !refunds.hasError,
+    ),
   );
 }
 

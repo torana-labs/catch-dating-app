@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "apps/host/lib/organizer/sale_screen.dart",
+      "symbol": "HostSaleScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Sales pushes one payment as a system pushed screen with what the list already read."
+}

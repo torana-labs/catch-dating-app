@@ -56,6 +56,37 @@ class ReviewsRepository {
         ),
       );
 
+  /// The organizer's newest published reviews across every event.
+  // firestore-index: reviews (organizerId:ASCENDING,moderationStatus:ASCENDING,createdAt:DESCENDING)
+  Stream<List<Review>> watchReviewsForOrganizer(String organizerId) =>
+      withBackendErrorStream(
+        () => _reviewsRef
+            .where('organizerId', isEqualTo: organizerId)
+            .where('moderationStatus', isEqualTo: _publishedModerationStatus)
+            .orderBy('createdAt', descending: true)
+            .limit(ReadLimitPolicy.historyPage)
+            .snapshots()
+            .map((s) => s.docs.map((d) => d.data()).toList()),
+        context: const BackendErrorContext(
+          service: BackendService.firestore,
+          action: 'watch organizer reviews',
+          resource: _collectionPath,
+        ),
+      );
+
+  /// One review; null once it is gone.
+  Stream<Review?> watchReview(String reviewId) => withBackendErrorStream(
+    () => _reviewsRef
+        .doc(reviewId)
+        .snapshots()
+        .map((s) => s.exists ? s.data() : null),
+    context: const BackendErrorContext(
+      service: BackendService.firestore,
+      action: 'watch review',
+      resource: _collectionPath,
+    ),
+  );
+
   Stream<List<Review>> watchReviewsByUser(String reviewerUserId) =>
       withBackendErrorStream(
         () => _reviewsRef
@@ -235,3 +266,13 @@ List<Review> withOwnEventReview(List<Review> reviews, Review? own) {
 @riverpod
 Stream<List<Review>> watchReviewsByUser(Ref ref, String reviewerUserId) =>
     ref.watch(reviewsRepositoryProvider).watchReviewsByUser(reviewerUserId);
+
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+@riverpod
+Stream<List<Review>> watchReviewsForOrganizer(Ref ref, String organizerId) =>
+    ref.watch(reviewsRepositoryProvider).watchReviewsForOrganizer(organizerId);
+
+@riverpod
+Stream<Review?> watchReview(Ref ref, String reviewId) =>
+    ref.watch(reviewsRepositoryProvider).watchReview(reviewId);

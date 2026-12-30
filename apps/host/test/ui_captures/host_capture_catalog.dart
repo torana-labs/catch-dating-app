@@ -3316,6 +3316,17 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: [
       ...hostOperationsProviderOverrides(),
       ...organizerCaptureOverrides(),
+      hostInsightsAllTimeProvider('design-host-sea-face').overrideWithValue(
+        const HostInsightsAllTime(
+          followers: 1428,
+          rating: 4.8,
+          reviewCount: 48,
+          toAnswer: 3,
+          eventsHosted: 64,
+          showsCameBack: true,
+          cameBack: 117,
+        ),
+      ),
     ],
     builder: (context) => const AppRoleCapture(
       role: AppRole.host,

@@ -313,6 +313,11 @@ class HostShellBackend {
         'feeConfigured': false,
       },
       'manageHostMembershipPlans' => {'plans': const <Object?>[]},
+      // Today and Sales list refunds the host makes by hand: none waiting.
+      'manageOrganizerRefunds' => {
+        'refunds': const <Object?>[],
+        'confirmedStatus': null,
+      },
       'listEventHostPhotos' => {
         'eventId': eventId,
         'organizerName': null,

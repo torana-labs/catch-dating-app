@@ -66,6 +66,7 @@ enum Routes {
   formProfileReviewScreen('/you/forms/:responseId', AppRouteAudience.consumer),
   reviewsHistoryScreen('/you/reviews', AppRouteAudience.consumer),
   publicProfileScreen('/profiles/:uid', AppRouteAudience.shared),
+  reviewReplyScreen('/reviews/:reviewId/reply', AppRouteAudience.shared),
   settingsScreen('/settings', AppRouteAudience.consumer),
   messagingPermissionsScreen('/settings/whatsapp', AppRouteAudience.consumer),
   launchAccessScreen('/settings/launch-access', AppRouteAudience.consumer),
@@ -297,10 +298,7 @@ enum Routes {
   ),
   hostOrganizerBillScreen('/host/organizers/bill', AppRouteAudience.host),
   hostOrganizerSalesScreen('/host/organizers/sales', AppRouteAudience.host),
-  hostOrganizerAudienceScreen(
-    '/host/organizers/audience',
-    AppRouteAudience.host,
-  ),
+  hostOrganizerReviewsScreen('/host/organizers/reviews', AppRouteAudience.host),
   hostOrganizerMembershipsScreen(
     '/host/organizers/memberships',
     AppRouteAudience.host,

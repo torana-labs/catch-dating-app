@@ -36,6 +36,38 @@ class HostInsightsStat {
   final HostAnalyticsFigure? figure;
 }
 
+/// The numbers that cover all time, whatever the period. A figure not read
+/// yet is null and shows as a dash.
+@immutable
+class HostInsightsAllTime {
+  const HostInsightsAllTime({
+    required this.followers,
+    this.rating,
+    this.reviewCount = 0,
+    this.toAnswer,
+    this.eventsHosted,
+    this.showsCameBack = false,
+    this.cameBack,
+  });
+
+  final int followers;
+
+  /// The average of [reviewCount] reviews from people who came; null before
+  /// the first.
+  final double? rating;
+  final int reviewCount;
+
+  /// Reviews without a reply, among the newest ones read.
+  final int? toAnswer;
+  final int? eventsHosted;
+
+  /// This person may see the guests, so the row that opens them shows.
+  final bool showsCameBack;
+
+  /// Guests who came to more than one event.
+  final int? cameBack;
+}
+
 /// Everything the Insights body shows for one period, as plain values.
 @immutable
 class HostInsightsState {

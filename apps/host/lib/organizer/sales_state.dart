@@ -34,6 +34,9 @@ class HostSalesState {
     this.refundsError,
     this.confirmingRefundId,
     this.now,
+    this.hasSales,
+    this.isOwner = true,
+    this.ownerName = '',
   });
 
   final String currencyCode;
@@ -62,9 +65,8 @@ class HostSalesState {
   /// The last read failed.
   final Object? error;
 
-  /// The refunds the organizer still makes by hand, oldest due first. Only
-  /// the owner can make one, so it is null for anyone else, while it is
-  /// first read and when it can't be read.
+  /// The refunds the organizer still makes by hand, oldest due first;
+  /// null while first read and when they can't be read.
   final List<OrganizerRefund>? refunds;
 
   /// The last refunds read or confirm failed.
@@ -76,8 +78,50 @@ class HostSalesState {
   /// The clock a refund's wait is counted to.
   final DateTime? now;
 
+  /// Whether anything was ever sold; null while unread or not asked, which
+  /// is whenever the months on screen already hold a sale.
+  final bool? hasSales;
+
+  /// Only the owner makes refunds; a host who sees sales reads them.
+  final bool isOwner;
+
+  /// Who a host is told makes the refunds.
+  final String ownerName;
+
+  /// Nothing in the months on screen, so whether anything was ever sold is
+  /// worth asking.
+  bool get quiet =>
+      error == null &&
+      (page?.sales.isEmpty ?? false) &&
+      (memberships?.isEmpty ?? false) &&
+      history.every((item) => item != null && item.paymentCount == 0);
+
+  /// Before the first paid booking there is nothing to add up.
+  bool get nothingYet => quiet && hasSales == false;
+
   bool get isCurrentMonth => month == currentMonth;
   bool get canGoNext => month.compareTo(currentMonth) < 0;
+}
+
+/// Money short enough to stand over a chart's bar: ₹6.1L, ₹950.
+String hostSalesCompactMoney(String locale, String currencyCode, int minor) {
+  final major = currencyMajorUnits(minor, currencyCode);
+  if (major < 1000) {
+    return NumberFormat.simpleCurrency(
+      locale: moneyFormatLocale(locale, currencyCode),
+      name: currencyCode,
+      decimalDigits: 0,
+    ).format(major);
+  }
+  final format = NumberFormat.compactSimpleCurrency(
+    locale: moneyFormatLocale(locale, currencyCode),
+    name: currencyCode,
+  );
+  final text = format.format(major);
+  // Two figures say enough once there is a decimal point: 3.85L is 3.9L.
+  return text.contains('.')
+      ? (format..maximumSignificantDigits = 2).format(major)
+      : text;
 }
 
 /// Money as Sales prints it: whole rupees where there are no paise, such as

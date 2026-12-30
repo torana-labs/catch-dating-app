@@ -58,6 +58,13 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final saving = ref
         .watch(HostOrganizerEditController.updateOrganizerMutation)
         .isPending;
@@ -96,7 +103,9 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         organizer: organizer,
         draft: _draft!,
         revision: _revision,
-        isOwner: scope.isOwner,
+        isOwner: member!.isOwner,
+        can: member.can,
+        ownerName: member.ownerName,
         saving: saving,
         mediaPending: _mediaPending,
         logoPending: _logoPending,
@@ -141,7 +150,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
               key: const ValueKey<String>('host-organizer-page-edit-screen'),
               topBar: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
-                title: l10n.hostOrganizerPageTitle,
+                title: l10n.hostOrganizerPageEditTitle,
                 kicker: shown?.pageLink,
                 back: CatchTopBarBack(
                   label: l10n.hostOrganizerBack,
@@ -215,9 +224,19 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         tx,
       ) async {
         try {
-          await tx
-              .get(hostOrganizerEditControllerProvider)
-              .updateOrganizer(organizerId: state.organizer.id, patch: patch);
+          final actions = tx.get(hostOrganizerEditControllerProvider);
+          if (state.draft.savesWordsFirst(state.organizer)) {
+            await actions.updateOrganizer(
+              organizerId: state.organizer.id,
+              patch: state.draft
+                  .copyWith(listed: false)
+                  .patchFor(state.organizer, isOwner: state.isOwner),
+            );
+          }
+          await actions.updateOrganizer(
+            organizerId: state.organizer.id,
+            patch: patch,
+          );
         } on Object catch (error) {
           // The page needs one more step, which is not a failure to show.
           if (!isOrganizerProofNeeded(error)) rethrow;

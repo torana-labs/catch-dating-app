@@ -10,8 +10,8 @@ enum OrganizerRefundAction { list, confirm }
 /// A refund the organizer owes a guest and has to make by hand, because the
 /// payment's provider has no refund API (#2718). The organizer refunds the
 /// guest in their own provider dashboard, then confirms it; only then does
-/// the guest see the payment as refunded. Carries no guest contact details
-/// or provider ids.
+/// the guest see the payment as refunded. Names the guest and what they paid
+/// for as Sales does; carries no contact details or provider ids.
 @immutable
 class OrganizerRefund {
   const OrganizerRefund({
@@ -20,6 +20,8 @@ class OrganizerRefund {
     required this.amountMinor,
     required this.currency,
     required this.dueSince,
+    this.guestName,
+    this.itemName,
   });
 
   final OrganizerRefundSource source;
@@ -36,6 +38,12 @@ class OrganizerRefund {
   /// last update when there is none.
   final DateTime dueSince;
 
+  /// Who paid; null when the payment names nobody.
+  final String? guestName;
+
+  /// The event, offer or form paid for; null when the payment names nothing.
+  final String? itemName;
+
   /// Whole days the refund has waited at [now]; never negative.
   int daysDueAt(DateTime now) {
     final days = now.difference(dueSince).inDays;
@@ -49,11 +57,20 @@ class OrganizerRefund {
       other.paymentId == paymentId &&
       other.amountMinor == amountMinor &&
       other.currency == currency &&
-      other.dueSince == dueSince;
+      other.dueSince == dueSince &&
+      other.guestName == guestName &&
+      other.itemName == itemName;
 
   @override
-  int get hashCode =>
-      Object.hash(source, paymentId, amountMinor, currency, dueSince);
+  int get hashCode => Object.hash(
+    source,
+    paymentId,
+    amountMinor,
+    currency,
+    dueSince,
+    guestName,
+    itemName,
+  );
 }
 
 /// The refund the organizer tried to confirm is no longer waiting for one:
