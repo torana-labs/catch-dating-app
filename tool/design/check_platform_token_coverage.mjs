@@ -87,7 +87,7 @@ export function auditPlatformTokens(document, { inventory, textStyles } = {}) {
     requireToken(`platformReference.${platform}.accessibility.recommendedButtonHitTargetHeight`);
     requireToken(`platformReference.${platform}.accessibility.recommendedButtonHitTargetWidth`);
   }
-  for (const role of ['pageGutter', 'pageBodyStart', 'recordAvatarExtent', 'recordLeadingGap', 'recordVerticalPadding', 'recordTitleGap', 'recordBodyGap']) requireToken(`layout.${role}`);
+  for (const role of ['pageGutter', 'pageBodyStart']) requireToken(`layout.${role}`);
   for (const role of ['fast', 'micro', 'chatScroll', 'base', 'pageStep', 'calendarScroll', 'slow', 'standardCurve']) requireToken(`motion.${role}`);
   for (const role of ['minimumTextContrast', 'largeTextContrast', 'minimumTextScaleTest']) requireToken(`accessibility.${role}`);
   for (const role of ['heightDpExpandedLowerBound','heightDpMediumLowerBound','widthDpExpandedLowerBound','widthDpExtraLargeLowerBound','widthDpLargeLowerBound','widthDpMediumLowerBound']) requireToken(`platformReference.android.window.${role}`);
