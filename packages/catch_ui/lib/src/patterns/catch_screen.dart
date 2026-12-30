@@ -6,7 +6,6 @@ import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_floating_action.dart';
-import 'package:catch_ui/src/components/catch_title_card.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
@@ -15,6 +14,7 @@ import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_collapse.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
@@ -245,9 +245,10 @@ class CatchScreen extends StatefulWidget {
 
   final CatchTopBar? topBar;
 
-  /// The page's title with what it has to report, first in its scroll. See
-  /// [CatchTitleCard] for when a page has one.
-  final CatchTitleCard? titleCard;
+  /// The page's title with what it has to report, first in its scroll: a
+  /// `CatchTitleCard`, or a feature's own widget that draws one. See
+  /// `CatchTitleCard` for when a page has one.
+  final Widget? titleCard;
   final Widget body;
   final CatchDock? dock;
 
@@ -360,9 +361,28 @@ class _CatchScreenState extends State<CatchScreen>
 
   /// Scrolling and metrics changes alike, so a restored or programmatic
   /// offset marks the screen scrolled as a drag does.
+  ///
+  /// A page whose content changed can move its own offset while it lays out,
+  /// when nothing may rebuild; the bar then follows in the next frame.
   bool _handleScroll(Notification notification) {
+    if (notification is! ScrollNotification &&
+        notification is! ScrollMetricsNotification) {
+      return false;
+    }
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) _follow(notification);
+      });
+    } else {
+      _follow(notification);
+    }
+    return false;
+  }
+
+  void _follow(Notification notification) {
     final data = _data.after(notification, context);
-    if (data == null) return false;
+    if (data == null) return;
     final (metrics, source) = switch (notification) {
       ScrollNotification(:final metrics, :final context) => (metrics, context),
       ScrollMetricsNotification(:final metrics, :final context) => (
@@ -395,7 +415,6 @@ class _CatchScreenState extends State<CatchScreen>
     }
     final next = _collapse.headed ? data.withTitled(_collapse.title > 0) : data;
     if (next != _data) setState(() => _data = next);
-    return false;
   }
 
   /// Whether the page scrolls under its bar: a tab's or a pushed page's bar on
@@ -636,12 +655,14 @@ class _CatchScreenState extends State<CatchScreen>
           data: _data,
           // One stack whether or not an overlay shows, so a toast coming and
           // going never rebuilds the frame or loses its scroll position.
-          child: CatchScreenCollapseScope(
-            collapse: _collapse,
-            overBody: underBar,
-            title: topBar?.title,
-            kicker: topBar?.kicker,
-            card: widget.titleCard,
+          child: CatchScreenTitleScope(
+            data: CatchScreenTitle(
+              collapse: _collapse,
+              overBody: underBar,
+              carded: widget.titleCard != null,
+              title: topBar?.title,
+              kicker: topBar?.kicker,
+            ),
             child: Stack(
               children: [
                 Positioned.fill(child: frame),

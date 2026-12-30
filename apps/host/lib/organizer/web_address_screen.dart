@@ -124,7 +124,8 @@ class _OrganizerWebAddressScreenState
           );
     final Widget body;
     CatchDock? dock;
-    CatchTitleCard? titleCard;
+    Widget? titleCard;
+    String? status;
     if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
@@ -176,9 +177,9 @@ class _OrganizerWebAddressScreenState
       );
       final ready = catchAsyncStateFromAsyncValue(standing).value;
       final address = ready?.address;
+      if (address != null) status = webAddressStatusText(l10n, address.status);
       if (ready == null || address != null || ready.canManage) {
-        titleCard = webAddressTitleCard(
-          context,
+        titleCard = WebAddressTitleCard(
           address: address,
           canManage: ready?.canManage ?? false,
           task: _task,
@@ -216,6 +217,7 @@ class _OrganizerWebAddressScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostWebAddressTitle,
+          status: status,
           back: CatchTopBarBack(
             label: l10n.hostOrganizerBack,
             onPressed: () => context.goNamed(

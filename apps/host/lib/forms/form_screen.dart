@@ -165,6 +165,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
           variant: CatchTopBarVariant.tool,
           title: form?.title ?? l10n.hostFormsFormTitle,
           kicker: hostFormContextLine(context, state),
+          status: form == null ? null : hostFormStatusText(l10n, form.status),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           action: CatchTopBarAction(
             label: l10n.hostFormsSettings,
@@ -173,8 +174,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
         ),
         titleCard: editorValue.hasError && editor == null
             ? null
-            : hostFormTitleCard(
-                context,
+            : HostFormTitleCard(
                 state: state,
                 onShare: () => context.pushNamed(
                   Routes.hostFormShareScreen.name,

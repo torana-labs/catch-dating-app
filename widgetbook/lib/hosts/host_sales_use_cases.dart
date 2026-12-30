@@ -4,7 +4,7 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
-import 'package:catch_host_app/organizer/sales_title_card.dart';
+import 'package:catch_host_app/organizer/widgets/sales_title_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -99,7 +99,7 @@ Widget _frame(HostSalesState state) => WidgetbookHostDeviceFrame(
           title: context.l10n.hostSalesTitle,
           back: const CatchTopBarBack(),
         ),
-        titleCard: hostSalesTitleCard(context, state: state, onAction: (_) {}),
+        titleCard: HostSalesTitleCard(state: state, onAction: (_) {}),
         body: HostSalesBody(state: state, onAction: (_) {}, onOpenSale: (_) {}),
       ),
     ),

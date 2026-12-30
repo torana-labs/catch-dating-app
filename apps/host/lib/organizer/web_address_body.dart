@@ -55,7 +55,7 @@ class WebAddressAddBody extends StatelessWidget {
 }
 
 /// What to add where the address was bought, under the title card that says
-/// where it stands ([webAddressTitleCard]).
+/// where it stands ([WebAddressTitleCard]).
 class WebAddressStandingBody extends StatelessWidget {
   const WebAddressStandingBody({
     super.key,
@@ -103,118 +103,115 @@ class WebAddressStandingBody extends StatelessWidget {
 
 /// Where the address stands, what it waits for and what the owner can do about
 /// it. Without an address, what the page is for.
-CatchTitleCard webAddressTitleCard(
-  BuildContext context, {
-  required OrganizerWebAddress? address,
-  required bool canManage,
-  required VoidCallback onCheck,
-  required VoidCallback onAddAnother,
-  required ValueChanged<Uri> onOpen,
-  WebAddressTask? task,
-}) {
-  final l10n = context.l10n;
-  if (address == null) {
-    return CatchTitleCard(line: l10n.hostWebAddressIntro);
+class WebAddressTitleCard extends StatelessWidget {
+  const WebAddressTitleCard({
+    super.key,
+    required this.address,
+    required this.canManage,
+    required this.onCheck,
+    required this.onAddAnother,
+    required this.onOpen,
+    this.task,
+  });
+
+  final OrganizerWebAddress? address;
+  final bool canManage;
+  final VoidCallback onCheck;
+  final VoidCallback onAddAnother;
+  final ValueChanged<Uri> onOpen;
+  final WebAddressTask? task;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = this.address;
+    final l10n = context.l10n;
+    if (address == null) {
+      return CatchTitleCard(line: l10n.hostWebAddressIntro);
+    }
+    final liveUrl = address.liveUrl;
+    final settled = switch (address.status) {
+      WebAddressStatus.live ||
+      WebAddressStatus.paused ||
+      WebAddressStatus.ended => true,
+      _ => address.problem == WebAddressProblem.review,
+    };
+    final day = DateFormat.MMMd(l10n.localeName);
+    final tone = switch (address.status) {
+      WebAddressStatus.live => CatchBadgeTone.success,
+      WebAddressStatus.stopped ||
+      WebAddressStatus.paused ||
+      WebAddressStatus.failed => CatchBadgeTone.danger,
+      WebAddressStatus.waiting ||
+      WebAddressStatus.settingUp ||
+      WebAddressStatus.ended => CatchBadgeTone.neutral,
+    };
+    final next = switch (address.problem) {
+      WebAddressProblem.ownershipMissing => l10n.hostWebAddressNoOwnership,
+      WebAddressProblem.routingMissing => l10n.hostWebAddressNoRouting(
+        address: address.hostname,
+      ),
+      WebAddressProblem.routingElsewhere => l10n.hostWebAddressElsewhere(
+        address: address.hostname,
+      ),
+      WebAddressProblem.behindProxy => l10n.hostWebAddressProxy,
+      WebAddressProblem.certificateBlocked => l10n.hostWebAddressCertificate,
+      WebAddressProblem.provider => l10n.hostWebAddressProvider,
+      WebAddressProblem.tooLate => l10n.hostWebAddressTooLate,
+      WebAddressProblem.review => l10n.hostWebAddressReview,
+      WebAddressProblem.paused => l10n.hostWebAddressPausedBody,
+      null => switch (address.status) {
+        WebAddressStatus.live => l10n.hostWebAddressLiveBody,
+        WebAddressStatus.settingUp => l10n.hostWebAddressSettingUpBody,
+        WebAddressStatus.paused => l10n.hostWebAddressPausedBody,
+        WebAddressStatus.ended => l10n.hostWebAddressEndedBody,
+        _ => l10n.hostWebAddressWaitingBody,
+      },
+    };
+    final by = switch (address.status) {
+      WebAddressStatus.waiting => switch (address.addBy) {
+        final by? => l10n.hostWebAddressAddBy(date: day.format(by)),
+        null => null,
+      },
+      WebAddressStatus.stopped => switch (address.removedAt) {
+        final by? => l10n.hostWebAddressFixBy(date: day.format(by)),
+        null => null,
+      },
+      _ => null,
+    };
+    return CatchTitleCard(
+      meta: CatchBadge(
+        label: webAddressStatusText(l10n, address.status),
+        tone: tone,
+        dot: true,
+      ),
+      line: [next, ?by].join(' '),
+      actions: [
+        if (liveUrl != null)
+          CatchButton(
+            key: const ValueKey<String>('web-address-open'),
+            label: l10n.hostWebAddressOpen,
+            variant: CatchButtonVariant.secondary,
+            onPressed: () => onOpen(Uri.parse(liveUrl)),
+          ),
+        if (address.status == WebAddressStatus.ended)
+          CatchButton(
+            key: const ValueKey<String>('web-address-another'),
+            label: l10n.hostWebAddressAddAnother,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onAddAnother,
+          ),
+        if (canManage && !settled)
+          CatchButton(
+            key: const ValueKey<String>('web-address-check'),
+            label: l10n.hostWebAddressCheck,
+            status: task == WebAddressTask.check
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: task != null ? null : onCheck,
+          ),
+      ],
+    );
   }
-  final liveUrl = address.liveUrl;
-  final settled = switch (address.status) {
-    WebAddressStatus.live ||
-    WebAddressStatus.paused ||
-    WebAddressStatus.ended => true,
-    _ => address.problem == WebAddressProblem.review,
-  };
-  final day = DateFormat.MMMd(l10n.localeName);
-  final (title, tone) = switch (address.status) {
-    WebAddressStatus.waiting => (
-      l10n.hostWebAddressWaiting,
-      CatchBadgeTone.neutral,
-    ),
-    WebAddressStatus.settingUp => (
-      l10n.hostWebAddressSettingUp,
-      CatchBadgeTone.neutral,
-    ),
-    WebAddressStatus.live => (l10n.hostWebAddressLive, CatchBadgeTone.success),
-    WebAddressStatus.stopped => (
-      l10n.hostWebAddressStopped,
-      CatchBadgeTone.danger,
-    ),
-    WebAddressStatus.paused => (
-      l10n.hostWebAddressPaused,
-      CatchBadgeTone.danger,
-    ),
-    WebAddressStatus.failed => (
-      l10n.hostWebAddressFailed,
-      CatchBadgeTone.danger,
-    ),
-    WebAddressStatus.ended => (
-      l10n.hostWebAddressEnded,
-      CatchBadgeTone.neutral,
-    ),
-  };
-  final next = switch (address.problem) {
-    WebAddressProblem.ownershipMissing => l10n.hostWebAddressNoOwnership,
-    WebAddressProblem.routingMissing => l10n.hostWebAddressNoRouting(
-      address: address.hostname,
-    ),
-    WebAddressProblem.routingElsewhere => l10n.hostWebAddressElsewhere(
-      address: address.hostname,
-    ),
-    WebAddressProblem.behindProxy => l10n.hostWebAddressProxy,
-    WebAddressProblem.certificateBlocked => l10n.hostWebAddressCertificate,
-    WebAddressProblem.provider => l10n.hostWebAddressProvider,
-    WebAddressProblem.tooLate => l10n.hostWebAddressTooLate,
-    WebAddressProblem.review => l10n.hostWebAddressReview,
-    WebAddressProblem.paused => l10n.hostWebAddressPausedBody,
-    null => switch (address.status) {
-      WebAddressStatus.live => l10n.hostWebAddressLiveBody,
-      WebAddressStatus.settingUp => l10n.hostWebAddressSettingUpBody,
-      WebAddressStatus.paused => l10n.hostWebAddressPausedBody,
-      WebAddressStatus.ended => l10n.hostWebAddressEndedBody,
-      _ => l10n.hostWebAddressWaitingBody,
-    },
-  };
-  final by = switch (address.status) {
-    WebAddressStatus.waiting => switch (address.addBy) {
-      final by? => l10n.hostWebAddressAddBy(date: day.format(by)),
-      null => null,
-    },
-    WebAddressStatus.stopped => switch (address.removedAt) {
-      final by? => l10n.hostWebAddressFixBy(date: day.format(by)),
-      null => null,
-    },
-    _ => null,
-  };
-  return CatchTitleCard(
-    key: const ValueKey<String>('web-address-title-card'),
-    badge: CatchBadge(label: title, tone: tone, dot: true),
-    line: [next, ?by].join(' '),
-    actions: [
-      if (liveUrl != null)
-        CatchButton(
-          key: const ValueKey<String>('web-address-open'),
-          label: l10n.hostWebAddressOpen,
-          variant: CatchButtonVariant.secondary,
-          onPressed: () => onOpen(Uri.parse(liveUrl)),
-        ),
-      if (address.status == WebAddressStatus.ended)
-        CatchButton(
-          key: const ValueKey<String>('web-address-another'),
-          label: l10n.hostWebAddressAddAnother,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onAddAnother,
-        ),
-      if (canManage && !settled)
-        CatchButton(
-          key: const ValueKey<String>('web-address-check'),
-          label: l10n.hostWebAddressCheck,
-          status: task == WebAddressTask.check
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: task != null ? null : onCheck,
-        ),
-    ],
-    summary: title,
-  );
 }
 
 /// What to add where the address was bought, each part with its own Copy.
@@ -292,3 +289,15 @@ class WebAddressRecordsSection extends StatelessWidget {
     );
   }
 }
+
+/// Where the address stands, in a word or two.
+String webAddressStatusText(AppLocalizations l10n, WebAddressStatus status) =>
+    switch (status) {
+      WebAddressStatus.waiting => l10n.hostWebAddressWaiting,
+      WebAddressStatus.settingUp => l10n.hostWebAddressSettingUp,
+      WebAddressStatus.live => l10n.hostWebAddressLive,
+      WebAddressStatus.stopped => l10n.hostWebAddressStopped,
+      WebAddressStatus.paused => l10n.hostWebAddressPaused,
+      WebAddressStatus.failed => l10n.hostWebAddressFailed,
+      WebAddressStatus.ended => l10n.hostWebAddressEnded,
+    };

@@ -199,59 +199,66 @@ class HostFormDetailBody extends StatelessWidget {
 /// The form's name with whether it takes answers, what it asks, and the two
 /// things done with it: Share, or Publish for a draft, and Edit questions.
 /// While the form is read the card holds only the page's title.
-CatchTitleCard hostFormTitleCard(
-  BuildContext context, {
-  required HostFormState state,
-  required VoidCallback onShare,
-  required VoidCallback onEditQuestions,
-  required VoidCallback onPublish,
-}) {
-  final l10n = context.l10n;
-  final form = state.form;
-  if (form == null) return const CatchTitleCard();
-  final labels = state.questionLabels;
-  final status = hostFormStatusText(l10n, form.status);
-  return CatchTitleCard(
-    key: const ValueKey<String>('host-form-title-card'),
-    badge: CatchBadge(
-      label: status,
-      tone: hostFormStatusTone(form.status),
-      dot: form.status == HostFormLifecycleStatus.published,
-    ),
-    line: [
-      labels.isEmpty
-          ? l10n.hostFormsNoQuestions
-          : l10n.hostFormsQuestionsLine(
-              count: labels.length,
-              labels: labels.join(', '),
-            ),
-      ?state.versionLine,
-    ].join('\n'),
-    actions: [
-      if (state.isDraft)
-        CatchButton(
-          key: const ValueKey<String>('host-form-publish'),
-          label: l10n.hostFormsPublish,
-          status: state.busy
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: state.busy ? null : onPublish,
-        )
-      else
-        CatchButton(
-          key: const ValueKey<String>('host-form-share'),
-          label: l10n.hostFormsShareForm,
-          onPressed: onShare,
-        ),
-      CatchButton(
-        key: const ValueKey<String>('host-form-edit-questions'),
-        label: l10n.hostFormsEditQuestions,
-        variant: CatchButtonVariant.secondary,
-        onPressed: onEditQuestions,
+class HostFormTitleCard extends StatelessWidget {
+  const HostFormTitleCard({
+    super.key,
+    required this.state,
+    required this.onShare,
+    required this.onEditQuestions,
+    required this.onPublish,
+  });
+
+  final HostFormState state;
+  final VoidCallback onShare;
+  final VoidCallback onEditQuestions;
+  final VoidCallback onPublish;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final form = state.form;
+    if (form == null) return const CatchTitleCard();
+    final labels = state.questionLabels;
+    return CatchTitleCard(
+      meta: CatchBadge(
+        label: hostFormStatusText(l10n, form.status),
+        tone: hostFormStatusTone(form.status),
+        dot: form.status == HostFormLifecycleStatus.published,
       ),
-    ],
-    summary: status,
-  );
+      line: [
+        labels.isEmpty
+            ? l10n.hostFormsNoQuestions
+            : l10n.hostFormsQuestionsLine(
+                count: labels.length,
+                labels: labels.join(', '),
+              ),
+        ?state.versionLine,
+      ].join('\n'),
+      actions: [
+        if (state.isDraft)
+          CatchButton(
+            key: const ValueKey<String>('host-form-publish'),
+            label: l10n.hostFormsPublish,
+            status: state.busy
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: state.busy ? null : onPublish,
+          )
+        else
+          CatchButton(
+            key: const ValueKey<String>('host-form-share'),
+            label: l10n.hostFormsShareForm,
+            onPressed: onShare,
+          ),
+        CatchButton(
+          key: const ValueKey<String>('host-form-edit-questions'),
+          label: l10n.hostFormsEditQuestions,
+          variant: CatchButtonVariant.secondary,
+          onPressed: onEditQuestions,
+        ),
+      ],
+    );
+  }
 }
 
 /// The context line of a form's page: that it is a form, and where it opens.

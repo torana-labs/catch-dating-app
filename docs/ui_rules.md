@@ -66,6 +66,23 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 - Every screen has one `CatchTopBar`. Its title is always the bar title role:
   20 / 600 in the platform font. A screen never sets a title size or style.
+- On a phone the page scrolls under the bar of a tab or a pushed page, and the
+  page's title starts large (28) and shrinks into that bar. There are two
+  layouts, and the screen frame draws both:
+  - **Big title, same line.** The title stands large on the bar's own line and
+    shrinks where it is. Every tab, and any pushed page with nothing to report.
+  - **Title card.** The page's first card holds the title with a status, a
+    number or the main action, and the bar shows only back and its actions. Once
+    the title has scrolled under the bar, the small title appears there with one
+    short fact under it. A pushed page passes `titleCard` for this. Up to two
+    buttons, and never the only copy of something that needs an answer.
+- A page with a heading of its own over a photo or a colour marks it with
+  `CatchScreenHeading`. The bar is clear until that heading reaches it.
+- The small bar is a see-through, blurred strip of the page's ground with a
+  hairline. It is solid with high contrast. Its height never changes as the page
+  moves, and with reduced motion the title changes size at once.
+- A `step`, `live` or `moment` bar, and a bar over a body that scrolls itself,
+  stay still with the small title. So does the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
   root), `tool` (a pushed working screen), `subject` (one event, person or
   form), `step` (one step of a flow), `live` (during an event, on ink) and
@@ -83,7 +100,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check.
+Check: audit `header` and `bar20`; the top bar contract check;
+`packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
 
@@ -97,7 +115,7 @@ builds a text style.
 | `display-section` | 30 / 760 | Spotlight headlines |
 | `display-sm` | 24 / 760 | Section titles, numbers in tiles |
 | `display-xs` | 20 / 760 | The smallest brand-font line |
-| bar title | 20 / 600 | The top bar title |
+| bar title | 20 / 600 | The top bar title; drawn at 28 at the top of a phone page (R3) |
 | `title-bar` | 17 / 700 | Sheet and card titles (not the top bar) |
 | `title-row` | 16 / 600 | The first line of a row |
 | `body-input` | 16 / 400 | Typed and picked values in fields |

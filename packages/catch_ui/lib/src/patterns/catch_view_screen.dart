@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
+import 'package:catch_ui/src/components/catch_top_bar_parts.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
@@ -505,9 +507,10 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
                                         // below the bar.
                                         ? Padding(
                                             padding: EdgeInsets.only(
-                                              top: CatchScreenBodyTopScope.of(
-                                                body,
-                                              ),
+                                              top:
+                                                  CatchFieldVisibilityScope.topObstructionOf(
+                                                    body,
+                                                  ),
                                             ),
                                             child: view.body,
                                           )

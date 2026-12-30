@@ -10,7 +10,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Sales under its title card ([hostSalesTitleCard]) in board order: refunds
+/// Sales under its title card (`HostSalesTitleCard`) in board order: refunds
 /// still to make, what the month's net is made of, the months before it, and
 /// every payment in it. The organizer's own money only:
 /// Catch's charges stay off the app (App Store guideline 3.1.3(f)).

@@ -38,8 +38,7 @@ Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
       onPayments: () => calls.payments++,
     ),
     title: state.form?.title ?? 'Form',
-    titleCard: (context) => hostFormTitleCard(
-      context,
+    titleCard: HostFormTitleCard(
       state: state,
       onShare: () => calls.share++,
       onEditQuestions: () => calls.edit++,

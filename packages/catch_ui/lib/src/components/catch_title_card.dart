@@ -39,59 +39,54 @@ class CatchTitleCardFigure {
 /// `CatchScreen.titleCard` places it, at the top of the page's scroll. It
 /// repeats nothing: the title and the context line are the screen's
 /// `CatchTopBar`'s, which on a phone leaves them to the card and shows its own
-/// small title, with [summary] under it, once the card's title has scrolled
+/// small title, with its status under it, once the card's title has scrolled
 /// under it. On wider windows the bar keeps its title and the card shows the
 /// rest.
 ///
-/// Use it where the page has something to report: a status ([badge]), a number
+/// Use it where the page has something to report: a status ([meta]), a number
 /// ([figure]) or a main action ([actions]). A page that only holds a list or a
 /// form takes no card; its bar's title starts large instead.
 ///
-/// The parts read in one order: context line, title with its [badge], [line],
-/// [selector], [figure], [actions], then [rows], which are rows of a section
+/// The parts read in one order: context line, title with its [meta], [line],
+/// [body], [figure], [actions], then [children], which are rows of a section
 /// and draw as one.
 class CatchTitleCard extends StatelessWidget {
   const CatchTitleCard({
     super.key,
-    this.badge,
+    this.meta,
     this.line,
-    this.selector,
+    this.body,
     this.figure,
     this.actions = const <CatchButton>[],
-    this.rows = const <Widget>[],
-    this.summary,
+    this.children = const <Widget>[],
   });
 
   /// Where the page's subject stands: "Live", "Waiting".
-  final CatchBadge? badge;
+  final CatchBadge? meta;
 
   /// One or two sentences on what the page is for, or what happens next.
   final String? line;
 
   /// The one control that changes what the card shows, such as a month.
-  final Widget? selector;
+  final Widget? body;
   final CatchTitleCardFigure? figure;
 
   /// Up to two buttons, the main one first.
   final List<CatchButton> actions;
 
   /// Facts that belong to the title, as rows.
-  final List<Widget> rows;
-
-  /// The fact the small bar keeps once the card has scrolled away, such as
-  /// "₹41,400 in December". Null keeps only the title.
-  final String? summary;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     assert(actions.length <= 2, 'A title card has up to two actions.');
-    final scope = CatchScreenCollapseScope.maybeOf(context);
+    final scope = CatchScreenTitleScope.maybeOf(context);
     // Where the bar shows the title itself the card leaves it out.
     final inCard = scope?.overBody ?? false;
     final title = inCard ? scope?.title : null;
     final kicker = inCard ? scope?.kicker : null;
     final figure = this.figure;
-    final badge = this.badge;
+    final meta = this.meta;
     final head = [
       if (kicker != null)
         CatchText(
@@ -112,11 +107,11 @@ class CatchTitleCard extends StatelessWidget {
                 child: CatchText(title, variant: CatchTextVariant.pageTitle),
               ),
             ),
-            ?badge,
+            ?meta,
           ],
         )
       else
-        ?badge,
+        ?meta,
       if (line case final line?) CatchText(line, tone: CatchTextTone.secondary),
     ];
     final figureText = figure == null
@@ -139,7 +134,7 @@ class CatchTitleCard extends StatelessWidget {
           );
     final parts = [
       if (head.isNotEmpty) CatchStack(gap: CatchStackGap.g4, children: head),
-      ?selector,
+      ?body,
       if (figureText != null)
         figure!.loading ? CatchSkeleton.content(child: figureText) : figureText,
       if (actions.isNotEmpty)
@@ -150,7 +145,7 @@ class CatchTitleCard extends StatelessWidget {
           children: actions,
         ),
     ];
-    if (parts.isEmpty && rows.isEmpty) return const SizedBox.shrink();
+    if (parts.isEmpty && children.isEmpty) return const SizedBox.shrink();
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchPageBody.screen(
@@ -175,7 +170,7 @@ class CatchTitleCard extends StatelessWidget {
                 child: CatchStack(gap: CatchStackGap.g16, children: parts),
               ),
             ),
-          ...rows,
+          ...children,
         ],
       ),
     );

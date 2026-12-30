@@ -59,8 +59,9 @@ Finder _inBar(String text) =>
 Finder _inCard(String text) =>
     find.descendant(of: find.byType(CatchTitleCard), matching: find.text(text));
 
-ScrollPosition _page(WidgetTester tester) =>
-    tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+ScrollPosition _page(WidgetTester tester) => PrimaryScrollController.of(
+  tester.element(find.byType(CustomScrollView)),
+).position;
 
 Future<void> _scrollTo(WidgetTester tester, double offset) async {
   _page(tester).jumpTo(offset);
@@ -149,6 +150,21 @@ void main() {
     });
   });
 
+  testWidgets('a page whose offset moves while it lays out moves its title '
+      'too', (tester) async {
+    Future<void> show(double height) => _pump(
+      tester,
+      body: SizedBox(key: const ValueKey('body'), height: height),
+    );
+    await show(2000);
+    await _scrollTo(tester, 1200);
+    expect(_scaleOf(tester, _inBar('Sales')), 1);
+    await show(100);
+    await pumpUi(tester);
+    expect(tester.takeException(), isNull);
+    expect(_scaleOf(tester, _inBar('Sales')), closeTo(large, 0.01));
+  });
+
   group('the ground', () {
     Finder glass() => find.descendant(
       of: find.byType(CatchTopBar),
@@ -206,17 +222,16 @@ void main() {
 
   group('a title card', () {
     CatchTitleCard card({VoidCallback? onShare}) => CatchTitleCard(
-      badge: const CatchBadge(label: 'Live'),
+      meta: const CatchBadge(label: 'Live'),
       line: 'Two guests are waiting.',
       figure: const CatchTitleCardFigure(value: '41,400', label: 'So far'),
       actions: [CatchButton(label: 'Share', onPressed: onShare ?? () {})],
-      summary: '41,400 in December',
     );
 
     testWidgets('says the title until it goes under the bar, which then says '
         'it with the summary', (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, card: card());
+      await _pump(tester, card: card(), status: '41,400 in December');
       expect(_inCard('Sales'), findsOneWidget);
       expect(find.bySemanticsLabel('Sales'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('41,400 in December')), findsNothing);
@@ -236,7 +251,7 @@ void main() {
     testWidgets('leads the page, under the bar and above the body', (
       tester,
     ) async {
-      await _pump(tester, card: card());
+      await _pump(tester, card: card(), status: '41,400 in December');
       final bar = tester.getRect(find.byType(CatchTopBar));
       final top = tester.getRect(find.byType(CatchTitleCard));
       expect(top.top, bar.bottom);
@@ -249,20 +264,33 @@ void main() {
     });
 
     testWidgets('leaves the title to the bar on a wide window', (tester) async {
-      await _pump(tester, card: card(), width: 1000);
+      await _pump(
+        tester,
+        card: card(),
+        status: '41,400 in December',
+        width: 1000,
+      );
       expect(_inBar('Sales'), findsOneWidget);
       expect(_inCard('Sales'), findsNothing);
       expect(_inCard('Two guests are waiting.'), findsOneWidget);
+      // The card beside the bar says it already.
+      expect(find.text('41,400 in December'), findsNothing);
     });
 
     testWidgets('keeps the bar one line tall in enlarged text', (tester) async {
-      await _pump(tester, textScale: 2, card: card());
+      await _pump(
+        tester,
+        textScale: 2,
+        card: card(),
+        status: '41,400 in December',
+      );
       final short = tester.getSize(find.byType(CatchTopBar)).height;
       await _pump(
         tester,
         title: 'The Long Monsoon Supper Club application',
         textScale: 2,
         card: card(),
+        status: '41,400 in December',
       );
       expect(tester.getSize(find.byType(CatchTopBar)).height, short);
       expect(tester.takeException(), isNull);
@@ -270,7 +298,11 @@ void main() {
 
     testWidgets('reports its action', (tester) async {
       var shared = 0;
-      await _pump(tester, card: card(onShare: () => shared++));
+      await _pump(
+        tester,
+        status: '41,400 in December',
+        card: card(onShare: () => shared++),
+      );
       await tester.tap(find.text('Share'));
       expect(shared, 1);
     });

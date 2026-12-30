@@ -37,12 +37,12 @@ Widget _frame({
   required CatchTopBar Function(AppLocalizations l10n) topBar,
   required Widget body,
   CatchDock Function(AppLocalizations l10n)? dock,
-  CatchTitleCard Function(BuildContext context)? titleCard,
+  Widget? titleCard,
 }) => CatchRoot(
   child: Builder(
     builder: (context) => CatchScreen(
       topBar: topBar(context.l10n),
-      titleCard: titleCard?.call(context),
+      titleCard: titleCard,
       body: body,
       dock: dock?.call(context.l10n),
     ),
@@ -126,8 +126,7 @@ Widget hostFormCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
     action: CatchTopBarAction(label: l10n.hostFormsSettings, onPressed: () {}),
   ),
-  titleCard: (context) => hostFormTitleCard(
-    context,
+  titleCard: HostFormTitleCard(
     state: _formState,
     onShare: () {},
     onEditQuestions: () {},

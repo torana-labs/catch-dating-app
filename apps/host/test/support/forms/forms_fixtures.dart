@@ -217,7 +217,7 @@ Future<void> pumpFormsBody(
   Widget child, {
   Size size = const Size(390, 2400),
   String title = 'Page',
-  CatchTitleCard? Function(BuildContext context)? titleCard,
+  Widget? titleCard,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -228,18 +228,16 @@ Future<void> pumpFormsBody(
       supportedLocales: AppLocalizations.supportedLocales,
       builder: MaterialSdkBridge.builder(),
       home: CatchRoot(
-        child: Builder(
-          builder: (context) => CatchScreen(
-            topBar: titleCard == null
-                ? null
-                : CatchTopBar(
-                    variant: CatchTopBarVariant.tool,
-                    title: title,
-                    back: const CatchTopBarBack(),
-                  ),
-            titleCard: titleCard?.call(context),
-            body: child,
-          ),
+        child: CatchScreen(
+          topBar: titleCard == null
+              ? null
+              : CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: title,
+                  back: const CatchTopBarBack(),
+                ),
+          titleCard: titleCard,
+          body: child,
         ),
       ),
     ),

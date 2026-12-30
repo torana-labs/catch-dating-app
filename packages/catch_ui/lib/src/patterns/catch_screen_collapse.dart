@@ -1,7 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_title_card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -84,17 +83,16 @@ class CatchScreenCollapse extends ChangeNotifier {
   }
 }
 
-/// Publishes a page's [CatchScreenCollapse] to its bar, its title card and any
+/// What the top of a screen shares between its bar, its title card and any
 /// [CatchScreenHeading] in its body.
-class CatchScreenCollapseScope extends InheritedWidget {
-  const CatchScreenCollapseScope({
-    super.key,
+@immutable
+class CatchScreenTitle {
+  const CatchScreenTitle({
     required this.collapse,
     required this.overBody,
+    required this.carded,
     this.title,
     this.kicker,
-    this.card,
-    required super.child,
   });
 
   final CatchScreenCollapse collapse;
@@ -103,22 +101,42 @@ class CatchScreenCollapseScope extends InheritedWidget {
   /// shrinks into it: a phone's tab and pushed pages.
   final bool overBody;
 
-  /// The page's title and context line, which the [card] shows where the bar
-  /// does not.
+  /// Whether the page starts with a title card, which then shows [title] and
+  /// [kicker] in the bar's place.
+  final bool carded;
   final String? title;
   final String? kicker;
-  final CatchTitleCard? card;
-
-  static CatchScreenCollapseScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<CatchScreenCollapseScope>();
 
   @override
-  bool updateShouldNotify(CatchScreenCollapseScope oldWidget) =>
-      collapse != oldWidget.collapse ||
-      overBody != oldWidget.overBody ||
-      title != oldWidget.title ||
-      kicker != oldWidget.kicker ||
-      card != oldWidget.card;
+  bool operator ==(Object other) =>
+      other is CatchScreenTitle &&
+      other.collapse == collapse &&
+      other.overBody == overBody &&
+      other.carded == carded &&
+      other.title == title &&
+      other.kicker == kicker;
+
+  @override
+  int get hashCode => Object.hash(collapse, overBody, carded, title, kicker);
+}
+
+/// Publishes a screen's [CatchScreenTitle]. `CatchScreen` provides it.
+class CatchScreenTitleScope extends InheritedWidget {
+  const CatchScreenTitleScope({
+    super.key,
+    required this.data,
+    required super.child,
+  });
+
+  final CatchScreenTitle data;
+
+  /// Null outside a screen.
+  static CatchScreenTitle? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CatchScreenTitleScope>()?.data;
+
+  @override
+  bool updateShouldNotify(CatchScreenTitleScope oldWidget) =>
+      data != oldWidget.data;
 }
 
 /// Marks [child] as the page's own heading: the bar shows its title only once
@@ -132,12 +150,12 @@ class CatchScreenHeading extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderScreenHeading(CatchScreenCollapseScope.maybeOf(context)?.collapse);
+      _RenderScreenHeading(CatchScreenTitleScope.maybeOf(context)?.collapse);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderScreenHeading).collapse =
-        CatchScreenCollapseScope.maybeOf(context)?.collapse;
+        CatchScreenTitleScope.maybeOf(context)?.collapse;
   }
 }
 

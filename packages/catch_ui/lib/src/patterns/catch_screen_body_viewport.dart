@@ -44,7 +44,7 @@ class CatchScreenBodyViewport extends StatelessWidget {
   Widget build(BuildContext context) {
     final onRefresh = this.onRefresh;
     final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
-    final top = CatchScreenBodyTopScope.of(context);
+    final top = CatchFieldVisibilityScope.topObstructionOf(context);
     final scrolled = CustomScrollView(
       primary: true,
       // A page shorter than the screen stays still, which a primary scroll view
@@ -88,28 +88,6 @@ class CatchScreenBodyViewport extends StatelessWidget {
   }
 }
 
-/// How much of the top of a screen frame's body its bar covers: the bar's own
-/// height where the page scrolls under it, else zero.
-class CatchScreenBodyTopScope extends InheritedWidget {
-  const CatchScreenBodyTopScope({
-    super.key,
-    required this.covered,
-    required super.child,
-  });
-
-  final double covered;
-
-  static double of(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<CatchScreenBodyTopScope>()
-          ?.covered ??
-      0;
-
-  @override
-  bool updateShouldNotify(CatchScreenBodyTopScope oldWidget) =>
-      covered != oldWidget.covered;
-}
-
 /// What covers the bottom of a screen frame's body, for everything in it
 /// that ends a scroll or places an overlay. With a dock it is [covered]: the
 /// dock over the body's end, its fade and the shell's bar or device inset the
@@ -149,8 +127,9 @@ class CatchScreenBodyInset extends StatelessWidget {
             ? CatchTabViewportScopePlacement.floating
             : scope?.bottomBarPlacement ?? CatchTabViewportScopePlacement.none,
         child: CatchFieldVisibilityScope(
+          topObstruction: coveredTop,
           bottomObstruction: bottomOverlayInset,
-          child: CatchScreenBodyTopScope(covered: coveredTop, child: child),
+          child: child,
         ),
       ),
     );
