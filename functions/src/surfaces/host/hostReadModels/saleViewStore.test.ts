@@ -1,3 +1,5 @@
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -16,7 +18,8 @@ function publicEvent(overrides: Record<string, unknown> = {}) {
     displayName: "  Asha Rao ", eventName: "Lakeside 10K", placeCount: 3,
     amountPaise: 150_000, currency: "INR", refundedAmountPaise: 0,
     providerFees: {feePaise: 3_540, taxPaise: 540},
-    routing: {selection: {route: "oauth"}, accountId: "acc_private"},
+    routing: {selection: {route: "razorpayOAuth"},
+      merchantAccountId: "acc_private"},
     providerOrderId: "order_private", providerPaymentId: "pay_ABC",
     refunds: [], receipt: `pp_${"a".repeat(32)}`,
     status: "admitted", createdAt: at(captured - 60_000),
@@ -49,8 +52,11 @@ const contact = {organizerId: "org", displayName: "Kiran Shah",
   displayNameOverride: null, phoneE164: "+15555550102",
   email: "kiran@example.com", deletedAt: null};
 
+const seeded = (overrides: Record<string, unknown>) =>
+  seededRecord(`guestPayments/${paymentId}`, publicEvent(overrides));
+
 async function reconciled(docs: Record<string, Record<string, unknown>>) {
-  const db = new AudienceTestStore(docs);
+  const db = new AudienceTestStore(seededRecords(docs));
   await reconcileSaleView(db.asFirestore(), paymentId);
   return {db, sale: db.docs[view]};
 }
@@ -66,7 +72,7 @@ test("a website ticket is a sale with its places, name and net",
       status: "paid", eventId: "event-1", itemName: "Lakeside 10K",
       guestName: "Asha Rao", providerPaymentId: "pay_ABC", version: 1});
     const text = JSON.stringify(sale);
-    for (const secret of ["+1555", "order_private", "acc_private", "oauth",
+    for (const secret of ["+1555", "order_private", "acc_private", "razorpayOAuth",
       "guest-1", "pp_"]) {
       assert.equal(text.includes(secret), false, secret);
     }
@@ -160,13 +166,13 @@ test("refunds set the status and net, and the view goes with the payment",
     const first = db.docs[view];
     await reconcileSaleView(db.asFirestore(), paymentId);
     assert.equal(db.docs[view], first, "an unchanged sale is not rewritten");
-    db.docs[`guestPayments/${paymentId}`] = publicEvent({
+    db.docs[`guestPayments/${paymentId}`] = seeded({
       refundedAmountPaise: 50_000});
     await reconcileSaleView(db.asFirestore(), paymentId);
     assert.equal(db.docs[view].status, "partRefunded");
     assert.equal(db.docs[view].refundedMinor, 50_000);
     assert.equal(db.docs[view].netMinor, 96_460);
-    db.docs[`guestPayments/${paymentId}`] = publicEvent({
+    db.docs[`guestPayments/${paymentId}`] = seeded({
       refundedAmountPaise: 150_000});
     await reconcileSaleView(db.asFirestore(), paymentId);
     assert.equal(db.docs[view].status, "refunded");
@@ -180,6 +186,7 @@ test("a payment failing its contract keeps its previous view", async () => {
   const {db} = await reconciled({
     [`guestPayments/${paymentId}`]: publicEvent()});
   const first = db.docs[view];
+  assert.ok(first);
   db.docs[`guestPayments/${paymentId}`] = publicEvent({amountPaise: "lots"});
   await reconcileSaleView(db.asFirestore(), paymentId);
   assert.equal(db.docs[view], first);

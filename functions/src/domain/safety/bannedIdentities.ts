@@ -12,6 +12,10 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {ACCOUNT_SAFETY_STATES} from "./accountStanding";
 import {millisOf} from "./safetyPolicy";
+import {readCopy, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateBannedIdentityDocument} from
+  "../../platform/generated/validators/bannedIdentityDocument";
 
 export const BANNED_IDENTITIES = "bannedIdentities";
 export const BLOCKED_SIGNUP_ATTEMPTS = "blockedSignupAttempts";
@@ -105,7 +109,8 @@ export async function recordBannedIdentities(
     const ref = db.collection(BANNED_IDENTITIES).doc(identityId);
     await db.runTransaction(async (tx) => {
       const existing = await tx.get(ref);
-      const current = existing.data() as BannedIdentityDocument | undefined;
+      const current = readCopy(existing,
+        validateBannedIdentityDocument);
       if (current?.active && current.actionId !== actionId) return;
       tx.set(ref, {
         schemaVersion: 1,
@@ -170,7 +175,8 @@ export async function screenNewAccountIdentities(
   for (const identity of identities) {
     const identityId = bannedIdentityId(identity);
     const snap = await db.collection(BANNED_IDENTITIES).doc(identityId).get();
-    const banned = snap.data() as BannedIdentityDocument | undefined;
+    const banned = readRecordIfAny(snap,
+      validateBannedIdentityDocument);
     if (!banned?.active || banned.uid === attemptedUid) continue;
     const bannedAt = millisOf(banned.createdAt) ?? 0;
     if (!Number.isFinite(createdAtMillis) ||

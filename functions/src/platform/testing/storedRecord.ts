@@ -86,6 +86,8 @@ export function seededRecords(records: object): object {
  */
 function complete(fields: Fields, schema: Schema,
   validate: ValidateFunction<unknown>): Fields {
+  // A record that is whole already gets nothing it could do without.
+  if (validate(fields)) return fields;
   const added = new Set<string>();
   const record = fill(fields, schema, "", added) as Fields;
   for (let round = 0; round < 6 && !validate(record); round++) {
@@ -201,7 +203,8 @@ function sample(schema: Schema, path: string, added: Set<string>): unknown {
   const choice = choices?.find(({type}) => type !== "null");
   if (choice) return sample(choice, path, added);
   switch (types.find((type) => type !== "null")) {
-  case "string": return text(schema);
+  case "string": return /timezone$/iu.test(path) ? "Asia/Kolkata" :
+    text(schema);
   case "integer":
   case "number":
     // A limit nobody set, such as maxAge, must not shut everyone out.
@@ -209,7 +212,7 @@ function sample(schema: Schema, path: string, added: Set<string>): unknown {
       return schema.maximum;
     }
     return Math.max(0, Number(schema.minimum ?? 0),
-    Number(schema.exclusiveMinimum ?? -1) + 1);
+      Number(schema.exclusiveMinimum ?? -1) + 1);
   // Someone who never touched their settings still hears from us.
   case "boolean": return /\/prefs[A-Z]\w*$/u.test(path);
   case "array": return Array.from({length: Number(schema.minItems ?? 0)},
@@ -272,8 +275,10 @@ function matching(pattern: string, more: number): string {
     const char = pattern[index++];
     if (char === "^" || char === "$") return "";
     if (char === ".") return "x";
-    if (char === "\\") return ({d: "0", S: "x", s: " "} as
+    if (char === "\\") {
+      return ({d: "0", S: "x", s: " "} as
       Record<string, string>)[pattern[index++]] ?? pattern[index - 1];
+    }
     if (char === "(") {
       if (pattern.startsWith("?:", index)) index += 2;
       const inner = all();

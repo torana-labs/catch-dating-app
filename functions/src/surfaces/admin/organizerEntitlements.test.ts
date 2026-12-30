@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FieldValue} from "firebase-admin/firestore";
@@ -379,7 +381,8 @@ const managerOrganizer = {
 test("getOrganizerEntitlement projects grants, meters and the catalog",
   async () => {
     const firestore = new FakeFirestore({
-      "organizers/organizer-1": managerOrganizer,
+      "organizers/organizer-1": seededRecord("organizers/organizer-1",
+        managerOrganizer),
     });
     const {deps} = depsFor(firestore);
     await adminGrantOrganizerEntitlementHandler(
@@ -404,7 +407,8 @@ test("getOrganizerEntitlement projects grants, meters and the catalog",
 test("getOrganizerEntitlement serves an empty projection and fences managers",
   async () => {
     const firestore = new FakeFirestore({
-      "organizers/organizer-1": managerOrganizer,
+      "organizers/organizer-1": seededRecord("organizers/organizer-1",
+        managerOrganizer),
     });
     const {deps} = depsFor(firestore);
     const empty = await getOrganizerEntitlementHandler(

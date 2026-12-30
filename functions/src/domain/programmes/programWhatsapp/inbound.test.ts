@@ -113,5 +113,5 @@ test("the webhook processor routes a guest before the CRM path", async () => {
     .processingStatus, "processed");
   // The CRM channel state was not rewritten for a routed guest.
   assert.equal(db.getDoc("organizerContactChannelStates/state-1")!
-    .lastInboundAt, undefined);
+    .lastInboundAt ?? null, null);
 });

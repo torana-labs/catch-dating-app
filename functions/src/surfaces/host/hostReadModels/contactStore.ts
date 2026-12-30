@@ -19,6 +19,10 @@ import {validateOrganizerContactTagVocabularyDocument} from
   "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
 import {validateOrganizerContactTraitDocument} from
   "../../../platform/generated/validators/organizerContactTraitDocument";
+import {validateHostContactSummaryDocument} from
+  "../../../platform/generated/validators/hostContactSummaryDocument";
+import {validateHostDirectorySummaryDocument} from
+  "../../../platform/generated/validators/hostDirectorySummaryDocument";
 
 type Directory = HostDirectorySummaryDocument;
 type View = HostContactSummaryDocument;
@@ -73,7 +77,8 @@ export async function reconcileContactSummary(
       validateOrganizerContactDocument);
     const traits = readRecordIfAny(traitsSnap,
       validateOrganizerContactTraitDocument);
-    const old = oldSnap.data() as View | undefined;
+    const old = readRecordIfAny(oldSnap,
+      validateHostContactSummaryDocument);
     const organizerIds = [...new Set([contact?.organizerId, old?.organizerId]
       .filter((id): id is string => Boolean(id)))];
     if (!organizerIds.length) return;
@@ -83,11 +88,12 @@ export async function reconcileContactSummary(
         db.collection("organizerContactTagVocabularies").doc(organizerId),
         db.collection("organizers").doc(organizerId),
         db.collection("organizerAudienceSummaries").doc(organizerId));
-      return {organizerId, directory: directory.data() as Directory | undefined,
-        vocabulary: readRecordIfAny(vocabulary,
-          validateOrganizerContactTagVocabularyDocument),
-        exists: authority.exists, coverage: readRecordIfAny(coverage,
-          validateOrganizerAudienceSummaryDocument)};
+      return {organizerId, directory: readRecordIfAny(directory,
+        validateHostDirectorySummaryDocument),
+      vocabulary: readRecordIfAny(vocabulary,
+        validateOrganizerContactTagVocabularyDocument),
+      exists: authority.exists, coverage: readRecordIfAny(coverage,
+        validateOrganizerAudienceSummaryDocument)};
     }));
     const current = sources.find((item) =>
       item.organizerId === contact?.organizerId);

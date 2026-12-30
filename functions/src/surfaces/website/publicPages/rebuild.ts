@@ -222,7 +222,7 @@ export async function readOrganizerScope(
   const ambiguous = new Set<string>();
   for (const twin of externalTwins) {
     if (twin.exists && publicExternalEvent(twin.id,
-      twin.data() as Record<string, unknown>)) ambiguous.add(twin.id);
+      twin.data() ?? {})) ambiguous.add(twin.id);
   }
   for (const twin of catchTwins) {
     if (twin.exists && publicCatchEventAuthorized(twin.id, twin.data(), now)) {

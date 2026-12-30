@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -12,15 +14,19 @@ function payment(overrides: Record<string, unknown> = {}) {
     versionId: "version-1", draftId: "draft-1", respondentUid: "guest-1",
     connectionId: "connection-1", accountId: "acc_private", mode: "live",
     draftRevision: 2, answersHash: "b".repeat(64),
-    identity: {name: "Asha Rao", email: "asha@example.com",
-      phone: "+919800000000"},
+    identity: {displayName: "Asha Rao", email: "asha@example.com",
+      phoneE164: "+919800000000", searchName: "asha rao",
+      origin: "respondentGranted"},
     amountPaise: 50_000, currency: "INR", description: "Trail day",
-    refundPolicy: "none", receipt: "rcpt_1", status: "submitted",
+    refundPolicy: "none", receipt: `cfp_${"c".repeat(32)}`, status: "submitted",
     providerOrderId: "order_1", providerPaymentId: "pay_1",
     refunds: [], refundedAmountPaise: 0, responseId: "response-1",
     createdAt: at(1_000), updatedAt: at(3_000), capturedAt: at(2_000),
     submittedAt: at(3_000), ...overrides};
 }
+
+const seeded = (overrides: Record<string, unknown>) =>
+  seededRecord(`guestPayments/${paymentId}`, payment(overrides));
 
 test("a form fee view is the ledger row and nothing about the guest",
   async () => {
@@ -35,7 +41,7 @@ test("a form fee view is the ledger row and nothing about the guest",
         updatedAtMillis: 3_000, capturedAtMillis: 2_000,
         submittedAtMillis: 3_000, responseId: "response-1",
         providerOrderId: "order_1", providerPaymentId: "pay_1",
-        providerRefundId: null, receipt: "rcpt_1"}});
+        providerRefundId: null, receipt: `cfp_${"c".repeat(32)}`}});
     const view = JSON.stringify(db.docs[`hostFormPaymentViews/${paymentId}`]);
     for (const secret of ["Asha", "asha@", "+9198", "acc_private",
       "connection-1", "guest-1", "draft-1", "bbbb"]) {
@@ -56,7 +62,7 @@ test("other checkouts get no view and a refund updates the row",
     const first = db.docs[`hostFormPaymentViews/${paymentId}`];
     await reconcileFormPaymentView(db.asFirestore(), paymentId);
     assert.equal(db.docs[`hostFormPaymentViews/${paymentId}`], first);
-    db.docs[`guestPayments/${paymentId}`] = payment({status: "refunded",
+    db.docs[`guestPayments/${paymentId}`] = seeded({status: "refunded",
       refundedAmountPaise: 50_000, refunds: [{amountMinor: 50_000,
         idempotencyKey: "form_refund_fp_1", providerRefundId: "rfnd_1",
         state: "processed", reason: "unfulfilled", startedAtMillis: 8_000,

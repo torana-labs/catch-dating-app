@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
@@ -65,7 +66,7 @@ function harness(options: {authorize?: () => Promise<void>;
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     now: () => new Date("2026-11-18T08:00:00.000Z"),
     increment: ((by: number) => ({__increment: by})) as never,
-    serverTimestamp: () => "server-time" as unknown as FirebaseFirestore.FieldValue,
+    serverTimestamp: () => Timestamp.fromDate(new Date("2026-11-19T08:00:00.000Z")) as unknown as FirebaseFirestore.FieldValue,
     timestampFromMillis: (millis: number) => ({_seconds: Math.floor(millis / 1000), _nanoseconds: 0}) as unknown as
       FirebaseFirestore.Timestamp,
     checkRateLimit: (async () => undefined) as never,

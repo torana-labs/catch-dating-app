@@ -780,11 +780,11 @@ test("follower pages freeze consented followers into the WhatsApp campaign",
     }
     h.firestore.create("organizerCampaigns/ofwa_post-1", seededRecord(
       "organizerCampaigns/ofwa_post-1", {
-      organizerId: "organizer-1", status: "approved",
-      recipientSource: {kind: "organizerFollowers"},
-      templateVariables: {update_text: "Meet by the east gate."},
-      audienceCounts: {total: 0, reachable: 0},
-      deliveryCounts: {pending: 0}}));
+        organizerId: "organizer-1", status: "approved",
+        recipientSource: {kind: "organizerFollowers"},
+        templateVariables: {update_text: "Meet by the east gate."},
+        audienceCounts: {total: 0, reachable: 0},
+        deliveryCounts: {pending: 0}}));
     h.firestore.update("organizerPostDeliveryOperations/post-1", {
       channels: ["app", "whatsapp"], whatsapp: {campaignId: "ofwa_post-1",
         status: "collecting", queuedCount: 0, skippedCount: 0, sentCount: 0,

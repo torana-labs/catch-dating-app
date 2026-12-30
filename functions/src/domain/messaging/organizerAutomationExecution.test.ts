@@ -717,7 +717,7 @@ test("moving a rule updates both form consequence projections", async () => {
       organizerId: "org",
       formId: id,
       definition: {sections: [{sectionId: "s1", title: "Details", description: null,
-      pageBreak: false, questions: []}]},
+        pageBreak: false, questions: []}]},
     });
   }
   await createOrganizerFormAutomationHandler(

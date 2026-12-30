@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
@@ -285,9 +287,10 @@ test("an event without a currency is priced in its market's currency", () => {
 
 test("loader reads a ready Khalti connection only for a Nepal paid event",
   async () => {
-    const khalti = {organizerId: "organizer-1", provider: "khalti",
+    const khalti = seededRecord("organizerPaymentConnections/kpc_ready", {
+      organizerId: "organizer-1", provider: "khalti",
       connection: "apiKeys", mode: "live", status: "ready",
-      disconnectedAt: null, lastErrorCode: null};
+      disconnectedAt: null, lastErrorCode: null});
     const nepalEvent = row("event-1", {...pricedEvent("NPR"),
       endTime: timestamp(nowMillis + 3 * hourMillis)}, nowMillis);
     const ready = attentionLoaderFixture({

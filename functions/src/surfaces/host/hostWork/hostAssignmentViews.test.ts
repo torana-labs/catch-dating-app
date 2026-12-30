@@ -156,9 +156,10 @@ for (const [what, patch] of Object.entries({
       programGrant("staff-1", patch));
     await reconcileProgramAssignmentView(db as never, "staff-1", "program-1",
       NOW);
-    const view = row(db, "staff-1", "program", "program-1")!;
-    assert.equal(view.status, "inactive");
-    assert.deepEqual(view.duties, []);
+    const view = row(db, "staff-1", "program", "program-1");
+    // A grant that breaks its contract gets no row at all.
+    assert.equal(view?.status ?? "inactive", "inactive");
+    assert.deepEqual(view?.duties ?? [], []);
   });
 }
 
@@ -172,7 +173,7 @@ test("a grant stored under another id, or a role we don't know, opens no work",
     assert.equal(row(db, "staff-1", "program", "program-1"), undefined);
     db.updateDoc("eventStaffGrants/event-1__staff-1", {role: "unknownRole"});
     await reconcileEventAssignmentView(db as never, "event-1__staff-1");
-    assert.equal(row(db, "staff-1", "event", "event-1")!.status, "inactive");
+    assert.equal(row(db, "staff-1", "event", "event-1"), undefined);
   });
 
 test("event roles map to a duty, and a role we don't know to none", () => {

@@ -75,10 +75,8 @@ export async function ingestTravelLegWrite(
   event: FirestoreEvent<Change<DocumentSnapshot> | undefined, {legId: string}>,
   runner: () => MomentRunnerDeps
 ): Promise<void> {
-  const before = event.data?.before.data() as
-    Record<string, unknown> | undefined;
-  const after = event.data?.after.data() as
-    Record<string, unknown> | undefined;
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
   const facts = travelLegChangeEvents(
     event.params.legId, before, after, Date.parse(event.time),
     {source: event.source, eventId: event.id});

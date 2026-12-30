@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -118,8 +120,9 @@ test("reconcile follows the thread and contact and writes only on change",
     await reconcileWhatsappThreadView(db.asFirestore(), threadId, now);
     assert.equal(db.docs[`hostWhatsappThreadViews/${threadId}`], same);
 
-    db.docs["organizerContacts/contact-1"] = contact({linkedUid: null,
-      identityState: "unlinked", displayNameOverride: "Riya S"});
+    db.docs["organizerContacts/contact-1"] = seededRecord(
+      "organizerContacts/contact-1", contact({linkedUid: null,
+        identityState: "unlinked", displayNameOverride: "Riya S"}));
     await reconcileWhatsappThreadView(db.asFirestore(), threadId, now);
     assert.equal(db.docs[`hostWhatsappThreadViews/${threadId}`].linkedUid,
       null);

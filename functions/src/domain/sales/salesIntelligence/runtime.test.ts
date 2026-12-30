@@ -1,4 +1,6 @@
 /* eslint-disable max-len */
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {currentPartnerActor} from "../partners/callables";
 import {validateCallableWithAjv} from "../../../platform/callables/validation";
@@ -292,12 +294,12 @@ function partnerFixture() {
   const f = fixture();
   f.db.docs.set("organizers/org-one", {name: "Synthetic", appVisibility: "hidden",
     claim: {state: "unclaimed"}, publicPage: {publicationStatus: "draft"}});
-  f.db.docs.set("salesPartnerMemberships/partner-one", {schemaVersion: 1,
+  f.db.docs.set("salesPartnerMemberships/partner-one", seededRecord("salesPartnerMemberships/partner-one", {schemaVersion: 1,
     classification: "sales_private", uid: "partner-one", status: "active",
-    termsVersion: PARTNER_TERMS_VERSION, expiresAt: "2026-11-01T00:00:00.000Z"});
-  f.db.docs.set("salesPartnerAssignments/org-one", {schemaVersion: 1,
+    termsVersion: PARTNER_TERMS_VERSION, expiresAt: "2026-11-01T00:00:00.000Z"}));
+  f.db.docs.set("salesPartnerAssignments/org-one", seededRecord("salesPartnerAssignments/org-one", {schemaVersion: 1,
     classification: "sales_private", organizerId: "org-one", partnerUid: "partner-one",
-    revision: 2, status: "accepted", expiresAt: "2026-11-01T00:00:00.000Z"});
+    revision: 2, status: "accepted", expiresAt: "2026-11-01T00:00:00.000Z"}));
   const principal = {uid: "partner-one", roles: []};
   const deps: PartnerDeps = {db: f.deps.db, now: f.deps.now,
     checkAuth: async (current, employee) => {

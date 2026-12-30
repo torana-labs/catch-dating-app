@@ -20,7 +20,7 @@ function harness() {
     hostProfiles: [], status: "active", archived: false,
     locationCityId: "in-city1", locationMarketId: "in-market1",
     hostDefaults: {revision: 2},
-      }], ["organizerEventOffers/historical", {status: "offered"}]]));
+  }], ["organizerEventOffers/historical", {status: "offered"}]]));
   let writes = 0;
   const db = {
     collection(name: string) {

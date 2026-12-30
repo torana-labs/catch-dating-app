@@ -197,7 +197,7 @@ test("an invalid source row records only the schedule and keeps the rows",
       /work:delivery:broken failed its canonical contract/);
     assert.deepEqual(rowsOf(store), [seededRecord(
       "organizerAttentionItems/attention-kept", openRow("attention-kept"))],
-      "no attention row is written or resolved");
+    "no attention row is written or resolved");
     const schedule = store.docs["organizerAttentionSchedules/org"];
     assert.equal(validateSchedule(schedule), true,
       JSON.stringify(validateSchedule.errors));

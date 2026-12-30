@@ -197,8 +197,7 @@ export async function upsertOrganizerMomentHandler(
   const existing = await ref.get();
 
   if (existing.exists) {
-    const current = momentFromDocument(
-      existing.data() as Record<string, unknown>);
+    const current = momentFromDocument(existing.data() ?? {});
     if (current === null) {
       throw new HttpsError(
         "failed-precondition", "Stored moment is unreadable.");
@@ -316,7 +315,7 @@ async function transition(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Moment not found.");
   }
-  const current = momentFromDocument(snap.data() as Record<string, unknown>);
+  const current = momentFromDocument(snap.data() ?? {});
   if (current === null) {
     throw new HttpsError(
       "failed-precondition", "Stored moment is unreadable.");
@@ -380,7 +379,7 @@ export async function runOrganizerMomentHandler(
   const snap = await db.collection(MOMENTS_COLLECTION)
     .doc(params.momentId).get();
   const current = snap.exists ?
-    momentFromDocument(snap.data() as Record<string, unknown>) : null;
+    momentFromDocument(snap.data() ?? {}) : null;
   if (current === null || !sameScope(current.scope, params.scope)) {
     throw new HttpsError("not-found", "Moment not found.");
   }

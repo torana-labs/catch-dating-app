@@ -1952,7 +1952,7 @@ test("Host roster and event offers prevent legacy policy or schedule edits",
           {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
         (error) => assertHttpsCode(error, "failed-precondition"));
         assert.deepEqual(h.firestore.get("events/event-1"),
-        seededRecord("events/event-1", event()));
+          seededRecord("events/event-1", event()));
         assert.deepEqual(h.notifications, []);
       }
     }

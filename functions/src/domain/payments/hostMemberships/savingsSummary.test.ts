@@ -33,6 +33,11 @@ const apply = (store: FakeFirestore, eventId: string, before: unknown,
   db: store as unknown as FirebaseFirestore.Firestore, eventId, before,
   after, nowMillis: now});
 
+const totals = (store: FakeFirestore, path = membershipPath) => {
+  const {savedInPaise, memberPricedBookings} = store.getDoc(path)!;
+  return {savedInPaise, memberPricedBookings};
+};
+
 test("a booked use counts, a released or invalid one does not", () => {
   assert.deepEqual(benefitUseSavings(use({savingsInPaise: 15000})),
     {membershipId, savedInPaise: 15000, memberPricedBookings: 1});
@@ -61,7 +66,7 @@ test("a booking then its release move the membership totals once each",
   async () => {
     const store = db();
     assert.equal(await apply(store, "evt-1", undefined, use()), "applied");
-    assert.deepEqual(store.getDoc(membershipPath), {status: "active",
+    assert.deepEqual(totals(store), {
       savedInPaise: 20000, memberPricedBookings: 1});
     // A redelivery of the same event changes nothing.
     assert.equal(await apply(store, "evt-1", undefined, use()), "duplicate");
@@ -71,7 +76,7 @@ test("a booking then its release move the membership totals once each",
       savingsInPaise: 10000}));
     assert.equal(await apply(store, "evt-3", use(),
       use({state: "released"})), "applied");
-    assert.deepEqual(store.getDoc(membershipPath), {status: "active",
+    assert.deepEqual(totals(store), {
       savedInPaise: 10000, memberPricedBookings: 1});
   });
 
@@ -81,17 +86,17 @@ test("a use that changes membership leaves one total and joins the other",
       memberPricedBookings: 1});
     await apply(store, "evt-move", use(),
       use({membershipId: otherMembershipId}));
-    assert.deepEqual(store.getDoc(membershipPath), {status: "active",
+    assert.deepEqual(totals(store), {
       savedInPaise: 0, memberPricedBookings: 0});
-    assert.deepEqual(store.getDoc(`hostMemberships/${otherMembershipId}`),
-      {status: "active", savedInPaise: 25000, memberPricedBookings: 2});
+    assert.deepEqual(totals(store, `hostMemberships/${otherMembershipId}`),
+      {savedInPaise: 25000, memberPricedBookings: 2});
   });
 
 test("totals never go negative and a missing membership is skipped",
   async () => {
     const store = db();
     await apply(store, "evt-release", use(), use({state: "released"}));
-    assert.deepEqual(store.getDoc(membershipPath), {status: "active",
+    assert.deepEqual(totals(store), {
       savedInPaise: 0, memberPricedBookings: 0});
 
     const empty = new FakeFirestore({});

@@ -260,7 +260,7 @@ async function applyThankYouMoment(
   const ref = db.collection(MOMENTS_COLLECTION).doc(thankYouMomentId(eventId));
   const snap = await ref.get();
   const current = snap.exists ?
-    momentFromDocument(snap.data() as Record<string, unknown>) : null;
+    momentFromDocument(snap.data() ?? {}) : null;
   if (snap.exists && current === null) {
     throw new HttpsError("failed-precondition",
       "The stored thank-you message is unreadable.");

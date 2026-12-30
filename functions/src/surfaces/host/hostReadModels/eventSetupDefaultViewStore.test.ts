@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -174,8 +176,8 @@ test("an unchanged projection writes nothing; a changed one moves the revision",
     assert.deepEqual(await reconcileEventSetupDefaultView(db.asFirestore(),
       "org", clock(nowMillis + 1)), {kind: "unchanged", revision: 1});
     assert.deepEqual(view(db), first);
-    db.docs["organizers/org"] = organizer({locationCityId: "in-dl-delhi",
-      locationMarketId: "in-dl-delhi-ncr"});
+    db.docs["organizers/org"] = seededRecord("organizers/org", organizer({
+      locationCityId: "in-dl-delhi", locationMarketId: "in-dl-delhi-ncr"}));
     assert.deepEqual(await reconcileEventSetupDefaultView(db.asFirestore(),
       "org", clock()), {kind: "complete", revision: 2});
     assert.notEqual((view(db)!.view as Data).basicsReviewedHash,

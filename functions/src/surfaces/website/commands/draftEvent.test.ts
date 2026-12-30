@@ -1,4 +1,6 @@
 /* eslint-disable max-len */
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import path from "node:path";
@@ -170,13 +172,13 @@ test("it asks for what a new event needs and refuses what can't be saved", async
   assert.deepEqual(await reasons({...NEW, localDate: "2026-12-01"}), ["start_in_past"]);
   assert.deepEqual(await reasons({...NEW, activity: "dinner", distanceKm: 5}), ["distance_not_used"]);
   assert.deepEqual(await reasons({eventId: "missing", capacity: 5}), ["event_not_found"]);
-  h.db.put("events/theirs", {organizerId: "org-two", publicationState: "private", status: "active", setupRevision: 1});
+  h.db.put("events/theirs", seededRecord("events/theirs", {organizerId: "org-two", publicationState: "private", status: "active", setupRevision: 1}));
   assert.deepEqual(await reasons({eventId: "theirs", capacity: 5}), ["event_not_found"]);
   const {eventId} = await h.save(FULL);
   const stored = h.event(eventId);
-  h.db.put(`events/${eventId}`, {...stored, publicationState: "published", firstPublishedAt: Timestamp.fromDate(NOW)});
+  h.db.put(`events/${eventId}`, seededRecord(`events/${eventId}`, {...stored, publicationState: "published", firstPublishedAt: Timestamp.fromDate(NOW)}));
   assert.deepEqual(await reasons({eventId, capacity: 5}), ["event_published"]);
-  h.db.put(`events/${eventId}`, {...stored, status: "cancelled"});
+  h.db.put(`events/${eventId}`, seededRecord(`events/${eventId}`, {...stored, status: "cancelled"}));
   assert.deepEqual(await reasons({eventId, capacity: 5}), ["event_cancelled"]);
   await assert.rejects(h.send("preview", {...NEW, localDate: "2027-02-30"}));
   // Refused applies write nothing either.

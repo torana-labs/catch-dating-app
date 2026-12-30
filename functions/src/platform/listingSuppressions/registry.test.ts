@@ -1,4 +1,7 @@
 /* eslint-disable max-len */
+import {Timestamp} from "firebase-admin/firestore";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import path from "node:path";
@@ -70,7 +73,7 @@ function nominate(db: FakeFirestore, data: Record<string, unknown>) {
     notes: null, categories: [], formats: ["runClubs"], ...data},
   rawRequest: {headers: {}}} as unknown as CallableRequest<unknown>, {
     firestore: () => db as unknown as Firestore, now: () => NOW,
-    serverTimestamp: () => "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue,
+    serverTimestamp: () => Timestamp.fromMillis(1_790_000_000_000) as unknown as FirebaseFirestore.FieldValue,
   });
 }
 
@@ -151,14 +154,14 @@ test("createOrganizer creates a matching host workspace and flags it on the case
   withKey(SECRET);
   const db = new FakeFirestore();
   await seedCase(db);
-  db.write("users/owner-1", {name: "Owner"});
+  db.write("users/owner-1", seededRecord("users/owner-1", {name: "Owner"}));
   const create = (organizerId: string, name: string) => createOrganizerHandler({
     auth: {uid: "owner-1", token: {}} as CallableRequest["auth"],
     data: {organizerId, name, description: "Owner supplied description.", location: "in-mh-mumbai", area: "Bandra"},
     rawRequest: {headers: {}} as CallableRequest["rawRequest"],
   } as CallableRequest<unknown>, {
     firestore: () => db as unknown as Firestore,
-    serverTimestamp: () => "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue,
+    serverTimestamp: () => Timestamp.fromMillis(1_790_000_000_000) as unknown as FirebaseFirestore.FieldValue,
     reserveCanonicalRoute: async () => undefined,
   });
   assert.deepEqual(await create("AbCdEfGhIjKlMnOpQr12", "Lantern Trail Runners"), {organizerId: "AbCdEfGhIjKlMnOpQr12"});

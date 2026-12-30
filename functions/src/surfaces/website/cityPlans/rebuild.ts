@@ -27,6 +27,10 @@ import {
   type DirectoryPage,
   type OrganizerDirectory,
 } from "./organizerDirectoryModel";
+import {readRecordParts} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerPublicPageDocument} from
+  "../../../platform/generated/validators/organizerPublicPageDocument";
 
 type Firestore = FirebaseFirestore.Firestore;
 
@@ -80,8 +84,8 @@ export async function readCityPlanSources(
       throw new CityPlansReadBoundError("organizerPublicPage", market.slug);
     }
     return {market, now, joiningOrganizers: [], discovery,
-      organizerPages: snapshot.docs.map((doc) =>
-        doc.data() as CityPage)};
+      organizerPages: readRecordParts(snapshot.docs,
+        validateOrganizerPublicPageDocument).map(({data}) => data as CityPage)};
   }
   const snapshot = await db.collection("organizers")
     .where("publicPage.citySlug", "==", market.slug)

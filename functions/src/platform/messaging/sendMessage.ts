@@ -8,6 +8,10 @@ import {chooseChannels, type SkipReason} from "./chooser";
 import {messageRules, type MessageRule, type MessageType} from
   "./messageTypes";
 import {openChannel} from "./openChannel";
+import {readRecordIfAny} from
+  "../records/checkedReads";
+import {validateStoredUser} from
+  "../records/storedUser";
 
 /** Hands one push to one device. Only tests replace it. */
 export type SendToDevice = (push: FcmParams) => Promise<unknown>;
@@ -183,7 +187,9 @@ function settingOff(rule: MessageRule, settings: Person, app: PushAppRole) {
 
 async function readSettings(db: FirebaseFirestore.Firestore, uid: string):
   Promise<Person> {
-  return (await db.collection("users").doc(uid).get()).data() as Person;
+  // Settings that can't be read refuse the message: one may turn it off.
+  return readRecordIfAny(await db.collection("users").doc(uid).get(),
+    validateStoredUser);
 }
 
 /**

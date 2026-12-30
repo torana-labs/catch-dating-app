@@ -11,6 +11,8 @@ import {readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
+import {validateHostPilotEventReviewDocument} from
+  "../../../platform/generated/validators/hostPilotEventReviewDocument";
 
 export const HOST_PILOT_REVIEWS = "hostPilotEventReviews";
 export const HOST_ACTIVATIONS = "hostOrganizerActivations";
@@ -81,8 +83,8 @@ export async function recordHostPilotActivation(input: {
       ]);
     const row = current.data();
     const event = readRecordIfAny(eventSnap, validateEventDocument);
-    const review = reviewSnap.data() as
-      HostPilotEventReviewDocument | undefined;
+    const review = readRecordIfAny(reviewSnap,
+      validateHostPilotEventReviewDocument);
     if (restriction.exists || !organizer.exists ||
         row?.status !== "checkedIn" ||
         row.eventId !== after.eventId ||

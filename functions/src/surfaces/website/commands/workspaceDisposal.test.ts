@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../../platform/operations/testFirestore";
@@ -140,7 +142,7 @@ test("deletion stops at its budget and carries on in a later run", async () => {
 test("a draft's seat ledger and seat records go with it", async () => {
   const {db} = harness();
   seedDraft(db, "draft-1", 2);
-  db.write("eventSeatLedgers/draft-1", {eventId: "draft-1", capacity: null, occupied: 2, checkoutHeld: 0});
+  db.write("eventSeatLedgers/draft-1", seededRecord("eventSeatLedgers/draft-1", {eventId: "draft-1", capacity: null, occupied: 2, checkoutHeld: 0}));
   for (const collection of ["eventSeatReservations", "eventSeatRequestReceipts", "eventSeatIdentityAliases", "eventSeatVerifiedPhones"]) {
     db.write(`${collection}/draft-1-guest`, {eventId: "draft-1"});
     db.write(`${collection}/other-guest`, {eventId: "other-event"});
@@ -158,7 +160,7 @@ test("a draft's seat ledger and seat records go with it", async () => {
 test("a draft with a checkout in progress waits for the next run", async () => {
   const {db} = harness();
   seedDraft(db, "draft-1", 0);
-  db.write("eventSeatLedgers/draft-1", {eventId: "draft-1", capacity: 20, occupied: 0, checkoutHeld: 1});
+  db.write("eventSeatLedgers/draft-1", seededRecord("eventSeatLedgers/draft-1", {eventId: "draft-1", capacity: 20, occupied: 0, checkoutHeld: 1}));
   await deleteTryItDrafts(db as unknown as FirebaseFirestore.Firestore, ["draft-1"]);
   assert.ok(db.read("events/draft-1"));
   assert.ok(db.read("eventSeatLedgers/draft-1"));

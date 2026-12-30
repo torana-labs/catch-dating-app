@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {FcmParams} from "../push/notifications";
@@ -26,7 +28,8 @@ function world(options: {user?: Record<string, unknown> | null;
   const db = {collection: (path: string) => path === "users" ?
     {doc: () => ({get: async () => {
       userReads++;
-      return {data: () => user ?? undefined};
+      return {data: () => user ?
+        seededRecord("users/guest-1", user) : undefined};
     }})} : path === "messagingStops" ?
       {doc: () => ({get: async () =>
         ({exists: stopped !== undefined, data: () => stopped})})} :
@@ -67,7 +70,8 @@ test("settings, a mute, no account and no device each stop it", async () => {
     [{}, {type: "organizerNews", muted: true}, "setting"],
     [{user: null}, {}, "setting"],
     // Cross Paths needs an explicit yes.
-    [{}, {type: "crossPathsInvitation"}, "setting"],
+    [{user: {prefsCrossPathsInvitations: false}},
+      {type: "crossPathsInvitation"}, "setting"],
     [{user: {prefsMessages: false}}, {type: "chatMessage", app: "host"},
       "setting"],
     [{devices: [hostPhone]}, {}, "unreachable"],

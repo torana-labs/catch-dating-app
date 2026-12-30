@@ -27,6 +27,8 @@ import {validateOrganizerFormResponseDocument} from
   "../../platform/generated/validators/organizerFormResponseDocument";
 import {validateOrganizerFormVersionDocument} from
   "../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerApplicationFormDocument} from
+  "../../platform/generated/validators/organizerApplicationFormDocument";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -238,13 +240,13 @@ export async function savedAudienceFilterOptions(
     tx.get(tagRef),
   ]);
   const formRows = new Map<string, {formId: string; title: string}>();
-  for (const {snap: doc, data: form} of readRecords([...forms, ...legacyForms],
-    validateOrganizerFormDocument)) {
+  const formRecords = readRecords(forms, validateOrganizerFormDocument);
+  for (const {snap: doc, data: form} of [...formRecords,
+    ...readRecords(legacyForms, validateOrganizerApplicationFormDocument)]) {
     formRows.set(doc.id, {formId: doc.id, title: form.title});
   }
-  const activeVersions = new Map(readRecords(forms,
-    validateOrganizerFormDocument).map(({snap: doc, data: record}) => [doc.id,
-    record.activeVersionId]));
+  const activeVersions = new Map(formRecords.map(
+    ({snap: doc, data: form}) => [doc.id, form.activeVersionId]));
   const questions: Options["questions"] = [];
   for (const {snap: doc, data: version} of readRecords(versions,
     validateOrganizerFormVersionDocument)) {

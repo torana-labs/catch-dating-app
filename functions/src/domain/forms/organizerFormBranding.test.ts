@@ -23,7 +23,7 @@ async function publicOrganizer(media: Record<string, unknown>) {
       organizerId: "org-1", formId: "form-1", version: 1,
       definition: {
         title: "Branding test", sections: [{sectionId: "s1", title: "Details", description: null,
-      pageBreak: false, questions: []}], logicRules: [],
+          pageBreak: false, questions: []}], logicRules: [],
         availability: {
           opensAt: null, closesAt: null, responseLimit: null,
           closedMessage: null,

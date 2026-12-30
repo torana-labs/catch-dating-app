@@ -237,7 +237,8 @@ export async function takeAccountSafetyAction(
     };
     const previous = readRecordIfAny(stateSnap,
       validateAccountSafetyStateDocument);
-    const others = actives.docs.map((doc) => doc.data() as ActionDoc);
+    const others = actives.docs.map((doc) => readRecord(doc,
+      validateAccountSafetyActionDocument));
     tx.create(actionRef, action);
     tx.set(stateRef, deriveAccountSafetyState(input.uid, [...others, action],
       nowMillis, previous?.authDisabledBySafety ?? false, now));
@@ -407,7 +408,8 @@ export async function endAccountSafetyAction(
     ]);
     const previous = readRecordIfAny(stateSnap,
       validateAccountSafetyStateDocument);
-    const remaining = actives.docs.map((doc) => doc.data() as ActionDoc)
+    const remaining = actives.docs.map((doc) => readRecord(doc,
+      validateAccountSafetyActionDocument))
       .filter((other) => other.actionId !== action.actionId);
     nextState = deriveAccountSafetyState(action.uid, remaining,
       now.toMillis(), previous?.authDisabledBySafety ?? false, now);

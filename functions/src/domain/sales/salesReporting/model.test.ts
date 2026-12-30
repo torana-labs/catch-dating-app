@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {summarizeFunnel, validateInput, type ReportRow} from "./model";
@@ -65,7 +67,7 @@ function fakeDeps(overflow = false, seeded: Record<string, ReportRow[]> = {},
     limit: (limit: number) => ({name, limit}),
     doc: (id: string) => ({path: `${name}/${id}`, id})});
   const snap = ({path, id}: {path: string; id: string}) =>
-    ({id, exists: path in docs, data: () => docs[path]});
+    ({id, exists: path in docs, data: () => docs[path] && seededRecord(path, docs[path])});
   const deps = {now: () => new Date(now), authorize: async () => {
     calls.push("auth");
   },

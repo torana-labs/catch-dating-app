@@ -197,7 +197,7 @@ for (const [label, patch] of [
 
 test("invalid preferences and organizers name their source", async () => {
   const db = store({"eventSetupPreferences/event-1": {organizerId: "org",
-    eventId: "event-1", revision: 1, preferences: {}, paymentTerms: {}}});
+    eventId: "event-1", revision: 1, preferences: "damaged", paymentTerms: {}}});
   const outcome = await reconcileEventSetupView(db.asFirestore(), "event-1",
     clock());
   assert.equal(outcome.kind === "invalidSource" && outcome.source,
@@ -253,6 +253,7 @@ test("backfill counts the organizer's setup events and evaluates on apply",
       "events/legacy": {organizerId: "org", status: "active"},
       "events/foreign": setupViewPrivateEvent({organizerId: "other"}),
     });
+    delete db.docs["events/legacy"].setupRevision;
     const counted = await backfillEventSetupViews(db.asFirestore(), "org",
       false);
     assert.deepEqual(counted, {events: 2, outcomes: {removed: 0,

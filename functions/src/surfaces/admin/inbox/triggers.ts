@@ -6,7 +6,6 @@ import {
   INBOX_ITEMS_COLLECTION,
   INBOX_JOURNEY_COLLECTION,
   INBOX_SOURCE_KINDS,
-  InboxItemDocument,
   InboxSourceKind,
   journeyStepDocId,
   sourceCollections,
@@ -15,6 +14,10 @@ import {syncInboxDocument, syncInboxDocumentFromStore} from "./listingEvents";
 import {sourceVersionOf} from "../../../platform/records/sourceVersion";
 import {journeyStepDocument} from "./store";
 import {syncPeopleIndex} from "../peopleSearch";
+import {readListed} from
+  "../../../platform/records/checkedReads";
+import {validateAdminInboxItemDocument} from
+  "../../../platform/generated/validators/adminInboxItemDocument";
 
 /**
  * Every source write re-projects its one inbox item from the source as it is
@@ -50,7 +53,7 @@ export async function wakeSnoozedInboxItems(db: FirebaseFirestore.Firestore, now
   for (const doc of due.docs) {
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(doc.ref);
-      const item = snap.data() as InboxItemDocument | undefined;
+      const item = readListed(snap, validateAdminInboxItemDocument);
       if (!item || item.status !== "snoozed" || !item.snoozedUntil || item.snoozedUntil > nowIso) return;
       const stepId = `snooze-ended-${Date.parse(item.snoozedUntil)}`;
       tx.set(doc.ref, {...item, status: "waiting", snoozedUntil: null, updatedAt: nowIso});

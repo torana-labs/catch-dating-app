@@ -45,7 +45,9 @@ test("organizer writes route to every setup event when a read field changes",
       docs[`events/e${String(index).padStart(3, "0")}`] =
         {organizerId: "org", setupRevision: 1};
     }
-    const store = db(docs);
+    const seeded = new AudienceTestStore(docs);
+    delete seeded.docs["events/legacy"].setupRevision;
+    const store = seeded.asFirestore();
     const base = {appVisibility: "discoverable", status: "active",
       archived: false, locationCityId: "c", locationMarketId: "m",
       description: "Old"};

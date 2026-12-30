@@ -116,7 +116,7 @@ test("claim retries and approval project one private follow-up", async () => {
   const {docs, deps, request} = fixture("hidden");
   const organizer = docs.get("organizers/example-host")!;
   organizer.claim = {state: "unclaimed", claimHref: null,
-      lastClaimRequestId: null};
+    lastClaimRequestId: null};
   docs.set("organizerSalesAccounts/example-host", seededRecord("organizerSalesAccounts/example-host", {
     classification: "sales_private", organizerId: "example-host",
     assignedOwnerUid: "sales-employee", suppressionStatus: "suppressed",

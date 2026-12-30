@@ -350,7 +350,7 @@ test("completed kinds remain bounded and complete beyond 200 receipts",
       "organizerForms/form": {organizerId: "org", title: "Form"},
       "organizerFormVersions/v1": {organizerId: "org", formId: "form",
         version: 1, definition: {sections: [{sectionId: "s1", title: "Details", description: null,
-      pageBreak: false, questions: []}]}}});
+          pageBreak: false, questions: []}]}}});
     for (let i = 0; i < 250; i++) {
       docs[`organizerFormConversionReceipts/r${i}`] = seededRecord(`organizerFormConversionReceipts/r${i}`, {
         organizerId: "org", responseId: "early", status: "completed",

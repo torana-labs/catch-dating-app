@@ -31,7 +31,7 @@ function store() {
       submittedResponseCount: 1},
     "organizerFormVersions/version": {organizerId: "org", formId: "form",
       version: 1, definition: {sections: [{sectionId: "s1", title: "Details", description: null,
-      pageBreak: false, questions: []}]}},
+        pageBreak: false, questions: []}]}},
     "organizerFormResponses/response": {
       organizerId: "org", formId: "form", versionId: "version",
       publicFormId: "publicform123456789012", draftId: "draft",

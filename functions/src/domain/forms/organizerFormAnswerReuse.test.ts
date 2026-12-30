@@ -51,7 +51,9 @@ async function fixture() {
     timestamp: () => Timestamp.fromMillis(1000)});
   const sourcePath = `organizerFormResponses/${source.responseId}`;
   const original = h.store.records.get(sourcePath)!;
-  const oldVersion = h.store.records.get("organizerFormVersions/version")!;
+  const oldVersion = {
+    ...h.store.records.get("organizerFormVersions/version")!};
+  h.store.records.set("organizerFormVersions/version", oldVersion);
   h.version.definition = JSON.parse(JSON.stringify(h.version.definition));
   h.store.records.set("organizerFormVersions/current", {...h.version,
     version: 2, publishedAt: Timestamp.fromMillis(1500)});

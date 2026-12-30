@@ -17,16 +17,17 @@ import {notificationCopy} from "../../../platform/push/notificationCopy";
 import {openChannel} from "../../../platform/messaging/openChannel";
 import {sendMessage, type SendToDevice} from
   "../../../platform/messaging/sendMessage";
-import type {
-  BillingNoticeSettingsDocument,
-  OrganizerBillDocument,
-  OrganizerBillNoticeDocument,
-  OrganizerDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {BillingNoticeSettingsDocument, OrganizerBillDocument, OrganizerBillNoticeDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {validateBillingNoticeSettingsDocument} from
   "../../../platform/generated/validators/billingNoticeSettingsDocument";
 import {validateOrganizerBillNoticeDocument} from
   "../../../platform/generated/validators/organizerBillNoticeDocument";
+import {readRecordIfAny, readRecords, unlessBroken} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 /**
  * Getting bills to hosts outside the app. When staff send or remind a bill,
@@ -348,7 +349,8 @@ export async function deliverBillNotice(deps: NoticeDeps, noticeId: string):
   const db = deps.db();
   const now = deps.now();
   const ref = db.collection(organizerBillNoticesCollection).doc(noticeId);
-  const notice = (await ref.get()).data() as Notice | undefined;
+  const notice = readRecordIfAny(await ref.get(),
+    validateOrganizerBillNoticeDocument);
   if (!notice) return null;
   const emailDue = notice.email.state === "pending" ||
     notice.email.state === "deferred" &&
@@ -357,9 +359,9 @@ export async function deliverBillNotice(deps: NoticeDeps, noticeId: string):
   if (!emailDue && !pushDue) return notice;
   const [billSnap] = await Promise.all([
     db.collection("organizerBills").doc(notice.billId).get()]);
-  const bill = billSnap.data() as Bill | undefined;
-  const organizer = (await db.collection("organizers")
-    .doc(notice.organizerId).get()).data() as OrganizerDocument | undefined;
+  const bill = readRecordIfAny(billSnap, validateOrganizerBillDocument);
+  const organizer = readRecordIfAny(await db.collection("organizers")
+    .doc(notice.organizerId).get(), validateOrganizerDocument);
   const ownerUid = organizer ? organizerOwnerUserId(organizer) ?? null : null;
   // A bill paid or written off since it was queued needs no notice.
   if (!bill || !["sent"].includes(bill.status)) {
@@ -399,10 +401,10 @@ export async function retryDeferredBillNotices(deps: NoticeDeps):
   const snap = await deps.db().collection(organizerBillNoticesCollection)
     .where("email.state", "==", "deferred").limit(sweepLimit).get();
   let retried = 0;
-  for (const doc of snap.docs) {
-    const notice = doc.data() as Notice;
+  for (const {snap: doc, data: notice} of readRecords(snap.docs,
+    validateOrganizerBillNoticeDocument)) {
     if ((notice.email.nextAttemptAtMillis ?? 0) > deps.now()) continue;
-    await deliverBillNotice(deps, doc.id);
+    await unlessBroken(() => deliverBillNotice(deps, doc.id));
     retried++;
   }
   return retried;

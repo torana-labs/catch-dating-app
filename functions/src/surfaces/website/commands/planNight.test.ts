@@ -1,4 +1,6 @@
 /* eslint-disable max-len */
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
@@ -71,9 +73,9 @@ async function withWorkspace(eventFormat: Record<string, unknown> | null = {vers
   const h = harness();
   await ensureTryItWorkspaceHandler(call({mode: "apply", idempotencyKey: "workspace-request-01", surface: "website",
     input: {organizerName: "Sunrise Social Club", marketId: "in-mh-mumbai"}}), h.deps);
-  h.db.write(`events/${EVENT_ID}`, {organizerId: ORGANIZER_ID, publicationState: "private", status: "active",
+  h.db.write(`events/${EVENT_ID}`, seededRecord(`events/${EVENT_ID}`, {organizerId: ORGANIZER_ID, publicationState: "private", status: "active",
     name: "Driftwood morning run", capacityLimit: 30, startTime: {_seconds: 1795500000, _nanoseconds: 0},
-    endTime: {_seconds: 1795507200, _nanoseconds: 0}, ...(eventFormat ? {eventFormat} : {})});
+    endTime: {_seconds: 1795507200, _nanoseconds: 0}, ...(eventFormat ? {eventFormat} : {})}));
   const pointer = h.db.read(`tryItWorkspaces/${UID}`) as Record<string, unknown>;
   h.db.write(`tryItWorkspaces/${UID}`, {...pointer, tryItEventIds: [EVENT_ID]});
   return h;
@@ -135,8 +137,8 @@ test("apply saves the plan on the workspace draft and replays", async () => {
 
 test("apply updates a plan still in setup, and leaves a live one alone", async () => {
   const h = await withWorkspace();
-  h.db.write(`eventSuccessPlans/${EVENT_ID}`, {eventId: EVENT_ID, organizerId: ORGANIZER_ID, playbookId: "host_led_social",
-    status: "setup", frozenAt: null, hostGoal: "Keep mine", structureConfig: {unitKind: "pods", unitSize: 4, revealCountdownSeconds: 20}});
+  h.db.write(`eventSuccessPlans/${EVENT_ID}`, seededRecord(`eventSuccessPlans/${EVENT_ID}`, {eventId: EVENT_ID, organizerId: ORGANIZER_ID, playbookId: "host_led_social",
+    status: "setup", frozenAt: null, hostGoal: "Keep mine", structureConfig: {unitKind: "pods", unitSize: 4, revealCountdownSeconds: 20}}));
   const updated = await planNightHandler(call(envelope("apply")), h.deps);
   assert.equal(updated.status, "applied");
   const plan = h.db.read(`eventSuccessPlans/${EVENT_ID}`) as Record<string, unknown>;

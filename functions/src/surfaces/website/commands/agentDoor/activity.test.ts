@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {listAgentActivity} from "./activity";
@@ -113,13 +115,15 @@ test("a suspended account and a suspended organizer stop an agent at once", asyn
   f.disabled.clear();
   assert.notEqual((await read()).result?.isError, true);
   const organizer = f.db.get("organizers/org-one") as Data;
-  f.db.put("organizers/org-one", {...organizer,
-    publicPage: {publishStatus: "suppressed"}});
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {...organizer,
+    publicPage: {...(organizer.publicPage as Data | undefined),
+      publishStatus: "suppressed"}}));
   assert.match(toolText(await read()), /suspended/u);
   await assert.rejects(connect(f, ["events:read"]), /suspended/u);
   // An organizer whose page was never published isn't suspended.
-  f.db.put("organizers/org-one", {...organizer,
-    publicPage: {publishStatus: "draft"}});
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {...organizer,
+    publicPage: {...(organizer.publicPage as Data | undefined),
+      publishStatus: "draft"}}));
   assert.notEqual((await read()).result?.isError, true);
 });
 

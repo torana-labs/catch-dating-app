@@ -5,11 +5,7 @@ import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit
 import {prepareGrowthFactsRemoval} from "../../../domain/payments/growth/organizerGrowthFacts";
 import {pushInstallationsQuery} from "../../../platform/push/consumerPushToken";
 import {deleteOldExportFiles} from "./exportFileSweep";
-import {
-  TRY_IT_WORKSPACES,
-  type StoredTryItWorkspace,
-  type WorkspaceKeptReason,
-} from "./workspace";
+import {TRY_IT_WORKSPACES, type WorkspaceKeptReason} from "./workspace";
 import {
   deleteOrganizerContacts,
   deleteTryItDrafts,
@@ -21,6 +17,10 @@ import {stageOrganizerAccessGrants} from
 import {deleteTryItForms} from "../../../domain/forms/tryItForms";
 import {prepareWorkspaceOrganizerRemoval} from
   "../../../domain/organizers/organizerPageWrites";
+import {readRecordIfAny, unlessBroken} from
+  "../../../platform/records/checkedReads";
+import {validateTryItWorkspaceDocument} from
+  "../../../platform/generated/validators/tryItWorkspaceDocument";
 
 // An untouched try-it workspace is removed 30 days after its last command
 // (owner decision, 18 Nov 2026). Each command pushes expiresAt out; this
@@ -77,7 +77,8 @@ export async function expireDueTryItWorkspaces(
     .get();
   const counts: Partial<Record<WorkspaceExpiryOutcome, number>> = {};
   for (const doc of due.docs) {
-    const outcome = await expireTryItWorkspace(deps, doc.id);
+    const outcome = await unlessBroken(() =>
+      expireTryItWorkspace(deps, doc.id)) ?? "skipped";
     counts[outcome] = (counts[outcome] ?? 0) + 1;
   }
   return counts;
@@ -96,7 +97,8 @@ export async function expireTryItWorkspace(deps: WorkspaceExpiryDeps,
   if (disposal === "disposing") return disposal;
   return db.runTransaction(async (tx) => {
     const pointerSnap = await tx.get(pointerRef);
-    const pointer = pointerSnap.data() as StoredTryItWorkspace | undefined;
+    const pointer = readRecordIfAny(pointerSnap,
+      validateTryItWorkspaceDocument);
     if (!pointer || pointer.state !== "active") return "skipped" as const;
     const now = deps.now();
     const at = now.toISOString();
@@ -167,8 +169,8 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
   pointerRef: FirebaseFirestore.DocumentReference,
   uid: string): Promise<"ready" | "disposing"> {
   const disposable = async () => {
-    const pointer = (await pointerRef.get()).data() as
-      StoredTryItWorkspace | undefined;
+    const pointer = readRecordIfAny(await pointerRef.get(),
+      validateTryItWorkspaceDocument);
     if (!pointer || pointer.state !== "active" ||
         typeof pointer.expiresAt !== "string" ||
         Date.parse(pointer.expiresAt) > deps.now().getTime()) return null;

@@ -20,9 +20,11 @@ import {
 import {cohortIdForUser, decrementCount, incrementCount} from "../../events/eventPolicy";
 import {registrationUnavailable} from
   "../../events/publicRegistrationTerms";
-import {readRecord} from
+import {readRecord, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateStoredUser} from "../../../platform/records/storedUser";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
 
 const PUBLIC_PAYMENT_PREFIX = "pp_";
 
@@ -68,7 +70,8 @@ export async function prepareCatchBookingAdmission(input: {
   ]);
   if (!userSnap.exists) return null;
   const user = readRecord(userSnap, validateStoredUser);
-  const existing = participationSnap.data() as Participation | undefined;
+  const existing = readRecordIfAny(participationSnap,
+    validateEventBookingDocument);
   // The seat snapshot already proved this UID holds no active seat. An active
   // edge without one is drift that must not be silently overwritten.
   if (["signedUp", "attended"].includes(existing?.status ?? "")) {

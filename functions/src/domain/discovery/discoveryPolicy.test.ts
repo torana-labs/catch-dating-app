@@ -86,10 +86,14 @@ test("a malformed stored field falls back to its default", async () => {
     schemaVersion: 1,
     surfaces: {
       homeOrganizers: {onCatch: "yes", notOnCatch: true},
+      cityOrganizers: null,
       plans: null,
+      totals: null,
     },
     homeOrganizersMinimum: 99,
     homeClaimAction: "on",
+    updatedAt: "soon",
+    updatedByUid: 7,
   }});
   const settings = await readDiscoverySettings(db as never);
   assert.deepEqual(settings.surfaces, {
