@@ -557,7 +557,9 @@ export async function deleteEventHostPhotoHandler(
     const current = (await tx.get(ref)).data() as
       EventHostPhotoDocument | undefined;
     if (current === undefined) {
-      requireHost(authority);
+      // Asked again after storage cut out: only leftover files remain, and
+      // whoever took the photo back may finish that.
+      if (!await hasCheckedIn(db, data.eventId, uid)) requireHost(authority);
       return null;
     }
     if (current.eventId !== data.eventId ||

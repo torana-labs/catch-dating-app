@@ -54,7 +54,10 @@ function setup(overrides: Record<string, FakeData | undefined> = {}) {
       if (storage.down) throw new Error("socket hang up");
       files.set(path, "server");
     },
-    delete: async () => void files.delete(path),
+    delete: async () => {
+      if (storage.down) throw new Error("socket hang up");
+      files.delete(path);
+    },
     getSignedUrl: async () => [`https://signed.example/${path}`],
   })} as unknown as HostPhotoBucket;
   const clock = {now: NOW};
@@ -218,6 +221,19 @@ test("guests take back their own photo; the host removes any", async () => {
   assert.equal((await h.remove("host", "dev")).deleted, true);
   assert.deepEqual(ids(await h.list("dev")), ["host"]);
   assert.equal(h.files.size, 2);
+});
+
+test("taking a photo back can be finished after storage cuts out", async () => {
+  const h = setup();
+  await h.add("asha");
+  h.storage.down = true;
+  await assert.rejects(h.remove("asha", "asha"), code("unavailable"));
+  h.storage.down = false;
+  await assert.rejects(h.remove("stranger", "asha"),
+    code("permission-denied"));
+  assert.equal(h.files.size, 2);
+  assert.equal((await h.remove("asha", "asha")).deleted, false);
+  assert.equal(h.files.size, 0);
 });
 
 test("each guest, and all guests together, have a limit apart from the host's",

@@ -18,6 +18,9 @@ export interface PhotoScreening {
 export type ScreenPhoto = (image: Buffer) => Promise<PhotoScreening>;
 
 const CATEGORIES = ["adult", "violence", "racy", "medical"] as const;
+/** Someone waits while their photo is checked. Left alone, it tries for
+ *  minutes. */
+const ANSWER_WITHIN_MILLIS = 10_000;
 let client: ImageAnnotatorClient | null = null;
 
 /** Throws when the check can't run; it never calls an unchecked photo safe. */
@@ -25,9 +28,10 @@ export const screenPhoto: ScreenPhoto = async (image) => {
   // Loaded on first use, so Vision stays out of every other cold start.
   const vision = await import("@google-cloud/vision");
   client ??= new vision.ImageAnnotatorClient();
-  const [answer] = await client.safeSearchDetection(
-    {image: {content: image}});
-  const found = answer.safeSearchAnnotation;
+  const [{responses}] = await client.batchAnnotateImages({requests: [{
+    image: {content: image}, features: [{type: "SAFE_SEARCH_DETECTION"}],
+  }]}, {timeout: ANSWER_WITHIN_MILLIS});
+  const found = responses?.[0]?.safeSearchAnnotation;
   if (!found) throw new Error("The photo check gave no answer.");
   const results = Object.fromEntries(CATEGORIES.map((name) =>
     [name, String(found[name])]));
