@@ -168,7 +168,8 @@ not push in the hope that the pull request will run them:
 | Android builds | Only with the Android SDK, which cloud sessions lack | Merge queue (reports only), nightly, Mobile Beta |
 | Anything that reads or changes Google Cloud, Firebase projects or the stores | No, no credentials | The deploy and release workflows |
 | Storybook accessibility and website or Admin pictures | Only when Playwright can download its browser; some cloud network settings block it. Linux and Mac pictures have separate baselines | Merge queue; the Admin pictures nightly |
-| Flutter, Functions, emulator, contract, website and tool checks | Yes, after `bootstrap_worktree.sh --target <family>` | Merge queue |
+| Storage rules tests that read Firestore, and the callable sweep's calls to outside services | Not in a cloud session: its network proxy also catches the Firebase CLI's own local calls, so these fail as `storage/unauthorized` or "isn't answering". A Linux machine without a proxy runs them | Merge queue |
+| Flutter, Functions, other emulator, contract, website and tool checks | Yes, after `bootstrap_worktree.sh --target <family>` | Merge queue |
 
 ## Enforcement Integrity
 

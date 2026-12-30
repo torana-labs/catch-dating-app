@@ -41,7 +41,10 @@ export const SUITES = [
     ci: "npm --prefix functions test", command: "npm --prefix functions test"},
   {lane: "firestore_rules", label: "Firestore and Storage rules and emulator tests", workflow: "firestore-rules-ci.yml",
     ci: "npm --prefix functions run test:rules", needs: ["emulators"],
-    command: emulators("firestore,storage", "demo-catch-rules", "npm --prefix functions run test:rules")},
+    command: emulators("firestore,storage", "demo-catch-rules", "npm --prefix functions run test:rules"),
+    // A cloud session's proxy also catches the Firebase CLI's own local calls.
+    behindProxy: "Storage rules that read Firestore, and the callable sweep's calls to outside services, fail behind a network proxy. " +
+      "Any other failure is real."},
   {lane: "flutter", label: "Flutter unit and widget tests the change can reach", workflow: "flutter-ci.yml",
     ci: "dart run tool/harness/lib/flutter_test_selection.dart", flutterSelection: true,
     command: `node tool/test/run_flutter_tests.mjs --concurrency=2 --exclude-tags=golden --paths-from ${FLUTTER_TESTS}`},
@@ -191,7 +194,7 @@ function main(argv) {
   const wants = (need) => SUITES.some((suite) => lanes.includes(suite.lane) && suite.needs?.includes(need));
   const {run, notRun} = planLanes(lanes, {emulators: wants("emulators") && hasEmulators(), browser: wants("browser") && hasBrowser()});
   const failed = [];
-  for (const {label, command, flutterSelection} of run) {
+  for (const {label, command, flutterSelection, behindProxy} of run) {
     console.log(`\n==> ${label}`);
     if (flutterSelection && writeFlutterSelection(base) === 0) {
       console.log("No test can reach this change.");
@@ -199,7 +202,7 @@ function main(argv) {
     }
     // One at a time: Flutter locks its own folder and the emulators share a port.
     const {status} = spawnSync("bash", ["-eo", "pipefail", "-c", command], {cwd: repoRoot, stdio: "inherit"});
-    if (status !== 0) failed.push(label);
+    if (status !== 0) failed.push(behindProxy && process.env.HTTPS_PROXY ? `${label}. ${behindProxy}` : label);
   }
   if (notRun.length > 0) console.log(`\nNot run here, so not checked:\n${notRun.map((text) => `- ${text}`).join("\n")}`);
   console.log(failed.length === 0 ? "\nEvery lane suite this machine can run passed." : `\nFailed:\n${failed.map((label) => `- ${label}`).join("\n")}`);
