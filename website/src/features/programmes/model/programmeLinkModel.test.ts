@@ -46,15 +46,18 @@ describe("programme link model", () => {
     const csv = roomingListCsv(programmeFixtures.hotelHandover);
     expect(csv.split("\n")[0]).toBe("Room,Guest,Arrives,Leaves,ID");
     expect(csv).toContain("214,Neha Mehra,");
+    // In the program's zone, whatever zone the desk's computer is in.
+    expect(csv).toContain("8:23 am");
     expect(csv).not.toContain("3307");
     expect(csv).not.toContain("https://");
   });
 
   it("shows the desk who is in each car and the rooms they need", () => {
-    const [family, placeless] = incomingCarRows(programmeFixtures.hotelHandover.incomingCars);
+    const [family, placeless] = incomingCarRows(programmeFixtures.hotelHandover.incomingCars, programmeFixtures.hotelHandover.timezone);
     expect(family.title).toBe("Neha Mehra, Rohan Mehra, Ritu Kapoor");
     expect(family.subtitle).toBe("Rooms 214, 118 · 3 people");
     expect(family.meta).toBe("RJ 27 TA 4471 · Innova · from Udaipur airport, gate 2");
+    expect(family.left).toBe("Left 8:03 am");
     expect(placeless.subtitle).toBe("No room yet · 2 people");
     expect(placeless.meta).toBe("RJ 27 TB 9012 · Sedan");
     const [neha, rohan] = programmeFixtures.hotelHandover.incomingCars[0].passengers;

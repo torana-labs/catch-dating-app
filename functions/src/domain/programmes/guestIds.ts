@@ -542,6 +542,7 @@ export async function getProgramHotelHandoverHandler(
     hotelId,
     hotelName: String(hotel.name ?? ""),
     programTitle: String(program.title ?? ""),
+    timezone: String(program.timezone ?? "UTC"),
     organizerName: typeof organizer?.name === "string" ?
       organizer.name : null,
     counts: {rooms: rooms.size, guests: guestCount, idsAccepted: accepted,

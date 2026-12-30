@@ -212,6 +212,7 @@ test("the hotel sees accepted IDs only and each look is recorded",
 
     // A car on its way shows who is in it and their room.
     assert.deepEqual(after.incomingCars, []);
+    assert.equal(after.timezone, "Asia/Kolkata");
     ctx.db.setDoc("transportTrips/trip-1", {programId: "program-1",
       organizerId: "org-1", kind: "guestTransfer", pickupPointId: "pp-t3",
       destinationHotelId: "hotel-1", vehicleClassId: "sedan",

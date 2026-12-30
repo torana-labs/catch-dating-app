@@ -26,7 +26,7 @@ function carRooms(car: IncomingCar): string[] {
 }
 
 /** One row per car on its way: who is in it, their rooms, the car itself and when it left. */
-export function incomingCarRows(cars: readonly IncomingCar[]): IncomingCarRow[] {
+export function incomingCarRows(cars: readonly IncomingCar[], timeZone?: string): IncomingCarRow[] {
   return cars.map((car) => {
     const people = copy.people(car.passengerCount);
     const names = car.passengers.map((passenger) => passenger.displayName).join(", ");
@@ -35,7 +35,7 @@ export function incomingCarRows(cars: readonly IncomingCar[]): IncomingCarRow[] 
       title: names || people,
       subtitle: [...carRooms(car), ...(names ? [people] : [])].join(" · "),
       meta: [car.plateDisplay, car.vehicleLabel, car.pickupLabel && copy.carFrom(car.pickupLabel)].filter(Boolean).join(" · "),
-      left: copy.carLeft(programmeTime(car.departedAtMillis)),
+      left: copy.carLeft(programmeTime(car.departedAtMillis, timeZone)),
     };
   });
 }
@@ -65,8 +65,8 @@ export function roomingListCsv(view: HotelHandoverView): string {
       lines.push([
         room.roomLabel ?? copy.noRoom,
         guest.displayName,
-        room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis),
-        room.departsAtMillis === null ? "" : programmeDayTime(room.departsAtMillis),
+        room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis, view.timezone),
+        room.departsAtMillis === null ? "" : programmeDayTime(room.departsAtMillis, view.timezone),
         copy.csvIdStatus[guest.idStatus],
       ].map(csvCell).join(","));
     }

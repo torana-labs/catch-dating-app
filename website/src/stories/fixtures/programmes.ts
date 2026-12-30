@@ -20,6 +20,7 @@ export const programmeFixtures = {
     hotelId: "fixture-hotel",
     hotelName: "Lakeview Haveli",
     programTitle: "Aditi and Kabir's wedding",
+    timezone: "Asia/Kolkata",
     organizerName: "Meher Shah Weddings",
     counts: {rooms: 3, guests: 5, idsAccepted: 3, idsMissing: 1},
     rooms: [
