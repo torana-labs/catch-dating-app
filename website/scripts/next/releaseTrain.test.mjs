@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {ghRead} from "../../../tool/lib/gh_read_retry.mjs";
-import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, github, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun, servedCommit,
+import {WEBSITE_VALIDATION_TITLE} from "../../../tool/ci/ci_nightly.mjs";
+import {APPROVAL_ENVIRONMENT, CI_WORKFLOW, ciValidationInputs, github, PREVIEW_WORKFLOW, planDecision, previewDispatch, releaseCandidates, previewOutcome, previewRunTitle, selectDispatchedRun, servedCommit, trainValidations,
   websiteChangedBetween} from "./releaseTrain.mjs";
 
 const mainSha = "a".repeat(40);
@@ -183,21 +184,30 @@ test("the CI workflow declares every input the train's validation dispatch sends
   const dispatch = on.split(/^ {2}workflow_dispatch:\n/mu)[1]?.split(/^ {2}\S/mu)[0];
   assert.ok(dispatch !== undefined, "ci.yml can be dispatched");
   const declared = new Map([...dispatch.matchAll(/^ {6}([a-z_]+):\n((?: {8}.+\n)*)/gmu)].map(([, name, body]) => [name, body]));
-  const inputs = ciValidationInputs("b".repeat(40));
-  assert.deepEqual(inputs, {base_sha: "b".repeat(40)});
+  const inputs = ciValidationInputs();
+  assert.deepEqual(inputs, {website: "true"});
   for (const name of Object.keys(inputs)) {
     assert.ok(declared.has(name), `ci.yml declares the ${name} input the train sends`);
   }
-  assert.match(declared.get("base_sha"), /^ {8}type: string$/mu);
-  for (const invalid of [undefined, "", "main", "b".repeat(39)]) {
-    assert.throws(() => ciValidationInputs(invalid), /exact live commit/u, String(invalid));
-  }
+  assert.match(declared.get("website"), /^ {8}type: boolean$/mu);
+  // It runs only the website and capture lanes, on a Mac when the captures are stale.
+  assert.match(workflow, /lanes_flag=\(--only marketing,capture_freshness\)/u);
+  assert.match(workflow, /allow_render: \$\{\{ github\.event_name == 'workflow_dispatch' && \(inputs\.website \|\| inputs\.full\) && !inputs\.nightly \}\}/u);
+  assert.match(workflow, new RegExp(`inputs\\.website && '${WEBSITE_VALIDATION_TITLE}'`, "u"));
   // A base dispatch plans live..head as a main push does; a full dispatch still runs everything.
   assert.match(workflow, /DISPATCH_BASE_SHA: \$\{\{ inputs\.base_sha \}\}/u);
   assert.match(workflow, /event_mode="main"\n\s+base_sha="\$DISPATCH_BASE_SHA"\n\s+window_flag=\(--commit-window\)/u);
   assert.match(workflow, /REQUEST_FULL: \$\{\{ inputs\.nightly \|\| inputs\.full \}\}/u);
   // PRs, main pushes and the merge queue run CI; the train follows main's runs.
   for (const event of ["pull_request", "push", "merge_group"]) assert.match(on, new RegExp(`^ {2}${event}:`, "mu"));
+});
+
+test("only the train's own validation of a commit counts as one it dispatched", () => {
+  const sha = "c".repeat(40);
+  const own = {head_sha: sha, triggering_actor: {login: "github-actions[bot]"}, display_title: WEBSITE_VALIDATION_TITLE};
+  const others = [{...own, display_title: "CI nightly"}, {...own, head_sha: "d".repeat(40)},
+    {...own, triggering_actor: {login: "someone"}}];
+  assert.deepEqual(trainValidations([own, ...others], sha), [own]);
 });
 
 test("the train workflow gates production on the protected environment and never cancels a pending approval", () => {

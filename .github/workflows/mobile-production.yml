@@ -8,8 +8,10 @@ name: Mobile Production
 # whichever testing track holds it. Nothing is rebuilt or re-uploaded, so
 # production gets the exact bytes testers used. Choose both stores to release
 # them in one run: the prod-mobile-release environment requires a reviewer's
-# approval, and one approval covers every job waiting in the run. Operator
-# guide: docs/release_operations.md, "Mobile releases".
+# approval, and one approval covers every job waiting in the run. Before that
+# approval, the commit each build came from must have passed the checks that
+# need a Mac (_mac-release-checks.yml); a commit that has not runs them here.
+# Operator guide: docs/release_operations.md, "Mobile releases".
 
 on:
   workflow_dispatch:
@@ -35,6 +37,10 @@ on:
         description: Android rollout fraction, for example 0.1 for 10%
         type: string
         default: "0.1"
+      build_commit:
+        description: Commit the builds came from; only for a build Mobile Beta kept no record of
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -79,10 +85,62 @@ jobs:
           fi
           exit "$status"
 
+  gate:
+    name: Find each build's commit and its Mac checks
+    needs: inputs
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      owed: ${{ steps.gate.outputs.owed }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci
+            .github/actions/load-toolchain
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - id: gate
+        name: Decide which commits still owe the Mac checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          PLATFORM: ${{ inputs.platform }}
+          IOS_BUILD: ${{ inputs.ios_build }}
+          ANDROID_VERSION_CODE: ${{ inputs.android_version_code }}
+          BUILD_COMMIT: ${{ inputs.build_commit }}
+        run: node tool/ci/mobile_release_gate.mjs
+
+  mac-checks:
+    name: Mac checks
+    needs: gate
+    if: ${{ needs.gate.outputs.owed != '' && needs.gate.outputs.owed != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        commit: ${{ fromJSON(needs.gate.outputs.owed) }}
+    uses: ./.github/workflows/_mac-release-checks.yml
+    with:
+      ref: ${{ matrix.commit }}
+
+  # Both stores wait for the gate, and for the Mac checks unless the gate found
+  # nothing owed. A skipped check job counts only in that case.
   ios:
     name: Submit iOS ${{ inputs.app }} ${{ inputs.ios_build }} for review
-    needs: inputs
-    if: ${{ github.ref == 'refs/heads/main' && inputs.platform != 'android' }}
+    needs: [inputs, gate, mac-checks]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.platform != 'android' &&
+          needs.inputs.result == 'success' && needs.gate.result == 'success' &&
+          (needs.mac-checks.result == 'success' ||
+           (needs.mac-checks.result == 'skipped' && needs.gate.outputs.owed == '[]')) }}
     runs-on: macos-26
     environment: prod-mobile-release
     timeout-minutes: 30
@@ -113,8 +171,12 @@ jobs:
 
   android:
     name: Roll out Android ${{ inputs.app }} ${{ inputs.android_version_code }}
-    needs: inputs
-    if: ${{ github.ref == 'refs/heads/main' && inputs.platform != 'ios' }}
+    needs: [inputs, gate, mac-checks]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.platform != 'ios' &&
+          needs.inputs.result == 'success' && needs.gate.result == 'success' &&
+          (needs.mac-checks.result == 'success' ||
+           (needs.mac-checks.result == 'skipped' && needs.gate.outputs.owed == '[]')) }}
     runs-on: ubuntu-latest
     environment: prod-mobile-release
     timeout-minutes: 20

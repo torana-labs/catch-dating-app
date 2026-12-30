@@ -263,9 +263,9 @@ test("a merge queue run that did not succeed, or ran no website validation, leav
   assert.deepEqual([result.sourceCiRunId, result.sourceCiEvent], [run.id, "push"]);
 });
 
-test("a render the merge queue planned and skipped is no evidence; main's own run renders the commit", async () => {
-  // The queue never runs the macOS render (#2357), so neither producer runs
-  // there when the commit needs fresh captures, with or without a website change.
+test("a render a run planned and skipped is no evidence; the website validation renders the commit", async () => {
+  // No merge queue run, main push or nightly uses a Mac, so neither producer
+  // runs there when the commit needs fresh captures.
   const plan = queueJob(34, "capture-freshness / Plan canonical iPhone captures");
   const render = queueJob(35, "capture-freshness / Render and validate canonical iPhone captures", "skipped");
   const reuse = queueJob(36, "capture-freshness / Reuse validated canonical iPhone captures", "skipped");
@@ -276,9 +276,13 @@ test("a render the merge queue planned and skipped is no evidence; main's own ru
     const full = await waitMainMarketingValidation(fixture({queueRuns: [queueRun], queueResults, fullRuns: [fullRun]}));
     assert.deepEqual([full.validated, full.sourceCiRunId], [true, fullRun.id]);
   }
-  // Outside the queue, a planned capture that never ran still fails closed.
+  // With no run that rendered it, a finished main run still authorizes nothing.
   const skippedOnMain = [jobs[0], job(24, plan.name), job(25, render.name, "skipped"), job(26, reuse.name, "skipped")];
-  await assert.rejects(() => waitMainMarketingValidation(fixture({results: skippedOnMain})), /Capture validation did not execute/);
+  await assert.rejects(() => waitMainMarketingValidation(fixture({runs: [{...run, status: "completed", conclusion: "success"}],
+    results: skippedOnMain})), /no usable Marketing\/capture execution/);
+  // A producer skipped without a successful plan is a broken run, not a deferral.
+  await assert.rejects(() => waitMainMarketingValidation(fixture({runs: [{...run, status: "completed", conclusion: "success"}],
+    results: skippedOnMain.filter((entry) => entry.name !== plan.name)})), /Capture validation did not execute/);
 });
 
 for (const head_branch of ["main", "gh-readonly-queue/develop/pr-841-" + "b".repeat(40), "gh-readonly-queue/main/pr-841", "feature"]) {
@@ -315,6 +319,14 @@ test("a full run of main validates a head whose own change ran no website valida
     assert.equal(result.captureBinding.artifactId, "42");
     assert.equal(result.captureBinding.workflowRef, `${repository}/.github/workflows/ci.yml@refs/heads/main`);
   }
+});
+
+test("the website train's own validation is evidence; its title on any other event is refused", async () => {
+  const website = {...fullRun, name: "CI website validation", display_title: "CI website validation"};
+  const result = await waitMainMarketingValidation(fixture({fullRuns: [website]}));
+  assert.deepEqual([result.validated, result.sourceCiRunId], [true, website.id]);
+  assert.throws(() => selectSameSourceRun({runs: [{...run, name: "CI website validation"}], canonical, repository, sourceSha}),
+    /invalid workflow/);
 });
 
 test("the dispatched nightly, titled CI nightly, is a full run of main; that title on any other event is refused", async () => {

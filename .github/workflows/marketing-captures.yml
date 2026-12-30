@@ -16,8 +16,13 @@ on:
         description: The exact source SHA of the calling CI consumer, including its PR merge commit.
         required: true
         type: string
-      nightly:
-        description: The CI nightly calls with true; it probes the macOS font and runner image and re-renders on a change.
+      allow_render:
+        description: Render stale captures on macOS. Website releases and runs started by hand set it; elsewhere a needed render is left to them.
+        required: false
+        type: boolean
+        default: false
+      probe_native:
+        description: Probe the macOS font and runner image and re-render on a change; a full CI run started by hand sets it.
         required: false
         type: boolean
         default: false
@@ -38,9 +43,10 @@ env:
 jobs:
   native_probe:
     name: Probe the macOS native font and runner image
-    # Only the nightly asks. It renders everything only when the native font
-    # or runner image differs from what the reusable renders were made with.
-    if: ${{ inputs.nightly && inputs.automatic_source_sha != '' }}
+    # Only a full CI run started by hand asks. It renders everything only when
+    # the native font or runner image differs from what the reusable renders
+    # were made with. The weekly drift check covers the same change on its own.
+    if: ${{ inputs.probe_native && inputs.automatic_source_sha != '' }}
     runs-on: macos-26
     timeout-minutes: 5
     permissions: {}
@@ -134,7 +140,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CAPTURE_NATIVE_FONT_SHA256: ${{ needs.native_probe.outputs.font_sha256 }}
           CAPTURE_NATIVE_RUNNER_IMAGE: ${{ needs.native_probe.outputs.runner_image }}
-          CAPTURE_NIGHTLY: ${{ inputs.nightly || false }}
+          CAPTURE_NIGHTLY: ${{ inputs.probe_native || false }}
         run: node tool/marketing/export_hosted_captures.mjs --plan
       - name: Hand the seeds to the producing job
         if: ${{ steps.plan.outputs.seeded == 'true' }}
@@ -152,7 +158,7 @@ jobs:
     # detect, without installing the website's dependencies on the Mac.
     # A skipped native_probe would otherwise skip this job through the implicit
     # success() check, so it states its own status condition.
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.web_render == 'true' }}
+    if: ${{ (inputs.automatic_source_sha == '' || inputs.allow_render) && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.web_render == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -211,9 +217,10 @@ jobs:
     name: Render and validate canonical iPhone captures
     needs: [plan, storybook]
     # Render only after a successful plan, and accept a skipped Storybook only
-    # when no web capture needs it. Never in the merge queue (owner decision,
-    # 22 Nov 2026): main pushes and the nightly render instead.
-    if: ${{ github.event_name != 'merge_group' && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.render == 'true' && (needs.storybook.result == 'success' || (needs.storybook.result == 'skipped' && needs.plan.outputs.web_render != 'true')) }}
+    # when no web capture needs it. A calling workflow renders only when it asks
+    # to (allow_render): no pull request, queue entry, main push or nightly
+    # uses this Mac. A website release does, before it can publish the images.
+    if: ${{ (inputs.automatic_source_sha == '' || inputs.allow_render) && !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.render == 'true' && (needs.storybook.result == 'success' || (needs.storybook.result == 'skipped' && needs.plan.outputs.web_render != 'true')) }}
     concurrency:
       group: marketing-captures-${{ inputs.automatic_source_sha || (github.event_name == 'pull_request' && github.event.pull_request.head.sha || inputs.source_sha) }}
       cancel-in-progress: false

@@ -29,7 +29,7 @@
 // whose code changed. The last job, "pictures", compares the kit's, the design
 // sheet's, the apps' and the gallery's pictures with the committed ones, and
 // opens every gallery preview, when what they draw changed: CI compares
-// pictures only after the merge. Lock files the pub
+// pictures only before a mobile release. Lock files the pub
 // gets rewrite are put back afterwards: CI runs those steps too but never
 // checks them.
 import {spawnSync} from "node:child_process";
@@ -65,16 +65,16 @@ export const JOBS = {
     local: webPlan,
   },
   pictures: {
-    workflow: ".github/workflows/visual-integration-ci.yml",
+    workflow: ".github/workflows/_mac-release-checks.yml",
     name: "macOS goldens & Widgetbook determinism",
     local: picturesPlan,
   },
 };
 
-// "Tool checks (affected)" as it runs for a PR, against origin/main.
+// "Tool checks (affected)" as the merge queue runs it, against origin/main.
 const AFFECTED_OWNERS = "build/ci/import-owners.json";
 const AFFECTED_PLAN_FILE = "build/ci/affected-tools-plan.json";
-const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode pr " +
+const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode merge_group " +
   `--import-owners ${AFFECTED_OWNERS} --defer-visual-report`;
 const AFFECTED_PLAN = [
   {label: "npm ci --prefix tool/impact", command: "npm ci --prefix tool/impact", needs: "tool/impact/node_modules"},
@@ -196,8 +196,8 @@ export function webPlan(workflowText) {
 }
 
 // Every picture suite of the macOS goldens job, with what its pictures draw.
-// The merge queue does not run that job, so a change it would catch otherwise
-// turns main red after the merge.
+// No merge runs that job, so a change it would catch otherwise waits until a
+// mobile release.
 const KIT_LIB = ["packages/catch_tokens/lib", "packages/catch_ui/lib"];
 const APP_LIB = ["packages/*/lib/*.dart", "apps/*/lib/*.dart"];
 export const PICTURE_SUITES = [

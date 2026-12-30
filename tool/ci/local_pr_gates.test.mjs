@@ -108,7 +108,7 @@ test("the real affected tool checks job still runs affected-tools --check, so th
   const plan = affectedPlan(fs.readFileSync(path.join(repoRoot, JOBS.affected.workflow), "utf8"));
   const commands = plan.map((step) => step.command).join("\n");
   assert.ok(commands.includes("node tool/impact/import_owners.mjs"));
-  assert.match(commands, /affected-tools --base origin\/main --head HEAD --mode pr .*--check/u);
+  assert.match(commands, /affected-tools --base origin\/main --head HEAD --mode merge_group .*--check/u);
   assert.match(commands, /mode === "full"/u, "a full-matrix change is recognized");
   assert.match(commands, /node tool\/ci\/local_tool_matrix\.mjs/u, "and every tool check runs here");
   assert.equal(plan[0].needs, "tool/impact/node_modules", "installs tool/impact only when missing");

@@ -7,7 +7,6 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {iosBuildInput} from "../ci/ios_build_inputs.mjs";
 import {matchesGlobPath} from "../lib/path_glob.mjs";
 import {manifestChange} from "./manifest_diff.mjs";
 import {toolsManifestTextAt} from "../lib/tools_manifest.mjs";
@@ -32,9 +31,12 @@ const queueCaptureRoots = /^(?:lib|test|integration_test|assets|apps\/(?:consume
 const queueCaptureExcluded = /\.md$|^apps\/[^/]+\/(?:android|ios|web|macos|linux|windows|assets|firebase)(?:\/|$)|^apps\/[^/]+\/(?:pubspec\.(?:yaml|lock)|\.metadata|analysis_options\.yaml)$|^packages\/l10n\/l10n\.yaml$/u;
 export const isQueueCaptureInput = (file) => queueCaptureRoots.test(file) && !queueCaptureExcluded.test(file);
 
-// Pull requests leave these slow lanes to the merge queue, as the planner does.
-export const queueOnlyLanes = Object.freeze(["flutter_build_android", "flutter_build_ios", "flutter_build_web",
-  "flutter_web_smoke", "visual_integration"]);
+// Pull requests leave every lane to the merge queue, as the planner does: the
+// queue runs them once, on the exact source that will be main.
+export const queueOnlyLanes = Object.freeze([...comparedLanes]);
+
+// Lanes that need a Mac. No pull request, queue group or main push runs them.
+export const macLanes = Object.freeze(["flutter_build_ios"]);
 
 // Keyed by project name without the npm scope: the operations boundary check
 // refuses any tool file that spells the operations package name in full.
@@ -137,11 +139,8 @@ export function selectNxLanes({nxTasks, tagsByProject = {}, mode = "merge_group"
     if (lane) lanes.add(lane); else unmappedTasks.push(task);
   }
   if (mode === "merge_group" && changedFiles.some(isQueueCaptureInput)) lanes.add("capture_freshness");
-  // iOS builds in the merge queue only for a native or build input, as the
-  // planner does (owner decision, 15 Nov 2026). An unknown file list keeps it.
-  if (mode === "merge_group" && changedFiles.length > 0 && !changedFiles.some(iosBuildInput)) {
-    lanes.delete("flutter_build_ios");
-  }
+  // iOS builds only in a full run started by hand, which does not ask Nx.
+  for (const lane of macLanes) lanes.delete(lane);
   if (mode === "pr") for (const lane of queueOnlyLanes) lanes.delete(lane);
   return {lanes, unmappedTasks: unmappedTasks.sort()};
 }

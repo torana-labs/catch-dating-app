@@ -1,8 +1,9 @@
 name: Cancel closed PR runs
 run-name: Cancel runs for closed PR #${{ github.event.pull_request.number }}
 
-# Closing or merging a pull request does not stop the validation runs it
-# started, so a merged PR's CI keeps holding runners. GitHub concurrency
+# Closing a pull request does not stop the validation runs it started, so an
+# abandoned PR's CI keeps holding runners. A merged pull request passed CI
+# before it could enter the merge queue, so it has none to stop. GitHub concurrency
 # groups are shared across a repository's workflows, and a job that joins a
 # group with cancel-in-progress cancels whatever run or job holds that group.
 # Each job here joins one PR-scoped group of a pull-request workflow, exactly as
@@ -10,7 +11,6 @@ run-name: Cancel runs for closed PR #${{ github.event.pull_request.number }}
 # content, needs no permissions and never touches merge-queue or main groups:
 #
 # - ci.yml:          ci-<event>-<PR number> (the pull_request branch of its key)
-# - nx-shadow.yml:   nx-shadow-<PR number>
 # - infra-plan.yml:  infra-plan-<PR number>
 # - demo-ops-ci.yml: demo-ops-ci-<event>-<PR number> (its pull_request branch)
 #
@@ -24,6 +24,7 @@ permissions: {}
 jobs:
   ci:
     name: Cancel CI for the closed PR
+    if: ${{ !github.event.pull_request.merged }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
@@ -33,19 +34,9 @@ jobs:
       - name: Release the PR's CI group
         run: echo "Any in-progress CI run for this PR was cancelled."
 
-  nx-shadow:
-    name: Cancel Nx shadow for the closed PR
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    concurrency:
-      group: nx-shadow-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    steps:
-      - name: Release the PR's Nx shadow group
-        run: echo "Any in-progress Nx shadow run for this PR was cancelled."
-
   infra-plan:
     name: Cancel infra plan for the closed PR
+    if: ${{ !github.event.pull_request.merged }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:
@@ -57,6 +48,7 @@ jobs:
 
   demo-ops-ci:
     name: Cancel demo ops CI for the closed PR
+    if: ${{ !github.event.pull_request.merged }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     concurrency:

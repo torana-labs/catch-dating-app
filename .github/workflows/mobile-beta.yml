@@ -245,6 +245,24 @@ jobs:
           LC_ALL: en_US.UTF-8
           LANG: en_US.UTF-8
         run: bundle exec fastlane ios beta "role:$ROLE"
+      # Names the commit this build came from, for Mobile Production's gate
+      # (tool/ci/mobile_release_gate.mjs). The artifact's name is the record.
+      - name: Record which commit this build came from
+        if: ${{ !cancelled() && steps.lane.outcome == 'success' }}
+        env:
+          BUILD: ${{ steps.lane.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ ]]
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mobile-build-commit.txt"
+      - name: Keep the build's commit record
+        if: ${{ !cancelled() && steps.lane.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-build-ios-${{ matrix.role }}-${{ steps.lane.outputs.build_number }}
+          path: ${{ runner.temp }}/mobile-build-commit.txt
+          if-no-files-found: error
+          retention-days: 90
       # The lane picked a marketing version (outputs written before the build).
       # When it had to move past the pubspec version, one issue per app asks
       # for the pubspec bump, so the Android versionName, store listings and
@@ -387,6 +405,7 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GOOGLE_PLAY_SERVICE_ACCOUNT_EMAIL }}
       - name: Build, verify and upload to the Play internal track
+        id: lane
         env:
           ROLE: ${{ matrix.role }}
           UPLOAD: ${{ needs.plan.outputs.android_upload }}
@@ -394,6 +413,24 @@ jobs:
           FASTLANE_SKIP_UPDATE_CHECK: "1"
           FASTLANE_HIDE_CHANGELOG: "1"
         run: bundle exec fastlane android beta "role:$ROLE" "upload:$UPLOAD"
+      # Names the commit this build came from, for Mobile Production's gate
+      # (tool/ci/mobile_release_gate.mjs). The artifact's name is the record.
+      - name: Record which commit this build came from
+        if: ${{ !cancelled() && steps.lane.outcome == 'success' && needs.plan.outputs.android_upload == 'true' }}
+        env:
+          BUILD: ${{ steps.lane.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ ]]
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/mobile-build-commit.txt"
+      - name: Keep the build's commit record
+        if: ${{ !cancelled() && steps.lane.outcome == 'success' && needs.plan.outputs.android_upload == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-build-android-${{ matrix.role }}-${{ steps.lane.outputs.version_code }}
+          path: ${{ runner.temp }}/mobile-build-commit.txt
+          if-no-files-found: error
+          retention-days: 90
       - name: Record build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:

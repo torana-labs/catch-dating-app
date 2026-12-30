@@ -16,7 +16,7 @@ const inputs = [
   ".github/workflows/app-build-matrix.yml",
   ".github/workflows/mobile-beta.yml",
   ".github/workflows/mobile-production.yml",
-  ".github/workflows/visual-integration-ci.yml",
+  ".github/workflows/_mac-release-checks.yml",
 ];
 
 function check(root) {
