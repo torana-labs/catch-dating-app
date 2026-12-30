@@ -278,6 +278,9 @@ class _HostProgramMessageScreenState
                 status: messages.error != null
                     ? HostProgramStatus.error
                     : program.status,
+                title: l10n.loadFailedThisMessage,
+                error: messages.error ?? program.error,
+                shape: CatchSkeletonBlock.form,
                 onRetry: () {
                   ref
                       .read(hostProgramReadActionsProvider)

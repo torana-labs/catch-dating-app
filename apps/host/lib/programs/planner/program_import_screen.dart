@@ -28,6 +28,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// The link's `from=file`, which opens the file picker at once: somebody who
+/// chose Import a guest list has said how already.
+const hostProgramImportFrom = 'from';
+const hostProgramImportFile = 'file';
+
 /// Adding guests (RbHostProgramImport), the one place for it: type or paste
 /// names, choose phone contacts, or pick a CSV or XLSX. Adding never sends
 /// a guest anything.
@@ -78,6 +83,18 @@ class _HostProgramImportScreenState
           if (entry.value != null) entry.key: entry.value!,
       },
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final from = GoRouter.maybeOf(
+      context,
+    )?.state.uri.queryParameters[hostProgramImportFrom];
+    if (from != hostProgramImportFile) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_pick());
+    });
   }
 
   @override

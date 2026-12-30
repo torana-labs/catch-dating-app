@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_arrivals_day_sheet.dart';
@@ -28,7 +30,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // arrivals and room boards are listeners and deliver what was saved.
 
 /// Opens a new journey for guests who have none yet, and saves one for each
-/// guest picked. They ride together when the planner keeps them in one car.
+/// guest picked. They ride together when the planner keeps them in one car. The
+/// sheet follows the guest list, so opened before it is read it fills in, and
+/// one that fails says so.
 Future<void> addHostProgramArrivals(
   BuildContext context, {
   required String programId,
@@ -38,14 +42,27 @@ Future<void> addHostProgramArrivals(
   if (detail == null) return;
   // Captured before any await: the screen may close while the writes run.
   final container = ProviderScope.containerOf(context, listen: false);
-  final guests = state.guestsWithoutArrival;
   final draft = await showCatchBottomSheet<HostProgramJourneyDraft>(
     context: context,
-    builder: (_) => HostProgramJourneySheet(
-      firstDay: detail.program.startsAt,
-      pickupPoints: detail.pickupPoints,
-      hotels: detail.hotels,
-      guests: guests,
+    builder: (sheet) => Consumer(
+      builder: (_, ref, _) {
+        final travel = ref.watch(
+          hostProgramTravelControllerProvider(programId),
+        );
+        return HostProgramJourneySheet(
+          firstDay: detail.program.startsAt,
+          pickupPoints: detail.pickupPoints,
+          hotels: detail.hotels,
+          guests: travel.guestsRead ? travel.guestsWithoutArrival : null,
+          guestsError: travel.program.error,
+          onRetryGuests: () => ref
+              .read(hostProgramReadActionsProvider)
+              .refresh(hostProgramReads(programId)),
+          onAddGuests: travel.hasNoGuests
+              ? () => _addGuestsInstead(sheet, context, programId)
+              : null,
+        );
+      },
     ),
   );
   if (draft == null || !context.mounted) return;
@@ -54,7 +71,6 @@ Future<void> addHostProgramArrivals(
     programId: programId,
     reason: 'add how guests arrive',
     draft: draft,
-    guests: guests,
     save: (controller, guestId) => controller.addArrival(
       programId: programId,
       guestId: guestId,
@@ -80,14 +96,29 @@ Future<void> addHostProgramDepartures(
 }) async {
   final detail = state.program.detail;
   if (detail == null) return;
-  final guests = state.guestsWithoutDeparture;
   final draft = await showCatchBottomSheet<HostProgramJourneyDraft>(
     context: context,
-    builder: (_) => HostProgramJourneySheet.departure(
-      firstDay: detail.program.endsAt,
-      pickupPoints: detail.pickupPoints,
-      hotels: detail.hotels,
-      guests: guests,
+    builder: (sheet) => Consumer(
+      builder: (_, ref, _) {
+        final travel = ref.watch(
+          hostProgramTravelControllerProvider(programId),
+        );
+        // Someone could leave twice if the departures are not read either.
+        final read = travel.guestsRead && travel.departures != null;
+        return HostProgramJourneySheet.departure(
+          firstDay: detail.program.endsAt,
+          pickupPoints: detail.pickupPoints,
+          hotels: detail.hotels,
+          guests: read ? travel.guestsWithoutDeparture : null,
+          guestsError: travel.program.error ?? travel.departuresError,
+          onRetryGuests: () => ref
+              .read(hostProgramReadActionsProvider)
+              .refresh(hostProgramTravelReads(programId)),
+          onAddGuests: travel.hasNoGuests
+              ? () => _addGuestsInstead(sheet, context, programId)
+              : null,
+        );
+      },
     ),
   );
   if (draft == null || !context.mounted) return;
@@ -96,7 +127,6 @@ Future<void> addHostProgramDepartures(
     programId: programId,
     reason: 'add how guests leave',
     draft: draft,
-    guests: guests,
     save: (controller, guestId) => controller.addDeparture(
       programId: programId,
       guestId: guestId,
@@ -110,6 +140,16 @@ Future<void> addHostProgramDepartures(
   );
 }
 
+/// Closes the journey sheet for the page that adds guests.
+void _addGuestsInstead(
+  BuildContext sheet,
+  BuildContext context,
+  String programId,
+) {
+  Navigator.of(sheet).pop();
+  openHostProgramImport(context, programId);
+}
+
 /// Saves one journey for each guest [draft] is for, keeps them in one car when
 /// it says so, and names anyone whose journey was not saved.
 Future<void> _saveJourneys(
@@ -117,19 +157,24 @@ Future<void> _saveJourneys(
   required String programId,
   required String reason,
   required HostProgramJourneyDraft draft,
-  required List<ProgramGuestRow> guests,
   required Future<ProgramMutationResult> Function(
     ProgramWorkspaceController controller,
     String guestId,
   )
   save,
 }) async {
-  final logger = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(errorLoggerProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final logger = container.read(errorLoggerProvider);
   final l10n = context.l10n;
-  final names = {for (final guest in guests) guest.guestId: guest.displayName};
+  final names = {
+    for (final guest
+        in container
+                .read(hostProgramControllerProvider(programId))
+                .guests
+                ?.guests ??
+            const <ProgramGuestRow>[])
+      guest.guestId: guest.displayName,
+  };
   final failed = <String>[];
   await runHostProgramCommand(
     context,
@@ -219,10 +264,11 @@ Future<void> openHostProgramArrivalDay(
   required HostProgramTravelState state,
   required DateTime day,
 }) async {
+  final arrivals = CatchFilled.of(state.arrivalsOn(day));
+  if (arrivals == null) return;
   final journey = await showCatchBottomSheet<ArrivalsRosterRow>(
     context: context,
-    builder: (_) =>
-        HostProgramArrivalsDaySheet(day: day, arrivals: state.arrivalsOn(day)),
+    builder: (_) => HostProgramArrivalsDaySheet(day: day, arrivals: arrivals),
   );
   if (journey == null || !context.mounted) return;
   await editHostProgramArrival(
@@ -243,12 +289,13 @@ Future<void> openHostProgramDepartureDay(
   required DateTime? day,
 }) async {
   final detail = state.program.detail;
-  if (detail == null) return;
+  final departures = CatchFilled.of(state.departuresOn(day));
+  if (detail == null || departures == null) return;
   final departure = await showCatchBottomSheet<ProgramDepartureRow>(
     context: context,
     builder: (_) => HostProgramDeparturesDaySheet(
       day: day,
-      departures: state.departuresOn(day),
+      departures: departures,
       hotels: detail.hotels,
     ),
   );

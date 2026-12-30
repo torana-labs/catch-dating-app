@@ -363,6 +363,9 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
         ),
         CatchSection(
           title: l10n.hostProgramLodgingParties,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyRoomPlanningRoomSharingPartiesTitle,
+          ),
           children: [
             for (final party in review.parties)
               CatchIndexRow(
@@ -393,119 +396,133 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
         .firstOrNull;
     final party = review.parties.where((p) => p.id == _partyId).firstOrNull;
     final locked = widget.state.locked;
-    final boardPane = CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        CatchPaneHeader(
-          title: l10n.hostProgramLodgingRoomBoard,
-          kicker: party?.label,
-          back: CatchTopBarBack(
-            label: l10n.hostProgramLodgingTitle,
-            onPressed: _closeBoard,
+    final boardTop = [
+      CatchPaneHeader(
+        title: l10n.hostProgramLodgingRoomBoard,
+        kicker: party?.label,
+        back: CatchTopBarBack(
+          label: l10n.hostProgramLodgingTitle,
+          onPressed: _closeBoard,
+        ),
+      ),
+      if (_error case final error?)
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-programme-lodging-board-error'),
+          tone: CatchNoticeTone.danger,
+          icon: CatchIcons.error,
+          body: appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
           ),
         ),
-        if (_error case final error?)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-programme-lodging-board-error'),
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.error,
-            body: appErrorMessage(
-              error,
-              l10n: l10n,
-              context: AppErrorContext.event,
-            ),
-          ),
-        if (layers.length > 1)
-          CatchSection(
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchField<String>.choices(
-                key: const ValueKey<String>('host-programme-lodging-floor'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostProgramLodgingFloor,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentRoomsItemsFloor,
-                values: layers.keys.toList(),
-                itemLabelBuilder: (id) => layers[id]!,
-                selected: {?layerId},
-                onSelectionChanged: _pending || locked
-                    ? null
-                    : (value) => setState(() {
-                        _layerId = value.firstOrNull ?? _layerId;
-                        _destinationId = null;
-                      }),
-              ),
-            ],
-          )
-        else if (layerId != null)
-          CatchText(
-            layers[layerId]!,
-            variant: CatchTextVariant.labelKicker,
-            tone: CatchTextTone.secondary,
-          ),
-        CatchPageTabBar<HostProgramLodgingGridLayout>.segmented(
-          key: const ValueKey<String>('host-programme-lodging-layout'),
-          selected: _layout,
-          size: CatchPageTabBarSize.sm,
-          onChanged: (value) => setState(() => _layout = value),
-          options: [
-            CatchOption(
-              value: HostProgramLodgingGridLayout.list,
-              label: l10n.hostProgramLodgingList,
-            ),
-            CatchOption(
-              value: HostProgramLodgingGridLayout.floorMap,
-              label: l10n.hostProgramLodgingMap,
+      if (layers.length > 1)
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField<String>.choices(
+              key: const ValueKey<String>('host-programme-lodging-floor'),
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostProgramLodgingFloor,
+              contract: CatchContractConstraints
+                  .programLodgingConfigDocumentRoomsItemsFloor,
+              values: layers.keys.toList(),
+              itemLabelBuilder: (id) => layers[id]!,
+              selected: {?layerId},
+              onSelectionChanged: _pending || locked
+                  ? null
+                  : (value) => setState(() {
+                      _layerId = value.firstOrNull ?? _layerId;
+                      _destinationId = null;
+                    }),
             ),
           ],
+        )
+      else if (layerId != null)
+        CatchText(
+          layers[layerId]!,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
         ),
-        HostProgramLodgingGrid(
-          units: visible,
-          parties: review.parties,
-          layout: _layout,
-          destinations: _destinations,
-          selectedId: _destinationId,
-          onPick: _pending || locked
-              ? null
-              : (id) => setState(() => _destinationId = id),
-          onSelectParty: _pending || locked
-              ? null
-              : (partyId) {
-                  final party = review.parties
-                      .where((p) => p.id == partyId)
-                      .firstOrNull;
-                  if (party != null) unawaited(_select(party));
-                },
-        ),
-        if (target != null) ...[
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-programme-lodging-explanation'),
-            tone: target.allowed
-                ? CatchNoticeTone.neutral
-                : CatchNoticeTone.warning,
-            icon: target.allowed ? CatchIcons.check : CatchIcons.info,
-            body: target.explanation,
+      CatchPageTabBar<HostProgramLodgingGridLayout>.segmented(
+        key: const ValueKey<String>('host-programme-lodging-layout'),
+        selected: _layout,
+        size: CatchPageTabBarSize.sm,
+        onChanged: (value) => setState(() => _layout = value),
+        options: [
+          CatchOption(
+            value: HostProgramLodgingGridLayout.list,
+            label: l10n.hostProgramLodgingList,
           ),
-          CatchButton(
-            key: const ValueKey<String>('host-programme-lodging-move'),
-            label: l10n.hostProgramLodgingMove,
-            fullWidth: true,
-            status: _pending
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed:
-                !_pending &&
-                    !locked &&
-                    (party?.canMove ?? false) &&
-                    target.allowed
-                ? () => unawaited(_move())
-                : null,
+          CatchOption(
+            value: HostProgramLodgingGridLayout.floorMap,
+            label: l10n.hostProgramLodgingMap,
           ),
         ],
+      ),
+    ];
+    final board = [
+      HostProgramLodgingGrid(
+        units: visible,
+        parties: review.parties,
+        layout: _layout,
+        destinations: _destinations,
+        selectedId: _destinationId,
+        onPick: _pending || locked
+            ? null
+            : (id) => setState(() => _destinationId = id),
+        onSelectParty: _pending || locked
+            ? null
+            : (partyId) {
+                final party = review.parties
+                    .where((p) => p.id == partyId)
+                    .firstOrNull;
+                if (party != null) unawaited(_select(party));
+              },
+      ),
+      if (target != null) ...[
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-programme-lodging-explanation'),
+          tone: target.allowed
+              ? CatchNoticeTone.neutral
+              : CatchNoticeTone.warning,
+          icon: target.allowed ? CatchIcons.check : CatchIcons.info,
+          body: target.explanation,
+        ),
+        CatchButton(
+          key: const ValueKey<String>('host-programme-lodging-move'),
+          label: l10n.hostProgramLodgingMove,
+          fullWidth: true,
+          status: _pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed:
+              !_pending &&
+                  !locked &&
+                  (party?.canMove ?? false) &&
+                  target.allowed
+              ? () => unawaited(_move())
+              : null,
+        ),
       ],
-    );
+    ];
     final list = CatchPane(child: CatchPageBody(child: listPane));
-    final detail = CatchPane(child: CatchPageBody(child: boardPane));
+    final detail = CatchPane(
+      child: visible.isEmpty
+          ? CatchPageBody.screen(
+              body: CatchEmptyState.because(
+                CatchEmptyReason.fillsItself(
+                  title: l10n.emptyRoomPlanningAFloorTitle,
+                ),
+                icon: CatchIcons.hotel,
+              ),
+              children: boardTop,
+            )
+          : CatchPageBody(
+              child: CatchStack(
+                gap: CatchStackGap.g16,
+                children: [...boardTop, ...board],
+              ),
+            ),
+    );
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,
       detailOpen: _partyId != null || _boardOpen,

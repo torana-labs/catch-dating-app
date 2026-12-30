@@ -98,82 +98,110 @@ class HostOfferBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.hostFormsOfferWhichEvent,
-              variant: CatchTextVariant.labelAction,
-            ),
-            if (state.canChangeEvent && event != null && onChangeEvent != null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-change-event'),
-                label: l10n.hostEventOfferChangeEvent,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onChangeEvent,
+        if (state.events.isEmpty && state.eventsFailed)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-offer-events-failed'),
+            title: l10n.hostFormsOfferWhichEvent,
+            message: l10n.hostPeopleComposeErrorTitle,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
+        else if (state.events.isEmpty && state.stage == HostOfferStage.loading)
+          CatchSection.loading(title: l10n.hostFormsOfferWhichEvent)
+        else if (state.events.isEmpty && !state.stale)
+          CatchSection(
+            key: const ValueKey<String>('host-offer-no-events'),
+            title: l10n.hostFormsOfferWhichEvent,
+            whenEmpty: switch (onCreateEvent) {
+              null => CatchEmptyReason.fillsItself(
+                title: l10n.emptyOfferWhichEventTitle,
               ),
-            if (state.events.isEmpty && state.stage == HostOfferStage.loading)
-              CatchSkeleton.content(
-                child: CatchChoiceTile(
-                  title: l10n.hostFormsOfferWhichEvent,
-                  subtitle: l10n.hostFormsOfferLoading,
-                  variant: CatchChoiceTileVariant.row,
-                  contractExemption:
-                      'A loading skeleton: it has no tap and writes no field.',
+              final onCreateEvent => CatchEmptyReason.needsFirst(
+                title: l10n.emptyOfferWhichEventTitle,
+                action: CatchEmptyAction(
+                  key: const ValueKey<String>('host-offer-create-event'),
+                  label: l10n.hostEventsNew,
+                  onPressed: onCreateEvent,
                 ),
-              )
-            else if (state.events.isEmpty && !state.failed)
+              ),
+            },
+            children: const [],
+          ),
+        if (CatchFilled.of(state.events) case final events?)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
               CatchText(
-                l10n.hostFormsOfferNoEvents,
-                tone: CatchTextTone.secondary,
+                l10n.hostFormsOfferWhichEvent,
+                variant: CatchTextVariant.labelAction,
               ),
-            for (final option in state.events)
-              CatchChoiceTile(
-                key: ValueKey<String>('host-offer-event-${option.id}'),
-                variant: CatchChoiceTileVariant.row,
-                title: option.name?.trim().isNotEmpty == true
-                    ? option.name!.trim()
-                    : l10n.hostFormsOfferUntitledEvent,
-                subtitle: hostOfferTime(option.startsAt),
-                contract: CatchContractConstraints
-                    .commitEventOffersCallablePayloadEventId,
-                selected: option.id == event?.id,
-                onTap: state.busy
-                    ? null
-                    : () {
-                        if (option.id != event?.id) onChoose(option);
-                      },
-              ),
-            if (state.canLoadMoreEvents)
-              CatchButton(
-                label: l10n.hostFormsOfferMoreEvents,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onLoadMoreEvents,
-              ),
-            if (onCreateEvent != null && event == null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-create-event'),
-                label: l10n.hostsHostEventsListLabelNewEvent,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.add),
-                status: state.creatingEvent
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy || state.creatingEvent
-                    ? null
-                    : onCreateEvent,
-              ),
-          ],
-        ),
-        if (state.stage == HostOfferStage.needsContact)
+              if (state.canChangeEvent &&
+                  event != null &&
+                  onChangeEvent != null)
+                CatchButton(
+                  key: const ValueKey<String>('host-offer-change-event'),
+                  label: l10n.hostEventOfferChangeEvent,
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
+                  onPressed: state.busy ? null : onChangeEvent,
+                ),
+              for (final option in events)
+                CatchChoiceTile(
+                  key: ValueKey<String>('host-offer-event-${option.id}'),
+                  variant: CatchChoiceTileVariant.row,
+                  title: option.name?.trim().isNotEmpty == true
+                      ? option.name!.trim()
+                      : l10n.hostFormsOfferUntitledEvent,
+                  subtitle: hostOfferTime(option.startsAt),
+                  contract: CatchContractConstraints
+                      .commitEventOffersCallablePayloadEventId,
+                  selected: option.id == event?.id,
+                  onTap: state.busy
+                      ? null
+                      : () {
+                          if (option.id != event?.id) onChoose(option);
+                        },
+                ),
+              if (state.eventsFailed)
+                CatchSection.failed(
+                  key: const ValueKey<String>('host-offer-events-failed'),
+                  message: l10n.loadFailedMoreEvents,
+                  retryLabel: l10n.sharedActionTryAgain,
+                  onRetry: onRetry,
+                )
+              else if (state.canLoadMoreEvents)
+                CatchButton(
+                  label: l10n.hostFormsOfferMoreEvents,
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
+                  status: state.progress == HostOfferProgress.events
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: state.busy ? null : onLoadMoreEvents,
+                ),
+              if (onCreateEvent != null && event == null)
+                CatchButton(
+                  key: const ValueKey<String>('host-offer-create-event'),
+                  label: l10n.hostsHostEventsListLabelNewEvent,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
+                  leading: CatchIcon(CatchIcons.add),
+                  status: state.creatingEvent
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: state.busy || state.creatingEvent
+                      ? null
+                      : onCreateEvent,
+                ),
+            ],
+          ),
+        if (CatchFilled.of(state.missing) case final missing?
+            when state.stage == HostOfferStage.needsContact)
           CatchSection(
             title: l10n.hostFormsOfferNeedsContactTitle,
             kicker: l10n.hostFormsOfferNeedsContact,
             children: [
-              for (final person in state.missing)
+              for (final person in missing)
                 CatchIndexRow(
                   key: ValueKey<String>('host-offer-missing-${person.id}'),
                   title: person.name ?? l10n.hostFormsAnonymous,
@@ -198,11 +226,12 @@ class HostOfferBody extends StatelessWidget {
               onPressed: state.busy ? null : onOpenSettings,
             ),
           ),
-        if (state.stage == HostOfferStage.personalLinks)
+        if (CatchFilled.of(state.personal) case final personal?
+            when state.stage == HostOfferStage.personalLinks)
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [
-              for (final person in state.personal)
+              for (final person in personal)
                 CatchField.input(
                   key: ValueKey<String>('host-offer-link-${person.id}'),
                   copy: catchFieldCopy(l10n),
@@ -228,7 +257,8 @@ class HostOfferBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        if (state.stage == HostOfferStage.existing)
+        if (CatchFilled.of(state.existing) case final existing?
+            when state.stage == HostOfferStage.existing)
           CatchSection(
             title: l10n.hostFormsOfferExistingTitle,
             action: onRefreshOffers == null
@@ -238,7 +268,7 @@ class HostOfferBody extends StatelessWidget {
                     onPressed: state.busy ? null : onRefreshOffers,
                   ),
             children: [
-              for (final offer in state.existing)
+              for (final offer in existing)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'host-offer-existing-${offer.item['offerId']}',
@@ -278,7 +308,9 @@ class HostOfferBody extends StatelessWidget {
             onBankChecked: onBankChecked,
             onAdmit: onAdmit,
           ),
-        if (state.progress case final progress?)
+        // The events say so themselves, in outline or on their button.
+        if (state.progress case final progress?
+            when progress != HostOfferProgress.events)
           CatchText(
             key: const ValueKey<String>('host-offer-progress'),
             switch (progress) {
@@ -296,7 +328,7 @@ class HostOfferBody extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (state.failed || state.stale)
+        if (state.stale || (state.failed && !state.eventsFailed))
           CatchNotice.inline(
             body: state.stale
                 ? l10n.hostFormsOfferStale
@@ -329,22 +361,23 @@ class _HostOfferReview extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g16,
       children: [
-        CatchSection(
-          title: l10n.hostFormsOfferWhoGetsIt,
-          children: [
-            for (final name in state.recipients)
-              CatchIndexRow(
-                title: name,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-                density: CatchIndexRowSize.compact,
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.sm,
-                  name: name,
+        if (CatchFilled.of(state.recipients) case final recipients?)
+          CatchSection(
+            title: l10n.hostFormsOfferWhoGetsIt,
+            children: [
+              for (final name in recipients)
+                CatchIndexRow(
+                  title: name,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                  density: CatchIndexRowSize.compact,
+                  leading: CatchAvatar.system(
+                    size: CatchAvatarSize.sm,
+                    name: name,
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         CatchStack(
           gap: CatchStackGap.g6,
           children: [
@@ -548,55 +581,52 @@ class _HostOfferManual extends StatelessWidget {
       kicker: l10n.hostFormsOfferPaymentKicker,
       dividers: CatchSectionPlacement.none,
       children: [
-        ...switch (manual.status) {
-          HostManualPaymentStatus.none => [
-            CatchField.input(
-              key: const ValueKey<String>('host-offer-reference'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostFormsOfferPaymentReference,
-              maxLength: hostOfferReferenceLimit,
-              contractExemption:
-                  'Only a reference string is recorded; no URL or payment '
-                  'token.',
-              onChanged: onReference,
+        if (manual.status == HostManualPaymentStatus.none) ...[
+          CatchField.input(
+            key: const ValueKey<String>('host-offer-reference'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostFormsOfferPaymentReference,
+            maxLength: hostOfferReferenceLimit,
+            contractExemption:
+                'Only a reference string is recorded; no URL or payment '
+                'token.',
+            onChanged: onReference,
+          ),
+        ] else if (manual.status ==
+            HostManualPaymentStatus.evidenceSubmitted) ...[
+          CatchText(
+            l10n.hostFormsOfferPaymentEvidence(
+              reference: manual.reference ?? '',
             ),
-          ],
-          HostManualPaymentStatus.evidenceSubmitted => [
-            CatchText(
-              l10n.hostFormsOfferPaymentEvidence(
-                reference: manual.reference ?? '',
-              ),
-            ),
-            CatchField.input(
-              key: const ValueKey<String>('host-offer-review-note'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostFormsOfferPaymentNote,
-              maxLength: hostOfferReferenceLimit,
-              contractExemption: 'Host manual review note only.',
-              onChanged: manual.busy ? null : onNote,
-            ),
-            CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostFormsOfferPaymentChecked,
-              value: bankChecked,
-              contractExemption:
-                  'Explicit Host attestation after checking the bank receipt.',
-              onChanged: manual.busy ? null : onBankChecked,
-            ),
-          ],
-          HostManualPaymentStatus.hostAttestedReceived => [
-            CatchText(
-              l10n.hostFormsOfferPaymentReceived,
-              tone: CatchTextTone.success,
-            ),
-          ],
-          HostManualPaymentStatus.rejected => [
-            CatchText(
-              l10n.hostFormsOfferPaymentRejected,
-              tone: CatchTextTone.warning,
-            ),
-          ],
-        },
+          ),
+          CatchField.input(
+            key: const ValueKey<String>('host-offer-review-note'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostFormsOfferPaymentNote,
+            maxLength: hostOfferReferenceLimit,
+            contractExemption: 'Host manual review note only.',
+            onChanged: manual.busy ? null : onNote,
+          ),
+          CatchField.toggle(
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostFormsOfferPaymentChecked,
+            value: bankChecked,
+            contractExemption:
+                'Explicit Host attestation after checking the bank receipt.',
+            onChanged: manual.busy ? null : onBankChecked,
+          ),
+        ] else if (manual.status ==
+            HostManualPaymentStatus.hostAttestedReceived) ...[
+          CatchText(
+            l10n.hostFormsOfferPaymentReceived,
+            tone: CatchTextTone.success,
+          ),
+        ] else ...[
+          CatchText(
+            l10n.hostFormsOfferPaymentRejected,
+            tone: CatchTextTone.warning,
+          ),
+        ],
         if (manual.status == HostManualPaymentStatus.none ||
             manual.status == HostManualPaymentStatus.evidenceSubmitted)
           CatchText(

@@ -35,6 +35,7 @@ void main() {
                     households: plannerGuests.households,
                     household: household,
                     memberGuestIds: members,
+                    onAddGuests: () {},
                   ),
                 ),
               ),

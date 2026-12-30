@@ -129,7 +129,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository()..hasSetup = false;
     await _pump(tester, repository);
-    expect(find.textContaining('Add lodging dates'), findsOneWidget);
+    expect(find.text('Add dates and rooms first'), findsOneWidget);
     expect(_key('host-programme-lodging-start-setup'), findsOneWidget);
     expect(_key('host-programme-lodging-start-membership'), findsOneWidget);
     expect(find.text('Publish rooms to guests'), findsNothing);
@@ -422,7 +422,7 @@ void main() {
     ]);
     await pumpFeatureUi(tester);
     expect(find.text('Save setup and plan rooms'), findsNothing);
-    expect(find.textContaining('Add lodging dates'), findsOneWidget);
+    expect(find.text('Add dates and rooms first'), findsOneWidget);
     expect(repository.setupSaves, 0);
   });
 

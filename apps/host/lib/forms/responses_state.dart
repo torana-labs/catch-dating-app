@@ -3,8 +3,9 @@ import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where Responses is: reading the answers, or showing them.
-enum HostResponsesStatus { loading, content }
+/// Where Responses is: reading the answers, showing them, or unable to read
+/// them.
+enum HostResponsesStatus { loading, content, error }
 
 /// One form's views: the answers, or each question's answers counted. The
 /// link names the view in its `section` query; editing the questions is the
@@ -82,6 +83,8 @@ class HostResponsesState {
     this.filterCount = 0,
     this.filterSummary,
     this.version,
+    this.neverAnswered = false,
+    this.error,
   });
 
   final HostResponsesStatus status;
@@ -120,9 +123,18 @@ class HostResponsesState {
   /// is hidden on a form with no published version.
   final HostResponsesVersion? version;
 
+  /// Nobody has answered the form, so no filter is the reason the list is
+  /// empty.
+  final bool neverAnswered;
+
+  /// Why the answers could not be read.
+  final Object? error;
+
   /// A status, version or answer filter narrows the list.
   bool get filtered =>
-      filterCount > 0 || (filter != null && filter != HostResponsesFilter.all);
+      !neverAnswered &&
+      (filterCount > 0 ||
+          (filter != null && filter != HostResponsesFilter.all));
 }
 
 /// Which published versions Responses lists.

@@ -67,17 +67,16 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
         : null;
     final form = editor?.editor.form;
     final versionId = form?.activeVersionId;
-    final analytics = versionId == null
+    final analyticsProvider = versionId == null
         ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(
-              hostFormAnalyticsProvider(
-                organizerId: widget.organizerId,
-                formId: widget.formId,
-                versionId: versionId,
-              ),
-            ),
-          ).value;
+        : hostFormAnalyticsProvider(
+            organizerId: widget.organizerId,
+            formId: widget.formId,
+            versionId: versionId,
+          );
+    final analytics = analyticsProvider == null
+        ? null
+        : catchAsyncStateFromAsyncValue(ref.watch(analyticsProvider));
     final waitingValue = uid == null || form == null
         ? null
         : catchAsyncStateFromAsyncValue(
@@ -88,7 +87,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
         ? null
         : catchAsyncStateFromAsyncValue(
             ref.watch(hostFormResponsesControllerProvider(_latest(uid))),
-          ).value?.inboxEntries.firstOrNull;
+          );
     final lettingIn = <String>{};
     var letInFailed = false;
     for (final entry
@@ -109,7 +108,13 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
                 for (final question in section.questions)
                   if (question.label.trim().isNotEmpty) question.label.trim(),
             ],
-            analytics: analytics,
+            analytics: analytics?.value,
+            analyticsPending:
+                analytics != null &&
+                analytics.value == null &&
+                analytics.error == null,
+            analyticsFailed:
+                analytics?.value == null && analytics?.error != null,
             waiting: [
               for (final entry
                   in waitingValue?.value?.inboxEntries ??
@@ -118,7 +123,10 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
                     HostApplicationReviewStatus.submitted)
                   entry,
             ],
-            waitingPending: waitingValue?.value == null,
+            waitingPending:
+                waitingValue?.value == null && waitingValue?.error == null,
+            waitingFailed:
+                waitingValue?.value == null && waitingValue?.error != null,
             lettingIn: lettingIn,
             letInFailed: letInFailed,
             busy: editor.operationInProgress,
@@ -131,13 +139,19 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
                     ),
                     version: editor.editor.form.publishedVersion,
                   ),
-            latest: latest,
+            latest: latest?.value?.inboxEntries.firstOrNull,
+            latestFailed: latest?.value == null && latest?.error != null,
           );
-    final body = editorValue.hasError && editor == null
+    final failure = editorValue.error ?? (uid == null ? actor.error : null);
+    final body = failure != null && editor == null
         ? CatchLocalizedErrorState(
-            editorValue.error!,
+            failure,
+            title: l10n.loadFailedThisForm,
             context: AppErrorContext.forms,
-            onRetry: notifier.reload,
+            // The editor follows the account, so it reads again with it.
+            onRetry: uid == null
+                ? () => ref.invalidate(uidProvider)
+                : notifier.reload,
           )
         : HostFormDetailBody(
             state: state,
@@ -157,6 +171,25 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
             ),
             onEditQuestions: () => _openForm(view: 'questions'),
             onPublish: _publish,
+            onRetryAnalytics: () {
+              if (analyticsProvider != null) ref.invalidate(analyticsProvider);
+            },
+            onRetryWaiting: () {
+              if (uid == null) return;
+              ref
+                  .read(
+                    hostFormResponsesControllerProvider(_waiting(uid)).notifier,
+                  )
+                  .retry();
+            },
+            onRetryLatest: () {
+              if (uid == null) return;
+              ref
+                  .read(
+                    hostFormResponsesControllerProvider(_latest(uid)).notifier,
+                  )
+                  .retry();
+            },
             onResults: versionId == null
                 ? null
                 : () => context.pushNamed(
@@ -171,7 +204,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: form?.title ?? l10n.hostFormsFormTitle,
-          kicker: l10n.hostFormsFormTitle,
+          kicker: form == null ? null : l10n.hostFormsFormTitle,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           action: CatchTopBarAction(
             label: l10n.hostFormsSettings,

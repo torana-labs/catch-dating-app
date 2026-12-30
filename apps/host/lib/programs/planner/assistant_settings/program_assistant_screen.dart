@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_body.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_saved_reply_commands.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -120,12 +121,18 @@ class _HostProgramAssistantScreenState
           title: l10n.hostProgramInboxAssistantTitle,
         ),
         body: HostProgramAssistantBody(
-          status: read.hasError
+          status: read.error != null
               ? HostProgramStatus.error
               : settings == null
               ? HostProgramStatus.loading
               : HostProgramStatus.ready,
+          error: read.error,
           settings: settings,
+          onInvite: () => openHostProgramView(
+            context,
+            widget.programId,
+            HostProgramView.team,
+          ),
           busy: _busy,
           preview: _preview,
           previewing: _previewing,

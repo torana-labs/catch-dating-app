@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/program_household_body.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -65,7 +66,7 @@ class _HostProgramHouseholdScreenState
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToGuests),
           kicker: state.program?.title,
-          title: household?.label,
+          title: household?.label ?? l10n.programsGuestsHouseholdLabel,
         ),
         body: HostProgramHouseholdBody(
           state: state,
@@ -82,6 +83,11 @@ class _HostProgramHouseholdScreenState
           onRetry: () => ref
               .read(hostProgramReadActionsProvider)
               .refresh(hostProgramReads(widget.programId)),
+          onBack: () => leaveHostProgramPage(
+            context,
+            widget.programId,
+            HostProgramView.guests,
+          ),
           onEditMember: household == null || archived
               ? null
               : (member) => unawaited(

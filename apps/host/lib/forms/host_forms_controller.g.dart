@@ -105,6 +105,105 @@ final class HostFormsAccountDirectoryFamily extends $Family
   String toString() => r'hostFormsAccountDirectoryProvider';
 }
 
+/// Whether the organizer has no form at all. The Forms view then offers New
+/// form itself, so the bar above does not repeat it.
+
+@ProviderFor(hostHasNoForms)
+final hostHasNoFormsProvider = HostHasNoFormsFamily._();
+
+/// Whether the organizer has no form at all. The Forms view then offers New
+/// form itself, so the bar above does not repeat it.
+
+final class HostHasNoFormsProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the organizer has no form at all. The Forms view then offers New
+  /// form itself, so the bar above does not repeat it.
+  HostHasNoFormsProvider._({
+    required HostHasNoFormsFamily super.from,
+    required ({String uid, String organizerId}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostHasNoFormsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostHasNoFormsHash();
+
+  @override
+  String toString() {
+    return r'hostHasNoFormsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as ({String uid, String organizerId});
+    return hostHasNoForms(
+      ref,
+      uid: argument.uid,
+      organizerId: argument.organizerId,
+    );
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostHasNoFormsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostHasNoFormsHash() => r'eb960e80bfec0dfd9a61e78b01b3650cf9283ad0';
+
+/// Whether the organizer has no form at all. The Forms view then offers New
+/// form itself, so the bar above does not repeat it.
+
+final class HostHasNoFormsFamily extends $Family
+    with $FunctionalFamilyOverride<bool, ({String uid, String organizerId})> {
+  HostHasNoFormsFamily._()
+    : super(
+        retry: null,
+        name: r'hostHasNoFormsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the organizer has no form at all. The Forms view then offers New
+  /// form itself, so the bar above does not repeat it.
+
+  HostHasNoFormsProvider call({
+    required String uid,
+    required String organizerId,
+  }) => HostHasNoFormsProvider._(
+    argument: (uid: uid, organizerId: organizerId),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostHasNoFormsProvider';
+}
+
 @ProviderFor(HostFormEditorController)
 final hostFormEditorControllerProvider = HostFormEditorControllerFamily._();
 

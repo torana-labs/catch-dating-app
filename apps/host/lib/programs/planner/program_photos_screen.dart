@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_photos_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
@@ -10,7 +12,10 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_asset_upload.dart';
+import 'package:catch_programmes/data/program_photo_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_photo_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +40,9 @@ class _HostProgramPhotosScreenState
     extends ConsumerState<HostProgramPhotosScreen> {
   String? _functionId;
   bool _uploading = false;
+
+  /// The albums of the last read, so opening one keeps the page.
+  List<ProgramPhotoAlbum>? _albums;
 
   Future<void> _add() async {
     final l10n = context.l10n;
@@ -85,6 +93,10 @@ class _HostProgramPhotosScreenState
       ref.watch(programPhotosViewProvider(widget.programId, _functionId)),
     );
     final photos = read.value?.value;
+    if (photos != null) _albums = photos.albums;
+    final program = ref
+        .watch(hostProgramControllerProvider(widget.programId))
+        .program;
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
@@ -96,16 +108,34 @@ class _HostProgramPhotosScreenState
         ),
         body: HostProgramPhotosBody(
           status: hostProgramStatusOf(read),
+          error: read.error,
           photos: photos,
+          functionId: _functionId,
+          albums: _albums,
+          onAddFunction:
+              program == null || program.status == ProgramStatus.archived
+              ? null
+              : () => unawaited(
+                  editHostProgramFunction(context, program: program),
+                ),
           now: ref.watch(appClockProvider).now(),
           uploading: _uploading,
           onAlbum: (functionId) => setState(
             () => _functionId = _functionId == functionId ? null : functionId,
           ),
           onAdd: () => unawaited(_add()),
-          onRetry: () => ref.invalidate(
-            programPhotosViewProvider(widget.programId, _functionId),
-          ),
+          // The two listeners as well: signing again reads what they failed
+          // with.
+          onRetry: () {
+            ref
+              ..invalidate(programPhotoRowsStreamProvider(widget.programId))
+              ..invalidate(
+                programPhotoFunctionsStreamProvider(widget.programId),
+              )
+              ..invalidate(
+                programPhotosViewProvider(widget.programId, _functionId),
+              );
+          },
         ),
       ),
     );

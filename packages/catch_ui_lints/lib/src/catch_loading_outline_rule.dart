@@ -6,8 +6,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
-import 'catch_empty_state_pending.dart';
-
 /// Where a spinner is right: the app is doing something the person started,
 /// so there is no page or section on its way to draw in outline.
 const catchSpinnerOwners = <String>{
@@ -88,10 +86,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (!own && !raw) return;
     final file = (context.currentUnit ?? context.definingUnit).file.path
         .replaceAll(r'\', '/');
-    if (catchSpinnerOwners.any(file.endsWith) ||
-        catchEmptyStatePending.any(file.endsWith)) {
-      return;
-    }
+    if (catchSpinnerOwners.any(file.endsWith)) return;
     rule.reportAtNode(node.constructorName);
   }
 }

@@ -1,8 +1,9 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -34,11 +35,22 @@ class HostProgramInboxBody extends StatelessWidget {
     required this.onSavedReplies,
     required this.onSend,
     required this.onRetry,
+    this.lastInbox,
+    this.error,
+    this.threadError,
     this.selectedThreadId,
     this.busy = false,
   });
 
   final HostProgramStatus status;
+
+  /// Why the list, or the open conversation, could not be read.
+  final Object? error;
+  final Object? threadError;
+
+  /// The last list read, for the tabs and their counts while another tab's
+  /// list is on its way.
+  final ProgramWhatsappInbox? lastInbox;
   final ProgramWhatsappInbox? inbox;
   final ProgramWhatsappFilter filter;
   final String? selectedThreadId;
@@ -76,31 +88,56 @@ class HostProgramInboxBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final inbox = this.inbox;
-    if (status != HostProgramStatus.ready || inbox == null) {
-      return CatchPane(
-        child: HostProgramStateBody(status: status, onRetry: onRetry),
-      );
-    }
+    final wide = CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
+    // The counts and the number stay while another tab's list is on its way.
+    final known = inbox ?? lastInbox;
+    final ready = status == HostProgramStatus.ready && inbox != null;
+    final threads = ready ? CatchFilled.of(inbox!.threads) : null;
+    final nothingYet = ready && inbox!.needsYou == 0 && inbox!.handled == 0;
     final list = CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchPaneHeader(
-              title: l10n.hostProgramInboxTitle,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-              trailing: CatchIconAction(
-                key: const ValueKey<String>('host-programme-inbox-settings'),
-                tooltip: l10n.hostProgramInboxSettings,
-                variant: CatchIconActionVariant.plain,
-                onPressed: onSettings,
-                child: CatchIcon(CatchIcons.settings),
-              ),
+      child: CatchPageBody.screen(
+        gap: CatchPageBodyGap.tight,
+        // A pane keeps the narrow gutters a phone page has.
+        padding: wide ? CatchInsets.pageBody : null,
+        body: status == HostProgramStatus.error
+            ? CatchLocalizedErrorState(
+                error ?? status,
+                title: l10n.loadFailedMessages,
+                onRetry: onRetry,
+              )
+            : ready && threads == null
+            ? CatchEmptyState.because(switch (filter) {
+                ProgramWhatsappFilter.needsYou when !nothingYet =>
+                  CatchEmptyReason.allClear(
+                    title: l10n.emptyLiveNeedsYouNowTitle,
+                  ),
+                ProgramWhatsappFilter.handled when !nothingYet =>
+                  CatchEmptyReason.fillsItself(
+                    title: l10n.emptyInboxHandledTitle,
+                  ),
+                _ => CatchEmptyReason.fillsItself(
+                  title: l10n.emptyChatsPeopleTitle,
+                  message: l10n.emptyInboxBody,
+                ),
+              }, icon: CatchIcons.conversations)
+            : null,
+        children: [
+          CatchPaneHeader(
+            title: l10n.hostProgramInboxTitle,
+            back: CatchTopBarBack(
+              label: l10n.hostProgramBackToProgram,
+              onPressed: onBack,
             ),
+            trailing: CatchIconAction(
+              key: const ValueKey<String>('host-programme-inbox-settings'),
+              tooltip: l10n.hostProgramInboxSettings,
+              variant: CatchIconActionVariant.plain,
+              onPressed: onSettings,
+              child: CatchIcon(CatchIcons.settings),
+            ),
+          ),
+          // With no message at all there is nothing to sort into tabs.
+          if (known != null && !nothingYet)
             CatchPageTabBar<ProgramWhatsappFilter>.segmented(
               selected: filter,
               label: l10n.hostProgramInboxShow,
@@ -111,14 +148,14 @@ class HostProgramInboxBody extends StatelessWidget {
                   value: ProgramWhatsappFilter.needsYou,
                   label: l10n.hostProgramInboxSegmentCount(
                     label: l10n.hostProgramInboxNeedsYou,
-                    count: inbox.needsYou,
+                    count: known.needsYou,
                   ),
                 ),
                 CatchOption<ProgramWhatsappFilter>(
                   value: ProgramWhatsappFilter.handled,
                   label: l10n.hostProgramInboxSegmentCount(
                     label: l10n.hostProgramInboxHandled,
-                    count: inbox.handled,
+                    count: known.handled,
                   ),
                 ),
                 CatchOption<ProgramWhatsappFilter>(
@@ -127,16 +164,18 @@ class HostProgramInboxBody extends StatelessWidget {
                 ),
               ],
             ),
-            if (inbox.sender == null)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.warning,
-                icon: CatchIcons.chat,
-                body: l10n.hostProgramInboxNoNumber,
-              ),
+          if (known != null && known.sender == null)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.warning,
+              icon: CatchIcons.chat,
+              body: l10n.hostProgramInboxNoNumber,
+            ),
+          if (status == HostProgramStatus.loading)
+            const CatchSkeleton.page(CatchSkeletonBlock.rows),
+          if (threads != null) ...[
             CatchSection(
-              empty: l10n.hostProgramInboxEmpty,
               children: [
-                for (final row in inbox.threads)
+                for (final row in threads)
                   CatchIndexRow(
                     key: ValueKey<String>(
                       'host-programme-inbox-thread-${row.threadId}',
@@ -167,21 +206,58 @@ class HostProgramInboxBody extends StatelessWidget {
               tone: CatchTextTone.secondary,
             ),
           ],
-        ),
+        ],
       ),
     );
     final selected = selectedThreadId;
     final thread = this.thread;
+    final picked = threads
+        ?.where((row) => row.threadId == selected)
+        .firstOrNull;
     final detail = CatchPane(
-      child: CatchPageBody(
-        child: selected == null
-            ? CatchEmptyState(
-                icon: CatchIcons.conversations,
-                title: l10n.hostProgramInboxPick,
-              )
-            : threadStatus != HostProgramStatus.ready || thread == null
-            ? HostProgramStateBody(status: threadStatus, onRetry: onRetry)
-            : HostProgramInboxThreadSection(
+      child: selected == null
+          ? CatchPageBody.screen(
+              padding: wide ? CatchInsets.pageBody : null,
+              // Nothing in the list leaves nothing to pick.
+              child: threads == null
+                  ? const SizedBox.shrink()
+                  : CatchEmptyState.because(
+                      CatchEmptyReason.pickOne(
+                        title:
+                            l10n.emptyMessagesOnAWideScreenNothingPickedTitle,
+                      ),
+                      icon: CatchIcons.conversations,
+                    ),
+            )
+          : threadStatus != HostProgramStatus.ready || thread == null
+          ? CatchPageBody.screen(
+              gap: CatchPageBodyGap.tight,
+              padding: wide ? CatchInsets.pageBody : null,
+              body: threadStatus == HostProgramStatus.error
+                  ? CatchLocalizedErrorState(
+                      threadError ?? threadStatus,
+                      title: l10n.loadFailedThisConversation,
+                      onRetry: onRetry,
+                    )
+                  : null,
+              children: [
+                CatchPaneHeader(
+                  title: picked == null
+                      ? l10n.hostProgramInboxTitle
+                      : picked.unknownSender
+                      ? l10n.hostProgramInboxUnknownName
+                      : picked.displayName,
+                  back: CatchTopBarBack(
+                    label: l10n.hostProgramInboxTitle,
+                    onPressed: onCloseThread,
+                  ),
+                ),
+                if (threadStatus != HostProgramStatus.error)
+                  const CatchSkeleton.page(CatchSkeletonBlock.chat),
+              ],
+            )
+          : CatchPageBody(
+              child: HostProgramInboxThreadSection(
                 thread: thread,
                 cannedReplies: cannedReplies,
                 composer: composer,
@@ -194,7 +270,7 @@ class HostProgramInboxBody extends StatelessWidget {
                 onSavedReplies: onSavedReplies,
                 onSend: onSend,
               ),
-      ),
+            ),
     );
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,

@@ -15,6 +15,7 @@ class HostProgramAttendanceBody extends StatelessWidget {
     required this.onExport,
     required this.onArchive,
     required this.onRetry,
+    this.onAddFunction,
     this.exporting = false,
     this.archiving = false,
   });
@@ -25,6 +26,9 @@ class HostProgramAttendanceBody extends StatelessWidget {
   /// Null when the program cannot be archived (already archived).
   final VoidCallback? onArchive;
   final VoidCallback onRetry;
+
+  /// Adds the first function; null when the program takes no changes.
+  final VoidCallback? onAddFunction;
   final bool exporting;
   final bool archiving;
 
@@ -33,7 +37,12 @@ class HostProgramAttendanceBody extends StatelessWidget {
     final l10n = context.l10n;
     final report = state.value;
     if (state.status != HostProgramStatus.ready || report == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedAttendance,
+        error: state.error ?? state.program.error,
+        onRetry: onRetry,
+      );
     }
     final checkIns = report.functions.fold(
       0,
@@ -50,28 +59,43 @@ class HostProgramAttendanceBody extends StatelessWidget {
           l10n.hostProgramAttendanceTitle,
           variant: CatchTextVariant.pageTitle,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceCheckIns,
-              value: '$checkIns',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceCame,
-              value: l10n.hostProgramPercent(value: cameShare),
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramAttendanceWalkIns,
-              value: '$walkIns',
-            ),
-          ],
-        ),
+        if (report.functions.isNotEmpty)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
+            minShare: 96,
+            children: [
+              CatchMetricTile.stat(
+                label: l10n.hostProgramAttendanceCheckIns,
+                value: '$checkIns',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramAttendanceCame,
+                value: l10n.hostProgramPercent(value: cameShare),
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramAttendanceWalkIns,
+                value: '$walkIns',
+              ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostProgramAttendanceByFunction,
-          empty: l10n.hostProgramScheduleEmpty,
+          whenEmpty: switch (onAddFunction) {
+            null => CatchEmptyReason.fillsItself(
+              title: l10n.emptyScheduleTitle,
+            ),
+            final add => CatchEmptyReason.firstUse(
+              title: l10n.emptyScheduleTitle,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>(
+                  'host-programme-attendance-add-function',
+                ),
+                label: l10n.emptyAttendanceByFunctionAction,
+                onPressed: add,
+              ),
+            ),
+          },
           children: [
             for (final function in report.functions)
               CatchIndexRow(

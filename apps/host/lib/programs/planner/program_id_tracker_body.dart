@@ -1,8 +1,9 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -41,10 +42,23 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     required this.onSendToHotels,
     required this.onRemind,
     required this.onRetry,
+    this.hotelId,
+    this.hotels = const [],
+    this.error,
     this.busy = false,
   });
 
   final HostProgramStatus status;
+
+  /// Why the list could not be read.
+  final Object? error;
+
+  /// The hotel on show, null for every hotel.
+  final String? hotelId;
+
+  /// The hotels from the last list read, so their tabs stay while another
+  /// hotel's list is on its way.
+  final List<ProgramIdTrackerHotel> hotels;
   final ProgramIdTracker? tracker;
   final HostProgramIdFilter filter;
   final String? selectedGuestId;
@@ -67,52 +81,52 @@ class HostProgramIdTrackerBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tracker = this.tracker;
-    if (status != HostProgramStatus.ready || tracker == null) {
-      return CatchPane(
-        child: HostProgramStateBody(status: status, onRetry: onRetry),
-      );
-    }
-    final rows = tracker.rows.where(filter.matches).toList();
-    final selected = tracker.rows
+    final tracker = status == HostProgramStatus.ready ? this.tracker : null;
+    final wide = CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
+    final rows = CatchFilled.of(
+      (tracker?.rows ?? const <ProgramIdTrackerRow>[])
+          .where(filter.matches)
+          .toList(),
+    );
+    final selected = tracker?.rows
         .where((row) => row.guestId == selectedGuestId)
         .firstOrNull;
-    final filters = [
-      (HostProgramIdFilter.all, l10n.hostProgramGuestsAll, null),
-      (
-        HostProgramIdFilter.toCheck,
-        l10n.hostProgramIdsToCheck,
-        tracker.toCheck,
-      ),
-      (
-        HostProgramIdFilter.missing,
-        l10n.hostProgramIdsMissing,
-        tracker.missing,
-      ),
-      (
-        HostProgramIdFilter.passports,
-        l10n.hostProgramIdsPassports,
-        tracker.passports,
-      ),
-    ];
+    final nobody = tracker != null && tracker.rows.isEmpty;
+    final hotels = tracker?.hotels ?? this.hotels;
     final list = CatchPane(
-      child: CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            CatchPaneHeader(
-              title: l10n.hostProgramIdsTitle,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBackToProgram,
-                onPressed: onBack,
-              ),
-              trailing: CatchButton(
-                key: const ValueKey<String>('host-programme-ids-send'),
-                label: l10n.hostProgramIdsSend,
-                size: CatchButtonSize.sm,
-                onPressed: onSendToHotels,
-              ),
+      child: CatchPageBody.screen(
+        gap: CatchPageBodyGap.tight,
+        // A pane keeps the narrow gutters a phone page has.
+        padding: wide ? CatchInsets.pageBody : null,
+        body: status == HostProgramStatus.error
+            ? CatchLocalizedErrorState(
+                error ?? status,
+                title: l10n.loadFailedIDs,
+                onRetry: onRetry,
+              )
+            : nobody
+            ? CatchEmptyState.because(
+                CatchEmptyReason.fillsItself(
+                  title: l10n.emptyIDsNobodyStayingTitle,
+                ),
+                icon: CatchIcons.hotel,
+              )
+            : null,
+        children: [
+          CatchPaneHeader(
+            title: l10n.hostProgramIdsTitle,
+            back: CatchTopBarBack(
+              label: l10n.hostProgramBackToProgram,
+              onPressed: onBack,
             ),
+            trailing: CatchButton(
+              key: const ValueKey<String>('host-programme-ids-send'),
+              label: l10n.hostProgramIdsSend,
+              size: CatchButtonSize.sm,
+              onPressed: onSendToHotels,
+            ),
+          ),
+          if (tracker != null && !nobody)
             CatchStack(
               direction: CatchStackDirection.row,
               equal: true,
@@ -136,41 +150,61 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                 ),
               ],
             ),
-            if (tracker.missing > 0)
-              CatchButton(
-                key: const ValueKey<String>('host-programme-ids-remind'),
-                label: l10n.hostProgramIdsRemind(count: tracker.missing),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: onRemind,
-              ),
-            if (tracker.hotels.length > 1)
-              CatchPageTabBar<String>.segmented(
-                selected: tracker.hotelId ?? '',
-                label: l10n.hostProgramRoomsHotels,
-                size: CatchPageTabBarSize.sm,
-                onChanged: (id) => onHotel(id.isEmpty ? null : id),
-                options: [
+          if (tracker != null && tracker.missing > 0)
+            CatchButton(
+              key: const ValueKey<String>('host-programme-ids-remind'),
+              label: l10n.hostProgramIdsRemind(count: tracker.missing),
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onRemind,
+            ),
+          if (hotels.length > 1)
+            CatchPageTabBar<String>.segmented(
+              selected: hotelId ?? '',
+              label: l10n.hostProgramRoomsHotels,
+              size: CatchPageTabBarSize.sm,
+              onChanged: (id) => onHotel(id.isEmpty ? null : id),
+              options: [
+                CatchOption<String>(
+                  value: '',
+                  label: l10n.hostProgramGuestsAll,
+                ),
+                for (final hotel in hotels)
                   CatchOption<String>(
-                    value: '',
-                    label: l10n.hostProgramGuestsAll,
-                  ),
-                  for (final hotel in tracker.hotels)
-                    CatchOption<String>(
-                      value: hotel.hotelId,
-                      label: l10n.hostProgramIdsHotelCount(
-                        name: hotel.name,
-                        count: hotel.staying,
-                      ),
+                    value: hotel.hotelId,
+                    label: l10n.hostProgramIdsHotelCount(
+                      name: hotel.name,
+                      count: hotel.staying,
                     ),
-                ],
-              ),
+                  ),
+              ],
+            ),
+          if (status == HostProgramStatus.loading)
+            const CatchSkeleton.page(CatchSkeletonBlock.rows),
+          if (tracker != null && !nobody) ...[
             CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g6,
               wrap: true,
               children: [
-                for (final (value, label, count) in filters)
+                for (final (value, label, count) in [
+                  (HostProgramIdFilter.all, l10n.hostProgramGuestsAll, null),
+                  (
+                    HostProgramIdFilter.toCheck,
+                    l10n.hostProgramIdsToCheck,
+                    tracker.toCheck,
+                  ),
+                  (
+                    HostProgramIdFilter.missing,
+                    l10n.hostProgramIdsMissing,
+                    tracker.missing,
+                  ),
+                  (
+                    HostProgramIdFilter.passports,
+                    l10n.hostProgramIdsPassports,
+                    tracker.passports,
+                  ),
+                ])
                   CatchChip.choice(
                     key: ValueKey<String>('host-programme-ids-${value.name}'),
                     label: label,
@@ -183,44 +217,69 @@ class HostProgramIdTrackerBody extends StatelessWidget {
               ],
             ),
             CatchSection(
-              empty: l10n.hostProgramIdsEmpty,
+              whenEmpty: switch (filter) {
+                HostProgramIdFilter.all => CatchEmptyReason.fillsItself(
+                  title: l10n.emptyIDsNobodyStayingTitle,
+                ),
+                HostProgramIdFilter.toCheck => CatchEmptyReason.allClear(
+                  title: l10n.emptyIDsOneListTitle,
+                ),
+                HostProgramIdFilter.missing => CatchEmptyReason.allClear(
+                  title: l10n.emptyIDsMissingTitle,
+                ),
+                HostProgramIdFilter.passports => CatchEmptyReason.fillsItself(
+                  title: l10n.emptyIDsPassportsTitle,
+                ),
+              },
               children: [
-                for (final row in rows)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-programme-id-${row.guestId}'),
-                    title: row.displayName,
-                    subtitle: [
-                      row.hotelName,
-                      row.roomLabel,
-                    ].whereType<String>().join(' · '),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.sm,
-                      name: row.displayName,
+                if (rows != null)
+                  for (final row in rows)
+                    CatchIndexRow(
+                      key: ValueKey<String>('host-programme-id-${row.guestId}'),
+                      title: row.displayName,
+                      subtitle: [
+                        row.hotelName,
+                        row.roomLabel,
+                      ].whereType<String>().join(' · '),
+                      leading: CatchAvatar.system(
+                        size: CatchAvatarSize.sm,
+                        name: row.displayName,
+                      ),
+                      badge: hostProgramIdBadge(l10n, row),
+                      selected: row.guestId == selectedGuestId,
+                      onTap: () => onSelect(row),
+                      end: const CatchRowEnd.opens(),
                     ),
-                    badge: hostProgramIdBadge(l10n, row),
-                    selected: row.guestId == selectedGuestId,
-                    onTap: () => onSelect(row),
-                    end: const CatchRowEnd.opens(),
-                  ),
               ],
             ),
           ],
-        ),
+        ],
       ),
     );
     final detail = CatchPane(
-      child: CatchPageBody(
-        child: selected == null
-            ? CatchEmptyState(
-                icon: CatchIcons.protected,
-                title: l10n.hostProgramIdsPick,
-              )
-            : _HostProgramIdDetail(
+      child: selected == null
+          ? CatchPageBody.screen(
+              padding: wide ? CatchInsets.pageBody : null,
+              // With nobody in the list there is nobody to pick.
+              child: rows == null
+                  ? const SizedBox.shrink()
+                  : CatchEmptyState.because(
+                      CatchEmptyReason.pickOne(
+                        title: l10n.emptyIDsOnAWideScreenNobodyPickedTitle,
+                      ),
+                      icon: CatchIcons.protected,
+                    ),
+            )
+          : CatchPageBody(
+              child: _HostProgramIdDetail(
                 row: selected,
                 busy: busy,
                 onDecide: onDecide,
+                // A phone shows the ID in place of the list, so it leads
+                // back to it.
+                onBack: wide ? null : () => onSelect(selected),
               ),
-      ),
+            ),
     );
     return CatchPaneLayout(
       pattern: CatchPaneLayoutMode.listDetail,
@@ -235,53 +294,74 @@ class _HostProgramIdDetail extends StatelessWidget {
     required this.row,
     required this.busy,
     required this.onDecide,
+    required this.onBack,
   });
 
   final ProgramIdTrackerRow row;
   final bool busy;
   final void Function(ProgramIdTrackerRow, ProgramGuestIdDecision) onDecide;
 
+  /// Back to the list; null when the list is beside this.
+  final VoidCallback? onBack;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canDecide = row.status == ProgramGuestIdStatus.submitted && !busy;
     final images = [row.frontUrl, row.backUrl, row.visaUrl].whereType<String>();
+    final back = onBack;
+    final room = row.roomLabel == null
+        ? null
+        : l10n.hostProgramIdsRoom(room: row.roomLabel!);
+    final decisions = CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      children: [
+        CatchButton(
+          key: const ValueKey<String>('host-programme-id-accept'),
+          label: l10n.hostProgramIdsAccept,
+          size: CatchButtonSize.sm,
+          leading: CatchIcon(CatchIcons.check),
+          onPressed: canDecide
+              ? () => onDecide(row, ProgramGuestIdDecision.accept)
+              : null,
+        ),
+        CatchButton(
+          key: const ValueKey<String>('host-programme-id-ask'),
+          label: l10n.hostProgramIdsAskAgain,
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.sm,
+          onPressed: canDecide
+              ? () => onDecide(row, ProgramGuestIdDecision.askAgain)
+              : null,
+        ),
+      ],
+    );
     return CatchStack(
       gap: CatchStackGap.g16,
       children: [
-        CatchPaneHeader(
-          title: row.displayName,
-          kicker: row.hotelName,
-          trailing: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('host-programme-id-accept'),
-                label: l10n.hostProgramIdsAccept,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.check),
-                onPressed: canDecide
-                    ? () => onDecide(row, ProgramGuestIdDecision.accept)
-                    : null,
-              ),
-              CatchButton(
-                key: const ValueKey<String>('host-programme-id-ask'),
-                label: l10n.hostProgramIdsAskAgain,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                onPressed: canDecide
-                    ? () => onDecide(row, ProgramGuestIdDecision.askAgain)
-                    : null,
-              ),
-            ],
+        if (back == null)
+          CatchPaneHeader(
+            title: row.displayName,
+            kicker: row.hotelName,
+            trailing: decisions,
+          )
+        else ...[
+          // The name and both buttons do not fit one phone line.
+          CatchPaneHeader(
+            title: row.displayName,
+            back: CatchTopBarBack(
+              label: l10n.hostProgramIdsTitle,
+              onPressed: back,
+            ),
           ),
-        ),
+          decisions,
+        ],
         CatchIndexRow(
           title: row.displayName,
-          subtitle: row.roomLabel == null
-              ? null
-              : l10n.hostProgramIdsRoom(room: row.roomLabel!),
+          subtitle: back == null
+              ? room
+              : [row.hotelName, room].whereType<String>().join(' · '),
           leading: CatchAvatar.system(
             size: CatchAvatarSize.lg,
             name: row.displayName,
@@ -369,7 +449,11 @@ class _HostProgramIdDetail extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramIdsSeenBy,
-          empty: l10n.hostProgramIdsSeenByEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: row.status == ProgramGuestIdStatus.accepted
+                ? l10n.emptyAnIDAcceptedNotSeenTitle
+                : l10n.emptyAnIDWhoHasSeenItTitle,
+          ),
           children: [
             for (final view in row.hotelViews.reversed)
               CatchIndexRow(

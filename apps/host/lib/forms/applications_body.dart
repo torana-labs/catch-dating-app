@@ -49,33 +49,40 @@ class HostApplicationsBody extends StatelessWidget {
     }
     if (state.groups.isEmpty && !state.canLoadMore) {
       return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            key: const ValueKey<String>('host-applications-empty'),
-            icon: CatchIcons.document,
+        child: CatchEmptyState.because(
+          key: const ValueKey<String>('host-applications-empty'),
+          CatchEmptyReason.allClear(
             title: l10n.hostApplicationsEmptyTitle,
             message: l10n.hostApplicationsEmptyBody,
           ),
-        ],
+          icon: CatchIcons.success,
+        ),
       );
     }
     return CatchPageBody.screen(
       children: [
         for (final group in state.groups)
-          CatchSection(
-            key: ValueKey<String>('host-applications-form-${group.formId}'),
-            title: group.formTitle ?? l10n.hostApplicationsOtherForm,
-            children: [
-              for (final entry in group.entries)
-                HostFormResponseRow.waiting(
-                  key: ValueKey<String>('host-application-${entry.entryId}'),
-                  entry: entry,
-                  now: now,
-                  onTap: () => onOpen(entry),
-                ),
-            ],
-          ),
-        if (state.canLoadMore || state.loadingMore)
+          if (CatchFilled.of(group.entries) case final entries?)
+            CatchSection(
+              key: ValueKey<String>('host-applications-form-${group.formId}'),
+              title: group.formTitle ?? l10n.hostApplicationsOtherForm,
+              children: [
+                for (final entry in entries)
+                  HostFormResponseRow.waiting(
+                    key: ValueKey<String>('host-application-${entry.entryId}'),
+                    entry: entry,
+                    now: now,
+                    onTap: () => onOpen(entry),
+                  ),
+              ],
+            ),
+        if (state.loadMoreFailed)
+          CatchSection.failed(
+            message: l10n.loadFailedMoreApplications,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onLoadMore,
+          )
+        else if (state.canLoadMore || state.loadingMore)
           CatchButton(
             label: l10n.hostFormsResponsesMore,
             variant: CatchButtonVariant.secondary,
@@ -84,15 +91,6 @@ class HostApplicationsBody extends StatelessWidget {
                 : CatchButtonStatus.idle,
             fullWidth: true,
             onPressed: state.loadingMore ? null : onLoadMore,
-          ),
-        if (state.loadMoreFailed)
-          CatchNotice.inline(
-            body: l10n.hostFormsLoadMoreFailed,
-            tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onLoadMore,
-            ),
           ),
       ],
     );

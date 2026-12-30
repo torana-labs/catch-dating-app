@@ -47,6 +47,33 @@ Future<HostFormsDirectoryState> hostFormsAccountDirectory(
   return fresh;
 }
 
+/// Whether the organizer has no form at all. The Forms view then offers New
+/// form itself, so the bar above does not repeat it.
+@riverpod
+bool hostHasNoForms(
+  Ref ref, {
+  required String uid,
+  required String organizerId,
+}) {
+  final HostFormAccountDirectoryScope scope = (
+    uid: uid,
+    accountGeneration: 0,
+    request: HostFormListRequest(
+      organizerId: organizerId,
+      accountUid: uid,
+      statuses: HostFormLifecycleStatus.values.toSet(),
+    ),
+  );
+  final gate = catchAsyncStateFromAsyncValue(
+    ref.watch(hostFormsAccountDirectoryProvider(scope)),
+  );
+  if (!gate.isSettledData) return false;
+  final page = catchAsyncStateFromAsyncValue(
+    ref.watch(hostFormsDirectoryControllerProvider(scope.request)),
+  ).value;
+  return page != null && page.forms.isEmpty && !page.canLoadMore;
+}
+
 enum HostFormSaveState { saved, dirty, saving, conflict, failed }
 
 @immutable

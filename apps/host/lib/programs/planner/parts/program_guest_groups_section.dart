@@ -14,6 +14,8 @@ class ProgramGuestGroupsSection extends StatelessWidget {
     required this.groups,
     required this.hotels,
     this.onEditGroup,
+    this.error,
+    this.onRetry,
   });
 
   /// Null until they are read, which is not the same as having none.
@@ -23,22 +25,54 @@ class ProgramGuestGroupsSection extends StatelessWidget {
   /// Opens a group, or a new group for null.
   final ValueChanged<ProgramGuestGroupRow?>? onEditGroup;
 
+  /// Why the groups could not be read, and reading them again.
+  final Object? error;
+  final VoidCallback? onRetry;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final edit = onEditGroup;
+    final groups = this.groups;
+    const key = ValueKey<String>('host-programme-groups');
+    if (groups == null) {
+      return error == null
+          ? CatchSection.loading(
+              key: key,
+              title: l10n.programsGuestsGroupsTitle,
+            )
+          : CatchSection.failed(
+              key: key,
+              title: l10n.programsGuestsGroupsTitle,
+              message: l10n.loadFailedGroups,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            );
+    }
     return CatchSection(
-      key: const ValueKey<String>('host-programme-groups'),
+      key: key,
       title: l10n.programsGuestsGroupsTitle,
-      action: edit == null
+      // With no group yet, the row that says so makes the first one.
+      action: edit == null || groups.isEmpty
           ? null
           : CatchSectionAction(
               label: l10n.programsGuestsGroupNew,
               onPressed: () => edit(null),
             ),
-      empty: groups == null ? null : l10n.programsGuestsGroupsEmpty,
+      whenEmpty: edit == null
+          ? CatchEmptyReason.fillsItself(
+              title: l10n.hostSavedAudiencesEmptyTitle,
+            )
+          : CatchEmptyReason.firstUse(
+              title: l10n.hostSavedAudiencesEmptyTitle,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('host-programme-group-new'),
+                label: l10n.hostPeopleGroupNew,
+                onPressed: () => edit(null),
+              ),
+            ),
       children: [
-        for (final group in groups ?? const <ProgramGuestGroupRow>[])
+        for (final group in groups)
           CatchIndexRow(
             key: ValueKey<String>('host-programme-group-${group.groupId}'),
             title: group.label,
@@ -77,7 +111,7 @@ class ProgramNoHouseholdSection extends StatelessWidget {
   });
 
   final HostProgramState state;
-  final List<ProgramGuestRow> guests;
+  final CatchFilled<ProgramGuestRow> guests;
   final ValueChanged<ProgramGuestRow>? onEditGuest;
 
   @override

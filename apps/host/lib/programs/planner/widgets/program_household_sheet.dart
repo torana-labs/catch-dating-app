@@ -33,6 +33,7 @@ class HostProgramHouseholdSheet extends StatefulWidget {
     super.key,
     required this.guests,
     required this.households,
+    required this.onAddGuests,
     this.household,
     this.label = '',
     this.memberGuestIds = const [],
@@ -41,6 +42,9 @@ class HostProgramHouseholdSheet extends StatefulWidget {
   /// Everyone on the guest list.
   final List<ProgramGuestRow> guests;
   final List<ProgramHouseholdRow> households;
+
+  /// Opens the page for adding guests, when there is nobody to pick.
+  final VoidCallback onAddGuests;
 
   /// The household being changed; null for a new one.
   final ProgramHouseholdRow? household;
@@ -133,6 +137,8 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
         ? _first.length
         : _shown;
     final contactId = _contactId;
+    final people = l10n.hostProgramHouseholdPeople(count: chosen.length);
+    final searchable = widget.guests.length > 8;
     return CatchSheet.standard(
       key: const ValueKey<String>('host-program-household-sheet'),
       title: widget.household == null
@@ -176,11 +182,11 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
                 ),
             ],
           ),
-          CatchSection(
-            title: l10n.hostProgramHouseholdPeople(count: chosen.length),
-            dividers: CatchSectionPlacement.none,
-            children: [
-              if (widget.guests.length > 8)
+          if (searchable)
+            CatchSection(
+              title: people,
+              dividers: CatchSectionPlacement.none,
+              children: [
                 CatchSearchField(
                   key: const ValueKey<String>('host-program-household-search'),
                   copy: catchSearchFieldCopy(l10n),
@@ -190,12 +196,33 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
                       'Client-side filter over the loaded guests; never saved.',
                   onChanged: (value) => setState(() => _query = value),
                 ),
-              if (matches.isEmpty)
-                CatchText(
-                  l10n.hostProgramHouseholdNoMatch,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
+              ],
+            ),
+          CatchSection(
+            title: searchable ? null : people,
+            dividers: CatchSectionPlacement.none,
+            whenEmpty: widget.guests.isEmpty
+                ? CatchEmptyReason.needsFirst(
+                    title: l10n.emptyNewHouseholdNobodyToAddTitle,
+                    action: CatchEmptyAction(
+                      key: const ValueKey<String>(
+                        'host-program-household-add-guests',
+                      ),
+                      label: l10n.hostProgramAddGuests,
+                      onPressed: widget.onAddGuests,
+                    ),
+                  )
+                : CatchEmptyReason.noMatch(
+                    title: l10n.emptyNewHouseholdSearchWithNoMatchTitle,
+                    clear: CatchEmptyAction(
+                      key: const ValueKey<String>(
+                        'host-program-household-clear',
+                      ),
+                      label: l10n.emptyChatsSearchWithNoMatchAction,
+                      onPressed: () => setState(() => _query = ''),
+                    ),
+                  ),
+            children: [
               for (final guest in matches.take(limit))
                 CatchCheckboxInput(
                   key: ValueKey<String>(

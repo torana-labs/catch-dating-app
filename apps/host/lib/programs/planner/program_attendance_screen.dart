@@ -55,6 +55,12 @@ class _HostProgramAttendanceScreenState
         ),
         body: HostProgramAttendanceBody(
           state: state,
+          onAddFunction:
+              program == null || program.status == ProgramStatus.archived
+              ? null
+              : () => unawaited(
+                  editHostProgramFunction(context, program: program),
+                ),
           exporting: _exporting,
           archiving: _archiving,
           onExport: () => unawaited(_export(state.program.program?.title)),

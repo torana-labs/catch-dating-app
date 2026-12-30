@@ -8,7 +8,11 @@ const _path = '[P1 product surfaces]/Host/Today/Setup';
 
 Widget _page(List<HostTodaySetupStep> steps) => CatchRoot(
   child: CatchPageBody(
-    child: HostTodaySetupSection(steps: steps, onOpen: (_) {}, onHide: () {}),
+    child: HostTodaySetupSection(
+      steps: CatchFilled.of(steps)!,
+      onOpen: (_) {},
+      onHide: () {},
+    ),
   ),
 );
 

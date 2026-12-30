@@ -271,6 +271,7 @@ class HostFormAutomationsState {
     this.loadingMore = false,
     this.mutatingRuleIds = const {},
     this.error,
+    this.runsError,
   });
 
   final List<HostFormAutomationRule> rules;
@@ -281,7 +282,12 @@ class HostFormAutomationsState {
   final bool hasMore;
   final bool loadingMore;
   final Set<String> mutatingRuleIds;
+
+  /// Why the last preset did not save.
   final Object? error;
+
+  /// Why the next page of runs could not be read; the runs shown stay.
+  final Object? runsError;
 
   bool get canLoadMore => hasMore && !loadingMore;
 }
@@ -331,8 +337,17 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
       hasMore: _runs.hasMore,
       loadingMore: _runs.loadingMore,
       mutatingRuleIds: _mutating,
-      error: _error ?? _runs.nextPageError,
+      error: _error,
+      runsError: _runs.nextPageError,
     );
+  }
+
+  /// Reads the rules and runs again after a failure. Their listeners open
+  /// again too, so a failed one is not handed back as it was.
+  void retry() {
+    ref.invalidate(hostFormAutomationRulesProvider(organizerId, formId));
+    ref.invalidate(hostFormAutomationRunPagesProvider(organizerId, formId));
+    ref.invalidateSelf();
   }
 
   void _publish() {

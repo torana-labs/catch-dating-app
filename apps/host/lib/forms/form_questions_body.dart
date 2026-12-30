@@ -72,20 +72,7 @@ class HostFormQuestionsBody extends StatelessWidget {
     if (state.status == HostFormQuestionsStatus.loading) {
       return CatchPageBody.screen(
         gap: CatchPageBodyGap.tight,
-        children: [
-          lead,
-          CatchSkeleton.content(
-            child: CatchSurface(
-              child: CatchIndexRow(
-                title: l10n.hostFormsQuestionUntitled,
-                subtitle: l10n.hostFormsQuestionShortAnswer,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-                density: CatchIndexRowSize.compact,
-              ),
-            ),
-          ),
-        ],
+        children: [lead, const CatchSkeleton.page(CatchSkeletonBlock.form)],
       );
     }
     final sections = state.sections;
@@ -131,7 +118,14 @@ class HostFormQuestionsBody extends StatelessWidget {
             tone: CatchNoticeTone.warning,
           ),
         if (state.questions.isEmpty && sections.length < 2)
-          CatchText(l10n.hostFormsQuestionsEmpty, tone: CatchTextTone.secondary)
+          // The ways to add one are right below.
+          CatchSection(
+            key: const ValueKey<String>('host-forms-questions-empty'),
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.hostFormsNoQuestions,
+            ),
+            children: const [],
+          )
         else
           // With no sections listed, the questions show as one untitled group.
           for (final (index, section)
@@ -155,7 +149,11 @@ class HostFormQuestionsBody extends StatelessWidget {
                           : () => onEditSection!(section.sectionId),
                     ),
               dividers: CatchSectionPlacement.none,
-              empty: section == null ? null : l10n.hostFormsSectionEmpty,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: section == null
+                    ? l10n.hostFormsNoQuestions
+                    : l10n.emptyQuestionsOneSectionTitle,
+              ),
               children: [
                 if (state.questions.any(
                   (slot) => section == null || slot.sectionIndex == index,

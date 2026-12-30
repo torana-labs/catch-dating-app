@@ -360,6 +360,7 @@ void main() {
         programs: plannerOverview,
         now: plannerNow,
         onOpen: (row) => opened = row.programId,
+        onNew: () {},
         onRetry: () {},
       ),
     );

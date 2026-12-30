@@ -323,6 +323,75 @@ void main() {
     expect(calls.retry, 1);
   });
 
+  testWidgets('events still being read are drawn in outline, said once', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const HostOfferState(
+        stage: HostOfferStage.loading,
+        busy: true,
+        progress: HostOfferProgress.events,
+      ),
+    );
+
+    expect(find.text('Which event'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byKey(const ValueKey('host-offer-progress')), findsNothing);
+    expect(find.text('No coming events to offer'), findsNothing);
+  });
+
+  testWidgets('no coming event offers a new one, once', (tester) async {
+    final calls = await _pump(
+      tester,
+      const HostOfferState(stage: HostOfferStage.events),
+    );
+
+    expect(find.text('No coming events to offer'), findsOneWidget);
+    expect(find.text('New event'), findsOneWidget);
+    expect(find.text('Create event'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('host-offer-create-event')));
+    expect(calls.create, 1);
+  });
+
+  testWidgets('events that could not be read say so once, with Try again', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      const HostOfferState(
+        stage: HostOfferStage.events,
+        failed: true,
+        canRetry: true,
+      ),
+    );
+
+    expect(find.text('We couldn’t load your events'), findsOneWidget);
+    expect(find.text('No coming events to offer'), findsNothing);
+    expect(find.text('Something went wrong.'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retry, 1);
+  });
+
+  testWidgets('a later page of events that failed keeps the ones read', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      HostOfferState(
+        stage: HostOfferStage.events,
+        events: _events,
+        canLoadMoreEvents: true,
+        failed: true,
+        canRetry: true,
+      ),
+    );
+
+    expect(find.text('Salt Air Social Run'), findsOneWidget);
+    expect(find.text('We couldn’t load more events'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
   testWidgets('offers a new event while none is chosen, then Change event', (
     tester,
   ) async {

@@ -79,9 +79,15 @@ class HostResponsesQueryBody extends StatelessWidget {
         l10n.hostResponseQueryBudgetExceeded,
       HostResponseQueryStatus.permissionLost =>
         l10n.hostResponseQueryPermissionLost,
-      HostResponseQueryStatus.failure => l10n.hostResponseQueryFailed,
+      HostResponseQueryStatus.failure when view.rows.isNotEmpty =>
+        l10n.loadFailedMoreResponses,
+      HostResponseQueryStatus.failure => l10n.loadFailedResponses,
       _ => null,
     };
+    // A later page that failed leaves the rows already read in place.
+    final listed = ready || status == HostResponseQueryStatus.failure
+        ? CatchFilled.of(view.rows)
+        : null;
     final export = this.export;
     final exportBusy =
         export?.status == HostResponseExportStatus.recovering ||
@@ -143,17 +149,20 @@ class HostResponsesQueryBody extends StatelessWidget {
               onPressed: onRefresh,
             ),
             dividers: CatchSectionPlacement.none,
+            whenEmpty: ready
+                ? null
+                : filterCount == 0
+                ? CatchEmptyReason.fillsItself(
+                    title: l10n.hostFormResponsesEmptyTitle,
+                  )
+                : CatchEmptyReason.noMatch(
+                    title: l10n.hostFormResponsesNoMatchesTitle,
+                    clear: CatchEmptyAction(
+                      label: l10n.emptyResponsesSavedSearchAction,
+                      onPressed: onFilter,
+                    ),
+                  ),
             children: const [],
-          ),
-        if (problem != null)
-          CatchNotice.inline(
-            key: const ValueKey<String>('response-query-problem'),
-            body: problem,
-            tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostResponseQueryRefresh,
-              onPressed: onRefresh,
-            ),
           ),
         if (loading)
           Semantics(
@@ -162,7 +171,7 @@ class HostResponsesQueryBody extends StatelessWidget {
             child: CatchSkeleton.content(
               child: CatchSection(
                 children: [
-                  for (var row = 0; row < _placeholderRows; row++)
+                  for (var row = 0; row < 3; row++)
                     CatchIndexRow(
                       title: l10n.hostFormsAnonymous,
                       subtitle: l10n.hostFormsQuestionShortAnswer,
@@ -174,8 +183,6 @@ class HostResponsesQueryBody extends StatelessWidget {
               ),
             ),
           ),
-        if (status == HostResponseQueryStatus.empty)
-          CatchText(l10n.hostResponseQueryEmpty, tone: CatchTextTone.secondary),
         if (ready && view.selectedIds.isNotEmpty)
           CatchSurface(
             child: CatchStack(
@@ -217,10 +224,10 @@ class HostResponsesQueryBody extends StatelessWidget {
               ],
             ),
           ),
-        if (ready)
+        if (listed case final rows?)
           CatchSection(
             children: [
-              for (final row in view.rows)
+              for (final row in rows)
                 CatchIndexRow(
                   key: ValueKey<String>('query-response-${row.responseId}'),
                   title: row.identity.primaryLabel ?? l10n.hostFormsAnonymous,
@@ -235,7 +242,8 @@ class HostResponsesQueryBody extends StatelessWidget {
                   onTap: () => onOpen(row.responseId),
                   density: CatchIndexRowSize.compact,
                   end:
-                      onOffer == null ||
+                      !ready ||
+                          onOffer == null ||
                           !view.availableIds.contains(row.responseId)
                       ? const CatchRowEnd.opens()
                       : CatchRowEnd.action(
@@ -250,6 +258,13 @@ class HostResponsesQueryBody extends StatelessWidget {
                         ),
                 ),
             ],
+          ),
+        if (problem != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('response-query-problem'),
+            message: problem,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRefresh,
           ),
         if (ready && view.nextCursor != null)
           CatchButton(
@@ -326,6 +341,4 @@ class HostResponsesQueryBody extends StatelessWidget {
       ],
     );
   }
-
-  static const _placeholderRows = 3;
 }

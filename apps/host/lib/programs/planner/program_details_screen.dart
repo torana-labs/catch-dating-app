@@ -168,6 +168,8 @@ class _HostProgramDetailsScreenState
         body: draft == null
             ? HostProgramStateBody(
                 status: state.status,
+                error: state.error,
+                shape: CatchSkeletonBlock.form,
                 onRetry: () => ref
                     .read(hostProgramReadActionsProvider)
                     .refresh(hostProgramReads(widget.programId)),

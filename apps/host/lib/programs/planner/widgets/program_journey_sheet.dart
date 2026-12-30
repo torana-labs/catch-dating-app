@@ -68,6 +68,9 @@ class HostProgramJourneySheet extends StatefulWidget {
     required this.pickupPoints,
     required this.hotels,
     this.guests = const [],
+    this.guestsError,
+    this.onRetryGuests,
+    this.onAddGuests,
     this.journey,
   }) : leaving = false,
        departure = null;
@@ -78,6 +81,9 @@ class HostProgramJourneySheet extends StatefulWidget {
     required this.pickupPoints,
     required this.hotels,
     this.guests = const [],
+    this.guestsError,
+    this.onRetryGuests,
+    this.onAddGuests,
     this.departure,
   }) : leaving = true,
        journey = null;
@@ -91,8 +97,16 @@ class HostProgramJourneySheet extends StatefulWidget {
   final List<ProgramStation> pickupPoints;
   final List<ProgramHotel> hotels;
 
-  /// Who a new journey can be for: the guests with none yet.
-  final List<ProgramGuestRow> guests;
+  /// Who a new journey can be for: the guests with none yet. Null until the
+  /// guest list is read.
+  final List<ProgramGuestRow>? guests;
+
+  /// Why the guest list could not be read, and reading it again.
+  final Object? guestsError;
+  final VoidCallback? onRetryGuests;
+
+  /// Opens the page for adding guests, when nobody is on the list at all.
+  final VoidCallback? onAddGuests;
 
   /// The arrival being changed; null for a new one.
   final ArrivalsRosterRow? journey;
@@ -217,7 +231,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
           if (_saved case final saved?)
             saved.guestId
           else
-            for (final guest in widget.guests)
+            for (final guest in widget.guests ?? const <ProgramGuestRow>[])
               if (_guestIds.contains(guest.guestId)) guest.guestId,
         ],
         flightNumber: flight.isEmpty ? null : flight,
@@ -312,6 +326,9 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
             HostProgramJourneyGuestsSection(
               leaving: leaving,
               guests: widget.guests,
+              error: widget.guestsError,
+              onRetry: widget.onRetryGuests,
+              onAddGuests: widget.onAddGuests,
               picked: _guestIds,
               onChanged: (guestId, picked) => setState(
                 () =>

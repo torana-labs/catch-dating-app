@@ -9,6 +9,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -30,7 +31,8 @@ class HostProgramCreateScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+    final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+    final uid = account.value;
     final scope = uid == null
         ? null
         : (accountId: uid, organizerId: organizerId);
@@ -46,7 +48,7 @@ class HostProgramCreateScreen extends ConsumerWidget {
     );
     final ready = create?.value;
     if (scope == null || ready == null) {
-      final error = create?.error;
+      final error = account.error ?? create?.error;
       return CatchRoot(
         format: CatchFormat.nightsOut,
         child: CatchScreen(
@@ -54,14 +56,15 @@ class HostProgramCreateScreen extends ConsumerWidget {
           topBar: topBar,
           body: CatchPageBody.screen(
             child: error == null
-                ? const CatchLoadingIndicator()
-                : CatchErrorState(
+                ? const CatchSkeleton.page(CatchSkeletonBlock.form)
+                : CatchLocalizedErrorState(
+                    error,
                     title: l10n.hostProgramErrorTitle,
-                    message: l10n.hostProgramErrorBody,
-                    retryLabel: l10n.hostProgramRetry,
-                    onRetry: scope == null
-                        ? null
-                        : () => ref.invalidate(programCreateProvider(scope)),
+                    onRetry: () => ref.invalidate(
+                      scope == null
+                          ? uidProvider
+                          : programCreateProvider(scope),
+                    ),
                   ),
           ),
         ),

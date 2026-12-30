@@ -17,6 +17,9 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.onChanged,
     this.onPickPlace,
     this.vendors,
+    this.vendorsError,
+    this.onRetryVendors,
+    this.nameFocus,
   });
 
   final HostProgramSetupKind kind;
@@ -33,6 +36,13 @@ class HostProgramSetupBody extends StatelessWidget {
   /// are read.
   final List<ProgramVendorOption>? vendors;
 
+  /// Why the vendors could not be read.
+  final Object? vendorsError;
+  final VoidCallback? onRetryVendors;
+
+  /// The name field's focus, where adding the first vendor starts.
+  final FocusNode? nameFocus;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -46,6 +56,7 @@ class HostProgramSetupBody extends StatelessWidget {
       TextInputType? keyboardType,
       int maxLength = 140,
       String? error,
+      FocusNode? focusNode,
     }) => CatchField.input(
       key: ValueKey<String>('host-programme-setup-$id-$revision'),
       copy: copy,
@@ -56,6 +67,7 @@ class HostProgramSetupBody extends StatelessWidget {
       keyboardType: keyboardType,
       maxLength: maxLength,
       errorText: error,
+      focusNode: focusNode,
       onChanged: (text) => onChanged(update(text)),
     );
     final fields = switch (kind) {
@@ -163,6 +175,7 @@ class HostProgramSetupBody extends StatelessWidget {
           draft.name,
           (v) => draft.copyWith(name: v),
           icon: CatchIcons.taxi,
+          focusNode: nameFocus,
         ),
         CatchStack(
           gap: CatchStackGap.g16,
@@ -185,28 +198,47 @@ class HostProgramSetupBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchSection(dividers: CatchSectionPlacement.none, children: fields),
-        if (vendors case final vendors?
-            when kind == HostProgramSetupKind.vendor)
-          CatchSection(
-            title: l10n.hostProgramSetupVendors,
-            empty: l10n.hostProgramSetupVendorsEmpty,
-            children: [
-              for (final vendor in vendors)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-vendor-${vendor.vendorId}',
+        if (kind == HostProgramSetupKind.vendor)
+          if (vendorsError != null)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-programme-setup-vendors-error'),
+              title: l10n.hostProgramSetupVendors,
+              message: l10n.loadFailedVendors,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetryVendors,
+            )
+          else if (vendors == null)
+            CatchSection.loading(title: l10n.hostProgramSetupVendors)
+          else
+            CatchSection(
+              title: l10n.hostProgramSetupVendors,
+              whenEmpty: CatchEmptyReason.firstUse(
+                title: l10n.emptySetupVendorsTitle,
+                action: CatchEmptyAction(
+                  key: const ValueKey<String>(
+                    'host-programme-setup-vendor-add',
                   ),
-                  icon: CatchIcons.taxi,
-                  title: vendor.name,
-                  end: CatchRowEnd.value(
-                    vendor.boundToProgram
-                        ? l10n.hostProgramSetupVendorHere
-                        : null,
-                  ),
-                  onTap: null,
+                  label: l10n.emptySetupVendorsAction,
+                  onPressed: () => nameFocus?.requestFocus(),
                 ),
-            ],
-          ),
+              ),
+              children: [
+                for (final vendor in vendors!)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-programme-vendor-${vendor.vendorId}',
+                    ),
+                    icon: CatchIcons.taxi,
+                    title: vendor.name,
+                    end: CatchRowEnd.value(
+                      vendor.boundToProgram
+                          ? l10n.hostProgramSetupVendorHere
+                          : null,
+                    ),
+                    onTap: null,
+                  ),
+              ],
+            ),
       ],
     );
   }

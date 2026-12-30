@@ -31,11 +31,15 @@ import 'package:catch_host_app/events/roster/host_operational_roster_controller.
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';
+import 'package:catch_host_app/routing/host_workspace_index_screen.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/event/event_detail_screen.dart';
+import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -82,6 +86,21 @@ HostRoutedShellCapture _eventsScreen({
     view: view,
     now: fixtures.eventsNow,
   ),
+);
+
+/// The guest's view of an event that is still a draft.
+List<Object> _preview(AsyncValue<EventDetailViewModel?> event) => [
+  ..._signedIn(),
+  eventDetailViewModelProvider(
+    'draft-event',
+    draftOf: HostOperationsFixtures.primaryOrganizer.id,
+  ).overrideWithValue(event),
+];
+
+EventDetailScreen _previewScreen() => EventDetailScreen(
+  enableMapNetworkTiles: false,
+  organizerId: HostOperationsFixtures.primaryOrganizer.id,
+  eventId: 'draft-event',
 );
 
 /// One event, opened by [uid].
@@ -680,5 +699,46 @@ final eventsStateCaptures = <ScreenCaptureEntry>[
       ),
     ],
     builder: (context) => const HostSetupScreen(restoreSavedDraft: false),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_preview_empty',
+    routeIds: const <String>['hostAppEventDetailScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _preview(const AsyncData<EventDetailViewModel?>(null)),
+    builder: (context) => _previewScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_preview_loading',
+    routeIds: const <String>['hostAppEventDetailScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _preview(const AsyncLoading<EventDetailViewModel?>()),
+    builder: (context) => _previewScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_preview_error',
+    routeIds: const <String>['hostAppEventDetailScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _preview(
+      AsyncError<EventDetailViewModel?>(_failure, StackTrace.empty),
+    ),
+    builder: (context) => _previewScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_events_nothing_picked_empty',
+    routeIds: const <String>['hostEventsScreen'],
+    device: CaptureDevice.auditDesktop,
+    disableAnimations: true,
+    providerOverrides: _signedIn(),
+    builder: (context) => HostRoutedShellCapture(
+      initialLocation: '/host/events',
+      activeIndex: 1,
+      child: HostWorkspaceIndexScreen(
+        root: Routes.hostEventsScreen,
+        uri: Uri(path: Routes.hostEventsScreen.path),
+      ),
+    ),
   ),
 ];

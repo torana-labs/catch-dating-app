@@ -6,9 +6,7 @@ import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -60,25 +58,20 @@ class _HostFormPaymentsScreenState
     final state = HostFormPaymentsViewState(
       filter: _filter,
       items: page?.items ?? const [],
-      loading: page == null,
+      loading: page == null && value.error == null,
+      error: page == null ? value.error : null,
       refreshing: value.isRefreshing,
       hasMore: page?.hasMore ?? false,
       loadingMore: page?.loadingMore ?? false,
       loadMoreError: page?.loadMoreError,
     );
-    final body = value.hasError && page == null
-        ? CatchLocalizedErrorState(
-            value.error!,
-            context: AppErrorContext.forms,
-            onRetry: () => ref.invalidate(provider),
-          )
-        : HostFormPaymentsBody(
-            state: state,
-            onFilter: (filter) => setState(() => _filter = filter),
-            onRefresh: () => ref.invalidate(provider),
-            onOpen: _open,
-            onLoadMore: () => ref.read(provider.notifier).loadMore(),
-          );
+    final body = HostFormPaymentsBody(
+      state: state,
+      onFilter: (filter) => setState(() => _filter = filter),
+      onRefresh: () => ref.invalidate(provider),
+      onOpen: _open,
+      onLoadMore: () => ref.read(provider.notifier).loadMore(),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(

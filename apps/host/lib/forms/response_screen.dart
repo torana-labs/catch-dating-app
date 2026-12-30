@@ -112,9 +112,10 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final state = detail == null
         ? const HostResponseState.loading()
         : _state(l10n, detail, busy: busy, failed: failed);
-    final body = value.hasError && detail == null
+    final body = value.error != null && detail == null
         ? CatchLocalizedErrorState(
             value.error!,
+            title: l10n.loadFailedThisResponse,
             context: AppErrorContext.formResponses,
             onRetry: _retry,
           )
@@ -406,20 +407,41 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     );
   }
 
-  /// Restarts every read after a failure, the application listener too.
+  /// Restarts every read after a failure. The page joins an answer and its
+  /// application, so the one that was read names the one that failed.
   void _retry() {
-    final applicationId =
-        widget.applicationId ??
-        ref
-            .read(hostResponseReviewDetailProvider(_key))
-            .asData
-            ?.value
-            .application
-            ?.applicationId;
+    final responseId = widget.responseId;
+    final applicationId = widget.applicationId;
     if (applicationId != null) {
-      ref.invalidate(
-        hostApplicationDetailProvider(widget.organizerId, applicationId),
+      final application = hostApplicationDetailProvider(
+        widget.organizerId,
+        applicationId,
       );
+      final sourceId = ref.read(application).asData?.value.sourceResponseId;
+      if (sourceId != null) {
+        ref.invalidate(
+          hostFormResponseDetailProvider(
+            organizerId: widget.organizerId,
+            responseId: sourceId,
+          ),
+        );
+      }
+    } else if (responseId != null) {
+      final linkedId = ref
+          .read(
+            hostFormResponseDetailProvider(
+              organizerId: widget.organizerId,
+              responseId: responseId,
+            ),
+          )
+          .asData
+          ?.value
+          .applicationId;
+      if (linkedId != null) {
+        ref.invalidate(
+          hostApplicationDetailProvider(widget.organizerId, linkedId),
+        );
+      }
     }
     _reload();
   }

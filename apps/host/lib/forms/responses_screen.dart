@@ -15,9 +15,7 @@ import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -159,11 +157,37 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final page = value?.value;
     final versionId = form?.activeVersionId;
     final results = _resultsShown ? _results(versionId) : null;
+    // A form's answers and results wait for the form, so its failure, or the
+    // account's, is theirs.
+    final formError = form == null
+        ? editorRead.error ?? (uid == null ? actor.error : null)
+        : null;
+    final error = page == null ? value?.error ?? formError : null;
+    final resultsError = results?.value == null
+        ? results?.error ?? formError
+        : null;
+    void retryForm() {
+      if (uid == null) ref.invalidate(uidProvider);
+      ref.invalidate(
+        hostFormEditorControllerProvider(widget.organizerId, formId),
+      );
+    }
+
+    void share() => context.pushNamed(
+      Routes.hostFormShareScreen.name,
+      pathParameters: {'formId': formId},
+      queryParameters: {'organizerId': widget.organizerId},
+    );
     final state = HostResponsesState(
-      status: page == null
-          ? HostResponsesStatus.loading
-          : HostResponsesStatus.content,
-      filter: filter,
+      status: page != null
+          ? HostResponsesStatus.content
+          : error != null
+          ? HostResponsesStatus.error
+          : HostResponsesStatus.loading,
+      error: error,
+      neverAnswered: form?.submittedResponseCount == 0,
+      // Without the form there is nothing to narrow.
+      filter: form == null && error != null ? null : filter,
       oldestFirst: _oldestFirst,
       canFilter: _scope?.activeVersionId != null || _options.isNotEmpty,
       filterCount: _filterCount,
@@ -185,12 +209,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       results: results?.value?.questions ?? const [],
       resultsPending:
           _resultsShown &&
-          versionId != null &&
+          (versionId != null || form == null) &&
           results?.value == null &&
-          results?.error == null,
-      resultsError: results?.value != null
-          ? null
-          : results?.error ?? (editor == null ? editorRead.error : null),
+          resultsError == null,
+      resultsError: resultsError,
     );
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tool,
@@ -219,11 +241,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       ],
       action: CatchTopBarAction(
         label: l10n.hostFormsShareTitle,
-        onPressed: () => context.pushNamed(
-          Routes.hostFormShareScreen.name,
-          pathParameters: {'formId': formId},
-          queryParameters: {'organizerId': widget.organizerId},
-        ),
+        onPressed: share,
       ),
     );
     if (actor.isSettledData && uid == null) {
@@ -240,22 +258,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       );
     }
     final Widget responses;
-    // A form's answers wait for the form, so its failure is theirs.
-    final formError = waitingForForm ? editorRead.error : null;
-    final error = value?.error ?? formError;
-    if (error != null && page == null) {
-      responses = CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.formResponses,
-        onRetry: () => request == null
-            ? ref.invalidate(
-                hostFormEditorControllerProvider(widget.organizerId, formId),
-              )
-            : ref
-                  .read(hostFormResponsesControllerProvider(request).notifier)
-                  .retry(),
-      );
-    } else if (_queryOpen && versionId != null && uid != null) {
+    if (_queryOpen && versionId != null && uid != null) {
       responses = HostResponsesQueryWorkspace(
         organizerId: widget.organizerId,
         formId: formId,
@@ -280,7 +283,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         state: state,
         now: widget.now ?? DateTime.now(),
         onFilter: (status) => _change(() => _filterChoice = status),
-        onSort: _chooseSort,
+        onRetry: () => request == null
+            ? retryForm()
+            : ref
+                  .read(hostFormResponsesControllerProvider(request).notifier)
+                  .retry(),
+        onShowAll: () => _change(() {
+          _filterChoice = HostResponsesFilter.all;
+          if (_filterCount > 0) _dropFilters();
+        }),
+        onShare: share,
+        onSort: form == null && error != null ? null : _chooseSort,
         onFilters: _openFilters,
         onClearFilters: _filterCount == 0 ? null : _clearFilters,
         onOpenQuery: versionId == null
@@ -316,7 +329,18 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: HostResponsesResultsBody(state: state),
+            body: HostResponsesResultsBody(
+              state: state,
+              onRetry: () => versionId == null
+                  ? retryForm()
+                  : ref.invalidate(
+                      hostFormAnalyticsProvider(
+                        organizerId: widget.organizerId,
+                        formId: formId,
+                        versionId: versionId,
+                      ),
+                    ),
+            ),
           ),
         ],
       ),
@@ -416,11 +440,13 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
-  void _clearFilters() => _change(() {
+  void _clearFilters() => _change(_dropFilters);
+
+  void _dropFilters() {
     _answers.clear();
     _versionId = _scope?.activeVersionId;
     _versionResolved = true;
-  });
+  }
 
   Future<void> _chooseSort() async {
     final l10n = context.l10n;

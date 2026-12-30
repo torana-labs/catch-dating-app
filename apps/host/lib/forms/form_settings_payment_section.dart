@@ -42,20 +42,14 @@ class HostFormSettingsPaymentSection extends ConsumerWidget {
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final setup = value.value;
     if (setup == null) {
-      return CatchSection(
-        title: l10n.hostFormPaymentTitle,
-        children: [
-          if (value.hasError)
-            CatchLocalizedErrorState(
-              value.error!,
-              context: AppErrorContext.forms,
-              mode: CatchErrorStateMode.compact,
+      return value.error == null
+          ? CatchSection.loading(title: l10n.hostFormPaymentTitle)
+          : CatchSection.failed(
+              title: l10n.hostFormPaymentTitle,
+              message: l10n.loadFailedTheseSettings,
+              retryLabel: l10n.sharedActionTryAgain,
               onRetry: () => ref.invalidate(provider),
-            )
-          else
-            const CatchLoadingIndicator(),
-        ],
-      );
+            );
     }
     final notifier = ref.read(provider.notifier);
     return HostFormFeeSection(

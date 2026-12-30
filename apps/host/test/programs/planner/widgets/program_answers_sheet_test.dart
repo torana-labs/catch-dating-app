@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,7 +27,7 @@ void main() {
       HostProgramAnswersSheet(
         guestName: 'Kamla Mehra',
         household: 'The Mehra family',
-        answers: _answers,
+        answers: CatchFilled.of(_answers)!,
         onAnswer: (functionId, reply) async {
           recorded.add((functionId, reply));
           return true;
@@ -57,7 +58,7 @@ void main() {
       tester,
       HostProgramAnswersSheet(
         guestName: 'Kamla Mehra',
-        answers: _answers,
+        answers: CatchFilled.of(_answers)!,
         onAnswer: (_, _) async {
           calls++;
           return succeed;

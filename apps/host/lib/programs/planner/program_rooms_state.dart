@@ -33,6 +33,11 @@ class HostProgramRoomsState {
 
   List<ProgramRoomBlock> get blocks => rooms?.roomBlocks ?? const [];
 
+  /// Somebody has a room here, or is waiting for one.
+  bool get hasStays => (rooms?.stays ?? const <ProgramStay>[]).any(
+    (stay) => stay.status != ProgramStayStatus.cancelled,
+  );
+
   int get held => blocks.fold(0, (sum, block) => sum + block.totalRooms);
 
   int get placed => blocks.fold(0, (sum, block) => sum + block.assignedCount);

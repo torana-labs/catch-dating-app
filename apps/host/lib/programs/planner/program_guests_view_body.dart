@@ -13,11 +13,15 @@ class HostProgramGuestsReads {
   const HostProgramGuestsReads({
     required this.groups,
     required this.households,
+    this.groupsError,
   });
 
   /// Null until they are read, which is not the same as having none.
   final List<ProgramGuestGroupRow>? groups;
   final List<ProgramHouseholdRow> households;
+
+  /// Why the groups could not be read; [groups] is null then.
+  final Object? groupsError;
 }
 
 /// What the Guests view does; the program screen runs each one.
@@ -25,15 +29,25 @@ class HostProgramGuestsActions {
   const HostProgramGuestsActions({
     required this.onOpenHousehold,
     required this.onAddGuests,
+    required this.onImportGuests,
     required this.onRetry,
+    required this.onRetryGroups,
     required this.onOpenGuest,
     required this.onNewHousehold,
     required this.onEditGroup,
+    this.onPickContacts,
   });
 
   final ValueChanged<HostProgramHousehold> onOpenHousehold;
   final VoidCallback onAddGuests;
+
+  /// Adds guests from a file.
+  final VoidCallback onImportGuests;
+
+  /// Adds guests from this phone's contacts; null when this person cannot.
+  final VoidCallback? onPickContacts;
   final VoidCallback onRetry;
+  final VoidCallback onRetryGroups;
   final ValueChanged<ProgramGuestRow> onOpenGuest;
 
   /// Opens a new household, started from a suggestion when one was tapped.
@@ -77,7 +91,10 @@ class HostProgramGuestsViewBody extends StatelessWidget {
         onOpenHousehold: actions.onOpenHousehold,
         onRetry: actions.onRetry,
         groups: reads.groups,
+        groupsError: reads.groupsError,
+        onRetryGroups: actions.onRetryGroups,
         onAddGuests: archived ? null : actions.onAddGuests,
+        onImportGuests: archived ? null : actions.onImportGuests,
         onOpenGuest: archived ? null : actions.onOpenGuest,
         onNewHousehold: archived ? null : actions.onNewHousehold,
         onEditGroup: archived ? null : actions.onEditGroup,
@@ -90,9 +107,13 @@ class HostProgramGuestsViewBody extends StatelessWidget {
       filter: filter,
       onFilter: onFilter,
       onAddGuests: archived ? null : actions.onAddGuests,
+      onImportGuests: archived ? null : actions.onImportGuests,
+      onPickContacts: archived ? null : actions.onPickContacts,
       onOpenHousehold: actions.onOpenHousehold,
       onRetry: actions.onRetry,
       groups: reads.groups,
+      groupsError: reads.groupsError,
+      onRetryGroups: actions.onRetryGroups,
       onOpenGuest: archived ? null : actions.onOpenGuest,
       onNewHousehold: archived ? null : actions.onNewHousehold,
       onEditGroup: archived ? null : actions.onEditGroup,
@@ -100,12 +121,15 @@ class HostProgramGuestsViewBody extends StatelessWidget {
   }
 
   /// The view's header button on an expanded window, where the grid leaves
-  /// no room for actions: Add guests, for a program still open to them.
+  /// no room for actions: Add guests, for a program still open to them. With
+  /// nobody on the list the page offers the ways to start instead.
   static CatchTopBarButton? headerButton(
     BuildContext context, {
     required HostProgramState state,
     required HostProgramGuestsActions actions,
-  }) => state.program?.status == ProgramStatus.archived
+  }) =>
+      state.program?.status == ProgramStatus.archived ||
+          (state.guests?.guests.isEmpty ?? false)
       ? null
       : CatchTopBarButton(
           key: const ValueKey<String>('host-programme-guests-add'),

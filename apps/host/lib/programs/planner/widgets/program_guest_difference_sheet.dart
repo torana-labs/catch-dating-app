@@ -55,28 +55,30 @@ class _HostProgramGuestDifferenceSheetState
         children: [
           for (final MapEntry(key: field, value: options)
               in widget.guest.fields.entries)
-            CatchSection(
-              kicker: programGuestFieldLabel(l10n, field),
-              children: [
-                for (final option in options)
-                  CatchMenuRow<ProgramGuestFieldOption>.sheet(
-                    key: ValueKey<String>(
-                      'host-programme-difference-${option.assertionId}',
+            if (CatchFilled.of(options) case final options?)
+              CatchSection(
+                kicker: programGuestFieldLabel(l10n, field),
+                children: [
+                  for (final option in options)
+                    CatchMenuRow<ProgramGuestFieldOption>.sheet(
+                      key: ValueKey<String>(
+                        'host-programme-difference-${option.assertionId}',
+                      ),
+                      item: CatchMenuItem<ProgramGuestFieldOption>(
+                        value: option,
+                        label:
+                            option.value ??
+                            l10n.hostProgramImportDifferenceEmpty,
+                        sublabel: _source(l10n, option),
+                        selected: _choices[field] == option,
+                        variant: CatchMenuItemVariant.choice,
+                        enabled: !widget.saving,
+                      ),
+                      onSelected: (value, _) =>
+                          setState(() => _choices[field] = value),
                     ),
-                    item: CatchMenuItem<ProgramGuestFieldOption>(
-                      value: option,
-                      label:
-                          option.value ?? l10n.hostProgramImportDifferenceEmpty,
-                      sublabel: _source(l10n, option),
-                      selected: _choices[field] == option,
-                      variant: CatchMenuItemVariant.choice,
-                      enabled: !widget.saving,
-                    ),
-                    onSelected: (value, _) =>
-                        setState(() => _choices[field] = value),
-                  ),
-              ],
-            ),
+                ],
+              ),
         ],
       ),
     );

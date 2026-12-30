@@ -88,6 +88,7 @@ class _HostProgramLiveBoardScreenState
         ),
         body: HostProgramLiveBoardBody(
           status: hostProgramStatusOf(board),
+          error: board.error,
           board: loaded,
           busyAlertId: _busy,
           onAction: (alert, action) => unawaited(_act(alert, action)),

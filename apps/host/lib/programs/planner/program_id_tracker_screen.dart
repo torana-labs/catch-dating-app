@@ -49,6 +49,10 @@ class _HostProgramIdTrackerScreenState
   late String? _guestId = widget.initialGuestId;
   bool _busy = false;
 
+  /// The hotels of the last list read. Another hotel is another read, and
+  /// its tab must not vanish while that is on its way.
+  List<ProgramIdTrackerHotel> _hotels = const [];
+
   Future<void> _decide(
     ProgramIdTrackerRow row,
     ProgramGuestIdDecision decision,
@@ -100,7 +104,8 @@ class _HostProgramIdTrackerScreenState
       ref.watch(programIdTrackerProvider(programId, _hotelId)),
     );
     final tracker = read.value;
-    final hotels = tracker?.hotels ?? const [];
+    if (tracker != null) _hotels = tracker.hotels;
+    final hotels = tracker?.hotels ?? const <ProgramIdTrackerHotel>[];
     final sendTo = hotels.length == 1
         ? hotels.single
         : hotels.where((hotel) => hotel.hotelId == _hotelId).firstOrNull;
@@ -110,7 +115,10 @@ class _HostProgramIdTrackerScreenState
         key: const ValueKey<String>('host-programme-id-tracker-screen'),
         body: HostProgramIdTrackerBody(
           status: hostProgramStatusOf(read),
+          error: read.error,
           tracker: tracker,
+          hotelId: _hotelId,
+          hotels: _hotels,
           filter: _filter,
           selectedGuestId: _guestId,
           busy: _busy,

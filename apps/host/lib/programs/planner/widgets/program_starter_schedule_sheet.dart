@@ -73,30 +73,32 @@ class _HostProgramStarterScheduleSheetState
               onChanged: (value) => setState(() => _venue = value),
             ),
           ),
-          CatchSection(
-            children: [
-              for (final function in _schedule)
-                CatchField.toggle(
-                  key: ValueKey<String>(
-                    'host-programme-starter-${function.choice.name}',
+          if (CatchFilled.of(_schedule) case final schedule?)
+            CatchSection(
+              children: [
+                for (final function in schedule)
+                  CatchField.toggle(
+                    key: ValueKey<String>(
+                      'host-programme-starter-${function.choice.name}',
+                    ),
+                    copy: copy,
+                    title: function.choice.label(l10n),
+                    body: l10n.hostProgramFunctionWhen(
+                      day: AppTimeFormatters.weekdayDayMonth(function.startsAt),
+                      from: AppTimeFormatters.time(function.startsAt),
+                      to: AppTimeFormatters.time(function.endsAt),
+                    ),
+                    contractExemption:
+                        'Whether the schedule gets this function.',
+                    value: !_left.contains(function.choice),
+                    onChanged: (on) => setState(
+                      () => on
+                          ? _left.remove(function.choice)
+                          : _left.add(function.choice),
+                    ),
                   ),
-                  copy: copy,
-                  title: function.choice.label(l10n),
-                  body: l10n.hostProgramFunctionWhen(
-                    day: AppTimeFormatters.weekdayDayMonth(function.startsAt),
-                    from: AppTimeFormatters.time(function.startsAt),
-                    to: AppTimeFormatters.time(function.endsAt),
-                  ),
-                  contractExemption: 'Whether the schedule gets this function.',
-                  value: !_left.contains(function.choice),
-                  onChanged: (on) => setState(
-                    () => on
-                        ? _left.remove(function.choice)
-                        : _left.add(function.choice),
-                  ),
-                ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );

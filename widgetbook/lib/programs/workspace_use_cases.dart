@@ -11,6 +11,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_shee
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -249,6 +250,7 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
         child: _DialogFrame(
           child: HostProgramHouseholdSheet(
             guests: _guestPage.guests,
+            onAddGuests: () {},
             households: _guestPage.households,
           ),
         ),
@@ -259,6 +261,7 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
           child: _DialogFrame(
             child: HostProgramHouseholdSheet(
               guests: _guestPage.guests,
+              onAddGuests: () {},
               households: _guestPage.households,
               household: _guestPage.households.first,
             ),
@@ -530,7 +533,7 @@ Widget programNoHouseholdSectionStates(BuildContext context) {
         label: 'guests on their own',
         child: ProgramNoHouseholdSection(
           state: state,
-          guests: _guestPage.guests.take(2).toList(),
+          guests: CatchFilled.of(_guestPage.guests.take(2).toList())!,
           onEditGuest: (_) {},
         ),
       ),

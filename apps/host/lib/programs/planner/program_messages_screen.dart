@@ -59,6 +59,7 @@ class HostProgramMessagesScreen extends ConsumerWidget {
         ),
         body: HostProgramMessagesBody(
           status: status,
+          error: messages.error ?? program.error,
           messages: messages.value,
           functions: program.functions,
           hotels: program.detail?.hotels ?? const [],

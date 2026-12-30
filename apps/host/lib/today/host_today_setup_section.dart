@@ -13,7 +13,7 @@ class HostTodaySetupSection extends StatelessWidget {
     required this.onHide,
   });
 
-  final List<HostTodaySetupStep> steps;
+  final CatchFilled<HostTodaySetupStep> steps;
   final ValueChanged<HostTodaySetupStep> onOpen;
   final VoidCallback onHide;
 

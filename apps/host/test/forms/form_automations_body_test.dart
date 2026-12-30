@@ -28,7 +28,7 @@ void main() {
         onEdit: (rule) => edited.add(rule.ruleId),
         onPreset: (_, kind) => presets.add(kind),
         onLoadMore: () => more++,
-        onRetry: () {},
+        onCreate: () {},
       ),
     );
 
@@ -68,7 +68,7 @@ void main() {
         onEdit: (_) {},
         onPreset: (_, _) {},
         onLoadMore: () {},
-        onRetry: () {},
+        onCreate: () {},
       ),
     );
     expect(find.text('No automations yet'), findsOneWidget);
@@ -76,6 +76,65 @@ void main() {
       find.byKey(const ValueKey('automation-preset-createCrmContact')),
     );
     expect(preset.onPressed, isNull);
+  });
+
+  testWidgets('with nothing set up the page is one message with one button', (
+    tester,
+  ) async {
+    var created = 0;
+    await _pump(
+      tester,
+      HostFormAutomationsBody(
+        formId: null,
+        state: const HostFormAutomationsState(
+          rules: [],
+          runs: [],
+          hasMore: false,
+        ),
+        sources: null,
+        onEdit: (_) {},
+        onPreset: (_, _) {},
+        onLoadMore: () {},
+        onCreate: () => created++,
+      ),
+    );
+    expect(find.text('No automations yet'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('automation-empty-create')));
+    expect(created, 1);
+  });
+
+  testWidgets('a later page of runs that failed keeps the runs read, with the '
+      'failure under them', (tester) async {
+    var more = 0;
+    await _pump(
+      tester,
+      HostFormAutomationsBody(
+        formId: 'form_1',
+        state: HostFormAutomationsState(
+          rules: [_rule],
+          runs: [_run],
+          hasMore: true,
+          runsError: StateError('offline'),
+        ),
+        sources: null,
+        onEdit: (_) {},
+        onPreset: (_, _) {},
+        onLoadMore: () => more++,
+        onCreate: () {},
+      ),
+    );
+    final failed = find.byKey(const ValueKey('automation-runs-failed'));
+    final run = find.byKey(ValueKey('automation-run-${_run.runId}'));
+    await ensureCentered(tester, failed);
+    expect(run, findsOneWidget);
+    expect(find.text('No automations yet'), findsNothing);
+    expect(find.byKey(const ValueKey('automation-runs-more')), findsNothing);
+    expect(
+      tester.getTopLeft(failed).dy,
+      greaterThan(tester.getTopLeft(run).dy),
+    );
+    await tester.tap(find.text('Try again'));
+    expect(more, 1);
   });
 }
 

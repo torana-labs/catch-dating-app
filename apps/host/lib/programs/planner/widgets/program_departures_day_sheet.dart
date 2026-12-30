@@ -18,7 +18,7 @@ class HostProgramDeparturesDaySheet extends StatelessWidget {
 
   /// Null for the departures with no time yet.
   final DateTime? day;
-  final List<ProgramDepartureRow> departures;
+  final CatchFilled<ProgramDepartureRow> departures;
   final List<ProgramHotel> hotels;
 
   @override

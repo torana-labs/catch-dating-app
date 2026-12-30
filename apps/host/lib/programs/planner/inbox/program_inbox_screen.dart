@@ -54,6 +54,10 @@ class _HostProgramInboxScreenState
   bool _busy = false;
   final _composer = TextEditingController();
 
+  /// The last list read. Each tab is its own read, and the counts and the
+  /// other tabs stay while it is on its way.
+  ProgramWhatsappInbox? _lastInbox;
+
   @override
   void dispose() {
     _composer.dispose();
@@ -185,11 +189,11 @@ class _HostProgramInboxScreenState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final read = catchAsyncStateFromAsyncValue(
       ref.watch(programWhatsappInboxProvider(widget.programId, _filter)),
     );
     final inbox = read.value?.value;
+    if (inbox != null) _lastInbox = inbox;
     final threadId = _threadId;
     if (threadId != null) {
       ref.listen(programWhatsappThreadProvider(widget.programId, threadId), (
@@ -214,7 +218,7 @@ class _HostProgramInboxScreenState
           ref.watch(programCannedRepliesProvider(widget.programId)),
         ).value?.value ??
         const <ProgramCannedReply>[];
-    final status = read.hasError
+    final status = read.error != null
         ? HostProgramStatus.error
         : inbox == null
         ? HostProgramStatus.loading
@@ -223,32 +227,22 @@ class _HostProgramInboxScreenState
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-inbox-screen'),
-        // Once the inbox is ready its pane header carries the title, back
-        // and settings, as on Rooms and the ID tracker; a top bar as well
-        // would show "Guest messages" twice. While it loads or fails the
-        // body has no header, so the top bar keeps the way back.
-        topBar: status == HostProgramStatus.ready
-            ? null
-            : CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                back: CatchTopBarBack(
-                  label: l10n.hostProgramBackToProgram,
-                  onPressed: _back,
-                ),
-                title: l10n.hostProgramInboxTitle,
-              ),
+        // The pane header carries the title, back and settings, as on Rooms
+        // and the ID tracker, whether the list is in, on its way or failed.
         body: HostProgramInboxBody(
           status: status,
+          error: read.error,
           inbox: inbox,
+          lastInbox: _lastInbox,
           filter: _filter,
           selectedThreadId: threadId,
           thread: thread,
-          threadStatus: switch (threadRead?.status) {
-            CatchAsyncStatus.data when thread != null =>
-              HostProgramStatus.ready,
-            CatchAsyncStatus.loading => HostProgramStatus.loading,
-            _ => HostProgramStatus.error,
-          },
+          threadError: threadRead?.error,
+          threadStatus: threadRead?.error != null
+              ? HostProgramStatus.error
+              : thread == null
+              ? HostProgramStatus.loading
+              : HostProgramStatus.ready,
           cannedReplies: [
             for (final reply in canned)
               if (!reply.archived) reply,

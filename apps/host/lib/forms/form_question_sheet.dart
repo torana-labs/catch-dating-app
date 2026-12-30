@@ -266,11 +266,12 @@ class HostFormQuestionSheet extends StatelessWidget {
                 ),
             ],
           ),
-          if (question.canRemoveOption)
+          if (CatchFilled.of(question.options) case final options?
+              when question.canRemoveOption)
             CatchSection(
               title: l10n.hostFormsQuestionsAddChoices,
               children: [
-                for (final (index, option) in question.options.indexed)
+                for (final (index, option) in options.indexed)
                   CatchIndexRow(
                     key: ValueKey<String>(
                       'host-form-question-choice-${option.optionId}',

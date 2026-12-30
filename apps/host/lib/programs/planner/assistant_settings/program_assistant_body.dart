@@ -22,6 +22,8 @@ class HostProgramAssistantBody extends StatelessWidget {
     required this.onRetry,
     required this.onTry,
     required this.onSavedReplies,
+    required this.onInvite,
+    this.error,
     this.preview,
     this.previewing = false,
     this.busy = false,
@@ -32,6 +34,12 @@ class HostProgramAssistantBody extends StatelessWidget {
 
   /// Asks the assistant a guest's question without sending anything.
   final ValueChanged<String> onTry;
+
+  /// Why the settings could not be read.
+  final Object? error;
+
+  /// Opens the team, to invite someone the assistant can pass messages to.
+  final VoidCallback onInvite;
 
   /// Opens the replies the team keeps for guests.
   final VoidCallback onSavedReplies;
@@ -50,53 +58,14 @@ class HostProgramAssistantBody extends StatelessWidget {
     final l10n = context.l10n;
     final settings = this.settings;
     if (status != HostProgramStatus.ready || settings == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: status,
+        title: l10n.loadFailedTheAssistant,
+        error: error,
+        onRetry: onRetry,
+      );
     }
     final sender = settings.sender;
-    final topics = [
-      (
-        ProgramAssistantTopic.schedule,
-        l10n.hostProgramInboxTopicSchedule,
-        l10n.hostProgramInboxTopicScheduleNote,
-      ),
-      (
-        ProgramAssistantTopic.dressCode,
-        l10n.hostProgramInboxTopicDressCode,
-        l10n.hostProgramInboxTopicDressCodeNote,
-      ),
-      (
-        ProgramAssistantTopic.travel,
-        l10n.hostProgramInboxTopicTravel,
-        l10n.hostProgramInboxTopicTravelNote,
-      ),
-      (
-        ProgramAssistantTopic.stay,
-        l10n.hostProgramInboxTopicStay,
-        l10n.hostProgramInboxTopicStayNote,
-      ),
-      (
-        ProgramAssistantTopic.venues,
-        l10n.hostProgramInboxTopicVenues,
-        l10n.hostProgramInboxTopicVenuesNote,
-      ),
-      (
-        ProgramAssistantTopic.rsvp,
-        l10n.hostProgramInboxTopicRsvp,
-        l10n.hostProgramInboxTopicRsvpNote,
-      ),
-    ];
-    final reads = [
-      (
-        ProgramAssistantAttachment.tickets,
-        l10n.hostProgramInboxReadTickets,
-        l10n.hostProgramInboxReadTicketsNote,
-      ),
-      (
-        ProgramAssistantAttachment.ids,
-        l10n.hostProgramInboxReadIds,
-        l10n.hostProgramInboxReadIdsNote,
-      ),
-    ];
     final within = [
       (ProgramAssistantReplyWithin.hour, l10n.hostProgramInboxWithinHour),
       (
@@ -185,7 +154,38 @@ class HostProgramAssistantBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramInboxAssistantMayAnswer,
           children: [
-            for (final (topic, title, note) in topics)
+            for (final (topic, title, note) in [
+              (
+                ProgramAssistantTopic.schedule,
+                l10n.hostProgramInboxTopicSchedule,
+                l10n.hostProgramInboxTopicScheduleNote,
+              ),
+              (
+                ProgramAssistantTopic.dressCode,
+                l10n.hostProgramInboxTopicDressCode,
+                l10n.hostProgramInboxTopicDressCodeNote,
+              ),
+              (
+                ProgramAssistantTopic.travel,
+                l10n.hostProgramInboxTopicTravel,
+                l10n.hostProgramInboxTopicTravelNote,
+              ),
+              (
+                ProgramAssistantTopic.stay,
+                l10n.hostProgramInboxTopicStay,
+                l10n.hostProgramInboxTopicStayNote,
+              ),
+              (
+                ProgramAssistantTopic.venues,
+                l10n.hostProgramInboxTopicVenues,
+                l10n.hostProgramInboxTopicVenuesNote,
+              ),
+              (
+                ProgramAssistantTopic.rsvp,
+                l10n.hostProgramInboxTopicRsvp,
+                l10n.hostProgramInboxTopicRsvpNote,
+              ),
+            ])
               CatchIndexRow(
                 title: title,
                 subtitle: note,
@@ -217,7 +217,18 @@ class HostProgramAssistantBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramInboxAssistantReads,
           children: [
-            for (final (attachment, title, note) in reads)
+            for (final (attachment, title, note) in [
+              (
+                ProgramAssistantAttachment.tickets,
+                l10n.hostProgramInboxReadTickets,
+                l10n.hostProgramInboxReadTicketsNote,
+              ),
+              (
+                ProgramAssistantAttachment.ids,
+                l10n.hostProgramInboxReadIds,
+                l10n.hostProgramInboxReadIdsNote,
+              ),
+            ])
               CatchIndexRow(
                 title: title,
                 subtitle: note,
@@ -248,7 +259,14 @@ class HostProgramAssistantBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramInboxEverythingElse,
-          empty: l10n.hostProgramInboxNoStaff,
+          whenEmpty: CatchEmptyReason.needsFirst(
+            title: l10n.emptyAssistantEverythingElseGoesToTitle,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-assistant-invite'),
+              label: l10n.hostProgramTeamInviteShort,
+              onPressed: onInvite,
+            ),
+          ),
           children: [
             for (final member in settings.staff)
               CatchIndexRow(
@@ -368,18 +386,19 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchSection(
-          title: l10n.hostProgramInboxNeverDoes,
-          children: [
-            for (final rule in settings.neverDoes)
-              CatchIndexRow(
-                icon: CatchIcons.block,
-                title: hostProgramAssistantNeverDoesText(l10n, rule),
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-          ],
-        ),
+        if (CatchFilled.of(settings.neverDoes) case final rules?)
+          CatchSection(
+            title: l10n.hostProgramInboxNeverDoes,
+            children: [
+              for (final rule in rules)
+                CatchIndexRow(
+                  icon: CatchIcons.block,
+                  title: hostProgramAssistantNeverDoesText(l10n, rule),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
+          ),
       ],
     );
   }

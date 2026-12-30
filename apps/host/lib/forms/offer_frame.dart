@@ -24,7 +24,11 @@ extension _HostOfferFrameView on _HostOfferFrameState {
     final sameDraft = draft != null && identical(flow.draft, draft);
     final HostOfferStage stage;
     if (event == null) {
-      stage = ws.events.isEmpty && ws.loading
+      // Until the workspace starts it has read nothing, so it has not found
+      // there are no events.
+      stage =
+          ws.events.isEmpty &&
+              (ws.loading || (ws.ids.isEmpty && !ws.selectionStale))
           ? HostOfferStage.loading
           : HostOfferStage.events;
     } else if (ws.preparing) {

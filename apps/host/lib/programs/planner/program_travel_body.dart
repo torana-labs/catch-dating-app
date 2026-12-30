@@ -2,7 +2,6 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -57,12 +56,20 @@ class HostProgramTravelBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.status != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedTravel,
+        error: state.error ?? state.program.error,
+        onRetry: onRetry,
+      );
     }
     final detail = state.program.detail!;
     final busiest = state.busiest;
-    final needsYou = state.needsYou;
-    final groups = state.plan?.groups ?? const <TransportGroupSuggestion>[];
+    final needsYou = CatchFilled.of(state.needsYou);
+    final days = state.days;
+    final departures = state.departures;
+    final vendors = state.vendors;
+    final plan = state.plan;
     final trips = state.trips?.trips;
     return CatchPageBody.screen(
       children: [
@@ -86,7 +93,15 @@ class HostProgramTravelBody extends StatelessWidget {
             ),
           ],
         ),
-        if (needsYou.isNotEmpty)
+        // How many are missing takes the guest list too.
+        if (!state.guestsRead && state.program.error != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-programme-guests-failed'),
+            message: l10n.loadFailedTheGuestList,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          ),
+        if (needsYou != null)
           CatchSection(
             title: l10n.hostProgramTravelNeedsYou,
             children: [
@@ -133,13 +148,22 @@ class HostProgramTravelBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostProgramTravelByDay,
-          action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
-            onPressed: () => onLink(HostProgramTravelLink.addArrival),
+          action: days.isEmpty
+              ? null
+              : CatchSectionAction(
+                  label: l10n.hostProgramAdd,
+                  onPressed: () => onLink(HostProgramTravelLink.addArrival),
+                ),
+          whenEmpty: CatchEmptyReason.firstUse(
+            title: l10n.emptyTravelArrivalsByDayTitle,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-travel-add-arrival'),
+              label: l10n.emptyTravelArrivalsByDayAction,
+              onPressed: () => onLink(HostProgramTravelLink.addArrival),
+            ),
           ),
-          empty: l10n.hostProgramTravelByDayEmpty,
           children: [
-            for (final day in state.days)
+            for (final day in days)
               CatchIndexRow(
                 key: ValueKey<String>(
                   'host-programme-travel-day-${day.day.toIso8601String()}',
@@ -162,57 +186,87 @@ class HostProgramTravelBody extends StatelessWidget {
               ),
           ],
         ),
+        // A departure leaves from a hotel, and one added before the others
+        // are read could be a second one for the same guest.
+        if (departures == null)
+          if (state.departuresError == null)
+            CatchSection.loading(title: l10n.hostProgramTravelLeavingByDay)
+          else
+            CatchSection.failed(
+              key: const ValueKey<String>('host-programme-departures-error'),
+              title: l10n.hostProgramTravelLeavingByDay,
+              message: l10n.loadFailedDepartures,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+        else
+          CatchSection(
+            title: l10n.hostProgramTravelLeavingByDay,
+            action: departures.isEmpty
+                ? null
+                : CatchSectionAction(
+                    label: l10n.hostProgramAdd,
+                    onPressed: () => onLink(HostProgramTravelLink.addDeparture),
+                  ),
+            whenEmpty: detail.hotels.isEmpty
+                ? CatchEmptyReason.needsFirst(
+                    title: l10n.emptyTravelDeparturesNoHotelYetTitle,
+                    action: CatchEmptyAction(
+                      key: const ValueKey<String>(
+                        'host-programme-travel-hotel-first',
+                      ),
+                      label: l10n.emptyTravelDeparturesNoHotelYetAction,
+                      onPressed: () => onLink(HostProgramTravelLink.addHotel),
+                    ),
+                  )
+                : CatchEmptyReason.firstUse(
+                    title: l10n.emptyTravelDeparturesByDayTitle,
+                    action: CatchEmptyAction(
+                      key: const ValueKey<String>(
+                        'host-programme-travel-add-departure',
+                      ),
+                      label: l10n.emptyTravelArrivalsByDayAction,
+                      onPressed: () =>
+                          onLink(HostProgramTravelLink.addDeparture),
+                    ),
+                  ),
+            children: [
+              for (final (:day, :people) in state.departureDays)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-travel-leaving-'
+                    '${day?.toIso8601String() ?? 'none'}',
+                  ),
+                  date: day == null
+                      ? null
+                      : CatchIndexRowDate(
+                          day: AppTimeFormatters.shortWeekday(day),
+                          date: '${day.day}',
+                        ),
+                  title: day == null
+                      ? l10n.hostProgramTravelNoTimeYet
+                      : AppTimeFormatters.weekdayDayMonth(day),
+                  end: CatchRowEnd.value(l10n.hostProgramPeople(count: people)),
+                  onTap: () => onOpenDepartureDay(day),
+                ),
+            ],
+          ),
         CatchSection(
-          title: l10n.hostProgramTravelLeavingByDay,
-          // A departure leaves from a hotel, and one added before the others
-          // are read could be a second one for the same guest.
-          action: detail.hotels.isEmpty || state.departures == null
+          title: l10n.hostProgramTravelPickups,
+          action: detail.pickupPoints.isEmpty
               ? null
               : CatchSectionAction(
                   label: l10n.hostProgramAdd,
-                  onPressed: () => onLink(HostProgramTravelLink.addDeparture),
+                  onPressed: () => onLink(HostProgramTravelLink.addPickup),
                 ),
-          empty: state.departures == null
-              ? null
-              : detail.hotels.isEmpty
-              ? l10n.hostProgramTravelLeavingNoHotel
-              : l10n.hostProgramTravelLeavingEmpty,
-          children: [
-            if (state.departuresError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('host-programme-departures-error'),
-                onRetry: onRetry,
-              )
-            else if (state.departures == null)
-              const CatchLoadingIndicator(),
-            for (final (:day, :people) in state.departureDays)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-travel-leaving-'
-                  '${day?.toIso8601String() ?? 'none'}',
-                ),
-                date: day == null
-                    ? null
-                    : CatchIndexRowDate(
-                        day: AppTimeFormatters.shortWeekday(day),
-                        date: '${day.day}',
-                      ),
-                title: day == null
-                    ? l10n.hostProgramTravelNoTimeYet
-                    : AppTimeFormatters.weekdayDayMonth(day),
-                end: CatchRowEnd.value(l10n.hostProgramPeople(count: people)),
-                onTap: () => onOpenDepartureDay(day),
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramTravelPickups,
-          action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
-            onPressed: () => onLink(HostProgramTravelLink.addPickup),
+          whenEmpty: CatchEmptyReason.firstUse(
+            title: l10n.emptyTravelPickupPointsTitle,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-travel-add-pickup'),
+              label: l10n.emptyTravelPickupPointsAction,
+              onPressed: () => onLink(HostProgramTravelLink.addPickup),
+            ),
           ),
-          empty: l10n.hostProgramTravelPickupsEmpty,
           children: [
             for (final point in detail.pickupPoints)
               CatchIndexRow(
@@ -229,11 +283,20 @@ class HostProgramTravelBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramTravelHotels,
-          action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
-            onPressed: () => onLink(HostProgramTravelLink.addHotel),
+          action: detail.hotels.isEmpty
+              ? null
+              : CatchSectionAction(
+                  label: l10n.hostProgramAdd,
+                  onPressed: () => onLink(HostProgramTravelLink.addHotel),
+                ),
+          whenEmpty: CatchEmptyReason.firstUse(
+            title: l10n.emptyTravelHotelsTitle,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-travel-add-hotel'),
+              label: l10n.emptyTravelDeparturesNoHotelYetAction,
+              onPressed: () => onLink(HostProgramTravelLink.addHotel),
+            ),
           ),
-          empty: l10n.hostProgramTravelHotelsEmpty,
           children: [
             for (final hotel in detail.hotels)
               CatchIndexRow(
@@ -254,68 +317,86 @@ class HostProgramTravelBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchSection(
-          title: l10n.hostProgramTravelVendors,
-          action: CatchSectionAction(
-            label: l10n.hostProgramAdd,
-            onPressed: () => onLink(HostProgramTravelLink.addVendor),
+        if (vendors == null)
+          if (state.vendorsError == null)
+            CatchSection.loading(title: l10n.hostProgramTravelVendors)
+          else
+            CatchSection.failed(
+              key: const ValueKey<String>('host-programme-vendors-error'),
+              title: l10n.hostProgramTravelVendors,
+              message: l10n.loadFailedCarCompanies,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+        else
+          CatchSection(
+            title: l10n.hostProgramTravelVendors,
+            action: vendors.isEmpty
+                ? null
+                : CatchSectionAction(
+                    label: l10n.hostProgramAdd,
+                    onPressed: () => onLink(HostProgramTravelLink.addVendor),
+                  ),
+            whenEmpty: CatchEmptyReason.firstUse(
+              title: l10n.emptyTravelCarCompaniesTitle,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('host-programme-travel-add-vendor'),
+                label: l10n.emptyTravelCarCompaniesAction,
+                onPressed: () => onLink(HostProgramTravelLink.addVendor),
+              ),
+            ),
+            children: [
+              for (final vendor in vendors)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-vendor-${vendor.vendorId}',
+                  ),
+                  icon: CatchIcons.taxi,
+                  title: vendor.name,
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onOpenVendor(vendor),
+                ),
+            ],
           ),
-          // No car companies is an answer only once they are read.
-          empty: state.vendors == null
-              ? null
-              : l10n.hostProgramTravelVendorsEmpty,
-          children: [
-            if (state.vendorsError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('host-programme-vendors-error'),
-                onRetry: onRetry,
-              )
-            else if (state.vendors == null)
-              const CatchLoadingIndicator(),
-            for (final vendor in state.vendors ?? const <ProgramVendorOption>[])
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-vendor-${vendor.vendorId}',
+        if (plan == null)
+          if (state.planError == null)
+            CatchSection.loading(title: l10n.hostProgramTravelCars)
+          else
+            CatchSection.failed(
+              key: const ValueKey<String>('host-programme-cars-error'),
+              title: l10n.hostProgramTravelCars,
+              message: l10n.loadFailedSuggestedCars,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+        else
+          CatchSection(
+            title: l10n.hostProgramTravelCars,
+            // With landing times in, waiting for them is not the reason.
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: days.isEmpty
+                  ? l10n.emptyTravelSuggestedCarsTitle
+                  : l10n.hostProgramTravelCarsEmpty,
+            ),
+            children: [
+              for (final group in plan.groups)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-car-${group.legIds.join('-')}',
+                  ),
+                  icon: CatchIcons.taxi,
+                  title: group.vehicleClassLabel,
+                  subtitle: l10n.hostProgramTravelCarLine(
+                    hotel: group.destinationLabel,
+                    time: AppTimeFormatters.time(group.earliestCurbAt),
+                  ),
+                  end: CatchRowEnd.value(
+                    l10n.hostProgramPeople(count: group.passengers),
+                  ),
+                  onTap: null,
                 ),
-                icon: CatchIcons.taxi,
-                title: vendor.name,
-                end: const CatchRowEnd.opens(),
-                onTap: () => onOpenVendor(vendor),
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramTravelCars,
-          // No cars is an answer only once the plan is read.
-          empty: state.plan == null ? null : l10n.hostProgramTravelCarsEmpty,
-          children: [
-            if (state.planError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('host-programme-cars-error'),
-                onRetry: onRetry,
-              )
-            else if (state.plan == null)
-              const CatchLoadingIndicator(),
-            for (final group in groups)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-car-${group.legIds.join('-')}',
-                ),
-                icon: CatchIcons.taxi,
-                title: group.vehicleClassLabel,
-                subtitle: l10n.hostProgramTravelCarLine(
-                  hotel: group.destinationLabel,
-                  time: AppTimeFormatters.time(group.earliestCurbAt),
-                ),
-                end: CatchRowEnd.value(
-                  l10n.hostProgramPeople(count: group.passengers),
-                ),
-                onTap: null,
-              ),
-          ],
-        ),
+            ],
+          ),
         CatchSection(
           children: [
             CatchIndexRow(

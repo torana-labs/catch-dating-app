@@ -59,6 +59,39 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
           source: source,
           status: status,
         );
+    final evidenceRows = CatchFilled.of([
+      if (membership != null) ...[
+        for (final row in membership.evidence)
+          CatchIndexRow(
+            title: evidence(
+              requiredString(row, 'groupId'),
+              requiredString(row, 'sourceLabel'),
+              row['selected'] == true
+                  ? (row['included'] == true
+                        ? l10n.hostProgramLodgingMembershipIncluded
+                        : l10n.hostProgramLodgingMembershipExcluded)
+                  : l10n.hostProgramLodgingMembershipSuggested,
+            ),
+            titleMaxLines: 3,
+            onTap: null,
+            end: const CatchRowEnd.none(),
+          ),
+        for (final groupId in membership.groupIds)
+          if (!membership.evidence.any(
+            (e) => e['selected'] == true && e['groupId'] == groupId,
+          ))
+            CatchIndexRow(
+              title: evidence(
+                groupId,
+                l10n.hostProgramLodgingMembershipCanonical,
+                l10n.hostProgramLodgingMembershipIncluded,
+              ),
+              titleMaxLines: 3,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+      ],
+    ]);
     return CatchPageBody.screen(
       children: [
         CatchText(
@@ -109,40 +142,7 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
               ),
           ],
         ),
-        if (membership != null)
-          CatchSection(
-            children: [
-              for (final row in membership.evidence)
-                CatchIndexRow(
-                  title: evidence(
-                    requiredString(row, 'groupId'),
-                    requiredString(row, 'sourceLabel'),
-                    row['selected'] == true
-                        ? (row['included'] == true
-                              ? l10n.hostProgramLodgingMembershipIncluded
-                              : l10n.hostProgramLodgingMembershipExcluded)
-                        : l10n.hostProgramLodgingMembershipSuggested,
-                  ),
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              for (final groupId in membership.groupIds)
-                if (!membership.evidence.any(
-                  (e) => e['selected'] == true && e['groupId'] == groupId,
-                ))
-                  CatchIndexRow(
-                    title: evidence(
-                      groupId,
-                      l10n.hostProgramLodgingMembershipCanonical,
-                      l10n.hostProgramLodgingMembershipIncluded,
-                    ),
-                    titleMaxLines: 3,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-            ],
-          ),
+        if (evidenceRows != null) CatchSection(children: [...evidenceRows]),
         if (error case final error?)
           CatchNotice.inline(
             tone: CatchNoticeTone.danger,

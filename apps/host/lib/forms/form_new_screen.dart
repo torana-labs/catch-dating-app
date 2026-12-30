@@ -69,6 +69,7 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
             ),
             onChoose: _create,
             onTemplates: () => setState(() => _templates = true),
+            onRetry: () => setState(() {}),
           ),
         ),
       ),

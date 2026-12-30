@@ -22,6 +22,7 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onOpenDoor,
     required this.onCancel,
     required this.onRetry,
+    required this.onBack,
     this.busy = false,
   });
 
@@ -32,6 +33,9 @@ class HostProgramFunctionBody extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onRetry;
 
+  /// Leaves for the schedule, when the function is gone.
+  final VoidCallback onBack;
+
   /// A change to this function is on its way.
   final bool busy;
 
@@ -40,13 +44,26 @@ class HostProgramFunctionBody extends StatelessWidget {
     final l10n = context.l10n;
     final function = state.function(functionId);
     if (state.status != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedThisFunction,
+        error: state.error,
+        shape: CatchSkeletonBlock.detail,
+        onRetry: onRetry,
+      );
     }
     if (function == null) {
       return CatchPageBody.screen(
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.gone(
+            title: l10n.emptyAFunctionGoneTitle,
+            back: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-function-back'),
+              label: l10n.emptyAFunctionGoneAction,
+              onPressed: onBack,
+            ),
+          ),
           icon: CatchIcons.eventUnavailable,
-          title: l10n.hostProgramFunctionMissing,
         ),
       );
     }
@@ -68,6 +85,15 @@ class HostProgramFunctionBody extends StatelessWidget {
           function: function,
           replies: replies,
         ),
+        // Who is coming is part of the page, so a list that would not load
+        // says so.
+        if (replies == null && state.error != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-programme-guests-failed'),
+            message: l10n.loadFailedTheGuestList,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          ),
         if (replies != null && replies.invited > 0)
           CatchMeter(
             variant: CatchMeterVariant.stack,
@@ -121,7 +147,13 @@ class HostProgramFunctionBody extends StatelessWidget {
                         l10n.hostProgramFunctionHandPickedBody,
                     },
                     selected: invitation == option,
-                    onTap: busy || cancelled
+                    // Picking by hand keeps the guests invited now, which
+                    // takes the list to know.
+                    onTap:
+                        busy ||
+                            cancelled ||
+                            (replies == null &&
+                                option == HostProgramInvitation.handPicked)
                         ? null
                         : () {
                             if (invitation != option) onInvitation(option);

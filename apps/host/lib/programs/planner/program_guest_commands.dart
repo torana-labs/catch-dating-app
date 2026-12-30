@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
@@ -130,7 +131,11 @@ Future<void> editHostProgramHousehold(
   final l10n = context.l10n;
   final draft = await showCatchBottomSheet<HostProgramHouseholdDraft>(
     context: context,
-    builder: (_) => HostProgramHouseholdSheet(
+    builder: (sheet) => HostProgramHouseholdSheet(
+      onAddGuests: () {
+        Navigator.of(sheet).pop();
+        openHostProgramImport(context, programId);
+      },
       guests: page.guests,
       households: page.households,
       household: household,
@@ -230,31 +235,34 @@ Future<bool> editHostProgramAnswers(
   required List<HostProgramAnswer> answers,
   String? household,
   bool offerDetails = false,
-}) async =>
-    await showCatchBottomSheet<bool>(
-      context: context,
-      builder: (sheetContext) => HostProgramAnswersSheet(
-        onEditDetails: offerDetails
-            ? () => Navigator.of(sheetContext).pop(true)
-            : null,
-        guestName: guest.displayName,
-        household: household,
-        answers: answers,
-        onAnswer: (functionId, reply) => runHostProgramCommand(
-          sheetContext,
-          programId: programId,
-          reason: 'record a guest answer',
-          run: (controller) => controller.recordFunctionRsvp(
+}) async {
+  final asked = CatchFilled.of(answers);
+  if (asked == null) return false;
+  return await showCatchBottomSheet<bool>(
+        context: context,
+        builder: (sheetContext) => HostProgramAnswersSheet(
+          onEditDetails: offerDetails
+              ? () => Navigator.of(sheetContext).pop(true)
+              : null,
+          guestName: guest.displayName,
+          household: household,
+          answers: asked,
+          onAnswer: (functionId, reply) => runHostProgramCommand(
+            sheetContext,
             programId: programId,
-            functionId: functionId,
-            guestId: guest.guestId,
-            rsvpStatus: hostProgramRsvpStatus(reply),
-            allowUninvited: true,
+            reason: 'record a guest answer',
+            run: (controller) => controller.recordFunctionRsvp(
+              programId: programId,
+              functionId: functionId,
+              guestId: guest.guestId,
+              rsvpStatus: hostProgramRsvpStatus(reply),
+              allowUninvited: true,
+            ),
           ),
         ),
-      ),
-    ) ??
-    false;
+      ) ??
+      false;
+}
 
 /// [guest]'s answer for a function from the guest list's join rows, the way
 /// the staff guest list reads it: no row is no reply, an uninvited row is

@@ -29,16 +29,19 @@ class HostFormPreviewScreen extends ConsumerWidget {
     final Widget body;
     if (definition != null) {
       body = HostFormPreviewBody(definition: definition);
-    } else if (value.hasError) {
+    } else if (value.error case final error?) {
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
-          value.error!,
+          error,
+          title: l10n.loadFailedThisForm,
           context: AppErrorContext.forms,
           onRetry: ref.read(provider.notifier).reload,
         ),
       );
     } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.form),
+      );
     }
     return CatchRoot(
       child: CatchScreen(

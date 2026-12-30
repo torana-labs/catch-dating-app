@@ -62,7 +62,32 @@ void main() {
         onLoadMore: () {},
       ),
     );
+    expect(find.text('Nobody is waiting'), findsOneWidget);
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.byType(CatchIndexRow), findsNothing);
+  });
+
+  testWidgets('a later page that failed keeps the people read and asks again', (
+    tester,
+  ) async {
+    var more = 0;
+    await pumpFormsBody(
+      tester,
+      HostApplicationsBody(
+        state: HostApplicationsState.of(
+          [first],
+          canLoadMore: true,
+          loadMoreFailed: true,
+        ),
+        now: formsNow,
+        onOpen: (_) {},
+        onLoadMore: () => more++,
+      ),
+    );
+    expect(find.text('Tara Menon'), findsOneWidget);
+    expect(find.text('Nobody is waiting'), findsNothing);
+    expect(find.text('We couldn’t load more applications'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(more, 1);
   });
 }

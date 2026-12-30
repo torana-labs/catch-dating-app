@@ -41,6 +41,7 @@ void main() {
         onChange: changes.add,
         onRetry: () {},
         onSavedReplies: () {},
+        onInvite: () {},
         onTry: (_) {},
       ),
     );

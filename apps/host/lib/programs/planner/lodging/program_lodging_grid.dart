@@ -56,12 +56,6 @@ class HostProgramLodgingGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (units.isEmpty) {
-      return CatchEmptyState(
-        icon: CatchIcons.hotel,
-        title: l10n.hostProgramLodgingEmpty,
-      );
-    }
     final tiles = <String, CatchChoiceTile>{};
     for (final unit in units) {
       final judged = destinations

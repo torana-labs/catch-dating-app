@@ -105,6 +105,7 @@ void main() {
         onInvitation: (value) => invitation = value,
         onOpenDoor: () {},
         onCancel: () => cancelled++,
+        onBack: () {},
         onRetry: () {},
       ),
     );
@@ -182,6 +183,7 @@ void main() {
         householdId: 'mehra',
         onCall: (_) {},
         onSendLink: () => sent++,
+        onBack: () {},
         onRetry: () {},
       ),
     );
@@ -204,6 +206,7 @@ void main() {
         householdId: 'mehra',
         onCall: (_) {},
         onSendLink: () {},
+        onBack: () {},
         onRetry: () {},
         onEditMember: (member) => edited = member.guestId,
       ),
@@ -328,7 +331,7 @@ void main() {
       [for (final guest in suggested!.guests) guest.guestId],
       ['neha', 'raj'],
     );
-    await tester.tap(find.text('New household'));
+    await tester.tap(find.text('Create one'));
     expect(asked, 2);
     expect(suggested, isNull);
   });

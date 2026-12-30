@@ -12,6 +12,7 @@ class HostFormPaymentsViewState {
     this.hasMore = false,
     this.loadingMore = false,
     this.loadMoreError,
+    this.error,
   });
 
   final HostFormPaymentFilter filter;
@@ -29,4 +30,7 @@ class HostFormPaymentsViewState {
   final bool hasMore;
   final bool loadingMore;
   final Object? loadMoreError;
+
+  /// Why the first page could not be read.
+  final Object? error;
 }

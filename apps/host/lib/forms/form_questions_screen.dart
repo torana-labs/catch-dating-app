@@ -89,11 +89,16 @@ class _HostFormQuestionsScreenState
             blocked: editor.hasBlockingValidationErrors,
             busy: editor.operationInProgress,
           );
-    final body = value.hasError && editor == null
+    final failure = value.error ?? (uid == null ? actor.error : null);
+    final body = failure != null && editor == null
         ? CatchLocalizedErrorState(
-            value.error!,
+            failure,
+            title: l10n.loadFailedTheQuestions,
             context: AppErrorContext.forms,
-            onRetry: _editor.reload,
+            // The editor follows the account, so it reads again with it.
+            onRetry: uid == null
+                ? () => ref.invalidate(uidProvider)
+                : _editor.reload,
           )
         : HostFormQuestionsBody(
             state: state,

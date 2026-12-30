@@ -86,9 +86,17 @@ class HostApplicationsScreen extends ConsumerWidget {
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
         onRetry: () => context.go(Routes.authScreen.path),
       );
+    } else if (actor.error case final error? when uid == null) {
+      body = CatchLocalizedErrorState(
+        error,
+        title: l10n.loadFailedApplications,
+        context: AppErrorContext.formResponses,
+        onRetry: () => ref.invalidate(uidProvider),
+      );
     } else if (failed != null) {
       body = CatchLocalizedErrorState(
         failed.read.error!,
+        title: l10n.loadFailedApplications,
         context: AppErrorContext.formResponses,
         onRetry: () {
           for (final (:read, :request) in reads) {

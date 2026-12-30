@@ -14,7 +14,7 @@ class HostProgramArrivalsDaySheet extends StatelessWidget {
   });
 
   final DateTime day;
-  final List<ArrivalsRosterRow> arrivals;
+  final CatchFilled<ArrivalsRosterRow> arrivals;
 
   @override
   Widget build(BuildContext context) {

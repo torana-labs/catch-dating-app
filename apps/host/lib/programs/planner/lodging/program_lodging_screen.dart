@@ -153,14 +153,19 @@ class _HostProgramLodgingScreenState
     final settled = read.isSettledData ? read.value : null;
     if (read.error case final error?) {
       bar = _plainBar;
-      body = CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.event,
-        onRetry: () => ref.invalidate(_provider),
+      body = CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          error,
+          context: AppErrorContext.event,
+          title: l10n.loadFailedTheRoomPlan,
+          onRetry: () => ref.invalidate(_provider),
+        ),
       );
     } else if (settled == null) {
       bar = _plainBar;
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
     } else {
       (bar, body) = _view(context, settled);
     }
@@ -307,11 +312,23 @@ class _HostProgramLodgingScreenState
       return (
         _plainBar,
         CatchPageBody.screen(
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.hotel,
-              title: l10n.hostProgramLodgingSetupMissing,
+          body: CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.emptyRoomPlanningTitle,
+              message: l10n.emptyRoomPlanningBody,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>(
+                  'host-programme-lodging-start-setup',
+                ),
+                label: l10n.emptyRoomPlanningAction,
+                onPressed: () {
+                  if (!view.busy) _action(_openSetup);
+                },
+              ),
             ),
+            icon: CatchIcons.hotel,
+          ),
+          children: [
             if (view.error case final error?)
               CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
@@ -322,20 +339,18 @@ class _HostProgramLodgingScreenState
                   context: AppErrorContext.event,
                 ),
               ),
-            CatchButton(
-              key: const ValueKey<String>('host-programme-lodging-start-setup'),
-              label: l10n.hostProgramLodgingSetup,
-              fullWidth: true,
-              onPressed: view.busy ? null : () => _action(_openSetup),
-            ),
-            CatchButton(
-              key: const ValueKey<String>(
-                'host-programme-lodging-start-membership',
-              ),
-              label: l10n.hostProgramLodgingMembershipTitle,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: view.busy ? null : () => _action(_openMembership),
+            CatchSection(
+              children: [
+                CatchIndexRow(
+                  key: const ValueKey<String>(
+                    'host-programme-lodging-start-membership',
+                  ),
+                  icon: CatchIcons.people,
+                  title: l10n.hostProgramLodgingMembershipTitle,
+                  end: const CatchRowEnd.opens(),
+                  onTap: view.busy ? null : () => _action(_openMembership),
+                ),
+              ],
             ),
           ],
         ),

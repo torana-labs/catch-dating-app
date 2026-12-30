@@ -34,7 +34,7 @@ class HostProgramAnswersSheet extends StatefulWidget {
 
   final String guestName;
   final String? household;
-  final List<HostProgramAnswer> answers;
+  final CatchFilled<HostProgramAnswer> answers;
 
   /// Records [reply] for the function; completes with false when the write
   /// failed, so the sheet keeps the old answer.

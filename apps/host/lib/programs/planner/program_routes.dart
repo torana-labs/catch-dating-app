@@ -7,6 +7,7 @@ import 'package:catch_host_app/programs/planner/program_details_screen.dart';
 import 'package:catch_host_app/programs/planner/program_function_screen.dart';
 import 'package:catch_host_app/programs/planner/program_household_screen.dart';
 import 'package:catch_host_app/programs/planner/program_id_tracker_screen.dart';
+import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_live_board_screen.dart';
 import 'package:catch_host_app/programs/planner/program_message_screen.dart';
 import 'package:catch_host_app/programs/planner/program_messages_screen.dart';
@@ -146,6 +147,42 @@ void openHostProgramPage(
   pathParameters: {'programId': programId},
   queryParameters: {...query, 'view': page.name, 'id': ?id},
 );
+
+/// Opens the page for adding guests; [file] goes straight to picking one.
+void openHostProgramImport(
+  BuildContext context,
+  String programId, {
+  bool file = false,
+}) => context.pushNamed(
+  Routes.hostProgramImportScreen.name,
+  pathParameters: {'programId': programId},
+  queryParameters: {if (file) hostProgramImportFrom: hostProgramImportFile},
+);
+
+/// Opens the program on [view], over the current page.
+void openHostProgramView(
+  BuildContext context,
+  String programId,
+  HostProgramView view,
+) => context.pushNamed(
+  Routes.hostProgramWorkspaceScreen.name,
+  pathParameters: {'programId': programId},
+  queryParameters: {'view': view.name},
+);
+
+/// Leaves a planner page for the program behind it, or opens the program on
+/// [view] when the page was opened by its link.
+void leaveHostProgramPage(
+  BuildContext context,
+  String programId,
+  HostProgramView view,
+) => context.canPop()
+    ? context.pop()
+    : context.goNamed(
+        Routes.hostProgramWorkspaceScreen.name,
+        pathParameters: {'programId': programId},
+        queryParameters: {'view': view.name},
+      );
 
 /// Where the program workspace keeps its view: `view`, Schedule when the
 /// link names none. A switch drops the rest of the link, such as a Guests

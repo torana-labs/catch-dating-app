@@ -107,6 +107,13 @@ class _HostProgramRoomsScreenState
               ]),
             );
           },
+          onAddHotel: canPlanStays
+              ? () => openHostProgramPage(
+                  context,
+                  widget.programId,
+                  HostProgramPage.hotel,
+                )
+              : null,
           onPlanStays: canPlanStays
               ? () => openHostProgramPage(
                   context,

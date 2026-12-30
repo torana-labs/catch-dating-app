@@ -37,9 +37,13 @@ class HostProgramReconcileBody extends StatelessWidget {
     required this.onApprove,
     required this.onRetry,
     this.busy = false,
+    this.error,
   });
 
   final HostProgramStatus status;
+
+  /// Why the bill could not be read.
+  final Object? error;
   final ProgramVendorBillView? view;
 
   /// Shows the form that takes a new bill.
@@ -59,7 +63,12 @@ class HostProgramReconcileBody extends StatelessWidget {
     final l10n = context.l10n;
     final view = this.view;
     if (status != HostProgramStatus.ready || view == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: status,
+        title: l10n.loadFailedTheCarBill,
+        error: error,
+        onRetry: onRetry,
+      );
     }
     String money(int minor) => hostProgramMoney(minor, view.currency);
     final bill = editing ? null : view.bill;
@@ -178,7 +187,9 @@ class HostProgramReconcileBody extends StatelessWidget {
             variant: CatchTextVariant.titleBar,
           ),
           CatchSection(
-            empty: l10n.hostProgramBillQuestionsEmpty,
+            whenEmpty: CatchEmptyReason.allClear(
+              title: l10n.emptyCarBillLinesTitle,
+            ),
             children: [
               for (final line in questions)
                 CatchIndexRow(
@@ -197,7 +208,9 @@ class HostProgramReconcileBody extends StatelessWidget {
                 ),
             ],
           ),
-          if (bill.status != ProgramBillStatus.approved) ...[
+          // A note goes with the questions, so not without one.
+          if (bill.status != ProgramBillStatus.approved &&
+              questions.isNotEmpty) ...[
             CatchFieldLanes.single(
               child: CatchField.input(
                 key: const ValueKey<String>('host-bill-note'),
@@ -216,8 +229,10 @@ class HostProgramReconcileBody extends StatelessWidget {
               leading: CatchIcon(CatchIcons.send),
               fullWidth: true,
               status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-              onPressed: busy || questions.isEmpty ? null : onQuestion,
+              onPressed: busy ? null : onQuestion,
             ),
+          ],
+          if (bill.status != ProgramBillStatus.approved)
             CatchButton(
               key: const ValueKey<String>('host-bill-approve'),
               label: l10n.hostProgramBillApprove(
@@ -226,8 +241,8 @@ class HostProgramReconcileBody extends StatelessWidget {
               variant: CatchButtonVariant.secondary,
               fullWidth: true,
               onPressed: busy ? null : onApprove,
-            ),
-          ] else
+            )
+          else
             CatchNotice.inline(
               tone: CatchNoticeTone.success,
               icon: CatchIcons.check,
@@ -244,7 +259,9 @@ class HostProgramReconcileBody extends StatelessWidget {
         ],
         CatchSection(
           title: l10n.hostProgramBillUnbilled,
-          empty: l10n.hostProgramBillUnbilledEmpty,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyCarBillRecordedNotBilledTitle,
+          ),
           children: [
             for (final trip in view.unbilled)
               CatchIndexRow(

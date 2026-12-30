@@ -5,6 +5,7 @@ import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,9 @@ Future<void> _pumpResponses(
   HostResponsesState state, {
   ValueChanged<HostResponsesFilter>? onFilter,
   ValueChanged<HostFormInboxEntry>? onOpen,
+  VoidCallback? onRetry,
+  VoidCallback? onShowAll,
+  VoidCallback? onShare,
 }) => pumpFormsBody(
   tester,
   HostResponsesBody(
@@ -23,6 +27,9 @@ Future<void> _pumpResponses(
     onFilter: onFilter ?? (_) {},
     onOpen: onOpen ?? (_) {},
     onLoadMore: () {},
+    onRetry: onRetry ?? () {},
+    onShowAll: onShowAll ?? () {},
+    onShare: onShare ?? () {},
   ),
 );
 
@@ -99,6 +106,119 @@ void main() {
       expect(find.text('No responses yet'), findsOneWidget);
     });
 
+    testWidgets('a form nobody answered offers Share, whatever the filter', (
+      tester,
+    ) async {
+      var shared = 0;
+      await _pumpResponses(
+        tester,
+        const HostResponsesState(
+          status: HostResponsesStatus.content,
+          filter: HostResponsesFilter.submitted,
+          neverAnswered: true,
+        ),
+        onShare: () => shared++,
+      );
+
+      expect(find.text('No responses yet'), findsOneWidget);
+      expect(find.text('No responses match'), findsNothing);
+      await tester.tap(find.text('Share form'));
+      expect(shared, 1);
+    });
+
+    testWidgets('a filter with no match says so and clears', (tester) async {
+      var cleared = 0;
+      await _pumpResponses(
+        tester,
+        const HostResponsesState(
+          status: HostResponsesStatus.content,
+          filter: HostResponsesFilter.declined,
+        ),
+        onShowAll: () => cleared++,
+      );
+
+      expect(find.text('No responses match'), findsOneWidget);
+      await tester.tap(find.text('Clear filters'));
+      expect(cleared, 1);
+    });
+
+    testWidgets('a failed read keeps the filters above Try again', (
+      tester,
+    ) async {
+      var retried = 0;
+      final filters = <HostResponsesFilter>[];
+      await _pumpResponses(
+        tester,
+        HostResponsesState(
+          status: HostResponsesStatus.error,
+          filter: HostResponsesFilter.submitted,
+          error: StateError('offline'),
+        ),
+        onRetry: () => retried++,
+        onFilter: filters.add,
+      );
+
+      expect(find.text('We couldn’t load responses'), findsOneWidget);
+      expect(find.text('No responses yet'), findsNothing);
+      expect(find.text('No responses match'), findsNothing);
+      await tester.tap(find.text('In'));
+      await tester.pump();
+      expect(filters, [HostResponsesFilter.approved]);
+      await tester.tap(find.text('Try again'));
+      expect(retried, 1);
+    });
+
+    testWidgets('a later page that failed keeps the answers and offers Try '
+        'again under them', (tester) async {
+      await _pumpResponses(
+        tester,
+        HostResponsesState(
+          status: HostResponsesStatus.content,
+          entries: formEntries,
+          canLoadMore: true,
+          loadMoreError: StateError('offline'),
+        ),
+      );
+
+      expect(find.text('Tara Menon'), findsOneWidget);
+      expect(find.text('We couldn’t load more responses'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    testWidgets('Results say nothing is there only once they are read', (
+      tester,
+    ) async {
+      var retried = 0;
+      Future<void> pump(HostResponsesState state) => pumpFormsBody(
+        tester,
+        HostResponsesResultsBody(state: state, onRetry: () => retried++),
+      );
+      final nothing = find.text('Results show once people answer');
+
+      await pump(
+        const HostResponsesState(
+          status: HostResponsesStatus.content,
+          resultsPending: true,
+        ),
+      );
+      expect(nothing, findsNothing);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+
+      await pump(
+        HostResponsesState(
+          status: HostResponsesStatus.content,
+          resultsError: StateError('offline'),
+        ),
+      );
+      expect(nothing, findsNothing);
+      expect(find.text('We couldn’t load the results'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(retried, 1);
+
+      await pump(const HostResponsesState(status: HostResponsesStatus.content));
+      expect(nothing, findsOneWidget);
+    });
+
     testWidgets('Results counts each question', (tester) async {
       await pumpFormsBody(
         tester,
@@ -107,6 +227,7 @@ void main() {
             status: HostResponsesStatus.content,
             results: formAnalytics.questions,
           ),
+          onRetry: () {},
         ),
       );
 
@@ -160,6 +281,30 @@ void main() {
       expect(find.text('Knee injury, 5 km loop'), findsOneWidget);
     });
 
+    testWidgets('somebody who left everything blank gets one line, not one '
+        'per question', (tester) async {
+      final note = TextEditingController();
+      addTearDown(note.dispose);
+      await pumpFormsBody(
+        tester,
+        HostResponseBody(
+          state: const HostResponseState(
+            status: HostResponseStatus.content,
+            name: 'Tara Menon',
+            answers: [
+              HostResponseAnswer(question: 'Your easy pace', answer: null),
+              HostResponseAnswer(question: 'Anything else?', answer: null),
+            ],
+          ),
+          note: note,
+          onOpenFile: (_) {},
+        ),
+      );
+
+      expect(find.text('They left every question blank'), findsOneWidget);
+      expect(find.text('Left blank'), findsNothing);
+    });
+
     testWidgets('an answer nobody reviews has no note', (tester) async {
       final note = TextEditingController();
       addTearDown(note.dispose);
@@ -177,7 +322,7 @@ void main() {
 
       expect(find.text('Someone'), findsOneWidget);
       expect(find.text('Withdrawn'), findsOneWidget);
-      expect(find.text('No answers to show.'), findsOneWidget);
+      expect(find.text('They left every question blank'), findsOneWidget);
       expect(find.text('Your note'), findsNothing);
     });
   });

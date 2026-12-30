@@ -94,10 +94,12 @@ class _HostOfferSettingsScreenState
           ),
         ),
         body: CatchPageBody.screen(
-          child: auth.isLoading
-              ? const CatchLoadingIndicator()
+          child: auth.error == null && auth.isLoading
+              ? const CatchSkeleton.page(CatchSkeletonBlock.form)
               : CatchErrorState(
-                  title: l10n.hostsEventPreferenceError,
+                  title: auth.error == null
+                      ? l10n.hostsEventPreferenceError
+                      : l10n.loadFailedTheseSettings,
                   message: appErrorMessage(
                     auth.error ??
                         const SignInRequiredException(

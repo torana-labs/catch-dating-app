@@ -25,9 +25,13 @@ class HostProgramMessagesBody extends StatelessWidget {
     required this.onRetry,
     required this.now,
     this.repliesOpen = false,
+    this.error,
   });
 
   final HostProgramStatus status;
+
+  /// Why the messages could not be read.
+  final Object? error;
   final ProgramPlannedMessages? messages;
   final List<OrganizerFunctionDetail> functions;
 
@@ -55,19 +59,90 @@ class HostProgramMessagesBody extends StatelessWidget {
     final l10n = context.l10n;
     final loaded = messages;
     if (status != HostProgramStatus.ready || loaded == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: status,
+        title: l10n.loadFailedPlannedMessages,
+        error: error,
+        onRetry: onRetry,
+      );
     }
     final ready = programReadyMessages(loaded, functions, now, hotels: hotels);
     final offerLateAlert =
         !loaded.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel) &&
         functions.any((function) => function.endsAt.isAfter(now));
+    final readyRows = CatchFilled.of([
+      if (onPlan != null) ...[
+        for (final message in ready)
+          CatchIndexRow(
+            title: message.function == null
+                ? l10n.hostProgramMessageNameReply
+                : hostProgramMessageName(
+                    l10n,
+                    message.template,
+                    message.function,
+                  ),
+            subtitle: message.function == null
+                ? !repliesOpen
+                      ? l10n.hostProgramMessagePickDate
+                      : hostProgramMessageOffsetLabel(
+                          l10n,
+                          hostProgramReplyReminderOffset,
+                        )
+                : hostProgramMessageOffsetLabel(
+                    l10n,
+                    message.template.leadMinutes,
+                  ),
+            end: const CatchRowEnd.opens(),
+            onTap: () => onReadyMade(message),
+          ),
+        if (offerLateAlert)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-programme-alert-late'),
+            title: l10n.hostProgramAlertLateName,
+            subtitle: l10n.hostProgramAlertLateRow,
+            end: const CatchRowEnd.opens(),
+            onTap: onLateArrivals,
+          ),
+      ],
+    ]);
+    final readyMade = readyRows == null
+        ? null
+        : CatchSection(
+            key: const ValueKey<String>('host-programme-messages-ready'),
+            title: l10n.hostProgramMessagesReady,
+            note: l10n.hostProgramMessagesReadyNote,
+            children: [...readyRows],
+          );
+    if (loaded.messages.isEmpty) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          switch (onPlan) {
+            null => CatchEmptyReason.fillsItself(
+              title: l10n.emptyPlannedMessagesTitle,
+            ),
+            final plan => CatchEmptyReason.firstUse(
+              title: l10n.emptyPlannedMessagesTitle,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('host-programme-message-plan'),
+                label: l10n.hostInboxNewMessage,
+                onPressed: plan,
+              ),
+            ),
+          },
+          icon: CatchIcons.chat,
+          next: [?readyMade],
+        ),
+      );
+    }
     return CatchPageBody.screen(
       children: [
         CatchText(l10n.hostProgramMessagesIntro, tone: CatchTextTone.secondary),
         CatchSection(
           timeline: true,
           dividers: CatchSectionPlacement.none,
-          empty: l10n.hostProgramMessagesEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyPlannedMessagesTitle,
+          ),
           children: [
             for (final message in loaded.messages)
               HostProgramMessageRow(
@@ -88,45 +163,7 @@ class HostProgramMessagesBody extends StatelessWidget {
           fullWidth: true,
           onPressed: onPlan,
         ),
-        if (onPlan != null && (ready.isNotEmpty || offerLateAlert))
-          CatchSection(
-            key: const ValueKey<String>('host-programme-messages-ready'),
-            title: l10n.hostProgramMessagesReady,
-            note: l10n.hostProgramMessagesReadyNote,
-            children: [
-              for (final message in ready)
-                CatchIndexRow(
-                  title: message.function == null
-                      ? l10n.hostProgramMessageNameReply
-                      : hostProgramMessageName(
-                          l10n,
-                          message.template,
-                          message.function,
-                        ),
-                  subtitle: message.function == null
-                      ? !repliesOpen
-                            ? l10n.hostProgramMessagePickDate
-                            : hostProgramMessageOffsetLabel(
-                                l10n,
-                                hostProgramReplyReminderOffset,
-                              )
-                      : hostProgramMessageOffsetLabel(
-                          l10n,
-                          message.template.leadMinutes,
-                        ),
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => onReadyMade(message),
-                ),
-              if (offerLateAlert)
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-programme-alert-late'),
-                  title: l10n.hostProgramAlertLateName,
-                  subtitle: l10n.hostProgramAlertLateRow,
-                  end: const CatchRowEnd.opens(),
-                  onTap: onLateArrivals,
-                ),
-            ],
-          ),
+        ?readyMade,
       ],
     );
   }

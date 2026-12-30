@@ -152,7 +152,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(bindings, isEmpty);
     accounts.add(uid);
     await pumpFeatureUi(tester);
@@ -169,6 +169,27 @@ void main() {
     expect(bindings.last, 'host-2/club-2/event-2');
     expect(bindings.length, 3);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings that could not be read say so in place of the form, '
+      'and read again', (tester) async {
+    final controller = offerController();
+    addTearDown(controller.dispose);
+    controller
+      ..configuration = null
+      ..defaults = null
+      ..error = StateError('offline');
+    await tester.pumpWidget(
+      app(testOfferPreferencesScreen(controller: controller, onBack: () {})),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load these settings'), findsOneWidget);
+    expect(find.text('Free admission'), findsNothing);
+
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load these settings'), findsNothing);
+    expect(find.text('Free admission'), findsOneWidget);
   });
 
   testWidgets('fresh event shows mode choices and lists save blockers', (

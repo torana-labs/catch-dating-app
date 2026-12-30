@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -18,6 +19,8 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.now,
     required this.onOpen,
     required this.onRetry,
+    required this.onNew,
+    this.error,
     this.onRestore,
     this.restoringId,
   });
@@ -27,6 +30,12 @@ class HostProgramsHomeBody extends StatelessWidget {
   final DateTime now;
   final ValueChanged<OrganizerProgramListRow> onOpen;
   final VoidCallback onRetry;
+
+  /// Starts a new program.
+  final VoidCallback onNew;
+
+  /// Why the programs could not be read.
+  final Object? error;
 
   /// Brings an archived program back; null offers no Restore.
   final ValueChanged<OrganizerProgramListRow>? onRestore;
@@ -40,27 +49,65 @@ class HostProgramsHomeBody extends StatelessWidget {
     final restore = onRestore;
     switch (status) {
       case HostProgramsHomeStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostProgramsHomeStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
+          child: CatchLocalizedErrorState(
+            error ?? status,
+            title: l10n.loadFailedYourPrograms,
             onRetry: onRetry,
           ),
         );
       case HostProgramsHomeStatus.ready:
         break;
     }
-    final active = [
+    final active = CatchFilled.of([
       for (final row in programs)
         if (!row.isArchived) row,
-    ];
-    final archived = [
+    ]);
+    final archived = CatchFilled.of([
       for (final row in programs)
         if (row.isArchived) row,
+    ]);
+    final put = [
+      if (archived != null)
+        CatchSection(
+          key: const ValueKey<String>('host-programmes-home-archived'),
+          title: l10n.hostProgramsHomeArchived,
+          children: [
+            for (final row in archived)
+              HostProgramsHomeRow(
+                key: ValueKey<String>('host-programmes-home-${row.programId}'),
+                program: row,
+                now: now,
+                onTap: () => onOpen(row),
+                restoring: restoringId == row.programId,
+                onRestore: restore != null && row.canUnarchiveAt(now)
+                    ? () => restore(row)
+                    : null,
+              ),
+          ],
+        ),
     ];
+    if (active == null) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.emptyEventsProgramsTitle,
+            message: l10n.emptyProgramsBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programmes-home-new'),
+              label: l10n.hostProgramsHomeNew,
+              onPressed: onNew,
+            ),
+          ),
+          icon: CatchIcons.celebrate,
+          next: put,
+        ),
+      );
+    }
     final guests = active.fold<int>(0, (sum, r) => sum + (r.guestCount ?? 0));
     final flying = active.fold<int>(
       0,
@@ -88,7 +135,6 @@ class HostProgramsHomeBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramsHomeYours,
-          empty: l10n.hostProgramsHomeEmpty,
           children: [
             for (final row in active)
               HostProgramsHomeRow(
@@ -99,26 +145,7 @@ class HostProgramsHomeBody extends StatelessWidget {
               ),
           ],
         ),
-        if (archived.isNotEmpty)
-          CatchSection(
-            key: const ValueKey<String>('host-programmes-home-archived'),
-            title: l10n.hostProgramsHomeArchived,
-            children: [
-              for (final row in archived)
-                HostProgramsHomeRow(
-                  key: ValueKey<String>(
-                    'host-programmes-home-${row.programId}',
-                  ),
-                  program: row,
-                  now: now,
-                  onTap: () => onOpen(row),
-                  restoring: restoringId == row.programId,
-                  onRestore: restore != null && row.canUnarchiveAt(now)
-                      ? () => restore(row)
-                      : null,
-                ),
-            ],
-          ),
+        ...put,
       ],
     );
   }

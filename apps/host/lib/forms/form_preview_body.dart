@@ -69,6 +69,9 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                 key: ValueKey('host-form-preview-section-${section.sectionId}'),
                 title: section.title,
                 dividers: CatchSectionPlacement.none,
+                whenEmpty: CatchEmptyReason.fillsItself(
+                  title: l10n.emptyQuestionsOneSectionTitle,
+                ),
                 children: [
                   if (section.description case final description?)
                     CatchText(

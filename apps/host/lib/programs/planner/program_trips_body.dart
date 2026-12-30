@@ -72,9 +72,23 @@ class HostProgramTripsBody extends StatelessWidget {
     final l10n = context.l10n;
     final list = state.value;
     if (state.status != HostProgramStatus.ready || list == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedTrips,
+        error: state.error ?? state.program.error,
+        onRetry: onRetry,
+      );
     }
     final trips = list.trips;
+    // Four zeros and a filter over nothing say less than this does.
+    if (trips.isEmpty) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.fillsItself(title: l10n.emptyTripsNoneTitle),
+          icon: CatchIcons.taxi,
+        ),
+      );
+    }
     final vendors = <String, int>{};
     for (final trip in trips) {
       final name = trip.vendorName;
@@ -84,7 +98,9 @@ class HostProgramTripsBody extends StatelessWidget {
     final people = trips
         .where((t) => t.status != TransportTripStatus.voided)
         .fold(0, (sum, t) => sum + t.passengerCount);
-    final shown = trips.where((t) => filter.matches(t, now)).toList();
+    final shown = CatchFilled.of(
+      trips.where((t) => filter.matches(t, now)).toList(),
+    );
     final filters = [
       (
         const HostProgramTripFilter.all(),
@@ -101,6 +117,19 @@ class HostProgramTripsBody extends StatelessWidget {
     ];
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      body: shown == null
+          ? CatchEmptyState.because(
+              CatchEmptyReason.noMatch(
+                title: l10n.emptyTripsTitle,
+                clear: CatchEmptyAction(
+                  key: const ValueKey<String>('host-programme-trips-show-all'),
+                  label: l10n.emptyEventGuestsLabelWithNoMatchAction,
+                  onPressed: () => onFilter(const HostProgramTripFilter.all()),
+                ),
+              ),
+              icon: CatchIcons.search,
+            )
+          : null,
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
@@ -158,13 +187,15 @@ class HostProgramTripsBody extends StatelessWidget {
               status: exporting
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              onPressed: exporting || trips.isEmpty ? null : onExport,
+              onPressed: exporting ? null : onExport,
             ),
           ],
         ),
         // Six columns leave a phone about four letters each, so there a trip is
         // a row.
-        if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact)
+        if (shown == null)
+          ...const <Widget>[]
+        else if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact)
           CatchSection(
             children: [
               for (final trip in shown)
@@ -236,12 +267,6 @@ class HostProgramTripsBody extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-        if (shown.isEmpty)
-          CatchText(
-            l10n.hostProgramTripsEmpty,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
           ),
       ],
     );

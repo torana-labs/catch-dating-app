@@ -48,6 +48,13 @@ class _HostProgramSetupScreenState
   int _revision = 0;
   bool _loaded = false;
   bool _saving = false;
+  final _nameFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _nameFocus.dispose();
+    super.dispose();
+  }
 
   void _load(HostProgramState state) {
     if (_loaded || state.status != HostProgramStatus.ready) return;
@@ -106,7 +113,7 @@ class _HostProgramSetupScreenState
         widget.kind == HostProgramSetupKind.vendor && program != null
         ? catchAsyncStateFromAsyncValue(
             ref.watch(programVendorsStreamProvider(widget.programId)),
-          ).value
+          )
         : null;
     final title = switch (widget.kind) {
       HostProgramSetupKind.hotel => l10n.hostProgramSetupHotel,
@@ -135,12 +142,19 @@ class _HostProgramSetupScreenState
                 kind: widget.kind,
                 draft: _draft,
                 revision: _revision,
-                vendors: vendors,
+                vendors: vendors?.value,
+                vendorsError: vendors?.error,
+                onRetryVendors: () => ref.invalidate(
+                  programVendorsStreamProvider(widget.programId),
+                ),
+                nameFocus: _nameFocus,
                 onChanged: (draft) => setState(() => _draft = draft),
                 onPickPlace: () => unawaited(_pickPlace()),
               )
             : HostProgramStateBody(
                 status: state.status,
+                error: state.error,
+                shape: CatchSkeletonBlock.form,
                 onRetry: () => ref
                     .read(hostProgramReadActionsProvider)
                     .refresh(hostProgramReads(widget.programId)),

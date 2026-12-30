@@ -11,6 +11,7 @@ import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -321,6 +322,11 @@ class _HostOfferSettingsEditorState
     if (!_hydrated && snapshot.hasLoadedEvent && snapshot.defaults != null) {
       _hydrate();
     }
+    final loaded = snapshot.hasLoadedEvent && snapshot.defaults != null;
+    // A change still waiting to be sent has its own retry, so it stays.
+    final failure = loaded || snapshot.hasPending || snapshot.loading
+        ? null
+        : snapshot.error;
     final loading = snapshot.loading && !snapshot.hasLoadedEvent;
     final blockers = _blockers(l10n);
     final editable = snapshot.canEdit;
@@ -341,7 +347,16 @@ class _HostOfferSettingsEditorState
           ),
         ),
         body: loading
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? const CatchPageBody.screen(
+                child: CatchSkeleton.page(CatchSkeletonBlock.form),
+              )
+            : failure != null
+            ? CatchLocalizedErrorState(
+                failure,
+                title: l10n.loadFailedTheseSettings,
+                context: AppErrorContext.event,
+                onRetry: () => unawaited(_controller.load()),
+              )
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.g24,

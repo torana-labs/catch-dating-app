@@ -49,6 +49,9 @@ void main() {
           onFilter: filters.add,
           onOpen: (_) {},
           onLoadMore: () {},
+          onRetry: () {},
+          onShowAll: () {},
+          onShare: () {},
           onSort: () => sorted++,
           onFilters: () => opened++,
           onClearFilters: () => cleared++,
@@ -88,6 +91,9 @@ void main() {
           onFilter: (_) {},
           onOpen: (_) {},
           onLoadMore: () {},
+          onRetry: () {},
+          onShowAll: () {},
+          onShare: () {},
         ),
       );
 
@@ -293,6 +299,58 @@ void main() {
       find.byKey(const ValueKey('host-response-next')),
     );
     expect(next.onPressed, isNull);
+  });
+
+  testWidgets('an answer whose application could not be read says so, and Try '
+      'again reads that application again', (tester) async {
+    var answers = 0;
+    var applications = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          hostFormResponseDetailProvider(
+            organizerId: 'org-1',
+            responseId: 'response-a',
+          ).overrideWith((_) async {
+            answers++;
+            return HostFormResponseDetail(
+              response: formEntry(id: 'a', name: 'Tara Menon').response!,
+              applicationId: 'application-a',
+              answers: const [],
+              consentVersion: 'v1',
+              completionMillis: 1000,
+            );
+          }),
+          hostApplicationDetailProvider('org-1', 'application-a').overrideWith((
+            _,
+          ) {
+            applications++;
+            return applications == 1
+                ? Stream.error(StateError('offline'))
+                : Stream.value(_application('application-a'));
+          }),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HostResponseScreen(
+            organizerId: 'org-1',
+            responseId: 'response-a',
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load this response'), findsOneWidget);
+    expect(find.text('They left every question blank'), findsNothing);
+
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect([answers, applications], [2, 2]);
+    expect(find.text('We couldn’t load this response'), findsNothing);
+    expect(find.text('They left every question blank'), findsOneWidget);
   });
 }
 

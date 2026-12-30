@@ -48,6 +48,7 @@ class HostProgramTeamBody extends StatelessWidget {
     required this.onRemove,
     required this.onInvite,
     required this.onRetry,
+    this.onInviteSomeone,
   });
 
   final HostProgramReport<HostProgramTeam> state;
@@ -57,6 +58,9 @@ class HostProgramTeamBody extends StatelessWidget {
 
   /// Opens a pending invite; null on an archived program.
   final ValueChanged<ProgramStaffInvite>? onInvite;
+
+  /// Invites somebody new; null on an archived program.
+  final VoidCallback? onInviteSomeone;
   final VoidCallback onRetry;
 
   @override
@@ -64,10 +68,31 @@ class HostProgramTeamBody extends StatelessWidget {
     final l10n = context.l10n;
     final team = state.value;
     if (state.status != HostProgramStatus.ready || team == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedYourTeam,
+        error: state.error ?? state.program.error,
+        onRetry: onRetry,
+      );
     }
     final members = team.staff.members;
     final invites = team.invites ?? const <ProgramStaffInvite>[];
+    if (members.isEmpty && (team.invites?.isEmpty ?? false)) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(switch (onInviteSomeone) {
+          final invite? => CatchEmptyReason.firstUse(
+            title: l10n.emptyTeamTitle,
+            message: l10n.emptyTeamBody2,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-team-first'),
+              label: l10n.hostProgramTeamInvite,
+              onPressed: invite,
+            ),
+          ),
+          null => CatchEmptyReason.fillsItself(title: l10n.emptyTeamTitle),
+        }, icon: CatchIcons.people),
+      );
+    }
     // Counts that include the invites are unknown when those can't be read.
     String withInvites(int count) =>
         team.invites == null ? '—' : '${count + invites.length}';
@@ -118,34 +143,14 @@ class HostProgramTeamBody extends StatelessWidget {
           body: l10n.hostProgramTeamNotice,
         ),
         if (team.invites == null)
-          CatchNotice.inline(
+          CatchSection.failed(
             key: const ValueKey<String>('host-programme-team-invites-failed'),
-            tone: CatchNoticeTone.warning,
-            icon: CatchIcons.info,
-            body: l10n.hostStaffInvitesFailed,
-            action: CatchNoticeAction(
-              label: l10n.hostStaffTryAgain,
-              onPressed: onRetry,
-            ),
-          ),
-        if (members.isEmpty && (team.invites?.isEmpty ?? false))
-          CatchEmptyState(
-            icon: CatchIcons.people,
-            title: l10n.hostProgramTeamEmpty,
+            message: l10n.hostStaffInvitesFailed,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
           ),
         for (final group in HostProgramTeamGroup.values)
-          if (byGroup.containsKey(group) || invitesByGroup.containsKey(group))
-            CatchSection(
-              key: ValueKey<String>('host-programme-team-${group.name}'),
-              title: switch (group) {
-                HostProgramTeamGroup.running => l10n.hostProgramTeamRunning,
-                HostProgramTeamGroup.guests => l10n.hostProgramTeamGuests,
-                HostProgramTeamGroup.airport => l10n.hostProgramTeamAirport,
-                HostProgramTeamGroup.hotels => l10n.hostProgramTeamHotels,
-                HostProgramTeamGroup.doors => l10n.hostProgramTeamDoors,
-                HostProgramTeamGroup.family => l10n.hostProgramTeamFamily,
-              },
-              children: [
+          if (CatchFilled.of([
                 for (final member
                     in byGroup[group] ?? const <ProgramStaffMember>[])
                   CatchIndexRow(
@@ -207,7 +212,19 @@ class HostProgramTeamBody extends StatelessWidget {
                         : const CatchRowEnd.opens(),
                     onTap: onInvite == null ? null : () => onInvite!(invite),
                   ),
-              ],
+              ])
+              case final rows?)
+            CatchSection(
+              key: ValueKey<String>('host-programme-team-${group.name}'),
+              title: switch (group) {
+                HostProgramTeamGroup.running => l10n.hostProgramTeamRunning,
+                HostProgramTeamGroup.guests => l10n.hostProgramTeamGuests,
+                HostProgramTeamGroup.airport => l10n.hostProgramTeamAirport,
+                HostProgramTeamGroup.hotels => l10n.hostProgramTeamHotels,
+                HostProgramTeamGroup.doors => l10n.hostProgramTeamDoors,
+                HostProgramTeamGroup.family => l10n.hostProgramTeamFamily,
+              },
+              children: [...rows],
             ),
       ],
     );

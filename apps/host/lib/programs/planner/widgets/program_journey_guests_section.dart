@@ -14,9 +14,22 @@ class HostProgramJourneyGuestsSection extends StatefulWidget {
     required this.picked,
     required this.onChanged,
     this.leaving = false,
+    this.error,
+    this.onRetry,
+    this.onAddGuests,
   });
 
-  final List<ProgramGuestRow> guests;
+  /// Everyone with no journey yet; null until the guest list is read, which
+  /// is not the same as nobody being left.
+  final List<ProgramGuestRow>? guests;
+
+  /// Why the guest list could not be read, and reading it again.
+  final Object? error;
+  final VoidCallback? onRetry;
+
+  /// Opens the page for adding guests, when there is nobody on the list at
+  /// all; null when everyone on it has a journey already.
+  final VoidCallback? onAddGuests;
   final Set<String> picked;
   final void Function(String guestId, bool picked) onChanged;
 
@@ -38,9 +51,24 @@ class _HostProgramJourneyGuestsSectionState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final query = _query.trim().toLowerCase();
+    final title = widget.leaving
+        ? l10n.hostProgramDepartureWho
+        : l10n.hostProgramJourneyWho;
+    final guests = widget.guests;
+    if (guests == null) {
+      return widget.error == null
+          ? CatchSection.loading(title: title, rows: 3)
+          : CatchSection.failed(
+              key: const ValueKey<String>('host-program-journey-failed'),
+              title: title,
+              message: l10n.loadFailedTheGuestList,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: widget.onRetry,
+            );
+    }
     final matches =
         [
-          for (final guest in widget.guests)
+          for (final guest in guests)
             if (query.isEmpty ||
                 guest.displayName.toLowerCase().contains(query))
               guest,
@@ -54,38 +82,45 @@ class _HostProgramJourneyGuestsSectionState
                 )
               : picked;
         });
-    return CatchSection(
-      title: widget.leaving
-          ? l10n.hostProgramDepartureWho
-          : l10n.hostProgramJourneyWho,
-      note: widget.picked.isEmpty
-          ? null
-          : l10n.hostProgramPeople(count: widget.picked.length),
+    void search(String value) => setState(() {
+      _query = value;
+      _onTop = {...widget.picked};
+    });
+    final searchable = guests.length > 8;
+    final note = widget.picked.isEmpty
+        ? null
+        : l10n.hostProgramPeople(count: widget.picked.length);
+    final rows = CatchSection(
+      title: searchable ? null : title,
+      note: searchable ? null : note,
       dividers: CatchSectionPlacement.none,
+      whenEmpty: guests.isNotEmpty
+          ? CatchEmptyReason.noMatch(
+              title: l10n.emptyNewHouseholdSearchWithNoMatchTitle,
+              clear: CatchEmptyAction(
+                key: const ValueKey<String>('host-program-journey-clear'),
+                label: l10n.emptyChatsSearchWithNoMatchAction,
+                onPressed: () => search(''),
+              ),
+            )
+          : switch (widget.onAddGuests) {
+              final add? => CatchEmptyReason.needsFirst(
+                title: l10n.emptyNewHouseholdNobodyToAddTitle,
+                action: CatchEmptyAction(
+                  key: const ValueKey<String>(
+                    'host-program-journey-add-guests',
+                  ),
+                  label: l10n.hostProgramAddGuests,
+                  onPressed: add,
+                ),
+              ),
+              null => CatchEmptyReason.allClear(
+                title: widget.leaving
+                    ? l10n.hostProgramDepartureNobody
+                    : l10n.hostProgramJourneyNobody,
+              ),
+            },
       children: [
-        if (widget.guests.length > 8)
-          CatchSearchField(
-            key: const ValueKey<String>('host-program-journey-search'),
-            copy: catchSearchFieldCopy(l10n),
-            value: _query,
-            placeholder: l10n.hostProgramHouseholdSearch,
-            contractExemption:
-                'Client-side filter over the loaded guests; never saved.',
-            onChanged: (value) => setState(() {
-              _query = value;
-              _onTop = {...widget.picked};
-            }),
-          ),
-        if (matches.isEmpty)
-          CatchText(
-            widget.guests.isEmpty
-                ? widget.leaving
-                      ? l10n.hostProgramDepartureNobody
-                      : l10n.hostProgramJourneyNobody
-                : l10n.hostProgramHouseholdNoMatch,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
         for (final guest in matches.take(_shown))
           CatchCheckboxInput(
             key: ValueKey<String>(
@@ -101,6 +136,28 @@ class _HostProgramJourneyGuestsSectionState
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
+      ],
+    );
+    if (!searchable) return rows;
+    return CatchStack(
+      children: [
+        CatchSection(
+          title: title,
+          note: note,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchSearchField(
+              key: const ValueKey<String>('host-program-journey-search'),
+              copy: catchSearchFieldCopy(l10n),
+              value: _query,
+              placeholder: l10n.hostProgramHouseholdSearch,
+              contractExemption:
+                  'Client-side filter over the loaded guests; never saved.',
+              onChanged: search,
+            ),
+          ],
+        ),
+        rows,
       ],
     );
   }

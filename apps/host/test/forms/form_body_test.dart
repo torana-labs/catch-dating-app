@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/forms/forms_fixtures.dart';
 
 class _FormCalls {
+  final retried = <String>[];
   final opened = <HostFormInboxEntry>[];
   final letIn = <HostFormInboxEntry>[];
   int seeAll = 0;
@@ -37,6 +38,9 @@ Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
       onShare: () => calls.share++,
       onEditQuestions: () => calls.edit++,
       onPublish: () => calls.publish++,
+      onRetryAnalytics: () => calls.retried.add('numbers'),
+      onRetryWaiting: () => calls.retried.add('waiting'),
+      onRetryLatest: () => calls.retried.add('latest'),
       onResults: () => calls.results++,
       onPayments: () => calls.payments++,
     ),
@@ -136,8 +140,8 @@ void main() {
 
       expect(find.text('Draft'), findsOneWidget);
       expect(find.text('No questions yet'), findsOneWidget);
-      expect(find.text('Nobody is waiting.'), findsOneWidget);
-      expect(find.text('Nothing else happens yet.'), findsOneWidget);
+      expect(find.text('Nobody is waiting'), findsOneWidget);
+      expect(find.text('Nothing else happens yet'), findsOneWidget);
       expect(find.text('Share the form'), findsNothing);
       await tester.ensureVisible(find.text('Publish'));
       await tester.tap(find.text('Publish'));
@@ -161,7 +165,74 @@ void main() {
 
     testWidgets('loading draws a skeleton', (tester) async {
       await _pumpForm(tester, const HostFormState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+    });
+
+    testWidgets('each empty part leads to what fills it, and Change what '
+        'happens is offered once', (tester) async {
+      final calls = await _pumpForm(
+        tester,
+        HostFormState(
+          status: HostFormStatus.content,
+          form: formSummary(
+            status: HostFormLifecycleStatus.draft,
+            responses: 0,
+            actions: const {},
+          ),
+        ),
+      );
+
+      expect(find.text('Change what happens'), findsNothing);
+      await tester.tap(find.text('Add question'));
+      await tester.ensureVisible(find.text('Add a step'));
+      await tester.tap(find.text('Add a step'));
+      expect([calls.edit, calls.change], [1, 1]);
+    });
+
+    testWidgets('parts still being read never say there is nothing', (
+      tester,
+    ) async {
+      await _pumpForm(
+        tester,
+        HostFormState(
+          status: HostFormStatus.content,
+          form: formSummary(),
+          questionLabels: const ['Your easy pace'],
+          analyticsPending: true,
+          waitingPending: true,
+        ),
+      );
+
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.text('Nobody is waiting'), findsNothing);
+      expect(find.text('See all 61 answers'), findsOneWidget);
+    });
+
+    testWidgets('each part that failed stays on the page with its own Try '
+        'again', (tester) async {
+      final calls = await _pumpForm(
+        tester,
+        HostFormState(
+          status: HostFormStatus.content,
+          form: formSummary(),
+          questionLabels: const ['Your easy pace'],
+          analyticsFailed: true,
+          waitingFailed: true,
+          latestFailed: true,
+        ),
+      );
+
+      expect(find.text('We couldn’t load your numbers'), findsOneWidget);
+      expect(find.text('We couldn’t load who is waiting'), findsOneWidget);
+      expect(find.text('We couldn’t load responses'), findsOneWidget);
+      expect(find.text('Nobody is waiting'), findsNothing);
+      final retry = find.text('Try again');
+      expect(retry, findsNWidgets(3));
+      for (var part = 0; part < 3; part++) {
+        await tester.ensureVisible(retry.at(part));
+        await tester.tap(retry.at(part));
+      }
+      expect(calls.retried, ['numbers', 'waiting', 'latest']);
     });
   });
 
@@ -293,10 +364,7 @@ void main() {
       );
 
       expect(find.text('The questions could not be saved.'), findsOneWidget);
-      expect(
-        find.text('No questions yet. Add the first one below.'),
-        findsOneWidget,
-      );
+      expect(find.text('No questions yet'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(retried, 1);
     });

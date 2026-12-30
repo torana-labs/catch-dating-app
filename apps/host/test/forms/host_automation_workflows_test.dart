@@ -195,6 +195,121 @@ void main() {
     },
   );
 
+  group('A step that hands off to a message', () {
+    final rule = _rule(
+      actions: const [
+        HostFormAutomationAction(
+          actionId: 'message',
+          kind: HostFormAutomationActionKind.campaignHandoff,
+          tagId: null,
+          eventId: null,
+          webhookUrl: null,
+          webhookSecretConfigured: false,
+          channel: 'whatsapp',
+        ),
+      ],
+    );
+    final failed = find.byKey(const ValueKey('automation-drafts-failed'));
+    final empty = find.byKey(const ValueKey('automation-drafts-empty'));
+    Widget editor() => HostFormAutomationEditor(
+      organizerId: 'org',
+      initialRule: rule,
+      onSaved: () {},
+      onCancel: () {},
+    );
+
+    testWidgets('says there is no draft, and nothing about a failure', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _Forms(),
+        _Crm(first: const LivePages(items: [], hasMore: false)),
+        editor(),
+      );
+      expect(empty, findsOneWidget);
+      expect(find.text('No message drafts yet'), findsOneWidget);
+      expect(failed, findsNothing);
+    });
+
+    testWidgets('says a failed read failed, not that there is no draft, and '
+        'reads again', (tester) async {
+      final crm = _Crm(
+        first: const LivePages(items: [], hasMore: false),
+        firstFailure: StateError('offline'),
+      );
+      await _pump(tester, _Forms(), crm, editor());
+      expect(failed, findsOneWidget);
+      expect(empty, findsNothing);
+
+      final retry = find.descendant(
+        of: failed,
+        matching: find.text('Try again'),
+      );
+      await ensureCentered(tester, retry);
+      await tester.tap(retry);
+      await pumpFeatureUi(tester);
+      expect(crm.reads, 2);
+      expect(failed, findsNothing);
+      expect(empty, findsOneWidget);
+    });
+  });
+
+  testWidgets('an automation that needs a form says there is none to use', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Forms(),
+      _Crm(),
+      HostFormAutomationEditor(
+        organizerId: 'org',
+        initialRule: _rule(
+          trigger: HostFormAutomationTrigger.responseSubmitted,
+        ),
+        onSaved: () {},
+        onCancel: () {},
+      ),
+    );
+    final none = find.byKey(const ValueKey('automation-no-form'));
+    await ensureCentered(tester, none);
+    expect(find.text('No published form to use'), findsOneWidget);
+    expect(
+      find.descendant(of: none, matching: find.text('See forms')),
+      findsOneWidget,
+    );
+  });
+
+  test('Try again reads the rules and runs again after a failure', () async {
+    var ruleReads = 0;
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        hostFormsRepositoryProvider.overrideWithValue(_Forms()),
+        hostFormAutomationRulesProvider('org', null).overrideWith((ref) {
+          ruleReads++;
+          return ruleReads == 1
+              ? Stream.error(StateError('offline'))
+              : Stream.value([_rule()]);
+        }),
+        hostFormAutomationReadsProvider.overrideWithValue(
+          HostFormAutomationReads(_reader()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final provider = hostFormAutomationsControllerProvider('org', null);
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    await pumpEventQueue();
+    expect(container.read(provider).hasError, isTrue);
+
+    container.read(provider.notifier).retry();
+    await pumpEventQueue();
+    expect(ruleReads, 2);
+    expect(container.read(provider).requireValue.rules.single.name, 'Welcome');
+  });
+
   test(
     'rules and run history are live views; a switch shows before its view',
     () async {
@@ -422,13 +537,24 @@ class _Forms extends HostFormsRepository {
 }
 
 class _Crm extends HostCampaignRepository {
-  _Crm() : super(_UnusedFunctions(), summaries: _reader());
-  final pager = _DraftPager();
+  _Crm({LivePages<HostCampaignSendSummary>? first, this.firstFailure})
+    : pager = _DraftPager(first ?? const LivePages(items: [], hasMore: true)),
+      super(_UnusedFunctions(), summaries: _reader());
+  final _DraftPager pager;
+
+  /// Fails the first read, once.
+  Object? firstFailure;
+  int reads = 0;
   @override
   LivePager<HostCampaignSendSummary> watchDraftCampaigns(
     String organizerId, {
     int pageSize = 50,
-  }) => pager;
+  }) {
+    reads++;
+    final failure = firstFailure;
+    firstFailure = null;
+    return failure == null ? pager : _FailedPager(failure);
+  }
 
   @override
   Future<HostCampaign> getCampaignReport(
@@ -474,14 +600,27 @@ Finder _namedInput(String title) => find.descendant(
   matching: find.byType(EditableText),
 );
 
-/// No drafts on the first page; the second page holds one.
+class _FailedPager implements LivePager<HostCampaignSendSummary> {
+  _FailedPager(this.failure);
+  final Object failure;
+
+  @override
+  Stream<LivePages<HostCampaignSendSummary>> get pages => Stream.error(failure);
+
+  @override
+  void loadMore() {}
+}
+
+/// The first page is [first]; the second page holds one draft.
 class _DraftPager implements LivePager<HostCampaignSendSummary> {
+  _DraftPager(this.first);
+  final LivePages<HostCampaignSendSummary> first;
   final _controller = StreamController<LivePages<HostCampaignSendSummary>>();
   var loadMoreCalls = 0;
 
   @override
   Stream<LivePages<HostCampaignSendSummary>> get pages {
-    _controller.add(const LivePages(items: [], hasMore: true));
+    _controller.add(first);
     return _controller.stream;
   }
 

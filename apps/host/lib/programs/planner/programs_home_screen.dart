@@ -85,12 +85,15 @@ class _HostProgramsHomeScreenState
           title: plannerRoot
               ? l10n.hostPlannerNavigationWeddings
               : l10n.hostProgramsHomeTitle,
-          button: CatchTopBarButton(
-            label: plannerRoot
-                ? l10n.hostPlannerNavigationNewWedding
-                : l10n.hostProgramsHomeNew,
-            onPressed: create,
-          ),
+          // With no program yet, the page carries New program itself.
+          button: page.value?.every((row) => row.isArchived) ?? false
+              ? null
+              : CatchTopBarButton(
+                  label: plannerRoot
+                      ? l10n.hostPlannerNavigationNewWedding
+                      : l10n.hostProgramsHomeNew,
+                  onPressed: create,
+                ),
         ),
         body: HostProgramsHomeBody(
           status: page.error != null
@@ -98,6 +101,8 @@ class _HostProgramsHomeScreenState
               : page.hasData
               ? HostProgramsHomeStatus.ready
               : HostProgramsHomeStatus.loading,
+          error: page.error,
+          onNew: create,
           programs: page.value ?? const [],
           now: ref.watch(appClockProvider).now(),
           onOpen: (row) => context.pushNamed(

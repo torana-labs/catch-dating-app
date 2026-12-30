@@ -3,6 +3,8 @@ import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_labels.dart';
 import 'package:catch_host_app/forms/form_payments_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -32,6 +34,38 @@ class HostFormPaymentsBody extends StatelessWidget {
     final filtered = state.filter != HostFormPaymentFilter.all;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      body: switch (state) {
+        HostFormPaymentsViewState(:final error?) => CatchLocalizedErrorState(
+          error,
+          title: l10n.loadFailedPayments,
+          context: AppErrorContext.forms,
+          onRetry: onRefresh,
+        ),
+        _
+            when state.loading ||
+                state.items.isNotEmpty ||
+                state.loadMoreError != null =>
+          null,
+        _ when filtered => CatchEmptyState.because(
+          key: const ValueKey<String>('host-form-payments-empty'),
+          CatchEmptyReason.noMatch(
+            title: l10n.emptyFormPaymentsFilterWithNoMatchTitle,
+            clear: CatchEmptyAction(
+              label: l10n.emptyEventGuestsLabelWithNoMatchAction,
+              onPressed: () => onFilter(HostFormPaymentFilter.all),
+            ),
+          ),
+          icon: CatchIcons.search,
+        ),
+        _ => CatchEmptyState.because(
+          key: const ValueKey<String>('host-form-payments-empty'),
+          CatchEmptyReason.fillsItself(
+            title: l10n.emptyFormPaymentsTitle,
+            message: l10n.emptyFormPaymentsBody,
+          ),
+          icon: CatchIcons.receipt,
+        ),
+      },
       children: [
         CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
         CatchPageTabBar<HostFormPaymentFilter>.segmented(
@@ -57,7 +91,10 @@ class HostFormPaymentsBody extends StatelessWidget {
               label: l10n.hostFormPaymentsRefresh,
               leading: CatchIcon(CatchIcons.refresh),
               size: CatchChipSize.sm,
-              onPressed: state.loading || state.refreshing ? null : onRefresh,
+              onPressed:
+                  state.loading || state.refreshing || state.error != null
+                  ? null
+                  : onRefresh,
             ),
           ],
         ),
@@ -65,9 +102,9 @@ class HostFormPaymentsBody extends StatelessWidget {
           CatchSkeleton.content(
             child: CatchSection(
               children: [
-                for (var row = 0; row < _placeholderRows; row++)
+                for (var row = 0; row < 3; row++)
                   CatchIndexRow(
-                    title: hostFormPaymentAmountText(0),
+                    title: l10n.hostFormPaymentsTitle,
                     subtitle: l10n.hostFormPaymentsPending,
                     onTap: null,
                     end: const CatchRowEnd.none(),
@@ -75,22 +112,11 @@ class HostFormPaymentsBody extends StatelessWidget {
                   ),
               ],
             ),
-          )
-        else if (state.items.isEmpty)
-          CatchEmptyState(
-            key: const ValueKey<String>('host-form-payments-empty'),
-            icon: CatchIcons.receipt,
-            title: filtered
-                ? l10n.hostFormPaymentsNoMatches
-                : l10n.hostFormPaymentsEmpty,
-            message: filtered
-                ? l10n.hostFormPaymentsNoMatchesBody
-                : l10n.hostFormPaymentsEmptyBody,
-          )
-        else
+          ),
+        if (CatchFilled.of(state.items) case final payments?)
           CatchSection(
             children: [
-              for (final payment in state.items)
+              for (final payment in payments)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'host-form-payment-${payment.paymentId}',
@@ -107,7 +133,13 @@ class HostFormPaymentsBody extends StatelessWidget {
                 ),
             ],
           ),
-        if (state.hasMore && state.items.isNotEmpty)
+        if (state.loadMoreError != null)
+          CatchSection.failed(
+            message: l10n.loadFailedMorePayments,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onLoadMore,
+          )
+        else if (state.hasMore && state.items.isNotEmpty)
           CatchButton(
             key: const ValueKey<String>('host-form-payments-more'),
             label: l10n.hostFormsLoadMore,
@@ -118,18 +150,7 @@ class HostFormPaymentsBody extends StatelessWidget {
             fullWidth: true,
             onPressed: state.loadingMore ? null : onLoadMore,
           ),
-        if (state.loadMoreError != null)
-          CatchNotice.inline(
-            body: l10n.hostFormsLoadMoreFailed,
-            tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onLoadMore,
-            ),
-          ),
       ],
     );
   }
-
-  static const _placeholderRows = 3;
 }

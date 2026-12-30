@@ -19,6 +19,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
     required this.onCall,
     required this.onSendLink,
     required this.onRetry,
+    required this.onBack,
     this.onEditMember,
     this.onEdit,
     this.sending = false,
@@ -31,6 +32,9 @@ class HostProgramHouseholdBody extends StatelessWidget {
   final ValueChanged<String> onCall;
   final VoidCallback? onSendLink;
   final VoidCallback onRetry;
+
+  /// Leaves for the guest list, when the household is gone.
+  final VoidCallback onBack;
 
   /// Opens a member's answers to change them; null when they cannot be
   /// changed (an archived program).
@@ -46,14 +50,27 @@ class HostProgramHouseholdBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.guestsStatus != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.guestsStatus,
+        title: l10n.loadFailedThisHousehold,
+        error: state.error,
+        shape: CatchSkeletonBlock.detail,
+        onRetry: onRetry,
+      );
     }
     final household = state.household(householdId);
     if (household == null) {
       return CatchPageBody.screen(
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.gone(
+            title: l10n.emptyAHouseholdGoneTitle,
+            back: CatchEmptyAction(
+              key: const ValueKey<String>('host-programme-household-back'),
+              label: l10n.emptyAHouseholdGoneAction,
+              onPressed: onBack,
+            ),
+          ),
           icon: CatchIcons.people,
-          title: l10n.hostProgramHouseholdMissing,
         ),
       );
     }

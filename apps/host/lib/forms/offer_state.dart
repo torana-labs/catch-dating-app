@@ -200,6 +200,9 @@ class HostOfferState {
     this.canCloseExisting = false,
   });
 
+  /// The events to choose from could not be read, or the next page of them.
+  bool get eventsFailed => failed && event == null;
+
   final HostOfferStage stage;
 
   /// Who the offer is for.

@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
 import 'package:catch_host_app/programs/planner/program_guests_view_body.dart';
+import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
@@ -22,6 +23,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -100,14 +102,14 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
 
   HostProgramGuestsReads _watchGuests(HostProgramState state) {
     final page = state.guests;
+    // The guest list names only the groups its guests are in, so it never
+    // stands in for this one.
+    final groups = catchAsyncStateFromAsyncValue(
+      ref.watch(programGuestGroupListProvider(_programId)),
+    );
     return HostProgramGuestsReads(
-      // The guest list names only the groups its guests are in, so on its own
-      // an empty one does not mean there are none.
-      groups:
-          catchAsyncStateFromAsyncValue(
-            ref.watch(programGuestGroupListProvider(_programId)),
-          ).value ??
-          (page == null || page.groups.isEmpty ? null : page.groups),
+      groups: groups.value,
+      groupsError: groups.error,
       households:
           catchAsyncStateFromAsyncValue(
             ref.watch(programHouseholdListProvider(_programId)),
@@ -115,6 +117,28 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           page?.households ??
           const <ProgramHouseholdRow>[],
     );
+  }
+
+  /// Choosing guests from this phone, offered while nobody is on the list to
+  /// whoever may do it.
+  VoidCallback? _pickContacts(HostProgramState state) {
+    final program = state.program;
+    if (program == null ||
+        program.kind != ProgramKind.wedding ||
+        program.status == ProgramStatus.archived ||
+        !(state.guests?.guests.isEmpty ?? false)) {
+      return null;
+    }
+    return hostProgramCanImportPhoneContacts(
+          ref.watch(programWorkEntryProvider(_programId, null)),
+          program,
+          ref.watch(appClockProvider).now(),
+        )
+        ? () => context.pushNamed(
+            Routes.hostWorkPhoneImportScreen.name,
+            pathParameters: {'programId': _programId},
+          )
+        : null;
   }
 
   HostProgramGuestsActions _guestActions(
@@ -128,10 +152,13 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         HostProgramPage.household,
         id: household.id,
       ),
-      onAddGuests: () => context.pushNamed(
-        Routes.hostProgramImportScreen.name,
-        pathParameters: {'programId': _programId},
-      ),
+      onAddGuests: () => openHostProgramImport(context, _programId),
+      onImportGuests: () =>
+          openHostProgramImport(context, _programId, file: true),
+      onPickContacts: _pickContacts(state),
+      onRetryGroups: () => ref.read(hostProgramReadActionsProvider).refresh([
+        programGuestGroupListProvider(_programId),
+      ]),
       onRetry: () {
         ref
             .read(hostProgramReadActionsProvider)
@@ -152,7 +179,10 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           guest: guest,
           answers: hostProgramAnswers(state, guest),
           households: reads.households,
-          groups: reads.groups ?? const <ProgramGuestGroupRow>[],
+          groups:
+              reads.groups ??
+              state.guests?.groups ??
+              const <ProgramGuestGroupRow>[],
         ),
       ),
       onNewHousehold: (suggestion) {
@@ -253,7 +283,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                     ? context.pop()
                     : context.goNamed(Routes.hostEventsScreen.name),
               ),
-              title: program?.title,
+              title: program?.title ?? l10n.hostProgramKindOther,
               actions: [
                 // One More menu: what the family and the caterer need, then
                 // the setup pages.
@@ -366,7 +396,12 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                       ? null
                       : () => unawaited(_invite(program)),
                 ),
-                body: HostProgramTeamViewBody(programId: programId),
+                body: HostProgramTeamViewBody(
+                  programId: programId,
+                  onInviteSomeone: program == null || archived
+                      ? null
+                      : () => unawaited(_invite(program)),
+                ),
               ),
             ],
           );
@@ -443,6 +478,10 @@ class _HostProgramScheduleViewBodyState
           .read(hostProgramReadActionsProvider)
           .refresh(hostProgramReads(programId)),
       messages: messages.value,
+      messagesError: messages.error,
+      onRetryMessages: () => ref.read(hostProgramReadActionsProvider).refresh([
+        programPlannedMessagesProvider(programId),
+      ]),
       onLiveBoard: days == null || days > 0
           ? null
           : () => openHostProgramPage(
@@ -572,9 +611,16 @@ class HostProgramTravelViewBody extends ConsumerWidget {
 /// Remove runs `revokeProgramStaff`; the header's Invite (on the program
 /// screen) runs `inviteProgramStaff`. An archived program reads only.
 class HostProgramTeamViewBody extends ConsumerStatefulWidget {
-  const HostProgramTeamViewBody({super.key, required this.programId});
+  const HostProgramTeamViewBody({
+    super.key,
+    required this.programId,
+    this.onInviteSomeone,
+  });
 
   final String programId;
+
+  /// Invites somebody new; null on an archived program.
+  final VoidCallback? onInviteSomeone;
 
   @override
   ConsumerState<HostProgramTeamViewBody> createState() =>
@@ -613,6 +659,7 @@ class _HostProgramTeamViewBodyState
     final archived = state.program.program?.status == ProgramStatus.archived;
     return HostProgramTeamBody(
       state: state,
+      onInviteSomeone: widget.onInviteSomeone,
       onRemove: archived ? null : (member) => unawaited(_remove(member)),
       onInvite: archived
           ? null

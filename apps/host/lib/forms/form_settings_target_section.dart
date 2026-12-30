@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/forms/host_offer_event_targets_gateway.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
@@ -6,10 +8,12 @@ import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Where the form is used: reusable for the organizer, or tied to one
 /// upcoming event chosen from a paged list. A campaign form shows its
@@ -115,6 +119,18 @@ class _HostFormSettingsTargetSectionState
     if (!targets.loaded && !targets.loading) targets.refresh();
   }
 
+  /// Makes an event, and reads the list again on the way back.
+  Future<void> _newEvent() async {
+    await context.pushNamed(
+      Routes.hostCreateEventScreen.name,
+      pathParameters: {'organizerId': widget.organizerId},
+    );
+    final targets = _targets;
+    if (mounted && targets != null && targets.isCurrentAccount) {
+      await targets.refresh();
+    }
+  }
+
   void _chooseEvent(HostOfferEventTarget event) {
     final targets = _targets;
     if (targets == null ||
@@ -162,7 +178,7 @@ class _HostFormSettingsTargetSectionState
     final currentEvent = currentEventId == null
         ? null
         : targets.event(currentEventId);
-    return CatchSection(
+    final section = CatchSection(
       title: l10n.hostFormTargetTitle,
       dividers: CatchSectionPlacement.none,
       children: [
@@ -210,93 +226,117 @@ class _HostFormSettingsTargetSectionState
               body: l10n.hostFormTargetUnavailable,
               tone: CatchNoticeTone.warning,
             ),
-          // The list below says so itself once it is open.
-          if (!_choosing && targets.hasLoadFailure)
-            HostFormTargetNotice(targets: targets),
-          CatchIndexRow(
-            key: const ValueKey<String>('host-form-target-choose-event'),
-            title: l10n.hostFormTargetSelectEvent,
-            icon: CatchIcons.eventConfirmed,
-            end: const CatchRowEnd.opens(),
-            onTap: _openEvents,
-          ),
-          if (_choosing)
-            HostFormTargetEventList(
-              targets: targets,
-              definition: definition,
-              onChoose: _chooseEvent,
+          // Open, the list below has this as its heading.
+          if (!_choosing)
+            CatchIndexRow(
+              key: const ValueKey<String>('host-form-target-choose-event'),
+              title: l10n.hostFormTargetSelectEvent,
+              icon: CatchIcons.eventConfirmed,
+              end: const CatchRowEnd.opens(),
+              onTap: _openEvents,
             ),
         ],
+      ],
+    );
+    return CatchStack(
+      gap: CatchStackGap.g16,
+      children: [
+        section,
+        if (_choosing)
+          HostFormTargetEventList(
+            targets: targets,
+            definition: definition,
+            onChoose: _chooseEvent,
+            onNewEvent: () => unawaited(_newEvent()),
+          )
+        // The event the form is for could not be named.
+        else if (targets.hasLoadFailure)
+          CatchSection.failed(
+            message: l10n.hostPeopleComposeErrorTitle,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: targets.refresh,
+          ),
       ],
     );
   }
 }
 
-/// The organizer's events did not load, and Try again.
-class HostFormTargetNotice extends StatelessWidget {
-  const HostFormTargetNotice({super.key, required this.targets});
-
-  final HostFormTargetController targets;
-
-  @override
-  Widget build(BuildContext context) => CatchNotice.inline(
-    body: context.l10n.hostFormTargetLoadFailed,
-    tone: CatchNoticeTone.danger,
-    action: CatchNoticeAction(
-      label: context.l10n.sharedActionTryAgain,
-      onPressed: targets.canLoadMore ? targets.loadMore : targets.refresh,
-    ),
-  );
-}
-
-/// The organizer's upcoming events to bind the form to, a page at a time,
-/// with their loading, failed and empty states.
+/// The organizer's coming events to bind the form to, a page at a time, with
+/// their loading, failed and empty states.
 class HostFormTargetEventList extends StatelessWidget {
   const HostFormTargetEventList({
     super.key,
     required this.targets,
     required this.definition,
     required this.onChoose,
+    required this.onNewEvent,
   });
 
   final HostFormTargetController targets;
   final HostFormDefinition definition;
   final ValueChanged<HostOfferEventTarget> onChoose;
 
+  /// Makes an event to use the form for.
+  final VoidCallback onNewEvent;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final title = l10n.hostFormTargetSelectEvent;
+    if (targets.events.isEmpty && targets.hasLoadFailure) {
+      return CatchSection.failed(
+        title: title,
+        message: l10n.hostPeopleComposeErrorTitle,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: targets.refresh,
+      );
+    }
+    if (!targets.loaded) return CatchSection.loading(title: title);
     return CatchStack(
       gap: CatchStackGap.g8,
       children: [
-        if (targets.loading && targets.events.isEmpty)
-          const CatchLoadingIndicator(),
-        if (targets.hasLoadFailure) HostFormTargetNotice(targets: targets),
-        if (targets.loaded && targets.events.isEmpty && !targets.hasLoadFailure)
-          CatchText(
-            l10n.hostFormTargetNoUpcomingEvents,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+        CatchSection(
+          title: title,
+          whenEmpty: CatchEmptyReason.needsFirst(
+            title: l10n.emptyFormSettingsEventTitle,
+            action: CatchEmptyAction(
+              label: l10n.hostEventsNew,
+              onPressed: onNewEvent,
+            ),
           ),
-        for (final event in targets.events)
-          CatchIndexRow(
-            key: ValueKey<String>('host-form-target-event-${event.eventId}'),
-            title: (event.name?.trim().isNotEmpty ?? false)
-                ? event.name!
-                : l10n.hostEventOfferUntitledEvent,
-            subtitle: AppTimeFormatters.dateTime(event.startTime.toLocal()),
-            selected:
-                definition.defaultTargetKind == HostFormTargetKind.event &&
-                definition.defaultTargetId == event.eventId,
-            end: const CatchRowEnd.opens(),
-            onTap: () => onChoose(event),
-          ),
-        if (targets.canLoadMore && !targets.hasLoadFailure)
+          children: [
+            for (final event in targets.events)
+              CatchIndexRow(
+                key: ValueKey<String>(
+                  'host-form-target-event-${event.eventId}',
+                ),
+                title: (event.name?.trim().isNotEmpty ?? false)
+                    ? event.name!
+                    : l10n.hostEventOfferUntitledEvent,
+                subtitle: AppTimeFormatters.dateTime(event.startTime.toLocal()),
+                selected:
+                    definition.defaultTargetKind == HostFormTargetKind.event &&
+                    definition.defaultTargetId == event.eventId,
+                end: const CatchRowEnd.opens(),
+                onTap: () => onChoose(event),
+              ),
+          ],
+        ),
+        if (targets.hasLoadFailure)
+          CatchSection.failed(
+            message: l10n.loadFailedMoreEvents,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: targets.canLoadMore ? targets.loadMore : targets.refresh,
+          )
+        else if (targets.canLoadMore || targets.loading)
           CatchButton(
             label: l10n.hostEventOfferLoadMoreEvents,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
-            onPressed: targets.loadMore,
+            status: targets.loading
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: targets.loading ? null : targets.loadMore,
           ),
       ],
     );

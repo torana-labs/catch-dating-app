@@ -270,10 +270,14 @@ class HostTodayBody extends StatelessWidget {
         children: needsYouRows,
       ),
     };
-    final setupSection = switch ((onSetupStep, onHideSetup)) {
-      (final open?, final hide?)
-          when setupSteps.isNotEmpty && !(tonight?.isLive ?? false) =>
-        HostTodaySetupSection(steps: setupSteps, onOpen: open, onHide: hide),
+    final setupSection = switch ((
+      CatchFilled.of(setupSteps),
+      onSetupStep,
+      onHideSetup,
+    )) {
+      (final steps?, final open?, final hide?)
+          when !(tonight?.isLive ?? false) =>
+        HostTodaySetupSection(steps: steps, onOpen: open, onHide: hide),
       _ => null,
     };
     final weekSection = CatchSection(

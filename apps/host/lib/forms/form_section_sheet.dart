@@ -38,19 +38,20 @@ class HostFormKindPicker extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g24,
         children: [
-          CatchSection(
-            title: l10n.hostFormRecommendedQuestionTypes,
-            children: [
-              for (final kind in hostFormRecommendedKinds)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-form-kind-${kind.name}'),
-                  title: hostFormQuestionKindText(l10n, kind),
-                  onTap: () => Navigator.of(context).pop(kind),
-                  density: CatchIndexRowSize.compact,
-                  end: const CatchRowEnd.opens(),
-                ),
-            ],
-          ),
+          if (CatchFilled.of(hostFormRecommendedKinds) case final kinds?)
+            CatchSection(
+              title: l10n.hostFormRecommendedQuestionTypes,
+              children: [
+                for (final kind in kinds)
+                  CatchIndexRow(
+                    key: ValueKey<String>('host-form-kind-${kind.name}'),
+                    title: hostFormQuestionKindText(l10n, kind),
+                    onTap: () => Navigator.of(context).pop(kind),
+                    density: CatchIndexRowSize.compact,
+                    end: const CatchRowEnd.opens(),
+                  ),
+              ],
+            ),
           CatchSection(
             title: l10n.hostFormMoreQuestionTypes,
             children: [

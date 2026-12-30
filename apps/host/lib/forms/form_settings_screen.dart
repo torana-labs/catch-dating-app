@@ -59,16 +59,23 @@ class HostFormSettingsScreen extends ConsumerWidget {
       formId: formId,
     );
     final Widget body;
-    if (value.hasError && editor == null) {
+    final failure = value.error ?? (uid == null ? actor.error : null);
+    if (failure != null && editor == null) {
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
-          value.error!,
+          failure,
+          title: l10n.loadFailedTheseSettings,
           context: AppErrorContext.forms,
-          onRetry: notifier.reload,
+          // The editor follows the account, so it reads again with it.
+          onRetry: uid == null
+              ? () => ref.invalidate(uidProvider)
+              : notifier.reload,
         ),
       );
     } else if (editor == null) {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.form),
+      );
     } else {
       body = HostFormSettingsBody(
         organizerId: organizerId,

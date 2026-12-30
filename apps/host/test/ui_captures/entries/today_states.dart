@@ -8,10 +8,13 @@ import 'package:catch_host_app/today/host_today_requests_sheet.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../shared/host_routed_shell_capture.dart';
 
@@ -100,5 +103,26 @@ final todayStateCaptures = <ScreenCaptureEntry>[
       const AsyncValue.data(HostRequests(rows: [], complete: true)),
     ),
     builder: (context) => HostTodayRequestsSheet(organizerId: _organizer.id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_requests_filter_empty',
+    routeIds: const <String>['hostTodayScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _requests(
+      AsyncValue.data(
+        HostRequests(
+          rows: [
+            todayRequest('guest-1', HostRequestKind.request, name: 'Rohan'),
+            todayRequest('guest-2', HostRequestKind.request, name: 'Meera'),
+          ],
+          complete: true,
+        ),
+      ),
+    ),
+    builder: (context) => HostTodayRequestsSheet(organizerId: _organizer.id),
+    drive: (tester) => tester.tap(
+      find.byKey(const ValueKey<String>('host-requests-filter-waitlist')),
+    ),
   ),
 ];

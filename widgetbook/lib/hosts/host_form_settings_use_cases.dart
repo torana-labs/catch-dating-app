@@ -245,23 +245,7 @@ Widget hostFormTargetEventListPreview(BuildContext context) => _frame(
     ),
     definition: hostFormPreviewState.editor.definition,
     onChoose: (_) {},
-  ),
-);
-
-@widgetbook.UseCase(
-  name: 'Events did not load',
-  type: HostFormTargetNotice,
-  path: _path,
-)
-Widget hostFormTargetNoticePreview(BuildContext context) => _frame(
-  HostFormTargetNotice(
-    targets: HostFormTargetController(
-      organizerId: _organizerId,
-      accountId: 'preview-host',
-      loadPage: ({required organizerId, cursor}) =>
-          Future.error(StateError('Preview has no events')),
-      currentAccountId: () => 'preview-host',
-    ),
+    onNewEvent: () {},
   ),
 );
 
@@ -409,7 +393,7 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
             onEdit: (_) {},
             onPreset: (_, _) {},
             onLoadMore: () {},
-            onRetry: () {},
+            onCreate: () {},
           ),
         ),
       ),
@@ -437,6 +421,7 @@ Widget hostFormAutomationActionSectionPreview(BuildContext context) => _frame(
     onChanged: () {},
     onKind: (_) {},
     onMessage: (_) {},
+    onNewMessage: () {},
     onRemove: () {},
     onMoreMessages: () {},
   ),

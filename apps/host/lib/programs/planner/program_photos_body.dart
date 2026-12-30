@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_photo_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -26,11 +27,30 @@ class HostProgramPhotosBody extends StatelessWidget {
     required this.onAlbum,
     required this.onAdd,
     required this.onRetry,
+    this.functionId,
+    this.albums,
+    this.error,
+    this.onAddFunction,
     this.uploading = false,
   });
 
   final HostProgramStatus status;
+
+  /// Why the photos could not be read.
+  final Object? error;
+
+  /// The open album's photos, null until they are read.
   final ProgramPhotos? photos;
+
+  /// The function whose album is open; null for every photo.
+  final String? functionId;
+
+  /// The albums from the last read. Another album is another read, and the
+  /// tiles stay while it is on its way.
+  final List<ProgramPhotoAlbum>? albums;
+
+  /// Adds the first function; null when the program takes no changes.
+  final VoidCallback? onAddFunction;
   final DateTime now;
 
   /// Opens a function's album; null shows every photo.
@@ -45,16 +65,46 @@ class HostProgramPhotosBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final photos = this.photos;
-    if (status != HostProgramStatus.ready || photos == null) {
-      return HostProgramStateBody(status: status, onRetry: onRetry);
+    final albums = photos?.albums ?? this.albums;
+    if (albums == null) {
+      return HostProgramStateBody(
+        status: status,
+        title: l10n.loadFailedPhotos,
+        error: error,
+        shape: CatchSkeletonBlock.photos,
+        onRetry: onRetry,
+      );
     }
-    final albums = photos.albums;
+    if (albums.isEmpty) {
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(switch (onAddFunction) {
+          null => CatchEmptyReason.fillsItself(
+            title: l10n.hostProgramPhotosNone,
+          ),
+          final add => CatchEmptyReason.needsFirst(
+            title: l10n.emptyPhotosNoFunctionsYetTitle,
+            message: l10n.emptyPhotosNoFunctionsYetBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-photos-add-function'),
+              label: l10n.hostProgramAddFunction,
+              onPressed: add,
+            ),
+          ),
+        }, icon: CatchIcons.photos),
+      );
+    }
     final open = albums
         .where(
-          (album) =>
-              album.functionId != null && album.functionId == photos.functionId,
+          (album) => album.functionId != null && album.functionId == functionId,
         )
         .firstOrNull;
+    final ready = status == HostProgramStatus.ready && photos != null;
+    // The album's photos, three to a line.
+    final lines = CatchFilled.of([
+      if (ready)
+        for (var index = 0; index < photos.photos.length; index += 3)
+          photos.photos.skip(index).take(3).toList(),
+    ]);
     final tiles = [
       for (var index = 0; index < albums.length; index++)
         _HostProgramAlbumTile(
@@ -65,16 +115,32 @@ class HostProgramPhotosBody extends StatelessWidget {
         ),
     ];
     return CatchPageBody.screen(
+      body: status == HostProgramStatus.error
+          ? CatchLocalizedErrorState(
+              error ?? status,
+              title: l10n.loadFailedPhotos,
+              onRetry: onRetry,
+            )
+          : ready && lines == null
+          ? CatchEmptyState.because(
+              CatchEmptyReason.firstUse(
+                title: l10n.hostProgramPhotosNone,
+                action: CatchEmptyAction(
+                  key: const ValueKey<String>('host-photos-first'),
+                  label: l10n.hostProgramPhotosAdd,
+                  onPressed: () {
+                    if (!uploading) onAdd();
+                  },
+                ),
+              ),
+              icon: CatchIcons.photo,
+            )
+          : null,
       children: [
         CatchText(
           l10n.hostProgramPhotosTitle,
           variant: CatchTextVariant.pageTitle,
         ),
-        if (tiles.isEmpty)
-          CatchEmptyState(
-            icon: CatchIcons.photos,
-            title: l10n.hostProgramPhotosNoAlbums,
-          ),
         for (var index = 0; index < tiles.length; index += 2)
           CatchStack.gridLine(
             children: [
@@ -85,62 +151,66 @@ class HostProgramPhotosBody extends StatelessWidget {
                 const CatchStack(children: []),
             ],
           ),
-        CatchSection(
-          title: open?.name ?? l10n.hostProgramPhotosAll,
-          action: CatchSectionAction(
-            label: l10n.hostProgramPhotosAdd,
-            onPressed: uploading ? null : onAdd,
+        if (lines == null)
+          CatchText(
+            open?.name ?? l10n.hostProgramPhotosAll,
+            variant: CatchTextVariant.sectionTitle,
           ),
-          dividers: CatchSectionPlacement.none,
-          empty: l10n.hostProgramPhotosEmpty,
-          children: [
-            for (var index = 0; index < photos.photos.length; index += 3)
-              CatchStack.gridLine(
-                gap: CatchStackGap.g8,
-                children: [
-                  for (final photo in photos.photos.skip(index).take(3))
-                    CatchNetworkImage(
-                      photo.url ?? '',
-                      key: ValueKey<String>('host-photo-${photo.photoId}'),
-                      aspect: 1,
-                      corner: CatchNetworkImageSize.md,
-                      placeholder: CatchNetworkImageColor.tile,
-                      semanticLabel:
-                          photo.caption ?? l10n.hostProgramPhotosPhoto,
-                    ),
-                  for (
-                    var pad = photos.photos.skip(index).take(3).length;
-                    pad < 3;
-                    pad++
-                  )
-                    const CatchStack(children: []),
-                ],
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramPhotosSources,
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-photos-from-phone'),
-              icon: CatchIcons.addPhoto,
-              title: l10n.hostProgramPhotosFromPhone,
-              subtitle: open == null
-                  ? l10n.hostProgramPhotosFromPhoneAll
-                  : l10n.hostProgramPhotosFromPhoneAlbum(name: open.name!),
-              end: CatchRowEnd.action(
-                label: l10n.hostProgramPhotosAddShort,
-                onPressed: uploading ? null : onAdd,
-              ),
-              onTap: null,
+        if (status == HostProgramStatus.loading)
+          const CatchSkeleton.page(CatchSkeletonBlock.photos),
+        if (lines != null) ...[
+          CatchSection(
+            title: open?.name ?? l10n.hostProgramPhotosAll,
+            action: CatchSectionAction(
+              label: l10n.hostProgramPhotosAdd,
+              onPressed: uploading ? null : onAdd,
             ),
-          ],
-        ),
-        CatchNotice.inline(
-          tone: CatchNoticeTone.neutral,
-          icon: CatchIcons.protected,
-          body: l10n.hostProgramPhotosPrivacy,
-        ),
+            dividers: CatchSectionPlacement.none,
+            children: [
+              for (final line in lines)
+                CatchStack.gridLine(
+                  gap: CatchStackGap.g8,
+                  children: [
+                    for (final photo in line)
+                      CatchNetworkImage(
+                        photo.url ?? '',
+                        key: ValueKey<String>('host-photo-${photo.photoId}'),
+                        aspect: 1,
+                        corner: CatchNetworkImageSize.md,
+                        placeholder: CatchNetworkImageColor.tile,
+                        semanticLabel:
+                            photo.caption ?? l10n.hostProgramPhotosPhoto,
+                      ),
+                    for (var pad = line.length; pad < 3; pad++)
+                      const CatchStack(children: []),
+                  ],
+                ),
+            ],
+          ),
+          CatchSection(
+            title: l10n.hostProgramPhotosSources,
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>('host-photos-from-phone'),
+                icon: CatchIcons.addPhoto,
+                title: l10n.hostProgramPhotosFromPhone,
+                subtitle: open == null
+                    ? l10n.hostProgramPhotosFromPhoneAll
+                    : l10n.hostProgramPhotosFromPhoneAlbum(name: open.name!),
+                end: CatchRowEnd.action(
+                  label: l10n.hostProgramPhotosAddShort,
+                  onPressed: uploading ? null : onAdd,
+                ),
+                onTap: null,
+              ),
+            ],
+          ),
+          CatchNotice.inline(
+            tone: CatchNoticeTone.neutral,
+            icon: CatchIcons.protected,
+            body: l10n.hostProgramPhotosPrivacy,
+          ),
+        ],
       ],
     );
   }

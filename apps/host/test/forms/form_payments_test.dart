@@ -38,6 +38,9 @@ class _Reads extends Fake implements HostFormPaymentReads {
   final filters = <HostFormPaymentFilter>[];
   bool empty = false;
 
+  /// Fails the first read, once.
+  bool failFirst = false;
+
   @override
   LivePager<HostFormPaymentRecord> watchPages({
     required String organizerId,
@@ -46,6 +49,7 @@ class _Reads extends Fake implements HostFormPaymentReads {
     int pageSize = 50,
   }) {
     filters.add(filter);
+    if (failFirst && filters.length == 1) return _FailedPage();
     final statuses = filter.statuses.isEmpty
         ? [
             HostFormPaymentStatus.submitted,
@@ -70,6 +74,15 @@ class _OnePage implements LivePager<HostFormPaymentRecord> {
   void loadMore() {}
 }
 
+class _FailedPage implements LivePager<HostFormPaymentRecord> {
+  @override
+  Stream<LivePages<HostFormPaymentRecord>> get pages =>
+      Stream.error(StateError('offline'));
+
+  @override
+  void loadMore() {}
+}
+
 class _Editor extends HostFormEditorController {
   @override
   Future<HostFormEditorState> build(String organizerId, String formId) =>
@@ -79,8 +92,11 @@ class _Editor extends HostFormEditorController {
 Future<(_Reads, List<String>, List<String>)> _pump(
   WidgetTester tester, {
   bool empty = false,
+  bool failFirst = false,
 }) async {
-  final reads = _Reads()..empty = empty;
+  final reads = _Reads()
+    ..empty = empty
+    ..failFirst = failFirst;
   final opened = <String>[];
   final copied = <String>[];
   tester.view.physicalSize = const Size(390, 1400);
@@ -106,6 +122,7 @@ Future<(_Reads, List<String>, List<String>)> _pump(
   addTearDown(router.dispose);
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         hostFormPaymentReadsProvider.overrideWithValue(reads),
         hostFormEditorControllerProvider(
@@ -186,6 +203,42 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(find.text('₹50'), findsOneWidget);
+  });
+
+  testWidgets('a failed read keeps the filter, says so and reads again', (
+    tester,
+  ) async {
+    final (reads, _, _) = await _pump(tester, failFirst: true);
+
+    expect(find.text('We couldn’t load payments'), findsOneWidget);
+    expect(find.text('No payments yet'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('host-form-payments-filter')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(reads.filters.length, 2);
+    expect(find.text('₹200 · Test mode — no real money'), findsNWidgets(3));
+  });
+
+  testWidgets('a stage with no payments offers every payment again', (
+    tester,
+  ) async {
+    final (reads, _, _) = await _pump(tester, empty: true);
+    final refunds = find.descendant(
+      of: find.byKey(const ValueKey('host-form-payments-filter')),
+      matching: find.text('Refunds'),
+    );
+    await tester.ensureVisible(refunds);
+    await pumpFeatureUi(tester);
+    await tester.tap(refunds);
+    await pumpFeatureUi(tester);
+    expect(find.text('No payments at this stage'), findsOneWidget);
+    expect(find.text('No payments yet'), findsNothing);
+    await tester.tap(find.text('Show all'));
+    await pumpFeatureUi(tester);
+    expect(reads.filters.last, HostFormPaymentFilter.all);
   });
 
   testWidgets('no payments says so', (tester) async {

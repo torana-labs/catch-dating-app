@@ -6,15 +6,18 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_action_section.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// A new or existing automation rule: its name, what starts it (a form
 /// answer, a withdrawal, a matching answer, an accepted application or an
@@ -137,7 +140,7 @@ class _HostFormAutomationEditorState
       messagesLoaded = read.value != null;
       messages =
           read.value ??
-          (read.hasError
+          (read.error != null
               ? HostAutomationMessagesState(
                   messages: const [],
                   error: read.error,
@@ -169,6 +172,8 @@ class _HostFormAutomationEditorState
           _trigger == HostFormAutomationTrigger.responseSubmitted ||
           _trigger == HostFormAutomationTrigger.responseWithdrawn ||
           _trigger == HostFormAutomationTrigger.answerMatches;
+      // The trigger needs a published form, and there is none to choose.
+      final noForm = formRequired && source.forms.isEmpty && _formId == null;
       body = CatchPageBody.screen(
         child: Form(
           key: _form,
@@ -223,7 +228,8 @@ class _HostFormAutomationEditorState
                       if (value != null) setState(() => _setTrigger(value));
                     },
                   ),
-                  if (_trigger != HostFormAutomationTrigger.eventAttended)
+                  if (_trigger != HostFormAutomationTrigger.eventAttended &&
+                      !noForm)
                     CatchField<String>.select(
                       copy: copy,
                       title: l10n.hostAutomationForm,
@@ -254,12 +260,6 @@ class _HostFormAutomationEditorState
                         _formId = value == '' ? null : value;
                         _condition = null;
                       }),
-                    ),
-                  if (formRequired && source.forms.isEmpty)
-                    CatchText(
-                      l10n.hostAutomationNoForm,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.danger,
                     ),
                   if (_trigger == HostFormAutomationTrigger.eventAttended)
                     CatchField<String>.select(
@@ -360,6 +360,19 @@ class _HostFormAutomationEditorState
                   ],
                 ],
               ),
+              if (noForm)
+                CatchSection(
+                  key: const ValueKey<String>('automation-no-form'),
+                  title: l10n.hostAutomationForm,
+                  whenEmpty: CatchEmptyReason.needsFirst(
+                    title: l10n.emptyAutomationWhichFormTitle,
+                    action: CatchEmptyAction(
+                      label: l10n.emptyAutomationWhichFormAction,
+                      onPressed: () => unawaited(_seeForms()),
+                    ),
+                  ),
+                  children: const [],
+                ),
               for (final action in _actions)
                 HostFormAutomationActionSection(
                   key: ValueKey(action.id),
@@ -377,6 +390,8 @@ class _HostFormAutomationEditorState
                     action.dispose();
                   }),
                   onMoreMessages: onMoreMessages,
+                  onNewMessage: () =>
+                      openHostSendChooser(context, widget.organizerId),
                 ),
               if (_actions.length < 10)
                 CatchButton(
@@ -409,16 +424,19 @@ class _HostFormAutomationEditorState
           ),
         ),
       );
-    } else if (options.hasError) {
+    } else if (options.error case final error?) {
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
-          options.error!,
+          error,
+          title: l10n.loadFailedThisAutomation,
           context: AppErrorContext.forms,
           onRetry: () => ref.invalidate(optionsProvider),
         ),
       );
     } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.form),
+      );
     }
     return PopScope(
       canPop: false,
@@ -451,6 +469,16 @@ class _HostFormAutomationEditorState
         ),
       ),
     );
+  }
+
+  /// Opens the forms to publish one, and reads them again on the way back.
+  Future<void> _seeForms() async {
+    await context.pushNamed(
+      Routes.hostFormsLegacyScreen.name,
+      queryParameters: {'organizerId': widget.organizerId},
+    );
+    if (!mounted) return;
+    ref.invalidate(hostSavedAudienceFilterOptionsProvider(widget.organizerId));
   }
 
   /// A new trigger clears the answer condition and event, drops steps the

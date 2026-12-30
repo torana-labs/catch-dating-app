@@ -14,6 +14,7 @@ class HostFormNewBody extends StatelessWidget {
     required this.state,
     required this.onChoose,
     required this.onTemplates,
+    required this.onRetry,
   });
 
   final HostFormNewState state;
@@ -21,6 +22,9 @@ class HostFormNewBody extends StatelessWidget {
   /// Makes a form from this template and opens its questions.
   final ValueChanged<String> onChoose;
   final VoidCallback onTemplates;
+
+  /// Looks for the templates again.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,15 @@ class HostFormNewBody extends StatelessWidget {
             tone: CatchNoticeTone.danger,
           ),
         if (state.choices.isEmpty)
-          CatchText(l10n.hostFormsNewNoTemplates, tone: CatchTextTone.secondary)
+          // The templates ship with the app, so none is a failure.
+          CatchSection.failed(
+            title: state.templates
+                ? l10n.hostFormsNewTemplatesTitle
+                : l10n.hostFormsNewQuestion,
+            message: l10n.loadFailedTemplates,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
         else
           HostChoiceSection(
             question: state.templates

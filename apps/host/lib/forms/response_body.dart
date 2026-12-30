@@ -36,23 +36,18 @@ class HostResponseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.status == HostResponseStatus.loading) {
-      return CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
-          CatchSkeleton.content(
-            child: CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g16,
-              align: CatchStackAlign.center,
-              children: [
-                CatchAvatar.system(size: CatchAvatarSize.xl),
-                CatchText(l10n.hostFormsAnonymous),
-              ],
-            ),
-          ),
-        ],
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
       );
     }
+    // One line for somebody who answered nothing, not a blank for each
+    // question.
+    final answered =
+        state.answers.any(
+          (answer) => answer.answer != null || answer.files.isNotEmpty,
+        )
+        ? state.answers
+        : const <HostResponseAnswer>[];
     final name = state.name ?? l10n.hostFormsAnonymous;
     final review = state.review;
     final badge = review != null
@@ -108,9 +103,11 @@ class HostResponseBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormsResponseAnswers,
-          empty: l10n.hostFormsResponseNoAnswers,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyOneResponseAnswersTitle,
+          ),
           children: [
-            for (final answer in state.answers)
+            for (final answer in answered)
               CatchIndexRow(
                 title: answer.question,
                 titleMaxLines: 3,

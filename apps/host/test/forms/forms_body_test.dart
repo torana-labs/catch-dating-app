@@ -46,6 +46,8 @@ void main() {
           onLoadMore: () {},
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
@@ -85,6 +87,8 @@ void main() {
           onLoadMore: () {},
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
@@ -142,6 +146,8 @@ void main() {
           onLoadMore: () {},
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
@@ -164,6 +170,8 @@ void main() {
           onLoadMore: () {},
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
@@ -189,6 +197,8 @@ void main() {
           onLoadMore: () {},
           onSearch: searched.add,
           onFilters: () => filters++,
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
       await pump([formsList.first]);
@@ -200,7 +210,8 @@ void main() {
       expect(searched, ['run']);
 
       await pump(const []);
-      expect(find.text('No forms match'), findsOneWidget);
+      expect(find.text('No forms match these filters'), findsOneWidget);
+      expect(find.text('Clear filters'), findsOneWidget);
       expect(find.text('No forms yet'), findsNothing);
     });
 
@@ -222,13 +233,18 @@ void main() {
           onLoadMore: () => more++,
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
-      await tester.ensureVisible(find.text('Load more forms'));
-      await tester.tap(find.text('Load more forms'));
+      // The forms already read stay, and one button asks again.
+      expect(find.text('Join the Sunday run'), findsOneWidget);
+      expect(find.text('Load more forms'), findsNothing);
+      expect(find.text('We couldn’t load more forms'), findsOneWidget);
+      await tester.ensureVisible(find.text('Try again'));
+      await tester.tap(find.text('Try again'));
       expect(more, 1);
-      expect(find.text('More could not be loaded.'), findsOneWidget);
     });
 
     testWidgets('loading draws the rows as a skeleton', (tester) async {
@@ -241,10 +257,68 @@ void main() {
           onLoadMore: () {},
           onSearch: (_) {},
           onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
         ),
       );
 
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.byKey(const ValueKey('host-forms-search')), findsOneWidget);
+      expect(find.text('No forms yet'), findsNothing);
+    });
+
+    testWidgets('a failed read says so with Try again, never that there are '
+        'no forms', (tester) async {
+      var retried = 0;
+      await pumpFormsBody(
+        tester,
+        HostFormsBody(
+          state: HostFormsState(
+            status: HostFormsStatus.error,
+            error: StateError('offline'),
+          ),
+          onOpenForm: (_) {},
+          onCreate: () {},
+          onLoadMore: () {},
+          onSearch: (_) {},
+          onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () => retried++,
+        ),
+      );
+
+      expect(find.text('We couldn’t load your forms'), findsOneWidget);
+      expect(find.text('No forms yet'), findsNothing);
+      expect(find.text('New form'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      expect(retried, 1);
+    });
+
+    testWidgets('a search with no match names it and clears it', (
+      tester,
+    ) async {
+      final searched = <String>[];
+      await pumpFormsBody(
+        tester,
+        HostFormsBody(
+          state: const HostFormsState(
+            status: HostFormsStatus.content,
+            search: 'chess',
+          ),
+          onOpenForm: (_) {},
+          onCreate: () {},
+          onLoadMore: () {},
+          onSearch: searched.add,
+          onFilters: () {},
+          onClearFilters: () {},
+          onRetry: () {},
+        ),
+      );
+
+      expect(find.text('No forms match “chess”'), findsOneWidget);
+      expect(find.byKey(const ValueKey('host-forms-search')), findsOneWidget);
+      await tester.tap(find.text('Clear search'));
+      expect(searched, ['']);
     });
   });
 
@@ -278,6 +352,7 @@ void main() {
           state: HostFormNewState(choices: HostFormNewState.kinds(templates)),
           onChoose: picked.add,
           onTemplates: () => picked.add('templates'),
+          onRetry: () {},
         ),
       );
 
@@ -306,11 +381,31 @@ void main() {
           ),
           onChoose: (_) {},
           onTemplates: () {},
+          onRetry: () {},
         ),
       );
       final rows = tester.widgetList<CatchIndexRow>(find.byType(CatchIndexRow));
       expect(rows.every((row) => row.onTap == null), isTrue);
       expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    });
+
+    testWidgets('templates that could not be read say so with Try again', (
+      tester,
+    ) async {
+      var retried = 0;
+      await pumpFormsBody(
+        tester,
+        HostFormNewBody(
+          state: const HostFormNewState(failed: true),
+          onChoose: (_) {},
+          onTemplates: () {},
+          onRetry: () => retried++,
+        ),
+      );
+
+      expect(find.text('We couldn’t load templates'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(retried, 1);
     });
 
     testWidgets('the template list names each template', (tester) async {
@@ -323,6 +418,7 @@ void main() {
           ),
           onChoose: (_) {},
           onTemplates: () {},
+          onRetry: () {},
         ),
       );
 
@@ -374,7 +470,7 @@ void main() {
         isNull,
       );
       expect(copied, 0);
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
@@ -392,6 +488,8 @@ void main() {
         onLoadMore: () {},
         onSearch: (_) {},
         onFilters: () {},
+        onClearFilters: () {},
+        onRetry: () {},
       ),
     );
 

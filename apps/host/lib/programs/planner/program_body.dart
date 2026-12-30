@@ -24,6 +24,8 @@ class HostProgramBody extends StatelessWidget {
     this.onStarterSchedule,
     this.daysToGo,
     this.messages,
+    this.messagesError,
+    this.onRetryMessages,
     this.onMessages,
     this.onLiveBoard,
   });
@@ -43,6 +45,10 @@ class HostProgramBody extends StatelessWidget {
 
   /// The planned messages, once read; the tile waits for them.
   final ProgramPlannedMessages? messages;
+
+  /// Why the planned messages could not be read, and reading them again.
+  final Object? messagesError;
+  final VoidCallback? onRetryMessages;
   final VoidCallback? onMessages;
 
   /// Opens the live board; shown once the program has started.
@@ -53,11 +59,22 @@ class HostProgramBody extends StatelessWidget {
     final l10n = context.l10n;
     final program = state.program;
     if (state.status != HostProgramStatus.ready || program == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        title: l10n.loadFailedTheSchedule,
+        error: state.error,
+        onRetry: onRetry,
+      );
     }
     final waiting = state.guests == null ? 0 : state.waitingHouseholds;
     final days = state.days;
-    final issues = programScheduleIssues(program, state.functions);
+    final archived = program.status == ProgramStatus.archived;
+    final issues = CatchFilled.of(
+      programScheduleIssues(program, state.functions),
+    );
+    final add = archived ? null : onAddFunction;
+    final starter = archived ? null : onStarterSchedule;
+    const addKey = ValueKey<String>('host-programme-add-function');
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -75,7 +92,15 @@ class HostProgramBody extends StatelessWidget {
               ),
             ],
           ),
-        if (issues.isNotEmpty && program.status != ProgramStatus.archived)
+        // The schedule still shows without the replies, and says so.
+        if (state.guests == null && state.error != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-programme-guests-failed'),
+            message: l10n.loadFailedTheGuestList,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          ),
+        if (issues != null && !archived)
           CatchSection(
             key: const ValueKey<String>('host-programme-schedule-issues'),
             title: l10n.hostProgramScheduleCheck,
@@ -91,51 +116,84 @@ class HostProgramBody extends StatelessWidget {
             ],
           ),
         if (days.isEmpty)
-          CatchSection(
-            empty: l10n.hostProgramScheduleEmpty,
-            children: const [],
-          ),
-        for (final (day, functions) in days)
-          CatchSection(
-            key: ValueKey<String>(
-              'host-programme-day-${day.toIso8601String()}',
-            ),
-            title: AppTimeFormatters.weekdayDayMonth(day),
-            children: [
-              for (final function in functions)
-                ProgramFunctionRow(
-                  key: ValueKey<String>(
-                    'host-programme-function-${function.functionId}',
-                  ),
-                  function: function,
-                  replies: state.guests == null
-                      ? null
-                      : state.replies(function),
-                  onTap: () => onOpenFunction(function),
+          if (starter != null && add != null)
+            CatchSection(
+              title: l10n.emptyScheduleTitle,
+              whenEmpty: CatchEmptyReason.waysToStart(
+                title: l10n.emptyScheduleTitle,
+                message: l10n.emptyScheduleTitle,
+                waysTitle: l10n.emptyScheduleTitle,
+                first: CatchEmptyWay(
+                  key: const ValueKey<String>('host-programme-starter'),
+                  icon: CatchIcons.checklist,
+                  title: l10n.hostProgramStarterTitle,
+                  message: l10n.emptyScheduleWayStartWithAWeddingScheduleBody,
+                  onTap: starter,
                 ),
-            ],
-          ),
-        if (days.isEmpty &&
-            onStarterSchedule != null &&
-            program.status != ProgramStatus.archived)
+                second: CatchEmptyWay(
+                  key: addKey,
+                  icon: CatchIcons.add,
+                  title: l10n.hostProgramAddFunction,
+                  message: l10n.emptyScheduleWayAddAFunctionBody,
+                  onTap: add,
+                ),
+              ),
+              children: const [],
+            )
+          else
+            CatchSection(
+              whenEmpty: add == null
+                  ? CatchEmptyReason.fillsItself(title: l10n.emptyScheduleTitle)
+                  : CatchEmptyReason.firstUse(
+                      title: l10n.emptyScheduleTitle,
+                      action: CatchEmptyAction(
+                        key: addKey,
+                        label: l10n.emptyAttendanceByFunctionAction,
+                        onPressed: add,
+                      ),
+                    ),
+              children: const [],
+            ),
+        for (final (day, functions) in days)
+          if (CatchFilled.of(functions) case final functions?)
+            CatchSection(
+              key: ValueKey<String>(
+                'host-programme-day-${day.toIso8601String()}',
+              ),
+              title: AppTimeFormatters.weekdayDayMonth(day),
+              children: [
+                for (final function in functions)
+                  ProgramFunctionRow(
+                    key: ValueKey<String>(
+                      'host-programme-function-${function.functionId}',
+                    ),
+                    function: function,
+                    replies: state.guests == null
+                        ? null
+                        : state.replies(function),
+                    onTap: () => onOpenFunction(function),
+                  ),
+              ],
+            ),
+        if (days.isNotEmpty)
           CatchButton(
-            key: const ValueKey<String>('host-programme-starter'),
-            label: l10n.hostProgramStarterTitle,
+            key: addKey,
+            label: l10n.hostProgramAddFunction,
+            variant: CatchButtonVariant.secondary,
+            leading: CatchIcon(CatchIcons.add),
             fullWidth: true,
-            onPressed: onStarterSchedule,
+            onPressed: add,
           ),
-        CatchButton(
-          key: const ValueKey<String>('host-programme-add-function'),
-          label: l10n.hostProgramAddFunction,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.add),
-          fullWidth: true,
-          onPressed: program.status == ProgramStatus.archived
-              ? null
-              : onAddFunction,
-        ),
         if (messages case final planned?)
-          HostProgramMessagesTile(messages: planned, onSeeAll: onMessages),
+          HostProgramMessagesTile(messages: planned, onSeeAll: onMessages)
+        else if (messagesError != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-programme-messages-failed'),
+            title: l10n.hostProgramMessagesTitle,
+            message: l10n.loadFailedPlannedMessages,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetryMessages,
+          ),
         if (onLiveBoard != null)
           CatchButton(
             key: const ValueKey<String>('host-programme-live-board'),
@@ -167,6 +225,22 @@ class HostProgramMessagesTile extends StatelessWidget {
     final l10n = context.l10n;
     final next = messages.next;
     final when = next?.when;
+    if (messages.messages.isEmpty) {
+      return CatchSection(
+        key: const ValueKey<String>('host-programme-messages-tile'),
+        title: l10n.hostProgramMessagesTitle,
+        action: onSeeAll == null
+            ? null
+            : CatchSectionAction.opens(
+                label: l10n.hostProgramSeeAll,
+                onPressed: onSeeAll!,
+              ),
+        whenEmpty: CatchEmptyReason.fillsItself(
+          title: l10n.hostProgramMessagesNone,
+        ),
+        children: const [],
+      );
+    }
     return CatchSurface(
       key: const ValueKey<String>('host-programme-messages-tile'),
       child: CatchSection(

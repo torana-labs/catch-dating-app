@@ -17,12 +17,16 @@ class HostFormState {
     this.questionLabels = const <String>[],
     this.analytics,
     this.waiting = const <HostFormInboxEntry>[],
+    this.analyticsPending = false,
+    this.analyticsFailed = false,
     this.waitingPending = false,
+    this.waitingFailed = false,
     this.lettingIn = const <String>{},
     this.busy = false,
     this.letInFailed = false,
     this.versionLine,
     this.latest,
+    this.latestFailed = false,
   });
 
   const HostFormState.loading() : this(status: HostFormStatus.loading);
@@ -37,11 +41,18 @@ class HostFormState {
   /// published or while it is read.
   final HostFormAnalytics? analytics;
 
+  /// The published version's counts are still being read, or could not be.
+  final bool analyticsPending;
+  final bool analyticsFailed;
+
   /// Answers nobody has reviewed yet, newest first.
   final List<HostFormInboxEntry> waiting;
 
   /// The waiting answers are still being read.
   final bool waitingPending;
+
+  /// The waiting answers could not be read, so nobody knows who waits.
+  final bool waitingFailed;
 
   /// Applications being let in now.
   final Set<String> lettingIn;
@@ -59,6 +70,9 @@ class HostFormState {
   /// The newest answer to a form nobody reviews; null on an application
   /// form or before any answer.
   final HostFormInboxEntry? latest;
+
+  /// The newest answer could not be read.
+  final bool latestFailed;
 
   bool get isDraft => form?.status == HostFormLifecycleStatus.draft;
 

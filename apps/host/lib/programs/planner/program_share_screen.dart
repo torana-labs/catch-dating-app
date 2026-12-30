@@ -26,7 +26,7 @@ class HostProgramShareScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
-          title: state.access?.title,
+          title: state.access?.title ?? l10n.hostStaffDutyCounts,
         ),
         body: HostProgramShareBody(
           state: state,

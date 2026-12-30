@@ -48,9 +48,10 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
       ref.watch(hostFormEditorControllerProvider(organizerId, formId)),
     ).value?.editor.definition.title;
     final value = assets.value;
-    final body = assets.hasError && value == null
+    final body = assets.error != null && value == null
         ? CatchLocalizedErrorState(
             assets.error!,
+            title: l10n.loadFailedThisForm,
             context: AppErrorContext.forms,
             onRetry: () => ref.invalidate(assetsProvider),
           )

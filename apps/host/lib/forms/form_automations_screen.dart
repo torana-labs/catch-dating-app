@@ -88,18 +88,21 @@ class _HostFormAutomationsScreenState
         onEdit: _edit,
         onPreset: (name, kind) => unawaited(_preset(name, kind)),
         onLoadMore: ref.read(provider.notifier).loadMore,
-        onRetry: () => ref.invalidate(provider),
+        onCreate: () => _edit(null),
       );
-    } else if (value.hasError) {
+    } else if (value.error case final error?) {
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
-          value.error!,
+          error,
+          title: l10n.loadFailedAutomations,
           context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(provider),
+          onRetry: ref.read(provider.notifier).retry,
         ),
       );
     } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+      );
     }
     return CatchRoot(
       child: CatchScreen(

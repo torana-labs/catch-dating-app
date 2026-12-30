@@ -47,33 +47,33 @@ class HostOfferSettingsModeSection extends StatelessWidget {
               onPressed: onChange,
             ),
       children: [
-        for (final candidate
-            in choosing ? HostOfferSettingsMode.values : [chosen])
-          Semantics(
-            selected: chosen == candidate,
-            inMutuallyExclusiveGroup: true,
-            child: CatchChoiceTile(
-              key: ValueKey('offer-payment-mode-${candidate.name}'),
-              variant: CatchChoiceTileVariant.row,
-              title:
-                  candidate == HostOfferSettingsMode.catchCheckout &&
-                      !checkoutAvailable
-                  ? '${hostOfferSettingsModeTitle(l10n, candidate)} · '
-                        '${l10n.hostOfferPaymentComingSoon}'
-                  : hostOfferSettingsModeTitle(l10n, candidate),
-              subtitle: hostOfferSettingsModeBody(l10n, candidate),
+        for (final candidate in HostOfferSettingsMode.values)
+          if (choosing || candidate == chosen)
+            Semantics(
               selected: chosen == candidate,
-              contractExemption: 'Offer collection mode, staged locally.',
-              onTap: !editable
-                  ? null
-                  : !choosing
-                  ? onChange
-                  : candidate == HostOfferSettingsMode.catchCheckout &&
+              inMutuallyExclusiveGroup: true,
+              child: CatchChoiceTile(
+                key: ValueKey('offer-payment-mode-${candidate.name}'),
+                variant: CatchChoiceTileVariant.row,
+                title:
+                    candidate == HostOfferSettingsMode.catchCheckout &&
                         !checkoutAvailable
-                  ? null
-                  : () => onSelected(candidate),
+                    ? '${hostOfferSettingsModeTitle(l10n, candidate)} · '
+                          '${l10n.hostOfferPaymentComingSoon}'
+                    : hostOfferSettingsModeTitle(l10n, candidate),
+                subtitle: hostOfferSettingsModeBody(l10n, candidate),
+                selected: chosen == candidate,
+                contractExemption: 'Offer collection mode, staged locally.',
+                onTap: !editable
+                    ? null
+                    : !choosing
+                    ? onChange
+                    : candidate == HostOfferSettingsMode.catchCheckout &&
+                          !checkoutAvailable
+                    ? null
+                    : () => onSelected(candidate),
+              ),
             ),
-          ),
       ],
     );
   }
@@ -446,12 +446,7 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
           ),
           CatchSection(
             children: [
-              if (changed.isEmpty)
-                CatchField.read(
-                  copy: copy,
-                  title: l10n.hostsEventPreferenceNoChanges,
-                )
-              else
+              if (CatchFilled.of(changed) case final changed?)
                 for (final key in changed)
                   CatchField.read(
                     copy: copy,
@@ -461,7 +456,12 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
                       after: _preview(l10n, key, candidate[key]),
                     ),
                     bodyMaxLines: 6,
-                  ),
+                  )
+              else
+                CatchField.read(
+                  copy: copy,
+                  title: l10n.hostsEventPreferenceNoChanges,
+                ),
             ],
           ),
         ],

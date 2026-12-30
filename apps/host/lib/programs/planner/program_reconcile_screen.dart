@@ -169,6 +169,7 @@ class _HostProgramReconcileScreenState
         ),
         body: HostProgramReconcileBody(
           status: hostProgramStatusOf(read),
+          error: read.error,
           view: view,
           editing: _editing,
           busy: _busy,

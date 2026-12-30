@@ -62,6 +62,13 @@ class HostProgramTravelState {
     return HostProgramStatus.ready;
   }
 
+  /// Whether the guest list has been read. Until then nobody can be said to
+  /// have a journey, or to need one.
+  bool get guestsRead => program.guests != null;
+
+  /// The guest list was read and holds nobody.
+  bool get hasNoGuests => program.guests?.guests.isEmpty ?? false;
+
   List<ArrivalsRosterRow> get rows => roster?.rows ?? const [];
 
   int _people(Iterable<ArrivalsRosterRow> rows) =>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_function_body.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -54,7 +55,7 @@ class _HostProgramFunctionScreenState
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
-          title: function?.name,
+          title: function?.name ?? l10n.hostProgramMessageFunction,
           action: program == null || function == null
               ? null
               : CatchTopBarAction(
@@ -82,6 +83,11 @@ class _HostProgramFunctionScreenState
             queryParameters: {'function': ?function?.name},
           ),
           onCancel: () => unawaited(_cancel(state)),
+          onBack: () => leaveHostProgramPage(
+            context,
+            widget.programId,
+            HostProgramView.schedule,
+          ),
           onRetry: () => ref
               .read(hostProgramReadActionsProvider)
               .refresh(hostProgramReads(widget.programId)),

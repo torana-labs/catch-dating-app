@@ -11,8 +11,8 @@ import 'package:flutter/widgets.dart';
 /// The guest list on a phone in board order: how many guests, Add guests,
 /// People or Households and the reply filter, then every person, or every
 /// household with the reply key and the ones worth making, and the guest
-/// groups with their hotels. With nobody on it, Add guests is the only
-/// thing to do.
+/// groups with their hotels. With nobody on it, the ways to start are all
+/// there is.
 class HostProgramGuestsBody extends StatelessWidget {
   const HostProgramGuestsBody({
     super.key,
@@ -24,7 +24,11 @@ class HostProgramGuestsBody extends StatelessWidget {
     required this.onOpenHousehold,
     required this.onRetry,
     this.groups,
+    this.groupsError,
+    this.onRetryGroups,
     this.onAddGuests,
+    this.onImportGuests,
+    this.onPickContacts,
     this.onOpenGuest,
     this.onNewHousehold,
     this.onEditGroup,
@@ -41,8 +45,18 @@ class HostProgramGuestsBody extends StatelessWidget {
   /// Every guest group, empty ones included.
   final List<ProgramGuestGroupRow>? groups;
 
+  /// Why the groups could not be read, and reading them again.
+  final Object? groupsError;
+  final VoidCallback? onRetryGroups;
+
   /// Opens the page for adding guests; null hides it.
   final VoidCallback? onAddGuests;
+
+  /// Adds guests from a file.
+  final VoidCallback? onImportGuests;
+
+  /// Adds guests from this phone's contacts; null when this person cannot.
+  final VoidCallback? onPickContacts;
 
   /// Opens a guest's answers and details.
   final ValueChanged<ProgramGuestRow>? onOpenGuest;
@@ -57,7 +71,12 @@ class HostProgramGuestsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.guestsStatus != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.guestsStatus,
+        title: l10n.loadFailedTheGuestList,
+        error: state.error,
+        onRetry: onRetry,
+      );
     }
     final add = onAddGuests == null
         ? null
@@ -71,21 +90,34 @@ class HostProgramGuestsBody extends StatelessWidget {
           );
     if (state.guests!.guests.isEmpty) {
       return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.people,
-            title: l10n.programsGuestsEmptyTitle,
-            message: add == null ? null : l10n.hostProgramGuestsEmptyMessage,
+        child: CatchEmptyState.because(
+          hostProgramNoGuestsYet(
+            l10n,
+            onAdd: onAddGuests,
+            onImport: onImportGuests,
+            onPickContacts: onPickContacts,
           ),
-          ?add,
-        ],
+          icon: CatchIcons.people,
+        ),
       );
     }
     final functions = state.functions;
     final waiting = state.filteredPeople(HostProgramGuestFilter.noReply).length;
     final byHousehold = layout == HostProgramGuestLayout.households;
+    final people = CatchFilled.of(state.filteredPeople(filter));
+    final households = CatchFilled.of(state.filtered(filter));
+    // Nothing under the filter, so the page is only that.
+    final noMatch = byHousehold
+        ? households == null && state.households.isNotEmpty
+        : people == null;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      body: noMatch
+          ? CatchEmptyState.because(
+              hostProgramNobodyMatches(l10n, onFilter: onFilter),
+              icon: CatchIcons.search,
+            )
+          : null,
       children: [
         CatchStack(
           gap: CatchStackGap.g4,
@@ -116,7 +148,9 @@ class HostProgramGuestsBody extends StatelessWidget {
           filter: filter,
           onFilter: onFilter,
         ),
-        if (byHousehold) ...[
+        if (noMatch)
+          ...const <Widget>[]
+        else if (byHousehold) ...[
           if (functions.isNotEmpty) const ProgramReplyKeyRow(),
           ProgramHouseholdSuggestionsSection(
             state: state,
@@ -125,19 +159,21 @@ class HostProgramGuestsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostProgramGuestsHouseholds,
             action: switch (onNewHousehold) {
-              final create? => CatchSectionAction(
+              final create? when households != null => CatchSectionAction(
                 label: l10n.hostProgramHouseholdNew,
                 onPressed: () => create(null),
               ),
-              null => null,
+              _ => null,
             },
-            empty: state.households.isEmpty
-                ? l10n.hostProgramHouseholdsEmpty
-                : l10n.hostProgramGuestsFilterEmpty,
+            whenEmpty: hostProgramNoHouseholdsYet(
+              l10n,
+              onNewHousehold: onNewHousehold,
+            ),
             children: [
-              if (state.filtered(filter).isNotEmpty && functions.isNotEmpty)
+              if (households != null && functions.isNotEmpty)
                 ProgramGridHeader(names: [for (final f in functions) f.name]),
-              for (final household in state.filtered(filter))
+              for (final household
+                  in households ?? const <HostProgramHousehold>[])
                 ProgramHouseholdReplyRow(
                   key: ValueKey<String>(
                     'host-programme-household-${household.id}',
@@ -147,20 +183,18 @@ class HostProgramGuestsBody extends StatelessWidget {
                 ),
             ],
           ),
-          if (state.unaffiliated case final guests when guests.isNotEmpty)
+          if (CatchFilled.of(state.unaffiliated) case final guests?)
             ProgramNoHouseholdSection(
               state: state,
               guests: guests,
               onEditGuest: onOpenGuest,
             ),
-        ] else
+        ] else if (people != null)
           CatchSection(
-            empty: l10n.hostProgramGuestsFilterEmpty,
             children: [
-              if (state.filteredPeople(filter).isNotEmpty &&
-                  functions.isNotEmpty)
+              if (functions.isNotEmpty)
                 ProgramGridHeader(names: [for (final f in functions) f.name]),
-              for (final person in state.filteredPeople(filter))
+              for (final person in people)
                 ProgramGuestReplyRow(
                   key: ValueKey<String>(
                     'host-programme-guest-${person.guest.guestId}',
@@ -173,15 +207,91 @@ class HostProgramGuestsBody extends StatelessWidget {
                 ),
             ],
           ),
-        ProgramGuestGroupsSection(
-          groups: groups,
-          hotels: state.detail?.hotels ?? const <ProgramHotel>[],
-          onEditGroup: onEditGroup,
-        ),
+        if (!noMatch)
+          ProgramGuestGroupsSection(
+            groups: groups,
+            error: groupsError,
+            onRetry: onRetryGroups,
+            hotels: state.detail?.hotels ?? const <ProgramHotel>[],
+            onEditGroup: onEditGroup,
+          ),
       ],
     );
   }
 }
+
+/// Why the guest list is empty: the ways to start it, or only that it is,
+/// for a program nobody can be added to any more.
+CatchEmptyReason hostProgramNoGuestsYet(
+  AppLocalizations l10n, {
+  required VoidCallback? onAdd,
+  required VoidCallback? onImport,
+  VoidCallback? onPickContacts,
+}) {
+  if (onAdd == null || onImport == null) {
+    return CatchEmptyReason.fillsItself(title: l10n.programsGuestsEmptyTitle);
+  }
+  final names = CatchEmptyWay(
+    key: const ValueKey<String>('host-programme-guests-add'),
+    icon: CatchIcons.addPerson,
+    title: l10n.emptyGuestsWayAddNames,
+    message: l10n.emptyGuestsWayAddNamesBody,
+    onTap: onAdd,
+  );
+  final contacts = onPickContacts == null
+      ? null
+      : CatchEmptyWay(
+          key: const ValueKey<String>('host-programme-guests-contacts'),
+          icon: CatchIcons.phone,
+          title: l10n.emptyGuestsWayPickFromYourContacts,
+          message: l10n.emptyGuestsWayPickFromYourContactsBody,
+          onTap: onPickContacts,
+        );
+  return CatchEmptyReason.waysToStart(
+    title: l10n.programsGuestsEmptyTitle,
+    message: l10n.emptyGuestsBody,
+    waysTitle: contacts == null
+        ? l10n.emptyGuestsOnAWideScreenWaysTitle
+        : l10n.emptyPeopleWaysTitle,
+    first: CatchEmptyWay(
+      key: const ValueKey<String>('host-programme-guests-import'),
+      icon: CatchIcons.upload,
+      title: l10n.emptyGuestsWayImportAGuestList,
+      message: l10n.emptyGuestsWayImportAGuestListBody,
+      onTap: onImport,
+    ),
+    second: contacts ?? names,
+    others: [if (contacts != null) names],
+  );
+}
+
+/// Why no household shows, and making the first one.
+CatchEmptyReason hostProgramNoHouseholdsYet(
+  AppLocalizations l10n, {
+  required ValueChanged<HostProgramHouseholdSuggestion?>? onNewHousehold,
+}) => onNewHousehold == null
+    ? CatchEmptyReason.fillsItself(title: l10n.emptyGuestsHouseholdsTitle)
+    : CatchEmptyReason.firstUse(
+        title: l10n.emptyGuestsHouseholdsTitle,
+        action: CatchEmptyAction(
+          key: const ValueKey<String>('host-program-household-new'),
+          label: l10n.emptyGuestsHouseholdsAction,
+          onPressed: () => onNewHousehold(null),
+        ),
+      );
+
+/// Nobody under the reply filter, and the way back to everyone.
+CatchEmptyReason hostProgramNobodyMatches(
+  AppLocalizations l10n, {
+  required ValueChanged<HostProgramGuestFilter> onFilter,
+}) => CatchEmptyReason.noMatch(
+  title: l10n.emptyGuestsFilterWithNoMatchTitle,
+  clear: CatchEmptyAction(
+    key: const ValueKey<String>('host-programme-guests-show-all'),
+    label: l10n.emptyEventGuestsLabelWithNoMatchAction,
+    onPressed: () => onFilter(HostProgramGuestFilter.all),
+  ),
+);
 
 /// People or Households, and No reply to list only the ones waited on.
 class HostProgramGuestFilterTabBar extends StatelessWidget {
@@ -267,9 +377,9 @@ class ProgramHouseholdSuggestionsSection extends StatelessWidget {
     final l10n = context.l10n;
     final create = onNewHousehold;
     final suggestions = create == null
-        ? const <HostProgramHouseholdSuggestion>[]
-        : state.householdSuggestions.take(5).toList();
-    if (suggestions.isEmpty) return const SizedBox.shrink();
+        ? null
+        : CatchFilled.of(state.householdSuggestions.take(5).toList());
+    if (suggestions == null) return const SizedBox.shrink();
     return CatchSection(
       title: l10n.hostProgramHouseholdSuggestions,
       note: l10n.hostProgramHouseholdSuggestionsNote,

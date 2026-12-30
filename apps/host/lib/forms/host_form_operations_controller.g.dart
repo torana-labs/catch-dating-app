@@ -832,7 +832,7 @@ final class HostFormAutomationsControllerProvider
 }
 
 String _$hostFormAutomationsControllerHash() =>
-    r'4b06590bc952deb3b53cb9728a1a7acd02244187';
+    r'736e15000cc8c5cc5139442a4c7cfff675a3b2f5';
 
 /// The automation rules and run history of an organizer, or of one form
 /// when `formId` is set, from listeners: a rule saved or switched elsewhere

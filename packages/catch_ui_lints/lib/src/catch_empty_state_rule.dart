@@ -7,8 +7,6 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
-import 'catch_empty_state_pending.dart';
-
 /// A place that can be empty says why, in a CatchEmptyReason.
 ///
 /// The design system takes nothing else: `CatchEmptyState.because` and
@@ -56,30 +54,20 @@ class CatchEmptyStateRule extends AnalysisRule {
         library?.path.startsWith('catch_ui/') == true) {
       return;
     }
-    registry.addInstanceCreationExpression(this, _Visitor(this, context));
+    registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule, this.context);
+  _Visitor(this.rule);
 
   final CatchEmptyStateRule rule;
-  final RuleContext context;
-
-  /// The list names files, and a `part` is a file of its own. The context's
-  /// path is the library's, so a part has to be looked up by the unit in hand.
-  bool get _isPending => catchEmptyStatePending.any(
-    (context.currentUnit ?? context.definingUnit).file.path
-        .replaceAll(r'\', '/')
-        .endsWith,
-  );
 
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final constructor = node.constructorName.element?.baseElement;
     if (constructor is! ConstructorElement ||
-        !constructor.library.uri.toString().startsWith('package:catch_ui/') ||
-        _isPending) {
+        !constructor.library.uri.toString().startsWith('package:catch_ui/')) {
       return;
     }
     if (constructor.enclosingElement.name == 'CatchSection') {

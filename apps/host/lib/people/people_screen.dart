@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/forms/forms_screen.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -276,7 +277,16 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               CatchScreenView(
                 value: HostAudienceView.forms,
                 label: l10n.hostPeopleViewForms,
-                button: organizerId == null
+                button:
+                    organizerId == null ||
+                        (widget.view == HostAudienceView.forms &&
+                            uid != null &&
+                            ref.watch(
+                              hostHasNoFormsProvider(
+                                uid: uid,
+                                organizerId: organizerId,
+                              ),
+                            ))
                     ? null
                     : CatchTopBarButton(
                         key: const ValueKey<String>('host-forms-create'),

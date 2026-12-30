@@ -4,9 +4,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -103,6 +101,7 @@ class HostFormAutomationActionSection extends StatelessWidget {
     required this.onMessage,
     required this.onRemove,
     required this.onMoreMessages,
+    required this.onNewMessage,
   });
 
   final HostFormAutomationActionDraft action;
@@ -121,13 +120,16 @@ class HostFormAutomationActionSection extends StatelessWidget {
   final VoidCallback onRemove;
   final VoidCallback onMoreMessages;
 
+  /// Starts a message to hand off to.
+  final VoidCallback onNewMessage;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
     final disabled = <WidgetState>{if (busy) WidgetState.disabled};
     final page = messages;
-    return CatchSection(
+    final step = CatchSection(
       title: l10n.hostAudienceAutomationThen,
       dividers: CatchSectionPlacement.none,
       children: [
@@ -232,9 +234,7 @@ class HostFormAutomationActionSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          if (page == null)
-            const CatchLoadingIndicator()
-          else ...[
+          if (page != null && page.messages.isNotEmpty)
             CatchField<HostCampaignSendSummary>.select(
               copy: copy,
               title: l10n.hostAutomationDraft,
@@ -253,41 +253,27 @@ class HostFormAutomationActionSection extends StatelessWidget {
                 if (message != null) onMessage(message.campaignId);
               },
             ),
-            if (page.messages.isEmpty)
-              CatchText(
-                l10n.hostAutomationDraftsEmpty,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+          if (action.campaignId != null)
+            CatchIndexRow(
+              title: l10n.hostAutomationCurrentDraft,
+              end: CatchRowEnd.value(
+                action.loadingMessage
+                    ? l10n.hostFormAutomationRunning
+                    : '${l10n.hostAutomationConfigured} · '
+                          'v${action.campaignRevision ?? 0}',
               ),
-            if (action.campaignId != null)
-              CatchIndexRow(
-                title: l10n.hostAutomationCurrentDraft,
-                end: CatchRowEnd.value(
-                  action.loadingMessage
-                      ? l10n.hostFormAutomationRunning
-                      : '${l10n.hostAutomationConfigured} · '
-                            'v${action.campaignRevision ?? 0}',
-                ),
-                onTap: null,
-              ),
-            if (page.error case final error?)
-              CatchLocalizedErrorState(
-                error,
-                context: AppErrorContext.forms,
-                mode: CatchErrorStateMode.compact,
-                onRetry: onMoreMessages,
-              )
-            else if (page.hasMore)
-              CatchButton(
-                label: l10n.hostAutomationDraftsMore,
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                status: page.loadingMore
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: page.loadingMore ? null : onMoreMessages,
-              ),
-          ],
+              onTap: null,
+            ),
+          if (page != null && page.hasMore && page.error == null)
+            CatchButton(
+              label: l10n.hostAutomationDraftsMore,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              status: page.loadingMore
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: page.loadingMore ? null : onMoreMessages,
+            ),
         ],
         if (canRemove)
           CatchButton(
@@ -298,5 +284,37 @@ class HostFormAutomationActionSection extends StatelessWidget {
           ),
       ],
     );
+    if (action.kind != HostFormAutomationActionKind.campaignHandoff) {
+      return step;
+    }
+    // The drafts to choose from: read, failed, none, or, once there are
+    // some, the field above. Never two of these at once.
+    final drafts = switch (page) {
+      null => CatchSection.loading(title: l10n.hostAutomationDraft, rows: 1),
+      _ when page.error != null => CatchSection.failed(
+        key: const ValueKey<String>('automation-drafts-failed'),
+        title: page.messages.isEmpty ? l10n.hostAutomationDraft : null,
+        message: page.messages.isEmpty
+            ? l10n.hostPeopleMessagesErrorTitle
+            : l10n.loadFailedMoreMessages,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: onMoreMessages,
+      ),
+      _ when page.messages.isEmpty && !page.hasMore && !page.loadingMore =>
+        CatchSection(
+          key: const ValueKey<String>('automation-drafts-empty'),
+          title: l10n.hostAutomationDraft,
+          whenEmpty: CatchEmptyReason.firstUse(
+            title: l10n.emptyAutomationWhichMessageTitle,
+            action: CatchEmptyAction(
+              label: l10n.emptyAutomationWhichMessageAction,
+              onPressed: onNewMessage,
+            ),
+          ),
+          children: const [],
+        ),
+      _ => null,
+    };
+    return CatchStack(gap: CatchStackGap.g16, children: [step, ?drafts]);
   }
 }

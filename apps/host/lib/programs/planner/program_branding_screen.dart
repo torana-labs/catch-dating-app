@@ -142,6 +142,8 @@ class _HostProgramBrandingScreenState
         body: program == null
             ? HostProgramStateBody(
                 status: state.status,
+                error: state.error,
+                shape: CatchSkeletonBlock.form,
                 onRetry: () => ref
                     .read(hostProgramReadActionsProvider)
                     .refresh(hostProgramReads(widget.programId)),

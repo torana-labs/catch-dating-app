@@ -202,11 +202,11 @@ class HostProgramImportBody extends StatelessWidget {
               ),
             ],
           ),
-        if (typedIssues.isNotEmpty)
+        if (CatchFilled.of(typedIssues.take(20).toList()) case final shown?)
           CatchSection(
             title: l10n.hostProgramImportIssues(count: typedIssues.length),
             children: [
-              for (final line in typedIssues.take(20))
+              for (final line in shown)
                 CatchIndexRow(
                   key: ValueKey<String>('host-program-line-${line.number}'),
                   marker: CatchIndexRowTone.warning,
@@ -267,33 +267,33 @@ class HostProgramImportBody extends StatelessWidget {
         // being matched, the rows of this file come first.
         if (differences != null &&
             settle != null &&
-            differences.guests.isNotEmpty &&
             !typing &&
             (table == null || committed != null))
-          CatchSection(
-            title: l10n.hostProgramImportDifferences(
-              count: differences.guests.length,
-            ),
-            note: differences.truncated
-                ? l10n.hostProgramImportDifferencesMore
-                : l10n.hostProgramImportDifferencesNote,
-            children: [
-              for (final guest in differences.guests)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-import-difference-${guest.guestId}',
+          if (CatchFilled.of(differences.guests) case final guests?)
+            CatchSection(
+              title: l10n.hostProgramImportDifferences(
+                count: differences.guests.length,
+              ),
+              note: differences.truncated
+                  ? l10n.hostProgramImportDifferencesMore
+                  : l10n.hostProgramImportDifferencesNote,
+              children: [
+                for (final guest in guests)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-programme-import-difference-${guest.guestId}',
+                    ),
+                    marker: CatchIndexRowTone.warning,
+                    title: guest.displayName,
+                    subtitle: [
+                      for (final field in guest.fields.keys)
+                        programGuestFieldLabel(l10n, field),
+                    ].join(' · '),
+                    onTap: () => settle(guest),
+                    end: const CatchRowEnd.opens(),
                   ),
-                  marker: CatchIndexRowTone.warning,
-                  title: guest.displayName,
-                  subtitle: [
-                    for (final field in guest.fields.keys)
-                      programGuestFieldLabel(l10n, field),
-                  ].join(' · '),
-                  onTap: () => settle(guest),
-                  end: const CatchRowEnd.opens(),
-                ),
-            ],
-          ),
+              ],
+            ),
         if (preview != null)
           CatchText(
             l10n.hostProgramImportFound(
@@ -303,41 +303,38 @@ class HostProgramImportBody extends StatelessWidget {
             variant: CatchTextVariant.pageTitle,
           ),
         if (table != null) ...[
-          CatchSection(
-            title: l10n.hostProgramImportColumns,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              for (final field in hostProgramImportFields)
-                CatchField.select(
-                  key: ValueKey<String>('host-programme-import-${field.name}'),
-                  copy: copy,
-                  title: programImportFieldLabel(l10n, field),
-                  contractExemption:
-                      'Which file column fills a manifest field.',
-                  values: [
-                    -1,
-                    for (var i = 0; i < table.headers.length; i++) i,
-                  ],
-                  value: mapping[field] ?? -1,
-                  itemLabelBuilder: (column) => column < 0
-                      ? l10n.hostProgramImportSkip
-                      : table.headers[column],
-                  onChanged: committed != null
-                      ? null
-                      : (int? column) => onMap(
-                          field,
-                          column == null || column < 0 ? null : column,
-                        ),
-                ),
-            ],
-          ),
-          if (issues.isNotEmpty || serverIssues.isNotEmpty)
+          if (CatchFilled.of(hostProgramImportFields) case final fields?)
             CatchSection(
-              title: l10n.hostProgramImportIssues(
-                count: issues.length + serverIssues.length,
-              ),
-              note: l10n.hostProgramImportIssuesNote,
+              title: l10n.hostProgramImportColumns,
+              dividers: CatchSectionPlacement.none,
               children: [
+                for (final field in fields)
+                  CatchField.select(
+                    key: ValueKey<String>(
+                      'host-programme-import-${field.name}',
+                    ),
+                    copy: copy,
+                    title: programImportFieldLabel(l10n, field),
+                    contractExemption:
+                        'Which file column fills a manifest field.',
+                    values: [
+                      -1,
+                      for (var i = 0; i < table.headers.length; i++) i,
+                    ],
+                    value: mapping[field] ?? -1,
+                    itemLabelBuilder: (column) => column < 0
+                        ? l10n.hostProgramImportSkip
+                        : table.headers[column],
+                    onChanged: committed != null
+                        ? null
+                        : (int? column) => onMap(
+                            field,
+                            column == null || column < 0 ? null : column,
+                          ),
+                  ),
+              ],
+            ),
+          if (CatchFilled.of(<Widget>[
                 for (final issue in issues.take(20))
                   CatchIndexRow(
                     key: ValueKey<String>(
@@ -418,7 +415,14 @@ class HostProgramImportBody extends StatelessWidget {
                       ),
                     ),
                 ],
-              ],
+              ])
+              case final rows?)
+            CatchSection(
+              title: l10n.hostProgramImportIssues(
+                count: issues.length + serverIssues.length,
+              ),
+              note: l10n.hostProgramImportIssuesNote,
+              children: [...rows],
             ),
         ],
       ],

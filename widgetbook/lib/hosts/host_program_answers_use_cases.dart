@@ -19,7 +19,7 @@ Widget hostProgramAnswersSheetUseCase(BuildContext context) => CatchRoot(
     child: HostProgramAnswersSheet(
       guestName: 'Kamla Mehra',
       household: 'The Mehra family',
-      answers: const [
+      answers: CatchFilled.of(const [
         HostProgramAnswer(
           functionId: 'mehendi',
           name: 'Mehendi',
@@ -40,7 +40,7 @@ Widget hostProgramAnswersSheetUseCase(BuildContext context) => CatchRoot(
           name: 'Reception',
           reply: HostProgramReply.notInvited,
         ),
-      ],
+      ])!,
       onAnswer: (_, _) async => true,
     ),
   ),

@@ -24,7 +24,10 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
     required this.onOpenHousehold,
     required this.onRetry,
     this.groups,
+    this.groupsError,
+    this.onRetryGroups,
     this.onAddGuests,
+    this.onImportGuests,
     this.onOpenGuest,
     this.onNewHousehold,
     this.onEditGroup,
@@ -41,9 +44,16 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
   /// Every guest group, empty ones included.
   final List<ProgramGuestGroupRow>? groups;
 
+  /// Why the groups could not be read, and reading them again.
+  final Object? groupsError;
+  final VoidCallback? onRetryGroups;
+
   /// Opens the page for adding guests, offered here while there are none;
   /// the header holds it after that.
   final VoidCallback? onAddGuests;
+
+  /// Adds guests from a file.
+  final VoidCallback? onImportGuests;
 
   /// Opens a guest's answers and details.
   final ValueChanged<ProgramGuestRow>? onOpenGuest;
@@ -58,7 +68,13 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.guestsStatus != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.guestsStatus,
+        title: l10n.loadFailedTheGuestList,
+        error: state.error,
+        shape: CatchSkeletonBlock.table,
+        onRetry: onRetry,
+      );
     }
     final functions = state.functions;
     final people = state.people;
@@ -66,17 +82,28 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
     final byHousehold = layout == HostProgramGuestLayout.households;
     if (people.isEmpty) {
       return CatchPageBody.screen(
-        child: CatchEmptyState(
+        child: CatchEmptyState.because(
+          hostProgramNoGuestsYet(
+            l10n,
+            onAdd: onAddGuests,
+            onImport: onImportGuests,
+          ),
           icon: CatchIcons.people,
-          title: l10n.programsGuestsEmptyTitle,
-          message: onAddGuests == null
-              ? null
-              : l10n.hostProgramGuestsEmptyMessage,
         ),
       );
     }
+    // Nothing under the filter, so the page is only that.
+    final noMatch = byHousehold
+        ? households.isNotEmpty && state.filtered(filter).isEmpty
+        : state.filteredPeople(filter).isEmpty;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
+      body: noMatch
+          ? CatchEmptyState.because(
+              hostProgramNobodyMatches(l10n, onFilter: onFilter),
+              icon: CatchIcons.search,
+            )
+          : null,
       children: [
         HostProgramGuestFilterTabBar(
           state: state,
@@ -85,19 +112,28 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
           filter: filter,
           onFilter: onFilter,
         ),
-        if (byHousehold)
+        if (byHousehold && !noMatch)
           ProgramHouseholdSuggestionsSection(
             state: state,
             onNewHousehold: onNewHousehold,
           ),
-        if (byHousehold && onNewHousehold != null)
+        if (byHousehold && households.isEmpty)
+          CatchSection(
+            title: l10n.hostProgramGuestsHouseholds,
+            whenEmpty: hostProgramNoHouseholdsYet(
+              l10n,
+              onNewHousehold: onNewHousehold,
+            ),
+            children: const [],
+          )
+        else if (byHousehold && onNewHousehold != null)
           CatchButton(
             key: const ValueKey<String>('host-program-household-new'),
             label: l10n.hostProgramHouseholdNew,
             variant: CatchButtonVariant.secondary,
             onPressed: () => onNewHousehold!(null),
           ),
-        if (!byHousehold || households.isNotEmpty)
+        if (!noMatch && (!byHousehold || households.isNotEmpty))
           CatchSurface(
             block: CatchSurfaceBlock.floating,
             child: CatchTable(
@@ -177,8 +213,9 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
               ],
             ),
           ),
-        if (byHousehold && functions.isNotEmpty) const ProgramReplyKeyRow(),
-        if (byHousehold && households.isNotEmpty)
+        if (!noMatch && byHousehold && functions.isNotEmpty)
+          const ProgramReplyKeyRow(),
+        if (!noMatch && byHousehold && households.isNotEmpty)
           CatchText(
             l10n.hostProgramGuestsShowing(
               shown: state.filtered(filter).length,
@@ -187,18 +224,21 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
-        if (state.unaffiliated case final unaffiliated
-            when byHousehold && unaffiliated.isNotEmpty)
+        if (CatchFilled.of(state.unaffiliated) case final unaffiliated?
+            when byHousehold && !noMatch)
           ProgramNoHouseholdSection(
             state: state,
             guests: unaffiliated,
             onEditGuest: onOpenGuest,
           ),
-        ProgramGuestGroupsSection(
-          groups: groups,
-          hotels: state.detail?.hotels ?? const <ProgramHotel>[],
-          onEditGroup: onEditGroup,
-        ),
+        if (!noMatch)
+          ProgramGuestGroupsSection(
+            groups: groups,
+            error: groupsError,
+            onRetry: onRetryGroups,
+            hotels: state.detail?.hotels ?? const <ProgramHotel>[],
+            onEditGroup: onEditGroup,
+          ),
       ],
     );
   }

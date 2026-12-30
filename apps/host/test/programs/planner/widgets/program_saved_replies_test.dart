@@ -99,8 +99,8 @@ void main() {
         onRetry: () => retried++,
       ),
     );
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
-    expect(find.text('No saved replies yet.'), findsNothing);
+    expect(find.text('We couldn’t load saved replies'), findsOneWidget);
+    expect(find.text('No saved replies yet'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(retried, 1);
   });

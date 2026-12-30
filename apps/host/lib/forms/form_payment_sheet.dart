@@ -31,15 +31,6 @@ class HostFormPaymentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    final references = [
-      (l10n.hostFormPaymentsReceipt, payment.receipt),
-      if (payment.providerOrderId case final order?)
-        (l10n.hostFormPaymentsOrderReference, order),
-      if (payment.providerPaymentId case final id?)
-        (l10n.hostFormPaymentsPaymentReference, id),
-      if (payment.providerRefundId case final refund?)
-        (l10n.hostFormPaymentsRefundReference, refund),
-    ];
     return CatchSheet.standard(
       title: hostFormPaymentStatusText(l10n, payment.status),
       subtitle: hostFormPaymentStatusHelpText(l10n, payment.status),
@@ -97,7 +88,15 @@ class HostFormPaymentSheet extends StatelessWidget {
           CatchSection(
             title: l10n.hostFormPaymentsReferences,
             children: [
-              for (final (title, value) in references)
+              for (final (title, value) in [
+                (l10n.hostFormPaymentsReceipt, payment.receipt),
+                if (payment.providerOrderId case final order?)
+                  (l10n.hostFormPaymentsOrderReference, order),
+                if (payment.providerPaymentId case final id?)
+                  (l10n.hostFormPaymentsPaymentReference, id),
+                if (payment.providerRefundId case final refund?)
+                  (l10n.hostFormPaymentsRefundReference, refund),
+              ])
                 CatchField.read(
                   copy: copy,
                   title: title,

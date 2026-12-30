@@ -26,6 +26,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -57,7 +58,7 @@ class HostOfferScreen extends ConsumerStatefulWidget {
 
   /// Offering the people chosen in a response query: one offer each, for
   /// up to 25 people, on the same event. Opened without its query (a typed
-  /// link), it says offers are not available.
+  /// link), it says nobody was chosen and leads to the form's responses.
   const HostOfferScreen.query({
     super.key,
     required this.organizerId,
@@ -171,13 +172,83 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
     if (_accountId != null && (uid != _accountId || liveUid != _accountId)) {
       _accountLost = true;
     }
-    final available =
-        !_accountLost &&
-        uid != null &&
-        uid == liveUid &&
-        (widget.responseId != null || widget.query != null);
-    if (!available) {
+    // Nobody was picked: a typed link carries no answers with it.
+    final chosen =
+        widget.responseId != null ||
+        (widget.query != null &&
+            (_accountId != null || widget.query!.selectionIntent != null));
+    if (_accountLost || uid == null || uid != liveUid || !chosen) {
       final l10n = context.l10n;
+      final formId = widget.formId;
+      final Widget body;
+      if (account.error case final error? when uid == null) {
+        body = CatchLocalizedErrorState(
+          error,
+          title: l10n.loadFailedThisOffer,
+          context: AppErrorContext.forms,
+          onRetry: () => ref.invalidate(uidProvider),
+        );
+      } else if (_accountId == null && !account.isSettledData) {
+        body = const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
+      } else if (!account.isSettledData || uid != liveUid) {
+        body = CatchPageBody.screen(
+          child: CatchStatusState.working(
+            key: const ValueKey<String>('host-offer-switching'),
+            title: l10n.emptyOfferSwitchingAccountsTitle,
+            message: l10n.emptyOfferSwitchingAccountsBody,
+          ),
+        );
+      } else if (uid == null) {
+        body = CatchErrorState(
+          title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+          message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+          retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+          onRetry: () => context.go(Routes.authScreen.path),
+        );
+      } else if (_accountLost || formId == null) {
+        // The other account's offer never carries on under this one.
+        body = CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            key: const ValueKey<String>('host-offer-other-account'),
+            CatchEmptyReason.gone(
+              title: l10n.emptyOfferOtherAccountTitle,
+              message: l10n.emptyOfferOtherAccountBody,
+              back: CatchEmptyAction(
+                label: l10n.emptyAutomationWhichFormAction,
+                onPressed: () => context.goNamed(
+                  Routes.hostFormsLegacyScreen.name,
+                  queryParameters: {'organizerId': widget.organizerId},
+                ),
+              ),
+            ),
+            icon: CatchIcons.people,
+          ),
+        );
+      } else {
+        body = CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            key: const ValueKey<String>('host-offer-nobody-chosen'),
+            CatchEmptyReason.needsFirst(
+              title: l10n.emptyOfferNobodyChosenTitle,
+              message: l10n.emptyOfferNobodyChosenBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyOfferNobodyChosenAction,
+                onPressed: () => context.goNamed(
+                  Routes.hostFormBuilderScreen.name,
+                  pathParameters: {'formId': formId},
+                  queryParameters: {
+                    'organizerId': widget.organizerId,
+                    'view': 'responses',
+                  },
+                ),
+              ),
+            ),
+            icon: CatchIcons.people,
+          ),
+        );
+      }
       return CatchRoot(
         child: CatchScreen(
           topBar: hostOfferTopBar(
@@ -185,12 +256,7 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
             widget.recipientLabel,
             count: widget.query?.selectionIntent?.ids.length,
           ),
-          body: CatchPageBody(
-            child: CatchEmptyState(
-              icon: CatchIcons.people,
-              title: l10n.hostFormsOfferUnavailable,
-            ),
-          ),
+          body: body,
         ),
       );
     }
