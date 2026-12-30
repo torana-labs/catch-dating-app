@@ -1,8 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,13 +38,13 @@ class WebAddressAddBody extends StatelessWidget {
             key: const ValueKey<String>('web-address-field'),
             copy: catchFieldCopy(l10n),
             title: l10n.hostWebAddressField,
+            contract: CatchContractConstraints
+                .requestOrganizerDomainCallablePayloadHostname,
             controller: controller,
             placeholder: 'www.example.com',
             helperText: l10n.hostWebAddressFieldHelp,
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
-            // The longest name an address can have.
-            inputFormatters: [LengthLimitingTextInputFormatter(253)],
             states: {if (busy) WidgetState.disabled},
             onChanged: onChanged,
           ),
@@ -100,7 +100,7 @@ class WebAddressStandingBody extends StatelessWidget {
         WebAddressNotice(address: address),
         if (error case final error?) CatchBanner.error(message: error),
         if (address.status != WebAddressStatus.paused)
-          WebAddressRecords(address: address, onCopy: onCopy),
+          WebAddressRecordsSection(address: address, onCopy: onCopy),
         CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
@@ -229,8 +229,8 @@ class WebAddressNotice extends StatelessWidget {
 }
 
 /// What to add where the address was bought, each part with its own Copy.
-class WebAddressRecords extends StatelessWidget {
-  const WebAddressRecords({
+class WebAddressRecordsSection extends StatelessWidget {
+  const WebAddressRecordsSection({
     super.key,
     required this.address,
     required this.onCopy,

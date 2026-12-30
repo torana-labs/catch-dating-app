@@ -58,8 +58,6 @@ import {
   validateUpdateOrganizerProgramCallablePayload,
 } from "../../platform/generated/validators/updateOrganizerProgramInput";
 import {
-} from "../../platform/generated/validators/listOrganizerProgramsInput";
-import {
   validateProgramIdCallablePayload,
 } from "../../platform/generated/validators/programIdInput";
 import {organizerManagers, programManagers, programTeam} from

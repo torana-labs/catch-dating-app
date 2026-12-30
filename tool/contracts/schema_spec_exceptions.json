@@ -78,7 +78,6 @@
     "callables/admin_sales_intelligence_clause_payload.schema.json": "AdminSalesIntelligenceClauseCallablePayload",
     "callables/admin_sales_intelligence_generate_payload.schema.json": "AdminSalesIntelligenceGenerateCallablePayload",
     "callables/admin_sales_intelligence_policy_payload.schema.json": "AdminSalesIntelligencePolicyCallablePayload",
-    "callables/admin_sales_intelligence_review_payload.schema.json": "AdminSalesIntelligenceReviewCallablePayload",
     "callables/admin_sales_intelligence_score_payload.schema.json": "AdminSalesIntelligenceScoreCallablePayload",
     "callables/admin_sales_intents_link_payload.schema.json": "AdminLinkSalesInboundIntentCallablePayload",
     "callables/admin_sales_intents_list_payload.schema.json": "AdminListSalesInboundIntentsCallablePayload",

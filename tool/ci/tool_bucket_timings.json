@@ -144,7 +144,6 @@
     "data:backfill-public-pages": 0.1,
     "data:listing-cohort-withdraw": 0.2,
     "data:migrate-firestore-consolidation": 42.4,
-    "data:migrate-form-domains": 0.1,
     "data:organizer-takedown": 1,
     "data:profile-projection-parity": 0.7,
     "data:repair-club-hosts": 1.6,
