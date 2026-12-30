@@ -8,6 +8,8 @@ import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
 import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
@@ -49,13 +51,15 @@ const hostPeopleDesktopSize = Size(1440, 900);
 /// [messages] (tonight's messages by default) for a list opened on
 /// [messagesScope] and [messagesSegment], and [organizer] replaces the
 /// signed-in organizer, for the loading and error captures. [state] is the
-/// People list with no filter on.
+/// People list with no filter on, and [duplicates] its duplicates row, which
+/// has nothing to review.
 List<Override> hostPeopleCaptureOverrides({
   HostMessagesState? messages,
   HostInboxScope? messagesScope,
   HostInboxAudienceSegment messagesSegment = HostInboxAudienceSegment.booked,
   HostPeopleOrganizer? organizer,
   HostPeopleState? state,
+  HostPeopleDuplicateSummary? duplicates,
 }) {
   final organizerId = peopleOrganizer.id;
   return [
@@ -68,6 +72,14 @@ List<Override> hostPeopleCaptureOverrides({
     hostPeopleControllerProvider(
       HostPeopleRequest(organizerId: organizerId),
     ).overrideWithValue(state ?? peopleState()),
+    hostPeopleDuplicateSummaryProvider(organizerId).overrideWithValue(
+      duplicates ??
+          const HostPeopleDuplicateSummary(
+            openCount: 0,
+            markedCount: 0,
+            atLeast: false,
+          ),
+    ),
     hostPersonControllerProvider(
       organizerId,
       'rk',
@@ -142,6 +154,9 @@ Widget hostPeopleFilteredCapture() => CatchScreen(
     onOpenPerson: (_) {},
     onLoadMore: () {},
     onRetry: () {},
+    onClearFilters: () {},
+    onShareForm: () {},
+    onCreateEvent: () {},
   ),
 );
 
@@ -160,6 +175,10 @@ Widget hostPeopleFilteredWideCapture() => CatchScreen.fixed(
     onRetry: () {},
     onRetryPerson: () {},
     onRetryPersonHistory: () {},
+    onClearFilters: () {},
+    onShareForm: () {},
+    onCreateEvent: () {},
+    onRetryPersonCalls: () {},
   ),
 );
 
@@ -171,6 +190,8 @@ Widget hostFilterGroupCapture() => CatchScreen(
     onAtLeast: (_) {},
     onOpenPerson: (_) {},
     onRetry: () {},
+    onAddPeople: () {},
+    rulesFocus: FocusNode(),
   ),
 );
 
@@ -343,6 +364,7 @@ Widget hostPersonCallsCapture() => CatchScreen(
     onAddTag: () {},
     onRetryHistory: () {},
     onRetry: () {},
+    onRetryCalls: () {},
   ),
 );
 
@@ -358,6 +380,7 @@ Widget hostPersonNotesCapture() => CatchScreen(
       onAddTag: () {},
       onRetryHistory: () {},
       onRetry: () {},
+      onRetryCalls: () {},
     ),
   ),
 );

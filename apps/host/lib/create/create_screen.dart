@@ -190,8 +190,19 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         child: Builder(
           builder: (context) {
             if (state.loadingSaved) {
-              return const CatchScreen(
-                body: Center(child: CatchLoadingIndicator()),
+              return CatchScreen(
+                topBar: CatchTopBar(
+                  variant: CatchTopBarVariant.step,
+                  title: context.l10n.hostCreateNewEvent,
+                  back: CatchTopBarBack(
+                    label: context.l10n.hostCreateClose,
+                    close: true,
+                    onPressed: handlers.onBack,
+                  ),
+                ),
+                body: const CatchPageBody.screen(
+                  child: CatchSkeleton.page(CatchSkeletonBlock.form),
+                ),
               );
             }
             if (state.step == CreateStep.share) {

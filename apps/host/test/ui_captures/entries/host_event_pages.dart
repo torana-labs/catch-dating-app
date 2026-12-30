@@ -214,6 +214,10 @@ class _DoorStaff extends Fake implements HostEventStaffRepository {
 List<Object> _door(Future<HostEventStaffList> Function() list) => [
   ..._hostOverrides(),
   hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff(list)),
+  // A quiz, so the screen has no moving groups to staff.
+  watchEventProvider(
+    _request.eventId,
+  ).overrideWithValue(AsyncData<Event?>(_event)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -241,7 +245,10 @@ List<Object> _runDoor() {
     eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
   );
   return [
-    ..._door(() async => _doorStaff()),
+    ..._hostOverrides(),
+    hostEventStaffRepositoryProvider.overrideWithValue(
+      _DoorStaff(() async => _doorStaff()),
+    ),
     appClockProvider.overrideWithValue(
       AppClock.custom(() => events_fixtures.eventsDoors),
     ),
@@ -279,10 +286,10 @@ Future<void> _openDoorStaff(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-/// The same with the list still waiting, whose spinner never settles.
+/// The same with the list still waiting, whose outline never settles.
 Future<void> _openWaitingDoorStaff(WidgetTester tester) async {
   await tester.tap(_doorStaffField);
-  await pumpUntilFound(tester, find.byType(CatchLoadingIndicator));
+  await pumpUntilFound(tester, find.byType(CatchSkeleton));
 }
 
 // ---- Close-out ------------------------------------------------------------

@@ -122,7 +122,8 @@ HostPeopleState peopleState({
       ? people ?? peopleContacts
       : const [],
   matchCount: status == HostPeopleStatus.ready ? 1284 : null,
-  canLoadMore: status == HostPeopleStatus.ready,
+  canLoadMore:
+      status == HostPeopleStatus.ready && (people == null || people.isNotEmpty),
 );
 
 /// Regulars who carry either of two tags and reliably come.
@@ -846,6 +847,13 @@ final sendsState = HostSendsState(
     hasMore: false,
   ),
   tasksStatus: HostSendsReadStatus.ready,
+  setupStatus: HostSendsReadStatus.ready,
   quota: 2,
   quotaStatus: HostSendsReadStatus.ready,
+  announcement: HostSendsAnnouncement(
+    status: HostSendsAnnouncementStatus.ready,
+    event: composeEvent,
+    booked: 79,
+    prospective: 5,
+  ),
 );

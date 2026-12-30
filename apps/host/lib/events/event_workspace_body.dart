@@ -4,7 +4,8 @@ import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,6 +39,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
     required this.now,
     required this.onAction,
     required this.onRetry,
+    required this.onBack,
     this.cancelling = false,
   });
 
@@ -48,6 +50,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
   final ValueChanged<HostEventWorkspaceAction> onAction;
   final VoidCallback onRetry;
 
+  /// Leaves for Events, when the event is gone.
+  final VoidCallback onBack;
+
   /// The cancel command is on its way.
   final bool cancelling;
 
@@ -57,21 +62,29 @@ class HostEventWorkspaceBody extends StatelessWidget {
     final event = state.event;
     switch (state.status) {
       case HostEventWorkspaceStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case HostEventWorkspaceStatus.missing:
         return CatchPageBody.screen(
-          child: CatchEmptyState(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.gone(
+              title: l10n.emptyEventGoneTitle,
+              message: l10n.emptyEventGoneBody,
+              back: CatchEmptyAction(
+                label: l10n.emptyEventGoneAction,
+                onPressed: onBack,
+              ),
+            ),
             icon: CatchIcons.eventUnavailable,
-            title: l10n.hostEventsMissingTitle,
-            message: l10n.hostEventsMissingBody,
           ),
         );
       case HostEventWorkspaceStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsWorkspaceErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedThisEvent,
             onRetry: onRetry,
           ),
         );
@@ -79,7 +92,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
         break;
     }
     if (event == null) {
-      return const CatchPageBody.screen(child: CatchLoadingIndicator());
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
     }
     final over = !event.endTime.isAfter(now);
     final cancelled = event.status == EventLifecycleStatus.cancelled;
@@ -89,63 +104,88 @@ class HostEventWorkspaceBody extends StatelessWidget {
     );
     const todo = CatchMarker(variant: CatchMarkerVariant.ring);
     final door = state.doorNames;
-    final plan = _readyRowText(
-      read: state.plan,
-      title: state.planSet
-          ? l10n.hostEventsReadyPlanSet
-          : l10n.hostEventsReadyPlanMissing,
-      subtitle: state.planSet
-          ? l10n.hostEventsReadyPlanSteps(
-              count: state.plan.value!,
-              time: EventFormatters.time(event.startTime),
-            )
-          : l10n.hostEventsReadyPlanMissingBody,
-      loadingTitle: l10n.hostEventsLinkPlan,
-      loadingSubtitle: l10n.hostEventsStillLoading,
-      failedTitle: l10n.hostEventsLinkPlan,
-      l10n: l10n,
-      onRetry: onRetry,
+    // A line whose read is out draws its outline; one whose read failed says
+    // so, so neither ever states an answer.
+    const waiting = CatchSkeleton.content(
+      child: CatchIndexRow(
+        title: CatchSkeleton.sampleRecordTitle,
+        subtitle: CatchSkeleton.sampleDescriptionText,
+        leading: todo,
+        onTap: null,
+        end: CatchRowEnd.none(),
+      ),
     );
-    final team = _readyRowText(
-      read: state.door,
-      title: door.isNotEmpty
-          ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
-          : l10n.hostEventsReadyDoorNobody,
-      subtitle: door.isNotEmpty
-          ? l10n.hostEventsReadyDoorBody
-          : l10n.hostEventsReadyDoorNobodyBody,
-      loadingTitle: l10n.hostEventsReadyDoorChecking,
-      failedTitle: l10n.hostEventsTeam,
-      l10n: l10n,
-      onRetry: onRetry,
+    final tryAgain = CatchRowEnd.action(
+      label: l10n.sharedActionTryAgain,
+      onPressed: onRetry,
     );
     final ready = CatchSection(
       title: l10n.hostEventsReadyTitle,
-      note: l10n.hostEventsReadyNote(
-        done: state.readyDone,
-        total: state.readyTotal,
-      ),
+      // No count while a line is still unknown: it would call it undone.
+      note: state.plan.hasData && state.door.hasData
+          ? l10n.hostEventsReadyNote(
+              done: state.readyDone,
+              total: state.readyTotal,
+            )
+          : null,
       children: [
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-ready-plan'),
-          title: plan.title,
-          subtitle: plan.subtitle,
-          leading: plan.answered && state.planSet ? done : todo,
-          onTap: plan.retry == null
-              ? () => onAction(HostEventWorkspaceAction.plan)
-              : null,
-          end: plan.retry ?? const CatchRowEnd.opens(),
-        ),
-        CatchIndexRow(
-          key: const ValueKey<String>('host-event-ready-door'),
-          title: team.title,
-          subtitle: team.subtitle,
-          leading: team.answered && door.isNotEmpty ? done : todo,
-          onTap: team.retry == null
-              ? () => onAction(HostEventWorkspaceAction.team)
-              : null,
-          end: team.retry ?? const CatchRowEnd.opens(),
-        ),
+        if (state.plan.hasData)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-event-ready-plan'),
+            title: state.planSet
+                ? l10n.hostEventsReadyPlanSet
+                : l10n.hostEventsReadyPlanMissing,
+            subtitle: state.planSet
+                ? l10n.hostEventsReadyPlanSteps(
+                    count: state.plan.value!,
+                    time: EventFormatters.time(event.startTime),
+                  )
+                : null,
+            leading: state.planSet ? done : todo,
+            onTap: () => onAction(HostEventWorkspaceAction.plan),
+            end: state.planSet
+                ? const CatchRowEnd.opens()
+                : CatchRowEnd.action(
+                    label: l10n.emptyEventPlanLineAction,
+                    onPressed: () => onAction(HostEventWorkspaceAction.plan),
+                  ),
+          )
+        else if (state.plan.hasError)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-event-ready-plan'),
+            title: l10n.loadFailedThePlan,
+            leading: todo,
+            onTap: null,
+            end: tryAgain,
+          )
+        else
+          waiting,
+        if (state.door.hasData)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-event-ready-door'),
+            title: door.isNotEmpty
+                ? l10n.hostEventsReadyDoor(name: _firstName(door.first))
+                : l10n.hostEventsReadyDoorNobody,
+            subtitle: door.isNotEmpty ? l10n.hostEventsReadyDoorBody : null,
+            leading: door.isNotEmpty ? done : todo,
+            onTap: () => onAction(HostEventWorkspaceAction.team),
+            end: door.isNotEmpty
+                ? const CatchRowEnd.opens()
+                : CatchRowEnd.action(
+                    label: l10n.emptyEventDoorLineAction,
+                    onPressed: () => onAction(HostEventWorkspaceAction.team),
+                  ),
+          )
+        else if (state.door.hasError)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-event-ready-door'),
+            title: l10n.loadFailedTheTeam,
+            leading: todo,
+            onTap: null,
+            end: tryAgain,
+          )
+        else
+          waiting,
         if (state.arrivalReady != null)
           CatchIndexRow(
             key: const ValueKey<String>('host-event-ready-arrival'),
@@ -304,42 +344,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
       ),
     );
   }
-}
-
-/// What a ready-for-tonight row says over its own read: the answer once the
-/// read has one, a loading line before, and a failure with Try again after
-/// it failed, so a read that has not answered never states an answer.
-({String title, String? subtitle, bool answered, CatchRowEnd? retry})
-_readyRowText<T>({
-  required CatchAsyncState<T> read,
-  required String title,
-  required String subtitle,
-  required String loadingTitle,
-  String? loadingSubtitle,
-  required String failedTitle,
-  required AppLocalizations l10n,
-  required VoidCallback onRetry,
-}) {
-  if (read.hasData) {
-    return (title: title, subtitle: subtitle, answered: true, retry: null);
-  }
-  if (read.hasError) {
-    return (
-      title: failedTitle,
-      subtitle: l10n.hostEventsErrorBody,
-      answered: false,
-      retry: CatchRowEnd.action(
-        label: l10n.hostEventsRetry,
-        onPressed: onRetry,
-      ),
-    );
-  }
-  return (
-    title: loadingTitle,
-    subtitle: loadingSubtitle,
-    answered: false,
-    retry: null,
-  );
 }
 
 String _firstName(String name) {

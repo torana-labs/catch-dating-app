@@ -139,6 +139,7 @@ void main() {
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
+        onRetryCalls: () {},
       ),
     );
 
@@ -158,6 +159,7 @@ void main() {
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
+        onRetryCalls: () {},
       ),
     );
     expect(find.text('Merged into this record'), findsNothing);

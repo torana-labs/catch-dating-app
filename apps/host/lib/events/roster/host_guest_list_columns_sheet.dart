@@ -263,11 +263,11 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
               ),
             ],
           ),
-          if (preview.sampleNames.isNotEmpty) ...[
+          if (CatchFilled.of(preview.sampleNames) case final names?) ...[
             gapH12,
             CatchSection(
               children: [
-                for (final name in preview.sampleNames)
+                for (final name in names)
                   CatchIndexRow(
                     leading: CatchAvatar.system(
                       size: CatchAvatarSize.md,

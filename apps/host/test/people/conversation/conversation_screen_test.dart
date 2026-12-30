@@ -23,6 +23,7 @@ import 'package:catch_test_support/people/conversation/conversation_fixtures.dar
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,9 @@ void main() {
     _Whatsapp whatsapp, {
     String detailUid = 'guest',
     bool validCatch = true,
+    // The lists hold nobody, and reading the conversation by its id fails.
+    Object? missing,
+    VoidCallback? onBack,
     Stream<HostWhatsappThreadDetail>? whatsappThread,
     AsyncValue<HostContactMessages> received = const AsyncData(
       HostContactMessages(messages: [], partial: false),
@@ -109,25 +113,29 @@ void main() {
           AsyncData(
             ChatsListViewModel(
               newMatches: const [],
-              conversations: [source],
-              totalThreadCount: 1,
+              conversations: [if (missing == null) source],
+              totalThreadCount: missing == null ? 1 : 0,
             ),
           ),
         ),
         hostWhatsappThreadPagesProvider('org').overrideWithBuild(
           (ref, notifier) => Stream.value(
             LivePages(
-              items: [wa('wa-id', 'contact', uid: 'guest')],
+              items: [
+                if (missing == null) wa('wa-id', 'contact', uid: 'guest'),
+              ],
               hasMore: false,
             ),
           ),
         ),
         matchStreamProvider('source-id').overrideWithValue(
-          AsyncData(
-            validCatch
-                ? source.match
-                : source.match.copyWith(organizerId: 'other'),
-          ),
+          missing != null
+              ? AsyncError(missing, StackTrace.empty)
+              : AsyncData(
+                  validCatch
+                      ? source.match
+                      : source.match.copyWith(organizerId: 'other'),
+                ),
         ),
         conversationRepositoryProvider.overrideWithValue(conversations),
         hostContactMessagesProvider(
@@ -145,6 +153,16 @@ void main() {
             ),
           ]),
         ),
+        if (missing != null)
+          hostPersonWhatsappDetailProvider(
+            'org',
+            'source-id',
+          ).overrideWithValue(
+            AsyncError(
+              FirebaseException(plugin: 'firestore', code: 'permission-denied'),
+              StackTrace.empty,
+            ),
+          ),
         hostPersonWhatsappDetailProvider('org', 'wa-id').overrideWith(
           (ref) =>
               whatsappThread ?? Stream.value(_whatsappThread(uid: detailUid)),
@@ -164,7 +182,7 @@ void main() {
               scope: HostInboxScope.general(),
             ),
             drafts: drafts,
-            onBack: () {},
+            onBack: onBack ?? () {},
           ),
         ),
       ),
@@ -289,6 +307,40 @@ void main() {
       find.textContaining('Some conversations are still loading'),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a conversation that could not be read is never called gone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      screen(_Conversations(), _Whatsapp(), missing: StateError('offline')),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load this conversation'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('This conversation isn’t here anymore'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a conversation nobody may read any more is gone, with a way '
+      'back', (tester) async {
+    var back = 0;
+    await tester.pumpWidget(
+      screen(
+        _Conversations(),
+        _Whatsapp(),
+        missing: FirebaseException(
+          plugin: 'firestore',
+          code: 'permission-denied',
+        ),
+        onBack: () => back++,
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('This conversation isn’t here anymore'), findsOneWidget);
+    await tester.tap(find.text('Back to messages'));
+    expect(back, 1);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

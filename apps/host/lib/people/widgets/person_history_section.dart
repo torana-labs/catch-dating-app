@@ -24,6 +24,7 @@ class HostPersonMessagesSection extends StatefulWidget {
     super.key,
     required this.history,
     required this.onRetry,
+    required this.onMessage,
   });
 
   /// The messages shown before Show more.
@@ -31,6 +32,9 @@ class HostPersonMessagesSection extends StatefulWidget {
 
   final HostPersonHistory history;
   final VoidCallback onRetry;
+
+  /// Opens a conversation with them; null while one is being opened.
+  final VoidCallback? onMessage;
 
   @override
   State<HostPersonMessagesSection> createState() =>
@@ -49,23 +53,17 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
         ? messages
         : messages.take(HostPersonMessagesSection.firstShown);
     return switch (history.status) {
-      HostPersonHistoryStatus.loading => CatchSection(
+      HostPersonHistoryStatus.loading => CatchSection.loading(
         title: l10n.hostPeopleViewMessages,
-        children: const [CatchLoadingIndicator()],
       ),
-      HostPersonHistoryStatus.error => CatchSection(
+      // Part of the record is missing, so an empty list proves nothing.
+      _ when history.messagesUnknown => CatchSection.failed(
         title: l10n.hostPeopleViewMessages,
-        children: [
-          CatchErrorState(
-            title: l10n.hostPeopleHistoryFailed,
-            message: l10n.hostPeoplePersonErrorBody,
-            retryLabel: l10n.hostPeopleRetry,
-            onRetry: widget.onRetry,
-            mode: CatchErrorStateMode.inline,
-          ),
-        ],
+        message: l10n.loadFailedTheirMessages,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: widget.onRetry,
       ),
-      HostPersonHistoryStatus.ready => CatchStack(
+      _ => CatchStack(
         gap: CatchStackGap.g8,
         align: CatchStackAlign.start,
         children: [
@@ -74,7 +72,13 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
             note: history.messagesPartial
                 ? l10n.hostPeopleMessagesPartial
                 : null,
-            empty: l10n.hostPeopleMessagesEmpty,
+            whenEmpty: CatchEmptyReason.firstUse(
+              title: l10n.emptyChatsPeopleTitle,
+              action: CatchEmptyAction(
+                label: l10n.hostPeopleMessage,
+                onPressed: () => widget.onMessage?.call(),
+              ),
+            ),
             children: [
               for (final message in shown)
                 HostPersonMessageRow(message: message),
@@ -181,32 +185,53 @@ String? _deliveryLabel(AppLocalizations l10n, String status) =>
     };
 
 /// The bookings, forms and imports that put a person on the list, newest
-/// first. Nothing while the history is read or could not be: the Messages
-/// section says so once for both.
+/// first. The page leaves it out once the history is read and holds none.
 class HostPersonOriginsSection extends StatelessWidget {
-  const HostPersonOriginsSection({super.key, required this.origins});
+  const HostPersonOriginsSection({
+    super.key,
+    required this.history,
+    required this.onRetry,
+  });
 
-  final List<HostCustomerOrigin> origins;
+  final HostPersonHistory history;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSection(
-      title: l10n.hostPeopleCameFromTitle,
-      empty: l10n.hostPeopleCameFromEmpty,
-      children: [
-        for (final origin in origins)
-          CatchIndexRow(
-            key: ValueKey<String>('host-person-origin-${origin.originId}'),
-            title: hostPersonOriginLabel(l10n, origin.sourceKind),
-            titleMaxLines: 2,
-            body: origin.formTitle ?? origin.eventTitle,
-            end: CatchRowEnd.value(_historyDate(context, origin.observedAt)),
-            density: CatchIndexRowSize.compact,
-            onTap: null,
-          ),
-      ],
-    );
+    return switch (history.status) {
+      HostPersonHistoryStatus.loading => CatchSection.loading(
+        title: l10n.hostPeopleCameFromTitle,
+      ),
+      HostPersonHistoryStatus.error => CatchSection.failed(
+        title: l10n.hostPeopleCameFromTitle,
+        message: l10n.loadFailedWhereTheyCameFrom,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
+      HostPersonHistoryStatus.ready => switch (CatchFilled.of(
+        history.origins,
+      )) {
+        null => const SizedBox.shrink(),
+        final origins => CatchSection(
+          title: l10n.hostPeopleCameFromTitle,
+          children: [
+            for (final origin in origins)
+              CatchIndexRow(
+                key: ValueKey<String>('host-person-origin-${origin.originId}'),
+                title: hostPersonOriginLabel(l10n, origin.sourceKind),
+                titleMaxLines: 2,
+                body: origin.formTitle ?? origin.eventTitle,
+                end: CatchRowEnd.value(
+                  _historyDate(context, origin.observedAt),
+                ),
+                density: CatchIndexRowSize.compact,
+                onTap: null,
+              ),
+          ],
+        ),
+      },
+    };
   }
 }
 
@@ -253,36 +278,39 @@ class HostPersonWhatsappSection extends StatelessWidget {
       for (final purpose in _purposes)
         if (permission.purposes[purpose] case final answer?) (purpose, answer),
     ];
+    final rows = CatchFilled.of<Widget>([
+      // One answer for everything, unless they were asked about each use.
+      if (asked.isEmpty)
+        HostPersonWhatsappRow(
+          id: 'any',
+          title: l10n.hostPeopleWhatsappAny,
+          status: permission.effectiveStatus,
+          decidedAt: permission.decisionAt,
+          formTitle: permission.sourceFormTitle,
+          proven:
+              permission.evidenceStatus !=
+              HostCustomerPermissionEvidenceStatus.incomplete,
+        ),
+      for (final (index, (purpose, answer)) in asked.indexed)
+        HostPersonWhatsappRow(
+          id: purpose,
+          title: purpose == 'marketing'
+              ? l10n.hostPeopleWhatsappMarketing
+              : l10n.hostPeopleWhatsappEvents,
+          status: answer.status,
+          decidedAt: answer.decisionAt,
+          formTitle: index == 0 ? permission.sourceFormTitle : null,
+          proven:
+              answer.evidenceStatus !=
+              HostCustomerPermissionEvidenceStatus.incomplete,
+          usable: answer.deliveryAvailable,
+        ),
+    ]);
+    if (rows == null) return const SizedBox.shrink();
     return CatchSection(
       title: l10n.hostPeopleWhatsappTitle,
       note: paused ? l10n.hostPeopleWhatsappPaused : null,
-      children: [
-        if (asked.isEmpty)
-          HostPersonWhatsappRow(
-            id: 'any',
-            title: l10n.hostPeopleWhatsappAny,
-            status: permission.effectiveStatus,
-            decidedAt: permission.decisionAt,
-            formTitle: permission.sourceFormTitle,
-            proven:
-                permission.evidenceStatus !=
-                HostCustomerPermissionEvidenceStatus.incomplete,
-          ),
-        for (final (index, (purpose, answer)) in asked.indexed)
-          HostPersonWhatsappRow(
-            id: purpose,
-            title: purpose == 'marketing'
-                ? l10n.hostPeopleWhatsappMarketing
-                : l10n.hostPeopleWhatsappEvents,
-            status: answer.status,
-            decidedAt: answer.decisionAt,
-            formTitle: index == 0 ? permission.sourceFormTitle : null,
-            proven:
-                answer.evidenceStatus !=
-                HostCustomerPermissionEvidenceStatus.incomplete,
-            usable: answer.deliveryAvailable,
-          ),
-      ],
+      children: [...rows],
     );
   }
 }

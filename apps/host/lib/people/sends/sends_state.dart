@@ -88,6 +88,16 @@ class HostSendsState {
       ) !=
       false;
 
+  /// The history was read and holds nothing.
+  bool get nothingSent =>
+      historyStatus == HostSendsReadStatus.ready &&
+      (history?.items.isEmpty ?? true);
+
+  /// The handoffs show while they are read, when they fail, and when there
+  /// is one to send; an empty queue is left out.
+  bool get showQueue =>
+      tasksStatus != HostSendsReadStatus.ready || activeTasks.isNotEmpty;
+
   /// Active handoffs, each once.
   List<HostManualSendTask> get activeTasks {
     final seen = <String>{};

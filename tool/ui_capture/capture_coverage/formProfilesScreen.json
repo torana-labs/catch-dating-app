@@ -4,7 +4,9 @@
   "priority": "P2",
   "captureIds": [
     "form_profiles_list",
-    "form_profiles_empty"
+    "form_profiles_empty",
+    "form_profiles_loading",
+    "form_profiles_error"
   ],
   "reason": "Your forms captures the list and the empty state with synthetic organisers."
 }

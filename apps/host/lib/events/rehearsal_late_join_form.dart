@@ -135,8 +135,15 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                 ),
             ],
           ),
-        if (points == null)
-          const CatchLoadingIndicator()
+        if (points == null && view.pointsFailed)
+          CatchSection.failed(
+            title: l10n.eventAssistanceLateJoinWhere,
+            message: l10n.loadFailedTheStops,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onReload,
+          )
+        else if (points == null)
+          CatchSection.loading(title: l10n.eventAssistanceLateJoinWhere)
         else ...[
           CatchStack(
             gap: CatchStackGap.g8,
@@ -193,32 +200,34 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (points.any(
-                  (point) => view.laterPointIds.contains(point.alternativeId),
-                ))
-                  CatchSection(
-                    children: [
+                if (CatchFilled.of([
                       for (final point in points)
                         if (view.laterPointIds.contains(point.alternativeId))
-                          CatchField.input(
-                            key: ValueKey<String>(
-                              'host-rehearsal-late-join-label-${point.alternativeId}',
-                            ),
-                            copy: copy,
-                            title: l10n.hostRehearsalLateJoinChoiceLabel(
-                              place: point.label,
-                            ),
-                            contractExemption:
-                                'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
-                            placeholder: point.label,
-                            initialValue: view.laterLabels[point.alternativeId],
-                            maxLength: 80,
-                            inputMode: _editing
-                                ? CatchTextInputMode.editable
-                                : CatchTextInputMode.inactive,
-                            onChanged: (value) =>
-                                onLaterLabel(point.alternativeId, value),
+                          point,
+                    ])
+                    case final later?)
+                  CatchSection(
+                    children: [
+                      for (final point in later)
+                        CatchField.input(
+                          key: ValueKey<String>(
+                            'host-rehearsal-late-join-label-${point.alternativeId}',
                           ),
+                          copy: copy,
+                          title: l10n.hostRehearsalLateJoinChoiceLabel(
+                            place: point.label,
+                          ),
+                          contractExemption:
+                              'Optional button label for one later joining choice; the practice plan bounds it at 80 characters.',
+                          placeholder: point.label,
+                          initialValue: view.laterLabels[point.alternativeId],
+                          maxLength: 80,
+                          inputMode: _editing
+                              ? CatchTextInputMode.editable
+                              : CatchTextInputMode.inactive,
+                          onChanged: (value) =>
+                              onLaterLabel(point.alternativeId, value),
+                        ),
                     ],
                   ),
               ],
@@ -308,34 +317,35 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            CatchSection(
-              children: [
-                for (final (index, outcome) in view.outcomes.indexed)
-                  CatchField<String>.select(
-                    key: ValueKey<String>(
-                      'host-rehearsal-late-join-outcome-$index',
+            if (CatchFilled.of(view.outcomes) case final outcomes?)
+              CatchSection(
+                children: [
+                  for (final (index, outcome) in outcomes.indexed)
+                    CatchField<String>.select(
+                      key: ValueKey<String>(
+                        'host-rehearsal-late-join-outcome-$index',
+                      ),
+                      copy: copy,
+                      title: l10n.hostEventRehearsalUpdatesAttempt(
+                        number: index + 1,
+                      ),
+                      contractExemption:
+                          'Closed synthetic receipt union, bounded to six entries.',
+                      values: choices.keys.toList(),
+                      value: rehearsalOutcomeKey(outcome),
+                      itemLabelBuilder: (key) =>
+                          rehearsalOutcomeLabel(l10n, choices[key]!),
+                      onChanged: _editing
+                          ? (key) {
+                              if (key == null) return;
+                              onOutcomes(
+                                [...view.outcomes]..[index] = choices[key]!,
+                              );
+                            }
+                          : null,
                     ),
-                    copy: copy,
-                    title: l10n.hostEventRehearsalUpdatesAttempt(
-                      number: index + 1,
-                    ),
-                    contractExemption:
-                        'Closed synthetic receipt union, bounded to six entries.',
-                    values: choices.keys.toList(),
-                    value: rehearsalOutcomeKey(outcome),
-                    itemLabelBuilder: (key) =>
-                        rehearsalOutcomeLabel(l10n, choices[key]!),
-                    onChanged: _editing
-                        ? (key) {
-                            if (key == null) return;
-                            onOutcomes(
-                              [...view.outcomes]..[index] = choices[key]!,
-                            );
-                          }
-                        : null,
-                  ),
-              ],
-            ),
+                ],
+              ),
             if (_editing)
               CatchStack(
                 direction: CatchStackDirection.row,

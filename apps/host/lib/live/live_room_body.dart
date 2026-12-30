@@ -8,9 +8,25 @@ import 'package:intl/intl.dart';
 /// arrived late without a place, and each team or table with its places
 /// taken, in two columns.
 class HostLiveRoomBody extends StatelessWidget {
-  const HostLiveRoomBody({super.key, required this.state, this.seatMap});
+  const HostLiveRoomBody({
+    super.key,
+    required this.state,
+    this.seatMap,
+    this.checking = false,
+    this.error,
+    required this.onRetry,
+  });
 
   final HostLiveState state;
+
+  /// The seat map has not answered yet.
+  final bool checking;
+
+  /// The seat map could not be read.
+  final Object? error;
+
+  /// Starts the seating and the seat map again after either failed.
+  final VoidCallback onRetry;
 
   /// The room's seat map with seat moves, when the night has a saved
   /// layout; it follows the tables.
@@ -25,6 +41,10 @@ class HostLiveRoomBody extends StatelessWidget {
     final seated = state.units.fold<int>(0, (sum, unit) => sum + unit.seated);
     final coming = state.booked - state.checkedIn;
     final waiting = state.needs.whereType<HostLiveArrivalNeed>().length;
+    final failed = error != null || state.teamsError != null;
+    final loading = checking || state.teamsChecking;
+    // The tables that are known stay; the map's own trouble follows them.
+    final known = state.units.isNotEmpty;
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
@@ -36,7 +56,10 @@ class HostLiveRoomBody extends StatelessWidget {
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomSeated,
-                value: numbers.format(seated),
+                // A count that is not known yet is not zero.
+                value: !known && (state.teamsChecking || failed)
+                    ? '–'
+                    : numbers.format(seated),
               ),
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomComing,
@@ -48,27 +71,40 @@ class HostLiveRoomBody extends StatelessWidget {
               ),
             ],
           ),
-          CatchSection(
-            title: l10n.hostLiveRoomTitle,
-            columns: 2,
-            empty: l10n.hostLiveRoomEmpty,
-            children: [
-              for (final unit in state.units)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-live-room-${unit.label}'),
-                  title: unit.label,
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                  end: CatchRowEnd.value(switch (unit.size) {
-                    final size? => l10n.hostLiveRoomPlaces(
-                      seated: unit.seated,
-                      size: size,
-                    ),
-                    null => numbers.format(unit.seated),
-                  }),
-                ),
-            ],
-          ),
+          if (known || (!failed && !loading))
+            CatchSection(
+              title: l10n.hostLiveRoomTitle,
+              columns: 2,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptyLiveTeamsAndTablesTitle,
+              ),
+              children: [
+                for (final unit in state.units)
+                  CatchIndexRow(
+                    key: ValueKey<String>('host-live-room-${unit.label}'),
+                    title: unit.label,
+                    onTap: null,
+                    density: CatchIndexRowSize.compact,
+                    end: CatchRowEnd.value(switch (unit.size) {
+                      final size? => l10n.hostLiveRoomPlaces(
+                        seated: unit.seated,
+                        size: size,
+                      ),
+                      null => numbers.format(unit.seated),
+                    }),
+                  ),
+              ],
+            ),
+          if (failed)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-live-room-map-error'),
+              title: known ? null : l10n.hostLiveRoomTitle,
+              message: l10n.loadFailedTheSeatMap,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else if (loading)
+            CatchSection.loading(title: known ? null : l10n.hostLiveRoomTitle),
           ?seatMap,
         ],
       ),

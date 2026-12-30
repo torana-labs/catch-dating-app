@@ -17,10 +17,18 @@ class CatchAwaitedBody extends ConsumerWidget {
     this.reads, {
     super.key,
     this.errorContext = AppErrorContext.generic,
+    this.errorTitle,
+    this.outline = CatchSkeletonBlock.detail,
   });
 
   final List<AsyncValue<Object?>> reads;
   final AppErrorContext errorContext;
+
+  /// What could not load, as in "We couldn’t load this event".
+  final String? errorTitle;
+
+  /// The shape of the page that is on its way.
+  final CatchSkeletonBlock outline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,10 +40,11 @@ class CatchAwaitedBody extends ConsumerWidget {
             : null);
     return CatchPageBody.screen(
       child: error == null
-          ? const CatchLoadingIndicator()
+          ? CatchSkeleton.page(outline)
           : CatchLocalizedErrorState(
               error,
               context: errorContext,
+              title: failure == null ? null : errorTitle,
               onRetry: failure == null
                   ? null
                   : () => readsThatFailedWith(failure).forEach(ref.invalidate),

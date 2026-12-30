@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +27,8 @@ class HostSavedGroupBody extends StatelessWidget {
     required this.onRetry,
     this.onMoreMembers,
     this.name,
+    required this.onAddPeople,
+    required this.rulesFocus,
     this.busy = false,
   });
 
@@ -32,6 +39,12 @@ class HostSavedGroupBody extends StatelessWidget {
   final ValueChanged<int> onAtLeast;
   final ValueChanged<HostSavedAudiencePreviewContact> onOpenPerson;
   final VoidCallback onRetry;
+
+  /// Opens People, to find somebody for a group picked by hand.
+  final VoidCallback onAddPeople;
+
+  /// The rules' focus, which Change rules moves to when nobody matches.
+  final FocusNode rulesFocus;
 
   /// Lists the next page of a hand-picked group's people.
   final VoidCallback? onMoreMembers;
@@ -51,13 +64,15 @@ class HostSavedGroupBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostSavedGroupStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostSavedGroupStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The group could not be read'),
             title: l10n.hostPeopleGroupErrorTitle,
-            message: l10n.hostPeopleGroupErrorBody,
-            retryLabel: l10n.hostPeopleRetry,
+            context: AppErrorContext.organizer,
             onRetry: onRetry,
           ),
         );
@@ -164,30 +179,37 @@ class HostSavedGroupBody extends StatelessWidget {
       ),
     );
     final chosenCount = state.definition?.selectedContactIds.length ?? 0;
+    final chosen = l10n.hostPeopleGroupMembers(
+      count: chosenCount,
+      people: numbers.format(chosenCount),
+    );
 
     final members = state.members;
     final Widget handPicked;
     if (members == null) {
       handPicked = state.membersFailed
-          ? CatchErrorState(
-              title: l10n.hostPeopleGroupMembersError,
-              message: l10n.hostPeopleGroupCountErrorBody,
-              retryLabel: l10n.hostPeopleRetry,
+          ? CatchSection.failed(
+              title: chosen,
+              message: l10n.hostPeopleGroupErrorTitle,
+              retryLabel: l10n.sharedActionTryAgain,
               onRetry: onRetry,
-              mode: CatchErrorStateMode.inline,
             )
-          : const CatchLoadingIndicator();
+          : CatchSection.loading(title: chosen, rows: 3);
     } else {
       final more = onMoreMembers;
       handPicked = CatchStack(
         gap: CatchStackGap.g8,
         children: [
           CatchSection(
-            title: l10n.hostPeopleGroupMembers(
-              count: chosenCount,
-              people: numbers.format(chosenCount),
+            title: members.isEmpty ? null : chosen,
+            whenEmpty: CatchEmptyReason.firstUse(
+              title: l10n.emptyAGroupYouFillYourselfTitle,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('host-group-add-people'),
+                label: l10n.emptyAGroupYouFillYourselfAction,
+                onPressed: onAddPeople,
+              ),
             ),
-            empty: l10n.hostPeopleGroupMembersEmpty,
             children: [
               for (final member in members)
                 if (member.displayName case final displayName?)
@@ -223,20 +245,19 @@ class HostSavedGroupBody extends StatelessWidget {
             ],
           ),
           if (state.membersFailed)
-            CatchText(
-              l10n.hostPeopleGroupMembersMoreError,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.danger,
-            ),
-          if (state.moreMembers || state.membersFailed)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-group-members-failed'),
+              message: l10n.loadFailedMorePeople,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else if (state.moreMembers)
             CatchButton(
               key: const ValueKey<String>('host-group-members-more'),
-              label: state.membersFailed
-                  ? l10n.hostPeopleRetry
-                  : l10n.hostPeopleShowMore,
+              label: l10n.hostPeopleShowMore,
               variant: CatchButtonVariant.quiet,
               size: CatchButtonSize.sm,
-              onPressed: state.membersFailed ? onRetry : more,
+              onPressed: more,
             ),
         ],
       );
@@ -249,20 +270,40 @@ class HostSavedGroupBody extends StatelessWidget {
         ? handPicked
         : preview == null
         ? (state.previewFailed
-              ? CatchErrorState(
-                  title: l10n.hostPeopleGroupCountError,
-                  message: l10n.hostPeopleGroupCountErrorBody,
-                  retryLabel: l10n.hostPeopleRetry,
+              ? CatchSection.failed(
+                  message: l10n.hostPeopleGroupErrorTitle,
+                  retryLabel: l10n.sharedActionTryAgain,
                   onRetry: onRetry,
-                  mode: CatchErrorStateMode.inline,
                 )
-              : const CatchLoadingIndicator())
+              : const CatchSection.loading(rows: 3))
         : CatchSection(
-            title: l10n.hostPeopleGroupMatch(
-              count: preview.matchCount,
-              people: numbers.format(preview.matchCount),
+            title: preview.sample.isEmpty
+                ? null
+                : l10n.hostPeopleGroupMatch(
+                    count: preview.matchCount,
+                    people: numbers.format(preview.matchCount),
+                  ),
+            whenEmpty: CatchEmptyReason.noMatch(
+              title: l10n.emptyAGroupThatFillsItselfTitle,
+              clear: CatchEmptyAction(
+                key: const ValueKey<String>('host-group-change-rules'),
+                label: l10n.emptyAGroupThatFillsItselfAction,
+                onPressed: () {
+                  final focus = rulesFocus;
+                  final at = focus.context;
+                  focus.requestFocus();
+                  if (at != null) {
+                    unawaited(
+                      Scrollable.ensureVisible(
+                        at,
+                        duration: CatchMotion.fast,
+                        alignment: 0.1,
+                      ),
+                    );
+                  }
+                },
+              ),
             ),
-            empty: l10n.hostPeopleGroupMatchEmpty,
             children: [
               for (final person in preview.sample)
                 CatchIndexRow(
@@ -298,7 +339,7 @@ class HostSavedGroupBody extends StatelessWidget {
                 textCapitalization: TextCapitalization.sentences,
               ),
             ),
-          rules,
+          Focus(focusNode: rulesFocus, child: rules),
           ?match,
         ],
       ),

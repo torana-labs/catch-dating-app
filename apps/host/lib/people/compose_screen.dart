@@ -7,12 +7,15 @@ import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
+import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Writing one message to an event's guests: who it goes to, the message
@@ -98,9 +101,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
     final sending =
         ref.watch(HostComposeCommands.reviewMutation).isPending ||
         ref.watch(HostComposeCommands.sendReviewedMutation).isPending;
-    final state = organizerId == null && scope.error != null
-        ? HostComposeState(status: HostComposeStatus.error, error: scope.error)
-        : organizerId == null
+    final state = organizerId == null
         ? const HostComposeState.loading()
         : ref.watch(
             hostComposeControllerProvider(
@@ -135,42 +136,58 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
             onPressed: sending ? null : () => Navigator.of(context).maybePop(),
           ),
         ),
-        body: HostComposeBody(
-          state: state,
-          organizerName: organizer?.name ?? '',
-          audience: _audience,
-          message: _message,
-          sending: sending,
-          onAudience: (audience) => setState(() {
-            _audience = audience;
-            _audienceChosen = true;
-            _requestId = null;
-          }),
-          onTemplate: event == null
-              ? null
-              : (template) {
-                  _message
-                    ..text = hostComposeTemplateBody(
-                      context.l10n,
-                      template,
-                      event,
-                    )
-                    ..selection = TextSelection.collapsed(
-                      offset: _message.text.length,
-                    );
+        // Until there is an organizer to write from, the page says why.
+        body: organizerId == null
+            ? HostPeopleScopeBody(
+                organizer: scope,
+                shape: CatchSkeletonBlock.form,
+                onRetry: () => ref
+                    .read(hostPeopleReadActionsProvider)
+                    .retryHostPeopleOrganizer(scope.uid),
+                onSignIn: () => context.go(Routes.authScreen.path),
+                onCreateOrganizer: () =>
+                    context.pushNamed(Routes.hostCreateOrganizerScreen.name),
+              )
+            : HostComposeBody(
+                onNewEvent: () => context.pushNamed(
+                  Routes.hostCreateEventScreen.name,
+                  pathParameters: {'organizerId': organizerId},
+                ),
+                state: state,
+                organizerName: organizer?.name ?? '',
+                audience: _audience,
+                message: _message,
+                sending: sending,
+                onAudience: (audience) => setState(() {
+                  _audience = audience;
+                  _audienceChosen = true;
+                  _requestId = null;
+                }),
+                onTemplate: event == null
+                    ? null
+                    : (template) {
+                        _message
+                          ..text = hostComposeTemplateBody(
+                            context.l10n,
+                            template,
+                            event,
+                          )
+                          ..selection = TextSelection.collapsed(
+                            offset: _message.text.length,
+                          );
+                      },
+                onEvent: (event) => setState(() {
+                  _eventId = event.id;
+                  _requestId = null;
+                }),
+                onRetry: () {
+                  if (state.error case final error?) {
+                    ref
+                        .read(hostComposeReadActionsProvider)
+                        .retryHostComposeReads(error);
+                  }
                 },
-          onEvent: (event) => setState(() {
-            _eventId = event.id;
-            _requestId = null;
-          }),
-          onRetry: () {
-            if (state.error case final error?) {
-              ref
-                  .read(hostComposeReadActionsProvider)
-                  .retryHostComposeReads(error);
-            }
-          },
-        ),
+              ),
         dock: state.status == HostComposeStatus.ready
             ? CatchDock(
                 primary: CatchDockAction(

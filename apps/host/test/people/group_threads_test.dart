@@ -134,6 +134,7 @@ void main() {
         onOpenThread: (_) {},
         onOpenGroup: opened.add,
         onRetry: () {},
+        onNewMessage: () {},
       ),
     );
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -350,6 +351,7 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onNewMessage: () {},
       ),
       size: const Size(320, 800),
     );
@@ -432,6 +434,50 @@ void main() {
     final header = tester.widget<CatchPaneHeader>(find.byType(CatchPaneHeader));
     expect(header.title, 'Tuesday Trivia Night');
     expect(header.note, '28 guests');
+  });
+
+  testWidgets('a group nothing went to says so above Write, and a failed or '
+      'unfinished read never looks empty', (tester) async {
+    const id = '${hostGroupThreadPrefix}event:supper:guests';
+    final written = <HostGroupThread>[];
+    var retried = 0;
+    var more = 0;
+    Future<void> show(HostGroupThreads threads) => pumpPeopleBody(
+      tester,
+      SizedBox(
+        height: 700,
+        child: HostGroupThreadBody(
+          threads: threads,
+          threadId: id,
+          onBack: () {},
+          onWrite: written.add,
+          onCampaign: (_) {},
+          onMore: () => more += 1,
+          onRetry: () => retried += 1,
+        ),
+      ),
+    );
+
+    await show(const HostGroupThreads());
+    expect(find.text('Nothing sent here yet'), findsOneWidget);
+    await tester.tap(find.text('Write a message'));
+    expect(written.single.eventId, 'supper');
+
+    await show(const HostGroupThreads(loading: true));
+    expect(find.text('Nothing sent here yet'), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+
+    await show(HostGroupThreads(failed: true, error: StateError('refused')));
+    expect(find.text('Nothing sent here yet'), findsNothing);
+    expect(find.text('We couldn’t load messages'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retried, 1);
+
+    await show(const HostGroupThreads(more: HostMessagesMore.more));
+    expect(find.text('Nothing sent here yet'), findsNothing);
+    expect(find.text('Still looking'), findsOneWidget);
+    await tester.tap(find.text('Keep looking'));
+    expect(more, 1);
   });
 
   testWidgets('on a phone the top bar has the name, with the audience and its '

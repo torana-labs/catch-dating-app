@@ -18,6 +18,7 @@ import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -91,14 +92,14 @@ class _HostRehearsalPracticeScreenState
         : null;
     final current = next == null ? -1 : crawl.currentIndex(now);
     final Widget body = switch (state.status) {
-      HostRehearsalPracticeStatus.loading => const CatchPageBody(
-        child: CatchLoadingIndicator(),
+      HostRehearsalPracticeStatus.loading => const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
       ),
-      HostRehearsalPracticeStatus.error => CatchPageBody(
-        child: CatchErrorState(
-          title: l10n.hostEventsRehearsalErrorTitle,
-          message: l10n.hostEventsErrorBody,
-          retryLabel: l10n.hostEventsRetry,
+      HostRehearsalPracticeStatus.error => CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          state.error ?? StateError('The practice could not be read.'),
+          title: l10n.loadFailedPractice,
+          context: AppErrorContext.event,
           onRetry: _retry,
         ),
       ),
@@ -133,6 +134,8 @@ class _HostRehearsalPracticeScreenState
           onAllNeeds: tools,
           onEnterScores: () => setState(() => _view = HostLiveView.scores),
           onMessage: actions.nothingSent,
+          // A practice always has a plan; its settings are in the tools.
+          onChooseFormat: tools,
           onRetry: _retry,
           onTools: tools,
         ),
@@ -144,6 +147,7 @@ class _HostRehearsalPracticeScreenState
           onCall: (_) {},
           onGuests: () => _openGuests(state),
           onTools: tools,
+          onChooseFormat: tools,
           onClose: () =>
               actions.control(session, EventRehearsalControlAction.complete),
           onRetry: _retry,
@@ -157,11 +161,12 @@ class _HostRehearsalPracticeScreenState
               actions.control(session, EventRehearsalControlAction.complete),
           onGuests: () => _openGuests(state),
           onTools: tools,
+          onAddStop: tools,
           onRetry: _retry,
         ),
       },
-      HostRehearsalPracticeStatus.ready => const CatchPageBody(
-        child: CatchLoadingIndicator(),
+      HostRehearsalPracticeStatus.ready => const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
       ),
     };
     return PopScope(

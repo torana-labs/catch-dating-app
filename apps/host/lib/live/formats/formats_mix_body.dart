@@ -3,6 +3,8 @@ import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_table_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -21,6 +23,7 @@ class HostFormatsMixBody extends StatelessWidget {
     required this.onShuffle,
     required this.onOpeners,
     required this.onRetry,
+    required this.onChooseFormat,
     this.shuffling = false,
     this.savingOpeners = false,
     this.ruleResults = const [],
@@ -31,6 +34,9 @@ class HostFormatsMixBody extends StatelessWidget {
   final VoidCallback onShuffle;
   final ValueChanged<bool> onOpeners;
   final VoidCallback onRetry;
+
+  /// Opens the event to pick what the night runs on, when it has no plan.
+  final VoidCallback onChooseFormat;
   final bool shuffling;
   final bool savingOpeners;
 
@@ -45,22 +51,30 @@ class HostFormatsMixBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsMixStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case HostFormatsMixStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The tables could not be read.'),
+            title: l10n.loadFailedTheTables,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsMixStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.emptyCourtsSetupTitle,
+              message: l10n.emptyCourtsSetupBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyEventPlanForTheNightAction,
+                onPressed: onChooseFormat,
+              ),
+            ),
             icon: CatchIcons.rules,
-            title: l10n.hostFormatsNoPlanTitle,
-            message: l10n.hostFormatsNoPlanBody,
           ),
         );
       case HostFormatsMixStatus.running:
@@ -127,29 +141,42 @@ class HostFormatsMixBody extends StatelessWidget {
             ),
           ],
         ),
-        CatchSection(
-          title: state.forContests
-              ? l10n.hostMatchesGroupsList
-              : l10n.hostFormatsNewTables,
-          note: state.waiting ? l10n.hostFormatsOnlyYouSee : null,
-          action: CatchSectionAction(
-            label: l10n.hostFormatsShuffleAgain,
-            onPressed: shuffling || state.countingDown ? null : onShuffle,
-          ),
-          empty: state.forContests
-              ? l10n.hostMatchesGroupsNone
-              : l10n.hostFormatsNewTablesNone,
-          children: [
-            for (final table in state.tables)
-              FormatsTableRow(
-                key: ValueKey<String>('formats-table-${table.label}'),
-                label: table.label,
-                people: table.people,
+        if (shuffling && state.tables.isEmpty)
+          CatchSection.loading(
+            title: state.forContests
+                ? l10n.hostMatchesGroupsList
+                : l10n.hostFormatsNewTables,
+          )
+        else
+          CatchSection(
+            title: state.forContests
+                ? l10n.hostMatchesGroupsList
+                : l10n.hostFormatsNewTables,
+            note: state.waiting ? l10n.hostFormatsOnlyYouSee : null,
+            action: CatchSectionAction(
+              label: l10n.hostFormatsShuffleAgain,
+              onPressed: shuffling || state.countingDown ? null : onShuffle,
+            ),
+            whenEmpty: CatchEmptyReason.firstUse(
+              title: state.forContests
+                  ? l10n.hostMatchesGroupsNone
+                  : l10n.emptyTablesNewTablesTitle,
+              action: CatchEmptyAction(
+                label: l10n.hostMatchesShuffle,
+                onPressed: onShuffle,
               ),
-          ],
-        ),
-        if (ruleResults.isNotEmpty)
-          HostFormatsRuleResultsSection(results: ruleResults),
+            ),
+            children: [
+              for (final table in state.tables)
+                FormatsTableRow(
+                  key: ValueKey<String>('formats-table-${table.label}'),
+                  label: table.label,
+                  people: table.people,
+                ),
+            ],
+          ),
+        if (CatchFilled.of(ruleResults) case final results?)
+          HostFormatsRuleResultsSection(results: results),
         if (onEditTables != null && state.editable.isNotEmpty)
           CatchButton(
             key: const ValueKey<String>('formats-mix-edit-tables'),

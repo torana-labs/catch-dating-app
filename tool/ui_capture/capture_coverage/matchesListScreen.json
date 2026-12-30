@@ -15,7 +15,10 @@
     "matches_list_text_scale_2",
     "matches_list_reduced_motion",
     "matches_list_medium",
-    "matches_list_expanded"
+    "matches_list_expanded",
+    "guest_chat_groups_empty",
+    "guest_chat_groups_loading",
+    "guest_chat_groups_error"
   ],
   "reason": "Chats captures cover loading, error, offline, empty, search, duplicate collapse, the new-connection celebration, text scale, reduced motion, people and event groups, and the medium and expanded list-detail split."
 }

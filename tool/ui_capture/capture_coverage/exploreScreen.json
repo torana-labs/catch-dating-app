@@ -24,7 +24,12 @@
     "explore_reduced_motion",
     "explore_medium",
     "explore_expanded",
-    "explore_launching_city"
+    "explore_launching_city",
+    "guest_explore_search_loading",
+    "guest_explore_search_error",
+    "guest_explore_search_nearby",
+    "guest_explore_tonight_one_format",
+    "guest_explore_week_row_empty"
   ],
   "reason": "Explore discovery route captures cover the week feed, signed-out inside the tab shell, signed-in followed organisers, the For you picks, the cover-story contrast floor, loading, organiser source error, feed error, offline, empty city, no-search, filters with no results, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, medium and expanded windows, a city launching soon, text-scale, and reduced-motion states."
 }

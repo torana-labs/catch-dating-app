@@ -106,22 +106,22 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
       pending = CatchLocalizedErrorState(
         organizersValue.error!,
         context: AppErrorContext.organizer,
+        title: l10n.loadFailedYourOrganizers,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
     } else if (organizer == null && organizers != null) {
       pending = CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostEventsNoOrganizerTitle,
-          message: l10n.hostEventsNoOrganizerBody,
-          actions: [
-            CatchButton(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.hostEventsNoOrganizerTitle,
+            message: l10n.emptyTodayNoOrganizerYetBody,
+            action: CatchEmptyAction(
               label: l10n.hostEventsCreateOrganizer,
-              leading: CatchIcon(CatchIcons.add),
               onPressed: () =>
                   context.pushNamed(Routes.hostCreateOrganizerScreen.name),
             ),
-          ],
+          ),
+          icon: CatchIcons.organizer,
         ),
       );
     } else {
@@ -134,6 +134,19 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
         ? const HostEventsState.loading()
         : ref.watch(hostEventsControllerProvider(request));
     final ready = state.status == HostEventsStatus.ready;
+    // The first-event page carries New event itself, so the bar does not
+    // repeat it, and the menu carries the New program its section would.
+    final offersFirst =
+        widget.view == HostEventsView.upcoming && state.neverHadAny;
+    final onNewEvent = organizer == null || !canChange
+        ? null
+        : () => unawaited(_create(organizer));
+    final onNewProgram = organizer == null || !canChange
+        ? null
+        : () => context.pushNamed(
+            Routes.hostCreateProgramScreen.name,
+            pathParameters: {'organizerId': organizer.id},
+          );
 
     return CatchRoot(
       child: CatchViewScreen<HostEventsView>(
@@ -157,13 +170,12 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
           button: switch (CatchShellScope.maybeOf(
             context,
           )?.navigationPlacement) {
-            null ||
-            CatchTabBarPlacement.bottom when canChange => CatchTopBarButton(
-              label: l10n.hostEventsNew,
-              onPressed: organizer == null
-                  ? null
-                  : () => unawaited(_create(organizer)),
-            ),
+            null || CatchTabBarPlacement.bottom
+                when canChange && !offersFirst =>
+              CatchTopBarButton(
+                label: l10n.hostEventsNew,
+                onPressed: onNewEvent,
+              ),
             _ => null,
           },
           actions: [
@@ -172,6 +184,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 key: const ValueKey<String>('host-events-menu'),
                 organizerId: organizer.id,
                 canChangeEvents: canChange,
+                onNewProgram: offersFirst ? onNewProgram : null,
               ),
           ],
         ),
@@ -183,7 +196,9 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 HostEventsView.upcoming => l10n.hostEventsTabUpcoming,
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
-              count: ready ? state.countFor(view, now) : null,
+              count: ready && !state.undecided
+                  ? state.countFor(view, now)
+                  : null,
               body:
                   pending ??
                   HostEventsBody(
@@ -212,12 +227,8 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                       HostProgramPage.function,
                       id: entry.function.functionId,
                     ),
-                    onNewProgram: organizer == null || !canChange
-                        ? null
-                        : () => context.pushNamed(
-                            Routes.hostCreateProgramScreen.name,
-                            pathParameters: {'organizerId': organizer.id},
-                          ),
+                    onNewEvent: onNewEvent,
+                    onNewProgram: onNewProgram,
                     onRetry: () {
                       if (request != null) {
                         ref

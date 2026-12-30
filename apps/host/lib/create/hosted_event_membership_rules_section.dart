@@ -27,6 +27,15 @@ class HostedEventMembershipRulesSection extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       errorContext: AppErrorContext.event,
+      loadingBuilder: (context) => CatchSection.loading(
+        title: context.l10n.hostMembershipsEventRulesTitle,
+      ),
+      errorBuilder: (context, _, _, onRetry) => CatchSection.failed(
+        title: context.l10n.hostMembershipsEventRulesTitle,
+        message: context.l10n.loadFailedMembershipRules,
+        retryLabel: context.l10n.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       builder: (context, rules) => rules.hasPlans
           ? HostedEventMembershipRulesEditor(
               key: ValueKey('membership-rules-${rules.revision}'),

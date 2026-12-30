@@ -89,16 +89,17 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                 value: _staff,
                 errorContext: AppErrorContext.event,
                 onRetry: _load,
+                loadingBuilder: (_) => const CatchSection.loading(),
+                errorBuilder: (context, _, _, onRetry) => CatchSection.failed(
+                  message: context.l10n.loadFailedYourHelpers,
+                  retryLabel: context.l10n.sharedActionTryAgain,
+                  onRetry: onRetry,
+                ),
                 builder: (context, list) {
-                  if (list.members.isEmpty) {
-                    return CatchEmptyState(
-                      variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.people,
-                      title: context.l10n.hostsEventStaffEmptyTitle,
-                      message: context.l10n.hostsEventStaffEmptyMessage,
-                    );
-                  }
                   return CatchSection(
+                    whenEmpty: CatchEmptyReason.fillsItself(
+                      title: context.l10n.emptyDoorAccessHelpersTitle,
+                    ),
                     children: [
                       for (final indexed in list.members.indexed)
                         CatchIndexRow(

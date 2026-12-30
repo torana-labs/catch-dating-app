@@ -2,6 +2,8 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/live_score_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -55,13 +57,15 @@ class HostLiveScoresBody extends StatelessWidget {
     );
     switch (state.status) {
       case HostLiveScoresStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostLiveScoresStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
-            retryLabel: l10n.hostLiveRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The results could not be read.'),
+            title: l10n.loadFailedTheResults,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
@@ -75,24 +79,18 @@ class HostLiveScoresBody extends StatelessWidget {
     // Who finished stays with the host team, so there is nothing to reveal.
     final finishes = state.outcome == EventSuccessUnitOutcome.completion;
     if (state.units.isEmpty) {
-      return CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: state.courtSides != null
-                  ? l10n.hostFormatsCourtsEmptyTitle
-                  : state.outcome == EventSuccessUnitOutcome.score
-                  ? l10n.hostLiveScoresTitle
-                  : l10n.hostLiveViewResults,
-              message: state.courtSides != null
-                  ? l10n.hostFormatsCourtsEmptyBody
-                  : state.outcome == EventSuccessUnitOutcome.completion
-                  ? l10n.hostLiveResultsNone
-                  : l10n.hostLiveScoresNone,
-            ),
-          ],
+      return CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          state.courtSides != null
+              ? CatchEmptyReason.fillsItself(
+                  title: l10n.hostFormatsCourtsEmptyTitle,
+                  message: l10n.hostFormatsCourtsEmptyBody,
+                )
+              : CatchEmptyReason.fillsItself(
+                  title: l10n.emptyLiveResultsTitle,
+                  message: l10n.emptyLiveResultsBody,
+                ),
+          icon: CatchIcons.people,
         ),
       );
     }
@@ -121,7 +119,7 @@ class HostLiveScoresBody extends StatelessWidget {
               ),
             ],
           ),
-          if (entering)
+          if (CatchFilled.of(sides) case final sides?)
             CatchSection(
               title: places
                   ? l10n.hostLivePlacesTitle
@@ -174,10 +172,10 @@ class HostLiveScoresBody extends StatelessWidget {
                   ),
               ],
             )
-          else
+          else if (CatchFilled.of(state.standings) case final standings?)
             CatchSection(
               children: [
-                for (final entry in state.standings)
+                for (final entry in standings)
                   LiveScoreRow(
                     key: ValueKey<String>('host-live-scores-${entry.unitId}'),
                     entry: entry,
@@ -193,19 +191,22 @@ class HostLiveScoresBody extends StatelessWidget {
                     l10n.hostLiveScoresPreview,
                     variant: CatchTextVariant.titleRow,
                   ),
-                  CatchSection(
-                    children: [
-                      for (final entry
-                          in state.preview(entered).take(previewPlaces))
-                        LiveScoreRow(
-                          key: ValueKey<String>(
-                            'host-live-scores-preview-${entry.unitId}',
+                  if (CatchFilled.of([
+                        ...state.preview(entered).take(previewPlaces),
+                      ])
+                      case final preview?)
+                    CatchSection(
+                      children: [
+                        for (final entry in preview)
+                          LiveScoreRow(
+                            key: ValueKey<String>(
+                              'host-live-scores-preview-${entry.unitId}',
+                            ),
+                            entry: entry,
+                            total: !places,
                           ),
-                          entry: entry,
-                          total: !places,
-                        ),
-                    ],
-                  ),
+                      ],
+                    ),
                   CatchText(
                     l10n.hostLiveScoresPrivate,
                     variant: CatchTextVariant.bodySmall,

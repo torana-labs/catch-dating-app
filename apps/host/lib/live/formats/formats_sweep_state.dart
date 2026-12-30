@@ -45,6 +45,8 @@ class HostFormatsSweepState {
     this.liveControlRevision,
     this.finished = false,
     this.closeOut,
+    this.closeOutChecking = false,
+    this.closeOutError,
     this.error,
   });
 
@@ -70,6 +72,12 @@ class HostFormatsSweepState {
   /// Close-out as saved, for its switches and their revision; null while
   /// it is read.
   final HostEventCloseOutState? closeOut;
+
+  /// The switches have not answered yet.
+  final bool closeOutChecking;
+
+  /// The switches could not be read; their section offers Try again.
+  final Object? closeOutError;
   final Object? error;
 
   /// Everyone checked in and accounted for.

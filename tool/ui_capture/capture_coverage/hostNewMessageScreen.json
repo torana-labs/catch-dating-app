@@ -6,7 +6,8 @@
     "host_compose_phone",
     "host_compose_loading",
     "host_compose_error",
-    "host_compose_empty"
+    "host_compose_empty",
+    "host_compose_no_recipients"
   ],
   "reason": "The People compose screen sends one message to an event's booked guests or waitlist. Its loading, error and empty states are captured on the route's own screen."
 }

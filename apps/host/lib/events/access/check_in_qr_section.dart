@@ -91,12 +91,13 @@ class _HostEventCheckInQrSectionState
               backgroundColor: CatchTokens.editorialWhite,
             ),
           ),
-          loading: () => const SizedBox.square(
-            dimension: CatchLayout.eventSuccessVenueQrExtent,
-            child: CatchLoadingIndicator(),
+          loading: () => CatchSkeleton.box(
+            width: CatchLayout.eventSuccessVenueQrExtent,
+            height: CatchLayout.eventSuccessVenueQrExtent,
           ),
           error: (error, _) => CatchLocalizedErrorState(
             error,
+            title: context.l10n.loadFailedTheCheckInCode,
             onRetry: () =>
                 ref.invalidate(eventVenueSessionProvider(widget.event.id)),
             mode: CatchErrorStateMode.inline,

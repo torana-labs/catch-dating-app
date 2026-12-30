@@ -2,7 +2,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -21,6 +23,7 @@ class HostComposeBody extends StatelessWidget {
     required this.onAudience,
     required this.onEvent,
     required this.onRetry,
+    required this.onNewEvent,
     this.onTemplate,
     this.sending = false,
   });
@@ -34,6 +37,9 @@ class HostComposeBody extends StatelessWidget {
   final ValueChanged<HostComposeAudience> onAudience;
   final ValueChanged<Event> onEvent;
   final VoidCallback onRetry;
+
+  /// Makes an event, when there is none to write about.
+  final VoidCallback onNewEvent;
 
   /// Fills the message from a template.
   final ValueChanged<HostComposeTemplate>? onTemplate;
@@ -57,20 +63,45 @@ class HostComposeBody extends StatelessWidget {
       ],
     );
     final event = state.event;
-    final Widget content = switch (state.status) {
-      HostComposeStatus.loading => const CatchLoadingIndicator(),
-      HostComposeStatus.error => CatchErrorState(
+    final reach = state.recipients(audience);
+    final Widget? instead = switch (state.status) {
+      HostComposeStatus.loading || HostComposeStatus.ready => null,
+      HostComposeStatus.error => CatchLocalizedErrorState(
+        state.error ?? StateError('The events could not be read'),
         title: l10n.hostPeopleComposeErrorTitle,
-        message: l10n.hostPeopleComposeErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
+        context: AppErrorContext.event,
         onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
       ),
-      HostComposeStatus.noEvent => CatchEmptyState(
+      // The event asked for is gone, and others are still to come.
+      HostComposeStatus.noEvent when state.events.isNotEmpty =>
+        CatchEmptyState.because(
+          CatchEmptyReason.gone(
+            title: l10n.emptyEventGoneTitle,
+            back: CatchEmptyAction(
+              label: l10n.hostsHostAudienceChooseEvent,
+              onPressed: () => onEvent(state.events.first),
+            ),
+          ),
+          icon: CatchIcons.event,
+        ),
+      HostComposeStatus.noEvent => CatchEmptyState.because(
+        CatchEmptyReason.needsFirst(
+          title: l10n.emptyNewMessageNoEventsTitle,
+          message: l10n.emptyNewMessageNoEventsBody,
+          action: CatchEmptyAction(
+            key: const ValueKey<String>('host-compose-new-event'),
+            label: l10n.hostEventsNew,
+            onPressed: onNewEvent,
+          ),
+        ),
         icon: CatchIcons.event,
-        title: l10n.hostPeopleComposeNoEventTitle,
-        message: l10n.hostPeopleComposeNoEventBody,
       ),
+    };
+    final content = switch (state.status) {
+      HostComposeStatus.loading => const CatchSkeleton.page(
+        CatchSkeletonBlock.form,
+      ),
+      HostComposeStatus.error || HostComposeStatus.noEvent => null,
       HostComposeStatus.ready => CatchStack(
         gap: CatchStackGap.g16,
         children: [
@@ -88,18 +119,37 @@ class HostComposeBody extends StatelessWidget {
                 ),
             ],
             onSelected: (option, _) => onAudience(option),
-            builder: (context, controller, _) => CatchIndexRow(
-              key: const ValueKey<String>('host-compose-audience'),
-              title: hostComposeAudienceLabel(l10n, audience),
-              subtitle: l10n.hostPeopleComposePeople(
-                count: state.recipients(audience),
-              ),
-              icon: CatchIcons.people,
-              end: CatchRowEnd.action(
-                label: l10n.hostPeopleChange,
-                onPressed: sending ? null : controller.open,
-              ),
-              onTap: null,
+            builder: (context, controller, _) => CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-compose-audience'),
+                  title: hostComposeAudienceLabel(l10n, audience),
+                  subtitle: l10n.hostPeopleComposePeople(count: reach),
+                  icon: CatchIcons.people,
+                  // With nobody to reach, the row below opens the same list.
+                  end: reach == 0
+                      ? const CatchRowEnd.none()
+                      : CatchRowEnd.action(
+                          label: l10n.hostPeopleChange,
+                          onPressed: sending ? null : controller.open,
+                        ),
+                  onTap: null,
+                ),
+                if (reach == 0)
+                  CatchSection(
+                    key: const ValueKey<String>('host-compose-no-recipients'),
+                    whenEmpty: CatchEmptyReason.gone(
+                      title: l10n.emptyNewMessageNobodyToSendToTitle,
+                      back: CatchEmptyAction(
+                        key: const ValueKey<String>('host-compose-regroup'),
+                        label: l10n.emptyNewMessageNobodyToSendToAction,
+                        onPressed: controller.open,
+                      ),
+                    ),
+                    children: const [],
+                  ),
+              ],
             ),
           ),
           CatchNotice.inline(
@@ -107,13 +157,6 @@ class HostComposeBody extends StatelessWidget {
             title: l10n.hostSendsCatchAnnouncementChannel,
             body: l10n.hostInboxAnnouncementDisclosure,
           ),
-          if (state.recipients(audience) == 0)
-            CatchText(
-              l10n.hostsHostBroadcastComposerSheetTextThisAudienceHasNo,
-              key: const ValueKey<String>('host-compose-no-recipients'),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
           if (onTemplate case final pick? when event != null)
             CatchSection(
               title: l10n.hostsHostBroadcastComposerSheetTextTemplate,
@@ -190,8 +233,10 @@ class HostComposeBody extends StatelessWidget {
         ],
       ),
     };
-    return CatchPageBody(
-      child: CatchStack(gap: CatchStackGap.g16, children: [heading, content]),
+    return CatchPageBody.screen(
+      gap: CatchPageBodyGap.tight,
+      body: instead,
+      children: [heading, ?content],
     );
   }
 }

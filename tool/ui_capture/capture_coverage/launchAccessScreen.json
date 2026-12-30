@@ -11,7 +11,8 @@
     "launch_access_offline",
     "launch_access_approved",
     "launch_access_text_scale_2",
-    "launch_access_reduced_motion"
+    "launch_access_reduced_motion",
+    "guest_launch_access_sent"
   ],
   "reason": "Launch Access captures cover the editable application, application-stream loading/error/offline, signed-out permission state, approved status, text scale 2.0, and reduced motion on the normal Consumer route."
 }

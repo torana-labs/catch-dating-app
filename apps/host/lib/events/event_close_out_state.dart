@@ -24,6 +24,7 @@ class HostEventCloseOutState {
     this.closeOut = EventCloseOut.none,
     this.closeOutRead = const CatchAsyncState.data(null),
     this.report,
+    this.reportLoading = false,
     this.reportError,
     this.error,
   });
@@ -60,6 +61,9 @@ class HostEventCloseOutState {
   /// The attendance report as the server last wrote it: who came, who was
   /// recorded as not coming and who is not marked yet. Null until written.
   final EventAttendanceReport? report;
+
+  /// The report is still being read, so whether there is one is not known.
+  final bool reportLoading;
 
   /// Why the report could not be read, which is not the same as unwritten.
   final Object? reportError;

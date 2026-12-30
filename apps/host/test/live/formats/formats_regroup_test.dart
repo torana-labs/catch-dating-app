@@ -85,6 +85,7 @@ void main() {
         onOpeners: (_) {},
         onRetry: () {},
         onEditTables: () => edits++,
+        onChooseFormat: () {},
       ),
     );
 
@@ -102,6 +103,7 @@ void main() {
         onOpeners: (_) {},
         onRetry: () {},
         onEditTables: () {},
+        onChooseFormat: () {},
       ),
     );
 

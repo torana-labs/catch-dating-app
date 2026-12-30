@@ -6,7 +6,8 @@
     "host_event_close_out",
     "host_event_close_out_all_checked_empty",
     "host_event_close_out_loading",
-    "host_event_close_out_error"
+    "host_event_close_out_error",
+    "host_event_close_out_parts_failed"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

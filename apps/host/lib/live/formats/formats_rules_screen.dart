@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_host_app/forms/forms_screen.dart';
 import 'package:catch_host_app/live/formats/formats_rules_body.dart';
 import 'package:catch_host_app/live/formats/formats_rules_controller.dart';
 import 'package:catch_host_app/live/formats/formats_rules_state.dart';
@@ -12,9 +13,11 @@ import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/domain/event_success_assignment_features.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Grouping by form answers, on the day theme: the rules that use booking
@@ -82,6 +85,7 @@ class _HostFormatsRulesScreenState
               _editing = null;
               _sheet = true;
             }),
+            onAddQuestion: () => _openForm(state),
             onOpen: (rule) => setState(() {
               _editing = rule;
               _sheet = true;
@@ -103,6 +107,22 @@ class _HostFormatsRulesScreenState
               : null,
         ),
       ),
+    );
+  }
+
+  /// Opens the questions of the event's booking form, or the start of a
+  /// new form when the event has none.
+  void _openForm(HostFormatsRulesState state) {
+    final organizerId = widget.event.organizerId;
+    final form = state.sources.firstOrNull;
+    if (form == null) {
+      openHostNewForm(context, organizerId);
+      return;
+    }
+    context.pushNamed(
+      Routes.hostFormBuilderScreen.name,
+      pathParameters: {'formId': form.formId},
+      queryParameters: {'organizerId': organizerId, 'view': 'questions'},
     );
   }
 

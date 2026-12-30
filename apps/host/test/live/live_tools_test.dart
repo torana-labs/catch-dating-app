@@ -87,6 +87,7 @@ void main() {
         onMessage: () {},
         onRetry: () {},
         onTools: () => opened++,
+        onChooseFormat: () {},
       ),
     );
 
@@ -107,6 +108,7 @@ void main() {
         onClose: () {},
         onRetry: () {},
         onTools: () => opened++,
+        onChooseFormat: () {},
       ),
     );
 

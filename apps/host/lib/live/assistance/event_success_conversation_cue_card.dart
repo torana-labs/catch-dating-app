@@ -20,7 +20,8 @@ class EventSuccessConversationCueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (cues.isEmpty) return const SizedBox.shrink();
+    final shown = CatchFilled.of([...cues.take(3)]);
+    if (shown == null) return const SizedBox.shrink();
     final moment = cues.first.moment;
     return CatchSurface(
       padding: CatchSurfacePadding.md,
@@ -57,9 +58,7 @@ class EventSuccessConversationCueCard extends StatelessWidget {
             ],
           ),
           CatchSection(
-            children: [
-              for (final cue in cues.take(3)) ConversationCueRow(cue: cue),
-            ],
+            children: [for (final cue in shown) ConversationCueRow(cue: cue)],
           ),
         ],
       ),

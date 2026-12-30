@@ -6,8 +6,9 @@ import 'package:catch_host_app/live/assistance/event_assistance_visit_section.da
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,17 +52,22 @@ class EventAssistanceVisitSheet extends ConsumerWidget {
             ? context.l10n.eventAssistanceVisitReview
             : guestName,
         child: switch (state) {
-          AccountabilityUnavailable(:final error) => CatchLocalizedErrorBanner(
+          AccountabilityUnavailable(:final error) => CatchLocalizedErrorState(
             error,
+            title: context.l10n.loadFailedThisGuest,
+            onRetry: () => ref.retryFailedReads(error, composition: owner),
           ),
           AccountabilityIdle() || AccountabilityForm() =>
             CatchAsyncBoundary<EventAssistanceAccountabilitySession>(
               value: form == null ? page : AsyncData(form.review),
               initialLoadTimeout: null,
               onRetry: () => ref.read(query.notifier).reload(),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              errorBuilder: (_, error, _, retry) =>
-                  CatchLocalizedErrorBanner(error, onRetry: retry),
+              loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+              errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+                error,
+                title: context.l10n.loadFailedThisGuest,
+                onRetry: retry,
+              ),
               builder: (_, review) {
                 final view = form?.result?.view ?? review.view;
                 final phase = form == null

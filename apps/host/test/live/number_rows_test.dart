@@ -80,6 +80,7 @@ final Map<String, (int, Widget Function())> _screens = {
       onShuffle: () {},
       onOpeners: (_) {},
       onRetry: () {},
+      onChooseFormat: () {},
     ),
   ),
   'pods': (
@@ -89,6 +90,7 @@ final Map<String, (int, Widget Function())> _screens = {
       onPlace: (_, _) {},
       onRules: () {},
       onRetry: () {},
+      onAddPods: () {},
     ),
   ),
   'live room': (
@@ -100,6 +102,7 @@ final Map<String, (int, Widget Function())> _screens = {
           HostLiveUnit(label: 'Table 2', seated: 3, size: 4),
         ],
       ),
+      onRetry: () {},
     ),
   ),
 };

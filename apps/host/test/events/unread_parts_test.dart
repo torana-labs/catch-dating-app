@@ -62,7 +62,7 @@ void main() {
     );
 
     await show(failed, HostEventGuestList.asked);
-    expect(find.text('Nobody here yet'), findsNothing);
+    expect(find.text('Nobody is waiting for an answer'), findsNothing);
     await retry(tester, 'host-event-guests-requests-error');
     expect(retried, 1);
 
@@ -70,7 +70,11 @@ void main() {
     expect(key('host-event-guests-requests-error'), findsNothing);
 
     await show(const CatchAsyncState.loading(), HostEventGuestList.asked);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('Nobody is waiting for an answer'), findsNothing);
+
+    await show(const CatchAsyncState.data(null), HostEventGuestList.asked);
+    expect(find.text('Nobody is waiting for an answer'), findsOneWidget);
   });
 
   testWidgets('Door: the sentence and counts leave out unread requests', (

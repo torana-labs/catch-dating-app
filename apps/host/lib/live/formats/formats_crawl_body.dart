@@ -2,6 +2,8 @@ import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_person_row.dart';
 import 'package:catch_live/parts/formats_stop_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,6 +21,7 @@ class HostFormatsCrawlBody extends StatelessWidget {
     required this.now,
     required this.onMove,
     required this.onMessage,
+    required this.onAddStop,
     required this.onRetry,
     this.onSweep,
     this.onGuests,
@@ -31,6 +34,9 @@ class HostFormatsCrawlBody extends StatelessWidget {
   final DateTime now;
   final VoidCallback onMove;
   final VoidCallback onMessage;
+
+  /// Opens the event to add stops, when its route has none.
+  final VoidCallback onAddStop;
   final VoidCallback onRetry;
 
   /// Opens the return sweep; null hides it.
@@ -51,22 +57,30 @@ class HostFormatsCrawlBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsCrawlStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case HostFormatsCrawlStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The crawl could not be read.'),
+            title: l10n.loadFailedTheCrawl,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsCrawlStatus.noRoute:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: l10n.emptyCrawlTitle,
+              message: l10n.emptyCrawlBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyCrawlAction,
+                onPressed: onAddStop,
+              ),
+            ),
             icon: CatchIcons.route,
-            title: l10n.hostFormatsCrawlNoRouteTitle,
-            message: l10n.hostFormatsCrawlNoRouteBody,
           ),
         );
       case HostFormatsCrawlStatus.running:
@@ -136,27 +150,28 @@ class HostFormatsCrawlBody extends StatelessWidget {
             ],
           ),
         ),
-        CatchSection(
-          title: l10n.hostFormatsCrawlRoute,
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
-          children: [
-            for (final (index, item) in state.stops.indexed)
-              FormatsStopRow(
-                key: ValueKey<String>('formats-stop-${item.stop.id}'),
-                stop: item.stop,
-                startsAt: item.startsAt,
-                status: state.stopStatus(index, now),
-                format: CatchFormat.nightsOut,
-                address: item.changed ? item.address : null,
-              ),
-          ],
-        ),
-        if (state.groups.isNotEmpty)
+        if (CatchFilled.of(state.stops) case final stops?)
+          CatchSection(
+            title: l10n.hostFormatsCrawlRoute,
+            timeline: true,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              for (final (index, item) in stops.indexed)
+                FormatsStopRow(
+                  key: ValueKey<String>('formats-stop-${item.stop.id}'),
+                  stop: item.stop,
+                  startsAt: item.startsAt,
+                  status: state.stopStatus(index, now),
+                  format: CatchFormat.nightsOut,
+                  address: item.changed ? item.address : null,
+                ),
+            ],
+          ),
+        if (CatchFilled.of(state.groups) case final groups?)
           CatchSection(
             title: l10n.hostFormatsCrawlGroups,
             children: [
-              for (final group in state.groups)
+              for (final group in groups)
                 CatchIndexRow(
                   key: ValueKey<String>('formats-group-${group.label}'),
                   title: group.label,
@@ -182,7 +197,9 @@ class HostFormatsCrawlBody extends StatelessWidget {
                   count: state.missing.length - missingShown,
                 )
               : null,
-          empty: l10n.hostFormatsCrawlEveryoneHere,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyCrawlNotHereYetTitle,
+          ),
           children: [
             for (final person in state.missing.take(missingShown))
               FormatsPersonRow(

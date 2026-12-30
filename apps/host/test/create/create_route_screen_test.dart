@@ -5,6 +5,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,7 +78,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Host access required'), findsOneWidget);
+      expect(
+        find.text('Only its hosts can create events here'),
+        findsOneWidget,
+      );
       expect(find.byType(CreateScreen), findsNothing);
     });
 
@@ -101,7 +105,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CreateScreen), findsOneWidget);
-      expect(find.text('Host access required'), findsNothing);
+      expect(find.text('Only its hosts can create events here'), findsNothing);
     });
 
     testWidgets('refuses an organizer that disagrees with the path', (
@@ -119,11 +123,56 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Event setup unavailable'), findsOneWidget);
-      expect(
-        find.text('That organizer does not match this event route.'),
-        findsOneWidget,
+      expect(find.text('That event is another organizer’s'), findsOneWidget);
+      expect(find.text('Back to events'), findsOneWidget);
+    });
+
+    testWidgets('an organizer that could not be read is not one that is gone', (
+      tester,
+    ) async {
+      var reads = 0;
+      await pumpEventsTestApp(
+        tester,
+        const CreateRouteScreen(organizerId: 'club-1'),
+        overrides: [
+          watchOrganizerProvider('club-1').overrideWith((ref) {
+            reads++;
+            return reads == 1
+                ? Stream<Organizer?>.error(StateError('refused'))
+                : Stream<Organizer?>.value(null);
+          }),
+        ],
+        signedInUid: 'host-1',
       );
+      await pumpUntilFound(tester, find.text('Try again'));
+      expect(find.text('This organizer isn’t here anymore'), findsNothing);
+
+      await tester.tap(find.text('Try again'));
+      await pumpUntilFound(
+        tester,
+        find.text('This organizer isn’t here anymore'),
+      );
+      expect(reads, 2);
+      expect(find.text('Back to events'), findsOneWidget);
+    });
+
+    testWidgets('while the organizer is read the form is an outline', (
+      tester,
+    ) async {
+      await pumpEventsTestApp(
+        tester,
+        const CreateRouteScreen(organizerId: 'club-1'),
+        overrides: [
+          watchOrganizerProvider(
+            'club-1',
+          ).overrideWithValue(const AsyncLoading<Organizer?>()),
+        ],
+        signedInUid: 'host-1',
+      );
+      await tester.pump();
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.byType(CatchLoadingIndicator), findsNothing);
+      expect(find.byType(CatchTopBar), findsOneWidget);
     });
   });
 }

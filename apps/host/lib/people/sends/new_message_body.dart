@@ -17,6 +17,8 @@ class HostNewMessageBody extends StatelessWidget {
     required this.onEvent,
     required this.onFollowers,
     required this.onSetUpWhatsapp,
+    required this.onNewEvent,
+    required this.onRetry,
     this.queue,
   });
 
@@ -26,6 +28,12 @@ class HostNewMessageBody extends StatelessWidget {
   final VoidCallback onEvent;
   final VoidCallback onFollowers;
   final VoidCallback onSetUpWhatsapp;
+
+  /// Makes an event, when none is coming up to message about.
+  final VoidCallback onNewEvent;
+
+  /// Reads what could not be checked again.
+  final VoidCallback onRetry;
 
   /// Messages waiting for the host's own send, where no list shows them.
   final Widget? queue;
@@ -50,71 +58,99 @@ class HostNewMessageBody extends StatelessWidget {
               onTap: onConversation,
             ),
             if (state.showWhatsappSetup)
-              HostChoiceCard(
-                key: const ValueKey<String>('host-send-intent-saved-audience'),
-                title: l10n.hostNewMessageGroup,
-                body: switch (state.setupStatus) {
-                  HostSendsReadStatus.loading => l10n.hostSendsChannelChecking,
-                  HostSendsReadStatus.error => l10n.hostNewMessageUnavailable,
-                  HostSendsReadStatus.ready =>
-                    groupReady
-                        ? l10n.hostNewMessageGroupBody
-                        : l10n.hostNewMessageGroupSetup,
-                },
-                icon: CatchIcons.people,
-                onTap: switch (state.setupStatus) {
-                  HostSendsReadStatus.loading => null,
-                  _ when groupReady => onGroup,
-                  _ => onSetUpWhatsapp,
-                },
-              ),
-            HostChoiceCard(
-              key: const ValueKey<String>(
-                'host-send-intent-event-announcement',
-              ),
-              title: l10n.hostNewMessageEvent,
-              body: switch (announcement.status) {
-                HostSendsAnnouncementStatus.checkingEvents ||
-                HostSendsAnnouncementStatus.checkingAudience =>
-                  l10n.hostSendsChannelChecking,
-                HostSendsAnnouncementStatus.unavailable =>
-                  l10n.hostNewMessageUnavailable,
-                HostSendsAnnouncementStatus.noEvent =>
-                  l10n.hostNewMessageEventNone,
-                HostSendsAnnouncementStatus.blocked =>
-                  l10n.hostNewMessageEventEmpty(
-                    event: announcement.event!.title,
+              switch (state.setupStatus) {
+                HostSendsReadStatus.loading => const CatchSection.loading(
+                  rows: 1,
+                ),
+                HostSendsReadStatus.error => CatchSection.failed(
+                  key: const ValueKey<String>('host-send-setup-failed'),
+                  message: l10n.loadFailedWhatsappSetup,
+                  retryLabel: l10n.sharedActionTryAgain,
+                  onRetry: onRetry,
+                ),
+                HostSendsReadStatus.ready => HostChoiceCard(
+                  key: const ValueKey<String>(
+                    'host-send-intent-saved-audience',
                   ),
-                HostSendsAnnouncementStatus.ready =>
-                  announcement.booked > 0
-                      ? l10n.hostNewMessageEventBooked(
-                          event: announcement.event!.title,
-                          count: announcement.booked,
-                        )
-                      : l10n.hostNewMessageEventInvited(
-                          event: announcement.event!.title,
-                          count: announcement.prospective,
-                        ),
+                  title: l10n.hostNewMessageGroup,
+                  body: groupReady
+                      ? l10n.hostNewMessageGroupBody
+                      : l10n.hostNewMessageGroupSetup,
+                  icon: CatchIcons.people,
+                  onTap: groupReady ? onGroup : onSetUpWhatsapp,
+                ),
               },
-              icon: CatchIcons.event,
-              onTap: announcement.status == HostSendsAnnouncementStatus.ready
-                  ? onEvent
-                  : null,
-            ),
-            HostChoiceCard(
-              key: const ValueKey<String>('host-send-intent-follower-update'),
-              title: l10n.hostNewMessageFollowers,
-              body: switch (state.quotaStatus) {
-                HostSendsReadStatus.loading => l10n.hostSendsChannelChecking,
-                HostSendsReadStatus.error => l10n.hostNewMessageUnavailable,
-                HostSendsReadStatus.ready =>
-                  quota! > 0
-                      ? l10n.hostNewMessageFollowersLeft(count: quota)
-                      : l10n.hostNewMessageFollowersUsed,
-              },
-              icon: CatchIcons.announce,
-              onTap: (quota ?? 0) > 0 ? onFollowers : null,
-            ),
+            switch (announcement.status) {
+              HostSendsAnnouncementStatus.checkingEvents ||
+              HostSendsAnnouncementStatus.checkingAudience =>
+                const CatchSection.loading(rows: 1),
+              HostSendsAnnouncementStatus.unavailable => CatchSection.failed(
+                key: const ValueKey<String>('host-send-events-failed'),
+                message: l10n.hostPeopleComposeErrorTitle,
+                retryLabel: l10n.sharedActionTryAgain,
+                onRetry: onRetry,
+              ),
+              HostSendsAnnouncementStatus.noEvent => CatchSection(
+                key: const ValueKey<String>('host-send-no-event'),
+                whenEmpty: CatchEmptyReason.needsFirst(
+                  title: l10n.emptyFormSettingsEventTitle,
+                  action: CatchEmptyAction(
+                    key: const ValueKey<String>('host-send-new-event'),
+                    label: l10n.hostEventsNew,
+                    onPressed: onNewEvent,
+                  ),
+                ),
+                children: const [],
+              ),
+              HostSendsAnnouncementStatus.blocked => HostChoiceCard(
+                key: const ValueKey<String>(
+                  'host-send-intent-event-announcement',
+                ),
+                title: l10n.hostNewMessageEvent,
+                body: l10n.hostNewMessageEventEmpty(
+                  event: announcement.event!.title,
+                ),
+                icon: CatchIcons.event,
+                onTap: null,
+              ),
+              HostSendsAnnouncementStatus.ready => HostChoiceCard(
+                key: const ValueKey<String>(
+                  'host-send-intent-event-announcement',
+                ),
+                title: l10n.hostNewMessageEvent,
+                body: announcement.booked > 0
+                    ? l10n.hostNewMessageEventBooked(
+                        event: announcement.event!.title,
+                        count: announcement.booked,
+                      )
+                    : l10n.hostNewMessageEventInvited(
+                        event: announcement.event!.title,
+                        count: announcement.prospective,
+                      ),
+                icon: CatchIcons.event,
+                onTap: onEvent,
+              ),
+            },
+            switch (state.quotaStatus) {
+              HostSendsReadStatus.loading => const CatchSection.loading(
+                rows: 1,
+              ),
+              HostSendsReadStatus.error => CatchSection.failed(
+                key: const ValueKey<String>('host-send-quota-failed'),
+                message: l10n.loadFailedFollowerUpdates,
+                retryLabel: l10n.sharedActionTryAgain,
+                onRetry: onRetry,
+              ),
+              HostSendsReadStatus.ready => HostChoiceCard(
+                key: const ValueKey<String>('host-send-intent-follower-update'),
+                title: l10n.hostNewMessageFollowers,
+                body: quota! > 0
+                    ? l10n.hostNewMessageFollowersLeft(count: quota)
+                    : l10n.hostNewMessageFollowersUsed,
+                icon: CatchIcons.announce,
+                onTap: quota > 0 ? onFollowers : null,
+              ),
+            },
           ],
         ),
         ?queue,

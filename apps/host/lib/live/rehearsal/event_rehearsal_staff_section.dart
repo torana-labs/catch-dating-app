@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,26 +65,36 @@ class EventRehearsalStaffSection extends ConsumerWidget {
       }
     }
 
-    return CatchSection(
-      title: l10n.hostEventRehearsalStaffTitle,
-      children: [
-        CatchAsyncBoundary<RehearsalAssistanceReview>(
-          value: page,
-          initialLoadTimeout: null,
-          onRetry: () => ref.read(query.notifier).reload(),
-          loadingBuilder: (_) => const CatchLoadingIndicator(),
-          errorBuilder: (_, error, _, retry) =>
-              CatchLocalizedErrorBanner(error, onRetry: retry),
-          builder: (context, review) {
-            final staff = review.snapshot.staffReview;
-            if (staff == null) {
-              return CatchText(
+    return CatchAsyncBoundary<RehearsalAssistanceReview>(
+      value: page,
+      initialLoadTimeout: null,
+      onRetry: () => ref.read(query.notifier).reload(),
+      loadingBuilder: (_) =>
+          CatchSection.loading(title: l10n.hostEventRehearsalStaffTitle),
+      errorBuilder: (_, _, _, retry) => CatchSection.failed(
+        title: l10n.hostEventRehearsalStaffTitle,
+        message: l10n.loadFailedTheTeam,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: retry,
+      ),
+      builder: (context, review) {
+        final staff = review.snapshot.staffReview;
+        if (staff == null) {
+          return CatchSection(
+            title: l10n.hostEventRehearsalStaffTitle,
+            children: [
+              CatchText(
                 l10n.hostEventRehearsalStaffReadOnly,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
-              );
-            }
-            return Column(
+              ),
+            ],
+          );
+        }
+        return CatchSection(
+          title: l10n.hostEventRehearsalStaffTitle,
+          children: [
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CatchText(
@@ -158,10 +167,10 @@ class EventRehearsalStaffSection extends ConsumerWidget {
                   ),
                 ],
               ],
-            );
-          },
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

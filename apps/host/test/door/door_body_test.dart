@@ -4,6 +4,7 @@ import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,13 +126,62 @@ void main() {
     expect(find.text('Offer'), findsOneWidget);
   });
 
-  testWidgets('a filter with nobody, or a search with no match, says so', (
+  testWidgets('a search with no match says so and clears', (tester) async {
+    final calls = await _pump(tester, doorBoardState(query: 'zzz'));
+
+    expect(find.text('Nobody matches “zzz”'), findsOneWidget);
+    expect(find.text('Dev Patel'), findsNothing);
+    await tester.tap(find.text('Clear search'));
+    expect(calls.searches, ['']);
+  });
+
+  testWidgets('a search found under another filter leads there', (
     tester,
   ) async {
-    await _pump(tester, doorBoardState(query: 'zzz'));
+    final calls = await _pump(tester, doorBoardState(query: 'Kabir'));
 
-    expect(find.text('Nobody here right now.'), findsOneWidget);
-    expect(find.text('Dev Patel'), findsNothing);
+    expect(find.text('“Kabir” is under In'), findsOneWidget);
+    await tester.tap(find.text('Show In'));
+    expect(calls.filters, [DoorFilter.checkedIn]);
+  });
+
+  testWidgets('a filter with nobody says why', (tester) async {
+    const empty = DoorState(status: DoorStatus.content);
+    await _pump(tester, empty);
+    expect(find.text('Nobody has booked yet'), findsOneWidget);
+    expect(find.text('Guests show up here as they book.'), findsOneWidget);
+
+    await _pump(
+      tester,
+      const DoorState(status: DoorStatus.content, filter: DoorFilter.waitlist),
+    );
+    expect(find.text('Nobody is on the waitlist'), findsOneWidget);
+
+    // Everyone booked is already in.
+    await _pump(
+      tester,
+      DoorState(
+        status: DoorStatus.content,
+        guests: [
+          for (final guest in doorBoardState().guests)
+            if (guest.name == 'Kabir Rao') guest,
+        ],
+      ),
+    );
+    expect(find.text('Nobody left to arrive'), findsOneWidget);
+  });
+
+  testWidgets('requests still being read are not nobody', (tester) async {
+    await _pump(
+      tester,
+      const DoorState(
+        status: DoorStatus.content,
+        filter: DoorFilter.asked,
+        requests: CatchAsyncState.loading(),
+      ),
+    );
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('Nobody is waiting for an answer'), findsNothing);
   });
 
   testWidgets('refused changes show the notice with retry and drop', (

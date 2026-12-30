@@ -150,11 +150,19 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                       .read(hostPeopleReadActionsProvider)
                       .retryHostPeopleOrganizer(scope.uid),
                   onSignIn: () => context.go(Routes.authScreen.path),
+                  onCreateOrganizer: () =>
+                      context.pushNamed(Routes.hostCreateOrganizerScreen.name),
                 );
           final organizerId = organizer?.id;
           final contacts = member?.has(OrganizerPermission.contacts) ?? false;
           final messages =
               member == null || member.has(OrganizerPermission.messages);
+          void showView(HostAudienceView view) => switchRouteView(
+            context,
+            hostPeopleRouteView,
+            view,
+            also: {'organizerId': ?(organizerId ?? widget.initialOrganizerId)},
+          );
           final peopleButton = organizerId == null || !contacts
               ? null
               : CatchTopBarButton(
@@ -178,6 +186,11 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 expanded: expanded,
                 selectedContactId: _selectedContactId,
                 onFilters: () => unawaited(_openFilters(organizerId)),
+                onClearFilters: () => setState(_clearFilters),
+                onAddPerson: contacts
+                    ? () => unawaited(_add(organizerId))
+                    : null,
+                onShareForm: () => showView(HostAudienceView.forms),
                 onSearch: (value) => setState(() {
                   _search = value;
                   _selectedContactId = null;
@@ -226,15 +239,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
             topBar: topBar,
             label: l10n.hostPeopleViewsLabel,
             selected: widget.view.switchedView,
-            onSelected: (view) {
-              final scope = organizerId ?? widget.initialOrganizerId;
-              switchRouteView(
-                context,
-                hostPeopleRouteView,
-                view,
-                also: {'organizerId': ?scope},
-              );
-            },
+            onSelected: showView,
             views: [
               if (expanded && ready)
                 CatchScreenView.fixed(
@@ -289,6 +294,12 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     );
   }
 
+  void _clearFilters() {
+    _filter = HostPeopleFilter.everyone;
+    _more = const {};
+    _tagIds = const {};
+  }
+
   /// What the list asks for: the chosen filters and the search.
   HostPeopleRequest _request(String organizerId) => HostPeopleRequest(
     organizerId: organizerId,
@@ -318,11 +329,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
             onFilter: (filter) => apply(() => _filter = filter),
             onMore: (segment) => apply(() => _more = _toggled(_more, segment)),
             onTag: (tagId) => apply(() => _tagIds = _toggled(_tagIds, tagId)),
-            onReset: () => apply(() {
-              _filter = HostPeopleFilter.everyone;
-              _more = const {};
-              _tagIds = const {};
-            }),
+            onReset: () => apply(_clearFilters),
             onSaveAsGroup: () {
               Navigator.of(sheetContext).pop();
               if (!mounted) return;
@@ -463,6 +470,9 @@ class HostPeopleListBody extends ConsumerWidget {
     required this.expanded,
     required this.selectedContactId,
     required this.onFilters,
+    required this.onClearFilters,
+    required this.onAddPerson,
+    required this.onShareForm,
     required this.onSearch,
     required this.onSelectPerson,
     required this.onPersonRemoved,
@@ -475,6 +485,16 @@ class HostPeopleListBody extends ConsumerWidget {
 
   /// Opens the filter sheet, from the search field.
   final VoidCallback onFilters;
+
+  /// Takes every filter off.
+  final VoidCallback onClearFilters;
+
+  /// Adds somebody by hand; null for a teammate who may not see how to
+  /// reach people.
+  final VoidCallback? onAddPerson;
+
+  /// Opens Forms.
+  final VoidCallback onShareForm;
   final ValueChanged<String> onSearch;
   final ValueChanged<HostAudienceContact> onSelectPerson;
 
@@ -523,9 +543,21 @@ class HostPeopleListBody extends ConsumerWidget {
       Routes.hostPeopleDuplicatesScreen.name,
       queryParameters: {'organizerId': organizerId},
     );
+    void createEvent() => context.pushNamed(
+      Routes.hostCreateEventScreen.name,
+      pathParameters: {'organizerId': organizerId},
+    );
+    void retryDuplicates() => ref
+        .read(hostDuplicatesReadActionsProvider)
+        .retryHostDuplicates(organizerId);
     if (!expanded) {
       return HostPeopleBody(
         state: state,
+        onRetryDuplicates: retryDuplicates,
+        onClearFilters: onClearFilters,
+        onAddPerson: onAddPerson,
+        onShareForm: onShareForm,
+        onCreateEvent: createEvent,
         duplicates: duplicates,
         onOpenDuplicates: openDuplicates,
         onSearch: onSearch,
@@ -596,6 +628,11 @@ class HostPeopleListBody extends ConsumerWidget {
         if (person == null) return;
         unawaited(addHostPersonTag(context, person));
       },
+      onRetryDuplicates: retryDuplicates,
+      onClearFilters: onClearFilters,
+      onAddPerson: onAddPerson,
+      onShareForm: onShareForm,
+      onCreateEvent: createEvent,
       onLoadMore: loadMore,
       onRetry: () =>
           ref.read(hostPeopleReadActionsProvider).retryHostPeopleReads(request),
@@ -610,6 +647,12 @@ class HostPeopleListBody extends ConsumerWidget {
         ref
             .read(hostPersonReadActionsProvider)
             .retryHostPersonHistory(organizerId, selectedId);
+      },
+      onRetryPersonCalls: () {
+        if (selectedId == null) return;
+        ref
+            .read(hostPersonReadActionsProvider)
+            .retryHostPersonCalls(organizerId, selectedId);
       },
       onUndoMerge: (merge) => unawaited(
         confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),

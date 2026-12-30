@@ -17,6 +17,7 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -66,10 +67,11 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       eventId: eventId,
     );
     final state = ref.watch(hostEventWorkspaceControllerProvider(request));
-    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
-    final organizer = catchAsyncStateFromAsyncValue(
+    final uidRead = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+    final organizerRead = catchAsyncStateFromAsyncValue(
       ref.watch(watchOrganizerProvider(organizerId)),
-    ).value;
+    );
+    final organizer = organizerRead.value;
     final cancelling = ref
         .watch(HostEventBookingController.hostCancelEventMutation)
         .isPending;
@@ -87,8 +89,11 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
     );
     final event = state.event;
     final clock = now ?? DateTime.now();
-    final denied =
-        organizer != null && uid != null && !organizer.isHostedBy(uid);
+    // Nothing of the event shows until both reads say this account hosts it:
+    // a read still out, or one that failed, is not a yes.
+    final checked = uidRead.hasData && organizerRead.hasData;
+    final hosted = checked && (organizer?.isHostedBy(uidRead.value) ?? false);
+    final checkError = checked ? null : uidRead.error ?? organizerRead.error;
     final actions = _HostEventWorkspaceActions(
       context: context,
       ref: ref,
@@ -99,13 +104,68 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
     // Before the night is over the header opens Live; after it, the report.
     final over =
         event != null && (event.isCancelled || !event.endTime.isAfter(clock));
-    final deniedBody = CatchPageBody.screen(
-      child: CatchEmptyState(
-        icon: CatchIcons.block,
-        title: l10n.hostEventsDeniedTitle,
-        message: l10n.hostEventsDeniedBody,
-      ),
+    void retry() {
+      if (uidRead.error != null) ref.invalidate(uidProvider);
+      if (organizerRead.error != null) {
+        ref.invalidate(watchOrganizerProvider(organizerId));
+      }
+      ref
+          .read(hostEventWorkspaceReadActionsProvider)
+          .retryHostEventWorkspaceReads(request);
+    }
+
+    // What stands in for both views while the event is not theirs to see. A
+    // missing event says so itself, whoever asks.
+    final Widget? barred;
+    if (hosted || state.status == HostEventWorkspaceStatus.missing) {
+      barred = null;
+    } else if (checkError != null) {
+      barred = CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          checkError,
+          context: AppErrorContext.event,
+          title: l10n.loadFailedThisEvent,
+          onRetry: retry,
+        ),
+      );
+    } else if (!checked) {
+      barred = const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+      );
+    } else {
+      barred = CatchPageBody.screen(
+        child: CatchEmptyState.because(
+          CatchEmptyReason.locked(
+            title: l10n.emptyEventNotYoursTitle,
+            message: l10n.emptyEditEventNotYoursBody,
+          ),
+          icon: CatchIcons.locked,
+        ),
+      );
+    }
+    final back = CatchTopBarBack(
+      label: l10n.hostEventsBackToEvents,
+      onPressed: actions.back,
     );
+    // An event that is gone or not theirs has no views to switch between.
+    if (state.status == HostEventWorkspaceStatus.missing ||
+        checked && !hosted) {
+      return CatchRoot(
+        child: CatchScreen(
+          key: const ValueKey<String>('host-event-workspace-closed'),
+          topBar: CatchTopBar(variant: CatchTopBarVariant.tool, back: back),
+          body:
+              barred ??
+              HostEventWorkspaceBody(
+                state: state,
+                now: clock,
+                onAction: actions.act,
+                onRetry: retry,
+                onBack: actions.back,
+              ),
+        ),
+      );
+    }
     return CatchRoot(
       child: CatchViewScreen<HostEventView>(
         key: const ValueKey<String>('host-event-workspace-screen'),
@@ -115,13 +175,10 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             switchRouteView(context, hostEventRouteView, view),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          status: event == null ? null : hostEventKicker(event),
-          title: event?.title,
-          back: CatchTopBarBack(
-            label: l10n.hostEventsBackToEvents,
-            onPressed: actions.back,
-          ),
-          button: event != null && !denied
+          status: event == null || !hosted ? null : hostEventKicker(event),
+          title: hosted ? event?.title : null,
+          back: back,
+          button: event != null && hosted
               ? CatchTopBarButton(
                   key: ValueKey<String>(
                     over ? 'host-event-open-report' : 'host-event-open-live',
@@ -137,7 +194,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                 )
               : null,
           actions: [
-            if (event != null && !denied) ...[
+            if (event != null && hosted) ...[
               HostEventWorkspaceMenu(
                 canCancel:
                     event.status == EventLifecycleStatus.active &&
@@ -152,24 +209,21 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
           CatchScreenView(
             value: HostEventView.overview,
             label: l10n.hostEventsViewOverview,
-            body: denied
-                ? deniedBody
-                : HostEventWorkspaceBody(
-                    state: state,
-                    now: clock,
-                    cancelling: cancelling || deleting,
-                    onAction: actions.act,
-                    onRetry: () => ref
-                        .read(hostEventWorkspaceReadActionsProvider)
-                        .retryHostEventWorkspaceReads(request),
-                  ),
+            body:
+                barred ??
+                HostEventWorkspaceBody(
+                  state: state,
+                  now: clock,
+                  cancelling: cancelling || deleting,
+                  onAction: actions.act,
+                  onRetry: retry,
+                  onBack: actions.back,
+                ),
           ),
           CatchScreenView(
             value: HostEventView.guests,
             label: l10n.hostEventsViewGuests,
-            body: denied
-                ? deniedBody
-                : HostEventGuestsSection(request: request),
+            body: barred ?? HostEventGuestsSection(request: request),
           ),
         ],
       ),

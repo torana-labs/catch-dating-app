@@ -6,7 +6,9 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -92,22 +94,23 @@ class HostEventDefaultsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventDefaultsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.form),
+        );
       case HostEventDefaultsStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsDefaultsErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedYourDefaults,
             onRetry: onRetry,
           ),
         );
       case HostEventDefaultsStatus.missing:
         return CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostEventsDefaultsPendingTitle,
-            message: l10n.hostEventsDefaultsPendingBody,
+          child: CatchStatusState.working(
+            title: l10n.emptyEventDefaultsTitle,
+            message: l10n.emptyEventDefaultsBody,
           ),
         );
       case HostEventDefaultsStatus.ready:

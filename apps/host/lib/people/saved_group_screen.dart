@@ -39,6 +39,7 @@ class HostSavedGroupScreen extends ConsumerStatefulWidget {
 
 class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
   final _name = TextEditingController();
+  final _rules = FocusNode(skipTraversal: true);
   int? _atLeast;
   String? _createRequestId;
 
@@ -54,6 +55,7 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _rules.dispose();
     super.dispose();
   }
 
@@ -93,8 +95,13 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
         key: const ValueKey<String>('host-saved-group-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: audience?.name ?? l10n.hostPeopleGroupNew,
-          kicker: l10n.hostPeopleGroupKicker,
+          // A group whose name has not loaded is a saved group, not a new one.
+          title:
+              audience?.name ??
+              (creating ? l10n.hostPeopleGroupNew : l10n.hostPeopleGroupKicker),
+          kicker: audience != null || creating
+              ? l10n.hostPeopleGroupKicker
+              : null,
           back: CatchTopBarBack(
             label: l10n.hostPeopleBackToPeople,
             onPressed: busy ? null : () => Navigator.of(context).maybePop(),
@@ -119,6 +126,11 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
           atLeast: atLeast,
           name: creating ? _name : null,
           busy: busy,
+          rulesFocus: _rules,
+          onAddPeople: () => context.goNamed(
+            Routes.hostAudienceScreen.name,
+            queryParameters: {'organizerId': widget.organizerId},
+          ),
           onAtLeast: (value) => setState(() => _atLeast = value),
           onMoreMembers: () => setState(() => _memberPages++),
           onOpenPerson: (person) => context.pushNamed(

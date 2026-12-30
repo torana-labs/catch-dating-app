@@ -12,19 +12,17 @@ class CreateStepRail extends StatelessWidget {
   final CreateFlowState state;
   final ValueChanged<CreateStep> onStep;
 
-  static const steps = [
-    CreateStep.basics,
-    CreateStep.when,
-    CreateStep.tickets,
-    CreateStep.plan,
-  ];
-
   @override
   Widget build(BuildContext context) {
     return CatchSection(
       dividers: CatchSectionPlacement.none,
       children: [
-        for (final step in steps)
+        for (final step in const [
+          CreateStep.basics,
+          CreateStep.when,
+          CreateStep.tickets,
+          CreateStep.plan,
+        ])
           CatchIndexRow(
             key: ValueKey<String>('create-rail-${step.name}'),
             leading: CatchMarker.number(step.number),

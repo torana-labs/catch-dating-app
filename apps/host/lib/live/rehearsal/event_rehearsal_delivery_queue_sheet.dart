@@ -6,7 +6,7 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_deliveries
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_reviews.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +50,7 @@ class _EventRehearsalDeliveryQueueSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty) ...[
+          if (CatchFilled.of([...pending]) case final pending?) ...[
             CatchSection(
               children: [
                 for (final scope in pending)
@@ -70,16 +70,19 @@ class _EventRehearsalDeliveryQueueSheetState
             value: ref.watch(provider),
             initialLoadTimeout: null,
             onRetry: () => ref.read(provider.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
+            loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+            errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedMessages,
+              onRetry: retry,
+            ),
             builder: (_, session) {
               final queue = session.snapshot.deliveryReviews;
               if (queue == null) {
-                return CatchText(
-                  context.l10n.eventAssistanceDeliveryMissing,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+                return CatchSection.failed(
+                  message: context.l10n.eventAssistanceDeliveryMissing,
+                  retryLabel: context.l10n.eventAssistanceDeliveryReload,
+                  onRetry: () => ref.read(provider.notifier).reload(),
                 );
               }
               return EventAssistanceDeliveryQueueSection(

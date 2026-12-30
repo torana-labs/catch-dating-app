@@ -3,6 +3,8 @@ import 'package:catch_host_app/live/formats/formats_courts_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_live/parts/formats_person_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -47,30 +49,31 @@ class HostFormatsCourtsBody extends StatelessWidget {
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     switch (state.status) {
       case HostFormatsCourtsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.cards),
+        );
       case HostFormatsCourtsStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The courts could not be read.'),
+            title: l10n.loadFailedTheCourts,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsCourtsStatus.noPlan ||
           HostFormatsCourtsStatus.noRotations:
-        return CatchPageBody(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostFormatsCourtsEmptyTitle,
-            message: l10n.hostFormatsCourtsEmptyBody,
-            actions: [
-              CatchButton(
-                label: l10n.hostFormatsCourtsSetUp,
-                variant: CatchButtonVariant.secondary,
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: l10n.hostFormatsCourtsEmptyTitle,
+              message: l10n.emptyCourtsBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyCourtsAction,
                 onPressed: onSetUp,
               ),
-            ],
+            ),
+            icon: CatchIcons.rules,
           ),
         );
       case HostFormatsCourtsStatus.running:
@@ -101,7 +104,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
       note: expanded
           ? '${state.sitters.length}'
           : l10n.hostFormatsSittingOutNote(count: state.sitters.length),
-      empty: l10n.hostFormatsSittingOutNone,
+      whenEmpty: CatchEmptyReason.allClear(
+        title: l10n.emptyCourtsSittingOutTitle,
+      ),
       children: [
         for (final sitter in state.sitters)
           FormatsPersonRow(
@@ -272,20 +277,21 @@ class HostFormatsCourtsBody extends StatelessWidget {
               ],
             ),
           ),
-          CatchSection(
-            title: l10n.hostFormatsOnCourt,
-            action: edit,
-            children: [
-              for (final court in state.courts)
-                FormatsCourtRow(
-                  key: ValueKey<String>('formats-court-${court.index}'),
-                  index: court.index,
-                  players: court.players,
-                  opponents: court.opponents,
-                  status: clock,
-                ),
-            ],
-          ),
+          if (CatchFilled.of(state.courts) case final courts?)
+            CatchSection(
+              title: l10n.hostFormatsOnCourt,
+              action: edit,
+              children: [
+                for (final court in courts)
+                  FormatsCourtRow(
+                    key: ValueKey<String>('formats-court-${court.index}'),
+                    index: court.index,
+                    players: court.players,
+                    opponents: court.opponents,
+                    status: clock,
+                  ),
+              ],
+            ),
           sitting,
           CatchSection(
             title: l10n.hostFormatsFairSoFar,

@@ -105,13 +105,19 @@ class HostMatchesBody extends StatelessWidget {
     final missing = state.missing(now).isEmpty && state.noShows.isEmpty
         ? null
         : HostMatchesMissingSection(view: this);
-    final onNow = CatchSection(
-      title: board.hasTurns ? l10n.eventMatchesOnStage : l10n.eventMatchesOnNow,
-      children: [
-        for (final place in state.places)
-          HostMatchesPlaceRow(view: this, place: place),
-      ],
-    );
+    // A draw always has its courts or its stage.
+    final onNow = switch (CatchFilled.of(state.places)) {
+      final places? => CatchSection(
+        title: board.hasTurns
+            ? l10n.eventMatchesOnStage
+            : l10n.eventMatchesOnNow,
+        children: [
+          for (final place in places)
+            HostMatchesPlaceRow(view: this, place: place),
+        ],
+      ),
+      null => null,
+    };
     final upNext = HostMatchesUpNextSection(view: this);
     final done = HostMatchesDoneSection(view: this);
     final links = CatchSection(
@@ -143,7 +149,7 @@ class HostMatchesBody extends StatelessWidget {
             CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g20,
-                children: [?offline, onNow, upNext, done],
+                children: [?offline, ?onNow, upNext, done],
               ),
             ),
             CatchPane(
@@ -169,7 +175,7 @@ class HostMatchesBody extends StatelessWidget {
         children: [
           ?offline,
           needsYou,
-          onNow,
+          ?onNow,
           upNext,
           ?missing,
           HostMatchesFinishSection(view: this),
@@ -192,58 +198,67 @@ class HostMatchesBeforeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // What needs the host and the night's tools do not wait for the matches.
+    final next = [view.needs(const []), view.footer];
     if (view.state.status == HostMatchesStatus.loading) {
-      return const CatchPageBody(child: CatchLoadingIndicator());
+      return CatchPageBody.screen(
+        children: [const CatchSection.loading(rows: 3), ...next],
+      );
     }
     if (view.state.status == HostMatchesStatus.error) {
-      return CatchPageBody(
-        child: CatchErrorState(
-          title: l10n.hostMatchesErrorTitle,
-          message: l10n.hostLiveErrorBody,
-          retryLabel: l10n.hostLiveRetry,
-          onRetry: view.actions.onRetry,
-        ),
+      return CatchPageBody.screen(
+        children: [
+          CatchSection.failed(
+            key: const ValueKey<String>('host-matches-error'),
+            message: l10n.loadFailedTheLiveBoard,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: view.actions.onRetry,
+          ),
+          ...next,
+        ],
       );
     }
     final turns = !(view.state.plan?.progression?.kind.hasMatches ?? false);
-    final (title, body, action) = switch (view.state.status) {
-      HostMatchesStatus.nobody => (
-        l10n.hostMatchesNobodyTitle,
-        l10n.hostMatchesNobodyBody,
-        (label: l10n.hostMatchesShareEvent, onPressed: view.actions.onShare),
+    final reason = switch (view.state.status) {
+      HostMatchesStatus.nobody => CatchEmptyReason.needsFirst(
+        title: l10n.hostMatchesNobodyTitle,
+        message: l10n.hostMatchesNobodyBody,
+        action: CatchEmptyAction(
+          label: l10n.hostMatchesShareEvent,
+          onPressed: view.actions.onShare,
+        ),
       ),
-      HostMatchesStatus.noCourts => (
-        l10n.hostMatchesNoCourtsTitle,
-        l10n.hostMatchesNoCourtsBody,
-        (label: l10n.hostMatchesAddCourts, onPressed: view.actions.onCourts),
+      HostMatchesStatus.noCourts => CatchEmptyReason.needsFirst(
+        title: l10n.hostMatchesNoCourtsTitle,
+        message: l10n.hostMatchesNoCourtsBody,
+        action: CatchEmptyAction(
+          label: l10n.hostMatchesAddCourts,
+          onPressed: view.actions.onCourts,
+        ),
       ),
-      HostMatchesStatus.noTeams => (
-        l10n.hostMatchesNoTeamsTitle,
-        l10n.hostMatchesNoTeamsBody,
-        (label: l10n.hostMatchesMakeTeams, onPressed: view.actions.onTeams),
+      HostMatchesStatus.noTeams => CatchEmptyReason.needsFirst(
+        title: l10n.hostMatchesNoTeamsTitle,
+        message: l10n.hostMatchesNoTeamsBody,
+        action: CatchEmptyAction(
+          label: l10n.hostMatchesMakeTeams,
+          onPressed: view.actions.onTeams,
+        ),
       ),
       // The dock plans them.
-      _ => (
-        turns ? l10n.hostMatchesTurnsReadyTitle : l10n.hostMatchesReadyTitle,
-        turns ? l10n.hostMatchesTurnsReadyBody : l10n.hostMatchesReadyBody,
-        null,
+      _ => CatchEmptyReason.fillsItself(
+        title: turns
+            ? l10n.hostMatchesTurnsReadyTitle
+            : l10n.hostMatchesReadyTitle,
+        message: turns
+            ? l10n.hostMatchesTurnsReadyBody
+            : l10n.hostMatchesReadyBody,
       ),
     };
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchEmptyState(
-            title: title,
-            message: body,
-            actions: [
-              if (action != null)
-                CatchButton(label: action.label, onPressed: action.onPressed),
-            ],
-          ),
-          view.needs(const []),
-          view.footer,
-        ],
+    return CatchPageBody.screen(
+      child: CatchEmptyState.because(
+        reason,
+        icon: CatchIcons.event,
+        next: next,
       ),
     );
   }
@@ -367,7 +382,9 @@ class HostMatchesUpNextSection extends StatelessWidget {
       title: l10n.eventMatchesUpNext,
       shown: 3,
       note: board.shown ? null : l10n.hostFormatsOnlyYouSee,
-      empty: l10n.hostMatchesUpNextNone,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyMatchesUpNextTitle,
+      ),
       children: [
         for (final contest in upNext)
           CatchIndexRow(
@@ -404,54 +421,54 @@ class HostMatchesMissingSection extends StatelessWidget {
     final board = view.state.board!;
     final missing = view.state.missing(view.now);
     final gone = view.state.noShows;
-    return CatchSection(
-      title: l10n.hostMatchesNotHere,
-      children: [
-        for (final one in missing)
-          CatchIndexRow(
-            key: ValueKey<String>('host-matches-missing-${one.entry.entryId}'),
-            title: one.entry.name,
-            titleMaxLines: 3,
-            body: one.contest.status == EventContestStatus.called
-                ? l10n.hostMatchesCheckedInNow(
-                    here: one.here,
-                    people: one.people,
-                    place: board.placeOf(one.contest) ?? '',
-                  )
-                : l10n.hostMatchesCheckedIn(
-                    here: one.here,
-                    people: one.people,
-                    time: AppTimeFormatters.time(
-                      one.contest.startsAt ?? board.startsAt,
-                    ),
+    final rows = CatchFilled.of(<Widget>[
+      for (final one in missing)
+        CatchIndexRow(
+          key: ValueKey<String>('host-matches-missing-${one.entry.entryId}'),
+          title: one.entry.name,
+          titleMaxLines: 3,
+          body: one.contest.status == EventContestStatus.called
+              ? l10n.hostMatchesCheckedInNow(
+                  here: one.here,
+                  people: one.people,
+                  place: board.placeOf(one.contest) ?? '',
+                )
+              : l10n.hostMatchesCheckedIn(
+                  here: one.here,
+                  people: one.people,
+                  time: AppTimeFormatters.time(
+                    one.contest.startsAt ?? board.startsAt,
                   ),
-            onTap: null,
-            end: CatchRowEnd.action(
-              label: l10n.eventMatchesNoShow,
-              onPressed: view.busy
-                  ? null
-                  : () => view.actions.onNoShow(one.entry),
-            ),
+                ),
+          onTap: null,
+          end: CatchRowEnd.action(
+            label: l10n.eventMatchesNoShow,
+            onPressed: view.busy
+                ? null
+                : () => view.actions.onNoShow(one.entry),
           ),
-        for (final entry in gone)
-          CatchIndexRow(
-            key: ValueKey<String>('host-matches-gone-${entry.entryId}'),
-            title: entry.name,
-            titleMaxLines: 3,
-            subtitle: l10n.hostMatchesMarkedNoShow,
-            emphasis: CatchIndexRowEmphasis.done,
-            onTap: null,
-            end: board.revealed
-                ? const CatchRowEnd.none()
-                : CatchRowEnd.action(
-                    label: l10n.hostMatchesUndo,
-                    onPressed: view.busy
-                        ? null
-                        : () => view.actions.onRestore(entry),
-                  ),
-          ),
-      ],
-    );
+        ),
+      for (final entry in gone)
+        CatchIndexRow(
+          key: ValueKey<String>('host-matches-gone-${entry.entryId}'),
+          title: entry.name,
+          titleMaxLines: 3,
+          subtitle: l10n.hostMatchesMarkedNoShow,
+          emphasis: CatchIndexRowEmphasis.done,
+          onTap: null,
+          end: board.revealed
+              ? const CatchRowEnd.none()
+              : CatchRowEnd.action(
+                  label: l10n.hostMatchesUndo,
+                  onPressed: view.busy
+                      ? null
+                      : () => view.actions.onRestore(entry),
+                ),
+        ),
+    ]);
+    // The board leaves this out while nobody is due and nobody left.
+    if (rows == null) return const SizedBox.shrink();
+    return CatchSection(title: l10n.hostMatchesNotHere, children: [...rows]);
   }
 }
 
@@ -505,7 +522,9 @@ class HostMatchesDoneSection extends StatelessWidget {
     return HostMatchesFoldedSection(
       title: l10n.eventMatchesDone,
       shown: 2,
-      empty: l10n.hostMatchesDoneNone,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyMatchesDoneTitle,
+      ),
       children: [
         for (final contest in done)
           HostMatchesDoneRow(view: view, contest: contest),
@@ -560,14 +579,14 @@ class HostMatchesFoldedSection extends StatefulWidget {
   const HostMatchesFoldedSection({
     super.key,
     required this.title,
-    required this.empty,
+    required this.whenEmpty,
     required this.shown,
     required this.children,
     this.note,
   });
 
   final String title;
-  final String empty;
+  final CatchEmptyReason whenEmpty;
   final String? note;
   final int shown;
   final List<Widget> children;
@@ -593,7 +612,7 @@ class _HostMatchesFoldedSectionState extends State<HostMatchesFoldedSection> {
               onPressed: () => setState(() => _all = true),
             )
           : null,
-      empty: widget.empty,
+      whenEmpty: widget.whenEmpty,
       children: folded ? rows.sublist(0, widget.shown) : rows,
     );
   }

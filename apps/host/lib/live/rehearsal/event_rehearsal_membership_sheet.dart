@@ -9,8 +9,9 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_membership.dart';
 import 'package:catch_live/domain/event_rehearsal_membership_receivers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,15 +61,22 @@ class EventRehearsalMembershipSheet extends ConsumerWidget {
         badgeTone: CatchBadgeTone.danger,
         child: switch (state) {
           RehearsalMembershipUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
+            CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedThisGuest,
+              onRetry: () => ref.retryFailedReads(error, composition: owner),
+            ),
           RehearsalMembershipIdle() || RehearsalMembershipForm() =>
             CatchAsyncBoundary<RehearsalAssistanceReview>(
               value: form == null ? page : AsyncData(form.review),
               initialLoadTimeout: null,
               onRetry: () => ref.read(query.notifier).reload(),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              errorBuilder: (_, error, _, retry) =>
-                  CatchLocalizedErrorBanner(error, onRetry: retry),
+              loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+              errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+                error,
+                title: context.l10n.loadFailedThisGuest,
+                onRetry: retry,
+              ),
               builder: (_, review) {
                 final row =
                     form?.membership ??

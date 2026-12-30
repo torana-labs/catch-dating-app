@@ -9,8 +9,9 @@ import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,16 +56,24 @@ class EventAssistanceDeliverySheet extends ConsumerWidget {
       child: CatchSheet.standard(
         title: context.l10n.eventAssistanceDeliveryTitle,
         child: state is AssistanceDeliveryUnavailable
-            ? CatchLocalizedErrorBanner(state.error)
+            ? CatchLocalizedErrorState(
+                state.error,
+                title: context.l10n.loadFailedMessages,
+                onRetry: () =>
+                    ref.retryFailedReads(state.error, composition: owner),
+              )
             : CatchAsyncBoundary<EventAssistanceDeliveriesSession>(
                 value: form == null || privateReadDenied
                     ? page
                     : AsyncData(form.review.session),
                 initialLoadTimeout: null,
                 onRetry: reload,
-                loadingBuilder: (_) => const CatchLoadingIndicator(),
-                errorBuilder: (_, error, _, retry) =>
-                    CatchLocalizedErrorBanner(error, onRetry: retry),
+                loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+                errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+                  error,
+                  title: context.l10n.loadFailedMessages,
+                  onRetry: retry,
+                ),
                 builder: (_, session) {
                   final newer = pageState.isSettledData
                       ? pageState.value?.page.deliveries

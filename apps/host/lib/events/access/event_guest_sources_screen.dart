@@ -65,10 +65,12 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
           title: l10n.hostEventsGuestSourcesTitle,
         ),
         body: event == null || organizer == null
-            ? CatchAwaitedBody([
-                eventRead,
-                organizerRead,
-              ], errorContext: AppErrorContext.event)
+            ? CatchAwaitedBody(
+                [eventRead, organizerRead],
+                errorContext: AppErrorContext.event,
+                errorTitle: l10n.loadFailedThisEvent,
+                outline: CatchSkeletonBlock.form,
+              )
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.section,

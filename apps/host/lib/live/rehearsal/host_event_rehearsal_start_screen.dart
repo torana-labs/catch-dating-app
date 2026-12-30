@@ -56,12 +56,13 @@ class _HostEventRehearsalStartScreenState
       errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(provider),
       loadingBuilder: (_) => const EventRehearsalEntryStateScaffold(
-        child: CatchLoadingIndicator(),
+        child: CatchSkeleton.page(CatchSkeletonBlock.form),
       ),
       errorBuilder: (_, error, stack, retry) =>
           EventRehearsalEntryStateScaffold(
             child: CatchLocalizedErrorState(
               error,
+              title: context.l10n.loadFailedPractice,
               context: AppErrorContext.event,
               onRetry: retry,
             ),
@@ -220,8 +221,6 @@ class EventRehearsalEntryStateScaffold extends StatelessWidget {
       title: context.l10n.hostEventRehearsalTitle,
       back: const CatchTopBarBack(),
     ),
-    // The frame holds the state open to the page's height, so it centers.
-    fill: true,
-    body: CatchPageBody.screen(child: Center(child: child)),
+    body: CatchPageBody.screen(child: child),
   );
 }

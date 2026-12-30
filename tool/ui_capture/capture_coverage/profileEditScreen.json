@@ -1,6 +1,11 @@
 {
   "routeId": "profileEditScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Named continuation reuses existing feature content; its widget tests cover it. Add a deterministic route capture once a fixture for it joins the canonical capture manifest."
+  "captureIds": [
+    "guest_profile_edit_no_profile",
+    "guest_profile_edit_loading",
+    "guest_profile_edit_error"
+  ],
+  "reason": "The route's own screen has deterministic captures of its empty, loading and failed states."
 }

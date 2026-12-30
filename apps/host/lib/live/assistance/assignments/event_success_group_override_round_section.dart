@@ -44,10 +44,11 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
             variant: CatchTextVariant.titleBar,
           ),
           if (round.groups.isEmpty)
-            CatchText(
-              l10n.eventSuccessEventSuccessHostOverridesTextNoGroupsInThis,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+            CatchSection(
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptySwapGroupsARoundTitle,
+              ),
+              children: const [],
             )
           else
             for (final group in round.groups)

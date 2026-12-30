@@ -8,6 +8,7 @@ import 'package:catch_host_app/live/formats/formats_mix_controller.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_host_app/live/formats/formats_ticker.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
+import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/actions/formats_plan_actions.dart';
@@ -91,6 +92,7 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
             onShuffle: () => unawaited(_shuffle(state)),
             onOpeners: (on) => unawaited(_openers(state, on)),
             onEditTables: () => unawaited(_editTables(state)),
+            onChooseFormat: () => openHostLivePlanEditor(context, event),
             onRetry: () => ref.retryFailedReads(
               state.error,
               composition: hostFormatsMixControllerProvider(event),

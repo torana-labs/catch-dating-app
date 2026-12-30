@@ -76,26 +76,27 @@ class HostPeopleFilterSheet extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          CatchSection(
-            kicker: l10n.hostPeopleShowLabel,
-            children: [
-              for (final option in state.filters)
-                CatchMenuRow<HostPeopleFilter>.sheet(
-                  key: ValueKey<String>(
-                    'host-people-filter-${option.filter.name}',
+          if (CatchFilled.of(state.filters) case final filters?)
+            CatchSection(
+              kicker: l10n.hostPeopleShowLabel,
+              children: [
+                for (final option in filters)
+                  CatchMenuRow<HostPeopleFilter>.sheet(
+                    key: ValueKey<String>(
+                      'host-people-filter-${option.filter.name}',
+                    ),
+                    item: CatchMenuItem<HostPeopleFilter>(
+                      value: option.filter,
+                      label: hostPeopleFilterLabel(l10n, option.filter),
+                      sublabel: people(option.count),
+                      selected: option.filter == state.filter,
+                      variant: CatchMenuItemVariant.choice,
+                    ),
+                    onSelected: (value, _) => onFilter(value),
                   ),
-                  item: CatchMenuItem<HostPeopleFilter>(
-                    value: option.filter,
-                    label: hostPeopleFilterLabel(l10n, option.filter),
-                    sublabel: people(option.count),
-                    selected: option.filter == state.filter,
-                    variant: CatchMenuItemVariant.choice,
-                  ),
-                  onSelected: (value, _) => onFilter(value),
-                ),
-            ],
-          ),
-          if (state.tags.isNotEmpty)
+              ],
+            ),
+          if (CatchFilled.of(state.tags) case final tags?)
             CatchSection(
               kicker: l10n.hostPeopleFilterTags,
               note: l10n.hostPeopleFilterTagsBody,
@@ -105,7 +106,7 @@ class HostPeopleFilterSheet extends StatelessWidget {
                   gap: CatchStackGap.g8,
                   wrap: true,
                   children: [
-                    for (final tag in state.tags)
+                    for (final tag in tags)
                       CatchChip.choice(
                         key: ValueKey<String>('host-people-tag-${tag.tagId}'),
                         label: tag.label,
@@ -142,10 +143,7 @@ class HostPeopleFilterSheet extends StatelessWidget {
                 ),
               ],
             ),
-          if (state.groups.isNotEmpty || state.filtersOn > 0)
-            CatchSection(
-              kicker: l10n.hostSavedAudiencesManage,
-              children: [
+          if (CatchFilled.of([
                 if (state.filtersOn > 0)
                   CatchMenuRow<Null>.sheet(
                     key: const ValueKey<String>('host-people-save-group'),
@@ -170,7 +168,11 @@ class HostPeopleFilterSheet extends StatelessWidget {
                     ),
                     onSelected: (value, _) => onOpenGroup(value),
                   ),
-              ],
+              ])
+              case final rows?)
+            CatchSection(
+              kicker: l10n.hostSavedAudiencesManage,
+              children: [...rows],
             ),
           CatchSection(
             children: [

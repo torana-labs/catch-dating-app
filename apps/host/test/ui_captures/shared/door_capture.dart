@@ -12,6 +12,8 @@ import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/data/event_runtime_claim_repository.dart';
+import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -185,7 +187,9 @@ final doorLabels = HostEventRosterInsights(
   computedAt: doorNow,
 );
 
-List<Object> doorCaptureOverrides() => [
+List<Object> doorCaptureOverrides({
+  Stream<List<EventRuntimeClaimRequest>> Function()? claims,
+}) => [
   uidProvider.overrideWithValue(const AsyncData<String?>(captureViewerUid)),
   appConnectivityProvider.overrideWith(
     (ref) => Stream.value(const <ConnectivityResult>[ConnectivityResult.wifi]),
@@ -205,6 +209,9 @@ List<Object> doorCaptureOverrides() => [
   hostEventRosterInsightsProvider(
     doorEvent.id,
   ).overrideWith((ref) => Stream.value(doorLabels)),
+  watchPendingEventRuntimeClaimsProvider(
+    doorEvent.id,
+  ).overrideWith((ref) => claims?.call() ?? Stream.value(const [])),
 ];
 
 Widget doorCapture({DoorFilter? filter}) => DoorScreen(

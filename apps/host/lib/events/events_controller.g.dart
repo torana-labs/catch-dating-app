@@ -194,7 +194,7 @@ final class HostEventsControllerProvider
 }
 
 String _$hostEventsControllerHash() =>
-    r'fea5cf0b3d3af7e0ce0cf8b98461916e15cb4e69';
+    r'3de9bead965360ce4954d876f6dbdebfcff472a4';
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the

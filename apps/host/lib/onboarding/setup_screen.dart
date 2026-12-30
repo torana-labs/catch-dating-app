@@ -254,6 +254,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         onNext: _next,
         candidates:
             found?.value?.candidatesToOffer ?? const <ClaimableOrganizer>[],
+        searching: found != null && !found.hasData && found.error == null,
         searchError: found?.error,
         onRetrySearch: () => ref.invalidate(hostClaimableOrganizersProvider),
         onSendClaim: () => unawaited(_sendClaim()),

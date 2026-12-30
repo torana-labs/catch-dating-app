@@ -57,9 +57,9 @@ void main() {
     );
     expect(marked.pairs.single.canReopen, isTrue);
     final summary = container.read(hostPeopleDuplicateSummaryProvider(_org));
-    expect(summary?.openCount, 2);
-    expect(summary?.atLeast, isTrue);
-    expect(summary?.visible, isTrue);
+    expect(summary.openCount, 2);
+    expect(summary.atLeast, isTrue);
+    expect(summary.visible, isTrue);
     expect(contacts.readers, ['manager-1']);
     expect(contacts.opened, 1);
   });
@@ -114,8 +114,8 @@ void main() {
     },
   );
 
-  test('a review that cannot be read is an error and hides the People '
-      'row', () async {
+  test('a review that cannot be read is an error, and the People row says '
+      'so', () async {
     final container = _container(
       FakeDuplicateContacts(const [], firstError: StateError('denied')),
     );
@@ -133,7 +133,9 @@ void main() {
           .status,
       HostDuplicatesStatus.error,
     );
-    expect(container.read(hostPeopleDuplicateSummaryProvider(_org)), isNull);
+    final summary = container.read(hostPeopleDuplicateSummaryProvider(_org));
+    expect(summary.status, HostDuplicatesStatus.error);
+    expect(summary.visible, isTrue);
   });
 
   test('the commands merge into the kept record with the differences '

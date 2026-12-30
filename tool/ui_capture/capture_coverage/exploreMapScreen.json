@@ -8,7 +8,9 @@
     "explore_map_distance_ring",
     "explore_map_loading",
     "explore_map_error",
-    "explore_map_expanded"
+    "explore_map_expanded",
+    "guest_explore_map_out_of_range",
+    "guest_explore_map_no_match"
   ],
   "reason": "Explore map route captures cover pins-ready, a picked event sheet, the distance ring, loading, feed-error and the expanded window with network tiles disabled."
 }

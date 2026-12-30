@@ -51,21 +51,22 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final read = catchAsyncStateFromAsyncValue(
       ref.watch(watchEventProvider(eventId)),
     );
     final event = read.value;
     if (event == null || hostMovingNightView(event) == null) {
       // Most events have no groups to staff, so nothing shows while it loads.
-      return switch (read.error) {
-        final error? when event == null => CatchLocalizedErrorBanner(
-          error,
-          context: AppErrorContext.event,
-        ),
-        _ => const SizedBox.shrink(),
-      };
+      return event == null && read.error != null
+          ? CatchSection.failed(
+              title: l10n.hostGroupDutiesTitle,
+              message: l10n.loadFailedThisEvent,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => ref.invalidate(watchEventProvider(eventId)),
+            )
+          : const SizedBox.shrink();
     }
-    final l10n = context.l10n;
     final staff = eventGroupStaffProvider(
       organizerId: organizerId,
       eventId: eventId,
@@ -93,36 +94,40 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
               value: ref.watch(staff),
               errorContext: AppErrorContext.event,
               onRetry: () => ref.invalidate(staff),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              builder: (context, duties) => duties.isEmpty
-                  ? const SizedBox.shrink()
-                  : CatchSection(
-                      children: [
-                        for (final duty in duties)
-                          CatchIndexRow(
-                            key: ValueKey(
-                              'group-duty.${duty.uid}.${duty.groupId}',
-                            ),
-                            title: duty.displayName,
-                            subtitle:
-                                '${_label(l10n, groups, duty.groupId)} · '
-                                '${assistanceGroupDutyLabel(l10n, duty.duty)}',
-                            body: _ends(l10n, duty, now),
-                            onTap: null,
-                            end: CatchRowEnd.action(
-                              label: l10n.hostEventRehearsalStaffRemove,
-                              onPressed: saving.isPending
-                                  ? null
-                                  : () => unawaited(
-                                      _remove(
-                                        duty,
-                                        _label(l10n, groups, duty.groupId),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                      ],
-                    ),
+              loadingBuilder: (_) => const CatchSection.loading(rows: 1),
+              errorBuilder: (_, _, _, onRetry) => CatchSection.failed(
+                message: l10n.loadFailedYourHelpers,
+                retryLabel: l10n.sharedActionTryAgain,
+                onRetry: onRetry,
+              ),
+              builder: (context, duties) => switch (CatchFilled.of(duties)) {
+                null => const SizedBox.shrink(),
+                final duties => CatchSection(
+                  children: [
+                    for (final duty in duties)
+                      CatchIndexRow(
+                        key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
+                        title: duty.displayName,
+                        subtitle:
+                            '${_label(l10n, groups, duty.groupId)} · '
+                            '${assistanceGroupDutyLabel(l10n, duty.duty)}',
+                        body: _ends(l10n, duty, now),
+                        onTap: null,
+                        end: CatchRowEnd.action(
+                          label: l10n.hostEventRehearsalStaffRemove,
+                          onPressed: saving.isPending
+                              ? null
+                              : () => unawaited(
+                                  _remove(
+                                    duty,
+                                    _label(l10n, groups, duty.groupId),
+                                  ),
+                                ),
+                        ),
+                      ),
+                  ],
+                ),
+              },
             ),
             if (window.closedAt(now))
               CatchText(

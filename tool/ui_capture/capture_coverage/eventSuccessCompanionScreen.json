@@ -49,7 +49,10 @@
     "event_success_companion_afterglow_feedback",
     "event_success_companion_feedback_pending",
     "event_success_companion_text_scale_2",
-    "event_success_companion_reduced_motion"
+    "event_success_companion_reduced_motion",
+    "guest_companion_intro_nobody",
+    "guest_companion_intro_loading",
+    "guest_companion_intro_error"
   ],
   "reason": "Deterministic attendee companion captures now cover route loading/error/access/offline states, default live guide, paired light/dark, self-check-in, pending actions, runtime moments, assignment/rotation/reveal/motion-parity/wingman/afterglow variants, text-scale, and reduced-motion states; stage-specific reference comparisons remain open in the design parity tracker."
 }

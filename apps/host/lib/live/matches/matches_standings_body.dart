@@ -5,6 +5,8 @@ import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_pages/live_room/widgets/event_contest_places_section.dart';
 import 'package:catch_pages/live_room/widgets/event_contest_pool_section.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -26,20 +28,26 @@ class HostMatchesStandingsBody extends StatelessWidget {
     final l10n = context.l10n;
     final board = state.board;
     if (board == null) {
-      return CatchPageBody(
+      return CatchPageBody.screen(
         child: switch (state.status) {
-          HostMatchesStatus.loading => const CatchLoadingIndicator(),
-          HostMatchesStatus.error => CatchErrorState(
-            title: l10n.hostMatchesErrorTitle,
-            message: l10n.hostLiveErrorBody,
-            retryLabel: l10n.hostLiveRetry,
+          HostMatchesStatus.loading => const CatchSkeleton.page(
+            CatchSkeletonBlock.rows,
+          ),
+          HostMatchesStatus.error => CatchLocalizedErrorState(
+            state.error ?? StateError('The matches could not be read.'),
+            title: l10n.loadFailedTheStandings,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
-          _ => CatchEmptyState(
-            title: l10n.hostMatchesStandings,
-            message: state.plan?.progression?.kind == EventProgressionKind.turns
-                ? l10n.hostMatchesStandingsTurnsNone
-                : l10n.hostMatchesStandingsNone,
+          _ => CatchEmptyState.because(
+            CatchEmptyReason.fillsItself(
+              title: l10n.emptyMatchesStandingsTitle,
+              message:
+                  state.plan?.progression?.kind == EventProgressionKind.turns
+                  ? l10n.hostMatchesStandingsTurnsNone
+                  : l10n.hostMatchesStandingsNone,
+            ),
+            icon: CatchIcons.people,
           ),
         },
       );
@@ -52,17 +60,22 @@ class HostMatchesStandingsBody extends StatelessWidget {
           if (board.placings.isNotEmpty)
             EventContestPlacesSection(board: board)
           else if (board.isJudged)
-            HostMatchesMarksSection(state: state, board: board),
+            HostMatchesMarksSection(
+              state: state,
+              board: board,
+              onRetry: onRetry,
+            ),
           for (final (index, _) in board.pools.indexed)
             EventContestPoolSection(board: board, index: index),
           for (final (index, round) in rounds.indexed)
-            CatchSection(
-              title: contestRound(l10n, rounds.length - 1 - index),
-              children: [
-                for (final contest in round)
-                  HostMatchesMatchRow(board: board, contest: contest),
-              ],
-            ),
+            if (CatchFilled.of(round) case final round?)
+              CatchSection(
+                title: contestRound(l10n, rounds.length - 1 - index),
+                children: [
+                  for (final contest in round)
+                    HostMatchesMatchRow(board: board, contest: contest),
+                ],
+              ),
           if (board.thirdPlace case final contest?)
             CatchSection(
               title: l10n.eventMatchesThirdPlace,
@@ -81,21 +94,36 @@ class HostMatchesMarksSection extends StatelessWidget {
     super.key,
     required this.state,
     required this.board,
+    required this.onRetry,
   });
 
   final HostMatchesState state;
   final EventContestBoard board;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (state.marksError != null) {
+      return CatchSection.failed(
+        title: l10n.hostMatchesStandings,
+        message: l10n.loadFailedTheMarks,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: onRetry,
+      );
+    }
+    if (state.marksChecking) {
+      return CatchSection.loading(title: l10n.hostMatchesStandings, rows: 3);
+    }
     final marked = [
       for (final contest in board.contests)
         if (state.markOf(contest) case final mark?) (contest, mark),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return CatchSection(
       title: l10n.hostMatchesStandings,
-      empty: l10n.hostMatchesStandingsTurnsNone,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyMatchesMarksTitle,
+      ),
       footer: marked.isEmpty
           ? null
           : CatchText(

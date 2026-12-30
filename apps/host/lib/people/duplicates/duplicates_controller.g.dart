@@ -233,25 +233,25 @@ final class HostDuplicatesControllerFamily extends $Family
   String toString() => r'hostDuplicatesControllerProvider';
 }
 
-/// The People list's Possible duplicates row; null while the review is
-/// read or when it cannot be, so the row never stands in for an error.
+/// The People list's Possible duplicates row, which says so while the review
+/// is read and when it cannot be.
 
 @ProviderFor(hostPeopleDuplicateSummary)
 final hostPeopleDuplicateSummaryProvider = HostPeopleDuplicateSummaryFamily._();
 
-/// The People list's Possible duplicates row; null while the review is
-/// read or when it cannot be, so the row never stands in for an error.
+/// The People list's Possible duplicates row, which says so while the review
+/// is read and when it cannot be.
 
 final class HostPeopleDuplicateSummaryProvider
     extends
         $FunctionalProvider<
-          HostPeopleDuplicateSummary?,
-          HostPeopleDuplicateSummary?,
-          HostPeopleDuplicateSummary?
+          HostPeopleDuplicateSummary,
+          HostPeopleDuplicateSummary,
+          HostPeopleDuplicateSummary
         >
-    with $Provider<HostPeopleDuplicateSummary?> {
-  /// The People list's Possible duplicates row; null while the review is
-  /// read or when it cannot be, so the row never stands in for an error.
+    with $Provider<HostPeopleDuplicateSummary> {
+  /// The People list's Possible duplicates row, which says so while the review
+  /// is read and when it cannot be.
   HostPeopleDuplicateSummaryProvider._({
     required HostPeopleDuplicateSummaryFamily super.from,
     required String super.argument,
@@ -275,21 +275,21 @@ final class HostPeopleDuplicateSummaryProvider
 
   @$internal
   @override
-  $ProviderElement<HostPeopleDuplicateSummary?> $createElement(
+  $ProviderElement<HostPeopleDuplicateSummary> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  HostPeopleDuplicateSummary? create(Ref ref) {
+  HostPeopleDuplicateSummary create(Ref ref) {
     final argument = this.argument as String;
     return hostPeopleDuplicateSummary(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HostPeopleDuplicateSummary? value) {
+  Override overrideWithValue(HostPeopleDuplicateSummary value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<HostPeopleDuplicateSummary?>(value),
+      providerOverride: $SyncValueProvider<HostPeopleDuplicateSummary>(value),
     );
   }
 
@@ -306,13 +306,13 @@ final class HostPeopleDuplicateSummaryProvider
 }
 
 String _$hostPeopleDuplicateSummaryHash() =>
-    r'e6ed8118de27028a2002d4f7588bc4124b98c33d';
+    r'f4caf8b566aed1ce62fa8eeb27640921662dcece';
 
-/// The People list's Possible duplicates row; null while the review is
-/// read or when it cannot be, so the row never stands in for an error.
+/// The People list's Possible duplicates row, which says so while the review
+/// is read and when it cannot be.
 
 final class HostPeopleDuplicateSummaryFamily extends $Family
-    with $FunctionalFamilyOverride<HostPeopleDuplicateSummary?, String> {
+    with $FunctionalFamilyOverride<HostPeopleDuplicateSummary, String> {
   HostPeopleDuplicateSummaryFamily._()
     : super(
         retry: null,
@@ -322,8 +322,8 @@ final class HostPeopleDuplicateSummaryFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The People list's Possible duplicates row; null while the review is
-  /// read or when it cannot be, so the row never stands in for an error.
+  /// The People list's Possible duplicates row, which says so while the review
+  /// is read and when it cannot be.
 
   HostPeopleDuplicateSummaryProvider call(String organizerId) =>
       HostPeopleDuplicateSummaryProvider._(argument: organizerId, from: this);

@@ -148,6 +148,20 @@ class DoorState {
         guest,
   ];
 
+  /// The first filter that holds a guest matching [query], so somebody
+  /// already in never reads as missing because Arriving is open; null when
+  /// nothing is typed or nobody matches anywhere.
+  DoorFilter? get foundUnder => query.trim().isEmpty
+      ? null
+      : DoorFilter.values
+            .where(
+              (filter) => guests.any(
+                (guest) =>
+                    guest.status == filter.guestStatus && guest.matches(query),
+              ),
+            )
+            .firstOrNull;
+
   /// How many guests are under [filter], whatever the search.
   int countOf(DoorFilter filter) =>
       guests.where((guest) => guest.status == filter.guestStatus).length;

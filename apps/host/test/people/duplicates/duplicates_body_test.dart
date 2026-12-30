@@ -139,7 +139,7 @@ void main() {
     tester,
   ) async {
     var calls = await _pump(tester, _ready(pairs: const []));
-    expect(find.text('No possible duplicates.'), findsOneWidget);
+    expect(find.text('No duplicates to check'), findsOneWidget);
 
     calls = await _pump(
       tester,
@@ -165,6 +165,7 @@ void main() {
           atLeast: false,
         ),
         onTap: () => taps++,
+        onRetry: () {},
       ),
     );
 
@@ -172,6 +173,26 @@ void main() {
     expect(find.text('3 pairs to review'), findsOneWidget);
     await tester.tap(find.text('Possible duplicates'));
     expect(taps, 1);
+  });
+
+  testWidgets('the People row waits for the pairs, and says when they could '
+      'not be read', (tester) async {
+    expect(const HostPeopleDuplicateSummary.loading().visible, isFalse);
+    expect(const HostPeopleDuplicateSummary.failed().visible, isTrue);
+    var retries = 0;
+    Future<void> pump(HostPeopleDuplicateSummary summary) => pumpPeopleBody(
+      tester,
+      PeopleDuplicatesRow(
+        summary: summary,
+        onTap: () {},
+        onRetry: () => retries++,
+      ),
+    );
+
+    await pump(const HostPeopleDuplicateSummary.failed());
+    expect(find.text('We couldn’t load duplicates'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
   });
 
   group('merge confirmation', () {

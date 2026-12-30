@@ -59,7 +59,7 @@ class HostMatchesLiveActions {
 
   HostMatchesActions get board => HostMatchesActions(
     onRetry: () => ref.retryFailedReads(
-      state.error,
+      state.error ?? state.marksError,
       composition: hostMatchesControllerProvider(event),
     ),
     onCourts: () => unawaited(_courts()),
@@ -289,7 +289,12 @@ class HostMatchesLiveActions {
     final decision = await showCatchBottomSheet<HostMatchesDecision>(
       context: context,
       builder: (_) => contest.stage == EventContestStage.turn
-          ? HostMatchesMarksSheet(board: board, contest: contest, state: state)
+          ? HostMatchesMarksSheet(
+              board: board,
+              contest: contest,
+              state: state,
+              onRetry: this.board.onRetry,
+            )
           : HostMatchesScoreSheet(board: board, contest: contest, send: send),
     );
     if (decision != null && context.mounted) await _decide(contest, decision);

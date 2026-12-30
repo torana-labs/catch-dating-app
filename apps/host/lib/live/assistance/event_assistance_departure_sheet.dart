@@ -12,8 +12,9 @@ import 'package:catch_live/domain/event_assistance_departure_draft.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,15 +69,22 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
         title: context.l10n.eventAssistanceDepartureTitle,
         child: switch (state) {
           EventDepartureFormUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
+            CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedTheDeparture,
+              onRetry: () => ref.retryFailedReads(error, composition: owner),
+            ),
           EventDepartureFormIdle() ||
           EventDepartureForm() => CatchAsyncBoundary<EventDepartureSession>(
             value: form == null ? page : AsyncData(form.session),
             initialLoadTimeout: null,
             onRetry: () => ref.read(query.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
+            loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+            errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedTheDeparture,
+              onRetry: retry,
+            ),
             builder: (_, review) {
               final view = form?.result?.view ?? review.view;
               final phase = form == null
@@ -137,6 +145,8 @@ class EventAssistanceDepartureSheet extends ConsumerWidget {
                     attendeesState.isRefreshing ||
                     attendeesState.retrying),
                 rosterError: attendeesState.error,
+                onRetryRoster: () =>
+                    ref.invalidate(watchEventAttendeesProvider(scope.eventId)),
                 canConfirm: review.view.canConfirm,
                 actorUid: review.account.uid,
                 serverTime: review.view.serverTime,

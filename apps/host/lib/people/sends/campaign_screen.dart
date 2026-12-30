@@ -13,11 +13,14 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _HostCampaignMessageClass {
@@ -112,24 +115,25 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
     final setup = messaging.value;
     if (setup == null) {
       return messaging.hasError
-          ? CatchErrorState(
-              title: l10n.hostsHostAudienceCampaign,
-              message: l10n.hostPeopleMessagesErrorBody,
-              retryLabel: l10n.hostPeopleRetry,
+          ? CatchLocalizedErrorState(
+              messaging.error!,
+              title: l10n.loadFailedWhatsappSetup,
+              context: AppErrorContext.organizer,
               onRetry: () => ref.invalidate(
                 hostMessagingSetupProvider(widget.organizer.id),
               ),
-              mode: CatchErrorStateMode.inline,
             )
-          : const CatchLoadingIndicator();
+          : const CatchSkeleton.page(CatchSkeletonBlock.form);
     }
     final connection = setup.connection;
     final approved = setup.approvedTemplates;
-    final events =
-        catchAsyncStateFromAsyncValue(
-          ref.watch(watchEventsForOrganizerProvider(widget.organizer.id)),
-        ).value?.where((event) => !event.isCancelled).toList(growable: false) ??
-        const <Event>[];
+    final eventsRead = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventsForOrganizerProvider(widget.organizer.id)),
+    );
+    final events = [
+      for (final event in eventsRead.value ?? const <Event>[])
+        if (!event.isCancelled) event,
+    ];
     if (connection == null || !connection.isActive) {
       return CatchText(
         l10n.hostsHostAudienceCampaignNeedsActiveSender,
@@ -147,25 +151,34 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       );
     }
     if (savedAudiences.status == CatchAsyncStatus.error) {
-      return CatchErrorState(
-        title: l10n.hostSavedAudienceFieldLabel,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
+      return CatchLocalizedErrorState(
+        savedAudiences.error!,
+        title: l10n.loadFailedYourGroups,
+        context: AppErrorContext.organizer,
         onRetry: () => ref.invalidate(
           hostAllSavedAudienceSummariesProvider(widget.organizer.id),
         ),
-        mode: CatchErrorStateMode.inline,
       );
     }
     if (savedAudiences.status == CatchAsyncStatus.loading) {
-      return const CatchLoadingIndicator();
+      return const CatchSkeleton.page(CatchSkeletonBlock.form);
     }
     final audiences = savedAudiences.value?.audiences ?? const [];
     if (audiences.isEmpty) {
-      return CatchNotice.inline(
+      return CatchSection(
         key: const ValueKey<String>('host-campaign-no-audience'),
-        title: l10n.hostSavedAudiencesEmptyTitle,
-        body: l10n.hostSavedAudiencesEmptyBody,
+        whenEmpty: CatchEmptyReason.firstUse(
+          title: l10n.hostSavedAudiencesEmptyTitle,
+          action: CatchEmptyAction(
+            key: const ValueKey<String>('host-campaign-new-group'),
+            label: l10n.hostPeopleGroupNew,
+            onPressed: () => context.pushNamed(
+              Routes.hostCreateSavedAudienceScreen.name,
+              queryParameters: {'organizerId': widget.organizer.id},
+            ),
+          ),
+        ),
+        children: const [],
       );
     }
     final template = _selectedTemplate ?? approved.first;
@@ -280,28 +293,60 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
           ),
         ),
         if (hostCampaignTemplateUsesInvite(template)) ...[
-          CatchFieldLanes.single(
-            child: CatchField<Event>.select(
-              copy: catchFieldCopy(l10n),
+          // An unread list of events is never offered as an empty one.
+          if (eventsRead.value == null && eventsRead.hasError)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-campaign-events-failed'),
               title: l10n.hostsHostAudienceLinkedEvent,
-              contract: CatchContractConstraints
-                  .upsertOrganizerCampaignCallablePayloadEventId,
-              contractValueBuilder: (event) => event.id,
-              values: events,
-              itemLabelBuilder: (event) =>
-                  '${event.title} · ${AppTimeFormatters.shortDate(event.startTime)}',
-              value: event,
-              hintText: l10n.hostsHostAudienceChooseEvent,
-              helperText: l10n.hostsHostAudienceLinkedEventHelp,
-              states: lockedStates,
-              onChanged: (value) => setState(() {
-                _selectedEvent = value;
-                _inviteDestination = value == null
-                    ? null
-                    : _destinationsFor(value).first;
-              }),
+              message: l10n.hostPeopleComposeErrorTitle,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: () => ref.invalidate(
+                watchEventsForOrganizerProvider(widget.organizer.id),
+              ),
+            )
+          else if (eventsRead.value == null)
+            CatchSection.loading(
+              title: l10n.hostsHostAudienceLinkedEvent,
+              rows: 1,
+            )
+          else if (events.isEmpty)
+            CatchSection(
+              title: l10n.hostsHostAudienceLinkedEvent,
+              whenEmpty: CatchEmptyReason.needsFirst(
+                title: l10n.emptyFormSettingsEventTitle,
+                action: CatchEmptyAction(
+                  label: l10n.hostEventsNew,
+                  onPressed: () => context.pushNamed(
+                    Routes.hostCreateEventScreen.name,
+                    pathParameters: {'organizerId': widget.organizer.id},
+                  ),
+                ),
+              ),
+              children: const [],
+            )
+          else
+            CatchFieldLanes.single(
+              child: CatchField<Event>.select(
+                copy: catchFieldCopy(l10n),
+                title: l10n.hostsHostAudienceLinkedEvent,
+                contract: CatchContractConstraints
+                    .upsertOrganizerCampaignCallablePayloadEventId,
+                contractValueBuilder: (event) => event.id,
+                values: events,
+                itemLabelBuilder: (event) =>
+                    '${event.title} · ${AppTimeFormatters.shortDate(event.startTime)}',
+                value: event,
+                hintText: l10n.hostsHostAudienceChooseEvent,
+                helperText: l10n.hostsHostAudienceLinkedEventHelp,
+                states: lockedStates,
+                onChanged: (value) => setState(() {
+                  _selectedEvent = value;
+                  _inviteDestination = value == null
+                      ? null
+                      : _destinationsFor(value).first;
+                }),
+              ),
             ),
-          ),
           if (event != null)
             CatchFieldLanes.single(
               child: CatchField<_HostInviteDestination>.select(

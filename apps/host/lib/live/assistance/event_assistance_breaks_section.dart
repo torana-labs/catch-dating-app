@@ -8,7 +8,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,11 +53,13 @@ class EventAssistanceBreaksSection extends ConsumerWidget {
       ),
     );
 
-    return EventAssistanceGroupRosterSection(
+    final states =
+        away?.value ?? const <String, EventAssistanceParticipation>{};
+    final roster = EventAssistanceGroupRosterSection(
       key: const ValueKey<String>('event-breaks'),
       title: l10n.eventBreaksTitle,
       body: l10n.eventBreaksBody,
-      emptyLabel: l10n.eventBreaksNoGuests,
+      emptyTitle: l10n.emptyGroupsSweepTitle,
       reviewLabel: l10n.eventBreaksChange,
       guests: [
         for (final MapEntry(:key, :value) in names.entries)
@@ -69,9 +70,7 @@ class EventAssistanceBreaksSection extends ConsumerWidget {
       onReload: () => ref.invalidate(watchEventAttendeesProvider(event.id)),
       onReview: open,
       children: [
-        if (away?.error case final error?)
-          CatchLocalizedErrorBanner(error, onRetry: () => ref.invalidate(query))
-        else if (away?.value case final states? when states.isNotEmpty)
+        if (states.keys.any(names.containsKey))
           CatchFieldLanes.divided(
             children: [
               for (final MapEntry(:key, :value) in states.entries)
@@ -85,6 +84,21 @@ class EventAssistanceBreaksSection extends ConsumerWidget {
                   ),
             ],
           ),
+      ],
+    );
+    // Marking someone works without knowing who is already away.
+    return CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        roster,
+        if (away != null && away.hasError)
+          CatchSection.failed(
+            message: l10n.loadFailedWhoSteppedOut,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: () => ref.invalidate(query),
+          )
+        else if (away != null && away.value == null)
+          const CatchSection.loading(rows: 1),
       ],
     );
   }

@@ -12,6 +12,7 @@ import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/live_tags.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -42,7 +43,13 @@ HostMatchesState hostMatchesController(Ref ref, Event event) {
           ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
         )
       : null;
-  for (final read in [planRead, boardRead, ?teamsRead]) {
+  for (final read in <CatchAsyncState<Object?>>[
+    planRead,
+    boardRead,
+    // Before a draw the guest list says whether anyone signed up.
+    if (board == null) attendeesRead,
+    ?teamsRead,
+  ]) {
     if (read.hasError) {
       return HostMatchesState(
         status: HostMatchesStatus.error,
@@ -57,10 +64,10 @@ HostMatchesState hostMatchesController(Ref ref, Event event) {
     return const HostMatchesState.loading();
   }
   // Who plays and the marks fill in the board; without them it still runs.
-  final marks = board != null && board.isJudged
+  final marksRead = board != null && board.isJudged
       ? catchAsyncStateFromAsyncValue(
           ref.watch(watchEventContestMarksProvider(event.id)),
-        ).value
+        )
       : null;
   final people = board == null
       ? null
@@ -71,7 +78,9 @@ HostMatchesState hostMatchesController(Ref ref, Event event) {
     plan: plan,
     board: board,
     attendees: attendeesRead.value ?? const [],
-    marks: marks ?? const [],
+    marks: marksRead?.value ?? const [],
+    marksChecking: marksRead?.isLoading ?? false,
+    marksError: marksRead?.error,
     people: people ?? const {},
     sends: sends,
     hasTeams: teamsRead == null || (teamsRead.value?.isNotEmpty ?? false),
@@ -84,6 +93,8 @@ HostMatchesState hostMatchesState({
   EventContestBoard? board,
   List<EventAttendee> attendees = const [],
   List<EventContestMark> marks = const [],
+  bool marksChecking = false,
+  Object? marksError,
   Map<String, List<String>> people = const {},
   List<EventContestUnsent> sends = const [],
   bool hasTeams = true,
@@ -105,6 +116,8 @@ HostMatchesState hostMatchesState({
     plan: plan,
     board: board,
     marks: marksByEntry,
+    marksChecking: marksChecking,
+    marksError: marksError,
     sends: sends,
     people: people,
     checkedIn: {

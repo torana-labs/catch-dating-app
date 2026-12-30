@@ -2,7 +2,6 @@ import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -63,7 +62,7 @@ class HostLiveNeedsBody extends StatelessWidget {
             l10n.hostLiveNeedsPageTitle,
             variant: CatchTextVariant.pageTitle,
           ),
-          if (alerts.leftOut.isNotEmpty)
+          if (CatchFilled.of(alerts.leftOut) case final leftOut?)
             CatchSection(
               key: const ValueKey<String>('host-live-needs-left-out'),
               kicker: l10n.eventSuccessControlRoomExclusionAlertBody(
@@ -72,7 +71,7 @@ class HostLiveNeedsBody extends StatelessWidget {
               ),
               title: l10n.eventSuccessControlRoomExclusionAlertTitle,
               children: [
-                for (final person in alerts.leftOut)
+                for (final person in leftOut)
                   CatchIndexRow(
                     key: ValueKey<String>('host-live-left-out-${person.uid}'),
                     title:
@@ -89,12 +88,12 @@ class HostLiveNeedsBody extends StatelessWidget {
                   ),
               ],
             ),
-          if (alerts.intros.isNotEmpty)
+          if (CatchFilled.of(alerts.intros) case final intros?)
             CatchSection(
               key: const ValueKey<String>('host-live-needs-intros'),
               title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
               children: [
-                for (final intro in alerts.intros)
+                for (final intro in intros)
                   CatchIndexRow(
                     key: ValueKey<String>('host-live-intro-${intro.id}'),
                     title:
@@ -117,20 +116,25 @@ class HostLiveNeedsBody extends StatelessWidget {
                   ),
               ],
             ),
-          if (error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
+          // What is known stays on the page under the part that failed.
+          if (error != null)
+            CatchSection.failed(
               key: const ValueKey<String>('host-live-needs-error'),
+              message: l10n.loadFailedWhatNeedsYou,
+              retryLabel: l10n.sharedActionTryAgain,
               onRetry: onRetry,
-            ),
-          if (needs.isEmpty && alerts.isEmpty)
+            )
+          else if (checking)
+            CatchSection.loading(rows: needs.isEmpty && alerts.isEmpty ? 3 : 1)
+          else if (needs.isEmpty && alerts.isEmpty)
             CatchSection(
-              note: checking ? l10n.hostLiveNeedsChecking : null,
-              empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
+              whenEmpty: CatchEmptyReason.allClear(
+                title: l10n.emptyLiveNeedsYouNowTitle,
+              ),
               children: const [],
             ),
           for (final (label, items) in groups)
-            if (items.isNotEmpty)
+            if (CatchFilled.of(items) case final items?)
               CatchSection(
                 kicker: label,
                 children: [

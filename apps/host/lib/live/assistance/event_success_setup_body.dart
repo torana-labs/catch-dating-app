@@ -236,14 +236,12 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         ),
         if (_customizingTools)
           for (final bucket in _EventSuccessStageBucket.values) ...[
-            if (_recommendationsForBucket(liveTools, bucket).isNotEmpty)
+            if (CatchFilled.of(_recommendationsForBucket(liveTools, bucket))
+                case final recommendations?)
               CatchSection(
                 title: _bucketTitle(context, bucket),
                 children: [
-                  for (final recommendation in _recommendationsForBucket(
-                    liveTools,
-                    bucket,
-                  ))
+                  for (final recommendation in recommendations)
                     EventSuccessModuleList._(
                       recommendation: recommendation,
                       draft: draft,

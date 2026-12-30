@@ -142,6 +142,15 @@ class HostPeopleState {
   final String search;
   final Object? error;
 
+  /// Nobody is on the list, and no search or filter is hiding them.
+  bool get firstVisit =>
+      status == HostPeopleStatus.ready &&
+      people.isEmpty &&
+      !canLoadMore &&
+      !loadingMore &&
+      filtersOn == 0 &&
+      search.trim().isEmpty;
+
   /// How many filters are on.
   int get filtersOn =>
       (filter == HostPeopleFilter.everyone ? 0 : 1) +

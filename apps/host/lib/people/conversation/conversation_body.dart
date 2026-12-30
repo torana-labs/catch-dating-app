@@ -1,6 +1,8 @@
 import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,22 +70,32 @@ class HostConversationBody extends StatelessWidget {
           )
         : null;
     final Widget content = switch (state.status) {
-      HostConversationStatus.loading => const CatchLoadingIndicator(),
-      HostConversationStatus.error => CatchErrorState(
-        title: l10n.hostPeopleMessagesErrorTitle,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
+      HostConversationStatus.loading => const CatchSkeleton.page(
+        CatchSkeletonBlock.chat,
+      ),
+      HostConversationStatus.error => CatchLocalizedErrorState(
+        state.error ?? StateError('The conversation could not be read'),
+        title: l10n.loadFailedThisConversation,
+        context: AppErrorContext.chat,
         onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
       ),
-      HostConversationStatus.program => CatchEmptyState(
-        icon: CatchIcons.chat,
-        title: l10n.hostInboxProgramPurposeUnresolvedTitle,
-        message: l10n.hostInboxProgramPurposeUnresolvedBody,
+      HostConversationStatus.program => CatchEmptyState.because(
+        CatchEmptyReason.locked(
+          title: l10n.emptyMessagesInsideAProgramTitle,
+          message: l10n.emptyMessagesInsideAProgramBody,
+        ),
+        icon: CatchIcons.locked,
       ),
-      HostConversationStatus.unavailable => CatchEmptyState(
+      HostConversationStatus.unavailable => CatchEmptyState.because(
+        CatchEmptyReason.gone(
+          title: l10n.emptyAConversationGoneTitle,
+          back: CatchEmptyAction(
+            key: const ValueKey<String>('host-conversation-gone-back'),
+            label: l10n.emptyAConversationGoneAction,
+            onPressed: onBack,
+          ),
+        ),
         icon: CatchIcons.chat,
-        title: l10n.hostInboxSelectionUnavailable,
       ),
       HostConversationStatus.ready => HostConversationThreadSection(
         state: state,
@@ -105,7 +117,7 @@ class HostConversationBody extends StatelessWidget {
         Expanded(
           child: ready
               ? content
-              : CatchPane(child: CatchPageBody(child: content)),
+              : CatchPane(child: CatchPageBody.screen(child: content)),
         ),
       ],
     );
@@ -116,15 +128,14 @@ class HostConversationBody extends StatelessWidget {
 enum HostConversationSending { idle, text, photo }
 
 /// The person's name, or the screen's title before there is a person: a
-/// program's title (or why it has none), else New message.
+/// program's title, else Messages.
 String hostConversationTitle(
   AppLocalizations l10n,
   HostConversationState state,
 ) =>
     state.person?.displayName ??
-    (state.scope?.isProgram ?? false
-        ? state.programTitle ?? l10n.hostInboxProgramPurposeUnresolvedTitle
-        : l10n.hostInboxNewMessage);
+    state.programTitle ??
+    l10n.hostPeopleViewMessages;
 
 /// What the conversation is about: the event, or General inquiries.
 String hostConversationKicker(

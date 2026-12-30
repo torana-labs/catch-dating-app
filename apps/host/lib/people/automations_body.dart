@@ -4,6 +4,8 @@ import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_switch_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -55,18 +57,20 @@ class HostAutomationsBody extends StatelessWidget {
     final l10n = context.l10n;
     if (state.status == HostAutomationsStatus.error ||
         eventMessages is HostEventMessagesFailed) {
-      return CatchPageBody(
-        child: CatchErrorState(
-          title: l10n.hostPeopleAutomationsErrorTitle,
-          message: l10n.hostPeopleAutomationsErrorBody,
-          retryLabel: l10n.hostPeopleRetry,
+      return CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          state.error ?? StateError('The automations could not be read'),
+          title: l10n.loadFailedYourAutomations,
+          context: AppErrorContext.organizer,
           onRetry: onRetry,
         ),
       );
     }
     if (state.status == HostAutomationsStatus.loading ||
         eventMessages is HostEventMessagesLoading) {
-      return const CatchPageBody(child: CatchLoadingIndicator());
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+      );
     }
     final save = saving || onRetryUpdate != null ? null : onEventMessages;
     return CatchPageBody.screen(
@@ -80,7 +84,9 @@ class HostAutomationsBody extends StatelessWidget {
             ),
           CatchSection(
             title: l10n.hostPeopleAutomationsAroundTitle,
-            empty: l10n.hostPeopleAutomationsEmpty,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyAutomationsAroundEachEventTitle,
+            ),
             children: [
               if (eventMessages case final HostEventMessagesReady messages) ...[
                 MessagingSwitchRow(
@@ -113,7 +119,9 @@ class HostAutomationsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostPeopleAutomationsKeepingTitle,
             note: l10n.hostPeopleAutomationsKeepingKicker,
-            empty: l10n.hostPeopleAutomationsEmpty,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyAutomationsAroundEachEventTitle,
+            ),
             children: [
               for (final rule in state.keepingPeople)
                 HostAutomationRuleRow(

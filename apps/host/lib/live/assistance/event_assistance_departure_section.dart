@@ -52,6 +52,7 @@ class EventAssistanceDepartureSection extends StatefulWidget {
     this.error,
     this.rosterLoading = false,
     this.rosterError,
+    this.onRetryRoster,
     this.routeChoices = const [],
     this.onChangeRoute,
     this.routeChanging = false,
@@ -68,6 +69,9 @@ class EventAssistanceDepartureSection extends StatefulWidget {
   final Object? error, rosterError;
   final ValueChanged<EventAssistanceDepartureDraft> onConfirm;
   final VoidCallback onRetry, onReload, onDone;
+
+  /// Reads the guests again after [rosterError]; the choices made stay.
+  final VoidCallback? onRetryRoster;
 
   /// Alternatives other than the active route; empty when the viewer is not
   /// the event lead or the group has not departed.
@@ -276,9 +280,13 @@ class _EventAssistanceDepartureSectionState
               gap: CatchStackGap.g8,
               children: [
                 if (widget.rosterLoading)
-                  const CatchLoadingIndicator()
+                  const CatchSection.loading(rows: 3)
                 else if (widget.rosterError != null)
-                  CatchLocalizedErrorBanner(widget.rosterError!)
+                  CatchSection.failed(
+                    message: l10n.loadFailedTheRoster,
+                    retryLabel: l10n.sharedActionTryAgain,
+                    onRetry: widget.onRetryRoster ?? widget.onReload,
+                  )
                 else
                   EventAssistanceDepartureRosterSection(
                     guests: widget.guests,
@@ -424,7 +432,7 @@ class _EventAssistanceDepartureSectionState
             if (widget.phase == EventAssistanceDeparturePhase.refreshRequired ||
                 widget.phase == EventAssistanceDeparturePhase.unavailable ||
                 widget.phase == EventAssistanceDeparturePhase.ready &&
-                    (!widget.canConfirm || widget.rosterError != null))
+                    !widget.canConfirm)
               CatchButton(
                 label: l10n.eventAssistanceDepartureReload,
                 variant: CatchButtonVariant.secondary,

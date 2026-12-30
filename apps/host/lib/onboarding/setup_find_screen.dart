@@ -23,6 +23,7 @@ class HostSetupFindScreen extends ConsumerWidget {
     required this.onClose,
     required this.onNext,
     this.candidates = const [],
+    this.searching = false,
     this.searchError,
     this.onRetrySearch,
     this.onSendClaim,
@@ -36,6 +37,9 @@ class HostSetupFindScreen extends ConsumerWidget {
 
   /// The pages found for the number; empty while the read is off.
   final List<ClaimableOrganizer> candidates;
+
+  /// The search for this person's page is still out.
+  final bool searching;
 
   /// Why the search for this person's page failed; null when it answered.
   final Object? searchError;
@@ -109,6 +113,10 @@ class HostSetupFindScreen extends ConsumerWidget {
         body: switch (phase) {
           _Phase.start => HostSetupFindBody(
             state: state,
+            // A saved draft or "None of these" has already chosen to start a
+            // page, so neither waits for the search.
+            searching: searching && !claim.dismissed && state.draft.isEmpty,
+            noneFound: !searching && (candidates.isEmpty || claim.dismissed),
             searchError: searchError,
             onRetrySearch: onRetrySearch,
             cities: defaultCityOptions

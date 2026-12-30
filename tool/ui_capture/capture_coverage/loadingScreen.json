@@ -4,7 +4,8 @@
   "priority": "P3",
   "captureIds": [
     "host_startup_loading",
-    "host_startup_route_loading"
+    "host_startup_route_loading",
+    "guest_update_required"
   ],
   "reason": "The route's own screen has deterministic captures. The startup frame before sign-in is known, and the wait after it. It is itself a loading state."
 }

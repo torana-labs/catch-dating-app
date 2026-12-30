@@ -77,7 +77,7 @@ void main() {
       tester,
       HostLiveNeedsBody(needs: const [], now: liveDoors, onOpenNeed: (_) {}),
     );
-    expect(find.text('Nothing needs you right now.'), findsOneWidget);
+    expect(find.text('Nothing needs you right now'), findsOneWidget);
   });
 
   testWidgets('scores enter the next round, preview it and reveal the saved '
@@ -277,6 +277,7 @@ void main() {
             HostLiveUnit(label: 'Table 2', seated: 3, size: 4),
           ],
         ),
+        onRetry: () {},
       ),
       size: const Size(1194, 834),
     );

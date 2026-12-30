@@ -23,6 +23,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -88,8 +89,8 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   bool get _alone => widget.startOnChooser || widget.initialCampaignId != null;
   bool _busy = false;
 
-  /// The last campaign read or command failed.
-  bool _campaignFailed = false;
+  /// Why the last campaign read or command failed; null once it works.
+  Object? _campaignError;
   bool _replanning = false;
   String? _organizerId;
   late final DateTime _openedAt =
@@ -129,6 +130,8 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                 .read(hostPeopleReadActionsProvider)
                 .retryHostPeopleOrganizer(scope.uid),
             onSignIn: () => context.go(Routes.authScreen.path),
+            onCreateOrganizer: () =>
+                context.pushNamed(Routes.hostCreateOrganizerScreen.name),
           );
         } else {
           final state = ref.watch(
@@ -140,6 +143,9 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               ),
             ),
           );
+          void retryReads() => ref
+              .read(hostSendsReadActionsProvider)
+              .retryHostSendsReads(organizer.id);
           final list = HostSendsBody(
             state: state,
             busy: _busy,
@@ -155,29 +161,30 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
             onLoadMoreTasks: () => ref
                 .read(hostManualSendTaskPagesProvider(organizer.id).notifier)
                 .loadMore(),
-            onRetry: () => ref
-                .read(hostSendsReadActionsProvider)
-                .retryHostSendsReads(organizer.id),
+            onRetry: retryReads,
           );
           final detail = flow == null
-              ? CatchPageBody(
-                  child: !_alone
-                      ? CatchEmptyState(
-                          icon: CatchIcons.send,
-                          title: l10n.coreCatchFieldVisiblecopySelect,
-                        )
-                      : _busy || !_campaignFailed
-                      ? const CatchLoadingIndicator()
-                      : CatchErrorState(
-                          title: l10n.hostSendsCampaignType,
-                          message: l10n.hostPeopleMessagesErrorBody,
-                          retryLabel: l10n.hostPeopleRetry,
+              ? CatchPageBody.screen(
+                  child: _busy || (_alone && _campaignError == null)
+                      ? const CatchSkeleton.page(CatchSkeletonBlock.detail)
+                      : _alone
+                      ? CatchLocalizedErrorState(
+                          _campaignError!,
+                          title: l10n.loadFailedThisMessage,
+                          context: AppErrorContext.organizer,
                           onRetry: () => unawaited(
                             _openCampaign(
                               organizer.id,
                               widget.initialCampaignId!,
                             ),
                           ),
+                        )
+                      : CatchEmptyState.because(
+                          CatchEmptyReason.pickOne(
+                            title:
+                                l10n.emptySentOnAWideScreenNothingPickedTitle,
+                          ),
+                          icon: CatchIcons.send,
                         ),
                 )
               : CatchPageBody(
@@ -207,8 +214,13 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                             _followerUpdate(organizer, state.quota ?? 0),
                           ),
                           onSetUpWhatsapp: () => _openSettings(organizer.id),
+                          onNewEvent: () => context.pushNamed(
+                            Routes.hostCreateEventScreen.name,
+                            pathParameters: {'organizerId': organizer.id},
+                          ),
+                          onRetry: retryReads,
                           // The list shows the handoffs itself.
-                          queue: !_alone || state.activeTasks.isEmpty
+                          queue: !_alone || !state.showQueue
                               ? null
                               : HostSendsQueueSection(
                                   state: state,
@@ -225,9 +237,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                                         ).notifier,
                                       )
                                       .loadMore(),
-                                  onRetry: () => ref
-                                      .read(hostSendsReadActionsProvider)
-                                      .retryHostSendsReads(organizer.id),
+                                  onRetry: retryReads,
                                 ),
                         ),
                         HostSendsCompose(:final savedAudienceId) =>
@@ -281,7 +291,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                   detailOpen: flow != null,
                   children: [
                     CatchPane(child: list),
-                    CatchPane(child: detail),
+                    // With nothing to pick from, the list has the page.
+                    if (flow != null ||
+                        !(state.nothingSent ||
+                            state.historyStatus == HostSendsReadStatus.error))
+                      CatchPane(child: detail),
                   ],
                 )
               : flow == null && !_alone
@@ -379,7 +393,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   ) async {
     if (_busy) return;
     final organizerId = _organizerId;
-    _campaignFailed = false;
+    _campaignError = null;
     _setBusy(true);
     try {
       // provider-graph: ownership-widget-async-callback:_HostSendsScreenState._campaignAction:await:action watch CAT156 -- Carried from the Sends workspace: each action is a hostAudienceControllerProvider campaign command; this method holds only the local busy flag and the campaign the report shows.
@@ -388,8 +402,9 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         setState(() => _flow = HostSendsCampaignReport(campaign));
       }
     } on Object catch (error) {
-      _campaignFailed = true;
-      if (mounted) {
+      _campaignError = error;
+      // With no report behind it, the page itself says so.
+      if (mounted && !(_alone && _flow == null)) {
         showCatchNoticeError(
           context,
           error,

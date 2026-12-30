@@ -97,6 +97,7 @@ class HostMessagesState {
     this.unclassifiedCount = 0,
     this.partial = false,
     this.partialFailed = false,
+    this.partialLoading = false,
     this.moreCatch = HostMessagesMore.none,
     this.moreWhatsapp = HostMessagesMore.none,
     this.moreSends = HostMessagesMore.none,
@@ -143,6 +144,9 @@ class HostMessagesState {
 
   /// A source failed, so Try again is offered.
   final bool partialFailed;
+
+  /// A source is still being read.
+  final bool partialLoading;
   final HostMessagesMore moreCatch;
   final HostMessagesMore moreWhatsapp;
 
@@ -151,6 +155,25 @@ class HostMessagesState {
 
   /// Set in a program scope.
   final HostMessagesProgram? program;
+
+  /// Nobody is listed, neither people nor groups.
+  bool get nothingListed => threads.isEmpty && groups.isEmpty;
+
+  /// A source has more to read, or its next page failed.
+  bool get canLoadMore =>
+      moreCatch != HostMessagesMore.none ||
+      moreWhatsapp != HostMessagesMore.none ||
+      moreSends != HostMessagesMore.none;
+
+  /// Every source was read to its end and nothing is there: a first visit.
+  bool get firstVisit =>
+      status == HostMessagesStatus.ready &&
+      program == null &&
+      nothingListed &&
+      !partial &&
+      !canLoadMore &&
+      filtersOn == 0 &&
+      query.trim().isEmpty;
 
   /// How many filters are away from their default: what to show, and which
   /// event.

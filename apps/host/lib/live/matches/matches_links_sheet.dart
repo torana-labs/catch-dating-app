@@ -9,7 +9,6 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -66,33 +65,36 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
       child: CatchStack(
         gap: CatchStackGap.g20,
         children: [
-          if (link.error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.event,
+          if (link.hasError)
+            CatchSection.failed(
+              message: l10n.loadFailedTheScreenLink,
+              retryLabel: l10n.sharedActionTryAgain,
               onRetry: () => ref.invalidate(eventScreenLinkProvider(_eventId)),
-            ),
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                title: l10n.hostMatchesScreen,
-                body: l10n.hostMatchesScreenOff,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>('host-matches-screen'),
-                    value: token != null,
-                    semanticLabel: l10n.hostMatchesScreen,
-                    contractExemption:
-                        'The server turns the link on and off, not a field.',
-                    onChanged: link.isLoading || link.hasError || changing
-                        ? null
-                        : (on) => unawaited(_setScreen(on)),
+            )
+          else if (link.isLoading)
+            const CatchSection.loading(rows: 1)
+          else
+            CatchSection(
+              children: [
+                CatchIndexRow(
+                  title: l10n.hostMatchesScreen,
+                  body: l10n.hostMatchesScreenOff,
+                  onTap: null,
+                  end: CatchRowEnd.control(
+                    CatchToggleInput(
+                      key: const ValueKey<String>('host-matches-screen'),
+                      value: token != null,
+                      semanticLabel: l10n.hostMatchesScreen,
+                      contractExemption:
+                          'The server turns the link on and off, not a field.',
+                      onChanged: changing
+                          ? null
+                          : (on) => unawaited(_setScreen(on)),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           if (token != null)
             CatchButton(
               key: const ValueKey<String>('host-matches-screen-copy'),

@@ -12,8 +12,9 @@ import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,7 +68,11 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
         badgeTone: CatchBadgeTone.danger,
         child: switch (state) {
           RehearsalMovementUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
+            CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedThisGuest,
+              onRetry: () => ref.retryFailedReads(error, composition: owner),
+            ),
           RehearsalMovementIdle() || RehearsalMovementForm() =>
             pendingOther
                 ? CatchText(
@@ -79,9 +84,13 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
                     value: form == null ? page : AsyncData(form.review),
                     initialLoadTimeout: null,
                     onRetry: () => ref.read(query.notifier).reload(),
-                    loadingBuilder: (_) => const CatchLoadingIndicator(),
+                    loadingBuilder: (_) => const CatchSection.loading(rows: 3),
                     errorBuilder: (_, error, _, retry) =>
-                        CatchLocalizedErrorBanner(error, onRetry: retry),
+                        CatchLocalizedErrorState(
+                          error,
+                          title: context.l10n.loadFailedThisGuest,
+                          onRetry: retry,
+                        ),
                     builder: (_, review) {
                       final snapshot =
                           form?.result?.movementReview ?? review.snapshot;

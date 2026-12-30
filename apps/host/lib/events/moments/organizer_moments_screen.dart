@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -59,6 +60,9 @@ class _OrganizerMomentsScreenState
       );
     }
     final momentsAsync = ref.watch(_provider);
+    final none =
+        catchAsyncStateFromAsyncValue(momentsAsync).value?.moments.isEmpty ??
+        false;
     final l = context.l10n;
     return CatchRoot(
       child: CatchScreen(
@@ -69,21 +73,25 @@ class _OrganizerMomentsScreenState
           title: l.hostMomentsTitle,
           back: const CatchTopBarBack(),
           actions: [
-            CatchIconAction.toolbar(
-              key: const ValueKey('moment-create'),
-              icon: CatchIcons.add,
-              tooltip: l.hostMomentsNew,
-              onPressed: () => _startEdit(null),
-            ),
+            // With no moments the page itself offers New moment.
+            if (!none)
+              CatchIconAction.toolbar(
+                key: const ValueKey('moment-create'),
+                icon: CatchIcons.add,
+                tooltip: l.hostMomentsNew,
+                onPressed: () => _startEdit(null),
+              ),
           ],
         ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: CatchAsyncBoundary<OrganizerMomentsState>(
-            value: momentsAsync,
-            onRetry: () => ref.invalidate(_provider),
-            initialLoadTimeout: null,
-            loadingBuilder: (_) => CatchSkeleton.content(
+        // Each state is a page body of its own: the reading lane starts at the
+        // top, and a lone message sits in the middle of the screen instead.
+        body: CatchAsyncBoundary<OrganizerMomentsState>(
+          value: momentsAsync,
+          onRetry: () => ref.invalidate(_provider),
+          initialLoadTimeout: null,
+          loadingBuilder: (_) => CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: CatchSkeleton.content(
               child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
@@ -99,21 +107,34 @@ class _OrganizerMomentsScreenState
                 ],
               ),
             ),
-            errorBuilder: (_, error, _, onBoundaryRetry) =>
-                CatchLocalizedErrorState(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: onBoundaryRetry,
-                ),
-            builder: (context, state) {
-              if (state.moments.isEmpty) {
-                return CatchEmptyState(
+          ),
+          errorBuilder: (_, error, _, onBoundaryRetry) => CatchPageBody.screen(
+            child: CatchLocalizedErrorState(
+              error,
+              context: AppErrorContext.event,
+              title: l.loadFailedMoments,
+              onRetry: onBoundaryRetry,
+            ),
+          ),
+          builder: (context, state) {
+            if (state.moments.isEmpty) {
+              return CatchPageBody.screen(
+                child: CatchEmptyState.because(
+                  CatchEmptyReason.firstUse(
+                    title: l.hostMomentsEmptyTitle,
+                    message: l.emptyMomentsBody,
+                    action: CatchEmptyAction(
+                      label: l.hostMomentsNew,
+                      onPressed: () => _startEdit(null),
+                    ),
+                  ),
                   icon: CatchIcons.magic,
-                  title: l.hostMomentsEmptyTitle,
-                  message: l.hostMomentsEmptyBody,
-                );
-              }
-              return CatchSection(
+                ),
+              );
+            }
+            return CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
@@ -128,9 +149,9 @@ class _OrganizerMomentsScreenState
                       onTap: () => _startEdit(moment),
                     ),
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

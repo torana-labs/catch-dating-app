@@ -16,6 +16,7 @@ import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
@@ -103,7 +104,8 @@ HostConversationState hostConversationController(
           );
   }
   final now = ref.watch(appClockProvider).now();
-  final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+  final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+  final uid = account.value;
   final events = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventsForOrganizerProvider(organizerId)),
   );
@@ -148,19 +150,28 @@ HostConversationState hostConversationController(
             .where((person) => person.containsEndpoint(request.selection))
             .firstOrNull;
   if (person == null || scope == null) {
-    if (scope == null && events.hasError) {
-      return HostConversationState(
-        status: HostConversationStatus.error,
-        error: events.error,
-      );
-    }
     // No later page can hold an id that its own document does not.
     final waiting =
-        (scope == null && !selected.missing) ||
+        (scope == null && !selected.missing && selected.error == null) ||
         inbox.isLoading ||
         whatsapp.isLoading ||
         selected.loading ||
-        uid == null;
+        (uid == null && !account.hasError);
+    // A read that failed may be the one that holds the conversation, so it is
+    // never said to be gone.
+    final failure =
+        account.error ??
+        selected.error ??
+        inbox.error ??
+        whatsapp.error ??
+        (scope == null ? events.error : null);
+    if (failure != null && (!waiting || scope == null)) {
+      return HostConversationState(
+        status: HostConversationStatus.error,
+        scope: scope,
+        error: failure,
+      );
+    }
     return HostConversationState(
       status: waiting
           ? HostConversationStatus.loading
@@ -187,6 +198,7 @@ HostConversationState hostConversationController(
   HostWhatsappThreadSummary? whatsappThread,
   bool loading,
   bool missing,
+  Object? error,
 })
 _selectedById(
   Ref ref, {
@@ -205,6 +217,7 @@ _selectedById(
       whatsappThread: null,
       loading: false,
       missing: false,
+      error: null,
     );
   }
   if (uid == null) {
@@ -213,6 +226,7 @@ _selectedById(
       whatsappThread: null,
       loading: true,
       missing: false,
+      error: null,
     );
   }
   final organizerId = request.organizerId;
@@ -242,6 +256,7 @@ _selectedById(
         whatsappThread: null,
         loading: true,
         missing: false,
+        error: null,
       );
     }
     return (
@@ -255,6 +270,7 @@ _selectedById(
       whatsappThread: null,
       loading: false,
       missing: false,
+      error: null,
     );
   }
   final thread = detail.value;
@@ -265,15 +281,23 @@ _selectedById(
         whatsappThread: summary,
         loading: false,
         missing: false,
+        error: null,
       );
     }
   }
   final loading = match.isLoading || detail.isLoading;
+  // A source this account may not read holds nothing for it: that is gone,
+  // not a failure to try again.
+  final error = [
+    for (final read in [match, detail])
+      if (read.error case final error? when !isPermissionDenied(error)) error,
+  ].firstOrNull;
   return (
     catchThread: null,
     whatsappThread: null,
     loading: loading,
-    missing: !loading,
+    missing: !loading && error == null,
+    error: loading ? null : error,
   );
 }
 
@@ -569,6 +593,7 @@ class HostConversationReadActions {
     final person = state.person;
     if (person == null) {
       _ref
+        ..invalidate(uidProvider)
         ..invalidate(watchEventsForOrganizerProvider(organizerId))
         ..invalidate(watchMatchesForUserProvider)
         ..invalidate(publicProfilesByIdsProvider)

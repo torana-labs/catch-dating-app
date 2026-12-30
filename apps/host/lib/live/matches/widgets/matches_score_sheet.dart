@@ -66,7 +66,7 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
       child: CatchStack(
         gap: CatchStackGap.g20,
         children: [
-          if (reports.isNotEmpty)
+          if (CatchFilled.of(reports) case final reports?)
             CatchSection(
               children: [
                 for (final report in reports)

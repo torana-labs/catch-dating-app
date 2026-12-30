@@ -1,7 +1,7 @@
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -35,22 +35,23 @@ class HostEventPublishBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventPublishStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.form),
+        );
       case HostEventPublishStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsWorkspaceErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedThisEvent,
             onRetry: onRetry,
           ),
         );
       case HostEventPublishStatus.missing:
         return CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.eventUnavailable,
-            title: l10n.hostEventsPublishPendingTitle,
-            message: l10n.hostEventsPublishPendingBody,
+          child: CatchStatusState.working(
+            title: l10n.emptyWhoCanSeeItTitle,
+            message: l10n.emptyWhoCanSeeItBody,
           ),
         );
       case HostEventPublishStatus.ready:
@@ -124,13 +125,14 @@ class HostEventPublishBody extends StatelessWidget {
                 context.l10n.hostEventSettingsWhoCanBook,
                 variant: CatchTextVariant.labelAction,
               ),
-              if (state.bookingError case final error?)
-                CatchLocalizedErrorBanner(
-                  error,
+              // Changing who can book starts from the organizer's defaults.
+              if (state.bookingError != null)
+                CatchSection.failed(
                   key: const ValueKey<String>(
                     'host-event-publish-booking-error',
                   ),
-                  context: AppErrorContext.event,
+                  message: l10n.loadFailedYourDefaults,
+                  retryLabel: l10n.sharedActionTryAgain,
                   onRetry: onRetry,
                 ),
               CatchChoiceTile(

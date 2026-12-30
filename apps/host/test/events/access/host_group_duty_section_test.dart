@@ -211,7 +211,7 @@ void main() {
       _Staff(),
       eventFailure: const NetworkException('offline', 'No connection.'),
     );
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
-    expect(find.text('Group staff'), findsNothing);
+    expect(find.text('We couldn’t load this event'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 }

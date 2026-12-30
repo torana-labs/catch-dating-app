@@ -62,6 +62,11 @@ class HostPersonHistory {
 
   /// Part of the messages could not be read, or there are more on record.
   final bool messagesPartial;
+
+  /// None could be shown, and there may be some: never "no messages".
+  bool get messagesUnknown =>
+      status == HostPersonHistoryStatus.error ||
+      (messages.isEmpty && messagesPartial);
 }
 
 /// One person as the People pages show them: their facts, what they spent,
@@ -75,6 +80,7 @@ class HostPersonState {
     this.error,
     this.marketCurrency = defaultCurrencyCode,
     this.calls = const <HostCustomerOutreach>[],
+    this.callsLoading = false,
     this.callsFailed = false,
     this.history = const HostPersonHistory.loading(),
   });
@@ -91,6 +97,9 @@ class HostPersonState {
 
   /// The newest calls the team logged with them, latest first.
   final List<HostCustomerOutreach> calls;
+
+  /// The calls are still being read; they arrive after the page.
+  final bool callsLoading;
 
   /// The calls could not be read; the rest of the page stands.
   final bool callsFailed;

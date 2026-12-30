@@ -1,4 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Full-row disclosure below a field header, including its supporting content.
@@ -39,6 +41,7 @@ class CatchFieldDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scope = CatchRootScope.maybeOf(context);
     final animationsDisabled =
         MediaQuery.maybeOf(context)?.disableAnimations == true;
     final resolvedRevealDuration = animationsDisabled
@@ -70,7 +73,23 @@ class CatchFieldDrawer extends StatelessWidget {
                 Align(alignment: Alignment.centerRight, child: meta),
               if (body != null) ...[
                 if (meta != null) const SizedBox(height: CatchSpacing.s2),
-                body!,
+                // Open, the field is a filled box: a section in it draws none
+                // of its own, and buttons are filled as on any box.
+                CatchBoxScope(
+                  inBox: true,
+                  child: scope == null
+                      ? body!
+                      : CatchRootScope(
+                          data: scope.copyWith(
+                            ground: switch (scope.ground) {
+                              CatchGround.ground => CatchGround.tile,
+                              CatchGround.night => CatchGround.nightTile,
+                              final ground => ground,
+                            },
+                          ),
+                          child: body!,
+                        ),
+                ),
               ],
               if (actions != null) ...[
                 if (meta != null || body != null)

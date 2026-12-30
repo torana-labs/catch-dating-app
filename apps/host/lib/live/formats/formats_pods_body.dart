@@ -3,7 +3,8 @@ import 'package:catch_host_app/live/formats/formats_pods_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_live/parts/formats_person_row.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -20,6 +21,7 @@ class HostFormatsPodsBody extends StatelessWidget {
     required this.state,
     required this.onPlace,
     required this.onRules,
+    required this.onAddPods,
     required this.onRetry,
     this.placing = const <String>{},
   });
@@ -29,6 +31,9 @@ class HostFormatsPodsBody extends StatelessWidget {
   /// Puts a runner in a pod.
   final void Function(HostFormatsUnplaced runner, HostFormatsPod pod) onPlace;
   final VoidCallback onRules;
+
+  /// Opens the event to add pace groups, when its route has none.
+  final VoidCallback onAddPods;
   final VoidCallback onRetry;
 
   /// Runners whose move is on its way, by attendee.
@@ -39,22 +44,30 @@ class HostFormatsPodsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsPodsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.cards),
+        );
       case HostFormatsPodsStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The pods could not be read.'),
+            title: l10n.loadFailedThePods,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsPodsStatus.noPods:
-        return CatchPageBody(
-          child: CatchEmptyState(
-            icon: CatchIcons.route,
-            title: l10n.hostFormatsPodsNoneTitle,
-            message: l10n.hostFormatsPodsNoneBody,
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.firstUse(
+              title: l10n.emptyPodsTitle,
+              message: l10n.hostFormatsPodsNoneBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyPodsAction,
+                onPressed: onAddPods,
+              ),
+            ),
+            icon: CatchIcons.people,
           ),
         );
       case HostFormatsPodsStatus.ready:
@@ -79,7 +92,10 @@ class HostFormatsPodsBody extends StatelessWidget {
             ),
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatNoPod,
-              value: '${state.unplaced.length}',
+              // A count that is not known yet is not zero.
+              value: state.checking || state.podsError != null
+                  ? '–'
+                  : '${state.unplaced.length}',
             ),
           ],
         ),
@@ -111,55 +127,93 @@ class HostFormatsPodsBody extends StatelessWidget {
                         ],
                       ),
                     ),
-                    CatchBadge(
-                      label: l10n.hostFormatsRunnersCount(
-                        count: pod.runners.length,
+                    if (pod.runners.isNotEmpty ||
+                        (!state.checking && state.podsError == null))
+                      CatchBadge(
+                        label: l10n.hostFormatsRunnersCount(
+                          count: pod.runners.length,
+                        ),
                       ),
-                    ),
                   ],
                 ),
                 if (pod.runners.isNotEmpty)
                   FormatsPlayersRow(players: pod.runners)
-                else
+                // Needs a pod, below, has the retry for every runner.
+                else if (state.podsError != null)
                   CatchText(
-                    l10n.hostFormatsPodEmpty,
+                    l10n.loadFailedRunners,
                     variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                else if (state.checking)
+                  const CatchSkeleton.content(
+                    child: FormatsPlayersRow(
+                      players: [CatchSkeleton.samplePersonName],
+                    ),
+                  )
+                else
+                  CatchSection(
+                    whenEmpty: CatchEmptyReason.fillsItself(
+                      title: l10n.hostFormatsPodEmpty,
+                    ),
+                    children: const [],
                   ),
               ],
             ),
           ),
-        CatchSection(
-          title: l10n.hostFormatsNeedsPod,
-          note: state.checking && state.podsError == null
-              ? l10n.hostFormatsChecking
-              : null,
-          empty: state.checking ? null : l10n.hostFormatsNeedsPodNone,
-          children: [
-            if (state.podsError case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('formats-pods-error'),
-                onRetry: onRetry,
-              ),
-            for (final runner in state.unplaced)
-              FormatsPersonRow(
-                key: ValueKey<String>('formats-unplaced-${runner.attendeeId}'),
-                name: runner.name,
-                subtitle: !runner.movable
-                    ? l10n.hostFormatsCannotMove
-                    : l10n.hostFormatsNoPaceYet,
-                density: CatchIndexRowSize.roomy,
-                end: target == null || !runner.movable
-                    ? const CatchRowEnd.none()
-                    : CatchRowEnd.action(
-                        label: target.label,
-                        onPressed: placing.contains(runner.attendeeId)
-                            ? null
-                            : () => onPlace(runner, target),
-                      ),
-              ),
-          ],
-        ),
+        if (state.unplaced.isEmpty && state.podsError != null)
+          CatchSection.failed(
+            key: const ValueKey<String>('formats-pods-error'),
+            title: l10n.hostFormatsNeedsPod,
+            message: l10n.loadFailedRunners,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
+        else if (state.unplaced.isEmpty && state.checking)
+          CatchSection.loading(title: l10n.hostFormatsNeedsPod)
+        else
+          CatchSection(
+            title: l10n.hostFormatsNeedsPod,
+            note: state.checking && state.podsError == null
+                ? l10n.hostFormatsChecking
+                : null,
+            whenEmpty: CatchEmptyReason.allClear(
+              title: l10n.emptyPodsNeedsAPodTitle,
+            ),
+            children: [
+              if (state.podsError != null)
+                CatchIndexRow(
+                  key: const ValueKey<String>('formats-pods-error'),
+                  title: l10n.loadFailedRunners,
+                  titleMaxLines: 3,
+                  density: CatchIndexRowSize.roomy,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: l10n.sharedActionTryAgain,
+                    onPressed: onRetry,
+                  ),
+                ),
+              for (final runner in state.unplaced)
+                FormatsPersonRow(
+                  key: ValueKey<String>(
+                    'formats-unplaced-${runner.attendeeId}',
+                  ),
+                  name: runner.name,
+                  subtitle: !runner.movable
+                      ? l10n.hostFormatsCannotMove
+                      : l10n.hostFormatsNoPaceYet,
+                  density: CatchIndexRowSize.roomy,
+                  end: target == null || !runner.movable
+                      ? const CatchRowEnd.none()
+                      : CatchRowEnd.action(
+                          label: target.label,
+                          onPressed: placing.contains(runner.attendeeId)
+                              ? null
+                              : () => onPlace(runner, target),
+                        ),
+                ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostFormatsRules,
           action: CatchSectionAction.opens(

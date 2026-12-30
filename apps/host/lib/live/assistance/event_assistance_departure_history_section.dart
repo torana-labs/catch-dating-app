@@ -51,7 +51,9 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
           ],
         ),
         CatchSection(
-          empty: l10n.eventAssistanceHistoryEmpty,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyDeparturesTitle,
+          ),
           children: [
             for (final row in items)
               CatchIndexRow(

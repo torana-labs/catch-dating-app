@@ -50,6 +50,8 @@ Future<void> _pump(
   await tester.pump();
 }
 
+final _failure = StateError('The read was refused');
+
 void main() {
   setUpAll(loadCatchTestFonts);
 
@@ -70,6 +72,7 @@ void main() {
           onOpenDraft: calls.add,
           onOpenProgram: calls.add,
           onOpenFunction: calls.add,
+          onNewEvent: () => calls.add('new event'),
           onNewProgram: () => calls.add('new programme'),
           onRetry: () => calls.add('retry'),
           onLoadMorePast: () => calls.add('load more'),
@@ -108,7 +111,7 @@ void main() {
       tester,
     ) async {
       final calls = await pumpEvents(tester, eventsReady(programs: false));
-      expect(find.text('No programs yet.'), findsOneWidget);
+      expect(find.text('No programs yet'), findsOneWidget);
       await tester.tap(find.text('New program'));
       expect(calls, ['new programme']);
     });
@@ -118,10 +121,89 @@ void main() {
     ) async {
       await pumpEvents(
         tester,
+        HostEventsState(status: HostEventsStatus.ready, upcoming: comingEvents),
+      );
+      expect(find.text('No programs yet'), findsNothing);
+      expect(find.text('Programs'), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+    });
+
+    testWidgets('programs that could not be read say so and try again', (
+      tester,
+    ) async {
+      final calls = await pumpEvents(
+        tester,
+        HostEventsState(
+          status: HostEventsStatus.ready,
+          upcoming: comingEvents,
+          programsFailed: true,
+        ),
+      );
+      expect(find.text('Programs'), findsOneWidget);
+      expect(find.text('No programs yet'), findsNothing);
+      expect(find.text('We couldn’t load programs'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(calls, ['retry']);
+    });
+
+    testWidgets('a host with no events yet is offered the first one', (
+      tester,
+    ) async {
+      final calls = await pumpEvents(
+        tester,
+        const HostEventsState(status: HostEventsStatus.ready, programs: []),
+      );
+      expect(find.text('No events yet'), findsOneWidget);
+      await tester.tap(find.text('New event'));
+      expect(calls, ['new event']);
+    });
+
+    testWidgets('nothing so far with a read still out is not no events', (
+      tester,
+    ) async {
+      await pumpEvents(
+        tester,
         const HostEventsState(status: HostEventsStatus.ready),
       );
-      expect(find.text('No programs yet.'), findsNothing);
-      expect(find.text('New program'), findsOneWidget);
+      expect(find.text('No events yet'), findsNothing);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+    });
+
+    testWidgets('past events: loading, failed and none read differently', (
+      tester,
+    ) async {
+      await pumpEvents(
+        tester,
+        const HostEventsState(
+          status: HostEventsStatus.ready,
+          historyLoading: true,
+          programs: [],
+        ),
+        view: HostEventsView.past,
+      );
+      expect(find.text('No past events yet'), findsNothing);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+
+      final calls = await pumpEvents(
+        tester,
+        const HostEventsState(
+          status: HostEventsStatus.ready,
+          historyFailed: true,
+          programs: [],
+        ),
+        view: HostEventsView.past,
+      );
+      expect(find.text('No past events yet'), findsNothing);
+      expect(find.text('We couldn’t load past events'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(calls, ['retry']);
+
+      await pumpEvents(
+        tester,
+        const HostEventsState(status: HostEventsStatus.ready, programs: []),
+        view: HostEventsView.past,
+      );
+      expect(find.text('No past events yet'), findsOneWidget);
     });
 
     testWidgets('each function is on its own date, names its program and '
@@ -177,6 +259,17 @@ void main() {
       expect(state.countFor(HostEventsView.upcoming, eventsNow), 0);
     });
 
+    test('past events nobody has read are not counted as none', () {
+      int? past({bool loading = false, bool failed = false}) => HostEventsState(
+        status: HostEventsStatus.ready,
+        historyLoading: loading,
+        historyFailed: failed,
+      ).countFor(HostEventsView.past, eventsNow);
+      expect(past(loading: true), isNull);
+      expect(past(failed: true), isNull);
+      expect(past(), 0);
+    });
+
     test('everything today shows, and functions count as coming', () {
       final state = HostEventsState(
         status: HostEventsStatus.ready,
@@ -230,9 +323,10 @@ void main() {
         const HostEventsState(
           status: HostEventsStatus.ready,
           draftsFailed: true,
+          programs: [],
         ),
       );
-      expect(find.text('Drafts could not be loaded.'), findsOneWidget);
+      expect(find.text('We couldn’t load drafts'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -245,12 +339,12 @@ void main() {
 
     testWidgets('loading and error', (tester) async {
       await pumpEvents(tester, const HostEventsState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       final calls = await pumpEvents(
         tester,
-        const HostEventsState(status: HostEventsStatus.error),
+        HostEventsState(status: HostEventsStatus.error, error: _failure),
       );
-      expect(find.text('Your events could not load'), findsOneWidget);
+      expect(find.text('We couldn’t load your events'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -269,6 +363,7 @@ void main() {
           now: eventsNow,
           onAction: calls.add,
           onRetry: () => calls.add('retry'),
+          onBack: () => calls.add('back'),
         ),
       );
       return calls;
@@ -338,9 +433,27 @@ void main() {
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('nobody on the door is a step still to do', (tester) async {
-      await pumpWorkspace(tester, workspaceReady(door: false));
+      final calls = await pumpWorkspace(tester, workspaceReady(door: false));
       expect(find.text('Nobody is on the door yet'), findsOneWidget);
       expect(find.text('1 of 3 done'), findsOneWidget);
+      await tester.tap(find.text('Add someone'));
+      expect(calls, [HostEventWorkspaceAction.team]);
+    });
+
+    testWidgets('no plan offers to pick a format', (tester) async {
+      final ready = workspaceReady();
+      final calls = await pumpWorkspace(
+        tester,
+        HostEventWorkspaceState(
+          status: ready.status,
+          event: ready.event,
+          plan: const CatchAsyncState.data(0),
+          door: ready.door,
+        ),
+      );
+      expect(find.text('No plan yet'), findsOneWidget);
+      await tester.tap(find.text('Pick format'));
+      expect(calls, [HostEventWorkspaceAction.plan]);
     });
 
     testWidgets('a plan or team that has not answered never reads as none', (
@@ -353,8 +466,7 @@ void main() {
       );
       expect(find.text('No plan yet'), findsNothing);
       expect(find.text('Plan for the night'), findsWidgets);
-      expect(find.text('Still loading'), findsOneWidget);
-      expect(find.text('Checking your team'), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.text('Nobody is on the door yet'), findsNothing);
 
       final calls = await pumpWorkspace(
@@ -368,12 +480,10 @@ void main() {
       );
       expect(find.text('No plan yet'), findsNothing);
       expect(find.text('Nobody is on the door yet'), findsNothing);
-      expect(find.text('Your team tonight'), findsWidgets);
-      expect(
-        find.text('Check your connection and try again.'),
-        findsNWidgets(2),
-      );
-      expect(find.text('0 of 3 done'), findsOneWidget);
+      expect(find.text('We couldn’t load the plan'), findsOneWidget);
+      expect(find.text('We couldn’t load the team'), findsOneWidget);
+      // What is unknown is not counted as undone.
+      expect(find.textContaining('of 3 done'), findsNothing);
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey<String>('host-event-ready-plan')),
@@ -384,16 +494,23 @@ void main() {
     });
 
     testWidgets('missing and error', (tester) async {
-      await pumpWorkspace(
+      var calls = await pumpWorkspace(
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.missing),
       );
-      expect(find.text('This event is not here any more'), findsOneWidget);
-      await pumpWorkspace(
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
+      await tester.tap(find.text('Back to events'));
+      expect(calls, ['back']);
+      calls = await pumpWorkspace(
         tester,
-        const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),
+        HostEventWorkspaceState(
+          status: HostEventWorkspaceStatus.error,
+          error: _failure,
+        ),
       );
-      expect(find.text('This event could not load'), findsOneWidget);
+      expect(find.text('We couldn’t load this event'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(calls, ['retry']);
     });
   });
 
@@ -415,10 +532,26 @@ void main() {
           onMessageAll: () => calls.add('message'),
           onDownload: () => calls.add('download'),
           onRetry: () => calls.add('retry'),
+          onShare: () => calls.add('share'),
         ),
       );
       return calls;
     }
+
+    testWidgets('nobody booked offers to share the event', (tester) async {
+      final calls = await pumpGuests(
+        tester,
+        HostEventGuestsState(
+          status: HostEventGuestsStatus.ready,
+          event: tonightEvent,
+        ),
+        HostEventGuestList.booked,
+      );
+      expect(find.text('Nobody has booked yet'), findsOneWidget);
+      expect(find.text('Download the list'), findsNothing);
+      await tester.tap(find.text('Share event'));
+      expect(calls, ['share']);
+    });
 
     testWidgets('booked shows the numbers, the lists with counts and the '
         'guests with their history', (tester) async {
@@ -458,7 +591,7 @@ void main() {
 
     testWidgets('an empty list says so', (tester) async {
       await pumpGuests(tester, guestsReady(), HostEventGuestList.cancelled);
-      expect(find.text('Nobody here yet.'), findsOneWidget);
+      expect(find.text('Nobody has cancelled'), findsOneWidget);
     });
 
     testWidgets('Blocked from your events shows only with a callback and '
@@ -524,7 +657,8 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+      expect(find.text('Everyone who booked came'), findsNothing);
     });
   });
 
@@ -610,7 +744,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('This event is still being prepared'), findsOneWidget);
+      expect(find.text('Getting this event ready'), findsOneWidget);
     });
   });
 
@@ -669,17 +803,18 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Your defaults are being prepared'), findsOneWidget);
+      expect(find.text('Setting up your defaults'), findsOneWidget);
       await _pump(
         tester,
         HostEventDefaultsBody(
-          state: const HostEventDefaultsState(
+          state: HostEventDefaultsState(
             status: HostEventDefaultsStatus.error,
+            error: _failure,
           ),
           onRetry: () {},
         ),
       );
-      expect(find.text('Your event defaults could not load'), findsOneWidget);
+      expect(find.text('We couldn’t load your defaults'), findsOneWidget);
     });
 
     testWidgets('tickets, refunds and messages save on change', (tester) async {

@@ -14,7 +14,12 @@
     "calendar_selected_day",
     "calendar_text_scale_2",
     "calendar_reduced_motion",
-    "calendar_light_dark"
+    "calendar_light_dark",
+    "guest_plans_empty_alone",
+    "guest_plans_empty_nearby",
+    "guest_plans_nothing_booked",
+    "guest_plans_nothing_saved",
+    "guest_plans_empty_day"
   ],
   "reason": "Calendar captures now cover planned booked/saved events, signed-out uid fallback, loading, provider error, empty state, club-name loading/error, expanded month, selected day, text scale 2.0, reduced motion, and paired light/dark output."
 }

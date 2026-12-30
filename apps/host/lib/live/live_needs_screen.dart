@@ -56,7 +56,7 @@ class HostLiveNeedsScreen extends ConsumerWidget {
           error: needsError,
           onRetry: () => ref
               .read(hostLiveReadActionsProvider)
-              .retry(event, error: needsError),
+              .retry(event, errors: [state.needsError, alerts.error]),
           onOpenNeed: (need) => actions.openNeed(state, need),
           alerts: alerts,
         ),

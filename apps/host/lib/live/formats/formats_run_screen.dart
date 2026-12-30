@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
 import 'package:catch_host_app/live/formats/formats_run_body.dart';
 import 'package:catch_host_app/live/formats/formats_run_controller.dart';
+import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_screen.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_host_app/live/formats/formats_ticker.dart';
@@ -88,6 +89,28 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           event: event,
           now: now,
           onBack: widget.onBack,
+          more:
+              state.status == HostFormatsRunStatus.noPlan ||
+                  state.status == HostFormatsRunStatus.error
+              ? [
+                  if (widget.onOpenGuests case final onOpenGuests?)
+                    CatchActionMenuItem(
+                      value: onOpenGuests,
+                      label: l10n.hostLiveViewGuests,
+                      icon: CatchIcons.people,
+                    ),
+                  CatchActionMenuItem(
+                    value: () => openHostLiveTools(context, event),
+                    label: l10n.hostLiveTools,
+                    icon: CatchIcons.settings,
+                  ),
+                  CatchActionMenuItem(
+                    value: _openSweep,
+                    label: l10n.hostFormatsRunClose,
+                    icon: CatchIcons.route,
+                  ),
+                ]
+              : const [],
           status: state.stepCount == 0
               ? null
               : l10n.hostFormatsRunStep(
@@ -103,18 +126,8 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           onCall: _call,
           onGuests: widget.onOpenGuests,
           onTools: () => openHostLiveTools(context, widget.event),
-          onClose: () => unawaited(
-            Navigator.of(context).push(
-              // page-route: in-place -- takes the live event and its callbacks;
-              // it gets a named route once it loads the event by id.
-              MaterialPageRoute<void>(
-                builder: (_) => HostFormatsSweepScreen(
-                  organizer: widget.organizer,
-                  event: event,
-                ),
-              ),
-            ),
-          ),
+          onClose: _openSweep,
+          onChooseFormat: () => openHostLivePlanEditor(context, event),
           onRetry: () {
             // A runner's pod that failed starts again by itself.
             if (state.podsError case final error?) {
@@ -131,6 +144,19 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
       ),
     );
   }
+
+  void _openSweep() => unawaited(
+    Navigator.of(context).push(
+      // page-route: in-place -- takes the live event and its callbacks;
+      // it gets a named route once it loads the event by id.
+      MaterialPageRoute<void>(
+        builder: (_) => HostFormatsSweepScreen(
+          organizer: widget.organizer,
+          event: widget.event,
+        ),
+      ),
+    ),
+  );
 
   Future<void> _markAccounted(HostFormatsOut person) async {
     setState(() => _marking.add(person.attendeeId));

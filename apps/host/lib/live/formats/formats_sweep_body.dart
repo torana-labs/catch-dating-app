@@ -2,6 +2,8 @@ import 'package:catch_host_app/events/event_close_out_body.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,13 +49,17 @@ class HostFormatsSweepBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsSweepStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostFormatsSweepStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The sweep could not be read.'),
+            title: state.kind == HostFormatsSweepKind.crawl
+                ? l10n.loadFailedTheCrawl
+                : l10n.loadFailedTheRun,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
@@ -104,7 +110,9 @@ class HostFormatsSweepBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsSweepStillOut,
-            empty: l10n.hostFormatsSweepAllAccounted,
+            whenEmpty: CatchEmptyReason.allClear(
+              title: l10n.emptyRunStillOutTitle,
+            ),
             children: [
               for (final person in state.out)
                 HostFormatsOutRow(
@@ -117,7 +125,16 @@ class HostFormatsSweepBody extends StatelessWidget {
                 ),
             ],
           ),
-          if (onOption case final onOption?)
+          if (state.closeOutError != null)
+            CatchSection.failed(
+              title: l10n.hostFormatsSweepThen,
+              message: l10n.loadFailedTheseSettings,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else if (state.closeOutChecking)
+            CatchSection.loading(title: l10n.hostFormatsSweepThen, rows: 3)
+          else if (onOption case final onOption?)
             CatchSection(
               title: l10n.hostFormatsSweepThen,
               children: [

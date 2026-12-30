@@ -4,15 +4,17 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared room-layout setup used by Create Event and post-creation Host Setup.
 ///
 /// Persistence remains owned by the caller so the component can be rendered in
 /// fixtures and tests without providers.
-class EventSuccessRoomSetupSection extends StatelessWidget {
+class EventSuccessRoomSetupSection extends ConsumerWidget {
   const EventSuccessRoomSetupSection({
     super.key,
     required this.layoutsState,
@@ -36,7 +38,7 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
   onSaveLayout;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (usesWholeGroup) {
       return CatchSection(
         children: [
@@ -49,48 +51,66 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
       );
     }
 
+    final l10n = context.l10n;
+    final title = l10n.hostsEventSuccessStepRoomLayoutTitle;
     final layouts = layoutsState.value ?? const <EventSuccessLayout>[];
-    return CatchSection(
-      title: context.l10n.hostsEventSuccessStepRoomLayoutTitle,
-      footer: CatchText(
-        context.l10n.hostsEventSuccessStepRoomLayoutSubtitle,
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),
+    final error = layouts.isEmpty ? layoutsState.error : null;
+    // Making a layout works whatever happened to the saved ones, so its row
+    // keeps its own list under them.
+    return CatchStack(
       children: [
-        if (layoutsState.isLoading)
-          CatchField.content(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.eventSuccessRoomSetupLoadingTitle,
-            body: context.l10n.eventSuccessRoomSetupLoadingBody,
-          ),
-        if (layoutsState.hasError)
-          CatchLocalizedErrorBanner(
-            layoutsState.error!,
-            context: AppErrorContext.event,
-          ),
-        for (final layout in layouts)
-          CatchField.nav(
-            copy: catchFieldCopy(context.l10n),
-            title: layout.label,
-            body: context.l10n.hostsEventSuccessStepRoomLayoutUnitCount(
-              count: layout.units.length,
+        if (error != null)
+          CatchSection.failed(
+            title: title,
+            message: l10n.loadFailedRoomLayouts,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: () => readsThatFailedWith(error).forEach(ref.invalidate),
+          )
+        else if (layouts.isEmpty && layoutsState.isFetching)
+          CatchSection.loading(title: title)
+        else
+          CatchSection(
+            title: title,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyRoomSetupLayoutsTitle,
             ),
-            valueText: selectedLayoutId == layout.layoutId
-                ? context.l10n.hostsEventSuccessStepRoomLayoutSelected
-                : null,
-            showChevron: false,
-            onTap: enabled ? () => onSelected(layout.layoutId) : null,
+            children: [
+              for (final layout in layouts)
+                CatchField.nav(
+                  copy: catchFieldCopy(l10n),
+                  title: layout.label,
+                  body: l10n.hostsEventSuccessStepRoomLayoutUnitCount(
+                    count: layout.units.length,
+                  ),
+                  valueText: selectedLayoutId == layout.layoutId
+                      ? l10n.hostsEventSuccessStepRoomLayoutSelected
+                      : null,
+                  showChevron: false,
+                  onTap: enabled ? () => onSelected(layout.layoutId) : null,
+                ),
+            ],
           ),
-        CatchField.add(
-          copy: catchFieldCopy(context.l10n),
-          title: context.l10n.hostsEventSuccessStepRoomLayoutCreate,
-          onTap: enabled && !isSavingLayout
-              ? () => _createLayout(context)
-              : null,
+        CatchSection(
+          footer: CatchText(
+            l10n.hostsEventSuccessStepRoomLayoutSubtitle,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          children: [
+            CatchField.add(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostsEventSuccessStepRoomLayoutCreate,
+              onTap: enabled && !isSavingLayout
+                  ? () => _createLayout(context)
+                  : null,
+            ),
+            if (saveError != null)
+              CatchLocalizedErrorBanner(
+                saveError!,
+                context: AppErrorContext.event,
+              ),
+          ],
         ),
-        if (saveError != null)
-          CatchLocalizedErrorBanner(saveError!, context: AppErrorContext.event),
       ],
     );
   }

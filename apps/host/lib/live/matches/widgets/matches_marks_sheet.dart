@@ -15,11 +15,15 @@ class HostMatchesMarksSheet extends StatelessWidget {
     required this.board,
     required this.contest,
     required this.state,
+    required this.onRetry,
   });
 
   final EventContestBoard board;
   final EventContest contest;
   final HostMatchesState state;
+
+  /// Reads the marks again after they failed.
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +45,28 @@ class HostMatchesMarksSheet extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g20,
         children: [
-          if (board.isJudged)
+          if (board.isJudged && state.marksError != null)
+            CatchSection.failed(
+              message: l10n.loadFailedTheMarks,
+              retryLabel: l10n.sharedActionTryAgain,
+              // The board underneath reads them; this sheet showed them once.
+              onRetry: () {
+                Navigator.of(context).pop();
+                onRetry();
+              },
+            )
+          else if (board.isJudged && state.marksChecking)
+            const CatchSection.loading(rows: 3)
+          else if (board.isJudged)
             CatchSection(
-              title: l10n.hostMatchesMarks(
-                count: marks.length,
-                mark: mark == null ? '' : contestScore([mark]),
+              title: marks.isEmpty
+                  ? null
+                  : l10n.hostMatchesMarks(
+                      count: marks.length,
+                      mark: mark == null ? '' : contestScore([mark]),
+                    ),
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.hostMatchesMarks(count: 0, mark: ''),
               ),
               footer: board.revealed
                   ? null

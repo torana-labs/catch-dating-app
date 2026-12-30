@@ -2,7 +2,9 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -52,32 +54,34 @@ class HostEventPlanBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventPlanStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostEventPlanStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsWorkspaceErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedThePlan,
             onRetry: onRetry,
           ),
         );
       case HostEventPlanStatus.noPlan:
         return CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostEventsPlanEmptyTitle,
-            message: l10n.hostEventsPlanEmptyBody,
-            actions: [
-              if (onEditEvent case final onEditEvent?)
-                CatchButton(
-                  key: const ValueKey<String>('host-event-plan-edit-event'),
-                  label: l10n.hostEventsPlanEmptyAction,
-                  leading: CatchIcon(CatchIcons.edit),
-                  onPressed: onEditEvent,
-                ),
-            ],
-          ),
+          child: CatchEmptyState.because(switch (onEditEvent) {
+            null => CatchEmptyReason.fillsItself(
+              title: l10n.hostEventsPlanEmptyTitle,
+            ),
+            final onEditEvent => CatchEmptyReason.firstUse(
+              title: l10n.hostEventsPlanEmptyTitle,
+              message: l10n.emptyEventPlanForTheNightBody,
+              action: CatchEmptyAction(
+                key: const ValueKey<String>('host-event-plan-edit-event'),
+                label: l10n.emptyEventPlanForTheNightAction,
+                onPressed: onEditEvent,
+              ),
+            ),
+          }, icon: CatchIcons.rules),
         );
       case HostEventPlanStatus.ready:
         break;
@@ -139,7 +143,9 @@ class HostEventPlanBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostEventsPlanRunOfShow,
-            empty: l10n.hostEventsPlanRunOfShowEmpty,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyEventRunOfShowTitle,
+            ),
             children: [
               for (final (index, step) in state.steps.indexed)
                 if (state.stepsEditable && onEditStep != null)

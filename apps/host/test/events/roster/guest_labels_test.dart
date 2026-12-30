@@ -155,7 +155,7 @@ void main() {
       _Guests(state: labelledGuests(), list: HostEventGuestList.cancelled),
     );
     expect(_chip(HostRosterInsightFilter.all), findsNothing);
-    expect(find.text('Nobody here yet.'), findsOneWidget);
+    expect(find.text('Nobody has cancelled'), findsOneWidget);
   });
 
   testWidgets('offering the next places waits until the whole line shows', (

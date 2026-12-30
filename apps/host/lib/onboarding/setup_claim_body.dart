@@ -28,34 +28,35 @@ class HostSetupFoundBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostOnboardingFoundLead, tone: CatchTextTone.secondary),
-        CatchSection(
-          children: [
-            for (final candidate in candidates)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-setup-found-${candidate.organizerId}',
+        if (CatchFilled.of(candidates) case final candidates?)
+          CatchSection(
+            children: [
+              for (final candidate in candidates)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-setup-found-${candidate.organizerId}',
+                  ),
+                  leading: CatchAvatar(
+                    size: CatchAvatarSize.lg.extent,
+                    name: candidate.prefill.name ?? '',
+                    imageUrl: candidate.prefill.photoUrl,
+                    variant: CatchAvatarVariant.square,
+                  ),
+                  title: candidate.prefill.name ?? candidate.organizerId,
+                  subtitle: [
+                    ?candidate.prefill.cityName,
+                    ?candidate.prefill.categoryLabel,
+                  ].join(' · '),
+                  body: [
+                    if (candidate.claimPending) l10n.hostOnboardingFoundPending,
+                    for (final source in candidate.sources)
+                      hostSetupClaimSourceLabel(l10n, source),
+                  ].join(' · '),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onClaim(candidate),
                 ),
-                leading: CatchAvatar(
-                  size: CatchAvatarSize.lg.extent,
-                  name: candidate.prefill.name ?? '',
-                  imageUrl: candidate.prefill.photoUrl,
-                  variant: CatchAvatarVariant.square,
-                ),
-                title: candidate.prefill.name ?? candidate.organizerId,
-                subtitle: [
-                  ?candidate.prefill.cityName,
-                  ?candidate.prefill.categoryLabel,
-                ].join(' · '),
-                body: [
-                  if (candidate.claimPending) l10n.hostOnboardingFoundPending,
-                  for (final source in candidate.sources)
-                    hostSetupClaimSourceLabel(l10n, source),
-                ].join(' · '),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onClaim(candidate),
-              ),
-          ],
-        ),
+            ],
+          ),
         CatchButton(
           key: const ValueKey<String>('host-setup-found-not-me'),
           label: l10n.hostOnboardingFoundNotMe,

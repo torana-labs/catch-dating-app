@@ -88,7 +88,11 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
           title: l10n.hostEventsRehearsalPracticeTools,
         ),
         body: rehearsal == null
-            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
+            ? CatchAwaitedBody(
+                [read],
+                errorContext: AppErrorContext.event,
+                errorTitle: l10n.loadFailedPractice,
+              )
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.section,

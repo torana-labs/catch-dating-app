@@ -46,7 +46,9 @@ class HostRehearsalLateJoinSection extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         CatchSection(
-          empty: l10n.eventAssistanceGroupNoGuests,
+          whenEmpty: CatchEmptyReason.fillsItself(
+            title: l10n.emptyPracticeLateGuestsTitle,
+          ),
           children: [
             for (final actor in actors)
               CatchIndexRow(

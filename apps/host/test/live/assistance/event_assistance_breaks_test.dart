@@ -40,6 +40,7 @@ class _Repository extends Fake
   final sent = <EventAssistanceParticipationChange>[];
   final asked = <List<String>>[];
   Object? failure;
+  Object? awayFailure;
   bool canChange = true;
 
   EventAssistanceParticipationResult _answer(
@@ -99,6 +100,7 @@ class _Repository extends Fake
     required List<String> attendeeIds,
   }) async {
     asked.add(attendeeIds);
+    if (awayFailure case final error?) throw error;
     return {
       for (final MapEntry(:key, :value) in states.entries)
         if (value is! EventParticipationActive) key: value,
@@ -109,6 +111,8 @@ class _Repository extends Fake
 Future<_Repository> _pump(
   WidgetTester tester, {
   _Repository? repository,
+  Stream<List<EventAttendee>>? guests,
+  bool settle = true,
   double textScale = 1,
   Size size = const Size(390, 1400),
 }) async {
@@ -118,19 +122,22 @@ Future<_Repository> _pump(
   final repo = repository ?? _Repository();
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
         eventAssistanceParticipationRepositoryProvider.overrideWithValue(repo),
         watchEventAttendeesProvider(crawlEvent.id).overrideWith(
-          (ref) => Stream.value([
-            _guest('guest-1', 'Tara Menon'),
-            _guest('guest-2', 'Rhea Kapoor'),
-            _guest(
-              'guest-3',
-              'Not Here Yet',
-              status: EventAttendeeStatus.registered,
-            ),
-          ]),
+          (ref) =>
+              guests ??
+              Stream.value([
+                _guest('guest-1', 'Tara Menon'),
+                _guest('guest-2', 'Rhea Kapoor'),
+                _guest(
+                  'guest-3',
+                  'Not Here Yet',
+                  status: EventAttendeeStatus.registered,
+                ),
+              ]),
         ),
       ],
       child: MaterialApp(
@@ -158,7 +165,12 @@ Future<_Repository> _pump(
       ),
     ),
   );
-  await pumpFeatureUi(tester);
+  if (settle) {
+    await pumpFeatureUi(tester);
+  } else {
+    // An outline keeps moving while the guests load.
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+  }
   return repo;
 }
 
@@ -197,6 +209,48 @@ void main() {
     expect(find.byKey(const ValueKey('event-break-sheet')), findsNothing);
     expect(repository.asked, hasLength(2));
     expect(find.textContaining('On a break, back at'), findsNothing);
+  });
+
+  testWidgets('who stepped out not loading leaves every guest markable', (
+    tester,
+  ) async {
+    final repository = _Repository()
+      ..states['guest-1'] = const EventAssistanceParticipation.departed()
+      ..awayFailure = const PermissionException('No access.');
+    await _pump(tester, repository: repository);
+    expect(find.text('Nobody has checked in yet'), findsNothing);
+    expect(find.text('We couldn’t load who stepped out'), findsOneWidget);
+
+    repository.awayFailure = null;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('We couldn’t load who stepped out'), findsNothing);
+
+    await _tap(tester, 'event-breaks-guest-1');
+    expect(find.byKey(const ValueKey('event-break-sheet')), findsOneWidget);
+  });
+
+  testWidgets('a guest list that is loading or failed is not an empty one', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      guests: StreamController<List<EventAttendee>>().stream,
+      settle: false,
+    );
+    expect(find.text('Nobody has checked in yet'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(
+      tester,
+      guests: Stream.error(const PermissionException('No access.')),
+    );
+    expect(find.text('Nobody has checked in yet'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, guests: Stream.value(const []));
+    expect(find.text('Nobody has checked in yet'), findsOneWidget);
   });
 
   testWidgets('a change with no answer is sent again as the same change', (

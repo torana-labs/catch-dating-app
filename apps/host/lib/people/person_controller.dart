@@ -60,6 +60,7 @@ HostPersonState hostPersonController(
   return HostPersonState(
     status: HostPersonStatus.ready,
     calls: calls.value?.calls ?? const [],
+    callsLoading: calls.value == null && !calls.hasError,
     callsFailed: calls.value == null && calls.hasError,
     history: switch (record.value) {
       final record? => HostPersonHistory.fromRecord(record),
@@ -160,4 +161,8 @@ class HostPersonReadActions {
   /// again after a failure; the rest of the page stays.
   void retryHostPersonHistory(String organizerId, String contactId) =>
       _ref.invalidate(hostContactRecordProvider(organizerId, contactId));
+
+  /// Reads the calls the team logged with them again after a failure.
+  void retryHostPersonCalls(String organizerId, String contactId) =>
+      _ref.invalidate(hostContactCallsProvider(organizerId, contactId));
 }

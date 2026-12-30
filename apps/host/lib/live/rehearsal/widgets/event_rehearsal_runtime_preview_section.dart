@@ -36,16 +36,17 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
           gapH16,
-          CatchSection(
-            children: [
-              for (final (index, route) in draft.routes.indexed)
-                CatchField.content(
-                  copy: catchFieldCopy(l),
-                  title: runtimeOrderLabel(l, index),
-                  body: runtimeRouteLabel(l, route),
-                ),
-            ],
-          ),
+          if (CatchFilled.of(draft.routes) case final routes?)
+            CatchSection(
+              children: [
+                for (final (index, route) in routes.indexed)
+                  CatchField.content(
+                    copy: catchFieldCopy(l),
+                    title: runtimeOrderLabel(l, index),
+                    body: runtimeRouteLabel(l, route),
+                  ),
+              ],
+            ),
         ],
         if (showOutcomes) ...[
           CatchText(
@@ -59,50 +60,51 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
           gapH16,
-          CatchSection(
-            children: [
-              for (final item in draft.outcomes.indexed)
-                if (!enabled || item.$1 < consumedPrefix)
-                  CatchField.content(
-                    copy: catchFieldCopy(l),
-                    title: l.hostEventRehearsalUpdatesAttempt(
-                      number: item.$1 + 1,
+          if (CatchFilled.of(draft.outcomes) case final outcomes?)
+            CatchSection(
+              children: [
+                for (final item in outcomes.indexed)
+                  if (!enabled || item.$1 < consumedPrefix)
+                    CatchField.content(
+                      copy: catchFieldCopy(l),
+                      title: l.hostEventRehearsalUpdatesAttempt(
+                        number: item.$1 + 1,
+                      ),
+                      bodyMaxLines: 8,
+                      body:
+                          '${rehearsalOutcomeLabel(l, item.$2)}${item.$1 < consumedPrefix ? '\n${l.hostEventRehearsalUpdatesUsed}' : ''}',
+                    )
+                  else
+                    CatchField<String>.select(
+                      copy: catchFieldCopy(l),
+                      key: ValueKey('practice.outcome.${item.$1}'),
+                      title: l.hostEventRehearsalUpdatesAttempt(
+                        number: item.$1 + 1,
+                      ),
+                      helperText: item.$1 < consumedPrefix
+                          ? l.hostEventRehearsalUpdatesUsed
+                          : null,
+                      contractExemption:
+                          'Closed synthetic receipt union; consumed outcomes cannot be changed and the script is bounded to six entries.',
+                      values: choices.keys.toList(),
+                      value: rehearsalOutcomeKey(item.$2),
+                      itemLabelBuilder: (key) =>
+                          rehearsalOutcomeLabel(l, choices[key]!),
+                      onChanged: enabled && item.$1 >= consumedPrefix
+                          ? (key) {
+                              if (key == null) return;
+                              final next = [...draft.outcomes];
+                              next[item.$1] = choices[key]!;
+                              onChanged(draft.copy(outcomes: next));
+                            }
+                          : null,
+                      states: {
+                        if (!enabled || item.$1 < consumedPrefix)
+                          WidgetState.disabled,
+                      },
                     ),
-                    bodyMaxLines: 8,
-                    body:
-                        '${rehearsalOutcomeLabel(l, item.$2)}${item.$1 < consumedPrefix ? '\n${l.hostEventRehearsalUpdatesUsed}' : ''}',
-                  )
-                else
-                  CatchField<String>.select(
-                    copy: catchFieldCopy(l),
-                    key: ValueKey('practice.outcome.${item.$1}'),
-                    title: l.hostEventRehearsalUpdatesAttempt(
-                      number: item.$1 + 1,
-                    ),
-                    helperText: item.$1 < consumedPrefix
-                        ? l.hostEventRehearsalUpdatesUsed
-                        : null,
-                    contractExemption:
-                        'Closed synthetic receipt union; consumed outcomes cannot be changed and the script is bounded to six entries.',
-                    values: choices.keys.toList(),
-                    value: rehearsalOutcomeKey(item.$2),
-                    itemLabelBuilder: (key) =>
-                        rehearsalOutcomeLabel(l, choices[key]!),
-                    onChanged: enabled && item.$1 >= consumedPrefix
-                        ? (key) {
-                            if (key == null) return;
-                            final next = [...draft.outcomes];
-                            next[item.$1] = choices[key]!;
-                            onChanged(draft.copy(outcomes: next));
-                          }
-                        : null,
-                    states: {
-                      if (!enabled || item.$1 < consumedPrefix)
-                        WidgetState.disabled,
-                    },
-                  ),
-            ],
-          ),
+              ],
+            ),
           if (enabled && draft.outcomes.length < 6)
             CatchButton(
               key: const ValueKey('practice.addOutcome'),

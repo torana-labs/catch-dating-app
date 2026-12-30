@@ -14,7 +14,22 @@
     "host_people_loading",
     "host_people_error",
     "host_people_empty",
-    "host_people_locked"
+    "host_people_locked",
+    "host_people_search_no_match",
+    "host_people_filters_no_match",
+    "host_people_filters_still_looking",
+    "host_people_no_organizer",
+    "host_people_signed_out",
+    "host_people_organizer_loading",
+    "host_people_organizer_error",
+    "host_people_wide_nobody_picked",
+    "host_people_wide_loading",
+    "host_people_wide_error",
+    "host_people_wide_empty",
+    "host_people_duplicates_row_error",
+    "host_people_removed_sheet_empty",
+    "host_people_removed_sheet_loading",
+    "host_people_removed_sheet_error"
   ],
   "reason": "The Audience destination has deterministic full-shell captures for People, Groups, Forms and Responses; large-text/theme captures use these same production entries. Its loading, error and empty states are captured on the route's own screen."
 }

@@ -1,9 +1,7 @@
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +10,8 @@ import 'package:flutter/widgets.dart';
 /// Setup step one, "Start your page": the page's name and where it runs.
 /// When Catch found a page for the number, `HostSetupFoundBody` asks "Is
 /// this you?" first; this shows when nothing was found or after "None of
-/// these".
+/// these". While the search is out it draws the form's outline, and it says
+/// no page was found only once the search has answered.
 class HostSetupFindBody extends StatelessWidget {
   const HostSetupFindBody({
     super.key,
@@ -21,6 +20,8 @@ class HostSetupFindBody extends StatelessWidget {
     required this.onNameChanged,
     required this.onCityChanged,
     required this.onAreaChanged,
+    this.searching = false,
+    this.noneFound = false,
     this.searchError,
     this.onRetrySearch,
   });
@@ -33,6 +34,12 @@ class HostSetupFindBody extends StatelessWidget {
   final ValueChanged<String> onCityChanged;
   final ValueChanged<String> onAreaChanged;
 
+  /// The search for this person's page is still out.
+  final bool searching;
+
+  /// The search answered and none of what it found is this person's page.
+  final bool noneFound;
+
   /// Why the search for this person's page failed; they can still start one.
   final Object? searchError;
   final VoidCallback? onRetrySearch;
@@ -40,17 +47,26 @@ class HostSetupFindBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (searching) {
+      return const CatchPageBody.screen(
+        child: CatchSkeleton.page(CatchSkeletonBlock.form),
+      );
+    }
     final copy = catchFieldCopy(l10n);
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchText(l10n.hostOnboardingStartLead, tone: CatchTextTone.secondary),
-        if (searchError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
+        if (searchError != null)
+          CatchSection.failed(
             key: const ValueKey<String>('host-setup-search-error'),
-            context: AppErrorContext.organizer,
+            message: l10n.loadFailedYourPage,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetrySearch,
+          )
+        else if (noneFound)
+          CatchText(
+            l10n.emptySetupNoPageFoundTitle,
+            tone: CatchTextTone.secondary,
           ),
         CatchFieldLanes.single(
           child: CatchField.input(

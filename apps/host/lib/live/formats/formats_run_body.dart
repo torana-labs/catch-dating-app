@@ -3,7 +3,8 @@ import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_body.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -23,6 +24,7 @@ class HostFormatsRunBody extends StatelessWidget {
     required this.onAccounted,
     required this.onCall,
     required this.onClose,
+    required this.onChooseFormat,
     required this.onRetry,
     this.marking = const <String>{},
     this.location,
@@ -48,6 +50,9 @@ class HostFormatsRunBody extends StatelessWidget {
 
   /// Opens the return sweep.
   final VoidCallback onClose;
+
+  /// Opens the event to pick what the night runs on, when it has no plan.
+  final VoidCallback onChooseFormat;
   final VoidCallback onRetry;
 
   /// Runners whose mark is on its way, by attendee.
@@ -61,39 +66,32 @@ class HostFormatsRunBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsRunStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case HostFormatsRunStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The run could not be read.'),
+            title: l10n.loadFailedTheRun,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsRunStatus.noPlan:
-        // Without a plan there are no steps or pods, but the door and the
-        // return sweep still work.
-        return CatchPageBody(
-          child: CatchEmptyState(
-            icon: CatchIcons.route,
-            title: l10n.hostFormatsRunNoPlanTitle,
-            message: l10n.hostFormatsRunNoPlanBody,
-            actions: [
-              if (onGuests case final onGuests?)
-                CatchButton(
-                  key: const ValueKey<String>('formats-run-guests'),
-                  label: l10n.hostLiveViewGuests,
-                  leading: CatchIcon(CatchIcons.people),
-                  onPressed: onGuests,
-                ),
-              CatchButton(
-                key: const ValueKey<String>('formats-run-close'),
-                label: l10n.hostFormatsRunClose,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onClose,
+        // Without a plan there are no steps or pods. The door, the tools
+        // and the return sweep still work, from the top bar's menu.
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.hostLiveNoPlanTitle,
+              message: l10n.emptyLiveNoPlanBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyEventPlanForTheNightAction,
+                onPressed: onChooseFormat,
               ),
-            ],
+            ),
+            icon: CatchIcons.route,
           ),
         );
       case HostFormatsRunStatus.running:
@@ -143,20 +141,33 @@ class HostFormatsRunBody extends StatelessWidget {
           ),
         ),
         ?location,
-        if (state.podsError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
+        if (state.podsError != null && state.pods.isEmpty)
+          CatchSection.failed(
             key: const ValueKey<String>('formats-run-pods-error'),
+            title: l10n.hostFormatsRunPods,
+            message: l10n.loadFailedRunners,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetry,
           ),
-        if (state.pods.isNotEmpty)
+        if (CatchFilled.of(state.pods) case final pods?)
           CatchSection(
             title: l10n.hostFormatsRunPods,
             note: state.checking && state.podsError == null
                 ? l10n.hostFormatsChecking
                 : null,
             children: [
-              for (final pod in state.pods)
+              if (state.podsError != null)
+                CatchIndexRow(
+                  key: const ValueKey<String>('formats-run-pods-error'),
+                  title: l10n.loadFailedRunners,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: l10n.sharedActionTryAgain,
+                    onPressed: onRetry,
+                  ),
+                ),
+              for (final pod in pods)
                 CatchIndexRow(
                   key: ValueKey<String>('formats-run-pod-${pod.id}'),
                   title: pod.id.isEmpty ? l10n.hostFormatsRunNoPod : pod.label,
@@ -181,7 +192,9 @@ class HostFormatsRunBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsRunStillOut(count: sweep.out.length),
-          empty: showOut ? l10n.hostFormatsSweepAllAccounted : null,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyRunStillOutTitle,
+          ),
           children: [
             if (!showOut)
               CatchText(

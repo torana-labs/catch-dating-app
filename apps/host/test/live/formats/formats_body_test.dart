@@ -158,7 +158,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      await tester.tap(find.text('Set up'));
+      await tester.tap(find.text('Set up courts'));
       expect(setUp, 1);
     });
   });
@@ -180,6 +180,7 @@ void main() {
         onDraft: drafts.add,
         onRules: () => rules++,
         onRetry: () {},
+        onChooseFormat: () {},
       ),
       theme: CatchThemeMode.day,
     );
@@ -219,6 +220,7 @@ void main() {
         onDraft: (_) {},
         onRules: () {},
         onRetry: () {},
+        onChooseFormat: () {},
       ),
       theme: CatchThemeMode.day,
     );
@@ -260,6 +262,7 @@ void main() {
         onShuffle: () => shuffled++,
         onOpeners: openers.add,
         onRetry: () {},
+        onChooseFormat: () {},
       ),
     );
     expect(find.text('Mix the teams'), findsOneWidget);
@@ -288,6 +291,7 @@ void main() {
         onMove: () => moved++,
         onMessage: () => messaged++,
         onRetry: () {},
+        onAddStop: () {},
       ),
     );
     expect(find.text('Stop 2 of 4 · here since 8:52 PM'), findsOneWidget);
@@ -314,6 +318,7 @@ void main() {
         onPlace: (runner, pod) => placed.add((runner.name, pod.label)),
         onRules: () {},
         onRetry: () {},
+        onAddPods: () {},
       ),
       theme: CatchThemeMode.day,
     );
@@ -342,6 +347,7 @@ void main() {
         onAdd: () => added++,
         onOpen: opened.add,
         onRetry: () {},
+        onAddQuestion: () {},
       ),
       theme: CatchThemeMode.day,
     );

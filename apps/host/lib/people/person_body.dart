@@ -7,6 +7,8 @@ import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/person_notes_section.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -28,6 +30,7 @@ class HostPersonBody extends StatelessWidget {
     required this.onAddTag,
     required this.onRetry,
     required this.onRetryHistory,
+    required this.onRetryCalls,
     this.pane = false,
     this.messaging = false,
     this.menu,
@@ -43,6 +46,9 @@ class HostPersonBody extends StatelessWidget {
 
   /// Reads their messages and where they came from again after a failure.
   final VoidCallback onRetryHistory;
+
+  /// Reads the calls logged with them again after a failure.
+  final VoidCallback onRetryCalls;
 
   /// Drawn as the detail pane beside the People list.
   final bool pane;
@@ -68,19 +74,18 @@ class HostPersonBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostPersonStatus.loading:
-        return const CatchLoadingIndicator();
+        return const CatchSkeleton.page(CatchSkeletonBlock.detail);
       case HostPersonStatus.error:
-        return CatchErrorState(
+        return CatchLocalizedErrorState(
+          state.error ?? StateError('The person could not be read'),
           title: l10n.hostPeoplePersonErrorTitle,
-          message: l10n.hostPeoplePersonErrorBody,
-          retryLabel: l10n.hostPeopleRetry,
+          context: AppErrorContext.customer,
           onRetry: onRetry,
-          mode: CatchErrorStateMode.inline,
         );
       case HostPersonStatus.ready:
         break;
     }
-    final line = hostPersonLine(l10n, state);
+    final since = state.since;
     final message = CatchButton(
       label: l10n.hostPeopleMessage,
       leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
@@ -92,7 +97,9 @@ class HostPersonBody extends StatelessWidget {
     final stats = _HostPersonStats(state: state, pane: pane);
     final nights = CatchSection(
       title: l10n.hostPeopleNightsTitle,
-      empty: l10n.hostPeopleNightsEmpty,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.hostPeoplePersonNoNights,
+      ),
       children: [
         for (final night in state.nightsWithYou)
           PeopleNightRow(
@@ -107,23 +114,33 @@ class HostPersonBody extends StatelessWidget {
       onAddTag: onAddTag,
       onEditNote: onEditNote,
     );
-    final calls = state.calls.isEmpty && !state.callsFailed
-        ? null
-        : CatchSection(
-            title: l10n.hostPeopleCallsTitle,
-            empty: l10n.hostPeopleCallsFailed,
-            children: [
-              for (final call in state.calls)
-                PeopleCallRow(
-                  key: ValueKey<String>('host-person-call-${call.outreachId}'),
-                  call: call,
-                ),
-            ],
-          );
+    final calls = switch (CatchFilled.of(state.calls)) {
+      final calls? => CatchSection(
+        title: l10n.hostPeopleCallsTitle,
+        children: [
+          for (final call in calls)
+            PeopleCallRow(
+              key: ValueKey<String>('host-person-call-${call.outreachId}'),
+              call: call,
+            ),
+        ],
+      ),
+      null when state.callsFailed => CatchSection.failed(
+        title: l10n.hostPeopleCallsTitle,
+        message: l10n.loadFailedTheirCalls,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: onRetryCalls,
+      ),
+      null when state.callsLoading => CatchSection.loading(
+        title: l10n.hostPeopleCallsTitle,
+      ),
+      null => null,
+    };
     final history = state.history;
     final messages = HostPersonMessagesSection(
       history: history,
       onRetry: onRetryHistory,
+      onMessage: messaging ? null : onMessage,
     );
     final permission = state.whatsappPermission;
     final whatsapp = permission == null
@@ -132,16 +149,20 @@ class HostPersonBody extends StatelessWidget {
             permission: permission,
             paused: state.detail?.whatsappAdminSuppressed ?? false,
           );
-    final origins = history.status == HostPersonHistoryStatus.ready
-        ? HostPersonOriginsSection(origins: history.origins)
-        : null;
+    // With nothing on record there is nothing to say.
+    final origins =
+        history.status == HostPersonHistoryStatus.ready &&
+            history.origins.isEmpty
+        ? null
+        : HostPersonOriginsSection(history: history, onRetry: onRetryHistory);
     final undo = onUndoMerge;
-    final merged = undo == null || state.merges.isEmpty
+    final merges = CatchFilled.of(state.merges);
+    final merged = undo == null || merges == null
         ? null
         : CatchSection(
             title: l10n.hostPeopleMergedTitle,
             children: [
-              for (final merge in state.merges)
+              for (final merge in merges)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'host-person-merge-${merge.mergeReceiptId}',
@@ -190,11 +211,14 @@ class HostPersonBody extends StatelessWidget {
                       variant: CatchTextVariant.displaySection,
                       fitWords: true,
                     ),
-                    CatchText(
-                      line,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
+                    if (since != null)
+                      CatchText(
+                        l10n.hostPeoplePersonSince(
+                          month: AppTimeFormatters.longMonth(since),
+                        ),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
                   ],
                 ),
               ),
@@ -229,11 +253,14 @@ class HostPersonBody extends StatelessWidget {
               variant: CatchTextVariant.pageTitle,
               fitWords: true,
             ),
-            CatchText(
-              line,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
+            if (since != null)
+              CatchText(
+                l10n.hostPeoplePersonSince(
+                  month: AppTimeFormatters.longMonth(since),
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
         ),
         message,
@@ -248,13 +275,6 @@ class HostPersonBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// "Coming since March", or that they have no nights yet.
-String hostPersonLine(AppLocalizations l10n, HostPersonState state) {
-  final since = state.since;
-  if (since == null) return l10n.hostPeoplePersonNoNights;
-  return l10n.hostPeoplePersonSince(month: AppTimeFormatters.longMonth(since));
 }
 
 /// Nights, Spent and Missed: two to a row on a phone, one row in the pane.

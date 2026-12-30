@@ -19,8 +19,8 @@ class CreateNeedsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final needs = createNeeds(state);
-    if (needs.isEmpty) return const SizedBox.shrink();
+    final needs = CatchFilled.of(createNeeds(state));
+    if (needs == null) return const SizedBox.shrink();
     return CatchSection(
       key: const ValueKey<String>('create-still-to-set'),
       title: l10n.hostCreateStillToSet,

@@ -97,7 +97,20 @@ HostFormatsPodsState hostFormatsPodsState({
       );
     }
   }
+  final podsError = [
+    for (final read in memberships.values) catchAsyncStateFromAsyncValue(read),
+  ].where((read) => read.hasError).firstOrNull?.error;
   if (labels.isEmpty) {
+    // The runners name the pods the route does not, so there are none only
+    // once every runner has answered.
+    if (podsError != null) {
+      return HostFormatsPodsState(
+        status: HostFormatsPodsStatus.error,
+        podsError: podsError,
+        error: podsError,
+      );
+    }
+    if (checking) return const HostFormatsPodsState.loading();
     return const HostFormatsPodsState(status: HostFormatsPodsStatus.noPods);
   }
   final paces = <String, int?>{
@@ -124,9 +137,6 @@ HostFormatsPodsState hostFormatsPodsState({
     ),
     runners: runners.length,
     checking: checking,
-    podsError: [
-      for (final read in memberships.values)
-        catchAsyncStateFromAsyncValue(read),
-    ].where((read) => read.hasError).firstOrNull?.error,
+    podsError: podsError,
   );
 }

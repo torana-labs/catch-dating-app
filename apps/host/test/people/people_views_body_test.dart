@@ -1,19 +1,25 @@
+import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_body.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_body.dart';
+import 'package:catch_host_app/people/compose_screen.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_state.dart';
+import 'package:catch_host_app/people/people_controller.dart';
+import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +41,7 @@ void main() {
         onOpenThread: threads.add,
         onSearch: (_) {},
         onRetry: () {},
+        onNewMessage: () {},
       ),
     );
 
@@ -79,6 +86,7 @@ void main() {
         onOpenThread: (_) {},
         onSearch: (_) {},
         onRetry: () {},
+        onNewMessage: () {},
       ),
       size: const Size(320, 1200),
     );
@@ -193,9 +201,86 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onNewMessage: () {},
       ),
     );
-    expect(find.text('No messages about tonight.'), findsOneWidget);
+    expect(find.text('No messages match these filters'), findsOneWidget);
+  });
+
+  testWidgets('Messages says nothing is here only once every source was '
+      'read', (tester) async {
+    Future<({List<String> calls})> pump(HostMessagesState state) async {
+      final calls = <String>[];
+      await pumpPeopleBody(
+        tester,
+        HostMessagesBody(
+          state: state,
+          now: peopleNow,
+          onFilters: () {},
+          onClearFilters: () => calls.add('clear'),
+          onOpenThread: (_) {},
+          onSearch: (query) => calls.add('search:$query'),
+          onRetry: () => calls.add('retry'),
+          onNewMessage: () => calls.add('new'),
+          onMoreCatch: () => calls.add('catch'),
+          onMoreWhatsapp: () => calls.add('whatsapp'),
+          onMoreSends: () => calls.add('sends'),
+        ),
+      );
+      return (calls: calls);
+    }
+
+    const ready = HostMessagesStatus.ready;
+    // A failed source, a source still read and one with more to read.
+    var seen = await pump(
+      const HostMessagesState(
+        status: ready,
+        partial: true,
+        partialFailed: true,
+      ),
+    );
+    expect(find.text('No messages yet'), findsNothing);
+    expect(find.text('We couldn’t load your messages'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(seen.calls, ['retry']);
+
+    await pump(
+      const HostMessagesState(
+        status: ready,
+        partial: true,
+        partialLoading: true,
+      ),
+    );
+    expect(find.text('No messages yet'), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+
+    seen = await pump(
+      const HostMessagesState(
+        status: ready,
+        partial: true,
+        moreWhatsapp: HostMessagesMore.more,
+      ),
+    );
+    expect(find.text('No messages yet'), findsNothing);
+    await tester.tap(find.text('Keep looking'));
+    expect(seen.calls, ['whatsapp']);
+
+    // All read: a first message, a search to clear, or nothing waiting.
+    seen = await pump(const HostMessagesState(status: ready));
+    expect(find.text('No messages yet'), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsNothing);
+    await tester.tap(find.text('New message'));
+    expect(seen.calls, ['new']);
+
+    seen = await pump(const HostMessagesState(status: ready, query: 'supper'));
+    expect(find.text('No messages match “supper”'), findsOneWidget);
+    await tester.tap(find.text('Clear search'));
+    expect(seen.calls, ['search:']);
+
+    await pump(
+      const HostMessagesState(status: ready, filter: HostMessagesFilter.unread),
+    );
+    expect(find.text('Nothing waiting on you'), findsOneWidget);
   });
 
   testWidgets('Compose shows who it is from, the audience with Change, the '
@@ -213,6 +298,7 @@ void main() {
         onAudience: audiences.add,
         onEvent: (_) {},
         onRetry: () {},
+        onNewEvent: () {},
       ),
     );
 
@@ -231,6 +317,7 @@ void main() {
   });
 
   testWidgets('Compose with no event to message about', (tester) async {
+    var newEvents = 0;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     await pumpPeopleBody(
@@ -243,9 +330,90 @@ void main() {
         onAudience: (_) {},
         onEvent: (_) {},
         onRetry: () {},
+        onNewEvent: () => newEvents++,
       ),
     );
-    expect(find.text('No event to message about'), findsOneWidget);
+    expect(find.text('Create an event first'), findsOneWidget);
+    await tester.tap(find.text('New event'));
+    expect(newEvents, 1);
+  });
+
+  testWidgets('Compose with nobody to reach offers another group, once', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final audiences = <HostComposeAudience>[];
+    await pumpPeopleBody(
+      tester,
+      HostComposeBody(
+        state: HostComposeState(
+          status: HostComposeStatus.ready,
+          events: [composeEvent],
+          event: composeEvent,
+          waitlisted: 5,
+        ),
+        organizerName: 'Lantern Lane',
+        audience: HostComposeAudience.booked,
+        message: controller,
+        onAudience: audiences.add,
+        onEvent: (_) {},
+        onRetry: () {},
+        onNewEvent: () {},
+      ),
+    );
+    expect(
+      find.text('Nobody in this group can get messages yet'),
+      findsOneWidget,
+    );
+    expect(find.text('Change'), findsNothing);
+    await tester.tap(find.text('Change group'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Waitlist'));
+    await pumpFeatureUi(tester);
+    expect(audiences, [HostComposeAudience.waitlist]);
+  });
+
+  testWidgets('Compose with no organizer says so and never loads forever', (
+    tester,
+  ) async {
+    Future<void> pump(HostPeopleOrganizer organizer) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            hostPeopleOrganizerProvider(null).overrideWithValue(organizer),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HostComposeScreen(now: peopleNow),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+    }
+
+    await pump(
+      const HostPeopleOrganizer(
+        scope: HostPeopleScope.noOrganizer,
+        uid: 'host',
+      ),
+    );
+    expect(find.byType(CatchSkeleton), findsNothing);
+    expect(find.text('Create organizer'), findsOneWidget);
+
+    await pump(const HostPeopleOrganizer(scope: HostPeopleScope.signedOut));
+    expect(find.byType(CatchSkeleton), findsNothing);
+    expect(find.text('Sign in'), findsOneWidget);
+
+    await pump(
+      HostPeopleOrganizer(
+        scope: HostPeopleScope.error,
+        error: StateError('offline'),
+      ),
+    );
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('Automatic messages starts with the reminder and the thanks, '
@@ -357,6 +525,8 @@ void main() {
         onAtLeast: values.add,
         onOpenPerson: (_) {},
         onRetry: () {},
+        onAddPeople: () {},
+        rulesFocus: FocusNode(),
       ),
     );
 
@@ -387,6 +557,8 @@ void main() {
         onAtLeast: values.add,
         onOpenPerson: (_) {},
         onRetry: () {},
+        onAddPeople: () {},
+        rulesFocus: FocusNode(),
       ),
     );
 
@@ -408,11 +580,79 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
         onRetry: () {},
+        onAddPeople: () {},
+        rulesFocus: FocusNode(),
       ),
     );
     expect(find.byKey(const ValueKey('host-group-name')), findsOneWidget);
     expect(find.text('once'), findsOneWidget);
     expect(find.textContaining('people match'), findsNothing);
+  });
+
+  testWidgets('a group with nobody in it says so with its way in, and a list '
+      'that failed never looks empty', (tester) async {
+    final rules = FocusNode();
+    addTearDown(rules.dispose);
+    var added = 0;
+    var retried = 0;
+    Future<void> show(HostSavedGroupState state) => pumpPeopleBody(
+      tester,
+      HostSavedGroupBody(
+        state: state,
+        atLeast: 3,
+        onAtLeast: (_) {},
+        onOpenPerson: (_) {},
+        onRetry: () => retried += 1,
+        onAddPeople: () => added += 1,
+        rulesFocus: rules,
+      ),
+    );
+
+    await show(
+      HostSavedGroupState(
+        status: HostSavedGroupStatus.ready,
+        audience: handPickedGroupAudience(0),
+        members: const [],
+      ),
+    );
+    expect(find.text('Nobody in this group yet'), findsOneWidget);
+    await tester.tap(find.text('Add people'));
+    expect(added, 1);
+
+    await show(
+      HostSavedGroupState(
+        status: HostSavedGroupStatus.ready,
+        audience: handPickedGroupAudience(40),
+        membersFailed: true,
+      ),
+    );
+    expect(find.text('Nobody in this group yet'), findsNothing);
+    expect(find.text('We couldn’t load this group'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retried, 1);
+
+    await show(
+      HostSavedGroupState(
+        status: HostSavedGroupStatus.ready,
+        audience: savedGroupAudience,
+        preview: HostSavedAudiencePreview(
+          audience: savedGroupAudience,
+          matchCount: 0,
+          reachSummary: const HostAudienceReachSummary(
+            inCatch: 0,
+            automatic: 0,
+            byHand: 0,
+            unavailable: 0,
+          ),
+          sample: const [],
+          evaluatedAt: peopleNow,
+        ),
+      ),
+    );
+    expect(find.text('Nobody matches yet'), findsOneWidget);
+    await tester.tap(find.text('Change rules'));
+    await tester.pump();
+    expect(rules.hasFocus, isTrue);
   });
 
   testWidgets('a hand-picked group lists its people with Show more', (
@@ -437,6 +677,8 @@ void main() {
         onOpenPerson: (person) => opened.add(person.contactId),
         onRetry: () {},
         onMoreMembers: () => more++,
+        onAddPeople: () {},
+        rulesFocus: FocusNode(),
       ),
     );
 

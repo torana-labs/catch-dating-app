@@ -52,6 +52,7 @@ Future<({List<String> calls})> _pump(
             onRetry: () {},
             onPause: () => calls.add('pause'),
             onResume: () => calls.add('resume'),
+            onChooseFormat: () {},
           ),
         ),
       ),

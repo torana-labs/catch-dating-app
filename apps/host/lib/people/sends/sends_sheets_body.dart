@@ -160,21 +160,24 @@ class HostManualSendReplanSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final rows = CatchFilled.of([
+      for (final task in tasks.take(50))
+        CatchIndexRow(
+          key: ValueKey<String>('host-manual-replan-${task.taskId}'),
+          title: task.displayName,
+          subtitle: hostManualReplanBody(l10n, results[task.taskId]),
+          onTap: null,
+          end: const CatchRowEnd.none(),
+        ),
+    ]);
     return CatchSheet.standard(
       title: l10n.hostManualSendReplanTitle,
       subtitle: l10n.hostManualSendReplanSubtitle,
-      child: CatchSection(
-        children: [
-          for (final task in tasks.take(50))
-            CatchIndexRow(
-              key: ValueKey<String>('host-manual-replan-${task.taskId}'),
-              title: task.displayName,
-              subtitle: hostManualReplanBody(l10n, results[task.taskId]),
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
-        ],
-      ),
+      // The sheet opens on the handoffs that were just checked, so there is
+      // always one.
+      child: rows == null
+          ? const SizedBox.shrink()
+          : CatchSection(children: [...rows]),
     );
   }
 }

@@ -152,5 +152,6 @@ class HostSendsReadActions {
     ..invalidate(hostManualSendTaskPagesProvider(organizerId))
     ..invalidate(hostMessagingSetupProvider(organizerId))
     ..invalidate(watchOrganizerPostRemainingWeeklyQuotaProvider(organizerId))
-    ..invalidate(watchEventsForOrganizerProvider(organizerId));
+    ..invalidate(watchEventsForOrganizerProvider(organizerId))
+    ..invalidate(watchEventParticipationsForEventProvider);
 }

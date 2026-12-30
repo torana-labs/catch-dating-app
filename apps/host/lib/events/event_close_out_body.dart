@@ -3,7 +3,7 @@ import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -41,13 +41,15 @@ class HostEventCloseOutBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventCloseOutStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostEventCloseOutStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsWorkspaceErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedTheGuestList,
             onRetry: onRetry,
           ),
         );
@@ -100,7 +102,12 @@ class HostEventCloseOutBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostEventsCloseOutNotCheckedIn,
-            empty: l10n.hostEventsCloseOutEmpty,
+            // With no bookings there is nobody who came.
+            whenEmpty: CatchEmptyReason.allClear(
+              title: state.booked == 0
+                  ? l10n.emptyEventGuestsTitle
+                  : l10n.emptyCloseOutNotCheckedInTitle,
+            ),
             children: [
               for (final attendee in rows)
                 HostEventCloseOutRow(
@@ -115,13 +122,16 @@ class HostEventCloseOutBody extends StatelessWidget {
                 ),
             ],
           ),
-          if (state.reportError case final error?)
-            CatchLocalizedErrorBanner(
-              error,
+          if (state.reportError != null)
+            CatchSection.failed(
               key: const ValueKey<String>('host-event-close-out-report-error'),
-              context: AppErrorContext.event,
+              title: l10n.hostEventsCloseOutReportTitle,
+              message: l10n.loadFailedAttendance,
+              retryLabel: l10n.sharedActionTryAgain,
               onRetry: onRetry,
-            ),
+            )
+          else if (state.reportLoading)
+            CatchSection.loading(title: l10n.hostEventsCloseOutReportTitle),
           if (report != null)
             CatchSection(
               key: const ValueKey<String>('host-event-close-out-report'),
@@ -148,22 +158,25 @@ class HostEventCloseOutBody extends StatelessWidget {
               ],
             ),
           if (onOption case final onOption?)
-            CatchSection(
-              title: l10n.hostEventsCloseOutAfterTitle,
-              children: [
-                if (state.closeOutRead.error case final error?
-                    when !state.closeOutRead.hasData)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    key: const ValueKey<String>(
-                      'host-event-close-out-options-error',
-                    ),
-                    context: AppErrorContext.event,
-                    onRetry: onRetry,
-                  )
-                else if (!state.closeOutRead.hasData)
-                  const CatchLoadingIndicator()
-                else
+            if (state.closeOutRead.hasError && !state.closeOutRead.hasData)
+              CatchSection.failed(
+                key: const ValueKey<String>(
+                  'host-event-close-out-options-error',
+                ),
+                title: l10n.hostEventsCloseOutAfterTitle,
+                message: l10n.loadFailedYourChoices,
+                retryLabel: l10n.sharedActionTryAgain,
+                onRetry: onRetry,
+              )
+            else if (!state.closeOutRead.hasData)
+              CatchSection.loading(
+                title: l10n.hostEventsCloseOutAfterTitle,
+                rows: 3,
+              )
+            else
+              CatchSection(
+                title: l10n.hostEventsCloseOutAfterTitle,
+                children: [
                   for (final option in HostEventCloseOutOption.values)
                     HostEventCloseOutOptionRow(
                       key: ValueKey<String>(
@@ -173,8 +186,8 @@ class HostEventCloseOutBody extends StatelessWidget {
                       on: options[option] ?? false,
                       onChanged: (on) => onOption(option, on),
                     ),
-              ],
-            ),
+                ],
+              ),
         ],
       ),
     );

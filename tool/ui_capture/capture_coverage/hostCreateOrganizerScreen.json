@@ -6,7 +6,10 @@
     "host_onboarding_start_page",
     "host_onboarding_details",
     "host_onboarding_payments",
-    "host_onboarding_done"
+    "host_onboarding_done",
+    "host_setup_search_empty",
+    "host_setup_search_loading",
+    "host_setup_search_error"
   ],
   "reason": "Host app create-club route now has deterministic captures for basics, basics validation errors, a separate logo and picked photos, restored draft, details, host defaults, Event Success defaults, save-draft pending/error, submit pending/error, offline submit error, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific variants. No empty, error or loading state of its own: it is a form that reads nothing before it draws."
 }

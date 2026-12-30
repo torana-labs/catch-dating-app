@@ -8,6 +8,7 @@ import 'package:catch_host_app/live/formats/formats_pods_controller.dart';
 import 'package:catch_host_app/live/formats/formats_pods_state.dart';
 import 'package:catch_host_app/live/formats/formats_rules_screen.dart';
 import 'package:catch_host_app/live/formats/formats_top_bar.dart';
+import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
@@ -66,6 +67,7 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
               ),
             ),
           ),
+          onAddPods: () => openHostLivePlanEditor(context, event),
           onRetry: () => switch (state.podsError) {
             // A runner's pod that failed starts again by itself.
             final error? => readsThatFailedWith(error).forEach(ref.invalidate),

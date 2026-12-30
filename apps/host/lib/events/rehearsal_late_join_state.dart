@@ -239,6 +239,7 @@ class HostRehearsalLateJoinView {
     required this.groups,
     required this.groupId,
     required this.points,
+    this.pointsFailed = false,
     required this.mode,
     required this.routes,
     required this.outcomes,
@@ -269,6 +270,9 @@ class HostRehearsalLateJoinView {
 
   /// The places in the chosen group's movement; null while it loads.
   final List<RehearsalMovementDestination>? points;
+
+  /// The stops could not be read, so [points] is null for good until a retry.
+  final bool pointsFailed;
   final String? pointId;
   final Set<String> laterPointIds;
 

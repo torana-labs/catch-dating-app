@@ -59,6 +59,9 @@ HostPeopleBody _list(HostPeopleState state) => HostPeopleBody(
   onOpenPerson: (_) {},
   onLoadMore: () {},
   onRetry: () {},
+  onClearFilters: () {},
+  onShareForm: () {},
+  onCreateEvent: () {},
 );
 
 void main() {
@@ -119,24 +122,22 @@ void main() {
       tester,
       _list(peopleFilteredState(people: const [], canLoadMore: true)),
     );
-    expect(find.textContaining('Most recent first'), findsOneWidget);
+    expect(find.textContaining('1 person'), findsNothing);
   });
 
   testWidgets('an empty list says whether everyone was looked at', (
     tester,
   ) async {
     await pumpPeopleBody(tester, _list(peopleFilteredState(people: const [])));
-    expect(find.text('Nobody matches these filters.'), findsOneWidget);
+    expect(find.text('Nobody matches these filters'), findsOneWidget);
 
     await pumpPeopleBody(
       tester,
       _list(peopleFilteredState(people: const [], canLoadMore: true)),
     );
-    expect(
-      find.text('Nobody matches so far. Show more keeps looking.'),
-      findsOneWidget,
-    );
-    expect(find.text('Show more'), findsOneWidget);
+    expect(find.text('Still looking'), findsOneWidget);
+    expect(find.text('Keep looking'), findsOneWidget);
+    expect(find.text('Nobody matches these filters'), findsNothing);
 
     await pumpPeopleBody(
       tester,
@@ -148,7 +149,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.textContaining('Nobody'), findsNothing);
   });
 
@@ -327,6 +328,8 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
         onRetry: () {},
+        onAddPeople: () {},
+        rulesFocus: FocusNode(),
       ),
     );
     expect(find.text('Core crew or Removed tag'), findsOneWidget);

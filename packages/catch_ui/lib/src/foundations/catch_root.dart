@@ -35,14 +35,15 @@ class CatchRootScopeData {
   /// island inside a quiet Host screen publishes, as
   /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
   /// CatchRegister.app), child: ...)`.
-  CatchRootScopeData copyWith({CatchRegister? register}) => CatchRootScopeData(
-    theme: theme,
-    sizeClass: sizeClass,
-    format: format,
-    register: register ?? this.register,
-    ground: ground,
-    reducedMotion: reducedMotion,
-  );
+  CatchRootScopeData copyWith({CatchRegister? register, CatchGround? ground}) =>
+      CatchRootScopeData(
+        theme: theme,
+        sizeClass: sizeClass,
+        format: format,
+        register: register ?? this.register,
+        ground: ground ?? this.ground,
+        reducedMotion: reducedMotion,
+      );
 
   @override
   bool operator ==(Object other) =>

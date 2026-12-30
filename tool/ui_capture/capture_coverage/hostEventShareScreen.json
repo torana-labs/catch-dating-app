@@ -8,7 +8,8 @@
     "host_event_share_invite_only_empty",
     "host_event_share_loading",
     "host_event_share_links",
-    "host_event_share_links_whatsapp_fragment"
+    "host_event_share_links_whatsapp_fragment",
+    "host_event_share_parts_failed"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty and loading states. No error capture: the page keeps its spinner when the event cannot be read."
 }

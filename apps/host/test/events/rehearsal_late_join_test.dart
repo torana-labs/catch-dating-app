@@ -247,6 +247,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('stops that could not be read offer a retry, not a wait', (
+      tester,
+    ) async {
+      for (final failed in [false, true]) {
+        final movement = movementReview('departed');
+        var reloaded = 0;
+        await pump(
+          tester,
+          HostRehearsalLateJoinForm(
+            view: HostRehearsalLateJoinView(
+              status: HostRehearsalLateJoinStatus.none,
+              groups: movement.groups,
+              groupId: movement.scope.groupId,
+              points: null,
+              pointsFailed: failed,
+              mode: HostRehearsalLateJoinMode.automatic,
+              routes: const [AssistanceMessageRoute.catchEventSms],
+              outcomes: const [],
+            ),
+            onGroup: (_) {},
+            onPoint: (_) {},
+            onLater: (_) {},
+            onLaterLabel: (_, _) {},
+            onMode: (_) {},
+            onRules: () {},
+            onChannels: () {},
+            onDeadline: () {},
+            onClearDeadline: () {},
+            onOutcomes: (_) {},
+            onRetry: () {},
+            onReload: () => reloaded++,
+            onPublish: () {},
+            onSave: () {},
+            onPause: () {},
+          ),
+        );
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(
+          find.text('We couldn’t load the stops'),
+          failed ? findsOneWidget : findsNothing,
+        );
+        if (!failed) continue;
+        await tester.tap(find.text('Try again'));
+        expect(reloaded, 1);
+      }
+    });
+
     testWidgets('publishing waits for a departure and for automatic help', (
       tester,
     ) async {

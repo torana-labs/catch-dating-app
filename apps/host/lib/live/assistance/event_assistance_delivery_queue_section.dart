@@ -34,7 +34,9 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         CatchSection(
-          empty: l10n.eventAssistanceDeliveryEmpty,
+          whenEmpty: CatchEmptyReason.allClear(
+            title: l10n.emptyMessagesWaitingTitle,
+          ),
           children: [
             for (final row in items)
               CatchIndexRow(
@@ -53,13 +55,14 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g8,
           children: [
-            CatchText(
-              practice
-                  ? l10n.eventAssistanceDeliveryPracticeBody
-                  : l10n.eventAssistanceDeliveryPageBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
+            if (practice || items.isNotEmpty)
+              CatchText(
+                practice
+                    ? l10n.eventAssistanceDeliveryPracticeBody
+                    : l10n.eventAssistanceDeliveryPageBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
             CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g8,

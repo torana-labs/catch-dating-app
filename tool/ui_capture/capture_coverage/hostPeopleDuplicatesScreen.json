@@ -6,7 +6,8 @@
     "host_people_duplicates",
     "host_people_duplicates_empty",
     "host_people_duplicates_loading",
-    "host_people_duplicates_error"
+    "host_people_duplicates_error",
+    "host_people_duplicates_marked_empty"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

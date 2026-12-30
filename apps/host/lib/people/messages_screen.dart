@@ -241,8 +241,10 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             scope: widget.threadScope,
           );
     final request = _request(now);
+    final state = ref.watch(hostMessagesControllerProvider(request));
     final list = HostMessagesBody(
-      state: ref.watch(hostMessagesControllerProvider(request)),
+      state: state,
+      onNewMessage: () => openHostSendChooser(context, organizerId),
       now: now,
       selectedThreadId: conversation == null && !group ? null : threadId,
       onFilters: () => unawaited(_openFilters(now)),
@@ -301,13 +303,15 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             presentation: HostConversationPresentation.pane,
             onBack: () => _closeThread(),
           )
-        else
+        // With nothing to pick from, the message on the left has the page.
+        else if (!state.firstVisit && state.status != HostMessagesStatus.error)
           CatchPane(
-            child: CatchPageBody(
-              child: CatchEmptyState(
+            child: CatchPageBody.screen(
+              child: CatchEmptyState.because(
+                CatchEmptyReason.pickOne(
+                  title: l10n.emptyMessagesOnAWideScreenNothingPickedTitle,
+                ),
                 icon: CatchIcons.chat,
-                title: l10n.hostInboxSelectConversationTitle,
-                message: l10n.hostInboxSelectConversationBody,
               ),
             ),
           ),

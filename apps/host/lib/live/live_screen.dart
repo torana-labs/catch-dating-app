@@ -163,9 +163,11 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       now: widget.now,
       onOpenGuests: widget.onOpenGuests,
     );
-    // The room view shows once the night has a seat map, or its failure.
+    // A night with a seat map has the room view while the map loads or
+    // could not be read too, so the view can say so.
     final roomMap = ref.watch(hostLiveRoomMapProvider(event));
-    final seats = roomMap.value != null || roomMap.hasError;
+    final seats =
+        roomMap.value != null || roomMap.isLoading || roomMap.hasError;
     // The format's own board, when the night shows one.
     final format = state.formatView;
     return CatchRoot(
@@ -194,6 +196,28 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                   tooltip: hostLiveFormatViewLabel(l10n, format),
                   onPressed: () => actions.openFormatBoard(format),
                 ),
+              // The body has nothing but its message here, so what still
+              // works without a plan is in the menu.
+              if (state.status == HostLiveStatus.noPlan ||
+                  state.status == HostLiveStatus.error)
+                CatchActionMenu<VoidCallback>(
+                  key: const ValueKey<String>('host-live-more'),
+                  tooltip: l10n.hostPeopleMoreActions,
+                  variant: CatchIconActionVariant.plain,
+                  items: [
+                    CatchActionMenuItem(
+                      value: actions.messageEveryone,
+                      label: l10n.hostLiveMessageEveryone,
+                      icon: CatchIcons.chat,
+                    ),
+                    CatchActionMenuItem(
+                      value: () => openHostLiveTools(context, event),
+                      label: l10n.hostLiveTools,
+                      icon: CatchIcons.settings,
+                    ),
+                  ],
+                  onSelected: (run) => run(),
+                ),
             ],
           );
           final alerts = ref.watch(
@@ -203,7 +227,13 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
               .read(hostLiveReadActionsProvider)
               .retry(
                 event,
-                error: state.needsError ?? alerts.error ?? state.error,
+                errors: [
+                  state.error,
+                  state.needsError,
+                  alerts.error,
+                  state.scoresError,
+                  state.teamsError,
+                ],
               );
           final matches = state.contests
               ? _matches(context, state, actions, alerts, retry)
@@ -224,6 +254,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 onTools: () => openHostLiveTools(context, event),
                 onEnterScores: () => _select(HostLiveView.scores),
                 onMessage: actions.messageEveryone,
+                onChooseFormat: () => openHostLivePlanEditor(context, event),
                 onRetry: retry,
                 alerts: alerts,
               );

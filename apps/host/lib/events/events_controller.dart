@@ -96,6 +96,11 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   );
   final drafts = draftsValue.value;
   final programs = ref.watch(hostEventsProgramsProvider(request.organizerId));
+  final programsFailed =
+      programs == null &&
+      catchAsyncStateFromAsyncValue(
+        ref.watch(organizerProgramRowsStreamProvider(request.organizerId)),
+      ).hasError;
   final past = <Event>[...?history?.pastEvents, ...?history?.cancelledEvents]
     ..sort((a, b) => b.startTime.compareTo(a.startTime));
   return HostEventsState(
@@ -109,7 +114,9 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
         !historyRead && (history?.loadingMorePast ?? false),
     historyFailed:
         timeline?.error != null || !historyRead && history?.pastError != null,
+    draftsLoading: draftsValue.error == null && drafts == null,
     draftsFailed: draftsValue.error != null && drafts == null,
+    programsFailed: programsFailed,
     pastHasMore: historyRead && history!.hasMoreHistory,
     pastLoadingMore: historyRead && history!.loadingMorePast,
     pastLoadMoreFailed: historyRead && history!.pastError != null,

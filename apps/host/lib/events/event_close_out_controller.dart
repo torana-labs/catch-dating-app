@@ -66,6 +66,7 @@ HostEventCloseOutState hostEventCloseOutController(
     closeOut: closeOut.value ?? EventCloseOut.none,
     closeOutRead: closeOut.whenData((_) {}),
     report: report.value,
+    reportLoading: !report.hasData && !report.hasError,
     reportError: report.hasData ? null : report.error,
     came: checked.length,
     booked: checked.length + unchecked.length,

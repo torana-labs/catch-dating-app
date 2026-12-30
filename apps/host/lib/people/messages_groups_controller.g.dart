@@ -81,7 +81,7 @@ final class HostGroupThreadsProvider
   }
 }
 
-String _$hostGroupThreadsHash() => r'f36ff5ae318820d7813afe738ffe795116feb74e';
+String _$hostGroupThreadsHash() => r'd45b28712cfa6d6140a70b4d1c3e862646a44d6d';
 
 /// The group threads of one organizer, from the live send history, the words
 /// of its follower updates and its events. A failed read of the words only

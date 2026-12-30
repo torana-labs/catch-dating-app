@@ -98,7 +98,11 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           title: l10n.hostEventsLinkShare,
         ),
         body: event == null
-            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
+            ? CatchAwaitedBody(
+                [read],
+                errorContext: AppErrorContext.event,
+                errorTitle: l10n.loadFailedThisEvent,
+              )
             : HostEventShareBody(
                 link: link,
                 linkError: access?.error,

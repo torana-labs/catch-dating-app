@@ -32,6 +32,7 @@ HostFormatsSweepState hostFormatsSweepController(Ref ref, Event event) {
     if (read.hasError) {
       return HostFormatsSweepState(
         status: HostFormatsSweepStatus.error,
+        kind: hostFormatsSweepKind(event),
         error: read.error,
       );
     }
@@ -85,6 +86,10 @@ HostFormatsSweepState hostFormatsSweepState({
     finished: plan?.status == EventSuccessPlanStatus.complete,
     closeOut: closeOut?.status == HostEventCloseOutStatus.ready
         ? closeOut
+        : null,
+    closeOutChecking: closeOut?.status == HostEventCloseOutStatus.loading,
+    closeOutError: closeOut?.status == HostEventCloseOutStatus.error
+        ? closeOut?.error ?? StateError('Close-out could not be read.')
         : null,
   );
 }

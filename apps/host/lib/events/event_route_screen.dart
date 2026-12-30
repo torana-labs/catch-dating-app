@@ -81,6 +81,12 @@ class HostEventManageRouteScreen extends ConsumerWidget {
       initialEvent: initialEvent,
     );
 
+    final l10n = context.l10n;
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: l10n.hostsHostEventManageRouteScreenTitleManageEvent,
+      back: CatchTopBarBack(label: l10n.hostEventsBack),
+    );
     return CatchAsyncBoundary<_HostEventManageRouteData>(
       value: routeDataAsync,
       onRetry: () {
@@ -90,25 +96,20 @@ class HostEventManageRouteScreen extends ConsumerWidget {
       },
       loadingBuilder: (_) => CatchRoot(
         child: CatchScreen(
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
-            back: CatchTopBarBack(label: context.l10n.hostEventsBack),
+          topBar: topBar,
+          body: const CatchPageBody.screen(
+            child: CatchSkeleton.page(CatchSkeletonBlock.detail),
           ),
-          body: const CatchPageBody.screen(child: CatchLoadingIndicator()),
         ),
       ),
       errorBuilder: (_, error, _, onBoundaryRetry) => CatchRoot(
         child: CatchScreen(
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
-            back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-          ),
+          topBar: topBar,
           body: CatchPageBody.screen(
             child: CatchLocalizedErrorState(
               error,
               context: AppErrorContext.event,
+              title: l10n.loadFailedThisEvent,
               onRetry: onBoundaryRetry,
             ),
           ),
@@ -121,22 +122,19 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         if (organizer == null || event == null) {
           return CatchRoot(
             child: CatchScreen(
-              topBar: CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: context
-                    .l10n
-                    .hostsHostEventManageRouteScreenTitleManageEvent,
-                back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-              ),
+              topBar: topBar,
               body: CatchPageBody.screen(
-                child: CatchErrorState(
-                  title: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenTitleEventNotFound,
-                  message: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenMessageThisHostedEventIs,
-                  actions: const [CatchErrorBackButton()],
+                child: CatchEmptyState.because(
+                  CatchEmptyReason.gone(
+                    title: l10n.emptyEventGoneTitle,
+                    message: l10n.emptyEventGoneBody,
+                    back: CatchEmptyAction(
+                      label: l10n.emptyEventGoneAction,
+                      onPressed: () =>
+                          context.goNamed(Routes.hostEventsScreen.name),
+                    ),
+                  ),
+                  icon: CatchIcons.eventUnavailable,
                 ),
               ),
             ),
@@ -146,23 +144,14 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         if (uid == null || !organizer.isHostedBy(uid)) {
           return CatchRoot(
             child: CatchScreen(
-              topBar: CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: context
-                    .l10n
-                    .hostsHostEventManageRouteScreenTitleManageEvent,
-                back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-              ),
+              topBar: topBar,
               body: CatchPageBody.screen(
-                child: CatchErrorState(
-                  title: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenTitleActionUnavailable,
-                  message: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenMessageYouCanManageOnly,
-                  icon: CatchIcons.block,
-                  actions: const [CatchErrorBackButton()],
+                child: CatchEmptyState.because(
+                  CatchEmptyReason.locked(
+                    title: l10n.emptyEventNotYoursTitle,
+                    message: l10n.emptyEditEventNotYoursBody,
+                  ),
+                  icon: CatchIcons.locked,
                 ),
               ),
             ),

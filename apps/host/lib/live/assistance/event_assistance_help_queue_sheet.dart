@@ -5,7 +5,6 @@ import 'package:catch_host_app/live/assistance/event_assistance_pending_cases.da
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,11 +27,13 @@ class _EventAssistanceHelpQueueSheetState
   final _cursors = <String?>[null];
   @override
   Widget build(BuildContext context) {
+    final start = _cursors.last;
+    // A page with more behind it is always full, so an empty one is the end.
     final query = EventAssistanceCaseQuery(
       organizerId: widget.organizerId,
       eventId: widget.eventId,
       status: _status,
-      cursor: _cursors.last,
+      cursor: start,
     );
     final provider = eventAssistanceCasesProvider(query);
     final pending = ref
@@ -46,13 +47,30 @@ class _EventAssistanceHelpQueueSheetState
       context: context,
       builder: (_) => EventAssistanceHelpSheet(scope: scope, query: query),
     );
+    void reload() => ref.read(provider.notifier).reload();
+    void choose(AssistanceCaseStatus status) {
+      if (_status == status) return;
+      setState(() {
+        _status = status;
+        _cursors
+          ..clear()
+          ..add(null);
+      });
+    }
+
+    final previous = _cursors.length < 2
+        ? null
+        : () {
+            if (_status != query.status || _cursors.last != start) return;
+            setState(() => _cursors.removeLast());
+          };
     return CatchSheet.standard(
       title: context.l10n.eventAssistanceHelpTitle,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty) ...[
+          if (CatchFilled.of([...pending]) case final pending?) ...[
             CatchSection(
               children: [
                 for (final scope in pending)
@@ -71,39 +89,38 @@ class _EventAssistanceHelpQueueSheetState
           CatchAsyncBoundary<EventAssistanceCasesSession>(
             value: ref.watch(provider),
             initialLoadTimeout: null,
-            onRetry: () => ref.read(provider.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
+            onRetry: reload,
+            // Open and Handled stay while a list loads or after it failed.
+            loadingBuilder: (_) => EventAssistanceHelpQueueSection(
+              items: const [],
+              loading: true,
+              status: _status,
+              onStatus: choose,
+              onReview: (_) {},
+              onReload: reload,
+              onPrevious: previous,
+            ),
+            errorBuilder: (_, error, _, _) => EventAssistanceHelpQueueSection(
+              items: const [],
+              error: error,
+              status: _status,
+              onStatus: choose,
+              onReview: (_) {},
+              onReload: reload,
+              onPrevious: previous,
+            ),
             builder: (_, session) => EventAssistanceHelpQueueSection(
               items: session.page.cases.map(liveHelpItem).toList(),
               options: session.page.managerOptions,
               status: _status,
-              onStatus: (status) {
-                if (_status == status) return;
-                setState(() {
-                  _status = status;
-                  _cursors
-                    ..clear()
-                    ..add(null);
-                });
-              },
+              onStatus: choose,
               onReview: (id) => review(query.scopeFor(id)),
-              onReload: () => ref.read(provider.notifier).reload(),
-              onPrevious: _cursors.length < 2
-                  ? null
-                  : () {
-                      if (_status != query.status ||
-                          _cursors.last != query.cursor) {
-                        return;
-                      }
-                      setState(() => _cursors.removeLast());
-                    },
+              onReload: reload,
+              onPrevious: previous,
               onNext: session.page.nextCursor == null
                   ? null
                   : () {
-                      if (_status != query.status ||
-                          _cursors.last != query.cursor) {
+                      if (_status != query.status || _cursors.last != start) {
                         return;
                       }
                       setState(() => _cursors.add(session.page.nextCursor));

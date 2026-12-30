@@ -18,7 +18,7 @@ import 'package:catch_live/domain/event_rehearsal_assistance_view.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -146,8 +146,12 @@ class _HostRehearsalLateJoinSheetState
     if (snapshot == null || actor == null) {
       final error = pageState.error;
       body = error == null
-          ? const CatchLoadingIndicator()
-          : CatchLocalizedErrorBanner(error, onRetry: _reloadReview);
+          ? const CatchSection.loading(rows: 3)
+          : CatchLocalizedErrorState(
+              error,
+              title: l10n.loadFailedPractice,
+              onRetry: _reloadReview,
+            );
     } else if (plan == null || choices == null || selection == null) {
       body = CatchText(
         l10n.hostEventRehearsalStaffReadOnly,
@@ -305,7 +309,8 @@ class _HostRehearsalLateJoinSheetState
     RehearsalPublicationDraft? draft;
     HostRehearsalLateJoinPreviewKind? kind;
     String? previewText;
-    var previewError = movementError;
+    // Without any stops the form says so where they go, with Try again.
+    var previewError = movement == null ? null : movementError;
     var canPublish = false;
     var canSave = false;
     if (movement != null && fresh != null) {
@@ -351,6 +356,7 @@ class _HostRehearsalLateJoinSheetState
         groups: reviewed.movementReview?.groups ?? const [],
         groupId: choices.groupId,
         points: movement?.snapshot.destinations,
+        pointsFailed: movement == null && movementError != null,
         pointId: movement == null
             ? null
             : choices

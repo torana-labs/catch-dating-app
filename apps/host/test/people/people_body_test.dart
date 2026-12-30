@@ -17,6 +17,8 @@ class _Calls {
   int filters = 0;
   int more = 0;
   int retry = 0;
+  int clear = 0;
+  final ways = <String>[];
   int message = 0;
   int tag = 0;
 }
@@ -32,6 +34,10 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
       onOpenPerson: calls.people.add,
       onLoadMore: () => calls.more++,
       onRetry: () => calls.retry++,
+      onClearFilters: () => calls.clear++,
+      onAddPerson: () => calls.ways.add('add'),
+      onShareForm: () => calls.ways.add('form'),
+      onCreateEvent: () => calls.ways.add('event'),
     ),
   );
   return calls;
@@ -71,7 +77,7 @@ void main() {
     expect(calls.more, 1);
   });
 
-  testWidgets('a next page that failed says so above Show more', (
+  testWidgets('a next page that failed says so, with another try', (
     tester,
   ) async {
     final calls = await _pumpPhone(
@@ -83,10 +89,11 @@ void main() {
         loadMoreError: StateError('offline'),
       ),
     );
-    expect(find.textContaining('could not be loaded'), findsOneWidget);
+    expect(find.text('We couldn’t load more people'), findsOneWidget);
+    expect(find.text('Show more'), findsNothing);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    await tester.ensureVisible(find.text('Show more'));
-    await tester.tap(find.text('Show more'));
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 
@@ -105,19 +112,97 @@ void main() {
   });
 
   testWidgets('loading, error and empty', (tester) async {
-    final calls = await _pumpPhone(
+    var calls = await _pumpPhone(
       tester,
       peopleState(status: HostPeopleStatus.error),
     );
     expect(find.text('We couldn’t load your people'), findsOneWidget);
+    expect(find.text('Nobody here yet'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(calls.retry, 1);
 
     await _pumpPhone(tester, peopleState(status: HostPeopleStatus.loading));
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    expect(find.text('Nobody here yet'), findsNothing);
 
-    await _pumpPhone(tester, peopleState(people: const []));
-    expect(find.text('Nobody here yet.'), findsOneWidget);
+    // A first visit offers three ways to start, and nothing to search.
+    calls = await _pumpPhone(tester, peopleState(people: const []));
+    expect(find.text('Nobody here yet'), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsNothing);
+    for (final way in ['add', 'form', 'event']) {
+      final row = find.byKey(ValueKey('host-people-way-$way'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+    }
+    expect(calls.ways, ['add', 'form', 'event']);
+  });
+
+  testWidgets('a search with no match keeps the field and its focus, and '
+      'clears from the message', (tester) async {
+    await _pumpPhone(tester, peopleState());
+    await tester.showKeyboard(find.byType(EditableText));
+    await tester.pump();
+    final calls = await _pumpPhone(
+      tester,
+      peopleState(search: 'Kabir', people: const []),
+    );
+    expect(find.text('Nobody matches “Kabir”'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+    await tester.tap(find.text('Clear search'));
+    expect(calls.searches, ['']);
+  });
+
+  testWidgets('a wide screen never says nobody is picked while the list '
+      'loads or after it failed', (tester) async {
+    Future<_Calls> pump(HostPeopleState state) async {
+      final calls = _Calls();
+      await pumpPeopleBody(
+        tester,
+        HostPeopleDesktopBody(
+          state: state,
+          person: null,
+          selectedContactId: null,
+          onSearch: (_) {},
+          onFilters: () {},
+          onSelectPerson: (_) {},
+          onMessagePerson: () {},
+          onAddTag: () {},
+          onLoadMore: () {},
+          onRetry: () => calls.retry++,
+          onRetryPersonHistory: () {},
+          onRetryPerson: () {},
+          onRetryPersonCalls: () {},
+          onClearFilters: () {},
+          onShareForm: () {},
+          onCreateEvent: () {},
+        ),
+        size: peopleDesktop,
+      );
+      return calls;
+    }
+
+    const pick = 'Pick someone to see them here';
+    await pump(peopleState(status: HostPeopleStatus.loading));
+    expect(find.text(pick), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+
+    final calls = await pump(peopleState(status: HostPeopleStatus.error));
+    expect(find.text(pick), findsNothing);
+    expect(find.text('We couldn’t load your people'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retry, 1);
+
+    await pump(peopleState());
+    expect(find.text(pick), findsOneWidget);
+
+    // Filters that match nobody leave nobody to pick.
+    await pump(peopleFilteredState(people: const []));
+    expect(find.text('Nobody matches these filters'), findsOneWidget);
+    expect(find.text(pick), findsNothing);
   });
 
   testWidgets('desktop puts the list pane beside the selected person', (
@@ -140,6 +225,10 @@ void main() {
         onRetry: () => calls.retry++,
         onRetryPersonHistory: () {},
         onRetryPerson: () => calls.retry++,
+        onClearFilters: () {},
+        onShareForm: () {},
+        onCreateEvent: () {},
+        onRetryPersonCalls: () {},
       ),
       size: peopleDesktop,
     );
@@ -179,6 +268,7 @@ void main() {
           onAddTag: () => tag++,
           onRetryHistory: () {},
           onRetry: () {},
+          onRetryCalls: () {},
         ),
       ),
     );
@@ -214,11 +304,11 @@ void main() {
           onAddTag: () {},
           onRetryHistory: () {},
           onRetry: () {},
+          onRetryCalls: () {},
         ),
       ),
     );
     expect(find.text('No nights with you yet'), findsOneWidget);
-    expect(find.text('No nights yet.'), findsOneWidget);
     expect(find.text('never a no-show'), findsNothing);
   });
 }

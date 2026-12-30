@@ -304,11 +304,12 @@ class EventRehearsalRecapSection extends StatelessWidget {
           ),
         ],
       ),
-      if (rehearsal.actions.isNotEmpty)
+      if (CatchFilled.of([...rehearsal.actions.reversed.take(8)])
+          case final recent?)
         CatchSection(
           title: context.l10n.hostEventRehearsalRecentActions,
           children: [
-            for (final action in rehearsal.actions.reversed.take(8))
+            for (final action in recent)
               CatchField.read(
                 copy: catchFieldCopy(context.l10n),
                 title: eventRehearsalActionNameLabel(context.l10n, action.name),

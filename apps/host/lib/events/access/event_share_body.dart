@@ -1,8 +1,6 @@
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,103 +73,112 @@ class HostEventShareBody extends StatelessWidget {
     final l10n = context.l10n;
     final link = this.link;
     final inviteLinks = this.inviteLinks;
+    final linkTitle = inviteOnly
+        ? l10n.hostEventsShareInviteLinkTitle
+        : l10n.hostEventsShareLinkTitle;
+    final linkNote = inviteOnly
+        ? l10n.hostEventsShareInviteLinkNote
+        : l10n.hostEventsShareLinkNote;
     return CatchPageBody.screen(
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          CatchSection(
-            title: inviteOnly
-                ? l10n.hostEventsShareInviteLinkTitle
-                : l10n.hostEventsShareLinkTitle,
-            kicker: inviteOnly
-                ? l10n.hostEventsShareInviteLinkNote
-                : l10n.hostEventsShareLinkNote,
-            children: [
-              if (link == null && linkError != null)
-                CatchLocalizedErrorBanner(
-                  linkError!,
-                  key: const ValueKey<String>('host-event-share-link-error'),
-                  context: AppErrorContext.event,
-                  onRetry: onRetry,
-                )
-              else if (codeMissing)
-                CatchText(
-                  l10n.hostEventsShareCodeMissing,
-                  key: const ValueKey<String>('host-event-share-code-missing'),
-                  tone: CatchTextTone.secondary,
-                )
-              else if (link == null)
-                const CatchLoadingIndicator()
-              else
-                CatchStack(
-                  children: [
-                    CatchText(
-                      link,
-                      key: const ValueKey<String>('host-event-share-link'),
-                      tone: CatchTextTone.secondary,
-                      maxLines: 2,
+          if (link == null && linkError != null)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-event-share-link-error'),
+              title: linkTitle,
+              kicker: linkNote,
+              message: l10n.loadFailedThePrivateLink,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else if (link == null && !codeMissing)
+            CatchSection.loading(title: linkTitle, kicker: linkNote, rows: 1)
+          else
+            CatchSection(
+              title: linkTitle,
+              kicker: linkNote,
+              children: [
+                if (link == null)
+                  CatchText(
+                    l10n.hostEventsShareCodeMissing,
+                    key: const ValueKey<String>(
+                      'host-event-share-code-missing',
                     ),
-                    CatchStack(
-                      direction: CatchStackDirection.row,
-                      gap: CatchStackGap.g8,
-                      children: [
-                        Expanded(
-                          child: CatchButton(
-                            key: const ValueKey<String>(
-                              'host-event-share-copy',
+                    tone: CatchTextTone.secondary,
+                  )
+                else
+                  CatchStack(
+                    children: [
+                      CatchText(
+                        link,
+                        key: const ValueKey<String>('host-event-share-link'),
+                        tone: CatchTextTone.secondary,
+                        maxLines: 2,
+                      ),
+                      CatchStack(
+                        direction: CatchStackDirection.row,
+                        gap: CatchStackGap.g8,
+                        children: [
+                          Expanded(
+                            child: CatchButton(
+                              key: const ValueKey<String>(
+                                'host-event-share-copy',
+                              ),
+                              label: l10n.hostEventsShareCopy,
+                              leading: CatchIcon(CatchIcons.copy),
+                              fullWidth: true,
+                              onPressed: onCopy,
                             ),
-                            label: l10n.hostEventsShareCopy,
-                            leading: CatchIcon(CatchIcons.copy),
-                            fullWidth: true,
-                            onPressed: onCopy,
                           ),
-                        ),
-                        Expanded(
-                          child: CatchButton(
-                            key: const ValueKey<String>(
-                              'host-event-share-share',
+                          Expanded(
+                            child: CatchButton(
+                              key: const ValueKey<String>(
+                                'host-event-share-share',
+                              ),
+                              label: l10n.hostEventsShareShare,
+                              variant: CatchButtonVariant.secondary,
+                              leading: CatchIcon(CatchIcons.share),
+                              fullWidth: true,
+                              onPressed: onShare,
                             ),
-                            label: l10n.hostEventsShareShare,
-                            variant: CatchButtonVariant.secondary,
-                            leading: CatchIcon(CatchIcons.share),
-                            fullWidth: true,
-                            onPressed: onShare,
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          if (inviteOnly)
+                        ],
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          if (inviteOnly && inviteLinks == null && inviteLinksError != null)
+            CatchSection.failed(
+              key: const ValueKey<String>('host-event-invite-links-error'),
+              title: l10n.hostEventsShareNamedTitle,
+              kicker: l10n.hostEventsShareNamedNote,
+              message: l10n.loadFailedInviteLinks,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          else if (inviteOnly && inviteLinks == null)
+            CatchSection.loading(
+              title: l10n.hostEventsShareNamedTitle,
+              kicker: l10n.hostEventsShareNamedNote,
+            )
+          else if (inviteOnly)
             CatchSection(
               title: l10n.hostEventsShareNamedTitle,
               kicker: l10n.hostEventsShareNamedNote,
-              empty: inviteLinks == null
-                  ? null
-                  : l10n.hostEventsShareNamedEmpty,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptyShareInviteLinksTitle,
+              ),
               children: [
-                if (inviteLinks == null && inviteLinksError != null)
-                  CatchLocalizedErrorBanner(
-                    inviteLinksError!,
-                    key: const ValueKey<String>(
-                      'host-event-invite-links-error',
-                    ),
-                    context: AppErrorContext.event,
-                    onRetry: onRetry,
-                  )
-                else if (inviteLinks == null)
-                  const CatchLoadingIndicator()
-                else
-                  for (final invite in inviteLinks)
-                    HostEventInviteLinkRow(
-                      key: ValueKey<String>('host-event-invite-${invite.id}'),
-                      invite: invite,
-                      pending: pending,
-                      onCopy: onCopyInvite,
-                      onTurnOff: onTurnOff,
-                    ),
+                for (final invite in inviteLinks!)
+                  HostEventInviteLinkRow(
+                    key: ValueKey<String>('host-event-invite-${invite.id}'),
+                    invite: invite,
+                    pending: pending,
+                    onCopy: onCopyInvite,
+                    onTurnOff: onTurnOff,
+                  ),
               ],
             ),
           if (inviteOnly)

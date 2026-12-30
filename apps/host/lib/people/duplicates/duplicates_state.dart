@@ -10,14 +10,28 @@ enum HostDuplicatesView { open, markedDifferent }
 enum HostDuplicatesStatus { loading, ready, error }
 
 /// What the People list's Possible duplicates row shows: how many pairs
-/// wait for review, and whether any pair is marked different.
+/// wait for review, and whether any pair is marked different; or that the
+/// review is still being read, or could not be.
 @immutable
 class HostPeopleDuplicateSummary {
   const HostPeopleDuplicateSummary({
     required this.openCount,
     required this.markedCount,
     required this.atLeast,
-  });
+  }) : status = HostDuplicatesStatus.ready;
+
+  const HostPeopleDuplicateSummary.loading()
+    : this._unread(HostDuplicatesStatus.loading);
+
+  const HostPeopleDuplicateSummary.failed()
+    : this._unread(HostDuplicatesStatus.error);
+
+  const HostPeopleDuplicateSummary._unread(this.status)
+    : openCount = 0,
+      markedCount = 0,
+      atLeast = false;
+
+  final HostDuplicatesStatus status;
 
   /// Pairs to review on the pages read so far.
   final int openCount;
@@ -28,8 +42,12 @@ class HostPeopleDuplicateSummary {
   /// More pages follow, so [openCount] is a lower bound.
   final bool atLeast;
 
-  /// The row is worth showing: a pair to review or one to show again.
-  bool get visible => openCount > 0 || markedCount > 0;
+  /// The row is worth showing: a pair to review, one to show again, or a
+  /// review that could not be read. Most organizers have no duplicates, so
+  /// while it loads nothing holds its place: an outline would only push the
+  /// list down and then vanish.
+  bool get visible =>
+      status == HostDuplicatesStatus.error || openCount > 0 || markedCount > 0;
 }
 
 /// Everything the duplicate review page shows, as plain values.

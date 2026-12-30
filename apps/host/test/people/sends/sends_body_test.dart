@@ -150,6 +150,114 @@ void main() {
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
   });
 
+  testWidgets('Sent says when nothing went out, and never while it loads or '
+      'after it failed', (tester) async {
+    var chosen = 0;
+    var retries = 0;
+    Future<void> pump(HostSendsState state) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: HostSendsBody(
+                state: state,
+                onChoose: () => chosen++,
+                onSettings: () {},
+                onOpen: (_) {},
+                onLoadMore: () {},
+                onOpenTask: (_) {},
+                onReplan: (_) {},
+                onLoadMoreTasks: () {},
+                onRetry: () => retries++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    const noTasks = LivePages<HostManualSendTask>(items: [], hasMore: false);
+    await pump(
+      const HostSendsState(
+        tasks: noTasks,
+        tasksStatus: HostSendsReadStatus.ready,
+      ),
+    );
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('Nothing sent yet'), findsNothing);
+
+    await pump(
+      const HostSendsState(
+        historyStatus: HostSendsReadStatus.error,
+        tasks: noTasks,
+        tasksStatus: HostSendsReadStatus.ready,
+      ),
+    );
+    expect(find.text('We couldn’t load sent messages'), findsOneWidget);
+    expect(find.text('Nothing sent yet'), findsNothing);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
+
+    await pump(
+      const HostSendsState(
+        history: LivePages(items: [], hasMore: false),
+        historyStatus: HostSendsReadStatus.ready,
+        tasks: noTasks,
+        tasksStatus: HostSendsReadStatus.ready,
+      ),
+    );
+    expect(find.text('Nothing sent yet'), findsOneWidget);
+    expect(find.text('Choose what to send'), findsNothing);
+    await tester.tap(find.text('New message'));
+    expect(chosen, 1);
+  });
+
+  testWidgets('New message offers another try for what could not be checked, '
+      'and an event where there is none', (tester) async {
+    var retries = 0;
+    var events = 0;
+    Future<void> pump(HostSendsAnnouncementStatus status) async {
+      await tester.pumpWidget(
+        _frame(
+          HostNewMessageBody(
+            state: HostSendsState(
+              quota: 2,
+              quotaStatus: HostSendsReadStatus.ready,
+              setupStatus: HostSendsReadStatus.ready,
+              announcement: HostSendsAnnouncement(status: status),
+            ),
+            onConversation: () {},
+            onGroup: () {},
+            onEvent: () {},
+            onFollowers: () {},
+            onSetUpWhatsapp: () {},
+            onNewEvent: () => events++,
+            onRetry: () => retries++,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    await pump(HostSendsAnnouncementStatus.unavailable);
+    expect(find.text('We couldn’t load your events'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(retries, 1);
+
+    await pump(HostSendsAnnouncementStatus.checkingEvents);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('No coming events'), findsNothing);
+
+    await pump(HostSendsAnnouncementStatus.noEvent);
+    expect(find.text('No coming events'), findsOneWidget);
+    await tester.tap(find.text('New event'));
+    expect(events, 1);
+  });
+
   testWidgets('choosing what to send shows what can start now', (tester) async {
     final event = buildEvent(organizerId: 'org');
     var announced = 0;
@@ -183,6 +291,8 @@ void main() {
           onEvent: () => announced++,
           onFollowers: () {},
           onSetUpWhatsapp: () {},
+          onNewEvent: () {},
+          onRetry: () {},
         ),
       ),
     );

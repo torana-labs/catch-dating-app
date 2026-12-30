@@ -5,7 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_pending_deliveri
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,10 +27,12 @@ class _EventAssistanceDeliveryQueueSheetState
   final _cursors = <String?>[null];
   @override
   Widget build(BuildContext context) {
+    final start = _cursors.last;
+    // A page with more behind it is always full, so an empty one is the end.
     final query = EventAssistanceDeliveryQuery(
       organizerId: widget.organizerId,
       eventId: widget.eventId,
-      cursor: _cursors.last,
+      cursor: start,
     );
     final provider = eventAssistanceDeliveriesProvider(query);
     final pending = ref
@@ -52,7 +54,7 @@ class _EventAssistanceDeliveryQueueSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty) ...[
+          if (CatchFilled.of([...pending]) case final pending?) ...[
             CatchSection(
               children: [
                 for (final scope in pending)
@@ -72,9 +74,20 @@ class _EventAssistanceDeliveryQueueSheetState
             value: ref.watch(provider),
             initialLoadTimeout: null,
             onRetry: () => ref.read(provider.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
+            loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+            errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedMessages,
+              onRetry: retry,
+              actions: [
+                if (_cursors.length > 1)
+                  CatchButton(
+                    label: context.l10n.eventAssistanceDeliveryPrevious,
+                    variant: CatchButtonVariant.quiet,
+                    onPressed: () => setState(() => _cursors.removeLast()),
+                  ),
+              ],
+            ),
             builder: (_, session) => EventAssistanceDeliveryQueueSection(
               items: session.page.deliveries
                   .map((row) => row.evidence)
@@ -85,7 +98,7 @@ class _EventAssistanceDeliveryQueueSheetState
               onPrevious: _cursors.length < 2
                   ? null
                   : () {
-                      if (_cursors.last != query.cursor) {
+                      if (_cursors.last != start) {
                         return;
                       }
                       setState(() => _cursors.removeLast());
@@ -93,7 +106,7 @@ class _EventAssistanceDeliveryQueueSheetState
               onNext: session.page.nextCursor == null
                   ? null
                   : () {
-                      if (_cursors.last != query.cursor) {
+                      if (_cursors.last != start) {
                         return;
                       }
                       setState(() => _cursors.add(session.page.nextCursor));

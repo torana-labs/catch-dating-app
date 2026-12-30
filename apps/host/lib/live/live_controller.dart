@@ -71,19 +71,19 @@ HostLiveState hostLiveController(Ref ref, Event event) {
   }
   // Details: the counts fall back to the event's own until the roster
   // answers, and the leader, rounds and team count stay hidden until the
-  // scoreboard and the teams do. The scores screen shows their failures.
+  // scoreboard and the teams do. The scores and the room say whether those
+  // two are still on their way or could not be read.
   final roster = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventParticipationRosterProvider(event.id)),
   ).value;
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
-  final standings = profile.unitOutcome == EventSuccessUnitOutcome.none
+  final board = profile.unitOutcome == EventSuccessUnitOutcome.none
       ? null
-      : _watchBoard(ref, event.id, profile.unitOutcome).value;
-  final assignments =
-      catchAsyncStateFromAsyncValue(
-        ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
-      ).value ??
-      const <EventSuccessAssignment>[];
+      : _watchBoard(ref, event.id, profile.unitOutcome);
+  final assignmentsRead = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventSuccessAssignmentsProvider(event.id)),
+  );
+  final seats = _seatsUnits(plan);
   // The needs section: until every source answers, an empty list is not an
   // all-clear, and a source that failed says so with Try again.
   final presence = ref.watch(
@@ -121,8 +121,12 @@ HostLiveState hostLiveController(Ref ref, Event event) {
     event: event,
     plan: plan,
     roster: roster,
-    standings: standings,
-    assignments: assignments,
+    standings: board?.value,
+    scoresChecking: board?.isLoading ?? false,
+    scoresError: board?.error,
+    assignments: assignmentsRead.value ?? const <EventSuccessAssignment>[],
+    teamsChecking: seats && assignmentsRead.isLoading,
+    teamsError: seats ? assignmentsRead.error : null,
     presence: presenceRead.value,
     cases: casesRead.value?.page.cases ?? const <AssistanceHostCase>[],
     deliveries:
@@ -149,7 +153,8 @@ CatchAsyncState<EventSuccessStandings?> _watchBoard(
 /// counts, the roster, the scoreboard (for a format that keeps score), the
 /// teams, presence and its late arrivals, help requests and deliveries.
 /// [needsChecking] says a needs source has not answered yet, and
-/// [needsError] is the failure of one that could not be read. Without
+/// [needsError] is the failure of one that could not be read; the
+/// scoreboard and the teams say the same of theirs. Without
 /// [boards] the console offers neither the room nor the format's board,
 /// which read and move a real event's guests. The live listeners and the
 /// rehearsal's practice console both build it here.
@@ -158,7 +163,11 @@ HostLiveState hostLiveState({
   required EventSuccessPlan plan,
   EventParticipationRoster? roster,
   EventSuccessStandings? standings,
+  bool scoresChecking = false,
+  Object? scoresError,
   List<EventSuccessAssignment> assignments = const [],
+  bool teamsChecking = false,
+  Object? teamsError,
   EventSuccessPresenceSummary? presence,
   List<AssistanceHostCase> cases = const [],
   List<AssistanceHostDelivery> deliveries = const [],
@@ -242,8 +251,12 @@ HostLiveState hostLiveState({
     scoredRounds: !scores || standings == null
         ? 0
         : standings.latestRoundIndex + 1,
+    scoresChecking: scoresChecking,
+    scoresError: scoresError,
     outcome: profile.unitOutcome,
     units: boards ? units : const <HostLiveUnit>[],
+    teamsChecking: boards && teamsChecking,
+    teamsError: boards ? teamsError : null,
     presenceRevision: presence?.liveControlRevision ?? plan.liveControlRevision,
     contests: contests,
     formatView: !boards
@@ -311,6 +324,13 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
     }
   }
   final plan = planRead.value;
+  // Without a plan nobody is placed, so there is nothing to wait for.
+  if (plan == null && planRead.hasData) {
+    return HostLiveScoresState(
+      status: HostLiveScoresStatus.ready,
+      outcome: outcome,
+    );
+  }
   final assignments = assignmentsRead.value;
   final attendees = attendeesRead.value;
   if (plan == null ||
@@ -429,11 +449,14 @@ class HostLiveReadActions {
 
   final Ref _ref;
 
-  /// Starts again the reads behind the console after one failed. [error] is
-  /// the failure the screen shows; the reads that raised it start again too,
-  /// such as a presence source behind the needs section.
-  void retry(Event event, {Object? error}) {
-    if (error != null) readsThatFailedWith(error).forEach(_ref.invalidate);
+  /// Starts again the reads behind the console after some failed. [errors]
+  /// are the failures the screen shows; the reads that raised them start
+  /// again too, such as a presence source behind the needs section.
+  void retry(Event event, {Iterable<Object?> errors = const []}) {
+    final failed = {
+      for (final error in errors.nonNulls) ...readsThatFailedWith(error),
+    };
+    failed.forEach(_ref.invalidate);
     _ref.invalidate(watchEventSuccessPlanProvider(event.id));
     final cases = eventAssistanceCasesProvider(
       EventAssistanceCaseQuery(
@@ -452,16 +475,19 @@ class HostLiveReadActions {
   }
 }
 
+/// Whether the plan places guests in teams or at tables.
+bool _seatsUnits(EventSuccessPlan plan) =>
+    switch (plan.structureConfig.unitKind) {
+      EventSuccessUnitKind.wholeGroup || EventSuccessUnitKind.pairs => false,
+      _ => true,
+    };
+
 /// The plan's teams or tables, each with the guests placed in it.
 List<HostLiveUnit> _units(
   EventSuccessPlan plan,
   List<EventSuccessAssignment> assignments,
 ) {
-  final kind = plan.structureConfig.unitKind;
-  if (kind == EventSuccessUnitKind.wholeGroup ||
-      kind == EventSuccessUnitKind.pairs) {
-    return const <HostLiveUnit>[];
-  }
+  if (!_seatsUnits(plan)) return const <HostLiveUnit>[];
   final seated = <String, int>{};
   for (final assignment in assignments) {
     final label = assignment.unitLabel ?? assignment.label;

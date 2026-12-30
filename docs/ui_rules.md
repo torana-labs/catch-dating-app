@@ -301,13 +301,33 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 ## R11. States
 
 - Every screen that loads data has a loading, an empty and an error state.
-  All three keep the same screen frame and top bar as the loaded screen.
-- Empty is one sentence and one action. A missing value does not change what
-  a block looks like.
+  All three keep the same screen frame, top bar and back button as the loaded
+  screen, and a section keeps its heading.
+- What is around a message decides how it looks, never the reason for it:
+  - alone on the page, or in the room under a search field or tabs: centered,
+    with an icon (`CatchEmptyState.because`);
+  - something follows it, such as events nearby or ways to start: first on the
+    page, on the left, with no icon (`next:`);
+  - one part of a page: one row in that part, with the action at its end
+    (`CatchSection.whenEmpty`).
+- Empty says why, in a `CatchEmptyReason`, which asks for the next step when
+  there is one. One action at most, in the background color, never solid
+  black. A button already on the page is not repeated.
+- Loading is the page in outline, never a spinner: `CatchSkeleton.content`
+  around a layout of its own, `CatchSkeleton.page` for a usual shape,
+  `CatchSection.loading` for one part. A spinner is for work the person
+  started: sending, uploading, finding a location.
+- Failed looks like the empty page would: "We couldn’t load your chats" and
+  "Try again" (`CatchLocalizedErrorState` with a `title`), or one row in its
+  section (`CatchSection.failed`). It always has a retry.
+- A read that failed or has not answered is never shown as empty, and its
+  section is never left out.
+- A missing value does not change what a block looks like.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 
-Check: capture coverage under `tool/ui_capture/capture_coverage`.
+Check: `catch_empty_state_says_why` in the Catch UI lints; capture coverage
+under `tool/ui_capture/capture_coverage`.
 
 ## R12. Words
 

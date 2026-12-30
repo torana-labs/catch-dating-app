@@ -99,10 +99,10 @@ class CreatePlanBody extends StatelessWidget {
             ),
           ],
         ),
-        if (steps.isNotEmpty)
+        if (CatchFilled.of(steps) case final filled?)
           CatchSection(
             children: [
-              for (final step in steps)
+              for (final step in filled)
                 EventPlanStepRow(
                   key: ValueKey<String>('create-plan-step-${step.id}'),
                   step: step,

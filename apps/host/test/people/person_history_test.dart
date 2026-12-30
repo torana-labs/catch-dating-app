@@ -85,6 +85,7 @@ Future<void> _pump(
       onAddTag: () {},
       onRetryHistory: onRetryHistory ?? () {},
       onRetry: () {},
+      onRetryCalls: () {},
     ),
   ),
 );
@@ -275,10 +276,18 @@ void main() {
     expect(find.text('Nights with you'), findsOneWidget);
     // The directory row still has the plain answer.
     expect(_in('whatsapp-any', 'Agreed'), findsOneWidget);
-    expect(find.byType(HostPersonOriginsSection), findsNothing);
-    await tester.ensureVisible(find.text('Try again'));
-    await tester.tap(find.text('Try again'));
-    expect(retries, 1);
+    // Neither part vanishes or says there is nothing: each has its own retry.
+    expect(find.byType(HostPersonOriginsSection), findsOneWidget);
+    expect(find.text('Try again'), findsNWidgets(2));
+    for (final part in [HostPersonMessagesSection, HostPersonOriginsSection]) {
+      final retry = find.descendant(
+        of: find.byType(part),
+        matching: find.text('Try again'),
+      );
+      await tester.ensureVisible(retry);
+      await tester.tap(retry);
+    }
+    expect(retries, 2);
   });
 
   testWidgets('a date from another year names its year', (tester) async {

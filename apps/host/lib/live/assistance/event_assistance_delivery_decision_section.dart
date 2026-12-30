@@ -148,11 +148,11 @@ class EventAssistanceDeliveryDecisionSection extends StatelessWidget {
             ),
           ],
         ),
-        if (item.attempts.isNotEmpty)
+        if (CatchFilled.of(item.attempts) case final attempts?)
           CatchSection(
             title: l10n.eventAssistanceDeliveryAttempts,
             children: [
-              for (final (i, attempt) in item.attempts.indexed)
+              for (final (i, attempt) in attempts.indexed)
                 CatchIndexRow(
                   key: ValueKey('delivery.attempt.$i'),
                   icon: CatchIcons.chat,

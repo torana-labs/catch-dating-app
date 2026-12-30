@@ -2,6 +2,8 @@ import 'package:catch_host_app/people/conversation/conversation_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -44,6 +46,15 @@ class HostGroupThreadBody extends StatelessWidget {
     final thread = threads.threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
+    // Everything was read and nothing went to this audience.
+    final unsent =
+        thread == null &&
+            !threads.loading &&
+            !threads.failed &&
+            threads.more == HostMessagesMore.none
+        ? HostGroupThread.unsent(threadId)
+        : null;
+    final writeTo = thread ?? unsent;
     final older = threads.more == HostMessagesMore.none
         ? null
         : CatchButton(
@@ -78,26 +89,44 @@ class HostGroupThreadBody extends StatelessWidget {
               // Not in the sends loaded so far: still reading, unable to
               // read, or further back.
               ? CatchPane(
-                  child: CatchPageBody(
-                    child: threads.loading
-                        ? const CatchLoadingIndicator()
-                        : threads.failed
-                        ? CatchErrorState(
-                            title: l10n.hostPeopleMessagesErrorTitle,
-                            message: l10n.hostPeopleMessagesErrorBody,
-                            retryLabel: l10n.hostPeopleRetry,
-                            onRetry: onRetry,
-                            mode: CatchErrorStateMode.inline,
-                          )
-                        : CatchStack(
-                            children: [
-                              CatchEmptyState(
-                                icon: CatchIcons.send,
-                                title: l10n.hostMessagesGroupMissingTitle,
-                              ),
-                              ?older,
-                            ],
+                  child: CatchPageBody.screen(
+                    child: switch (threads) {
+                      HostGroupThreads(loading: true) ||
+                      HostGroupThreads(
+                        more: HostMessagesMore.loading,
+                      ) => const CatchSkeleton.page(CatchSkeletonBlock.chat),
+                      HostGroupThreads(failed: true) ||
+                      HostGroupThreads(
+                        more: HostMessagesMore.failed,
+                      ) => CatchLocalizedErrorState(
+                        threads.error ??
+                            StateError('The sent messages could not be read'),
+                        title: l10n.loadFailedMessages,
+                        context: AppErrorContext.chat,
+                        onRetry: threads.failed ? onRetry : onMore,
+                      ),
+                      // It may be among the older sends.
+                      HostGroupThreads(more: HostMessagesMore.more) =>
+                        CatchStatusState(
+                          icon: CatchIcons.send,
+                          title: l10n.emptyPeopleFiltersMoreToCheckTitle,
+                          action: CatchEmptyAction(
+                            key: const ValueKey<String>('host-group-older'),
+                            label: l10n.emptyPeopleFiltersMoreToCheckAction,
+                            onPressed: onMore,
                           ),
+                        ),
+                      _ => CatchEmptyState.because(
+                        CatchEmptyReason.fillsItself(
+                          title: l10n.hostMessagesGroupMissingTitle,
+                          // It points at Write, so only where that shows.
+                          message: unsent == null
+                              ? null
+                              : l10n.emptyAGroupsMessagesBody,
+                        ),
+                        icon: CatchIcons.send,
+                      ),
+                    },
                   ),
                 )
               : CatchMessageList<HostGroupMessage>(
@@ -121,13 +150,13 @@ class HostGroupThreadBody extends StatelessWidget {
                   ),
                 ),
         ),
-        if (thread != null && thread.canWrite)
+        if (writeTo != null && writeTo.canWrite)
           CatchPageBody(
             child: CatchButton(
               key: const ValueKey<String>('host-group-write'),
               label: l10n.hostMessagesGroupWrite,
               fullWidth: true,
-              onPressed: () => onWrite(thread),
+              onPressed: () => onWrite(writeTo),
             ),
           ),
       ],

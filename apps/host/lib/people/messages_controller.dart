@@ -86,9 +86,10 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
   final whatsappRead = catchAsyncStateFromAsyncValue(
     ref.watch(hostWhatsappThreadPagesProvider(organizerId)),
   );
-  final events = catchAsyncStateFromAsyncValue(
+  final eventsRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventsForOrganizerProvider(organizerId)),
-  ).value;
+  );
+  final events = eventsRead.value;
   final programs =
       catchAsyncStateFromAsyncValue(
         ref.watch(organizerProgramListProvider(organizerId)),
@@ -181,16 +182,19 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
   final catchHasMore =
       catchPages?.canLoadMore(live.value?.sourceWindowMayHaveMore ?? true) ??
       false;
-  final partialFailed =
+  final sourceFailed =
       live.hasError || catchRead.hasError || whatsappRead.hasError;
+  final sourceLoading =
+      live.isLoading || catchRead.isLoading || whatsappRead.isLoading;
   final partial =
-      partialFailed ||
+      sourceFailed ||
+      sourceLoading ||
       catchHasMore ||
       catchPages?.error != null ||
-      live.isLoading ||
-      catchRead.isLoading ||
-      whatsappRead.isLoading ||
       whatsappPages.hasMore;
+  // Tonight is told by the events, so without them nobody is ruled out.
+  final needsEvents =
+      request.filter == HostMessagesFilter.tonight && events == null;
   final query = request.query.trim().toLowerCase();
   final visible = [
     for (final thread in inScope)
@@ -238,8 +242,13 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
     unclassifiedCount: eventId == null
         ? 0
         : inScope.where((thread) => thread.booked == null).length,
-    partial: partial || groups.loading || groups.failed,
-    partialFailed: partialFailed || groups.failed,
+    partial: partial || groups.loading || groups.failed || needsEvents,
+    partialFailed:
+        sourceFailed || groups.failed || (needsEvents && eventsRead.hasError),
+    partialLoading:
+        sourceLoading ||
+        groups.loading ||
+        (needsEvents && !eventsRead.hasError),
     moreSends: groups.more,
     moreCatch: !catchHasMore
         ? HostMessagesMore.none

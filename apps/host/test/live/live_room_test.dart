@@ -143,6 +143,7 @@ void main() {
                 key: ValueKey<String>('seat-map'),
                 height: 120,
               ),
+              onRetry: () {},
             ),
           ),
         ),

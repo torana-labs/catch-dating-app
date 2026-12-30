@@ -103,8 +103,12 @@ class HostLiveState {
     this.needsError,
     this.standings = const <EventSuccessStandingEntry>[],
     this.scoredRounds = 0,
+    this.scoresChecking = false,
+    this.scoresError,
     this.outcome = EventSuccessUnitOutcome.none,
     this.units = const <HostLiveUnit>[],
+    this.teamsChecking = false,
+    this.teamsError,
     this.presenceRevision = 0,
     this.formatView,
     this.contests = false,
@@ -149,6 +153,13 @@ class HostLiveState {
   final List<EventSuccessStandingEntry> standings;
   final int scoredRounds;
 
+  /// The scoreboard has not answered yet, so no [standings] does not mean
+  /// that nobody is placed.
+  final bool scoresChecking;
+
+  /// The scoreboard could not be read; its section offers Try again.
+  final Object? scoresError;
+
   /// The format records points, places or who finished, so entering them is
   /// one of the views.
   bool get scores => contests || outcome != EventSuccessUnitOutcome.none;
@@ -158,6 +169,13 @@ class HostLiveState {
 
   /// The teams or tables and who sits at each, for the room view.
   final List<HostLiveUnit> units;
+
+  /// Who sits where has not answered yet, so no [units] does not mean that
+  /// nobody is placed.
+  final bool teamsChecking;
+
+  /// Who sits where could not be read; the room offers Try again.
+  final Object? teamsError;
 
   /// The presence summary's fence for placing a late arrival.
   final int presenceRevision;
@@ -192,8 +210,9 @@ class HostLiveState {
         : started.add(Duration(minutes: step.step.durationMinutes));
   }
 
-  /// Guests sit in teams or at tables, so the tablet offers the room.
-  bool get room => units.isNotEmpty;
+  /// Guests sit in teams or at tables, so the tablet offers the room. A
+  /// seating that could not be read keeps it, to say so.
+  bool get room => units.isNotEmpty || teamsError != null;
 
   HostLivePlanStep? get activeStep =>
       steps.isEmpty ? null : steps[activeIndex.clamp(0, steps.length - 1)];

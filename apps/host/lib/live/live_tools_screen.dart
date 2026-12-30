@@ -15,9 +15,11 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The night's assistance tools the old console carried, each shown when
@@ -161,6 +163,16 @@ class HostLiveToolsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Opens the event's editor, where its format, stops and pace groups are
+/// chosen, for a night that has nothing to run yet.
+void openHostLivePlanEditor(BuildContext context, Event event) => unawaited(
+  context.pushNamed(
+    Routes.hostAppEditEventScreen.name,
+    pathParameters: {'organizerId': event.organizerId, 'eventId': event.id},
+    extra: event,
+  ),
+);
 
 /// Opens night tools over the console or board.
 void openHostLiveTools(BuildContext context, Event event) => unawaited(

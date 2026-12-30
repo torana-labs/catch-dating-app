@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 class HostFormatsRuleResultsSection extends StatelessWidget {
   const HostFormatsRuleResultsSection({super.key, required this.results});
 
-  final List<String> results;
+  final CatchFilled<String> results;
 
   @override
   Widget build(BuildContext context) => CatchSection(

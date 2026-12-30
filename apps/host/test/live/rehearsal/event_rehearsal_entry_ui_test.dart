@@ -19,19 +19,19 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
-  testWidgets('entry loading centers feedback in the bounded route viewport', (
+  testWidgets('entry loading draws an outline under its own top bar', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(
-        const EventRehearsalEntryStateScaffold(child: CatchLoadingIndicator()),
+        const EventRehearsalEntryStateScaffold(
+          child: CatchSkeleton.page(CatchSkeletonBlock.form),
+        ),
       ),
     );
     await tester.pump();
-    final viewport = tester.getRect(find.byType(CatchLoadingIndicator));
-    final progress = tester.getCenter(find.byType(CircularProgressIndicator));
-    expect(viewport.height, greaterThan(200));
-    expect(progress.dy, closeTo(viewport.center.dy, 1));
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
   for (final (width, scale, dark) in [

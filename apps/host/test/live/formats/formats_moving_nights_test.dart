@@ -4,6 +4,7 @@ import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
 import 'package:catch_host_app/live/formats/formats_run_body.dart';
 import 'package:catch_host_app/live/formats/formats_run_controller.dart';
+import 'package:catch_host_app/live/formats/formats_run_screen.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_body.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
@@ -11,12 +12,16 @@ import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/live/formats_captures.dart';
 import '../../support/live/formats_fixtures.dart';
 
 /// Sunday 6:30 AM social run.
@@ -197,6 +202,7 @@ void main() {
           onCall: (_) {},
           onClose: () {},
           onRetry: () {},
+          onChooseFormat: () {},
         ),
       );
       expect(find.text('0 of 4 runners back'), findsOneWidget);
@@ -222,6 +228,7 @@ void main() {
           onCall: called.add,
           onClose: () => closed++,
           onRetry: () {},
+          onChooseFormat: () {},
         ),
       );
       expect(find.text('2 of 4 runners back'), findsOneWidget);
@@ -265,10 +272,11 @@ void main() {
           onCall: (_) {},
           onClose: () {},
           onRetry: () {},
+          onChooseFormat: () {},
         ),
       );
       expect(find.text('Everyone’s back · close the route'), findsOneWidget);
-      expect(find.text('Everyone is accounted for.'), findsOneWidget);
+      expect(find.text('Everyone is back'), findsOneWidget);
     });
   });
 
@@ -332,6 +340,7 @@ void main() {
         onMessage: () {},
         onRetry: () {},
         onSweep: () => swept++,
+        onAddStop: () {},
       ),
     );
     await tester.ensureVisible(
@@ -344,24 +353,43 @@ void main() {
   testWidgets('a run without a plan still opens the door and the sweep', (
     tester,
   ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    final tools = l10n.hostLiveTools;
+    final sweep = l10n.hostFormatsRunClose;
     var guests = 0;
-    var closed = 0;
-    await _pump(
-      tester,
-      HostFormatsRunBody(
-        state: const HostFormatsRunState(status: HostFormatsRunStatus.noPlan),
-        now: _runStart,
-        onAccounted: (_) {},
-        onCall: (_) {},
-        onClose: () => closed++,
-        onRetry: () {},
-        onGuests: () => guests++,
+    for (final state in [
+      const HostFormatsRunState(status: HostFormatsRunStatus.noPlan),
+      HostFormatsRunState(
+        status: HostFormatsRunStatus.error,
+        error: StateError('refused'),
       ),
-    );
-
-    await tester.tap(find.byKey(const ValueKey('formats-run-guests')));
-    await tester.tap(find.byKey(const ValueKey('formats-run-close')));
-    expect(guests, 1);
-    expect(closed, 1);
+    ]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            hostFormatsRunControllerProvider(runEvent).overrideWithValue(state),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: HostFormatsRunScreen(
+              organizer: HostOperationsFixtures.primaryOrganizer,
+              event: runEvent,
+              now: runNow,
+              onOpenGuests: () => guests++,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('formats-more')));
+      await pumpFeatureUi(tester);
+      expect(find.text(tools), findsOneWidget);
+      expect(find.text(sweep), findsOneWidget);
+      await tester.tap(find.text(l10n.hostLiveViewGuests));
+      await pumpFeatureUi(tester);
+      await tester.pumpWidget(const SizedBox());
+    }
+    expect(guests, 2);
   });
 }

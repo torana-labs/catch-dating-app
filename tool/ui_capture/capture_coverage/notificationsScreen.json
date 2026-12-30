@@ -14,7 +14,8 @@
     "notifications_mark_all_read_error",
     "notifications_deep_link_error",
     "notifications_text_scale_2",
-    "notifications_reduced_motion"
+    "notifications_reduced_motion",
+    "guest_activity_empty"
   ],
-  "reason": "Notifications captures now cover populated read/unread activity, uid loading/error, signed-out, activity loading, activity error, empty activity, mark-all-read pending/error, deep-link failure feedback, text scale 2.0, reduced motion, and paired light/dark output."
+  "reason": "Notifications captures now cover populated read/unread activity, uid loading/error, activity loading, activity error, empty activity, mark-all-read pending/error, deep-link failure feedback, text scale 2.0, reduced motion, and paired light/dark output."
 }

@@ -395,10 +395,8 @@ void main() {
     testWidgets('a failed read says so and keeps the page', (tester) async {
       await _openPerson(tester, calls: Stream.error(StateError('offline')));
       expect(find.text('Rhea Kapoor'), findsWidgets);
-      expect(
-        find.text('We couldn’t load the calls logged with them.'),
-        findsOneWidget,
-      );
+      expect(find.text('We couldn’t load their calls'), findsOneWidget);
+      expect(find.text('Try again'), findsWidgets);
     });
   });
 

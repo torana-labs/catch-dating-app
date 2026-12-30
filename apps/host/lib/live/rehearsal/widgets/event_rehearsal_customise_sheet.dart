@@ -231,32 +231,37 @@ class _EventRehearsalCustomiseSheetState
             onTap: () => setState(() => _playbookOpen = !_playbookOpen),
           ),
           if (_playbookOpen)
-            CatchSection(
-              children: [
-                for (final module in _draft.availableModules)
-                  CatchField.toggle(
-                    copy: catchFieldCopy(context.l10n),
-                    titleMaxLines: 3,
-                    title: eventRehearsalConfigurationModuleLabel(l10n, module),
-                    contractExemption:
-                        'One item in the rehearsal setup moduleIds collection.',
-                    body: _draft.canConfigureModule(module)
-                        ? null
-                        : l10n.hostRehearsalRequiredModule,
-                    value: _draft.selectedModules.contains(module),
-                    onChanged: !_draft.canConfigureModule(module)
-                        ? null
-                        : (selected) => setState(
-                            () => _draft = _draft.copyWith(
-                              moduleOverrides: {
-                                ..._draft.moduleOverrides,
-                                module: selected,
-                              },
+            if (CatchFilled.of([..._draft.availableModules])
+                case final modules?)
+              CatchSection(
+                children: [
+                  for (final module in modules)
+                    CatchField.toggle(
+                      copy: catchFieldCopy(context.l10n),
+                      titleMaxLines: 3,
+                      title: eventRehearsalConfigurationModuleLabel(
+                        l10n,
+                        module,
+                      ),
+                      contractExemption:
+                          'One item in the rehearsal setup moduleIds collection.',
+                      body: _draft.canConfigureModule(module)
+                          ? null
+                          : l10n.hostRehearsalRequiredModule,
+                      value: _draft.selectedModules.contains(module),
+                      onChanged: !_draft.canConfigureModule(module)
+                          ? null
+                          : (selected) => setState(
+                              () => _draft = _draft.copyWith(
+                                moduleOverrides: {
+                                  ..._draft.moduleOverrides,
+                                  module: selected,
+                                },
+                              ),
                             ),
-                          ),
-                  ),
-              ],
-            ),
+                    ),
+                ],
+              ),
           if (_showErrors && _draft.selectedModules.isEmpty)
             CatchText(
               l10n.hostRehearsalSelectModule,

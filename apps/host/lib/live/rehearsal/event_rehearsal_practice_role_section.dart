@@ -3,7 +3,6 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_cont
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,9 +24,12 @@ class EventRehearsalPracticeRoleSection extends ConsumerWidget {
       value: ref.watch(query),
       initialLoadTimeout: null,
       onRetry: () => ref.read(query.notifier).reload(),
-      loadingBuilder: (_) => const CatchLoadingIndicator(),
-      errorBuilder: (_, error, _, retry) =>
-          CatchLocalizedErrorBanner(error, onRetry: retry),
+      loadingBuilder: (_) => const CatchSection.loading(rows: 1),
+      errorBuilder: (_, _, _, retry) => CatchSection.failed(
+        message: l10n.loadFailedTheTeam,
+        retryLabel: l10n.sharedActionTryAgain,
+        onRetry: retry,
+      ),
       builder: (_, review) {
         final staff = review.snapshot.staffReview;
         if (staff == null ||

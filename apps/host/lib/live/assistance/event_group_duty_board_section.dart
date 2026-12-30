@@ -107,7 +107,12 @@ class EventGroupDutyBoardSection extends StatelessWidget {
           )
         else
           CatchSection(
-            title: l10n.staffGroupsGuests(count: group.guests.length),
+            title: group.guests.isEmpty
+                ? l10n.hostLiveViewGuests
+                : l10n.staffGroupsGuests(count: group.guests.length),
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyGroupsSweepTitle,
+            ),
             children: [
               for (final guest in group.guests)
                 CatchIndexRow(

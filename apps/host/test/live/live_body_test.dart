@@ -17,6 +17,7 @@ class _Calls {
   int scores = 0;
   int message = 0;
   int retry = 0;
+  int chooseFormat = 0;
 }
 
 Future<_Calls> _pump(
@@ -41,6 +42,7 @@ Future<_Calls> _pump(
     onEnterScores: () => calls.scores++,
     onMessage: () => calls.message++,
     onRetry: () => calls.retry++,
+    onChooseFormat: () => calls.chooseFormat++,
   );
   await tester.pumpWidget(
     MaterialApp(
@@ -185,7 +187,9 @@ void main() {
     expect(calls.allNeeds, 1);
   });
 
-  testWidgets('no saved plan offers messages and no step', (tester) async {
+  testWidgets('no saved plan offers to choose a format and no step', (
+    tester,
+  ) async {
     final calls = await _pump(
       tester,
       const HostLiveState(status: HostLiveStatus.noPlan),
@@ -194,8 +198,8 @@ void main() {
 
     expect(find.text('No plan for tonight'), findsOneWidget);
     expect(find.text('Back a step'), findsNothing);
-    await tester.tap(find.text('Message everyone in the room'));
-    expect(calls.message, 1);
+    await tester.tap(find.text('Choose a format'));
+    expect(calls.chooseFormat, 1);
   });
 
   testWidgets('a failed read offers a retry', (tester) async {

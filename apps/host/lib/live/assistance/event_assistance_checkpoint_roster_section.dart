@@ -57,53 +57,56 @@ class _EventAssistanceCheckpointRosterSectionState
             _page = 0;
           }),
         ),
-        if (matches.isEmpty)
-          CatchText(
-            l10n.eventAssistanceDepartureNoGuests,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+        CatchSection(
+          whenEmpty: CatchEmptyReason.noMatch(
+            title: l10n.emptyGroupsVisitsTitle,
+            clear: CatchEmptyAction(
+              label: l10n.emptyChatsSearchWithNoMatchAction,
+              onPressed: () => setState(() {
+                _search = '';
+                _page = 0;
+              }),
+            ),
           ),
-        if (matches.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final member in matches.skip(page * 12).take(12))
-                CatchField.action(
-                  key: ValueKey('checkpoint.guest.${member.attendeeId}'),
-                  copy: catchFieldCopy(l10n),
-                  title:
-                      widget.names[member.attendeeId] ??
-                      l10n.eventAssistanceCheckpointUnknownGuest,
-                  body: _checkpointGuestDetail(
-                    l10n,
-                    member,
-                    name: widget.names[member.attendeeId],
-                    selected: widget.selectedIds.contains(member.attendeeId),
-                  ),
-                  bodyMaxLines: 3,
-                  states: widget.selectedIds.contains(member.attendeeId)
-                      ? const {WidgetState.selected}
-                      : const {},
-                  leading: CatchIcon(
-                    widget.selectedIds.contains(member.attendeeId)
-                        ? CatchIcons.success
-                        : CatchIcons.unselected,
-                  ),
-                  leadingExtent: CatchSpacing.s10,
-                  onTap:
-                      widget.enabled &&
-                          widget.names.containsKey(member.attendeeId) &&
-                          (member.canAddObservation || member.accountedFor)
-                      ? () {
-                          final next = {...widget.selectedIds};
-                          if (!next.remove(member.attendeeId)) {
-                            next.add(member.attendeeId);
-                          }
-                          widget.onChanged(next);
-                        }
-                      : null,
+          children: [
+            for (final member in matches.skip(page * 12).take(12))
+              CatchField.action(
+                key: ValueKey('checkpoint.guest.${member.attendeeId}'),
+                copy: catchFieldCopy(l10n),
+                title:
+                    widget.names[member.attendeeId] ??
+                    l10n.eventAssistanceCheckpointUnknownGuest,
+                body: _checkpointGuestDetail(
+                  l10n,
+                  member,
+                  name: widget.names[member.attendeeId],
+                  selected: widget.selectedIds.contains(member.attendeeId),
                 ),
-            ],
-          ),
+                bodyMaxLines: 3,
+                states: widget.selectedIds.contains(member.attendeeId)
+                    ? const {WidgetState.selected}
+                    : const {},
+                leading: CatchIcon(
+                  widget.selectedIds.contains(member.attendeeId)
+                      ? CatchIcons.success
+                      : CatchIcons.unselected,
+                ),
+                leadingExtent: CatchSpacing.s10,
+                onTap:
+                    widget.enabled &&
+                        widget.names.containsKey(member.attendeeId) &&
+                        (member.canAddObservation || member.accountedFor)
+                    ? () {
+                        final next = {...widget.selectedIds};
+                        if (!next.remove(member.attendeeId)) {
+                          next.add(member.attendeeId);
+                        }
+                        widget.onChanged(next);
+                      }
+                    : null,
+              ),
+          ],
+        ),
         if (matches.length > 12)
           CatchStack(
             direction: CatchStackDirection.row,

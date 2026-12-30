@@ -654,7 +654,7 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _events(
-      const HostEventsState(status: HostEventsStatus.ready),
+      const HostEventsState(status: HostEventsStatus.ready, programs: []),
     ),
     builder: (context) => _eventsScreen(),
   ),

@@ -14,5 +14,5 @@
     "reviews_history_text_scale_2",
     "reviews_history_reduced_motion"
   ],
-  "reason": "Reviews History captures now cover signed-out, profile loading/error, reviews loading/error, empty, populated rows, missing event-context fallback, text scale 2.0, reduced motion, and paired light/dark output from the populated fixture."
+  "reason": "Reviews History captures now cover profile loading/error, reviews loading/error, empty, populated rows, missing event-context fallback, text scale 2.0, reduced motion, and paired light/dark output from the populated fixture."
 }

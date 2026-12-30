@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +54,11 @@ class _EventRehearsalHelpQueueSheetState
         practiceOperatorId: widget.practiceOperatorId,
       ),
     );
+    void reload() => ref.read(provider.notifier).reload();
+    void choose(AssistanceCaseStatus status) => setState(() {
+      _status = status;
+      _page = 0;
+    });
     return CatchSheet.standard(
       title: context.l10n.eventAssistanceHelpTitle,
       badge: context.l10n.hostEventRehearsalBadge,
@@ -63,7 +67,7 @@ class _EventRehearsalHelpQueueSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (pending.isNotEmpty) ...[
+          if (CatchFilled.of([...pending]) case final pending?) ...[
             CatchSection(
               children: [
                 for (final scope in pending)
@@ -82,17 +86,31 @@ class _EventRehearsalHelpQueueSheetState
           CatchAsyncBoundary<RehearsalAssistanceReview>(
             value: ref.watch(provider),
             initialLoadTimeout: null,
-            onRetry: () => ref.read(provider.notifier).reload(),
-            loadingBuilder: (_) => const CatchLoadingIndicator(),
-            errorBuilder: (_, error, _, retry) =>
-                CatchLocalizedErrorBanner(error, onRetry: retry),
+            onRetry: reload,
+            // Open and Handled stay while the list loads or after it failed.
+            loadingBuilder: (_) => EventAssistanceHelpQueueSection(
+              items: const [],
+              loading: true,
+              status: _status,
+              onStatus: choose,
+              onReview: (_) {},
+              onReload: reload,
+            ),
+            errorBuilder: (_, error, _, _) => EventAssistanceHelpQueueSection(
+              items: const [],
+              error: error,
+              status: _status,
+              onStatus: choose,
+              onReview: (_) {},
+              onReload: reload,
+            ),
             builder: (_, session) {
               final queue = session.snapshot.helpRequests;
               if (queue == null) {
-                return CatchText(
-                  context.l10n.eventAssistanceHelpMissing,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+                return CatchSection.failed(
+                  message: context.l10n.eventAssistanceHelpMissing,
+                  retryLabel: context.l10n.eventAssistanceHelpReload,
+                  onRetry: reload,
                 );
               }
               final rows =
@@ -116,17 +134,14 @@ class _EventRehearsalHelpQueueSheetState
                 contextMessage: queue.untrackedActorIds.isEmpty
                     ? null
                     : context.l10n.eventAssistanceHelpPracticeUnknown,
-                onStatus: (status) => setState(() {
-                  _status = status;
-                  _page = 0;
-                }),
+                onStatus: choose,
                 onReview: (id) => review(
                   rehearsalHelpScope(
                     session.snapshot,
                     visible.singleWhere((r) => r.caseId == id),
                   ),
                 ),
-                onReload: () => ref.read(provider.notifier).reload(),
+                onReload: reload,
                 onPrevious: page == 0
                     ? null
                     : () => setState(() => _page = page - 1),

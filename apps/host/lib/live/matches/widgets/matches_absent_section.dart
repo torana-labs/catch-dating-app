@@ -17,11 +17,15 @@ class HostMatchesAbsentSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSection(
-      title: l10n.hostMatchesAbsent,
-      children: [
-        for (final entryId in contest.sideEntryIds)
-          if (board.entry(entryId) case final entry? when !entry.withdrawn)
+    final playing = [
+      for (final entryId in contest.sideEntryIds)
+        if (board.entry(entryId) case final entry? when !entry.withdrawn) entry,
+    ];
+    return switch (CatchFilled.of(playing)) {
+      final playing? => CatchSection(
+        title: l10n.hostMatchesAbsent,
+        children: [
+          for (final entry in playing)
             CatchIndexRow(
               key: ValueKey<String>('host-matches-absent-${entry.entryId}'),
               title: entry.name,
@@ -33,7 +37,10 @@ class HostMatchesAbsentSection extends StatelessWidget {
                     Navigator.of(context).pop(HostMatchesNoShow(entry)),
               ),
             ),
-      ],
-    );
+        ],
+      ),
+      // Everyone in it already left, so there is nobody to mark.
+      null => const SizedBox.shrink(),
+    };
   }
 }

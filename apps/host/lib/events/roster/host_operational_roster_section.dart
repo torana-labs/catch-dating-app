@@ -329,33 +329,34 @@ class HostRuntimeClaimList extends StatelessWidget {
           tone: CatchBadgeTone.warning,
         ),
         gapH8,
-        CatchSection(
-          children: [
-            for (final indexed in claims.indexed)
-              CatchIndexRow(
-                key: ValueKey('runtime-claim-${indexed.$2.uid}'),
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.md,
-                  name: indexed.$2.displayName,
+        if (CatchFilled.of(claims) case final claims?)
+          CatchSection(
+            children: [
+              for (final indexed in claims.indexed)
+                CatchIndexRow(
+                  key: ValueKey('runtime-claim-${indexed.$2.uid}'),
+                  leading: CatchAvatar.system(
+                    size: CatchAvatarSize.md,
+                    name: indexed.$2.displayName,
+                  ),
+                  title: indexed.$2.displayName,
+                  subtitle: context.l10n.hostsOperationalRosterClaimPhone(
+                    phoneLastFour: indexed.$2.phoneLastFour,
+                  ),
+                  meta: context.l10n.hostsOperationalRosterClaimContext,
+                  end: const CatchRowEnd.none(),
+                  onTap: null,
+                  footer: HostRuntimeClaimRow(
+                    claim: indexed.$2,
+                    attendeesById: attendeesById,
+                    pending: pendingUid == indexed.$2.uid,
+                    enabled: pendingUid == null,
+                    onApprove: (id) => onApprove(indexed.$2, id),
+                    onReject: () => onReject(indexed.$2),
+                  ),
                 ),
-                title: indexed.$2.displayName,
-                subtitle: context.l10n.hostsOperationalRosterClaimPhone(
-                  phoneLastFour: indexed.$2.phoneLastFour,
-                ),
-                meta: context.l10n.hostsOperationalRosterClaimContext,
-                end: const CatchRowEnd.none(),
-                onTap: null,
-                footer: HostRuntimeClaimRow(
-                  claim: indexed.$2,
-                  attendeesById: attendeesById,
-                  pending: pendingUid == indexed.$2.uid,
-                  enabled: pendingUid == null,
-                  onApprove: (id) => onApprove(indexed.$2, id),
-                  onReject: () => onReject(indexed.$2),
-                ),
-              ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }

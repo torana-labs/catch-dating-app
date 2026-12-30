@@ -8,7 +8,7 @@ import 'package:catch_live/domain/event_assistance_departure_history.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,20 +39,33 @@ class _EventAssistanceDepartureHistorySheetState
       _account = account;
       _cursors.clear();
     }
-    final selection = EventAssistanceDepartureHistoryQuery(
-      widget.scope,
-      beforeRevision: _cursors.lastOrNull,
+    // A page with more behind it is always full, so an empty one is the end.
+    final query = eventAssistanceDepartureHistoryProvider(
+      EventAssistanceDepartureHistoryQuery(
+        widget.scope,
+        beforeRevision: _cursors.lastOrNull,
+      ),
     );
-    final query = eventAssistanceDepartureHistoryProvider(selection);
     return CatchSheet.standard(
       title: context.l10n.eventAssistanceHistoryTitle,
       child: CatchAsyncBoundary<EventAssistanceDepartureHistorySession>(
         value: ref.watch(query),
         initialLoadTimeout: null,
         onRetry: () => ref.read(query.notifier).reload(),
-        loadingBuilder: (_) => const CatchLoadingIndicator(),
-        errorBuilder: (_, error, _, retry) =>
-            CatchLocalizedErrorBanner(error, onRetry: retry),
+        loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+        errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+          error,
+          title: context.l10n.loadFailedDepartures,
+          onRetry: retry,
+          actions: [
+            if (_cursors.isNotEmpty)
+              CatchButton(
+                label: context.l10n.eventAssistanceHistoryNewer,
+                variant: CatchButtonVariant.quiet,
+                onPressed: () => setState(() => _cursors.removeLast()),
+              ),
+          ],
+        ),
         builder: (_, review) {
           final page = review.page;
           return EventAssistanceDepartureHistorySection(

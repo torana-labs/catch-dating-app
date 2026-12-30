@@ -84,10 +84,15 @@ class _HostFormatsCourtsScreenState
                     players: state.players,
                     courts: state.courts.length,
                   ),
-            action: CatchTopBarAction(
-              label: l10n.hostFormatsCourtsSetUp,
-              onPressed: _openSetup,
-            ),
+            // Without rotations the body itself offers Set up courts.
+            action:
+                state.status == HostFormatsCourtsStatus.noPlan ||
+                    state.status == HostFormatsCourtsStatus.noRotations
+                ? null
+                : CatchTopBarAction(
+                    label: l10n.hostFormatsCourtsSetUp,
+                    onPressed: _openSetup,
+                  ),
           );
           final body = HostFormatsCourtsBody(
             state: state,

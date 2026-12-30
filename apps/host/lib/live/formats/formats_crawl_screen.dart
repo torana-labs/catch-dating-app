@@ -130,6 +130,28 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
               event: event,
               now: now,
               onBack: widget.onBack,
+              more:
+                  state.status == HostFormatsCrawlStatus.noRoute ||
+                      state.status == HostFormatsCrawlStatus.error
+                  ? [
+                      if (widget.onOpenGuests case final onOpenGuests?)
+                        CatchActionMenuItem(
+                          value: onOpenGuests,
+                          label: l10n.hostLiveViewGuests,
+                          icon: CatchIcons.people,
+                        ),
+                      CatchActionMenuItem(
+                        value: () => openHostLiveTools(context, event),
+                        label: l10n.hostLiveTools,
+                        icon: CatchIcons.settings,
+                      ),
+                      CatchActionMenuItem(
+                        value: _openSweep,
+                        label: l10n.hostFormatsCrawlSweep,
+                        icon: CatchIcons.route,
+                      ),
+                    ]
+                  : const [],
               status: l10n.hostFormatsCrawlTopKicker(
                 host: widget.organizer.name,
                 count: state.booked,
@@ -145,18 +167,8 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                 _requestId = null;
               }),
               onMessage: _compose,
-              onSweep: () => unawaited(
-                Navigator.of(context).push(
-                  // page-route: in-place -- takes the live event and its callbacks;
-                  // it gets a named route once it loads the event by id.
-                  MaterialPageRoute<void>(
-                    builder: (_) => HostFormatsSweepScreen(
-                      organizer: widget.organizer,
-                      event: event,
-                    ),
-                  ),
-                ),
-              ),
+              onSweep: _openSweep,
+              onAddStop: () => openHostLivePlanEditor(context, event),
               onRetry: () {
                 ref.invalidate(watchEventAttendeesProvider(event.id));
                 ref.invalidate(watchEventSuccessPlanProvider(event.id));
@@ -206,6 +218,19 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
       ),
     );
   }
+
+  void _openSweep() => unawaited(
+    Navigator.of(context).push(
+      // page-route: in-place -- takes the live event and its callbacks;
+      // it gets a named route once it loads the event by id.
+      MaterialPageRoute<void>(
+        builder: (_) => HostFormatsSweepScreen(
+          organizer: widget.organizer,
+          event: widget.event,
+        ),
+      ),
+    ),
+  );
 
   void _compose() => context.pushNamed(
     Routes.hostInboxScreen.name,

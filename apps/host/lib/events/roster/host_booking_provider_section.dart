@@ -47,6 +47,12 @@ class HostBookingProviderSection extends StatelessWidget {
       value: setupValue,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
+      loadingBuilder: (_) => const CatchSection.loading(rows: 1),
+      errorBuilder: (context, _, _, onRetry) => CatchSection.failed(
+        message: context.l10n.loadFailedTheConnection,
+        retryLabel: context.l10n.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       builder: (context, setup) {
         final entry = setup.catalogFor(provider);
         if (entry == null) {

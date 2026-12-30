@@ -136,6 +136,9 @@ class HostPersonScreen extends ConsumerWidget {
             onRetryHistory: () => ref
                 .read(hostPersonReadActionsProvider)
                 .retryHostPersonHistory(organizerId, contactId),
+            onRetryCalls: () => ref
+                .read(hostPersonReadActionsProvider)
+                .retryHostPersonCalls(organizerId, contactId),
             onRetry: () => ref
                 .read(hostPersonReadActionsProvider)
                 .refreshHostPerson(organizerId, contactId),

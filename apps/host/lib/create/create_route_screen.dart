@@ -9,9 +9,11 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// What a create route can start from: the organizer when the caller has
 /// it, a saved draft, a repeat of an earlier event, or a saved event to
@@ -132,31 +134,46 @@ class CreateRouteScreen extends ConsumerWidget {
       );
     }
     final l10n = context.l10n;
+    final toEvents = CatchEmptyAction(
+      label: l10n.emptyEventGoneAction,
+      onPressed: () => context.goNamed(Routes.hostEventsScreen.name),
+    );
     final Widget body = switch (status) {
-      CreateRouteStatus.loading => const CatchLoadingIndicator(),
+      CreateRouteStatus.loading => const CatchSkeleton.page(
+        CatchSkeletonBlock.form,
+      ),
       CreateRouteStatus.error => CatchLocalizedErrorState(
         organizer.error ?? uid.error!,
         context: AppErrorContext.organizer,
-        onRetry: () => ref.invalidate(watchOrganizerProvider(organizerId)),
+        title: l10n.loadFailedYourOrganizer,
+        // Either read may be the one that failed.
+        onRetry: () {
+          ref.invalidate(uidProvider);
+          ref.invalidate(watchOrganizerProvider(organizerId));
+        },
       ),
-      CreateRouteStatus.notFound => CatchEmptyState(
-        icon: CatchIcons.block,
-        title: l10n.hostsHostCreateEventScreenTitleOrganizerNotFound,
-        message: l10n.hostsHostCreateEventScreenMessageThisOrganizerIsNo,
+      CreateRouteStatus.notFound => CatchEmptyState.because(
+        CatchEmptyReason.gone(
+          title: l10n.emptyNewEventOrganizerGoneTitle,
+          back: toEvents,
+        ),
+        icon: CatchIcons.organizer,
       ),
-      CreateRouteStatus.forbidden => CatchEmptyState(
-        icon: CatchIcons.block,
-        title: l10n.hostsHostCreateEventScreenTitleHostAccessRequired,
-        message: l10n.hostsHostCreateEventScreenMessageOnlyThisOrganizerS,
+      CreateRouteStatus.forbidden => CatchEmptyState.because(
+        CatchEmptyReason.locked(
+          title: l10n.emptyNewEventNotOnTheTeamTitle,
+          message: l10n.emptyEditEventNotYoursBody,
+        ),
+        icon: CatchIcons.locked,
       ),
-      CreateRouteStatus.mismatch || CreateRouteStatus.ready => CatchEmptyState(
-        icon: CatchIcons.block,
-        title: arguments.initialPrefill == null
-            ? l10n.hostsHostCreateEventScreenTitleEventSetupUnavailable
-            : l10n.hostsHostCreateEventScreenTitleRepeatUnavailable,
-        message: arguments.initialPrefill == null
-            ? l10n.hostsHostCreateEventScreenMessageThatOrganizerDoesNot
-            : l10n.hostsHostCreateEventScreenMessageThatEventBelongsTo,
+      CreateRouteStatus.mismatch ||
+      CreateRouteStatus.ready => CatchEmptyState.because(
+        CatchEmptyReason.gone(
+          title: l10n.emptyNewEventRepeatNotPossibleTitle,
+          message: l10n.emptyNewEventRepeatNotPossibleBody,
+          back: toEvents,
+        ),
+        icon: CatchIcons.organizer,
       ),
     };
     return CatchRoot(

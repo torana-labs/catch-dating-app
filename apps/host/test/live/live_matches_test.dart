@@ -298,7 +298,7 @@ void main() {
       (HostMatchesStatus.nobody, 'Nobody has signed up yet'),
       (HostMatchesStatus.noCourts, 'No courts yet'),
       (HostMatchesStatus.noTeams, 'Make the teams first'),
-      (HostMatchesStatus.error, 'The live board could not load'),
+      (HostMatchesStatus.error, 'We couldn’t load the live board'),
     ]) {
       await pump(tester, matchesBefore(status));
       expect(find.text(title), findsOneWidget, reason: status.name);

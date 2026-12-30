@@ -83,10 +83,10 @@ class _HostRehearsalLateJoinMessageSectionState
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        if (widget.attempts.isNotEmpty)
+        if (CatchFilled.of(widget.attempts) case final attempts?)
           CatchSection(
             children: [
-              for (final (index, attempt) in widget.attempts.indexed)
+              for (final (index, attempt) in attempts.indexed)
                 CatchField<String>.select(
                   key: ValueKey<String>(
                     'host-rehearsal-late-join-report-${attempt.attemptId}',

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
 import 'package:catch_host_app/onboarding/setup_screen.dart';
@@ -8,6 +10,7 @@ import 'package:catch_organizers/data/organizer_claims_repository.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +29,8 @@ const _page = ClaimableOrganizer(
   missing: [ClaimableOrganizerField.description],
 );
 
+final _noPage = find.textContaining('No page of yours here yet');
+
 ProviderContainer _container() {
   final container = ProviderContainer(
     overrides: [
@@ -40,11 +45,12 @@ ProviderContainer _container() {
 class _ClaimsRepository extends Fake implements OrganizerClaimsRepository {
   _ClaimsRepository(this.found);
 
-  final ClaimableOrganizers found;
+  /// What a search answers; a test swaps it to answer a second search.
+  Future<ClaimableOrganizers> Function() found;
   final claims = <String>[];
 
   @override
-  Future<ClaimableOrganizers> findClaimableOrganizers() async => found;
+  Future<ClaimableOrganizers> findClaimableOrganizers() => found();
 
   @override
   Future<String> requestClaim({
@@ -60,7 +66,13 @@ class _ClaimsRepository extends Fake implements OrganizerClaimsRepository {
 Future<_ClaimsRepository> _pumpSetup(
   WidgetTester tester,
   ClaimableOrganizers found,
-) async {
+) => _pumpSearch(tester, () async => found);
+
+Future<_ClaimsRepository> _pumpSearch(
+  WidgetTester tester,
+  Future<ClaimableOrganizers> Function() found, {
+  bool settles = true,
+}) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -80,7 +92,12 @@ Future<_ClaimsRepository> _pumpSetup(
       ),
     ),
   );
-  await pumpFeatureUi(tester);
+  // An outline keeps moving, so a search still out has no last frame.
+  if (settles) {
+    await pumpFeatureUi(tester);
+  } else {
+    await tester.pump();
+  }
   return repository;
 }
 
@@ -199,6 +216,36 @@ void main() {
       expect(find.byKey(const ValueKey('host-setup-find')), findsOneWidget);
       expect(find.text('Start your page'), findsOneWidget);
       expect(find.text('Is this you?'), findsNothing);
+      expect(_noPage, findsOneWidget);
+    });
+
+    testWidgets('a search still out never says no page was found', (
+      tester,
+    ) async {
+      final search = Completer<ClaimableOrganizers>();
+      await _pumpSearch(tester, () => search.future, settles: false);
+      expect(_noPage, findsNothing);
+      expect(find.byType(CatchSkeleton), findsWidgets);
+
+      search.complete(ClaimableOrganizers.none);
+      await pumpUntilFound(tester, _noPage);
+    });
+
+    testWidgets('a failed search says so, keeps the form and tries again', (
+      tester,
+    ) async {
+      final repository = await _pumpSearch(
+        tester,
+        () async => throw StateError('refused'),
+      );
+      await pumpUntilFound(tester, find.text('We couldn’t load your page'));
+      expect(_noPage, findsNothing);
+      expect(find.byKey(const ValueKey('host-setup-name')), findsOneWidget);
+
+      repository.found = () async =>
+          const ClaimableOrganizers(enabled: true, candidates: [_page]);
+      await tester.tap(find.text('Try again'));
+      await pumpUntilFound(tester, find.text('Is this you?'));
     });
 
     testWidgets('a found page is claimed with a name and a role', (

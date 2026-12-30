@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -124,15 +126,18 @@ class CatchPageBody extends StatelessWidget {
                   )),
       );
       if (screen.lane == CatchPageBodySize.reading) {
-        content = Align(
+        // The lane keeps the height the page holds open, so a lone message
+        // centers in it as it does on a full page.
+        content = ConstraintsTransformBox(
           alignment: AlignmentDirectional.topCenter,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: GeneratedCatchLayoutTokens.paneLane,
+          constraintsTransform: (constraints) => constraints.copyWith(
+            minWidth: 0,
+            maxWidth: math.min(
+              constraints.maxWidth,
+              GeneratedCatchLayoutTokens.paneLane,
             ),
-            child: content,
           ),
+          child: content,
         );
       }
       return Padding(

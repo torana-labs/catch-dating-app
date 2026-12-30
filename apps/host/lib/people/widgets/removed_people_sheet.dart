@@ -33,19 +33,19 @@ class HostRemovedPeopleSheet extends StatelessWidget {
       title: l10n.hostPeopleRemovedTitle,
       child: removed == null
           ? failed
-                ? CatchErrorState(
-                    title: l10n.hostPeopleRemovedErrorTitle,
-                    message: l10n.hostPeoplePersonErrorBody,
-                    retryLabel: l10n.hostPeopleRetry,
+                ? CatchSection.failed(
+                    message: l10n.hostPeopleRemovedErrorTitle,
+                    retryLabel: l10n.sharedActionTryAgain,
                     onRetry: onRetry,
-                    mode: CatchErrorStateMode.inline,
                   )
-                : const CatchLoadingIndicator()
+                : const CatchSection.loading(rows: 3)
           : CatchStack(
               gap: CatchStackGap.g16,
               children: [
                 CatchSection(
-                  empty: l10n.hostPeopleRemovedEmpty,
+                  whenEmpty: CatchEmptyReason.fillsItself(
+                    title: l10n.emptyRemovedPeopleTitle,
+                  ),
                   children: [
                     for (final person in removed.people)
                       CatchIndexRow(

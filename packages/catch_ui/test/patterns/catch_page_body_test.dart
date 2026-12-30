@@ -72,4 +72,33 @@ void main() {
       );
     }
   });
+
+  testWidgets('a lone message centers in the reading lane as on a full page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final centers = <Offset>[];
+    for (final lane in [CatchPageBodySize.full, CatchPageBodySize.reading]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: CatchPageBody.screen(
+                lane: lane,
+                body: const SizedBox(key: _first, height: 40),
+                children: const [SizedBox(height: 20)],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      centers.add(tester.getCenter(find.byKey(_first)));
+    }
+    expect(centers.last, centers.first);
+    expect(centers.last.dy, greaterThan(300));
+  });
 }

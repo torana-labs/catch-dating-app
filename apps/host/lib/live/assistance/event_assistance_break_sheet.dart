@@ -1,9 +1,11 @@
 import 'package:catch_host_app/live/assistance/event_assistance_break_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,15 +46,22 @@ class EventAssistanceBreakSheet extends ConsumerWidget {
         title: guestName,
         child: switch (state) {
           EventParticipationUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
+            CatchLocalizedErrorState(
+              error,
+              title: context.l10n.loadFailedThisGuest,
+              onRetry: () => ref.retryFailedReads(error, composition: owner),
+            ),
           EventParticipationIdle() || EventParticipationForm() =>
             CatchAsyncBoundary<EventParticipationSession>(
               value: form == null ? page : AsyncData(form.review),
               initialLoadTimeout: null,
               onRetry: () => ref.read(query.notifier).reload(),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              errorBuilder: (_, error, _, retry) =>
-                  CatchLocalizedErrorBanner(error, onRetry: retry),
+              loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+              errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+                error,
+                title: context.l10n.loadFailedThisGuest,
+                onRetry: retry,
+              ),
               builder: (_, review) => EventAssistanceBreakForm(
                 review: review,
                 form: form,

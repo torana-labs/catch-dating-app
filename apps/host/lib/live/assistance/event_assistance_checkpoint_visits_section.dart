@@ -73,7 +73,16 @@ class _EventAssistanceCheckpointVisitsSectionState
             }),
           ),
         CatchSection(
-          empty: l10n.eventAssistanceDepartureNoGuests,
+          whenEmpty: CatchEmptyReason.noMatch(
+            title: l10n.emptyGroupsVisitsTitle,
+            clear: CatchEmptyAction(
+              label: l10n.emptyChatsSearchWithNoMatchAction,
+              onPressed: () => setState(() {
+                _search = '';
+                _page = 0;
+              }),
+            ),
+          ),
           children: [
             for (final member in matches.skip(page * 12).take(12))
               CatchIndexRow(

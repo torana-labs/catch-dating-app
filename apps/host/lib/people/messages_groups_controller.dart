@@ -36,6 +36,7 @@ HostGroupThreads hostGroupThreads(Ref ref, String organizerId) {
           ),
     loading: sends.isLoading,
     failed: sends.hasError,
+    error: sends.error,
     more: pages == null || !pages.hasMore
         ? HostMessagesMore.none
         : pages.loadingMore

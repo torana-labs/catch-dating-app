@@ -8,7 +8,7 @@ import 'package:catch_host_app/events/widgets/guest_labels_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -38,6 +38,7 @@ class HostEventGuestsBody extends StatelessWidget {
     this.offeringAll = false,
     this.onOfferAll,
     this.onGuest,
+    this.onShare,
     this.onBlocked,
   });
 
@@ -59,6 +60,10 @@ class HostEventGuestsBody extends StatelessWidget {
   /// Opens a guest who has an account; null leaves the rows still.
   final ValueChanged<HostEventGuest>? onGuest;
 
+  /// Opens the event's sharing, offered while nobody has booked; null leaves
+  /// the offer out.
+  final VoidCallback? onShare;
+
   /// Opens who the organiser has blocked from their events; null hides it.
   final VoidCallback? onBlocked;
   final VoidCallback onMessageAll;
@@ -77,13 +82,15 @@ class HostEventGuestsBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostEventGuestsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostEventGuestsStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsWorkspaceErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.event,
+            title: l10n.loadFailedTheGuestList,
             onRetry: onRetry,
           ),
         );
@@ -121,98 +128,172 @@ class HostEventGuestsBody extends StatelessWidget {
         list == HostEventGuestList.waitlist && requests.hasData && !narrowed
         ? state.offerAllUids.length
         : 0;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            minShare: 96,
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostEventsGuestsStatBooked,
-                value: '${state.booked}',
-              ),
-              if (placesLeft != null)
-                CatchMetricTile.stat(
-                  label: l10n.hostEventsGuestsStatLeft,
-                  value: '$placesLeft',
-                ),
-              CatchMetricTile.stat(
-                label: l10n.hostEventsGuestsStatWaitlist,
-                value: '${state.listOf(HostEventGuestList.waitlist).length}',
-              ),
-              if (firstTime != null)
-                CatchMetricTile.stat(
-                  label: l10n.hostEventsGuestsStatFirstTime,
-                  value: '$firstTime',
-                ),
-            ],
-          ),
-          CatchPageTabBar<HostEventGuestList>.segmented(
-            selected: list,
-            label: l10n.hostEventsGuestsListsLabel,
-            size: CatchPageTabBarSize.sm,
-            fill: false,
-            onChanged: onList,
-            options: [
-              for (final value in HostEventGuestList.values)
-                CatchOption<HostEventGuestList>(
-                  value: value,
-                  label: switch (value) {
-                    HostEventGuestList.booked => l10n.hostEventsGuestsBooked,
-                    HostEventGuestList.asked => l10n.hostEventsGuestsAsked,
-                    HostEventGuestList.waitlist =>
-                      l10n.hostEventsGuestsWaitlist,
-                    HostEventGuestList.cancelled =>
-                      l10n.hostEventsGuestsCancelled,
-                  },
-                  // Asked is not a count until the requests are read.
-                  count:
-                      value == HostEventGuestList.asked &&
-                          !state.requests.hasData
-                      ? null
-                      : state.listOf(value).length,
-                ),
-            ],
-          ),
-          if (labels?.hasLabels ?? false) ?labels,
-          if (label == HostRosterInsightFilter.topCatchSpender)
-            CatchText(
-              l10n.hostsOperationalRosterInsightsSpendFootnote,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+    // Asked and Waitlist can be empty only once the requests are read.
+    final reason = shown.isNotEmpty || !requests.hasData
+        ? null
+        : narrowed && onLabel != null
+        ? CatchEmptyReason.noMatch(
+            title: l10n.hostsOperationalRosterInsightsFilterEmptyTitle,
+            clear: CatchEmptyAction(
+              label: l10n.emptyEventGuestsLabelWithNoMatchAction,
+              onPressed: () => onLabel(HostRosterInsightFilter.all),
             ),
-          if (onLabel != null &&
-              listed.isNotEmpty &&
-              state.labels != HostEventGuestLabels.ready)
-            HostGuestLabelsNotice(labels: state.labels, onRetry: onRetry),
-          if (offerAll > 1 && onOfferAll != null)
+          )
+        : switch (list) {
+            HostEventGuestList.booked when onShare != null =>
+              CatchEmptyReason.firstUse(
+                title: l10n.emptyEventGuestsTitle,
+                message: l10n.emptyEventGuestsBody,
+                action: CatchEmptyAction(
+                  label: l10n.hostMatchesShareEvent,
+                  onPressed: onShare!,
+                ),
+              ),
+            HostEventGuestList.booked => CatchEmptyReason.fillsItself(
+              title: l10n.emptyEventGuestsTitle,
+            ),
+            HostEventGuestList.asked => CatchEmptyReason.fillsItself(
+              title: l10n.emptyEventGuestsAskedTitle,
+            ),
+            HostEventGuestList.waitlist => CatchEmptyReason.fillsItself(
+              title: l10n.emptyEventGuestsWaitlistTitle,
+            ),
+            HostEventGuestList.cancelled => CatchEmptyReason.fillsItself(
+              title: l10n.emptyEventGuestsCancelledTitle,
+            ),
+          };
+    // With nobody on any list there is nobody to message or download.
+    final anyone = HostEventGuestList.values.any(
+      (list) => state.listOf(list).isNotEmpty,
+    );
+    final actions = [
+      if (anyone)
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          railWidth: CatchStackSize.fit,
+          children: [
             CatchButton(
-              key: const ValueKey<String>('host-event-guests-offer-all'),
-              label: l10n.hostEventsGuestsOfferAll(count: offerAll),
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.addPerson),
+              label: l10n.hostEventsGuestsMessageAll(count: state.booked),
+              leading: CatchIcon(CatchIcons.chat),
               fullWidth: true,
-              onPressed: offeringAll ? null : onOfferAll,
+              onPressed: state.booked == 0 ? null : onMessageAll,
             ),
-          if (requests.error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              key: const ValueKey<String>('host-event-guests-requests-error'),
-              context: AppErrorContext.event,
-              onRetry: onRetry,
+            CatchButton(
+              label: l10n.hostEventsGuestsDownload,
+              variant: CatchButtonVariant.secondary,
+              leading: CatchIcon(CatchIcons.download),
+              onPressed: downloading ? null : onDownload,
             ),
+          ],
+        ),
+      if (onBlocked case final onBlocked?)
+        CatchButton(
+          key: const ValueKey<String>('host-event-guests-blocked'),
+          label: l10n.hostEventsGuestsBlockedLink,
+          variant: CatchButtonVariant.quiet,
+          onPressed: onBlocked,
+        ),
+    ];
+    return CatchPageBody.screen(
+      gap: CatchPageBodyGap.tight,
+      body: reason == null
+          ? null
+          : CatchStack(
+              gap: CatchStackGap.g16,
+              children: [
+                CatchEmptyState.because(
+                  reason,
+                  icon: narrowed ? CatchIcons.search : CatchIcons.people,
+                ),
+                ...actions,
+              ],
+            ),
+      children: [
+        CatchStack(
+          direction: CatchStackDirection.row,
+          equal: true,
+          minShare: 96,
+          children: [
+            CatchMetricTile.stat(
+              label: l10n.hostEventsGuestsStatBooked,
+              value: '${state.booked}',
+            ),
+            if (placesLeft != null)
+              CatchMetricTile.stat(
+                label: l10n.hostEventsGuestsStatLeft,
+                value: '$placesLeft',
+              ),
+            CatchMetricTile.stat(
+              label: l10n.hostEventsGuestsStatWaitlist,
+              value: '${state.listOf(HostEventGuestList.waitlist).length}',
+            ),
+            if (firstTime != null)
+              CatchMetricTile.stat(
+                label: l10n.hostEventsGuestsStatFirstTime,
+                value: '$firstTime',
+              ),
+          ],
+        ),
+        CatchPageTabBar<HostEventGuestList>.segmented(
+          selected: list,
+          label: l10n.hostEventsGuestsListsLabel,
+          size: CatchPageTabBarSize.sm,
+          fill: false,
+          onChanged: onList,
+          options: [
+            for (final value in HostEventGuestList.values)
+              CatchOption<HostEventGuestList>(
+                value: value,
+                label: switch (value) {
+                  HostEventGuestList.booked => l10n.hostEventsGuestsBooked,
+                  HostEventGuestList.asked => l10n.hostEventsGuestsAsked,
+                  HostEventGuestList.waitlist => l10n.hostEventsGuestsWaitlist,
+                  HostEventGuestList.cancelled =>
+                    l10n.hostEventsGuestsCancelled,
+                },
+                // Asked is not a count until the requests are read.
+                count:
+                    value == HostEventGuestList.asked && !state.requests.hasData
+                    ? null
+                    : state.listOf(value).length,
+              ),
+          ],
+        ),
+        if (labels?.hasLabels ?? false) ?labels,
+        if (label == HostRosterInsightFilter.topCatchSpender)
+          CatchText(
+            l10n.hostsOperationalRosterInsightsSpendFootnote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        if (onLabel != null &&
+            listed.isNotEmpty &&
+            state.labels != HostEventGuestLabels.ready)
+          HostGuestLabelsNotice(labels: state.labels, onRetry: onRetry),
+        if (offerAll > 1 && onOfferAll != null)
+          CatchButton(
+            key: const ValueKey<String>('host-event-guests-offer-all'),
+            label: l10n.hostEventsGuestsOfferAll(count: offerAll),
+            variant: CatchButtonVariant.secondary,
+            leading: CatchIcon(CatchIcons.addPerson),
+            fullWidth: true,
+            onPressed: offeringAll ? null : onOfferAll,
+          ),
+        if (requests.hasError)
+          CatchSection.failed(
+            key: const ValueKey<String>('host-event-guests-requests-error'),
+            message: list == HostEventGuestList.waitlist
+                ? l10n.loadFailedWhoIsWaiting
+                : l10n.loadFailedRequests,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
+        else if (!requests.hasData && shown.isEmpty)
+          const CatchSection.loading(rows: 3),
+        if (CatchFilled.of(shown) case final shown?)
           CatchSection(
-            empty: !requests.hasData
-                ? null
-                : narrowed
-                ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
-                : l10n.hostEventsGuestsEmpty,
             children: [
-              if (requests.isLoading && shown.isEmpty)
-                const CatchLoadingIndicator(),
               for (final guest in shown)
                 HostEventGuestRow(
                   key: ValueKey<String>('host-event-guest-${guest.id}'),
@@ -227,34 +308,8 @@ class HostEventGuestsBody extends StatelessWidget {
                 ),
             ],
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            railWidth: CatchStackSize.fit,
-            children: [
-              CatchButton(
-                label: l10n.hostEventsGuestsMessageAll(count: state.booked),
-                leading: CatchIcon(CatchIcons.chat),
-                fullWidth: true,
-                onPressed: state.booked == 0 ? null : onMessageAll,
-              ),
-              CatchButton(
-                label: l10n.hostEventsGuestsDownload,
-                variant: CatchButtonVariant.secondary,
-                leading: CatchIcon(CatchIcons.download),
-                onPressed: downloading ? null : onDownload,
-              ),
-            ],
-          ),
-          if (onBlocked case final onBlocked?)
-            CatchButton(
-              key: const ValueKey<String>('host-event-guests-blocked'),
-              label: l10n.hostEventsGuestsBlockedLink,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onBlocked,
-            ),
-        ],
-      ),
+        if (reason == null) ...actions,
+      ],
     );
   }
 

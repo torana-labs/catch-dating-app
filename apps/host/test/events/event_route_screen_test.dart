@@ -8,6 +8,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,8 +55,29 @@ void main() {
       event: never.stream,
     );
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Manage event'), findsOneWidget);
+  });
+
+  testWidgets('a read that failed says so and reads again', (tester) async {
+    var reads = 0;
+    await pump(
+      tester,
+      uid: Stream.value('host-1'),
+      organizer: Stream.value(buildOrganizer(ownerUserId: 'host-1')),
+      event: Stream<Event?>.multi((listener) {
+        reads++;
+        listener.addError(StateError('refused'));
+      }),
+    );
+    await pumpUntilFound(tester, find.byType(CatchErrorState));
+    expect(find.text('We couldn’t load this event'), findsOneWidget);
+    expect(find.text('This event isn’t here anymore'), findsNothing);
+    final before = reads;
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(reads, greaterThan(before));
   });
 
   testWidgets('an event that is gone says so with a way back', (tester) async {
@@ -66,9 +88,9 @@ void main() {
       event: Stream.value(null),
     );
     await tester.pump();
-    expect(find.byType(CatchErrorState), findsOneWidget);
-    expect(find.byType(CatchErrorBackButton), findsOneWidget);
-    expect(find.byType(CatchScreen), findsOneWidget);
+    expect(find.text('This event isn’t here anymore'), findsOneWidget);
+    expect(find.text('Back to events'), findsOneWidget);
+    expect(find.byType(CatchTopBar), findsOneWidget);
   });
 
   testWidgets('a host who does not run the organizer cannot manage it', (
@@ -81,8 +103,8 @@ void main() {
       event: Stream.value(buildEvent()),
     );
     await tester.pump();
-    final state = tester.widget<CatchErrorState>(find.byType(CatchErrorState));
-    expect(state.icon, CatchIcons.block);
-    expect(find.byType(CatchErrorBackButton), findsOneWidget);
+    expect(find.text('Only its hosts can open this event'), findsOneWidget);
+    expect(find.byIcon(CatchIcons.locked), findsOneWidget);
+    expect(find.byType(CatchTopBar), findsOneWidget);
   });
 }

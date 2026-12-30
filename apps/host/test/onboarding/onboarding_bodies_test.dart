@@ -27,16 +27,14 @@ void main() {
       HostSetupFindBody(
         state: onboardingState(withDetails: false),
         cities: _cities,
+        noneFound: true,
         onNameChanged: (value) => calls.add('name:$value'),
         onCityChanged: (value) => calls.add('city:$value'),
         onAreaChanged: (value) => calls.add('area:$value'),
       ),
     );
 
-    expect(
-      find.textContaining('${Brand.name} has no page of yours yet'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('No page of yours here yet'), findsOneWidget);
     expect(find.text('Where you run things'), findsOneWidget);
     expect(find.text('Lantern Lane Social'), findsWidgets);
     expect(find.text('Bandra West'), findsWidgets);

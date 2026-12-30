@@ -38,10 +38,11 @@ class EventSuccessRotationOverrideRoundSection extends StatelessWidget {
             variant: CatchTextVariant.titleBar,
           ),
           if (round.pairings.isEmpty)
-            CatchText(
-              l10n.eventSuccessEventSuccessHostOverridesTextNoPairsInThis,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+            CatchSection(
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptySwapPairsARoundTitle,
+              ),
+              children: const [],
             )
           else
             for (final pair in round.pairings)

@@ -167,6 +167,7 @@ void main() {
             now: eventsNow,
             onAction: actions.add,
             onRetry: () {},
+            onBack: () {},
           ),
         );
 
@@ -197,7 +198,7 @@ void main() {
     });
   });
 
-  testWidgets('a night with no plan offers to edit the event', (tester) async {
+  testWidgets('a night with no plan leads to picking a format', (tester) async {
     var edits = 0;
     await _pump(
       tester,
@@ -210,7 +211,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Edit the event'));
+    await tester.tap(find.text('Choose a format'));
     expect(edits, 1);
   });
 
@@ -370,7 +371,7 @@ void main() {
         ),
       );
 
-      expect(find.text('No invite links yet.'), findsOneWidget);
+      expect(find.text('No invite links yet'), findsOneWidget);
       await tester.tap(find.text('Make and copy the link'));
       expect(created, 0);
     });

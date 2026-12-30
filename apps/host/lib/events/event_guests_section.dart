@@ -11,6 +11,7 @@ import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -128,6 +129,13 @@ class _HostEventGuestsSectionState
         queryParameters: {'eventId': request.eventId},
       ),
       onDownload: () => unawaited(_download()),
+      onShare: () => context.pushNamed(
+        Routes.hostEventShareScreen.name,
+        pathParameters: {
+          'organizerId': request.organizerId,
+          'eventId': request.eventId,
+        },
+      ),
       onBlocked: () => unawaited(_openBlocked()),
       onRetry: () => ref
           .read(hostEventGuestsReadActionsProvider)
@@ -384,7 +392,9 @@ class _HostEventGuestsSectionState
             child: blocks.when(
               data: (blocks) => CatchSection(
                 key: const ValueKey<String>('host-event-guests-blocked-list'),
-                empty: l10n.hostEventsGuestsBlockedEmpty,
+                whenEmpty: CatchEmptyReason.fillsItself(
+                  title: l10n.emptyBlockedPeopleTitle,
+                ),
                 children: [
                   for (final block in blocks)
                     CatchIndexRow(
@@ -409,14 +419,14 @@ class _HostEventGuestsSectionState
                     ),
                 ],
               ),
-              error: (_, _) => CatchErrorState(
-                title: l10n.hostEventsGuestsBlockedErrorTitle,
-                message: l10n.hostEventsErrorBody,
-                retryLabel: l10n.hostEventsRetry,
+              error: (error, _) => CatchLocalizedErrorState(
+                error,
+                context: AppErrorContext.event,
+                title: l10n.loadFailedBlockedPeople,
                 onRetry: () =>
                     ref.invalidate(organizerGuestBlocksProvider(organizerId)),
               ),
-              loading: () => const CatchLoadingIndicator(),
+              loading: () => const CatchSection.loading(rows: 3),
             ),
           );
         },

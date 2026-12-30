@@ -1,6 +1,8 @@
 import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,13 +32,15 @@ class HostRehearsalBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostRehearsalStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.rows),
+        );
       case HostRehearsalStatus.error:
         return CatchPageBody.screen(
-          child: CatchErrorState(
-            title: l10n.hostEventsRehearsalErrorTitle,
-            message: l10n.hostEventsErrorBody,
-            retryLabel: l10n.hostEventsRetry,
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The practice could not be read.'),
+            title: l10n.loadFailedPractice,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
@@ -74,7 +78,9 @@ class HostRehearsalBody extends StatelessWidget {
             ],
           ),
           CatchSection(
-            empty: l10n.hostEventsRehearsalNoSteps,
+            whenEmpty: CatchEmptyReason.fillsItself(
+              title: l10n.emptyPracticeStepsTitle,
+            ),
             children: [
               for (final (index, step) in state.steps.indexed)
                 HostEventStepRow.rehearsal(

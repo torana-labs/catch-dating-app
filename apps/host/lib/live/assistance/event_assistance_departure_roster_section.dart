@@ -50,48 +50,54 @@ class _EventAssistanceDepartureRosterSectionState
           variant: CatchTextVariant.titleRow,
           numeric: true,
         ),
-        CatchSearchField(
-          copy: catchSearchFieldCopy(l10n),
-          value: _search,
-          placeholder: l10n.eventAssistanceDepartureSearch,
-          contractExemption:
-              'Local filtering of the already authorized departure roster; no query or command is sent.',
-          onChanged: (value) => setState(() {
-            _search = value;
-            _page = 0;
-          }),
-        ),
-        if (matches.isEmpty)
-          CatchText(
-            l10n.eventAssistanceDepartureNoGuests,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+        if (widget.guests.isNotEmpty)
+          CatchSearchField(
+            copy: catchSearchFieldCopy(l10n),
+            value: _search,
+            placeholder: l10n.eventAssistanceDepartureSearch,
+            contractExemption:
+                'Local filtering of the already authorized departure roster; no query or command is sent.',
+            onChanged: (value) => setState(() {
+              _search = value;
+              _page = 0;
+            }),
           ),
-        if (matches.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final guest in matches.skip(page * 12).take(12))
-                CatchField.action(
-                  key: ValueKey('departure.guest.${guest.id}'),
-                  copy: catchFieldCopy(l10n),
-                  title: guest.name,
-                  states: widget.selectedIds.contains(guest.id)
-                      ? const {WidgetState.selected}
-                      : const {},
-                  leading: CatchIcon(
-                    widget.selectedIds.contains(guest.id)
-                        ? CatchIcons.success
-                        : CatchIcons.unselected,
+        CatchSection(
+          whenEmpty: widget.guests.isEmpty
+              ? CatchEmptyReason.fillsItself(title: l10n.emptyGroupsSweepTitle)
+              : CatchEmptyReason.noMatch(
+                  title: l10n.emptyGroupsVisitsTitle,
+                  clear: CatchEmptyAction(
+                    label: l10n.emptyChatsSearchWithNoMatchAction,
+                    onPressed: () => setState(() {
+                      _search = '';
+                      _page = 0;
+                    }),
                   ),
-                  leadingExtent: CatchSpacing.s10,
-                  onTap:
-                      widget.selectedIds.length < 1000 ||
-                          widget.selectedIds.contains(guest.id)
-                      ? () => _toggle(guest.id)
-                      : null,
                 ),
-            ],
-          ),
+          children: [
+            for (final guest in matches.skip(page * 12).take(12))
+              CatchField.action(
+                key: ValueKey('departure.guest.${guest.id}'),
+                copy: catchFieldCopy(l10n),
+                title: guest.name,
+                states: widget.selectedIds.contains(guest.id)
+                    ? const {WidgetState.selected}
+                    : const {},
+                leading: CatchIcon(
+                  widget.selectedIds.contains(guest.id)
+                      ? CatchIcons.success
+                      : CatchIcons.unselected,
+                ),
+                leadingExtent: CatchSpacing.s10,
+                onTap:
+                    widget.selectedIds.length < 1000 ||
+                        widget.selectedIds.contains(guest.id)
+                    ? () => _toggle(guest.id)
+                    : null,
+              ),
+          ],
+        ),
         if (matches.length > 12)
           CatchStack(
             direction: CatchStackDirection.row,

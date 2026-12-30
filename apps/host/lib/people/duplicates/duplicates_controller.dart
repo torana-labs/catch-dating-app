@@ -122,17 +122,22 @@ HostDuplicatesState hostDuplicatesController(
   );
 }
 
-/// The People list's Possible duplicates row; null while the review is
-/// read or when it cannot be, so the row never stands in for an error.
+/// The People list's Possible duplicates row, which says so while the review
+/// is read and when it cannot be.
 @riverpod
-HostPeopleDuplicateSummary? hostPeopleDuplicateSummary(
+HostPeopleDuplicateSummary hostPeopleDuplicateSummary(
   Ref ref,
   String organizerId,
 ) {
-  final pages = catchAsyncStateFromAsyncValue(
+  final review = catchAsyncStateFromAsyncValue(
     ref.watch(hostDuplicateReviewPagesProvider(organizerId)),
-  ).value;
-  if (pages == null) return null;
+  );
+  final pages = review.value;
+  if (pages == null) {
+    return review.hasError
+        ? const HostPeopleDuplicateSummary.failed()
+        : const HostPeopleDuplicateSummary.loading();
+  }
   return HostPeopleDuplicateSummary(
     openCount: pages.open.length,
     markedCount: pages.marked.length,

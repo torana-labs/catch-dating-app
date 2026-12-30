@@ -43,6 +43,8 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
     this.onPrevious,
     this.onNext,
     this.contextMessage,
+    this.loading = false,
+    this.error,
   });
   final List<EventAssistanceHelpItem> items;
   final AssistanceCaseStatus status;
@@ -52,6 +54,13 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
   final VoidCallback onReload;
   final VoidCallback? onPrevious, onNext;
   final String? contextMessage;
+
+  /// This page of requests has not answered yet.
+  final bool loading;
+
+  /// This page of requests could not be read; [onReload] reads it again. Open
+  /// and Handled stay, so the host can still look at the other list.
+  final Object? error;
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -96,60 +105,77 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
               ),
           ],
         ),
-        CatchSection(
-          empty: status == AssistanceCaseStatus.open
-              ? l10n.eventAssistanceHelpEmptyOpen
-              : l10n.eventAssistanceHelpEmptyHandled,
-          children: [
-            for (final row in items)
-              CatchIndexRow(
-                key: ValueKey('help.request.${row.id}'),
-                title: row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
-                subtitle: helpCategoryLabel(l10n, row.category),
-                meta: helpReceivedLabel(context, row.receivedAt),
-                marker: row.resolution == null && row.assignment == null
-                    ? CatchIndexRowTone.warning
-                    : null,
-                footer: CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    CatchBadge(
-                      label: row.assignment != null
-                          ? helpAssignmentLabel(l10n, row.assignment!, options)
-                          : row.sourceChanged
-                          ? l10n.eventAssistanceHelpSourceChanged
-                          : l10n.eventAssistanceHelpLegacy,
-                    ),
-                    if (row.resolution != null)
+        if (error != null)
+          CatchSection.failed(
+            message: l10n.loadFailedHelpRequests,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onReload,
+          )
+        else if (loading)
+          const CatchSection.loading(rows: 3)
+        else
+          CatchSection(
+            whenEmpty: status == AssistanceCaseStatus.open
+                ? CatchEmptyReason.allClear(title: l10n.emptyHelpOpenTitle)
+                : CatchEmptyReason.fillsItself(
+                    title: l10n.emptyHelpHandledTitle,
+                  ),
+            children: [
+              for (final row in items)
+                CatchIndexRow(
+                  key: ValueKey('help.request.${row.id}'),
+                  title:
+                      row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
+                  subtitle: helpCategoryLabel(l10n, row.category),
+                  meta: helpReceivedLabel(context, row.receivedAt),
+                  marker: row.resolution == null && row.assignment == null
+                      ? CatchIndexRowTone.warning
+                      : null,
+                  footer: CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g6,
+                    wrap: true,
+                    children: [
                       CatchBadge(
-                        label:
-                            row.resolution ==
-                                AssistanceCaseResolutionOutcome.resolved
-                            ? l10n.eventAssistanceHelpResolved
-                            : l10n.eventAssistanceHelpDeclined,
-                        tone:
-                            row.resolution ==
-                                AssistanceCaseResolutionOutcome.resolved
-                            ? CatchBadgeTone.success
-                            : CatchBadgeTone.neutral,
+                        label: row.assignment != null
+                            ? helpAssignmentLabel(
+                                l10n,
+                                row.assignment!,
+                                options,
+                              )
+                            : row.sourceChanged
+                            ? l10n.eventAssistanceHelpSourceChanged
+                            : l10n.eventAssistanceHelpLegacy,
                       ),
-                  ],
+                      if (row.resolution != null)
+                        CatchBadge(
+                          label:
+                              row.resolution ==
+                                  AssistanceCaseResolutionOutcome.resolved
+                              ? l10n.eventAssistanceHelpResolved
+                              : l10n.eventAssistanceHelpDeclined,
+                          tone:
+                              row.resolution ==
+                                  AssistanceCaseResolutionOutcome.resolved
+                              ? CatchBadgeTone.success
+                              : CatchBadgeTone.neutral,
+                        ),
+                    ],
+                  ),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onReview(row.id),
                 ),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onReview(row.id),
-              ),
-          ],
-        ),
+            ],
+          ),
         CatchStack(
           gap: CatchStackGap.g8,
           children: [
-            CatchText(
-              l10n.eventAssistanceHelpPageBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
+            if (!loading && error == null && items.isNotEmpty)
+              CatchText(
+                l10n.eventAssistanceHelpPageBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
             CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g8,
@@ -169,12 +195,13 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
                     size: CatchButtonSize.sm,
                     onPressed: onNext,
                   ),
-                CatchButton(
-                  label: l10n.eventAssistanceHelpReload,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                  onPressed: onReload,
-                ),
+                if (!loading && error == null)
+                  CatchButton(
+                    label: l10n.eventAssistanceHelpReload,
+                    variant: CatchButtonVariant.quiet,
+                    size: CatchButtonSize.sm,
+                    onPressed: onReload,
+                  ),
               ],
             ),
           ],

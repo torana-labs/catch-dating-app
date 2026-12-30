@@ -17,6 +17,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -94,6 +95,9 @@ class _HostFormatsSweepScreenState
           onAccounted: (person) => unawaited(_markAccounted(person)),
           onCall: _call,
           onRetry: () {
+            if (state.closeOutError case final error?) {
+              readsThatFailedWith(error).forEach(ref.invalidate);
+            }
             ref.invalidate(watchEventAttendeesProvider(event.id));
             ref.invalidate(watchEventSuccessPlanProvider(event.id));
             ref.invalidate(watchEventCloseOutProvider(event.id));

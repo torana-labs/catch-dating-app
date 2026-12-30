@@ -5,7 +5,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/live_need_row.dart';
 import 'package:catch_live/parts/live_plan_step_row.dart';
 import 'package:catch_live/parts/live_score_row.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -80,6 +81,7 @@ class HostLiveBody extends StatelessWidget {
     required this.onAllNeeds,
     required this.onEnterScores,
     required this.onMessage,
+    required this.onChooseFormat,
     required this.onRetry,
     this.onPause,
     this.onResume,
@@ -99,6 +101,9 @@ class HostLiveBody extends StatelessWidget {
   final VoidCallback onAllNeeds;
   final VoidCallback onEnterScores;
   final VoidCallback onMessage;
+
+  /// Opens the event to pick what the night runs on, when it has no plan.
+  final VoidCallback onChooseFormat;
   final VoidCallback onRetry;
 
   /// Stops the active step's clock; null hides Pause.
@@ -125,29 +130,30 @@ class HostLiveBody extends StatelessWidget {
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     switch (state.status) {
       case HostLiveStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.detail),
+        );
       case HostLiveStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostLiveErrorTitle,
-            message: l10n.hostLiveErrorBody,
-            retryLabel: l10n.hostLiveRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The night could not be read.'),
+            title: l10n.loadFailedTonight,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostLiveStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
-            icon: CatchIcons.rules,
-            title: l10n.hostLiveNoPlanTitle,
-            message: l10n.hostLiveNoPlanBody,
-            actions: [
-              CatchButton(
-                label: l10n.hostLiveMessageEveryone,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onMessage,
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.hostLiveNoPlanTitle,
+              message: l10n.emptyLiveNoPlanBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyEventPlanForTheNightAction,
+                onPressed: onChooseFormat,
               ),
-            ],
+            ),
+            icon: CatchIcons.rules,
           ),
         );
       case HostLiveStatus.running || HostLiveStatus.finished:
@@ -180,48 +186,63 @@ class HostLiveBody extends StatelessWidget {
       onAllNeeds: onAllNeeds,
       onRetry: onRetry,
     );
-    final plan = CatchSection(
-      title: l10n.hostLivePlanTitle,
-      timeline: true,
-      dividers: expanded
-          ? CatchSectionPlacement.none
-          : CatchSectionPlacement.between,
-      children: [
-        for (final (index, step) in state.steps.indexed)
-          LivePlanStepRow(
-            key: ValueKey<String>('host-live-step-$index'),
-            step: step.step,
-            startsAt: step.startsAt,
-            status: step.status,
-            format: state.format,
-          ),
-      ],
-    );
+    final plan = switch (CatchFilled.of(state.steps)) {
+      final steps? => CatchSection(
+        title: l10n.hostLivePlanTitle,
+        timeline: true,
+        dividers: expanded
+            ? CatchSectionPlacement.none
+            : CatchSectionPlacement.between,
+        children: [
+          for (final (index, step) in steps.indexed)
+            LivePlanStepRow(
+              key: ValueKey<String>('host-live-step-$index'),
+              step: step.step,
+              startsAt: step.startsAt,
+              status: step.status,
+              format: state.format,
+            ),
+        ],
+      ),
+      null => null,
+    };
     final message = HostLiveNightSection(
       onMessage: onMessage,
       onTools: onTools,
     );
 
     if (expanded) {
-      final scores = state.scores
-          ? CatchSection(
-              title: switch ((
-                state.outcome == EventSuccessUnitOutcome.score,
-                state.scoredRounds,
-              )) {
-                (true, 0) => l10n.hostLiveScoresTitle,
-                (true, final round) => l10n.hostLiveScoresAfter(round: round),
-                (false, 0) => l10n.hostLiveViewResults,
-                (false, final round) => l10n.hostLiveResultsAfter(round: round),
-              },
+      final scoresTitle = switch ((
+        state.outcome == EventSuccessUnitOutcome.score,
+        state.scoredRounds,
+      )) {
+        (true, 0) => l10n.hostLiveScoresTitle,
+        (true, final round) => l10n.hostLiveScoresAfter(round: round),
+        (false, 0) => l10n.hostLiveViewResults,
+        (false, final round) => l10n.hostLiveResultsAfter(round: round),
+      };
+      final scores = !state.scores
+          ? null
+          : state.standings.isEmpty && state.scoresError != null
+          ? CatchSection.failed(
+              key: const ValueKey<String>('host-live-scores-error'),
+              title: scoresTitle,
+              message: l10n.loadFailedScores,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onRetry,
+            )
+          : state.standings.isEmpty && state.scoresChecking
+          ? CatchSection.loading(title: scoresTitle)
+          : CatchSection(
+              title: scoresTitle,
               action: CatchSectionAction(
                 label: l10n.hostLiveScoresEnter(round: state.scoredRounds + 1),
                 onPressed: onEnterScores,
               ),
               columns: 2,
-              empty: state.outcome == EventSuccessUnitOutcome.completion
-                  ? l10n.hostLiveResultsNone
-                  : l10n.hostLiveScoresNone,
+              whenEmpty: CatchEmptyReason.fillsItself(
+                title: l10n.emptyLiveScoresTitle,
+              ),
               children: [
                 for (final entry in state.standings)
                   LiveScoreRow(
@@ -230,8 +251,7 @@ class HostLiveBody extends StatelessWidget {
                     total: state.outcome != EventSuccessUnitOutcome.rank,
                   ),
               ],
-            )
-          : null;
+            );
       return CatchPageBody(
         child: CatchPaneLayout(
           pattern: CatchPaneLayoutMode.operations,
@@ -245,7 +265,7 @@ class HostLiveBody extends StatelessWidget {
             CatchPane(
               child: CatchStack(
                 gap: CatchStackGap.g20,
-                children: [stats, needs, plan],
+                children: [stats, needs, ?plan],
               ),
             ),
           ],
@@ -255,7 +275,7 @@ class HostLiveBody extends StatelessWidget {
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
-        children: [spotlight, ?actions, stats, needs, plan, message],
+        children: [spotlight, ?actions, stats, needs, ?plan, message],
       ),
     );
   }
@@ -297,6 +317,20 @@ class HostLiveNeedsSection extends StatelessWidget {
         : CatchIndexRowSize.roomy;
     final checking = state.needsChecking || alerts.checking;
     final error = state.needsError ?? alerts.error;
+    // What is known shows at once. With nothing known yet the section says
+    // which it is, still checking or could not be read, never all clear.
+    if (state.needs.isEmpty && alerts.isEmpty && leading.isEmpty) {
+      if (error != null) {
+        return CatchSection.failed(
+          key: const ValueKey<String>('host-live-needs-error'),
+          title: l10n.hostLiveNeedsTitle,
+          message: l10n.loadFailedWhatNeedsYou,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
+        );
+      }
+      if (checking) return CatchSection.loading(title: l10n.hostLiveNeedsTitle);
+    }
     return CatchSection(
       title: l10n.hostLiveNeedsTitle,
       note: checking ? l10n.hostLiveNeedsChecking : null,
@@ -311,14 +345,22 @@ class HostLiveNeedsSection extends StatelessWidget {
               onPressed: onAllNeeds,
             )
           : null,
-      empty: checking || error != null ? null : l10n.hostLiveNeedsEmpty,
+      whenEmpty: CatchEmptyReason.allClear(
+        title: l10n.emptyLiveNeedsYouNowTitle,
+      ),
       children: [
         ...leading,
         if (error != null)
-          CatchLocalizedErrorBanner(
-            error,
+          CatchIndexRow(
             key: const ValueKey<String>('host-live-needs-error'),
-            onRetry: onRetry,
+            title: l10n.loadFailedWhatNeedsYou,
+            titleMaxLines: 3,
+            density: density,
+            onTap: null,
+            end: CatchRowEnd.action(
+              label: l10n.sharedActionTryAgain,
+              onPressed: onRetry,
+            ),
           ),
         if (alerts.leftOut.isNotEmpty)
           CatchIndexRow(

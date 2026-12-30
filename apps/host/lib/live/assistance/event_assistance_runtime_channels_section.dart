@@ -35,7 +35,7 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
             ),
           ],
         ),
-        if (routes.isNotEmpty)
+        if (CatchFilled.of(routes) case final routes?)
           CatchSection(
             children: [
               for (final (index, route) in routes.indexed)

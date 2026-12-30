@@ -67,6 +67,8 @@ class HostMatchesState {
     this.plan,
     this.board,
     this.marks = const {},
+    this.marksChecking = false,
+    this.marksError,
     this.sends = const [],
     this.people = const {},
     this.checkedIn = const {},
@@ -81,6 +83,12 @@ class HostMatchesState {
 
   /// The judges' marks by who they are for.
   final Map<String, List<EventContestMark>> marks;
+
+  /// The marks have not answered yet, so having none means nothing.
+  final bool marksChecking;
+
+  /// The marks could not be read; the standings offer Try again.
+  final Object? marksError;
 
   /// Scores this device has not sent yet, or that were refused.
   final List<EventContestUnsent> sends;
@@ -135,7 +143,8 @@ class HostMatchesState {
   bool _needsHost(EventContest contest) => switch (contest.status) {
     EventContestStatus.disputed => true,
     EventContestStatus.reported =>
-      contest.stage != EventContestStage.turn || marksOf(contest).isEmpty,
+      contest.stage != EventContestStage.turn ||
+          (marksOf(contest).isEmpty && !marksChecking && marksError == null),
     _ => false,
   };
 

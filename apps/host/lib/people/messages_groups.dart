@@ -82,13 +82,50 @@ class HostGroupThread {
     this.canWrite = true,
   });
 
+  /// The audience [id] names, before anything was sent to it: enough to write
+  /// the first message. Null for a campaign, which has nobody to write to
+  /// again, and for an id the app does not know.
+  static HostGroupThread? unsent(String id) {
+    if (!id.startsWith(hostGroupThreadPrefix)) return null;
+    switch (id.substring(hostGroupThreadPrefix.length).split(':')) {
+      case ['event', final eventId, final audience]:
+        final known = HostGroupAudience.values.asNameMap()[audience];
+        return known == null
+            ? null
+            : HostGroupThread(
+                id: id,
+                audience: known,
+                name: '',
+                messages: const [],
+                eventId: eventId,
+              );
+      case ['audience', final audienceId]:
+        return HostGroupThread(
+          id: id,
+          audience: HostGroupAudience.savedAudience,
+          name: '',
+          messages: const [],
+          savedAudienceId: audienceId,
+        );
+      case ['followers']:
+        return HostGroupThread(
+          id: id,
+          audience: HostGroupAudience.followers,
+          name: '',
+          messages: const [],
+        );
+      default:
+        return null;
+    }
+  }
+
   final String id;
   final HostGroupAudience audience;
 
   /// The event's, saved audience's or campaign's name; empty for followers.
   final String name;
 
-  /// Oldest first, never empty.
+  /// Oldest first; empty only for an [unsent] thread.
   final List<HostGroupMessage> messages;
   final String? eventId;
   final String? savedAudienceId;
@@ -140,6 +177,7 @@ class HostGroupThreads {
     this.threads = const <HostGroupThread>[],
     this.loading = false,
     this.failed = false,
+    this.error,
     this.more = HostMessagesMore.none,
   });
 
@@ -147,6 +185,9 @@ class HostGroupThreads {
   final List<HostGroupThread> threads;
   final bool loading;
   final bool failed;
+
+  /// Why the sends could not be read, when they [failed].
+  final Object? error;
   final HostMessagesMore more;
 }
 

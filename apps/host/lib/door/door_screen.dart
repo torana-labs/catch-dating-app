@@ -173,15 +173,23 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     // Web guests waiting to be matched to a name on the list, with Approve
     // (choosing the guest) and Reject, through the existing runtime claim
     // review; none while nobody is waiting.
-    final pendingClaims = access.reviewClaims
+    final claimsRead = access.reviewClaims
         ? catchAsyncStateFromAsyncValue(
-                ref.watch(
-                  watchPendingEventRuntimeClaimsProvider(widget.eventId),
-                ),
-              ).value ??
-              const <EventRuntimeClaimRequest>[]
-        : const <EventRuntimeClaimRequest>[];
-    final claims = pendingClaims.isEmpty
+            ref.watch(watchPendingEventRuntimeClaimsProvider(widget.eventId)),
+          )
+        : null;
+    final pendingClaims =
+        claimsRead?.value ?? const <EventRuntimeClaimRequest>[];
+    final claims = claimsRead?.error != null && claimsRead?.value == null
+        ? CatchSection.failed(
+            key: const ValueKey<String>('door-claims-error'),
+            message: l10n.loadFailedWhoIsWaiting,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: () => ref.invalidate(
+              watchPendingEventRuntimeClaimsProvider(widget.eventId),
+            ),
+          )
+        : pendingClaims.isEmpty
         ? null
         : HostRuntimeClaimList(
             key: const ValueKey<String>('door-claims'),
@@ -214,6 +222,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
         ? CatchLocalizedErrorState(
             state.error!,
             context: AppErrorContext.event,
+            title: l10n.loadFailedTheGuestList,
             onRetry: () => ref
                 .read(hostDoorReadActionsProvider)
                 .retryDoorReads(widget.eventId, manage: access.manage),

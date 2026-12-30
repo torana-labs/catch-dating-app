@@ -50,9 +50,11 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
           selection: organizerId == null || eventId == null
               ? null
               : (organizerId: organizerId, eventId: eventId),
-          unselected: CatchEmptyState(
+          unselected: CatchEmptyState.because(
+            CatchEmptyReason.pickOne(
+              title: context.l10n.emptyWorkspaceNothingPickedTitle,
+            ),
             icon: CatchIcons.disclosure,
-            title: context.l10n.coreCatchFieldVisiblecopySelect,
           ),
           onBack: () => context.go(hostWorkspaceIndexUri(uri).toString()),
           recordId: (_) => Routes.hostAppEventManageScreen.name,
@@ -89,9 +91,11 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
             index: hostAudienceScreenForUri(uri),
             selection: null,
             detailBuilder: (_) => const SizedBox.shrink(),
-            unselected: CatchEmptyState(
+            unselected: CatchEmptyState.because(
+              CatchEmptyReason.pickOne(
+                title: context.l10n.emptyWorkspaceNothingPickedTitle,
+              ),
               icon: CatchIcons.disclosure,
-              title: context.l10n.coreCatchFieldVisiblecopySelect,
             ),
           ),
         ),

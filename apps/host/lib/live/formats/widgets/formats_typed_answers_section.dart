@@ -101,12 +101,20 @@ class _HostFormatsTypedAnswersSectionState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final hidden = widget.unsorted == null && widget.unsortedGuestCount > 0;
-    if (_answers.isEmpty) {
-      return CatchText(
-        hidden
-            ? l10n.hostFormatsTypedHidden(count: widget.unsortedGuestCount)
-            : l10n.hostFormatsTypedLater,
-        variant: CatchTextVariant.bodySmall,
+    final answers = CatchFilled.of(_answers);
+    if (answers == null) {
+      if (hidden) {
+        return CatchText(
+          l10n.hostFormatsTypedHidden(count: widget.unsortedGuestCount),
+          variant: CatchTextVariant.bodySmall,
+        );
+      }
+      return CatchSection(
+        title: l10n.hostFormatsTypedTitle,
+        whenEmpty: CatchEmptyReason.fillsItself(
+          title: l10n.emptyGroupRulesTypedAnswersTitle,
+        ),
+        children: const [],
       );
     }
     final labels = {
@@ -120,7 +128,7 @@ class _HostFormatsTypedAnswersSectionState
           title: l10n.hostFormatsTypedTitle,
           note: l10n.hostFormatsTypedNote,
           children: [
-            for (final answer in _answers)
+            for (final answer in answers)
               CatchField<String>.select(
                 key: ValueKey<String>('formats-typed-$answer'),
                 copy: catchFieldCopy(l10n),

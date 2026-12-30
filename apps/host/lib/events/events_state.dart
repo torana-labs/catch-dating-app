@@ -77,7 +77,9 @@ class HostEventsState {
     this.programs,
     this.historyLoading = false,
     this.historyFailed = false,
+    this.draftsLoading = false,
     this.draftsFailed = false,
+    this.programsFailed = false,
     this.pastHasMore = false,
     this.pastLoadingMore = false,
     this.pastLoadMoreFailed = false,
@@ -107,8 +109,14 @@ class HostEventsState {
   /// Past events could not be read.
   final bool historyFailed;
 
+  /// Drafts are still being read.
+  final bool draftsLoading;
+
   /// Drafts could not be read, so none listed is not none.
   final bool draftsFailed;
+
+  /// Programs could not be read, so [programs] stays null.
+  final bool programsFailed;
 
   /// Older events follow the ones in [past].
   final bool pastHasMore;
@@ -120,10 +128,44 @@ class HostEventsState {
   final bool pastLoadMoreFailed;
   final Object? error;
 
+  /// No event, draft or program in what has been read so far.
+  bool get _nothingRead =>
+      upcoming.isEmpty &&
+      drafts.isEmpty &&
+      past.isEmpty &&
+      (programs?.isEmpty ?? true);
+
+  bool get _anyFailed => historyFailed || draftsFailed || programsFailed;
+
+  bool get _anyLoading =>
+      historyLoading || draftsLoading || programs == null && !programsFailed;
+
+  /// Every read answered and the organizer has never had an event, a draft or
+  /// a program.
+  bool get neverHadAny =>
+      status == HostEventsStatus.ready &&
+      _nothingRead &&
+      !_anyFailed &&
+      !_anyLoading;
+
+  /// Nothing so far and a read still out, so whether this is a first visit is
+  /// not known yet.
+  bool get undecided =>
+      status == HostEventsStatus.loading ||
+      status == HostEventsStatus.ready &&
+          _nothingRead &&
+          !_anyFailed &&
+          _anyLoading;
+
   /// How many events a view lists. A program is not one itself: on Upcoming
   /// its functions are. Drafts are not counted, as nobody can book them yet.
-  int countFor(HostEventsView tab, DateTime now) => switch (tab) {
+  /// Null on Past while its events are still being read or could not be, so an
+  /// unread list never counts as none.
+  int? countFor(HostEventsView tab, DateTime now) => switch (tab) {
     HostEventsView.upcoming => coming(now).length,
+    HostEventsView.past
+        when past.isEmpty && (historyLoading || historyFailed) =>
+      null,
     HostEventsView.past => past.length + pastPrograms(now).length,
   };
 

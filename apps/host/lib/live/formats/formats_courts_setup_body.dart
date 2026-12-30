@@ -1,6 +1,8 @@
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
 import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +23,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
     required this.onDraft,
     required this.onRules,
     required this.onRetry,
+    required this.onChooseFormat,
     this.ruleResults = const [],
   });
 
@@ -32,6 +35,9 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
   final VoidCallback onRules;
   final VoidCallback onRetry;
 
+  /// Opens the event to pick what the night runs on, when it has no plan.
+  final VoidCallback onChooseFormat;
+
   /// How each grouping rule turned out in the round just made.
   final List<String> ruleResults;
 
@@ -40,22 +46,30 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostFormatsCourtsSetupStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return const CatchPageBody.screen(
+          child: CatchSkeleton.page(CatchSkeletonBlock.form),
+        );
       case HostFormatsCourtsSetupStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
-            message: l10n.hostFormatsErrorBody,
-            retryLabel: l10n.hostFormatsRetry,
+        return CatchPageBody.screen(
+          child: CatchLocalizedErrorState(
+            state.error ?? StateError('The courts could not be read.'),
+            title: l10n.loadFailedTheCourts,
+            context: AppErrorContext.event,
             onRetry: onRetry,
           ),
         );
       case HostFormatsCourtsSetupStatus.noPlan:
-        return CatchPageBody(
-          child: CatchEmptyState(
+        return CatchPageBody.screen(
+          child: CatchEmptyState.because(
+            CatchEmptyReason.needsFirst(
+              title: l10n.emptyCourtsSetupTitle,
+              message: l10n.emptyCourtsSetupBody,
+              action: CatchEmptyAction(
+                label: l10n.emptyEventPlanForTheNightAction,
+                onPressed: onChooseFormat,
+              ),
+            ),
             icon: CatchIcons.rules,
-            title: l10n.hostFormatsNoPlanTitle,
-            message: l10n.hostFormatsNoPlanBody,
           ),
         );
       case HostFormatsCourtsSetupStatus.ready:
@@ -196,8 +210,8 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
             ),
           ],
         ),
-        if (ruleResults.isNotEmpty)
-          HostFormatsRuleResultsSection(results: ruleResults),
+        if (CatchFilled.of(ruleResults) case final results?)
+          HostFormatsRuleResultsSection(results: results),
         CatchSurface(
           child: CatchStack(
             children: [

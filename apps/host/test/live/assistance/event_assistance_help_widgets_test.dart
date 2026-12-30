@@ -172,7 +172,7 @@ void main() {
           await pumpFeatureUi(tester);
           expect(find.text('Decision saved.'), findsOneWidget);
           await tap(find.text('Done'));
-          expect(find.text('No open requests on this page.'), findsOneWidget);
+          expect(find.text('Nobody is asking for help'), findsOneWidget);
           await tap(find.text('Handled'));
           expect(find.text(guest), findsOneWidget);
           expect(find.text('Resolved'), findsOneWidget);

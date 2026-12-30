@@ -2,6 +2,8 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -46,94 +48,108 @@ class HostSendsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
-    final Widget sends = switch (state.historyStatus) {
-      HostSendsReadStatus.loading => const CatchLoadingIndicator(),
-      HostSendsReadStatus.error => CatchErrorState(
-        title: l10n.hostMessagingWorkspaceSends,
-        message: l10n.hostPeopleMessagesErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
+    final rows = switch (history?.items) {
+      final items? => CatchFilled.of([
+        for (final send in items)
+          CatchIndexRow(
+            key: ValueKey<String>('host-send-${hostSendKey(send)}'),
+            title: hostSendTitle(l10n, send),
+            subtitle: hostSendMetadata(l10n, send),
+            // Stacked under the details, never beside them.
+            meta: hostSendStatus(l10n, send),
+            metaTone: hostSendStatusTone(send),
+            icon: CatchIcons.send,
+            end: const CatchRowEnd.opens(),
+            onTap: busy ? null : () => onOpen(send),
+          ),
+      ]),
+      null => null,
+    };
+    final Widget? message = switch (state.historyStatus) {
+      HostSendsReadStatus.loading => null,
+      HostSendsReadStatus.error => CatchLocalizedErrorState(
+        state.historyError ?? StateError('Sent messages could not be read'),
+        title: l10n.loadFailedSentMessages,
+        context: AppErrorContext.chat,
         onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
       ),
-      HostSendsReadStatus.ready when history!.items.isEmpty => CatchEmptyState(
-        key: const ValueKey<String>('host-sends-empty'),
-        icon: CatchIcons.send,
-        title: l10n.hostSendsEmpty,
-        message: l10n.hostSendsEmptyHelp,
-      ),
-      HostSendsReadStatus.ready => CatchStack(
-        children: [
+      HostSendsReadStatus.ready when state.nothingSent =>
+        CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.emptySentTitle,
+            message: l10n.emptySentBody,
+            action: CatchEmptyAction(
+              key: const ValueKey<String>('host-sends-new-message'),
+              label: l10n.hostInboxNewMessage,
+              onPressed: onChoose,
+            ),
+          ),
+          key: const ValueKey<String>('host-sends-empty'),
+          icon: CatchIcons.send,
+        ),
+      HostSendsReadStatus.ready => null,
+    };
+    final commands = CatchFilled.of([
+      // The empty message offers it.
+      if (!state.nothingSent)
+        CatchButton(
+          key: const ValueKey<String>('host-sends-new-message'),
+          label: l10n.hostSendsChooseIntent,
+          leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
+          onPressed: busy ? null : onChoose,
+        ),
+      if (state.showWhatsappSetup)
+        CatchButton(
+          key: const ValueKey<String>('host-sends-settings'),
+          label: l10n.hostSendsSettings,
+          variant: CatchButtonVariant.secondary,
+          onPressed: busy ? null : onSettings,
+        ),
+    ]);
+    return CatchPageBody.screen(
+      gap: CatchPageBodyGap.tight,
+      body: message,
+      children: [
+        if (commands != null)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
+            children: [...commands],
+          ),
+        if (state.showQueue)
+          HostSendsQueueSection(
+            state: state,
+            replanning: replanning,
+            onOpenTask: onOpenTask,
+            onReplan: onReplan,
+            onLoadMore: onLoadMoreTasks,
+            onRetry: onRetry,
+          ),
+        if (state.historyStatus == HostSendsReadStatus.loading)
+          const CatchSkeleton.page(CatchSkeletonBlock.rows),
+        if (rows != null) ...[
           CatchSection(
             title: l10n.hostMessagingWorkspaceSends,
-            children: [
-              for (final send in history!.items)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-send-${hostSendKey(send)}'),
-                  title: hostSendTitle(l10n, send),
-                  subtitle: hostSendMetadata(l10n, send),
-                  // Stacked under the details, never beside them.
-                  meta: hostSendStatus(l10n, send),
-                  metaTone: hostSendStatusTone(send),
-                  icon: CatchIcons.send,
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy ? null : () => onOpen(send),
-                ),
-            ],
+            children: [...rows],
           ),
-          if (history.nextPageError != null)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: l10n.hostPeopleMessagesErrorBody,
-              action: CatchNoticeAction(
-                label: l10n.sharedActionTryAgain,
-                onPressed: onLoadMore,
-              ),
+          if (history?.nextPageError != null)
+            CatchSection.failed(
+              message: l10n.loadFailedMoreMessages,
+              retryLabel: l10n.sharedActionTryAgain,
+              onRetry: onLoadMore,
             )
-          else if (history.hasMore)
+          else if (history?.hasMore ?? false)
             CatchButton(
               key: const ValueKey<String>('host-sends-more'),
               label: l10n.hostSendsLoadMore,
               variant: CatchButtonVariant.secondary,
-              status: history.loadingMore
+              status: history!.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
               onPressed: history.loadingMore ? null : onLoadMore,
             ),
         ],
-      ),
-    };
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            CatchButton(
-              key: const ValueKey<String>('host-sends-new-message'),
-              label: l10n.hostSendsChooseIntent,
-              leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-              onPressed: busy ? null : onChoose,
-            ),
-            if (state.showWhatsappSetup)
-              CatchButton(
-                key: const ValueKey<String>('host-sends-settings'),
-                label: l10n.hostSendsSettings,
-                variant: CatchButtonVariant.secondary,
-                onPressed: busy ? null : onSettings,
-              ),
-          ],
-        ),
-        HostSendsQueueSection(
-          state: state,
-          replanning: replanning,
-          onOpenTask: onOpenTask,
-          onReplan: onReplan,
-          onLoadMore: onLoadMoreTasks,
-          onRetry: onRetry,
-        ),
-        sends,
       ],
     );
   }
@@ -170,29 +186,36 @@ class HostSendsQueueSection extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.tasksStatus) {
       case HostSendsReadStatus.loading:
-        return CatchIndexRow(
+        return CatchSection.loading(
           key: const ValueKey<String>('host-manual-send-queue-loading'),
           title: l10n.hostManualSendQueueTitle,
-          subtitle: l10n.hostManualSendQueueLoading,
-          onTap: null,
-          end: const CatchRowEnd.none(),
+          rows: 1,
         );
       case HostSendsReadStatus.error:
-        return CatchNotice.inline(
+        return CatchSection.failed(
           key: const ValueKey<String>('host-manual-send-queue-error'),
-          tone: CatchNoticeTone.warning,
           title: l10n.hostManualSendQueueTitle,
-          body: l10n.hostPeopleMessagesErrorBody,
-          action: CatchNoticeAction(
-            label: l10n.sharedActionTryAgain,
-            onPressed: onRetry,
-          ),
+          message: l10n.loadFailedMessagesToSend,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
         );
       case HostSendsReadStatus.ready:
         break;
     }
     final tasks = state.activeTasks;
-    if (tasks.isEmpty) return const SizedBox.shrink();
+    final rows = CatchFilled.of([
+      for (final task in tasks)
+        CatchIndexRow(
+          key: ValueKey<String>('host-manual-send-${task.taskId}'),
+          title: task.displayName,
+          subtitle: hostManualTaskBody(l10n, task),
+          // Stacked under the details, never beside them.
+          meta: hostManualTaskStatus(l10n, task),
+          end: const CatchRowEnd.opens(),
+          onTap: () => onOpenTask(task),
+        ),
+    ]);
+    if (rows == null) return const SizedBox.shrink();
     final pages = state.tasks!;
     return CatchStack(
       key: const ValueKey<String>('host-manual-send-queue'),
@@ -205,18 +228,7 @@ class HostSendsQueueSection extends StatelessWidget {
             label: l10n.hostManualSendQueueReplan,
             onPressed: replanning ? null : () => onReplan(tasks),
           ),
-          children: [
-            for (final task in tasks)
-              CatchIndexRow(
-                key: ValueKey<String>('host-manual-send-${task.taskId}'),
-                title: task.displayName,
-                subtitle: hostManualTaskBody(l10n, task),
-                // Stacked under the details, never beside them.
-                meta: hostManualTaskStatus(l10n, task),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onOpenTask(task),
-              ),
-          ],
+          children: [...rows],
         ),
         if (explained)
           CatchText(
@@ -224,7 +236,13 @@ class HostSendsQueueSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        if (pages.hasMore)
+        if (pages.nextPageError != null)
+          CatchSection.failed(
+            message: l10n.loadFailedMoreMessages,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onLoadMore,
+          )
+        else if (pages.hasMore)
           CatchButton(
             label: l10n.hostSendsLoadMore,
             variant: CatchButtonVariant.secondary,

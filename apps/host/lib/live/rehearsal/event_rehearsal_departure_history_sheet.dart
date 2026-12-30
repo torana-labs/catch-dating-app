@@ -8,7 +8,7 @@ import 'package:catch_live/domain/event_assistance_observation.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,23 +37,51 @@ class _EventRehearsalDepartureHistorySheetState
       _account = account;
       _cursors.clear();
     }
-    final selection = RehearsalMovementSelection(
-      scope: widget.selection.scope,
-      beforeRevision: _cursors.lastOrNull,
-      practiceOperatorId: widget.selection.practiceOperatorId,
-    );
+    RehearsalMovementSelection before(int? revision) =>
+        RehearsalMovementSelection(
+          scope: widget.selection.scope,
+          beforeRevision: revision,
+          practiceOperatorId: widget.selection.practiceOperatorId,
+        );
+    var selection = before(_cursors.lastOrNull);
+    var read = ref.watch(eventRehearsalMovementProvider(selection));
+    // An empty page with more behind it says nothing: read on to the next.
+    final passed = <int>{};
+    while (true) {
+      final page = catchAsyncStateFromAsyncValue(read).value?.snapshot;
+      final next = page?.nextBeforeRevision;
+      if (page == null ||
+          next == null ||
+          page.history.any((r) => r.rosterSize != null) ||
+          !passed.add(next)) {
+        break;
+      }
+      selection = before(next);
+      read = ref.watch(eventRehearsalMovementProvider(selection));
+    }
     final query = eventRehearsalMovementProvider(selection);
     return CatchSheet.standard(
       title: context.l10n.eventAssistanceHistoryTitle,
       badge: context.l10n.hostEventRehearsalBadge,
       badgeTone: CatchBadgeTone.danger,
       child: CatchAsyncBoundary<RehearsalMovementPage>(
-        value: ref.watch(query),
+        value: read,
         initialLoadTimeout: null,
         onRetry: () => ref.read(query.notifier).reload(),
-        loadingBuilder: (_) => const CatchLoadingIndicator(),
-        errorBuilder: (_, error, _, retry) =>
-            CatchLocalizedErrorBanner(error, onRetry: retry),
+        loadingBuilder: (_) => const CatchSection.loading(rows: 3),
+        errorBuilder: (_, error, _, retry) => CatchLocalizedErrorState(
+          error,
+          title: context.l10n.loadFailedDepartures,
+          onRetry: retry,
+          actions: [
+            if (_cursors.isNotEmpty)
+              CatchButton(
+                label: context.l10n.eventAssistanceHistoryNewer,
+                variant: CatchButtonVariant.quiet,
+                onPressed: () => setState(() => _cursors.removeLast()),
+              ),
+          ],
+        ),
         builder: (_, review) {
           final page = review.snapshot;
           return EventAssistanceDepartureHistorySection(
