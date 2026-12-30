@@ -304,6 +304,7 @@
         "apps/host/test/create/create_draft_keeping_test.dart",
         "apps/host/test/create/create_resend_test.dart"
       ],
+      "nextAction": "Captured by host_create_whats_left; capture the reopened editor on an expanded window if design requires it.",
       "captureIds": [
         "host_create_whats_left"
       ]
