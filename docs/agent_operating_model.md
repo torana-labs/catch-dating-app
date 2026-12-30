@@ -142,15 +142,14 @@ up the others in its group. A push is not a way to find out what fails.
 3. Run what the queue will run for your change:
 
    ```sh
-   node tool/harness/verify_local.mjs --base origin/main --list   # see it
-   node tool/harness/verify_local.mjs --base origin/main          # run it
-   node tool/ci/local_pr_gates.mjs                                # the gates it does not cover
+   node tool/ci/local_pr_gates.mjs                 # everything this machine can run
+   node tool/ci/local_pr_gates.mjs --only <job>    # one job again, after a fix
+   node tool/ci/local_lane_tests.mjs --list        # the lanes the queue will select
    ```
 
-   The first command reads the workflows themselves, so it cannot drift from CI,
-   and it lists each step it could not run. `--target <lane>` runs one lane.
-   `TESTS.md` says what the second one covers. For Admin work use
-   `npm run check:admin`.
+   It picks the lanes the way CI does and takes its steps from the workflows, so
+   it follows CI. It ends with the checks it could not run on this machine. For
+   Admin work also run `npm run check:admin`.
 4. Fix, commit, and run the failing check again. Push when all pass, then open
    the PR. Later fixes go into one push, not one push each.
 5. Say in the PR what you ran and what you could not run here.

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Runs, locally and before a PR, the CI jobs that `verify_local
-// --preflight` does not cover: "Semantic checks" (.github/workflows/ci.yml),
+// The one command to run before a push: what the merge queue would run for the
+// committed change, as far as this machine can. A pull request runs only quick
+// checks, so a failure this misses costs a trip through the queue. It runs
+// "Semantic checks" (.github/workflows/ci.yml),
 // "Committed Flutter generated outputs are current"
 // (.github/workflows/flutter-ci.yml) and "Tool checks (affected)"
 // (.github/workflows/tools-ci.yml). It reads the first two jobs' steps from
@@ -9,8 +11,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all eight jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|operations|dart|kit|web|pictures
+//   node tool/ci/local_pr_gates.mjs              # every job
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|operations|dart|kit|web|pictures|lanes
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -26,7 +28,10 @@
 // leave them to CI. "operations" runs that platform's own checks when it, a
 // contract or a list generated from one changed: the affected plan leaves them
 // to its CI job. "web" runs the unit tests and types of each web surface
-// whose code changed. The last job, "pictures", compares the kit's, the design
+// whose code changed. "lanes" runs the gates and test suites of every lane the
+// queue would select (tool/ci/local_lane_tests.mjs), the Dart analysis among
+// them, so "dart" runs only when asked for, and it ends with what this machine
+// could not run. "pictures" compares the kit's, the design
 // sheet's, the apps' and the gallery's pictures with the committed ones, and
 // opens every gallery preview, when what they draw changed: CI compares
 // pictures only before a mobile release. Lock files the pub
@@ -69,7 +74,11 @@ export const JOBS = {
     name: "macOS goldens & Widgetbook determinism",
     local: picturesPlan,
   },
+  lanes: {workflow: ".github/workflows/flutter-ci.yml", name: "The merge queue's lanes and their tests", local: lanesPlan},
 };
+
+// Jobs another job already runs, so only `--only` starts them.
+const ON_REQUEST = ["dart"];
 
 // "Tool checks (affected)" as the merge queue runs it, against origin/main.
 const AFFECTED_OWNERS = "build/ci/import-owners.json";
@@ -129,6 +138,12 @@ export function dartPlan(workflowText, jobName = JOBS.dart.name) {
       "fi",
     ].join("\n"),
   }];
+}
+
+/** The gates and suites of every lane the queue selects; its own file plans and pins them. */
+export function lanesPlan(workflowText) {
+  requireRuns(workflowText, JOBS.dart.name, [DART_ANALYSIS]);
+  return [{label: "Every lane the merge queue would select, and its test suites", command: "node tool/ci/local_lane_tests.mjs"}];
 }
 
 const KIT_PATHS = [
@@ -311,7 +326,7 @@ export function runPlan(plan, {exec, exists}) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  const ids = args.only ? [args.only] : Object.keys(JOBS);
+  const ids = args.only ? [args.only] : Object.keys(JOBS).filter((id) => !ON_REQUEST.includes(id));
   const plans = ids.map((id) => {
     const text = fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8");
     return [id, (JOBS[id].local ?? jobPlan)(text, JOBS[id].name)];

@@ -128,12 +128,14 @@ the code. Each was resolved by measuring the thing itself.
 - **Test before you push, and push once.** A pull request runs only quick
   checks; the full set runs in the merge queue, just before the merge. So run
   the affected checks in your own session, fix what they find, and push when the
-  work is ready. Do not use GitHub to find failures. The commands, and the
-  checks a cloud session or a Linux machine cannot run, are in
+  work is ready. Do not use GitHub to find failures.
+  `node tool/ci/local_pr_gates.mjs` runs what the merge queue will run, as far as
+  your machine can. The steps, and the checks a cloud session or a Linux machine
+  cannot run, are in
   [`docs/agent_operating_model.md`](docs/agent_operating_model.md#test-before-pushing).
 - **Derive the gates; do not recall them.** Run
-  `node tool/harness/verify_local.mjs --base origin/main --list` to see exactly
-  what the merge queue will run for your change; without `--list` it runs them.
+  `node tool/harness/verify_local.mjs --base origin/main --list` to see the
+  steps the merge queue will run for your change.
   Do not work from a remembered or copy-pasted gate list — every such list has
   drifted at least once. `flutter analyze` passing is not evidence CI will pass;
   CI uses `--fatal-infos` via

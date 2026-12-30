@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, lanesPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -125,7 +125,7 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, operations, dart, kit, web, pictures/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, operations, dart, kit, web, pictures, lanes/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
@@ -135,6 +135,13 @@ test("the dart job analyzes every package the way CI does, when Dart changed", (
   assert.match(step.command, /check_flutter_workspace_analysis\.mjs --jobs 1/u, "one package at a time on a Mac in use");
   const text = "jobs:\n  one:\n    name: Flutter analysis and gates\n    steps:\n      - run: echo nothing\n";
   assert.throws(() => dartPlan(text), /no longer runs/u);
+});
+
+test("the lanes job runs every lane the queue would select, the Dart analysis among them", () => {
+  const text = fs.readFileSync(path.join(repoRoot, JOBS.lanes.workflow), "utf8");
+  assert.deepEqual(lanesPlan(text).map(({command}) => command), ["node tool/ci/local_lane_tests.mjs"]);
+  const gone = "jobs:\n  one:\n    name: Flutter analysis and gates\n    steps:\n      - run: echo nothing\n";
+  assert.throws(() => lanesPlan(gone), /no longer runs/u);
 });
 
 test("the pictures job compares every picture suite the macOS goldens job runs", () => {
