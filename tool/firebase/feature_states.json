@@ -911,6 +911,16 @@
       ]
     },
     {
+      "id": "assistant-event-plan",
+      "title": "An assistant plans a whole event, and one approval makes it public",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "callable:planEvent",
+        "callable:approveEventPlan"
+      ]
+    },
+    {
       "id": "event-matches",
       "title": "Run a tournament or judged stage turns: draw, scores, no-shows, marks and a big screen",
       "for": "hosts",

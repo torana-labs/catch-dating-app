@@ -324,8 +324,8 @@ function summaryFor(status: Response["status"], {plan, reasons, missing, booking
   if (status === "refused") return {headline: `"${name}" isn't ready to go public.`.slice(0, 200), lines: [needs!]};
   const bookingLine = booking ? BOOKING_WORDS[booking] : "Guests can't book it directly.";
   if (status === "previewed") {
-    return {headline: `Approving makes "${name}" public.`.slice(0, 200), lines: [...basicsLines(plan.draft),
-      ...runLines(plan.run.view), bookingLine, ...(needs ? [needs] : [])].slice(-12)};
+    return {headline: `Approving makes "${name}" public.`.slice(0, 200), lines: [...basicsLines({...plan.draft, description: null}),
+      ...runLines(plan.run.view), bookingLine, ...(needs ? [needs] : [])]};
   }
   return {headline: `"${name}" is public.`.slice(0, 200),
     lines: [notOpen ? `Booking isn't open yet. ${notOpen}`.slice(0, 300) : bookingLine]};

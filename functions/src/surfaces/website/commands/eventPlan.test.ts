@@ -241,7 +241,12 @@ test("the approval says messages aren't switched on, and a free event with no fo
   const h = harness();
   const hackathon = await h.save(HACKATHON);
   assert.equal(hackathon.preview.result.plan?.messagesOn, false);
-  assert.match((await h.approve("preview", hackathon.eventId)).summary.lines.join(" "), /aren't switched on yet/u);
+  // Every setting has its line, from the date to what is still missing.
+  const {lines} = (await h.approve("preview", hackathon.eventId)).summary;
+  assert.equal(lines.length, 12);
+  assert.match(lines[0], /2027-01-16 at 10:00/u);
+  assert.match(lines.join(" "), /aren't switched on yet/u);
+  assert.match(lines[11], /Before it can go public/u);
   const {eventId} = await h.save({name: "Harbor Lane Supper", localDate: "2027-01-20", localStartTime: "19:00", durationMinutes: 120,
     activity: "dinner", venueName: "Harbor Table", capacity: 12, priceMinor: 0});
   finishByHand(h, eventId);
