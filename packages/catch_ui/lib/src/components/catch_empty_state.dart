@@ -1,4 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_empty_reason.dart';
+import 'package:catch_ui/src/components/catch_empty_reason_layout.dart';
 import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -7,6 +9,10 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Canonical successful-empty content with bounded and inline layout.
+///
+/// Use [CatchEmptyState.because]: the reason decides the layout and what has to
+/// be there. The unnamed constructor leaves both to the screen, and goes once
+/// the last screen has moved.
 class CatchEmptyState extends StatelessWidget {
   const CatchEmptyState({
     super.key,
@@ -22,7 +28,25 @@ class CatchEmptyState extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
     this.titleStyle,
     this.messageStyle,
-  });
+  }) : reason = null;
+
+  /// The whole message of a page or pane with nothing in it. An empty section
+  /// among full ones takes `CatchSection.whenEmpty` instead.
+  const CatchEmptyState.because(CatchEmptyReason this.reason, {super.key})
+    : icon = null,
+      title = null,
+      message = null,
+      actions = const [],
+      surface = false,
+      iconVariant = CatchIconTileVariant.plain,
+      variant = CatchEmptyStateVariant.stacked,
+      iconSize = null,
+      iconContainerSize = null,
+      padding = EdgeInsets.zero,
+      titleStyle = null,
+      messageStyle = null;
+
+  final CatchEmptyReason? reason;
 
   final IconData? icon;
   final String? title;
@@ -39,6 +63,9 @@ class CatchEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (reason case final reason?) {
+      return CatchEmptyReasonLayout.page(reason: reason);
+    }
     final t = CatchTokens.of(context);
     final content = LayoutBuilder(
       builder: (context, constraints) {

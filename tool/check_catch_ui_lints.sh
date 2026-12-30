@@ -1204,6 +1204,62 @@ Widget pageBodyOnScrollingFrame() =>
 DART
 expect_probe exact "catch_one_page_scroll_owner" 3
 
+# An empty place says why: no unreasoned message, no bare line, and no section
+# of rows from a list that says nothing when the list is empty.
+stage_probe empty_state <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+const List<String> names = [];
+
+Widget unreasoned() => const CatchEmptyState(title: 'Nothing here yet');
+
+Widget bareLine() => const CatchSection(empty: 'None yet.', children: []);
+
+Widget silentRows() =>
+    CatchSection(children: [for (final name in names) CatchText(name)]);
+
+Widget silentSpread() => CatchSection(
+  children: [
+    ...names.map(CatchText.new),
+    if (names.isNotEmpty) const CatchText('End'),
+  ],
+);
+
+Widget reasoned() => const CatchEmptyState.because(
+  CatchEmptyReason.allClear(title: 'All caught up'),
+);
+
+Widget reasonedRows() => CatchSection(
+  whenEmpty: const CatchEmptyReason.allClear(title: 'All caught up'),
+  children: [for (final name in names) CatchText(name)],
+);
+
+Widget filledRows(CatchFilled<String> filled) => CatchSection(
+  children: [
+    for (final (index, name) in filled.indexed) CatchText('$index $name'),
+  ],
+);
+
+Widget alwaysARow() => CatchSection(
+  children: [
+    const CatchText('First'),
+    for (final name in names) CatchText(name),
+  ],
+);
+
+Widget skeleton() => CatchSection(
+  children: [for (var row = 0; row < 4; row++) CatchText('$row')],
+);
+
+Widget everyValue() => CatchSection(
+  children: [
+    for (final variant in CatchTextVariant.values) CatchText(variant.name),
+  ],
+);
+DART
+expect_probe exact "catch_empty_state_says_why" 4
+
 # A top bar's labelled button goes in its button slot, which sizes it for the
 # window and holds one; a quiet text button is its action. A CatchButton built
 # anywhere in actions, in any branch or constructor, is a second, hand-sized

@@ -1,3 +1,5 @@
+import 'package:catch_ui/src/components/catch_empty_reason.dart';
+import 'package:catch_ui/src/components/catch_empty_reason_layout.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,12 +19,13 @@ class CatchSection extends StatelessWidget {
     this.action,
     this.dividers = CatchSectionPlacement.between,
     this.empty,
+    this.whenEmpty,
     this.timeline = false,
     this.columns,
     this.container = CatchSectionVariant.plain,
     this.footer,
     required this.children,
-  });
+  }) : assert(empty == null || whenEmpty == null, 'whenEmpty replaces empty.');
 
   final String? title;
   final String? kicker;
@@ -30,6 +33,10 @@ class CatchSection extends StatelessWidget {
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
   final String? empty;
+
+  /// Why there are no [children], when there are none. A section of rows from
+  /// data says this, or builds its rows from a `CatchFilled` list.
+  final CatchEmptyReason? whenEmpty;
   final bool timeline;
   final int? columns;
   final CatchSectionVariant container;
@@ -41,13 +48,26 @@ class CatchSection extends StatelessWidget {
     title: title,
     kicker: kicker,
     note: note,
-    action: action,
+    // While the section is empty its row carries the action, so a heading that
+    // offers to make the same thing does not say it twice. A link to another
+    // screen stays.
+    action:
+        children.isEmpty &&
+            !(action?.opens ?? true) &&
+            (whenEmpty?.offersAction ?? false)
+        ? null
+        : action,
     dividers: dividers,
     empty: empty,
     timeline: timeline,
     columns: columns,
     container: container,
     footer: footer,
-    children: children,
+    children: switch (whenEmpty) {
+      final reason? when children.isEmpty => CatchEmptyReasonLayout.rowsFor(
+        reason,
+      ),
+      _ => children,
+    },
   );
 }
