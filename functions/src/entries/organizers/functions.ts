@@ -39,6 +39,7 @@ export {
 export {listOrganizerContactMessages} from "../../domain/messaging/organizerContactMessages";
 export {listRemovedOrganizerContacts} from "../../domain/organizers/organizerRemovedContacts";
 export {reviewOrganizerApplication} from "../../domain/forms/organizerApplications";
+export {balanceOrganizerApplications} from "../../domain/forms/organizerApplicationBalance";
 export {sortOrganizerApplications} from "../../domain/forms/organizerApplicationPiles";
 export {
   createOrganizerForm,

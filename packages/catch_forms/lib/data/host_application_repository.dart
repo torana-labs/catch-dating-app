@@ -1,4 +1,5 @@
 import 'package:catch_forms/data/host_application_detail_reads.dart';
+import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/domain/host_community_membership.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -8,6 +9,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+export 'package:catch_forms/domain/host_application_balance.dart';
 export 'package:catch_forms/domain/host_application_summary.dart';
 export 'package:catch_forms/domain/host_community_membership.dart';
 
@@ -341,6 +343,35 @@ class HostApplicationRepository {
 
   /// How many applications one call takes.
   static const _sortLimit = 100;
+
+  /// Everyone waiting or already in on one form, by the answer the team
+  /// counts them by.
+  Future<HostApplicationBalanceRead> applicationBalance({
+    required String organizerId,
+    required String formId,
+  }) => _call(
+    name: 'balanceOrganizerApplications',
+    payload: {'organizerId': organizerId, 'formId': formId},
+    action: 'count organizer applications',
+    parse: HostApplicationBalanceRead.fromCallableData,
+  );
+
+  /// Chooses what the whole team counts [formId]'s applicants by, null for
+  /// nothing, and counts them.
+  Future<HostApplicationBalanceRead> chooseApplicationBalance({
+    required String organizerId,
+    required String formId,
+    required HostApplicationBalance? balance,
+  }) => _call(
+    name: 'balanceOrganizerApplications',
+    payload: {
+      'organizerId': organizerId,
+      'formId': formId,
+      'balance': balance?.toJson(),
+    },
+    action: 'choose what to count organizer applications by',
+    parse: HostApplicationBalanceRead.fromCallableData,
+  );
 
   /// Grants or revokes the applicant's community membership. A grant cites
   /// this approved application; a revoke cites none.

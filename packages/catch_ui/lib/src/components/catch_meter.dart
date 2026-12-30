@@ -24,6 +24,10 @@ enum CatchMeterSize {
 /// own format, then the nearest root's, then run.
 enum CatchMeterColor { ink, format, success, warning, danger }
 
+/// What a stack's legend says beside each share: its percentage of the whole
+/// or its own count. none draws no legend, for bars that share one.
+enum CatchMeterLegend { percent, count, none }
+
 /// One share of a [CatchMeterVariant.stack] meter.
 @immutable
 class CatchMeterPart {
@@ -67,7 +71,7 @@ enum CatchMeterPartColor {
 /// format colour, where the fill turns ink. Fills ease when the value changes
 /// and hold still under reduced motion. [label] is read aloud, and shown above
 /// the track when [showLabel] is true. A stack meter draws its parts in order
-/// with a legend of each share as a whole percentage.
+/// with a legend of each share as a whole percentage, or as [legend] says.
 class CatchMeter extends StatelessWidget {
   const CatchMeter({
     super.key,
@@ -81,6 +85,7 @@ class CatchMeter extends StatelessWidget {
     this.showLabel = false,
     this.limit,
     this.parts = const <CatchMeterPart>[],
+    this.legend = CatchMeterLegend.percent,
   }) : assert(max > 0),
        assert(
          variant != CatchMeterVariant.stack ||
@@ -103,6 +108,9 @@ class CatchMeter extends StatelessWidget {
 
   /// Stack only: the shares, in order.
   final List<CatchMeterPart> parts;
+
+  /// Stack only: what the legend says of each share.
+  final CatchMeterLegend legend;
 
   /// The stack's own thickness, wider than a progress track.
   static const double stackExtent = CatchSpacing.s3;
@@ -160,8 +168,12 @@ class CatchMeter extends StatelessWidget {
           CatchMeterPartColor.indigo => t.indigo,
           _ => part.format!.accent,
         };
+        String share(CatchMeterPart part) => switch (legend) {
+          CatchMeterLegend.percent => '${percent(part)}%',
+          CatchMeterLegend.count || CatchMeterLegend.none => '${part.value}',
+        };
         semanticValue = [
-          for (final part in parts) '${part.label} ${percent(part)}%',
+          for (final part in parts) '${part.label} ${share(part)}',
         ].join(', ');
         body = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,37 +194,39 @@ class CatchMeter extends StatelessWidget {
                           flex: (part.value * 1000).round(),
                           child: ColoredBox(color: partColor(part.color)),
                         ),
+                    if (total <= 0) Expanded(child: ColoredBox(color: track)),
                   ],
                 ),
               ),
             ),
-            Wrap(
-              spacing: CatchSpacing.s4,
-              runSpacing: CatchSpacing.micro6,
-              children: [
-                for (final part in parts)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: CatchSpacing.micro6,
-                    children: [
-                      SizedBox.square(
-                        dimension: keyExtent,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: partColor(part.color),
+            if (legend != CatchMeterLegend.none)
+              Wrap(
+                spacing: CatchSpacing.s4,
+                runSpacing: CatchSpacing.micro6,
+                children: [
+                  for (final part in parts)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: CatchSpacing.micro6,
+                      children: [
+                        SizedBox.square(
+                          dimension: keyExtent,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: partColor(part.color),
+                            ),
                           ),
                         ),
-                      ),
-                      CatchText(
-                        '${part.label} · ${percent(part)}%',
-                        variant: CatchTextVariant.labelAction,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+                        CatchText(
+                          '${part.label} · ${share(part)}',
+                          variant: CatchTextVariant.labelAction,
+                          tone: CatchTextTone.secondary,
+                        ),
+                      ],
+                    ),
+                ],
+              ),
           ],
         );
       case CatchMeterVariant.segments:

@@ -67,6 +67,7 @@ async function applied(t, eventId) {
   const contactId = await convert("crmContact"), applicationId = await convert("application");
   const {revision} = (await db.doc(`organizerApplications/${applicationId}`).get()).data();
   await step("sortOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
+  await step("balanceOrganizerApplications", "owner", {...at, formId: form.formId});
   await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision, reviewStatus: "approved", reviewNote: null});
   return {...form, ...answer, contactId, applicationId};
 }
