@@ -290,6 +290,13 @@ class HostShellBackend {
         'meters': const {'flightDaysUsed': 0, 'waConversationsUsed': 0},
         'skuCatalog': const <String, Object?>{},
       },
+      // Web addresses are switched off, as they are for every organizer today.
+      'getOrganizerDomain' => {
+        'organizerId': organizerId,
+        'canManage': false,
+        'manageBlockedReason': 'featureDisabled',
+        'domain': null,
+      },
       // The event report's photos for checked-in guests: none shared yet.
       // No agent waits for an answer.
       'listAgentApprovals' => {'approvals': <Object?>[]},
