@@ -897,20 +897,10 @@
     },
     {
       "id": "event-matches",
-      "title": "Run a tournament or judged stage turns: draw, scores, no-shows and marks",
+      "title": "Run a tournament or judged stage turns: draw, scores, no-shows, marks and a big screen",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The screens are built, but no real event has run on them.",
-      "next": "Run a made-up tournament and demo day on dev, then release the apps.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
-      "gates": [
-        "callable:manageEventContests",
-        "callable:reportEventContestResult",
-        "callable:saveEventContestMark",
-        "callable:manageEventScreenLink",
-        "callable:getEventScreen"
-      ]
+      "state": "on",
+      "code": "apps/host/lib/live/matches"
     }
   ]
 }
