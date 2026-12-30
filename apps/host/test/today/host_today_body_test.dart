@@ -236,7 +236,7 @@ void main() {
     await tester.tap(find.text('Insights'));
     expect(calls.viewEvents, 1);
     expect(calls.insights, 1);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a join request item with people waiting opens the requests '
       'queue there; one with nobody in the read keeps its destination', (
@@ -274,7 +274,7 @@ void main() {
       find.byKey(const ValueKey<String>('host-today-attention-waitlist')),
     );
     expect(calls.attention.single.id, 'waitlist');
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('people waiting at an event no item covers join the same '
       'list and open the queue', (tester) async {
@@ -326,7 +326,7 @@ void main() {
       find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
     );
     expect(calls.requests, [focus]);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a live event adds the live console', (tester) async {
     final calls = await _pump(tester, _content(live: true));

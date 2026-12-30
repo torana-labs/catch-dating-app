@@ -335,7 +335,7 @@ void main() {
       );
       await tester.tap(row);
       expect(calls, [HostEventWorkspaceAction.team]);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('nobody on the door is a step still to do', (tester) async {
       await pumpWorkspace(tester, workspaceReady(door: false));

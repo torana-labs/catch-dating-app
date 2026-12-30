@@ -124,7 +124,7 @@ void main() {
               .length,
       ];
       expect(opens, [1, 1, 1, 1]);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('the new total waits until every form is counted', (
       tester,
