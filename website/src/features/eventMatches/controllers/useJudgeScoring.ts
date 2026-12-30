@@ -9,7 +9,7 @@ import {
 import {useLiveRead} from "../../../shared/query/useLiveRead";
 import {judgeSheet} from "../model/judging";
 import {useEventBoard} from "./useEventBoard";
-import {useNow, useOfflineSince} from "./useMoment";
+import {useNow, useOfflineSince} from "../../../shared/moment/useMoment";
 import {usePendingSends} from "./usePendingSends";
 
 /** One judge's page. Being a judge is the host's to grant; rules decide what the page can read. */

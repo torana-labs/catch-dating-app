@@ -111,6 +111,32 @@ class EventSuccessHostDraft {
   /// Matches or stage turns instead of rounds that everyone changes at once.
   bool get hasContests => progression?.kind.hasContests ?? false;
 
+  /// What an event of this format, run this way, can tell its guests. The
+  /// server refuses the rest.
+  Set<EventRunMessage> messagesFor(EventSuccessActivityProfile profile) {
+    // A message would give away groups the host reveals on screen.
+    final secret = isModuleSelected(EventSuccessModuleCatalog.liveReveal.id);
+    final moves = switch (progression?.kind) {
+      null => profile.durationShape != EventSuccessDurationShape.continuous,
+      final kind => kind != EventProgressionKind.continuous,
+    };
+    final hasResults = switch (result?.kind) {
+      null =>
+        profile.unitOutcome == EventSuccessUnitOutcome.score ||
+            profile.unitOutcome == EventSuccessUnitOutcome.rank,
+      final kind =>
+        kind != EventResultKind.none && kind != EventResultKind.completion,
+    };
+    return {
+      if (!secret &&
+          (hasContests ||
+              structureConfig.unitKind != EventSuccessUnitKind.wholeGroup))
+        EventRunMessage.start,
+      if (!secret && moves) EventRunMessage.upNext,
+      if (hasResults) EventRunMessage.results,
+    };
+  }
+
   /// Moves the event on another way, with a result that way can use. Matches
   /// and turns have their own schedule, so rotations end with them.
   EventSuccessHostDraft withProgression(

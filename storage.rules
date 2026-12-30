@@ -201,6 +201,24 @@ service firebase.storage {
         ).data.startTime <= request.time;
     }
 
+    // Checked in by booking, or let in to the event-day page.
+    function wasAtEvent(eventId, uid) {
+      return (
+          firestore.exists(
+            /databases/(default)/documents/eventBookings/$(eventId + '_' + uid))
+          && firestore.get(
+            /databases/(default)/documents/eventBookings/$(eventId + '_' + uid)
+          ).data.status == 'attended'
+        )
+        || (
+          firestore.exists(
+            /databases/(default)/documents/eventRuntimeParticipants/$(eventId + '_' + uid))
+          && firestore.get(
+            /databases/(default)/documents/eventRuntimeParticipants/$(eventId + '_' + uid)
+          ).data.accessStatus == 'ready'
+        );
+    }
+
     function isHostPhotoUpload() {
       return resource == null
         && request.resource != null
@@ -321,6 +339,21 @@ service firebase.storage {
         && isStableMediaId(photoId)
         && isOriginalMediaFileName(fileName)
         && isHostPhotoUpload();
+      allow update, delete: if false;
+    }
+
+    // A guest stages one original under their own account. The rules check
+    // only that they were at the event, which already takes both document
+    // reads; addEventHostPhoto checks the rest, or the original is deleted
+    // unseen within two days.
+    match /events/{eventId}/guestPhotoUploads/{uid}/{photoId}/{fileName} {
+      allow read: if false;
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && isStableMediaId(photoId)
+        && isOriginalMediaFileName(fileName)
+        && isHostPhotoUpload()
+        && wasAtEvent(eventId, uid);
       allow update, delete: if false;
     }
 

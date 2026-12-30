@@ -1,3 +1,4 @@
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -27,6 +28,7 @@ class HostEventPlanState {
     required this.status,
     this.eventTitle,
     this.plan,
+    this.profile,
     this.format = CatchFormat.games,
     this.formatLabel = '',
     this.playbookTitle = '',
@@ -55,6 +57,9 @@ class HostEventPlanState {
 
   /// The saved plan, the base of the next save.
   final EventSuccessPlan? plan;
+
+  /// What the event's format does when nothing else is set.
+  final EventSuccessActivityProfile? profile;
   final CatchFormat format;
   final String formatLabel;
 

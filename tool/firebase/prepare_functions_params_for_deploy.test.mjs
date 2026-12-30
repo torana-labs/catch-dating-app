@@ -82,6 +82,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -159,6 +161,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -963,6 +967,11 @@ test("bridge message lanes are switches; WhatsApp needs the platform replies", (
   assert.throws(() => materialize({
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED: "true"}),
   /HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+  for (const name of ["EVENT_RUN_UPDATES_ENABLED",
+    "EVENT_RUN_UPDATE_EMAIL_ENABLED"]) {
+    assert.match(materialize({[name]: "true"}),
+      new RegExp(`^${name}="true"$`, "mu"));
+  }
   assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
     /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);
   assert.throws(() => materialize({PAYMENT_REQUEST_WHATSAPP_ENABLED: "true"}),

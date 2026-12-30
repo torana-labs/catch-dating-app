@@ -41,13 +41,15 @@ const khaltiPayment = {provider: "khalti" as const,
 const lanesOn: BridgeConfig = {
   lanes: {guestPaymentReceipt: {email: false, whatsapp: false},
     hostMembershipRenewalReminder: {email: true, whatsapp: true},
-    paymentRequest: {email: false, whatsapp: false}},
+    paymentRequest: {email: false, whatsapp: false},
+    eventRunUpdate: {email: false, whatsapp: false}},
   catchWhatsapp: {wabaId: "100", phoneNumberId: "200"},
 };
 const lanesOff: BridgeConfig = {
   lanes: {guestPaymentReceipt: {email: true, whatsapp: true},
     hostMembershipRenewalReminder: {email: false, whatsapp: false},
-    paymentRequest: {email: false, whatsapp: false}},
+    paymentRequest: {email: false, whatsapp: false},
+    eventRunUpdate: {email: false, whatsapp: false}},
   catchWhatsapp: {wabaId: "100", phoneNumberId: "200"},
 };
 
