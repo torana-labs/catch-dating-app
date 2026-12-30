@@ -82,4 +82,34 @@ void main() {
     expect(step(CreateStep.basics), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
   });
+
+  testWidgets('a longer event picks its end date on the app calendar', (
+    tester,
+  ) async {
+    await CreateScreenHarness().pump(tester, frame: _frame);
+    await next(tester);
+    final endDate = find.byKey(const ValueKey('create-end-date'));
+    final sheet = find.byKey(const ValueKey('create-calendar-sheet'));
+    Finder day(String day) =>
+        find.descendant(of: sheet, matching: find.text(day));
+    expect(endDate, findsNothing);
+    await tester.tap(find.byKey(const ValueKey('create-multi-day')));
+    await pumpFeatureUi(tester);
+    expect(find.text('Wed 2 Dec'), findsOneWidget);
+
+    // Tuesday 7:30 PM to 10 PM: it can end on Wednesday or Thursday.
+    await tester.tap(endDate);
+    await pumpFeatureUi(tester);
+    for (final off in ['1', '4']) {
+      await tester.tap(day(off));
+    }
+    await pumpFeatureUi(tester);
+    expect(find.text('Use Wed 2 Dec'), findsOneWidget);
+    await tester.tap(day('3'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Use Thu 3 Dec'));
+    await pumpFeatureUi(tester);
+    expect(sheet, findsNothing);
+    expect(find.text('Thu 3 Dec'), findsOneWidget);
+  });
 }

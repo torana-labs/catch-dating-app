@@ -7,6 +7,8 @@
     "host_create_step_basics_new",
     "host_create_step_when",
     "host_create_step_when_calendar",
+    "host_create_step_when_multi_day",
+    "host_create_step_when_end_date",
     "host_create_step_tickets",
     "host_create_step_plan",
     "host_create_step_plan_still_to_set",
