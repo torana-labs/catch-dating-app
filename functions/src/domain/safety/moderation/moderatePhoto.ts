@@ -39,11 +39,8 @@
 import {onObjectFinalized} from "firebase-functions/v2/storage";
 import * as logger from "firebase-functions/logger";
 import * as admin from "firebase-admin";
-import type {
-  ModerationFlagDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import {isModeratedPhotoPath} from "./moderatedPhotoPath";
-import {screenPhoto} from "./photoScreening";
+import {flagPhoto, screenPhoto} from "./photoScreening";
 import {shouldRetryPhotoModeration} from "./moderatePhotoRetry";
 import {removeBlockedProfilePhoto} from
   "../../profiles/profilePhotoRemoval";
@@ -113,34 +110,14 @@ export const moderatePhotoOnUpload = onObjectFinalized(
 
       // ── Build moderation flag ──────────────────────────────────────────
 
-      const flagData = {
+      await flagPhoto(admin.firestore(), {
         targetUserId: uidFromPath(filePath) ?? "unknown",
-        flagType: "explicit_photo" as const,
-        source: (
-          isProfilePhoto ? "profile_photo" :
-            isChatImage ? "chat_message" : "organizer_image"
-        ) as ModerationFlagDocument["source"],
-        status: "pending" as const,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        contextId: filePath,
-        safeSearchResults: results,
-      };
-
-      // Deterministic id keyed on the uploaded object path so retries of this
-      // at-least-once Storage trigger don't create duplicate moderation flags.
-      const flagId = `photo_${filePath.replace(/[^A-Za-z0-9_-]/g, "_")}`;
-      const flagRef = admin.firestore()
-        .collection("moderationFlags")
-        .doc(flagId);
-      try {
-        await flagRef.create(flagData);
-      } catch (error) {
-        // ALREADY_EXISTS (gRPC code 6) means a prior retried delivery already
-        // flagged this object — continue idempotently.
-        if ((error as {code?: number} | null)?.code !== 6) {
-          throw error;
-        }
-      }
+        source: isProfilePhoto ? "profile_photo" as const :
+          isChatImage ? "chat_message" as const : "organizer_image" as const,
+        path: filePath,
+        results,
+        createdAt: admin.firestore.Timestamp.now(),
+      });
 
       // ── Block: delete the photo ────────────────────────────────────────
 
@@ -161,13 +138,9 @@ export const moderatePhotoOnUpload = onObjectFinalized(
           }
         }
 
-        logger.info(
-          `[moderation] BLOCKED photo ${filePath} → flag ${flagRef.id}`
-        );
+        logger.info(`[moderation] BLOCKED photo ${filePath}`);
       } else {
-        logger.info(
-          `[moderation] FLAGGED photo ${filePath} → flag ${flagRef.id}`
-        );
+        logger.info(`[moderation] FLAGGED photo ${filePath}`);
       }
     } catch (err) {
       // The upload itself already succeeded; a failure here only delays

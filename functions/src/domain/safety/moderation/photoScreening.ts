@@ -1,4 +1,6 @@
 import type {ImageAnnotatorClient} from "@google-cloud/vision";
+import type {ModerationFlagDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 
 /**
  * The automatic check of a photo's content, by Google Cloud Vision
@@ -36,3 +38,24 @@ export function severityOf(likelihoods: readonly string[]): PhotoSeverity {
   return likelihoods.includes("VERY_LIKELY") ? "block" :
     likelihoods.includes("LIKELY") ? "flag" : "allow";
 }
+
+/**
+ * Asks staff to look at a photo. The id comes from the photo's path, so
+ * checking the same one again leaves one flag.
+ */
+export async function flagPhoto(db: FirebaseFirestore.Firestore,
+  {targetUserId, source, path, results, createdAt}:
+    Pick<ModerationFlagDocument, "targetUserId" | "source" | "createdAt"> &
+    Pick<PhotoScreening, "results"> & {path: string}): Promise<void> {
+  try {
+    await db.collection("moderationFlags")
+      .doc(`photo_${path.replace(/[^A-Za-z0-9_-]/gu, "_")}`).create({
+        targetUserId, flagType: "explicit_photo", source, status: "pending",
+        createdAt, contextId: path, safeSearchResults: results,
+      } satisfies ModerationFlagDocument);
+  } catch (error) {
+    if ((error as {code?: number} | null)?.code !== ALREADY_EXISTS) throw error;
+  }
+}
+
+const ALREADY_EXISTS = 6;

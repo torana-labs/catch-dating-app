@@ -19,6 +19,9 @@ import {boardUpdatesDue, groupUpdateDue, type RunMessage} from "./updatesDue";
 
 type Db = FirebaseFirestore.Firestore;
 
+/** More pairs and teams than one draw can hold. */
+const MAX_ENTRIES = 500;
+
 interface Chosen {
   event: EventDocument;
   messages: ReadonlySet<RunMessage>;
@@ -56,7 +59,8 @@ export async function boardChanged(db: Db, eventId: string,
   const due = boardUpdatesDue(before, after, chosen.messages);
   if (due.length === 0) return 0;
   const [entries, guests] = await Promise.all([
-    db.collection("eventEntries").where("eventId", "==", eventId).get(),
+    db.collection("eventEntries").where("eventId", "==", eventId)
+      .limit(MAX_ENTRIES).get(),
     guestsOf(db, eventId)]);
   const attendeesOf = new Map(entries.docs.map((doc) =>
     [doc.id, (doc.data() as EventEntryDocument).attendeeIds ?? []]));

@@ -224,7 +224,7 @@ test("nothing is recorded while every lane is off or the write is too old",
       lanes: {guestPaymentReceipt: {email: false, whatsapp: true},
         hostMembershipRenewalReminder: {email: false, whatsapp: false},
         paymentRequest: {email: false, whatsapp: false},
-    eventRunUpdate: {email: false, whatsapp: false}},
+        eventRunUpdate: {email: false, whatsapp: false}},
       catchWhatsapp: null,
     };
     assert.deepEqual(await record(db, undefined, publicEventPayment(), off),
@@ -302,7 +302,7 @@ test("a WhatsApp send with a lost answer is never repeated", async () => {
     lanes: {guestPaymentReceipt: {email: false, whatsapp: true},
       hostMembershipRenewalReminder: {email: false, whatsapp: false},
       paymentRequest: {email: false, whatsapp: false},
-    eventRunUpdate: {email: false, whatsapp: false}},
+      eventRunUpdate: {email: false, whatsapp: false}},
     catchWhatsapp: configOn.catchWhatsapp,
   };
   const {db, worker, sentWhatsapp, advance} = harness({

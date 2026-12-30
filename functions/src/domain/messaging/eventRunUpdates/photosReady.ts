@@ -15,7 +15,7 @@ import {validateTellEventGuestsPhotosReadyCallablePayload} from
   "../../../platform/generated/validators/tellEventGuestsPhotosReadyInput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {EVENT_HOST_PHOTOS_COLLECTION, isHeld, loadEventAuthority,
-  requireHost} from "../../events/eventHostPhotos";
+  MAX_EVENT_PHOTOS, requireHost} from "../../events/eventHostPhotos";
 import {EVENT_RUN_UPDATES, runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps}
   from "./tellGuests";
@@ -71,18 +71,18 @@ export async function tellEventGuestsPhotosReadyHandler(
 async function hasShownPhoto(db: FirebaseFirestore.Firestore,
   eventId: string): Promise<boolean> {
   const photos = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
-    .where("eventId", "==", eventId).get();
+    .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
   return photos.docs.some((doc) =>
     !isHeld(doc.data() as EventHostPhotoDocument));
 }
 
 async function firstToldAt(db: FirebaseFirestore.Firestore,
   eventId: string): Promise<number | null> {
-  const told = await db.collection(EVENT_RUN_UPDATES)
-    .where("eventId", "==", eventId).where("kind", "==", "photos").get();
-  const times = told.docs.map((doc) =>
-    (doc.data() as EventRunUpdateDocument).createdAtMillis);
-  return times.length === 0 ? null : Math.min(...times);
+  const first = await db.collection(EVENT_RUN_UPDATES)
+    .where("eventId", "==", eventId).where("kind", "==", "photos")
+    .orderBy("createdAtMillis").limit(1).get();
+  const told = first.docs[0]?.data() as EventRunUpdateDocument | undefined;
+  return told?.createdAtMillis ?? null;
 }
 
 // A large event's emails take a while.

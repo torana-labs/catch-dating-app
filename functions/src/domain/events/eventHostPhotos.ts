@@ -9,7 +9,6 @@ import {eventParticipationId} from "../../platform/access/relationshipDocuments"
 import type {
   EventDocument,
   EventHostPhotoDocument,
-  ModerationFlagDocument,
   OrganizerDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import type {AddEventHostPhotoCallablePayload} from
@@ -44,7 +43,7 @@ import {fromOutside} from "../../platform/callables/outsideService";
 import {signedInWithin} from
   "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {type ScreenPhoto, screenPhoto} from
+import {flagPhoto, type ScreenPhoto, screenPhoto} from
   "../safety/moderation/photoScreening";
 import {eventRunSettingsFor, type EventRunSettingsPlan} from
   "../formats/eventRunSettings";
@@ -69,7 +68,7 @@ export const MAX_EVENT_HOST_PHOTOS = 100;
 /** The most photos an event's guests can share, together and each. */
 export const MAX_EVENT_GUEST_PHOTOS = 200;
 export const MAX_PHOTOS_PER_GUEST = 20;
-const MAX_EVENT_PHOTOS = MAX_EVENT_HOST_PHOTOS + MAX_EVENT_GUEST_PHOTOS;
+export const MAX_EVENT_PHOTOS = MAX_EVENT_HOST_PHOTOS + MAX_EVENT_GUEST_PHOTOS;
 /** Guests can add photos until this long after the event ends. */
 const GUESTS_CAN_ADD_MILLIS = 14 * 24 * 60 * 60 * 1000;
 export const MAX_HOST_PHOTO_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -380,16 +379,8 @@ async function screenGuestPhoto(db: FirebaseFirestore.Firestore,
   if (screening.severity === "allow") {
     return {status: "shown", heldReason: null};
   }
-  await db.collection("moderationFlags")
-    .doc(`photo_${path.replace(/[^A-Za-z0-9_-]/gu, "_")}`).set({
-      targetUserId: uid,
-      flagType: "explicit_photo",
-      source: "event_photo",
-      status: "pending",
-      createdAt: deps.now(),
-      contextId: path.slice(0, 180),
-      safeSearchResults: screening.results,
-    } satisfies ModerationFlagDocument);
+  await flagPhoto(db, {targetUserId: uid, source: "event_photo", path,
+    results: screening.results, createdAt: deps.now()});
   if (screening.severity === "block") {
     throw new HttpsError("failed-precondition",
       "This photo can't be shared. Choose another one.",
