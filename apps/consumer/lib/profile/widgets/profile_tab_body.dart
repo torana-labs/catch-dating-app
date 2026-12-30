@@ -51,7 +51,6 @@ class ProfileTabBody extends StatefulWidget {
 class _ProfileTabBodyState extends State<ProfileTabBody> {
   static const _firstPromptPadding = EdgeInsets.only(top: CatchSpacing.s3);
   static const _promptCardPadding = EdgeInsets.only(top: CatchSpacing.micro10);
-  static const _promptAddPadding = EdgeInsets.only(top: CatchSpacing.s1);
 
   late final CatchAccordionController _fieldAccordion;
 
@@ -165,8 +164,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                   Padding(
                     padding: index == 0
                         ? _firstPromptPadding
-                        : visiblePromptSlots[index].isAddAffordance
-                        ? _promptAddPadding
                         : _promptCardPadding,
                     child: prompts[index],
                   ),
