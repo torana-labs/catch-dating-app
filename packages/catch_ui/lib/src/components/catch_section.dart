@@ -1,5 +1,5 @@
 import 'package:catch_ui/src/components/catch_empty_reason.dart';
-import 'package:catch_ui/src/components/catch_empty_reason_layout.dart';
+import 'package:catch_ui/src/components/catch_empty_reason_rows.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:flutter/widgets.dart';
 
@@ -64,9 +64,7 @@ class CatchSection extends StatelessWidget {
     container: container,
     footer: footer,
     children: switch (whenEmpty) {
-      final reason? when children.isEmpty => CatchEmptyReasonLayout.rowsFor(
-        reason,
-      ),
+      final reason? when children.isEmpty => catchEmptyReasonRows(reason),
       _ => children,
     },
   );
