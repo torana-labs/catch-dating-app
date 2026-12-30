@@ -106,7 +106,7 @@ void main() {
       expect(empty.continueHint(_l10n), 'Add 2 more photos to continue.');
       expect(
         empty.supportingCopy(_l10n),
-        'A photo from an event helps people recognise you.',
+        'A photo from an event helps people recognize you.',
       );
 
       final pending = OnboardingPhotosState.from(
