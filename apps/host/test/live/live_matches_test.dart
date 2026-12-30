@@ -28,7 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/live/matches_fixtures.dart';
+import 'matches_fixtures.dart';
 
 /// What the host's phone asked the server for.
 class _Contests extends Fake implements EventContestRepository {

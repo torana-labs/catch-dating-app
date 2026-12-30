@@ -16,8 +16,8 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
 
-import '../events/events_fixtures.dart';
-import 'live_fixtures.dart';
+import '../support/events/events_fixtures.dart';
+import '../support/live/live_fixtures.dart';
 
 /// Two events on the live board: a doubles tournament and a demo day, both at
 /// 10:41 AM.
