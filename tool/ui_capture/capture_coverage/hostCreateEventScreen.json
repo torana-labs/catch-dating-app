@@ -12,6 +12,7 @@
     "host_create_step_tickets",
     "host_create_step_plan",
     "host_create_step_plan_still_to_set",
+    "host_create_whats_left",
     "host_create_step_share",
     "host_create_editor_desktop",
     "host_create_initial_club_extra",

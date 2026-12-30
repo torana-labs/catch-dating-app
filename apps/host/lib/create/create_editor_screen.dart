@@ -8,12 +8,12 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The four steps on an expanded window: the tool top bar with the
-/// organizer, New event, Close, Save draft and the next step, over the
+/// organizer, New event, Close, Finish later and the next step, over the
 /// editor pane layout with the step list, the current step's form and the
 /// live preview.
 ///
 /// With [edit] handlers it edits a saved event: the bar says Edit event
-/// and has Save changes in place of Save draft and the next step, and the
+/// and has Save changes in place of Finish later and the next step, and the
 /// step list moves between the steps' forms.
 class CreateEditorScreen extends StatelessWidget {
   const CreateEditorScreen({
@@ -107,11 +107,10 @@ class CreateEditorScreen extends StatelessWidget {
           close: true,
           onPressed: state.working ? null : handlers.onBack,
         ),
-        // Save draft is the bar's quiet text action; closing the editor also
-        // offers to save the draft.
+        // Closing the editor keeps the draft too.
         action: CatchTopBarAction(
-          label: context.l10n.hostCreateSaveDraft,
-          onPressed: busy ? null : handlers.onSaveDraft,
+          label: context.l10n.hostCreateFinishLater,
+          onPressed: busy ? null : handlers.onFinishLater,
         ),
         button: CatchTopBarButton(
           key: const ValueKey<String>('create-editor-next'),

@@ -12,7 +12,7 @@ class CreateHandlers {
   const CreateHandlers({
     required this.onBack,
     required this.onNext,
-    required this.onSaveDraft,
+    required this.onFinishLater,
     required this.onStep,
     required this.onName,
     required this.onFormat,
@@ -56,6 +56,7 @@ class CreateHandlers {
     this.onSavedPlaces,
     this.onSavePlace,
     this.onNeed,
+    this.onDeleteDraft,
   });
 
   /// Back a step, or close on the first.
@@ -63,7 +64,9 @@ class CreateHandlers {
 
   /// Next, or Publish on the plan.
   final VoidCallback onNext;
-  final VoidCallback onSaveDraft;
+
+  /// Keeps the draft and closes.
+  final VoidCallback onFinishLater;
   final ValueChanged<CreateStep> onStep;
   final ValueChanged<String> onName;
   final ValueChanged<CreateFormat> onFormat;
@@ -129,4 +132,7 @@ class CreateHandlers {
 
   /// Opens the field that publishing still needs.
   final ValueChanged<CreateProblem>? onNeed;
+
+  /// Deletes a draft that is only on this phone; null leaves it out.
+  final VoidCallback? onDeleteDraft;
 }

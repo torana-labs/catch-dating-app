@@ -134,6 +134,15 @@ Set<CreateProblem> createStepProblems(
   return null;
 }
 
+/// The step a resumed draft opens on: the first that guests still need
+/// something from, or the plan, where it publishes.
+CreateStep createResumeStep(CreateFlowState state) {
+  for (final need in createNeeds(state)) {
+    if (need.step case final step?) return step;
+  }
+  return CreateStep.plan;
+}
+
 /// A resumed draft can hold a day that has gone by since. Only the day is
 /// compared: the start's hour is in the event's city, not the phone's.
 bool _dayHasPassed(String? date, DateTime now) {

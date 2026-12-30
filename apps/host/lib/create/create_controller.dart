@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_view.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_host_app/create/create_draft_keeping.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -39,14 +39,15 @@ part 'create_controller.g.dart';
 /// basics and the date are in, and the details, preferences and publication
 /// commands after it. The event's setup view reaches it through the three
 /// setup controllers, which follow their listeners; nothing here polls.
-// provider-graph: high-fan-out:createControllerProvider accepted -- The twelve dependencies form one create flow: the local draft and the organizer's saved drafts, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
+// provider-graph: high-fan-out:createControllerProvider accepted -- The dependencies form one create flow: the local draft, the setup defaults and their view, the saved places a usual venue comes from, the details, preferences and publication step controllers it drives, the media service that picks photos before the event exists, a resumed private event's saved policy, Firebase Functions for the series callable and the error logger.
 @riverpod
 class CreateController extends _$CreateController
     with
         CreatePolicyFields,
         CreateScheduleFields,
         CreateFormFields,
-        CreatePhotoActions {
+        CreatePhotoActions,
+        CreateDraftKeeping {
   late String _requestId;
   String? _submittedSignature;
   bool _hydrated = false;
@@ -62,6 +63,17 @@ class CreateController extends _$CreateController
   /// list moves without saving, so Publish saves what is left here.
   final _unsaved = <CreateStep>{};
 
+  /// Resuming a saved event: this phone's copy of the draft, with what was
+  /// typed and never sent.
+  EventDraft? _kept;
+
+  /// The waitlist and approval choices are the host's unsent ones, so the
+  /// event's saved ones do not replace them.
+  bool _keepsTicketChoices = false;
+
+  /// The flow is filling the form itself, which is nothing to keep.
+  bool _filling = false;
+
   DateTime get _now => args.now ?? DateTime.now();
 
   /// The currency a new event is priced in: the organizer's market's.
@@ -72,6 +84,7 @@ class CreateController extends _$CreateController
     // Keep the draft and command owner alive across the commands' awaits.
     ref.listen(createEventDraftControllerProvider, (_, _) {});
     ref.onDispose(() {
+      stopKeeping();
       for (final subscription in _subscriptions) {
         subscription.close();
       }
@@ -104,16 +117,53 @@ class CreateController extends _$CreateController
     if (_hydrated) {
       _unsaved.addAll([CreateStep.basics, CreateStep.when, CreateStep.tickets]);
     }
-    if (eventId != null) {
+    if (args.initialSavedEventId case final savedId?) {
+      Future.microtask(() => _resume(savedId));
+    } else if (eventId != null) {
       Future.microtask(() => _follow(eventId));
     }
     Future.microtask(() => _prefillFromDefaults(fresh: starting == null));
-    return CreateFlowState(
+    final kept = args.initialDraft;
+    final first = CreateFlowState(
       organizer: args.organizer,
       draft: draft,
       eventId: eventId,
       loadingSaved: args.initialSavedEventId != null,
+      waitlist: kept?.waitlistEnabled ?? true,
+      approveEach: kept?.approveEach ?? false,
+      planVisible: kept?.planVisible ?? true,
+      repeatWeekly: kept?.repeatWeekly ?? false,
     );
+    return kept == null ? first : _onWhatsLeft(first);
+  }
+
+  /// Opens a resumed draft on what is left of it.
+  static CreateFlowState _onWhatsLeft(CreateFlowState state) => state.copyWith(
+    step: createResumeStep(state),
+    resumed: true,
+    showsWhatsLeft: true,
+  );
+
+  /// Reads this phone's copy of the draft before the event fills the form, so
+  /// what was typed and never sent goes back over it. Without the copy the
+  /// form is the event as saved.
+  Future<void> _resume(String eventId) async {
+    try {
+      _kept = await ref
+          .read(createEventDraftControllerProvider.notifier)
+          .draftOfEvent(organizerId: args.organizer.id, eventId: eventId);
+    } on Object catch (error, stackTrace) {
+      if (!ref.mounted) return;
+      logDraftError(error, stackTrace, 'read the create draft of an event');
+    }
+    if (!ref.mounted) return;
+    final kept = _kept;
+    if (kept != null && createUnsentSteps(kept).contains(CreateStep.tickets)) {
+      _keepsTicketChoices = true;
+      // The policy the host was changing is whole in the copy.
+      if (kept.policyEdited ?? false) policyTouched = true;
+    }
+    _follow(eventId);
   }
 
   /// The organizer's event defaults fill an untouched price, places and venue,
@@ -146,7 +196,10 @@ class CreateController extends _$CreateController
         );
         final place = await readUsualPlace(ref, args.organizer.id, defaults);
         if (place == null || !ref.mounted) return;
-        if ((state.draft.meetingPoint ?? '').trim().isEmpty) setPlace(place);
+        if ((state.draft.meetingPoint ?? '').trim().isNotEmpty) return;
+        _filling = true;
+        setPlace(place);
+        _filling = false;
       }, onError: (Object _) {});
 
   /// The saved event's setup controllers, waited for.
@@ -168,6 +221,7 @@ class CreateController extends _$CreateController
       publishRefused: false,
       clearError: true,
     );
+    if (!_filling) keepSoon();
   }
 
   void setFormat(CreateFormat format) {
@@ -196,21 +250,31 @@ class CreateController extends _$CreateController
   void setWaitlist(bool on) {
     _unsaved.add(CreateStep.tickets);
     state = state.copyWith(waitlist: on);
+    keepSoon();
   }
 
   void setApproveEach(bool on) {
     _unsaved.add(CreateStep.tickets);
     state = state.copyWith(approveEach: on);
+    keepSoon();
   }
 
-  void setPlanVisible(bool on) => state = state.copyWith(planVisible: on);
+  void setPlanVisible(bool on) {
+    _unsaved.add(CreateStep.plan);
+    state = state.copyWith(planVisible: on);
+    keepSoon();
+  }
 
-  void setRepeatWeekly(bool on) => state = state.copyWith(repeatWeekly: on);
+  void setRepeatWeekly(bool on) {
+    state = state.copyWith(repeatWeekly: on);
+    keepSoon();
+  }
 
   void goTo(CreateStep step) {
     if (state.working || step == CreateStep.share) return;
     state = state.copyWith(
       step: step,
+      showsWhatsLeft: false,
       problems: const {},
       publishRefused: false,
       clearError: true,
@@ -225,8 +289,21 @@ class CreateController extends _$CreateController
     state = state.copyWith(problems: {need});
   }
 
-  /// Back one step; false on the first step, where back closes.
+  /// Back one step, or to what is left of a resumed draft; false where back
+  /// closes.
   bool back() {
+    if (state.showsWhatsLeft) return false;
+    if (state.resumed && state.step != CreateStep.share) {
+      if (!state.working) {
+        state = state.copyWith(
+          showsWhatsLeft: true,
+          problems: const {},
+          publishRefused: false,
+          clearError: true,
+        );
+      }
+      return true;
+    }
     if (state.step == CreateStep.basics || state.step == CreateStep.share) {
       return false;
     }
@@ -236,58 +313,24 @@ class CreateController extends _$CreateController
 
   // ---- drafts ----
 
-  Future<void> saveDraft() async {
-    if (state.savingDraft) return;
-    state = state.copyWith(savingDraft: true, clearError: true);
-    try {
-      await _persistDraft();
-    } catch (error) {
-      state = state.copyWith(error: error);
-    } finally {
-      if (ref.mounted) state = state.copyWith(savingDraft: false);
-    }
-  }
-
-  Future<void> _persistDraft() async {
-    final draft = state.draft.copyWith(
-      savedAt: DateTime.now(),
-      eventCreateRequestId: _requestId,
-      eventCreatePayloadSignature: _submittedSignature,
-      eventCreatePayloadJson: _submittedSignature,
-      eventCreateReceiptEventId: state.eventId,
-    );
-    await ref
-        .read(createEventDraftControllerProvider.notifier)
-        .saveDraft(draft);
-    if (!ref.mounted) return;
-    state = state.copyWith(draft: draft);
-    ref.invalidate(
-      organizerEventDraftsProvider(organizerId: args.organizer.id),
-    );
-  }
-
-  Future<void> _deleteDraft() async {
-    try {
-      await ref
-          .read(createEventDraftControllerProvider.notifier)
-          .deleteDraft(organizerId: args.organizer.id, draftId: state.draft.id);
-      ref.invalidate(
-        organizerEventDraftsProvider(organizerId: args.organizer.id),
-      );
-    } catch (error, stackTrace) {
-      // The event is live; a stale local draft only reappears in the list.
-      app_ops.logAppError(
-        error,
-        stackTrace: stackTrace,
-        context: const app_ops.AppErrorContext(
-          operation: app_ops.AppOperation.localPersistence,
-          action: 'delete the create draft after publishing',
-          resource: 'create_event_draft',
-        ),
-        logError: ref.read(errorLoggerProvider),
-      );
-    }
-  }
+  @override
+  EventDraft get draftToKeep => state.draft.copyWith(
+    savedAt: DateTime.now(),
+    eventCreateRequestId: _requestId,
+    eventCreatePayloadSignature: _submittedSignature,
+    eventCreatePayloadJson: _submittedSignature,
+    eventCreateReceiptEventId: state.eventId,
+    eventCreateReceiptRevision: _serverEvent?.setupRevision,
+    unsentSteps: [
+      for (final step in CreateStep.values)
+        if (_unsaved.contains(step)) step.name,
+    ],
+    policyEdited: policyTouched,
+    waitlistEnabled: state.waitlist,
+    approveEach: state.approveEach,
+    planVisible: state.planVisible,
+    repeatWeekly: state.repeatWeekly,
+  );
 
   // ---- the steps' commands ----
 
@@ -367,6 +410,7 @@ class CreateController extends _$CreateController
           );
         case CreateStep.tickets:
           await _saveTickets();
+          _keepsTicketChoices = false;
         case CreateStep.plan || CreateStep.share:
           break;
       }
@@ -377,7 +421,10 @@ class CreateController extends _$CreateController
   }
 
   void _advance(CreateStep step) {
-    if (ref.mounted) state = state.copyWith(step: step);
+    if (!ref.mounted) return;
+    state = state.copyWith(step: step);
+    // Fewer steps are unsent now.
+    keepSoon();
   }
 
   Future<PrivateEventBasics> _basics() async {
@@ -431,7 +478,7 @@ class CreateController extends _$CreateController
       // lost response or a restart resumes this same request.
       _submittedSignature = signature;
       try {
-        await _persistDraft();
+        await keepNow();
       } catch (_) {
         // Nothing was sent, so the next try sends what the form holds then.
         _submittedSignature = earlier;
@@ -450,7 +497,7 @@ class CreateController extends _$CreateController
       reportCreated();
       if (!ref.mounted) return;
       state = state.copyWith(eventId: receipt.eventId);
-      await _persistDraft();
+      await keepNow();
       _follow(receipt.eventId);
       await savedEvent.untilDetails(
         receipt.eventId,
@@ -659,7 +706,7 @@ class CreateController extends _$CreateController
     }
     if (!ref.mounted) return;
     state = state.copyWith(published: true, step: CreateStep.share);
-    unawaited(_deleteDraft());
+    unawaited(dropDraft());
   }
 
   /// Whether the server takes the event as it is now. A refusal is shown with
@@ -732,6 +779,10 @@ class CreateController extends _$CreateController
       _hydrated = true;
       draft = createDraftFromSaved(draft, event);
       planVisible = event.eventSettings.planVisibleToGuests;
+      if (_kept case final kept?) {
+        draft = createDraftWithUnsent(draft, kept);
+        planVisible = _restoreUnsent(kept, event) ?? planVisible;
+      }
     }
     _detailsLoading = event == null && details.error == null && !_hydrated;
     state = state.copyWith(
@@ -748,6 +799,34 @@ class CreateController extends _$CreateController
       ],
       published: event?.publicationState == 'published',
     );
+    _openWhatsLeft();
+  }
+
+  /// Puts back the choices [kept] holds outside the form, and says when the
+  /// event has moved on since. Returns its unsent plan visibility, if any.
+  bool? _restoreUnsent(EventDraft kept, PrivateEventBasicSummary event) {
+    final unsent = createUnsentSteps(kept);
+    final revision = kept.eventCreateReceiptRevision;
+    _requestId = kept.eventCreateRequestId ?? _requestId;
+    _unsaved.addAll(unsent);
+    state = state.copyWith(
+      waitlist: _keepsTicketChoices ? kept.waitlistEnabled : null,
+      approveEach: _keepsTicketChoices ? kept.approveEach : null,
+      repeatWeekly: kept.repeatWeekly,
+      changedSince:
+          unsent.isNotEmpty &&
+          revision != null &&
+          revision != event.setupRevision,
+    );
+    return unsent.contains(CreateStep.plan) ? kept.planVisible : null;
+  }
+
+  /// Once a resumed event is read whole, it opens on what is left of it. One
+  /// that is already published has nothing left here.
+  void _openWhatsLeft() {
+    if (args.initialSavedEventId == null || state.loadingSaved) return;
+    if (state.resumed || state.published || !_hydrated) return;
+    state = _onWhatsLeft(state);
   }
 
   /// Resuming: the saved admission policy fills the fields once, before the
@@ -763,6 +842,7 @@ class CreateController extends _$CreateController
           : createDraftWithSavedPolicy(state.draft, policy),
       loadingSaved: _detailsLoading,
     );
+    _openWhatsLeft();
   }
 
   void _onPublication(EventPublicationState publication) {
@@ -780,6 +860,7 @@ class CreateController extends _$CreateController
     final resolved = preferences.event?.eventPreferences?.resolvedValues;
     final booking = resolved?['bookingMode'];
     final waitlist = resolved?['waitlistEnabled'];
+    if (_keepsTicketChoices) return;
     if (booking is String || waitlist is bool) {
       state = state.copyWith(
         approveEach: booking is String ? booking == 'askFirst' : null,

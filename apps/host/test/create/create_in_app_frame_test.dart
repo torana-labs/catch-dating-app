@@ -75,9 +75,10 @@ void main() {
     expect(find.text('Blue door by the quay'), findsOneWidget);
     await next(tester);
     expect(step(CreateStep.tickets), findsOneWidget);
+    // This draft was opened again, so Back leads to what is left of it.
     await tester.tap(findByTooltip('Back'));
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Back'));
+    await tester.tap(find.byKey(const ValueKey('create-left-basics')));
     await pumpFeatureUi(tester);
     expect(step(CreateStep.basics), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
