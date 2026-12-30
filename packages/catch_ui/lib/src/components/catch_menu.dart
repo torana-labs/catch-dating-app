@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_menu_row.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -151,18 +153,22 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
           primary: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final indexed in widget.items.indexed) ...[
-                if (indexed.$1 > 0 && indexed.$2.startsSection)
-                  const CatchDivider.fieldRow(indent: 0),
-                CatchMenuRow<T>(
-                  item: indexed.$2,
-                  onSelected: widget.onSelected,
-                ),
+          child: CatchRowLinesLayout(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final indexed in widget.items.indexed) ...[
+                  if (indexed.$1 > 0 && indexed.$2.startsSection)
+                    const CatchRowDividerLayout.asDrawn(
+                      child: CatchDivider.fieldRow(indent: 0),
+                    ),
+                  CatchMenuRow<T>(
+                    item: indexed.$2,
+                    onSelected: widget.onSelected,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

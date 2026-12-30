@@ -22,8 +22,7 @@ class CreateSavedPlacesSheet extends StatelessWidget {
     final onRemove = this.onRemove;
     return CatchSheet.standard(
       title: context.l10n.hostCreateSavedPlaces,
-      child: CatchStack(
-        gap: CatchStackGap.none,
+      child: CatchSection(
         children: [
           for (final venue in venues)
             CatchIndexRow(

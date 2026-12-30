@@ -32,6 +32,17 @@ abstract final class CatchTheme {
       CatchBorderRole.control,
     ).side;
     final focusBorder = CatchBorder.resolve(tokens, CatchBorderRole.focus).side;
+    final pressedTint = tokens.ink.withValues(
+      alpha: CatchOpacity.controlOverlayPressed,
+    );
+    final hoverTint = tokens.ink.withValues(
+      alpha: CatchOpacity.controlOverlayHover,
+    );
+    final overlayTint = WidgetStateProperty<Color?>.fromMap({
+      WidgetState.pressed: pressedTint,
+      WidgetState.hovered: hoverTint,
+      WidgetState.focused: hoverTint,
+    });
     final separatorBorder = CatchBorder.resolve(
       tokens,
       CatchBorderRole.separator,
@@ -43,6 +54,18 @@ abstract final class CatchTheme {
       textTheme: textTheme,
 
       scaffoldBackgroundColor: tokens.bg,
+
+      // Every press is a flat tint of the ink at the system's strengths. These
+      // reach the SDK's own controls (date picker, checkbox, icon and text
+      // buttons), which otherwise paint a heavy grey and a ripple.
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: pressedTint,
+      hoverColor: hoverTint,
+      focusColor: hoverTint,
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(overlayColor: overlayTint),
+      ),
 
       // Register the active Catch design tokens as a ThemeExtension so any
       // widget can call CatchTokens.of(context) to read exact design values.
@@ -129,7 +152,7 @@ abstract final class CatchTheme {
             fontWeight: FontWeight.w700,
             height: 1.2,
           ),
-        ),
+        ).copyWith(overlayColor: overlayTint),
       ),
 
       menuTheme: MenuThemeData(

@@ -1,0 +1,28 @@
+{
+  "id": "catch.surface.press",
+  "symbol": "CatchPressSurface",
+  "file": "packages/catch_ui/lib/src/primitives/catch_press_surface.dart",
+  "summary": "The press of a control that is not a row: the shared hover and pressed tint over its fill, in its own shape, with no ripple.",
+  "states": [
+    "resting",
+    "hovered",
+    "pressed"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.surface",
+    "parentConceptId": "catch.surface",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.surface"
+  },
+  "level": "L2",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "Press",
+    "comparedWith": [
+      "catch.surface",
+      "catch.field.rowpress"
+    ],
+    "reason": "The one owner of a tap on a small control; rows press through CatchRowPressSurface, whose band runs across the list. Never exported."
+  }
+}

@@ -1,7 +1,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/components/catch_table_cell.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -168,7 +171,6 @@ class CatchTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final columns = CatchTableScope.columnsOf(context);
     final children = [
       for (final (index, cell) in cells.indexed)
@@ -213,49 +215,64 @@ class CatchTableRow extends StatelessWidget {
             fitWords: true,
           ),
     ];
-    final row = DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: t.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: CatchSpacing.micro10),
-        child: Row(
-          children: [
-            for (final (index, cell) in children.indexed) ...[
-              if (index > 0) const SizedBox(width: CatchSpacing.s2),
-              if (index < columns.length && columns[index].width != null)
-                SizedBox(
-                  width: columns[index].width,
-                  child: Align(
-                    alignment:
-                        columns[index].resolvedPlacement ==
-                            CatchTablePlacement.end
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: cell,
-                  ),
-                )
-              else
-                Expanded(
-                  flex: index < columns.length ? columns[index].flex : 1,
-                  child: Align(
-                    alignment:
-                        index < columns.length &&
-                            columns[index].resolvedPlacement ==
-                                CatchTablePlacement.end
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: cell,
-                  ),
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: CatchSpacing.micro10),
+      child: Row(
+        children: [
+          for (final (index, cell) in children.indexed) ...[
+            if (index > 0) const SizedBox(width: CatchSpacing.s2),
+            if (index < columns.length && columns[index].width != null)
+              SizedBox(
+                width: columns[index].width,
+                child: Align(
+                  alignment:
+                      columns[index].resolvedPlacement ==
+                          CatchTablePlacement.end
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: cell,
                 ),
-            ],
+              )
+            else
+              Expanded(
+                flex: index < columns.length ? columns[index].flex : 1,
+                child: Align(
+                  alignment:
+                      index < columns.length &&
+                          columns[index].resolvedPlacement ==
+                              CatchTablePlacement.end
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: cell,
+                ),
+              ),
           ],
-        ),
+        ],
       ),
     );
     final onTap = this.onTap;
-    if (onTap == null) return row;
-    return CatchRowPressSurface(onTap: onTap, child: row);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        if (onTap == null)
+          row
+        else
+          CatchRowPressSurface(
+            onTap: onTap,
+            bandBuilder: CatchIndexRow.bandFor,
+            child: row,
+          ),
+        // Apart from the row, so it joins the band of either row it touches.
+        const Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: IgnorePointer(
+            child: CatchRowDividerLayout.asDrawn(child: CatchDivider.section()),
+          ),
+        ),
+      ],
+    );
   }
 }
 

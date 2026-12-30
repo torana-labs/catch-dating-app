@@ -1,5 +1,6 @@
 // catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_surface_tone.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,14 +91,13 @@ class CatchPaintSurface extends StatelessWidget {
       foregroundDecoration: borderDecoration,
       child: onTap == null
           ? content
-          : Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                onFocusChange: onFocusChange,
+          : CatchPressSurface(
+              onTap: onTap,
+              onFocusChange: onFocusChange,
+              shape: RoundedRectangleBorder(
                 borderRadius: effectiveBorderRadius,
-                child: content,
               ),
+              child: content,
             ),
     );
 
