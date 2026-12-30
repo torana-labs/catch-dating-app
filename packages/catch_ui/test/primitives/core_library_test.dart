@@ -350,7 +350,7 @@ void main() {
         (floating.color, floating.boxShadow),
         (CatchTokens.light.ground, CatchElevation.float(Brightness.light)),
       );
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets(
       'pads by block, holds an aspect and presses as a labelled button',

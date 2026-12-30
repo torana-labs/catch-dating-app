@@ -328,7 +328,6 @@ class CompanionExpectationSection extends StatelessWidget {
     return CatchSection(
       title:
           context.l10n.eventSuccessEventSuccessCompanionSharedLabelWhatToExpect,
-      dividers: CatchSectionPlacement.none,
       children: [
         for (final item in items) CompanionExpectationRow._(item: item),
       ],

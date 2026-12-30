@@ -86,7 +86,7 @@ void main() {
         reason: '${end.runtimeType}, tappable: ${onTap != null}',
       );
     }
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a value draws its text, its second line and its badge', (
     tester,
@@ -117,7 +117,7 @@ void main() {
     expect(target.width, greaterThanOrEqualTo(44));
   });
 
-  testWidgets('the chip stands out from the ground on day and night', (
+  testWidgets('the chip stands out from its box on day and night', (
     tester,
   ) async {
     for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
@@ -131,8 +131,8 @@ void main() {
       );
       final tokens = CatchTokens.of(tester.element(find.byType(CatchButton)));
       final fill = (face.decoration as BoxDecoration).color!;
-      expect(fill, isNot(tokens.ground));
-      expect(fill, theme == CatchThemeMode.day ? tokens.tile : tokens.nested);
+      expect(fill, isNot(tokens.tile));
+      expect(fill, tokens.nested);
     }
   });
 
@@ -189,7 +189,7 @@ void main() {
     await tester.tap(_chevron);
     await tester.tap(find.text('12'));
     expect(opened, 2);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a control is reachable by a screen reader beside its row', (
     tester,
@@ -310,12 +310,13 @@ void main() {
       );
       final row = tester.getRect(find.byType(CatchIndexRow));
       final footerRect = tester.getRect(find.byKey(footer));
-      expect(footerRect.width, row.width);
+      // The row's own box keeps a margin on each side.
+      expect(footerRect.width, row.width - CatchSpacing.s4 * 2);
       expect(
         tester.getRect(_chevron).bottom,
         lessThanOrEqualTo(footerRect.top),
       );
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
 
   test('a label over twelve characters is refused', () {

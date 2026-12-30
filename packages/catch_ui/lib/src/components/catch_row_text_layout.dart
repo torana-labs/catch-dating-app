@@ -70,10 +70,16 @@ class RenderCatchRowText extends RenderProxyBox {
     return found;
   }
 
-  /// A feature row with nothing to show, which leaves an empty box behind.
-  static bool _drawsNothing(RenderBox child) =>
-      child is RenderConstrainedBox &&
-      child.additionalConstraints.maxHeight == 0;
+  /// A feature row with nothing to show, which leaves an empty box behind, or
+  /// the folded part of a field that opens.
+  static bool _drawsNothing(RenderObject? child) => switch (child) {
+    RenderConstrainedBox(:final additionalConstraints)
+        when additionalConstraints.maxHeight == 0 =>
+      true,
+    RenderOffstage(offstage: true) => true,
+    RenderProxyBox(:final child) => _drawsNothing(child),
+    _ => false,
+  };
 
   static double _topOf(RenderBox child) =>
       (child.parentData! as BoxParentData).offset.dy;

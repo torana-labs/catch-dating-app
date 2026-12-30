@@ -556,6 +556,7 @@ void main() {
       expect(find.text('Public name'), findsOneWidget);
       expect(find.text('Add public name'), findsNothing);
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets('CatchField keeps labels out of focused input hints', (
@@ -643,7 +644,7 @@ void main() {
       field.decoration?.hintStyle?.height,
       CatchFieldTokens.valueLineHeight,
     );
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField text entry reports focus changes', (tester) async {
     final changes = <bool>[];

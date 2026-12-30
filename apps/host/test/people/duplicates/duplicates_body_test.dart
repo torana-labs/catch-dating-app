@@ -170,7 +170,7 @@ void main() {
 
     expect(find.text('Possible duplicates'), findsOneWidget);
     expect(find.text('3 pairs to review'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('host-people-duplicates')));
+    await tester.tap(find.text('Possible duplicates'));
     expect(taps, 1);
   });
 
