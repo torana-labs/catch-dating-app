@@ -28853,6 +28853,8 @@
   "@hostWebAddressIntro": {"description": "Organizer web address: Intro above the field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWebAddressField": "Your address",
   "@hostWebAddressField": {"description": "Organizer web address: Field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostWebAddressFieldExample": "www.example.com",
+  "@hostWebAddressFieldExample": {"description": "Organizer web address: Example shown in the empty field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWebAddressFieldHelp": "Use one you bought from a domain provider.",
   "@hostWebAddressFieldHelp": {"description": "Organizer web address: Help under the field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWebAddressAdd": "Add address",

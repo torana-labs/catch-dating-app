@@ -41,7 +41,7 @@ class WebAddressAddBody extends StatelessWidget {
             contract: CatchContractConstraints
                 .requestOrganizerDomainCallablePayloadHostname,
             controller: controller,
-            placeholder: 'www.example.com',
+            placeholder: l10n.hostWebAddressFieldExample,
             helperText: l10n.hostWebAddressFieldHelp,
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
