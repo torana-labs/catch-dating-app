@@ -64,6 +64,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
       effect: command.effect,
       scope: command.scope,
       alsoNeeds: command.alsoNeeds ?? [],
+      ...(command.approvedBy ? {approval: approvalOf(catalog, command)} : {}),
       target: agentTarget(catalog, command),
       summary: command.summary,
       inputSchema: agentInputSchema(catalog, command),
@@ -104,6 +105,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  scope: string;",
     "  /** Other scopes the grant must hold too. */",
     "  alsoNeeds: string[];",
+    "  /** The command a person runs to approve what this one drafted. */",
+    "  approval?: {commandId: string; callable: string; effect: string};",
     "  /** event: the input names one. organizer: the door fills it in. */",
     "  target: \"event\" | \"organizer\";",
     "  summary: string;",
@@ -182,6 +185,15 @@ function titleOf(id, {agentTitle}) {
     throw new Error(`${id} needs an agentTitle of 60 letters or fewer.`);
   }
   return agentTitle;
+}
+
+/** The command an agent may ask a person to run, and never runs itself. */
+function approvalOf(catalog, command) {
+  const approval = catalog.commands.find(({commandId}) => commandId === command.approvedBy);
+  if (command.effect !== "draft" || !approval || approval.surfaces.includes("agent")) {
+    throw new Error(`${command.commandId}'s approvedBy must name a command that isn't an agent's, and only a draft has one.`);
+  }
+  return {commandId: approval.commandId, callable: approval.callable, effect: approval.effect};
 }
 
 /** A read's own input schema, which has no references to resolve. */

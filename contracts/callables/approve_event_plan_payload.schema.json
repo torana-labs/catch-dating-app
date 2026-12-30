@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/approve_event_plan_payload.schema.json",
+  "title": "ApproveEventPlanCallablePayload",
+  "description": "Command event.approve-plan (contracts/commands/catalog.json). The person's one approval of a private draft: its sign-up form opens, the event becomes public and booking opens. Apply needs the hash of the preview they read. No agent can call it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "idempotencyKey",
+    "surface",
+    "input"
+  ],
+  "properties": {
+    "mode": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/mode"
+    },
+    "idempotencyKey": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/idempotencyKey"
+    },
+    "surface": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/surface"
+    },
+    "confirm": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/confirm"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organizerId",
+        "eventId"
+      ],
+      "properties": {
+        "organizerId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "eventId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        }
+      }
+    }
+  }
+}

@@ -81,7 +81,7 @@ module.exports = {
       check(status === "applied", `${tool} was not saved: ${status}`);
       return result;
     };
-    await save("event_draft", {name: "Quiet supper", localDate: t.days(20).slice(0, 10), localStartTime: "19:30"});
+    await save("event_plan", {name: "Quiet supper", localDate: t.days(20).slice(0, 10), localStartTime: "19:30"});
     await save("promotion_create_kit", {eventId, links: [{label: "Flyer"}]});
     await save("guests_import_list", {eventId, file: {fileName: "friends.csv", contentBase64: Buffer.from("Name,Phone\nSample Friend,+919000000031\n").toString("base64")}});
     const {docs} = await db.collection("eventAttendees").where("eventId", "==", eventId).get();
@@ -109,10 +109,10 @@ module.exports = {
     const {step, check} = t;
     const {send, use} = await connect(t, ["events:read"]);
     const names = async () => (await send("tools/list")).body.result.tools.map(({name}) => name);
-    check(!(await names()).includes("event_draft"), "the assistant can draft events before the host allows it");
+    check(!(await names()).includes("event_plan"), "the assistant can draft events before the host allows it");
     const {organizers: [{agents: [{connectionId}]}]} = await step("listAgentConnections", "owner", at);
     await step("updateAgentConnection", "owner", {...at, connectionId, scopes: ["events:read", "drafts:write"]});
-    check((await names()).includes("event_draft"), "the assistant still can't draft events");
+    check((await names()).includes("event_plan"), "the assistant still can't draft events");
     await use("events_list");
     await step("disconnectAgent", "owner", {...at, connectionId});
     const {status} = await send("tools/list");

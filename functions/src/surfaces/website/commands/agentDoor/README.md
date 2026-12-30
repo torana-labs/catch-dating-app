@@ -211,7 +211,15 @@ refuses to apply it, and so does the command (`approval_required`):
    approved, to be finished within 24 hours of the last try. A request ends
    when its agent is disconnected.
 
-`event.draft` ends with a link to `/host/events/review/`, where a
+A saved `event.plan` is approved the same way. `event.approve-plan` makes the
+event public, so it isn't a tool and doesn't list the agent surface: the
+catalog names it as `event.plan`'s `approvedBy`. An agent calls
+`ask_for_approval` with tool `event_plan` and only the `eventId`. The first
+call answers with what approving does and what is still missing; calling again
+with that `previewHash` stores the request. The person's own approval runs the
+command.
+
+`event.plan` also ends with a link to `/host/events/review/`, where a
 person who manages the organizer:
 
 - picks the exact place. The agent only names the venue: Google's place

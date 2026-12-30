@@ -7,7 +7,8 @@ import {
 } from "../../../../platform/agentAccess/approvals";
 import {clientBlocked, type OAuthDeps} from
   "../../../../platform/agentAccess/oauth";
-import {AGENT_COMMAND_TOOLS} from "../../../../platform/generated/agentCommandTools";
+import {AGENT_COMMAND_TOOLS, type AgentCommandTool} from
+  "../../../../platform/generated/agentCommandTools";
 import {requireLiveOrganizer, type AccountOf} from "./access";
 import {recordActivity} from "./activity";
 import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
@@ -26,9 +27,23 @@ export {APPROVAL_HOURS, approvalsOf} from
   "../../../../platform/agentAccess/approvals";
 export type {ApprovalView, DecisionResult};
 
+/** The tool a request came from: its own command, or its approval's. */
+const toolFor = (commandId: unknown): AgentCommandTool | undefined =>
+  AGENT_COMMAND_TOOLS.find((tool) => tool.commandId === commandId ||
+    tool.approval?.commandId === commandId);
+
+/**
+ * What asking for this tool's approval runs: the tool's own command when it
+ * reaches guests, the command a person approves its draft with, or null when
+ * nothing about it needs a person.
+ */
+export function approvalTool(tool: AgentCommandTool): AgentCommandTool | null {
+  if (tool.effect !== "draft") return tool;
+  return tool.approval ? {...tool, ...tool.approval} : null;
+}
+
 /** The scope a request needs, by the command it asks for. */
-const scopeOf = (commandId: string): string => AGENT_COMMAND_TOOLS.find(
-  (tool) => tool.commandId === commandId)?.scope ?? "";
+const scopeOf = (commandId: string): string => toolFor(commandId)?.scope ?? "";
 
 /**
  * What the agent that asked may still do: the scopes on the one refresh token
@@ -91,8 +106,7 @@ export function decideAgentApproval(deps: DecideDeps,
         const organizer = await requireLiveOrganizer(deps.db,
           String(data.organizerId), uid);
         // What an agent asked for goes when it may no longer ask for it.
-        const tool = AGENT_COMMAND_TOOLS.find((candidate) =>
-          candidate.commandId === data.commandId);
+        const tool = toolFor(data.commandId);
         if (tool && ![tool.scope, ...tool.alsoNeeds].every((scope) =>
           agentScopeAllowed(organizer, uid, scope))) return false;
       } catch (error) {
@@ -102,9 +116,9 @@ export function decideAgentApproval(deps: DecideDeps,
       return !(await deps.accountOf(uid)).disabled;
     },
     command: async (data, call) => {
-      const tool = AGENT_COMMAND_TOOLS.find((candidate) =>
-        candidate.commandId === data.commandId);
-      const handler = tool && deps.handlers[tool.callable];
+      const tool = toolFor(data.commandId);
+      const runs = tool && approvalTool(tool);
+      const handler = runs && deps.handlers[runs.callable];
       if (!handler) throw new Error(`No handler for ${data.commandId}.`);
       return await handler({...request, data: {mode: call.mode,
         idempotencyKey: data.approvalId, surface: input.surface,

@@ -85,6 +85,13 @@ async function routingOrNotReady<T>(prepare: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Where a paid event's sales go; refuses when payments aren't ready. */
+export function paidBookingRouting(db: FirebaseFirestore.Firestore,
+  organizerId: string, amountMinor: number) {
+  return routingOrNotReady(() => prepareCollectionRouting({db, organizerId,
+    purpose: "eventAdmission", connectionId: null, amountMinor}));
+}
+
 export const publicCheckoutDefaults = {
   db: () => admin.firestore(),
   rateLimit: checkRateLimit,
@@ -377,13 +384,8 @@ export async function configureEventRegistrationHandler(
   }
   const routing =
     command.mode === "paid" ?
-      await routingOrNotReady(() => prepareCollectionRouting({
-        db,
-        organizerId: command.organizerId,
-        purpose: "eventAdmission",
-        connectionId: null,
-        amountMinor: source.event.priceInPaise ?? 0,
-      })) :
+      await paidBookingRouting(db, command.organizerId,
+        source.event.priceInPaise ?? 0) :
       undefined;
   const result = await configure({db, actorUid, command, routing});
   if (!validateConfigureEventRegistrationCallableResponse(result)) {
