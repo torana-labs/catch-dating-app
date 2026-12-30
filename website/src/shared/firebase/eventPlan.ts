@@ -11,7 +11,7 @@ import {invokeWebsiteCallable} from "./runtime";
  * person runs. Both show a preview first and save exactly that preview.
  */
 export type EventPlanInput = PlanEventCallablePayload["input"];
-export type EventPlanApproval = ApproveEventPlanCallableResponse;
+type EventPlanApproval = ApproveEventPlanCallableResponse;
 export type EventRunPlan = NonNullable<ApproveEventPlanCallableResponse["result"]["plan"]>;
 export type EventPlanProblem = PlanEventCallableResponse["result"]["problems"][number];
 type EventRef = ApproveEventPlanCallablePayload["input"];
