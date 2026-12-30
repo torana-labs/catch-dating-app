@@ -35,6 +35,7 @@ class CreateWhenBody extends StatelessWidget {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
     this.onRepeat,
@@ -53,6 +54,9 @@ class CreateWhenBody extends StatelessWidget {
   final VoidCallback onPickDate;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+
+  /// Ends on another day, for an event that runs over more than one.
+  final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;
 
@@ -247,6 +251,18 @@ class CreateWhenBody extends StatelessWidget {
               ),
             ],
           ),
+          if (end != null && picked != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: CatchButton(
+                key: const ValueKey<String>('create-end-date'),
+                label: context.l10n.hostCreateEndDate,
+                variant: CatchButtonVariant.quiet,
+                size: CatchButtonSize.sm,
+                leading: CatchIcon(CatchIcons.date),
+                onPressed: onEndDate,
+              ),
+            ),
           if (state.problems.contains(CreateProblem.schedule))
             CatchText(
               context.l10n.hostsEventEditInvalidSchedule,

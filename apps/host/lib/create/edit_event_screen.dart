@@ -214,6 +214,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       }),
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
+      onEndDate: () => unawaited(_pickEndDate(state)),
       onPlace: () => unawaited(_pickPlace(state)),
       onDirections: (value) =>
           controller.edit((d) => d.copyWith(locationDetails: value)),
@@ -359,6 +360,20 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       title: context.l10n.hostCreateEnds,
     );
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
+  }
+
+  Future<void> _pickEndDate(CreateFlowState state) async {
+    final ends = createEndDates(state.draft);
+    if (ends == null) return;
+    final date = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
+      context: context,
+      initialDate: ends.now,
+      firstDate: ends.first,
+      lastDate: ends.last,
+      title: context.l10n.hostCreateEnds,
+    );
+    if (date != null && mounted) _controller.setEndDate(date);
   }
 
   /// The map picker, opening on [current] or else the organizer's city.

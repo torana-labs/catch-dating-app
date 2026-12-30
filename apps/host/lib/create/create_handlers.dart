@@ -24,6 +24,7 @@ class CreateHandlers {
     required this.onPickDate,
     required this.onStart,
     required this.onEnd,
+    required this.onEndDate,
     required this.onPlace,
     required this.onDirections,
     required this.onSellElsewhere,
@@ -73,6 +74,7 @@ class CreateHandlers {
   final VoidCallback onPickDate;
   final VoidCallback onStart;
   final VoidCallback onEnd;
+  final VoidCallback onEndDate;
   final VoidCallback onPlace;
   final ValueChanged<String> onDirections;
   final ValueChanged<bool> onSellElsewhere;

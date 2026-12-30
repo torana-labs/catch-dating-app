@@ -194,7 +194,9 @@ void main() {
     final state = hostFormatsMixState(
       event: mixEvent,
       plan: plan.copyWith(
-        progression: const EventProgression(kind: EventProgressionKind.knockout),
+        progression: const EventProgression(
+          kind: EventProgressionKind.knockout,
+        ),
         result: const EventResultSettings(kind: EventResultKind.match),
       ),
       shown: mixAssignments(),

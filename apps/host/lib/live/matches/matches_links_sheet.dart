@@ -91,23 +91,22 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
                   ),
                 ),
               ),
-              if (token != null)
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-matches-screen-copy'),
-                  title: l10n.hostMatchesScreenCopy,
-                  titleMaxLines: 2,
-                  icon: CatchIcons.link,
-                  onTap: () => unawaited(
-                    _copy(
-                      AppDeepLinks.eventScreen(eventId: _eventId, token: token),
-                      l10n.hostMatchesScreenCopied,
-                    ),
-                  ),
-                  end: const CatchRowEnd.none(),
-                ),
             ],
           ),
-          if (judged)
+          if (token != null)
+            CatchButton(
+              key: const ValueKey<String>('host-matches-screen-copy'),
+              label: l10n.hostMatchesScreenCopy,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () => unawaited(
+                _copy(
+                  AppDeepLinks.eventScreen(eventId: _eventId, token: token),
+                  l10n.hostMatchesScreenCopied,
+                ),
+              ),
+            ),
+          if (judged) ...[
             CatchSection(
               children: [
                 CatchIndexRow(
@@ -118,16 +117,16 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
                   onTap: adding ? null : () => unawaited(_addJudge()),
                   end: const CatchRowEnd.opens(),
                 ),
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-matches-judge-copy'),
-                  title: l10n.hostMatchesJudgeCopy,
-                  titleMaxLines: 2,
-                  icon: CatchIcons.link,
-                  onTap: () => unawaited(_copyJudge()),
-                  end: const CatchRowEnd.none(),
-                ),
               ],
             ),
+            CatchButton(
+              key: const ValueKey<String>('host-matches-judge-copy'),
+              label: l10n.hostMatchesJudgeCopy,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () => unawaited(_copyJudge()),
+            ),
+          ],
         ],
       ),
     );
