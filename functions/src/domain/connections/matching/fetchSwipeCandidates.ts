@@ -30,8 +30,7 @@ import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 const swipeWindowDurationMs = 24 * 60 * 60 * 1000;
 const boundedCandidateLimit = 1000;
@@ -87,7 +86,7 @@ export async function fetchSwipeCandidatesHandler(
   const event = readRecord(eventSnap, validateEventDocument);
   const viewerParticipation = readRecord(viewerParticipationSnap,
     validateEventBookingDocument);
-  const viewer = readRecord(viewerSnap, validateUserProfileDocument);
+  const viewer = readRecord(viewerSnap, validateStoredUser);
   const nowMillis = deps.nowMillis();
   if (
     !hasOpenSwipeWindow(event, nowMillis) ||
@@ -132,7 +131,7 @@ export async function fetchSwipeCandidatesHandler(
   const reciprocalIds = visibleIds.filter((uid, index) => {
     const snap = candidateUserSnaps[index];
     if (!snap.exists) return false;
-    const candidate = readRecord(snap, validateUserProfileDocument);
+    const candidate = readRecord(snap, validateStoredUser);
     return candidate.profileComplete === true && isReciprocallyEligible({
       viewer,
       candidate,

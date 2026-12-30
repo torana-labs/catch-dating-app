@@ -9,6 +9,7 @@ import {listOrganizerContactsHandler, exportOrganizerContactsHandler} from
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 import type {OrganizerContactTraitDocument} from
   "../../platform/generated/firestoreAdminTypes";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const tagA = "a".repeat(32);
 const tagB = "b".repeat(32);
@@ -25,16 +26,16 @@ function harness() {
   });
   function person(id: string, segments: string[], tags = [tagA],
     overrides: Record<string, unknown> = {}) {
-    store.docs[`organizerContacts/${id}`] = {organizerId: "org-1",
+    store.docs[`organizerContacts/${id}`] = seededRecord(`organizerContacts/${id}`, {organizerId: "org-1",
       contactId: id, searchName: id, displayName: id, displayNameOverride: null,
       phoneE164: null, email: null, identityState: "unlinked",
       identityConfidence: "eventOnly", ambiguousCandidateContactIds: [],
       manualTagIds: tags, deletedAt: null, hiddenAt: null, revision: 1,
-      lastSeenAt: admin.firestore.Timestamp.fromMillis(1000), ...overrides};
-    store.docs[`organizerContactTraits/${id}`] = {organizerId: "org-1",
+      lastSeenAt: admin.firestore.Timestamp.fromMillis(1000), ...overrides});
+    store.docs[`organizerContactTraits/${id}`] = seededRecord(`organizerContactTraits/${id}`, {organizerId: "org-1",
       segmentIds: segments, attendedEventCount: 2, expectedEventCount: 2,
       noShowCount: 0, attendanceRate: 1, lastAttendedAt: null,
-      whatsappStatus: "unknown", smsStatus: "unknown", sourceCoverage: "exact"};
+      whatsappStatus: "unknown", smsStatus: "unknown", sourceCoverage: "exact"});
   }
   person("asha", ["repeat_attendee", "reliable_attendee"]);
   person("arya", ["first_time_attendee", "reliable_attendee"], [tagB]);
@@ -115,9 +116,9 @@ test("bounded queries fail instead of returning incomplete counts",
   async () => {
     const h = harness();
     for (let i = 0; i < 2501; i++) {
-      h.store.docs[`organizerContactTraits/large-${i}`] = {
+      h.store.docs[`organizerContactTraits/large-${i}`] = seededRecord(`organizerContactTraits/large-${i}`, {
         organizerId: "org-1", segmentIds: ["repeat_attendee"],
-      };
+      });
     }
     await assert.rejects(listOrganizerContactsHandler(h.request({...selection}),
       h.deps),

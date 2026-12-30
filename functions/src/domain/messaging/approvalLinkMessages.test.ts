@@ -6,6 +6,7 @@ import {recordLinkOpen, type LinkMessageReaders} from "../../platform/links/site
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {APPROVAL_SITE_LINKS_ENABLED, LINK_NOT_MADE_MESSAGE, approvalLinkMessage, approvalMessageUrl} from "./approvalLinkMessages";
 import {eventUrl, type Intent} from "./approvalNotifications/model";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const now = new Date("2026-12-25T10:00:00.000Z");
 const messageId = `outbox:${"a".repeat(64)}`;
@@ -20,7 +21,7 @@ function world() {
   const make = (lane?: "phone" | "email", from = db.firestore) => approvalMessageUrl(from, messageId, intent(lane), true, now,
     {limitMs: 20, failure: (message, code) => failures.push([message, code])});
   const message = (uid: string, ...kinds: string[]) => db.docs.set(`deliveryMessages/${messageId}`,
-    {intent: {context: {uid}}, attempts: kinds.map(attempt)});
+    seededRecord(`deliveryMessages/${messageId}`, {intent: {context: {uid}}, attempts: kinds.map(attempt)}));
   const open = () => recordLinkOpen(db.firestore, db.under("trackedLinks")[0].linkId as string,
     {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone) AppleWebKit/605.1.15"}, readers, new Date(now.getTime() + 3_600_000));
   return {db, failures, make, message, open, history: () => db.under("trackedLinkEvents")};

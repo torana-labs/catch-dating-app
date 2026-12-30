@@ -8,6 +8,7 @@ import {
   withdrawEventSuccessWingmanRequestHandler,
 } from "./wingmanRequests";
 import {isHttpsError} from "../../../platform/testing/testUtils";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -144,7 +145,7 @@ class FakeFirestore {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -180,7 +181,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       gender: "woman",
     },
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -204,7 +205,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
 }
 
 test("fetch wingman candidates filters eligibility and blocks", async () => {
-  const {deps, rateLimitCalls} = harness({
+  const {deps, rateLimitCalls} = harness(seededRecords({
     "eventBookings/event-1_runner-3": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -235,7 +236,7 @@ test("fetch wingman candidates filters eligibility and blocks", async () => {
       blockerUserId: "runner-3",
       blockedUserId: "runner-1",
     },
-  });
+  }));
 
   const result = await fetchEventSuccessWingmanCandidatesHandler(
     request("runner-1", {eventId: " event-1 "}),
@@ -254,7 +255,7 @@ test("fetch wingman candidates filters eligibility and blocks", async () => {
 test(
   "fetch wingman candidates includes external runtime attendees",
   async () => {
-    const {deps} = harness({
+    const {deps} = harness(seededRecords({
       "eventBookings/event-1_runner-1": undefined,
       "eventBookings/event-1_runner-2": undefined,
       "users/runner-1": undefined,
@@ -283,7 +284,7 @@ test(
         linkedUid: "runner-2",
         status: "checkedIn",
       },
-    });
+    }));
 
     const result = await fetchEventSuccessWingmanCandidatesHandler(
       request("runner-1", {eventId: "event-1"}),
@@ -301,7 +302,7 @@ test(
 );
 
 test("wingman candidates work without dating-profile answers", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": undefined,
     "eventBookings/event-1_runner-2": undefined,
     "users/runner-1": undefined,
@@ -330,7 +331,7 @@ test("wingman candidates work without dating-profile answers", async () => {
       linkedUid: "runner-2",
       status: "checkedIn",
     },
-  });
+  }));
 
   const result = await fetchEventSuccessWingmanCandidatesHandler(
     request("runner-1", {eventId: "event-1"}),
@@ -372,12 +373,12 @@ test("submit wingman request writes server-owned request", async () => {
 });
 
 test("submitEventSuccessWingmanRequest rejects unsafe targets", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "blocks/runner-2__runner-1": {
       blockerUserId: "runner-2",
       blockedUserId: "runner-1",
     },
-  });
+  }));
 
   await assert.rejects(
     () => submitEventSuccessWingmanRequestHandler(
@@ -392,7 +393,7 @@ test("submitEventSuccessWingmanRequest rejects unsafe targets", async () => {
 });
 
 test("withdraw wingman request withdraws caller request", async () => {
-  const {firestore, deps, rateLimitCalls} = harness({
+  const {firestore, deps, rateLimitCalls} = harness(seededRecords({
     "eventSuccessWingmanRequests/event-1_runner-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -404,7 +405,7 @@ test("withdraw wingman request withdraws caller request", async () => {
       createdAt: "created",
       updatedAt: "old",
     },
-  });
+  }));
 
   const result = await withdrawEventSuccessWingmanRequestHandler(
     request("runner-1", {eventId: "event-1"}),

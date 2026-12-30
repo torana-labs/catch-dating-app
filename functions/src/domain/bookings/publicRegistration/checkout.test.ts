@@ -19,6 +19,7 @@ import {
 import {readPublicPaidAdmission} from "./admissionProof";
 import {cancelPaidEventAdmission} from
   "../eventCheckout/eventPaymentCancellation";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 test("public hold replay neither renews nor admits", async () => {
   const h = await publicFixture();
@@ -58,7 +59,7 @@ test("changed terms or unavailable identities block checkout", async () => {
     if (kind === "currency") h.event.currency = "USD";
     if (kind === "closed") h.event.publicRegistrationEnabled = false;
     if (kind === "private") h.event.publicationState = "private";
-    if (kind === "deleted") h.store.put(`deletedUsers/${uid}`, {});
+    if (kind === "deleted") h.store.put(`deletedUsers/${uid}`, seededRecord(`deletedUsers/${uid}`, {}));
     if (kind === "full") {
       h.store.get(`eventSeatLedgers/${eventId}`)!.occupied = 2;
     }
@@ -268,12 +269,12 @@ test("native booking does not create another payment", async () => {
     h.paymentId,
   );
   h.store.get(`eventAttendees/${old.attendeeId}`)!.source = "catchBooking";
-  h.store.put(`eventBookings/${eventId}_${uid}`, {
+  h.store.put(`eventBookings/${eventId}_${uid}`, seededRecord(`eventBookings/${eventId}_${uid}`, {
     eventId,
     uid,
     organizerId: old.organizerId,
     status: "signedUp",
-  });
+  }));
   const next = await h.reserve({requestId: "native_already_registered"});
   assert.ok("admission" in next);
   assert.equal(next.admission.attendeeId, old.attendeeId);

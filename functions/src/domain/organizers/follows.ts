@@ -29,8 +29,7 @@ import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
 import {validateOrganizerFollowDocument} from
   "../../platform/generated/validators/organizerFollowDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 interface OrganizerFollowDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -194,7 +193,7 @@ function assertCanFollow(
       "This account cannot follow organizers."
     );
   }
-  const user = readRecord(userSnap, validateUserProfileDocument);
+  const user = readRecord(userSnap, validateStoredUser);
   if (!isAccountReadyUserProfile(user, "organizerFollow")) {
     throw new HttpsError(
       "failed-precondition",

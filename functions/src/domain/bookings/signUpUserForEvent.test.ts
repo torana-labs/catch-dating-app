@@ -17,6 +17,7 @@ import {publishedEventSetup, withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
 import {preparePairPlan} from "../connections/pairPlanBooking";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -210,7 +211,7 @@ function readySeatDocs(sourceEvent: FakeData, uid: string,
   const eventId = "event-1";
   const key = `uid_${uid}`;
   const policy = deriveEventSeatPolicy(sourceEvent);
-  const rows: Record<string, FakeData> = {
+  const rows: Record<string, FakeData> = seededRecords({
     [`eventSeatLedgers/${eventId}`]: {eventId,
       capacity: policy.capacity, occupied, revision: 1,
       capacityRevision: 1, policyVersion: policy.policyVersion,
@@ -224,7 +225,7 @@ function readySeatDocs(sourceEvent: FakeData, uid: string,
       valueHash: seatIdentityValueHash("uid", uid), canonicalKey: key,
       identityRevision: 1, migrationRevision: 1, state: "ready",
     },
-  };
+  });
   return rows;
 }
 
@@ -350,10 +351,10 @@ function pairInventoryPolicy(capacityLimit = 20): FakeData {
 }
 
 test("signUpUserForEvent writes a signup activity notification", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event(),
     "users/runner-1": user(),
-  });
+  }));
 
   await signUp(db, "event-1", "runner-1");
 
@@ -387,9 +388,9 @@ test("signUpUserForEvent writes a signup activity notification", async () => {
 
 test("ready seat ledger admits the last Catch seat once", async () => {
   const sourceEvent = event({capacityLimit: 1, bookedCount: 0});
-  const db = firestore({"events/event-1": sourceEvent,
+  const db = firestore(seededRecords({"events/event-1": sourceEvent,
     "users/runner-1": user(),
-    ...readySeatDocs(sourceEvent, "runner-1")});
+    ...readySeatDocs(sourceEvent, "runner-1")}));
   await signUp(db, "event-1", "runner-1", undefined,
     {loadCurrentAuthPhone: async () => null});
   await signUp(db, "event-1", "runner-1", undefined,
@@ -409,8 +410,8 @@ test("new verified Catch UID enrolls aliases and reserves atomically",
       "event-1", "runner-1")}`];
     delete rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
       "event-1", "uid", "runner-1")}`];
-    const db = firestore({"events/event-1": sourceEvent,
-      "users/runner-1": user(), ...rows});
+    const db = firestore(seededRecords({"events/event-1": sourceEvent,
+      "users/runner-1": user(), ...rows}));
     await signUp(db, "event-1", "runner-1", undefined,
       {loadCurrentAuthPhone: async () => "+919999999999"});
     const fake = db as unknown as FakeFirestore;
@@ -430,13 +431,14 @@ test("new Catch UID cannot take a second seat from an imported phone alias",
     delete rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
       "event-1", "uid", "runner-1")}`];
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "phone", "+919999999999")}`] = {eventId: "event-1",
+      "event-1", "phone", "+919999999999")}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "phone", "+919999999999")}`, {eventId: "event-1",
       organizerId: "club-1", kind: "phone",
       valueHash: seatIdentityValueHash("phone", "+919999999999"),
       canonicalKey: "guest_existing", identityRevision: 1,
-      migrationRevision: 1, state: "ready"};
-    const db = firestore({"events/event-1": sourceEvent,
-      "users/runner-1": user(), ...rows});
+      migrationRevision: 1, state: "ready"});
+    const db = firestore(seededRecords({"events/event-1": sourceEvent,
+      "users/runner-1": user(), ...rows}));
     await assert.rejects(() => signUp(db, "event-1",
       "runner-1", undefined,
       {loadCurrentAuthPhone: async () => "+919999999999"}));
@@ -457,25 +459,27 @@ test("verified imported guest becomes a Catch signup without a second seat",
     const phone = "+919999999999";
     const key = "guest_existing";
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "phone", phone)}`] = {eventId: "event-1",
+      "event-1", "phone", phone)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "phone", phone)}`, {eventId: "event-1",
       organizerId: "club-1", kind: "phone",
       valueHash: seatIdentityValueHash("phone", phone),
       canonicalKey: key, identityRevision: 1,
-      migrationRevision: 1, state: "ready"};
+      migrationRevision: 1, state: "ready"});
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "attendee", "guest-1")}`] = {eventId: "event-1",
+      "event-1", "attendee", "guest-1")}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "attendee", "guest-1")}`, {eventId: "event-1",
       organizerId: "club-1", kind: "attendee",
       valueHash: seatIdentityValueHash("attendee", "guest-1"),
       canonicalKey: key, identityRevision: 1,
-      migrationRevision: 1, state: "ready"};
-    rows["eventAttendees/guest-1"] = {eventId: "event-1",
+      migrationRevision: 1, state: "ready"});
+    rows["eventAttendees/guest-1"] = seededRecord("eventAttendees/guest-1", {eventId: "event-1",
       organizerId: "club-1", source: "hostImport", status: "registered",
-      phoneE164: phone, linkedUid: null, externalReference: null};
+      phoneE164: phone, linkedUid: null, externalReference: null});
     rows[reservationPath(key)] = {eventId: "event-1", canonicalKey: key,
       identityRevision: 1, active: true, revision: 1,
       reservedAtMillis: 1, releasedAtMillis: null};
-    const db = firestore({"events/event-1": sourceEvent,
-      "users/runner-1": user(), ...rows});
+    const db = firestore(seededRecords({"events/event-1": sourceEvent,
+      "users/runner-1": user(), ...rows}));
     await signUp(db, "event-1", "runner-1", undefined,
       {loadCurrentAuthPhone: async () => phone});
     const fake = db as unknown as FakeFirestore;
@@ -490,7 +494,7 @@ test("verified imported guest becomes a Catch signup without a second seat",
   });
 
 test("signUpUserForEvent updates event discovery availability", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event({
       capacityLimit: 1,
       eventMarketId: "in-mh-mumbai",
@@ -500,7 +504,7 @@ test("signUpUserForEvent updates event discovery availability", async () => {
       discoveryHasOpenSpots: true,
     }),
     "users/runner-1": user(),
-  });
+  }));
 
   await signUp(db, "event-1", "runner-1");
 
@@ -547,7 +551,7 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
           ownerId: mode === "ready-wrong-owner" ?
             "other-hold" : "hold-1",
           expiresAtMillis: expiresAt}};
-      const db = firestore({
+      const db = firestore(seededRecords({
         ...readyRows,
         "events/event-1": sourceEvent,
         "users/runner-1": user(),
@@ -589,7 +593,7 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
           paymentId: null,
           conversationId: null,
         },
-      });
+      }));
 
       if (["ready-wrong-owner", "ready-expired"].includes(mode)) {
         await assert.rejects(signUp(db, "event-1", "runner-1",
@@ -637,7 +641,7 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
 
 test("signUpUserForEvent writes a waitlist promotion notification", async (
 ) => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event({
       waitlistedCount: 1,
     }),
@@ -648,7 +652,7 @@ test("signUpUserForEvent writes a waitlist promotion notification", async (
       uid: "runner-1",
       status: "waitlisted",
     },
-  });
+  }));
 
   await signUp(db, "event-1", "runner-1");
 
@@ -670,10 +674,10 @@ test("signUpUserForEvent writes a waitlist promotion notification", async (
 });
 
 test("signUpUserForEvent rejects cancelled events", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event({status: "cancelled"}),
     "users/runner-1": user(),
-  });
+  }));
 
   await assert.rejects(
     () => signUp(db, "event-1", "runner-1"),
@@ -685,12 +689,12 @@ test("signUpUserForEvent rejects cancelled events", async () => {
 });
 
 test("signUpUserForEvent never books a private event", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event({
       publicationState: "private", setupRevision: 1,
     }),
     "users/runner-1": user(),
-  });
+  }));
   await assert.rejects(
     () => signUp(db, "event-1", "runner-1"),
     (error) => error instanceof Error && "code" in error &&
@@ -705,30 +709,30 @@ test("signUpUserForEvent books a published progressive event", async () => {
   // the Catch-native origin, which the booking guard requires.
   const progressive = event();
   delete progressive.eventOrigin;
-  const unstamped = firestore({
+  const unstamped = firestore(seededRecords({
     "events/event-1": progressive,
     "users/runner-1": user(),
-  });
+  }));
   await assert.rejects(
     () => signUp(unstamped, "event-1", "runner-1"),
     (error) => error instanceof Error && "code" in error &&
       error.code === "failed-precondition"
   );
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": {...progressive, ...catchNativeOriginPatch(
       progressive as unknown as EventDocument)},
     "users/runner-1": user(),
-  });
+  }));
   await signUp(db, "event-1", "runner-1");
   assert.equal((db as unknown as FakeFirestore)
     .get("eventBookings/event-1_runner-1")?.status, "signedUp");
 });
 
 test("signUpUserForEvent rejects missing account identity", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event(),
     "users/runner-1": user({phoneNumber: ""}),
-  });
+  }));
 
   await assert.rejects(
     () => signUp(db, "event-1", "runner-1"),
@@ -740,12 +744,12 @@ test("signUpUserForEvent rejects missing account identity", async () => {
 });
 
 test("signUpUserForEvent requires run preferences for run events", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event(),
     "users/runner-1": user({
       activityPreferences: runningPreferences({version: 0}),
     }),
-  });
+  }));
 
   await assert.rejects(
     () => signUp(db, "event-1", "runner-1"),
@@ -758,7 +762,7 @@ test("signUpUserForEvent requires run preferences for run events", async () => {
 
 test("signUpUserForEvent does not require run preferences for dinner events",
   async () => {
-    const db = firestore({
+    const db = firestore(seededRecords({
       "events/event-1": event({
         eventFormat: {
           version: 1,
@@ -769,7 +773,7 @@ test("signUpUserForEvent does not require run preferences for dinner events",
       "users/runner-1": user({
         activityPreferences: runningPreferences({version: 0}),
       }),
-    });
+    }));
 
     await signUp(db, "event-1", "runner-1");
 
@@ -782,7 +786,7 @@ test("signUpUserForEvent does not require run preferences for dinner events",
 );
 
 test("signUpUserForEvent rejects overlapping user bookings", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event(),
     "events/event-2": event({
       organizerId: "club-2",
@@ -800,7 +804,7 @@ test("signUpUserForEvent rejects overlapping user bookings", async () => {
       uid: "runner-1",
       status: "signedUp",
     },
-  });
+  }));
 
   await assert.rejects(
     () => signUp(db, "event-1", "runner-1"),
@@ -812,7 +816,7 @@ test("signUpUserForEvent rejects overlapping user bookings", async () => {
 });
 
 test("signUpUserForEvent allows adjacent user bookings", async () => {
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": event(),
     "events/event-2": event({
       organizerId: "club-2",
@@ -830,7 +834,7 @@ test("signUpUserForEvent allows adjacent user bookings", async () => {
       uid: "runner-1",
       status: "signedUp",
     },
-  });
+  }));
 
   await signUp(db, "event-1", "runner-1");
 
@@ -847,8 +851,8 @@ test("Catch signup respects another checkout hold with zero confirmed bookings",
     const sourceEvent = event({capacityLimit: 1, bookedCount: 0});
     const rows = readySeatDocs(sourceEvent, "runner-1");
     rows["eventSeatLedgers/event-1"].checkoutHeld = 1;
-    const db = firestore({"events/event-1": sourceEvent,
-      "users/runner-1": user(), ...rows});
+    const db = firestore(seededRecords({"events/event-1": sourceEvent,
+      "users/runner-1": user(), ...rows}));
     await assert.rejects(signUp(db, "event-1", "runner-1",
       undefined, {loadCurrentAuthPhone: async () => null}));
     const fake = db as unknown as FakeFirestore;
@@ -863,8 +867,8 @@ const paidBooking = {userId: "runner-1", eventId: "event-1",
 
 test("native paid signup commits atomically and rejects re-entry",
   async () => {
-    const db = firestore({"events/event-1": event(),
-      "users/runner-1": user()});
+    const db = firestore(seededRecords({"events/event-1": event(),
+      "users/runner-1": user()}));
     await signUp(db, "event-1", "runner-1", "pay_one",
       {paidBooking});
     const fake = db as unknown as FakeFirestore;
@@ -876,10 +880,10 @@ test("native paid signup commits atomically and rejects re-entry",
   });
 
 test("another paid booking cannot claim an existing seat", async () => {
-  const db = firestore({"events/event-1": event(),
+  const db = firestore(seededRecords({"events/event-1": event(),
     "users/runner-1": user(),
     "eventBookings/event-1_runner-1": {eventId: "event-1",
-      uid: "runner-1", status: "signedUp", paymentId: "pay_other"}});
+      uid: "runner-1", status: "signedUp", paymentId: "pay_other"}}));
   await assert.rejects(signUp(db, "event-1", "runner-1",
     "pay_one", {paidBooking}), /Another booking/);
   assert.equal((db as unknown as FakeFirestore).get("guestPayments/pay_one"),
@@ -898,7 +902,7 @@ test("following does not grant a members-only seat", async () => {
       },
     },
   });
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": sourceEvent,
     "users/runner-1": user(),
     "organizerFollows/club-1_runner-1": {
@@ -906,7 +910,7 @@ test("following does not grant a members-only seat", async () => {
       uid: "runner-1",
       status: "active",
     },
-  });
+  }));
   await assert.rejects(
     signUp(db, "event-1", "runner-1"),
     /Approved community membership/
@@ -927,13 +931,13 @@ test("revocation preserves a booking and blocks new admission", async () => {
       },
     },
   });
-  const db = firestore({
+  const db = firestore(seededRecords({
     "events/event-1": sourceEvent,
     "users/runner-1": user(),
     "users/runner-2": user(),
     ...communityMembershipRows("club-1", "runner-1"),
     ...communityMembershipRows("club-1", "runner-2", "revoked"),
-  });
+  }));
   await signUp(db, "event-1", "runner-1");
   const state = db as unknown as FakeFirestore;
   const booked = state.get("eventBookings/event-1_runner-1");
@@ -955,10 +959,10 @@ test("revocation preserves a booking and blocks new admission", async () => {
 test("a stale approved preflight cannot admit a declined request", async () => {
   const manual = pairInventoryPolicy();
   (manual.admission as FakeData).manualApprovalRequired = true;
-  const records = {"events/event-1": event({eventPolicy: manual}),
+  const records = seededRecords({"events/event-1": event({eventPolicy: manual}),
     "users/runner-1": user(), "eventBookings/event-1_runner-1": {
       eventId: "event-1", organizerId: "club-1", uid: "runner-1",
-      status: "cancelled", hostApprovalStatus: "declined"}};
+      status: "cancelled", hostApprovalStatus: "declined"}});
   const db = firestore(records);
   await assert.rejects(signUp(db, "event-1", "runner-1",
     undefined, {hasHostApproval: true}), /Request to join/);
@@ -971,10 +975,10 @@ test("current persisted approval supplies the transactional review check",
   async () => {
     const manual = pairInventoryPolicy();
     (manual.admission as FakeData).manualApprovalRequired = true;
-    const records = {"events/event-1": event({eventPolicy: manual}),
+    const records = seededRecords({"events/event-1": event({eventPolicy: manual}),
       "users/runner-1": user(), "eventBookings/event-1_runner-1": {
         eventId: "event-1", organizerId: "club-1", uid: "runner-1",
-        status: "waitlisted", hostApprovalStatus: "approved"}};
+        status: "waitlisted", hostApprovalStatus: "approved"}});
     const db = firestore(records);
     await signUp(db, "event-1", "runner-1");
     assert.equal((db as unknown as FakeFirestore)
@@ -990,10 +994,10 @@ test("unrestricted signup accepts minimal identity without inventing gender",
     });
     delete minimal.dateOfBirth;
     delete minimal.gender;
-    const db = firestore({
+    const db = firestore(seededRecords({
       "events/event-1": event(),
       "users/runner-1": minimal,
-    });
+    }));
     await signUp(db, "event-1", "runner-1");
     const fake = db as unknown as FakeFirestore;
     assert.equal(
@@ -1012,10 +1016,10 @@ for (const constraints of [
       const minimal = user({interestedInGenders: []});
       delete minimal.dateOfBirth;
       delete minimal.gender;
-      const db = firestore({
+      const db = firestore(seededRecords({
         "events/event-1": event({constraints}),
         "users/runner-1": minimal,
-      });
+      }));
       await assert.rejects(
         signUp(db, "event-1", "runner-1"),
         /details this event requires/,
@@ -1032,29 +1036,29 @@ for (const constraints of [
 test("followers first refuses a non-follower until everyone can book",
   async () => {
     const open = {followersFirstUntilMs: Date.now() + 60 * 60 * 1000};
-    const refused = firestore({
+    const refused = firestore(seededRecords({
       "events/event-1": event(open),
       "users/runner-1": user(),
-    });
+    }));
     await assert.rejects(signUp(refused, "event-1", "runner-1"),
       (error: unknown) => (error as {code?: string}).code ===
         "failed-precondition" &&
         (error as {details?: {reason?: string}}).details?.reason ===
           "followersFirst");
 
-    const follower = firestore({
+    const follower = firestore(seededRecords({
       "events/event-1": event(open),
       "users/runner-1": user(),
       "organizerFollows/club-1_runner-1": {organizerId: "club-1",
         uid: "runner-1", status: "active"},
-    });
+    }));
     await signUp(follower, "event-1", "runner-1");
     assert.equal((follower as unknown as FakeFirestore)
       .get("eventBookings/event-1_runner-1")?.status, "signedUp");
 
-    const later = firestore({
+    const later = firestore(seededRecords({
       "events/event-1": event({followersFirstUntilMs: Date.now() - 1000}),
       "users/runner-1": user(),
-    });
+    }));
     await signUp(later, "event-1", "runner-1");
   });

@@ -45,8 +45,7 @@ import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import {validateEventBroadcastDocument} from
   "../../platform/generated/validators/eventBroadcastDocument";
 import {validateEventDocument} from
@@ -871,7 +870,7 @@ export async function resolveRecipients(params: {
         params.db.collection("users").doc(uid).get(),
         params.db.collection("deletedUsers").doc(uid).get(),
       ]);
-      const user = readRecordIfAny(userSnap, validateUserProfileDocument);
+      const user = readRecordIfAny(userSnap, validateStoredUser);
       if (!userSnap.exists || deletedSnap.exists || user?.deleted === true) {
         return null;
       }

@@ -6,6 +6,7 @@ import {
   startOrganizerContactConversationHandler,
   startOrganizerConversationHandler,
 } from "./organizerConversations";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -130,9 +131,9 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 }
 
 test("startOrganizerConversationHandler uses organizer authority", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/organizer-1": organizer(),
-  });
+  }));
 
   const result = await startOrganizerConversationHandler(
     request("viewer-1", {
@@ -159,7 +160,7 @@ test("startOrganizerConversationHandler uses organizer authority", async () => {
 
 test("startOrganizerContactConversationHandler requires a linked contact",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/organizer-1": organizer(),
       "organizerContacts/contact-1": {
         organizerId: "organizer-1",
@@ -170,7 +171,7 @@ test("startOrganizerContactConversationHandler requires a linked contact",
         hiddenAt: null,
         deletedAt: null,
       },
-    });
+    }));
 
     const result = await startOrganizerContactConversationHandler(
       request("owner-1", {
@@ -198,7 +199,7 @@ test("startOrganizerContactConversationHandler requires a linked contact",
 
 test("startOrganizerContactConversationHandler rejects unlinked contacts",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/organizer-1": organizer(),
       "organizerContacts/contact-1": {
         organizerId: "organizer-1",
@@ -207,7 +208,7 @@ test("startOrganizerContactConversationHandler rejects unlinked contacts",
         hiddenAt: null,
         deletedAt: null,
       },
-    });
+    }));
 
     await assert.rejects(
       () => startOrganizerContactConversationHandler(
@@ -224,7 +225,7 @@ test("startOrganizerContactConversationHandler rejects unlinked contacts",
 
 test("startOrganizerContactConversationHandler rejects ambiguous contacts",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/organizer-1": organizer(),
       "organizerContacts/contact-1": {
         organizerId: "organizer-1",
@@ -235,7 +236,7 @@ test("startOrganizerContactConversationHandler rejects ambiguous contacts",
         hiddenAt: null,
         deletedAt: null,
       },
-    });
+    }));
 
     await assert.rejects(
       () => startOrganizerContactConversationHandler(

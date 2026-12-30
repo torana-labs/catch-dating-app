@@ -9,11 +9,12 @@ import {
   ownerViewRequest,
   ownerViewTestStore,
 } from "../../../domain/insights/organizerInsights/ownerViewTestStore";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 function fixture(send?: (request: CallableRequest<unknown>) =>
   Promise<unknown>) {
-  const {db, docs} = ownerViewTestStore({
-    "organizers/org-1": ownerViewOrganizer()});
+  const {db, docs} = ownerViewTestStore(seededRecords({
+    "organizers/org-1": ownerViewOrganizer()}));
   const sent: unknown[] = [];
   const deps: OwnerPageDeps = {
     firestore: () => db,

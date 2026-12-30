@@ -110,8 +110,7 @@ import {validateCrossPathsShowcaseEligibilityDocument} from
   "../../../platform/generated/validators/crossPathsShowcaseEligibilityDocument";
 import {validatePublicProfileDocument} from
   "../../../platform/generated/validators/publicProfileDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;
@@ -1235,7 +1234,7 @@ function activeUser(
   snap: FirebaseFirestore.DocumentSnapshot
 ): UserProfileDocument {
   if (!snap.exists) throw unavailable();
-  const user = readRecord(snap, validateUserProfileDocument);
+  const user = readRecord(snap, validateStoredUser);
   if (user.deleted === true || user.profileComplete !== true) {
     throw unavailable();
   }

@@ -17,8 +17,7 @@ import {validateMatchDocument} from
   "../../../platform/generated/validators/matchDocument";
 import {validatePublicProfileDocument} from
   "../../../platform/generated/validators/publicProfileDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export interface MatchCreatedEvent {
   params: {matchId: string};
@@ -68,8 +67,8 @@ export async function onMatchCreatedHandler(
     db.collection("publicProfiles").doc(user2Id).get(),
   ]);
 
-  const user1 = readRecordIfAny(user1Doc, validateUserProfileDocument);
-  const user2 = readRecordIfAny(user2Doc, validateUserProfileDocument);
+  const user1 = readRecordIfAny(user1Doc, validateStoredUser);
+  const user2 = readRecordIfAny(user2Doc, validateStoredUser);
   const profile1 = readRecordIfAny(profile1Doc, validatePublicProfileDocument);
   const profile2 = readRecordIfAny(profile2Doc, validatePublicProfileDocument);
   const profile1Name = profile1?.name ?? "Someone";

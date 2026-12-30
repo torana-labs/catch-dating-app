@@ -19,8 +19,7 @@ import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
   "../../platform/records/sourceVersion";
 import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import {validateHostProfileDocument} from
   "../../platform/generated/validators/hostProfileDocument";
 import {validateOrganizerDocument} from
@@ -108,7 +107,7 @@ export async function syncUserProfileProjectionsHandler(
   const result = await db.runTransaction(async (tx) => {
     const source = await tx.get(userRef);
     if (isStaleSourceEvent(source, eventVersion)) return "stale" as const;
-    const user = readRecordIfAny(source, validateUserProfileDocument);
+    const user = readRecordIfAny(source, validateStoredUser);
     const reason = hiddenReason(user);
     if (reason || !user) {
       const copies = await tx.get(eventCopies);

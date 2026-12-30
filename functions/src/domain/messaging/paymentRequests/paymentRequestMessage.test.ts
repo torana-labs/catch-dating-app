@@ -20,6 +20,7 @@ import {messages, parseMessage} from "../transactional/model";
 import {TransactionalMessageWorker} from "../transactional/worker";
 import {howToPay, parsePaymentRequestSubject, paymentRequestSubject} from
   "./paymentRequestMessage";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const at = Date.UTC(2026, 11, 22, 5, 0, 0);
 const hour = 3_600_000;
@@ -57,7 +58,7 @@ const offer = (patch: Row = {}): Row => ({...ids, offerId,
 
 function harness(patches: Record<string, Row> = {}) {
   const db = new FakeFirestore();
-  const rows: Record<string, Row> = {
+  const rows: Record<string, Row> = seededRecords({
     [`organizerEventOffers/${offerId}`]: offer(),
     [`events/${ids.eventId}`]: {organizerId: ids.organizerId,
       name: "Lantern Evening", status: "active",
@@ -73,7 +74,7 @@ function harness(patches: Record<string, Row> = {}) {
         from: "requests@example.com",
         credentialVersion: "projects/p/secrets/email/versions/1"},
       updatedAtMillis: 5},
-  };
+  });
   for (const [path, patch] of Object.entries(patches)) {
     rows[path] = {...rows[path], ...patch};
   }
@@ -155,8 +156,8 @@ test("a payment link goes out by email and WhatsApp for the organizer",
   });
 
 test("written instructions go by email only", async () => {
-  const {send, emails, whatsapps} = harness({
-    [`organizerEventOffers/${offerId}`]: {paymentSnapshot: instructions}});
+  const {send, emails, whatsapps} = harness(seededRecords({
+    [`organizerEventOffers/${offerId}`]: {paymentSnapshot: instructions}}));
   await send();
   assert.match(emails[0].text,
     /How to pay:\nTransfer to Lantern Walks\nQuote your name/u);
@@ -184,11 +185,11 @@ test("a stop from a number nobody had yet holds once it is a guest's",
   async () => {
     const contact = `organizerContacts/${ids.contactId}`;
     const stopThenOffer = async (words: string) => {
-      const {db, send, emails, whatsapps} = harness({
+      const {db, send, emails, whatsapps} = harness(seededRecords({
         [contact]: {phoneE164: null},
         "organizerSenderConnections/sender-1": {provider: "metaCloudApi",
           phoneNumberId: "123456", wabaId: "700123", channel: "whatsapp",
-          status: "active", organizerId: ids.organizerId}});
+          status: "active", organizerId: ids.organizerId}}));
       const firestore = db as unknown as Firestore;
       const rawBody = Buffer.from(JSON.stringify({entry: [{id: "700123",
         changes: [{value: {metadata: {phone_number_id: "123456"},

@@ -22,6 +22,7 @@ import {
   prepareFollowerWhatsappPage,
   syncFollowerWhatsappLeg,
 } from "./organizerFollowerWhatsappLeg";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 type Filter = [string, unknown];
@@ -94,14 +95,14 @@ const db = (store: Store) => store as unknown as FirebaseFirestore.Firestore;
 
 function seed() {
   const store = new Store();
-  store.docs.set("organizerSenderConnections/conn-1", {organizerId: "org-1",
+  store.docs.set("organizerSenderConnections/conn-1", seededRecord("organizerSenderConnections/conn-1", {organizerId: "org-1",
     channel: "whatsapp", status: "active", phoneNumberId: "pn-1",
-    secretVersionResource: "projects/p/secrets/s/versions/1"});
-  store.docs.set("organizerMessageTemplates/tpl-1", {organizerId: "org-1",
+    secretVersionResource: "projects/p/secrets/s/versions/1"}));
+  store.docs.set("organizerMessageTemplates/tpl-1", seededRecord("organizerMessageTemplates/tpl-1", {organizerId: "org-1",
     connectionId: "pn-1", name: "organizer_follower_update",
     status: "APPROVED", hasMediaHeader: false, variableNames: ["update_text"],
     parameterBindings: [{variableName: "update_text", component: "body",
-      position: 0, buttonIndex: null}]});
+      position: 0, buttonIndex: null}]}));
   return store;
 }
 
@@ -118,9 +119,9 @@ test("the sender is the active connection with the approved template",
     const sender = await findFollowerWhatsappSender(db(store), "org-1");
     assert.equal(sender?.connectionId, "conn-1");
     assert.equal(sender?.templateId, "tpl-1");
-    store.docs.set("organizerMessageTemplates/tpl-1", {
+    store.docs.set("organizerMessageTemplates/tpl-1", seededRecord("organizerMessageTemplates/tpl-1", {
       ...store.docs.get("organizerMessageTemplates/tpl-1")!,
-      status: "PENDING"});
+      status: "PENDING"}));
     assert.equal(await findFollowerWhatsappSender(db(store), "org-1"), null);
   });
 
@@ -188,9 +189,9 @@ test("send time withholds unfollowed, withdrawn or stopped followers",
 test("the leg mirrors campaign delivery counts and settles", async () => {
   const store = seed();
   const campaignId = followerWhatsappCampaignId("post-1");
-  store.docs.set("organizerPostDeliveryOperations/post-1", {whatsapp: {
+  store.docs.set("organizerPostDeliveryOperations/post-1", seededRecord("organizerPostDeliveryOperations/post-1", {whatsapp: {
     ...initialFollowerWhatsappLeg(campaignId), status: "sending",
-    queuedCount: 3, skippedCount: 2}});
+    queuedCount: 3, skippedCount: 2}}));
   store.docs.set(`organizerCampaigns/${campaignId}`, {status: "sending",
     deliveryCounts: {pending: 0, suppressed: 1, accepted: 0, sent: 0,
       delivered: 1, read: 1, failed: 0, replied: 0, optedOut: 0}} as
@@ -199,9 +200,9 @@ test("the leg mirrors campaign delivery counts and settles", async () => {
   assert.deepEqual([sending?.status, sending?.sentCount,
     sending?.deliveredCount, sending?.suppressedCount],
   ["sending", 2, 2, 1]);
-  store.docs.set(`organizerCampaigns/${campaignId}`, {
+  store.docs.set(`organizerCampaigns/${campaignId}`, seededRecord(`organizerCampaigns/${campaignId}`, {
     ...store.docs.get(`organizerCampaigns/${campaignId}`)!,
-    status: "completed"});
+    status: "completed"}));
   assert.equal((await syncFollowerWhatsappLeg(db(store), "post-1", now))
     ?.status, "completed");
 });

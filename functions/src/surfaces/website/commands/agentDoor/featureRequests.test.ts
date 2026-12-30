@@ -6,6 +6,7 @@ import {listFeatureRequests} from "../../../admin/agentFeatureRequests";
 import {AGENT_FEATURE_REQUESTS, REPORT_MISSING_FEATURE} from
   "./featureRequests";
 import {REPORTS_PER_DAY} from "./limits";
+import {seededRecord} from "../../../../platform/testing/storedRecord";
 
 type Fixture = ReturnType<typeof fixture>;
 
@@ -92,7 +93,7 @@ test("a disconnected member's agent can't report", async () => {
 
 test("the Owner reads reports newest first, a page at a time", async () => {
   const f = fixture();
-  f.db.put("organizers/org-one", {name: "Harbor Lane Runners"});
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {name: "Harbor Lane Runners"}));
   const {Timestamp} = await import("firebase-admin/firestore");
   for (let index = 0; index < 27; index++) {
     const id = index.toString(16).padStart(64, "0");

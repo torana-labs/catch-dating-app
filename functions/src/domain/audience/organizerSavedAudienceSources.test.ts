@@ -10,6 +10,7 @@ import {assertSavedAudienceSources, savedAudienceFilterOptions,
   savedAudienceSourceMatches} from "./organizerSavedAudienceSources";
 import {savedAudienceDefinitionMatches, SavedAudienceEvaluationRow} from
   "./organizerSavedAudiences";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -106,11 +107,11 @@ test("application status uses approved source evidence and follows " +
   const db = store();
   const applicationId = genericFormApplicationId("r1");
   const source = {kind: "native", externalResponseId: "r1"};
-  db.docs[`organizerApplications/${applicationId}`] = {
+  db.docs[`organizerApplications/${applicationId}`] = seededRecord(`organizerApplications/${applicationId}`, {
     organizerId: "org-1", formId: "form-1", formVersionId: "v1",
     latestResponseId: "r1", reviewStatus: "approved", contactId: "alias",
     linkedUid: null, source,
-  };
+  });
   const predicate: Predicate = {kind: "applicationStatus", formId: "form-1",
     reviewStatus: "approved"};
   const run = () => savedAudienceSourceMatches(db.asFirestore(), "org-1",
@@ -135,8 +136,8 @@ test("authoring exposes immutable version choices and excludes private " +
 
 test("a program's function is never an audience event", async () => {
   const source = store();
-  source.docs["events/sangeet"] = {organizerId: "org-1", name: "Sangeet",
-    publicationState: "program"};
+  source.docs["events/sangeet"] = seededRecord("events/sangeet", {organizerId: "org-1", name: "Sangeet",
+    publicationState: "program"});
   const db = source.asFirestore();
   const options = await db.runTransaction((tx) =>
     savedAudienceFilterOptions(db, "org-1", tx));
@@ -150,10 +151,10 @@ test("over-limit evidence fails instead of returning an incomplete " +
   "match set", async () => {
   const db = store();
   for (let i = 0; i < 5001; i++) {
-    db.docs[`organizerContactEventEdges/overflow-${i}`] = {
+    db.docs[`organizerContactEventEdges/overflow-${i}`] = seededRecord(`organizerContactEventEdges/overflow-${i}`, {
       organizerId: "org-1", eventId: "event-1", contactId: `p-${i}`,
       checkedIn: true, cancelled: false,
-    };
+    });
   }
   await assert.rejects(savedAudienceSourceMatches(db.asFirestore(), "org-1",
     definition(attendance), organizerApplicationAccess),
@@ -201,13 +202,13 @@ function countSourceReads(store: AudienceTestStore, reads: SourceRead[],
 
 function addResponses(db: AudienceTestStore, count: number) {
   for (let i = 0; i < count; i++) {
-    db.docs[`organizerFormResponses/extra-${i}`] = {
+    db.docs[`organizerFormResponses/extra-${i}`] = seededRecord(`organizerFormResponses/extra-${i}`, {
       ...db.docs["organizerFormResponses/r1"],
-    };
-    db.docs[`organizerContactOrigins/extra-${i}`] = {
+    });
+    db.docs[`organizerContactOrigins/extra-${i}`] = seededRecord(`organizerContactOrigins/extra-${i}`, {
       ...db.docs["organizerContactOrigins/origin-1"],
       sourceEntityId: `extra-${i}`, currentContactId: `person-${i}`,
-    };
+    });
   }
 }
 
@@ -215,9 +216,9 @@ test("same-form predicates reuse one bounded query across questions " +
   "and versions beyond 500 responses", async () => {
   const db = store();
   addResponses(db, 500);
-  db.docs["organizerFormVersions/v2"] = {
+  db.docs["organizerFormVersions/v2"] = seededRecord("organizerFormVersions/v2", {
     ...db.docs["organizerFormVersions/v1"], version: 2,
-  };
+  });
   db.docs["organizerFormResponses/extra-0"].versionId = "v2";
   const boolean: Predicate = {...answer, questionId: "member", value: false};
   const newer: Predicate = {...answer, versionId: "v2"};
@@ -241,11 +242,11 @@ test("application predicates reuse query rows but retain real source " +
     (_, i) => `extra-${i}`)]) {
     const applicationId = genericFormApplicationId(responseId);
     const source = {kind: "native", externalResponseId: responseId};
-    db.docs[`organizerApplications/${applicationId}`] = {
+    db.docs[`organizerApplications/${applicationId}`] = seededRecord(`organizerApplications/${applicationId}`, {
       organizerId: "org-1", formId: "form-1", formVersionId: "v1",
       latestResponseId: responseId, reviewStatus: responseId === "r1" ?
         "submitted" : "approved", contactId: "alias", linkedUid: null, source,
-    };
+    });
   }
   const approved: Predicate = {kind: "applicationStatus", formId: "form-1",
     reviewStatus: "approved"};
@@ -277,9 +278,9 @@ test("application predicates reuse query rows but retain real source " +
 test("source reuse keeps forms separate and revalidates each question",
   async () => {
     const db = store();
-    db.docs["organizerFormVersions/other-v"] = {
+    db.docs["organizerFormVersions/other-v"] = seededRecord("organizerFormVersions/other-v", {
       ...db.docs["organizerFormVersions/v1"], formId: "other-form",
-    };
+    });
     const other: Predicate = {...answer, formId: "other-form",
       versionId: "other-v"};
     const reads: SourceRead[] = [];
@@ -302,9 +303,9 @@ test("source reuse preserves exact 5000 cap and fresh retry after failure",
   async () => {
     const db = store();
     for (let i = 0; i < 4999; i++) {
-      db.docs[`organizerFormResponses/extra-${i}`] = {
+      db.docs[`organizerFormResponses/extra-${i}`] = seededRecord(`organizerFormResponses/extra-${i}`, {
         ...db.docs["organizerFormResponses/r1"],
-      };
+      });
     }
     const coffee: Predicate = {...answer, value: "coffee"};
     const reads: SourceRead[] = [];
@@ -324,9 +325,9 @@ test("source reuse preserves exact 5000 cap and fresh retry after failure",
     assert.deepEqual(reads.filter((r) =>
       r.collection === "organizerFormResponses"),
     [{collection: "organizerFormResponses", returned: 5000}]);
-    db.docs["organizerFormResponses/overflow"] = {
+    db.docs["organizerFormResponses/overflow"] = seededRecord("organizerFormResponses/overflow", {
       ...db.docs["organizerFormResponses/r1"],
-    };
+    });
     await assert.rejects(run(), {code: "resource-exhausted"});
   });
 
@@ -334,11 +335,11 @@ test("a native application outside Generic Forms has no source access",
   async () => {
     const db = store();
     const applicationId = "participant-application";
-    db.docs[`organizerApplications/${applicationId}`] = {
+    db.docs[`organizerApplications/${applicationId}`] = seededRecord(`organizerApplications/${applicationId}`, {
       organizerId: "org-1", formId: "form-1", formVersionId: "v1",
       latestResponseId: "participant-response", reviewStatus: "approved",
       contactId: "participant", linkedUid: "uid", source: {kind: "native"},
-    };
+    });
     const approved: Predicate = {kind: "applicationStatus", formId: "form-1",
       reviewStatus: "approved"};
     const run = () => savedAudienceSourceMatches(db.asFirestore(), "org-1",

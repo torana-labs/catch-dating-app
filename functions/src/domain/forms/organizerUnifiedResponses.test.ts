@@ -11,6 +11,7 @@ import {listUnifiedResponses} from "./organizerUnifiedResponses";
 import {getOrganizerFormResponseDetailHandler,
   listOrganizerFormResponsesHandler} from "./organizerFormOperations";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, Record<string, unknown>>;
 const timestamp = (millis: number) =>
@@ -20,21 +21,21 @@ const defaults: Query = {organizerId: "org", formId: null, versionId: null,
   fromMillis: null, toMillis: null, cursor: null, limit: 2,
   includeApplications: true};
 function response(id: string, time: number): Data {
-  return {[`organizerFormResponses/${id}`]: {
+  return seededRecords({[`organizerFormResponses/${id}`]: {
     organizerId: "org", formId: "form", versionId: "v1",
     draftId: `draft-${id}`, status: "submitted", submittedAt: timestamp(time),
     answerSnapshots: [], withdrawnAt: null,
     respondentUid: null, identityKind: "anonymous", sourceLinkId: null,
     identity: {displayName: id, searchName: id, email: null, phoneE164: null,
       origin: "anonymous"},
-  }};
+  }});
 }
 function application(id: string, time: number,
   nativeSource?: string, status = "submitted"): Data {
   const responseId = nativeSource ?? `${id}-answer`;
   const source = {kind: nativeSource ? "native" : "tabularImport",
     externalResponseId: responseId, providerId: null};
-  return {[`organizerApplications/${id}`]: {
+  return seededRecords({[`organizerApplications/${id}`]: {
     organizerId: "org", formId: "form", formVersionId: "v1",
     targetKind: "organizer", targetId: null, contactId: null,
     applicantDisplayName: id, applicantDisplayNameNormalized: id,
@@ -44,7 +45,7 @@ function application(id: string, time: number,
     organizerId: "org", applicationId: id, formId: "form",
     formVersionId: "v1", linkedUid: null, source, answers: [],
   }, "organizerFormVersions/v1": {organizerId: "org", formId: "form",
-    version: 1, definition: {sections: []}}};
+    version: 1, definition: {sections: []}}});
 }
 async function list(docs: Data, overrides: Partial<Query> = {},
   matches: (row: Response) => Promise<boolean> = async () => true,
@@ -227,14 +228,14 @@ test(
 test(
   "contact filters follow canonical origins and reject unavailable contacts",
   async () => {
-    const docs: Data = {...response("linked", 100), ...response("other", 90),
+    const docs: Data = seededRecords({...response("linked", 100), ...response("other", 90),
       "organizerContacts/contact": {organizerId: "org", deletedAt: null,
-        hiddenAt: null, identityState: "unlinked", linkedUid: null}};
+        hiddenAt: null, identityState: "unlinked", linkedUid: null}});
     const originId = organizerContactOriginId({organizerId: "org",
       sourceKind: "hostForm", sourceEntityKind: "hostFormResponse",
       sourceEntityId: "linked"});
-    docs[`organizerContactOrigins/${originId}`] = {
-      organizerId: "org", currentContactId: "contact"};
+    docs[`organizerContactOrigins/${originId}`] = seededRecord(`organizerContactOrigins/${originId}`, {
+      organizerId: "org", currentContactId: "contact"});
     const result = await list(docs, {contactId: "contact"});
     assert.deepEqual(result.entries?.map((e) => e.entryId),
       ["response:linked"]);
@@ -337,26 +338,26 @@ test("generic hydration reads each shared version and withdrawn source once",
 
 test("completed kinds remain bounded and complete beyond 200 receipts",
   async () => {
-    const docs: Data = {...response("early", 300), ...response("late", 200),
+    const docs: Data = seededRecords({...response("early", 300), ...response("late", 200),
       "organizers/org": {ownerUserId: "owner", hostUserIds: ["owner"],
         hostProfiles: []},
       "organizerForms/form": {organizerId: "org", title: "Form"},
       "organizerFormVersions/v1": {organizerId: "org", formId: "form",
-        version: 1, definition: {sections: []}}};
+        version: 1, definition: {sections: []}}});
     for (let i = 0; i < 250; i++) {
-      docs[`organizerFormConversionReceipts/r${i}`] = {
+      docs[`organizerFormConversionReceipts/r${i}`] = seededRecord(`organizerFormConversionReceipts/r${i}`, {
         organizerId: "org", responseId: "early", status: "completed",
-        kind: "crmContact"};
+        kind: "crmContact"});
     }
-    docs["organizerFormConversionReceipts/late"] = {
+    docs["organizerFormConversionReceipts/late"] = seededRecord("organizerFormConversionReceipts/late", {
       organizerId: "org", responseId: "late", status: "completed",
-      kind: "application"};
-    docs["organizerFormConversionReceipts/foreign"] = {
+      kind: "application"});
+    docs["organizerFormConversionReceipts/foreign"] = seededRecord("organizerFormConversionReceipts/foreign", {
       organizerId: "other", responseId: "late", status: "completed",
-      kind: "followUp"};
-    docs["organizerFormConversionReceipts/pending"] = {
+      kind: "followUp"});
+    docs["organizerFormConversionReceipts/pending"] = seededRecord("organizerFormConversionReceipts/pending", {
       organizerId: "org", responseId: "late", status: "pending",
-      kind: "eventAttendeeProposal"};
+      kind: "eventAttendeeProposal"});
     const reads = new Map<string, number>();
     const deps = {firestore: () => fakeDb(docs, reads),
       checkRateLimit: async () => undefined,
@@ -381,8 +382,8 @@ test("completed kinds remain bounded and complete beyond 200 receipts",
 test(
   "unified callable retains organizer manager authority",
   async () => {
-    const db = fakeDb({"organizers/org": {ownerUserId: "owner",
-      hostUserIds: [], hostProfiles: []}});
+    const db = fakeDb(seededRecords({"organizers/org": {ownerUserId: "owner",
+      hostUserIds: [], hostProfiles: []}}));
     const request = {data: defaults, auth: {uid: "stranger"}} as
     CallableRequest<unknown>;
     await assert.rejects(listOrganizerFormResponsesHandler(request, {
@@ -396,11 +397,11 @@ test(
 test(
   "callable preserves search, date, status and version filters",
   async () => {
-    const docs = {...response("match", 100), ...response("other", 200),
+    const docs = seededRecords({...response("match", 100), ...response("other", 200),
       ...application("import-match", 150),
       "organizers/org": {ownerUserId: "owner", hostUserIds: ["owner"],
         hostProfiles: []},
-      "organizerForms/form": {organizerId: "org", title: "Form"}};
+      "organizerForms/form": {organizerId: "org", title: "Form"}});
     const db = fakeDb(docs);
     const result = await listOrganizerFormResponsesHandler({
       data: {...defaults, query: "match", fromMillis: 50, toMillis: 175,
@@ -425,20 +426,20 @@ test("unified cursors cannot be replayed across organizers", async () => {
 
 test("answer filters without a version bind to the active version and cursor",
   async () => {
-    const docs: Data = {...response("old", 300),
+    const docs: Data = seededRecords({...response("old", 300),
       ...response("new-a", 200), ...response("new-b", 100),
       "organizers/org": {ownerUserId: "owner", hostUserIds: ["owner"],
         hostProfiles: []},
       "organizerForms/form": {organizerId: "org", activeVersionId: "v2",
         publishedVersion: 2},
-    };
+    });
     const definition = {sections: [{questions: [{questionId: "city",
       label: "City", kind: "singleChoice", hostPresentation: "filterable",
       options: [{value: "same", label: "Same label"}]}]}]};
-    docs["organizerFormVersions/v1"] = {organizerId: "org", formId: "form",
-      version: 1, definition};
-    docs["organizerFormVersions/v2"] = {organizerId: "org", formId: "form",
-      version: 2, definition};
+    docs["organizerFormVersions/v1"] = seededRecord("organizerFormVersions/v1", {organizerId: "org", formId: "form",
+      version: 1, definition});
+    docs["organizerFormVersions/v2"] = seededRecord("organizerFormVersions/v2", {organizerId: "org", formId: "form",
+      version: 2, definition});
     for (const id of ["old", "new-a", "new-b"]) {
       docs[`organizerFormResponses/${id}`].versionId =
         id === "old" ? "v1" : "v2";
@@ -477,7 +478,7 @@ test("answer filters without a version bind to the active version and cursor",
 
 test("sparse active-version matches retain continuation at the scan bound",
   async () => {
-    const docs: Data = {
+    const docs: Data = seededRecords({
       "organizers/org": {ownerUserId: "owner", hostUserIds: ["owner"],
         hostProfiles: []},
       "organizerForms/form": {organizerId: "org", activeVersionId: "v2"},
@@ -486,7 +487,7 @@ test("sparse active-version matches retain continuation at the scan bound",
           label: "City", kind: "singleChoice",
           hostPresentation: "filterable", options: [
             {value: "yes", label: "Yes"}]}]}]}},
-    };
+    });
     for (let i = 0; i < 501; i++) {
       const id = `old-${String(i).padStart(3, "0")}`;
       Object.assign(docs, response(id, 1000 - i));
@@ -516,12 +517,12 @@ test("sparse active-version matches retain continuation at the scan bound",
   });
 
 test("legacy imported form and version scopes work", async () => {
-  const docs: Data = {...application("import", 100),
+  const docs: Data = seededRecords({...application("import", 100),
     "organizers/org": {ownerUserId: "owner", hostUserIds: ["owner"],
       hostProfiles: []},
     "organizerApplicationForms/form": {organizerId: "org"},
     "organizerApplicationFormVersions/v1": {organizerId: "org",
-      formId: "form"}};
+      formId: "form"}});
   const db = fakeDb(docs);
   const request = {data: {...defaults, formId: "form", versionId: "v1"},
     auth: {uid: "owner"}} as CallableRequest<unknown>;

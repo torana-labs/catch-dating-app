@@ -15,9 +15,11 @@ const EXPIRES = NOW + 7 * 24 * 3600_000;
 
 import {FakeFirestore, timestampMillis, type FakeData} from
   "../../platform/testing/programFirestore";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 function seed(): Record<string, FakeData> {
-  return {
+  return seededRecords({
     "organizerPrograms/program-1": {
       organizerId: "org-1", timezone: "Asia/Kolkata",
       createdBy: "manager-1", title: "Wedding weekend",
@@ -33,7 +35,7 @@ function seed(): Record<string, FakeData> {
       programId: "program-1", organizerId: "org-1",
       label: "DEL T3 Arrivals", kind: "airport", active: true,
     },
-  };
+  });
 }
 
 function request(data: unknown, uid = "manager-1", phone?: string) {
@@ -222,14 +224,14 @@ test("non-managers cannot invite or revoke", async () => {
 for (const status of ["revoked", "expired"] as const) {
   test(`claim does not restore ${status} duties or their expiry`, async () => {
     const store = new FakeFirestore(seed());
-    store.setDoc("programStaffGrants/program-1__greeter-1", {
+    store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
       programId: "program-1", organizerId: "org-1", uid: "greeter-1",
       createdBy: "manager-1",
       status: status === "revoked" ? "revoked" : "active",
       duties: [{duty: "programCoordinator", pickupPointIds: [], hotelIds: []}],
       expiresAt: ts(status === "revoked" ? EXPIRES + 3600_000 : NOW - 1),
       revision: 8,
-    });
+    }));
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
     await claimProgramStaffInviteHandler(
@@ -246,13 +248,13 @@ for (const status of ["revoked", "expired"] as const) {
 
 test("claim preserves only still-active existing authority", async () => {
   const store = new FakeFirestore(seed());
-  store.setDoc("programStaffGrants/program-1__greeter-1", {
+  store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
     programId: "program-1", organizerId: "org-1", uid: "greeter-1",
     createdBy: "manager-1",
     status: "active", expiresAt: ts(EXPIRES + 3600_000), revision: 8,
     duties: [{duty: "airportGreeter", pickupPointIds: [], hotelIds: [],
       expiresAtMillis: EXPIRES + 3600_000}],
-  });
+  }));
   const invite = await inviteProgramStaffHandler(
     request(invitePayload), deps(store));
   await claimProgramStaffInviteHandler(
@@ -272,8 +274,8 @@ test("claim fails when the program no longer belongs to the invite owner",
     const store = new FakeFirestore(seed());
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
-    store.setDoc("organizerPrograms/program-1", {organizerId: "org-2"});
-    store.setDoc("organizers/org-2", {ownerUserId: "another-manager"});
+    store.setDoc("organizerPrograms/program-1", seededRecord("organizerPrograms/program-1", {organizerId: "org-2"}));
+    store.setDoc("organizers/org-2", seededRecord("organizers/org-2", {ownerUserId: "another-manager"}));
     await assert.rejects(claimProgramStaffInviteHandler(
       request({inviteId: invite.entityId}, "greeter-1", "+919900001111"),
       deps(store)), (error: unknown) =>
@@ -287,13 +289,13 @@ test("claim fails when the program no longer belongs to the invite owner",
 test("later hotel invite preserves the airport deadline", async () => {
   const store = new FakeFirestore(seed());
   const early = NOW + 60_000;
-  store.setDoc("programStaffGrants/program-1__greeter-1", {
+  store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
     programId: "program-1", organizerId: "org-1", uid: "greeter-1",
     createdBy: "manager-1",
     status: "active", expiresAt: ts(early), revision: 8,
     duties: [{duty: "airportGreeter", pickupPointIds: ["pickup-1"],
       hotelIds: [], expiresAtMillis: early}],
-  });
+  }));
   const invite = await inviteProgramStaffHandler(request({...invitePayload,
     duties: [{duty: "hotelDesk", pickupPointIds: [], hotelIds: []}]}),
   deps(store));
@@ -313,12 +315,12 @@ test("later hotel invite preserves the airport deadline", async () => {
 test("claim cannot recover legacy duty deadlines from the grant maximum",
   async () => {
     const store = new FakeFirestore(seed());
-    store.setDoc("programStaffGrants/program-1__greeter-1", {
+    store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
       programId: "program-1", organizerId: "org-1", uid: "greeter-1",
       createdBy: "manager-1",
       status: "active", expiresAt: ts(EXPIRES + 3600_000), revision: 8,
       duties: [{duty: "programCoordinator", pickupPointIds: [], hotelIds: []}],
-    });
+    }));
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
     await claimProgramStaffInviteHandler(
@@ -334,11 +336,11 @@ test("an invite exceeding eight scope tuples remains unclaimed", async () => {
   const store = new FakeFirestore(seed());
   const existing = Array.from({length: 8}, (_, i) => ({duty: "hotelDesk",
     pickupPointIds: [], hotelIds: [`h${i}`], expiresAtMillis: EXPIRES}));
-  store.setDoc("programStaffGrants/program-1__greeter-1", {
+  store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
     programId: "program-1", organizerId: "org-1", uid: "greeter-1",
     createdBy: "manager-1",
     status: "active", expiresAt: ts(EXPIRES), revision: 8, duties: existing,
-  });
+  }));
   const invite = await inviteProgramStaffHandler(
     request(invitePayload), deps(store));
   await assert.rejects(claimProgramStaffInviteHandler(
@@ -395,9 +397,9 @@ test("expired invites cannot hide a live pending invite beyond an old cap",
     store.docs.delete(`programStaffInvites/${first.entityId}`);
     for (let i = 0; i < 6; i++) {
       store.setDoc(`programStaffInvites/expired-${i}`,
-        {...original, expiresAt: ts(NOW)});
+        seededRecord(`programStaffInvites/expired-${i}`, {...original, expiresAt: ts(NOW)}));
     }
-    store.setDoc(`programStaffInvites/${first.entityId}`, original);
+    store.setDoc(`programStaffInvites/${first.entityId}`, seededRecord(`programStaffInvites/${first.entityId}`, original));
     const replay = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
     assert.equal(replay.entityId, first.entityId);
@@ -421,7 +423,7 @@ test("deleted creator during issuance prevents the invite commit",
     const store = new FakeFirestore(seed());
     store.beforeCommit = async () => {
       store.beforeCommit = undefined;
-      store.setDoc("deletedUsers/manager-1", {deletedAt: ts(NOW)});
+      store.setDoc("deletedUsers/manager-1", seededRecord("deletedUsers/manager-1", {deletedAt: ts(NOW)}));
     };
     await assert.rejects(inviteProgramStaffHandler(
       request(invitePayload), deps(store)), code("permission-denied"));
@@ -458,7 +460,7 @@ test("invite claim cannot overwrite a mismatched grant owner", async () => {
     request(invitePayload), deps(store));
   const other = {programId: "program-1", organizerId: "foreign",
     uid: "greeter-1", status: "active", expiresAt: ts(EXPIRES), duties: []};
-  store.setDoc("programStaffGrants/program-1__greeter-1", other);
+  store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", other));
   await assert.rejects(claimProgramStaffInviteHandler(
     request({inviteId: invite.entityId}, "greeter-1", "+919900001111"),
     deps(store)), code("failed-precondition"));
@@ -503,8 +505,8 @@ for (const patch of [{active: false}, {organizerId: "foreign"}]) {
   test(`hotel claim revalidates destination: ${JSON.stringify(patch)}`,
     async () => {
       const store = new FakeFirestore(seed());
-      store.setDoc("programHotels/hotel-1", {organizerId: "org-1",
-        programId: "program-1", active: true});
+      store.setDoc("programHotels/hotel-1", seededRecord("programHotels/hotel-1", {organizerId: "org-1",
+        programId: "program-1", active: true}));
       const invite = await inviteProgramStaffHandler(request({...invitePayload,
         duties: [{duty: "hotelDesk", pickupPointIds: [],
           hotelIds: ["hotel-1"]}],
@@ -527,10 +529,10 @@ for (const organizerId of ["org-1", "foreign"]) {
     const store = new FakeFirestore(seed());
     for (let i = 0; i < 100; i++) {
       const uid = `quota-${i}`;
-      store.setDoc(`programStaffGrants/program-1__${uid}`, {
+      store.setDoc(`programStaffGrants/program-1__${uid}`, seededRecord(`programStaffGrants/program-1__${uid}`, {
         programId: "program-1", organizerId, uid,
         status: "active", expiresAt: ts(EXPIRES),
-      });
+      }));
     }
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
@@ -550,7 +552,7 @@ for (const organizerId of ["org-1", "foreign"]) {
 }
 
 function withAdmin(store: FakeFirestore, deadline = EXPIRES) {
-  store.setDoc("programStaffGrants/program-1__admin-1", {
+  store.setDoc("programStaffGrants/program-1__admin-1", seededRecord("programStaffGrants/program-1__admin-1", {
     programId: "program-1", organizerId: "org-1", uid: "admin-1",
     createdBy: "manager-1", status: "active", revision: 1,
     expiresAt: ts(deadline),
@@ -558,14 +560,14 @@ function withAdmin(store: FakeFirestore, deadline = EXPIRES) {
       expiresAtMillis: deadline}],
     programAuthorization: {ownerUid: "manager-1", approvedByUid: "manager-1",
       approvedAtMillis: NOW - 1, authorizedUntilMillis: deadline},
-  });
+  }));
   return store;
 }
 
 test("creator issues and claims invitations after losing organizer roles",
   async () => {
     const store = new FakeFirestore(seed());
-    store.setDoc("organizers/org-1", {ownerUserId: "other"});
+    store.setDoc("organizers/org-1", seededRecord("organizers/org-1", {ownerUserId: "other"}));
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
     await claimProgramStaffInviteHandler(request({inviteId: invite.entityId},
@@ -577,12 +579,12 @@ test("creator issues and claims invitations after losing organizer roles",
 test("organizer-only manager and coordinator cannot issue admin invitations",
   async () => {
     const store = withAdmin(new FakeFirestore(seed()));
-    store.setDoc("organizers/org-1", {ownerUserId: "organizer-only"});
-    store.setDoc("programStaffGrants/program-1__coordinator-1", {
+    store.setDoc("organizers/org-1", seededRecord("organizers/org-1", {ownerUserId: "organizer-only"}));
+    store.setDoc("programStaffGrants/program-1__coordinator-1", seededRecord("programStaffGrants/program-1__coordinator-1", {
       ...store.getDoc("programStaffGrants/program-1__admin-1"),
       uid: "coordinator-1", duties: [{duty: "programCoordinator",
         pickupPointIds: [], hotelIds: [], expiresAtMillis: EXPIRES}],
-    });
+    }));
     for (const uid of ["organizer-only", "coordinator-1"]) {
       await assert.rejects(inviteProgramStaffHandler(request({...invitePayload,
         duties: [{duty: "programAdmin", pickupPointIds: [], hotelIds: []}]},
@@ -656,12 +658,12 @@ test("creator explicitly reapproves a legacy pending invite, preserving audit",
 test("owner-approved invitation never adopts unauthorized legacy duties",
   async () => {
     const store = new FakeFirestore(seed());
-    store.setDoc("programStaffGrants/program-1__greeter-1", {
+    store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
       uid: "greeter-1", programId: "program-1", organizerId: "org-1",
       createdBy: "organizer-only", status: "active", revision: 1,
       expiresAt: ts(EXPIRES + 1000), duties: [{duty: "programCoordinator",
         pickupPointIds: [], hotelIds: [], expiresAtMillis: EXPIRES + 1000}],
-    });
+    }));
     const invite = await inviteProgramStaffHandler(
       request(invitePayload), deps(store));
     await claimProgramStaffInviteHandler(
@@ -692,7 +694,7 @@ test("deleted recipient cannot consume a pending invitation", async () => {
   const store = new FakeFirestore(seed());
   const invite = await inviteProgramStaffHandler(
     request(invitePayload), deps(store));
-  store.setDoc("deletedUsers/greeter-1", {deletedAt: ts(NOW)});
+  store.setDoc("deletedUsers/greeter-1", seededRecord("deletedUsers/greeter-1", {deletedAt: ts(NOW)}));
   await assert.rejects(claimProgramStaffInviteHandler(
     request({inviteId: invite.entityId}, "greeter-1", "+919900001111"),
     deps(store)), code("permission-denied"));
@@ -721,12 +723,12 @@ test("merging long operations with short admin never extends delegation",
     const short = NOW + 60_000;
     const long = EXPIRES + 3600_000;
     const store = withAdmin(new FakeFirestore(seed()), short);
-    store.setDoc("programStaffGrants/program-1__greeter-1", {
+    store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
       programId: "program-1", organizerId: "org-1", uid: "greeter-1",
       createdBy: "manager-1", status: "active", revision: 1,
       expiresAt: ts(long), duties: [{duty: "hotelDesk", pickupPointIds: [],
         hotelIds: [], expiresAtMillis: long}],
-    });
+    }));
     const adminDuties = [{duty: "programAdmin", pickupPointIds: [],
       hotelIds: []}];
     const invite = await inviteProgramStaffHandler(request({...invitePayload,
@@ -775,13 +777,13 @@ for (const marker of [{revokedAt: ts(NOW)}, {revokedBy: "manager-1"}]) {
 
 test("invite claim discards previously revoked duties", async () => {
   const store = new FakeFirestore(seed());
-  store.setDoc("programStaffGrants/program-1__greeter-1", {
+  store.setDoc("programStaffGrants/program-1__greeter-1", seededRecord("programStaffGrants/program-1__greeter-1", {
     programId: "program-1", organizerId: "org-1", uid: "greeter-1",
     status: "active", createdBy: "manager-1", expiresAt: ts(EXPIRES),
     revokedBy: "manager-1", revokedAt: ts(NOW - 1),
     duties: [{duty: "programAdmin", pickupPointIds: [], hotelIds: [],
       expiresAtMillis: EXPIRES}], revision: 1,
-  });
+  }));
   const invite = await inviteProgramStaffHandler(
     request(invitePayload), deps(store));
   await claimProgramStaffInviteHandler(

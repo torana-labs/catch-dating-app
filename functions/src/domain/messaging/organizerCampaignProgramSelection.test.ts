@@ -35,6 +35,8 @@ import {readProgramAudience, readProgramGuestPhone} from
   "../programmes/campaignAudience";
 import {functionEvent} from
   "../../platform/testing/programFunctionFixture";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const NOW = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
 const OWNER = "owner-1";
@@ -79,7 +81,7 @@ function functionGuest(
 }
 
 function seedBase(): Record<string, FakeData> {
-  const synthetic: Record<string, FakeData> = {
+  const synthetic: Record<string, FakeData> = seededRecords({
     "organizers/org-1": {
       ownerUserId: OWNER,
       hostUserIds: [],
@@ -191,7 +193,7 @@ function seedBase(): Record<string, FakeData> {
       variableNames: [],
       parameterBindings: [],
     },
-  };
+  });
   return seedWorkspaceFieldAssertions(synthetic);
 }
 
@@ -257,10 +259,10 @@ test("programSelection upsert validates audience exclusivity and program",
       precondition,
     );
     const foreign = seedBase();
-    foreign["organizerPrograms/program-1"] = {
+    foreign["organizerPrograms/program-1"] = seededRecord("organizerPrograms/program-1", {
       ...(foreign["organizerPrograms/program-1"] as FakeData),
       organizerId: "org-other",
-    };
+    });
     await assert.rejects(
       upsert(new FakeFirestore(foreign), programUpsert()),
       precondition,
@@ -436,7 +438,7 @@ test(
       createdAt: NOW,
       updatedAt: NOW,
     };
-    db.setDoc("organizerCampaignRecipients/prior-1", priorAccepted);
+    db.setDoc("organizerCampaignRecipients/prior-1", seededRecord("organizerCampaignRecipients/prior-1", priorAccepted));
     await dispatchCampaign({
       db: db as unknown as FirebaseFirestore.Firestore,
       organizerId: "org-1",
@@ -532,7 +534,7 @@ test(
       60_000}`;
     const eventId = "omwe_" + createHash("sha256")
       .update(providerEventId).digest("hex").slice(0, 48);
-    db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, {
+    db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, seededRecord(`organizerMessagingWebhookEvents/${eventId}`, {
       provider: "metaCloudApi",
       providerEventId,
       organizerId: "org-1",
@@ -558,8 +560,8 @@ test(
       createdAt: ts(NOW.toMillis() + 60_000),
       processedAt: null,
       expiresAt: ts(NOW.toMillis() + 3_600_000),
-    });
-    db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, {
+    }));
+    db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, seededRecord(`organizerCampaignWebhookReceipts/${eventId}`, {
       provider: "metaCloudApi",
       providerEventId,
       organizerId: "org-1",
@@ -568,7 +570,7 @@ test(
       payloadHash: "f".repeat(64),
       createdAt: ts(NOW.toMillis() + 60_000),
       expiresAt: ts(NOW.toMillis() + 3_600_000),
-    });
+    }));
     const store = new CampaignWhatsappDeliveryStore(
       db as unknown as Firestore, () => NOW.toMillis() + 60_000);
     assert.equal((await store.consumeQueued(eventId)).kind, "recorded");

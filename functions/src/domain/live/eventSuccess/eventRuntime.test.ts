@@ -28,6 +28,8 @@ import {
 import {withEventSeatLedgers} from
   "../../bookings/seatAuthority/eventSeatLedgerTestSupport";
 import {eventAttendeeId} from "../../../platform/contact/rosterIdentity";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -244,11 +246,11 @@ function organizer(): FakeData {
 function seatedGuest(attendeeId: string, linkedUid = "runner-1",
   phone = "+919876543210"): Record<string, FakeData> {
   const canonicalKey = "guest_seated";
-  const alias = (kind: "attendee" | "phone" | "uid", value: string) => ({
+  const alias = (kind: "attendee" | "phone" | "uid", value: string) => (seededRecords({
     [`eventSeatIdentityAliases/${seatIdentityAliasId("event-1", kind,
       value)}`]: {eventId: "event-1", organizerId: "organizer-1", kind,
       valueHash: seatIdentityValueHash(kind, value), canonicalKey,
-      identityRevision: 1, migrationRevision: 1, state: "ready"}});
+      identityRevision: 1, migrationRevision: 1, state: "ready"}}));
   return {...alias("attendee", attendeeId), ...alias("phone", phone),
     ...alias("uid", linkedUid),
     ["eventSeatReservations/" + createHash("sha256")
@@ -451,7 +453,7 @@ test("runtime entry requires one variable-bound pre-event payload", () => {
 test("bootstrap returns bounded event and own state", async () => {
   const requestId = requiredDataRequestId({mode: "live", eventId: "event-1",
     organizerId: "organizer-1"}, "attendee-1");
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({checkedInCount: 18}),
     "eventRuntimeParticipants/event-1_runner-1": participant(),
     "eventAttendees/attendee-1": attendee({
@@ -459,7 +461,7 @@ test("bootstrap returns bounded event and own state", async () => {
       status: "checkedIn",
     }),
     [`eventRuntimeDataRequests/${requestId}`]: dataRequest(["gender"]),
-  });
+  }));
   const result = await getEventRuntimeBootstrapHandler(request(
     "runner-1",
     {publicRuntimeId: "runtime_123456789012345678901234"}
@@ -502,9 +504,9 @@ test("bootstrap returns bounded event and own state", async () => {
 });
 
 test("incomplete setup cannot open the runtime bootstrap", async () => {
-  const h = harness({"events/event-1": event({
+  const h = harness(seededRecords({"events/event-1": event({
     meetingLocation: undefined,
-  })});
+  })}));
   await assert.rejects(getEventRuntimeBootstrapHandler(request(
     "runner-1", {publicRuntimeId: "runtime_123456789012345678901234"}
   ), h.deps), (error) => error instanceof HttpsError &&
@@ -536,7 +538,7 @@ test("authored movement and fresh positions reach bootstrap", async () => {
       retentionMinutes: 60,
     },
   };
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       name: "Monsoon Miles",
       itinerary: [{
@@ -584,7 +586,7 @@ test("authored movement and fresh positions reach bootstrap", async () => {
       recordedAt: timestamp("2026-08-11T09:50:00.000Z"),
       expiresAt: timestamp("2026-08-11T11:00:00.000Z"),
     },
-  });
+  }));
 
   const result = await getEventRuntimeBootstrapHandler(request(
     "runner-1",
@@ -623,13 +625,13 @@ test("ready auto-create claims exactly one seat and replays without another",
         publicRuntimeId: "runtime_123456789012345678901234",
         walkInPolicy: "autoCreate", termsVersion: "event-runtime-v1"}});
     const policy = deriveEventSeatPolicy(currentEvent);
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": currentEvent,
       "eventSeatLedgers/event-1": {eventId: "event-1", capacity: 1,
         occupied: 0, revision: 1, capacityRevision: 1,
         migrationRevision: 1, policyVersion: policy.policyVersion,
         policyHash: policy.policyHash, state: "ready"},
-    });
+    }));
     const claim = request("runner-1", {
       publicRuntimeId: "runtime_123456789012345678901234",
       displayName: "Walk-in", runtimeTermsVersion: "event-runtime-v1",
@@ -645,11 +647,11 @@ test("ready auto-create claims exactly one seat and replays without another",
     assert.equal(h.firestore.get("eventSeatLedgers/event-1")?.occupied, 1);
     assert.equal(h.firestore.get("events/event-1")?.bookedCount, 1);
     const ledger = h.firestore.get("eventSeatLedgers/event-1")!;
-    h.firestore.set("eventSeatLedgers/event-1", {...ledger,
-      policyHash: "f".repeat(64)});
+    h.firestore.set("eventSeatLedgers/event-1", seededRecord("eventSeatLedgers/event-1", {...ledger,
+      policyHash: "f".repeat(64)}));
     await assert.rejects(claimEventRuntimeAccessHandler(claim, h.deps),
       (error) => code(error, "failed-precondition"));
-    h.firestore.set("eventSeatLedgers/event-1", ledger);
+    h.firestore.set("eventSeatLedgers/event-1", seededRecord("eventSeatLedgers/event-1", ledger));
     await assert.rejects(claimEventRuntimeAccessHandler(request("runner-2",
       {publicRuntimeId: "runtime_123456789012345678901234",
         displayName: "Another", runtimeTermsVersion: "event-runtime-v1"},
@@ -664,14 +666,14 @@ test("ready Host approval converts an invited claim into one reserved seat",
         publicRuntimeId: "runtime_123456789012345678901234",
         walkInPolicy: "hostApproval", termsVersion: "event-runtime-v1"}});
     const policy = deriveEventSeatPolicy(currentEvent);
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": currentEvent,
       "organizers/organizer-1": organizer(),
       "eventSeatLedgers/event-1": {eventId: "event-1", capacity: 1,
         occupied: 0, revision: 1, capacityRevision: 1,
         migrationRevision: 1, policyVersion: policy.policyVersion,
         policyHash: policy.policyHash, state: "ready"},
-    });
+    }));
     const claim = await claimEventRuntimeAccessHandler(request("runner-1", {
       publicRuntimeId: "runtime_123456789012345678901234",
       displayName: "Walk-in", runtimeTermsVersion: "event-runtime-v1",
@@ -681,14 +683,14 @@ test("ready Host approval converts an invited claim into one reserved seat",
     assert.equal(h.firestore.get(`eventAttendees/${claim.attendeeId}`)
       ?.status, "invited");
     const ledger = h.firestore.get("eventSeatLedgers/event-1")!;
-    h.firestore.set("eventSeatLedgers/event-1", {...ledger,
-      policyHash: "f".repeat(64)});
+    h.firestore.set("eventSeatLedgers/event-1", seededRecord("eventSeatLedgers/event-1", {...ledger,
+      policyHash: "f".repeat(64)}));
     await assert.rejects(approveEventRuntimeClaimHandler(request("host-1", {
       eventId: "event-1", uid: "runner-1", decision: "approve",
       attendeeId: claim.attendeeId,
     }), h.deps), (error) => code(error, "failed-precondition"));
     assert.equal(h.firestore.get("eventSeatLedgers/event-1")?.occupied, 0);
-    h.firestore.set("eventSeatLedgers/event-1", ledger);
+    h.firestore.set("eventSeatLedgers/event-1", seededRecord("eventSeatLedgers/event-1", ledger));
     const approved = await approveEventRuntimeClaimHandler(request("host-1", {
       eventId: "event-1", uid: "runner-1", decision: "approve",
       attendeeId: claim.attendeeId,
@@ -709,7 +711,7 @@ test("ready Catch reservation can claim runtime before display projection",
     const key = "uid_existing";
     const reservationId = createHash("sha256")
       .update(`event-1\u001f${key}`).digest("hex");
-    const docs: Record<string, FakeData> = {
+    const docs: Record<string, FakeData> = seededRecords({
       "events/event-1": currentEvent,
       "eventBookings/event-1_runner-1": {eventId: "event-1",
         organizerId: "organizer-1", uid, status: "signedUp"},
@@ -724,14 +726,15 @@ test("ready Catch reservation can claim runtime before display projection",
         "event-1", uid)}`]: {eventId: "event-1",
         organizerId: "organizer-1", uid, phoneE164: phone,
         migrationRevision: 1, state: "current"},
-    };
+    });
     for (const [kind, value] of [["uid", uid],
       ["phone", phone]] as const) {
       docs[`eventSeatIdentityAliases/${seatIdentityAliasId("event-1",
-        kind, value)}`] = {eventId: "event-1", organizerId: "organizer-1",
+        kind, value)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId("event-1",
+        kind, value)}`, {eventId: "event-1", organizerId: "organizer-1",
         kind, valueHash: seatIdentityValueHash(kind, value),
         canonicalKey: key, identityRevision: 1, migrationRevision: 1,
-        state: "ready"};
+        state: "ready"});
     }
     const h = harness(docs);
     const result = await claimEventRuntimeAccessHandler(request(uid, {
@@ -749,7 +752,7 @@ test("ready Catch reservation can claim runtime before display projection",
 
 test("canonical import feeds verified claim, readiness and checked-in roster",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({checkedInCount: 0,
         startTime: timestamp("2026-08-11T10:05:00.000Z")}),
       "organizers/organizer-1": organizer(),
@@ -762,7 +765,7 @@ test("canonical import feeds verified claim, readiness and checked-in roster",
         issuedAt: timestamp("2026-08-11T09:59:00.000Z"),
         expiresAt: timestamp("2026-08-11T10:01:00.000Z"),
       },
-    });
+    }));
     const csv = {eventId: "event-1", importKey: "synthetic-urbanot-1",
       fileName: "synthetic-urbanot.csv", format: "csv", rows: [
         {rowId: "2", displayName: " Asha Shah ",
@@ -862,7 +865,7 @@ test("canonical import feeds verified claim, readiness and checked-in roster",
   });
 
 test("unmatched numbers obey deny and Host approval policies", async () => {
-  const denied = harness({"events/event-1": event()});
+  const denied = harness(seededRecords({"events/event-1": event()}));
   await assert.rejects(
     () => claimEventRuntimeAccessHandler(request("runner-1", {
       publicRuntimeId: "runtime_123456789012345678901234",
@@ -872,14 +875,14 @@ test("unmatched numbers obey deny and Host approval policies", async () => {
     (error) => code(error, "permission-denied")
   );
 
-  const pending = harness({
+  const pending = harness(seededRecords({
     "events/event-1": event({runtimeAccess: {
       enabled: true,
       publicRuntimeId: "runtime_123456789012345678901234",
       walkInPolicy: "hostApproval",
       termsVersion: "event-runtime-v1",
     }}),
-  });
+  }));
   const result = await claimEventRuntimeAccessHandler(request("runner-1", {
     publicRuntimeId: "runtime_123456789012345678901234",
     displayName: "Asha",
@@ -907,7 +910,7 @@ test("profile submission requires sensitive consent and seeds only a draft",
       },
       readyAt: null,
     });
-    const initial = {
+    const initial = seededRecords({
       "events/event-1": event(),
       "eventRuntimeParticipants/event-1_runner-1": runtimeParticipant,
       "eventSuccessPlans/event-1": {
@@ -916,7 +919,7 @@ test("profile submission requires sensitive consent and seeds only a draft",
       [`eventRuntimeDataRequests/${requestId}`]: dataRequest([
         "gender", "interestedInGenders",
       ]),
-    };
+    });
     const h = harness(initial);
     const payload = {
       publicRuntimeId: "runtime_123456789012345678901234",
@@ -962,10 +965,10 @@ test("profile submission requires sensitive consent and seeds only a draft",
   });
 
 test("profile submission rejects a neighboring format payload", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event(),
     "eventRuntimeParticipants/event-1_runner-1": participant(),
-  });
+  }));
   await assert.rejects(
     () => submitEventRuntimeProfileHandler(request("runner-1", {
       publicRuntimeId: "runtime_123456789012345678901234",
@@ -979,7 +982,7 @@ test("profile submission rejects a neighboring format payload", async () => {
 });
 
 test("quiz team name becomes the existing arrival group", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({eventFormat: {
       version: 1,
       activityKind: "pubQuiz",
@@ -992,7 +995,7 @@ test("quiz team name becomes the existing arrival group", async () => {
       readyAt: null,
     }),
     "eventAttendees/attendee-1": attendee({linkedUid: "runner-1"}),
-  });
+  }));
   const result = await submitEventRuntimeProfileHandler(request("runner-1", {
     publicRuntimeId: "runtime_123456789012345678901234",
     runtimeTermsVersion: "event-runtime-v1",
@@ -1008,7 +1011,7 @@ test("quiz team name becomes the existing arrival group", async () => {
 });
 
 test("bootstrap upgrades legacy demographic-gated participants", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event(),
     "eventSuccessPlans/event-1": {
       selectedModuleIds: ["first_hello_check_in"],
@@ -1024,7 +1027,7 @@ test("bootstrap upgrades legacy demographic-gated participants", async () => {
       readyAt: null,
     }),
     "eventAttendees/attendee-1": attendee({linkedUid: "runner-1"}),
-  });
+  }));
   const result = await getEventRuntimeBootstrapHandler(request(
     "runner-1",
     {publicRuntimeId: "runtime_123456789012345678901234"}
@@ -1045,7 +1048,7 @@ test("bootstrap upgrades legacy demographic-gated participants", async () => {
 
 test("runtime attendance checks in without a Consumer booking edge",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         checkedInCount: 2,
         bookedCount: 1,
@@ -1064,7 +1067,7 @@ test("runtime attendance checks in without a Consumer booking edge",
         issuedAt: timestamp("2026-08-11T09:59:00.000Z"),
         expiresAt: timestamp("2026-08-11T10:01:00.000Z"),
       },
-    });
+    }));
 
     const result = await checkInEventRuntimeHandler(request("runner-1", {
       publicRuntimeId: "runtime_123456789012345678901234",
@@ -1086,7 +1089,7 @@ test("runtime attendance checks in without a Consumer booking edge",
   });
 
 test("static runtime link cannot write attendance", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       startTime: timestamp("2026-08-11T10:05:00.000Z"),
     }),
@@ -1095,7 +1098,7 @@ test("static runtime link cannot write attendance", async () => {
       linkedUid: "runner-1",
       status: "registered",
     }),
-  });
+  }));
 
   await assert.rejects(
     () => checkInEventRuntimeHandler(request("runner-1", {
@@ -1114,7 +1117,7 @@ test("venue session replay is rejected without a second attendance write",
       sessionId: venueSessionId,
       uid: "runner-1",
     });
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         checkedInCount: 3,
         bookedCount: 1,
@@ -1139,7 +1142,7 @@ test("venue session replay is rejected without a second attendance write",
         uid: "runner-1",
         purpose: "attendance",
       },
-    });
+    }));
 
     await assert.rejects(
       () => checkInEventRuntimeHandler(request("runner-1", {
@@ -1156,10 +1159,10 @@ test("Host approval binds only a candidate from the same event", async () => {
     runtimeAccess: {enabled: true,
       publicRuntimeId: "runtime_123456789012345678901234",
       walkInPolicy: "hostApproval", termsVersion: "event-runtime-v1"}});
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": currentEvent,
     "organizers/organizer-1": organizer(),
-  });
+  }));
   const claim = await claimEventRuntimeAccessHandler(request("runner-1", {
     publicRuntimeId: "runtime_123456789012345678901234",
     displayName: "Asha Shah", runtimeTermsVersion: "event-runtime-v1",

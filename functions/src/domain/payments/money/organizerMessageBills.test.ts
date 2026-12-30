@@ -27,6 +27,7 @@ import {generateCycleBills, regenerateToSendCycleBills} from
 import {getOrganizerMessageChargesHandler, summarizeCharges} from
   "./organizerMessageCharges";
 import {ownBillView} from "./organizerOwnBills";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 const firstEvent = Date.UTC(2026, 9, 10, 12) - ist;
@@ -54,10 +55,10 @@ function charges(atMillis: number, count: number,
 }
 
 function sale(atMillis: number, amountPaise: number): Record<string, FakeData> {
-  return {[`guestPayments/sale${next++}`]: {purpose: "publicEvent",
+  return seededRecords({[`guestPayments/sale${next++}`]: {purpose: "publicEvent",
     organizerId: "org", eventId: "ev1", amountPaise, refundedAmountPaise: 0,
     capturedAt: Timestamp.fromMillis(atMillis),
-    routing: {selection: {route: "razorpayOAuth"}}}};
+    routing: {selection: {route: "razorpayOAuth"}}}});
 }
 
 function seed(...extra: Record<string, FakeData>[]): FakeFirestore {

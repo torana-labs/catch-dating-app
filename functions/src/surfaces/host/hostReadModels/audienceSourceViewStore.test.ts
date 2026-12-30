@@ -4,6 +4,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {AudienceTestStore} from "../../../domain/audience/organizerAudienceTestStore";
 import {reconcileAudienceSourceView} from "./audienceSourceViewStore";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const validate = contractValidator("HostAudienceSourceViewDocument");
 
@@ -64,9 +65,9 @@ test("over the source bounds the view keeps its reason, no options",
   async () => {
     const many = Array.from({length: 101}, (_, index) =>
       question(`q${index}`));
-    const fake = store({"organizerFormVersions/form-1_v1": {
+    const fake = store(seededRecords({"organizerFormVersions/form-1_v1": {
       organizerId: "org", formId: "form-1", version: 1,
-      definition: {title: "Supper club", sections: [{questions: many}]}}});
+      definition: {title: "Supper club", sections: [{questions: many}]}}}));
     await reconcileAudienceSourceView(fake.asFirestore(), "org");
     const view = fake.docs["hostAudienceSourceViews/org"];
     assert.equal(validate(view), true, JSON.stringify(validate.errors));

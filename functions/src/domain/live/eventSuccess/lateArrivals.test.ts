@@ -6,6 +6,7 @@ import {
   resolveEventSuccessLateArrivalHandler,
 } from "./lateArrivals";
 import {isHttpsError} from "../../../platform/testing/testUtils";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type FakeFilter = {field: string; value: unknown};
@@ -152,7 +153,7 @@ test("late insertion patches only an unpublished draft", async () => {
     baseAssignmentRevision: 4,
     assignment: {uid: "guest-1", moduleId: "micro_pods", peerUids: []},
   };
-  for (const [path, data] of Object.entries({
+  for (const [path, data] of Object.entries(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -206,7 +207,7 @@ test("late insertion patches only an unpublished draft", async () => {
         }],
       },
     },
-  })) firestore.docs.set(path, data);
+  }))) firestore.docs.set(path, data);
 
   const serverTimestamp = {server: true};
   const result = await resolveEventSuccessLateArrivalHandler({

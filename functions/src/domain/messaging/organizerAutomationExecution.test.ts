@@ -24,6 +24,7 @@ import {
 import {programMomentSends} from "../programmes/momentSends";
 import {dispatchMomentRun} from "./moments/momentRunner";
 import {buildMomentRunnerDeps} from "./moments/momentWiring";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const time = 1800000000000;
 const stamp = (offset = 0) => Timestamp.fromMillis(time + offset);
@@ -198,7 +199,7 @@ test("retries recheck pause, withdrawal and manager authority", async () => {
       h.store.docs["organizerFormResponses/response"].status = "withdrawn";
     }
     if (mutation === "remove-manager") {
-      h.store.docs["organizers/org"] = {hostUserIds: [], hostProfiles: []};
+      h.store.docs["organizers/org"] = seededRecord("organizers/org", {hostUserIds: [], hostProfiles: []});
     }
     h.deps.deliverWebhook = async () => {
       assert.fail("Should not deliver");
@@ -212,18 +213,18 @@ test("retries recheck pause, withdrawal and manager authority", async () => {
 
 test("attendance waits for event end and ignores old projections", async () => {
   const h = harness();
-  h.store.docs["organizerFormAutomationRules/rule"] = {
+  h.store.docs["organizerFormAutomationRules/rule"] = seededRecord("organizerFormAutomationRules/rule", {
     ...h.rule,
     trigger: "eventAttended",
     formId: null,
     delayMinutes: 10,
-  };
-  h.store.docs["organizerContacts/person"] = {
+  });
+  h.store.docs["organizerContacts/person"] = seededRecord("organizerContacts/person", {
     organizerId: "org",
     displayName: "Ada",
     identityState: "verified",
-  };
-  h.store.docs["events/event"] = {organizerId: "org", endTime: stamp(60000)};
+  });
+  h.store.docs["events/event"] = seededRecord("events/event", {organizerId: "org", endTime: stamp(60000)});
   const edge = {
     organizerId: "org",
     contactId: "person",
@@ -232,7 +233,7 @@ test("attendance waits for event end and ignores old projections", async () => {
     cancelled: false,
     checkedInAt: stamp(),
   } as OrganizerContactEventEdgeDocument;
-  h.store.docs["organizerContactEventEdges/edge"] = {...edge};
+  h.store.docs["organizerContactEventEdges/edge"] = seededRecord("organizerContactEventEdges/edge", {...edge});
   await dispatchOrganizerAttendanceAutomations(
     "edge",
     undefined,
@@ -244,10 +245,10 @@ test("attendance waits for event end and ignores old projections", async () => {
   h.advance(660001);
   await processOrganizerAutomationRun(h.runs()[0][0].split("/")[1], h.deps);
   assert.equal(h.calls.length, 2);
-  h.store.docs["organizerContactEventEdges/old"] = {
+  h.store.docs["organizerContactEventEdges/old"] = seededRecord("organizerContactEventEdges/old", {
     ...edge,
     checkedInAt: stamp(-100000),
-  };
+  });
   await dispatchOrganizerAttendanceAutomations(
     "old",
     undefined,
@@ -396,14 +397,14 @@ test("100 exhausted leases leave the due batch so later work can progress",
     delete h.store.docs[path];
     for (let index = 0; index < 100; index++) {
       const id = `exhausted-${String(index).padStart(3, "0")}`;
-      h.store.docs[`organizerFormAutomationRuns/${id}`] = {
+      h.store.docs[`organizerFormAutomationRuns/${id}`] = seededRecord(`organizerFormAutomationRuns/${id}`, {
         ...template,
         status: "running",
         attemptCount: 5,
         dueAt: stamp(330000),
         leaseExpiresAt: stamp(330000),
         leaseOwner: `crashed-${index}`,
-      };
+      });
     }
     const pendingPath = "organizerFormAutomationRuns/zz-runnable";
     h.store.docs[pendingPath] = {...template, dueAt: stamp(330001)};
@@ -508,11 +509,11 @@ test("rule editing protects secrets, ids and organizer authority", async () => {
 
 test("acceptance requires current reviewed source access", async () => {
   const h = harness();
-  h.store.docs["organizerFormAutomationRules/rule"] = {
+  h.store.docs["organizerFormAutomationRules/rule"] = seededRecord("organizerFormAutomationRules/rule", {
     ...h.rule,
     formId: null,
     trigger: "applicationAccepted",
-  };
+  });
   const applicationId = genericFormApplicationId("response");
   const source = {kind: "native", externalResponseId: "response"};
   const application = {
@@ -527,20 +528,20 @@ test("acceptance requires current reviewed source access", async () => {
     reviewedAt: stamp(),
     updatedAt: stamp(),
   } as OrganizerApplicationDocument;
-  h.store.docs[`organizerApplications/${applicationId}`] = {...application};
-  h.store.docs["organizerContacts/person"] = {
+  h.store.docs[`organizerApplications/${applicationId}`] = seededRecord(`organizerApplications/${applicationId}`, {...application});
+  h.store.docs["organizerContacts/person"] = seededRecord("organizerContacts/person", {
     organizerId: "org",
     displayName: "Ada",
-  };
+  });
   Object.assign(h.store.docs["organizerFormResponses/response"], {
     versionId: "version",
     respondentUid: null,
   });
-  h.store.docs["organizerFormVersions/version"] = {
+  h.store.docs["organizerFormVersions/version"] = seededRecord("organizerFormVersions/version", {
     organizerId: "org",
     formId: "form",
     definition: {sections: []},
-  };
+  });
   await dispatchOrganizerApplicationAutomations(
     applicationId,
     undefined,
@@ -596,7 +597,7 @@ test("scheduler recovers an expired worker lease at the due time", async () => {
 test("answer rules reject stale versions and options", async () => {
   const h = harness();
   h.store.docs["organizerForms/form"].activeVersionId = "v1";
-  h.store.docs["organizerFormVersions/v1"] = {
+  h.store.docs["organizerFormVersions/v1"] = seededRecord("organizerFormVersions/v1", {
     organizerId: "org",
     formId: "form",
     definition: {
@@ -614,7 +615,7 @@ test("answer rules reject stale versions and options", async () => {
         },
       ],
     },
-  };
+  });
   const request = (value: string) =>
     ({
       auth: {uid: "host"},
@@ -649,9 +650,9 @@ test("answer rules reject stale versions and options", async () => {
     "v1",
   );
   h.store.docs["organizerForms/form"].activeVersionId = "v2";
-  h.store.docs["organizerFormVersions/v2"] = {
+  h.store.docs["organizerFormVersions/v2"] = seededRecord("organizerFormVersions/v2", {
     ...h.store.docs["organizerFormVersions/v1"],
-  };
+  });
   await assert.rejects(
     setOrganizerFormAutomationStateHandler(
       {
@@ -675,7 +676,7 @@ test("answer rules reject stale versions and options", async () => {
     answers: {drink: "coffee"},
     submittedAt: stamp(1),
   };
-  h.store.docs["organizerFormResponses/response"] = changed;
+  h.store.docs["organizerFormResponses/response"] = seededRecord("organizerFormResponses/response", changed);
   await dispatchOrganizerFormAutomations(
     "response",
     undefined,
@@ -688,7 +689,7 @@ test("answer rules reject stale versions and options", async () => {
 test("moving a rule updates both form consequence projections", async () => {
   const h = harness();
   for (const id of ["form", "next"]) {
-    h.store.docs[`organizerForms/${id}`] = {
+    h.store.docs[`organizerForms/${id}`] = seededRecord(`organizerForms/${id}`, {
       organizerId: "org",
       activeVersionId: id,
       consequenceProjection: {
@@ -706,12 +707,12 @@ test("moving a rule updates both form consequence projections", async () => {
           campaignHandoff: 0,
         },
       },
-    };
-    h.store.docs[`organizerFormVersions/${id}`] = {
+    });
+    h.store.docs[`organizerFormVersions/${id}`] = seededRecord(`organizerFormVersions/${id}`, {
       organizerId: "org",
       formId: id,
       definition: {sections: []},
-    };
+    });
   }
   await createOrganizerFormAutomationHandler(
     {
@@ -748,15 +749,15 @@ test("moving a rule updates both form consequence projections", async () => {
 
 test("tag appends preserve existing tags and are idempotent", async () => {
   const h = harness();
-  h.store.docs["organizerContacts/person"] = {
+  h.store.docs["organizerContacts/person"] = seededRecord("organizerContacts/person", {
     organizerId: "org",
     revision: 1,
     manualTagIds: ["existing"],
-  };
-  h.store.docs["organizerContactTagVocabularies/org"] = {
+  });
+  h.store.docs["organizerContactTagVocabularies/org"] = seededRecord("organizerContactTagVocabularies/org", {
     organizerId: "org",
     tags: [{tagId: "existing"}, {tagId: "new"}],
-  };
+  });
   const params = {
     db: h.store.asFirestore(),
     organizerId: "org",

@@ -5,12 +5,13 @@ import {
   createRazorpayHostPaymentAccountHandler,
   refreshRazorpayHostPaymentAccountHandler,
 } from "./razorpayHostAccounts";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 test("creates a Razorpay Route linked account without persisting KYC data",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": organizerDoc(),
-    });
+    }));
     const accountInputs: Record<string, unknown>[] = [];
     const stakeholderInputs: Record<string, unknown>[] = [];
     const productInputs: Record<string, unknown>[] = [];
@@ -116,7 +117,7 @@ test("creates a Razorpay Route linked account without persisting KYC data",
   });
 
 test("a host is told which detail Razorpay won't take", async () => {
-  const firestore = new FakeFirestore({"organizers/club-1": organizerDoc()});
+  const firestore = new FakeFirestore(seededRecords({"organizers/club-1": organizerDoc()}));
   const setUp = (thrown: unknown) => createRazorpayHostPaymentAccountHandler(
     request(validPayload()), {
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
@@ -137,9 +138,9 @@ test("a host is told which detail Razorpay won't take", async () => {
 
 test("retries continue the checkpointed Route account and product",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": organizerDoc(),
-    });
+    }));
     let accountCreates = 0;
     let productRequests = 0;
     let settlementEdits = 0;
@@ -219,7 +220,7 @@ test("retries continue the checkpointed Route account and product",
 test(
   "refresh maps Razorpay clarification requirements to restricted",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": organizerDoc(),
       "organizerPaymentConnections/club-1_razorpayRoute_test": {
         organizerId: "club-1",
@@ -255,7 +256,7 @@ test(
           lastProviderEventId: null,
         },
       },
-    });
+    }));
 
     const result = await refreshRazorpayHostPaymentAccountHandler(
       request({organizerId: "club-1"}),
@@ -305,10 +306,10 @@ test(
 
 test("refuses payout setup by someone who does not manage the organizer",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": {ownerUserId: "host-9", hostUserId: "host-9",
         hostUserIds: ["host-9"]},
-    });
+    }));
     await assert.rejects(
       createRazorpayHostPaymentAccountHandler(request(validPayload()), {
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,

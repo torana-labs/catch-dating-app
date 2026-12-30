@@ -26,6 +26,8 @@ import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {programFunctionOf} from "../../platform/records/programEvents";
 import {functionEvent} from
   "../../platform/testing/programFunctionFixture";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const validateProgramHouseholdDocument =
   contractValidator("ProgramHouseholdDocument");
@@ -76,15 +78,15 @@ function retentionDeps(
 function retentionSeed(): Record<string, FakeData> {
   const seed = baseSeed();
   const stamp = admin.firestore.Timestamp.fromMillis;
-  seed["organizerContacts/contact-1"] = {
+  seed["organizerContacts/contact-1"] = seededRecord("organizerContacts/contact-1", {
     organizerId: "org-1",
     displayName: "Nisha Rao",
     phoneE164: "+919800000001",
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programGuests/guest-1"] = {
+  });
+  seed["programGuests/guest-1"] = seededRecord("programGuests/guest-1", {
     ...seed["programGuests/guest-1"]!,
     foodNeeds: ["jain", "nutAllergy"],
     householdId: "house-1",
@@ -93,12 +95,12 @@ function retentionSeed(): Record<string, FakeData> {
     externalReference: "row-17",
     groupIds: [],
     rsvpStatus: "attending",
-  };
-  seed["programGuests/guest-2"] = {
+  });
+  seed["programGuests/guest-2"] = seededRecord("programGuests/guest-2", {
     ...seed["programGuests/guest-2"]!, householdId: "house-1", groupIds: [],
     rsvpStatus: "attending",
-  };
-  seed["programHouseholds/house-1"] = {
+  });
+  seed["programHouseholds/house-1"] = seededRecord("programHouseholds/house-1", {
     programId: "program-1",
     organizerId: "org-1",
     label: "The Sharma family",
@@ -110,8 +112,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["events/fn-1"] = functionEvent({
+  });
+  seed["events/fn-1"] = seededRecord("events/fn-1", functionEvent({
     programId: "program-1",
     organizerId: "org-1",
     name: "Sangeet",
@@ -129,8 +131,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  });
-  seed["programFunctionGuests/fg-1"] = {
+  }));
+  seed["programFunctionGuests/fg-1"] = seededRecord("programFunctionGuests/fg-1", {
     programId: "program-1",
     organizerId: "org-1",
     functionId: "fn-1",
@@ -146,8 +148,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programStays/stay-1"] = {
+  });
+  seed["programStays/stay-1"] = seededRecord("programStays/stay-1", {
     programId: "program-1",
     organizerId: "org-1",
     guestId: "guest-1",
@@ -164,8 +166,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programDoorJournal/dj-1"] = {
+  });
+  seed["programDoorJournal/dj-1"] = seededRecord("programDoorJournal/dj-1", {
     programId: "program-1",
     organizerId: "org-1",
     functionId: "fn-1",
@@ -179,24 +181,24 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
+  });
   for (const legId of ["leg-1", "leg-2"]) {
-    seed[`programTravelLegs/${legId}`] = {
+    seed[`programTravelLegs/${legId}`] = seededRecord(`programTravelLegs/${legId}`, {
       ...seed[`programTravelLegs/${legId}`]!,
       arrivalTerminal: null,
       flightRefreshedAt: null,
       flightNextRefreshAt: null,
-    };
+    });
   }
-  seed["programTravelLegs/leg-1"] = {
+  seed["programTravelLegs/leg-1"] = seededRecord("programTravelLegs/leg-1", {
     ...seed["programTravelLegs/leg-1"],
     manualCurbNote: "Guest asked for a quiet pickup",
     flightAlertSubscriptionId: "sub-abc",
     flightAlertFlightNumber: "AI847",
     flightAlertLease: {token: "lease-1", expiresAt: stamp(T0 + 300_000)},
     flightNextRefreshAt: stamp(T0 + 60_000),
-  };
-  seed["programTravelParties/party-1"] = {
+  });
+  seed["programTravelParties/party-1"] = seededRecord("programTravelParties/party-1", {
     programId: "program-1",
     organizerId: "org-1",
     label: "Rao family car",
@@ -205,8 +207,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programGuestGroups/group-1"] = {
+  });
+  seed["programGuestGroups/group-1"] = seededRecord("programGuestGroups/group-1", {
     programId: "program-1",
     organizerId: "org-1",
     dimension: "side",
@@ -217,13 +219,13 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programHotels/hotel-1"] = {
+  });
+  seed["programHotels/hotel-1"] = seededRecord("programHotels/hotel-1", {
     ...seed["programHotels/hotel-1"]!,
     receptionContact: "Suresh +91114455",
     notes: "VIP tower; comp breakfast for Rao suite",
-  };
-  seed["programRoomBlocks/block-1"] = {
+  });
+  seed["programRoomBlocks/block-1"] = seededRecord("programRoomBlocks/block-1", {
     programId: "program-1",
     organizerId: "org-1",
     hotelId: "hotel-1",
@@ -238,8 +240,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["transportTrips/trip-1"] = {
+  });
+  seed["transportTrips/trip-1"] = seededRecord("transportTrips/trip-1", {
     programId: "program-1",
     organizerId: "org-1",
     kind: "guestTransfer",
@@ -267,8 +269,8 @@ function retentionSeed(): Record<string, FakeData> {
     createdAt: now,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programStaffInvites/inv-pending"] = {
+  });
+  seed["programStaffInvites/inv-pending"] = seededRecord("programStaffInvites/inv-pending", {
     organizerId: "org-1",
     programId: "program-1",
     phoneE164: "+919811111111",
@@ -285,8 +287,8 @@ function retentionSeed(): Record<string, FakeData> {
     revokedAt: null,
     updatedAt: now,
     revision: 1,
-  };
-  seed["programStaffInvites/inv-claimed"] = {
+  });
+  seed["programStaffInvites/inv-claimed"] = seededRecord("programStaffInvites/inv-claimed", {
     organizerId: "org-1",
     programId: "program-1",
     phoneE164: "+919822222222",
@@ -303,7 +305,7 @@ function retentionSeed(): Record<string, FakeData> {
     revokedAt: null,
     updatedAt: now,
     revision: 1,
-  };
+  });
   return seedWorkspaceFieldAssertions(seed);
 }
 
@@ -353,11 +355,11 @@ for (const actor of ["organizer-only", "program-admin"]) {
   test(`lifecycle ownership is not delegated to ${actor}`, async () => {
     const db = new FakeFirestore(retentionSeed());
     db.updateDoc("organizers/org-1", {ownerUserId: "organizer-only"});
-    db.setDoc("programStaffGrants/program-1__program-admin", {
+    db.setDoc("programStaffGrants/program-1__program-admin", seededRecord("programStaffGrants/program-1__program-admin", {
       ...db.getDoc("programStaffGrants/program-1__greeter-1"),
       uid: "program-admin", duties: [{duty: "programAdmin",
         pickupPointIds: [], hotelIds: [], expiresAtMillis: T0 + 60_000}],
-    });
+    }));
     for (const restore of [false, true]) {
       if (restore) archived(db);
       const before = db.getDoc("organizerPrograms/program-1");
@@ -386,7 +388,7 @@ test("creator can archive and restore after losing organizer membership",
 
 test("deleted accounts cannot archive or unarchive programs", async () => {
   const archiveDb = new FakeFirestore(retentionSeed());
-  archiveDb.setDoc("deletedUsers/manager-1", {status: "processing"});
+  archiveDb.setDoc("deletedUsers/manager-1", seededRecord("deletedUsers/manager-1", {status: "processing"}));
   const archiveBefore = new Map(archiveDb.docs);
   await assert.rejects(
     archiveProgramHandler(
@@ -400,7 +402,7 @@ test("deleted accounts cannot archive or unarchive programs", async () => {
 
   const unarchiveDb = new FakeFirestore(retentionSeed());
   archived(unarchiveDb);
-  unarchiveDb.setDoc("deletedUsers/manager-1", {status: "processing"});
+  unarchiveDb.setDoc("deletedUsers/manager-1", seededRecord("deletedUsers/manager-1", {status: "processing"}));
   const unarchiveBefore = new Map(unarchiveDb.docs);
   await assert.rejects(
     unarchiveProgramHandler(
@@ -503,7 +505,7 @@ test("unarchiveProgram rejects non-archived, expired, and leased states",
       (error: unknown) =>
         (error as {code?: string}).code === "failed-precondition");
     // While a retention run holds the lease.
-    db.setDoc("programRetentionRuns/program-1", {
+    db.setDoc("programRetentionRuns/program-1", seededRecord("programRetentionRuns/program-1", {
       programId: "program-1",
       organizerId: "org-1",
       status: "running",
@@ -515,7 +517,7 @@ test("unarchiveProgram rejects non-archived, expired, and leased states",
       leaseToken: "other-worker",
       error: null,
       revision: 1,
-    });
+    }));
     await assert.rejects(
       unarchiveProgramHandler(
         request({programId: "program-1",
@@ -819,12 +821,12 @@ test("a failed subscription cancel leaves the leg marked for retry",
 test("chunked processing resumes from the journaled cursor", async () => {
   const seed = retentionSeed();
   for (const extra of ["guest-3", "guest-4"]) {
-    seed[`programGuests/${extra}`] = {
+    seed[`programGuests/${extra}`] = seededRecord(`programGuests/${extra}`, {
       ...seed["programGuests/guest-1"]!,
       householdId: null,
       contactId: null,
       groupIds: [],
-    };
+    });
   }
   const db = new FakeFirestore(seed);
   archived(db);
@@ -862,14 +864,14 @@ test("chunked processing resumes from the journaled cursor", async () => {
 test("the sweep anonymizes due programs and skips everything else",
   async () => {
     const seed = retentionSeed();
-    seed["organizerPrograms/program-completed"] = {
+    seed["organizerPrograms/program-completed"] = seededRecord("organizerPrograms/program-completed", {
       ...seed["organizerPrograms/program-1"]!, status: "completed",
-    };
-    seed["organizerPrograms/program-grace"] = {
+    });
+    seed["organizerPrograms/program-grace"] = seededRecord("organizerPrograms/program-grace", {
       ...seed["organizerPrograms/program-1"]!, status: "archived",
       archivedAt: now,
       anonymizeAt: admin.firestore.Timestamp.fromMillis(T_GRACE + 99_000_000),
-    };
+    });
     const db = new FakeFirestore(seed);
     archived(db); // program-1 due (anonymizeAt = T_GRACE)
     const pastNow = admin.firestore.Timestamp.fromMillis(T_GRACE + 10_000);
@@ -908,24 +910,24 @@ test("attendance and counts reconcile identically after anonymization",
 test("retention isolates program field assertions and decisions",
   async () => {
     const synthetic = retentionSeed();
-    synthetic["organizerPrograms/program-2"] = {
-      ...synthetic["organizerPrograms/program-1"]};
-    synthetic["programGuests/other-wedding"] = {
+    synthetic["organizerPrograms/program-2"] = seededRecord("organizerPrograms/program-2", {
+      ...synthetic["organizerPrograms/program-1"]});
+    synthetic["programGuests/other-wedding"] = seededRecord("programGuests/other-wedding", {
       ...synthetic["programGuests/guest-1"], programId: "program-2",
-      householdId: null, fieldSelections: {}, fieldConflicts: {}};
+      householdId: null, fieldSelections: {}, fieldConflicts: {}});
     const db = new FakeFirestore(seedWorkspaceFieldAssertions(synthetic));
     const otherFacts = [...db.docs].filter(([path, doc]) =>
       path.startsWith("workspaceFieldAssertions/") &&
         doc.programId === "program-2");
     const selected = (db.getDoc("programGuests/guest-1")!.fieldSelections as
       {phoneE164: string}).phoneE164;
-    db.setDoc("workspaceFieldDecisions/synthetic-review", {
+    db.setDoc("workspaceFieldDecisions/synthetic-review", seededRecord("workspaceFieldDecisions/synthetic-review", {
       schemaVersion: 1, programId: "program-1", organizerId: "org-1",
       workspaceRef: {kind: "program", id: "program-1"},
       relationshipRef: {kind: "programGuest", id: "guest-1"},
       fieldKey: "phoneE164", selectedAssertionId: selected,
       previousAssertionId: null, relationshipRevision: 1,
-      actorUid: "synthetic-reviewer", observedAtMillis: T0});
+      actorUid: "synthetic-reviewer", observedAtMillis: T0}));
     archived(db);
     const pastGrace = admin.firestore.Timestamp.fromMillis(T_GRACE + 10_000);
     const retention = retentionDeps(db, {now: () => pastGrace, pageLimit: 1});
@@ -948,9 +950,9 @@ test("mismatched evidence scope blocks retention completion",
   async () => {
     const db = new FakeFirestore(retentionSeed());
     db.setDoc("workspaceFieldAssertions/corrupt-fixture",
-      {programId: "program-1",
+      seededRecord("workspaceFieldAssertions/corrupt-fixture", {programId: "program-1",
         organizerId: "org-1", workspaceRef: {kind: "program", id: "program-2"},
-        value: "synthetic-conflicting-scope"});
+        value: "synthetic-conflicting-scope"}));
     archived(db);
     const pastGrace = admin.firestore.Timestamp.fromMillis(T_GRACE + 10_000);
     const result = await anonymizeProgram(db as never, "program-1",
@@ -994,9 +996,9 @@ test("retention deletes private lodging only in the archived program",
 
 test("conflicting lodging scope prevents retention completion", async () => {
   const db = new FakeFirestore(retentionSeed());
-  db.setDoc("programLodgingProposals/conflict", {programId: "program-1",
+  db.setDoc("programLodgingProposals/conflict", seededRecord("programLodgingProposals/conflict", {programId: "program-1",
     organizerId: "org-1", proposal: {scope: {
-      programId: "program-2", organizerId: "org-1"}}});
+      programId: "program-2", organizerId: "org-1"}}}));
   archived(db);
   const pastGrace = admin.firestore.Timestamp.fromMillis(T_GRACE + 10_000);
   const result = await anonymizeProgram(db as never, "program-1",

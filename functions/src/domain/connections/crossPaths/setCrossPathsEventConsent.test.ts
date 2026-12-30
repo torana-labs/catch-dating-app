@@ -6,6 +6,7 @@ import {
   currentCrossPathsTermsVersion,
   setCrossPathsEventConsentHandler,
 } from "./setCrossPathsEventConsent";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -119,7 +120,7 @@ class FakeTransaction {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "users/runner-1": {prefsShowInCrossPaths: true},
     "events/event-1": {
       startTime: timestamp(1_888_888_888_000),
@@ -133,7 +134,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       status: "signedUp",
     },
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -192,9 +193,9 @@ test(
 
 test("fails closed when global consent is missing or booking is not confirmed",
   async () => {
-    const missingGlobal = harness({
+    const missingGlobal = harness(seededRecords({
       "users/runner-1": {},
-    });
+    }));
     await assert.rejects(
       setCrossPathsEventConsentHandler(
         request("runner-1", enabledPayload(true)),
@@ -203,13 +204,13 @@ test("fails closed when global consent is missing or booking is not confirmed",
       hasCode("failed-precondition")
     );
 
-    const waitlisted = harness({
+    const waitlisted = harness(seededRecords({
       "eventBookings/event-1_runner-1": {
         eventId: "event-1",
         uid: "runner-1",
         status: "waitlisted",
       },
-    });
+    }));
     await assert.rejects(
       setCrossPathsEventConsentHandler(
         request("runner-1", enabledPayload(true)),
@@ -236,7 +237,7 @@ test(
         discoveryMarketId: "in-dl-delhi-ncr",
       },
     ]) {
-      const h = harness({"events/event-1": event});
+      const h = harness(seededRecords({"events/event-1": event}));
       await assert.rejects(
         setCrossPathsEventConsentHandler(
           request("runner-1", enabledPayload(true)),
@@ -264,7 +265,7 @@ test("fails closed for missing, cancelled, or past events", async () => {
       discoveryMarketId: "in-mh-mumbai",
     },
   ]) {
-    const h = harness({"events/event-1": event});
+    const h = harness(seededRecords({"events/event-1": event}));
     await assert.rejects(
       setCrossPathsEventConsentHandler(
         request("runner-1", enabledPayload(true)),
@@ -281,7 +282,7 @@ test(
   "revocation works after booking or global consent disappears",
   async () => {
     const original = timestamp(1_700_000_000_000);
-    const h = harness({
+    const h = harness(seededRecords({
       "users/runner-1": {},
       "eventBookings/event-1_runner-1": undefined,
       "eventCrossPathsConsents/event-1_runner-1": {
@@ -313,7 +314,7 @@ test(
         status: "active",
         unreadCounts: {"runner-1": 2, "peer-2": 1},
       },
-    });
+    }));
 
     await setCrossPathsEventConsentHandler(
       request("runner-1", enabledPayload(false)),

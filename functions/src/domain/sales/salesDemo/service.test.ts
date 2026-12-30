@@ -17,6 +17,7 @@ import {executeDemos} from "../salesAssistant/demos";
 import {GatewayError, type AssistantPrincipal} from
   "../salesAssistant/gateway";
 import {BRAND} from "../../../platform/generated/brand";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 interface Ref {path: string; id: string}
 class MemoryDb {
@@ -113,11 +114,11 @@ const samplePreview = {brandName: "Example Host", headline: "Try a sample",
 function fixture() {
   const db = new MemoryDb();
   db.put("salesDemoCapabilities/synthetic_forms_v1",
-    {schemaVersion: 1, classification: "sales_private",
+    seededRecord("salesDemoCapabilities/synthetic_forms_v1", {schemaVersion: 1, classification: "sales_private",
       capability: "synthetic_forms_v1", revision: "revision-001",
       evidenceRevision: "evidence-001",
       enabled: true, reviewedByUid: "product-owner-uid",
-      reviewedAt: "2026-09-28T09:00:00.000Z"});
+      reviewedAt: "2026-09-28T09:00:00.000Z"}));
   let clock = new Date("2026-09-28T10:00:00.000Z");
   const users = new Map<string, CurrentUser>([
     ["owner-uid", {disabled: false, customClaims: {adminOwner: true},
@@ -199,9 +200,9 @@ test("owner management reads are scoped, paginated and omit invitation secrets",
         enabled: true});
     const otherBlueprint = {...db.docs.get("salesDemoBlueprints/blueprint-001"),
       blueprintId: "blueprint-002", organizerId: "organizer-002"};
-    db.put("salesDemoBlueprints/blueprint-002", otherBlueprint);
-    db.put("salesDemoBlueprints/blueprint-003", {...otherBlueprint,
-      blueprintId: "blueprint-003"});
+    db.put("salesDemoBlueprints/blueprint-002", seededRecord("salesDemoBlueprints/blueprint-002", otherBlueprint));
+    db.put("salesDemoBlueprints/blueprint-003", seededRecord("salesDemoBlueprints/blueprint-003", {...otherBlueprint,
+      blueprintId: "blueprint-003"}));
     const first = await adminListBlueprints(deps, owner,
       {organizerId: "organizer-002", limit: 1});
     assert.deepEqual(first.rows.map((row) => row.blueprintId),
@@ -773,12 +774,12 @@ function demoActivities(db: MemoryDb) {
     .map(([, value]) => value);
 }
 function salesAccount(db: MemoryDb, researchStatus = "researching") {
-  db.put("organizerSalesAccounts/organizer-001", {
+  db.put("organizerSalesAccounts/organizer-001", seededRecord("organizerSalesAccounts/organizer-001", {
     classification: "sales_private", organizerId: "organizer-001",
     researchStatus,
     suppressionStatus: "clear",
     duplicateReviewRequired: false,
-  });
+  }));
 }
 for (const choice of ["approve", "needs_info"] as const) {
   test(`confirmed ${choice} demo projects each transition once`, async () => {
@@ -894,9 +895,9 @@ test("mismatched opportunities fail save, review and start atomically",
   async () => {
     const {db, deps} = fixture();
     salesAccount(db);
-    db.put("salesOpportunities/opportunity-001", {
+    db.put("salesOpportunities/opportunity-001", seededRecord("salesOpportunities/opportunity-001", {
       classification: "sales_private", opportunityId: "opportunity-001",
-      organizerId: "organizer-other"});
+      organizerId: "organizer-other"}));
     const before = db.writes;
     await rejectsCode(blueprint(deps, "organizer-001", "opportunity-001"),
       "failed-precondition");
@@ -919,8 +920,8 @@ test("mismatched opportunities fail save, review and start atomically",
 async function completedSetupFixture() {
   const context = fixture();
   const {db, deps} = context;
-  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
-    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}}));
   await blueprint(deps, "organizer-001", null, {mode: "template",
     templateId: "blank", title: "My first form", requirements: [
       "Add your questions and review consent before publishing."]});
@@ -987,8 +988,8 @@ test("an imported setup plan rebuilds the organizer's own form as a " +
   "native draft at claim", async () => {
   const context = fixture();
   const {db, deps} = context;
-  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
-    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}}));
   await blueprint(deps, "organizer-001", null, {mode: "imported",
     requirements: ["Check each question against your current form."],
     form: readForm});
@@ -1086,7 +1087,8 @@ test("setup denies stale review, claim and manager loss before replay",
       "permission-denied");
     db.put(path, original);
     db.put(`salesDemoInvitations/${db.docs.get(
-      `salesDemoSessions/${input.sessionId}`)?.invitationId}`, {revoked: true});
+      `salesDemoSessions/${input.sessionId}`)?.invitationId}`, seededRecord(`salesDemoInvitations/${db.docs.get(
+      `salesDemoSessions/${input.sessionId}`)?.invitationId}`, {revoked: true}));
     await rejectsCode(salesDemoSetup(deps, intended, prepare, true),
       "permission-denied");
   });
@@ -1146,7 +1148,7 @@ test("privacy restriction follows invitation scope before reads and replay",
     const {db, deps} = fixture();
     await blueprint(deps, "org-private");
     const issued = await invite(deps);
-    db.put("salesPrivacyRestrictions/org-private", {status: "restricted"});
+    db.put("salesPrivacyRestrictions/org-private", seededRecord("salesPrivacyRestrictions/org-private", {status: "restricted"}));
     await rejectsCode(invite(deps), "failed-precondition");
     await rejectsCode(adminGetInvitation(deps, owner,
       {invitationId: issued.invitationId}), "failed-precondition");
@@ -1159,10 +1161,10 @@ test("privacy restriction follows invitation scope before reads and replay",
 
 async function continuationFixture() {
   const context = await completedSetupFixture();
-  context.db.put("organizerSalesAccounts/organizer-001", {
+  context.db.put("organizerSalesAccounts/organizer-001", seededRecord("organizerSalesAccounts/organizer-001", {
     classification: "sales_private", organizerId: "organizer-001",
     researchStatus: "researching", suppressionStatus: "clear",
-    duplicateReviewRequired: false});
+    duplicateReviewRequired: false}));
   return context;
 }
 test("own completed handoff recovers a lost response after session removal " +
@@ -1193,9 +1195,9 @@ test("own completed handoff recovers a lost response after session removal " +
 test("preserved hidden organizer requires a real claim and never publishes " +
   "or materializes early", async () => {
   const {db, deps, input} = await continuationFixture();
-  db.put("organizers/organizer-001", {
+  db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {
     name: "Private organizer", published: false,
-    claim: {state: "unclaimed"}});
+    claim: {state: "unclaimed"}}));
   const saved = await createDemoContinuation(deps, intended, input);
   const before = db.writes;
   const view = await resumeDemoContinuation(deps, intended,
@@ -1226,23 +1228,23 @@ for (const change of continuationChanges) {
         db.put(invitePath, {...db.docs.get(invitePath)!, revoked: true});
       }
       if (change === "review") {
-        db.put("salesDemoBlueprints/blueprint-001", {
-          ...db.docs.get("salesDemoBlueprints/blueprint-001")!, revision: 100});
+        db.put("salesDemoBlueprints/blueprint-001", seededRecord("salesDemoBlueprints/blueprint-001", {
+          ...db.docs.get("salesDemoBlueprints/blueprint-001")!, revision: 100}));
       }
       if (change === "capability") {
-        db.put("salesDemoCapabilities/synthetic_forms_v1", {
+        db.put("salesDemoCapabilities/synthetic_forms_v1", seededRecord("salesDemoCapabilities/synthetic_forms_v1", {
           ...db.docs.get("salesDemoCapabilities/synthetic_forms_v1")!,
           enabled: false,
-        });
+        }));
       }
       if (change === "suppression") {
-        db.put("organizerSalesAccounts/organizer-001", {
+        db.put("organizerSalesAccounts/organizer-001", seededRecord("organizerSalesAccounts/organizer-001", {
           ...db.docs.get("organizerSalesAccounts/organizer-001")!,
           suppressionStatus: "suppressed",
-        });
+        }));
       }
       if (change === "privacy") {
-        db.put("deletedUsers/intended-uid", {deletedAt: "2026-09-28"});
+        db.put("deletedUsers/intended-uid", seededRecord("deletedUsers/intended-uid", {deletedAt: "2026-09-28"}));
       }
       if (change === "auth") {
         users.set(intended.uid, {
@@ -1280,7 +1282,7 @@ test("personalized preview requires both the grant and current invited " +
   await rejectsCode(getPreview(deps, input, intended), "permission-denied");
   assert.equal(db.writes, before);
   users.set(intended.uid, {...users.get(intended.uid)!, disabled: false});
-  db.put(`deletedUsers/${intended.uid}`, {deletedAt: "2026-09-28"});
+  db.put(`deletedUsers/${intended.uid}`, seededRecord(`deletedUsers/${intended.uid}`, {deletedAt: "2026-09-28"}));
   const deletedBefore = db.writes;
   await rejectsCode(getPreview(deps, input, intended), "permission-denied");
   assert.equal(db.writes, deletedBefore);
@@ -1405,11 +1407,11 @@ test("the assistant door scopes demo actions to the delegation's organizers " +
 test("the verified host sees their own profile and rebuilt form; nobody " +
   "else does", async () => {
   const {db, deps} = fixture();
-  db.put("organizers/organizer-001", {name: "Example Run Club",
+  db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {name: "Example Run Club",
     description: "Saturday runs by the lake.", cityName: "Example City",
     area: "Lakeside", instagramHandle: "example.runs", imageUrl: null,
     publicCategoryLabel: "Run club", ownerUserId: null, hostUserIds: [],
-    hostProfiles: [], claim: {state: "unclaimed"}});
+    hostProfiles: [], claim: {state: "unclaimed"}}));
   await blueprint(deps, "organizer-001", null, {mode: "imported",
     requirements: ["Check each question."], form: readForm});
   const issued = await invite(deps);
@@ -1436,8 +1438,8 @@ test("the verified host sees their own profile and rebuilt form; nobody " +
 
 test("a host can skip the sample and go straight to setup", async () => {
   const {db, deps} = fixture();
-  db.put("organizers/organizer-001", {ownerUserId: intended.uid,
-    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}});
+  db.put("organizers/organizer-001", seededRecord("organizers/organizer-001", {ownerUserId: intended.uid,
+    hostUserIds: [intended.uid], hostProfiles: [], claim: {state: "claimed"}}));
   salesAccount(db);
   await blueprint(deps, "organizer-001", null, {mode: "imported",
     requirements: [], form: readForm});

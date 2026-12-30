@@ -5,6 +5,7 @@ import * as admin from "firebase-admin";
 import {decideEventJoinRequestHandler} from "./decideEventJoinRequest";
 import type {FcmParams} from "../../platform/push/notifications";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -171,10 +172,10 @@ class FakeTransaction {
 test(
   "decideEventJoinRequestHandler approves paid requests without booking",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({priceInPaise: 25000, waitlistedCount: 1}),
       "eventBookings/event-1_runner-2": participation("runner-2"),
-    });
+    }));
 
     const result = await decideEventJoinRequestHandler(
       request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
@@ -203,7 +204,7 @@ test(
 test("an approval counts places held at checkout, not just bookedCount",
   async () => {
     // bookedCount says a place is free; checkout holds fill the event.
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({priceInPaise: 25000, waitlistedCount: 1,
         capacityLimit: 12, bookedCount: 10}),
       "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
@@ -211,7 +212,7 @@ test("an approval counts places held at checkout, not just bookedCount",
         revision: 3, capacityRevision: 1, policyVersion: "v2",
         policyHash: "test", migrationRevision: 1},
       "eventBookings/event-1_runner-2": participation("runner-2"),
-    });
+    }));
 
     await assert.rejects(decideEventJoinRequestHandler(
       request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
@@ -224,10 +225,10 @@ test("an approval counts places held at checkout, not just bookedCount",
   });
 
 test("decideEventJoinRequestHandler books approved free requests", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({priceInPaise: 0, waitlistedCount: 1}),
     "eventBookings/event-1_runner-2": participation("runner-2"),
-  });
+  }));
 
   const result = await decideEventJoinRequestHandler(
     request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
@@ -243,11 +244,11 @@ test("decideEventJoinRequestHandler books approved free requests", async () => {
 });
 
 test("an approval stands when the guest's phone can't be reached", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({priceInPaise: 25000}),
     "eventBookings/event-1_runner-2": participation("runner-2"),
     ...guestInstallation("runner-2", "gone"),
-  });
+  }));
   const result = await decideEventJoinRequestHandler(
     request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
     {...h.deps, sendNotification: async (push) => {
@@ -260,13 +261,13 @@ test("an approval stands when the guest's phone can't be reached", async () => {
 });
 
 test("decideEventJoinRequestHandler declines active requests", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       waitlistedCount: 1,
       waitlistedCohortCounts: {menInterestedInWomen: 1},
     }),
     "eventBookings/event-1_runner-2": participation("runner-2"),
-  });
+  }));
 
   const result = await decideEventJoinRequestHandler(
     request({eventId: "event-1", userId: "runner-2", decision: "decline"}),
@@ -303,9 +304,9 @@ function rosterRow(h: {firestore: {get: (path: string) => unknown}},
 }
 
 test("decideEventJoinRequestHandler rejects non-hosts", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "eventBookings/event-1_runner-2": participation("runner-2"),
-  });
+  }));
 
   await assert.rejects(
     () => decideEventJoinRequestHandler(
@@ -337,7 +338,7 @@ function seatLedgerFor(
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const docs: Record<string, FakeData | undefined> = {
+  const docs: Record<string, FakeData | undefined> = seededRecords({
     "events/event-1": event(),
     "organizers/club-1": {
       hostUserId: "host-1",
@@ -350,7 +351,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       prefsRunStatusUpdates: true,
     },
     ...overrides,
-  };
+  });
   const firestore = new FakeFirestore({...docs, ...seatLedgerFor(docs)});
   const signUpCalls: Array<{
     eventId: string;

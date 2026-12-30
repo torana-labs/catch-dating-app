@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {applyOrganizerCommunicationStatuses} from
   "./organizerAudienceProjection";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type FakeTime = {seconds: number; nanoseconds: number};
@@ -125,12 +126,12 @@ function optedOut(): FakeData {
 
 function harness() {
   const db = new FakeFirestore();
-  db.write("organizerContacts/contact-1", {organizerId: "org-1",
+  db.write("organizerContacts/contact-1", seededRecord("organizerContacts/contact-1", {organizerId: "org-1",
     linkedUid: "guest-1", phoneE164: phone, whatsappStatus: "unknown",
-    smsStatus: "unknown", revision: 1});
-  db.write("organizerContacts/contact-2", {organizerId: "org-1",
+    smsStatus: "unknown", revision: 1}));
+  db.write("organizerContacts/contact-2", seededRecord("organizerContacts/contact-2", {organizerId: "org-1",
     linkedUid: "other-guest", whatsappStatus: "unknown", smsStatus: "unknown",
-    revision: 1});
+    revision: 1}));
   let millis = 1_800_000_000_000;
   const deps = {
     firestore: () => db as never,
@@ -191,8 +192,8 @@ test("an opt-in applies when it is the current preference", async () => {
 
 test("an opt-in for another number leaves the contact unknown", async () => {
   const {db, apply} = harness();
-  db.write("organizerContacts/contact-1", {...db.read(
-    "organizerContacts/contact-1"), phoneE164: "+919800000002"});
+  db.write("organizerContacts/contact-1", seededRecord("organizerContacts/contact-1", {...db.read(
+    "organizerContacts/contact-1"), phoneE164: "+919800000002"}));
   db.write(preferencePath, optedIn());
   assert.deepEqual(await apply(db.updateTimes.get(preferencePath)),
     ["contact-1"]);

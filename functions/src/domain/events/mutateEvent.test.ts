@@ -21,6 +21,7 @@ import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 import {publishedEventSetup, withStoredEventPolicy} from
   "./testing/eventSetupFixture";
 import {withEventSeatLedgers} from "../bookings/seatAuthority/eventSeatLedgerTestSupport";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -395,7 +396,7 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 
 test("createEventHandler creates a server-owned event for the club host",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
     const result = await createEventHandler(
       request("host-1", payload()),
@@ -530,9 +531,9 @@ test("createEventHandler creates a server-owned event for the club host",
 
 test("createEventHandler inherits the organizer's saved timezone",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "organizerEventSetupDefaults/club-1": {organizerId: "club-1",
-        revision: 3, eventSetup: {timezone: "Asia/Kolkata"}}});
+        revision: 3, eventSetup: {timezone: "Asia/Kolkata"}}}));
     await createEventHandler(request("host-1", payload()), h.deps);
     const created = h.firestore.get("events/event-1")!;
     assert.equal(created.setupRevision, 1);
@@ -547,7 +548,7 @@ test("createEventHandler inherits the organizer's saved timezone",
 
 test("createEventHandler refuses a start that is not a whole minute",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await assert.rejects(createEventHandler(request("host-1", payload({
       startTimeMillis: Date.parse("2026-05-02T01:30:30.000Z"),
     })), h.deps), (error) => assertHttpsCode(error, "invalid-argument"));
@@ -597,7 +598,7 @@ test("createEventHandler persists only valid itinerary and route combinations",
         },
       },
     };
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
     await createEventHandler(
       request("host-1", payload({itinerary, eventFormat})),
@@ -611,7 +612,7 @@ test("createEventHandler persists only valid itinerary and route combinations",
         location: null},
     ]);
 
-    const duplicateHarness = harness({"organizers/club-1": organizer()});
+    const duplicateHarness = harness(seededRecords({"organizers/club-1": organizer()}));
     await assert.rejects(
       () => createEventHandler(
         request("host-1", payload({
@@ -623,7 +624,7 @@ test("createEventHandler persists only valid itinerary and route combinations",
       (error) => assertHttpsCode(error, "invalid-argument")
     );
 
-    const missingPathHarness = harness({"organizers/club-1": organizer()});
+    const missingPathHarness = harness(seededRecords({"organizers/club-1": organizer()}));
     await assert.rejects(
       () => createEventHandler(
         request("host-1", payload({itinerary})),
@@ -635,7 +636,7 @@ test("createEventHandler persists only valid itinerary and route combinations",
 );
 
 test("createEventHandler accepts client event-policy snapshots", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   const eventPolicy = {
     version: 1,
@@ -694,7 +695,7 @@ test("createEventHandler accepts client event-policy snapshots", async () => {
 });
 
 test("createEventHandler creates event success plans atomically", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(
     request("host-1", payload({
@@ -756,7 +757,7 @@ test("createEventHandler creates event success plans atomically", async () => {
 });
 
 test("createEventHandler creates companion-only external events", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(request("host-1", payload({
     priceInPaise: 40000,
@@ -827,7 +828,7 @@ test("createEventHandler creates companion-only external events", async () => {
 
 test("createEventHandler rejects external events without runtime tooling",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await assert.rejects(
       () => createEventHandler(request("host-1", payload({
         externalOrigin: {provider: "generic"},
@@ -839,7 +840,7 @@ test("createEventHandler rejects external events without runtime tooling",
 test(
   "createEventHandler derives event success booleans from modules",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
     await createEventHandler(
       request("host-1", payload({
@@ -867,7 +868,7 @@ test(
 );
 
 test("createEventHandler defaults pub quiz teams from capacity", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(
     request("host-1", payload({
@@ -910,7 +911,7 @@ test("createEventHandler defaults pub quiz teams from capacity", async () => {
 
 test("createEventHandler uses event-success primitives for custom formats",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
     await createEventHandler(
       request("host-1", payload({
@@ -983,10 +984,10 @@ test("createEventHandler uses event-success primitives for custom formats",
 
 test("createEventHandler rejects orphan-prone event success plan conflicts",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "eventSuccessPlans/event-1": {eventId: "event-1"},
-    });
+    }));
 
     await assert.rejects(
       () => createEventHandler(
@@ -1008,7 +1009,7 @@ test("createEventHandler rejects orphan-prone event success plan conflicts",
 
 test("createEventHandler stores invite codes in host-private access docs",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     const eventPolicy = {
       version: 1,
       admission: {
@@ -1067,7 +1068,7 @@ test("createEventHandler stores invite codes in host-private access docs",
 );
 
 test("createEventHandler accepts an uploaded event photo URL", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(
     request("host-1", payload({
@@ -1084,7 +1085,7 @@ test("createEventHandler accepts an uploaded event photo URL", async () => {
 
 test("createEventHandler announces an event once it is saved, by its host",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await createEventHandler(request("host-1", payload()), h.deps);
     assert.deepEqual(h.announced, [{eventId: "event-1",
       organizerId: "club-1", authorUid: "host-1", saved: true}]);
@@ -1096,11 +1097,11 @@ test("createEventHandler announces an event once it is saved, by its host",
   });
 
 test("createEventHandler rejects unsafe creation states", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/existing": event(),
     "deletedUsers/deleted-host": {deletedAt: "now"},
-  });
+  }));
 
   await assert.rejects(
     () => createEventHandler(request(null, payload()), h.deps),
@@ -1129,13 +1130,13 @@ test("createEventHandler rejects unsafe creation states", async () => {
 });
 
 test("createEventHandler rejects club schedule conflicts", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/overlapping": event({
       startTime: ts("2026-05-02T01:00:00.000Z"),
       endTime: ts("2026-05-02T02:00:00.000Z"),
     }),
-  });
+  }));
 
   await assert.rejects(
     () => createEventHandler(request("host-1", payload()), h.deps),
@@ -1145,19 +1146,19 @@ test("createEventHandler rejects club schedule conflicts", async () => {
 
 test("private basics have no interval but malformed public schedules fail",
   async () => {
-    const privateSetup = harness({
+    const privateSetup = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/private-basics": event({endTime: undefined,
         publicationState: "private", setupRevision: 1}),
-    });
+    }));
     await createEventHandler(request("host-1", payload()), privateSetup.deps);
     assert.ok(privateSetup.firestore.get("events/event-1"));
 
-    const malformedPublic = harness({
+    const malformedPublic = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/malformed-public": event({endTime: undefined,
         publicationState: "published"}),
-    });
+    }));
     await assert.rejects(
       createEventHandler(request("host-1", payload()), malformedPublic.deps),
       (error) => assertHttpsCode(error, "failed-precondition")
@@ -1166,13 +1167,13 @@ test("private basics have no interval but malformed public schedules fail",
   });
 
 test("createEventHandler allows adjacent club schedules", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/adjacent": event({
       startTime: ts("2026-05-02T02:30:00.000Z"),
       endTime: ts("2026-05-02T03:30:00.000Z"),
     }),
-  });
+  }));
 
   await createEventHandler(request("host-1", payload()), h.deps);
 
@@ -1181,7 +1182,7 @@ test("createEventHandler allows adjacent club schedules", async () => {
 
 test("createEventHandler rejects events over the shared max duration", async (
 ) => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await assert.rejects(
     () => createEventHandler(request("host-1", payload({
@@ -1194,12 +1195,12 @@ test("createEventHandler rejects events over the shared max duration", async (
 
 test("legacy rich mutations cannot edit progressive private basics",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": {organizerId: "club-1", name: "Private basics",
         status: "active", publicationState: "private",
         setupRevision: 1, startTime: ts("2026-05-02T01:30:00.000Z")},
-    });
+    }));
     const changes = [
       updateEventHandler(request("host-1", {eventId: "event-1",
         expectedSetupRevision: 1,
@@ -1230,8 +1231,8 @@ function publishedProgressiveEvent(overrides: FakeData = {}): FakeData {
 
 test("deleteEvent removes an unused published event whatever created it",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": publishedProgressiveEvent()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": publishedProgressiveEvent()}));
     assert.deepEqual(await deleteEventHandler(request("host-1",
       {eventId: "event-1"}), h.deps), {deleted: true});
     assert.equal(h.firestore.get("events/event-1"), undefined);
@@ -1242,7 +1243,7 @@ const kathmanduOrganizer = () => organizer({location: "np-p3-kathmandu",
 
 test("createEvent prices a Nepal event in NPR when the client sends INR",
   async () => {
-    const h = harness({"organizers/club-1": kathmanduOrganizer()});
+    const h = harness(seededRecords({"organizers/club-1": kathmanduOrganizer()}));
     await createEventHandler(request("host-1", payload({priceInPaise: 50000,
       currency: "INR"})), h.deps);
     const created = h.firestore.get("events/event-1")!;
@@ -1252,7 +1253,7 @@ test("createEvent prices a Nepal event in NPR when the client sends INR",
   });
 
 test("createEvent keeps an India event's INR", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
   await createEventHandler(request("host-1", payload({priceInPaise: 50000,
     currency: "INR"})), h.deps);
   assert.equal(h.firestore.get("events/event-1")!.currency, "INR");
@@ -1260,7 +1261,7 @@ test("createEvent keeps an India event's INR", async () => {
 
 test("createEvent refuses a currency with other decimal places", async () => {
   // JPY has no decimal places in the catalog; INR has two.
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
   await assert.rejects(createEventHandler(request("host-1", payload({
     priceInPaise: 50000, currency: "JPY"})), h.deps),
   (error) => assertHttpsCode(error, "invalid-argument"));
@@ -1269,7 +1270,7 @@ test("createEvent refuses a currency with other decimal places", async () => {
 
 test("createEvent starts the event on an empty, ready seat ledger",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await createEventHandler(request("host-1", payload()), h.deps);
     const created = h.firestore.get("events/event-1")!;
     const policy = deriveEventSeatPolicy(created);
@@ -1282,8 +1283,8 @@ test("createEvent starts the event on an empty, ready seat ledger",
 
 test("deleteEvent removes an empty seat ledger with the event",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": event(), ...readySeatDocs()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": event(), ...readySeatDocs()}));
     assert.deepEqual(await deleteEventHandler(request("host-1",
       {eventId: "event-1"}), h.deps), {deleted: true});
     assert.equal(h.firestore.get("events/event-1"), undefined);
@@ -1292,12 +1293,12 @@ test("deleteEvent removes an empty seat ledger with the event",
 
 test("deleteEvent removes the event's setup preferences and invite code",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": publishedProgressiveEvent(),
       "eventSetupPreferences/event-1": {organizerId: "club-1"},
       "eventPrivateAccess/event-1": {eventId: "event-1"},
       "eventSetupPreferences/event-2": {organizerId: "club-1"},
-      "eventSetupReceipts/receipt-1": {eventId: "event-1"}});
+      "eventSetupReceipts/receipt-1": {eventId: "event-1"}}));
     await deleteEventHandler(request("host-1", {eventId: "event-1"}), h.deps);
     assert.equal(h.firestore.get("eventSetupPreferences/event-1"), undefined);
     assert.equal(h.firestore.get("eventPrivateAccess/event-1"), undefined);
@@ -1309,7 +1310,7 @@ test("deleteEvent removes the event's setup preferences and invite code",
 
 test("deleteEvent removes the event's success plan and invite links",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": event(),
       "eventSuccessPlans/event-1": {eventId: "event-1"},
       "eventSuccessPlans/event-2": {eventId: "event-2"},
@@ -1318,7 +1319,7 @@ test("deleteEvent removes the event's success plan and invite links",
       "eventInviteLinks/link-2": {eventId: "event-2"},
       "eventInviteLinkSecrets/link-2": {eventId: "event-2"},
       "eventInviteTouches/touch-1": {inviteLinkId: "link-1"},
-      "eventInviteAttributions/credit-1": {inviteLinkId: "link-1"}});
+      "eventInviteAttributions/credit-1": {inviteLinkId: "link-1"}}));
     await deleteEventHandler(request("host-1", {eventId: "event-1"}), h.deps);
     assert.equal(h.firestore.get("eventSuccessPlans/event-1"), undefined);
     assert.equal(h.firestore.get("eventInviteLinks/link-1"), undefined);
@@ -1334,8 +1335,8 @@ test("rich mutations refuse an event without a setup state", async () => {
   for (const missing of ["publicationState", "setupRevision"]) {
     const stored = event();
     delete stored[missing];
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": stored});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": stored}));
     for (const change of [
       updateEventHandler(request("host-1", {eventId: "event-1",
         expectedSetupRevision: 1, fields: {description: "New notes"}}),
@@ -1354,8 +1355,8 @@ test("rich mutations refuse an event without a setup state", async () => {
 test("published progressive editing requires the current setup revision",
   async () => {
     for (const expectedSetupRevision of [undefined, 3, 5]) {
-      const h = harness({"organizers/club-1": organizer(),
-        "events/event-1": publishedProgressiveEvent()});
+      const h = harness(seededRecords({"organizers/club-1": organizer(),
+        "events/event-1": publishedProgressiveEvent()}));
       await assert.rejects(updateEventHandler(request("host-1", {
         eventId: "event-1", ...(expectedSetupRevision === undefined ? {} :
           {expectedSetupRevision}), fields: {description: "New notes"},
@@ -1368,9 +1369,9 @@ test("published progressive editing requires the current setup revision",
 
 test("owners and managers set the women-led override with audit fields",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer({hostUserIds: ["host-1", "manager-1"]}),
-      "events/event-1": publishedProgressiveEvent()});
+      "events/event-1": publishedProgressiveEvent()}));
     await updateEventHandler(request("host-1", {eventId: "event-1",
       expectedSetupRevision: 4, fields: {womenLed: true}}), h.deps);
     let updated = h.firestore.get("events/event-1")!;
@@ -1394,8 +1395,8 @@ test("owners and managers set the women-led override with audit fields",
   });
 
 test("others cannot set the women-led override", async () => {
-  const h = harness({"organizers/club-1": organizer(),
-    "events/event-1": publishedProgressiveEvent()});
+  const h = harness(seededRecords({"organizers/club-1": organizer(),
+    "events/event-1": publishedProgressiveEvent()}));
   await assert.rejects(updateEventHandler(request("guest-1", {
     eventId: "event-1", expectedSetupRevision: 4,
     fields: {womenLed: true}}), h.deps),
@@ -1407,10 +1408,10 @@ test("an admin lock refuses a Host women-led declaration", async () => {
   const lock = {value: false, setByUid: "admin-1", setByRole: "admin",
     setAt: ts("2026-04-01T00:00:00.000Z"), lockedByAdmin: true};
   for (const docs of [
-    {"organizers/club-1": organizer({womenLed: lock}),
-      "events/event-1": publishedProgressiveEvent()},
-    {"organizers/club-1": organizer(),
-      "events/event-1": publishedProgressiveEvent({womenLed: lock})},
+    seededRecords({"organizers/club-1": organizer({womenLed: lock}),
+      "events/event-1": publishedProgressiveEvent()}),
+    seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": publishedProgressiveEvent({womenLed: lock})}),
   ]) {
     const h = harness(docs);
     await assert.rejects(updateEventHandler(request("host-1", {
@@ -1423,8 +1424,8 @@ test("an admin lock refuses a Host women-led declaration", async () => {
 
 test("published edits synchronize civil time and fence subsequent edits",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": publishedProgressiveEvent()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": publishedProgressiveEvent()}));
     const edit = request("host-1", {eventId: "event-1",
       expectedSetupRevision: 4, fields: {
         startTimeMillis: Date.parse("2026-05-02T19:00:00Z"),
@@ -1445,12 +1446,12 @@ test("published edits synchronize civil time and fence subsequent edits",
 test("full form saves can change copy with guests when schedule is unchanged",
   async () => {
     const original = publishedProgressiveEvent();
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": original,
       "eventBookings/event-1_runner-1": {eventId: "event-1",
         organizerId: "club-1", uid: "runner-1", status: "signedUp"},
       "users/runner-1": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-1", "token-1")});
+      ...guestInstallation("runner-1", "token-1")}));
     await updateEventHandler(request("host-1", {eventId: "event-1",
       expectedSetupRevision: 4, fields: {description: "Bring water.",
         name: original.name,
@@ -1471,8 +1472,8 @@ test("full form saves can change copy with guests when schedule is unchanged",
 
 test("published progressive cancellation uses the shared idempotent lifecycle",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": publishedProgressiveEvent()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": publishedProgressiveEvent()}));
     const cancel = request("host-1", {eventId: "event-1", reason: "Weather"});
     await cancelEventHandler(cancel, h.deps);
     await cancelEventHandler(cancel, h.deps);
@@ -1483,10 +1484,10 @@ test("published progressive cancellation uses the shared idempotent lifecycle",
   });
 
 test("updateEventHandler updates only host-editable event fields", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/event-1": event({capacityLimit: 12}),
-  });
+  }));
 
   const result = await updateEventHandler(
     request("host-1", {
@@ -1520,10 +1521,10 @@ test("updateEventHandler updates only host-editable event fields", async () => {
 test("updateEventHandler cleans removed event media after commit", async () => {
   const kept = uploadedEventPhoto("keep", 0);
   const removed = uploadedEventPhoto("remove", 1);
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/event-1": event({eventPhotos: [kept, removed]}),
-  });
+  }));
 
   await updateEventHandler(request("host-1", {
     eventId: "event-1", expectedSetupRevision: 1,
@@ -1539,10 +1540,10 @@ test("updateEventHandler cleans removed event media after commit", async () => {
 test(
   "updateEventHandler limits web registration to free open events",
   async () => {
-    const eligible = harness({
+    const eligible = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
-    });
+    }));
     await updateEventHandler(request("host-1", {
       eventId: "event-1", expectedSetupRevision: 1,
       fields: {publicRegistrationEnabled: true},
@@ -1552,10 +1553,10 @@ test(
       true
     );
 
-    const paid = harness({
+    const paid = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event({priceInPaise: 50000}),
-    });
+    }));
     await assert.rejects(
       () => updateEventHandler(request("host-1", {
         eventId: "event-1", expectedSetupRevision: 1,
@@ -1564,12 +1565,12 @@ test(
       (error) => assertHttpsCode(error, "failed-precondition")
     );
 
-    const cohortGated = harness({
+    const cohortGated = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event({
         constraints: {minAge: 0, maxAge: 99, maxMen: 10, maxWomen: 10},
       }),
-    });
+    }));
     await assert.rejects(
       () => updateEventHandler(request("host-1", {
         eventId: "event-1", expectedSetupRevision: 1,
@@ -1582,7 +1583,7 @@ test(
 
 test("updateEventHandler notifies participants for location changes",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
       "eventBookings/event-1_runner-1": {
@@ -1609,7 +1610,7 @@ test("updateEventHandler notifies participants for location changes",
       ...guestInstallation("runner-2", "token-2"),
       "users/runner-3": {prefsRunStatusUpdates: true},
       ...guestInstallation("runner-3", "token-3"),
-    });
+    }));
 
     await updateEventHandler(
       request("host-1", {
@@ -1661,7 +1662,7 @@ test("updateEventHandler notifies participants for location changes",
 
 test("updateEventHandler rejects schedule changes once participants exist",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
       "eventBookings/event-1_runner-1": {
@@ -1670,7 +1671,7 @@ test("updateEventHandler rejects schedule changes once participants exist",
         uid: "runner-1",
         status: "signedUp",
       },
-    });
+    }));
 
     await assert.rejects(
       () => updateEventHandler(
@@ -1700,7 +1701,7 @@ test("updateEventHandler rejects schedule changes once participants exist",
 
 test("updateEventHandler skips participant notifications for copy-only edits",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
       "eventBookings/event-1_runner-1": {
@@ -1711,7 +1712,7 @@ test("updateEventHandler skips participant notifications for copy-only edits",
       },
       "users/runner-1": {prefsRunStatusUpdates: true},
       ...guestInstallation("runner-1", "token-1"),
-    });
+    }));
 
     await updateEventHandler(
       request("host-1", {
@@ -1740,10 +1741,10 @@ test("updateEventHandler skips participant notifications for copy-only edits",
 
 test("updateEventHandler advances immutable plan change revisions",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event({planChangeRevision: 4}),
-    });
+    }));
 
     await updateEventHandler(request("host-1", {
       eventId: "event-1", expectedSetupRevision: 1,
@@ -1760,10 +1761,10 @@ test("updateEventHandler advances immutable plan change revisions",
 
 test("cancelling goes by the organizer's market, not how its place is written",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer({location: "A quiet corner of town"}),
       "events/event-1": event(),
-    });
+    }));
     assert.deepEqual(await cancelEventHandler(
       request("host-1", {eventId: "event-1"}), h.deps), {cancelled: true});
     const cancelled = h.firestore.get("events/event-1");
@@ -1774,7 +1775,7 @@ test("cancelling goes by the organizer's market, not how its place is written",
 
 test("cancelEventHandler marks the event cancelled and notifies participants",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
       "eventBookings/event-1_runner-1": {
@@ -1793,7 +1794,7 @@ test("cancelEventHandler marks the event cancelled and notifies participants",
       ...guestInstallation("runner-1", "token-1"),
       "users/runner-2": {prefsRunStatusUpdates: false},
       ...guestInstallation("runner-2", "token-2"),
-    });
+    }));
 
     const result = await cancelEventHandler(
       request("host-1", {
@@ -1842,10 +1843,10 @@ test("cancelEventHandler marks the event cancelled and notifies participants",
 
 test("deleteEventHandler hard-deletes only unused events", async () => {
   const photo = uploadedEventPhoto("delete", 0);
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/event-1": event({eventPhotos: [photo]}),
-  });
+  }));
 
   const result = await deleteEventHandler(
     request("host-1", {eventId: "event-1"}),
@@ -1862,7 +1863,7 @@ test("deleteEventHandler hard-deletes only unused events", async () => {
 });
 
 test("deleteEventHandler rejects events with user activity", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/event-1": event(),
     "eventBookings/event-1_runner-1": {
@@ -1870,7 +1871,7 @@ test("deleteEventHandler rejects events with user activity", async () => {
       uid: "runner-1",
       status: "signedUp",
     },
-  });
+  }));
 
   await assert.rejects(
     () => deleteEventHandler(request("host-1", {eventId: "event-1"}), h.deps),
@@ -1881,10 +1882,10 @@ test("deleteEventHandler rejects events with user activity", async () => {
 
 test("updateEventHandler rejects non-host and server-owned field edits",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
-    });
+    }));
 
     await assert.rejects(
       () => updateEventHandler(request("runner-1", {
@@ -1913,10 +1914,10 @@ test("updateEventHandler rejects non-host and server-owned field edits",
 );
 
 test("updateEventHandler rejects cancelled events", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/club-1": organizer(),
     "events/event-1": event({status: "cancelled"}),
-  });
+  }));
 
   await assert.rejects(
     () => updateEventHandler(request("host-1", {
@@ -1929,12 +1930,12 @@ test("updateEventHandler rejects cancelled events", async () => {
 
 function readySeatDocs(occupied = 0): Record<string, FakeData> {
   const policy = deriveEventSeatPolicy(event());
-  return {
+  return seededRecords({
     "eventSeatLedgers/event-1": {eventId: "event-1", capacity: 20,
       occupied, revision: 3, capacityRevision: 1, migrationRevision: 1,
       policyHash: policy.policyHash, policyVersion: policy.policyVersion,
       state: "ready"},
-  };
+  });
 }
 
 test("Host roster and event offers prevent legacy policy or schedule edits",
@@ -1942,10 +1943,10 @@ test("Host roster and event offers prevent legacy policy or schedule edits",
     for (const collection of ["eventAttendees", "organizerEventOffers"]) {
       for (const fields of [{capacityLimit: 25},
         {startTimeMillis: Date.parse("2026-05-02T01:45:00Z")}]) {
-        const h = harness({"organizers/club-1": organizer(),
+        const h = harness(seededRecords({"organizers/club-1": organizer(),
           "events/event-1": event(),
           [`${collection}/guest-1`]: {eventId: "event-1",
-            organizerId: "club-1", status: "registered"}});
+            organizerId: "club-1", status: "registered"}}));
         await assert.rejects(updateEventHandler(request("host-1",
           {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
         (error) => assertHttpsCode(error, "failed-precondition"));
@@ -1957,8 +1958,8 @@ test("Host roster and event offers prevent legacy policy or schedule edits",
 
 test("unused ready event capacity edits advance ledger atomically and replay",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": event(), ...readySeatDocs()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": event(), ...readySeatDocs()}));
     const edit = request("host-1", {eventId: "event-1",
       expectedSetupRevision: 1,
       fields: {capacityLimit: 25}});
@@ -1984,9 +1985,9 @@ test("ready ledger occupancy or stale policy prevents unsafe capacity edit",
       {revision: Number.MAX_SAFE_INTEGER}, {capacityRevision: 0}]) {
       const docs = readySeatDocs();
       docs["eventSeatLedgers/event-1"] =
-        {...docs["eventSeatLedgers/event-1"], ...patch};
-      const h = harness({"organizers/club-1": organizer(),
-        "events/event-1": event(), ...docs});
+        seededRecord("eventSeatLedgers/event-1", {...docs["eventSeatLedgers/event-1"], ...patch});
+      const h = harness(seededRecords({"organizers/club-1": organizer(),
+        "events/event-1": event(), ...docs}));
       await assert.rejects(updateEventHandler(request("host-1", {
         eventId: "event-1",
         expectedSetupRevision: 1, fields: {capacityLimit: 25},
@@ -2002,9 +2003,9 @@ test("copy edits and cancellation preserve ready seats and roster history",
     const docs = readySeatDocs(1);
     const attendee = {eventId: "event-1", organizerId: "club-1",
       source: "import", status: "registered"};
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": event(), ...docs,
-      "eventAttendees/guest-1": attendee});
+      "eventAttendees/guest-1": attendee}));
     await updateEventHandler(request("host-1", {eventId: "event-1",
       expectedSetupRevision: 1,
       fields: {description: "New description"}}), h.deps);
@@ -2018,15 +2019,15 @@ test("copy edits and cancellation preserve ready seats and roster history",
 test("delete preserves imported, offer, admission and migrated seat history",
   async () => {
     for (const history of [
-      {"eventAttendees/guest": {eventId: "event-1", status: "cancelled"}},
-      {"organizerEventOffers/offer": {eventId: "event-1"}},
-      {"organizerFormAdmissions/admission": {eventId: "event-1"}},
+      seededRecords({"eventAttendees/guest": {eventId: "event-1", status: "cancelled"}}),
+      seededRecords({"organizerEventOffers/offer": {eventId: "event-1"}}),
+      seededRecords({"organizerFormAdmissions/admission": {eventId: "event-1"}}),
       readySeatDocs(1),
-      {...readySeatDocs(), "eventSeatReservations/seat": {eventId: "event-1",
-        active: false}},
+      seededRecords({...readySeatDocs(), "eventSeatReservations/seat": {eventId: "event-1",
+        active: false}}),
     ]) {
-      const h = harness({"organizers/club-1": organizer(),
-        "events/event-1": event(), ...history});
+      const h = harness(seededRecords({"organizers/club-1": organizer(),
+        "events/event-1": event(), ...history}));
       await assert.rejects(deleteEventHandler(request("host-1",
         {eventId: "event-1"}), h.deps),
       (error) => assertHttpsCode(error, "failed-precondition"));
@@ -2037,8 +2038,8 @@ test("delete preserves imported, offer, admission and migrated seat history",
 
 test("schedule edit finishes conflict reads before plan-change writes",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": event(), ...readySeatDocs()});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": event(), ...readySeatDocs()}));
     await updateEventHandler(request("host-1", {eventId: "event-1",
       expectedSetupRevision: 1,
       fields: {startTimeMillis: Date.parse("2026-05-02T01:45:00Z")},
@@ -2053,8 +2054,8 @@ test("ledger occupancy fences schedule and price without roster projection",
   async () => {
     for (const fields of [{priceInPaise: 1000},
       {startTimeMillis: Date.parse("2026-05-02T01:45:00Z")}]) {
-      const h = harness({"organizers/club-1": organizer(),
-        "events/event-1": event(), ...readySeatDocs(1)});
+      const h = harness(seededRecords({"organizers/club-1": organizer(),
+        "events/event-1": event(), ...readySeatDocs(1)}));
       await assert.rejects(updateEventHandler(request("host-1",
         {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
       (error) => assertHttpsCode(error, "failed-precondition"));
@@ -2064,14 +2065,14 @@ test("ledger occupancy fences schedule and price without roster projection",
 
 test("capacity edit keeps explicit event policy and ready ledger consistent",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await createEventHandler(request("host-1", payload()), h.deps);
     const original = h.firestore.get("events/event-1")!;
     const docs = readySeatDocs();
     const policy = deriveEventSeatPolicy(original);
-    docs["eventSeatLedgers/event-1"] = {
+    docs["eventSeatLedgers/event-1"] = seededRecord("eventSeatLedgers/event-1", {
       ...docs["eventSeatLedgers/event-1"], policyHash: policy.policyHash,
-      policyVersion: policy.policyVersion};
+      policyVersion: policy.policyVersion});
     for (const [path, value] of Object.entries(docs)) {
       h.firestore.set(path, value);
     }
@@ -2093,8 +2094,8 @@ test("free website registration preserves external booking provenance",
       externalEventId: "evt_imported", externalEventUrl: "https://lu.ma/demo",
       sourceExternalEventId: "evt_imported", adapterVersion: "luma-csv-v1",
       connectedAt: ts("2026-05-01T00:00:00.000Z"), connectedBy: "host-1"};
-    const h = harness({"organizers/club-1": organizer(),
-      "events/event-1": event({eventOrigin: origin})});
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
+      "events/event-1": event({eventOrigin: origin})}));
     for (const enabled of [true, true, false]) {
       const revision = h.firestore.get("events/event-1")!.setupRevision;
       await updateEventHandler(request("host-1", {eventId: "event-1",
@@ -2112,11 +2113,11 @@ test("free website registration preserves external booking provenance",
 
 test("host cancellation replay retries staging without false refund success",
   async () => {
-    const h = harness({"organizers/club-1": organizer(),
+    const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": event(),
       "guestPayments/payment-1": {
         purpose: "booking", status: "completed", eventId: "event-1",
-      }});
+      }}));
     let calls = 0;
     const deps = {...h.deps, prepareCancellationRefunds: async () => {
       calls++;
@@ -2136,7 +2137,7 @@ test("host cancellation replay retries staging without false refund success",
 
 test("createEventHandler seats dinner tables with the group assignment tool",
   async () => {
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
     await createEventHandler(
       request("host-1", payload({
@@ -2168,7 +2169,7 @@ test("guest notes survive create and edit, can be cleared, and are bounded",
     const eventFormat = {version: 1, activityKind: "dinner",
       interactionModel: "seatedTable", activityDetails: {publicDetails,
         privateNotes: "Host-only note"}};
-    const h = harness({"organizers/club-1": organizer()});
+    const h = harness(seededRecords({"organizers/club-1": organizer()}));
     await createEventHandler(request("host-1", payload({eventFormat})), h.deps);
     const saved = h.firestore.get("events/event-1")?.eventFormat;
     assert.deepEqual((saved as typeof eventFormat).activityDetails,
@@ -2208,7 +2209,7 @@ test("a saved sweep survives create and edit for any format", async () => {
   const eventFormat = {version: 1, activityKind: "dinner",
     interactionModel: "seatedTable",
     eventSuccessPrimitives: {accountability: "sweep"}};
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
   await createEventHandler(request("host-1", payload({eventFormat})), h.deps);
   assert.deepEqual(
     (h.firestore.get("events/event-1")?.eventFormat as
@@ -2229,7 +2230,7 @@ test("a saved sweep survives create and edit for any format", async () => {
 });
 
 test("createEventHandler defaults crawls to a route with stops", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(
     request("host-1", payload({
@@ -2265,7 +2266,7 @@ test("createEventHandler defaults crawls to a route with stops", async () => {
 });
 
 test("createEventHandler keeps dinner phone-light by default", async () => {
-  const h = harness({"organizers/club-1": organizer()});
+  const h = harness(seededRecords({"organizers/club-1": organizer()}));
 
   await createEventHandler(
     request("host-1", payload({
@@ -2289,10 +2290,10 @@ test("createEventHandler keeps dinner phone-light by default", async () => {
 
 test("moving a published event to a venue in another city moves its city",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/club-1": organizer(),
       "events/event-1": event(),
-    });
+    }));
     await updateEventHandler(request("host-1", {
       eventId: "event-1", expectedSetupRevision: 1,
       fields: {meetingLocation: {name: "Courtyard", latitude: 22.72,

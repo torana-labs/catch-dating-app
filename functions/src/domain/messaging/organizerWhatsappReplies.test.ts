@@ -21,6 +21,7 @@ import {hostWhatsappThreadView} from
   "../../surfaces/host/hostReadModels/whatsappThreadViewStore";
 import {ingestMetaWhatsappWebhook, processOrganizerMessagingWebhookEvent} from
   "./organizerWhatsappWebhook";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 const appSecret = "sample-signing-secret";
 const now = Timestamp.fromMillis(1_720_000_001_000);
@@ -80,12 +81,12 @@ const consents = (db: AudienceTestStore) => Object.keys(db.docs).filter(
 
 test("a guest who has only had a receipt reaches the inbox as themselves",
   async () => {
-    const db = store({"organizerContacts/asha": contact(),
+    const db = store(seededRecords({"organizerContacts/asha": contact(),
       "organizerContacts/asha-elsewhere": contact({organizerId: "org-2"}),
       "organizerContacts/asha-deleted": contact({deletedAt: now}),
       "organizerContacts/asha-hidden": contact({hiddenAt: now}),
       "organizerContacts/asha-merged": contact({identityState: "merged",
-        mergedIntoContactId: "asha"})});
+        mergedIntoContactId: "asha"})}));
     await deliver(db);
     const [thread, ...others] = threads(db);
     assert.equal(others.length, 0);
@@ -102,10 +103,10 @@ test("a guest who has only had a receipt reaches the inbox as themselves",
 test("a number no one or several people hold reaches the inbox as unknown",
   async () => {
     for (const people of [
-      {"organizerContacts/asha-elsewhere": contact({organizerId: "org-2"})},
-      {"organizerContacts/asha-deleted": contact({deletedAt: now})},
-      {"organizerContacts/asha": contact(),
-        "organizerContacts/her-brother": contact({displayName: "Dev"})},
+      seededRecords({"organizerContacts/asha-elsewhere": contact({organizerId: "org-2"})}),
+      seededRecords({"organizerContacts/asha-deleted": contact({deletedAt: now})}),
+      seededRecords({"organizerContacts/asha": contact(),
+        "organizerContacts/her-brother": contact({displayName: "Dev"})}),
     ] as Record<string, Record<string, unknown>>[]) {
       const db = store(people);
       await deliver(db);
@@ -124,20 +125,20 @@ test("a number no one or several people hold reaches the inbox as unknown",
   });
 
 test("two people already on one number do not hide its messages", async () => {
-  const state = (contactId: string) => ({
+  const state = (contactId: string) => (seededRecords({
     [`organizerContactChannelStates/${
       organizerContactChannelStateId("org-1", contactId)}`]:
       {organizerId: "org-1", contactId, endpointHash,
-        suppressionStatus: "none"}});
-  const db = store({"organizerContacts/asha": contact(),
-    "organizerContacts/dev": contact(), ...state("asha"), ...state("dev")});
+        suppressionStatus: "none"}}));
+  const db = store(seededRecords({"organizerContacts/asha": contact(),
+    "organizerContacts/dev": contact(), ...state("asha"), ...state("dev")}));
   await deliver(db);
   assert.deepEqual(threads(db).map((thread) => thread.contactId), [unknownId]);
 });
 
 test("a repeated message is kept once, and the next joins its conversation",
   async () => {
-    for (const people of [{}, {"organizerContacts/asha": contact()}] as
+    for (const people of [{}, seededRecords({"organizerContacts/asha": contact()})] as
       Record<string, Record<string, unknown>>[]) {
       const db = store(people);
       assert.equal(await deliver(db), 1);
@@ -153,7 +154,7 @@ test("a repeated message is kept once, and the next joins its conversation",
 
 test("a STOP opts out the person it matches and opens no unknown thread",
   async () => {
-    const known = store({"organizerContacts/asha": contact()});
+    const known = store(seededRecords({"organizerContacts/asha": contact()}));
     await deliver(known, {text: {body: "STOP"}});
     assert.deepEqual(states(known).map((state) => [state.contactId,
       state.suppressionStatus, state.suppressionSource]),
@@ -182,7 +183,7 @@ test("a photo, voice note or file reaches the inbox as one plain line",
       [{type: "video", video: {id: "9001"}},
         "Sent a video. Open WhatsApp to see it."],
     ] as [Record<string, unknown>, string][]) {
-      for (const people of [{}, {"organizerContacts/asha": contact()}] as
+      for (const people of [{}, seededRecords({"organizerContacts/asha": contact()})] as
         Record<string, Record<string, unknown>>[]) {
         const db = store(people);
         await deliver(db, {text: undefined, ...message});
@@ -201,7 +202,7 @@ test("a photo, voice note or file reaches the inbox as one plain line",
 
 test("STOP written under a photo stops messages like STOP on its own",
   async () => {
-    const db = store({"organizerContacts/asha": contact()});
+    const db = store(seededRecords({"organizerContacts/asha": contact()}));
     await deliver(db, {type: "image", text: undefined,
       image: {id: "9001", caption: "Stop"}});
     assert.equal(rows(db, WHATSAPP_ENDPOINT_STOPS).length, 1);
@@ -210,7 +211,7 @@ test("STOP written under a photo stops messages like STOP on its own",
   });
 
 test("the number is held only until the message has been placed", async () => {
-  for (const people of [{}, {"organizerContacts/asha": contact()}] as
+  for (const people of [{}, seededRecords({"organizerContacts/asha": contact()})] as
     Record<string, Record<string, unknown>>[]) {
     const db = store(people);
     let waiting: unknown;
@@ -234,7 +235,7 @@ test("the number is held only until the message has been placed", async () => {
 
 test("a message queued before numbers were kept still reaches the inbox",
   async () => {
-    const db = store({"organizerContacts/asha": contact()});
+    const db = store(seededRecords({"organizerContacts/asha": contact()}));
     await deliver(db, {}, (event) => {
       delete event.senderPhoneE164;
     });
@@ -279,11 +280,11 @@ async function answer(db: AudienceTestStore, millis = now.toMillis()) {
   return {sent, refused};
 }
 
-const answerable = {"organizers/org-1": {name: "Sunday Table",
+const answerable = seededRecords({"organizers/org-1": {name: "Sunday Table",
   ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: []},
 "organizerSenderConnections/sender-1": {provider: "metaCloudApi",
   phoneNumberId: "123456", wabaId: "700123", organizerId: "org-1",
-  channel: "whatsapp", status: "active", secretVersionResource: "secret-1"}};
+  channel: "whatsapp", status: "active", secretVersionResource: "secret-1"}});
 
 test("a host sees an unknown number and answers it within the day",
   async () => {
@@ -301,7 +302,7 @@ test("a host sees an unknown number and answers it within the day",
   });
 
 test("a contact's number is never copied to their conversation", async () => {
-  const db = store({"organizerContacts/asha": contact()});
+  const db = store(seededRecords({"organizerContacts/asha": contact()}));
   await deliver(db);
   assert.equal("senderPhoneE164" in threads(db)[0], false);
 });
@@ -319,13 +320,13 @@ for (const [name, blocked] of [
   ["who opted out", {adminSuppressed: false, suppressionStatus: "optedOut"}],
 ] as const) {
   test(`a shared number with someone ${name} is never answered`, async () => {
-    const db = store({...answerable, "organizerContacts/asha": contact(),
-      "organizerContacts/dev": contact()});
+    const db = store(seededRecords({...answerable, "organizerContacts/asha": contact(),
+      "organizerContacts/dev": contact()}));
     await deliver(db);
     const [thread] = threads(db);
-    Object.assign(db.docs, {"organizerContactChannelStates/dev": {
+    Object.assign(db.docs, seededRecords({"organizerContactChannelStates/dev": {
       organizerId: "org-1", contactId: "dev", channel: "whatsapp",
-      endpointHash: thread.endpointHash, ...blocked}});
+      endpointHash: thread.endpointHash, ...blocked}}));
     assert.deepEqual(await answer(db), {sent: [],
       refused: "WhatsApp messages to this number are stopped."});
   });
@@ -337,10 +338,10 @@ test("a number shared by more people than we read is never answered",
     await deliver(db);
     const [thread] = threads(db);
     for (let i = 0; i < 50; i++) {
-      Object.assign(db.docs, {[`organizerContactChannelStates/p${i}`]: {
+      Object.assign(db.docs, seededRecords({[`organizerContactChannelStates/p${i}`]: {
         organizerId: "org-1", contactId: `p${i}`, channel: "whatsapp",
         endpointHash: thread.endpointHash, adminSuppressed: false,
-        suppressionStatus: "none"}});
+        suppressionStatus: "none"}}));
     }
     assert.deepEqual(await answer(db), {sent: [],
       refused: "WhatsApp messages to this number are stopped."});
@@ -361,13 +362,13 @@ test("an unknown number we did not keep sends the host to WhatsApp",
 
 test("a campaign reply stays on the guest the campaign was sent to",
   async () => {
-    const db = store({"organizerContacts/asha": contact(),
+    const db = store(seededRecords({"organizerContacts/asha": contact(),
       "organizerContacts/dev": contact(),
       "organizerCampaigns/campaign-1": {organizerId: "org-1",
         eventId: "event-1", deliveryCounts: {sent: 1}},
       "organizerCampaignRecipients/recipient-1": {organizerId: "org-1",
         campaignId: "campaign-1", contactId: "dev", status: "sent",
-        providerMessageId: "wamid.campaign", programRecipient: null}});
+        providerMessageId: "wamid.campaign", programRecipient: null}}));
     await deliver(db, {context: {id: "wamid.campaign"}});
     assert.deepEqual(threads(db).map(({contactId, eventIds}) =>
       ({contactId, eventIds})), [{contactId: "dev", eventIds: ["event-1"]}]);

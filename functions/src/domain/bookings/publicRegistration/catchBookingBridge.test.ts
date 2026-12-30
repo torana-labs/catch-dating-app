@@ -15,17 +15,18 @@ import {readPublicPaidAdmission} from "./admissionProof";
 import {isPublicPaymentBooking} from "./catchBookingBridge";
 import {cancelPaidEventAdmission} from
   "../eventCheckout/eventPaymentCancellation";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const edge = `eventBookings/${eventId}_${uid}`;
 
 async function catchUserFixture() {
   const h = await publicCapturedFixture();
-  h.store.put(`users/${uid}`, {
+  h.store.put(`users/${uid}`, seededRecord(`users/${uid}`, {
     uid,
     name: "Ada Guest",
     gender: "woman",
     interestedInGenders: ["man"],
-  });
+  }));
   Object.assign(h.store.get(`events/${eventId}`)!, {
     genderCounts: {woman: 3},
     cohortCounts: {womenInterestedInMen: 3},

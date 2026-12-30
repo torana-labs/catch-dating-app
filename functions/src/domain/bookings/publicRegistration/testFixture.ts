@@ -10,6 +10,7 @@ import {deriveEventSeatPolicy} from "../../events/eventSeatPolicy";
 import {publicCheckoutQuote} from "./policy";
 import {reservePublicPayment} from "./reservation";
 import {finalizePublicPayment} from "./admission";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 import {PUBLIC_PAYMENT_COLLECTION} from
   "../../payments/publicEventPayments";
 export {uid, phone, now, eventId, org};
@@ -45,6 +46,8 @@ export async function publicFixture() {
       settlement: {hostPayoutTiming: "afterEventCompletion"},
     },
   });
+  // Published, it needs the fields a private event can leave out.
+  Object.assign(event, seededRecord(`events/${eventId}`, {...event}));
   const organizer = h.store.get(`organizers/${org}`)!;
   Object.assign(organizer, {
     appVisibility: "discoverable",

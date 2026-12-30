@@ -14,6 +14,7 @@ import {
   updatePrivateEventBasics,
 } from "./service";
 import {addLocalDays, createPrivateEventSeries} from "./series";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -83,12 +84,12 @@ const basics = {
 
 function setup() {
   const store = new FakeStore();
-  store.seed("organizers/org1", {
+  store.seed("organizers/org1", seededRecord("organizers/org1", {
     hostUserId: "host1", hostUserIds: [], hostProfiles: [],
     ownerUserId: "host1", status: "active", archived: false,
     locationCityId: mumbai.cityId,
     locationMarketId: mumbai.marketId, hostDefaults: {},
-  });
+  }));
   let editable = true;
   const deps: ProgressiveSetupDependencies = {
     db: store as unknown as FirebaseFirestore.Firestore,
@@ -161,8 +162,8 @@ test("private create is idempotent", async () => {
   await assert.rejects(createPrivateEventSetup({actorUid: "host1",
     command: {...command, basics: {...basics, name: "Changed"}},
     deps: h.deps}), (error) => code(error) === "already-exists");
-  h.store.seed("organizers/org1", {...h.store.read("organizers/org1"),
-    ownerUserId: "other", hostUserId: "other"});
+  h.store.seed("organizers/org1", seededRecord("organizers/org1", {...h.store.read("organizers/org1"),
+    ownerUserId: "other", hostUserId: "other"}));
   await assert.rejects(createPrivateEventSetup({actorUid: "host1",
     command, deps: h.deps}), (error) => code(error) === "permission-denied");
 });
@@ -357,8 +358,8 @@ test("a weekly series creates each event once with its place", async () => {
 test("a new event starts with the organizer's default booking questions",
   async () => {
     const h = setup();
-    h.store.seed("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 1, eventSetup: {askedAtBooking: ["dietary", "tshirtSize"]}});
+    h.store.seed("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 1, eventSetup: {askedAtBooking: ["dietary", "tshirtSize"]}}));
     const created = await createPrivateEventSetup({actorUid: "host1",
       command: {organizerId: "org1", requestId: "request-questions", basics},
       deps: h.deps});
@@ -366,8 +367,8 @@ test("a new event starts with the organizer's default booking questions",
     assert.deepEqual(saved.bookingQuestionIds, ["dietary", "tshirtSize"]);
     assert.equal(validateEventDocument(saved), true,
       JSON.stringify(validateEventDocument.errors));
-    h.store.seed("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 2, eventSetup: {askedAtBooking: []}});
+    h.store.seed("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 2, eventSetup: {askedAtBooking: []}}));
     const bare = await createPrivateEventSetup({actorUid: "host1",
       command: {organizerId: "org1", requestId: "request-noquestions",
         basics}, deps: h.deps});

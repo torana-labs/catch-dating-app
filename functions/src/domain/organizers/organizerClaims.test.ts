@@ -4,6 +4,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {adminDecideOrganizerClaimHandler,
   requestOrganizerClaimHandler} from "./organizerClaims";
 import {prepareClaimSalesTransition} from "../sales/claimTransition";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 class Ref {
@@ -16,7 +17,7 @@ class Ref {
 function fixture(visibility: "hidden" | "discoverable" | undefined) {
   const publicPage = {publishStatus: "draft", indexStatus: "noindex",
     canonicalPath: "/organizers/example-host/", robots: "noindex, follow"};
-  const docs = new Map<string, Data>([
+  const docs = seededRecords(new Map<string, Data>([
     ["organizers/example-host", {name: "Example Host",
       ...(visibility ? {appVisibility: visibility} : {}), publicPage,
       ownership: {state: "unclaimed"},
@@ -26,7 +27,7 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
       status: "pending"}],
     ["users/host-one", {name: "Example Owner", phoneNumber: "+919800000003",
       profileComplete: false}],
-  ]);
+  ]));
   let id = 0;
   // Equality queries over one top-level collection, as the claim reads them.
   const query = (path: string, field: string, value: unknown) => ({
@@ -112,11 +113,11 @@ test("claim retries and approval project one private follow-up", async () => {
   const {docs, deps, request} = fixture("hidden");
   const organizer = docs.get("organizers/example-host")!;
   organizer.claim = {state: "unclaimed"};
-  docs.set("organizerSalesAccounts/example-host", {
+  docs.set("organizerSalesAccounts/example-host", seededRecord("organizerSalesAccounts/example-host", {
     classification: "sales_private", organizerId: "example-host",
     assignedOwnerUid: "sales-employee", suppressionStatus: "suppressed",
     privateNote: "Never copied to the claim or public organizer",
-  });
+  }));
   const claim = {auth: {uid: "host-one", token: {}}, data: {
     organizerId: "example-host", requesterName: "Example Owner",
     requesterRole: "owner",
@@ -196,18 +197,18 @@ test("a claim never changes an account, or makes one without a phone",
 test("an approved claim completes the listing's invite to claim",
   async () => {
     const {docs, deps, request} = fixture("hidden");
-    docs.set("organizerSalesAccounts/example-host", {
+    docs.set("organizerSalesAccounts/example-host", seededRecord("organizerSalesAccounts/example-host", {
       classification: "sales_private", organizerId: "example-host",
-      assignedOwnerUid: "sales-employee"});
+      assignedOwnerUid: "sales-employee"}));
     const invite = {classification: "sales_private",
       taskId: "approval-1_claim", organizerId: "example-host",
       kind: "follow_up", status: "open", revision: 1,
       title: "Invite Example Host to claim their page"};
-    docs.set("salesTasks/approval-1_claim", invite);
-    docs.set("salesTasks/approval-1_review", {...invite,
-      taskId: "approval-1_review", kind: "research"});
-    docs.set("salesTasks/other-host_claim", {...invite,
-      organizerId: "other-host"});
+    docs.set("salesTasks/approval-1_claim", seededRecord("salesTasks/approval-1_claim", invite));
+    docs.set("salesTasks/approval-1_review", seededRecord("salesTasks/approval-1_review", {...invite,
+      taskId: "approval-1_review", kind: "research"}));
+    docs.set("salesTasks/other-host_claim", seededRecord("salesTasks/other-host_claim", {...invite,
+      organizerId: "other-host"}));
     await adminDecideOrganizerClaimHandler(request, deps);
     const claimTask = docs.get("salesTasks/approval-1_claim")!;
     assert.equal(claimTask.status, "completed");
@@ -219,10 +220,10 @@ test("an approved claim completes the listing's invite to claim",
 
 test("claim rejection records outcome without ownership", async () => {
   const {docs, deps, request} = fixture("hidden");
-  docs.set("organizerSalesAccounts/example-host", {
+  docs.set("organizerSalesAccounts/example-host", seededRecord("organizerSalesAccounts/example-host", {
     classification: "sales_private", organizerId: "example-host",
     assignedOwnerUid: null,
-  });
+  }));
   request.data = {requestId: "claim-one", decision: "reject"};
   await adminDecideOrganizerClaimHandler(request, deps);
   const activities = [...docs].filter(([path]) =>

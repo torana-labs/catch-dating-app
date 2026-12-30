@@ -11,6 +11,8 @@ import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {functionEvent} from
   "../../platform/testing/programFunctionFixture";
 import {programFunctionOf} from "../../platform/records/programEvents";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const validateEventDocument = contractValidator("EventDocument");
 
@@ -27,11 +29,11 @@ const scopes = [
       startsAtMillis: now.toMillis(), endsAtMillis: now.toMillis() + 60_000}},
 ];
 function resourceSeed() {
-  return {...baseSeed(), "events/function-1": functionEvent({
+  return seededRecords({...baseSeed(), "events/function-1": functionEvent({
     programId: "program-1", organizerId: "org-1", name: "Old function",
     venueName: "Venue", venueNotes: null, status: "scheduled",
     startsAt: now, endsAt: now, createdAt: now, updatedAt: now, revision: 1,
-  })};
+  })});
 }
 const revokeManager = (db: FakeFirestore) => {
   db.updateDoc("organizers/org-1", {ownerUserId: "other",
@@ -62,7 +64,7 @@ for (const scope of scopes) {
     const before = db.getDoc(scope.path);
     db.beforeCommit = async () => {
       db.beforeCommit = undefined;
-      db.setDoc("deletedUsers/manager-1", {deletedAt: now});
+      db.setDoc("deletedUsers/manager-1", seededRecord("deletedUsers/manager-1", {deletedAt: now}));
     };
     await assert.rejects(update(db), code("permission-denied"));
     assert.deepEqual(db.getDoc(scope.path), before);

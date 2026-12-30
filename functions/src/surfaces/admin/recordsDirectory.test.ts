@@ -6,6 +6,7 @@ import {FakeFirestore} from "../../platform/operations/testFirestore";
 import {adminListOrganizerDirectoryHandler} from "./organizerDirectory";
 import {adminListEventDirectoryHandler} from "./eventDirectory";
 import {adminGetOrganizerOverviewHandler} from "./organizerOverview";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const now = new Date("2026-11-01T12:00:00.000Z");
 const at = (iso: string) => Timestamp.fromDate(new Date(iso));
@@ -21,13 +22,13 @@ function request(
 function seed(): FakeFirestore {
   const db = new FakeFirestore();
   const organizer = (id: string, fields: Record<string, unknown>) =>
-    db.write(`organizers/${id}`, {
+    db.write(`organizers/${id}`, seededRecord(`organizers/${id}`, {
       name: id, status: "active", appVisibility: "discoverable",
       locationMarketId: "in-mh-mumbai",
       publicPage: {publishStatus: "published", indexStatus: "indexed"},
       claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null},
       ...fields,
-    });
+    }));
   organizer("moonmoth", {name: "Moonmoth", publicCategoryLabel: "Social nights",
     area: "Bandra", createdAt: at("2026-10-31T08:00:00Z"),
     publicPage: {publishStatus: "published", indexStatus: "noindex",
@@ -49,15 +50,15 @@ function seed(): FakeFirestore {
   organizer("gone", {name: "Gone Club", status: "archived",
     createdAt: at("2026-01-01T08:00:00Z")});
 
-  db.write("organizerSalesAccounts/moonmoth", {assignedOwnerUid: "riya",
-    nextAction: "Send the claim link"});
-  db.write("organizerSalesAccounts/lantern", {assignedOwnerUid: "riya"});
-  db.write("organizerSalesAccounts/bandra", {assignedOwnerUid: "dev"});
+  db.write("organizerSalesAccounts/moonmoth", seededRecord("organizerSalesAccounts/moonmoth", {assignedOwnerUid: "riya",
+    nextAction: "Send the claim link"}));
+  db.write("organizerSalesAccounts/lantern", seededRecord("organizerSalesAccounts/lantern", {assignedOwnerUid: "riya"}));
+  db.write("organizerSalesAccounts/bandra", seededRecord("organizerSalesAccounts/bandra", {assignedOwnerUid: "dev"}));
 
   const event = (id: string, fields: Record<string, unknown>) =>
-    db.write(`events/${id}`, {organizerId: "lantern", status: "active",
+    db.write(`events/${id}`, seededRecord(`events/${id}`, {organizerId: "lantern", status: "active",
       publicationState: "published", discoveryMarketId: "in-mh-mumbai",
-      bookedCount: 26, capacityLimit: 32, ...fields});
+      bookedCount: 26, capacityLimit: 32, ...fields}));
   event("trivia", {name: "Tuesday Trivia Night",
     startTime: at("2026-11-05T14:00:00Z")});
   event("supper", {name: "Long Table Supper",
@@ -67,34 +68,34 @@ function seed(): FakeFirestore {
   event("past", {name: "First Trivia", startTime: at("2026-09-01T14:00:00Z")});
 
   const imported = (id: string, fields: Record<string, unknown>) =>
-    db.write(`externalEvents/${id}`, {eventId: id, canonicalHostId: "moonmoth",
+    db.write(`externalEvents/${id}`, seededRecord(`externalEvents/${id}`, {eventId: id, canonicalHostId: "moonmoth",
       status: "active", publicationStatus: "public",
       discovery: {citySlug: "in-mh-mumbai"},
-      externalSource: {platform: "luma"}, ...fields});
+      externalSource: {platform: "luma"}, ...fields}));
   imported("nightfall", {title: "Nightfall: Run + Rave",
     startTime: at("2026-11-02T12:30:00Z")});
   imported("neon", {title: "Neon Night Run", publicationStatus: "draft",
     startTime: at("2026-11-15T15:30:00Z")});
   imported("old", {title: "Old Run", startTime: at("2026-10-01T12:30:00Z")});
 
-  db.write("supplyIntakeRequests/req-1", {
+  db.write("supplyIntakeRequests/req-1", seededRecord("supplyIntakeRequests/req-1", {
     request: {kind: "nomination", submittedAt: "2026-10-28T16:11:00.000Z",
       submittedBy: {role: "associate", uid: "riya", partnerId: null},
       seed: {name: "Moonmoth", urls: ["https://luma.com/moonmoth"]}},
     result: {eventCount: 3},
     approval: {organizerId: "moonmoth", approvedByUid: "suvrat",
       approvedAt: "2026-10-31T07:50:00.000Z"},
-  });
-  db.write("organizerClaimRequests/claim-1", {organizerId: "indore",
+  }));
+  db.write("organizerClaimRequests/claim-1", seededRecord("organizerClaimRequests/claim-1", {organizerId: "indore",
     requesterName: "Arjun Bhatia", requesterRole: "manager",
-    status: "pending", createdAt: at("2026-10-30T08:00:00Z")});
-  db.write("organizerGrowthFacts/lantern", {organizerId: "lantern",
+    status: "pending", createdAt: at("2026-10-30T08:00:00Z")}));
+  db.write("organizerGrowthFacts/lantern", seededRecord("organizerGrowthFacts/lantern", {organizerId: "lantern",
     channel: "partner", nominator: {uid: "neha", role: "partner",
       nominatedAt: at("2026-08-01T08:00:00Z")},
-    milestones: {firstPaidBookingAt: at("2026-08-25T10:00:00Z")}});
-  db.write("salesTasks/task-1", {taskId: "task-1", organizerId: "moonmoth",
+    milestones: {firstPaidBookingAt: at("2026-08-25T10:00:00Z")}}));
+  db.write("salesTasks/task-1", seededRecord("salesTasks/task-1", {taskId: "task-1", organizerId: "moonmoth",
     title: "Send Moonmoth the claim link", ownerUid: "riya", status: "open",
-    dueAt: "2026-11-04T04:00:00.000Z"});
+    dueAt: "2026-11-04T04:00:00.000Z"}));
   return db;
 }
 

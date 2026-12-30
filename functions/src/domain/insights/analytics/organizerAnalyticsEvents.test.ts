@@ -3,6 +3,7 @@ import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {BigQueryClient} from "../../../platform/services/bigQuery";
 import {recordOrganizerAnalyticsEventHandler} from "./organizerAnalyticsEvents";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -296,9 +297,9 @@ test("external event scope excludes raw URLs", async () => {
     organizerId: "club-1", eventId: "external-1", eventName: "outboundClick",
     pagePath: "/events/external-1/?token=secret#private", source: "https://private/",
     platform: "private-value",
-  }), deps(new FakeFirestore({...baseDocs(), "externalEvents/external-1": {
+  }), deps(new FakeFirestore(seededRecords({...baseDocs(), "externalEvents/external-1": {
     canonicalHostId: "club-1", publicationStatus: "public", status: "active",
-  }}), bigQuery));
+  }})), bigQuery));
   const row = bigQuery.inserted[0].rows[0].json;
   assert.equal(row.page_path, "/events/external-1/");
   assert.equal(row.source, null);
@@ -370,11 +371,11 @@ for (const status of ["active", "removed"]) {
       pagePath: "/organizers/neemwood-run-club/"});
     request.auth = {uid: "manager-1", token: {}} as CallableRequest["auth"];
     await recordOrganizerAnalyticsEventHandler(request,
-      deps(new FakeFirestore({...baseDocs(),
+      deps(new FakeFirestore(seededRecords({...baseDocs(),
         "organizerTeamMemberships/club-1_manager-1": {
           organizerId: "club-1", uid: "manager-1", role: "manager", status,
         },
-      }), bigQuery));
+      })), bigQuery));
     assert.equal(bigQuery.inserted.length, 1);
   });
 }
@@ -419,20 +420,20 @@ function deps(
 }
 
 function baseDocs(): Record<string, FakeData> {
-  return {
+  return seededRecords({
     "organizers/club-1": organizerDoc(),
     "events/event-1": {
       organizerId: "club-1", publicationState: "published", status: "active",
     },
-  };
+  });
 }
 
 function linkDocs(): Record<string, FakeData> {
-  return {...baseDocs(), "organizers/club-1": {...organizerDoc(), ownerLinks: [
+  return seededRecords({...baseDocs(), "organizers/club-1": {...organizerDoc(), ownerLinks: [
     {id: "tickets", label: "Tickets", subtitle: null,
       url: "https://www.district.in/saket", icon: "tickets", pinned: false,
       showUntil: null},
-  ]}};
+  ]}});
 }
 
 function organizerDoc(publicPageOverrides: FakeData = {}): FakeData {

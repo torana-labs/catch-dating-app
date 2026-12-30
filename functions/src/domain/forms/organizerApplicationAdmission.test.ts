@@ -11,6 +11,7 @@ import {genericFormApplicationId, organizerApplicationAccess} from
   "./organizerApplicationAccess";
 import {reviewOrganizerApplicationHandler} from "./organizerApplications";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const now = Timestamp.fromMillis(1800000000000);
 const applicationId = genericFormApplicationId("response-1");
@@ -122,13 +123,13 @@ test("approval reuses a unique active customer without overwriting " +
   "their record",
 async () => {
   const h = harness();
-  h.store.docs["organizerContacts/existing"] = {
+  h.store.docs["organizerContacts/existing"] = seededRecord("organizerContacts/existing", {
     organizerId: "org-1", phoneE164: "+919876543210",
     email: "ada@example.com",
     displayName: "Host's name", displayNameOverride: null, revision: 9,
     sourceCount: 3, deletedAt: null, hiddenAt: null,
     mergedIntoContactId: null,
-  };
+  });
   const result = await h.approve();
   assert.equal(result.contactId, "existing");
   assert.equal(h.store.docs["organizerContacts/existing"].displayName,
@@ -142,9 +143,9 @@ test("ambiguous endpoints cannot approve or create a partial customer",
     const h = harness();
     for (const [id, phoneE164, email] of [["a", "+919876543210", null],
       ["b", null, "ada@example.com"]]) {
-      h.store.docs[`organizerContacts/${id}`] = {organizerId: "org-1",
+      h.store.docs[`organizerContacts/${id}`] = seededRecord(`organizerContacts/${id}`, {organizerId: "org-1",
         phoneE164, email, deletedAt: null, hiddenAt: null,
-        mergedIntoContactId: null};
+        mergedIntoContactId: null});
     }
     await assert.rejects(h.approve(), {code: "failed-precondition"});
     assert.equal(h.store.docs[appPath].reviewStatus, "submitted");
@@ -192,10 +193,10 @@ test("legacy native applications still need their exact participant grant",
   async () => {
     const h = harness();
     const app = {...h.application, latestResponseId: "legacy-response"};
-    h.store.docs["organizerApplicationResponses/legacy-response"] = {
+    h.store.docs["organizerApplicationResponses/legacy-response"] = seededRecord("organizerApplicationResponses/legacy-response", {
       ...h.store.docs["organizerApplicationResponses/response-1"],
       applicationId: "legacy-app",
-    };
+    });
     const access = await organizerApplicationAccess({db: h.store.asFirestore(),
       applicationId: "legacy-app", application: app});
     assert.equal(access.accessState, "revokedParticipantGrant");
@@ -206,11 +207,11 @@ test("legacy native applications still need their exact participant grant",
 test("approval rejects a customer linked to a different participant",
   async () => {
     const h = harness();
-    h.store.docs["organizerContacts/other-account"] = {
+    h.store.docs["organizerContacts/other-account"] = seededRecord("organizerContacts/other-account", {
       organizerId: "org-1", phoneE164: "+919876543210", email: null,
       linkedUid: "another-user", deletedAt: null, hiddenAt: null,
       mergedIntoContactId: null,
-    };
+    });
     await assert.rejects(h.approve(), {code: "failed-precondition"});
     assert.equal(h.store.docs[appPath].reviewStatus, "submitted");
   });
@@ -222,9 +223,9 @@ test("application detail follows a merged source origin",
     const origin = Object.values(h.store.docs).find((doc) =>
       doc.sourceEntityId === "response-1")!;
     origin.currentContactId = "survivor";
-    h.store.docs["organizerContacts/survivor"] = {
+    h.store.docs["organizerContacts/survivor"] = seededRecord("organizerContacts/survivor", {
       ...h.store.docs[`organizerContacts/${accepted.contactId}`],
-    };
+    });
     const detail = await h.detail();
     assert.equal(detail.contactId, "survivor");
     assert.equal(h.store.docs[appPath].contactId, accepted.contactId);

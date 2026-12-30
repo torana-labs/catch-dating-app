@@ -6,6 +6,7 @@ import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {manageOrganizerRefundsHandler, organizerRefundsPolicy,
   type OrganizerRefundDeps} from "./manageOrganizerRefunds";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const organizerId = "organizer_riverside";
 const owner = "owner_riverside";
@@ -131,9 +132,9 @@ test("confirm needs its payment; list sends none", async () => {
 test("a host who may see sales lists refunds but never confirms one",
   async () => {
     const h = harness();
-    h.db.put(`organizers/${organizerId}`, {ownerUserId: owner,
+    h.db.put(`organizers/${organizerId}`, seededRecord(`organizers/${organizerId}`, {ownerUserId: owner,
       hostUserIds: [owner, manager],
-      hostPermissions: {[manager]: ["sales"]}});
+      hostPermissions: {[manager]: ["sales"]}}));
     const listed = await h.call({}, manager);
     assert.equal(listed.refunds.length, 3);
     await assert.rejects(h.call({action: "confirm", source: "offer",

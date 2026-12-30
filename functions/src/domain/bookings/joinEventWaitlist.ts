@@ -61,8 +61,7 @@ import {readRecord} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
 
@@ -145,7 +144,7 @@ export async function joinEventWaitlistHandler(
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
       readRecord(eventSnap, validateEventDocument));
-    const user = readRecord(userSnap, validateUserProfileDocument);
+    const user = readRecord(userSnap, validateStoredUser);
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",

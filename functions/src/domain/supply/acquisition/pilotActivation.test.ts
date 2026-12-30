@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {Firestore} from "firebase-admin/firestore";
 import {nextPilotReview, recordHostPilotActivation} from "./pilotActivation";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 const time = (n: number) => ({toMillis: () => n});
 const review = nextPilotReview({eventId: "e", organizerId: "o",
   actorUid: "staff", realEvent: true, expectedRevision: 0,
@@ -9,7 +11,7 @@ const review = nextPilotReview({eventId: "e", organizerId: "o",
 const after = {status: "checkedIn", eventId: "e", organizerId: "o",
   checkedInAt: time(200)};
 function fixture() {
-  const rows = new Map<string, Record<string, unknown>>([
+  const rows = seededRecords(new Map<string, Record<string, unknown>>([
     ["eventAttendees/a", after], ["hostPilotEventReviews/e", {...review}],
     ["organizers/o", {}], ["events/e", {
       organizerId: "o", publicationState: "published",
@@ -19,7 +21,7 @@ function fixture() {
       priceInPaise: 10000, meetingPoint: "Venue",
       meetingLocation: {name: "Venue", latitude: 19, longitude: 73},
     }],
-  ]);
+  ]));
   let writes = 0;
   const db = {collection: (name: string) => ({doc: (key: string) =>
     ({path: `${name}/${key}`})}), runTransaction: async (
@@ -68,25 +70,25 @@ for (const variant of ["unreviewed", "test", "late-review", "private",
     if (variant === "unreviewed") h.rows.delete("hostPilotEventReviews/e");
     if (variant === "test") {
       h.rows.set("hostPilotEventReviews/e",
-        {...review, realEvent: false});
+        seededRecord("hostPilotEventReviews/e", {...review, realEvent: false}));
     }
     if (variant === "late-review") {
       h.rows.set("hostPilotEventReviews/e",
-        {...review, reviewedAt: 201});
+        seededRecord("hostPilotEventReviews/e", {...review, reviewedAt: 201}));
     }
     const event = h.rows.get("events/e")!;
     if (variant === "private") event.publicationState = "private";
     if (variant === "cancelled") event.status = "cancelled";
     if (variant === "wrong-organizer") event.organizerId = "other";
     if (variant === "deleted-organizer") h.rows.delete("organizers/o");
-    if (variant === "restricted") h.rows.set("salesPrivacyRestrictions/o", {});
+    if (variant === "restricted") h.rows.set("salesPrivacyRestrictions/o", seededRecord("salesPrivacyRestrictions/o", {}));
     if (variant === "undone") {
       h.rows.set("eventAttendees/a",
-        {...after, status: "registered"});
+        seededRecord("eventAttendees/a", {...after, status: "registered"}));
     }
     if (variant === "stale") {
       h.rows.set("eventAttendees/a",
-        {...after, checkedInAt: time(250)});
+        seededRecord("eventAttendees/a", {...after, checkedInAt: time(250)}));
     }
     assert.equal(await h.run(), false);
     assert.equal(h.writes(), 0);

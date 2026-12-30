@@ -10,6 +10,7 @@ import {
 import {BRAND} from "../../platform/generated/brand";
 import {type FakeData, FakeFirestore} from
   "../../platform/testing/fakeFirestore";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 function harness(initialDocs: Record<string, FakeData | undefined> = {}) {
   const firestore = new FakeFirestore(initialDocs);
@@ -103,13 +104,13 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 
 test("Marketing says there is nothing to post in a week without events",
   async () => {
-    const bridge = await dashboard(harness({
+    const bridge = await dashboard(harness(seededRecords({
       "eventPublicPage/over": page("over",
         {startTime: "2026-06-20T14:00:00.000Z"}),
       "eventPublicPage/next-month": page("next-month",
         {startTime: "2026-07-20T14:00:00.000Z"}),
       "eventPublicPage/called-off": page("called-off", {cancelled: true}),
-    }));
+    })));
 
     assert.equal(bridge.weekStart, "2026-06-25");
     assert.equal(bridge.weekEnd, "2026-07-02");
@@ -120,13 +121,13 @@ test("Marketing says there is nothing to post in a week without events",
 
 test("Marketing shows the week's public events, one shortlist per city",
   async () => {
-    const bridge = await dashboard(harness({
+    const bridge = await dashboard(harness(seededRecords({
       "eventPublicPage/walk": page("walk"),
       "eventPublicPage/quiz": page("quiz",
         {title: "Quiz Night", activityKind: "pubQuiz"}),
       "eventPublicPage/run": page("run",
         {title: "Lake Run", city: "Indore", activityKind: "socialRun"}),
-    }));
+    })));
 
     assert.equal(bridge.summary.status, "ready");
     assert.equal(bridge.summary.eventCandidates, 3);
@@ -141,11 +142,11 @@ test("Marketing shows the week's public events, one shortlist per city",
 
 test("a review survives a reload, and a refused event is never posted",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "eventPublicPage/walk": page("walk"),
       "eventPublicPage/quiz": page("quiz",
         {title: "Quiz Night", activityKind: "pubQuiz"}),
-    });
+    }));
     const decide = (targetId: string, decision: string) =>
       adminRecordMarketingReviewDecisionHandler(callableRequest("admin-1",
         approvalPayload({targetType: "recommendation_item",
@@ -204,12 +205,12 @@ test("adminRecordMarketingReviewDecisionHandler records an approval decision",
 
 test("an events post is built from the chosen city and keeps later edits",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "eventPublicPage/walk": page("walk"),
       "eventPublicPage/quiz": page("quiz",
         {title: "Quiz Night", activityKind: "pubQuiz"}),
       "eventPublicPage/run": page("run", {title: "Lake Run", city: "Indore"}),
-    });
+    }));
     const created = await adminCreateMarketingContentDraftHandler(
       callableRequest("admin-1", {
         draftType: "event_highlights", cityId: "indore",
@@ -246,7 +247,7 @@ test("an events post is built from the chosen city and keeps later edits",
   });
 
 test("a second post is added beside the first", async () => {
-  const h = harness({"eventPublicPage/walk": page("walk")});
+  const h = harness(seededRecords({"eventPublicPage/walk": page("walk")}));
   const make = (draftType: string) => adminCreateMarketingContentDraftHandler(
     callableRequest("admin-1", {draftType}, {support: true}), h.deps);
   await make("event_highlights");

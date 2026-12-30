@@ -14,6 +14,8 @@ import {crossPathsProfileFingerprint} from "./showcaseEligibility";
 import {publishedEventSetup} from "../../events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from
   "../../bookings/seatAuthority/eventSeatLedgerTestSupport";
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -158,7 +160,7 @@ const eventStartMillis = nowMillis + 24 * 60 * 60 * 1000;
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
   const senderProfile = profile("sender", "man");
   const recipientProfile = profile("recipient", "woman");
-  const firestore = new FakeFirestore(withEventSeatLedgers({
+  const firestore = new FakeFirestore(withEventSeatLedgers(seededRecords({
     "users/sender": user("man", ["woman"]),
     "users/recipient": user("woman", ["man"]),
     "publicProfiles/sender": senderProfile,
@@ -171,7 +173,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
     "eventCrossPathsConsents/event-1_sender": consent("sender"),
     "eventCrossPathsConsents/event-1_recipient": consent("recipient"),
     ...overrides,
-  }));
+  })));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -213,9 +215,9 @@ test("invitation and event-plan ids are deterministic and pair-stable", () => {
 });
 
 test("sends one durable invitation for two eligible attendees", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": {...event(), publicationState: "published"},
-  });
+  }));
   const response = await sendCrossPathsInvitationHandler(
     request("sender", sendPayload()),
     h.deps
@@ -245,9 +247,9 @@ test("sends one durable invitation for two eligible attendees", async () => {
 });
 
 test("a signed suggestion cannot invite to an unpublished event", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": {...event(), publicationState: "private"},
-  });
+  }));
   await assert.rejects(
     sendCrossPathsInvitationHandler(request("sender", sendPayload()), h.deps),
     hasCode("failed-precondition")
@@ -258,7 +260,7 @@ test("a signed suggestion cannot invite to an unpublished event", async () => {
 });
 
 test("unscheduled event cannot create a Cross Paths invitation", async () => {
-  const h = harness({"events/event-1": {...event(), endTime: undefined}});
+  const h = harness(seededRecords({"events/event-1": {...event(), endTime: undefined}}));
   await assert.rejects(sendCrossPathsInvitationHandler(
     request("sender", sendPayload()), h.deps
   ), hasCode("failed-precondition"));
@@ -268,9 +270,9 @@ test("unscheduled event cannot create a Cross Paths invitation", async () => {
 test(
   "sending fails closed when the selected-event pilot gate is off",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": {...event(), crossPathsDiscoveryEnabled: false},
-    });
+    }));
     await assert.rejects(
       sendCrossPathsInvitationHandler(
         request("sender", sendPayload()),
@@ -288,10 +290,10 @@ test(
       {"eventCrossPathsConsents/event-1_sender": undefined},
       {"eventBookings/event-1_recipient": undefined},
       {"crossPathsShowcaseEligibility/recipient": undefined},
-      {"blocks/sender__recipient": {
+      seededRecords({"blocks/sender__recipient": {
         blockerUserId: "sender",
         blockedUserId: "recipient",
-      }},
+      }}),
     ];
     for (const overrides of cases) {
       const h = harness(overrides);
@@ -327,7 +329,7 @@ test("caps a recipient at three pending invitations", async () => {
 
 test("recipient acceptance creates one scoped plan and invalidates rivals",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "crossPathsInvitations/rival": {
         eventId: "event-1",
         senderUid: "other",
@@ -336,7 +338,7 @@ test("recipient acceptance creates one scoped plan and invalidates rivals",
         status: "pending",
         expiresAt: timestamp(eventStartMillis),
       },
-    });
+    }));
     const sent = await sendCrossPathsInvitationHandler(
       request("sender", sendPayload()),
       h.deps
@@ -367,15 +369,15 @@ test("recipient acceptance creates one scoped plan and invalidates rivals",
   });
 
 test("pending invitation cannot be accepted after unpublication", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": {...event(), publicationState: "published"},
-  });
+  }));
   const sent = await sendCrossPathsInvitationHandler(
     request("sender", sendPayload()), h.deps
   );
-  h.firestore.write("events/event-1", {
+  h.firestore.write("events/event-1", seededRecord("events/event-1", {
     ...event(), publicationState: "private",
-  });
+  }));
 
   await assert.rejects(
     respondCrossPathsInvitationHandler(request("recipient", {
@@ -472,10 +474,10 @@ test("an expired invitation cannot create a plan", async () => {
     request("sender", sendPayload()),
     h.deps
   );
-  h.firestore.write(`crossPathsInvitations/${sent.invitationId}`, {
+  h.firestore.write(`crossPathsInvitations/${sent.invitationId}`, seededRecord(`crossPathsInvitations/${sent.invitationId}`, {
     ...h.firestore.read(`crossPathsInvitations/${sent.invitationId}`),
     expiresAt: timestamp(nowMillis),
-  });
+  }));
   await assert.rejects(
     respondCrossPathsInvitationHandler(
       request("recipient", {
@@ -644,14 +646,14 @@ function timestamp(millis: number): FirebaseFirestore.Timestamp {
 function readyPairHarness() {
   const source = event();
   const policy = deriveEventSeatPolicy(source);
-  return harness({
+  return harness(seededRecords({
     "eventBookings/event-1_sender": undefined,
     "eventCrossPathsConsents/event-1_sender": undefined,
     "eventSeatLedgers/event-1": {eventId: "event-1", capacity: policy.capacity,
       occupied: (policy.capacity ?? 1) - 1, revision: 1, capacityRevision: 1,
       migrationRevision: 1, state: "ready", policyHash: policy.policyHash,
       policyVersion: policy.policyVersion},
-  });
+  }));
 }
 
 async function acceptPair(h: ReturnType<typeof harness>) {
@@ -691,9 +693,9 @@ test("pair acceptance respects checkout inventory and a revoked ledger",
   async () => {
     for (const revoked of [false, true]) {
       const h = readyPairHarness();
-      h.firestore.write("eventSeatLedgers/event-1", {
+      h.firestore.write("eventSeatLedgers/event-1", seededRecord("eventSeatLedgers/event-1", {
         ...h.firestore.read("eventSeatLedgers/event-1"),
-        ...(revoked ? {state: "revoked"} : {checkoutHeld: 1})});
+        ...(revoked ? {state: "revoked"} : {checkoutHeld: 1})}));
       await assert.rejects(acceptPair(h), revoked ? Error : /full/u);
       assert.equal(h.firestore.collectionRows("crossPathsPairHolds").length, 0);
       assert.equal(h.firestore.collectionRows("eventSeatReservations").length,
@@ -734,7 +736,7 @@ test("account deletion prevents a new pair hold while cleanup is running",
   async () => {
     for (const uid of ["sender", "recipient"]) {
       const h = readyPairHarness();
-      h.firestore.write(`deletedUsers/${uid}`, {uid, status: "processing"});
+      h.firestore.write(`deletedUsers/${uid}`, seededRecord(`deletedUsers/${uid}`, {uid, status: "processing"}));
       await assert.rejects(acceptPair(h), hasCode("failed-precondition"));
       assert.equal(h.firestore.collectionRows("crossPathsPairHolds").length, 0);
       assert.equal(h.firestore.read("eventSeatLedgers/event-1")?.revision, 1);

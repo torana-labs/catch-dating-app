@@ -63,8 +63,7 @@ import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
 import {validatePublicProfileDocument} from
   "../../../platform/generated/validators/publicProfileDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export const crossPathsSuggestionSigningKey = defineSecret(
   "CROSS_PATHS_SUGGESTION_SIGNING_KEY"
@@ -151,7 +150,7 @@ export async function getCrossPathsSuggestionsHandler(
 
   const viewerSnap = await db.collection("users").doc(viewerUid).get();
   if (!viewerSnap.exists) return emptyResponse();
-  const viewer = readRecord(viewerSnap, validateUserProfileDocument);
+  const viewer = readRecord(viewerSnap, validateStoredUser);
   if (viewer.profileComplete !== true || viewer.deleted === true) {
     return emptyResponse();
   }
@@ -481,7 +480,7 @@ async function loadCandidateBundle(
     return null;
   }
   return {
-    user: readRecord(userSnap, validateUserProfileDocument),
+    user: readRecord(userSnap, validateStoredUser),
     publicProfile: readRecord(publicSnap, validatePublicProfileDocument),
     showcase: readRecord(showcaseSnap,
       validateCrossPathsShowcaseEligibilityDocument),

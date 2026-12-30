@@ -8,6 +8,8 @@ import {
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {assignmentFeatureConsentId} from
   "./assignmentFeatureConsent";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -209,7 +211,7 @@ class FakeFirestore {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -242,7 +244,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       },
     },
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -268,7 +270,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
 test(
   "excludes a monitored likely-departed attendee from the next draft",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       ...participation("present-1", "attended"),
       ...participation("present-2", "attended"),
       ...participation("present-3", "attended"),
@@ -282,7 +284,7 @@ test(
         uid: "departed-1",
         heartbeatAt: fakeTimestamp("2026-05-21T08:00:00.000Z"),
       },
-    });
+    }));
 
     await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
@@ -302,11 +304,11 @@ test(
 );
 
 test("incomplete setup cannot generate a rotation draft", async () => {
-  const {deps} = harness({"events/event-1": {
+  const {deps} = harness(seededRecords({"events/event-1": {
     publicationState: "private",
     setupRevision: 1,
     endTime: undefined,
-  }});
+  }}));
   await assert.rejects(generateEventSuccessRotationsHandler(
     callableRequest("host-1"), deps
   ), (error) => {
@@ -317,7 +319,7 @@ test("incomplete setup cannot generate a rotation draft", async () => {
 });
 
 test("pickleball defaults to profile-free coverage schedules", async () => {
-  const {firestore, deps, rateLimitCalls} = harness({
+  const {firestore, deps, rateLimitCalls} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("man-2"),
     ...participation("woman-1"),
@@ -326,7 +328,7 @@ test("pickleball defaults to profile-free coverage schedules", async () => {
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -419,7 +421,7 @@ test("configured consented answers affect generated rotation drafts",
         }],
       ];
     }));
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       ...Object.fromEntries(ids.flatMap((uid) => [
         ...Object.entries(participation(uid)),
         [`users/${uid}`, user(uid.startsWith("man") ? "man" :
@@ -442,7 +444,7 @@ test("configured consented answers affect generated rotation drafts",
         assignmentFeatureConfigHash: "hash-1",
         structureConfig: {unitKind: "pairs", unitSize: 2,
           rotationIntervalMinutes: 15, revealCountdownSeconds: 10}},
-    });
+    }));
     await generateEventSuccessRotationsHandler(
       callableRequest("host-1"), deps);
     const manOne = firestore.get(
@@ -461,9 +463,9 @@ test("configured consented answers affect generated rotation drafts",
     assert.equal(JSON.stringify(assignment).includes("answer"), false);
 
     for (let index = 0; index < 401; index++) {
-      firestore.set(`eventSuccessAssignmentDrafts/old-${index}`, {
+      firestore.set(`eventSuccessAssignmentDrafts/old-${index}`, seededRecord(`eventSuccessAssignmentDrafts/old-${index}`, {
         eventId: "event-1", moduleId: "guided_rotations",
-        roundIndex: 0, uid: `old-${index}`});
+        roundIndex: 0, uid: `old-${index}`}));
     }
     await assert.rejects(() => generateEventSuccessRotationsHandler(
       callableRequest("host-1", {expectedRevision: 1}), deps), (error) => {
@@ -473,7 +475,7 @@ test("configured consented answers affect generated rotation drafts",
   });
 
 test("sequence topology uses configured court capacity", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -517,7 +519,7 @@ test("sequence topology uses configured court capacity", async () => {
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -549,12 +551,12 @@ test("doubles courts publish partnerships with opponents and a bench",
     const docs: Record<string, FakeData> = {};
     for (const uid of uids) {
       Object.assign(docs, participation(uid));
-      docs[`users/${uid}`] = user(
+      docs[`users/${uid}`] = seededRecord(`users/${uid}`, user(
         uids.indexOf(uid) % 2 === 0 ? "man" : "woman",
         []
-      );
+      ));
     }
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "eventSuccessPlans/event-1": {
         eventId: "event-1",
         organizerId: "club-1",
@@ -576,7 +578,7 @@ test("doubles courts publish partnerships with opponents and a bench",
         },
       },
       ...docs,
-    });
+    }));
 
     const result = await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
@@ -630,7 +632,7 @@ test("doubles courts publish partnerships with opponents and a bench",
   });
 
 test("adjacency topology fails instead of using pair rotations", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -642,7 +644,7 @@ test("adjacency topology fails instead of using pair rotations", async () => {
         revealCountdownSeconds: 10,
       },
     },
-  });
+  }));
 
   await assert.rejects(
     () => generateEventSuccessRotationsHandler(callableRequest("host-1"), deps),
@@ -654,7 +656,7 @@ test("adjacency topology fails instead of using pair rotations", async () => {
 });
 
 test("does not prepare a phantom round after the schedule ends", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -684,7 +686,7 @@ test("does not prepare a phantom round after the schedule ends", async () => {
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1", {expectedRevision: 4}),
@@ -701,7 +703,7 @@ test("does not prepare a phantom round after the schedule ends", async () => {
 test("a recurring event avoids pairs from the organizer's recent events",
   async () => {
     const recent = Date.parse("2026-05-14T08:30:00.000Z");
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "eventSuccessPlans/event-1": {
         eventId: "event-1",
         organizerId: "club-1",
@@ -731,7 +733,7 @@ test("a recurring event avoids pairs from the organizer's recent events",
       "users/man-2": user("man", ["woman"]),
       "users/woman-1": user("woman", ["man"]),
       "users/woman-2": user("woman", ["man"]),
-    });
+    }));
     deps.nowMillis = () => Date.parse("2026-05-21T07:00:00.000Z");
 
     await generateEventSuccessRotationsHandler(
@@ -750,7 +752,7 @@ test("a recurring event avoids pairs from the organizer's recent events",
   });
 
 test("uses the saved event-structure rotation cadence", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -785,7 +787,7 @@ test("uses the saved event-structure rotation cadence", async () => {
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
     "users/woman-3": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -800,7 +802,7 @@ test("uses the saved event-structure rotation cadence", async () => {
 });
 
 test("honors saved allow-exhausted rotation repeat policy", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -818,7 +820,7 @@ test("honors saved allow-exhausted rotation repeat policy", async () => {
     ...participation("woman-1"),
     "users/man-1": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -846,7 +848,7 @@ test("honors saved allow-exhausted rotation repeat policy", async () => {
 test(
   "uses questionnaire answers as an opt-in rotation ranking boost",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": rotationEvent({
         assignmentAlgorithm: "pairRotations",
         compatibilityPolicy: "questionnaireClueOnly",
@@ -879,7 +881,7 @@ test(
         "event_energy_new_people",
         "first_conversation_activity",
       ]),
-    });
+    }));
 
     await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -895,7 +897,7 @@ test(
 test(
   "prioritizes mutual interest before fallback rotation pairings",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": rotationEvent({
         assignmentAlgorithm: "pairRotations",
         compatibilityPolicy: "mutualInterestOnly",
@@ -922,7 +924,7 @@ test(
       "users/man-1": user("man", ["woman"]),
       "users/woman-1": user("woman", ["man"]),
       "users/nb-1": user("nonbinary", ["woman"]),
-    });
+    }));
 
     const result = await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
@@ -944,7 +946,7 @@ test(
 test(
   "falls back to coverage when affinity ranking is disabled",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": rotationEvent({
         assignmentAlgorithm: "pairRotations",
         compatibilityPolicy: "questionnaireClueOnly",
@@ -973,7 +975,7 @@ test(
         "event_energy_new_people",
         "first_conversation_activity",
       ]),
-    });
+    }));
 
     await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -989,7 +991,7 @@ test(
 test(
   "falls back to coverage when the questionnaire module is absent",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": rotationEvent({
         assignmentAlgorithm: "pairRotations",
         compatibilityPolicy: "questionnaireClueOnly",
@@ -1015,7 +1017,7 @@ test(
         "event_energy_new_people",
         "first_conversation_activity",
       ]),
-    });
+    }));
 
     await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -1031,7 +1033,7 @@ test(
 test(
   "uses event duration and removes opted-out stale drafts",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": {
         organizerId: "club-1",
         status: "active",
@@ -1072,7 +1074,7 @@ test(
           uid: "woman-2",
         },
       },
-    });
+    }));
 
     const result = await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
@@ -1088,7 +1090,7 @@ test(
 );
 
 test("keeps blocked participant pairs out of rotations", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("man-2"),
     ...participation("woman-1"),
@@ -1101,7 +1103,7 @@ test("keeps blocked participant pairs out of rotations", async () => {
       blockerUserId: "woman-1",
       blockedUserId: "man-1",
     },
-  });
+  }));
 
   await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -1114,7 +1116,7 @@ test("keeps blocked participant pairs out of rotations", async () => {
 test(
   "exhausts mutual-interest rotations before fallback pairings",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "events/event-1": rotationEvent({
         assignmentAlgorithm: "pairRotations",
         compatibilityPolicy: "mutualInterestOnly",
@@ -1130,7 +1132,7 @@ test(
       "users/woman-1": user("woman", ["man"]),
       "users/woman-2": user("woman", ["man"]),
       "users/nb-1": user("nonbinary", ["woman"]),
-    });
+    }));
 
     const result = await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
@@ -1161,13 +1163,13 @@ test(
 );
 
 test("rejects rotation generation when the module is disabled", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
       selectedModuleIds: ["micro_pods"],
     },
-  });
+  }));
 
   await assert.rejects(
     () => generateEventSuccessRotationsHandler(callableRequest("host-1"), deps),
@@ -1179,7 +1181,7 @@ test("rejects rotation generation when the module is disabled", async () => {
 });
 
 test("rejects pair rotations for larger unit sizes", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -1190,7 +1192,7 @@ test("rejects pair rotations for larger unit sizes", async () => {
         revealCountdownSeconds: 10,
       },
     },
-  });
+  }));
 
   await assert.rejects(
     () => generateEventSuccessRotationsHandler(callableRequest("host-1"), deps),
@@ -1202,14 +1204,14 @@ test("rejects pair rotations for larger unit sizes", async () => {
 });
 
 test("lets hosts override rotation pairings", async () => {
-  const {firestore, deps, rateLimitCalls} = harness({
+  const {firestore, deps, rateLimitCalls} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("man-2"),
     ...participation("woman-1"),
     "users/man-1": user("man", ["woman"]),
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
-  });
+  }));
 
   const result = await overrideEventSuccessRotationsHandler(
     callableRequest("host-1", {
@@ -1241,7 +1243,7 @@ test("lets hosts override rotation pairings", async () => {
 });
 
 test("host override cannot exceed sequence resource capacity", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -1270,7 +1272,7 @@ test("host override cannot exceed sequence resource capacity", async () => {
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
     "users/woman-2": user("woman", ["man"]),
-  });
+  }));
 
   await assert.rejects(
     () => overrideEventSuccessRotationsHandler(
@@ -1293,14 +1295,14 @@ test("host override cannot exceed sequence resource capacity", async () => {
 });
 
 test("rejects override pairings that repeat an attendee", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("man-2"),
     ...participation("woman-1"),
     "users/man-1": user("man", ["woman"]),
     "users/man-2": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
-  });
+  }));
 
   await assert.rejects(
     () => overrideEventSuccessRotationsHandler(
@@ -1326,12 +1328,12 @@ test("rejects override pairings that repeat an attendee", async () => {
 });
 
 test("rejects override schedules without any pairs", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("woman-1"),
     "users/man-1": user("man", ["woman"]),
     "users/woman-1": user("woman", ["man"]),
-  });
+  }));
 
   await assert.rejects(
     () => overrideEventSuccessRotationsHandler(
@@ -1354,7 +1356,7 @@ test("rejects override schedules without any pairs", async () => {
 });
 
 test("rejects override pairings for blocked attendees", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     ...participation("man-1"),
     ...participation("woman-1"),
     "users/man-1": user("man", ["woman"]),
@@ -1363,7 +1365,7 @@ test("rejects override pairings for blocked attendees", async () => {
       blockerUserId: "woman-1",
       blockedUserId: "man-1",
     },
-  });
+  }));
 
   await assert.rejects(
     () => overrideEventSuccessRotationsHandler(
@@ -1388,7 +1390,7 @@ test("rejects override pairings for blocked attendees", async () => {
 test(
   "allows safe host override pairings without mutual interest",
   async () => {
-    const {deps} = harness({
+    const {deps} = harness(seededRecords({
       "eventSuccessPlans/event-1": {
         eventId: "event-1",
         organizerId: "club-1",
@@ -1408,7 +1410,7 @@ test(
       ...participation("nb-1"),
       "users/woman-1": user("woman", ["man"]),
       "users/nb-1": user("nonbinary", ["woman"]),
-    });
+    }));
 
     const result = await overrideEventSuccessRotationsHandler(
       callableRequest("host-1", {
@@ -1465,7 +1467,7 @@ function genderedRoster(): Record<string, FakeData> {
   const docs: Record<string, FakeData> = {};
   for (const uid of genderedUids) {
     Object.assign(docs, participation(uid));
-    docs[`users/${uid}`] = user(genderOf(uid), []);
+    docs[`users/${uid}`] = seededRecord(`users/${uid}`, user(genderOf(uid), []));
   }
   return docs;
 }
@@ -1496,12 +1498,12 @@ function firstRoundPeers(
 
 test("pair rotations cluster alike guests on an opted-in gender",
   async () => {
-    const clustered = harness({
+    const clustered = harness(seededRecords({
       "eventSuccessPlans/event-1": pairsPlan({
         clusterActivityAttributes: ["gender"],
       }),
       ...genderedRoster(),
-    });
+    }));
     await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
       clustered.deps
@@ -1518,12 +1520,12 @@ test("pair rotations read gender only when the structure opts in",
   async () => {
     // Same roster, a non-sensitive cluster choice: gender stays unread, so
     // the scorer pairs across genders as it would with no choice at all.
-    const plain = harness({
+    const plain = harness(seededRecords({
       "eventSuccessPlans/event-1": pairsPlan({
         clusterActivityAttributes: ["skillBand"],
       }),
       ...genderedRoster(),
-    });
+    }));
     await generateEventSuccessRotationsHandler(
       callableRequest("host-1"),
       plain.deps
@@ -1540,15 +1542,15 @@ test("a cover choice keeps an odd singles roster's rounds", async () => {
   const docs: Record<string, FakeData> = {};
   for (const uid of uids) {
     Object.assign(docs, participation(uid));
-    docs[`users/${uid}`] = user("woman", []);
+    docs[`users/${uid}`] = seededRecord(`users/${uid}`, user("woman", []));
   }
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": pairsPlan({
       coverActivityAttributes: ["gender"],
       arrivalGroupPolicy: "keepTogether",
     }),
     ...docs,
-  });
+  }));
 
   const result = await generateEventSuccessRotationsHandler(
     callableRequest("host-1"),
@@ -1565,7 +1567,7 @@ function doublesCrewRoster(): Record<string, FakeData> {
   const docs: Record<string, FakeData> = {};
   for (const [index, uid] of crewUids.entries()) {
     const attendeeId = `attendee-${uid}`;
-    docs[`eventRuntimeParticipants/event-1_${uid}`] = {
+    docs[`eventRuntimeParticipants/event-1_${uid}`] = seededRecord(`eventRuntimeParticipants/event-1_${uid}`, {
       eventId: "event-1",
       uid,
       eventAttendeeId: attendeeId,
@@ -1579,13 +1581,13 @@ function doublesCrewRoster(): Record<string, FakeData> {
         paceBand: null,
         skillBand: skillOf(uid),
       },
-    };
-    docs[`eventAttendees/${attendeeId}`] = {
+    });
+    docs[`eventAttendees/${attendeeId}`] = seededRecord(`eventAttendees/${attendeeId}`, {
       eventId: "event-1",
       linkedUid: uid,
       status: "registered",
       arrivalGroup: index < 4 ? "crew-a" : "crew-b",
-    };
+    });
   }
   return docs;
 }
@@ -1623,12 +1625,12 @@ function firstRoundCourts(
 }
 
 test("doubles keep arrival crews on one court when asked", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": doublesPlan({
       arrivalGroupPolicy: "keepTogether",
     }),
     ...doublesCrewRoster(),
-  });
+  }));
 
   await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -1641,12 +1643,12 @@ test("doubles keep arrival crews on one court when asked", async () => {
 });
 
 test("doubles spread arrival crews across courts when asked", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": doublesPlan({
       arrivalGroupPolicy: "spread",
     }),
     ...doublesCrewRoster(),
-  });
+  }));
 
   await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -1664,12 +1666,12 @@ test("doubles spread arrival crews across courts when asked", async () => {
 });
 
 test("doubles cover a skill choice on every court", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": doublesPlan({
       coverActivityAttributes: ["skillBand"],
     }),
     ...doublesCrewRoster(),
-  });
+  }));
 
   await generateEventSuccessRotationsHandler(callableRequest("host-1"), deps);
 
@@ -1691,7 +1693,7 @@ function participation(
   uid: string,
   status: "signedUp" | "attended" = "signedUp"
 ): Record<string, FakeData> {
-  return {
+  return seededRecords({
     [`eventBookings/event-1_${uid}`]: {
       eventId: "event-1",
       uid,
@@ -1699,20 +1701,20 @@ function participation(
       attendedAt: status === "attended" ?
         fakeTimestamp("2026-05-21T08:01:00.000Z") : null,
     },
-  };
+  });
 }
 
 function compatibilityResponse(
   uid: string,
   answerIds: string[]
 ): Record<string, FakeData> {
-  return {
+  return seededRecords({
     [`eventSuccessCompatibilityResponses/event-1_${uid}`]: {
       eventId: "event-1",
       uid,
       answerIds,
     },
-  };
+  });
 }
 
 function user(gender: string, interestedInGenders: string[]): FakeData {

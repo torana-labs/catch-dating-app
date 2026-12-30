@@ -1,3 +1,4 @@
+import {seededRecord} from "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
@@ -119,7 +120,7 @@ export class Store {
     return this as unknown as FirebaseFirestore.Firestore;
   }
   put(path: string, value: Row) {
-    this.rows.set(path, value);
+    this.rows.set(path, seededRecord(path, value));
   }
   get(path: string): Row | undefined {
     return this.rows.get(path);

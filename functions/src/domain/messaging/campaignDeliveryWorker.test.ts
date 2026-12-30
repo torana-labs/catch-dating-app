@@ -35,6 +35,8 @@ import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {readProgramGuestPhone} from "../programmes/campaignAudience";
 import {dispatchDueOrganizerCampaigns} from "./organizerCampaignDispatcher";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);
@@ -45,7 +47,7 @@ const ts = (millis: number) => ({_seconds: Math.floor(millis / 1000),
   _nanoseconds: (millis % 1000) * 1_000_000});
 
 function seedCrm(): Record<string, Record<string, unknown>> {
-  return {
+  return seededRecords({
     "organizerCampaigns/camp-1": {
       organizerId: "org-1",
       status: "sending",
@@ -111,7 +113,7 @@ function seedCrm(): Record<string, Record<string, unknown>> {
       parameterBindings: [],
       contentHash: null,
     },
-  };
+  });
 }
 
 function worker(db: FakeFirestore, provider: unknown,
@@ -356,7 +358,7 @@ function queuePair(db: FakeFirestore,
   const providerEventId = `status:wamid-1:${status}:${at}`;
   const eventId = "omwe_" + createHash("sha256")
     .update(providerEventId).digest("hex").slice(0, 48);
-  db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, {
+  db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, seededRecord(`organizerMessagingWebhookEvents/${eventId}`, {
     provider: "metaCloudApi",
     providerEventId,
     organizerId: "org-1",
@@ -383,8 +385,8 @@ function queuePair(db: FakeFirestore,
     processedAt: null,
     expiresAt: ts(at + 3_600_000),
     ...overrides,
-  });
-  db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, {
+  }));
+  db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, seededRecord(`organizerCampaignWebhookReceipts/${eventId}`, {
     provider: "metaCloudApi",
     providerEventId,
     organizerId: "org-1",
@@ -393,7 +395,7 @@ function queuePair(db: FakeFirestore,
     payloadHash: "f".repeat(64),
     createdAt: ts(at),
     expiresAt: ts(at + 3_600_000),
-  });
+  }));
   return eventId;
 }
 

@@ -20,6 +20,7 @@ import {previewOrganizerFormAdmission, formAdmissionOwnershipId,
 import {fixture, Store, org, eventId, responseId, contactId, requestId,
   actorUid, offerId, ts, hash, approvedApplicationFixture, Row, paidOffer,
   putAttestedRecord} from "./admissionTestFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 /**
  * Captures the structured warnings the admission logs.
@@ -146,7 +147,7 @@ test("changed manager or deleted account blocks a historical replay",
     store.get(`organizers/${org}`)!.ownerUserId = null;
     await assert.rejects(commit(), denied);
     store.get(`organizers/${org}`)!.ownerUserId = actorUid;
-    store.put(`deletedUsers/${actorUid}`, {deletedAt: ts(2500)});
+    store.put(`deletedUsers/${actorUid}`, seededRecord(`deletedUsers/${actorUid}`, {deletedAt: ts(2500)}));
     await assert.rejects(commit(), denied);
     assert.equal(store.writes.length, writes);
   });
@@ -155,8 +156,9 @@ test("malformed deterministic marker cannot be bypassed by a new request",
   async () => {
     const {store, commit} = fixture();
     store.put(`organizerFormAdmissions/${formAdmissionOwnershipId(org,
+      eventId, responseId)}`, seededRecord(`organizerFormAdmissions/${formAdmissionOwnershipId(org,
       eventId, responseId)}`, {organizerId: org, eventId, responseId,
-      receiptId: "wrong"});
+      receiptId: "wrong"}));
     await assert.rejects(commit(), denied);
     assert.deepEqual(store.writes, []);
   });
@@ -176,16 +178,16 @@ test("verified imported guest keeps its source and existing seat", async () => {
   store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
   store.get(`eventSeatLedgers/${eventId}`)!.occupied = 1;
   store.get(`events/${eventId}`)!.bookedCount = 1;
-  store.put(`eventAttendees/${guestId}`, {eventId, organizerId: org,
+  store.put(`eventAttendees/${guestId}`, seededRecord(`eventAttendees/${guestId}`, {eventId, organizerId: org,
     source: "hostImport", status: "registered",
     linkedUid: null, phoneE164: phone, externalReference: null,
-    displayName: "Imported Ada"});
+    displayName: "Imported Ada"}));
   store.alias("attendee", guestId, guestKey);
   store.alias("phone", phone, guestKey);
   store.put(`eventSeatReservations/${hash(eventId, guestKey)}`,
-    {eventId, canonicalKey: guestKey, identityRevision: 1,
+    seededRecord(`eventSeatReservations/${hash(eventId, guestKey)}`, {eventId, canonicalKey: guestKey, identityRevision: 1,
       active: true, revision: 1, reservedAtMillis: 1000,
-      releasedAtMillis: null});
+      releasedAtMillis: null}));
   const result = await commit();
   assert.equal(result.seatAlreadyOccupied, true);
   assert.equal(result.attendeeId, guestId);
@@ -217,17 +219,17 @@ test("retained Catch participation materializes missing display-only roster",
     store.alias("uid", uid, catchKey);
     store.alias("phone", phone, catchKey);
     store.put(`eventSeatVerifiedPhones/${hash(eventId, "verifiedUid", uid)}`,
-      {eventId, organizerId: org, uid, phoneE164: phone,
-        migrationRevision: 1, state: "current"});
+      seededRecord(`eventSeatVerifiedPhones/${hash(eventId, "verifiedUid", uid)}`, {eventId, organizerId: org, uid, phoneE164: phone,
+        migrationRevision: 1, state: "current"}));
     store.put(`eventSeatReservations/${hash(eventId, catchKey)}`,
-      {eventId, canonicalKey: catchKey, identityRevision: 1,
+      seededRecord(`eventSeatReservations/${hash(eventId, catchKey)}`, {eventId, canonicalKey: catchKey, identityRevision: 1,
         active: true, revision: 1, reservedAtMillis: 1000,
-        releasedAtMillis: null});
-    store.put(`eventBookings/${eventId}_${uid}`, {
+        releasedAtMillis: null}));
+    store.put(`eventBookings/${eventId}_${uid}`, seededRecord(`eventBookings/${eventId}_${uid}`, {
       eventId, organizerId: org, uid,
       status: "signedUp", createdAt: ts(1000),
-      signedUpAt: ts(1000)});
-    store.put(`publicProfiles/${uid}`, {name: "Public Ada"});
+      signedUpAt: ts(1000)}));
+    store.put(`publicProfiles/${uid}`, seededRecord(`publicProfiles/${uid}`, {name: "Public Ada"}));
     const result = await commit();
     const attendee = store.get(`eventAttendees/${result.attendeeId}`);
     assert.equal(result.seatAlreadyOccupied, true);
@@ -253,7 +255,8 @@ test("legacy proposal and malformed source cannot become a second admission",
     const legacy = fixture();
     legacy.store.put(`organizerFormConversionReceipts/${
       formConversionReceiptId(responseId, "eventAttendeeProposal", eventId)}`,
-    {organizerId: org, eventId, responseId, status: "completed"});
+    seededRecord(`organizerFormConversionReceipts/${
+      formConversionReceiptId(responseId, "eventAttendeeProposal", eventId)}`, {organizerId: org, eventId, responseId, status: "completed"}));
     await assert.rejects(legacy.commit(), denied);
     assert.deepEqual(legacy.store.writes, []);
     const malformed = fixture();
@@ -307,16 +310,16 @@ test("attested manual payment lands on a linked imported attendee",
     store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
     store.get(`eventSeatLedgers/${eventId}`)!.occupied = 1;
     store.get(`events/${eventId}`)!.bookedCount = 1;
-    store.put(`eventAttendees/${guestId}`, {eventId, organizerId: org,
+    store.put(`eventAttendees/${guestId}`, seededRecord(`eventAttendees/${guestId}`, {eventId, organizerId: org,
       source: "hostImport", status: "registered",
       linkedUid: null, phoneE164: phone, externalReference: null,
-      displayName: "Imported Ada"});
+      displayName: "Imported Ada"}));
     store.alias("attendee", guestId, guestKey);
     store.alias("phone", phone, guestKey);
     store.put(`eventSeatReservations/${hash(eventId, guestKey)}`,
-      {eventId, canonicalKey: guestKey, identityRevision: 1,
+      seededRecord(`eventSeatReservations/${hash(eventId, guestKey)}`, {eventId, canonicalKey: guestKey, identityRevision: 1,
         active: true, revision: 1, reservedAtMillis: 1000,
-        releasedAtMillis: null});
+        releasedAtMillis: null}));
     const offer = store.get(`organizerEventOffers/${offerId}`)!;
     const snapshot = offer.paymentSnapshot as Row;
     offer.paymentSnapshot = {...snapshot, expectedAmountMinor: 500,
@@ -429,7 +432,7 @@ test("an unreadable document under the record id admits and warns",
     const {store, commit} = fixture();
     paidOffer(store);
     const paymentId = putAttestedRecord(store);
-    store.put(`guestPayments/${paymentId}`, {purpose: "attested"});
+    store.put(`guestPayments/${paymentId}`, seededRecord(`guestPayments/${paymentId}`, {purpose: "attested"}));
     const result = await commit();
     assert.equal(store.get(`eventAttendees/${result.attendeeId}`)?.payment,
       null);
@@ -458,8 +461,8 @@ test("foreign roster and mismatched payment proof leave zero writes",
     const foreign = fixture();
     const attendeeId = eventAttendeeId(eventId,
       `external:form-admission:${responseId}`);
-    foreign.store.put(`eventAttendees/${attendeeId}`, {eventId,
-      organizerId: "foreign", source: "hostImport", status: "registered"});
+    foreign.store.put(`eventAttendees/${attendeeId}`, seededRecord(`eventAttendees/${attendeeId}`, {eventId,
+      organizerId: "foreign", source: "hostImport", status: "registered"}));
     await assert.rejects(foreign.commit(), denied);
     assert.deepEqual(foreign.store.writes, []);
     const payment = fixture();
@@ -516,7 +519,7 @@ test("preview rejects full, locked, unpaid and revoked sources without writes",
         (offer.paymentSnapshot as Row).expectedAmountMinor = 100;
       },
       (store: Store) => {
-        store.put(`deletedUsers/${actorUid}`, {deletedAt: ts(1900)});
+        store.put(`deletedUsers/${actorUid}`, seededRecord(`deletedUsers/${actorUid}`, {deletedAt: ts(1900)}));
       },
     ]) {
       const {store} = fixture();
@@ -549,10 +552,10 @@ test("active waitlist offers protect the last seat until expiry", async () => {
   const {store, commit} = fixture();
   store.get(`eventSeatLedgers/${eventId}`)!.occupied = 1;
   store.get(`events/${eventId}`)!.bookedCount = 1;
-  store.put("eventWaitlistOffers/waitlist1", {eventId, uid: "waiting1",
-    status: "active", cohortAtOffer: "queerOrOpen", expiresAt: ts(3000)});
+  store.put("eventWaitlistOffers/waitlist1", seededRecord("eventWaitlistOffers/waitlist1", {eventId, uid: "waiting1",
+    status: "active", cohortAtOffer: "queerOrOpen", expiresAt: ts(3000)}));
   store.put(`eventBookings/${eventParticipationId(eventId, "waiting1")}`,
-    {eventId, uid: "waiting1", status: "waitlisted"});
+    seededRecord(`eventBookings/${eventParticipationId(eventId, "waiting1")}`, {eventId, uid: "waiting1", status: "waitlisted"}));
   await assert.rejects(commit(), denied);
   assert.deepEqual(store.writes, []);
   store.get("eventWaitlistOffers/waitlist1")!.expiresAt = ts(1000);
@@ -647,11 +650,11 @@ test("checkout holds and waitlist offers share remaining admission capacity",
   async () => {
     const {store, commit} = fixture();
     store.get(`eventSeatLedgers/${eventId}`)!.checkoutHeld = 1;
-    store.put("eventWaitlistOffers/waitlist1", {eventId, uid: "waiting1",
-      status: "active", cohortAtOffer: "queerOrOpen", expiresAt: ts(3000)});
+    store.put("eventWaitlistOffers/waitlist1", seededRecord("eventWaitlistOffers/waitlist1", {eventId, uid: "waiting1",
+      status: "active", cohortAtOffer: "queerOrOpen", expiresAt: ts(3000)}));
     const participationId = eventParticipationId(eventId, "waiting1");
     store.put(`eventBookings/${participationId}`,
-      {eventId, uid: "waiting1", status: "waitlisted"});
+      seededRecord(`eventBookings/${participationId}`, {eventId, uid: "waiting1", status: "waitlisted"}));
     await assert.rejects(commit(), denied);
     assert.deepEqual(store.writes, []);
     store.get("eventWaitlistOffers/waitlist1")!.expiresAt = ts(1000);
@@ -817,18 +820,19 @@ test("legacy phone receipt requires reconciliation without changing its guest",
     await rejectPreviewAndCommit(({store}) => {
       const phone = "+919999999999";
       const attendeeId = eventAttendeeId(eventId, `phone:${phone}`);
-      store.put(`eventAttendees/${attendeeId}`, {organizerId: org, eventId,
+      store.put(`eventAttendees/${attendeeId}`, seededRecord(`eventAttendees/${attendeeId}`, {organizerId: org, eventId,
         externalReference: responseId, sourceRowId: responseId,
         phoneE164: phone, email: null, status: "registered",
-        source: "hostManual"});
-      store.put(`organizerContactEventEdges/${attendeeId}`, {
-        organizerId: org, eventId, contactId});
+        source: "hostManual"}));
+      store.put(`organizerContactEventEdges/${attendeeId}`, seededRecord(`organizerContactEventEdges/${attendeeId}`, {
+        organizerId: org, eventId, contactId}));
       store.put(`organizerFormConversionReceipts/${formConversionReceiptId(
+        responseId, "eventAttendeeProposal", eventId)}`, seededRecord(`organizerFormConversionReceipts/${formConversionReceiptId(
         responseId, "eventAttendeeProposal", eventId)}`, {
         organizerId: org, formId: "form1", responseId,
         kind: "eventAttendeeProposal", status: "completed",
         resultId: attendeeId,
-        fields: [{destinationField: "eventId", value: eventId}]});
+        fields: [{destinationField: "eventId", value: eventId}]}));
     });
   });
 
@@ -866,10 +870,10 @@ test("a guest the organizer blocked or a suspended account is never admitted",
       store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
       if (block === "organizer") {
         store.put(`organizerGuestBlocks/${org}__${uid}`,
-          {organizerId: org, uid});
+          seededRecord(`organizerGuestBlocks/${org}__${uid}`, {organizerId: org, uid}));
       } else {
-        store.put(`accountSafetyStates/${uid}`, {uid,
-          booking: {held: true, until: null}});
+        store.put(`accountSafetyStates/${uid}`, seededRecord(`accountSafetyStates/${uid}`, {uid,
+          booking: {held: true, until: null}}));
       }
       const before = store.writes.length;
       await assert.rejects(commit(), (error: unknown) =>

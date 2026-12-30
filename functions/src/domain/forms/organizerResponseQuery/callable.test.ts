@@ -5,6 +5,7 @@ import {CallableRequest} from "firebase-functions/v2/https";
 import {AudienceTestStore} from
   "../../audience/organizerAudienceTestStore";
 import {queryOrganizerFormResponsesHandler} from "./callable";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const query = {organizerId: "org-1", formId: "form-1",
   versionId: "version-1", statuses: ["submitted"], predicate: null,
@@ -69,14 +70,14 @@ test("callable denies unauthenticated, deleted and revoked managers",
     await assert.rejects(queryOrganizerFormResponsesHandler(
       request(query, null), deps), {code: "unauthenticated"});
     assert.equal(calls.length, 0);
-    store.docs["deletedUsers/host-1"] = {status: "processing"};
+    store.docs["deletedUsers/host-1"] = seededRecord("deletedUsers/host-1", {status: "processing"});
     await assert.rejects(queryOrganizerFormResponsesHandler(
       request(query), deps), {code: "permission-denied"});
     assert.equal(calls.at(-1)?.action, "queryOrganizerFormResponses",
       "deleted actor cannot spend organizer budget");
     delete store.docs["deletedUsers/host-1"];
-    store.docs["organizers/org-1"] = {ownerUserId: "someone-else",
-      hostUserIds: [], hostProfiles: []};
+    store.docs["organizers/org-1"] = seededRecord("organizers/org-1", {ownerUserId: "someone-else",
+      hostUserIds: [], hostProfiles: []});
     await assert.rejects(queryOrganizerFormResponsesHandler(
       request(query), deps), {code: "permission-denied"});
     assert.equal(calls.at(-1)?.action, "queryOrganizerFormResponses",

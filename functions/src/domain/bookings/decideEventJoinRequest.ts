@@ -62,8 +62,7 @@ import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 interface DecideEventJoinRequestDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -146,7 +145,7 @@ export async function decideEventJoinRequestHandler(
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
       readRecord(eventSnap, validateEventDocument));
-    const requester = readRecord(requesterSnap, validateUserProfileDocument);
+    const requester = readRecord(requesterSnap, validateStoredUser);
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",

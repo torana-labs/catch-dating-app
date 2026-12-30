@@ -7,10 +7,11 @@ import {processOrganizerFormExport, requestOrganizerFormExportHandler}
 import {runFirestoreResponseQuery} from
   "./organizerResponseQuery/firestoreAdapter";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 function exportFixture(overflow: boolean) {
   const timestamp = admin.firestore.Timestamp.fromMillis(1000);
-  const docs: Record<string, Record<string, unknown>> = {
+  const docs: Record<string, Record<string, unknown>> = seededRecords({
     "organizerFormExports/export-1": {
       organizerId: "org-1", formId: "form-1", status: "pending",
       format: "csv", statuses: ["submitted"], versionId: null,
@@ -19,17 +20,17 @@ function exportFixture(overflow: boolean) {
       expiresAt: admin.firestore.Timestamp.fromMillis(86_401_000),
     },
     "organizerFormVersions/version-1": {version: 1},
-  };
+  });
   const addResponse = (index: number, status: string) => {
     const responseId = `response-${String(index).padStart(5, "0")}`;
-    docs[`organizerFormResponses/${responseId}`] = {
+    docs[`organizerFormResponses/${responseId}`] = seededRecord(`organizerFormResponses/${responseId}`, {
       organizerId: "org-1", formId: "form-1", versionId: "version-1",
       status, submittedAt: admin.firestore.Timestamp.fromMillis(index + 1000),
       withdrawnAt: null, identityKind: "anonymous",
       identity: {displayName: "Guest", email: null, phoneE164: null,
         origin: "respondent"}, sourceLinkId: null,
       consentVersion: "v1", completionMillis: 10, answerSnapshots: [],
-    };
+    });
   };
   // Forty-four full scan pages contain exactly 10,000 matching rows and
   // 1,000 nonmatches. The following sparse page proves whether there is a
@@ -79,10 +80,10 @@ test("form export rejects an exhausted scan budget before saving", async () => {
   const {store, saves, deps} = exportFixture(false);
   const withdrawn = store.docs["organizerFormResponses/response-11016"];
   for (let index = 11_017; index <= 50_000; index++) {
-    store.docs[`organizerFormResponses/response-${index}`] = {
+    store.docs[`organizerFormResponses/response-${index}`] = seededRecord(`organizerFormResponses/response-${index}`, {
       ...withdrawn,
       submittedAt: admin.firestore.Timestamp.fromMillis(index + 1000),
-    };
+    });
   }
   await assert.rejects(processOrganizerFormExport("export-1", deps),
     {code: "resource-exhausted"});
@@ -103,11 +104,11 @@ async function typedFixture(format = "csv") {
   for (const path of Object.keys(h.store.docs)) {
     if (path.startsWith("organizerFormResponses/")) delete h.store.docs[path];
   }
-  h.store.docs["organizers/org-1"] = {ownerUserId: "host-1",
-    hostUserIds: ["host-1"], hostProfiles: []};
-  h.store.docs["organizerForms/form-1"] = {organizerId: "org-1",
-    title: "Registrations"};
-  h.store.docs["organizerFormVersions/version-1"] = {organizerId: "org-1",
+  h.store.docs["organizers/org-1"] = seededRecord("organizers/org-1", {ownerUserId: "host-1",
+    hostUserIds: ["host-1"], hostProfiles: []});
+  h.store.docs["organizerForms/form-1"] = seededRecord("organizerForms/form-1", {organizerId: "org-1",
+    title: "Registrations"});
+  h.store.docs["organizerFormVersions/version-1"] = seededRecord("organizerFormVersions/version-1", {organizerId: "org-1",
     formId: "form-1", version: 1, definition: {sections: [{questions: [
       {questionId: "city", kind: "singleChoice", label: "City", options: [
         {value: "Delhi", label: "Delhi"},
@@ -115,11 +116,11 @@ async function typedFixture(format = "csv") {
       {questionId: "score", kind: "number", label: "Score", options: []},
       {questionId: "secret", kind: "shortText", label: "Secret",
         privacyClass: "sensitive", options: []},
-    ]}]}};
+    ]}]}});
   for (const [id, city, score] of [
     ["a", "Delhi", 1], ["b", "Mumbai", 9], ["c", "Delhi", 3],
   ] as const) {
-    h.store.docs[`organizerFormResponses/${id}`] = {
+    h.store.docs[`organizerFormResponses/${id}`] = seededRecord(`organizerFormResponses/${id}`, {
       organizerId: "org-1", formId: "form-1", versionId: "version-1",
       status: "submitted", submittedAt: admin.firestore.Timestamp
         .fromMillis(1000), withdrawnAt: null, identityKind: "anonymous",
@@ -127,17 +128,17 @@ async function typedFixture(format = "csv") {
         origin: "respondent", searchName: "unsafe"}, sourceLinkId: null,
       consentVersion: "v1", completionMillis: 10,
       answers: {city, score, secret: "do-not-export"}, answerSnapshots: [],
-    };
+    });
   }
   const scope = {db: h.store.asFirestore(), actorUid: "host-1",
     organizerId: "org-1", formId: "form-1", versionId: "version-1"};
   const result = await runFirestoreResponseQuery(scope, typedQuery);
-  h.store.docs["organizerFormExports/export-1"] = {
+  h.store.docs["organizerFormExports/export-1"] = seededRecord("organizerFormExports/export-1", {
     ...h.store.docs["organizerFormExports/export-1"],
     versionId: "version-1", requestedByUid: "host-1", format,
     responseQuery: typedQuery, expectedResultHash: result.resultHash,
     expectedQueryHash: result.queryHash,
-  };
+  });
   return {...h, result, scope};
 }
 
@@ -181,10 +182,10 @@ test("changed results fail before saving export", async () => {
 test("export rechecks manager and account authority", async () => {
   for (const deleted of [false, true]) {
     const h = await typedFixture();
-    if (deleted) h.store.docs["deletedUsers/host-1"] = {status: "deleted"};
+    if (deleted) h.store.docs["deletedUsers/host-1"] = seededRecord("deletedUsers/host-1", {status: "deleted"});
     else {
-      h.store.docs["organizers/org-1"] = {ownerUserId: "other",
-        hostUserIds: ["other"], hostProfiles: []};
+      h.store.docs["organizers/org-1"] = seededRecord("organizers/org-1", {ownerUserId: "other",
+        hostUserIds: ["other"], hostProfiles: []});
     }
     await assert.rejects(processOrganizerFormExport("export-1", h.deps),
       {code: "permission-denied"});
@@ -268,7 +269,7 @@ test("oversized typed export fails without a partial storage object",
     const h = await typedFixture();
     const row = h.store.docs["organizerFormResponses/b"];
     for (let index = 0; index < 4998; index++) {
-      h.store.docs[`organizerFormResponses/more-${index}`] = {...row};
+      h.store.docs[`organizerFormResponses/more-${index}`] = seededRecord(`organizerFormResponses/more-${index}`, {...row});
     }
     await assert.rejects(processOrganizerFormExport("export-1", h.deps),
       {code: "resource-exhausted"});
@@ -385,8 +386,8 @@ test("unsupported typed fields produce a terminal failure without any export",
     assert.equal(terminal.status, "failed");
     assert.equal(terminal.downloadUrl, null);
     assert.equal(h.saves.length, 0);
-    h.store.docs["organizers/org-1"] = {ownerUserId: "other",
-      hostUserIds: [], hostProfiles: []};
+    h.store.docs["organizers/org-1"] = seededRecord("organizers/org-1", {ownerUserId: "other",
+      hostUserIds: [], hostProfiles: []});
     await assert.rejects(requestOrganizerFormExportHandler(request, h.deps),
       {code: "permission-denied"});
   });

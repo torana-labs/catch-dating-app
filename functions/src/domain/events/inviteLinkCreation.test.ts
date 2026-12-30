@@ -3,6 +3,7 @@ import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../../platform/operations/testFirestore";
 import {createEventInviteLinkHandler, inviteLinkTokenHash} from "./inviteLinks";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 // Pins what createEventInviteLinkHandler stores for a host channel link, so
 // the shared builders it uses (inviteLinkRecords,
@@ -13,9 +14,9 @@ const SERVER_TIME = "SERVER_TIME";
 
 function harness() {
   const db = new FakeFirestore();
-  db.write("organizers/org-1", {name: "Driftwood Bay Runners", ownerUserId: "host-1",
-    hostUserId: "host-1", hostUserIds: ["host-1"], status: "active"});
-  db.write("events/event-1", {organizerId: "org-1", name: "Sunday sea-face run"});
+  db.write("organizers/org-1", seededRecord("organizers/org-1", {name: "Driftwood Bay Runners", ownerUserId: "host-1",
+    hostUserId: "host-1", hostUserIds: ["host-1"], status: "active"}));
+  db.write("events/event-1", seededRecord("events/event-1", {organizerId: "org-1", name: "Sunday sea-face run"}));
   const deps = {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: (async () => undefined) as never,
@@ -60,7 +61,7 @@ test("a host channel link stores the link and its secret with every counter at z
 
 test("the row managers read never says who a personal link was made for", async () => {
   const {db, deps} = harness();
-  db.write("organizerContacts/contact-7", {organizerId: "org-1", deletedAt: null, identityState: "verified"});
+  db.write("organizerContacts/contact-7", seededRecord("organizerContacts/contact-7", {organizerId: "org-1", deletedAt: null, identityState: "verified"}));
   const created = await createEventInviteLinkHandler(call({eventId: "event-1", label: "For a regular",
     linkKind: "directRecipient", intendedRecipientContactId: "contact-7"}), deps);
   const row = db.read(`eventInviteLinks/${created.inviteLinkId}`)!;

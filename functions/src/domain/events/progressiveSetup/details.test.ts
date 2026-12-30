@@ -8,6 +8,7 @@ import {updatePrivateEventDetails, UpdatePrivateEventDetailsCommand} from
   "./details";
 import {ProgressiveSetupDependencies} from "./service";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const validateEventSetupReceiptDocument =
   contractValidator("EventSetupReceiptDocument");
@@ -94,17 +95,17 @@ const start = Date.parse("2026-10-18T13:00:00Z");
 
 async function setup() {
   const store = new Store();
-  store.rows.set("organizers/org1", {
+  store.rows.set("organizers/org1", seededRecord("organizers/org1", {
     ownerUserId: "host1", hostUserId: "host1", hostUserIds: [],
     hostProfiles: [], status: "active", archived: false,
     hostDefaults: {eventPolicy: {admissionPreset: "openCapacity"}},
-  });
-  store.rows.set("organizerEventSetupDefaults/org1", {
+  }));
+  store.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {
     organizerId: "org1", revision: 1,
     eventSetup: {timezone: "Asia/Kolkata", usualDurationMinutes: 90,
       preferredVenueId: "venue1"},
-  });
-  store.rows.set("events/event1", {
+  }));
+  store.rows.set("events/event1", seededRecord("events/event1", {
     organizerId: "org1", name: "Mixer",
     eventCityId: "in-mh-mumbai", eventMarketId: "in-mh-mumbai",
     eventLocalDate: "2026-10-18", eventLocalStartTime: "18:30",
@@ -122,14 +123,14 @@ async function setup() {
       organizerDefaultsRevision: null,
       organizerDefaultsHash: "a".repeat(64),
     },
-  });
-  store.rows.set("organizerEventVenues/org1_venue1", {
+  }));
+  store.rows.set("organizerEventVenues/org1_venue1", seededRecord("organizerEventVenues/org1_venue1", {
     organizerId: "org1", venueId: "venue1", label: "Clubhouse",
     meetingLocation: {name: "Clubhouse", latitude: 19.1,
       longitude: 72.8}, status: "active",
     createdAt: admin.firestore.Timestamp.fromMillis(1),
     updatedAt: admin.firestore.Timestamp.fromMillis(1),
-  });
+  }));
   const db = store.db();
   const defaults = await reviewedDefaults(db);
   const deps: ProgressiveSetupDependencies = {
@@ -199,9 +200,9 @@ test("venue and duration remain editable after offers and roster import",
     const {store, save} = await setup();
     const offer = {eventId: "event1", status: "offered",
       paymentSnapshot: {expectedAmountMinor: 25000, currency: "INR"}};
-    store.rows.set("organizerEventOffers/offer1", offer);
-    store.rows.set("eventAttendees/person1", {eventId: "event1",
-      status: "confirmed"});
+    store.rows.set("organizerEventOffers/offer1", seededRecord("organizerEventOffers/offer1", offer));
+    store.rows.set("eventAttendees/person1", seededRecord("eventAttendees/person1", {eventId: "event1",
+      status: "confirmed"}));
     store.rows.get("events/event1")!.bookedCount = 1;
     await save();
     const event = store.rows.get("events/event1")!;
@@ -218,8 +219,8 @@ test("venue and duration remain editable after offers and roster import",
 
 test("format changes still reject an existing offer commitment", async () => {
   const {store, command, save} = await setup();
-  store.rows.set("organizerEventOffers/offer1", {eventId: "event1",
-    status: "offered"});
+  store.rows.set("organizerEventOffers/offer1", seededRecord("organizerEventOffers/offer1", {eventId: "event1",
+    status: "offered"}));
   await assert.rejects(save({...command, details: {eventFormat: {
     mode: "set", value: {version: 1, activityKind: "singlesMixer",
       interactionModel: "freeFormMixer"}}}}),
@@ -232,7 +233,7 @@ test("unchanged format does not block later venue completion", async () => {
   const format = {version: 1 as const, activityKind: "singlesMixer" as const,
     interactionModel: "freeFormMixer" as const};
   store.rows.get("events/event1")!.eventFormat = format;
-  store.rows.set("eventAttendees/person1", {eventId: "event1"});
+  store.rows.set("eventAttendees/person1", seededRecord("eventAttendees/person1", {eventId: "event1"}));
   await save({...command, details: {...command.details,
     eventFormat: {mode: "set", value: format}}});
   assert.deepEqual(store.rows.get("events/event1")!.eventFormat, format);

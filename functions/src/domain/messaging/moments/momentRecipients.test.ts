@@ -3,6 +3,7 @@ import test from "node:test";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
 import {resolveMomentRecipients} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Guest = {id: string; householdId?: string; phone?: string;
   rsvp?: string; invited?: boolean};
@@ -24,15 +25,15 @@ async function reached(list: Guest[], options: {
   householdDedupe?: boolean; rsvp?: Array<"attending" | "maybe">} = {}) {
   const db = new FakeFirestore({});
   for (const guest of list) {
-    db.setDoc(`programGuests/${guest.id}`, {
+    db.setDoc(`programGuests/${guest.id}`, seededRecord(`programGuests/${guest.id}`, {
       programId: "prog", organizerId: "org-1", displayName: guest.id,
       householdId: guest.householdId ?? null, phoneE164: guest.phone ?? null,
-    });
-    db.setDoc(`programFunctionGuests/${guest.id}`, {
+    }));
+    db.setDoc(`programFunctionGuests/${guest.id}`, seededRecord(`programFunctionGuests/${guest.id}`, {
       programId: "prog", organizerId: "org-1", functionId: "sangeet",
       guestId: guest.id, invited: guest.invited ?? true,
       rsvpStatus: guest.rsvp ?? "attending",
-    });
+    }));
   }
   const moment = {
     momentId: "m-1", scope: {kind: "program", programId: "prog"},

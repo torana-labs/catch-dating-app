@@ -10,6 +10,7 @@ import {
 } from "./publicOrganizerProjection";
 import {validatePublicOrganizerDocument} from
   "../../platform/generated/validators/publicOrganizerDocument";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -163,7 +164,7 @@ test("publicPagePath carries only a published page's canonical path", () => {
 test("reconcile writes, skips unchanged, removes and refuses invalid",
   async () => {
     const store = new FakeStore();
-    store.rows.set("organizers/o1", {...organizerDoc(), hostUserId: "host-1"});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...organizerDoc(), hostUserId: "host-1"}));
     assert.equal(await reconcilePublicOrganizer("o1", deps(store)), "written");
     const written = store.rows.get("publicOrganizers/o1")!;
     assert.equal(written.email, undefined);
@@ -171,12 +172,12 @@ test("reconcile writes, skips unchanged, removes and refuses invalid",
     assert.equal(await reconcilePublicOrganizer("o1", deps(store)),
       "unchanged");
 
-    store.rows.set("organizers/o1", {...store.rows.get("organizers/o1")!,
-      name: ""});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...store.rows.get("organizers/o1")!,
+      name: ""}));
     assert.equal(await reconcilePublicOrganizer("o1", deps(store)), "invalid");
     assert.equal(store.rows.has("publicOrganizers/o1"), false);
 
-    store.rows.set("organizers/o1", {...organizerDoc(), hostUserId: "host-1"});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...organizerDoc(), hostUserId: "host-1"}));
     await reconcilePublicOrganizer("o1", deps(store));
     store.rows.delete("organizers/o1");
     assert.equal(await reconcilePublicOrganizer("o1", deps(store)), "removed");
@@ -189,18 +190,18 @@ test("only a change to a field the event summary holds fans out to events",
   async () => {
     const store = new FakeStore();
     const source = () => store.rows.get("organizers/o1")!;
-    store.rows.set("organizers/o1", {...organizerDoc(), hostUserId: "host-1"});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...organizerDoc(), hostUserId: "host-1"}));
     // A new projection changes the summary from hidden to the organizer's.
     assert.equal((await reconcilePublicOrganizerDetailed("o1", deps(store)))
       .summaryChanged, true);
     assert.deepEqual(await reconcilePublicOrganizerDetailed("o1", deps(store)),
       {outcome: "unchanged", summaryChanged: false});
     // Follower counts and the next event move constantly and are not in it.
-    store.rows.set("organizers/o1", {...source(), followerCount: 5000,
-      reviewCount: 41, nextEventLabel: "Gate"});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...source(), followerCount: 5000,
+      reviewCount: 41, nextEventLabel: "Gate"}));
     assert.deepEqual(await reconcilePublicOrganizerDetailed("o1", deps(store)),
       {outcome: "written", summaryChanged: false});
-    store.rows.set("organizers/o1", {...source(), name: "Renamed club"});
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", {...source(), name: "Renamed club"}));
     assert.deepEqual(await reconcilePublicOrganizerDetailed("o1", deps(store)),
       {outcome: "written", summaryChanged: true});
     // A removed projection hides the organizer's events.
@@ -215,10 +216,10 @@ test("a retry after the events refresh failed part way still refreshes them",
   async () => {
     const store = new FakeStore();
     const before = {...organizerDoc(), hostUserId: "host-1"};
-    store.rows.set("organizers/o1", before);
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", before));
     await reconcilePublicOrganizerDetailed("o1", deps(store));
     const after = {...before, name: "Renamed club"};
-    store.rows.set("organizers/o1", after);
+    store.rows.set("organizers/o1", seededRecord("organizers/o1", after));
     let refreshes = 0;
     const writeDeps = {
       reconcile: (id: string) => reconcilePublicOrganizerDetailed(id,
@@ -253,10 +254,10 @@ test("backfill dry run writes nothing; apply writes projections only",
     const store = new FakeStore();
     for (let index = 0; index < 205; index++) {
       store.rows.set(`organizers/o${String(index).padStart(3, "0")}`,
-        {...organizerDoc(), hostUserId: "host-1"});
+        seededRecord(`organizers/o${String(index).padStart(3, "0")}`, {...organizerDoc(), hostUserId: "host-1"}));
     }
-    store.rows.set("organizers/scraped", {...organizerDoc(), hostUserId: null,
-      ownerUserId: null, hostUserIds: [], appVisibility: "hidden"});
+    store.rows.set("organizers/scraped", seededRecord("organizers/scraped", {...organizerDoc(), hostUserId: null,
+      ownerUserId: null, hostUserIds: [], appVisibility: "hidden"}));
     const before = structuredClone([...store.rows.entries()]);
     assert.deepEqual(await backfillPublicOrganizers(deps(store), false),
       {eligible: 205, ineligible: 1});

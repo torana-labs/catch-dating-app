@@ -6,6 +6,7 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {createOrganizerFormHandler, updateOrganizerFormDraftHandler,
   publishOrganizerFormHandler, setOrganizerFormLifecycleHandler,
   duplicateOrganizerFormHandler} from "./organizerForms";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const now = Timestamp.fromDate(new Date("2026-09-24T00:00:00Z"));
 function fixture() {
@@ -157,10 +158,10 @@ test("revocation or deletion between preflight and transaction prevents a bind",
       const h = fixture();
       const original = h.store.runTransaction.bind(h.store);
       h.store.runTransaction = async (body) => {
-        if (deleted) h.store.docs["deletedUsers/host1"] = {status: "deleted"};
+        if (deleted) h.store.docs["deletedUsers/host1"] = seededRecord("deletedUsers/host1", {status: "deleted"});
         else {
-          h.store.docs["organizers/org1"] = {
-            ownerUserId: "other", hostUserIds: [], hostProfiles: []};
+          h.store.docs["organizers/org1"] = seededRecord("organizers/org1", {
+            ownerUserId: "other", hostUserIds: [], hostProfiles: []});
         }
         return original(body);
       };

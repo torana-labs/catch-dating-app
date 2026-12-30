@@ -9,6 +9,7 @@ import {
   actorUid,
   Row,
 } from "../organizerFormAdmission/admissionTestFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 test("phone-verified application grants without a profile", async () => {
   const h = communityMembershipFixture();
@@ -108,7 +109,7 @@ test("stale, changed and unauthorized decisions are denied", async () => {
   await assert.rejects(h.decide({reason: "Different content"}));
   await assert.rejects(h.decide({requestId: "newRequest"}));
   await assert.rejects(h.decide({}, "outsider"));
-  h.store.put(`deletedUsers/${actorUid}`, {status: "processing"});
+  h.store.put(`deletedUsers/${actorUid}`, seededRecord(`deletedUsers/${actorUid}`, {status: "processing"}));
   await assert.rejects(h.decide());
   assert.equal(h.store.writes.length, count);
 });
@@ -192,7 +193,7 @@ const deniedSources: Array<
   [
     "deleted respondent",
     (h) => {
-      h.store.put(`deletedUsers/${h.uid}`, {status: "processing"});
+      h.store.put(`deletedUsers/${h.uid}`, seededRecord(`deletedUsers/${h.uid}`, {status: "processing"}));
     },
   ],
 ];

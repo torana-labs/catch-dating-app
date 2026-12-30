@@ -7,6 +7,7 @@ import {
   writeCatchBookingRoster,
 } from "./catchBookingRoster";
 import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -71,7 +72,7 @@ test("a merge patch deletes fields marked for deletion", () => {
 
 test("a first booking creates a uid-keyed row and links the booking to it",
   async () => {
-    const h = fakeDb({"publicProfiles/u1": {name: " Asha "}});
+    const h = fakeDb(seededRecords({"publicProfiles/u1": {name: " Asha "}}));
     const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
       eventId: "e1", uid: "u1", verifiedPhone: async () => null});
     writeCatchBookingRoster({db: h.db, tx: h.tx, slot, booking: booking(),
@@ -101,10 +102,10 @@ test("a guest without a profile name is Guest, never their account id",
 // attended booking from the guest's full profile, never for any other status.
 test("a live booking writes the guest's event profile for co-guests",
   async () => {
-    const h = fakeDb({
+    const h = fakeDb(seededRecords({
       "publicProfiles/u1": {name: "Asha"},
       "guestProfiles/u1": {name: "Asha", religion: "hindu"},
-    });
+    }));
     const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
       eventId: "e1", uid: "u1", verifiedPhone: async () => null});
     writeCatchBookingRoster({db: h.db, tx: h.tx, slot, booking: booking(),
@@ -115,7 +116,7 @@ test("a live booking writes the guest's event profile for co-guests",
     assert.equal(copy?.uid, "u1");
     assert.ok(copy?.expiresAt);
 
-    const waiting = fakeDb({"guestProfiles/u2": {name: "Bina"}});
+    const waiting = fakeDb(seededRecords({"guestProfiles/u2": {name: "Bina"}}));
     const waitingSlot = await readCatchBookingRoster({db: waiting.db,
       tx: waiting.tx, eventId: "e1", uid: "u2",
       verifiedPhone: async () => null});
@@ -128,11 +129,11 @@ test("a live booking writes the guest's event profile for co-guests",
 test("the booking's link wins over every other key and is not rewritten",
   async () => {
     let phoneLoaded = false;
-    const h = fakeDb({
+    const h = fakeDb(seededRecords({
       "eventBookings/e1_u1": {attendeeId: "att_pointer"},
       "eventAttendees/att_pointer": {eventId: "e1", source: "catchBooking",
         linkedUid: "u1", status: "registered", partySize: 2},
-    });
+    }));
     const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
       eventId: "e1", uid: "u1", verifiedPhone: async () => {
         phoneLoaded = true; return "+919000000001";
@@ -149,18 +150,18 @@ test("the booking's link wins over every other key and is not rewritten",
   });
 
 test("a row already linked to the account is reused", async () => {
-  const h = fakeDb({"eventAttendees/att_linked": {eventId: "e1",
-    source: "catchBooking", linkedUid: "u1", status: "registered"}});
+  const h = fakeDb(seededRecords({"eventAttendees/att_linked": {eventId: "e1",
+    source: "catchBooking", linkedUid: "u1", status: "registered"}}));
   const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
     eventId: "e1", uid: "u1", verifiedPhone: async () => "+919000000001"});
   assert.equal(slot.attendeeRef.id, "att_linked");
 });
 
 test("two linked rows are left for reconciliation, untouched", async () => {
-  const h = fakeDb({
+  const h = fakeDb(seededRecords({
     "eventAttendees/a": {eventId: "e1", linkedUid: "u1", status: "registered"},
     "eventAttendees/b": {eventId: "e1", linkedUid: "u1", status: "registered"},
-  });
+  }));
   const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
     eventId: "e1", uid: "u1"});
   writeCatchBookingRoster({db: h.db, tx: h.tx, slot, booking: booking(), now});
@@ -170,9 +171,9 @@ test("two linked rows are left for reconciliation, untouched", async () => {
 
 test("a verified phone joins the row the organizer supplied", async () => {
   const phoneRow = eventAttendeeId("e1", "phone:+919000000001");
-  const h = fakeDb({[`eventAttendees/${phoneRow}`]: {eventId: "e1",
+  const h = fakeDb(seededRecords({[`eventAttendees/${phoneRow}`]: {eventId: "e1",
     source: "hostImport", linkedUid: null, status: "registered",
-    phoneE164: "+919000000001"}});
+    phoneE164: "+919000000001"}}));
   const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
     eventId: "e1", uid: "u1", verifiedPhone: async () => "+919000000001"});
   assert.equal(slot.attendeeRef.id, phoneRow);
@@ -180,10 +181,10 @@ test("a verified phone joins the row the organizer supplied", async () => {
 
 test("a Host row is left to the Host and gains the link",
   async () => {
-    const h = fakeDb({
+    const h = fakeDb(seededRecords({
       "eventAttendees/guest": {eventId: "e1", source: "hostImport",
         linkedUid: "u1", status: "registered"},
-    });
+    }));
     const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
       eventId: "e1", uid: "u1"});
     writeCatchBookingRoster({db: h.db, tx: h.tx, slot, now,

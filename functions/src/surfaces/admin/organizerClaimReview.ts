@@ -15,8 +15,7 @@ import {validateOrganizerClaimRequestDocument} from
   "../../platform/generated/validators/organizerClaimRequestDocument";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 const claimReviewRoles = ["admin", "adminOwner", "support"] as const;
 const claimRequestIdPattern = /^[A-Za-z0-9_-]{1,200}$/u;
@@ -113,7 +112,7 @@ export async function adminGetOrganizerClaimRequestDetailsHandler(
     readRecord(organizerSnapshot, validateOrganizerDocument) :
     null;
   const requester = requesterSnapshot.exists ?
-    readRecord(requesterSnapshot, validateUserProfileDocument) :
+    readRecord(requesterSnapshot, validateStoredUser) :
     null;
   return {
     request: claimDetails(payload.requestId, claimRequest, organizer,

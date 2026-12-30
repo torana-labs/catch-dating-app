@@ -70,8 +70,7 @@ import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 /**
  * Core sign-up business logic — shared by signUpForFreeEvent (free events),
@@ -177,7 +176,7 @@ export async function signUpUserForEvent(
     }
     requireCatchBookingAuthority(event);
     const configuredEvent = requirePublicConfiguredEvent(event);
-    const user = readRecord(userSnap, validateUserProfileDocument);
+    const user = readRecord(userSnap, validateStoredUser);
     assertBookingReadyUserProfile(user, event);
     assertRunPreferencesReadyForEvent(user, event);
     const existingParticipation = participationSnap.exists ?

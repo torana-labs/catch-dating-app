@@ -6,6 +6,7 @@ import {organizerPermissionSeed, optedOutGrant} from
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {getOrganizerContactDetailHandler} from "./organizerContacts";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const operationalCollections = [
   "organizerCampaignRecipients", "organizerBroadcastSummaries",
@@ -135,14 +136,14 @@ function linkedHarness(includeHistory?: boolean) {
     expected: true, registered: true, cancelled: false, checkedIn: true,
     eventStartAt: now, eventEndAt: now, registeredAt: now,
     cancelledAt: null, checkedInAt: now};
-  h.store.docs["organizerContactEventEdges/edge-1"] = edge;
-  h.store.docs["organizerContactEventEdges/edge-2"] = {
+  h.store.docs["organizerContactEventEdges/edge-1"] = seededRecord("organizerContactEventEdges/edge-1", edge);
+  h.store.docs["organizerContactEventEdges/edge-2"] = seededRecord("organizerContactEventEdges/edge-2", {
     ...edge, attendeeId: "attendee-2",
-  };
-  h.store.docs["events/event-1"] = {organizerId: "org-1", name: "Morning Run"};
-  h.store.docs["guestPayments/payment-1"] = {purpose: "booking",
+  });
+  h.store.docs["events/event-1"] = seededRecord("events/event-1", {organizerId: "org-1", name: "Morning Run"});
+  h.store.docs["guestPayments/payment-1"] = seededRecord("guestPayments/payment-1", {purpose: "booking",
     userId: "guest-1", eventId: "event-1",
-    status: "completed", amountMinor: 5000, currency: "INR"};
+    status: "completed", amountMinor: 5000, currency: "INR"});
   const [preferencePath, permission] = organizerPermissionSeed("org-1",
     "guest-1", {"whatsapp:marketing": optedOutGrant({receiptId: null,
       source: "inboundStop", updatedAt: now})});
@@ -222,22 +223,22 @@ test("contact enrichment retains bounded queries and truncation markers",
   async () => {
     const h = linkedHarness(false);
     for (let index = 0; index < 501; index++) {
-      h.store.docs[`guestPayments/payment-${index}`] = {
+      h.store.docs[`guestPayments/payment-${index}`] = seededRecord(`guestPayments/payment-${index}`, {
         ...h.store.docs["guestPayments/payment-1"],
-      };
+      });
       if (index < 101) {
-        h.store.docs[`organizerContactEventEdges/edge-${index}`] = h.edge;
-        h.store.docs[`organizerContactNotes/note-${index}`] = {
+        h.store.docs[`organizerContactEventEdges/edge-${index}`] = seededRecord(`organizerContactEventEdges/edge-${index}`, h.edge);
+        h.store.docs[`organizerContactNotes/note-${index}`] = seededRecord(`organizerContactNotes/note-${index}`, {
           organizerId: "org-1", contactId: "person", body: "Memory",
           authorUid: "host-1", createdAt: h.now, updatedAt: h.now, revision: 1,
-        };
+        });
       }
       if (index < 51) {
-        h.store.docs[`organizerContactOrigins/origin-${index}`] = {
+        h.store.docs[`organizerContactOrigins/origin-${index}`] = seededRecord(`organizerContactOrigins/origin-${index}`, {
           organizerId: "org-1", currentContactId: "person",
           sourceKind: "hostManual", sourceEntityKind: "contact",
           formId: null, eventId: null, observedAt: h.now,
-        };
+        });
       }
     }
     const reads = observeReads(h.store);

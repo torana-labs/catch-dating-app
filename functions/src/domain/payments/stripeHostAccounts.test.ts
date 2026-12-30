@@ -17,16 +17,17 @@ import {
   StripeClient,
 } from "./stripe";
 import {BRAND} from "../../platform/generated/brand";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 test("createStripeHostOnboardingLinkHandler stores the organizer's account",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/host-2": {
         email: "manager@example.com",
         displayName: "Juniper Vale",
       },
       "organizers/club-1": organizerDoc(),
-    });
+    }));
     const accountInputs: StripeAccountCreateInput[] = [];
     const linkInputs: StripeAccountLinkInput[] = [];
 
@@ -85,11 +86,11 @@ test("createStripeHostOnboardingLinkHandler stores the organizer's account",
 
 test("createStripeHostOnboardingLinkHandler resumes the existing account",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/host-1": {email: "owner@example.com", displayName: "Rowan Pike"},
       "organizers/club-1": organizerDoc(),
       "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
-    });
+    }));
 
     await createStripeHostOnboardingLinkHandler(
       buildRequest({data: {organizerId: "club-1"}, auth: {uid: "host-1"}}),
@@ -113,10 +114,10 @@ test("createStripeHostOnboardingLinkHandler resumes the existing account",
 
 test("createStripeHostOnboardingLinkHandler refuses a non-manager",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/guest-1": {email: "guest@example.com", displayName: "Ash Lowe"},
       "organizers/club-1": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       createStripeHostOnboardingLinkHandler(
@@ -136,9 +137,9 @@ test("createStripeHostOnboardingLinkHandler refuses a non-manager",
 
 test("createStripeHostOnboardingLinkHandler requires an organizer",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/host-1": {email: "owner@example.com", displayName: "Rowan Pike"},
-    });
+    }));
 
     await assert.rejects(
       createStripeHostOnboardingLinkHandler(
@@ -152,10 +153,10 @@ test("createStripeHostOnboardingLinkHandler requires an organizer",
 
 test("refreshStripeHostPaymentAccountHandler refreshes the connection",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": organizerDoc(),
       "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
-    });
+    }));
 
     const response = await refreshStripeHostPaymentAccountHandler(
       buildRequest({
@@ -204,9 +205,9 @@ test("refreshStripeHostPaymentAccountHandler refreshes the connection",
 
 test("refreshStripeHostPaymentAccountHandler returns null with no account",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": organizerDoc(),
-    });
+    }));
     const response = await refreshStripeHostPaymentAccountHandler(
       buildRequest({data: {organizerId: "club-1"}, auth: {uid: "host-1"}}),
       deps(firestore, {})
@@ -216,12 +217,12 @@ test("refreshStripeHostPaymentAccountHandler returns null with no account",
 
 test("syncStripeConnectionByAccountId applies a webhook to the connection",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizerPaymentConnections/club-1_stripe_test": connectionDoc(),
       "organizerPaymentConnections/rpc_other": {
         provider: "razorpay", connection: "oauth", accountId: "acct_host",
       },
-    });
+    }));
     await syncStripeConnectionByAccountId({
       db: firestore as unknown as FirebaseFirestore.Firestore,
       stripeAccountId: "acct_host",

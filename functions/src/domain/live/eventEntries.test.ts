@@ -9,6 +9,7 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {manageEventEntryHandler} from "./eventEntries";
 import {generateEventSuccessPodsHandler} from
   "./eventSuccess/generateEventSuccessPods";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 const validateEventEntryDocument = contractValidator("EventEntryDocument");
 const now = Timestamp.fromMillis(Date.UTC(2027, 0, 8, 8));
@@ -23,7 +24,7 @@ interface Guest {
 }
 
 function event(guests: Guest[], patch: {event?: object; plan?: object} = {}) {
-  const docs: Record<string, object> = {
+  const docs: Record<string, object> = seededRecords({
     "events/event": {organizerId: "org", status: "active", startTime: start,
       endTime: end, eventFormat: {version: 1, activityKind: "openActivity",
         interactionModel: "teamRotations"}, ...patch.event},
@@ -34,21 +35,21 @@ function event(guests: Guest[], patch: {event?: object; plan?: object} = {}) {
         unitSize: 4},
       entry: {kind: "team", minMembers: 2, maxMembers: 4, placeSolo: true},
       ...patch.plan},
-  };
+  });
   guests.forEach(({uid, app, row}, index) => {
-    docs[`eventAttendees/a_${uid}`] = {eventId: "event", organizerId: "org",
+    docs[`eventAttendees/a_${uid}`] = seededRecord(`eventAttendees/a_${uid}`, {eventId: "event", organizerId: "org",
       linkedUid: uid, displayName: uid, status: "registered",
       arrivalGroup: null, checkedInAt: null,
-      registeredAt: Timestamp.fromMillis(index + 1), ...row};
+      registeredAt: Timestamp.fromMillis(index + 1), ...row});
     if (app) {
-      docs[`eventBookings/event_${uid}`] = {eventId: "event", uid,
-        status: "signedUp"};
+      docs[`eventBookings/event_${uid}`] = seededRecord(`eventBookings/event_${uid}`, {eventId: "event", uid,
+        status: "signedUp"});
     } else {
-      docs[`eventRuntimeParticipants/event_${uid}`] = {eventId: "event", uid,
+      docs[`eventRuntimeParticipants/event_${uid}`] = seededRecord(`eventRuntimeParticipants/event_${uid}`, {eventId: "event", uid,
         accessStatus: "ready", eventAttendeeId: `a_${uid}`,
         runtimeProfile: {displayName: uid, gender: null,
           interestedInGenders: [], relationshipGoal: null, dateOfBirth: null,
-          paceBand: null, skillBand: null}};
+          paceBand: null, skillBand: null}});
     }
   });
   const store = new AudienceTestStore(docs as never);
@@ -171,8 +172,8 @@ test("a block refuses in the same words as a closed team", async () => {
       return (error as HttpsError).message;
     }
   };
-  day.store.docs["blocks/asha__dev"] = {blockerUserId: "asha",
-    blockedUserId: "dev"};
+  day.store.docs["blocks/asha__dev"] = seededRecord("blocks/asha__dev", {blockerUserId: "asha",
+    blockedUserId: "dev"});
   const blocked = await message();
   delete day.store.docs["blocks/asha__dev"];
   day.store.docs["eventEntries/Entry1"].status = "locked";
@@ -198,10 +199,10 @@ test("only guests with a place can change teams, and only before the event",
 
 test("a link from another event opens nothing", async () => {
   const day = event([{uid: "asha"}]);
-  day.store.docs["eventEntries/other"] = {eventId: "elsewhere",
+  day.store.docs["eventEntries/other"] = seededRecord("eventEntries/other", {eventId: "elsewhere",
     organizerId: "org", kind: "team", name: "Rowan", captainUid: null,
     memberCount: 0, seed: null, status: "open", createdAt: now,
-    updatedAt: now};
+    updatedAt: now});
   assert.equal((await day.call("asha", "view", {entryId: "other"})).invited,
     null);
   await assert.rejects(day.call("asha", "join", {entryId: "other"}),

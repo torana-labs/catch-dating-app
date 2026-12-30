@@ -4,6 +4,8 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {AudienceTestStore} from "../../audience/organizerAudienceTestStore";
 import {PLAN_SETUP_FIELDS, planSetupRefusal, setupBlockedByEvent, timestampMicros} from "./planSetup";
 import {saveEventSuccessPlanSetupHandler} from "./saveEventSuccessPlanSetup";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const code = (expected: string, reason?: string) => (error: unknown) =>
   error instanceof HttpsError && error.code === expected &&
@@ -33,17 +35,17 @@ const setup = {
 };
 
 function harness(overrides: {event?: Record<string, unknown>; plan?: Record<string, unknown> | null} = {}) {
-  const docs: Record<string, Record<string, unknown>> = {
+  const docs: Record<string, Record<string, unknown>> = seededRecords({
     "events/event-1": {organizerId: "org-1", startTime: FUTURE, bookedCount: 0, waitlistedCount: 0,
       checkedInCount: 0, ...overrides.event},
     "organizers/org-1": {hostUserId: "host-1", hostUserIds: ["host-2"], hostProfiles: []},
-  };
+  });
   if (overrides.plan !== null) {
-    docs["eventSuccessPlans/event-1"] = {eventId: "event-1", organizerId: "org-1", status: "setup",
+    docs["eventSuccessPlans/event-1"] = seededRecord("eventSuccessPlans/event-1", {eventId: "event-1", organizerId: "org-1", status: "setup",
       frozenAt: null, playbookId: "social_run_light", selectedModuleIds: [], targetAttendeeCount: 20,
       hostGoal: "", wingmanRequestsEnabled: false, contextualOpenersEnabled: false, activeStepIndex: 0,
       liveControlRevision: 3, stepOverrides: [{stepId: "kept"}], createdAt: {_seconds: 1, _nanoseconds: 0},
-      updatedAt: UPDATED, ...overrides.plan};
+      updatedAt: UPDATED, ...overrides.plan});
   }
   const store = new AudienceTestStore(docs);
   const deps = {firestore: () => store.asFirestore(), serverTimestamp: () => NEW_STAMP,

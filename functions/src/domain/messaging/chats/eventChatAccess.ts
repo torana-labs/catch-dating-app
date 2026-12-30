@@ -48,8 +48,7 @@ import {validateEventChatRoomDocument} from
   "../../../platform/generated/validators/eventChatRoomDocument";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export function requireEventChatActor(uid: string, expectedUid: string) {
   if (uid !== expectedUid) {
@@ -97,7 +96,7 @@ export async function readEventChatAccount(db: FirebaseFirestore.Firestore,
   if (deleted.exists || user.data()?.deleted === true) {
     throw new HttpsError("permission-denied", "This account is unavailable.");
   }
-  return user.exists ? readRecord(user, validateUserProfileDocument) : null;
+  return user.exists ? readRecord(user, validateStoredUser) : null;
 }
 
 /** Reads current event authority without trusting a cached roster grant. */

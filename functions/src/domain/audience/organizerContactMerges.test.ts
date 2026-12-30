@@ -11,6 +11,7 @@ import {seatIdentityAliasId, seatIdentityValueHash} from
   "../bookings/seatIdentityAuthority";
 import {validateOrganizerContactMergeReceiptDocument} from
   "../../platform/generated/validators/organizerContactMergeReceiptDocument";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 test("merge conflicts keep each contradictory identity route explicit", () => {
   const survivor = contact({
@@ -206,29 +207,30 @@ const mergeOriginId = "origin1";
 const mergeKey = "person1";
 function mergeFixture() {
   const store = new MergeStore();
-  store.put(`organizers/${organizerId}`, {ownerUserId: manager,
-    hostUserId: manager, hostUserIds: [], hostProfiles: []});
+  store.put(`organizers/${organizerId}`, seededRecord(`organizers/${organizerId}`, {ownerUserId: manager,
+    hostUserId: manager, hostUserIds: [], hostProfiles: []}));
   store.put(`organizerContacts/${sourceId}`,
     contact({organizerId}) as unknown as Record<string, unknown>);
   store.put(`organizerContacts/${survivorId}`,
     contact({organizerId}) as unknown as Record<string, unknown>);
-  store.put(`organizerContactOrigins/${mergeOriginId}`, {
+  store.put(`organizerContactOrigins/${mergeOriginId}`, seededRecord(`organizerContactOrigins/${mergeOriginId}`, {
     organizerId, currentContactId: sourceId,
     originContactId: sourceId, sourceKind: "hostForm",
     sourceEntityKind: "hostFormResponse", responseId: "response1",
-    eventId: null});
+    eventId: null}));
   const addAlias = (kind: "contact" | "contactOrigin", value: string) => {
     store.put(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      mergeEventId, kind, value)}`, seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
       mergeEventId, kind, value)}`, {eventId: mergeEventId,
       organizerId, kind, valueHash: seatIdentityValueHash(kind, value),
       canonicalKey: mergeKey, identityRevision: 1,
-      migrationRevision: 1, state: "ready"});
+      migrationRevision: 1, state: "ready"}));
   };
   addAlias("contact", sourceId);
   addAlias("contact", survivorId);
   addAlias("contactOrigin", mergeOriginId);
-  store.put(`eventSeatLedgers/${mergeEventId}`, {eventId: mergeEventId,
-    state: "ready", revision: 2, migrationRevision: 1});
+  store.put(`eventSeatLedgers/${mergeEventId}`, seededRecord(`eventSeatLedgers/${mergeEventId}`, {eventId: mergeEventId,
+    state: "ready", revision: 2, migrationRevision: 1}));
   const request = (data: Record<string, unknown>) =>
     ({auth: {uid: manager}, data}) as unknown as
       import("firebase-functions/v2/https").CallableRequest<unknown>;
@@ -277,11 +279,11 @@ test("transactional manager and origin membership changes prevent writes",
     assert.equal(store.writes.length, 0);
     store.get(`organizers/${organizerId}`)!.ownerUserId = manager;
     store.get(`organizers/${organizerId}`)!.hostUserId = manager;
-    store.beforeCommit = () => store.put("organizerContactOrigins/neworigin", {
+    store.beforeCommit = () => store.put("organizerContactOrigins/neworigin", seededRecord("organizerContactOrigins/neworigin", {
       organizerId, currentContactId: sourceId,
       originContactId: sourceId, sourceKind: "hostImport",
       sourceEntityKind: "eventAttendee", responseId: null,
-      eventId: mergeEventId});
+      eventId: mergeEventId}));
     await assert.rejects(mergeOrganizerContactsHandler(request(command),
       deps));
     assert.equal(store.writes.length, 0);
@@ -320,8 +322,8 @@ test("distinct occupied identities and conflicting verified UIDs fail closed",
           const reservationId = createHash("sha256")
             .update(`${mergeEventId}\u001f${key}`).digest("hex");
           store.put(`eventSeatReservations/${reservationId}`,
-            {eventId: mergeEventId, canonicalKey: key,
-              identityRevision: 1, revision: 1, active: true});
+            seededRecord(`eventSeatReservations/${reservationId}`, {eventId: mergeEventId, canonicalKey: key,
+              identityRevision: 1, revision: 1, active: true}));
         }
       } else {
         store.get(`organizerContacts/${sourceId}`)!.linkedUid = "uid1";
@@ -343,9 +345,9 @@ test("unmerge rejects later admission and old receipt without seat evidence",
         const id = createHash("sha256")
           .update(`${organizerId}\u001f${mergeEventId}\u001fresponse1`)
           .digest("hex");
-        store.put(`organizerFormAdmissions/${id}`, {organizerId,
+        store.put(`organizerFormAdmissions/${id}`, seededRecord(`organizerFormAdmissions/${id}`, {organizerId,
           eventId: mergeEventId, responseId: "response1",
-          receiptId: "later"});
+          receiptId: "later"}));
       } else {
         const receipt = store.get(`organizerContactMergeReceipts/${
           first.receiptId}`)!;
@@ -377,9 +379,9 @@ test("manager authority change during merge transaction aborts all writes",
 
 test("unmerge refuses a moved fact whose organizer changed", async () => {
   const {store, request, deps, command} = mergeFixture();
-  store.put("organizerContactEventEdges/edge1", {organizerId,
+  store.put("organizerContactEventEdges/edge1", seededRecord("organizerContactEventEdges/edge1", {organizerId,
     contactId: sourceId, originContactId: sourceId,
-    eventId: mergeEventId});
+    eventId: mergeEventId}));
   const first = await mergeOrganizerContactsHandler(request(command), deps);
   store.get("organizerContactEventEdges/edge1")!.organizerId = "foreign";
   const writes = store.writes.length;
@@ -400,11 +402,12 @@ test("unmerge detects a new contact seat after an alias-free merge",
     const first = await mergeOrganizerContactsHandler(request(command), deps);
     const newEventId = "laterEvent";
     store.put(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      newEventId, "contact", survivorId)}`, seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
       newEventId, "contact", survivorId)}`, {eventId: newEventId,
       organizerId, kind: "contact",
       valueHash: seatIdentityValueHash("contact", survivorId),
       canonicalKey: "laterPerson", identityRevision: 1,
-      migrationRevision: 1, state: "ready"});
+      migrationRevision: 1, state: "ready"}));
     const writes = store.writes.length;
     await assert.rejects(unmergeOrganizerContactsHandler(request({
       organizerId, mergeReceiptId: first.receiptId,

@@ -18,6 +18,7 @@ import {
 import type {InstagramClaimMessageDeps} from "./organizerClaimVerification";
 import {BRAND} from "../../platform/generated/brand";
 import {prepareClaimSalesTransition} from "../sales/claimTransition";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 
@@ -89,7 +90,7 @@ const lumaUrl = "https://luma.com/driftwood-bay-runners";
 
 function fixture(options: {enabled?: boolean; lumaEnabled?: boolean} = {}) {
   const {docs, db} = fakeFirestore();
-  docs.set(`organizers/${organizerId}`, {
+  docs.set(`organizers/${organizerId}`, seededRecord(`organizers/${organizerId}`, {
     name: "Driftwood Bay Runners", instagramHandle: null,
     ownership: {state: "programmatic"},
     claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null},
@@ -100,10 +101,10 @@ function fixture(options: {enabled?: boolean; lumaEnabled?: boolean} = {}) {
       lastCheckedAt: null}, {type: "luma", label: "luma page",
       detail: "Public luma page.", href: "https://lu.ma/driftwood-bay-runners",
       confidence: "medium", lastCheckedAt: null}],
-  });
-  docs.set(`users/${requesterUid}`, {name: "Asha Rao",
+  }));
+  docs.set(`users/${requesterUid}`, seededRecord(`users/${requesterUid}`, {name: "Asha Rao",
     displayName: "Asha Rao", phoneNumber: "+919800000001",
-    profileComplete: false});
+    profileComplete: false}));
   const provider = new FakeInstagramProvider(senderUsernames);
   const lumaPages = new FakeLumaClaimPageReader();
   lumaPages.enabled = async () => options.lumaEnabled ?? true;
@@ -202,10 +203,10 @@ test("starting shows a 30-minute code bound to this account and listing",
 test("a live code held by someone else is never handed out twice",
   async () => {
     const {docs, deps} = fixture();
-    docs.set("organizerClaimInstagramCodes/482173", {code: "482173",
+    docs.set("organizerClaimInstagramCodes/482173", seededRecord("organizerClaimInstagramCodes/482173", {code: "482173",
       attemptId: "someone-else", organizerId: "other",
       expiresAt: admin.firestore.Timestamp.fromMillis(startMillis + 60000),
-      consumedAt: null});
+      consumedAt: null}));
     assert.equal((await startCode(deps)).code, "551209");
   });
 
@@ -333,9 +334,9 @@ test("verified proof supersedes another account's waiting staff claim",
     const organizer = docs.get(`organizers/${organizerId}`)!;
     organizer.claim = {state: "claimPending", claimHref: null,
       lastClaimRequestId: "someone-elses-request"};
-    docs.set("organizerClaimRequests/someone-elses-request", {
+    docs.set("organizerClaimRequests/someone-elses-request", seededRecord("organizerClaimRequests/someone-elses-request", {
       requestId: "someone-elses-request", organizerId,
-      requesterUid: "someone-else", status: "pending"});
+      requesterUid: "someone-else", status: "pending"}));
     await processInstagramClaimMessages(
       [message("m1", handle, "482173")], deps);
     assert.equal(docs.get(`organizers/${organizerId}`)?.ownerUserId,

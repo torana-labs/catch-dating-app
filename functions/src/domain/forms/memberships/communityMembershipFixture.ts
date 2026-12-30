@@ -12,6 +12,7 @@ import {
   communityMembershipId,
   communityMembershipDecisionId,
 } from "../../payments/memberships/communityMembershipAuthority";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 /** Synthetic new decisions only, never reconstructed historical evidence. */
 export function communityMembershipFixture() {
@@ -114,7 +115,7 @@ export function communityMembershipRows(
     source,
     decidedAtMillis: 1000,
   };
-  return {
+  return seededRecords({
     [`organizerCommunityMemberships/${membershipId}`]: {
       schemaVersion: 1,
       organizerId,
@@ -140,5 +141,5 @@ export function communityMembershipRows(
         },
       } :
       {}),
-  };
+  });
 }

@@ -11,6 +11,7 @@ import {GATEWAY_NOTE} from "../../../domain/sales/salesReport/pastSalesReport";
 import {ensureTryItWorkspaceHandler} from "./ensureTryItWorkspace";
 import {importPastSalesHandler, type ImportPastSalesDeps} from "./importPastSales";
 import {tryItWorkspaceOrganizerId} from "./workspace";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 // Every name, number and address below is fictional.
 
@@ -300,8 +301,8 @@ test("a second night counts guests seen on the first as repeat guests", async ()
   await importPastSalesHandler(call(envelope("apply", SALES_CSV, {}, {confirm: {commandId: "sales.import-past",
     previewHash: first.previewHash}})), deps);
   const firstEvent = (db.read(`tryItWorkspaces/${UID}`)?.tryItEventIds as string[])[0];
-  db.write("eventAttendees/seen-1", {eventId: firstEvent, phoneE164: "+919876543210"});
-  db.write("eventAttendees/seen-2", {eventId: firstEvent, phoneE164: "+919876543211"});
+  db.write("eventAttendees/seen-1", seededRecord("eventAttendees/seen-1", {eventId: firstEvent, phoneE164: "+919876543210"}));
+  db.write("eventAttendees/seen-2", seededRecord("eventAttendees/seen-2", {eventId: firstEvent, phoneE164: "+919876543211"}));
   const second = await importPastSalesHandler(call({...envelope("preview",
     "Name,Phone\nAsha Sample,98765 43210\nNew Sample,98765 43299\n"), idempotencyKey: "past-sales-request-0002"}), deps);
   assert.deepEqual(second.result.report!.guests, {firstTime: 1, repeat: 1});

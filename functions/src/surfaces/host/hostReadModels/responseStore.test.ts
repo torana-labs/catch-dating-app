@@ -13,6 +13,8 @@ import {reconcileResponseSummary, reconcileApplicationSummary,
   backfillResponseSummaries, activateResponseSummaries} from "./responseStore";
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import {prepareResponseSummaryRedaction} from "./responseSummaryRedaction";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 const now = Timestamp.fromMillis(1000);
 const source = {kind: "native", providerId: null, externalFormId: null,
   externalResponseId: null, importReceiptId: null};
@@ -23,7 +25,7 @@ class ResponseTestStore extends AudienceTestStore {
   }
 }
 function store() {
-  return new ResponseTestStore({
+  return new ResponseTestStore(seededRecords({
     "organizers/org": {hostUserId: "host"},
     "organizerForms/form": {organizerId: "org", title: "Survey",
       submittedResponseCount: 1},
@@ -40,7 +42,7 @@ function store() {
         kind: "shortText", answer: "private-answer"}],
       consentVersion: "v1", sourceLinkId: null, completionMillis: 10,
       submittedAt: now, withdrawnAt: null},
-  });
+  }));
 }
 function app(latestResponseId = "evidence") {
   return {organizerId: "org", formId: "form", formVersionId: "version",
@@ -50,11 +52,11 @@ function app(latestResponseId = "evidence") {
 }
 function importedApplication(db: AudienceTestStore) {
   const imported = {...source, kind: "tabularImport", importReceiptId: "r1"};
-  db.docs["organizerApplications/app"] = {...app(), source: imported};
-  db.docs["organizerApplicationResponses/evidence"] = {
+  db.docs["organizerApplications/app"] = seededRecord("organizerApplications/app", {...app(), source: imported});
+  db.docs["organizerApplicationResponses/evidence"] = seededRecord("organizerApplicationResponses/evidence", {
     organizerId: "org", applicationId: "app", formId: "form",
     formVersionId: "version", linkedUid: "user", answers: [],
-    source: imported, grantId: null};
+    source: imported, grantId: null});
 }
 
 test("withdrawal redacts PII atomically; replay stays redacted",
@@ -85,8 +87,8 @@ test("withdrawal redacts PII atomically; replay stays redacted",
 test("converted applications retain one response entry", async () => {
   const db = store();
   const id = genericFormApplicationId("response");
-  db.docs[`organizerApplications/${id}`] = {...app("response"),
-    source: {...source, externalResponseId: "response"}};
+  db.docs[`organizerApplications/${id}`] = seededRecord(`organizerApplications/${id}`, {...app("response"),
+    source: {...source, externalResponseId: "response"}});
   await backfillResponseSummaries(db.asFirestore(), "org", true);
   assert.equal(await activateResponseSummaries(db.asFirestore(), "org"), 1);
   assert.equal(db.docs["hostDirectorySummaries/org"].responseSummaryVersion, 1);
@@ -113,8 +115,8 @@ test("application contact metadata follows the current merge origin",
     const originId = organizerContactOriginId({organizerId: "org",
       sourceKind: "hostForm", sourceEntityKind: "hostApplicationResponse",
       sourceEntityId: "evidence"});
-    db.docs[`organizerContactOrigins/${originId}`] = {organizerId: "org",
-      currentContactId: "merged-contact"};
+    db.docs[`organizerContactOrigins/${originId}`] = seededRecord(`organizerContactOrigins/${originId}`, {organizerId: "org",
+      currentContactId: "merged-contact"});
     await reconcileApplicationSummary(db.asFirestore(), "app");
     const view = db.docs["hostResponseSummaries/" +
     responseSummaryId("application", "app")].row as {

@@ -9,6 +9,8 @@ import {
   reconcileHostEventRequestView,
   reconcileHostEventRequestViewsForPerson,
 } from "./requestViewStore";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 const nowMillis = 1_000_000;
@@ -77,8 +79,8 @@ test("one event's view holds requests and the numbered waitlist", async () => {
 });
 
 test("an event that approves by hand lists only its requests", async () => {
-  const db = world({"events/e1": event({
-    eventPolicy: {admission: {manualApprovalRequired: true}}})});
+  const db = world(seededRecords({"events/e1": event({
+    eventPolicy: {admission: {manualApprovalRequired: true}}})}));
   await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
   assert.deepEqual(viewOf(db)?.rows.map((row) => row.uid), ["ishaan"]);
 });
@@ -93,9 +95,9 @@ test("an expired offer keeps its expiry for the reader's clock",
 test("no view without an active coming event or anyone waiting",
   async () => {
     for (const docs of [
-      {"events/e1": event({status: "cancelled"})},
-      {"events/e1": event({endTime: at(nowMillis)})},
-      {"events/e1": event({organizerId: undefined})},
+      seededRecords({"events/e1": event({status: "cancelled"})}),
+      seededRecords({"events/e1": event({endTime: at(nowMillis)})}),
+      seededRecords({"events/e1": event({organizerId: undefined})}),
     ]) {
       const db = world(docs);
       await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
@@ -113,13 +115,13 @@ test("reconcile is idempotent and removes a view nobody needs",
     const first = db.docs["hostEventRequestViews/e1"];
     await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
     assert.equal(db.docs["hostEventRequestViews/e1"], first);
-    db.docs["events/e1"] = event({status: "cancelled"});
+    db.docs["events/e1"] = seededRecord("events/e1", event({status: "cancelled"}));
     await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
     assert.equal(db.docs["hostEventRequestViews/e1"], undefined);
   });
 
 test("an event whose policy fails its contract offers nobody", async () => {
-  const db = world({"events/e1": event({priceInPaise: undefined})});
+  const db = world(seededRecords({"events/e1": event({priceInPaise: undefined})}));
   await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
   assert.deepEqual(viewOf(db)?.rows.map((row) => row.uid), ["ishaan"]);
 });
@@ -129,7 +131,7 @@ test("a long queue is cut to the view's size and marked incomplete",
     const docs: Record<string, Record<string, unknown>> = {};
     for (let index = 0; index < maxRequestViewRows + 5; index++) {
       docs[`eventBookings/e1_p${index}`] =
-        waiting(`p${index}`, 1000 + index);
+        seededRecord(`eventBookings/e1_p${index}`, waiting(`p${index}`, 1000 + index));
     }
     const db = world(docs);
     await reconcileHostEventRequestView(db.asFirestore(), "e1", nowMillis);
@@ -138,11 +140,11 @@ test("a long queue is cut to the view's size and marked incomplete",
   });
 
 test("a person's change re-evaluates each event they wait on", async () => {
-  const db = world({
+  const db = world(seededRecords({
     "events/e2": event({organizerId: "other"}),
     "eventBookings/e2_zoya": {...waiting("zoya", 400), eventId: "e2",
       organizerId: "other"},
-  });
+  }));
   await reconcileHostEventRequestViewsForPerson(db.asFirestore(), "zoya",
     "org", nowMillis);
   assert.notEqual(db.docs["hostEventRequestViews/e1"], undefined);

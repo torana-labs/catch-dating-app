@@ -18,8 +18,7 @@ import {validateEventRuntimeParticipantDocument} from
   "../../../platform/generated/validators/eventRuntimeParticipantDocument";
 import {validatePublicProfileDocument} from
   "../../../platform/generated/validators/publicProfileDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export type EventSuccessRosterStatus = "signedUp" | "attended";
 
@@ -74,7 +73,7 @@ export async function loadEventSuccessRoster(
     if (edge.status !== "signedUp" && edge.status !== "attended") return;
     const profileSnap = consumerProfiles[index];
     const profile = profileSnap.exists ?
-      readRecord(profileSnap, validateUserProfileDocument) :
+      readRecord(profileSnap, validateStoredUser) :
       {} as UserProfileDocument;
     const publicProfileSnap = publicProfiles[index];
     const publicProfile = publicProfileSnap.exists ?
@@ -174,7 +173,7 @@ export async function loadEventSuccessRosterParticipant(
   if (participationSnap.exists) {
     const edge = readRecord(participationSnap, validateEventBookingDocument);
     const profile = userSnap.exists ? readRecord(userSnap,
-      validateUserProfileDocument) : {} as UserProfileDocument;
+      validateStoredUser) : {} as UserProfileDocument;
     const publicProfile = publicProfileSnap.exists ?
       readRecord(publicProfileSnap, validatePublicProfileDocument) :
       null;

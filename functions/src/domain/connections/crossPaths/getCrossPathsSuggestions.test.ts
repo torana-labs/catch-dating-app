@@ -8,6 +8,8 @@ import {
 import {crossPathsProfileFingerprint} from "./showcaseEligibility";
 import {publishedEventSetup, withStoredEventPolicy} from
   "../../events/testing/eventSetupFixture";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -159,28 +161,28 @@ const nowMillis = Date.UTC(2026, 7, 5, 12);
 const eventStartMillis = nowMillis + 24 * 60 * 60 * 1000;
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const docs: Record<string, FakeData | undefined> = {
+  const docs: Record<string, FakeData | undefined> = seededRecords({
     "users/viewer": user({gender: "man", interestedInGenders: ["woman"]}),
     "events/event-1": event(),
     "eventBookings/event-1_candidate-a": participation("candidate-a"),
     "eventBookings/event-1_candidate-b": participation("candidate-b"),
     "eventBookings/event-1_candidate-c": participation("candidate-c"),
-  };
+  });
   for (const uid of ["candidate-a", "candidate-b", "candidate-c"]) {
     const publicProfile = profile(uid);
-    docs[`users/${uid}`] = user({
+    docs[`users/${uid}`] = seededRecord(`users/${uid}`, user({
       gender: "woman",
       interestedInGenders: ["man"],
       prefsShowInCrossPaths: true,
-    });
-    docs[`publicProfiles/${uid}`] = publicProfile;
-    docs[`crossPathsShowcaseEligibility/${uid}`] = showcase(publicProfile);
-    docs[`eventCrossPathsConsents/event-1_${uid}`] = {
+    }));
+    docs[`publicProfiles/${uid}`] = seededRecord(`publicProfiles/${uid}`, publicProfile);
+    docs[`crossPathsShowcaseEligibility/${uid}`] = seededRecord(`crossPathsShowcaseEligibility/${uid}`, showcase(publicProfile));
+    docs[`eventCrossPathsConsents/event-1_${uid}`] = seededRecord(`eventCrossPathsConsents/event-1_${uid}`, {
       eventId: "event-1",
       uid,
       enabled: true,
       termsVersion: 1,
-    };
+    });
   }
   Object.assign(docs, overrides);
   const firestore = new FakeFirestore(docs);
@@ -255,10 +257,10 @@ test("returns at most two sanitized, deterministic suggestions", async () => {
 });
 
 test("private events never enter public Cross Paths suggestions", async () => {
-  const h = harness({"events/event-1": event({
+  const h = harness(seededRecords({"events/event-1": event({
     publicationState: "private",
     setupRevision: 1,
-  })});
+  })}));
   const response = await getCrossPathsSuggestionsHandler(
     request("viewer", {eventIds: ["event-1"],
       sessionId: "explore-session-0001"}), h.deps
@@ -275,7 +277,7 @@ test(
       {crossPathsDiscoveryEnabled: false},
       {discoveryMarketId: "in-dl-delhi-ncr"},
     ]) {
-      const h = harness({"events/event-1": event(eventOverride)});
+      const h = harness(seededRecords({"events/event-1": event(eventOverride)}));
       const response = await getCrossPathsSuggestionsHandler(
         request("viewer", {
           eventIds: ["event-1"],
@@ -291,7 +293,7 @@ test(
 test("fails closed across consent, review, safety, and match boundaries",
   async () => {
     const publicB = profile("candidate-b");
-    const h = harness({
+    const h = harness(seededRecords({
       "eventCrossPathsConsents/event-1_candidate-a": {
         eventId: "event-1",
         uid: "candidate-a",
@@ -306,7 +308,7 @@ test("fails closed across consent, review, safety, and match boundaries",
         blockerUserId: "viewer",
         blockedUserId: "candidate-c",
       },
-    });
+    }));
     const response = await getCrossPathsSuggestionsHandler(
       request("viewer", {
         eventIds: ["event-1"],
@@ -318,12 +320,12 @@ test("fails closed across consent, review, safety, and match boundaries",
   });
 
 test("requires a current booking or immediately bookable event", async () => {
-  const full = harness({
+  const full = harness(seededRecords({
     "events/event-1": event({
       bookedCount: 20,
       discoveryAvailability: "full",
     }),
-  });
+  }));
   assert.deepEqual((await getCrossPathsSuggestionsHandler(
     request("viewer", {
       eventIds: ["event-1"],
@@ -332,13 +334,13 @@ test("requires a current booking or immediately bookable event", async () => {
     full.deps
   )).suggestions, []);
 
-  const booked = harness({
+  const booked = harness(seededRecords({
     "events/event-1": event({
       bookedCount: 20,
       discoveryAvailability: "full",
     }),
     "eventBookings/event-1_viewer": participation("viewer"),
-  });
+  }));
   const response = await getCrossPathsSuggestionsHandler(
     request("viewer", {
       eventIds: ["event-1"],
@@ -357,7 +359,7 @@ test("contains synthetic suggestions to synthetic viewers and events",
       synthetic: true,
       seedPrefix: "candidate-world",
     });
-    const realViewer = harness({
+    const realViewer = harness(seededRecords({
       "users/candidate-a": {
         ...user({
           gender: "woman",
@@ -371,7 +373,7 @@ test("contains synthetic suggestions to synthetic viewers and events",
       "crossPathsShowcaseEligibility/candidate-a": showcase(syntheticPublic),
       "eventBookings/event-1_candidate-b": undefined,
       "eventBookings/event-1_candidate-c": undefined,
-    });
+    }));
     assert.deepEqual((await getCrossPathsSuggestionsHandler(
       request("viewer", {
         eventIds: ["event-1"],
@@ -384,7 +386,7 @@ test("contains synthetic suggestions to synthetic viewers and events",
 test("contains synthetic suggestions within one exact seed world", async () => {
   const seedPrefix = "cross_paths_mumbai_qa";
   const syntheticPublic = profile("candidate-a", {synthetic: true, seedPrefix});
-  const h = harness({
+  const h = harness(seededRecords({
     "users/viewer": {
       ...user({
         gender: "man",
@@ -408,7 +410,7 @@ test("contains synthetic suggestions within one exact seed world", async () => {
     "events/event-1": event({synthetic: true, seedPrefix}),
     "eventBookings/event-1_candidate-b": undefined,
     "eventBookings/event-1_candidate-c": undefined,
-  });
+  }));
 
   const response = await getCrossPathsSuggestionsHandler(
     request("viewer", {
@@ -427,7 +429,7 @@ test("contains synthetic suggestions within one exact seed world", async () => {
 test("never exceeds two people exposed in one Explore session", async () => {
   const sessionId = "explore-session-0006";
   const sessionIdHash = createHash("sha256").update(sessionId).digest("hex");
-  const h = harness({
+  const h = harness(seededRecords({
     "crossPathsSuggestionExposures/old-a": {
       viewerUid: "viewer",
       candidateUid: "candidate-a",
@@ -444,7 +446,7 @@ test("never exceeds two people exposed in one Explore session", async () => {
     },
     "eventBookings/event-1_candidate-a": undefined,
     "eventBookings/event-1_candidate-b": undefined,
-  });
+  }));
   const response = await getCrossPathsSuggestionsHandler(
     request("viewer", {eventIds: ["event-1"], sessionId}),
     h.deps

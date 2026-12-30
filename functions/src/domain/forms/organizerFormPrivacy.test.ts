@@ -13,6 +13,7 @@ import {getOrganizerFormResponseDetailHandler as detail,
 import {runFirestoreResponseQuery} from
   "./organizerResponseQuery/firestoreAdapter";
 import {processOrganizerFormExport} from "./organizerFormExports";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const ambient = {uid: "ambient-person", token: {name: "Ambient Account",
   email: "ambient@example.com", phone_number: "+919876543210",
@@ -97,8 +98,8 @@ for (const signedIn of [false, true]) {
 
         const store = new AudienceTestStore(
           Object.fromEntries(h.store.records));
-        store.docs["organizers/org"] = {ownerUserId: "host", hostUserIds: [],
-          hostProfiles: []};
+        store.docs["organizers/org"] = seededRecord("organizers/org", {ownerUserId: "host", hostUserIds: [],
+          hostProfiles: []});
         const views = {firestore: () => store.asFirestore(),
           timestamp: h.deps.timestamp, checkRateLimit: async () => undefined,
           storageBucket: h.deps.storageBucket};
@@ -125,11 +126,11 @@ for (const signedIn of [false, true]) {
           {displayName: identity.displayName, email: identity.email,
             phoneE164: identity.phoneE164, origin: identity.origin});
         const now = h.deps.timestamp();
-        store.docs["organizerFormExports/privacy-export"] = {
+        store.docs["organizerFormExports/privacy-export"] = seededRecord("organizerFormExports/privacy-export", {
           organizerId: "org", formId: "form", status: "pending", format: "csv",
           statuses: ["submitted"], versionId: "version", fromMillis: null,
           toMillis: null, rowCount: 0, storagePath: null, createdAt: now,
-          updatedAt: now, expiresAt: Timestamp.fromMillis(86402000)};
+          updatedAt: now, expiresAt: Timestamp.fromMillis(86402000)});
         let csv = "";
         await processOrganizerFormExport("privacy-export", {...views,
           storageBucket: () => ({file: () => ({save: async (buffer: Buffer) => {

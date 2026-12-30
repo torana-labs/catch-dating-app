@@ -11,6 +11,7 @@ import {getIntelligenceCatalog, getIntelligenceScore, listOutreachDrafts,
   saveIntelligencePolicy, saveFactorAssessment,
   type IntelligenceDeps} from "./service";
 import type {SalesPrincipal} from "../types";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const at = "2026-09-28T10:00:00.000Z";
 const factorIds = ["one", "two", "three", "four", "five", "six", "seven"];
@@ -199,11 +200,11 @@ test("policy receipts return exact retry, reject changed material and recheck ow
 
 test("factor assessment rejects unreviewed source without writing a receipt", async () => {
   const memory = new MemoryDb();
-  memory.docs.set("salesIntelligencePolicies/current", {...storedPolicy});
-  memory.docs.set("organizerSalesAccounts/org-one", {schemaVersion: 1,
-    classification: "sales_private", organizerId: "org-one", revision: 1});
-  memory.docs.set("salesEvidence/evidence-one", {
-    ...evidence[0], reviewedAt: null});
+  memory.docs.set("salesIntelligencePolicies/current", seededRecord("salesIntelligencePolicies/current", {...storedPolicy}));
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", {schemaVersion: 1,
+    classification: "sales_private", organizerId: "org-one", revision: 1}));
+  memory.docs.set("salesEvidence/evidence-one", seededRecord("salesEvidence/evidence-one", {
+    ...evidence[0], reviewedAt: null}));
   const deps: IntelligenceDeps = {db: memory as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(at), authorize: async () => undefined};
   const principal: SalesPrincipal = {uid: "employee-1", roles: ["admin"]};
@@ -218,13 +219,13 @@ test("factor assessment rejects unreviewed source without writing a receipt", as
 
 test("bounded catalog and draft list recheck employee authority after reads", async () => {
   const memory = new MemoryDb();
-  memory.docs.set("organizerSalesAccounts/org-one", {classification: "sales_private",
-    organizerId: "org-one", revision: 1});
-  memory.docs.set("salesIntelligencePolicies/current", {...storedPolicy});
-  memory.docs.set("salesIntelligenceAssessments/assessment-one", {...assessments[0]});
-  memory.docs.set("salesIntelligenceClauses/clause-one", {
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", {classification: "sales_private",
+    organizerId: "org-one", revision: 1}));
+  memory.docs.set("salesIntelligencePolicies/current", seededRecord("salesIntelligencePolicies/current", {...storedPolicy}));
+  memory.docs.set("salesIntelligenceAssessments/assessment-one", seededRecord("salesIntelligenceAssessments/assessment-one", {...assessments[0]}));
+  memory.docs.set("salesIntelligenceClauses/clause-one", seededRecord("salesIntelligenceClauses/clause-one", {
     classification: "sales_private", organizerId: "org-one",
-    clauseId: "clause-one", kind: "observation", state: "approved", evidenceIds: []});
+    clauseId: "clause-one", kind: "observation", state: "approved", evidenceIds: []}));
   const principal: SalesPrincipal = {uid: "employee-1", roles: ["admin"]};
   let calls = 0;
   const deps: IntelligenceDeps = {db: memory as unknown as FirebaseFirestore.Firestore,
@@ -254,14 +255,14 @@ test("assigned staff draft list excludes partner artifacts and denies reassignme
   const memory = new MemoryDb();
   const account = {schemaVersion: 1, classification: "sales_private",
     organizerId: "org-one", revision: 1, assignedOwnerUid: "staff-1"};
-  memory.docs.set("organizerSalesAccounts/org-one", account);
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", account));
   const draft = {classification: "sales_private", organizerId: "org-one",
     draftId: "draft-staff", contactId: "contact-one", opportunityId: "opp-one",
     draft: {subject: "Synthetic", contentHash: "a".repeat(64)},
     createdAt: at, status: "pending_review"};
-  memory.docs.set("salesOutreachDrafts/draft-staff", draft);
-  memory.docs.set("salesOutreachDrafts/draft-partner", {...draft,
-    draftId: "draft-partner", participantScope: {partnerUid: "partner-1"}});
+  memory.docs.set("salesOutreachDrafts/draft-staff", seededRecord("salesOutreachDrafts/draft-staff", draft));
+  memory.docs.set("salesOutreachDrafts/draft-partner", seededRecord("salesOutreachDrafts/draft-partner", {...draft,
+    draftId: "draft-partner", participantScope: {partnerUid: "partner-1"}}));
   const staff: SalesPrincipal = {uid: "staff-1", roles: ["salesStaff"],
     organizerIds: ["org-one"]};
   const deps: IntelligenceDeps = {db: memory as unknown as FirebaseFirestore.Firestore,
@@ -269,13 +270,13 @@ test("assigned staff draft list excludes partner artifacts and denies reassignme
   const result = await listOutreachDrafts(deps, staff, {organizerId: "org-one"});
   assert.deepEqual((result.rows as Array<{draftId: string}>).map((row) => row.draftId), ["draft-staff"]);
   await assert.rejects(listOutreachDrafts(deps, staff, {organizerId: "other"}), /outside Sales staff scope/u);
-  memory.docs.set("organizerSalesAccounts/org-one", {...account, assignedOwnerUid: "other"});
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", {...account, assignedOwnerUid: "other"}));
   await assert.rejects(listOutreachDrafts(deps, staff, {organizerId: "org-one"}), /Current Sales assignment/u);
-  memory.docs.set("organizerSalesAccounts/org-one", account);
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", account));
   let checks = 0;
   deps.authorize = async () => {
     if (++checks === 2) {
-      memory.docs.set("organizerSalesAccounts/org-one", {...account, assignedOwnerUid: "other"});
+      memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", {...account, assignedOwnerUid: "other"}));
     }
   };
   await assert.rejects(listOutreachDrafts(deps, staff,
@@ -287,13 +288,13 @@ test("a replaced policy factor ignores historical assessment documents", async (
   const newerPolicy = {...storedPolicy, revision: 3,
     factors: storedPolicy.factors.map((factor, index) => index === 0 ?
       {...factor, id: "replacement"} : factor)};
-  memory.docs.set("salesIntelligencePolicies/current", newerPolicy);
-  memory.docs.set("organizerSalesAccounts/org-one", {classification: "sales_private",
-    organizerId: "org-one", revision: 1});
+  memory.docs.set("salesIntelligencePolicies/current", seededRecord("salesIntelligencePolicies/current", newerPolicy));
+  memory.docs.set("organizerSalesAccounts/org-one", seededRecord("organizerSalesAccounts/org-one", {classification: "sales_private",
+    organizerId: "org-one", revision: 1}));
   for (const row of [...assessments, {...assessments[0], factorId: "replacement"}]) {
     const assessmentId = `assess-${hash(["org-one", row.factorId]).slice(0, 32)}`;
     memory.docs.set(`salesIntelligenceAssessments/${assessmentId}`,
-      {...row, assessmentId});
+      seededRecord(`salesIntelligenceAssessments/${assessmentId}`, {...row, assessmentId}));
   }
   const deps: IntelligenceDeps = {db: memory as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(at), authorize: async () => undefined};

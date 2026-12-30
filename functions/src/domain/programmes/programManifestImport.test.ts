@@ -22,6 +22,7 @@ import {seed, request, deps, row, ts, NOW} from "./programManifestFixture";
 import {FakeFirestore as MiniFirestore} from
   "../../platform/testing/programFirestore";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 const validateWorkspaceFieldAssertionDocument =
   contractValidator("WorkspaceFieldAssertionDocument");
@@ -82,7 +83,7 @@ for (const mode of ["preview", "commit"] as const) {
       const fixture = seed();
       fixture["organizerPrograms/program-1"].createdBy = "program-creator";
       fixture["organizerPrograms/program-1"].kind = "wedding";
-      fixture["organizers/org-1"] = {
+      fixture["organizers/org-1"] = seededRecord("organizers/org-1", {
         ...fixture["organizers/org-1"],
         ownerUserId: role === "owner" ? "organizer-account" : "org-owner",
         hostUserId: "org-owner",
@@ -90,7 +91,7 @@ for (const mode of ["preview", "commit"] as const) {
           ["org-owner", "organizer-account"],
         hostProfiles: [{uid: "organizer-account", role: "host",
           displayName: "Synthetic organizer member", avatarUrl: null}],
-      };
+      });
       const store = new MiniFirestore(fixture);
       const before = new Map(store.docs);
       await assert.rejects(importWeddingPhoneContactsHandler(request({
@@ -112,7 +113,7 @@ for (const mode of ["preview", "commit"] as const) {
         const fixture = seed();
         fixture["organizerPrograms/program-1"].createdBy = "program-creator";
         fixture["organizerPrograms/program-1"].kind = "wedding";
-        fixture["programStaffGrants/program-1__desk-1"] = {
+        fixture["programStaffGrants/program-1__desk-1"] = seededRecord("programStaffGrants/program-1__desk-1", {
           programId: grantCase === "foreign" ? "another-program" : "program-1",
           organizerId: "org-1", uid: "desk-1",
           createdBy: grantCase === "organizer-issued" ? "manager-1" :
@@ -121,7 +122,7 @@ for (const mode of ["preview", "commit"] as const) {
           expiresAt: ts(NOW + (grantCase === "expired" ? -1 : 3600_000)),
           duties: [{duty: "guestRelations", pickupPointIds: [], hotelIds: [],
             expiresAtMillis: NOW + 3600_000}],
-        };
+        });
         const store = new MiniFirestore(fixture);
         const before = new Map(store.docs);
         const importContacts = () => importWeddingPhoneContactsHandler(
@@ -143,7 +144,7 @@ test("deleted program creator cannot import contacts", async () => {
   const fixture = seed();
   fixture["organizerPrograms/program-1"].createdBy = "program-creator";
   fixture["organizerPrograms/program-1"].kind = "wedding";
-  fixture["deletedUsers/program-creator"] = {deletedAt: ts(NOW)};
+  fixture["deletedUsers/program-creator"] = seededRecord("deletedUsers/program-creator", {deletedAt: ts(NOW)});
   const store = new MiniFirestore(fixture);
   const before = new Map(store.docs);
   await assert.rejects(importWeddingPhoneContactsHandler(request({
@@ -158,13 +159,13 @@ test("deleted program creator cannot import contacts", async () => {
 test("manifest preview retries revocation before returning reconciliation",
   async () => {
     const fixture = seed();
-    fixture["programStaffGrants/program-1__desk-1"] = {
+    fixture["programStaffGrants/program-1__desk-1"] = seededRecord("programStaffGrants/program-1__desk-1", {
       programId: "program-1", organizerId: "org-1", uid: "desk-1",
       createdBy: "manager-1", status: "active",
       expiresAt: ts(NOW + 3600_000),
       duties: [{duty: "guestRelations", pickupPointIds: [], hotelIds: [],
         expiresAtMillis: NOW + 3600_000}],
-    };
+    });
     const store = new MiniFirestore(fixture);
     store.beforeCommit = async () => {
       store.beforeCommit = undefined;
@@ -327,7 +328,7 @@ test("same-name rows without references are not merged", async () => {
 });
 
 test("staff without guestRelations duty cannot import", async () => {
-  const store = new MiniFirestore({
+  const store = new MiniFirestore(seededRecords({
     ...seed(),
     "programStaffGrants/program-1__greeter-1": {
       programId: "program-1", organizerId: "org-1", uid: "greeter-1",
@@ -336,7 +337,7 @@ test("staff without guestRelations duty cannot import", async () => {
         pickupPointIds: [], hotelIds: [], expiresAtMillis: NOW + 3600_000}],
       expiresAt: ts(NOW + 3600_000),
     },
-  });
+  }));
   await assert.rejects(
     importProgramManifestHandler(request({
       programId: "program-1", mode: "commit",
@@ -364,7 +365,7 @@ for (const mode of ["preview", "commit"] as const) {
   for (const {name, scopes} of stationScopedImportGrants) {
     test(`${name} guestRelations cannot ${mode} a whole-program import`,
       async () => {
-        const store = new MiniFirestore({
+        const store = new MiniFirestore(seededRecords({
           ...seed(),
           "programStaffGrants/program-1__desk-1": {
             programId: "program-1", organizerId: "org-1", uid: "desk-1",
@@ -375,7 +376,7 @@ for (const mode of ["preview", "commit"] as const) {
             })),
             expiresAt: ts(NOW + 3600_000),
           },
-        });
+        }));
         const before = new Map(store.docs);
         await assert.rejects(importProgramManifestHandler(request({
           programId: "program-1", mode,
@@ -389,7 +390,7 @@ for (const mode of ["preview", "commit"] as const) {
 }
 
 test("guestRelations staff can preview and commit manifests", async () => {
-  const store = new MiniFirestore({
+  const store = new MiniFirestore(seededRecords({
     ...seed(),
     "programStaffGrants/program-1__desk-1": {
       programId: "program-1", organizerId: "org-1", uid: "desk-1",
@@ -398,7 +399,7 @@ test("guestRelations staff can preview and commit manifests", async () => {
         pickupPointIds: [], hotelIds: [], expiresAtMillis: NOW + 3600_000}],
       expiresAt: ts(NOW + 3600_000),
     },
-  });
+  }));
   const preview = await importProgramManifestHandler(request({
     programId: "program-1", mode: "preview",
     clientOperationId: "import-op-0001", rows: [row],
@@ -596,14 +597,14 @@ test("scheduled ground legs re-import without duplicates", async () => {
 });
 
 test("ambiguous group labels never silently pick a household", async () => {
-  const store = new MiniFirestore({...seed(),
+  const store = new MiniFirestore(seededRecords({...seed(),
     "programHouseholds/first": {programId: "program-1", organizerId: "org-1",
       label: "Sharma Family",
       memberGuestIds: []},
     "programHouseholds/second": {programId: "program-1",
       organizerId: "org-1", label: "Sharma Family",
       memberGuestIds: []},
-  });
+  }));
   const response = await importProgramManifestHandler(request({
     programId: "program-1", mode: "commit", rows: [row],
     clientOperationId: "ambiguous-household",
@@ -632,10 +633,10 @@ test("materialized imports satisfy the generated document contracts",
 
 for (const partyLabel of [undefined, row.partyLabel]) {
   test(`import refuses party route change (label ${partyLabel})`, async () => {
-    const store = new MiniFirestore({...seed(),
+    const store = new MiniFirestore(seededRecords({...seed(),
       "programHotels/other": {programId: "program-1", organizerId: "org-1",
         name: "Other Hotel", active: true},
-    });
+    }));
     await importProgramManifestHandler(request({programId: "program-1",
       mode: "commit", clientOperationId: "seed-party", rows: [row],
     }), deps(store));
@@ -724,10 +725,10 @@ test("party-only imports create explicit unresolved journeys", async () => {
 });
 
 test("import rejects incompatible routes in a new party", async () => {
-  const store = new MiniFirestore({...seed(),
+  const store = new MiniFirestore(seededRecords({...seed(),
     "programHotels/other": {programId: "program-1", organizerId: "org-1",
       name: "Other Hotel", active: true},
-  });
+  }));
   const payload = {programId: "program-1", clientOperationId: "split-party",
     rows: [row, {...row, displayName: "Other guest",
       destinationHotelName: "Other Hotel"}]};

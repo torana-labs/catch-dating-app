@@ -15,6 +15,7 @@ import {configureEventAssignmentFeaturesHandler,
 import type {PreviewEventAssignmentFeaturesCallableResponse} from
   "../../../platform/generated/previewEventAssignmentFeaturesCallableResponse";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const validatePreviewEventAssignmentFeaturesCallableResponse =
   contractValidator<PreviewEventAssignmentFeaturesCallableResponse>(
@@ -160,13 +161,14 @@ test("out-of-range number is granted but missing from usable coverage",
       transformVersion: 1, kind: "number", mode: "preferSimilar",
       weight: 1, minimum: 0, maximum: 10};
     docs[`eventAssignmentFeatureConsents/${assignmentFeatureConsentId(
-      "event-1", "user-1", "feature-2")}`] = {eventId: "event-1",
+      "event-1", "user-1", "feature-2")}`] = seededRecord(`eventAssignmentFeatureConsents/${assignmentFeatureConsentId(
+      "event-1", "user-1", "feature-2")}`, {eventId: "event-1",
       organizerId: "org-1", uid: "user-1", responseId: "response-1",
       featureId: "feature-2", formId: "form-1", versionId: "version-1",
       questionId: "question-2", transformVersion: 1,
       purpose: "eventAssignmentMatching", status: "granted",
       receiptId: "receipt-2", revision: 1, lastRequestId: "grant-2",
-      createdAt: stamp, updatedAt: stamp};
+      createdAt: stamp, updatedAt: stamp});
     const preview = await previewEventAssignmentFeaturesHandler({
       auth: {uid: "host-1"}, data: {eventId: "event-1",
         sourceFormIds: ["form-1"], rules: [numericRule]},
@@ -185,8 +187,8 @@ test("preview caps roster query before loading profile or answer documents",
   async () => {
     const {docs, deps} = fixture();
     for (let i = 0; i < 1001; i++) {
-      docs[`eventBookings/event-1_extra-${i}`] = {
-        eventId: "event-1", uid: `extra-${i}`, status: "signedUp"};
+      docs[`eventBookings/event-1_extra-${i}`] = seededRecord(`eventBookings/event-1_extra-${i}`, {
+        eventId: "event-1", uid: `extra-${i}`, status: "signedUp"});
     }
     await assert.rejects(() => previewEventAssignmentFeaturesHandler({
       auth: {uid: "host-1"}, data: {eventId: "event-1", rules: []},
@@ -314,9 +316,9 @@ test("only the latest response speaks for a guest", async () => {
   const h = tellingFixture(toldYes);
   const first = h.docs["organizerFormResponses/response-1"]!;
   first.submittedAt = Timestamp.fromMillis(1000);
-  h.docs["organizerFormResponses/response-2"] = {...first,
+  h.docs["organizerFormResponses/response-2"] = seededRecord("organizerFormResponses/response-2", {...first,
     submittedAt: Timestamp.fromMillis(2000),
-    groupingChoices: {...toldYes, optedOut: true}};
+    groupingChoices: {...toldYes, optedOut: true}});
   assert.equal((await h.load()).length, 0);
 });
 

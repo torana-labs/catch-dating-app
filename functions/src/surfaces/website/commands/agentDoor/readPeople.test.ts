@@ -11,6 +11,8 @@ import {personIds} from "./personIds";
 import {exportPeople, getPerson, hideContacts, personName, searchPeople,
   type PeopleExportDeps} from "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
+import {seededRecord, seededRecords} from
+  "../../../../platform/testing/storedRecord";
 
 // The people reads run the Host app's own handlers against one in-memory
 // Firestore, so what they hide is hidden from real rows.
@@ -40,7 +42,7 @@ interface Seed {
 
 function person(id: string, seed: Seed): Record<string, Data> {
   const organizerId = seed.organizerId ?? "org-one";
-  return {
+  return seededRecords({
     [`organizerContacts/${id}`]: {organizerId, displayName: seed.name,
       displayNameOverride: null, searchName: seed.name.toLowerCase(),
       linkedUid: "secret-uid", phoneE164: seed.phone ?? null,
@@ -56,7 +58,7 @@ function person(id: string, seed: Seed): Record<string, Data> {
       attendanceRate: 0.5, segmentIds: ["regular"], lastAttendedAt: null,
       whatsappStatus: seed.whatsapp ?? "unknown", smsStatus: "unknown",
       sourceCoverage: "exact"},
-  };
+  });
 }
 
 function fixture() {
@@ -349,8 +351,8 @@ test("a tag whose label holds a number is left out without the contact scope", a
   const db = fixture();
   const label = "Call 98000 00011";
   const vocabulary = db.get("organizerContactTagVocabularies/org-one") as {tags: Data[]};
-  db.put("organizerContactTagVocabularies/org-one", {organizerId: "org-one",
-    tags: [{...vocabulary.tags[0], label, normalizedLabel: label.toLowerCase()}]});
+  db.put("organizerContactTagVocabularies/org-one", seededRecord("organizerContactTagVocabularies/org-one", {organizerId: "org-one",
+    tags: [{...vocabulary.tags[0], label, normalizedLabel: label.toLowerCase()}]}));
   const hidden = [await search(run(db).context),
     await getPerson(run(db).context, {personId: idOf("asha")})];
   assert.doesNotMatch(JSON.stringify(hidden), new RegExp(`98000|${VIP}`, "u"));

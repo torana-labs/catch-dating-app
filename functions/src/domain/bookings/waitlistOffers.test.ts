@@ -13,6 +13,7 @@ import {
   expireEventWaitlistOffersHandler,
 } from "./waitlistOffers";
 import type {FcmParams} from "../../platform/push/notifications";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -196,7 +197,7 @@ class FakeTransaction {
 
 test("createEventWaitlistOffersHandler creates balanced capacity offers",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({capacityLimit: 2, bookedCount: 1}),
       "organizers/organizer-1": {
         hostUserId: "host-1",
@@ -220,7 +221,7 @@ test("createEventWaitlistOffersHandler creates balanced capacity offers",
         participation("runner-2", "waitlisted", "womenInterestedInMen"),
       "eventBookings/event-1_runner-3":
         participation("runner-3", "waitlisted", "womenInterestedInMen"),
-    });
+    }));
 
     const result = await createEventWaitlistOffersHandler(
       request({
@@ -258,7 +259,7 @@ test("createEventWaitlistOffersHandler creates balanced capacity offers",
 test("an offer counts places held at checkout, not just bookedCount",
   async () => {
     // bookedCount says one place is free; a paying guest holds it.
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({capacityLimit: 2, bookedCount: 1}),
       "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
         capacity: 2, occupied: 1, checkoutHeld: 1, temporaryHeld: 0,
@@ -279,7 +280,7 @@ test("an offer counts places held at checkout, not just bookedCount",
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted", "womenInterestedInMen"),
-    });
+    }));
 
     const result = await createEventWaitlistOffersHandler(
       request({eventId: "event-1", userIds: ["runner-2"],
@@ -293,7 +294,7 @@ test("an offer counts places held at checkout, not just bookedCount",
   });
 
 test("acceptEventWaitlistOfferHandler books free offers", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({priceInPaise: 0, capacityLimit: 2}),
     "users/runner-2": user({gender: "woman", interestedInGenders: ["man"]}),
     "eventBookings/event-1_runner-2":
@@ -303,7 +304,7 @@ test("acceptEventWaitlistOfferHandler books free offers", async () => {
       status: "active",
       cohortAtOffer: "womenInterestedInMen",
     }),
-  });
+  }));
 
   const result = await acceptEventWaitlistOfferHandler(
     request({eventId: "event-1"}, "runner-2"),
@@ -327,7 +328,7 @@ test("acceptEventWaitlistOfferHandler books free offers", async () => {
 });
 
 test("acceptEventWaitlistOfferHandler unlocks paid checkout", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({priceInPaise: 25000, capacityLimit: 2}),
     "users/runner-2": user({gender: "woman", interestedInGenders: ["man"]}),
     "eventBookings/event-1_runner-2":
@@ -337,7 +338,7 @@ test("acceptEventWaitlistOfferHandler unlocks paid checkout", async () => {
       status: "active",
       cohortAtOffer: "womenInterestedInMen",
     }),
-  });
+  }));
 
   const result = await acceptEventWaitlistOfferHandler(
     request({eventId: "event-1"}, "runner-2"),
@@ -358,7 +359,7 @@ test("acceptEventWaitlistOfferHandler unlocks paid checkout", async () => {
 });
 
 test("a late answer is refused, and the offer stays expired", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "users/runner-2": user(),
     "eventBookings/event-1_runner-2":
       participation("runner-2", "waitlisted"),
@@ -367,7 +368,7 @@ test("a late answer is refused, and the offer stays expired", async () => {
       status: "active",
       expiresAt: timestamp(-1),
     }),
-  });
+  }));
 
   await assert.rejects(
     acceptEventWaitlistOfferHandler(
@@ -387,14 +388,14 @@ test("a late answer is refused, and the offer stays expired", async () => {
 });
 
 test("declineEventWaitlistOfferHandler releases an open offer", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "eventBookings/event-1_runner-2":
       participation("runner-2", "waitlisted"),
     "eventWaitlistOffers/event-1_runner-2": offer({
       uid: "runner-2",
       status: "accepted",
     }),
-  });
+  }));
 
   const result = await declineEventWaitlistOfferHandler(
     request({eventId: "event-1"}, "runner-2"),
@@ -414,7 +415,7 @@ test("declineEventWaitlistOfferHandler releases an open offer", async () => {
 });
 
 test("expireEventWaitlistOffersHandler expires stale offers", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event(),
     "users/runner-2": user(),
     ...guestInstallation("runner-2", "token-2"),
@@ -425,7 +426,7 @@ test("expireEventWaitlistOffersHandler expires stale offers", async () => {
       status: "active",
       expiresAt: timestamp(-1),
     }),
-  });
+  }));
 
   const result = await expireEventWaitlistOffersHandler(h.deps);
 
@@ -458,12 +459,12 @@ function seatLedgerFor(
 }
 
 function harness(initialDocs: Record<string, FakeData | undefined> = {}) {
-  const docs: Record<string, FakeData | undefined> = {
+  const docs: Record<string, FakeData | undefined> = seededRecords({
     "events/event-1": event(),
     "clubs/club-1": {hostUserId: "host-1"},
     "users/host-1": user(),
     ...initialDocs,
-  };
+  });
   const firestore = new FakeFirestore({...docs, ...seatLedgerFor(docs)});
   const signUps: Array<{
     eventId: string;
@@ -613,7 +614,7 @@ export function isHttpsError(expectedCode: string, expectedMessage: string) {
 
 
 test("offer issue reads every candidate before writing", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       eventPolicy: {
         version: 2,
@@ -644,7 +645,7 @@ test("offer issue reads every candidate before writing", async () => {
     ),
     ...communityMembershipRows("organizer-1", "runner-2"),
     ...communityMembershipRows("organizer-1", "runner-3"),
-  });
+  }));
   h.deps.nowMillis = () => 2000;
   const result = await createEventWaitlistOffersHandler(
     request({eventId: "event-1", userIds: ["runner-2", "runner-3"]}),
@@ -655,7 +656,7 @@ test("offer issue reads every candidate before writing", async () => {
 
 test("revoked members cannot accept paid or free waitlist offers", async () => {
   for (const basePriceInPaise of [0, 25000]) {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         eventPolicy: {
           version: 2,
@@ -676,7 +677,7 @@ test("revoked members cannot accept paid or free waitlist offers", async () => {
         expiresAt: timestamp(60000),
       }),
       ...communityMembershipRows("organizer-1", "runner-2", "revoked"),
-    });
+    }));
     h.deps.nowMillis = () => 2000;
     await assert.rejects(
       acceptEventWaitlistOfferHandler(

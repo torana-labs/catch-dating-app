@@ -10,6 +10,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {DemoMetadata} from "../../../platform/records/demoMetadata";
 import {buildSwipeSignalFacts} from "../../insights/marketplace/signalBuilders";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 test(
   "onSwipeCreatedHandler creates a deterministic reciprocal match",
@@ -24,14 +25,14 @@ test(
         swipeData: swipe("user-b", "user-a", "event-2", "like"),
       },
       deps({
-        docs: {
+        docs: seededRecords({
           "profileDecisions/user-a/outgoing/user-b": swipe(
             "user-a",
             "user-b",
             "event-1",
             "like"
           ),
-        },
+        }),
         created,
         refreshed,
       })
@@ -86,7 +87,7 @@ test(
           swipeData: swipe("user-b", "user-a", "event-2", "like"),
         },
         deps({
-          docs: {"profileDecisions/user-a/outgoing/user-b": reverse},
+          docs: seededRecords({"profileDecisions/user-a/outgoing/user-b": reverse}),
           created,
           updated,
           refreshed,
@@ -120,14 +121,14 @@ test(
       await onSwipeCreatedHandler(
         {swiperId: "user-b", targetId: "user-a", swipeData},
         deps({
-          docs: {
+          docs: seededRecords({
             "profileDecisions/user-a/outgoing/user-b": swipe(
               "user-a",
               "user-b",
               "event-1",
               "like"
             ),
-          },
+          }),
           created,
           refreshed,
           signals,
@@ -152,7 +153,7 @@ test(
         swipeData: swipe("user-b", "user-a", "event-2", "like"),
       },
       deps({
-        docs: {
+        docs: seededRecords({
           "profileDecisions/user-a/outgoing/user-b": swipe(
             "user-a",
             "user-b",
@@ -160,7 +161,7 @@ test(
             "like",
             {createdAt: timestamp("2026-11-12T12:50:04.000Z")}
           ),
-        },
+        }),
         created,
         signals,
       })
@@ -183,7 +184,7 @@ test("onSwipeCreatedHandler appends event ids to an existing match", async (
       swipeData: swipe("user-b", "user-a", "event-3", "like"),
     },
     deps({
-      docs: {
+      docs: seededRecords({
         "profileDecisions/user-a/outgoing/user-b": swipe(
           "user-a",
           "user-b",
@@ -191,7 +192,7 @@ test("onSwipeCreatedHandler appends event ids to an existing match", async (
           "like"
         ),
         "matches/user-a_user-b": {eventIds: ["event-1"]},
-      },
+      }),
       created,
       updated,
       refreshed,
@@ -236,7 +237,7 @@ test(
         swipeData: swipe("user-b", "user-a", "event-2", "like"),
       },
       deps({
-        docs: {
+        docs: seededRecords({
           "profileDecisions/user-a/outgoing/user-b": swipe(
             "user-a",
             "user-b",
@@ -244,7 +245,7 @@ test(
             "like"
           ),
           "matches/user-a_user-b": legacyInquiry,
-        },
+        }),
         created,
         updated,
       })
@@ -283,11 +284,11 @@ test(
             swiperMarker as Partial<SwipeDocument>),
         },
         deps({
-          docs: {
+          docs: seededRecords({
             "profileDecisions/user-a/outgoing/user-b": swipe(
               "user-a", "user-b", "event-1", "like",
               reverseMarker as Partial<SwipeDocument>),
-          },
+          }),
           created,
         })
       );
@@ -341,14 +342,14 @@ test(
         swipeData: swipe("user-a", "user-b", "event-1", "like"),
       },
       deps({
-        docs: {
+        docs: seededRecords({
           "profileDecisions/user-b/outgoing/user-a": swipe(
             "user-b",
             "user-a",
             "event-1",
             "like"
           ),
-        },
+        }),
         created: blocked,
         refreshed: blockedRefreshed,
         blocked: true,

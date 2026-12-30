@@ -57,6 +57,23 @@ export function seededRecord<T extends object>(path: string, data: T):
   return (found?.record ?? data) as T & Fields;
 }
 
+/** Completes every record of a test's own store, in place, before it is used. */
+export function seededRecords<V>(records: Map<string, V>): Map<string, V>;
+export function seededRecords<T extends object>(records: T): T;
+export function seededRecords(records: object): object {
+  if (records instanceof Map) {
+    for (const [path, data] of records) {
+      records.set(path, seededRecord(path, data));
+    }
+    return records;
+  }
+  const store = records as Record<string, object | undefined>;
+  for (const [path, data] of Object.entries(store)) {
+    if (data) store[path] = seededRecord(path, data);
+  }
+  return records;
+}
+
 /**
  * Adds what the contract requires and the caller left out, including fields
  * that only some records need, such as an end time once an event is published.
@@ -96,6 +113,12 @@ function complete(fields: Fields, schema: Schema,
 /** Adds the required fields that are missing, at every depth given. */
 function fill(value: unknown, schema: Schema, path: string,
   added: Set<string>): unknown {
+  if (isTime(schema)) return time(value);
+  if (Array.isArray(value) && isPlain(schema.items)) {
+    const items = schema.items;
+    return value.map((item, index) =>
+      fill(item, items, `${path}/${index}`, added));
+  }
   if (!isPlain(value) || !isPlain(schema.properties)) return value;
   const properties = schema.properties as Record<string, Schema>;
   const result: Fields = {};
@@ -109,6 +132,27 @@ function fill(value: unknown, schema: Schema, path: string,
     result[key] = sample(properties[key] ?? {}, `${path}/${key}`, added);
   }
   return result;
+}
+
+function isTime(schema: Schema): boolean {
+  if (isPlain(schema.properties)) return "_seconds" in schema.properties;
+  return ((schema.anyOf ?? schema.oneOf ?? []) as Schema[]).some(isTime);
+}
+
+/** A test's stand-in for a stored time, as the live Timestamp a read returns. */
+function time(value: unknown): unknown {
+  if (value instanceof Timestamp) return value;
+  if (value instanceof Date) return Timestamp.fromDate(value);
+  const given = value as {toMillis?: () => number; toDate?: () => Date;
+    seconds?: number; nanoseconds?: number} | null | undefined;
+  if (typeof given?.toMillis === "function") {
+    return Timestamp.fromMillis(given.toMillis());
+  }
+  if (typeof given?.toDate === "function") {
+    return Timestamp.fromDate(given.toDate());
+  }
+  return typeof given?.seconds === "number" ?
+    new Timestamp(given.seconds, given.nanoseconds ?? 0) : value;
 }
 
 /** The plainest value a schema allows: null, zero, empty, the first choice. */
@@ -137,7 +181,7 @@ function sample(schema: Schema, path: string, added: Set<string>): unknown {
     (_, index) => sample((schema.items ?? {}) as Schema, `${path}/${index}`,
       added));
   }
-  if (isPlain(schema.properties) && "_seconds" in schema.properties) {
+  if (isTime(schema)) {
     return Timestamp.fromMillis(1_700_000_000_000);
   }
   return fill({}, schema, path, added);

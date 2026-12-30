@@ -19,6 +19,7 @@ import {personalLinkId} from "../../platform/links/siteLinks";
 import {salesErrorDetails} from "./errors";
 import {outreachWordingHash} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Doc = Record<string, unknown>;
 class FakeRef {
@@ -174,7 +175,7 @@ const employee: SalesPrincipal = {uid: "admin-1", roles: ["admin"]};
 const support: SalesPrincipal = {uid: "support-1", roles: ["support"]};
 function fixture() {
   const db = new FakeDb();
-  db.docs.set("organizers/org-1", {name: "Example Host", cityName: "Delhi"});
+  db.docs.set("organizers/org-1", seededRecord("organizers/org-1", {name: "Example Host", cityName: "Delhi"}));
   const deps: SalesServiceDeps = {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     now: () => new Date("2026-09-28T00:00:00.000Z"),
@@ -187,10 +188,10 @@ test("staff edits and replay require current assignment and Auth", async () => {
   const {db, deps} = fixture();
   await executeSalesAction(employee, "hosts.create", create, deps);
   const account = db.docs.get("organizerSalesAccounts/org-1")!;
-  db.docs.set("organizerSalesAccounts/org-1", {
-    ...account, assignedOwnerUid: "staff-1"});
-  db.docs.set("organizerSalesAccounts/org-other", {
-    ...account, organizerId: "org-other", assignedOwnerUid: "other"});
+  db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
+    ...account, assignedOwnerUid: "staff-1"}));
+  db.docs.set("organizerSalesAccounts/org-other", seededRecord("organizerSalesAccounts/org-other", {
+    ...account, organizerId: "org-other", assignedOwnerUid: "other"}));
   const staff: SalesPrincipal = {uid: "staff-1", roles: ["salesStaff"],
     organizerIds: ["org-1"]};
   let current = true;
@@ -202,11 +203,11 @@ test("staff edits and replay require current assignment and Auth", async () => {
   deps.authorizeRead = async () => {
     if (!current) throw new HttpsError("permission-denied", "Staff revoked");
   };
-  db.docs.set("organizerGrowthFacts/org-1", {milestones: {
+  db.docs.set("organizerGrowthFacts/org-1", seededRecord("organizerGrowthFacts/org-1", {milestones: {
     listedAt: Timestamp.fromDate(new Date("2026-09-01T00:00:00.000Z")),
     claimRequestedAt: null,
     claimedAt: Timestamp.fromDate(new Date("2026-09-04T00:00:00.000Z")),
-    firstEventAt: null, firstPaidBookingAt: null}});
+    firstEventAt: null, firstPaidBookingAt: null}}));
   const list = await executeSalesRead(staff, "hosts.search", {}, deps);
   assert.deepEqual((list.rows as Array<{organizerId: string}>)
     .map((row) => row.organizerId), ["org-1"]);
@@ -247,8 +248,8 @@ test("staff edits and replay require current assignment and Auth", async () => {
   await assert.rejects(
     executeSalesAction(staff, "hosts.update", update, deps), deny);
   current = true;
-  db.docs.set("organizerSalesAccounts/org-1", {
-    ...db.docs.get("organizerSalesAccounts/org-1"), assignedOwnerUid: "other"});
+  db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
+    ...db.docs.get("organizerSalesAccounts/org-1"), assignedOwnerUid: "other"}));
   await assert.rejects(executeSalesRead(staff, "hosts.search", {}, deps), deny);
   await assert.rejects(
     executeSalesAction(staff, "hosts.update", update, deps), deny);
@@ -495,7 +496,7 @@ test("import rejects state change after preview", async () => {
 
 test("intent link creates private follow-up", async () => {
   const {db, deps} = fixture();
-  db.docs.set("salesInboundIntents/intent-1", {
+  db.docs.set("salesInboundIntents/intent-1", seededRecord("salesInboundIntents/intent-1", {
     schemaVersion: 1,
     classification: "sales_private",
     revision: 1,
@@ -503,7 +504,7 @@ test("intent link creates private follow-up", async () => {
     organizerId: null,
     intentId: "intent-1",
     fullName: "Synthetic Person",
-  });
+  }));
   const linked = await executeSalesAction(
     employee,
     "intents.link",
@@ -544,18 +545,18 @@ test("linking an earlier partner enquiry credits its partner once",
   async () => {
     const {db, deps} = fixture();
     const at = (iso: string) => Timestamp.fromDate(new Date(iso));
-    db.docs.set("organizers/org-1", {name: "Example Host",
+    db.docs.set("organizers/org-1", seededRecord("organizers/org-1", {name: "Example Host",
       cityName: "Delhi", locationMarketId: "delhi",
       provenance: {origin: "userCreated"},
-      createdAt: at("2026-09-20T00:00:00.000Z")});
+      createdAt: at("2026-09-20T00:00:00.000Z")}));
     const intent = (id: string, createdAt: string, partnerUid: string) => ({
       schemaVersion: 1, classification: "sales_private", revision: 1,
       status: "needs_identity_review", organizerId: null, intentId: id,
       source: "partner", partnerUid, createdAt: at(createdAt)});
     db.docs.set("salesInboundIntents/early",
-      intent("early", "2026-09-10T00:00:00.000Z", "partner-early"));
+      seededRecord("salesInboundIntents/early", intent("early", "2026-09-10T00:00:00.000Z", "partner-early")));
     db.docs.set("salesInboundIntents/second",
-      intent("second", "2026-09-12T00:00:00.000Z", "partner-second"));
+      seededRecord("salesInboundIntents/second", intent("second", "2026-09-12T00:00:00.000Z", "partner-second")));
     const link = (intentId: string, requestId: string) => executeSalesAction(
       employee, "intents.link", {intentId, organizerId: "org-1", requestId,
         expectedRevision: 1}, deps);
@@ -577,21 +578,21 @@ test("a later enquiry or a listing's channel is not replaced by a link",
   async () => {
     const {db, deps} = fixture();
     const at = (iso: string) => Timestamp.fromDate(new Date(iso));
-    db.docs.set("organizers/org-1", {name: "Example Host",
-      createdAt: at("2026-09-20T00:00:00.000Z")});
-    db.docs.set("organizers/org-2", {name: "Listed Host",
-      createdAt: at("2026-09-20T00:00:00.000Z")});
+    db.docs.set("organizers/org-1", seededRecord("organizers/org-1", {name: "Example Host",
+      createdAt: at("2026-09-20T00:00:00.000Z")}));
+    db.docs.set("organizers/org-2", seededRecord("organizers/org-2", {name: "Listed Host",
+      createdAt: at("2026-09-20T00:00:00.000Z")}));
     const listed = {organizerId: "org-2", channel: "imported",
       channelSource: {kind: "supply_intake", requestId: "req-1",
         originKind: "discovery_run", campaign: null}, nominator: null};
-    db.docs.set("organizerGrowthFacts/org-2", listed);
+    db.docs.set("organizerGrowthFacts/org-2", seededRecord("organizerGrowthFacts/org-2", listed));
     for (const [id, organizerId, createdAt] of [
       ["late", "org-1", "2026-09-25T00:00:00.000Z"],
       ["early", "org-2", "2026-09-10T00:00:00.000Z"]]) {
-      db.docs.set(`salesInboundIntents/${id}`, {schemaVersion: 1,
+      db.docs.set(`salesInboundIntents/${id}`, seededRecord(`salesInboundIntents/${id}`, {schemaVersion: 1,
         classification: "sales_private", revision: 1,
         status: "needs_identity_review", organizerId: null, intentId: id,
-        source: "partner", partnerUid: "partner-1", createdAt: at(createdAt)});
+        source: "partner", partnerUid: "partner-1", createdAt: at(createdAt)}));
       await executeSalesAction(employee, "intents.link", {intentId: id,
         organizerId, requestId: `req-link-${id}00`, expectedRevision: 1},
       deps);
@@ -782,7 +783,7 @@ test("qualification uses private policy and independent sources", async () => {
   ];
   const policyId = "synthetic-test-policy";
   const version = "v1";
-  db.docs.set("salesSettings/qualificationPolicy", {
+  db.docs.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {
     schemaVersion: 1,
     classification: "sales_private",
     status: "active",
@@ -790,7 +791,7 @@ test("qualification uses private policy and independent sources", async () => {
     version,
     rules,
     policyHash: qualificationPolicyHash({policyId, version, rules}),
-  });
+  }));
   const base = {
     organizerId: "org-1",
     sourceType: "first_party",
@@ -851,7 +852,7 @@ test("qualification uses private policy and independent sources", async () => {
 
 test("contact read stays scoped and hides endpoints", async () => {
   const {db, deps} = fixture();
-  db.docs.set("organizers/org-2", {name: "Other Host"});
+  db.docs.set("organizers/org-2", seededRecord("organizers/org-2", {name: "Other Host"}));
   await executeSalesAction(employee, "hosts.create", create, deps);
   await executeSalesAction(
     employee,
@@ -1192,9 +1193,9 @@ test("assistant suggestions require review before qualification", async () => {
     sourceTypes: ["first_party"], confidence: ["high"], minimumCount: 1,
     distinctSignalIds: false, distinctSourceRoots: false, maxAgeDays: 30}];
   const policy = {policyId: "synthetic-policy", version: "v1", rules};
-  db.docs.set("salesSettings/qualificationPolicy", {...policy,
+  db.docs.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {...policy,
     schemaVersion: 1, classification: "sales_private", status: "active",
-    policyHash: qualificationPolicyHash(policy)});
+    policyHash: qualificationPolicyHash(policy)}));
   const assistant: SalesPrincipal = {...employee, clientId: "helper",
     clientAuthUid: "service-1", delegationId: "grant-1",
     organizerIds: ["org-1"], allowedActions: ["evidence.propose",
@@ -1355,18 +1356,18 @@ test("finance close binds authority, terms and replay", async () => {
   const quoteId = commercialQuoteId(opportunityId);
   const scope = {classification: "sales_private", organizerId: "org-1",
     opportunityId, quoteId, termVersion: 1};
-  db.docs.set(`salesQuotes/${quoteId}`, {...scope, revision: 3,
-    status: "accepted_reviewed", acceptedDecisionId: "finance-acceptance"});
-  db.docs.set(`salesQuoteVersions/${quoteId}-v1`, {...scope,
+  db.docs.set(`salesQuotes/${quoteId}`, seededRecord(`salesQuotes/${quoteId}`, {...scope, revision: 3,
+    status: "accepted_reviewed", acceptedDecisionId: "finance-acceptance"}));
+  db.docs.set(`salesQuoteVersions/${quoteId}-v1`, seededRecord(`salesQuoteVersions/${quoteId}-v1`, {...scope,
     termsHash: "a".repeat(64), terms: {amountMinor: 120000,
-      currency: "INR", billingCadence: "one_time"}});
-  db.docs.set("salesCommercialDecisions/finance-acceptance", {...scope,
-    kind: "terms_acceptance_reviewed", termsHash: "a".repeat(64)});
-  db.docs.set("salesEvidence/finance-confirmation", {
+      currency: "INR", billingCadence: "one_time"}}));
+  db.docs.set("salesCommercialDecisions/finance-acceptance", seededRecord("salesCommercialDecisions/finance-acceptance", {...scope,
+    kind: "terms_acceptance_reviewed", termsHash: "a".repeat(64)}));
+  db.docs.set("salesEvidence/finance-confirmation", seededRecord("salesEvidence/finance-confirmation", {
     classification: "sales_private", organizerId: "org-1",
     evidenceId: "finance-confirmation", reviewerUid: owner.uid,
     sourceType: "first_party", sourceRef: "synthetic:bank-confirmation",
-    observedAt: "2026-09-27T00:00:00Z", validThrough: null});
+    observedAt: "2026-09-27T00:00:00Z", validThrough: null}));
   const close = {organizerId: "org-1", opportunityId,
     requestId: "finance-close-request", expectedRevision: 1,
     fields: {...fields, stage: "closed_won", nextStep: null, nextStepAt: null}};
@@ -1412,7 +1413,7 @@ test("finance close binds authority, terms and replay", async () => {
 test("privacy restriction blocks replay, reads and recreation", async () => {
   const {db, deps} = fixture();
   await executeSalesAction(employee, "hosts.create", create, deps);
-  db.docs.set("salesPrivacyRestrictions/org-1", {status: "restricted"});
+  db.docs.set("salesPrivacyRestrictions/org-1", seededRecord("salesPrivacyRestrictions/org-1", {status: "restricted"}));
   await assert.rejects(
     executeSalesAction(employee, "hosts.create", create, deps),
     /Sales processing is restricted/u);
@@ -1470,14 +1471,14 @@ test("history promotion rechecks Owner, account state and replay scope",
     const account = db.docs.get("organizerSalesAccounts/org-1")!;
     for (const state of [{researchStatus: "archived"},
       {suppressionStatus: "held"}]) {
-      db.docs.set("organizerSalesAccounts/org-1", {...account, ...state});
+      db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {...account, ...state}));
       await assert.rejects(executeSalesAction(owner, "imports.history.apply",
         payload, deps), /active private Sales account/u);
       await assert.rejects(executeSalesRead(owner, "receipts.get",
         {requestId: payload.requestId}, deps), /active private Sales account/u);
     }
-    db.docs.set("organizerSalesAccounts/org-1", account);
-    db.docs.set("salesPrivacyRestrictions/org-1", {status: "restricted"});
+    db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", account));
+    db.docs.set("salesPrivacyRestrictions/org-1", seededRecord("salesPrivacyRestrictions/org-1", {status: "restricted"}));
     await assert.rejects(executeSalesAction(owner, "imports.history.apply",
       payload, deps), /Sales processing is restricted/u);
     assert.equal([...db.docs.keys()].filter((key) =>
@@ -1498,44 +1499,45 @@ function outreachFixture(organizers = 3) {
   const qualification = {policyId: "synthetic-outreach", version: "v1",
     policyHash: qualificationPolicyHash({policyId: "synthetic-outreach",
       version: "v1", rules})};
-  db.docs.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+  db.docs.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {schemaVersion: 1,
     classification: "sales_private", status: "active", rules,
-    ...qualification});
+    ...qualification}));
   for (let index = 1; index <= organizers; index++) {
     const organizerId = `org-${index}`;
-    db.docs.set(`salesEvidence/activity-${index}`, {
+    db.docs.set(`salesEvidence/activity-${index}`, seededRecord(`salesEvidence/activity-${index}`, {
       classification: "sales_private", evidenceId: `activity-${index}`,
       organizerId, contactId: null, claimKey: "recurrence",
       sourceType: "public_web", sourceRef: "https://example.com/events",
       confidence: "high", observedAt: "2026-12-15T00:00:00.000Z",
-      validThrough: null});
-    db.docs.set(`organizers/${organizerId}`, {name: `Lantern Club ${index}`,
-      instagramHandle: `lantern.club${index}`});
-    db.docs.set(`organizerSalesAccounts/${organizerId}`, {
+      validThrough: null}));
+    db.docs.set(`organizers/${organizerId}`, seededRecord(`organizers/${organizerId}`, {name: `Lantern Club ${index}`,
+      instagramHandle: `lantern.club${index}`}));
+    db.docs.set(`organizerSalesAccounts/${organizerId}`, seededRecord(`organizerSalesAccounts/${organizerId}`, {
       classification: "sales_private", organizerId, revision: 1,
       researchStatus: "qualified", suppressionStatus: "clear",
-      duplicateReviewRequired: false, qualificationPolicy: qualification});
+      duplicateReviewRequired: false, qualificationPolicy: qualification}));
     db.docs.set(`salesContactRelationships/${salesRelationshipId(organizerId,
+      "contact-1")}`, seededRecord(`salesContactRelationships/${salesRelationshipId(organizerId,
       "contact-1")}`, {classification: "sales_private", organizerId,
       contactId: "contact-1", contactabilityStatus: "draft_reviewed",
       draftReviewEvidenceId: `evidence-${index}`,
       endpoints: [{kind: "email", value: `host${index}@example.com`,
-        verificationStatus: "unverified"}]});
-    db.docs.set(`salesEvidence/evidence-${index}`, {
+        verificationStatus: "unverified"}]}));
+    db.docs.set(`salesEvidence/evidence-${index}`, seededRecord(`salesEvidence/evidence-${index}`, {
       classification: "sales_private", organizerId, contactId: "contact-1",
-      observedAt: "2026-12-01T00:00:00.000Z", validThrough: null});
-    db.docs.set(`salesOpportunities/opp-${index}`, {schemaVersion: 1,
+      observedAt: "2026-12-01T00:00:00.000Z", validThrough: null}));
+    db.docs.set(`salesOpportunities/opp-${index}`, seededRecord(`salesOpportunities/opp-${index}`, {schemaVersion: 1,
       classification: "sales_private", opportunityId: `opp-${index}`,
       organizerId, revision: 1, motion: "host", stage: "ready_to_contact",
       ownerUid: "admin-1", nextStep: null, nextStepAt: null,
       stageEnteredAt: "2026-12-01T00:00:00.000Z",
       createdAt: "2026-12-01T00:00:00.000Z",
-      updatedAt: "2026-12-01T00:00:00.000Z", updatedBy: "admin-1"});
+      updatedAt: "2026-12-01T00:00:00.000Z", updatedBy: "admin-1"}));
     const contentHash = outreachWordingHash(null, `Hello, club ${index}.`);
-    db.docs.set(`salesOutreachDrafts/draft-${index}`, {
+    db.docs.set(`salesOutreachDrafts/draft-${index}`, seededRecord(`salesOutreachDrafts/draft-${index}`, {
       classification: "sales_private", draftId: `draft-${index}`, organizerId,
       status: "approved", draft: {channel: "message", subject: null,
-        text: `Hello, club ${index}.`, contentHash}});
+        text: `Hello, club ${index}.`, contentHash}}));
     db.docs.set(`salesOutreachQueue/draft-${index}`,
       queueEntryForApprovedDraft({draftId: `draft-${index}`, organizerId,
         contactId: "contact-1", opportunityId: `opp-${index}`,
@@ -1600,8 +1602,8 @@ test("a new address needs another review, but never lifts a do-not-contact",
           primary: true, endpoints: [{kind: "instagram", value,
             verificationStatus: "unverified"}]}}, deps);
     Object.assign(db.docs.get(path)!, {revision: 1, role: "Founder"});
-    db.docs.set("salesContacts/contact-1", {classification: "sales_private",
-      contactId: "contact-1", displayName: "Person", revision: 1});
+    db.docs.set("salesContacts/contact-1", seededRecord("salesContacts/contact-1", {classification: "sales_private",
+      contactId: "contact-1", displayName: "Person", revision: 1}));
     await edit("req-address-1", "https://instagram.com/New.Sample/");
     const changed = db.docs.get(path)!;
     assert.deepEqual([changed.contactabilityStatus,
@@ -1645,19 +1647,19 @@ test("next hands out the text to send, link included, and holds a changed link",
     const url = "https://example.test/go/Ab3dEf6hIj9k";
     const linkId = personalLinkId("salesOutreach", "draft-1");
     const trackedLink = {linkId, url};
-    db.docs.set(`trackedLinks/${linkId}`, {audience: "personal",
-      token: "Ab3dEf6hIj9k", expiresAt: "2027-04-19T00:00:00.000Z"});
-    db.docs.set("salesOutreachDrafts/draft-1", {
+    db.docs.set(`trackedLinks/${linkId}`, seededRecord(`trackedLinks/${linkId}`, {audience: "personal",
+      token: "Ab3dEf6hIj9k", expiresAt: "2027-04-19T00:00:00.000Z"}));
+    db.docs.set("salesOutreachDrafts/draft-1", seededRecord("salesOutreachDrafts/draft-1", {
       ...db.docs.get("salesOutreachDrafts/draft-1"),
-      trackedLink: {...trackedLink, expiresAt: "2027-04-19T00:00:00.000Z"}});
-    db.docs.set("salesOutreachQueue/draft-1", {
-      ...db.docs.get("salesOutreachQueue/draft-1"), trackedLink});
+      trackedLink: {...trackedLink, expiresAt: "2027-04-19T00:00:00.000Z"}}));
+    db.docs.set("salesOutreachQueue/draft-1", seededRecord("salesOutreachQueue/draft-1", {
+      ...db.docs.get("salesOutreachQueue/draft-1"), trackedLink}));
     // Draft 2's link was swapped after approval.
-    db.docs.set("salesOutreachDrafts/draft-2", {
+    db.docs.set("salesOutreachDrafts/draft-2", seededRecord("salesOutreachDrafts/draft-2", {
       ...db.docs.get("salesOutreachDrafts/draft-2"),
       trackedLink: {linkId: "b".repeat(64),
         url: "https://example.test/go/Zz3dEf6hIj9k",
-        expiresAt: "2027-04-19T00:00:00.000Z"}});
+        expiresAt: "2027-04-19T00:00:00.000Z"}}));
     await executeSalesAction(owner, "outreach.policy.save",
       {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
     const next = await executeSalesAction(employee, "outreach.next",
@@ -1835,11 +1837,11 @@ test("a send logs the activity, opens the follow-up and moves the stage",
     /isn't leased to you/u, "a message is confirmed once");
 
     // A later draft to the same organizer is a follow-up, outside the cap.
-    db.docs.set("salesOutreachDrafts/draft-9", {
+    db.docs.set("salesOutreachDrafts/draft-9", seededRecord("salesOutreachDrafts/draft-9", {
       classification: "sales_private", draftId: "draft-9",
       organizerId: "org-1", status: "approved", draft: {channel: "message",
         subject: null, text: "A second note.",
-        contentHash: outreachWordingHash(null, "A second note.")}});
+        contentHash: outreachWordingHash(null, "A second note.")}}));
     db.docs.set("salesOutreachQueue/draft-9", queueEntryForApprovedDraft({
       draftId: "draft-9", organizerId: "org-1", contactId: "contact-1",
       opportunityId: "opp-1", channel: "message",
@@ -1957,13 +1959,13 @@ test("a message is held, not leased, when anything about it changed",
     await executeSalesAction(owner, "outreach.policy.save", {
       requestId: "req-policy-01", expectedRevision: 0,
       policy: {...policy, startingDailyCap: 5}}, deps);
-    db.docs.set("organizerSalesAccounts/org-1", {
+    db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
       ...db.docs.get("organizerSalesAccounts/org-1"),
-      suppressionStatus: "held"});
-    db.docs.set("salesOutreachDrafts/draft-2", {
-      ...db.docs.get("salesOutreachDrafts/draft-2"), status: "pending_review"});
-    db.docs.set("organizers/org-3", {name: "Lantern Club 3"});
-    db.docs.set("salesPrivacyRestrictions/org-4", {organizerId: "org-4"});
+      suppressionStatus: "held"}));
+    db.docs.set("salesOutreachDrafts/draft-2", seededRecord("salesOutreachDrafts/draft-2", {
+      ...db.docs.get("salesOutreachDrafts/draft-2"), status: "pending_review"}));
+    db.docs.set("organizers/org-3", seededRecord("organizers/org-3", {name: "Lantern Club 3"}));
+    db.docs.set("salesPrivacyRestrictions/org-4", seededRecord("salesPrivacyRestrictions/org-4", {organizerId: "org-4"}));
     deps.outreachSuppression = async (_reader, _db, organizer) =>
       organizer.name === "Lantern Club 5" ?
         {state: "suppressed", match: {caseId: "case-1", reason: "x",
@@ -1987,9 +1989,9 @@ test("a message waits when its activity evidence has gone stale", async () => {
   await executeSalesAction(owner, "outreach.policy.save", {
     requestId: "req-policy-01", expectedRevision: 0,
     policy: {...policy, startingDailyCap: 5}}, deps);
-  db.docs.set("salesEvidence/activity-1", {
+  db.docs.set("salesEvidence/activity-1", seededRecord("salesEvidence/activity-1", {
     ...db.docs.get("salesEvidence/activity-1"),
-    observedAt: "2026-10-01T00:00:00.000Z"});
+    observedAt: "2026-10-01T00:00:00.000Z"}));
   const result = await executeSalesAction(employee, "outreach.next",
     {requestId: "req-next-0001", limit: 5}, deps);
   assert.deepEqual((result.items as Doc[]).map((row) => row.draftId),
@@ -2041,7 +2043,7 @@ test("evidence that meets a hold holds the account until it is corrected",
   async () => {
     const {db, deps} = fixture();
     await executeSalesAction(employee, "hosts.create", create, deps);
-    db.docs.set("salesSettings/qualificationPolicy", holdPolicy);
+    db.docs.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", holdPolicy));
     const evidence = {organizerId: "org-1", claimKey: "other",
       sourceType: "public_web", sourceRef: "https://example.com/about",
       observedAt: "2026-09-27T00:00:00.000Z", confidence: "high"};
@@ -2064,9 +2066,9 @@ test("evidence that meets a hold holds the account until it is corrected",
         requestId: "req-clear-0001", expectedRevision: 2, status: "clear",
         reason: "Reviewed"}, deps), /policy hold still applies/u);
     // Correcting the evidence lifts the block on clearing it.
-    db.docs.set(`salesEvidence/${(held.evidence as Doc).evidenceId}`, {
+    db.docs.set(`salesEvidence/${(held.evidence as Doc).evidenceId}`, seededRecord(`salesEvidence/${(held.evidence as Doc).evidenceId}`, {
       ...db.docs.get(`salesEvidence/${(held.evidence as Doc).evidenceId}`),
-      validThrough: "2026-09-27T12:00:00.000Z"});
+      validThrough: "2026-09-27T12:00:00.000Z"}));
     await executeSalesAction(employee, "accounts.setSuppression", {
       organizerId: "org-1", requestId: "req-clear-0002", expectedRevision: 2,
       status: "clear", reason: "Reviewed"}, deps);
@@ -2181,21 +2183,21 @@ test("a founding message is handed out only while its city has places",
     const {db, deps} = outreachFixture(1);
     await executeSalesAction(owner, "outreach.policy.save", {
       requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
-    db.docs.set("salesOutreachQueue/draft-1", {
-      ...db.docs.get("salesOutreachQueue/draft-1"), foundingOffer: true});
-    db.docs.set("organizers/org-1", {...db.docs.get("organizers/org-1"),
-      locationMarketId: "in-mh-mumbai"});
+    db.docs.set("salesOutreachQueue/draft-1", seededRecord("salesOutreachQueue/draft-1", {
+      ...db.docs.get("salesOutreachQueue/draft-1"), foundingOffer: true}));
+    db.docs.set("organizers/org-1", seededRecord("organizers/org-1", {...db.docs.get("organizers/org-1"),
+      locationMarketId: "in-mh-mumbai"}));
     const offer = {schemaVersion: 1, marketId: "in-mh-mumbai", revision: 1,
       cap: 50, endsAtMillis: null, trialDays: 90, takenCount: 50,
       openedAtMillis: 1, lastPlaceAtMillis: 2, reason: "Example reason",
       updatedByUid: "owner", updatedAtMillis: 1};
-    db.docs.set("foundingHostOffers/in-mh-mumbai", offer);
+    db.docs.set("foundingHostOffers/in-mh-mumbai", seededRecord("foundingHostOffers/in-mh-mumbai", offer));
     const soldOut = await executeSalesAction(employee, "outreach.next",
       {requestId: "req-next-0001", limit: 5}, deps);
     assert.deepEqual(soldOut.items, []);
     assert.deepEqual((soldOut.held as Doc[]).map((row) => row.reason),
       ["founding_places_gone"]);
-    db.docs.set("foundingHostOffers/in-mh-mumbai", {...offer, takenCount: 3});
+    db.docs.set("foundingHostOffers/in-mh-mumbai", seededRecord("foundingHostOffers/in-mh-mumbai", {...offer, takenCount: 3}));
     const open = await executeSalesAction(employee, "outreach.next",
       {requestId: "req-next-0002", limit: 5}, deps);
     assert.deepEqual((open.items as Doc[]).map((item) => item.draftId),
@@ -2209,9 +2211,9 @@ test("a logged reply closes the follow-up and moves the deal on",
     // reads the whole account, so start from one Sales created.
     const full = fixture();
     await executeSalesAction(employee, "hosts.create", create, full.deps);
-    db.docs.set("organizerSalesAccounts/org-1", {
+    db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
       ...full.db.docs.get("organizerSalesAccounts/org-1"),
-      ...db.docs.get("organizerSalesAccounts/org-1")});
+      ...db.docs.get("organizerSalesAccounts/org-1")}));
     await executeSalesAction(owner, "outreach.policy.save",
       {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
     await executeSalesAction(employee, "outreach.next",
@@ -2272,9 +2274,9 @@ test("a queue-wide agent logs only replies to messages it sent", async () => {
   const full = fixture();
   await executeSalesAction(employee, "hosts.create", create, full.deps);
   for (const organizerId of ["org-1", "org-2"]) {
-    db.docs.set(`organizerSalesAccounts/${organizerId}`, {
+    db.docs.set(`organizerSalesAccounts/${organizerId}`, seededRecord(`organizerSalesAccounts/${organizerId}`, {
       ...full.db.docs.get("organizerSalesAccounts/org-1"),
-      ...db.docs.get(`organizerSalesAccounts/${organizerId}`)});
+      ...db.docs.get(`organizerSalesAccounts/${organizerId}`)}));
   }
   await executeSalesAction(owner, "outreach.policy.save", {
     requestId: "req-policy-01", expectedRevision: 0,
@@ -2320,15 +2322,15 @@ test("an import's emails and phones are offered and added with evidence",
     const {db, deps} = fixture();
     await executeSalesAction(employee, "hosts.create", create, deps);
     const rowId = "c".repeat(64);
-    db.docs.set(`salesImportRows/${rowId}`, {classification: "sales_private",
+    db.docs.set(`salesImportRows/${rowId}`, seededRecord(`salesImportRows/${rowId}`, {classification: "sales_private",
       organizerId: "org-1", sourceId: "source-a",
       importedAt: "2026-09-20T00:00:00.000Z", contactRoutes: [
         {kind: "email", value: "hello@example.test"},
-        {kind: "phone", value: "+919876543210"}]});
-    db.docs.set(`salesImportRows/${"d".repeat(64)}`, {
+        {kind: "phone", value: "+919876543210"}]}));
+    db.docs.set(`salesImportRows/${"d".repeat(64)}`, seededRecord(`salesImportRows/${"d".repeat(64)}`, {
       classification: "sales_private", organizerId: "org-other",
       sourceId: "source-a", importedAt: "2026-09-20T00:00:00.000Z",
-      contactRoutes: [{kind: "email", value: "other@example.test"}]});
+      contactRoutes: [{kind: "email", value: "other@example.test"}]}));
     const listed = await executeSalesRead(employee, "contacts.list",
       {organizerId: "org-1"}, deps);
     assert.deepEqual((listed.importedRoutes as Doc[]).map((route) =>

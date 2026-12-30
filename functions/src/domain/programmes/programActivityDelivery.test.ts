@@ -13,6 +13,7 @@ import {ACTIVITY_NOW, ACTIVITY_WINDOW, activityFirestore, activityHarness,
   "./programActivityFixture";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {programMomentSends} from "./momentSends";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validateOrganizerMomentSendDocument =
   contractValidator("OrganizerMomentSendDocument");
@@ -50,7 +51,7 @@ for (const change of ["copyAndCap", "expired", "deletedMoment", "deletedScope",
         `organizerMomentRuns/${activityRequest.run.runId}`)
         ?.status, "planned");
       failJournal = false;
-      h.db.setDoc("users/staff", {prefsRunStatusUpdates: false});
+      h.db.setDoc("users/staff", seededRecord("users/staff", {prefsRunStatusUpdates: false}));
       h.deps.pushCopyFor = async () => {
         throw new Error("Do not recompose");
       };
@@ -122,7 +123,7 @@ test("activity-only attention is suppressed and readable by staff",
     copy: {title: "Airport staffing gap", body: "Airport staffing gap"}};
     const h = runnerHarness(request);
     setStaffDevice(h.db, null);
-    h.db.setDoc("organizers/org-1", {name: "Organizer"});
+    h.db.setDoc("organizers/org-1", seededRecord("organizers/org-1", {name: "Organizer"}));
     await h.dispatch();
     const row = h.sends()[0][1];
     assert.equal(row.decision, "suppressed");
@@ -145,14 +146,14 @@ test("receipt repair pages all recipients and preserves journals",
       const request = {...activityRequest, recipient: {
         recipientKey: `uid:${uid}`, endpoint: {kind: "uid" as const, uid},
         householdId: null}};
-      db.setDoc(`users/${uid}`, {});
+      db.setDoc(`users/${uid}`, seededRecord(`users/${uid}`, {}));
       db.setDoc(`users/${uid}/pushInstallations/host-device`,
-        {token: "token-1", appRole: "host"});
-      db.setDoc(`programStaffGrants/prog__${uid}`, {
-        ...db.getDoc("programStaffGrants/prog__staff"), uid});
+        seededRecord(`users/${uid}/pushInstallations/host-device`, {token: "token-1", appRole: "host"}));
+      db.setDoc(`programStaffGrants/prog__${uid}`, seededRecord(`programStaffGrants/prog__${uid}`, {
+        ...db.getDoc("programStaffGrants/prog__staff"), uid}));
       await activityHarness(db, request).deliver();
       const actual = activityRecord(db);
-      h.db.setDoc(`deliveryMessages/${actual.messageId}`, {...actual});
+      h.db.setDoc(`deliveryMessages/${actual.messageId}`, seededRecord(`deliveryMessages/${actual.messageId}`, {...actual}));
     }
     const preserve = "organizerMomentSends/" +
       activityRequest.run.runId + "_uid:staff";
@@ -182,7 +183,7 @@ test("uncommitted intent with expired window is not journaled as sent",
     const h = runnerHarness();
     const intent = programActivityIntent(activityRequest);
     const record = newProgramDeliveryRecord(intent, ACTIVITY_NOW);
-    h.db.setDoc(`deliveryMessages/${record.messageId}`, {...record});
+    h.db.setDoc(`deliveryMessages/${record.messageId}`, seededRecord(`deliveryMessages/${record.messageId}`, {...record}));
     h.clock.now += ACTIVITY_WINDOW;
     await h.dispatch();
     assert.equal(h.messages.length, 0);
@@ -374,20 +375,20 @@ test("a full page of held receipts cannot starve newly due activity",
         state: {kind: "unknown", at: ACTIVITY_NOW, providerMessageId: null,
           reason: "workerInterrupted",
           reconcileAfter: ACTIVITY_NOW + 120_000}}];
-      h.db.setDoc(`deliveryMessages/${record.messageId}`, {...record});
-      h.db.setDoc(`organizerMomentRuns/${run.runId}`, {...run});
+      h.db.setDoc(`deliveryMessages/${record.messageId}`, seededRecord(`deliveryMessages/${record.messageId}`, {...record}));
+      h.db.setDoc(`organizerMomentRuns/${run.runId}`, seededRecord(`organizerMomentRuns/${run.runId}`, {...run}));
     }
     h.clock.now += ACTIVITY_WINDOW + 1;
     const healthy = {...activityRequest.run, dueAtMillis: h.clock.now,
       expiresAtMillis: h.clock.now + ACTIVITY_WINDOW,
       travelOccurrence: {...activityRequest.run.travelOccurrence!,
         createdAtMillis: h.clock.now, occurredAtMillis: h.clock.now}};
-    h.db.setDoc(`organizerMomentRuns/${healthy.runId}`, {...healthy});
-    h.db.setDoc("users/healthy", {});
+    h.db.setDoc(`organizerMomentRuns/${healthy.runId}`, seededRecord(`organizerMomentRuns/${healthy.runId}`, {...healthy}));
+    h.db.setDoc("users/healthy", seededRecord("users/healthy", {}));
     h.db.setDoc("users/healthy/pushInstallations/host-device",
-      {token: "healthy-token", appRole: "host"});
-    h.db.setDoc("programStaffGrants/prog__healthy", {
-      ...h.db.getDoc("programStaffGrants/prog__staff"), uid: "healthy"});
+      seededRecord("users/healthy/pushInstallations/host-device", {token: "healthy-token", appRole: "host"}));
+    h.db.setDoc("programStaffGrants/prog__healthy", seededRecord("programStaffGrants/prog__healthy", {
+      ...h.db.getDoc("programStaffGrants/prog__staff"), uid: "healthy"}));
     const first = await runMomentSweep(h.deps);
     assert.equal(first.runsDeferred, 200);
     assert.equal(first.runsFailed, 0);

@@ -8,6 +8,8 @@ import {
   journeyViewId,
   reconcileOrganizerJourneyViews,
 } from "./organizerJourneyViewStore";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const validate = contractValidator("HostOrganizerJourneyViewDocument");
 const at = (millis: number) => Timestamp.fromMillis(millis);
@@ -87,10 +89,10 @@ test("an approved claim makes the claimant a manager, and a removed " +
   const db = seed();
   await reconcileOrganizerJourneyViews(db.asFirestore(), "org");
   db.docs["organizerClaimRequests/claim-1"] =
-    claim("claimant", "approved", 200);
-  db.docs["organizers/org"] = {name: "Moonmoth", createdAt: at(100),
+    seededRecord("organizerClaimRequests/claim-1", claim("claimant", "approved", 200));
+  db.docs["organizers/org"] = seededRecord("organizers/org", {name: "Moonmoth", createdAt: at(100),
     ownerUserId: "claimant", hostUserIds: ["claimant"],
-    ownership: {claimedAt: at(300)}};
+    ownership: {claimedAt: at(300)}});
   await reconcileOrganizerJourneyViews(db.asFirestore(), "org");
   assert.equal(view(db, "owner"), undefined);
   assert.equal(view(db, "manager"), undefined);
@@ -101,7 +103,7 @@ test("an approved claim makes the claimant a manager, and a removed " +
 });
 
 test("the first event and first paid booking reach every view", async () => {
-  const db = seed({
+  const db = seed(seededRecords({
     "events/late": {organizerId: "org", name: "Later run",
       publicationState: "published", startTime: at(900)},
     "events/early": {organizerId: "org", name: "Tuesday Trivia",
@@ -110,7 +112,7 @@ test("the first event and first paid booking reach every view", async () => {
     "events/sangeet": {organizerId: "org", name: "Sangeet",
       publicationState: "program", startTime: at(300)},
     "organizerGrowthFacts/org": {milestones: {firstPaidBookingAt: at(500)}},
-  });
+  }));
   await reconcileOrganizerJourneyViews(db.asFirestore(), "org");
   const owner = view(db, "owner")!;
   assert.equal(owner.journey.next, null);

@@ -5,6 +5,7 @@ import {
   adminGetOrganizerClaimRequestDetailsHandler,
   normalizeOrganizerClaimDetailsPayload,
 } from "./organizerClaimReview";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -160,7 +161,7 @@ test("normalizeOrganizerClaimDetailsPayload accepts only exact request ids",
 
 test("adminGetOrganizerClaimRequestDetailsHandler returns review-safe evidence",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizerClaimRequests/claim-1": pendingClaim(),
       "organizers/moonmoth": {
         name: "MOON MOTH",
@@ -170,7 +171,7 @@ test("adminGetOrganizerClaimRequestDetailsHandler returns review-safe evidence",
         publicPage: {canonicalPath: "/organizers/moonmoth/"},
       },
       "users/host-1": {profileComplete: false},
-    });
+    }));
 
     const result = await adminGetOrganizerClaimRequestDetailsHandler(
       request({requestId: "claim-1"}),

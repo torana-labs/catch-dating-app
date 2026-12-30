@@ -15,6 +15,7 @@ import {
 } from "./inviteLinks";
 import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -145,7 +146,7 @@ test("versioned invite bearer tokens are random and hashable", () => {
 /** An attendee of an event whose booking is on another site. */
 function attendeeWorld(): Record<string, FakeData> {
   const attendeeId = eventAttendeeId("event-1", "phone:+919876543210");
-  return {
+  return seededRecords({
     "events/event-1": {
       organizerId: "organizer-1",
       publicationState: "published",
@@ -178,7 +179,7 @@ function attendeeWorld(): Record<string, FakeData> {
       organizerId: "organizer-1",
       contactId: "contact-1",
     },
-  };
+  });
 }
 
 test("attendee links default to the external booking destination", async () => {
@@ -236,12 +237,12 @@ test("an open of a personal link counts where managers can't read it",
     ]) {
       const token = eventInviteToken("invite-1");
       const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
-      const firestore = new FakeFirestore({
+      const firestore = new FakeFirestore(seededRecords({
         "eventInviteLinks/invite-1": {contractVersion: 2, eventId: "event-1",
           organizerId: "organizer-1", linkKind, disabledAt: null,
           tokenHash: inviteLinkTokenHash(token), openCount: 0},
         "eventInviteLinkSecrets/invite-1": {token, openCount: 0},
-      });
+      }));
       const result = await recordEventInviteLinkOpenHandler(
         {data: {eventId: "event-1", inviteLinkId: token,
           sessionId: "session-12345678"}, rawRequest: {}} as
@@ -304,7 +305,7 @@ test("a site link's token stands for its invitation and isn't counted again",
   async () => {
     const token = eventInviteToken("invite-1");
     const siteToken = "Ab3dEf6hIj9k";
-    const seed = {
+    const seed = seededRecords({
       "eventInviteLinks/invite-1": {contractVersion: 2, eventId: "event-1",
         organizerId: "organizer-1", linkKind: "attendeeReferrer",
         source: "share", disabledAt: null, openCount: 0,
@@ -312,7 +313,7 @@ test("a site link's token stands for its invitation and isn't counted again",
       "eventInviteLinkSecrets/invite-1": {token, ownerUid: "user-1"},
       "trackedLinks/link-1": {token: siteToken, audience: "shared",
         purpose: "referral", messageKey: "invite-1"},
-    };
+    });
     const links = new LinkTestDb();
     Object.entries(seed).forEach(([path, doc]) => links.docs.set(path, doc));
     const db = links.firestore;
@@ -344,7 +345,7 @@ test("a site link's token stands for its invitation and isn't counted again",
 test("invite landing verifies its token and bounds projection", async () => {
   const token = eventInviteToken("invite-1");
   const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "eventInviteLinks/invite-1": {
       contractVersion: 2,
       eventId: "event-1",
@@ -374,7 +375,7 @@ test("invite landing verifies its token and bounds projection", async () => {
         externalEventUrl: "https://lu.ma/sunday?utm_campaign=host",
       },
     },
-  });
+  }));
   const deps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: async () => undefined,
@@ -434,8 +435,8 @@ test("invite landing verifies its token and bounds projection", async () => {
 
 test("counting on a link that was deleted doesn't bring back part of it",
   async () => {
-    const firestore = new FakeFirestore({
-      "eventInviteLinks/kept": {eventId: "event-1", checkedInCount: 0}});
+    const firestore = new FakeFirestore(seededRecords({
+      "eventInviteLinks/kept": {eventId: "event-1", checkedInCount: 0}}));
     const count = (inviteLinkId: string) =>
       incrementInviteLinkCounterBestEffort({
         db: firestore as unknown as FirebaseFirestore.Firestore,

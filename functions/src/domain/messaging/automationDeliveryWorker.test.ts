@@ -43,6 +43,8 @@ import type {
   OrganizerFormAutomationRuleDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../platform/generated/brand";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);
@@ -85,7 +87,7 @@ function ruleDoc(overrides: Record<string, unknown> = {}) {
 function seedAutomation(
   overrides: Record<string, Record<string, unknown>> = {},
 ): Record<string, Record<string, unknown>> {
-  return {
+  return seededRecords({
     "organizers/org-1": {
       hostUserId: "host",
       ownerUserId: "host",
@@ -153,7 +155,7 @@ function seedAutomation(
       {"whatsapp:marketing": optedInGrant(E164,
         {receiptId: "rcpt-1", updatedAt: NOW})}, NOW),
     ...overrides,
-  };
+  });
 }
 
 const rule = () =>
@@ -548,7 +550,7 @@ function queuePair(db: FakeFirestore,
   const providerEventId = `status:wamid-1:${status}:${at}`;
   const eventId = "omwe_" + createHash("sha256")
     .update(providerEventId).digest("hex").slice(0, 48);
-  db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, {
+  db.setDoc(`organizerMessagingWebhookEvents/${eventId}`, seededRecord(`organizerMessagingWebhookEvents/${eventId}`, {
     provider: "metaCloudApi",
     providerEventId,
     organizerId: "org-1",
@@ -575,8 +577,8 @@ function queuePair(db: FakeFirestore,
     processedAt: null,
     expiresAt: ts(at + 3_600_000),
     ...overrides,
-  });
-  db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, {
+  }));
+  db.setDoc(`organizerCampaignWebhookReceipts/${eventId}`, seededRecord(`organizerCampaignWebhookReceipts/${eventId}`, {
     provider: "metaCloudApi",
     providerEventId,
     organizerId: "org-1",
@@ -585,7 +587,7 @@ function queuePair(db: FakeFirestore,
     payloadHash: "f".repeat(64),
     createdAt: ts(at),
     expiresAt: ts(at + 3_600_000),
-  });
+  }));
   return eventId;
 }
 
@@ -727,7 +729,7 @@ test("companion sync pauses on disable and re-plans skipped runs on " +
   // the rule re-enables at the same revision the run pinned — but a
   // rule edit bumps the revision, leaving stale runs skipped.
   const runId = automationMomentRunId(momentId, RUN_ID);
-  db.setDoc(`organizerMomentRuns/${runId}`, {
+  db.setDoc(`organizerMomentRuns/${runId}`, seededRecord(`organizerMomentRuns/${runId}`, {
     runId,
     momentId,
     dueAtMillis: NOW_MS,
@@ -742,7 +744,7 @@ test("companion sync pauses on disable and re-plans skipped runs on " +
       occurredAtMillis: NOW_MS, dueAtMillis: NOW_MS,
       contactId: "contact-1", deliveryMessageId: "outbox:" + "0".repeat(64),
     },
-  });
+  }));
   await db.runTransaction(async (tx) => {
     await syncAutomationCompanionMoments({
       tx: tx as unknown as Transaction,

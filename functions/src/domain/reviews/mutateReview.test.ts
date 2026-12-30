@@ -8,6 +8,7 @@ import {
   setReviewResponseHandler,
   updateEventReviewHandler,
 } from "./mutateReview";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -250,7 +251,7 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 }
 
 function baseDocs(overrides: Record<string, FakeData | undefined> = {}) {
-  return {
+  return seededRecords({
     "organizers/club-1": organizerDoc(),
     "organizerPublicPage/club-1": {pastMoments: [{event: {
       startTime: "2020-01-01T10:00:00.000Z",
@@ -269,7 +270,7 @@ function baseDocs(overrides: Record<string, FakeData | undefined> = {}) {
       status: "attended",
     },
     ...overrides,
-  };
+  });
 }
 
 function organizerDoc(publicPageOverrides: FakeData = {}): FakeData {
@@ -439,12 +440,12 @@ test("createPublicOrganizerReviewHandler rejects missing organizer",
 
 test("createPublicOrganizerReviewHandler rejects unpublished pages",
   async () => {
-    const h = harness(baseDocs({
+    const h = harness(baseDocs(seededRecords({
       "organizers/club-1": organizerDoc({
         publishStatus: "qa",
         robots: "noindex, follow",
       }),
-    }));
+    })));
 
     await assert.rejects(
       () => createPublicOrganizerReviewHandler(
@@ -464,12 +465,12 @@ test("createPublicOrganizerReviewHandler rejects unpublished pages",
 
 test("ineligible canonical organizer rejects public reviews",
   async () => {
-    const h = harness(baseDocs({
+    const h = harness(baseDocs(seededRecords({
       "organizers/club-1": organizerDoc({
         publishStatus: "qa",
         robots: "noindex, follow",
       }),
-    }));
+    })));
 
     await assert.rejects(
       () => createPublicOrganizerReviewHandler(
@@ -488,16 +489,16 @@ test("ineligible canonical organizer rejects public reviews",
   });
 
 for (const [what, docs, reason] of [
-  ["a claimed organizer", {"organizers/club-1": {
+  ["a claimed organizer", seededRecords({"organizers/club-1": {
     ...organizerDoc(),
     ownership: {state: "claimed"},
     claim: {state: "claimed", claimHref: null, lastClaimRequestId: null},
-  }}, /Only people who went/u],
-  ["an organizer with no finished event", {
+  }}), /Only people who went/u],
+  ["an organizer with no finished event", seededRecords({
     "organizerPublicPage/club-1": {pastMoments: [], upcomingEvents: [{
       event: {startTime: "2999-01-01T10:00:00.000Z", endTime: null},
     }]},
-  }, /has finished/u],
+  }), /has finished/u],
   ["an organizer with no public page", {
     "organizerPublicPage/club-1": undefined,
   }, /has finished/u],
@@ -537,14 +538,14 @@ test("createPublicOrganizerReviewHandler rejects noncanonical paths",
   });
 
 test("createEventReviewHandler rejects non-attendees", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "eventBookings/event-1_runner-1": {
       eventId: "event-1",
       organizerId: "club-1",
       uid: "runner-1",
       status: "signedUp",
     },
-  }));
+  })));
 
   await assert.rejects(
     () => createEventReviewHandler(
@@ -561,7 +562,7 @@ test("createEventReviewHandler rejects non-attendees", async () => {
 });
 
 test("updateEventReviewHandler updates only author reviews", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "reviews/event-1~runner-1": {
       organizerId: "club-1",
       eventId: "event-1",
@@ -570,7 +571,7 @@ test("updateEventReviewHandler updates only author reviews", async () => {
       rating: 3,
       comment: "Old.",
     },
-  }));
+  })));
 
   const result = await updateEventReviewHandler(
     request("runner-1", {
@@ -589,7 +590,7 @@ test("updateEventReviewHandler updates only author reviews", async () => {
 });
 
 test("deleteEventReviewHandler deletes only author reviews", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "reviews/event-1~runner-1": {
       organizerId: "club-1",
       eventId: "event-1",
@@ -598,7 +599,7 @@ test("deleteEventReviewHandler deletes only author reviews", async () => {
       rating: 3,
       comment: "Old.",
     },
-  }));
+  })));
 
   const result = await deleteEventReviewHandler(
     request("runner-1", {reviewId: "event-1~runner-1"}),
@@ -611,7 +612,7 @@ test("deleteEventReviewHandler deletes only author reviews", async () => {
 });
 
 test("setReviewResponseHandler lets hosts respond", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "users/host-1": {
       displayName: "Host One",
       profilePhotos: [{
@@ -646,7 +647,7 @@ test("setReviewResponseHandler lets hosts respond", async () => {
       comment: "Old.",
       createdAt: {kind: "createdAt"},
     },
-  }));
+  })));
 
   const result = await setReviewResponseHandler(
     request("host-1", {
@@ -670,7 +671,7 @@ test("setReviewResponseHandler lets hosts respond", async () => {
 });
 
 test("setReviewResponseHandler rejects blocked response content", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "users/host-1": {displayName: "Host One"},
     "organizers/club-1": {
       name: "Club One",
@@ -688,7 +689,7 @@ test("setReviewResponseHandler rejects blocked response content", async () => {
       comment: "Old.",
       createdAt: {kind: "createdAt"},
     },
-  }));
+  })));
 
   await assert.rejects(
     () => setReviewResponseHandler(
@@ -709,7 +710,7 @@ test("setReviewResponseHandler rejects blocked response content", async () => {
 test("setReviewResponseHandler preserves response createdAt on edits",
   async () => {
     const createdAt = {kind: "existingCreatedAt"};
-    const h = harness(baseDocs({
+    const h = harness(baseDocs(seededRecords({
       "users/host-1": {displayName: "Host One"},
       "organizers/club-1": {
         name: "Club One",
@@ -734,7 +735,7 @@ test("setReviewResponseHandler preserves response createdAt on edits",
           updatedAt: {kind: "oldUpdatedAt"},
         },
       },
-    }));
+    })));
 
     await setReviewResponseHandler(
       request("host-1", {
@@ -756,7 +757,7 @@ test("setReviewResponseHandler preserves response createdAt on edits",
   });
 
 test("setReviewResponseHandler rejects non-host responders", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "organizers/club-1": {
       name: "Club One",
       hostUserId: "host-1",
@@ -772,7 +773,7 @@ test("setReviewResponseHandler rejects non-host responders", async () => {
       comment: "Old.",
       createdAt: {kind: "createdAt"},
     },
-  }));
+  })));
 
   await assert.rejects(
     () => setReviewResponseHandler(

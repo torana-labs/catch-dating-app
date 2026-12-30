@@ -7,6 +7,7 @@ import {organizerContactOriginId} from
   "../../platform/contact/organizerContactOrigins";
 import {formAdmissionContactId, formConversionReceiptId} from
   "./organizerFormAdmissionIdentity";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -33,7 +34,7 @@ function attendee(): EventAttendeeDocument {
 }
 
 function rows(resultId: string | null, status: "pending" | "completed") {
-  return {
+  return seededRecords({
     ["organizerFormConversionReceipts/" + formConversionReceiptId(
       responseId, "eventAttendeeProposal", eventId)]: {
       organizerId, formId: "form1", responseId,
@@ -48,7 +49,7 @@ function rows(resultId: string | null, status: "pending" | "completed") {
     },
     [`organizerContacts/${contactId}`]: {organizerId, deletedAt: null,
       hiddenAt: null, mergedIntoContactId: null},
-  };
+  });
 }
 
 test("completed receipt proves a legacy phone-key admission", async () => {

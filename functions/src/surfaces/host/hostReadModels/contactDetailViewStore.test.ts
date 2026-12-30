@@ -10,6 +10,8 @@ import {
   reconcileHostContactDetailViewsForAccount,
   reconcileHostContactDetailViewsForEvent,
 } from "./contactDetailViewStore";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 const viewPath = "hostContactDetailViews/person";
@@ -112,13 +114,13 @@ test("the view lists active merges into the contact, not reversed ones",
       movedEdgeCount: 1, movedIdentityEvidenceCount: 0, movedClaimCount: 0,
       movedOriginCount: 1, idempotencyKey: `key-${millis}`,
       reversalOfReceiptId, createdAt: at(millis)});
-    const db = world({
+    const db = world(seededRecords({
       "organizerContacts/old-person": {organizerId: "org-1",
         contactId: "old-person", displayName: "Ananya R",
         displayNameOverride: null, identityState: "merged",
         mergedIntoContactId: "person"},
       "organizerContactMergeReceipts/merge-1": receipt("merge", 10),
-    });
+    }));
     await reconcileHostContactDetailView(db.asFirestore(), "person");
     const merges = (db.docs[viewPath] as {activeMerges: Array<{
       mergeReceiptId: string; sourceDisplayName: string;
@@ -127,7 +129,7 @@ test("the view lists active merges into the contact, not reversed ones",
       merge.sourceDisplayName, merge.movedFactCount, merge.mergedAtMillis]),
     [["merge-1", "Ananya R", 2, 10]]);
     db.docs["organizerContactMergeReceipts/unmerge-1"] =
-      receipt("unmerge", 20, "merge-1");
+      seededRecord("organizerContactMergeReceipts/unmerge-1", receipt("unmerge", 20, "merge-1"));
     await reconcileHostContactDetailView(db.asFirestore(), "person");
     assert.deepEqual((db.docs[viewPath] as {activeMerges: unknown[]})
       .activeMerges, []);
@@ -145,15 +147,15 @@ test("a payer's contacts and an event's contacts are re-evaluated",
   async () => {
     const db = world();
     await reconcileHostContactDetailView(db.asFirestore(), "person");
-    db.docs["guestPayments/payment-2"] = {purpose: "booking",
+    db.docs["guestPayments/payment-2"] = seededRecord("guestPayments/payment-2", {purpose: "booking",
       userId: "guest-1", eventId: "event-3", status: "completed",
-      amountMinor: 1000, currency: "INR"};
+      amountMinor: 1000, currency: "INR"});
     await reconcileHostContactDetailViewsForAccount(db.asFirestore(),
       "guest-1");
     const amounts = (db.docs[viewPath] as {revenue: {amounts:
       Array<{amountMinor: number}>}}).revenue.amounts;
     assert.equal(amounts[0].amountMinor, 131000);
-    db.docs["events/event-3"] = {organizerId: "org-1", name: "New Supper"};
+    db.docs["events/event-3"] = seededRecord("events/event-3", {organizerId: "org-1", name: "New Supper"});
     await reconcileHostContactDetailViewsForEvent(db.asFirestore(),
       "event-3");
     const events = (db.docs[viewPath] as {events:

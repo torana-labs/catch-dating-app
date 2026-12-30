@@ -65,8 +65,7 @@ import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 export interface CreateStripeCheckoutSessionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -134,7 +133,7 @@ export async function createStripeCheckoutSessionHandler(
   const event = await fetchEventWithCohortCounts(db, eventId,
     requirePublicConfiguredEvent(readRecord(eventSnap, validateEventDocument)));
   requireCatchBookingAuthority(event);
-  const user = readRecord(userSnap, validateUserProfileDocument);
+  const user = readRecord(userSnap, validateStoredUser);
   const currency = currencyFor({currency: event.currency,
     marketId: event.eventMarketId ??
       event.discoveryMarketId}).toUpperCase();

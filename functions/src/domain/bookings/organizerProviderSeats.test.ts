@@ -12,6 +12,7 @@ import {externalEventMappingId, lumaAttendeeDocument, providerSyncRunId,
   "./organizerProviderSetup";
 import {prepareProviderSeatChanges, ProviderSeatWrite} from
   "./organizerProviderSeats";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 const now = admin.firestore.Timestamp.fromMillis(1000);
 const eventId = "event1";
@@ -33,14 +34,14 @@ function fixture(options: {active?: boolean; occupied?: number;
   const event = {organizerId,
     status: "active", capacityLimit: 2, constraints: {}};
   const policy = deriveEventSeatPolicy(event);
-  const docs: Record<string, Record<string, unknown>> = {
+  const docs: Record<string, Record<string, unknown>> = seededRecords({
     [`events/${eventId}`]: event,
     [`eventSeatLedgers/${eventId}`]: {eventId, capacity: 2,
       occupied: options.occupied ?? (options.active ? 1 : 0),
       revision: 1, capacityRevision: 1, migrationRevision: 1,
       state: "ready", policyHash: policy.policyHash,
       policyVersion: policy.policyVersion},
-  };
+  });
   const old = options.active ? lumaAttendeeDocument({eventId,
     organizerId, connectionId: "connection1",
     guest, now}) : undefined;
@@ -55,17 +56,18 @@ function fixture(options: {active?: boolean; occupied?: number;
       ["external", guest.id], ...(old.linkedUid ?
         [["uid", old.linkedUid]] : [])]) {
       docs[`eventSeatIdentityAliases/${seatIdentityAliasId(eventId,
-        kind as "attendee" | "external" | "uid", value)}`] = {
+        kind as "attendee" | "external" | "uid", value)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(eventId,
+        kind as "attendee" | "external" | "uid", value)}`, {
         eventId, organizerId, kind,
         valueHash: seatIdentityValueHash(kind as
           "attendee" | "external" | "uid", value),
         canonicalKey: key, identityRevision: 1,
-        migrationRevision: 1, state: "ready"};
+        migrationRevision: 1, state: "ready"});
     }
   }
   if (options.linkedUid) {
-    docs[`eventBookings/${eventParticipationId(eventId, uid)}`] = {
-      eventId, uid, status: "signedUp"};
+    docs[`eventBookings/${eventParticipationId(eventId, uid)}`] = seededRecord(`eventBookings/${eventParticipationId(eventId, uid)}`, {
+      eventId, uid, status: "signedUp"});
   }
   let writesStarted = false;
   const pending: Array<() => void> = [];
@@ -182,7 +184,7 @@ function reconcileFixture(options: {revoked?: boolean; ready?: boolean;
     bookedCount: 0, checkedInCount: 1};
   const old = lumaAttendeeDocument({eventId, organizerId,
     connectionId: "connection1", guest, now});
-  const docs: Record<string, Record<string, unknown>> = {
+  const docs: Record<string, Record<string, unknown>> = seededRecords({
     [`organizers/${organizerId}`]: {hostUserId: "host1",
       hostUserIds: [], hostProfiles: []},
     [`events/${eventId}`]: event,
@@ -202,17 +204,17 @@ function reconcileFixture(options: {revoked?: boolean; ready?: boolean;
       expiresAt: now}} : {}),
     ...(!options.ready ? {[`eventAttendees/${attendeeId}`]: old as unknown as
       Record<string, unknown>} : {}),
-  };
+  });
   if (options.ready) {
     const policy = deriveEventSeatPolicy(event);
-    docs[`eventSeatLedgers/${eventId}`] = {eventId, capacity: 2,
+    docs[`eventSeatLedgers/${eventId}`] = seededRecord(`eventSeatLedgers/${eventId}`, {eventId, capacity: 2,
       occupied: 0, revision: 1, capacityRevision: 1, migrationRevision: 1,
       state: "ready", policyHash: policy.policyHash,
-      policyVersion: policy.policyVersion};
+      policyVersion: policy.policyVersion});
   }
   if (options.revoked) {
-    docs[`eventSeatLedgers/${eventId}`] = {eventId,
-      migrationRevision: 1, state: "revoked"};
+    docs[`eventSeatLedgers/${eventId}`] = seededRecord(`eventSeatLedgers/${eventId}`, {eventId,
+      migrationRevision: 1, state: "revoked"});
   }
   const query = (name: string, predicates: Array<[string, unknown]> = [],
     max = Infinity) => ({

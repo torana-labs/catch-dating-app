@@ -11,6 +11,7 @@ import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead,
 import {applySalesPrivacyBatch, previewSalesPrivacyPlan,
   getSalesPrivacyCase, restrictSalesOrganizer, reviewSalesPrivacyPlan,
   reviewSalesPrivacyPolicy, type PrivacyDeps} from "./service";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 class FakeRef {
@@ -146,13 +147,13 @@ function inventoryFor(db: FakeDb): SalesPrivacyInventory {
 }
 async function preparedCase() {
   const db = new FakeDb();
-  db.docs.set("organizerSalesAccounts/org-a", {schemaVersion: 1,
-    classification: "sales_private", organizerId: "org-a", summary: "private"});
-  db.docs.set("salesTasks/task-a", {schemaVersion: 1,
-    classification: "sales_private", organizerId: "org-a", title: "private"});
-  db.docs.set("salesHostSettlementAttestations/finance-a", {schemaVersion: 1,
+  db.docs.set("organizerSalesAccounts/org-a", seededRecord("organizerSalesAccounts/org-a", {schemaVersion: 1,
+    classification: "sales_private", organizerId: "org-a", summary: "private"}));
+  db.docs.set("salesTasks/task-a", seededRecord("salesTasks/task-a", {schemaVersion: 1,
+    classification: "sales_private", organizerId: "org-a", title: "private"}));
+  db.docs.set("salesHostSettlementAttestations/finance-a", seededRecord("salesHostSettlementAttestations/finance-a", {schemaVersion: 1,
     classification: "sales_private", organizerId: "org-a",
-    settlementReference: "private"});
+    settlementReference: "private"}));
   const inventory = inventoryFor(db);
   const h = deps(db, inventory);
   await reviewSalesPrivacyPolicy(h.value, principal, {requestId: "policy-req-0001",
@@ -175,8 +176,8 @@ test("provider intent cleanup requires reviewed permanent restriction and preser
   const attemptPath = "salesProviderAttempts/synthetic-attempt";
   h.db.docs.set(attemptPath, {schemaVersion: 1, classification: "sales_private",
     organizerId: "org-a", status: "intent", cache: null, result: null});
-  h.db.docs.set("salesProviderBudgets/synthetic-month", {schemaVersion: 1,
-    classification: "sales_private", scopeHash: "b".repeat(64), consumed: {modelCalls: 1}});
+  h.db.docs.set("salesProviderBudgets/synthetic-month", seededRecord("salesProviderBudgets/synthetic-month", {schemaVersion: 1,
+    classification: "sales_private", scopeHash: "b".repeat(64), consumed: {modelCalls: 1}}));
   h.value.inventory = (_port, organizerId) => liveInventory(h.db, organizerId);
   await reviewSalesPrivacyPolicy(h.value, principal, {requestId: "provider-policy-0001",
     expectedRevision: 0, sourceReference: "Synthetic reviewed accounting retention",
@@ -240,8 +241,8 @@ test("reviewed policy and exact plan process bounded batches but retain finance 
 
 test("stale source or owner revocation rolls back the entire batch", async () => {
   const {h, reviewed} = await preparedCase();
-  h.db.docs.set("salesTasks/task-a", {...h.db.docs.get("salesTasks/task-a")!,
-    title: "changed after review"});
+  h.db.docs.set("salesTasks/task-a", seededRecord("salesTasks/task-a", {...h.db.docs.get("salesTasks/task-a")!,
+    title: "changed after review"}));
   const input = {organizerId: "org-a", planId: reviewed.plan.planId,
     requestId: "batch-req-0001", expectedCursor: 0};
   await assert.rejects(applySalesPrivacyBatch(h.value, principal, input),
@@ -257,10 +258,10 @@ test("stale source or owner revocation rolls back the entire batch", async () =>
 
 test("a new other-host relationship aborts contact deletion after plan review", async () => {
   const h = deps();
-  h.db.docs.set("salesContacts/contact-a", {organizerId: "org-a",
-    contactId: "contact-a", displayName: "Shared Person"});
-  h.db.docs.set("salesContactRelationships/relation-a", {
-    organizerId: "org-a", contactId: "contact-a"});
+  h.db.docs.set("salesContacts/contact-a", seededRecord("salesContacts/contact-a", {organizerId: "org-a",
+    contactId: "contact-a", displayName: "Shared Person"}));
+  h.db.docs.set("salesContactRelationships/relation-a", seededRecord("salesContactRelationships/relation-a", {
+    organizerId: "org-a", contactId: "contact-a"}));
   const items = ["salesContacts/contact-a",
     "salesContactRelationships/relation-a"].map((path) => ({path,
     contentHash: privacyHash(h.db.docs.get(path)), disposition: "delete" as const}));
@@ -281,8 +282,8 @@ test("a new other-host relationship aborts contact deletion after plan review", 
     {organizerId: "org-a", requestId: "plan-review-0001",
       restrictionRevision: preview.restrictionRevision,
       expectedActivePlanId: preview.activePlanId, policyHash: preview.policyHash, inventoryHash: preview.inventoryHash});
-  h.db.docs.set("salesContactRelationships/relation-b", {
-    organizerId: "org-b", contactId: "contact-a"});
+  h.db.docs.set("salesContactRelationships/relation-b", seededRecord("salesContactRelationships/relation-b", {
+    organizerId: "org-b", contactId: "contact-a"}));
   await assert.rejects(applySalesPrivacyBatch(h.value, principal,
     {organizerId: "org-a", planId: reviewed.plan.planId,
       requestId: "batch-req-0001", expectedCursor: 0}),
@@ -301,8 +302,8 @@ test("stale plan can be explicitly superseded, while its old batch stays blocked
     policyHash: preview.policyHash, inventoryHash: preview.inventoryHash};
   assert.deepEqual(await reviewSalesPrivacyPlan(h.value, principal,
     originalReview), reviewed);
-  h.db.docs.set("salesTasks/task-a", {...h.db.docs.get("salesTasks/task-a")!,
-    title: "Changed after review"});
+  h.db.docs.set("salesTasks/task-a", seededRecord("salesTasks/task-a", {...h.db.docs.get("salesTasks/task-a")!,
+    title: "Changed after review"}));
   h.value.inventory = async () => inventoryFor(h.db);
   await assert.rejects(applySalesPrivacyBatch(h.value, principal,
     {organizerId: "org-a", planId: reviewed.plan.planId,
@@ -330,8 +331,8 @@ test("stale plan can be explicitly superseded, while its old batch stays blocked
 test("overflow and policy drift fail closed before deletion", async () => {
   const {h, preview, reviewed} = await preparedCase();
   const plan = h.db.docs.get(`salesPrivacyPlans/${reviewed.plan.planId}`)!;
-  h.db.docs.set("salesPrivacyPolicies/current", {
-    ...h.db.docs.get("salesPrivacyPolicies/current")!, policyHash: "0".repeat(64)});
+  h.db.docs.set("salesPrivacyPolicies/current", seededRecord("salesPrivacyPolicies/current", {
+    ...h.db.docs.get("salesPrivacyPolicies/current")!, policyHash: "0".repeat(64)}));
   await assert.rejects(applySalesPrivacyBatch(h.value, principal,
     {organizerId: "org-a", planId: reviewed.plan.planId,
       requestId: "batch-req-0001", expectedCursor: 0}), /policy hash/u);
@@ -455,10 +456,10 @@ test("a restricted host's link stops recording, so a cleanup leaves no history b
   row("salesOutreachDrafts/draft-a", {status: "approved", trackedLink:
     {linkId: "link-a", url: "https://example.test/go/x", expiresAt: null}});
   row("salesOutreachQueue/draft-a", {state: "sent", sentAt: "2026-09-27T10:00:00.000Z"});
-  h.db.docs.set("trackedLinks/link-a", {schemaVersion: 1, audience: "personal",
+  h.db.docs.set("trackedLinks/link-a", seededRecord("trackedLinks/link-a", {schemaVersion: 1, audience: "personal",
     linkId: "link-a", purpose: "salesOutreach", messageKey: "draft-a", channel: "message",
     subject: {kind: "salesAccount", id: "org-a"}, recordedOpens: 0,
-    expiresAt: "2026-12-01T00:00:00.000Z"});
+    expiresAt: "2026-12-01T00:00:00.000Z"}));
   const open = () => recordLinkOpen(h.value.db, "link-a",
     {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone)"},
     {salesOutreach: outreachLinkMessage, broadcast: outreachLinkMessage, referral: outreachLinkMessage, approval: outreachLinkMessage}, new Date(at));

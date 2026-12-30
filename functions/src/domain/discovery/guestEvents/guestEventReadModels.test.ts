@@ -24,6 +24,7 @@ import {
 } from "./triggers";
 import {readParticipantContext} from
   "../../live/eventSuccess/operations/participantContext";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const validateEventGuestEntryDocument =
   contractValidator<EventGuestEntryDocument>("EventGuestEntryDocument");
@@ -152,13 +153,13 @@ test("a Catch booking registers the guest and shows the runtime",
     const h = await publicFixture();
     h.event.runtimeAccess = {enabled: true, publicRuntimeId: "runtime1",
       walkInPolicy: "deny", termsVersion: "v1"};
-    h.store.put(`eventBookings/${eventParticipationId(eventId, uid)}`, {
+    h.store.put(`eventBookings/${eventParticipationId(eventId, uid)}`, seededRecord(`eventBookings/${eventParticipationId(eventId, uid)}`, {
       eventId, organizerId: h.event.organizerId, uid, status: "signedUp",
       createdAt: Timestamp.fromMillis(now - 2000),
       updatedAt: Timestamp.fromMillis(now - 1000),
       signedUpAt: Timestamp.fromMillis(now - 2000), waitlistedAt: null,
       attendedAt: null, cancelledAt: null, deletedAt: null,
-      genderAtSignup: "man", paymentId: null, attendeeId: "row_native"});
+      genderAtSignup: "man", paymentId: null, attendeeId: "row_native"}));
     const row = await readStatus(h.store, h.auth);
     assert.equal(row?.booking, "registered");
     assert.equal(row?.runtimeId, "runtime1");
@@ -167,13 +168,13 @@ test("a Catch booking registers the guest and shows the runtime",
 
 function putBooking(h: Awaited<ReturnType<typeof publicFixture>>,
   status: string) {
-  h.store.put(`eventBookings/${eventParticipationId(eventId, uid)}`, {
+  h.store.put(`eventBookings/${eventParticipationId(eventId, uid)}`, seededRecord(`eventBookings/${eventParticipationId(eventId, uid)}`, {
     eventId, organizerId: h.event.organizerId, uid, status,
     createdAt: Timestamp.fromMillis(now - 2000),
     updatedAt: Timestamp.fromMillis(now - 1000),
     signedUpAt: Timestamp.fromMillis(now - 2000), waitlistedAt: null,
     attendedAt: null, cancelledAt: null, deletedAt: null,
-    genderAtSignup: "man", paymentId: null, attendeeId: "row_native"});
+    genderAtSignup: "man", paymentId: null, attendeeId: "row_native"}));
 }
 
 test("a booking row carries its status and the event's list card",
@@ -204,9 +205,9 @@ test("the roster link is the participant context: one linked row, or " +
   "ambiguous, never a guess", async () => {
   const h = await publicFixture();
   const attendee = (id: string, linkedUid: string) => h.store.put(
-    `eventAttendees/${id}`, {eventId, organizerId: h.event.organizerId,
+    `eventAttendees/${id}`, seededRecord(`eventAttendees/${id}`, {eventId, organizerId: h.event.organizerId,
       linkedUid, status: "cancelled", source: "hostImport",
-      displayName: "Guest", phoneE164: "+919800000001"});
+      displayName: "Guest", phoneE164: "+919800000001"}));
   const callable = async (who = uid) => (await readParticipantContext(
     h.store.db(), who, eventId, () => now)).resolution;
   assert.equal(await readStatus(h.store, h.auth), null);
@@ -247,9 +248,9 @@ test("going live gives a guest whose only record is a linked roster row " +
       JSON.stringify(validateEventAttendeeDocument.errors));
     return row;
   };
-  h.store.put("eventAttendees/row_own", rosterRow(uid, "cancelled", "Guest"));
+  h.store.put("eventAttendees/row_own", seededRecord("eventAttendees/row_own", rosterRow(uid, "cancelled", "Guest")));
   h.store.put("eventAttendees/row_unlinked",
-    rosterRow(null, "registered", "Walk-in"));
+    seededRecord("eventAttendees/row_unlinked", rosterRow(null, "registered", "Walk-in")));
   // On a draft the cancelled row is no record of the guest's own.
   assert.equal(await readStatus(h.store, h.auth), null);
   assert.equal(await refreshGuestEventStatus(db, eventId, uid, now),

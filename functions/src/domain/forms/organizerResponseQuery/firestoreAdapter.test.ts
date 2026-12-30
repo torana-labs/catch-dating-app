@@ -9,6 +9,7 @@ import {
 } from
   "./firestoreAdapter";
 import type {ResponseScanMetrics} from "./firestoreAdapter";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const timestamp = admin.firestore.Timestamp.fromMillis(1000);
 const definition = {sections: [{questions: [
@@ -90,9 +91,9 @@ test("Firestore adapter authorizes and uses one exact query for IDs/pages",
 test("withdrawn page keeps audit identity but redacts answer content",
   async () => {
     const {store, scope} = fixture();
-    store.docs["organizerFormResponses/one"] = {
+    store.docs["organizerFormResponses/one"] = seededRecord("organizerFormResponses/one", {
       ...store.docs["organizerFormResponses/one"], status: "withdrawn",
-      withdrawnAt: admin.firestore.Timestamp.fromMillis(2000)};
+      withdrawnAt: admin.firestore.Timestamp.fromMillis(2000)});
     const history = await runFirestoreResponseQuery(scope,
       {...input, statuses: ["withdrawn"], predicate: null});
     assert.deepEqual(history.items.map((item) => item.responseId), ["one"]);
@@ -111,17 +112,17 @@ test("display identity and form title changes invalidate continuation",
     const {store, scope} = fixture();
     const first = await runFirestoreResponseQuery(scope, input);
     assert.ok(first.nextCursor);
-    store.docs["organizerForms/form-1"] = {
-      ...store.docs["organizerForms/form-1"], title: "Renamed signup"};
+    store.docs["organizerForms/form-1"] = seededRecord("organizerForms/form-1", {
+      ...store.docs["organizerForms/form-1"], title: "Renamed signup"});
     await assert.rejects(runFirestoreResponseQuery(scope,
       {...input, cursor: first.nextCursor}),
     {code: "aborted", details: {reason: "response-query-stale",
       action: "refresh"}});
-    store.docs["organizerForms/form-1"] = {
-      ...store.docs["organizerForms/form-1"], title: "Event signup"};
+    store.docs["organizerForms/form-1"] = seededRecord("organizerForms/form-1", {
+      ...store.docs["organizerForms/form-1"], title: "Event signup"});
     const response = store.docs["organizerFormResponses/one"];
-    store.docs["organizerFormResponses/one"] = {...response,
-      identity: {...response.identity as object, displayName: "Renamed Asha"}};
+    store.docs["organizerFormResponses/one"] = seededRecord("organizerFormResponses/one", {...response,
+      identity: {...response.identity as object, displayName: "Renamed Asha"}});
     await assert.rejects(runFirestoreResponseQuery(scope,
       {...input, cursor: first.nextCursor}),
     {code: "aborted", details: {reason: "response-query-stale",
@@ -131,12 +132,12 @@ test("display identity and form title changes invalidate continuation",
 test("field catalog follows only the authorized published version",
   async () => {
     const {store, scope} = fixture();
-    store.docs["organizerFormVersions/version-2"] = {
+    store.docs["organizerFormVersions/version-2"] = seededRecord("organizerFormVersions/version-2", {
       organizerId: "org-1", formId: "form-1", version: 2,
       definition: {sections: [{questions: [{questionId: "campus",
         label: "Campus", kind: "shortText", options: [],
         privacyClass: "organizerCustom"}]}]},
-    };
+    });
     const result = await runFirestoreResponseQuery(
       {...scope, versionId: "version-2"}, {...input,
         versionId: "version-2", predicate: null});
@@ -162,13 +163,13 @@ test("form title and response share a scan snapshot", async () => {
   const {store, scope} = fixture();
   const original = store.runTransaction.bind(store);
   store.runTransaction = async (body) => {
-    store.docs["organizerForms/form-1"] = {
-      ...store.docs["organizerForms/form-1"], title: "New signup"};
-    store.docs["organizerFormResponses/one"] = {
+    store.docs["organizerForms/form-1"] = seededRecord("organizerForms/form-1", {
+      ...store.docs["organizerForms/form-1"], title: "New signup"});
+    store.docs["organizerFormResponses/one"] = seededRecord("organizerFormResponses/one", {
       ...store.docs["organizerFormResponses/one"],
       identity: {displayName: "New Asha", email: "asha@example.test",
         phoneE164: "+919999999999", searchName: "new asha",
-        origin: "respondentGranted"}};
+        origin: "respondentGranted"}});
     return original(body);
   };
   const result = await runFirestoreResponseQuery(scope, input);
@@ -181,10 +182,10 @@ test("changed published definition fails closed", async () => {
   const {store, scope} = fixture();
   const original = store.runTransaction.bind(store);
   store.runTransaction = async (body) => {
-    store.docs["organizerFormVersions/version-1"] = {
+    store.docs["organizerFormVersions/version-1"] = seededRecord("organizerFormVersions/version-1", {
       ...store.docs["organizerFormVersions/version-1"],
       definition: {sections: [{questions: [{questionId: "other",
-        kind: "shortText", label: "Other", options: []}]}]}};
+        kind: "shortText", label: "Other", options: []}]}]}});
     return original(body);
   };
   await assert.rejects(runFirestoreResponseQuery(scope, input),
@@ -196,8 +197,8 @@ test("other-version rows cannot hide an oversized form scan", async () => {
   const {store, scope} = fixture();
   const other = store.docs["organizerFormResponses/other-version"];
   for (let index = 0; index < 5_000; index++) {
-    store.docs[`organizerFormResponses/older-${index}`] = {...other,
-      submittedAt: admin.firestore.Timestamp.fromMillis(index + 2000)};
+    store.docs[`organizerFormResponses/older-${index}`] = seededRecord(`organizerFormResponses/older-${index}`, {...other,
+      submittedAt: admin.firestore.Timestamp.fromMillis(index + 2000)});
   }
   let fetchedRows = 0;
   const original = store.runTransaction.bind(store);
@@ -222,8 +223,8 @@ test("manager revocation between preparation and snapshot scan denies rows",
     const {store, scope} = fixture();
     const original = store.runTransaction.bind(store);
     store.runTransaction = async (body) => {
-      store.docs["organizers/org-1"] = {ownerUserId: "other",
-        hostUserIds: ["other"], hostProfiles: []};
+      store.docs["organizers/org-1"] = seededRecord("organizers/org-1", {ownerUserId: "other",
+        hostUserIds: ["other"], hostProfiles: []});
       return original(body);
     };
     await assert.rejects(runFirestoreResponseQuery(scope, input),
@@ -234,7 +235,7 @@ test("account deletion between preparation and scan denies rows", async () => {
   const {store, scope} = fixture();
   const original = store.runTransaction.bind(store);
   store.runTransaction = async (body) => {
-    store.docs["deletedUsers/host-1"] = {status: "processing"};
+    store.docs["deletedUsers/host-1"] = seededRecord("deletedUsers/host-1", {status: "processing"});
     return original(body);
   };
   await assert.rejects(runFirestoreResponseQuery(scope, input),
@@ -245,9 +246,9 @@ test("byte ceiling stops after first oversized Firestore page", async () => {
   const {store, scope} = fixture();
   const first = store.docs["organizerFormResponses/one"];
   for (let index = 0; index < 25; index++) {
-    store.docs[`organizerFormResponses/big-${index}`] = {...first,
+    store.docs[`organizerFormResponses/big-${index}`] = seededRecord(`organizerFormResponses/big-${index}`, {...first,
       submittedAt: admin.firestore.Timestamp.fromMillis(index + 2000),
-      answers: {city: "Delhi", extra: "x".repeat(400_000)}};
+      answers: {city: "Delhi", extra: "x".repeat(400_000)}});
   }
   let responseQueries = 0;
   const original = store.runTransaction.bind(store);
@@ -302,8 +303,8 @@ test("maximum scan counts all pages and the overflow sentinel", async () => {
     if (key.startsWith("organizerFormResponses/")) delete store.docs[key];
   }
   for (let index = 0; index < 5_001; index++) {
-    store.docs[`organizerFormResponses/row-${index}`] = {...row,
-      submittedAt: admin.firestore.Timestamp.fromMillis(index)};
+    store.docs[`organizerFormResponses/row-${index}`] = seededRecord(`organizerFormResponses/row-${index}`, {...row,
+      submittedAt: admin.firestore.Timestamp.fromMillis(index)});
   }
   const reports: ResponseScanMetrics[] = [];
   const source = firestoreResponseQuerySource(scope, undefined, {

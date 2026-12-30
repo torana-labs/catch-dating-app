@@ -11,6 +11,7 @@ import {updateUserProfileHandler} from "./updateUserProfile";
 import type {ClaimParticipantFormProfileCallablePayload as Payload} from
   "../../platform/generated/claimParticipantFormProfileCallablePayload";
 import type {ProfilePhoto} from "../../platform/generated/firestoreAdminTypes";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const now = Timestamp.fromDate(new Date("2026-09-23T12:00:00Z"));
 const profile: Payload["profile"] = {displayName: "Sara Demo",
@@ -48,22 +49,22 @@ async function fixture(withPhoto = false, withEventAudience = false) {
   }
   h.draft.answers = {name: "Sara Demo", cocktail: "Tequila", crm: "Private",
     ...(withPhoto ? {photo: ["asset"]} : {})};
-  h.store.records.set("organizerFormResponseDrafts/draft", {...h.draft});
+  h.store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...h.draft}));
   if (withPhoto) {
-    h.store.records.set("organizerFormAssets/asset", {
+    h.store.records.set("organizerFormAssets/asset", seededRecord("organizerFormAssets/asset", {
       organizerId: "org", formId: "form", versionId: "version",
       draftId: "draft", questionId: "photo", respondentUid: "person",
       status: "ready", deletedAt: null, sizeBytes: 1000,
       contentType: "image/jpeg",
-      storagePath: "organizerForms/form/draft/asset"});
+      storagePath: "organizerForms/form/draft/asset"}));
   }
   const {paymentId} = await h.reserve();
   h.capture(paymentId);
   await h.finalize(paymentId);
   if (withPhoto) {
-    h.store.records.set("organizerFormAssets/asset", {
+    h.store.records.set("organizerFormAssets/asset", seededRecord("organizerFormAssets/asset", {
       ...h.store.records.get("organizerFormAssets/asset"),
-      expiresAt: Timestamp.fromMillis(now.toMillis() + 60_000)});
+      expiresAt: Timestamp.fromMillis(now.toMillis() + 60_000)}));
   }
   const responseId = [...h.store.records.keys()].find((path) =>
     path.startsWith("participantFormProfileProposals/"))!.split("/")[1];
@@ -149,9 +150,9 @@ test("existing preferences and unedited core fields survive claiming",
     const h = await fixture();
     const old = reviewedUserProfile({current: undefined, reviewed: profile,
       phone: "+919000000001", photo: null, now});
-    h.store.records.set("users/person", {...old, occupation: "Founder",
+    h.store.records.set("users/person", seededRecord("users/person", {...old, occupation: "Founder",
       bio: "Legacy content",
-      prefsShowOnMap: true, interestedInGenders: ["man"]});
+      prefsShowOnMap: true, interestedInGenders: ["man"]}));
     await claim(h.request({expectedProfileRevision: 1}), h.deps);
     const user = h.store.records.get("users/person")!;
     assert.equal(user.occupation, "Founder");
@@ -168,7 +169,7 @@ test("unverified, foreign and deleted identities cannot claim",
       {...h.request(), auth: {uid: "person", token: {}}}]) {
       await assert.rejects(claim(request as CallableRequest<unknown>, h.deps));
     }
-    h.store.records.set("deletedUsers/person", {status: "processing"});
+    h.store.records.set("deletedUsers/person", seededRecord("deletedUsers/person", {status: "processing"}));
     await assert.rejects(claim(h.request(), h.deps), /unavailable/u);
     assert.equal(h.store.records.has("users/person"), false);
   });
@@ -213,7 +214,7 @@ test("LinkedIn requires explicit review and goes only to private intake",
 test("stale review cannot overwrite newer private intake", async () => {
   const h = await fixture();
   selectLinkedin(h);
-  h.store.records.set("participantIntakeProfiles/person", {revision: 2});
+  h.store.records.set("participantIntakeProfiles/person", seededRecord("participantIntakeProfiles/person", {revision: 2}));
   await assert.rejects(claim(h.request({selectedQuestionIds: ["name"],
     reviewedLinkedinUrl: "https://linkedin.com/in/sara"}), h.deps),
   /application profile changed/u);
@@ -230,12 +231,12 @@ test("withdrawal, deletion and profile edits during photo work abort claiming",
           h.store.records.set(path, {...h.store.records.get(path),
             status: "withdrawn", withdrawnAt: now});
         } else if (change === "delete") {
-          h.store.records.set("deletedUsers/person", {status: "processing"});
+          h.store.records.set("deletedUsers/person", seededRecord("deletedUsers/person", {status: "processing"}));
         } else if (change === "asset") {
-          h.store.records.set("organizerFormAssets/asset", {
+          h.store.records.set("organizerFormAssets/asset", seededRecord("organizerFormAssets/asset", {
             ...h.store.records.get("organizerFormAssets/asset"),
-            deletedAt: now});
-        } else h.store.records.set("users/person", {profileRevision: 1});
+            deletedAt: now}));
+        } else h.store.records.set("users/person", seededRecord("users/person", {profileRevision: 1}));
         return photo;
       };
       let cleaned = false;

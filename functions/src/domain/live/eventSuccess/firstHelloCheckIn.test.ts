@@ -9,6 +9,7 @@ import {
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {eventVenueSessionRedemptionId} from "../../events/venueSessions";
 import {buildAttendanceSignalFact} from "../../insights/marketplace/signalBuilders";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const venueSessionId = "session_123456789012345678901234";
 const venueSessionToken =
@@ -176,7 +177,7 @@ class FakeFirestore {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -225,7 +226,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       gender: "woman",
     },
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   const recordedSignals: unknown[] = [];
   return {
@@ -300,7 +301,7 @@ test("start First Hello writes a private arrival mission", async () => {
 test(
   "start First Hello works for event-scoped external attendees",
   async () => {
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       "eventBookings/event-1_runner-1": undefined,
       "eventBookings/event-1_runner-2": undefined,
       "users/runner-1": undefined,
@@ -329,7 +330,7 @@ test(
         linkedUid: "runner-2",
         status: "checkedIn",
       },
-    });
+    }));
 
     const result = await startEventSuccessFirstHelloMissionHandler(
       request("runner-1", {
@@ -349,7 +350,7 @@ test(
 );
 
 test("First Hello uses neutral fallback without profile answers", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": undefined,
     "eventBookings/event-1_runner-2": undefined,
     "users/runner-1": undefined,
@@ -378,7 +379,7 @@ test("First Hello uses neutral fallback without profile answers", async () => {
       linkedUid: "runner-2",
       status: "checkedIn",
     },
-  });
+  }));
 
   await startEventSuccessFirstHelloMissionHandler(request("runner-1", {
     eventId: "event-1",
@@ -393,7 +394,7 @@ test("First Hello uses neutral fallback without profile answers", async () => {
 test(
   "start First Hello rejects when no compatible attendee is checked in",
   async () => {
-    const {deps} = harness({
+    const {deps} = harness(seededRecords({
       "eventBookings/event-1_runner-2": {
         eventId: "event-1",
         organizerId: "club-1",
@@ -402,7 +403,7 @@ test(
         genderAtSignup: "woman",
         cohortAtSignup: "womenInterestedInMen",
       },
-    });
+    }));
 
     await assert.rejects(
       () => startEventSuccessFirstHelloMissionHandler(
@@ -421,7 +422,7 @@ test(
 );
 
 test("complete First Hello marks attendance", async () => {
-  const {firestore, deps, rateLimitCalls, recordedSignals} = harness({
+  const {firestore, deps, rateLimitCalls, recordedSignals} = harness(seededRecords({
     "eventSuccessArrivalMissions/event-1_runner-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -449,7 +450,7 @@ test("complete First Hello marks attendance", async () => {
       consumedAt: null,
       expiresAt: ts("2026-05-03T01:35:00.000Z"),
     },
-  });
+  }));
 
   const result = await completeEventSuccessFirstHelloMissionHandler(
     request("runner-1", {
@@ -479,7 +480,7 @@ test("complete First Hello marks attendance", async () => {
 });
 
 test("complete First Hello rejects invalid answers", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessArrivalMissions/event-1_runner-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -504,7 +505,7 @@ test("complete First Hello rejects invalid answers", async () => {
       consumedAt: null,
       expiresAt: ts("2026-05-03T01:35:00.000Z"),
     },
-  });
+  }));
 
   await assert.rejects(
     () => completeEventSuccessFirstHelloMissionHandler(

@@ -8,6 +8,7 @@ import type {OrganizerFormDocument as Form,
   "../../../platform/generated/firestoreAdminTypes";
 import {reserveFormPayment, finalizeCapturedFormPayment} from
   "./formPaymentSubmission";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 type Ref = {path: string};
@@ -208,10 +209,10 @@ export function createFormPaymentFixture() {
     connectedByUid: "host", revision: 1, refreshLeaseUntil: null,
     createdAt: now, updatedAt: now, disconnectedAt: null, lastErrorCode: null,
   };
-  store.records.set("organizerForms/form", {...form});
-  store.records.set("organizerFormVersions/version", {...version});
-  store.records.set("organizerFormResponseDrafts/draft", {...draft});
-  store.records.set("organizerPaymentConnections/connection", {...connection});
+  store.records.set("organizerForms/form", seededRecord("organizerForms/form", {...form}));
+  store.records.set("organizerFormVersions/version", seededRecord("organizerFormVersions/version", {...version}));
+  store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...draft}));
+  store.records.set("organizerPaymentConnections/connection", seededRecord("organizerPaymentConnections/connection", {...connection}));
   const data = {draftId: "draft", draftToken: null, expectedRevision: 1,
     requestId: "test-request-00000000"};
   const request = {data, auth: {uid: "person",

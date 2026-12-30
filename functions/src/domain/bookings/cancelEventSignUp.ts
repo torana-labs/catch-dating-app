@@ -88,8 +88,7 @@ import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
 import {validatePaymentDocument} from
   "../../platform/generated/validators/paymentDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 interface CancelEventSignUpDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -192,7 +191,7 @@ export async function cancelEventSignUpHandler(
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
       readRecord(eventSnap, validateEventDocument));
-    const user = readRecord(userSnap, validateUserProfileDocument);
+    const user = readRecord(userSnap, validateStoredUser);
     const participation = participationSnap.exists ?
       readRecord(participationSnap, validateEventBookingDocument) :
       null;
@@ -337,7 +336,7 @@ export async function cancelEventSignUpHandler(
       }
 
       const waitlistUser = readRecord(waitlistUserSnap,
-        validateUserProfileDocument);
+        validateStoredUser);
       if (!isBookingReadyUserProfile(waitlistUser, event) ||
           eventAgeEligibility(event, waitlistUser,
             new Date(deps.nowMillis()))?.eligible === false) continue;

@@ -33,6 +33,7 @@ import type {
 import type {CreateOrganizerContactCallablePayload} from
   "../../platform/generated/createOrganizerContactCallablePayload";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validateCreateOrganizerContactCallablePayload =
   contractValidator<CreateOrganizerContactCallablePayload>(
@@ -580,8 +581,8 @@ test("directory detail and CSV share stored fields across account linking",
       person.linkedUid = linkedUid;
       person.displayNameOverride = "Host label";
       person.identityState = linkedUid ? "verified" : "unlinked";
-      store.docs["organizerContactTraits/person"] = {...organizerContactTraits({
-        contactId: "person", contact: person, edges: [], now: at})!};
+      store.docs["organizerContactTraits/person"] = seededRecord("organizerContactTraits/person", {...organizerContactTraits({
+        contactId: "person", contact: person, edges: [], now: at})!});
       const list = await listOrganizerContactsHandler(request({}), deps);
       const detail = await getOrganizerContactDetailHandler(request({
         contactId: "person", includeHistory: false}), deps);

@@ -24,6 +24,8 @@ import {
   generateCycleBills,
   regenerateToSendCycleBills,
 } from "./organizerCycleBills";
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 const firstEvent = Date.UTC(2026, 10, 10, 12) - ist;
@@ -131,8 +133,8 @@ test("buying mid-cycle never changes the cycle under way", async () => {
 
 test("tools-only waits for the trial to start", async () => {
   const {db, call} = setup();
-  db.setDoc("organizerGrowthFacts/org", {organizerId: "org",
-    milestones: {firstEventAt: null, firstPaidBookingAt: null}});
+  db.setDoc("organizerGrowthFacts/org", seededRecord("organizerGrowthFacts/org", {organizerId: "org",
+    milestones: {firstEventAt: null, firstPaidBookingAt: null}}));
   await assert.rejects(call("buyToolsOnly", 0), {code: "failed-precondition"});
 });
 
@@ -164,13 +166,13 @@ test("the paid link activates the plan; other projects and short payments " +
 
 test("tools-only cycles bill the flat fee, never commission, and the first " +
   "is prepaid", async () => {
-  const {db, links, deps, call} = setup({
+  const {db, links, deps, call} = setup(seededRecords({
     "guestPayments/p1": {
       purpose: "publicEvent", organizerId: "org", eventId: "ev1",
       capturedAt: Timestamp.fromMillis(trialEnd + dayMillis),
       amountPaise: 30_000_000, refundedAmountPaise: 0,
       routing: {selection: {route: "razorpayOAuth"}}},
-  });
+  }));
   await call("buyToolsOnly", 0);
   links.pay("plink_tools1");
   await markToolsOnlyPaidFromLink(deps, "plink_tools1", "catch-test");
@@ -282,9 +284,9 @@ test("a prepaid bill is already paid, so its messages go on the next one",
     await call("buyToolsOnly", 0);
     links.pay("plink_tools1");
     await markToolsOnlyPaidFromLink(deps, "plink_tools1", "catch-test");
-    db.setDoc("organizerMessageCharges/one", {organizerId: "org",
+    db.setDoc("organizerMessageCharges/one", seededRecord("organizerMessageCharges/one", {organizerId: "org",
       eventId: null, outcome: "priced", category: "utility",
-      amountMicros: 1_150_000, chargedAtMillis: trialEnd + 1});
+      amountMicros: 1_150_000, chargedAtMillis: trialEnd + 1}));
     await generateCycleBills({db: deps.db,
       now: () => trialEnd + 2 * cycle + 1}, null);
     const [first, second] = bills(db);

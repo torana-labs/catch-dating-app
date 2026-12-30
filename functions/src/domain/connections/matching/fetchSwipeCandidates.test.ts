@@ -3,6 +3,7 @@ import test from "node:test";
 import * as admin from "firebase-admin";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {fetchSwipeCandidatesHandler} from "./fetchSwipeCandidates";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -133,7 +134,7 @@ class FakeFirestore {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -159,7 +160,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
     }),
     "publicProfiles/runner-2": publicProfile("Rhea", 29),
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -180,7 +181,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
 }
 
 test("returns only eligible candidates in attendance order", async () => {
-  const {deps, rateLimitCalls} = harness({
+  const {deps, rateLimitCalls} = harness(seededRecords({
     "eventBookings/event-1_runner-7": participation(
       "runner-7",
       "2026-05-02T02:35:00.000Z"
@@ -228,7 +229,7 @@ test("returns only eligible candidates in attendance order", async () => {
       dateOfBirth: ts("1980-01-01T00:00:00.000Z"),
     }),
     "publicProfiles/runner-6": publicProfile("Outside age range", 46),
-  });
+  }));
 
   const result = await fetchSwipeCandidatesHandler(
     request("runner-1", {eventId: " event-1 "}),
@@ -247,7 +248,7 @@ test("returns only eligible candidates in attendance order", async () => {
 // copied there yet still comes from publicProfiles.
 test("reads candidates from guestProfiles, falling back to publicProfiles",
   async () => {
-    const {deps} = harness({
+    const {deps} = harness(seededRecords({
       "eventBookings/event-1_runner-7": participation(
         "runner-7",
         "2026-05-02T02:35:00.000Z"
@@ -260,7 +261,7 @@ test("reads candidates from guestProfiles, falling back to publicProfiles",
       "publicProfiles/runner-7": publicProfile("Card only", 28),
       "guestProfiles/runner-7": {...publicProfile("Asha", 28),
         relationshipGoal: "longTerm"},
-    });
+    }));
 
     const result = await fetchSwipeCandidatesHandler(
       request("runner-1", {eventId: "event-1"}),
@@ -275,19 +276,19 @@ test("reads candidates from guestProfiles, falling back to publicProfiles",
   });
 
 test("only current picks hide someone; deck-era decisions do not", async () => {
-  const candidate = (uid: string, attendedAt: string) => ({
+  const candidate = (uid: string, attendedAt: string) => (seededRecords({
     [`eventBookings/event-1_${uid}`]: participation(uid, attendedAt),
     [`users/${uid}`]: profile({gender: "woman"}),
     [`publicProfiles/${uid}`]: publicProfile(uid, 29),
-  });
-  const decision = (targetId: string, data: FakeData) => ({
+  }));
+  const decision = (targetId: string, data: FakeData) => (seededRecords({
     [`profileDecisions/runner-1/outgoing/${targetId}`]: {
       swiperId: "runner-1",
       targetId,
       eventId: "event-1",
       ...data,
     },
-  });
+  }));
   const afterCutoff = ts("2026-11-13T09:00:00.000Z");
   const {deps} = harness({
     ...candidate("deck-pass", "2026-05-02T02:41:00.000Z"),
@@ -339,18 +340,18 @@ test("fails closed outside the window or without attendance", async () => {
   );
   assert.deepEqual(expiredResult, {profiles: []});
 
-  const cancelled = harness({"events/event-1": {organizerId: "club-1",
-    status: "cancelled", endTime: ts("2026-05-02T02:30:00.000Z")}});
+  const cancelled = harness(seededRecords({"events/event-1": {organizerId: "club-1",
+    status: "cancelled", endTime: ts("2026-05-02T02:30:00.000Z")}}));
   assert.deepEqual(await fetchSwipeCandidatesHandler(
     request("runner-1", {eventId: "event-1"}), cancelled.deps),
   {profiles: []});
 
-  const notAttended = harness({
+  const notAttended = harness(seededRecords({
     "eventBookings/event-1_runner-1": {
       ...participation("runner-1", "2026-05-02T02:30:00.000Z"),
       status: "signedUp",
     },
-  });
+  }));
   const notAttendedResult = await fetchSwipeCandidatesHandler(
     request("runner-1", {eventId: "event-1"}),
     notAttended.deps

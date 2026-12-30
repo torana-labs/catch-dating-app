@@ -7,6 +7,7 @@ import {
   projectPartnerDemoReview,
   type PartnerDemoReviewGrant,
 } from "./partnerReview";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 const at = new Date("2026-10-04T12:00:00.000Z");
 const scope = {
   actorUid: "partner-one",
@@ -179,7 +180,7 @@ test(
       ...source,
       partnerReviewGrant: grant,
     });
-    fake.write("salesDemoCapabilities/synthetic_forms_v1", gate);
+    fake.write("salesDemoCapabilities/synthetic_forms_v1", seededRecord("salesDemoCapabilities/synthetic_forms_v1", gate));
     const before = fake.entries();
     let revoked = false;
     let membershipReads = 0;
@@ -293,7 +294,7 @@ function transactionFixture(shared = false) {
     ...source,
     ...(shared ? {partnerReviewGrant: grant} : {}),
   });
-  fake.write("salesDemoCapabilities/synthetic_forms_v1", gate);
+  fake.write("salesDemoCapabilities/synthetic_forms_v1", seededRecord("salesDemoCapabilities/synthetic_forms_v1", gate));
   const db = fake as unknown as FirebaseFirestore.Firestore;
   const demoDeps: DemoDeps = {
     db,

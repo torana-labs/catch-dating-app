@@ -10,6 +10,7 @@ import {getParticipantFormPhotoHandler as preview} from
 import type {GetParticipantFormPhotoCallableResponse} from
   "../../platform/generated/getParticipantFormPhotoCallableResponse";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validateGetParticipantFormPhotoCallableResponse =
   contractValidator<GetParticipantFormPhotoCallableResponse>(
@@ -24,7 +25,7 @@ async function fixture() {
     kind: "file", validation: {...questions[0].validation, maxFileCount: 1,
       maxFileSizeBytes: 10 * 1024 * 1024, allowedMimeTypes: ["image/jpeg"]}});
   h.draft.answers = {name: "Sara Demo", photo: ["asset"]};
-  h.store.records.set("organizerFormResponseDrafts/draft", {...h.draft});
+  h.store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...h.draft}));
   const assetPath = "organizerFormAssets/asset";
   h.store.records.set(assetPath, {organizerId: "org", formId: "form",
     versionId: "version", draftId: "draft", questionId: "photo",
@@ -87,7 +88,7 @@ test("identity and exact source are checked before media IO",
       await assert.rejects(preview(
         request as CallableRequest<unknown>, h.deps));
     }
-    h.store.records.set("deletedUsers/person", {status: "processing"});
+    h.store.records.set("deletedUsers/person", seededRecord("deletedUsers/person", {status: "processing"}));
     await assert.rejects(preview(h.request, h.deps));
     assert.equal(h.reads(), 0);
   });

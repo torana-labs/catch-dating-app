@@ -5,6 +5,8 @@ import {guestInstallation} from
   "../../../platform/testing/pushInstallationFixture";
 import {onMessageCreatedHandler} from "./onMessageCreated";
 import {buildChatSignalFacts} from "../../insights/marketplace/signalBuilders";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Notification = FcmParams;
@@ -159,7 +161,7 @@ function harness({
   eventIds?: string[];
   conversationType?: "match" | "organizerHostInquiry";
 } = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "matches/match-1": {
       user1Id: "runner-1",
       user2Id: "runner-2",
@@ -192,7 +194,7 @@ function harness({
     ...Object.assign({}, ...["runner-1", "runner-2"].flatMap((uid) => [
       guestInstallation(uid, `${uid}-guest`),
       guestInstallation(uid, `${uid}-host`, "host")])),
-  });
+  }));
   const notifications: Notification[] = [];
   const scorecardRefreshes: string[] = [];
   const signalFactBatches: unknown[] = [];
@@ -270,12 +272,12 @@ test("onMessageCreatedHandler applies a retried event once", async () => {
 
 test("messages delivered out of order end at the latest preview", async () => {
   const h = harness();
-  h.firestore.set("publicProfiles/runner-2", {name: "Runner Two"});
-  h.firestore.set("users/runner-1", {});
-  h.firestore.set("matches/match-1/messages/message-2", {
+  h.firestore.set("publicProfiles/runner-2", seededRecord("publicProfiles/runner-2", {name: "Runner Two"}));
+  h.firestore.set("users/runner-1", seededRecord("users/runner-1", {}));
+  h.firestore.set("matches/match-1/messages/message-2", seededRecord("matches/match-1/messages/message-2", {
     senderId: "runner-2", text: "Newer reply",
     sentAt: {seconds: 2, nanoseconds: 0},
-  });
+  }));
   const reply = {
     id: "event-2",
     params: {matchId: "match-1", messageId: "message-2"},
@@ -323,10 +325,10 @@ test("onMessageCreatedHandler refreshes every event attached to the match",
 test("onMessageCreatedHandler redacts blocked content in push and preview",
   async () => {
     const h = harness();
-    h.firestore.set("matches/match-1/messages/message-1", {
+    h.firestore.set("matches/match-1/messages/message-1", seededRecord("matches/match-1/messages/message-1", {
       senderId: "runner-1", text: "you stupid kafir",
       sentAt: {seconds: 1, nanoseconds: 0},
-    });
+    }));
 
     await onMessageCreatedHandler(
       {
@@ -384,14 +386,14 @@ test("Host-only recipients need no Consumer profile", async () => {
 
 test("Host replies target Consumer and use professional identity", async () => {
   const h = harness({conversationType: "organizerHostInquiry"});
-  h.firestore.set("users/runner-1", {});
-  h.firestore.set("publicProfiles/runner-2", {name: "Private Dating Name"});
+  h.firestore.set("users/runner-1", seededRecord("users/runner-1", {}));
+  h.firestore.set("publicProfiles/runner-2", seededRecord("publicProfiles/runner-2", {name: "Private Dating Name"}));
   const reply = event("reply");
   reply.data.data = () => ({
     ...event("reply").data.data(), senderId: "runner-2",
   });
   // The stored message is the Host's reply.
-  h.firestore.set("matches/match-1/messages/message-1", reply.data.data());
+  h.firestore.set("matches/match-1/messages/message-1", seededRecord("matches/match-1/messages/message-1", reply.data.data()));
   await onMessageCreatedHandler(reply, h.deps);
   assert.equal(h.notifications[0]?.token, "runner-1-guest");
   assert.equal(h.notifications[0]?.title, "Professional Host");
@@ -403,7 +405,7 @@ test("Host replies target Consumer and use professional identity", async () => {
 for (const conversationType of ["match", "organizerHostInquiry"] as const) {
   test(`message preference is respected for ${conversationType}`, async () => {
     const h = harness({conversationType});
-    h.firestore.set("users/runner-2", {prefsMessages: false});
+    h.firestore.set("users/runner-2", seededRecord("users/runner-2", {prefsMessages: false}));
     await onMessageCreatedHandler(event("disabled"), h.deps);
     assert.equal(h.notifications.length, 0);
   });
@@ -431,11 +433,11 @@ test("closed or deleted-recipient conversations do not notify", async () => {
   for (const reason of ["closed", "deleted"]) {
     const h = harness();
     if (reason === "closed") {
-      h.firestore.set("matches/match-1", {
+      h.firestore.set("matches/match-1", seededRecord("matches/match-1", {
         ...h.firestore.get("matches/match-1"), status: "closed",
-      });
+      }));
     } else {
-      h.firestore.set("deletedUsers/runner-2", {deleted: true});
+      h.firestore.set("deletedUsers/runner-2", seededRecord("deletedUsers/runner-2", {deleted: true}));
     }
     await onMessageCreatedHandler(event(reason), h.deps);
     assert.equal(h.notifications.length, 0);

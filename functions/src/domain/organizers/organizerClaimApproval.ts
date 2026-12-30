@@ -20,8 +20,7 @@ import {stageOrganizerAccessGrants} from
 import {BRAND} from "../../platform/generated/brand";
 import {readRecord} from
   "../../platform/records/checkedReads";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 /** A claim's recorded decision, for the records that follow it. */
 export interface OrganizerClaimTransition {
@@ -113,7 +112,7 @@ export async function prepareOrganizerClaimApproval(
       "This claim request is no longer the active organizer claim."
     );
   }
-  const user = readRecord(requesterSnap, validateUserProfileDocument);
+  const user = readRecord(requesterSnap, validateStoredUser);
   // Running an organiser page needs an account (name and verified phone),
   // not the social profile that matching needs.
   if (!isAccountReadyUserProfile(user)) {

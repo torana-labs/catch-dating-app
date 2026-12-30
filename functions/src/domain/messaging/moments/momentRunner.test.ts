@@ -21,49 +21,50 @@ import {validateOrganizerMomentRunDocument} from
 import {programMomentSends} from "../../programmes/momentSends";
 import {functionEvent} from
   "../../../platform/testing/programFunctionFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 
 function seedProgram(db: FakeFirestore): void {
-  db.setDoc("organizerPrograms/prog", {
+  db.setDoc("organizerPrograms/prog", seededRecord("organizerPrograms/prog", {
     organizerId: "org-1", kind: "wedding", title: "Mehta × Rao",
     timezone: "Asia/Kolkata",
     startsAt: ts(1_000_000), endsAt: ts(9_000_000),
     status: "active", capabilities: ["messaging"],
     createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
-  });
-  db.setDoc("events/sangeet", functionEvent({
+  }));
+  db.setDoc("events/sangeet", seededRecord("events/sangeet", functionEvent({
     programId: "prog", organizerId: "org-1", status: "scheduled",
     startsAt: ts(2_000_000), endsAt: ts(2_400_000), revision: 7,
-  }));
-  db.setDoc("programGuests/g1", {
+  })));
+  db.setDoc("programGuests/g1", seededRecord("programGuests/g1", {
     programId: "prog", organizerId: "org-1", displayName: "Raj",
     householdId: "hh1", phoneE164: "+910001",
     invitationStatus: "invited", rsvpStatus: "attending", source: "import",
     revision: 1,
-  });
-  db.setDoc("programGuests/g2", {
+  }));
+  db.setDoc("programGuests/g2", seededRecord("programGuests/g2", {
     programId: "prog", organizerId: "org-1", displayName: "Sunita",
     householdId: "hh1", phoneE164: "+910002",
     invitationStatus: "invited", rsvpStatus: "attending", source: "import",
     revision: 1,
-  });
-  db.setDoc("programFunctionGuests/fg1", {
+  }));
+  db.setDoc("programFunctionGuests/fg1", seededRecord("programFunctionGuests/fg1", {
     programId: "prog", organizerId: "org-1", functionId: "sangeet",
     guestId: "g1", invited: true, rsvpStatus: "attending",
     attendanceStatus: "expected", partySize: 1, revision: 1,
-  });
-  db.setDoc("programFunctionGuests/fg2", {
+  }));
+  db.setDoc("programFunctionGuests/fg2", seededRecord("programFunctionGuests/fg2", {
     programId: "prog", organizerId: "org-1", functionId: "sangeet",
     guestId: "g2", invited: true, rsvpStatus: "attending",
     attendanceStatus: "expected", partySize: 1, revision: 1,
-  });
-  db.setDoc("programHouseholds/hh1", {
+  }));
+  db.setDoc("programHouseholds/hh1", seededRecord("programHouseholds/hh1", {
     programId: "prog", organizerId: "org-1", label: "Sharma",
     primaryPhoneE164: "+910001", memberGuestIds: ["g1", "g2"],
     messagingConsent: {granted: false},
     revision: 1,
-  });
+  }));
 }
 
 const sangeetReminder: MomentDefinition = {
@@ -265,49 +266,49 @@ test("quiet hours defer the run without sending", async () => {
 });
 
 function seedTravelProgram(db: FakeFirestore): void {
-  db.setDoc("organizerPrograms/prog", {
+  db.setDoc("organizerPrograms/prog", seededRecord("organizerPrograms/prog", {
     organizerId: "org-1", kind: "wedding", title: "Mehta × Rao",
     timezone: "Asia/Kolkata",
     startsAt: ts(5_000_000), endsAt: ts(20_000_000),
     status: "active", capabilities: ["messaging"],
     createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
-  });
-  db.setDoc("events/sangeet", functionEvent({
+  }));
+  db.setDoc("events/sangeet", seededRecord("events/sangeet", functionEvent({
     programId: "prog", organizerId: "org-1", status: "scheduled",
     startsAt: ts(10_000_000), endsAt: ts(12_000_000), revision: 7,
     venueLocation: {name: "Lawn", latitude: 0, longitude: 0},
-  }));
-  db.setDoc("programHotels/hotelFar", {
+  })));
+  db.setDoc("programHotels/hotelFar", seededRecord("programHotels/hotelFar", {
     programId: "prog", organizerId: "org-1", name: "Far",
     latitude: 10, longitude: 10, active: true, revision: 1,
-  });
-  db.setDoc("programHotels/hotelNear", {
+  }));
+  db.setDoc("programHotels/hotelNear", seededRecord("programHotels/hotelNear", {
     programId: "prog", organizerId: "org-1", name: "Near",
     latitude: 1, longitude: 1, active: true, revision: 1,
-  });
+  }));
   for (const [id, hotelId] of [["groupFar", "hotelFar"],
     ["groupNear", "hotelNear"]] as const) {
-    db.setDoc(`programGuestGroups/${id}`, {
+    db.setDoc(`programGuestGroups/${id}`, seededRecord(`programGuestGroups/${id}`, {
       programId: "prog", organizerId: "org-1", label: id,
       dimension: "side", sortOrder: 0, memberCount: 1, hotelId,
       createdAt: ts(0), updatedAt: ts(0), revision: 1,
-    });
+    }));
   }
   for (const [guestId, groupId, phone] of [
     ["gFar", "groupFar", "+9100F"],
     ["gNear", "groupNear", "+9100N"],
   ] as const) {
-    db.setDoc(`programGuests/${guestId}`, {
+    db.setDoc(`programGuests/${guestId}`, seededRecord(`programGuests/${guestId}`, {
       programId: "prog", organizerId: "org-1", displayName: guestId,
       householdId: null, phoneE164: phone, groupIds: [groupId],
       invitationStatus: "invited", rsvpStatus: "attending",
       source: "import", revision: 1,
-    });
-    db.setDoc(`programFunctionGuests/fg_${guestId}`, {
+    }));
+    db.setDoc(`programFunctionGuests/fg_${guestId}`, seededRecord(`programFunctionGuests/fg_${guestId}`, {
       programId: "prog", organizerId: "org-1", functionId: "sangeet",
       guestId, invited: true, rsvpStatus: "attending",
       attendanceStatus: "expected", partySize: 1, revision: 1,
-    });
+    }));
   }
 }
 
@@ -355,16 +356,16 @@ test("travelTimeLead wakes early for the far guest and staggers the rest",
     assert.equal((await dbView
       .doc(`${MOMENT_RUNS_COLLECTION}/m_travel_7_10000000`).get())
       .data()?.dueAtMillis, 9_700_000);
-    db.setDoc("programHotels/unrelated", {
+    db.setDoc("programHotels/unrelated", seededRecord("programHotels/unrelated", {
       programId: "prog", organizerId: "org-1", name: "Other",
       latitude: 50, longitude: 50, active: true, revision: 1,
-    });
-    db.setDoc("programGuestGroups/unrelated", {
+    }));
+    db.setDoc("programGuestGroups/unrelated", seededRecord("programGuestGroups/unrelated", {
       programId: "prog", organizerId: "org-1", label: "Other",
       dimension: "side", sortOrder: 0, memberCount: 0,
       hotelId: "unrelated", createdAt: ts(0), updatedAt: ts(0),
       revision: 1,
-    });
+    }));
     const unrelatedEstimator = (origin: {latitude: number}) =>
       origin.latitude === 50 ? 80 : estimator(origin);
     await runMomentSweep({...deps, nowMillis: () => 8_800_000,
@@ -444,16 +445,16 @@ test("non-max lead change advances only its pending recipient", async () => {
   assert.equal(run.status, "dispatched");
   assert.notEqual(run.travelPlanHash, oldHash);
   // A later unrelated hotel/group edit cannot resurrect the settled run.
-  db.setDoc("programHotels/hotelUnrelated", {
+  db.setDoc("programHotels/hotelUnrelated", seededRecord("programHotels/hotelUnrelated", {
     programId: "prog", organizerId: "org-1", name: "Unrelated",
     latitude: 50, longitude: 50, active: true, revision: 1,
-  });
-  db.setDoc("programGuestGroups/groupUnrelated", {
+  }));
+  db.setDoc("programGuestGroups/groupUnrelated", seededRecord("programGuestGroups/groupUnrelated", {
     programId: "prog", organizerId: "org-1", label: "Other",
     dimension: "side", sortOrder: 0, memberCount: 0,
     hotelId: "hotelUnrelated", createdAt: ts(0), updatedAt: ts(0),
     revision: 1,
-  });
+  }));
   await runMomentSweep({...changed, nowMillis: () => 8_900_000});
   assert.equal(sent.length, 2);
 });
@@ -633,10 +634,10 @@ test("flag-off moments keep the single wake time", async () => {
 test("triggered moments fire on travel-leg events and dedupe", async () => {
   const db = new FakeFirestore({});
   seedProgram(db);
-  db.setDoc("programTravelLegs/leg-9", {
+  db.setDoc("programTravelLegs/leg-9", seededRecord("programTravelLegs/leg-9", {
     programId: "prog", organizerId: "org-1", guestId: "g1",
     flightStatus: "cancelled", readiness: "expected", revision: 1,
-  });
+  }));
   writeMoment(db, {
     ...sangeetReminder,
     momentId: "m_flight",
@@ -697,10 +698,10 @@ const flightEvent = {
 
 function seedFlight(db: FakeFirestore): void {
   seedProgram(db);
-  db.setDoc("programTravelLegs/leg-9", {
+  db.setDoc("programTravelLegs/leg-9", seededRecord("programTravelLegs/leg-9", {
     programId: "prog", organizerId: "org-1", guestId: "g1",
     flightStatus: "cancelled", readiness: "expected", revision: 1,
-  });
+  }));
 }
 
 for (const malformed of [false, true]) {
@@ -815,14 +816,14 @@ test("staffAttention sends journal the attention-projection fields",
   async () => {
     const db = new FakeFirestore({});
     seedProgram(db);
-    db.setDoc("programStaffGrants/prog__staff-1", {
+    db.setDoc("programStaffGrants/prog__staff-1", seededRecord("programStaffGrants/prog__staff-1", {
       programId: "prog", organizerId: "org-1", uid: "staff-1",
       status: "active", createdBy: "mgr",
       expiresAt: ts(2_100_000),
       duties: [{duty: "functionCheckIn", functionIds: ["sangeet"],
         pickupPointIds: [], hotelIds: [], expiresAtMillis: 2_100_000}],
       revision: 1,
-    });
+    }));
     writeMoment(db, {
       ...sangeetReminder,
       momentId: "m_attention",
@@ -866,13 +867,13 @@ for (const [label, places, reached] of [
   test(`a message about one function and a duty at ${label}`, async () => {
     const db = new FakeFirestore({});
     seedProgram(db);
-    db.setDoc("programStaffGrants/prog__staff-1", {
+    db.setDoc("programStaffGrants/prog__staff-1", seededRecord("programStaffGrants/prog__staff-1", {
       programId: "prog", organizerId: "org-1", uid: "staff-1",
       status: "active", createdBy: "mgr", expiresAt: ts(2_100_000),
       duties: [{duty: "functionCheckIn", functionIds: [], pickupPointIds: [],
         hotelIds: [], expiresAtMillis: 2_100_000, ...places}],
       revision: 1,
-    });
+    }));
     writeMoment(db, {...sangeetReminder,
       audience: {kind: "staffDuty", duty: "functionCheckIn",
         scopeIds: ["sangeet"]},
@@ -911,14 +912,14 @@ for (const [label, patch, grantId, deleted] of [
   test(`staff attention excludes ${label}`, async () => {
     const db = new FakeFirestore({});
     seedProgram(db);
-    db.setDoc(`programStaffGrants/${grantId ?? "prog__staff-1"}`, {
+    db.setDoc(`programStaffGrants/${grantId ?? "prog__staff-1"}`, seededRecord(`programStaffGrants/${grantId ?? "prog__staff-1"}`, {
       programId: "prog", organizerId: "org-1", uid: "staff-1",
       status: "active", createdBy: "mgr", expiresAt: ts(2_100_000),
       duties: [{duty: "functionCheckIn", functionIds: ["sangeet"],
         pickupPointIds: [], hotelIds: [], expiresAtMillis: 2_100_000}],
       revision: 1, ...patch,
-    });
-    if (deleted) db.setDoc("deletedUsers/staff-1", {deletedAt: ts(1)});
+    }));
+    if (deleted) db.setDoc("deletedUsers/staff-1", seededRecord("deletedUsers/staff-1", {deletedAt: ts(1)}));
     writeMoment(db, {...sangeetReminder,
       audience: {kind: "staffDuty", duty: "functionCheckIn",
         scopeIds: ["sangeet"]},
@@ -1050,34 +1051,34 @@ test("a guest joining mid-deferral is caught at fire time", async () => {
   await runMomentSweep(deps);
   // Meera accepts while the run is parked — she gets this reminder when
   // it wakes; the audience is resolved at fire time, not plan time.
-  db.setDoc("programGuests/g3", {
+  db.setDoc("programGuests/g3", seededRecord("programGuests/g3", {
     programId: "prog", organizerId: "org-1", displayName: "Meera",
     householdId: null, phoneE164: "+910003",
     invitationStatus: "invited", rsvpStatus: "attending",
     source: "import", revision: 1,
-  });
-  db.setDoc("programFunctionGuests/fg3", {
+  }));
+  db.setDoc("programFunctionGuests/fg3", seededRecord("programFunctionGuests/fg3", {
     programId: "prog", organizerId: "org-1", functionId: "sangeet",
     guestId: "g3", invited: true, rsvpStatus: "attending",
     attendanceStatus: "expected", partySize: 1, revision: 1,
-  });
+  }));
   quiet = false;
   await runMomentSweep({...deps, nowMillis: () => 1_340_000});
   assert.deepEqual(depsBase.sent.map((s) => s.e164).sort(),
     ["+910001", "+910002", "+910003"]);
   // A guest arriving after the run closed is never replayed a completed
   // occurrence — there is no historical backlog for them.
-  db.setDoc("programGuests/g4", {
+  db.setDoc("programGuests/g4", seededRecord("programGuests/g4", {
     programId: "prog", organizerId: "org-1", displayName: "Late",
     householdId: null, phoneE164: "+910004",
     invitationStatus: "invited", rsvpStatus: "attending",
     source: "import", revision: 1,
-  });
-  db.setDoc("programFunctionGuests/fg4", {
+  }));
+  db.setDoc("programFunctionGuests/fg4", seededRecord("programFunctionGuests/fg4", {
     programId: "prog", organizerId: "org-1", functionId: "sangeet",
     guestId: "g4", invited: true, rsvpStatus: "attending",
     attendanceStatus: "expected", partySize: 1, revision: 1,
-  });
+  }));
   await runMomentSweep({...deps, nowMillis: () => 1_500_000});
   assert.equal(depsBase.sent.length, 3);
 });
@@ -1088,16 +1089,16 @@ test("rsvpPendingOnly households drop out when the last member RSVPs",
     seedProgram(db);
     // hh1 is consent-declined and fully answered; hhPending still owes a
     // reply — only the second qualifies while pendingOnly is set.
-    db.setDoc("programGuests/gp", {
+    db.setDoc("programGuests/gp", seededRecord("programGuests/gp", {
       programId: "prog", organizerId: "org-1", displayName: "P",
       householdId: "hhPending", phoneE164: "+9100P",
       invitationStatus: "invited", rsvpStatus: "pending",
       source: "import", revision: 1,
-    });
-    db.setDoc("programHouseholds/hhPending", {
+    }));
+    db.setDoc("programHouseholds/hhPending", seededRecord("programHouseholds/hhPending", {
       programId: "prog", organizerId: "org-1", label: "Pending",
       primaryPhoneE164: "+9100P", memberGuestIds: ["gp"], revision: 1,
-    });
+    }));
     writeMoment(db, {...sangeetReminder, momentId: "m_chase",
       audience: {kind: "households", rsvpPendingOnly: true}});
     const depsBase = makeDeps(db, 1_100_000);

@@ -26,6 +26,7 @@ import {
   referralWithReward,
   type ReferralDeps,
 } from "./organizerReferrals";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const now = Date.UTC(2026, 10, 19, 6);
 const leadAt = now - 10 * dayMillis;
@@ -118,26 +119,26 @@ test("a founding host keeps its longer trial: nothing shortens it",
 
 test("a referral after the referred host's first event is refused",
   async () => {
-    const started = seed({"organizerGrowthFacts/referred": {
+    const started = seed(seededRecords({"organizerGrowthFacts/referred": {
       organizerId: "referred", milestones: {
         firstEventAt: Timestamp.fromMillis(now - dayMillis),
-        firstPaidBookingAt: null}}});
+        firstPaidBookingAt: null}}}));
     assert.deepEqual(await attach(started),
       {kind: "skip", reason: "trialStarted"});
     assert.equal(referral(started), undefined);
     assert.equal(started.getDoc(`commercialTerms/${referredTerms}`),
       undefined);
     // A first paid booking with no event dates the trial too.
-    const paid = seed({"organizerGrowthFacts/referred": {
+    const paid = seed(seededRecords({"organizerGrowthFacts/referred": {
       organizerId: "referred", milestones: {firstEventAt: null,
-        firstPaidBookingAt: Timestamp.fromMillis(now - dayMillis)}}});
+        firstPaidBookingAt: Timestamp.fromMillis(now - dayMillis)}}}));
     assert.deepEqual(await attach(paid),
       {kind: "skip", reason: "trialStarted"});
     // A first event still to come has not started the trial.
-    const scheduled = seed({"organizerGrowthFacts/referred": {
+    const scheduled = seed(seededRecords({"organizerGrowthFacts/referred": {
       organizerId: "referred", milestones: {
         firstEventAt: Timestamp.fromMillis(now + 3 * dayMillis),
-        firstPaidBookingAt: null}}});
+        firstPaidBookingAt: null}}}));
     assert.equal((await attach(scheduled)).kind, "attached");
     assert.equal(referralInTime({trialStartMillis: now + dayMillis,
       recordedAtMillis: now + 2 * dayMillis, nowMillis: now}), false);
@@ -148,9 +149,9 @@ test("a self-referral is refused: same account, same team or same phone",
     const sameOwner = seed(lead("lead-1", "referred-owner"));
     assert.deepEqual(await attach(sameOwner),
       {kind: "skip", reason: "selfReferral"});
-    const manager = seed({"organizers/referred": {name: "Kestrel Supper Club",
+    const manager = seed(seededRecords({"organizers/referred": {name: "Kestrel Supper Club",
       ownerUserId: "referred-owner", hostUserIds: ["referrer"],
-      ownership: {state: "claimed"}}});
+      ownership: {state: "claimed"}}}));
     assert.deepEqual(await attach(manager),
       {kind: "skip", reason: "selfReferral"});
     const samePhone = seed();
@@ -181,9 +182,9 @@ test("only an organizer refers, and the first valid lead wins", async () => {
   assert.equal(result.kind === "attached" && result.sourceIntentId,
     "lead-1");
   // An archived organizer does not count as the referrer's.
-  const archived = seed({"organizers/referrer-org": {name: "Old Page",
+  const archived = seed(seededRecords({"organizers/referrer-org": {name: "Old Page",
     ownerUserId: "referrer", ownership: {state: "claimed"},
-    archived: true}});
+    archived: true}}));
   assert.deepEqual(await attach(archived),
     {kind: "skip", reason: "referrerNotOrganizer"});
 });
@@ -198,8 +199,8 @@ test("a referral attaches once, and never from a signed-out lead",
       undefined);
     assert.deepEqual(await attach(seed(lead("lead-1", null))),
       {kind: "skip", reason: "noReferral"});
-    const unclaimed = seed({"organizers/referred": {name: "Kestrel",
-      ownership: {state: "unclaimed"}}});
+    const unclaimed = seed(seededRecords({"organizers/referred": {name: "Kestrel",
+      ownership: {state: "unclaimed"}}}));
     assert.deepEqual(await attach(unclaimed),
       {kind: "skip", reason: "notOwned"});
     assert.deepEqual(creditableReferralLeads([{id: "x", data: {
@@ -209,10 +210,10 @@ test("a referral attaches once, and never from a signed-out lead",
 
 test("the daily reconcile attaches a recent claim or a recently linked lead",
   async () => {
-    const db = seed({"organizerGrowthFacts/referred": {
+    const db = seed(seededRecords({"organizerGrowthFacts/referred": {
       organizerId: "referred", milestones: {firstEventAt: null,
         firstPaidBookingAt: null,
-        claimedAt: Timestamp.fromMillis(now - dayMillis)}}});
+        claimedAt: Timestamp.fromMillis(now - dayMillis)}}}));
     assert.deepEqual(await reconcileOrganizerReferrals(deps(db)),
       {checked: 1, attached: 1});
     assert.equal(referral(db)?.source, "dailyReconcile");

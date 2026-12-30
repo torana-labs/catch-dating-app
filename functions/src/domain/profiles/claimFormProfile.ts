@@ -17,6 +17,7 @@ import {userProfileDocumentSchema} from
   "../../platform/generated/schemas/userProfileDocument";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import type {ClaimParticipantFormProfileCallablePayload as Payload} from
   "../../platform/generated/claimParticipantFormProfileCallablePayload";
 import type {ClaimParticipantFormProfileCallableResponse as Result} from
@@ -94,7 +95,7 @@ export async function claimParticipantFormProfileHandler(
       tx.get(db.collection("deletedUsers").doc(uid)), tx.get(intakeRef),
     ]);
     const user = userSnap.exists ? readRecord(userSnap,
-      validateUserProfileDocument) : undefined;
+      validateStoredUser) : undefined;
     if (deleted.exists || user?.deleted) throw unavailable();
     const lookup = classifyCommandReceipt<ClaimReceiptResult>(receiptSnap,
       {command: receiptCommand, requestHash, nowMillis: now.toMillis()});

@@ -8,6 +8,7 @@ import {
 } from "./finance";
 import {commercialQuoteId} from "./ids";
 import {appendOpportunityStageHistory} from "./service";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Doc = Record<string, unknown>;
 class Ref {
@@ -58,28 +59,28 @@ const input = {organizerId: "org-1", opportunityId: "opp-1",
 function fixture() {
   const db = new Db();
   const quoteId = commercialQuoteId("opp-1");
-  db.docs.set("organizerSalesAccounts/org-1", {
-    classification: "sales_private"});
-  db.docs.set("salesOpportunities/opp-1", {organizerId: "org-1",
-    opportunityId: "opp-1", stage: "commercial_discussion"});
-  db.docs.set(`salesQuotes/${quoteId}`, {classification: "sales_private",
+  db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
+    classification: "sales_private"}));
+  db.docs.set("salesOpportunities/opp-1", seededRecord("salesOpportunities/opp-1", {organizerId: "org-1",
+    opportunityId: "opp-1", stage: "commercial_discussion"}));
+  db.docs.set(`salesQuotes/${quoteId}`, seededRecord(`salesQuotes/${quoteId}`, {classification: "sales_private",
     organizerId: "org-1", opportunityId: "opp-1", quoteId, revision: 3,
     termVersion: 1, status: "accepted_reviewed",
-    acceptedDecisionId: "acceptance-1"});
-  db.docs.set(`salesQuoteVersions/${quoteId}-v1`, {
+    acceptedDecisionId: "acceptance-1"}));
+  db.docs.set(`salesQuoteVersions/${quoteId}-v1`, seededRecord(`salesQuoteVersions/${quoteId}-v1`, {
     classification: "sales_private", organizerId: "org-1",
     opportunityId: "opp-1", quoteId, termVersion: 1,
     termsHash: "a".repeat(64), terms: {amountMinor: 120000,
-      currency: "INR", billingCadence: "monthly"}});
-  db.docs.set("salesCommercialDecisions/acceptance-1", {
+      currency: "INR", billingCadence: "monthly"}}));
+  db.docs.set("salesCommercialDecisions/acceptance-1", seededRecord("salesCommercialDecisions/acceptance-1", {
     classification: "sales_private", kind: "terms_acceptance_reviewed",
     organizerId: "org-1", opportunityId: "opp-1", quoteId,
-    termVersion: 1, termsHash: "a".repeat(64)});
-  db.docs.set("salesEvidence/bank-proof-1", {
+    termVersion: 1, termsHash: "a".repeat(64)}));
+  db.docs.set("salesEvidence/bank-proof-1", seededRecord("salesEvidence/bank-proof-1", {
     classification: "sales_private", evidenceId: "bank-proof-1",
     organizerId: "org-1", reviewerUid: "reviewer-1",
     sourceType: "first_party", sourceRef: "private-bank-confirmation-1",
-    observedAt: "2026-09-27T12:00:00.000Z", validThrough: null});
+    observedAt: "2026-09-27T12:00:00.000Z", validThrough: null}));
   db.docs.set("payments/guest-payment-1", {
     kind: "guest_checkout", status: "paid"});
   const attest = (data: typeof input, principal = owner) => db.transact(
@@ -149,8 +150,8 @@ test("finance proof rejects wrong authority, scope or terms", async () => {
   await assert.rejects(attest({...input, amountMinor: 100000}),
     (error: unknown) => error instanceof HttpsError &&
       error.code === "failed-precondition");
-  db.docs.set("salesEvidence/bank-proof-1", {...db.docs.get(
-    "salesEvidence/bank-proof-1"), sourceType: "human_note"});
+  db.docs.set("salesEvidence/bank-proof-1", seededRecord("salesEvidence/bank-proof-1", {...db.docs.get(
+    "salesEvidence/bank-proof-1"), sourceType: "human_note"}));
   await assert.rejects(attest(input),
     (error: unknown) => error instanceof HttpsError &&
       error.code === "failed-precondition");
@@ -169,8 +170,8 @@ test("one source cannot be reused and close rechecks proof", async () => {
   await assert.rejects(close(id, {uid: "staff", roles: ["admin"]}),
     (error: unknown) => error instanceof HttpsError &&
       error.code === "permission-denied");
-  db.docs.set("salesEvidence/bank-proof-1", {...db.docs.get(
-    "salesEvidence/bank-proof-1"), sourceRef: "changed-source"});
+  db.docs.set("salesEvidence/bank-proof-1", seededRecord("salesEvidence/bank-proof-1", {...db.docs.get(
+    "salesEvidence/bank-proof-1"), sourceRef: "changed-source"}));
   await assert.rejects(close(id),
     (error: unknown) => error instanceof HttpsError &&
       error.code === "failed-precondition");
@@ -180,24 +181,24 @@ test("different evidence documents cannot attest one settlement", async () => {
   const {db, attest} = fixture();
   await attest(input);
   const secondQuoteId = commercialQuoteId("opp-2");
-  db.docs.set("salesOpportunities/opp-2", {organizerId: "org-1",
-    opportunityId: "opp-2", stage: "commercial_discussion"});
-  db.docs.set(`salesQuotes/${secondQuoteId}`, {classification: "sales_private",
+  db.docs.set("salesOpportunities/opp-2", seededRecord("salesOpportunities/opp-2", {organizerId: "org-1",
+    opportunityId: "opp-2", stage: "commercial_discussion"}));
+  db.docs.set(`salesQuotes/${secondQuoteId}`, seededRecord(`salesQuotes/${secondQuoteId}`, {classification: "sales_private",
     organizerId: "org-1", opportunityId: "opp-2", quoteId: secondQuoteId,
     revision: 3, termVersion: 1, status: "accepted_reviewed",
-    acceptedDecisionId: "acceptance-2"});
-  db.docs.set(`salesQuoteVersions/${secondQuoteId}-v1`, {
+    acceptedDecisionId: "acceptance-2"}));
+  db.docs.set(`salesQuoteVersions/${secondQuoteId}-v1`, seededRecord(`salesQuoteVersions/${secondQuoteId}-v1`, {
     classification: "sales_private", organizerId: "org-1",
     opportunityId: "opp-2", quoteId: secondQuoteId, termVersion: 1,
     termsHash: "b".repeat(64), terms: {amountMinor: 120000,
-      currency: "INR", billingCadence: "monthly"}});
-  db.docs.set("salesCommercialDecisions/acceptance-2", {
+      currency: "INR", billingCadence: "monthly"}}));
+  db.docs.set("salesCommercialDecisions/acceptance-2", seededRecord("salesCommercialDecisions/acceptance-2", {
     classification: "sales_private", kind: "terms_acceptance_reviewed",
     organizerId: "org-1", opportunityId: "opp-2", quoteId: secondQuoteId,
-    termVersion: 1, termsHash: "b".repeat(64)});
-  db.docs.set("salesEvidence/bank-proof-2", {
+    termVersion: 1, termsHash: "b".repeat(64)}));
+  db.docs.set("salesEvidence/bank-proof-2", seededRecord("salesEvidence/bank-proof-2", {
     ...db.docs.get("salesEvidence/bank-proof-1"), evidenceId: "bank-proof-2",
-    sourceRef: "second-copy-of-same-bank-confirmation"});
+    sourceRef: "second-copy-of-same-bank-confirmation"}));
   await assert.rejects(attest({...input, opportunityId: "opp-2",
     requestId: "settlement-2", evidence: {evidenceId: "bank-proof-2"},
     settlementReference: "bank-utr/123456",

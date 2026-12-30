@@ -8,8 +8,7 @@ import type {EventChatMessageDocument as Message} from
   "../../../platform/generated/firestoreAdminTypes";
 import {readRecord} from
   "../../../platform/records/checkedReads";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export interface EventChatMessageDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -51,7 +50,7 @@ export function chatIdentityReader(db: FirebaseFirestore.Firestore,
         hasBlockingRelationshipInTransaction(tx, db, viewerUid, [uid]),
       ]);
       if (deleted.exists || !user.exists || blocked) return null;
-      const profile = readRecord(user, validateUserProfileDocument);
+      const profile = readRecord(user, validateStoredUser);
       if (profile.deleted === true ||
           (!profile.profileComplete && profile.profileClaimedAt == null)) {
         return null;

@@ -22,6 +22,7 @@ import {authServer, call, connect, fixture, HASH, ISSUER, mcp, NOW, pending,
   SCOPES, toolText, type Data} from "./doorTestFixtures";
 import {agentIdempotencyKey, APPLY_DRAFT, handleMcp} from "./mcp";
 import {AGENT_READ_HANDLERS} from "./reads";
+import {seededRecord} from "../../../../platform/testing/storedRecord";
 
 // The organizer door end to end: a team member connects an agent for one
 // organizer they manage, and the agent's tools run the catalog commands
@@ -155,8 +156,8 @@ test("an agent works only on its organizer's events, and stops when the member l
   assert.match(toolText(badApply), /draft tool/u);
   assert.equal(f.requests.length, 0);
 
-  f.db.put("organizers/org-one", {hostUserId: "owner-uid",
-    ownerUserId: "owner-uid", hostUserIds: ["owner-uid"]});
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {hostUserId: "owner-uid",
+    ownerUserId: "owner-uid", hostUserIds: ["owner-uid"]}));
   const removed = await mcp(f, tokens.access_token, "tools/call",
     {name: "promotion_create_kit", arguments: {eventId: "event-one",
       links: [{label: "Instagram"}]}});
@@ -290,18 +291,18 @@ function event(startsAt: string, endsAt: string, extra: Data = {}): Data {
 
 function withEvents() {
   const f = fixture();
-  f.db.put("events/soon", event("2026-12-23T01:00:00Z", "2026-12-23T03:00:00Z"));
-  f.db.put("events/now", event("2026-12-21T09:00:00Z", "2026-12-21T11:00:00Z"));
-  f.db.put("events/later", event("2026-12-28T01:00:00Z", "2026-12-28T03:00:00Z"));
-  f.db.put("events/over", event("2026-12-01T01:00:00Z", "2026-12-01T03:00:00Z"));
-  f.db.put("events/off", event("2026-12-24T01:00:00Z", "2026-12-24T03:00:00Z",
-    {status: "cancelled", cancellationReason: "Rain"}));
-  f.db.put("events/draft", event("2027-01-02T01:00:00Z", "2027-01-02T03:00:00Z",
-    {publicationState: "private"}));
-  f.db.put("events/demo", event("2026-12-22T01:00:00Z", "2026-12-22T03:00:00Z",
-    {synthetic: true}));
-  f.db.put("events/theirs", event("2026-12-23T01:00:00Z",
-    "2026-12-23T03:00:00Z", {organizerId: "org-two"}));
+  f.db.put("events/soon", seededRecord("events/soon", event("2026-12-23T01:00:00Z", "2026-12-23T03:00:00Z")));
+  f.db.put("events/now", seededRecord("events/now", event("2026-12-21T09:00:00Z", "2026-12-21T11:00:00Z")));
+  f.db.put("events/later", seededRecord("events/later", event("2026-12-28T01:00:00Z", "2026-12-28T03:00:00Z")));
+  f.db.put("events/over", seededRecord("events/over", event("2026-12-01T01:00:00Z", "2026-12-01T03:00:00Z")));
+  f.db.put("events/off", seededRecord("events/off", event("2026-12-24T01:00:00Z", "2026-12-24T03:00:00Z",
+    {status: "cancelled", cancellationReason: "Rain"})));
+  f.db.put("events/draft", seededRecord("events/draft", event("2027-01-02T01:00:00Z", "2027-01-02T03:00:00Z",
+    {publicationState: "private"})));
+  f.db.put("events/demo", seededRecord("events/demo", event("2026-12-22T01:00:00Z", "2026-12-22T03:00:00Z",
+    {synthetic: true})));
+  f.db.put("events/theirs", seededRecord("events/theirs", event("2026-12-23T01:00:00Z",
+    "2026-12-23T03:00:00Z", {organizerId: "org-two"})));
   return f;
 }
 
@@ -370,7 +371,7 @@ test("a draft says what publishing still needs and where a person does it", asyn
 
 test("the owner's agent reads the plan and bills, with no payment link; nobody else's can", async () => {
   const f = fixture();
-  f.db.put("organizerBills/bill-one", {billId: "bill-one",
+  f.db.put("organizerBills/bill-one", seededRecord("organizerBills/bill-one", {billId: "bill-one",
     organizerId: "org-one", organizerName: "Harbor Lane Runners",
     month: "2026-11", periodStartMillis: Date.UTC(2026, 10, 1),
     periodEndMillis: Date.UTC(2026, 11, 1), status: "sent",
@@ -382,9 +383,9 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
     refundCredit: null, invoiceNumber: "INV-1",
     dueAtMillis: Date.UTC(2026, 11, 10),
     paymentLink: {url: "https://pay.example.test/secret"},
-    paidAtMillis: null, paidMinor: null});
-  f.db.put("organizerBills/bill-two", {organizerId: "org-one",
-    status: "toSend"});
+    paidAtMillis: null, paidMinor: null}));
+  f.db.put("organizerBills/bill-two", seededRecord("organizerBills/bill-two", {organizerId: "org-one",
+    status: "toSend"}));
   const owner = await connect(f, ["billing:read"], "owner-uid");
   const billing = await readTool(f, owner.access_token, "billing_get", {},
     "get_billing_output.schema.json");
@@ -395,8 +396,8 @@ test("the owner's agent reads the plan and bills, with no payment link; nobody e
   assert.doesNotMatch(JSON.stringify(billing), /pay\.example/u);
 
   // The owner's own agent stops too, once someone else owns the organizer.
-  f.db.put("organizers/org-one", {...f.db.get("organizers/org-one") as Data,
-    hostUserId: "member-uid", ownerUserId: "member-uid"});
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {...f.db.get("organizers/org-one") as Data,
+    hostUserId: "member-uid", ownerUserId: "member-uid"}));
   const refused = await mcp(f, owner.access_token, "tools/call",
     {name: "billing_get", arguments: {}});
   assert.equal(refused.result?.isError, true);
@@ -418,9 +419,9 @@ test("a member may let an agent use only what they can do themselves", async () 
   for (const [held, may] of cases) {
     for (const scope of all) {
       const f = fixture();
-      f.db.put("organizers/org-one", {hostUserId: "owner-uid",
+      f.db.put("organizers/org-one", seededRecord("organizers/org-one", {hostUserId: "owner-uid",
         ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
-        hostProfiles: [], hostPermissions: {"member-uid": held}});
+        hostProfiles: [], hostPermissions: {"member-uid": held}}));
       const [mine] = (await managedOrganizers(f.deps.db, "member-uid"))
         .filter((item) => item.organizerId === "org-one");
       assert.deepEqual([...mine.allowed].sort(), [...may].sort());
@@ -472,10 +473,10 @@ test("members see their own agents, and the owner sees the whole team's", async 
   const f = fixture();
   const connected = [await connect(f, ["events:read"]),
     await connect(f, ["drafts:write"], "owner-uid")];
-  f.db.put("organizers/org-one", {hostUserId: "owner-uid",
+  f.db.put("organizers/org-one", seededRecord("organizers/org-one", {hostUserId: "owner-uid",
     ownerUserId: "owner-uid", hostUserIds: ["owner-uid", "member-uid"],
     name: "Harbor Lane Runners", hostProfiles: [
-      {uid: "member-uid", displayName: "Asha", avatarUrl: null, role: "host"}]});
+      {uid: "member-uid", displayName: "Asha", avatarUrl: null, role: "host"}]}));
   assert.deepEqual((await managedOrganizers(f.deps.db, "member-uid"))
     .map((item) => `${item.organizerId}:${item.role}`),
   ["org-two:owner", "org-one:host"]);

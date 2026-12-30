@@ -5,6 +5,7 @@ import {MOMENTS_COLLECTION, MOMENT_RUNS_COLLECTION} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
 import {runMomentSweep, type MomentRunnerDeps} from "./momentRunner";
 import {programMomentSends} from "../../programmes/momentSends";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const NOW = 1_700_000_000_000;
 
@@ -22,16 +23,16 @@ function moment(id: string): MomentDefinition {
 
 function seed(db: FakeFirestore, value: MomentDefinition): void {
   db.setDoc(`${MOMENTS_COLLECTION}/${value.momentId}`, {...value});
-  db.setDoc(`events/${value.momentId}`, {
+  db.setDoc(`events/${value.momentId}`, seededRecord(`events/${value.momentId}`, {
     status: "active", startTime: NOW + 172_800_000,
     endTime: NOW + 180_000_000, revision: 1, timezone: "UTC",
-  });
-  db.setDoc(`users/${value.momentId}`, {});
+  }));
+  db.setDoc(`users/${value.momentId}`, seededRecord(`users/${value.momentId}`, {}));
   db.setDoc(`users/${value.momentId}/pushInstallations/device`,
-    {token: "synthetic-token", appRole: "consumer"});
-  db.setDoc(`eventBookings/${value.momentId}`, {
+    seededRecord(`users/${value.momentId}/pushInstallations/device`, {token: "synthetic-token", appRole: "consumer"}));
+  db.setDoc(`eventBookings/${value.momentId}`, seededRecord(`eventBookings/${value.momentId}`, {
     eventId: value.momentId, uid: value.momentId, status: "signedUp",
-  });
+  }));
 }
 
 function runner(db: FakeFirestore) {
@@ -220,12 +221,12 @@ test("partial dispatch retains sent journals across the next sweep",
     const db = new FakeFirestore({});
     seed(db, moment("a_retry"));
     seed(db, moment("b_healthy"));
-    db.setDoc("eventBookings/a_second", {
+    db.setDoc("eventBookings/a_second", seededRecord("eventBookings/a_second", {
       eventId: "a_retry", uid: "second", status: "signedUp",
-    });
-    db.setDoc("users/second", {});
+    }));
+    db.setDoc("users/second", seededRecord("users/second", {}));
     db.setDoc("users/second/pushInstallations/device",
-      {token: "synthetic-token", appRole: "consumer"});
+      seededRecord("users/second/pushInstallations/device", {token: "synthetic-token", appRole: "consumer"}));
     const {deps, pushed} = runner(db);
     const send = deps.sendPushToUid;
     let fail = true;

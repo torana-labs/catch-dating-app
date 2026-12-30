@@ -5,6 +5,7 @@ import {
   refreshOrganizerNextEvent,
   syncOrganizerNextEventHandler,
 } from "./syncOrganizerNextEvent";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 test("refreshOrganizerNextEvent stores the earliest upcoming active event",
   async () => {
@@ -12,7 +13,7 @@ test("refreshOrganizerNextEvent stores the earliest upcoming active event",
     const soon = timestamp("2026-05-13T10:00:00.000Z");
     const later = timestamp("2026-05-14T10:00:00.000Z");
     const past = timestamp("2026-05-11T10:00:00.000Z");
-    const firestore = fakeFirestore({
+    const firestore = fakeFirestore(seededRecords({
       "organizers/organizer-1": {nextEventAt: null, nextEventLabel: null},
       "events/past": event("organizer-1", past, "Past gate"),
       "events/later": event("organizer-1", later, "Later gate"),
@@ -21,7 +22,7 @@ test("refreshOrganizerNextEvent stores the earliest upcoming active event",
         "organizer-1", soon, "Cancelled gate", "cancelled"
       ),
       "events/other-organizer": event("organizer-2", soon, "Other gate"),
-    });
+    }));
 
     await refreshOrganizerNextEvent("organizer-1", {
       firestore: () => firestore as never,
@@ -41,7 +42,7 @@ test("refreshOrganizerNextEvent stores the earliest upcoming active event",
 test("refreshOrganizerNextEvent clears projection when no future event exists",
   async () => {
     const now = timestamp("2026-05-12T10:00:00.000Z");
-    const firestore = fakeFirestore({
+    const firestore = fakeFirestore(seededRecords({
       "organizers/organizer-1": {
         nextEventAt: timestamp("2026-05-13T10:00:00.000Z"),
         nextEventLabel: "Old gate",
@@ -53,7 +54,7 @@ test("refreshOrganizerNextEvent clears projection when no future event exists",
         "organizer-1", timestamp("2026-05-13T10:00:00.000Z"),
         "Cancelled gate", "cancelled"
       ),
-    });
+    }));
 
     await refreshOrganizerNextEvent("organizer-1", {
       firestore: () => firestore as never,
@@ -73,10 +74,10 @@ test("refreshOrganizerNextEvent clears projection when no future event exists",
 test("syncOrganizerNextEventHandler refreshes moved organizers", async () => {
   const refreshed: string[] = [];
   const now = timestamp("2026-05-12T10:00:00.000Z");
-  const firestore = fakeFirestore({
+  const firestore = fakeFirestore(seededRecords({
     "organizers/organizer-1": {},
     "organizers/organizer-2": {},
-  });
+  }));
 
   const deps = {
     nowTimestamp: () => now,
@@ -108,12 +109,12 @@ test("syncOrganizerNextEventHandler refreshes moved organizers", async () => {
 test("an unlabelled row never takes the projection at a tied start time",
   async () => {
     const start = timestamp("2026-05-13T10:00:00.000Z");
-    const firestore = fakeFirestore({
+    const firestore = fakeFirestore(seededRecords({
       "organizers/organizer-1": {},
       "events/a-unlabelled": unlabelledEvent(
         "organizer-1", start, "Unlabelled gate"),
       "events/z-public": event("organizer-1", start, "Public gate"),
-    });
+    }));
     await refreshOrganizerNextEvent("organizer-1", {
       firestore: () => firestore as never,
       nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),
@@ -124,12 +125,12 @@ test("an unlabelled row never takes the projection at a tied start time",
 
 test("private-only events clear the old public projection", async () => {
   const start = timestamp("2026-05-13T10:00:00.000Z");
-  const firestore = fakeFirestore({
+  const firestore = fakeFirestore(seededRecords({
     "organizers/organizer-1": {nextEventAt: start,
       nextEventLabel: "Previously public"},
     "events/now-private": {...event("organizer-1", start, "Private"),
       publicationState: "private", setupRevision: 2},
-  });
+  }));
   await refreshOrganizerNextEvent("organizer-1", {
     firestore: () => firestore as never,
     nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),
@@ -141,11 +142,11 @@ test("private-only events clear the old public projection", async () => {
 
 test("the usual next-event read is a single bounded query", async () => {
   const start = timestamp("2026-05-13T10:00:00.000Z");
-  const firestore = fakeFirestore({
+  const firestore = fakeFirestore(seededRecords({
     "organizers/organizer-1": {nextEventLabel: "Old label"},
     "events/a-public": event("organizer-1", start, "Public gate"),
     "events/z-public": event("organizer-1", start, "Later gate"),
-  });
+  }));
   await refreshOrganizerNextEvent("organizer-1", {
     firestore: () => firestore as never,
     nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),
@@ -159,16 +160,16 @@ test("private drafts do not mask the next published event",
   async () => {
     {
       const start = timestamp("2026-05-13T10:00:00.000Z");
-      const initial: Record<string, Record<string, unknown>> = {
+      const initial: Record<string, Record<string, unknown>> = seededRecords({
         "organizers/organizer-1": {nextEventLabel: "Previously visible"},
         "events/z-public": event("organizer-1", start, "Public gate"),
-      };
+      });
       // More than one continuation page, with every start time tied.
       for (let index = 0; index < 65; index++) {
-        initial[`events/a-private-${String(index).padStart(3, "0")}`] = {
+        initial[`events/a-private-${String(index).padStart(3, "0")}`] = seededRecord(`events/a-private-${String(index).padStart(3, "0")}`, {
           ...event("organizer-1", start, "Private location"),
           publicationState: "private", setupRevision: 2,
-        };
+        });
       }
       const firestore = fakeFirestore(initial);
       await refreshOrganizerNextEvent("organizer-1", {
@@ -187,11 +188,11 @@ test("invalid progressive publication does not hide a later public row",
     const start = timestamp("2026-05-13T10:00:00.000Z");
     const invalid = unlabelledEvent("organizer-1", start, "Private location");
     invalid.setupRevision = 2;
-    const firestore = fakeFirestore({
+    const firestore = fakeFirestore(seededRecords({
       "organizers/organizer-1": {},
       "events/a-unpublished": invalid,
       "events/z-public": event("organizer-1", start, "Public gate"),
-    });
+    }));
     await refreshOrganizerNextEvent("organizer-1", {
       firestore: () => firestore as never,
       nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),

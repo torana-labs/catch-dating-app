@@ -19,6 +19,7 @@ import {TransactionalMessageWorker} from "../transactional/worker";
 import {type PhotosReadyDeps, tellEventGuestsPhotosReadyHandler} from
   "./photosReady";
 import {boardChanged, groupChanged, planChanged} from "./triggers";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 // Four kinds of guest: one with the app, one who signed in on the website and
 // added an email, one the host only has an email for, and one nobody can
@@ -50,37 +51,37 @@ function setup({plan = {}, event = {}, enabled = true, email = true}: {
   plan?: Data; event?: Data; enabled?: boolean; email?: boolean;
 } = {}) {
   const store = new FakeFirestore();
-  store.write("organizers/org", {name: "Lantern Games", hostUserId: "host",
-    ownerUserId: "host", hostUserIds: ["host"]});
-  store.write("events/event", {organizerId: "org", name: "Lantern Cup",
+  store.write("organizers/org", seededRecord("organizers/org", {name: "Lantern Games", hostUserId: "host",
+    ownerUserId: "host", hostUserIds: ["host"]}));
+  store.write("events/event", seededRecord("events/event", {organizerId: "org", name: "Lantern Cup",
     status: "active", eventTimezone: "America/New_York",
     startTime: Timestamp.fromMillis(NOW - MINUTE),
     endTime: Timestamp.fromMillis(NOW + 300 * MINUTE),
     eventFormat: {version: 1, activityKind: "openActivity",
       interactionModel: "teamRotations"},
-    runtimeAccess: {enabled: true, publicRuntimeId: "runtime1"}, ...event});
-  store.write("eventSuccessPlans/event", {eventId: "event",
+    runtimeAccess: {enabled: true, publicRuntimeId: "runtime1"}, ...event}));
+  store.write("eventSuccessPlans/event", seededRecord("eventSuccessPlans/event", {eventId: "event",
     organizerId: "org", status: "live", selectedModuleIds: ["micro_pods"],
     entry: {kind: "pair", minMembers: 1, maxMembers: 2, placeSolo: true},
     progression: {kind: "knockout", thirdPlace: false, matchMinutes: 20,
       changeoverMinutes: 5},
     result: {kind: "match", allowDraw: false},
-    messages: ["start", "upNext", "results"], structureConfig: {}, ...plan});
-  store.write("billingNoticeSettings/platform", {schemaVersion: 1, email: {
+    messages: ["start", "upNext", "results"], structureConfig: {}, ...plan}));
+  store.write("billingNoticeSettings/platform", seededRecord("billingNoticeSettings/platform", {schemaVersion: 1, email: {
     provider: "resend", accountId: "acct-1", from: "events@example.com",
     credentialVersion: "projects/p/secrets/email/versions/1"},
-  updatedAtMillis: 5});
+  updatedAtMillis: 5}));
   for (const [id, row] of Object.entries(GUESTS)) {
-    store.write(`eventAttendees/${id}`, {eventId: "event", organizerId: "org",
-      status: "checkedIn", ...row});
+    store.write(`eventAttendees/${id}`, seededRecord(`eventAttendees/${id}`, {eventId: "event", organizerId: "org",
+      status: "checkedIn", ...row}));
   }
-  store.write("users/app", {uid: "app"});
-  store.write("users/app/pushInstallations/phone", {token: "phone-1",
-    appRole: "consumer", updatedAt: Timestamp.fromMillis(NOW)});
-  store.write("eventEntries/lanterns", {eventId: "event", kind: "pair",
-    name: "Lanterns", attendeeIds: ["asha", "dev"]});
-  store.write("eventEntries/rivers", {eventId: "event", kind: "pair",
-    name: "Rivers", attendeeIds: ["mira", "noor"]});
+  store.write("users/app", seededRecord("users/app", {uid: "app"}));
+  store.write("users/app/pushInstallations/phone", seededRecord("users/app/pushInstallations/phone", {token: "phone-1",
+    appRole: "consumer", updatedAt: Timestamp.fromMillis(NOW)}));
+  store.write("eventEntries/lanterns", seededRecord("eventEntries/lanterns", {eventId: "event", kind: "pair",
+    name: "Lanterns", attendeeIds: ["asha", "dev"]}));
+  store.write("eventEntries/rivers", seededRecord("eventEntries/rivers", {eventId: "event", kind: "pair",
+    name: "Rivers", attendeeIds: ["mira", "noor"]}));
 
   const db = store as unknown as Firestore;
   const emails: TransactionalEmail[] = [];
@@ -210,8 +211,8 @@ test("a team hears when it presents, and who is next is told in time",
       entry: {kind: "team", minMembers: 1, maxMembers: 4, placeSolo: true},
       progression: {kind: "turns", turnMinutes: 5, changeoverMinutes: 1},
       result: {kind: "judged", minimumMark: 1, maximumMark: 10}}});
-    h.store.write("eventEntries/lanterns", {eventId: "event", kind: "team",
-      name: "Lanterns", attendeeIds: ["asha", "dev"]});
+    h.store.write("eventEntries/lanterns", seededRecord("eventEntries/lanterns", {eventId: "event", kind: "team",
+      name: "Lanterns", attendeeIds: ["asha", "dev"]}));
     const turn = (order: number, entryId: string, change = {}) => contest({
       id: `turn-${order}`, stage: "turn", order, sides: [side(entryId)],
       resourceUnitId: "c1", startsAtMillis: NOW + (order + 1) * 10 * MINUTE,
@@ -261,7 +262,7 @@ test("nothing goes out that nobody chose, or that can't be sent", async () => {
   }
   // Turning event updates off in the app silences the phone, not the email.
   const muted = setup();
-  muted.store.write("users/app", {uid: "app", prefsRunStatusUpdates: false});
+  muted.store.write("users/app", seededRecord("users/app", {uid: "app", prefsRunStatusUpdates: false}));
   await save(muted, undefined, board());
   assert.ok("asha@example.com" in muted.heard());
   // With email off, only the app is left, and nobody is marked as told.
@@ -274,12 +275,12 @@ test("nothing goes out that nobody chose, or that can't be sent", async () => {
 test("someone who gave up their place, or booked twice, isn't told twice",
   async () => {
     const h = setup();
-    h.store.write("eventAttendees/mira", {eventId: "event",
-      ...GUESTS.mira, status: "cancelled"});
-    h.store.write("eventAttendees/asha2", {eventId: "event",
-      ...GUESTS.asha, status: "registered"});
-    h.store.write("eventEntries/rivers", {eventId: "event", kind: "pair",
-      name: "Rivers", attendeeIds: ["mira", "asha2"]});
+    h.store.write("eventAttendees/mira", seededRecord("eventAttendees/mira", {eventId: "event",
+      ...GUESTS.mira, status: "cancelled"}));
+    h.store.write("eventAttendees/asha2", seededRecord("eventAttendees/asha2", {eventId: "event",
+      ...GUESTS.asha, status: "registered"}));
+    h.store.write("eventEntries/rivers", seededRecord("eventEntries/rivers", {eventId: "event", kind: "pair",
+      name: "Rivers", attendeeIds: ["mira", "asha2"]}));
     await save(h, undefined, board());
     assert.equal(h.pushes.length, 1);
     assert.deepEqual(Object.keys(h.heard()).sort(),
@@ -318,7 +319,7 @@ test("an event without matches tells each guest their group and next court",
     const show = async (after: Data, before?: Data) => {
       h.store.write(
         `eventSuccessAssignments/event_${after.moduleId as string}_app`,
-        after);
+        seededRecord(`eventSuccessAssignments/event_${after.moduleId as string}_app`, after));
       const args = [before, after] as unknown as
         [EventSuccessAssignmentDocument, EventSuccessAssignmentDocument];
       await groupChanged(h.db, ...args, h.deps);
@@ -342,7 +343,7 @@ test("an event without matches tells each guest their group and next court",
       EventSuccessPlanDocument;
     const done = {...plan, status: "complete"} as EventSuccessPlanDocument;
     assert.equal(await planChanged(h.db, "event", plan, done, h.deps), 0);
-    h.store.write("eventSuccessStandings/event", {eventId: "event"});
+    h.store.write("eventSuccessStandings/event", seededRecord("eventSuccessStandings/event", {eventId: "event"}));
     assert.equal(await planChanged(h.db, "event", plan, done, h.deps), 3);
     assert.equal(await planChanged(h.db, "event", plan, done, h.deps), 0);
     assert.equal(h.heard()["phone-1"], "The results are out.");
@@ -351,8 +352,8 @@ test("an event without matches tells each guest their group and next court",
 test("the host tells the guests who came that the photos are ready",
   async () => {
     const h = setup({plan: {messages: undefined}});
-    h.store.write("eventAttendees/dev", {eventId: "event", ...GUESTS.dev,
-      status: "registered"});
+    h.store.write("eventAttendees/dev", seededRecord("eventAttendees/dev", {eventId: "event", ...GUESTS.dev,
+      status: "registered"}));
     const press = (action: string, uid = "host") =>
       tellEventGuestsPhotosReadyHandler({auth: {uid, token: {}},
         data: {eventId: "event", action}} as CallableRequest<unknown>, h.deps);
@@ -361,9 +362,9 @@ test("the host tells the guests who came that the photos are ready",
     assert.deepEqual(await press("view"), {eventId: "event", available: true,
       newlyTold: 0, toldAtMillis: null});
     await assert.rejects(press("send", "app"), {code: "permission-denied"});
-    h.store.write("eventHostPhotos/one", {eventId: "event", status: "held"});
+    h.store.write("eventHostPhotos/one", seededRecord("eventHostPhotos/one", {eventId: "event", status: "held"}));
     await assert.rejects(press("send"), refused("no_photos"));
-    h.store.write("eventHostPhotos/two", {eventId: "event"});
+    h.store.write("eventHostPhotos/two", seededRecord("eventHostPhotos/two", {eventId: "event"}));
     assert.deepEqual(await press("send"), {eventId: "event", available: true,
       newlyTold: 2, toldAtMillis: NOW});
     assert.deepEqual(h.heard(), {
@@ -371,8 +372,8 @@ test("the host tells the guests who came that the photos are ready",
       "phone-1": "The photos from the event are ready to see."});
     assert.equal((await press("send")).newlyTold, 0);
     // Someone checked in late still hears it when the host presses again.
-    h.store.write("eventAttendees/dev", {eventId: "event", ...GUESTS.dev,
-      status: "checkedIn"});
+    h.store.write("eventAttendees/dev", seededRecord("eventAttendees/dev", {eventId: "event", ...GUESTS.dev,
+      status: "checkedIn"}));
     assert.equal((await press("send")).newlyTold, 1);
     assert.deepEqual(Object.keys(h.heard()), ["dev@example.com"]);
 

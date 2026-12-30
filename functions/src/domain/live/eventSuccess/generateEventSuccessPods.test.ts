@@ -9,6 +9,7 @@ import {publishEventSuccessRotationRoundHandler} from "./liveControl";
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {assignmentFeatureConsentId} from
   "./assignmentFeatureConsent";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -193,7 +194,7 @@ class FakeFirestore {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -215,7 +216,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       selectedModuleIds: ["micro_pods"],
     },
     ...overrides,
-  });
+  }));
   const rateLimitCalls: string[] = [];
   return {
     firestore,
@@ -238,7 +239,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
 }
 
 test("generates micro-pod assignments for active participants", async () => {
-  const {firestore, deps, rateLimitCalls} = harness({
+  const {firestore, deps, rateLimitCalls} = harness(seededRecords({
     "eventBookings/event-1_runner-1": {
       eventId: "event-1",
       uid: "runner-1",
@@ -264,7 +265,7 @@ test("generates micro-pod assignments for active participants", async () => {
       moduleId: "micro_pods",
       uid: "old-runner",
     },
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -286,16 +287,16 @@ test("generates micro-pod assignments for active participants", async () => {
 });
 
 test("keeps a guest whose phone went quiet in their group", async () => {
-  const booking = (uid: string) => ({
+  const booking = (uid: string) => (seededRecords({
     [`eventBookings/event-1_${uid}`]:
       {eventId: "event-1", uid, status: "attended"},
-  });
-  const {deps, firestore} = harness({
+  }));
+  const {deps, firestore} = harness(seededRecords({
     ...booking("quiet"), ...booking("runner-1"), ...booking("runner-2"),
     "eventSuccessPresence/event-1_quiet": {
       eventId: "event-1", uid: "quiet", heartbeatAt: {toMillis: () => 0},
     },
-  });
+  }));
 
   await generateEventSuccessPodsHandler(callableRequest("host-1"), deps);
 
@@ -303,7 +304,7 @@ test("keeps a guest whose phone went quiet in their group", async () => {
 });
 
 test("keeps blocked participant pairs out of the same pod", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": {
       eventId: "event-1",
       uid: "runner-1",
@@ -338,7 +339,7 @@ test("keeps blocked participant pairs out of the same pod", async () => {
       blockerUserId: "runner-3",
       blockedUserId: "runner-1",
     },
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -359,7 +360,7 @@ test("keeps blocked participant pairs out of the same pod", async () => {
 });
 
 test("uses saved unit size for generated pod count", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -380,7 +381,7 @@ test("uses saved unit size for generated pod count", async () => {
         },
       ])
     ),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -391,7 +392,7 @@ test("uses saved unit size for generated pod count", async () => {
 });
 
 test("uses unit kind labels for table assignments", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -412,7 +413,7 @@ test("uses unit kind labels for table assignments", async () => {
         },
       ])
     ),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -433,7 +434,7 @@ test("uses unit kind labels for table assignments", async () => {
 });
 
 test("uses saved fixed unit count when present", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -454,7 +455,7 @@ test("uses saved fixed unit count when present", async () => {
         },
       ])
     ),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -465,7 +466,7 @@ test("uses saved fixed unit count when present", async () => {
 });
 
 test("excludes opted-out attendees from generated pods", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": {
       eventId: "event-1",
       uid: "runner-1",
@@ -491,7 +492,7 @@ test("excludes opted-out attendees from generated pods", async () => {
       moduleId: "micro_pods",
       uid: "runner-2",
     },
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -511,7 +512,7 @@ test("excludes opted-out attendees from generated pods", async () => {
 });
 
 test("prefers checked-in attendees once a live pod can be formed", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": {
       eventId: "event-1",
       uid: "runner-1",
@@ -537,7 +538,7 @@ test("prefers checked-in attendees once a live pod can be formed", async () => {
       moduleId: "micro_pods",
       uid: "runner-3",
     },
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -566,7 +567,7 @@ test("prefers checked-in attendees once a live pod can be formed", async () => {
 });
 
 test("uses profile cohorts as pod balancing tie-breakers", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -585,7 +586,7 @@ test("uses profile cohorts as pod balancing tie-breakers", async () => {
     "users/runner-2": user("man", ["woman"]),
     "users/runner-3": user("woman", ["man"]),
     "users/runner-4": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -636,7 +637,7 @@ test("configured consented answers influence published pod groups",
         }],
       ];
     }));
-    const {firestore, deps} = harness({
+    const {firestore, deps} = harness(seededRecords({
       ...source,
       "organizerFormVersions/version-1": {organizerId: "club-1",
         formId: "form-1", definition: {sections: [{questions: [{
@@ -651,7 +652,7 @@ test("configured consented answers influence published pod groups",
         assignmentFeatureRules: [rule], assignmentFeatureRevision: 1,
         assignmentFeatureConfigHash: "hash-1",
         structureConfig: {unitKind: "pods", unitSize: 2, unitCount: 2}},
-    });
+    }));
     await generateEventSuccessPodsHandler(callableRequest("host-1"), deps);
     const runnerOne = firestore.get(
       "eventSuccessAssignments/event-1_micro_pods_runner-1");
@@ -685,7 +686,7 @@ test("configured consented answers influence published pod groups",
   });
 
 test("custom team formats generate balanced teams", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -726,7 +727,7 @@ test("custom team formats generate balanced teams", async () => {
     "users/straight-man-2": user("man", ["woman"]),
     "users/straight-woman-1": user("woman", ["man"]),
     "users/straight-woman-2": user("woman", ["man"]),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -742,7 +743,7 @@ test("custom team formats generate balanced teams", async () => {
 });
 
 test("rejects a format with no assignment algorithm", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -771,7 +772,7 @@ test("rejects a format with no assignment algorithm", async () => {
     "eventBookings/event-1_runner-4": participation("runner-4"),
     "eventBookings/event-1_runner-5": participation("runner-5"),
     "eventBookings/event-1_runner-6": participation("runner-6"),
-  });
+  }));
 
   await assert.rejects(
     generateEventSuccessPodsHandler(callableRequest("host-1"), deps),
@@ -788,7 +789,7 @@ test("rejects a format with no assignment algorithm", async () => {
 });
 
 test("lets hosts override rotating table groups", async () => {
-  const {firestore, deps, rateLimitCalls} = harness({
+  const {firestore, deps, rateLimitCalls} = harness(seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -815,7 +816,7 @@ test("lets hosts override rotating table groups", async () => {
     "eventBookings/event-1_runner-2": participation("runner-2"),
     "eventBookings/event-1_runner-3": participation("runner-3"),
     "eventBookings/event-1_runner-4": participation("runner-4"),
-  });
+  }));
 
   const result = await overrideEventSuccessGroupsHandler(
     callableRequestWithData("host-1", {
@@ -855,7 +856,7 @@ test("lets hosts override rotating table groups", async () => {
 });
 
 test("lets hosts override static team groups", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -870,7 +871,7 @@ test("lets hosts override static team groups", async () => {
     "eventBookings/event-1_runner-2": participation("runner-2"),
     "eventBookings/event-1_runner-3": participation("runner-3"),
     "eventBookings/event-1_runner-4": participation("runner-4"),
-  });
+  }));
 
   const result = await overrideEventSuccessGroupsHandler(
     callableRequestWithData("host-1", {
@@ -899,7 +900,7 @@ test("lets hosts override static team groups", async () => {
 });
 
 test("rejects blocked attendees in host group overrides", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -916,7 +917,7 @@ test("rejects blocked attendees in host group overrides", async () => {
       blockerUserId: "runner-1",
       blockedUserId: "runner-2",
     },
-  });
+  }));
 
   await assert.rejects(
     () => overrideEventSuccessGroupsHandler(
@@ -953,13 +954,13 @@ test("rejects non-host pod generation", async () => {
 });
 
 test("rejects pod generation when the module is disabled", async () => {
-  const {deps} = harness({
+  const {deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
       selectedModuleIds: ["host_script"],
     },
-  });
+  }));
 
   await assert.rejects(
     () => generateEventSuccessPodsHandler(callableRequest("host-1"), deps),
@@ -971,7 +972,7 @@ test("rejects pod generation when the module is disabled", async () => {
 });
 
 test("uses the same group engine for pair-sized units", async () => {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       organizerId: "club-1",
@@ -983,7 +984,7 @@ test("uses the same group engine for pair-sized units", async () => {
     },
     "eventBookings/event-1_runner-1": participation("runner-1"),
     "eventBookings/event-1_runner-2": participation("runner-2"),
-  });
+  }));
 
   const result = await generateEventSuccessPodsHandler(
     callableRequest("host-1"),
@@ -1003,7 +1004,7 @@ const SHOWN = "eventSuccessAssignments/event-1_micro_pods_";
 
 /** An event at revision 5 whose guests can see an older set of groups. */
 function draftHarness() {
-  const {firestore, deps} = harness({
+  const {firestore, deps} = harness(seededRecords({
     "eventBookings/event-1_runner-1": participation("runner-1"),
     "eventBookings/event-1_runner-2": participation("runner-2"),
     "eventBookings/event-1_runner-3": participation("runner-3"),
@@ -1023,7 +1024,7 @@ function draftHarness() {
       eventId: "event-1", moduleId: "guided_rotations", uid: "runner-1",
       roundIndex: 2, baseAssignmentRevision: 2,
     },
-  });
+  }));
   return {
     firestore,
     plan: () => firestore.get("eventSuccessPlans/event-1"),

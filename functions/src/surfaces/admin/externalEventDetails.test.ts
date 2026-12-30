@@ -4,6 +4,7 @@ import {CallableRequest} from "firebase-functions/v2/https";
 import {
   adminListExternalEventDetailsHandler,
 } from "./externalEventDetails";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -323,7 +324,7 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 test(
   "adminListExternalEventDetailsHandler returns launch-city rows",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
       "externalEvents/ext-bandra-future-run": externalEventDoc({
         eventId: "ext-bandra-future-run",
@@ -348,7 +349,7 @@ test(
           manualApprovalRequired: true,
         },
       }),
-    });
+    }));
 
     const result = await adminListExternalEventDetailsHandler(
       callableRequest("admin-1", {
@@ -385,7 +386,7 @@ test(
 test(
   "adminListExternalEventDetailsHandler searches source and dedupe text",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
       "externalEvents/ext-bandra-future-run": externalEventDoc({
         eventId: "ext-bandra-future-run",
@@ -406,7 +407,7 @@ test(
           conflictPolicy: "single_read_only_event_with_multiple_outbound_links",
         },
       }),
-    });
+    }));
 
     const result = await adminListExternalEventDetailsHandler(
       callableRequest("admin-1", {
@@ -426,9 +427,9 @@ test(
 test(
   "adminListExternalEventDetailsHandler denies viewer-only admins",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminListExternalEventDetailsHandler(
@@ -443,7 +444,7 @@ test(
 test(
   "adminListExternalEventDetailsHandler reads one event by id, not a list",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
       // Past and archived: no default list would return it.
       "externalEvents/ext-moonmoth-old-run": externalEventDoc({
@@ -452,7 +453,7 @@ test(
         startTime: new Date("2020-01-01T12:30:00.000Z"),
         publicationStatus: "archived",
       }),
-    });
+    }));
 
     const found = await adminListExternalEventDetailsHandler(
       callableRequest("admin-1", {eventId: " ext-moonmoth-old-run "},
@@ -480,9 +481,9 @@ test(
 test(
   "adminListExternalEventDetailsHandler refuses an event id with list filters",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
-    });
+    }));
     for (const filters of [{query: "nightfall"}, {limit: 5},
       {timeWindow: "all"}, {citySlug: "indore"}]) {
       await assert.rejects(
@@ -509,9 +510,9 @@ test(
 test(
   "adminListExternalEventDetailsHandler keeps the point read to its roles",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "externalEvents/ext-moonmoth-future-run": externalEventDoc(),
-    });
+    }));
     await assert.rejects(
       () => adminListExternalEventDetailsHandler(
         callableRequest("admin-1", {eventId: "ext-moonmoth-future-run"},

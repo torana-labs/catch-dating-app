@@ -14,6 +14,7 @@ import {
   organizerPostPayloadHash,
 } from "./organizerPostDelivery";
 import {createOrganizerPostHandler} from "./organizerPosts";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -267,7 +268,7 @@ function deliveryHarness(options: {
   clock?: {millis: number};
 } = {}) {
   const clock = options.clock ?? {millis: nowMillis};
-  const docs: Record<string, FakeData> = {
+  const docs: Record<string, FakeData> = seededRecords({
     "organizerPostDeliveryOperations/post-1": operation(),
     "organizers/organizer-1": {name: "Sunday Social"},
     "organizers/organizer-1/posts/post-1": {
@@ -301,7 +302,7 @@ function deliveryHarness(options: {
     ...options.noApp === "user-1" ? {} :
       guestInstallation("user-1", "token-1"),
     ...guestInstallation("user-2", "token-2"),
-  };
+  });
   const firestore = new FakeFirestore(docs);
   const activities: string[] = [];
   const pushes: FcmParams[] = [];
@@ -542,7 +543,7 @@ test("scheduled-sized dispatch drains multiple bounded pages", async () => {
 
 test("lost callable response replay returns one post and consumes quota once",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/organizer-1": {
         name: "Sunday Social",
         hostUserId: "host-1",
@@ -550,7 +551,7 @@ test("lost callable response replay returns one post and consumes quota once",
         hostUserIds: ["host-1"],
         hostProfiles: [],
       },
-    });
+    }));
     const rateLimitCalls: string[] = [];
     type CreateDeps = NonNullable<
       Parameters<typeof createOrganizerPostHandler>[1]
@@ -601,14 +602,14 @@ test("lost callable response replay returns one post and consumes quota once",
   });
 
 test("follower posts cannot link a private setup event", async () => {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "organizers/organizer-1": {
       name: "Sunday Social", hostUserId: "host-1",
       ownerUserId: "host-1", hostUserIds: ["host-1"], hostProfiles: [],
     },
     "events/private-1": {organizerId: "organizer-1", status: "active",
       publicationState: "private", setupRevision: 1},
-  });
+  }));
   type CreateDeps = NonNullable<
     Parameters<typeof createOrganizerPostHandler>[1]
   >;
@@ -633,7 +634,7 @@ test("follower posts cannot link a private setup event", async () => {
 
 test("follower updates reject moderated copy before writing or rate limiting",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/organizer-1": {
         name: "Sunday Social",
         hostUserId: "host-1",
@@ -641,7 +642,7 @@ test("follower updates reject moderated copy before writing or rate limiting",
         hostUserIds: ["host-1"],
         hostProfiles: [],
       },
-    });
+    }));
     const rateLimitCalls: string[] = [];
     type CreateDeps = NonNullable<
       Parameters<typeof createOrganizerPostHandler>[1]
@@ -680,7 +681,7 @@ test("follower updates reject moderated copy before writing or rate limiting",
   });
 
 function followerWhatsappDocs(): Record<string, FakeData> {
-  return {
+  return seededRecords({
     "organizerSenderConnections/conn-1": {organizerId: "organizer-1",
       channel: "whatsapp", status: "active", phoneNumberId: "pn-1",
       secretVersionResource: "projects/p/secrets/s/versions/1"},
@@ -699,13 +700,13 @@ function followerWhatsappDocs(): Record<string, FakeData> {
         updatedAt: new FakeTimestamp(nowMillis - 1000)}},
       granted: ["whatsapp:followerUpdates"],
       updatedAt: new FakeTimestamp(nowMillis - 1000)},
-  };
+  });
 }
 
 function postHarness(docs: Record<string, FakeData> = {}) {
-  const firestore = new FakeFirestore({"organizers/organizer-1": {
+  const firestore = new FakeFirestore(seededRecords({"organizers/organizer-1": {
     name: "Sunday Social", hostUserId: "host-1", ownerUserId: "host-1",
-    hostUserIds: ["host-1"], hostProfiles: []}, ...docs});
+    hostUserIds: ["host-1"], hostProfiles: []}, ...docs}));
   return {firestore, deps: {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(nowMillis),

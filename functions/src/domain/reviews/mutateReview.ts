@@ -67,8 +67,7 @@ import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
 import {validateReviewDocument} from
   "../../platform/generated/validators/reviewDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 /**
  * Moderation status for a freshly written review. If the comment or the
@@ -159,7 +158,7 @@ export async function createEventReviewHandler(
       data.organizerId
     );
 
-    const user = readRecord(userSnap, validateUserProfileDocument);
+    const user = readRecord(userSnap, validateStoredUser);
     tx.create(reviewRef, {
       organizerId: eventOrganizerId(eventSnap),
       eventId: data.eventId,
@@ -389,7 +388,7 @@ export async function setReviewResponseHandler(
     );
     const hostProfiles = organizerHostProfiles(readRecord(organizerSnap,
       validateOrganizerDocument));
-    const user = readRecord(userSnap, validateUserProfileDocument);
+    const user = readRecord(userSnap, validateStoredUser);
     const existingResponse = responseRecord(review.ownerResponse);
     const hostProfile = hostProfiles
       .find((profile) => profile.uid === hostUserId);

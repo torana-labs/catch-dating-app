@@ -10,18 +10,19 @@ import {reviewedDefaults} from
   "../../formats/eventSetupDefaults/testDefaults";
 import type {UpdatePrivateEventPreferencesCallablePayload} from
   "../../../platform/generated/updatePrivateEventPreferencesCallablePayload";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
 async function setup() {
   const rows = new Map<string, Row>();
   const readPaths: string[] = [];
-  rows.set("organizers/org1", {hostUserId: "host1", hostUserIds: [],
+  rows.set("organizers/org1", seededRecord("organizers/org1", {hostUserId: "host1", hostUserIds: [],
     hostProfiles: [], ownerUserId: "host1", status: "active", archived: false,
-    hostDefaults: {eventPolicy: {admissionPreset: "openCapacity"}}});
-  rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    hostDefaults: {eventPolicy: {admissionPreset: "openCapacity"}}}));
+  rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 1, eventSetup: {currency: "INR", offerValidityMinutes: 60,
-      paymentInstructions: "Pay the organizer", timezone: "Asia/Kolkata"}});
+      paymentInstructions: "Pay the organizer", timezone: "Asia/Kolkata"}}));
   const db = {
     collection: (name: string) => ({doc: (id = "event1") =>
       ({path: `${name}/${id}`, id}),
@@ -106,7 +107,7 @@ test("event preference save snapshots defaults privately without admission",
     const h = await setup();
     const publicOrganizer = h.rows.get("organizers/org1");
     const historicalOffer = {paymentAmountMinor: 15000, revision: 1};
-    h.rows.set("organizerEventOffers/old-offer", historicalOffer);
+    h.rows.set("organizerEventOffers/old-offer", seededRecord("organizerEventOffers/old-offer", historicalOffer));
     assert.deepEqual(await h.save(), {eventId: "event1", setupRevision: 2,
       replayed: false});
     const stored = h.rows.get("eventSetupPreferences/event1");
@@ -121,7 +122,7 @@ test("event preference save snapshots defaults privately without admission",
     assert.equal(h.rows.get("events/event1")?.bookedCount, 0);
     assert.equal(h.rows.get("events/event1")?.priceInPaise, undefined);
     assert.equal(h.rows.get("events/event1")?.paymentInstructions, undefined);
-    h.rows.set("eventSetupPreferences/event1", {...stored, secret: "never"});
+    h.rows.set("eventSetupPreferences/event1", seededRecord("eventSetupPreferences/event1", {...stored, secret: "never"}));
     // The setup view projects saved preferences through the same guard.
     const read = projectEventPreferences(
       h.rows.get("eventSetupPreferences/event1"), "org1", "event1");
@@ -153,8 +154,8 @@ test("defaults and independent event revisions both fence stale edits",
   async () => {
     const h = await setup();
     const before = h.rows.get("events/event1");
-    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 2, eventSetup: {currency: "USD"}});
+    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 2, eventSetup: {currency: "USD"}}));
     await assert.rejects(h.save(), isCode("aborted"));
     assert.equal(h.rows.get("eventSetupPreferences/event1"), undefined);
     assert.deepEqual(h.rows.get("events/event1"), before);
@@ -170,10 +171,10 @@ test("replay rechecks manager and deleted-account authority", async () => {
   for (const deleted of [false, true]) {
     const h = await setup();
     await h.save();
-    if (deleted) h.rows.set("deletedUsers/host1", {});
+    if (deleted) h.rows.set("deletedUsers/host1", seededRecord("deletedUsers/host1", {}));
     else {
-      h.rows.set("organizers/org1", {...h.rows.get("organizers/org1"),
-        hostUserId: "other", ownerUserId: "other"});
+      h.rows.set("organizers/org1", seededRecord("organizers/org1", {...h.rows.get("organizers/org1"),
+        hostUserId: "other", ownerUserId: "other"}));
     }
     await assert.rejects(h.save(),
       isCode(deleted ? "failed-precondition" : "permission-denied"));
@@ -186,7 +187,7 @@ test("private preferences reject wrong event authority and exhausted revisions",
       {publicationState: "published"}, {status: "cancelled"},
       {setupRevision: 1_000_000_000}]) {
       const h = await setup();
-      h.rows.set("events/event1", {...h.rows.get("events/event1"), ...patch});
+      h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"), ...patch}));
       await assert.rejects(h.save(), isCode("organizerId" in patch ?
         "not-found" : "failed-precondition"));
       assert.equal(h.rows.get("eventSetupPreferences/event1"), undefined);
@@ -229,8 +230,8 @@ test("settings requests cannot move to a different authenticated account",
 test("stale rejection identifies only the exact uncommitted settings request",
   async () => {
     const h = await setup();
-    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 2, eventSetup: {currency: "USD"}});
+    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 2, eventSetup: {currency: "USD"}}));
     await assert.rejects(h.save(), (error: unknown) => {
       assert.ok(error instanceof HttpsError);
       assert.equal(error.code, "aborted");
@@ -343,8 +344,8 @@ test("a Nepal event whose defaults say INR stores NPR terms",
   async (context) => {
     const seen = captureWarnings(context);
     const h = await setup();
-    h.rows.set("events/event1", {...h.rows.get("events/event1"),
-      eventMarketId: "np-p3-kathmandu", currency: "NPR"});
+    h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"),
+      eventMarketId: "np-p3-kathmandu", currency: "NPR"}));
     await h.save();
     const saved = h.rows.get("eventSetupPreferences/event1")!;
     assert.equal((saved.paymentTerms as Row).currency, "NPR");

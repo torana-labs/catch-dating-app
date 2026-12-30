@@ -12,6 +12,7 @@ import {
   reconcileHostApplicationDetailView,
   reconcileHostApplicationDetailViewsForApplicant,
 } from "./applicationDetailViewStore";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const now = Timestamp.fromMillis(1800000000000);
 const applicationId = genericFormApplicationId("response-1");
@@ -97,7 +98,7 @@ test("the view follows a merge and goes with its application", async () => {
   const origin = {organizerId: "org-1", sourceKind: "hostForm",
     sourceEntityKind: "hostFormResponse", sourceEntityId: "response-1",
     currentContactId: "contact-2"};
-  db.docs[`organizerContactOrigins/${originId}`] = origin;
+  db.docs[`organizerContactOrigins/${originId}`] = seededRecord(`organizerContactOrigins/${originId}`, origin);
   assert.equal(await applicationIdForOrigin(db.asFirestore(), origin),
     applicationId);
   await reconcileHostApplicationDetailView(db.asFirestore(), applicationId);
@@ -114,8 +115,8 @@ test("the view follows a merge and goes with its application", async () => {
 
 test("an imported response's origin names its application", async () => {
   const db = world();
-  db.docs["organizerApplicationResponses/imported-1"] = {
-    applicationId: "imported-app"};
+  db.docs["organizerApplicationResponses/imported-1"] = seededRecord("organizerApplicationResponses/imported-1", {
+    applicationId: "imported-app"});
   assert.equal(await applicationIdForOrigin(db.asFirestore(), {
     sourceKind: "hostForm", sourceEntityKind: "hostApplicationResponse",
     sourceEntityId: "imported-1"}), "imported-app");

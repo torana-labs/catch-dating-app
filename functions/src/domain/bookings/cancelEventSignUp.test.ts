@@ -21,6 +21,7 @@ import {seatIdentityAliasId, seatIdentityValueHash,
 import {publishedEventSetup, withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -270,13 +271,15 @@ function withSeatIdentities(
     const uid = /^users\/([^/]+)$/u.exec(path)?.[1] ?? null;
     if (uid) {
       seeded[`eventSeatVerifiedPhones/${seatVerifiedPhoneProofId("event-1",
-        uid)}`] = {eventId: "event-1", organizerId: "club-1", uid,
-        phoneE164: null, migrationRevision: 1, state: "current"};
+        uid)}`] = seededRecord(`eventSeatVerifiedPhones/${seatVerifiedPhoneProofId("event-1",
+        uid)}`, {eventId: "event-1", organizerId: "club-1", uid,
+        phoneE164: null, migrationRevision: 1, state: "current"});
       seeded[`eventSeatIdentityAliases/${seatIdentityAliasId("event-1", "uid",
-        uid)}`] = {eventId: "event-1", organizerId: "club-1", kind: "uid",
+        uid)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId("event-1", "uid",
+        uid)}`, {eventId: "event-1", organizerId: "club-1", kind: "uid",
         valueHash: seatIdentityValueHash("uid", uid),
         canonicalKey: `uid_${uid}`, identityRevision: 1,
-        migrationRevision: 1, state: "ready"};
+        migrationRevision: 1, state: "ready"});
     }
     const booking = path.startsWith("eventBookings/event-1_") ? docs[path] :
       undefined;
@@ -289,34 +292,34 @@ function withSeatIdentities(
     }
   }
   // The ledger counts the reservations, whatever the seeded bookedCount.
-  const ledger = withEventSeatLedgers({"events/event-1":
-    {...docs["events/event-1"], bookedCount: active}},
+  const ledger = withEventSeatLedgers(seededRecords({"events/event-1":
+    {...docs["events/event-1"], bookedCount: active}}),
   )["eventSeatLedgers/event-1"];
-  return {...seeded, "eventSeatLedgers/event-1": ledger};
+  return seededRecords({...seeded, "eventSeatLedgers/event-1": ledger});
 }
 
 function readySeatDocs(sourceEvent: FakeData,
   uids: readonly string[]): Record<string, FakeData> {
   const policy = deriveEventSeatPolicy(sourceEvent);
-  const rows: Record<string, FakeData> = {
+  const rows: Record<string, FakeData> = seededRecords({
     "eventSeatLedgers/event-1": {eventId: "event-1",
       capacity: policy.capacity, occupied: 1, revision: 1,
       capacityRevision: 1, policyVersion: policy.policyVersion,
       policyHash: policy.policyHash, migrationRevision: 1, state: "ready"},
-  };
+  });
   for (const uid of uids) {
     const proofId = seatVerifiedPhoneProofId("event-1", uid);
-    rows[`eventSeatVerifiedPhones/${proofId}`] = {
+    rows[`eventSeatVerifiedPhones/${proofId}`] = seededRecord(`eventSeatVerifiedPhones/${proofId}`, {
       eventId: "event-1", organizerId: "club-1", uid, phoneE164: null,
       migrationRevision: 1, state: "current",
-    };
+    });
     const aliasId = seatIdentityAliasId("event-1", "uid", uid);
-    rows[`eventSeatIdentityAliases/${aliasId}`] = {
+    rows[`eventSeatIdentityAliases/${aliasId}`] = seededRecord(`eventSeatIdentityAliases/${aliasId}`, {
       eventId: "event-1", organizerId: "club-1", kind: "uid",
       valueHash: seatIdentityValueHash("uid", uid),
       canonicalKey: `uid_${uid}`, identityRevision: 1,
       migrationRevision: 1, state: "ready",
-    };
+    });
   }
   rows[seatReservationPath("uid_runner-1")] = {eventId: "event-1",
     canonicalKey: "uid_runner-1", identityRevision: 1,
@@ -328,7 +331,7 @@ function readySeatDocs(sourceEvent: FakeData,
 test(
   "cancelEventSignUpHandler keeps paid waitlist users pending payment",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         priceInPaise: 25000,
         bookedCount: 1,
@@ -343,7 +346,7 @@ test(
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted"),
       "guestPayments/pay-1": payment(),
-    });
+    }));
 
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
 
@@ -367,7 +370,7 @@ test(
 );
 
 test("cancelEventSignUpHandler promotes free waitlist users", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({bookedCount: 1, waitlistedCount: 1}),
     "users/runner-1": user(),
     ...guestInstallation("runner-2", "token-2"),
@@ -383,7 +386,7 @@ test("cancelEventSignUpHandler promotes free waitlist users", async () => {
       "runner-2",
       "waitlisted"
     ),
-  });
+  }));
 
   await cancelEventSignUpHandler(request("runner-1"), h.deps);
 
@@ -421,7 +424,7 @@ test("ready seat ledger transfers the final seat on cancellation",
   async () => {
     const sourceEvent = event({capacityLimit: 1, bookedCount: 1,
       waitlistedCount: 1});
-    const h = harness({"events/event-1": sourceEvent,
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       "users/runner-2": user({gender: "woman",
         interestedInGenders: ["man"]}),
@@ -429,7 +432,7 @@ test("ready seat ledger transfers the final seat on cancellation",
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted"),
-      ...readySeatDocs(sourceEvent, ["runner-1", "runner-2"])});
+      ...readySeatDocs(sourceEvent, ["runner-1", "runner-2"])}));
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     assert.equal(h.firestore.get("eventSeatLedgers/event-1")?.occupied, 1);
@@ -445,7 +448,7 @@ test("promotion enrolls a newly verified waitlisted UID in the same batch",
   async () => {
     const sourceEvent = event({capacityLimit: 1, bookedCount: 1,
       waitlistedCount: 1});
-    const h = harness({"events/event-1": sourceEvent,
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       "users/runner-2": user({gender: "woman",
         interestedInGenders: ["man"]}),
@@ -453,7 +456,7 @@ test("promotion enrolls a newly verified waitlisted UID in the same batch",
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted"),
-      ...readySeatDocs(sourceEvent, ["runner-1"])});
+      ...readySeatDocs(sourceEvent, ["runner-1"])}));
     h.deps.loadCurrentAuthPhone = async (uid) => uid === "runner-2" ?
       "+919999999999" : null;
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
@@ -469,7 +472,7 @@ test("unresolved promoted seat rejects cancellation without partial writes",
   async () => {
     const sourceEvent = event({capacityLimit: 1, bookedCount: 1,
       waitlistedCount: 1});
-    const h = harness({"events/event-1": sourceEvent,
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       "users/runner-2": user({gender: "woman",
         interestedInGenders: ["man"]}),
@@ -477,7 +480,7 @@ test("unresolved promoted seat rejects cancellation without partial writes",
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted"),
-      ...readySeatDocs(sourceEvent, ["runner-1"])});
+      ...readySeatDocs(sourceEvent, ["runner-1"])}));
     await assert.rejects(() =>
       cancelEventSignUpHandler(request("runner-1"), h.deps));
     assert.equal(h.firestore.get("eventBookings/event-1_runner-1")
@@ -499,32 +502,34 @@ test("Catch cancellation retains a separately valid imported guest seat",
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
       "event-1", "uid", "runner-1")}`].canonicalKey = key;
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "phone", phone)}`] = {eventId: "event-1",
+      "event-1", "phone", phone)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "phone", phone)}`, {eventId: "event-1",
       organizerId: "club-1", kind: "phone",
       valueHash: seatIdentityValueHash("phone", phone),
       canonicalKey: key, identityRevision: 1,
-      migrationRevision: 1, state: "ready"};
+      migrationRevision: 1, state: "ready"});
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "attendee", "guest-1")}`] = {eventId: "event-1",
+      "event-1", "attendee", "guest-1")}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "attendee", "guest-1")}`, {eventId: "event-1",
       organizerId: "club-1", kind: "attendee",
       valueHash: seatIdentityValueHash("attendee", "guest-1"),
       canonicalKey: key, identityRevision: 1,
-      migrationRevision: 1, state: "ready"};
-    rows["eventAttendees/guest-1"] = {eventId: "event-1",
+      migrationRevision: 1, state: "ready"});
+    rows["eventAttendees/guest-1"] = seededRecord("eventAttendees/guest-1", {eventId: "event-1",
       organizerId: "club-1", source: "hostImport", status: "registered",
-      phoneE164: phone, linkedUid: "runner-1", externalReference: null};
+      phoneE164: phone, linkedUid: "runner-1", externalReference: null});
     delete rows[seatReservationPath("uid_runner-1")];
     rows[seatReservationPath(key)] = {eventId: "event-1",
       canonicalKey: key, identityRevision: 1, active: true,
       revision: 1, reservedAtMillis: 1, releasedAtMillis: null};
-    const h = harness({"events/event-1": sourceEvent,
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       "users/runner-2": user({gender: "woman",
         interestedInGenders: ["man"]}),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
-        participation("runner-2", "waitlisted"), ...rows});
+        participation("runner-2", "waitlisted"), ...rows}));
     h.deps.loadCurrentAuthPhone = async () => phone;
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     assert.equal(h.firestore.get("eventSeatLedgers/event-1")?.occupied, 1);
@@ -547,32 +552,34 @@ test("migrated UID seat retains linked Host attendee at full capacity",
     const rows = readySeatDocs(sourceEvent, ["runner-1", "runner-2"]);
     const attendeeId = eventAttendeeId("event-1", "external:roster-1");
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "attendee", attendeeId)}`] = {
+      "event-1", "attendee", attendeeId)}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "attendee", attendeeId)}`, {
       eventId: "event-1", organizerId: "club-1", kind: "attendee",
       valueHash: seatIdentityValueHash("attendee", attendeeId),
       canonicalKey: "uid_runner-1", identityRevision: 1,
       migrationRevision: 1, state: "ready",
-    };
+    });
     rows[`eventSeatIdentityAliases/${seatIdentityAliasId(
-      "event-1", "external", "roster-1")}`] = {
+      "event-1", "external", "roster-1")}`] = seededRecord(`eventSeatIdentityAliases/${seatIdentityAliasId(
+      "event-1", "external", "roster-1")}`, {
       eventId: "event-1", organizerId: "club-1", kind: "external",
       valueHash: seatIdentityValueHash("external", "roster-1"),
       canonicalKey: "uid_runner-1", identityRevision: 1,
       migrationRevision: 1, state: "ready",
-    };
-    rows[`eventAttendees/${attendeeId}`] = {
+    });
+    rows[`eventAttendees/${attendeeId}`] = seededRecord(`eventAttendees/${attendeeId}`, {
       eventId: "event-1", organizerId: "club-1", source: "hostImport",
       status: "registered", linkedUid: "runner-1", phoneE164: null,
       externalReference: "roster-1",
-    };
-    const h = harness({"events/event-1": sourceEvent,
+    });
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       "users/runner-2": user({gender: "woman",
         interestedInGenders: ["man"]}),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
-        participation("runner-2", "waitlisted"), ...rows});
+        participation("runner-2", "waitlisted"), ...rows}));
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     assert.equal(h.firestore.get("eventSeatLedgers/event-1")?.occupied, 1);
     assert.equal(h.firestore.get(seatReservationPath("uid_runner-1"))?.active,
@@ -587,7 +594,7 @@ test("migrated UID seat retains linked Host attendee at full capacity",
 test("retried cancellation with committed no-op sends no stale push or refund",
   async () => {
     const sourceEvent = event({bookedCount: 1, waitlistedCount: 1});
-    const h = harness({"events/event-1": sourceEvent,
+    const h = harness(seededRecords({"events/event-1": sourceEvent,
       "users/runner-1": user(),
       ...guestInstallation("runner-2", "push-2"),
       "users/runner-2": user({gender: "woman",
@@ -596,7 +603,7 @@ test("retried cancellation with committed no-op sends no stale push or refund",
         participation("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2":
         participation("runner-2", "waitlisted"),
-      "guestPayments/pay-1": payment()});
+      "guestPayments/pay-1": payment()}));
     h.firestore.retryAfterFirstAttempt = () => {
       h.firestore.merge("eventBookings/event-1_runner-1",
         {status: "cancelled"});
@@ -612,7 +619,7 @@ test("retried cancellation with committed no-op sends no stale push or refund",
   });
 
 test("private event cancellation does not auto-promote waitlist", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       bookedCount: 1, waitlistedCount: 1,
       publicationState: "private", setupRevision: 1,
@@ -625,7 +632,7 @@ test("private event cancellation does not auto-promote waitlist", async () => {
     "eventBookings/event-1_runner-2": participation(
       "runner-2", "waitlisted"
     ),
-  });
+  }));
 
   await cancelEventSignUpHandler(request("runner-1"), h.deps);
 
@@ -641,7 +648,7 @@ test("private event cancellation does not auto-promote waitlist", async () => {
 test(
   "cancelEventSignUpHandler still refunds when promotion push fails",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({bookedCount: 1, waitlistedCount: 1}),
       "users/runner-1": user(),
       ...guestInstallation("runner-2", "token-2"),
@@ -658,7 +665,7 @@ test(
         "waitlisted"
       ),
       "guestPayments/pay-1": payment(),
-    }, {
+    }), {
       sendNotificationError: new Error("FCM unavailable"),
     });
 
@@ -676,7 +683,7 @@ test(
 test(
   "cancelEventSignUpHandler honors the no-refund cancellation window",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         priceInPaise: 25000,
         bookedCount: 1,
@@ -690,7 +697,7 @@ test(
         "signedUp"
       ),
       "guestPayments/pay-1": payment(),
-    }, {
+    }), {
       nowMillis: Date.parse("2026-05-02T00:30:00.000Z"),
     });
 
@@ -902,11 +909,11 @@ test("guest cancellation saves its refund before provider failure and replays",
     const options: {nowMillis: number; refundError?: Error} = {
       nowMillis: Date.parse("2026-05-01T00:00:00.000Z"),
       refundError: new Error("Provider unavailable")};
-    const h = harness({"events/event-1": event(),
+    const h = harness(seededRecords({"events/event-1": event(),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
-      "guestPayments/pay-1": payment()}, options);
+      "guestPayments/pay-1": payment()}), options);
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     const saved = h.firestore.get("guestPayments/pay-1")?.cancellationRefund as
       {state: string; targetAmountMinor: number};
@@ -923,11 +930,11 @@ test("guest cancellation saves its refund before provider failure and replays",
 
 test("foreign Razorpay guest cancellation has zero booking or refund effects",
   async () => {
-    const h = harness({"events/event-1": event({bookedCount: 1}),
+    const h = harness(seededRecords({"events/event-1": event({bookedCount: 1}),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
-      "guestPayments/pay-1": payment()}, {
+      "guestPayments/pay-1": payment()}), {
       authorizeRazorpayRefund: async (current) => {
         const ownership = resolveRazorpayOrderOwnership({
           runtimeProjectId: "catchdates-dev",
@@ -952,11 +959,11 @@ test("Razorpay ownership read failure is retryable without partial effects",
     const options: {authorizationError?: Error} = {
       authorizationError: new Error("Provider unavailable"),
     };
-    const h = harness({"events/event-1": event({bookedCount: 1}),
+    const h = harness(seededRecords({"events/event-1": event({bookedCount: 1}),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
-      "guestPayments/pay-1": payment()}, options);
+      "guestPayments/pay-1": payment()}), options);
     const before = cancellationEffectSnapshot(h.firestore);
     await assert.rejects(() =>
       cancelEventSignUpHandler(request("runner-1"), h.deps), /unavailable/);
@@ -972,11 +979,11 @@ test("Razorpay ownership read failure is retryable without partial effects",
 test("guest cancellation rebinds ownership to the transaction payment read",
   async () => {
     const options: {afterAuthorization?: () => void} = {};
-    const h = harness({"events/event-1": event({bookedCount: 1}),
+    const h = harness(seededRecords({"events/event-1": event({bookedCount: 1}),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
-      "guestPayments/pay-1": payment()}, options);
+      "guestPayments/pay-1": payment()}), options);
     options.afterAuthorization = () => {
       options.afterAuthorization = undefined;
       h.firestore.merge("guestPayments/pay-1", {amount: 26000});
@@ -998,11 +1005,11 @@ test("Stripe guest cancellation does not require Razorpay authorization",
     const stripePayment: FakeData = {...payment(), provider: "stripe",
       providerPaymentId: "pi_123", stripeAccountId: "acct_123"};
     delete stripePayment.razorpayOwnership;
-    const h = harness({"events/event-1": event({bookedCount: 1}),
+    const h = harness(seededRecords({"events/event-1": event({bookedCount: 1}),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1":
         participation("runner-1", "signedUp"),
-      "guestPayments/pay-1": stripePayment}, {
+      "guestPayments/pay-1": stripePayment}), {
       authorizeRazorpayRefund: async (current) => {
         authorizationCalls++;
         return ownedRazorpayAuthorization(current);
@@ -1020,12 +1027,12 @@ test("completed no-refund Razorpay cancellation replays without provider I/O",
     const options: {nowMillis: number; authorizationError?: Error} = {
       nowMillis: Date.parse("2026-05-02T00:30:00.000Z"),
     };
-    const h = harness({"events/event-1": event({bookedCount: 1,
+    const h = harness(seededRecords({"events/event-1": event({bookedCount: 1,
       eventPolicy: eventPolicy({cancellation: {policyId: "strict"}})}),
     "users/runner-1": user(),
     "eventBookings/event-1_runner-1":
       participation("runner-1", "signedUp"),
-    "guestPayments/pay-1": payment()}, options);
+    "guestPayments/pay-1": payment()}), options);
     assert.deepEqual(await cancelEventSignUpHandler(request("runner-1"),
       h.deps), {cancelled: true});
     options.authorizationError = new Error("Provider unavailable");
@@ -1055,7 +1062,7 @@ test("minimal accounts cancel and receive unrestricted seats",
       genderAtSignup: null,
       cohortAtSignup: "unspecified",
     });
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({
         bookedCount: 1,
         waitlistedCount: 1,
@@ -1066,7 +1073,7 @@ test("minimal accounts cancel and receive unrestricted seats",
       "users/runner-2": minimal,
       "eventBookings/event-1_runner-1": edge("runner-1", "signedUp"),
       "eventBookings/event-1_runner-2": edge("runner-2", "waitlisted"),
-    });
+    }));
     await cancelEventSignUpHandler(request("runner-1"), h.deps);
     assert.equal(
       h.firestore.get("eventBookings/event-1_runner-1")?.status,
@@ -1100,7 +1107,7 @@ for (const blocked of [
 ]) {
   test(`promotion skips ineligible details ${JSON.stringify(blocked)}`,
     async () => {
-      const h = harness({
+      const h = harness(seededRecords({
         "events/event-1": event({
           bookedCount: 1,
           waitlistedCount: 2,
@@ -1125,7 +1132,7 @@ for (const blocked of [
           ...participation("runner-3", "waitlisted"),
           waitlistedAt: 2,
         },
-      });
+      }));
       await cancelEventSignUpHandler(request("runner-1"), h.deps);
       assert.equal(
         h.firestore.get("eventBookings/event-1_runner-2")?.status,
@@ -1141,14 +1148,14 @@ for (const blocked of [
 
 test("an organizer-routed paid booking is not cancelled natively",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "events/event-1": event({priceInPaise: 25000, bookedCount: 1}),
       "users/runner-1": user(),
       "eventBookings/event-1_runner-1": {
         ...participation("runner-1", "signedUp"),
         paymentId: "pp_0123456789abcdef0123456789abcdef",
       },
-    });
+    }));
     await assert.rejects(
       cancelEventSignUpHandler(request("runner-1"), h.deps),
       /Cancel this paid booking from its payment details/u,

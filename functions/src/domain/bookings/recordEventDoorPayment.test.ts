@@ -8,6 +8,7 @@ import {FakeFirestore, type FakeData} from
   "../../platform/testing/programFirestore";
 import {request} from "../../platform/testing/programFixtures";
 import {eventDoorPaymentSpec} from "./recordEventDoorPayment";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 const now = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
 const later = admin.firestore.Timestamp.fromMillis(now.toMillis() + 1e7);
@@ -118,10 +119,10 @@ test("a second payment keeps the attendee's first pointer and revenue",
   });
 
 test("revenue the organizer imported is left alone", async () => {
-  const db = store({"eventAttendees/attendee-asha": {eventId: "event-1",
+  const db = store(seededRecords({"eventAttendees/attendee-asha": {eventId: "event-1",
     organizerId: "org-riverside", status: "registered",
     revenueAmountMinor: 45_000, revenueCurrency: "INR",
-    revenueSource: "hostImport"}});
+    revenueSource: "hostImport"}}));
   const {paymentId} = await run(db, cash);
   const attendee = db.getDoc("eventAttendees/attendee-asha");
   assert.equal((attendee?.payment as FakeData).paymentId, paymentId);
@@ -139,11 +140,11 @@ test("only people who may check guests in record a payment", async () => {
 
 test("a cancelled event or attendee still takes money already handed over",
   async () => {
-    const db = store({
+    const db = store(seededRecords({
       "events/event-1": {organizerId: "org-riverside", status: "cancelled",
         currency: "INR"},
       "eventAttendees/attendee-asha": {eventId: "event-1",
-        organizerId: "org-riverside", status: "cancelled"}});
+        organizerId: "org-riverside", status: "cancelled"}}));
     await run(db, cash);
     assert.equal(payments(db).length, 1);
     assert.equal(db.getDoc("eventAttendees/attendee-asha")?.status,

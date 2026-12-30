@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {followOrganizerHandler, unfollowOrganizerHandler} from "./follows";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 function fixture(profile: Data = {name: "Ada", phoneNumber: "+919876543210",
   profileComplete: false}) {
-  const docs = new Map<string, Data>([
+  const docs = seededRecords(new Map<string, Data>([
     ["organizers/host", {followerCount: 0}], ["users/guest", profile],
-  ]);
+  ]));
   const db = {
     collection: (path: string) => ({doc: (id: string) => `${path}/${id}`}),
     runTransaction: async (run: (tx: unknown) => Promise<void>) => {
@@ -55,7 +56,7 @@ for (const profile of [{name: "Ada"}, {phoneNumber: "+919876543210"},
 
 test("tombstones and unauthenticated requests remain denied", async () => {
   const {docs, deps, request} = fixture();
-  docs.set("deletedUsers/guest", {});
+  docs.set("deletedUsers/guest", seededRecord("deletedUsers/guest", {}));
   await assert.rejects(followOrganizerHandler(request, deps),
     {code: "failed-precondition"});
   request.auth = undefined;

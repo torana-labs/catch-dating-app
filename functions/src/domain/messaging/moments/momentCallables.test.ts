@@ -16,6 +16,7 @@ import {reconcileOrganizerMomentView} from "./organizerMomentViews";
 import {programMomentSends} from "../../programmes/momentSends";
 import {functionEvent} from
   "../../../platform/testing/programFunctionFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 const NOW = 1_000_000;
@@ -182,17 +183,17 @@ test("calendar offsets round-trip through upsert and wire", async () => {
 test("arming replans inline; pausing supersedes without a sweep",
   async () => {
     const db = new FakeFirestore({});
-    db.setDoc("organizerPrograms/prog", {
+    db.setDoc("organizerPrograms/prog", seededRecord("organizerPrograms/prog", {
       organizerId: "org-1", kind: "wedding", title: "P",
       timezone: "Asia/Kolkata",
       startsAt: ts(1_000_000), endsAt: ts(9_000_000),
       status: "active", capabilities: ["messaging"],
       createdBy: "mgr", createdAt: ts(0), updatedAt: ts(0), revision: 3,
-    });
-    db.setDoc("events/sangeet", functionEvent({
+    }));
+    db.setDoc("events/sangeet", seededRecord("events/sangeet", functionEvent({
       programId: "prog", organizerId: "org-1", status: "scheduled",
       startsAt: ts(2_000_000), endsAt: ts(2_400_000), revision: 7,
-    }));
+    })));
     const {deps} = makeDeps(db);
     const created = await upsertOrganizerMomentHandler(deps, {
       actorUid: "mgr", payload: {...validPayload},
@@ -271,10 +272,10 @@ test("scope is immutable and pause/resume preserve approval", async () => {
 test("runOrganizerMomentHandler requires armed + requestKey, fires once",
   async () => {
     const db = new FakeFirestore({});
-    db.setDoc("organizerPrograms/prog", {
+    db.setDoc("organizerPrograms/prog", seededRecord("organizerPrograms/prog", {
       organizerId: "org-1", status: "active", capabilities: ["messaging"],
       startsAt: ts(0), endsAt: ts(9_000_000),
-    });
+    }));
     const {deps} = makeDeps(db);
     const created = await upsertOrganizerMomentHandler(deps, {
       actorUid: "mgr",

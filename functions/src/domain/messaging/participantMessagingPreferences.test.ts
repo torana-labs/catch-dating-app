@@ -23,6 +23,7 @@ import {catchPermissionViewId} from
 import type {WithdrawParticipantMessagingPermissionCallableResponse} from
   "../../platform/generated/withdrawParticipantMessagingPermissionCallableResponse";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validResult =
   contractValidator<WithdrawParticipantMessagingPermissionCallableResponse>(
@@ -50,7 +51,7 @@ const permissionPath = (scope: "catch" | "organizer", uid = "person",
 
 function fixture() {
   const store = new FormPaymentTestStore();
-  store.records.set("organizers/org", {name: "RSVP Demo"});
+  store.records.set("organizers/org", seededRecord("organizers/org", {name: "RSVP Demo"}));
   const db = store as unknown as FirebaseFirestore.Firestore;
   const deps = {db: () => db, now: () => now, rateLimit: async () => undefined};
   return {store, db, deps};
@@ -199,8 +200,8 @@ test("legacy sender-wide withdrawal request IDs replay across upgrade",
       .update(JSON.stringify(["person", "catch", null, "old-request"]))
       .digest("hex").slice(0, 48);
     h.store.records.set(`contactPermissionReceipts/${oldId}`,
-      {uid: "person", senderKind: "catch", source: "participantSettings",
-        decision: "optedOut", supersedesReceiptId: "catch-grant"});
+      seededRecord(`contactPermissionReceipts/${oldId}`, {uid: "person", senderKind: "catch", source: "participantSettings",
+        decision: "optedOut", supersedesReceiptId: "catch-grant"}));
     const before = h.store.records.size;
     const replay = await withdraw(request(data), h.deps);
     assert.equal(replay.replayed, true);
@@ -225,7 +226,7 @@ test("auth, sender scope, deletion and foreign receipts cannot write",
       "foreign"), h.deps),
     {code: "aborted"});
     assert.equal(h.store.records.size, before);
-    h.store.records.set("deletedUsers/person", {status: "processing"});
+    h.store.records.set("deletedUsers/person", seededRecord("deletedUsers/person", {status: "processing"}));
     await assert.rejects(withdraw(request(input("catch", "catch-grant")),
       h.deps), {code: "not-found"});
   });
@@ -245,7 +246,7 @@ test("failed commits preserve permission and allow retry", async () => {
 test("actual withdrawals fence both grants from an earlier pending checkout",
   async () => {
     const h = createFormPaymentFixture();
-    h.store.records.set("organizers/org", {name: "RSVP Demo"});
+    h.store.records.set("organizers/org", seededRecord("organizers/org", {name: "RSVP Demo"}));
     h.version.definition.messagingConsent = {organizerWhatsapp: true,
       catchWhatsapp: true};
     const decision = normalizeFormMessagingDecision({choices: {termsVersion:
@@ -253,8 +254,8 @@ test("actual withdrawals fence both grants from an earlier pending checkout",
     organizerWhatsapp: true, catchWhatsapp: true}, previous: undefined,
     definition: h.version.definition, phoneVerified: true, now:
     Timestamp.fromMillis(500)});
-    h.store.records.set("organizerFormResponseDrafts/draft", {...h.draft,
-      messagingDecision: decision});
+    h.store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...h.draft,
+      messagingDecision: decision}));
     const {paymentId} = await h.reserve();
     const deps = {db: () => h.db, now: () => Timestamp.fromMillis(800),
       rateLimit: async () => undefined};

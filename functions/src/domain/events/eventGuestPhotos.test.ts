@@ -13,6 +13,7 @@ import {
 } from "./eventHostPhotos";
 import {reportEventHostPhotoHandler, showEventHostPhotoHandler} from
   "./eventPhotoReview";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 // Photos guests add: only the ones who came, only while the host allows it,
 // and nothing doubtful is seen before the host has looked.
@@ -144,15 +145,15 @@ test("nobody else can add, and guests can't once the time has passed",
     assert.equal((await h.list("host")).canAdd, true);
 
     for (const plan of [undefined, {eventId: "event-1"}]) {
-      const closed = setup({"eventSuccessPlans/event-1": plan});
+      const closed = setup(seededRecords({"eventSuccessPlans/event-1": plan}));
       await assert.rejects(closed.add("asha"), code("permission-denied"));
       const {canAdd, guestPhotos, access} = await closed.list("asha");
       assert.deepEqual([canAdd, guestPhotos, access],
         [false, false, "guest"]);
       await closed.add("host");
     }
-    const early = setup({"events/event-1": {organizerId: "org-1",
-      startTime: at(NOW + DAY), endTime: at(NOW + 2 * DAY)}});
+    const early = setup(seededRecords({"events/event-1": {organizerId: "org-1",
+      startTime: at(NOW + DAY), endTime: at(NOW + 2 * DAY)}}));
     await assert.rejects(early.add("asha"), code("failed-precondition"));
   });
 

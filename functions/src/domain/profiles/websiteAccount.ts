@@ -16,6 +16,7 @@ import {validateManageWebsiteAccountCallablePayload} from
   "../../platform/generated/validators/manageWebsiteAccountInput";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import {userProfileDocumentSchema} from
   "../../platform/generated/schemas/userProfileDocument";
 import type {ManageWebsiteAccountCallableResponse as Account} from
@@ -80,7 +81,7 @@ export async function manageWebsiteAccountHandler(
           tx.get(db.collection("events").doc(data.eventId)) :
           null,
       ]);
-    const current = readRecordIfAny(snapshot, validateUserProfileDocument);
+    const current = readRecordIfAny(snapshot, validateStoredUser);
     if (
       authUser.uid !== uid ||
       authUser.disabled ||

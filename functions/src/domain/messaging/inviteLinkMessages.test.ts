@@ -5,6 +5,7 @@ import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../../platform/links/siteLinks";
 import {organizerCampaignRecipientId} from "./organizerCampaignModel";
 import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});
 const readers: LinkMessageReaders = {broadcast: broadcastLinkMessage, referral: referralLinkMessage,
@@ -15,8 +16,8 @@ const at = (iso: string) => ({toDate: () => new Date(iso)});
 
 async function world(purpose: "broadcast" | "referral", secret: Record<string, unknown>) {
   const db = new LinkTestDb();
-  db.docs.set("eventInviteLinks/invite-1", {disabledAt: null, openCount: 0, likelyHumanOpenCount: 0});
-  db.docs.set("eventInviteLinkSecrets/invite-1", {openCount: 0, likelyHumanOpenCount: 0, ...secret});
+  db.docs.set("eventInviteLinks/invite-1", seededRecord("eventInviteLinks/invite-1", {disabledAt: null, openCount: 0, likelyHumanOpenCount: 0}));
+  db.docs.set("eventInviteLinkSecrets/invite-1", seededRecord("eventInviteLinkSecrets/invite-1", {openCount: 0, likelyHumanOpenCount: 0, ...secret}));
   const recipientPath = `organizerCampaignRecipients/${organizerCampaignRecipientId("campaign-1", "contact-1")}`;
   db.docs.set(recipientPath, {sentAt: at("2026-12-24T10:00:00.000Z")});
   const {linkId} = await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, inviteSiteLinkRequest({
@@ -47,10 +48,10 @@ test("an automation invitation has no recipient row and still counts", async () 
 test("nothing is kept once the invitation is off, gone or someone else's", async () => {
   const mine = {intendedRecipientContactId: "contact-1", campaignId: "campaign-1"};
   const changes: Array<(db: LinkTestDb, recipientPath: string) => void> = [
-    (db) => db.docs.set("eventInviteLinks/invite-1", {disabledAt: at("2026-12-24T10:30:00.000Z")}),
+    (db) => db.docs.set("eventInviteLinks/invite-1", seededRecord("eventInviteLinks/invite-1", {disabledAt: at("2026-12-24T10:30:00.000Z")})),
     (db) => db.docs.delete("eventInviteLinks/invite-1"),
     (db) => db.docs.delete("eventInviteLinkSecrets/invite-1"),
-    (db) => db.docs.set("eventInviteLinkSecrets/invite-1", {...mine, intendedRecipientContactId: "contact-2"}),
+    (db) => db.docs.set("eventInviteLinkSecrets/invite-1", seededRecord("eventInviteLinkSecrets/invite-1", {...mine, intendedRecipientContactId: "contact-2"})),
     (db, recipientPath) => db.docs.delete(recipientPath),
   ];
   for (const [index, change] of changes.entries()) {
@@ -67,7 +68,7 @@ test("a referral open adds to the total organizers already see, and to nothing e
   assert.equal(await open(preview), "counted");
   assert.deepEqual([opens("eventInviteLinks"), opens("eventInviteLinkSecrets"), history().length], [1, 0, 0]);
   // The owner deleted their account.
-  db.docs.set("eventInviteLinkSecrets/invite-1", {ownerUid: null});
+  db.docs.set("eventInviteLinkSecrets/invite-1", seededRecord("eventInviteLinkSecrets/invite-1", {ownerUid: null}));
   assert.equal(await open(), "ignored");
   assert.equal(opens("eventInviteLinks"), 1);
 });

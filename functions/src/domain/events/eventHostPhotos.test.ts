@@ -14,6 +14,8 @@ import {
   type EventHostPhotoDeps,
   type HostPhotoBucket,
 } from "./eventHostPhotos";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const validateDocument = contractValidator("EventHostPhotoDocument");
 const validateList = contractValidator("EventHostPhotosCallableResponse");
@@ -83,7 +85,7 @@ class FakeBucket {
 }
 
 function seed(overrides: Record<string, FakeData | undefined> = {}) {
-  return {
+  return seededRecords({
     "events/event-1": {organizerId: "org-1",
       startTime: admin.firestore.Timestamp.fromMillis(now.toMillis() - 1000)},
     "eventSuccessPlans/event-1": {eventId: "event-1", guestPhotos: true},
@@ -102,7 +104,7 @@ function seed(overrides: Record<string, FakeData | undefined> = {}) {
     "eventAttendees/attendee-2": {eventId: "event-1", linkedUid: "door-2",
       status: "expected"},
     ...overrides,
-  };
+  });
 }
 
 function setup(overrides: Record<string, FakeData | undefined> = {}) {
@@ -151,7 +153,7 @@ test("the organizer owner can share too; guests and strangers cannot",
     const ctx = setup();
     ctx.bucket.put(STAGED, {uploaderUid: "owner-1"});
     await add(ctx, "owner-1");
-    ctx.db.setDoc("eventSuccessPlans/event-1", {eventId: "event-1"});
+    ctx.db.setDoc("eventSuccessPlans/event-1", seededRecord("eventSuccessPlans/event-1", {eventId: "event-1"}));
     for (const uid of ["guest-1", "stranger-1"]) {
       await assert.rejects(add(ctx, uid, "zzzzzzzzzzzzzzzzzzzz0000"),
         code("permission-denied"));
@@ -159,8 +161,8 @@ test("the organizer owner can share too; guests and strangers cannot",
   });
 
 test("photos wait until the event has started", async () => {
-  const ctx = setup({"events/event-1": {organizerId: "org-1",
-    startTime: admin.firestore.Timestamp.fromMillis(now.toMillis() + 60000)}});
+  const ctx = setup(seededRecords({"events/event-1": {organizerId: "org-1",
+    startTime: admin.firestore.Timestamp.fromMillis(now.toMillis() + 60000)}}));
   ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});
   await assert.rejects(add(ctx), code("failed-precondition"));
   assert.equal(ctx.db.getDoc(`eventHostPhotos/event-1_${PHOTO}`), undefined);
@@ -196,8 +198,8 @@ test("an event shares at most the photo limit", async () => {
   const full: Record<string, FakeData> = {};
   for (let index = 0; index < MAX_EVENT_HOST_PHOTOS; index++) {
     const photoId = `photo${String(index).padStart(19, "0")}`;
-    full[`eventHostPhotos/event-1_${photoId}`] = {eventId: "event-1",
-      organizerId: "org-1", photoId};
+    full[`eventHostPhotos/event-1_${photoId}`] = seededRecord(`eventHostPhotos/event-1_${photoId}`, {eventId: "event-1",
+      organizerId: "org-1", photoId});
   }
   const ctx = setup(full);
   ctx.bucket.put(STAGED, {uploaderUid: "manager-1"});

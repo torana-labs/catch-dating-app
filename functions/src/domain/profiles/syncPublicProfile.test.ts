@@ -15,6 +15,7 @@ import {isOrganizerManager} from "../../platform/access/organizerHosts";
 import {defaultProfilePromptIds} from
   "../../platform/generated/catalogs/defaultProfilePromptIds";
 import {BRAND} from "../../platform/generated/brand";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 
 type FakeData = Record<string, unknown>;
@@ -228,7 +229,7 @@ function profilePhotos(thumbnailUrl = "https://example.test/thumb-1.jpg") {
 
 test("syncUserProfileProjectionsHandler syncs public profile and reviews only",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/host-1": completeUser({
         displayName: "Asha Updated",
         profilePhotos: profilePhotos("https://example.test/new-thumb.jpg"),
@@ -252,7 +253,7 @@ test("syncUserProfileProjectionsHandler syncs public profile and reviews only",
         reviewerName: "Other Reviewer",
         rating: 4,
       },
-    });
+    }));
 
     assert.equal(await syncUserProfileProjectionsHandler(
       "host-1",
@@ -290,10 +291,10 @@ test("syncUserProfileProjectionsHandler syncs public profile and reviews only",
 
 test("syncUserProfileProjectionsHandler deletes profiles below social-ready",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/host-1": completeUser({profileComplete: false}),
       "publicProfiles/host-1": {name: "Old Public"},
-    });
+    }));
 
     assert.equal(await syncUserProfileProjectionsHandler(
       "host-1",
@@ -307,7 +308,7 @@ test("syncUserProfileProjectionsHandler deletes profiles below social-ready",
 
 test("syncOrganizerHostProfile updates organizer hosts",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/club-1": {
         ownerUserId: "host-1",
         hostUserId: "host-1",
@@ -324,7 +325,7 @@ test("syncOrganizerHostProfile updates organizer hosts",
         hostName: "Other",
         hostProfiles: [],
       },
-    });
+    }));
 
     await syncOrganizerHostProfile(
       "host-1",
@@ -340,7 +341,7 @@ test("syncOrganizerHostProfile updates organizer hosts",
 
 test("syncHostProfileProjectionsHandler owns organizer host display snapshots",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "hostProfiles/host-1": {
         displayName: "Asha Studio",
         avatarUrl: "https://example.test/host-avatar.jpg",
@@ -371,7 +372,7 @@ test("syncHostProfileProjectionsHandler owns organizer host display snapshots",
           },
         ],
       },
-    });
+    }));
 
     await syncHostProfileProjectionsHandler(
       "host-1",
@@ -409,13 +410,13 @@ test("syncHostProfileProjectionsHandler owns organizer host display snapshots",
 
 test("syncHostProfileProjectionsHandler never falls back to dating identity",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "organizers/organizer-1": {
         hostUserId: "host-1",
         hostName: "Old 1",
         hostProfiles: [],
       },
-    });
+    }));
 
     await syncHostProfileProjectionsHandler(
       "host-1",
@@ -432,10 +433,10 @@ test("syncHostProfileProjectionsHandler never falls back to dating identity",
 
 test("syncUserProfileProjectionsHandler deletes public profile on user delete",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "publicProfiles/host-1": {name: "Asha"},
       "guestProfiles/host-1": {name: "Asha"},
-    });
+    }));
 
     assert.equal(await syncUserProfileProjectionsHandler(
       "host-1",
@@ -453,9 +454,9 @@ test("out-of-order user writes leave the public profile at the newer state",
     const firestore = new FakeFirestore({});
     const deps = {firestore: () => firestore as never};
     // Write 1 publishes a company; write 2 removes it and renames.
-    firestore.set("users/host-1", completeUser({company: "Fictional Labs"}));
+    firestore.set("users/host-1", seededRecord("users/host-1", completeUser({company: "Fictional Labs"})));
     const olderVersion = firestore.updateTime("users/host-1");
-    firestore.set("users/host-1", completeUser({displayName: "Asha Private"}));
+    firestore.set("users/host-1", seededRecord("users/host-1", completeUser({displayName: "Asha Private"})));
     const newerVersion = firestore.updateTime("users/host-1");
 
     // The newer event is delivered first, then the older one.
@@ -474,9 +475,9 @@ test("a late event projects the re-read source, never its own payload",
   async () => {
     const firestore = new FakeFirestore({});
     const deps = {firestore: () => firestore as never};
-    firestore.set("users/host-1", completeUser({company: "Fictional Labs"}));
+    firestore.set("users/host-1", seededRecord("users/host-1", completeUser({company: "Fictional Labs"})));
     const olderVersion = firestore.updateTime("users/host-1");
-    firestore.set("users/host-1", completeUser({displayName: "Asha Private"}));
+    firestore.set("users/host-1", seededRecord("users/host-1", completeUser({displayName: "Asha Private"})));
 
     // Even with no version to compare (a repair call), the handler projects
     // the re-read source, so the removed company is never published.
@@ -493,7 +494,7 @@ test("a delete event delivered after a re-create keeps the profile",
   async () => {
     const firestore = new FakeFirestore({});
     const deps = {firestore: () => firestore as never};
-    firestore.set("users/host-1", completeUser());
+    firestore.set("users/host-1", seededRecord("users/host-1", completeUser()));
     assert.equal(await syncUserProfileProjectionsHandler("host-1",
       firestore.updateTime("users/host-1") as never, deps), "synced");
     // The re-created profile is the current state; the delete event is stale.
@@ -512,12 +513,12 @@ test("a delete event delivered after a re-create keeps the profile",
 
 test("a late host profile event writes the current host profile",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "hostProfiles/host-1": {displayName: "Current Studio", avatarUrl: null},
       "organizers/organizer-1": {
         hostUserId: "host-1", hostName: "Old", hostProfiles: [],
       },
-    });
+    }));
     await syncHostProfileProjectionsHandler("host-1",
       {firestore: () => firestore as never});
     assert.equal(firestore.get("organizers/organizer-1")?.hostName,
@@ -526,7 +527,7 @@ test("a late host profile event writes the current host profile",
 );
 
 function teamFirestore() {
-  return new FakeFirestore({
+  return new FakeFirestore(seededRecords({
     "organizers/org-1": {
       ownerUserId: "owner", hostUserId: "owner",
       hostUserIds: ["owner", "manager"], hostName: "Owner",
@@ -541,7 +542,7 @@ function teamFirestore() {
     },
     "hostProfiles/manager": {displayName: "Manager", avatarUrl: null},
     "hostProfiles/owner": {displayName: "Owner", avatarUrl: null},
-  });
+  }));
 }
 
 function teamRequest(uid: string, target: string) {
@@ -650,7 +651,7 @@ test("sync filters stale display entries without changing team authority",
   async () => {
     const db = teamFirestore();
     const organizer = db.get("organizers/org-1")!;
-    db.set("organizers/org-1", {...organizer, hostUserIds: ["owner"]});
+    db.set("organizers/org-1", seededRecord("organizers/org-1", {...organizer, hostUserIds: ["owner"]}));
     await syncOrganizerHostProfile("owner",
       {hostName: "Updated", hostAvatarUrl: null}, teamDeps(db));
     assert.deepEqual(db.get("organizers/org-1")?.hostProfiles, [
@@ -661,8 +662,8 @@ test("sync filters stale display entries without changing team authority",
 
 /** A guest-app account with a private guest profile and no host profile. */
 function withGuest(db: FakeFirestore) {
-  db.set("users/guest", {name: "Private Guest Name",
-    photoUrls: ["https://example.test/guest.jpg"]});
+  db.set("users/guest", seededRecord("users/guest", {name: "Private Guest Name",
+    photoUrls: ["https://example.test/guest.jpg"]}));
   return db;
 }
 
@@ -684,8 +685,8 @@ test("adding a guest to a team never copies their guest profile",
 
 test("adding a member with a host profile shows that profile", async () => {
   const db = withGuest(teamFirestore());
-  db.set("hostProfiles/guest", {displayName: "Asha from the desk",
-    avatarUrl: null});
+  db.set("hostProfiles/guest", seededRecord("hostProfiles/guest", {displayName: "Asha from the desk",
+    avatarUrl: null}));
   await addOrganizerManagerHandler(teamRequest("owner", "guest"),
     teamDeps(db));
   assert.deepEqual(

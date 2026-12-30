@@ -12,6 +12,7 @@ import {reviewedDefaults} from
 import {configureEventOfferPreferences,
   ConfigureEventOfferPreferencesCommand} from
   "./eventOfferConfigurationService";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 const NOW = Date.parse("2026-10-20T18:00:00Z");
@@ -45,13 +46,13 @@ async function setup(event = richEvent()) {
   const rows = new Map<string, Row>();
   const readPaths: string[] = [];
   const writePaths: string[] = [];
-  rows.set("organizers/org1", {hostUserId: "host1", ownerUserId: "host1",
+  rows.set("organizers/org1", seededRecord("organizers/org1", {hostUserId: "host1", ownerUserId: "host1",
     hostUserIds: [], hostProfiles: [], status: "active", archived: false,
-    hostDefaults: {eventPolicy: {admissionPreset: "openCapacity"}}});
-  rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    hostDefaults: {eventPolicy: {admissionPreset: "openCapacity"}}}));
+  rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 1, eventSetup: {currency: "INR", offerValidityMinutes: 60,
-      paymentInstructions: "Pay the organizer", timezone: "Asia/Kolkata"}});
-  rows.set("events/event1", event);
+      paymentInstructions: "Pay the organizer", timezone: "Asia/Kolkata"}}));
+  rows.set("events/event1", seededRecord("events/event1", event));
   /** The offers query: equality filters, then the first rows up to a limit. */
   const query = (name: string, filters: [string, unknown][] = [],
     most = Infinity): object => ({
@@ -154,8 +155,8 @@ test("replay retains historical revision after edit and cancellation",
     await h.save({requestId: "offer-settings-2",
       expectedPreferencesRevision: 1, intents: {...h.command.intents,
         paymentInstructions: {mode: "clear"}}});
-    h.rows.set("events/event1", {...h.rows.get("events/event1"),
-      status: "cancelled"});
+    h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"),
+      status: "cancelled"}));
     assert.deepEqual(await h.save(), {...first, replayed: true});
     assert.equal(h.rows.get("eventSetupPreferences/event1")?.revision, 2);
     await assert.rejects(h.save({intents: {...h.command.intents,
@@ -167,14 +168,14 @@ test("source, prefs and defaults changes reject stale review", async () => {
   for (const kind of ["source", "preferences", "defaults"]) {
     const h = await setup();
     if (kind === "source") {
-      h.rows.set("events/event1", {...h.rows.get("events/event1"),
-        setupRevision: 2});
+      h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"),
+        setupRevision: 2}));
     }
     if (kind === "preferences") await h.save();
     if (kind === "defaults") {
       h.rows.set("organizerEventSetupDefaults/org1",
-        {organizerId: "org1", revision: 2,
-          eventSetup: {currency: "USD"}});
+        seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1", revision: 2,
+          eventSetup: {currency: "USD"}}));
     }
     await assert.rejects(h.save({requestId: `stale-${kind}-1`}),
       code("aborted"));
@@ -188,22 +189,22 @@ test("tenant, cancelled, manager, deleted and missing revision deny",
       const h = await setup();
       if (kind === "foreign") {
         h.rows.set("events/event1",
-          {...h.rows.get("events/event1"), organizerId: "other"});
+          seededRecord("events/event1", {...h.rows.get("events/event1"), organizerId: "other"}));
       }
       if (kind === "cancelled") {
         h.rows.set("events/event1",
-          {...h.rows.get("events/event1"), status: "cancelled"});
+          seededRecord("events/event1", {...h.rows.get("events/event1"), status: "cancelled"}));
       }
       if (kind === "manager") {
         h.rows.set("organizers/org1",
-          {...h.rows.get("organizers/org1"), ownerUserId: "other",
-            hostUserId: "other"});
+          seededRecord("organizers/org1", {...h.rows.get("organizers/org1"), ownerUserId: "other",
+            hostUserId: "other"}));
       }
-      if (kind === "deleted") h.rows.set("deletedUsers/host1", {});
+      if (kind === "deleted") h.rows.set("deletedUsers/host1", seededRecord("deletedUsers/host1", {}));
       if (kind === "missingRevision") {
         const event = {...h.rows.get("events/event1")};
         delete event.setupRevision;
-        h.rows.set("events/event1", event);
+        h.rows.set("events/event1", seededRecord("events/event1", event));
       }
       await assert.rejects(h.save(), code(kind === "foreign" ? "not-found" :
         kind === "manager" ? "permission-denied" : "failed-precondition"));
@@ -242,9 +243,9 @@ test("changed organizer defaults cannot rewrite an issued offer", async () => {
   const h = await setup();
   const issuedOffer = {eventId: "event1", revision: 2,
     paymentSnapshot: {expectedAmountMinor: 12000, currency: "INR"}};
-  h.rows.set("organizerEventOffers/issued", issuedOffer);
-  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
-    revision: 2, eventSetup: {currency: "USD"}});
+  h.rows.set("organizerEventOffers/issued", seededRecord("organizerEventOffers/issued", issuedOffer));
+  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    revision: 2, eventSetup: {currency: "USD"}}));
   await assert.rejects(h.save(), code("aborted"));
   assert.deepEqual(h.rows.get("organizerEventOffers/issued"), issuedOffer);
   const current = await reviewedDefaults(h.deps.db);
@@ -260,15 +261,15 @@ test("replay rechecks current manager and event tenant", async () => {
     const h = await setup();
     await h.save();
     if (kind === "manager") {
-      h.rows.set("organizers/org1", {...h.rows.get("organizers/org1"),
-        ownerUserId: "other", hostUserId: "other"});
+      h.rows.set("organizers/org1", seededRecord("organizers/org1", {...h.rows.get("organizers/org1"),
+        ownerUserId: "other", hostUserId: "other"}));
     }
     if (kind === "tenant") {
-      h.rows.set("events/event1", {...h.rows.get("events/event1"),
-        organizerId: "other"});
+      h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"),
+        organizerId: "other"}));
     }
     if (kind === "deleted") {
-      h.rows.set("deletedUsers/host1", {});
+      h.rows.set("deletedUsers/host1", seededRecord("deletedUsers/host1", {}));
     }
     await assert.rejects(h.save(), code(kind === "manager" ?
       "permission-denied" : kind === "tenant" ? "not-found" :
@@ -284,10 +285,10 @@ test("settings preview resolves inherited changes without writing or reissuing",
     await h.save();
     const issued = {paymentSnapshot: {expectedAmountMinor: 25000,
       currency: "INR", paymentInstructions: "Pay the organizer"}};
-    h.rows.set("organizerEventOffers/issued", issued);
-    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+    h.rows.set("organizerEventOffers/issued", seededRecord("organizerEventOffers/issued", issued));
+    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
       revision: 2, eventSetup: {currency: "INR", offerValidityMinutes: 90,
-        paymentInstructions: "Use the new account"}});
+        paymentInstructions: "Use the new account"}}));
     const defaults = await reviewedDefaults(h.deps.db);
     const command = {...h.command, requestId: "preview-change-1",
       expectedPreferencesRevision: 1,
@@ -312,9 +313,9 @@ test("settings preview resolves inherited changes without writing or reissuing",
 test("a review counts who has an offer only when asked", async () => {
   const h = await setup();
   const offer = (id: string, row: Row = {}) => h.rows.set(
-    `organizerEventOffers/${id}`, {organizerId: "org1", eventId: "event1",
+    `organizerEventOffers/${id}`, seededRecord(`organizerEventOffers/${id}`, {organizerId: "org1", eventId: "event1",
       status: "offered", expiresAtMillis: 60,
-      manualPayment: {status: "none"}, ...row});
+      manualPayment: {status: "none"}, ...row}));
   const review = (overrides = {}) => configureEventOfferPreferences({
     actorUid: "host1", deps: h.deps, previewOnly: true,
     command: {...h.command, countExistingOffers: true, ...overrides}});
@@ -348,16 +349,16 @@ test("preview cannot bypass current authority or stale review fences",
       await configureEventOfferPreferences({actorUid: "host1",
         command: h.command, deps: h.deps, previewOnly: true});
       if (kind === "manager") {
-        h.rows.set("organizers/org1", {...h.rows.get("organizers/org1"),
-          ownerUserId: "other", hostUserId: "other"});
+        h.rows.set("organizers/org1", seededRecord("organizers/org1", {...h.rows.get("organizers/org1"),
+          ownerUserId: "other", hostUserId: "other"}));
       } else if (kind === "source") {
-        h.rows.set("events/event1", {...h.rows.get("events/event1"),
-          setupRevision: 2});
+        h.rows.set("events/event1", seededRecord("events/event1", {...h.rows.get("events/event1"),
+          setupRevision: 2}));
       } else if (kind === "preferences") {
         await h.save({requestId: "other-request-1"});
       } else {
-        h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
-          revision: 2, eventSetup: {currency: "USD"}});
+        h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+          revision: 2, eventSetup: {currency: "USD"}}));
       }
       await assert.rejects(h.save(), code(kind === "manager" ?
         "permission-denied" : "aborted"));
@@ -382,8 +383,8 @@ test("settings requests cannot move to a different authenticated account",
 test("stale rejection identifies only the exact uncommitted settings request",
   async () => {
     const h = await setup();
-    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 2, eventSetup: {currency: "USD"}});
+    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 2, eventSetup: {currency: "USD"}}));
     await assert.rejects(h.save(), (error: unknown) => {
       assert.ok(error instanceof HttpsError);
       assert.equal(error.code, "aborted");

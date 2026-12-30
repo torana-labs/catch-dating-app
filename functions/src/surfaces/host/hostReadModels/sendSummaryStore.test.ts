@@ -4,6 +4,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {AudienceTestStore} from "../../../domain/audience/organizerAudienceTestStore";
 import {reconcileSendSummary, refreshNamedCampaignSummaries, sendSummaryId}
   from "./sendSummaryStore";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
@@ -63,8 +64,8 @@ test("a campaign row is the callable's row with its template and audience",
 
 test("names from another organizer are left out", async () => {
   const db = seed();
-  db.docs["organizerMessageTemplates/template-1"] = {organizerId: "other",
-    name: "Their template"};
+  db.docs["organizerMessageTemplates/template-1"] = seededRecord("organizerMessageTemplates/template-1", {organizerId: "other",
+    name: "Their template"});
   await reconcileSendSummary(db.asFirestore(),
     {kind: "campaign", campaignId: "c1"});
   const row = db.docs["hostSendSummaries/campaign_c1"].row as
@@ -75,9 +76,9 @@ test("names from another organizer are left out", async () => {
 
 test("a follower update's WhatsApp leg has no row of its own", async () => {
   const db = seed();
-  db.docs["organizerCampaigns/c1"] = campaign({
-    recipientSource: {kind: "organizerFollowers", postId: "p1"}});
-  db.docs["hostSendSummaries/campaign_c1"] = {organizerId: "org"};
+  db.docs["organizerCampaigns/c1"] = seededRecord("organizerCampaigns/c1", campaign({
+    recipientSource: {kind: "organizerFollowers", postId: "p1"}}));
+  db.docs["hostSendSummaries/campaign_c1"] = seededRecord("hostSendSummaries/campaign_c1", {organizerId: "org"});
   await reconcileSendSummary(db.asFirestore(),
     {kind: "campaign", campaignId: "c1"});
   assert.equal(db.docs["hostSendSummaries/campaign_c1"], undefined);
@@ -123,11 +124,11 @@ test("reconcile writes only on change and removes a deleted Send",
 
 test("a renamed template reaches every campaign that names it", async () => {
   const db = seed();
-  db.docs["organizerCampaigns/c2"] = campaign({name: "Second"});
-  db.docs["organizerCampaigns/c3"] = campaign({templateId: "template-2"});
+  db.docs["organizerCampaigns/c2"] = seededRecord("organizerCampaigns/c2", campaign({name: "Second"}));
+  db.docs["organizerCampaigns/c3"] = seededRecord("organizerCampaigns/c3", campaign({templateId: "template-2"}));
   const before = {organizerId: "org", name: "Regular invite"};
   const after = {organizerId: "org", name: "Weekly invite"};
-  db.docs["organizerMessageTemplates/template-1"] = after;
+  db.docs["organizerMessageTemplates/template-1"] = seededRecord("organizerMessageTemplates/template-1", after);
   assert.equal(await refreshNamedCampaignSummaries(db.asFirestore(),
     "templateId", "template-1", before, before), 0);
   assert.equal(await refreshNamedCampaignSummaries(db.asFirestore(),

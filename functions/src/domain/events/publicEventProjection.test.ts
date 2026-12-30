@@ -9,6 +9,7 @@ import {
   reconcilePublicEvent, PRIVATE_EVENT_FIELDS, PUBLIC_EVENT_DERIVED_FIELDS,
   PUBLIC_EVENT_FIELDS,
 } from "./publicEventProjection";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 
@@ -210,17 +211,17 @@ test("a hidden plan leaves out the running order", () => {
 test("reconcile writes, skips unchanged and removes unpublished copies",
   async () => {
     const store = new FakeStore();
-    store.rows.set("events/e1", eventDoc());
+    store.rows.set("events/e1", seededRecord("events/e1", eventDoc()));
     assert.equal(await reconcilePublicEvent("e1", deps(store)), "written");
     assert.equal(store.rows.get("publicEvents/e1")?.genderCounts, undefined);
     assert.equal(await reconcilePublicEvent("e1", deps(store)), "unchanged");
 
-    store.rows.set("events/e1", {...eventDoc(), bookedCount: 5});
+    store.rows.set("events/e1", seededRecord("events/e1", {...eventDoc(), bookedCount: 5}));
     assert.equal(await reconcilePublicEvent("e1", deps(store)), "written");
     assert.equal(store.rows.get("publicEvents/e1")?.bookedCount, 5);
 
-    store.rows.set("events/e1", {...eventDoc(),
-      publicationState: "private"});
+    store.rows.set("events/e1", seededRecord("events/e1", {...eventDoc(),
+      publicationState: "private"}));
     assert.equal(await reconcilePublicEvent("e1", deps(store)), "removed");
     assert.equal(store.rows.has("publicEvents/e1"), false);
     store.rows.delete("events/e1");
@@ -232,9 +233,9 @@ test("reconcile writes, skips unchanged and removes unpublished copies",
 test("the backfill dry run writes nothing; apply copies, refreshes and " +
   "removes orphans", async () => {
   const store = new FakeStore();
-  store.rows.set("events/a", eventDoc());
-  store.rows.set("events/b", {...eventDoc(), publicationState: "private"});
-  store.rows.set("publicEvents/gone", {name: "stale"});
+  store.rows.set("events/a", seededRecord("events/a", eventDoc()));
+  store.rows.set("events/b", seededRecord("events/b", {...eventDoc(), publicationState: "private"}));
+  store.rows.set("publicEvents/gone", seededRecord("publicEvents/gone", {name: "stale"}));
   assert.deepEqual(await backfillPublicEvents(deps(store), false),
     {published: 1, notPublished: 1, orphanCopy: 1});
   assert.equal(store.writes.length, 0);

@@ -6,16 +6,17 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 import {listOrganizerContactMessagesHandler} from
   "./organizerContactMessages";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type Docs = Record<string, Record<string, unknown>>;
 const at = Timestamp.fromMillis;
 
-const person: Docs = {
+const person: Docs = seededRecords({
   "organizers/org-1": {name: "Sunday Table", ownerUserId: "host-1",
     hostUserIds: ["host-1"], hostProfiles: []},
   "organizerContacts/ana": {organizerId: "org-1", linkedUid: "uid-ana",
     identityState: "linked", deletedAt: null, mergedIntoContactId: null},
-};
+});
 
 const broadcast = (over: Record<string, unknown> = {}) => ({
   organizerId: "org-1", broadcastId: "b1", eventId: "e1",
@@ -67,14 +68,14 @@ async function read(
 }
 
 test("event updates carry their words, reach and how they landed", async () => {
-  const result = await read({
+  const result = await read(seededRecords({
     "organizerBroadcastSummaries/b1": broadcast(),
     "eventBroadcasts/b1": {body: "Doors open at 7."},
     "organizerBroadcastSummaries/b2": broadcast({broadcastId: "b2",
       sentAt: at(150), recipientDeliveryStates: {ana: "failed"}}),
     "organizerBroadcastSummaries/b3": broadcast({broadcastId: "b3",
       organizerId: "org-2"}),
-  });
+  }));
   assert.equal(result.partial, false);
   assert.deepEqual(result.messages, [
     {messageId: "eventUpdate:b1", kind: "eventUpdate", channel: "app",
@@ -96,13 +97,13 @@ test("a WhatsApp sender nobody has named was sent nothing", async () => {
 test("a campaign is listed once it went out, by name", async () => {
   const campaign = {organizerId: "org-1", name: "January list",
     organizerPostId: null, audienceCounts: {reachable: 40}};
-  const result = await read({
+  const result = await read(seededRecords({
     "organizerCampaignRecipients/r1": campaignRecipient(),
     "organizerCampaigns/c1": campaign,
     "organizerCampaignRecipients/r2": campaignRecipient({campaignId: "c2",
       status: "suppressed"}),
     "organizerCampaigns/c2": campaign,
-  });
+  }));
   assert.deepEqual(result.messages, [{messageId: "campaign:c1",
     kind: "campaign", channel: "whatsapp", name: "January list", text: null,
     recipientCount: 40, delivery: "sent", sentAtMillis: 200}]);
@@ -110,7 +111,7 @@ test("a campaign is listed once it went out, by name", async () => {
 
 test("a follower update sent in the app and on WhatsApp is one message",
   async () => {
-    const result = await read({
+    const result = await read(seededRecords({
       "organizers/org-1/posts/p1": {text: "New dates are up.",
         status: "active", createdAt: at(180)},
       "organizers/org-1/posts/p2": {text: "Not for them", status: "active",
@@ -122,7 +123,7 @@ test("a follower update sent in the app and on WhatsApp is one message",
       "organizerCampaignRecipients/r1": campaignRecipient(),
       "organizerCampaigns/c1": {organizerId: "org-1", name: "Update",
         organizerPostId: "p1", audienceCounts: {reachable: 4}},
-    });
+    }));
     assert.deepEqual(result.messages, [{messageId: "followerUpdate:p1",
       kind: "followerUpdate", channel: "app", name: null,
       text: "New dates are up.", recipientCount: null, delivery: "sent",
@@ -130,7 +131,7 @@ test("a follower update sent in the app and on WhatsApp is one message",
   });
 
 test("reminders show their words, automations their name", async () => {
-  const result = await read({
+  const result = await read(seededRecords({
     "events/e1": event,
     "organizerMoments/m1": moment(),
     "organizerMomentSends/s1": send(),
@@ -142,7 +143,7 @@ test("reminders show their words, automations their name", async () => {
       recipientKey: "contact:ana", actionKind: "sendTemplate",
       createdAtMillis: 400, deliveryState: "unknown"}),
     "organizerMomentSends/s3": send({decision: "suppressed"}),
-  });
+  }));
   assert.deepEqual(result.messages.map(({messageId, name, channel, delivery}) =>
     [messageId, name, channel, delivery]), [
     ["automatic:s1", "Day before", "app", "sent"],
@@ -154,20 +155,20 @@ test("reminders show their words, automations their name", async () => {
 
 test("another organizer's reminders to the same account stay theirs",
   async () => {
-    const result = await read({
+    const result = await read(seededRecords({
       "events/e1": {...event, organizerId: "org-2"},
       "organizerMoments/m1": moment(),
       "organizerMomentSends/s1": send(),
       "organizerMoments/m2": moment({momentId: "m2",
         scope: {kind: "organizer", organizerId: "org-2"}}),
       "organizerMomentSends/s2": send({momentId: "m2"}),
-    });
+    }));
     assert.deepEqual(result.messages, []);
   });
 
 test("a conversation that knows only the app account finds the contact",
   async () => {
-    const docs = {"organizerBroadcastSummaries/b1": broadcast()};
+    const docs = seededRecords({"organizerBroadcastSummaries/b1": broadcast()});
     const linked = await read(docs, {linkedUid: "uid-ana"});
     assert.equal(linked.messages.length, 1);
     const unknown = await read(docs, {linkedUid: "uid-other"});
@@ -176,18 +177,18 @@ test("a conversation that knows only the app account finds the contact",
 
 test("a merged contact answers with the record that kept its history",
   async () => {
-    const result = await read({
+    const result = await read(seededRecords({
       "organizerBroadcastSummaries/b1": broadcast(),
       "organizerContacts/old": {organizerId: "org-1", linkedUid: null,
         deletedAt: null, identityState: "merged", mergedIntoContactId: "ana"},
-    }, {contactId: "old"});
+    }), {contactId: "old"});
     assert.equal(result.messages.length, 1);
   });
 
 test("a source that cannot be read leaves the others and says so", async () => {
-  const result = await read({
+  const result = await read(seededRecords({
     "organizerBroadcastSummaries/b1": broadcast(),
-  }, {contactId: "ana"}, {broken: "organizerMomentSends"});
+  }), {contactId: "ana"}, {broken: "organizerMomentSends"});
   assert.equal(result.messages.length, 1);
   assert.equal(result.partial, true);
 });

@@ -112,8 +112,7 @@ import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateParticipantIntakeProfileDocument} from
   "../../platform/generated/validators/participantIntakeProfileDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
 import {validateOrganizerFormAssetDocument} from
@@ -380,7 +379,7 @@ export async function beginOrganizerFormResponseHandler(
         definition: resolved.version.definition,
         intake: readRecordIfAny(intake,
           validateParticipantIntakeProfileDocument),
-        profile: readRecordIfAny(profile, validateUserProfileDocument),
+        profile: readRecordIfAny(profile, validateStoredUser),
         verifiedPhone: String(request.auth?.token.phone_number ?? ""),
       });
     }

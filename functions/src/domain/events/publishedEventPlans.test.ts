@@ -5,6 +5,7 @@ import {publishedEventSetup} from
 import {type Row, Store, ts} from "../bookings/seatAuthority/seatTestFixture";
 import {prepareNewEventSuccessPlan} from "../live/eventSuccessPlan";
 import {backfillPublishedEventPlans} from "./publishedEventPlans";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const NOW = 1_000_000;
 
@@ -30,18 +31,18 @@ function listing(store: Store): FirebaseFirestore.Firestore {
 
 function setup() {
   const store = new Store();
-  const put = (id: string, change: Row = {}) => store.put(`events/${id}`, {
+  const put = (id: string, change: Row = {}) => store.put(`events/${id}`, seededRecord(`events/${id}`, {
     ...publishedEventSetup(), organizerId: "org1", status: "active",
     publicationState: "published", startTime: ts(NOW + 1000),
     eventFormat: {version: 1, activityKind: "pickleball",
       interactionModel: "pairedRotations"},
-    endTime: ts(NOW + 2000), ...change});
+    endTime: ts(NOW + 2000), ...change}));
   put("bare");
   put("chosen", {runtimeAccess: {enabled: false, publicRuntimeId: null,
     walkInPolicy: "deny", termsVersion: "event-runtime-v1"}});
   put("complete", {runtimeAccess: {enabled: true, publicRuntimeId: "page1",
     walkInPolicy: "deny", termsVersion: "event-runtime-v1"}});
-  store.put("eventSuccessPlans/complete", {edited: true});
+  store.put("eventSuccessPlans/complete", seededRecord("eventSuccessPlans/complete", {edited: true}));
   put("past", {startTime: ts(NOW - 2000), endTime: ts(NOW - 1000)});
   put("cancelled", {status: "cancelled"});
   put("private", {publicationState: "private"});

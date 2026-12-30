@@ -23,6 +23,8 @@ import {prepareNewEventSuccessPlan} from
   "../../live/eventSuccessPlan";
 import type {EventDocument} from
   "../../../platform/generated/firestoreAdminTypes";
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const validateEventSuccessPlanDocument =
   contractValidator("EventSuccessPlanDocument");
@@ -45,14 +47,14 @@ function setup() {
     marketId: "in-mp-indore"}, source: "event"},
   timezone: {value: "Asia/Kolkata", source: "event"},
   organizerDefaultsRevision: null, organizerDefaultsHash: "a".repeat(64)}};
-  store.put("events/event1", event);
+  store.put("events/event1", seededRecord("events/event1", event));
   // A private event about to publish holds no seat yet.
-  store.put("eventSeatLedgers/event1", withEventSeatLedgers({
-    "events/event1": {...event, bookedCount: 0}})["eventSeatLedgers/event1"] as
+  store.put("eventSeatLedgers/event1", withEventSeatLedgers(seededRecords({
+    "events/event1": {...event, bookedCount: 0}}))["eventSeatLedgers/event1"] as
     Row);
-  store.put("organizers/org1", {ownerUserId: "host1", hostUserId: "host1",
+  store.put("organizers/org1", seededRecord("organizers/org1", {ownerUserId: "host1", hostUserId: "host1",
     hostUserIds: [], hostProfiles: [], status: "active", archived: false,
-    appVisibility: "discoverable"});
+    appVisibility: "discoverable"}));
   const command = {organizerId: "org1", eventId: "event1",
     requestId: "publish-one", expectedSetupRevision: 1,
     publicationState: "published" as const};
@@ -83,8 +85,8 @@ const errorCode = (expected: string) => (e: unknown) =>
 test("publish preserves guests, claims schedule and keeps registration closed",
   async () => {
     const h = setup();
-    h.store.put("eventAttendees/guest1", {eventId: "event1",
-      status: "confirmed"});
+    h.store.put("eventAttendees/guest1", seededRecord("eventAttendees/guest1", {eventId: "event1",
+      status: "confirmed"}));
     const before = h.event.bookedCount;
     const result = await h.run();
     assert.deepEqual(result, {eventId: "event1", setupRevision: 2,
@@ -140,10 +142,10 @@ test("the plan starts from the live guide the organizer saved", async () => {
   const h = setup();
   Object.assign(h.event, {capacityLimit: 16, eventFormat: {version: 1,
     activityKind: "pickleball", interactionModel: "pairedRotations"}});
-  h.store.put("organizers/org1", {...h.store.get("organizers/org1")!,
+  h.store.put("organizers/org1", seededRecord("organizers/org1", {...h.store.get("organizers/org1")!,
     hostDefaults: {primaryActivityKind: "pickleball", eventSuccess: {
       enabled: true, playbookId: "pickleball_rotations",
-      selectedModuleIds: ["host_script"], hostGoal: "Nobody waits long."}}});
+      selectedModuleIds: ["host_script"], hostGoal: "Nobody waits long."}}}));
   await h.run();
   const plan = h.store.get("eventSuccessPlans/event1")!;
   assert.equal(validateEventSuccessPlanDocument(plan), true,
@@ -154,7 +156,7 @@ test("the plan starts from the live guide the organizer saved", async () => {
 
 test("a publish that cannot commit leaves no live plan", async () => {
   const h = setup();
-  h.store.put("events/other", {...h.event});
+  h.store.put("events/other", seededRecord("events/other", {...h.event}));
   await assert.rejects(h.run(), errorCode("failed-precondition"));
   assert.equal(h.store.get("eventSuccessPlans/event1"), undefined);
 });
@@ -167,8 +169,8 @@ test("republish keeps registration closed and retains payment history",
       publicRegistrationEnabled: true, publicRegistrationMode: "paid",
       publicRegistrationRevision: 2});
     const stamp = h.store.get("events/event1")!.firstPublishedAt;
-    h.store.put("guestPayments/payment1", {eventId: "event1",
-      status: "admitted"});
+    h.store.put("guestPayments/payment1", seededRecord("guestPayments/payment1", {eventId: "event1",
+      status: "admitted"}));
     await h.run({...h.command, requestId: "unpublish-one",
       expectedSetupRevision: 2, publicationState: "private"});
     assert.equal(h.store.get("events/event1")!.publicRegistrationRevision, 3);
@@ -206,7 +208,7 @@ test("current manager and deleted-account authority are rechecked on replay",
     await assert.rejects(h.run(h.command, "stranger"),
       errorCode("permission-denied"));
     await h.run();
-    h.store.put("deletedUsers/host1", {});
+    h.store.put("deletedUsers/host1", seededRecord("deletedUsers/host1", {}));
     await assert.rejects(h.run(), errorCode("failed-precondition"));
   });
 
@@ -233,7 +235,7 @@ test("publication rejects stale, incomplete, past and hidden events",
 test("conflicting schedule rolls back publication and receipt together",
   async () => {
     const h = setup();
-    h.store.put("events/other", {...h.event});
+    h.store.put("events/other", seededRecord("events/other", {...h.event}));
     await assert.rejects(h.run(), errorCode("failed-precondition"));
     assert.equal(h.store.writes.length, 0);
     assert.equal(h.event.publicationState, "private");
@@ -422,10 +424,10 @@ test("publishing applies the saved booking and waitlist choices", async () => {
   Object.assign(h.store.get("events/event1")!, {bookedCount: 0,
     checkedInCount: 0, waitlistedCount: 0, genderCounts: {},
     cohortCounts: {}, waitlistedCohortCounts: {}});
-  h.store.put("eventSetupPreferences/event1", {organizerId: "org1",
+  h.store.put("eventSetupPreferences/event1", seededRecord("eventSetupPreferences/event1", {organizerId: "org1",
     eventId: "event1", revision: 1, preferences: {
       bookingMode: {value: "askFirst", source: "event"},
-      waitlistEnabled: {value: false, source: "event"}}});
+      waitlistEnabled: {value: false, source: "event"}}}));
   await h.run({...h.command, listing: "link"});
   const event = h.store.get("events/event1")!;
   assert.equal(event.listing, "link");
@@ -477,9 +479,9 @@ test("publishing with followers first sets when everyone can book",
     Object.assign(h.store.get("events/event1")!, {bookedCount: 0,
       checkedInCount: 0, waitlistedCount: 0, genderCounts: {},
       cohortCounts: {}, waitlistedCohortCounts: {}});
-    h.store.put("eventSetupPreferences/event1", {organizerId: "org1",
+    h.store.put("eventSetupPreferences/event1", seededRecord("eventSetupPreferences/event1", {organizerId: "org1",
       eventId: "event1", revision: 1, preferences: {
-        bookingMode: {value: "followersFirst", source: "event"}}});
+        bookingMode: {value: "followersFirst", source: "event"}}}));
     await h.run();
     const event = h.store.get("events/event1")!;
     assert.equal(event.followersFirstUntilMs,

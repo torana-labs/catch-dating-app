@@ -14,6 +14,7 @@ import {manageEventContestsHandler, reportEventContestResultHandler} from
 import {manageEventEntryHandler} from "./eventEntries";
 import {getEventScreenHandler, manageEventScreenLinkHandler} from
   "./eventScreens";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 const valid = {
   board: contractValidator("EventContestDocument"),
@@ -44,7 +45,7 @@ function event({players, progression = KNOCKOUT, result = MATCH,
   players: number; progression?: object; result?: object; entry?: object;
   courts?: number; groups?: string[][]; docs?: Record<string, Data>;
 }) {
-  const docs: Record<string, Data> = {
+  const docs: Record<string, Data> = seededRecords({
     "events/event": {organizerId: "org", status: "active",
       startTime: Timestamp.fromMillis(START), endTime: Timestamp.fromMillis(END),
       eventFormat: {version: 1, activityKind: "openActivity",
@@ -55,24 +56,24 @@ function event({players, progression = KNOCKOUT, result = MATCH,
       result, structureConfig: {unitKind: "pods", resourceCapacity:
         {concurrentUnits: courts, resourceLabelId: "court",
           seatsPerUnit: null}}},
-  };
+  });
   for (let index = 0; index < players; index++) {
-    docs[`eventAttendees/a${index}`] = {eventId: "event", organizerId: "org",
+    docs[`eventAttendees/a${index}`] = seededRecord(`eventAttendees/a${index}`, {eventId: "event", organizerId: "org",
       linkedUid: `p${index}`, displayName: `Player ${index}`,
       status: "registered", arrivalGroup: null, partySize: 1,
-      registeredAt: Timestamp.fromMillis(index + 1)};
+      registeredAt: Timestamp.fromMillis(index + 1)});
   }
   groups?.forEach((uids, unitIndex) => uids.forEach((uid) => {
-    docs[`eventSuccessAssignments/event_micro_pods_${uid}`] = {
+    docs[`eventSuccessAssignments/event_micro_pods_${uid}`] = seededRecord(`eventSuccessAssignments/event_micro_pods_${uid}`, {
       eventId: "event", organizerId: "org", uid, moduleId: "micro_pods",
-      unitIndex, peerUids: uids.filter((other) => other !== uid)};
+      unitIndex, peerUids: uids.filter((other) => other !== uid)});
   }));
   for (const judge of ["judge1", "judge2"]) {
-    docs[`eventStaffGrants/event__${judge}`] = {eventId: "event",
+    docs[`eventStaffGrants/event__${judge}`] = seededRecord(`eventStaffGrants/event__${judge}`, {eventId: "event",
       organizerId: "org", uid: judge, status: "active", role: "judge",
       permissions: ["scoreContests"],
       expiresAt: Timestamp.fromMillis(END),
-      operatorExpiresAt: Timestamp.fromMillis(END)};
+      operatorExpiresAt: Timestamp.fromMillis(END)});
   }
   const store = new AudienceTestStore({...docs, ...extra} as never);
   const clock = {now: START - 60 * MINUTE};
@@ -333,12 +334,12 @@ test("nothing starts before the time guests were given, until the host " +
 test("pairs keep the entry they signed up with, and new ones get a record",
   async () => {
     const day = event({players: 5, entry: PAIRS,
-      groups: [["p0", "p1"], ["p2", "p3"]], docs: {
+      groups: [["p0", "p1"], ["p2", "p3"]], docs: seededRecords({
         "eventEntries/juniper": {eventId: "event", organizerId: "org",
           kind: "pair", name: "Juniper", captainUid: "p1", memberCount: 1,
           seed: null, status: "open", createdAt: Timestamp.fromMillis(1),
           updatedAt: Timestamp.fromMillis(1)},
-      }});
+      })});
     (day.store.docs["eventAttendees/a1"] as Data).arrivalGroup = "juniper";
     assert.equal((await day.host("draw")).leftOut, 1);
     assert.deepEqual(day.board().entries, [
@@ -491,10 +492,10 @@ test("a score meant for another match is refused", async () => {
 
 test("a pair with too many people is refused, and one person has one place",
   async () => {
-    const docs = {"eventAttendees/a0b": {eventId: "event",
+    const docs = seededRecords({"eventAttendees/a0b": {eventId: "event",
       organizerId: "org", linkedUid: "p0", displayName: "Player 0",
       status: "registered", arrivalGroup: null, partySize: 1,
-      registeredAt: Timestamp.fromMillis(99)}};
+      registeredAt: Timestamp.fromMillis(99)}});
     const day = event({players: 4, docs});
     await day.host("draw");
     assert.equal(day.board().entries.length, 4);

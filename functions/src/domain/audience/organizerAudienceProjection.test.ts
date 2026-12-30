@@ -15,6 +15,7 @@ import {fileEventAttendee, onlySavingsChanged,
   "./organizerAudienceProjection";
 import {attendeeProjectionDeps, onEventAttendeeAudienceProjected} from
   "../../entries/organizers/wiring/audienceProjection";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const at = Timestamp.fromMillis;
 const now = at(100_000);
@@ -59,11 +60,11 @@ function harness(source: OrganizerContactOriginDocument["sourceEntityKind"] |
       importedContactCount: 0, advocateCount: 0, highImpactAdvocateCount: 0,
       whatsappOptInCount: 0, smsOptInCount: 0, sourceCoverage: "exact"}});
   if (source !== null) {
-    store.docs["organizerContactOrigins/origin"] = {
+    store.docs["organizerContactOrigins/origin"] = seededRecord("organizerContactOrigins/origin", {
       ...manualOrganizerContactOrigin({organizerId: "org-1",
         contactId: "person",
         actorUid: "host-1", now: at(1000)}), sourceEntityKind: source,
-      sourceKind: source === "manualEntry" ? "hostManual" : "hostForm"};
+      sourceKind: source === "manualEntry" ? "hostManual" : "hostForm"});
   }
   return {store, deps: {firestore: () => store.asFirestore(),
     timestamp: () => now, identitySecret: () => secret}};
@@ -93,8 +94,8 @@ test("linking and removing event history retains submitted fields and source",
   async () => {
     const {store, deps} = harness("hostFormResponse");
     store.docs["organizerContacts/person"].primarySource = "hostForm";
-    store.docs["organizerContactEventEdges/attendee-1"] = edge({
-      phoneE164: "+918888888888", email: "event@example.test"});
+    store.docs["organizerContactEventEdges/attendee-1"] = seededRecord("organizerContactEventEdges/attendee-1", edge({
+      phoneE164: "+918888888888", email: "event@example.test"}));
     await rebuildOrganizerContact("person", "linked", deps);
     const person = store.docs["organizerContacts/person"];
     assert.equal(person.linkedUid, "uid-1");
@@ -118,13 +119,13 @@ test("event fields resolve separately without giving UID endpoint precedence",
   async () => {
     const {store, deps} = harness(null);
     store.docs["organizerContacts/person"].primarySource = "hostImport";
-    store.docs["organizerContactEventEdges/older"] = edge({attendeeId: "older",
+    store.docs["organizerContactEventEdges/older"] = seededRecord("organizerContactEventEdges/older", edge({attendeeId: "older",
       linkedUid: "uid-1", email: "older@example.test",
-      sourceUpdatedAt: at(1000)});
-    store.docs["organizerContactEventEdges/recent"] = edge({
+      sourceUpdatedAt: at(1000)}));
+    store.docs["organizerContactEventEdges/recent"] = seededRecord("organizerContactEventEdges/recent", edge({
       attendeeId: "recent",
       linkedUid: null, source: "hostImport", phoneE164: "+917777777777",
-      sourceUpdatedAt: at(2000)});
+      sourceUpdatedAt: at(2000)}));
     await rebuildOrganizerContact("person", "fields", deps);
     assert.equal(store.docs["organizerContacts/person"].linkedUid, "uid-1");
     assert.equal(store.docs["organizerContacts/person"].phoneE164,
@@ -167,9 +168,9 @@ test("full attendee projection never replays a standalone contact snapshot",
     const {store, deps} = harness();
     const claimId = organizerIdentityClaimId(organizerIdentityHash(secret,
       "org-1", "uid", "uid-1"));
-    store.docs[`organizerContactIdentityClaims/${claimId}`] = {
+    store.docs[`organizerContactIdentityClaims/${claimId}`] = seededRecord(`organizerContactIdentityClaims/${claimId}`, {
       verifiedContactId: "person", originVerifiedContactId: "person",
-      createdAt: at(1000), revision: 1};
+      createdAt: at(1000), revision: 1});
     const source = attendee({phoneE164: "+918888888888",
       email: "event@example.test"});
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
@@ -194,12 +195,12 @@ test("event-only contact loses its trait when its final event disappears",
 test("a delayed event cannot overwrite a newer edge inside the transaction",
   async () => {
     const {store, deps} = harness();
-    store.docs["organizerContactEventEdges/attendee-1"] = edge({
-      linkedUid: null});
+    store.docs["organizerContactEventEdges/attendee-1"] = seededRecord("organizerContactEventEdges/attendee-1", edge({
+      linkedUid: null}));
     const run = store.runTransaction.bind(store);
     store.runTransaction = async (body) => {
-      store.docs["organizerContactEventEdges/attendee-1"] = edge({
-        sourceUpdatedAt: at(3000), phoneE164: "+915555555555"});
+      store.docs["organizerContactEventEdges/attendee-1"] = seededRecord("organizerContactEventEdges/attendee-1", edge({
+        sourceUpdatedAt: at(3000), phoneE164: "+915555555555"}));
       return run(body);
     };
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
@@ -214,8 +215,8 @@ test("deletion preserves a recreated attendee and removes only absent history",
   async () => {
     const {store, deps} = harness();
     const before = attendee();
-    store.docs["organizerContactEventEdges/attendee-1"] = edge();
-    store.docs["eventAttendees/attendee-1"] = attendee({updatedAt: at(3000)});
+    store.docs["organizerContactEventEdges/attendee-1"] = seededRecord("organizerContactEventEdges/attendee-1", edge());
+    store.docs["eventAttendees/attendee-1"] = seededRecord("eventAttendees/attendee-1", attendee({updatedAt: at(3000)}));
     await projectEventAttendeeToOrganizerAudience("attendee-1", before,
       undefined, "old-delete", {...attendeeProjectionDeps, ...deps});
     assert.ok(store.docs["organizerContactEventEdges/attendee-1"]);
@@ -280,10 +281,10 @@ test("bookings complete a new organizer's audience once all are filed",
     const guests = ["attendee-1", "attendee-2", "attendee-3"].map((id) =>
       [id, attendee({linkedUid: `uid-${id}`})] as const);
     for (const [id, guest] of guests) {
-      store.docs[`eventAttendees/${id}`] = guest;
+      store.docs[`eventAttendees/${id}`] = seededRecord(`eventAttendees/${id}`, guest);
     }
     // Another organizer's guest is never waited for.
-    store.docs["eventAttendees/other"] = attendee({organizerId: "org-2"});
+    store.docs["eventAttendees/other"] = seededRecord("eventAttendees/other", attendee({organizerId: "org-2"}));
     const file = (index: number) => fileEventAttendee(guests[index][0],
       undefined, guests[index][1], `delivery-${index}`,
       {...attendeeProjectionDeps, ...deps});
@@ -301,12 +302,12 @@ test("an audience stays partial while a guest's latest change is not filed",
     for (const path of Object.keys(store.docs)) delete store.docs[path];
     const first = attendee();
     const second = attendee({linkedUid: "uid-2"});
-    store.docs["eventAttendees/attendee-1"] = first;
+    store.docs["eventAttendees/attendee-1"] = seededRecord("eventAttendees/attendee-1", first);
     const full = {...attendeeProjectionDeps, ...deps};
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
       first, "delivery-1", full);
-    store.docs["eventAttendees/attendee-1"] = attendee({updatedAt: at(3000)});
-    store.docs["eventAttendees/attendee-2"] = second;
+    store.docs["eventAttendees/attendee-1"] = seededRecord("eventAttendees/attendee-1", attendee({updatedAt: at(3000)}));
+    store.docs["eventAttendees/attendee-2"] = seededRecord("eventAttendees/attendee-2", second);
     await fileEventAttendee("attendee-2", undefined, second, "delivery-2",
       full);
     assert.equal(summaryOf(store).sourceCoverage, "partial");

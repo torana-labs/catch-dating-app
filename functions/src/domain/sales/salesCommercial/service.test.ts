@@ -7,6 +7,7 @@ import {
   executeCommercialActionInTransaction,
 } from "./service";
 import {commercialQuoteId} from "./ids";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type Doc = Record<string, unknown>;
 class Ref {
@@ -52,18 +53,18 @@ const now = "2026-09-28T00:00:00.000Z";
 const employee: SalesPrincipal = {uid: "employee-1", roles: ["admin"]};
 function fixture() {
   const db = new Db();
-  db.docs.set("organizerSalesAccounts/org-1", {
+  db.docs.set("organizerSalesAccounts/org-1", seededRecord("organizerSalesAccounts/org-1", {
     classification: "sales_private",
-  });
-  db.docs.set("organizerSalesAccounts/org-2", {
+  }));
+  db.docs.set("organizerSalesAccounts/org-2", seededRecord("organizerSalesAccounts/org-2", {
     classification: "sales_private",
-  });
-  db.docs.set("salesOpportunities/opp-1", {
+  }));
+  db.docs.set("salesOpportunities/opp-1", seededRecord("salesOpportunities/opp-1", {
     organizerId: "org-1",
     opportunityId: "opp-1",
     stage: "pilot_agreed",
     revision: 1,
-  });
+  }));
   for (const id of [
     "scope",
     "pilot-review",
@@ -71,7 +72,7 @@ function fixture() {
     "approval",
     "acceptance",
   ]) {
-    db.docs.set(`salesEvidence/${id}`, {
+    db.docs.set(`salesEvidence/${id}`, seededRecord(`salesEvidence/${id}`, {
       classification: "sales_private",
       evidenceId: id,
       organizerId: "org-1",
@@ -79,7 +80,7 @@ function fixture() {
       sourceRef: `private-source-${id}`,
       observedAt: "2026-09-27T00:00:00.000Z",
       validThrough: null,
-    });
+    }));
   }
   const act = (
     action: Parameters<typeof executeCommercialActionInTransaction>[3],
@@ -214,19 +215,19 @@ test("rejects invalid scope, revision and evidence", async () => {
     (error: unknown) =>
       error instanceof HttpsError && error.code === "permission-denied",
   );
-  db.docs.set("salesEvidence/scope", {
+  db.docs.set("salesEvidence/scope", seededRecord("salesEvidence/scope", {
     ...db.docs.get("salesEvidence/scope"),
     organizerId: "org-2",
-  });
+  }));
   await assert.rejects(
     act("commercial.quotes.revise", input),
     (error: unknown) =>
       error instanceof HttpsError && error.code === "failed-precondition",
   );
-  db.docs.set("salesEvidence/scope", {
+  db.docs.set("salesEvidence/scope", seededRecord("salesEvidence/scope", {
     ...db.docs.get("salesEvidence/scope"),
     organizerId: "org-1",
-  });
+  }));
   await act("commercial.quotes.revise", input);
   await assert.rejects(
     act("commercial.quotes.revise", {...input, requestId: "quote-stale"}),
@@ -263,10 +264,10 @@ test("acceptance needs distinct and current evidence", async () => {
     (error: unknown) =>
       error instanceof HttpsError && error.code === "failed-precondition",
   );
-  db.docs.set("salesEvidence/scope", {
+  db.docs.set("salesEvidence/scope", seededRecord("salesEvidence/scope", {
     ...db.docs.get("salesEvidence/scope"),
     validThrough: "2026-09-27T00:00:00.000Z",
-  });
+  }));
   await assert.rejects(
     act("commercial.quotes.accept", {
       organizerId: "org-1",

@@ -11,6 +11,8 @@ import {
   reconcileOrganizerAttention,
   sweepDueOrganizerAttention,
 } from "./attentionStore";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const hourMillis = 60 * 60 * 1000;
 const nowMillis = Date.parse("2026-09-01T10:00:00.000Z");
@@ -70,11 +72,11 @@ function rowsOf(store: AudienceTestStore, status?: string): Data[] {
 
 test("evaluates ahead of time, records the schedule and skips no-op writes",
   async () => {
-    const store = attentionStore({
+    const store = attentionStore(seededRecords({
       "organizers/org": organizer(),
       "events/live": liveEvent(),
       "organizerApplications/application-1": application(1),
-    });
+    }));
     const first = await reconcileOrganizerAttention(store.asFirestore(), "org",
       clock(nowMillis));
     assert.equal(first.kind, "complete");
@@ -108,10 +110,10 @@ test("evaluates ahead of time, records the schedule and skips no-op writes",
 
 test("a source that stops qualifying resolves its row with retention",
   async () => {
-    const store = attentionStore({
+    const store = attentionStore(seededRecords({
       "organizers/org": organizer(),
       "organizerApplications/application-1": application(1),
-    });
+    }));
     await reconcileOrganizerAttention(store.asFirestore(), "org",
       clock(nowMillis));
     store.docs["organizerApplications/application-1"].reviewStatus = "accepted";
@@ -131,10 +133,10 @@ test("a source that stops qualifying resolves its row with retention",
 
 test("a source over the cap records only the schedule and keeps the rows",
   async () => {
-    const docs: Record<string, Data> = {"organizers/org": organizer(),
-      "organizerAttentionItems/attention-kept": openRow("attention-kept")};
+    const docs: Record<string, Data> = seededRecords({"organizers/org": organizer(),
+      "organizerAttentionItems/attention-kept": openRow("attention-kept")});
     for (let index = 0; index <= 400; index++) {
-      docs[`organizerApplications/application-${index}`] = application(index);
+      docs[`organizerApplications/application-${index}`] = seededRecord(`organizerApplications/application-${index}`, application(index));
     }
     const store = attentionStore(docs);
     const outcome = await reconcileOrganizerAttention(store.asFirestore(),
@@ -153,12 +155,12 @@ test("a source over the cap records only the schedule and keeps the rows",
   });
 
 test("more than 450 row writes is over cap rather than split", async () => {
-  const docs: Record<string, Data> = {"organizers/org": organizer()};
+  const docs: Record<string, Data> = seededRecords({"organizers/org": organizer()});
   for (let index = 0; index < 300; index++) {
-    docs[`organizerAttentionItems/stale-${index}`] = openRow(`stale-${index}`);
+    docs[`organizerAttentionItems/stale-${index}`] = seededRecord(`organizerAttentionItems/stale-${index}`, openRow(`stale-${index}`));
   }
   for (let index = 0; index < 200; index++) {
-    docs[`organizerApplications/application-${index}`] = application(index);
+    docs[`organizerApplications/application-${index}`] = seededRecord(`organizerApplications/application-${index}`, application(index));
   }
   const store = attentionStore(docs);
   const outcome = await reconcileOrganizerAttention(store.asFirestore(), "org",
@@ -171,7 +173,7 @@ test("more than 450 row writes is over cap rather than split", async () => {
 
 test("an invalid source row records only the schedule and keeps the rows",
   async () => {
-    const store = attentionStore({
+    const store = attentionStore(seededRecords({
       "organizers/org": organizer(),
       "organizerAttentionItems/attention-kept": openRow("attention-kept"),
       // Matches the delivery review query but is not a canonical work item.
@@ -184,7 +186,7 @@ test("an invalid source row records only the schedule and keeps the rows",
           checkpoint: {phase: "review", dueAt: nowMillis + hourMillis},
         },
       },
-    });
+    }));
     const outcome = await reconcileOrganizerAttention(store.asFirestore(),
       "org", clock(nowMillis));
     assert.equal(outcome.kind, "invalidSource");
@@ -206,10 +208,10 @@ test("an invalid source row records only the schedule and keeps the rows",
 
 test("a deleted organizer resolves its open rows and drops its schedule",
   async () => {
-    const store = attentionStore({
+    const store = attentionStore(seededRecords({
       "organizers/org": organizer(),
       "organizerApplications/application-1": application(1),
-    });
+    }));
     await reconcileOrganizerAttention(store.asFirestore(), "org",
       clock(nowMillis));
     delete store.docs["organizers/org"];
@@ -222,11 +224,11 @@ test("a deleted organizer resolves its open rows and drops its schedule",
 
 test("a failed source read aborts the evaluation without a write",
   async () => {
-    const store = attentionStore({
+    const store = attentionStore(seededRecords({
       "organizers/org": organizer(),
       "organizerFormAutomationRules/rule-1": {organizerId: "org",
         formId: "form-1", name: "Add to CRM", enabled: true, revision: 2},
-    });
+    }));
     const queryError = new Error("Required Firestore index is unavailable.");
     const failing: Record<string, unknown> = {
       where: () => failing, orderBy: () => failing, limit: () => failing,
@@ -244,10 +246,10 @@ test("a failed source read aborts the evaluation without a write",
   });
 
 test("backfill reports without writing unless applied", async () => {
-  const store = attentionStore({
+  const store = attentionStore(seededRecords({
     "organizers/org": organizer(),
     "organizerApplications/application-1": application(1),
-  });
+  }));
   assert.deepEqual(await backfillOrganizerAttention(store.asFirestore(), "org",
     false), {openItemCount: 0, scheduleExists: false, outcome: null});
   assert.equal(rowsOf(store).length, 0);
@@ -260,17 +262,17 @@ test("backfill reports without writing unless applied", async () => {
 
 test("the sweep evaluates only due schedules, each once, within its cap",
   async () => {
-    const docs: Record<string, Data> = {
+    const docs: Record<string, Data> = seededRecords({
       "organizerAttentionSchedules/later": {
         nextEvaluationAt: at(nowMillis + hourMillis)},
       "organizerAttentionSchedules/never": {nextEvaluationAt: null},
       "organizerAttentionSchedules/broken": {
         nextEvaluationAt: at(nowMillis - 2 * hourMillis)},
-    };
+    });
     for (let index = 0; index < maxSweepOrganizers + 5; index++) {
       const id = `due-${String(index).padStart(3, "0")}`;
       docs[`organizerAttentionSchedules/${id}`] =
-        {nextEvaluationAt: at(nowMillis - hourMillis + index)};
+        seededRecord(`organizerAttentionSchedules/${id}`, {nextEvaluationAt: at(nowMillis - hourMillis + index)});
     }
     const store = new AudienceTestStore(docs);
     const attempts: string[] = [];

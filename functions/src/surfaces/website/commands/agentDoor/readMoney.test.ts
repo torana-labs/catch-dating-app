@@ -9,6 +9,7 @@ import {getMoneySummary} from "./readMoney";
 import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
 import {membershipCharge} from "../../../../domain/payments/money/membershipSalesFixture";
+import {seededRecord} from "../../../../platform/testing/storedRecord";
 
 // What a connected agent learns about an organizer's sales.
 
@@ -90,7 +91,7 @@ test("this month's sales by default, by currency and by event", async () => {
 
 test("memberships are a line of their own, never in the totals", async () => {
   const {db, read} = agent([sale()]);
-  db.put("hostMembershipCharges/pay_Member1", membershipCharge());
+  db.put("hostMembershipCharges/pay_Member1", seededRecord("hostMembershipCharges/pay_Member1", membershipCharge()));
   const answer = await read();
   assert.equal(answer.totals[0].salesCount, 1);
   assert.deepEqual(answer.memberships, [{currency: "INR", paymentsCount: 1,
@@ -104,8 +105,8 @@ test("memberships are a line of their own, never in the totals", async () => {
 test("one event's sales, with in-app bookings on their own line", async () => {
   const {db, read} = agent([sale(), sale({month: "2026-11"}),
     sale({eventId: "event-three"})]);
-  db.put("guestPayments/pay_one", {purpose: "booking", eventId: "event-one",
-    amount: 5_000, currency: "INR", status: "completed", signUpFailed: false});
+  db.put("guestPayments/pay_one", seededRecord("guestPayments/pay_one", {purpose: "booking", eventId: "event-one",
+    amount: 5_000, currency: "INR", status: "completed", signUpFailed: false}));
   const answer = await read({eventId: "event-one"});
   assert.deepEqual([answer.period, answer.byEvent], [null, null]);
   assert.deepEqual(answer.event,
@@ -122,10 +123,10 @@ test("a host sees sales only while the owner lets them, checked on every call", 
     error instanceof AgentDoorRefusal &&
       error.message === "Ask the organizer's owner to let you see sales.");
   const {db, read} = agent([sale()], "member-uid");
-  const setTo = (permissions: string[]) => db.put("organizers/org-one", {
+  const setTo = (permissions: string[]) => db.put("organizers/org-one", seededRecord("organizers/org-one", {
     hostUserId: "owner-uid", ownerUserId: "owner-uid", hostProfiles: [],
     hostUserIds: ["owner-uid", "member-uid"],
-    hostPermissions: {"member-uid": permissions}});
+    hostPermissions: {"member-uid": permissions}}));
   setTo(["sales"]);
   await read();
   setTo(["guests"]);

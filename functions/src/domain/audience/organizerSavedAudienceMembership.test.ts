@@ -7,6 +7,7 @@ import {AudienceTestStore} from "./organizerAudienceTestStore";
 import {resolveStaticAudienceSelection, staticAudienceMembers,
   savedAudienceSpendMatches} from "./organizerSavedAudienceMembership";
 import {canonicalSavedAudienceDefinition} from "./organizerSavedAudiences";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Predicate =
   OrganizerSavedAudienceDocument["definition"]["predicates"][number];
@@ -53,7 +54,7 @@ test("spend uses completion time, current refunds, currency and ownership",
         Timestamp.fromMillis(now + 1)},
       old: {completedAt: Timestamp.fromMillis(now - 31 * day)},
       dollars: {currency: "USD"}, foreign: {eventId: "foreign"},
-    })) db.docs[`guestPayments/${id}`] = payment(values);
+    })) db.docs[`guestPayments/${id}`] = seededRecord(`guestPayments/${id}`, payment(values));
     assert.deepEqual(await matching(db, spend({amountMinor: 10001})), []);
     assert.deepEqual(await matching(db), ["person"]);
     assert.deepEqual(await matching(db, spend({currency: "USD"})), ["person"]);
@@ -67,23 +68,23 @@ test("zero spend is known only for unique verified identities", async () => {
   const db = store();
   assert.deepEqual(await matching(db, spend({operator: "atMost",
     amountMinor: 0})), ["no-spend"]);
-  db.docs["organizerContacts/duplicate"] = {...contact("uid"),
-    identityState: "ambiguous"};
+  db.docs["organizerContacts/duplicate"] = seededRecord("organizerContacts/duplicate", {...contact("uid"),
+    identityState: "ambiguous"});
   assert.deepEqual(await matching(db), []);
 });
 
 test("window boundary and legacy organizer ownership are included exactly",
   async () => {
     const db = store();
-    db.docs["guestPayments/completed"] = payment({eventId: "legacy",
-      completedAt: Timestamp.fromMillis(now - 30 * day)});
+    db.docs["guestPayments/completed"] = seededRecord("guestPayments/completed", payment({eventId: "legacy",
+      completedAt: Timestamp.fromMillis(now - 30 * day)}));
     assert.deepEqual(await matching(db), ["person"]);
   });
 
 test("over-limit payments never produce an exact spend audience", async () => {
   const db = store();
   for (let i = 0; i < 5001; i++) {
-    db.docs[`guestPayments/extra-${i}`] = payment();
+    db.docs[`guestPayments/extra-${i}`] = seededRecord(`guestPayments/extra-${i}`, payment());
   }
   await assert.rejects(matching(db), {code: "resource-exhausted"});
 });
@@ -91,10 +92,10 @@ test("over-limit payments never produce an exact spend audience", async () => {
 test("static lists follow merges, exclude deleted people and keep empty lists",
   async () => {
     const db = store();
-    db.docs["organizerContacts/old"] = {...contact("uid"),
-      identityState: "merged", mergedIntoContactId: "person"};
-    db.docs["organizerContacts/deleted"] = {...contact("gone"),
-      deletedAt: Timestamp.now()};
+    db.docs["organizerContacts/old"] = seededRecord("organizerContacts/old", {...contact("uid"),
+      identityState: "merged", mergedIntoContactId: "person"});
+    db.docs["organizerContacts/deleted"] = seededRecord("organizerContacts/deleted", {...contact("gone"),
+      deletedAt: Timestamp.now()});
     const members = await staticAudienceMembers(db.asFirestore(), "org",
       ["old", "person", "deleted"], false);
     assert.deepEqual([...members], ["person"]);
@@ -107,14 +108,14 @@ test("static lists follow merges, exclude deleted people and keep empty lists",
 test("static lists reject foreign identities, cycles and mixed rules",
   async () => {
     const db = store();
-    db.docs["organizerContacts/foreign"] = {...contact("other"),
-      organizerId: "foreign"};
+    db.docs["organizerContacts/foreign"] = seededRecord("organizerContacts/foreign", {...contact("other"),
+      organizerId: "foreign"});
     await assert.rejects(staticAudienceMembers(db.asFirestore(), "org",
       ["foreign"], true), {code: "not-found"});
-    db.docs["organizerContacts/a"] = {...contact("a"),
-      mergedIntoContactId: "b"};
-    db.docs["organizerContacts/b"] = {...contact("b"),
-      mergedIntoContactId: "a"};
+    db.docs["organizerContacts/a"] = seededRecord("organizerContacts/a", {...contact("a"),
+      mergedIntoContactId: "b"});
+    db.docs["organizerContacts/b"] = seededRecord("organizerContacts/b", {...contact("b"),
+      mergedIntoContactId: "a"});
     await assert.rejects(staticAudienceMembers(db.asFirestore(), "org",
       ["a"], false), /cycle/);
     assert.throws(() => canonicalSavedAudienceDefinition({join: "all",

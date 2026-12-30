@@ -9,6 +9,7 @@ import {destinationPath, eventDestination, formDestination, hostHomeDestination,
 import {LinkTestDb} from "./linkTestDb";
 import {LINK_DELETION, LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, issueLinks, linkMessageKey, linkToken, linksSentTo, newLinkToken,
   readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, type LinkMessage} from "./siteLinks";
+import {seededRecord} from "../testing/storedRecord";
 
 const token = "Ab3dEf6hIj9k";
 const minted = new Date("2026-12-22T10:00:00.000Z");
@@ -174,9 +175,9 @@ test("nothing is recorded past the end date, past the limit, without a link, or 
   state.message = {...state.message, record: false};
   assert.equal(await open(linkId), "ignored");
   state.message = {...state.message, record: true};
-  db.docs.set(`trackedLinks/${linkId}`, {...link(linkId), purpose: "constructor"});
+  db.docs.set(`trackedLinks/${linkId}`, seededRecord(`trackedLinks/${linkId}`, {...link(linkId), purpose: "constructor"}));
   assert.equal(await open(linkId), "ignored", "a purpose without a reader");
-  db.docs.set(`trackedLinks/${linkId}`, {...link(linkId), purpose: "salesOutreach", recordedOpens: MAX_RECORDED_OPENS});
+  db.docs.set(`trackedLinks/${linkId}`, seededRecord(`trackedLinks/${linkId}`, {...link(linkId), purpose: "salesOutreach", recordedOpens: MAX_RECORDED_OPENS}));
   assert.equal(await open(linkId), "capped");
   assert.equal(history().length, 0);
 });

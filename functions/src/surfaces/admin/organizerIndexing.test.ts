@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {adminSetOrganizerIndexStatusHandler} from "./organizerIndexing";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -285,9 +286,9 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 
 test("adminSetOrganizerIndexStatusHandler marks a page index-ready",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     const result = await adminSetOrganizerIndexStatusHandler(
       callableRequest("admin-1", {
@@ -354,14 +355,14 @@ test("adminSetOrganizerIndexStatusHandler marks a page index-ready",
 
 test("adminSetOrganizerIndexStatusHandler rejects reserved route conflicts",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
       "publicRouteReservations/organizers__indore__moonmoth-run-club": {
         status: "active",
         targetPath: "organizers/other-organizer",
         routePath: "/organizers/indore/moonmoth-run-club/",
       },
-    });
+    }));
 
     await assert.rejects(
       () => adminSetOrganizerIndexStatusHandler(
@@ -380,9 +381,9 @@ test("adminSetOrganizerIndexStatusHandler rejects reserved route conflicts",
 
 test("adminSetOrganizerIndexStatusHandler rejects incomplete index checklist",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminSetOrganizerIndexStatusHandler(
@@ -409,7 +410,7 @@ test("adminSetOrganizerIndexStatusHandler refuses to publish operator content",
         facts: [{label: "Indexing", value: "Noindex until verified"}],
       },
     });
-    const h = harness({"organizers/moonmoth-run-club-indore": leaked});
+    const h = harness(seededRecords({"organizers/moonmoth-run-club-indore": leaked}));
 
     await assert.rejects(
       () => adminSetOrganizerIndexStatusHandler(
@@ -450,9 +451,9 @@ test("adminSetOrganizerIndexStatusHandler refuses to publish operator content",
 
 test("adminSetOrganizerIndexStatusHandler blocks viewer-only admins",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminSetOrganizerIndexStatusHandler(
@@ -468,9 +469,9 @@ test("adminSetOrganizerIndexStatusHandler blocks viewer-only admins",
   });
 
 test("adminSetOrganizerIndexStatusHandler requires review notes", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth-run-club-indore": organizerDoc(),
-  });
+  }));
 
   await assert.rejects(
     () => adminSetOrganizerIndexStatusHandler(
@@ -488,9 +489,9 @@ test("adminSetOrganizerIndexStatusHandler requires review notes", async () => {
 test(
   "adminSetOrganizerIndexStatusHandler enforces the rate limit before writing",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
     const rateLimitCalls: string[] = [];
 
     await assert.rejects(

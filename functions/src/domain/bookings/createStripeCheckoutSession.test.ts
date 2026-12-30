@@ -20,10 +20,11 @@ import type {HostMembershipContext} from
   "../payments/hostMemberships/entitlementReader";
 import type {PlanBenefit} from "../payments/hostMemberships/entitlement";
 import {stripeCheckoutDeps} from "../../entries/payments/wiring/stripeCheckoutSession";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 test("createStripeCheckoutSessionHandler creates trusted destination checkout",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "events/event-1": buildEventDoc(),
       "users/runner-1": {
         gender: "man",
@@ -32,7 +33,7 @@ test("createStripeCheckoutSessionHandler creates trusted destination checkout",
       "organizers/organizer-1": buildOrganizerDoc(),
       "organizerPaymentConnections/organizer-1_stripe_test":
         buildStripeConnectionDoc(),
-    });
+    }));
     let capturedInput: StripeCheckoutSessionCreateInput | undefined;
 
     const response = await createStripeCheckoutSessionHandler(
@@ -116,10 +117,10 @@ test("private or incomplete events never start Stripe checkout", async () => {
     [buildEventDoc({priceInPaise: undefined}),
       "This event is not ready for booking."],
   ] as const) {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "events/event-1": event,
       "users/runner-1": {gender: "man", interestedInGenders: ["woman"]},
-    });
+    }));
     await assert.rejects(createStripeCheckoutSessionHandler(
       buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),
       {
@@ -140,7 +141,7 @@ test("private or incomplete events never start Stripe checkout", async () => {
 
 test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "events/event-1": buildEventDoc(),
       "users/runner-1": {
         gender: "man",
@@ -153,7 +154,7 @@ test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
           payoutsEnabled: false,
           status: "pending",
         }),
-    });
+    }));
 
     await assert.rejects(
       createStripeCheckoutSessionHandler(
@@ -184,13 +185,13 @@ test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
 
 test("createStripeCheckoutSessionHandler routes INR back to Razorpay",
   async () => {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "events/event-1": buildEventDoc({currency: "INR"}),
       "users/runner-1": {
         gender: "man",
         interestedInGenders: ["woman"],
       },
-    });
+    }));
 
     await assert.rejects(
       createStripeCheckoutSessionHandler(
@@ -242,13 +243,13 @@ test("host-membership gates apply to Stripe checkout", async () => {
       context: membershipContext({member: false})},
   ];
   for (const {name, context, rejectedWith} of cases) {
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "events/event-1": buildEventDoc(),
       "users/runner-1": {gender: "man", interestedInGenders: ["woman"]},
       "organizers/organizer-1": buildOrganizerDoc(),
       "organizerPaymentConnections/organizer-1_stripe_test":
         buildStripeConnectionDoc(),
-    });
+    }));
     let charged: number | undefined;
     const run = createStripeCheckoutSessionHandler(
       buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),

@@ -6,6 +6,7 @@ import {
   eventLivePositionId,
   publishEventLivePositionHandler,
 } from "./eventLivePositions";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -148,12 +149,12 @@ function hasCode(expected: string) {
 
 test("manager can publish and explicitly clear a live position", async () => {
   const firestore = new FakeFirestore();
-  firestore.docs.set("events/event-1", {
+  firestore.docs.set("events/event-1", seededRecord("events/event-1", {
     ...event(),
     publicationState: "private",
     setupRevision: 1,
-  });
-  firestore.docs.set("organizers/organizer-1", organizer());
+  }));
+  firestore.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
   const limits: string[] = [];
   const deps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
@@ -217,12 +218,12 @@ test("private setup without an end time cannot publish a live position",
     const firestore = new FakeFirestore();
     const incomplete = event();
     delete incomplete.endTime;
-    firestore.docs.set("events/event-1", {
+    firestore.docs.set("events/event-1", seededRecord("events/event-1", {
       ...incomplete,
       publicationState: "private",
       setupRevision: 1,
-    });
-    firestore.docs.set("organizers/organizer-1", organizer());
+    }));
+    firestore.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
     await assert.rejects(
       publishEventLivePositionHandler(
         publishRequest(), dependencies(firestore)
@@ -236,9 +237,9 @@ test("private setup without an end time cannot publish a live position",
 
 test("operator sharing requires the explicit live-location grant", async () => {
   const firestore = new FakeFirestore();
-  firestore.docs.set("events/event-1", event());
-  firestore.docs.set("organizers/organizer-1", organizer());
-  firestore.docs.set("eventStaffGrants/event-1__operator-1", {
+  firestore.docs.set("events/event-1", seededRecord("events/event-1", event()));
+  firestore.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
+  firestore.docs.set("eventStaffGrants/event-1__operator-1", seededRecord("eventStaffGrants/event-1__operator-1", {
     organizerId: "organizer-1",
     eventId: "event-1",
     uid: "operator-1",
@@ -248,7 +249,7 @@ test("operator sharing requires the explicit live-location grant", async () => {
     expiresAt: admin.firestore.Timestamp.fromDate(
       new Date("2026-08-11T16:00:00.000Z")
     ),
-  });
+  }));
 
   await assert.rejects(
     publishEventLivePositionHandler(
@@ -258,7 +259,7 @@ test("operator sharing requires the explicit live-location grant", async () => {
     hasCode("permission-denied")
   );
 
-  firestore.docs.set("eventStaffGrants/event-1__operator-1", {
+  firestore.docs.set("eventStaffGrants/event-1__operator-1", seededRecord("eventStaffGrants/event-1__operator-1", {
     ...firestore.docs.get("eventStaffGrants/event-1__operator-1"),
     permissions: [
       "viewRoster",
@@ -266,7 +267,7 @@ test("operator sharing requires the explicit live-location grant", async () => {
       "reviewRuntimeClaims",
       "publishLiveLocation",
     ],
-  });
+  }));
   const result = await publishEventLivePositionHandler(
     publishRequest("operator-1"),
     dependencies(firestore)
@@ -280,7 +281,7 @@ test("disabled, out-of-window, and malformed sharing fail closed", async () => {
   const eventFormat = baseEvent.eventFormat as FakeData;
   const activityDetails = eventFormat.activityDetails as FakeData;
   const routePlan = activityDetails.routePlan as FakeData;
-  disabled.docs.set("events/event-1", {
+  disabled.docs.set("events/event-1", seededRecord("events/event-1", {
     ...baseEvent,
     eventFormat: {
       ...eventFormat,
@@ -296,8 +297,8 @@ test("disabled, out-of-window, and malformed sharing fail closed", async () => {
         },
       },
     },
-  });
-  disabled.docs.set("organizers/organizer-1", organizer());
+  }));
+  disabled.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
   await assert.rejects(
     publishEventLivePositionHandler(
       publishRequest(),
@@ -307,7 +308,7 @@ test("disabled, out-of-window, and malformed sharing fail closed", async () => {
   );
 
   const outside = new FakeFirestore();
-  outside.docs.set("events/event-1", {
+  outside.docs.set("events/event-1", seededRecord("events/event-1", {
     ...event(),
     startTime: admin.firestore.Timestamp.fromDate(
       new Date("2026-08-12T12:00:00.000Z")
@@ -315,8 +316,8 @@ test("disabled, out-of-window, and malformed sharing fail closed", async () => {
     endTime: admin.firestore.Timestamp.fromDate(
       new Date("2026-08-12T15:00:00.000Z")
     ),
-  });
-  outside.docs.set("organizers/organizer-1", organizer());
+  }));
+  outside.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
   await assert.rejects(
     publishEventLivePositionHandler(
       publishRequest(),

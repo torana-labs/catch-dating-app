@@ -22,6 +22,7 @@ import {buildConfiguredRehearsalActors, freezeRehearsalSetup,
   rehearsalUnitCount} from "./configuration";
 import {validPracticeVisit} from "./visitState";
 import {validPracticeParticipation} from "./participation";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 
 type Data = Record<string, unknown>;
@@ -186,7 +187,7 @@ function storeWithRoster(count = 2) {
     "../contracts/fixtures/valid/organizer_doc.json", "utf8"));
   const schema = JSON.parse(readFileSync(
     "../contracts/firestore/organizers.schema.json", "utf8"));
-  return new Store({
+  return new Store(seededRecords({
     "organizers/org-1": {
       ...Object.fromEntries(Object.entries(fixture).filter(([key]) =>
         key in schema.properties)),
@@ -226,7 +227,7 @@ function storeWithRoster(count = 2) {
       displayName: "Cancelled",
       status: "cancelled",
     },
-  });
+  }));
 }
 const payload = {
   organizerId: "org-1",

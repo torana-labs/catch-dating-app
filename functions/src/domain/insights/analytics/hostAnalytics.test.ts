@@ -16,6 +16,7 @@ import {
 
 import {validateHostAnalyticsCallableResponse} from
   "../../../platform/generated/validators/hostAnalyticsOutput";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type AnalyticsRecords = Parameters<typeof buildHostAnalyticsFromRecords>[0];
 
@@ -784,7 +785,7 @@ test("getHostAnalytics reads the floor from config/guestDataVisibility",
   async () => {
     const fixture = hostCallableFixture();
     fixture.organizer.hostUserIds = ["manager"];
-    fixture.config.set("config/guestDataVisibility", {groupSizeFloor: 25});
+    fixture.config.set("config/guestDataVisibility", seededRecord("config/guestDataVisibility", {groupSizeFloor: 25}));
     const result = await getHostAnalyticsHandler(
       fixture.request("manager", {organizerId: "org"}),
       fixture.deps

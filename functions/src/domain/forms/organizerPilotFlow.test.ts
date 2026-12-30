@@ -41,6 +41,7 @@ import {withEventSeatLedgers} from
 import {savedAudiencePreviewDeps} from "../../entries/organizers/wiring/savedAudiences";
 import {attendeeProjectionDeps} from "../../entries/organizers/wiring/audienceProjection";
 import {readProgramAudience} from "../programmes/campaignAudience";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Definition = UpdateOrganizerFormDraftCallablePayload["definition"];
 type Question = Definition["sections"][number]["questions"][number];
@@ -138,11 +139,11 @@ async function submittedPilot(rsvp: boolean) {
     email: "pilot@example.com", instagram: "https://www.instagram.com/pilot/",
     linkedin: "https://www.linkedin.com/in/pilot/"});
   if (rsvp) {
-    store.docs["organizerFormAssets/formasset_pilot"] = {
+    store.docs["organizerFormAssets/formasset_pilot"] = seededRecord("organizerFormAssets/formasset_pilot", {
       organizerId: "org-1", formId, versionId: started.form.versionId,
       draftId: started.draftId, questionId: "photo", respondentUid: "guest-1",
       status: "ready", deletedAt: null,
-    };
+    });
   }
   const saved = await saveOrganizerFormResponseDraftHandler(guest({
     draftId: started.draftId, draftToken: null,
@@ -181,9 +182,9 @@ for (const rsvp of [true, false]) {
       organizerId: "org-1", applicationId, expectedRevision: detail.revision,
       reviewStatus: "approved", reviewNote: "Discovery call completed",
     }), h.deps);
-    h.store.docs["organizerContactTagVocabularies/org-1"] = {
+    h.store.docs["organizerContactTagVocabularies/org-1"] = seededRecord("organizerContactTagVocabularies/org-1", {
       organizerId: "org-1", tags: [{tagId: "a".repeat(32), label: "Pilot"}],
-    };
+    });
     await addExistingOrganizerContactTag({db: h.store.asFirestore(),
       organizerId: "org-1", contactId: accepted.contactId!,
       tagId: "a".repeat(32),
@@ -257,9 +258,9 @@ for (const rsvp of [true, false]) {
     assert.deepEqual(audiencePreview.sample.map((p) => p.contactId),
       [accepted.contactId]);
     // A second event is a distinct admission, not a replay of the first.
-    h.store.docs["events/event-2"] = {...h.store.docs["events/event-1"]};
-    h.store.docs["eventSeatLedgers/event-2"] = {
-      ...h.store.docs["eventSeatLedgers/event-1"], eventId: "event-2"};
+    h.store.docs["events/event-2"] = seededRecord("events/event-2", {...h.store.docs["events/event-1"]});
+    h.store.docs["eventSeatLedgers/event-2"] = seededRecord("eventSeatLedgers/event-2", {
+      ...h.store.docs["eventSeatLedgers/event-1"], eventId: "event-2"});
     const secondInput = {...conversion, eventId: "event-2",
       requestId: "pilot-second"};
     const second = await convertOrganizerFormResponseHandler(
@@ -283,10 +284,10 @@ test("CRM conversion refuses conflicting phone and email matches", async () => {
   const h = await submittedPilot(false);
   const base = {organizerId: "org-1", deletedAt: null, hiddenAt: null,
     mergedIntoContactId: null, linkedUid: null};
-  h.store.docs["organizerContacts/phone-person"] = {...base,
-    phoneE164: "+919876543210", email: null};
-  h.store.docs["organizerContacts/email-person"] = {...base,
-    phoneE164: null, email: "pilot@example.com"};
+  h.store.docs["organizerContacts/phone-person"] = seededRecord("organizerContacts/phone-person", {...base,
+    phoneE164: "+919876543210", email: null});
+  h.store.docs["organizerContacts/email-person"] = seededRecord("organizerContacts/email-person", {...base,
+    phoneE164: null, email: "pilot@example.com"});
   const conversion = {organizerId: "org-1", responseId: h.responseId,
     kind: "crmContact", eventId: null, overrides: {}};
   await assert.rejects(previewOrganizerFormConversionHandler(host(conversion),
@@ -304,9 +305,9 @@ test("admission preview refuses an existing roster edge for another contact",
     const h = await submittedPilot(false);
     const attendeeId = eventAttendeeId("event-1",
       `external:${h.responseId.toLowerCase()}`);
-    h.store.docs[`organizerContactEventEdges/${attendeeId}`] = {
+    h.store.docs[`organizerContactEventEdges/${attendeeId}`] = seededRecord(`organizerContactEventEdges/${attendeeId}`, {
       contactId: "other-contact",
-    };
+    });
     const conversion = {organizerId: "org-1", responseId: h.responseId,
       kind: "eventAttendeeProposal", eventId: "event-1", overrides: {}};
     const preview = await previewOrganizerFormConversionHandler(
@@ -325,12 +326,12 @@ test("admission preview retains a completed legacy receipt destination",
   async () => {
     const h = await submittedPilot(false);
     const attendeeId = eventAttendeeId("event-1", "phone:+919876543210");
-    h.store.docs[`organizerContactEventEdges/${attendeeId}`] = {
+    h.store.docs[`organizerContactEventEdges/${attendeeId}`] = seededRecord(`organizerContactEventEdges/${attendeeId}`, {
       contactId: "other-contact",
-    };
+    });
     const receiptId = formConversionReceiptId(h.responseId,
       "eventAttendeeProposal", "event-1");
-    h.store.docs[`organizerFormConversionReceipts/${receiptId}`] = {
+    h.store.docs[`organizerFormConversionReceipts/${receiptId}`] = seededRecord(`organizerFormConversionReceipts/${receiptId}`, {
       organizerId: "org-1", formId: h.response.formId,
       responseId: h.responseId, kind: "eventAttendeeProposal",
       requestId: "legacy-admission", actorUid: "host-1",
@@ -339,7 +340,7 @@ test("admission preview retains a completed legacy receipt destination",
         value: "event-1", origin: "hostOverride", conflict: null}],
       undoStatus: "notAvailable", createdAt: now, updatedAt: now,
       completedAt: now,
-    };
+    });
     const conversion = {organizerId: "org-1", responseId: h.responseId,
       kind: "eventAttendeeProposal", eventId: "event-1", overrides: {}};
     const preview = await previewOrganizerFormConversionHandler(
@@ -364,13 +365,13 @@ test("answer-filtered inbox scans across pages and binds cursors", async () => {
   delete h.store.docs[`organizerFormResponses/${h.responseId}`];
   for (let index = 0; index < 520; index++) {
     const id = `response-${String(index).padStart(3, "0")}`;
-    h.store.docs[`organizerFormResponses/${id}`] = {
+    h.store.docs[`organizerFormResponses/${id}`] = seededRecord(`organizerFormResponses/${id}`, {
       ...h.response,
       submittedAt: Timestamp.fromMillis(now.toMillis() + index),
       answerSnapshots: h.response.answerSnapshots.map((answer) =>
         answer.questionId === "city" ?
           {...answer, answer: index < 500 ? "Dubai" : "Mumbai"} : answer),
-    };
+    });
   }
   const payload = {organizerId: "org-1", formId: h.response.formId,
     versionId: null, statuses: [], identityKinds: [], sourceLinkId: null,

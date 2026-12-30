@@ -9,6 +9,7 @@ import {momentFromDocument} from "./momentDocuments";
 import {runMomentSweep} from "./momentRunner";
 import {buildMomentRunnerDeps} from "./momentWiring";
 import {programMomentSends} from "../../programmes/momentSends";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 // Times are Asia/Kolkata (UTC+5:30), where default quiet hours are
 // 21:00-08:00 local.
@@ -109,9 +110,9 @@ test("a late-evening event's feedback request waits for 08:00", async () => {
 test("an event with a close-out thank-you gets no default request",
   async () => {
     const start = istMillis(24, 6, 30);
-    const db = seed(start, start + HOUR, {
+    const db = seed(start, start + HOUR, seededRecords({
       "organizerMoments/run_close_out_thank_you": {status: "armed"},
-    });
+    }));
     const summary = await provision(db, start - HOUR);
     assert.equal(summary.created, 1); // the start reminder only
     assert.equal(db.getDoc("organizerMoments/run_event_feedback_prompt"),

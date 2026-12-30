@@ -42,6 +42,7 @@ import {finalizePublicPayment} from "./admission";
 import {projectPublicPayment} from "./projection";
 import {processorFixture} from "./processorTestFixture";
 import {publicFixture, eventId, uid, phone, now, org} from "./testFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 /** The people a booker brings, in the order they name them. */
 const GUESTS = ["Arjun", "Meera", "Kabir"];
@@ -113,7 +114,7 @@ function seedMember(store: Store) {
     membershipPlan({organizerId: org,
       benefits: [{type: "eventDiscount", percentOff: 20}]}) as unknown as
       Record<string, unknown>);
-  store.put(`hostMemberships/${hostMembershipId(org, uid)}`, {
+  store.put(`hostMemberships/${hostMembershipId(org, uid)}`, seededRecord(`hostMemberships/${hostMembershipId(org, uid)}`, {
     schemaVersion: 1, organizerId: org, uid, planId: membershipPlanId,
     planName: "Sunday Runners", interval: "monthly", status: "active",
     statusReason: null, priceInPaise: 49900, currency: "INR",
@@ -125,7 +126,7 @@ function seedMember(store: Store) {
     providerSubscriptionId: "sub_TestSub1",
     providerPlanId: "plan_TestPlan1", providerEventAtMillis: 1,
     lastCheckoutId: "hmc_AbCdEfGhIjKlMnOpQrSt", revision: 1,
-    createdAtMillis: 1, updatedAtMillis: 1});
+    createdAtMillis: 1, updatedAtMillis: 1}));
 }
 
 const memberTerms = {priceInPaise: 8000, listPriceInPaise: 10000};
@@ -303,11 +304,11 @@ test("a website quote for an event in another currency ignores member " +
   const h = await roomy();
   seedMember(h.store);
   // An absolute member price, in the membership's currency (INR).
-  h.store.put(`eventMembershipRules/${eventId}`, {schemaVersion: 1,
+  h.store.put(`eventMembershipRules/${eventId}`, seededRecord(`eventMembershipRules/${eventId}`, {schemaVersion: 1,
     organizerId: org, eventId, memberPriceOverrides: [
       {planId: membershipPlanId, priceInPaise: 5000}],
     earlyAccess: null, membersOnly: false, revision: 1,
-    updatedAtMillis: now, updatedBy: "host-1"});
+    updatedAtMillis: now, updatedBy: "host-1"}));
   const termsFor = (currency: string) => {
     const event = {...h.event, currency} as unknown as EventDocument;
     return h.store.db().runTransaction(async (tx) => ({
@@ -551,7 +552,7 @@ test("two parties racing for the last places cannot oversell", async () => {
   const h = await roomy(3);
   const stats = withOptimisticConcurrency(h.store);
   const second = {uid: "recipient2", phone: "+919000000002"};
-  h.store.put(`users/${second.uid}`, {...h.store.get(`users/${uid}`)});
+  h.store.put(`users/${second.uid}`, seededRecord(`users/${second.uid}`, {...h.store.get(`users/${uid}`)}));
   const results = await Promise.allSettled([
     h.reserveFor(2),
     h.reserveFor(2, {uid: second.uid, phoneE164: second.phone,

@@ -7,6 +7,7 @@ import {
   reconcileFormAutomationRunView,
   refreshRenamedRuleRunViews,
 } from "./formAutomationViewStore";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
@@ -81,7 +82,7 @@ test("a run view joins its rule's name and leaves the lease out",
 test("a rule from another organizer lends no name", async () => {
   const db = seed();
   db.docs["organizerFormAutomationRules/rule-1"] =
-    rule({organizerId: "other"});
+    seededRecord("organizerFormAutomationRules/rule-1", rule({organizerId: "other"}));
   await reconcileFormAutomationRunView(db.asFirestore(), "run-1");
   assert.equal(db.docs["hostFormAutomationRunViews/run-1"].ruleName, null);
 });
@@ -93,7 +94,7 @@ test("reconcile writes only on change and removes deleted sources",
     const first = db.docs["hostFormAutomationRunViews/run-1"];
     // A lease change the row does not show writes nothing.
     db.docs["organizerFormAutomationRuns/run-1"] =
-      run({leaseOwner: "worker-8", updatedAt: at(4_000)});
+      seededRecord("organizerFormAutomationRuns/run-1", run({leaseOwner: "worker-8", updatedAt: at(4_000)}));
     await reconcileFormAutomationRunView(db.asFirestore(), "run-1");
     assert.equal(db.docs["hostFormAutomationRunViews/run-1"], first);
     delete db.docs["organizerFormAutomationRuns/run-1"];
@@ -107,11 +108,11 @@ test("reconcile writes only on change and removes deleted sources",
 
 test("a renamed rule reaches every one of its runs", async () => {
   const db = seed();
-  db.docs["organizerFormAutomationRuns/run-2"] = run({createdAt: at(2_500)});
-  db.docs["organizerFormAutomationRuns/run-3"] = run({ruleId: "rule-2"});
+  db.docs["organizerFormAutomationRuns/run-2"] = seededRecord("organizerFormAutomationRuns/run-2", run({createdAt: at(2_500)}));
+  db.docs["organizerFormAutomationRuns/run-3"] = seededRecord("organizerFormAutomationRuns/run-3", run({ruleId: "rule-2"}));
   const before = rule();
   const after = rule({name: "Warm welcome", revision: 4});
-  db.docs["organizerFormAutomationRules/rule-1"] = after;
+  db.docs["organizerFormAutomationRules/rule-1"] = seededRecord("organizerFormAutomationRules/rule-1", after);
   assert.equal(await refreshRenamedRuleRunViews(db.asFirestore(), "rule-1",
     before, rule({enabled: false})), 0);
   assert.equal(await refreshRenamedRuleRunViews(db.asFirestore(), "rule-1",

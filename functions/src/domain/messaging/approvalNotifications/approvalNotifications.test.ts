@@ -29,6 +29,7 @@ import {prepareBudget} from "./budget";
 import type {EventApprovalNotificationSettingsDocument as Settings} from
   "../../../platform/generated/eventApprovalNotificationSettingsDocument";
 import {BRAND} from "../../../platform/generated/brand";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 async function fixture() {
   const db = new FakeFirestore();
@@ -43,11 +44,11 @@ async function fixture() {
   );
   const app = approvedApplicationFixture();
   for (const [path, value] of app.store.rows) db.write(path, value);
-  db.write(`events/${eventId}`, {
+  db.write(`events/${eventId}`, seededRecord(`events/${eventId}`, {
     ...event,
     organizerId: org,
     publicationState: "published",
-  });
+  }));
   const application = db.read(
     `organizerApplications/${app.applicationId}`,
   )!;
@@ -58,15 +59,15 @@ async function fixture() {
       approvedAtMillis: initialNow - 1,
     },
   });
-  db.write(`organizerApplications/${app.applicationId}`, application);
-  db.write(`organizerApplicationResponses/${responseId}`, {
+  db.write(`organizerApplications/${app.applicationId}`, seededRecord(`organizerApplications/${app.applicationId}`, application));
+  db.write(`organizerApplicationResponses/${responseId}`, seededRecord(`organizerApplicationResponses/${responseId}`, {
     ...db.read(`organizerApplicationResponses/${responseId}`),
     linkedUid: uid,
-  });
-  db.write(`organizerFormResponses/${responseId}`, {
+  }));
+  db.write(`organizerFormResponses/${responseId}`, seededRecord(`organizerFormResponses/${responseId}`, {
     ...db.read(`organizerFormResponses/${responseId}`),
     respondentUid: uid,
-  });
+  }));
   const settings: Settings = {
     enabled: true,
     revision: 1,
@@ -97,9 +98,9 @@ async function fixture() {
     dailyCostLimitMicros: 10000,
     monthlyCostLimitMicros: 10000,
   };
-  db.write(`eventApprovalNotificationSettings/${org}`, {...settings});
+  db.write(`eventApprovalNotificationSettings/${org}`, seededRecord(`eventApprovalNotificationSettings/${org}`, {...settings}));
   const stamp = {_seconds: 1, _nanoseconds: 0};
-  db.write("organizerSenderConnections/conn1", {
+  db.write("organizerSenderConnections/conn1", seededRecord("organizerSenderConnections/conn1", {
     organizerId: org,
     channel: "whatsapp",
     provider: "metaCloudApi",
@@ -122,8 +123,8 @@ async function fixture() {
     createdAt: stamp,
     updatedAt: stamp,
     disconnectedAt: null,
-  });
-  db.write("organizerMessageTemplates/template1", {
+  }));
+  db.write("organizerMessageTemplates/template1", seededRecord("organizerMessageTemplates/template1", {
     organizerId: org,
     connectionId: "conn1",
     providerTemplateId: "111",
@@ -145,7 +146,7 @@ async function fixture() {
     parameterFormat: "NAMED",
     providerUpdatedAt: null,
     syncedAt: stamp,
-  });
+  }));
   let now = initialNow;
   const identity: {-readonly [K in keyof Identity]: Identity[K]} = {
     uid,
@@ -249,10 +250,10 @@ test("withdrawal remains possible when application or event closes",
   async () => {
     const h = await fixture();
     await h.optIn();
-    h.db.write(`events/${eventId}`, {
+    h.db.write(`events/${eventId}`, seededRecord(`events/${eventId}`, {
       ...h.db.read(`events/${eventId}`),
       status: "cancelled",
-    });
+    }));
     const saved = await h.call({
       action: "save",
       expectedRevision: 1,
@@ -293,11 +294,11 @@ test("approval creates two jobs once despite repeated review writes",
     assert.equal(ids.length, 2);
     assert.deepEqual(await h.enqueue(), ids);
     const app = h.db.read(`organizerApplications/${h.applicationId}`)!;
-    h.db.write(`organizerApplications/${h.applicationId}`, {
+    h.db.write(`organizerApplications/${h.applicationId}`, seededRecord(`organizerApplications/${h.applicationId}`, {
       ...app,
       revision: 4,
       reviewNote: "New note",
-    });
+    }));
     assert.deepEqual(await h.enqueue(), ids);
     assert.equal(
       h.db.entries().filter(([p]) => p.startsWith("operationWorkItems/"))
@@ -330,7 +331,7 @@ test("a stopped channel sends nothing and doesn't unlock SMS; email goes",
   async () => {
     const h = await fixture();
     await h.optIn();
-    h.db.write("messagingStops/platform", {channels: ["whatsapp"]});
+    h.db.write("messagingStops/platform", seededRecord("messagingStops/platform", {channels: ["whatsapp"]}));
     const [phoneId, emailId] = await h.enqueue();
     await h.worker.dispatch(phoneId);
     h.tick();
@@ -382,12 +383,12 @@ for (const change of [
     await h.optIn();
     const [id] = await h.enqueue();
     if (change === "withdrawn") {
-      h.db.write(`organizerApplications/${h.applicationId}`, {
+      h.db.write(`organizerApplications/${h.applicationId}`, seededRecord(`organizerApplications/${h.applicationId}`, {
         ...h.db.read(`organizerApplications/${h.applicationId}`),
         reviewStatus: "withdrawn",
-      });
+      }));
     }
-    if (change === "deleted") h.db.write(`deletedUsers/${uid}`, {uid});
+    if (change === "deleted") h.db.write(`deletedUsers/${uid}`, seededRecord(`deletedUsers/${uid}`, {uid}));
     if (change === "contactChanged") {
       h.identity.phoneNumber = "+919999999998";
     }
@@ -397,16 +398,16 @@ for (const change of [
       h.db.remove(`users/${uid}/contactPermissions/event_${eventId}`);
     }
     if (change === "senderDisabled") {
-      h.db.write(`eventApprovalNotificationSettings/${org}`, {
+      h.db.write(`eventApprovalNotificationSettings/${org}`, seededRecord(`eventApprovalNotificationSettings/${org}`, {
         ...h.settings,
         enabled: false,
-      });
+      }));
     }
     if (change === "responseRevoked") {
-      h.db.write(`organizerFormResponses/${responseId}`, {
+      h.db.write(`organizerFormResponses/${responseId}`, seededRecord(`organizerFormResponses/${responseId}`, {
         ...h.db.read(`organizerFormResponses/${responseId}`),
         status: "withdrawn",
-      });
+      }));
     }
     await h.worker.dispatch(id);
     assert.deepEqual(h.sent, []);
@@ -422,10 +423,10 @@ test("configuration change during credential preparation withholds the claim",
       h.firestore,
       async () => h.identity,
       async () => {
-        h.db.write(`eventApprovalNotificationSettings/${org}`, {
+        h.db.write(`eventApprovalNotificationSettings/${org}`, seededRecord(`eventApprovalNotificationSettings/${org}`, {
           ...h.settings,
           revision: 2,
-        });
+        }));
         return {
           submit: async () => {
             assert.fail("stale payload sent");
@@ -545,8 +546,8 @@ test("signed WhatsApp failure unlocks one SMS fallback",
       processedAt: null,
       expiresAt: stamp(at + 3_600_000),
     };
-    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, queue);
-    h.db.write(`organizerCampaignWebhookReceipts/${queueId}`, {
+    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, seededRecord(`organizerMessagingWebhookEvents/${queueId}`, queue));
+    h.db.write(`organizerCampaignWebhookReceipts/${queueId}`, seededRecord(`organizerCampaignWebhookReceipts/${queueId}`, {
       provider: "metaCloudApi",
       providerEventId,
       organizerId: org,
@@ -555,14 +556,14 @@ test("signed WhatsApp failure unlocks one SMS fallback",
       payloadHash: "f".repeat(64),
       createdAt: stamp(at),
       expiresAt: stamp(at + 3_600_000),
-    });
+    }));
     const receipts = new ApprovalWhatsappReceipts(h.firestore, h.clock);
-    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, {
+    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, seededRecord(`organizerMessagingWebhookEvents/${queueId}`, {
       ...queue,
       endpointHash: "0".repeat(64),
-    });
+    }));
     assert.equal((await receipts.consumeQueued(queueId)).kind, "rejected");
-    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, queue);
+    h.db.write(`organizerMessagingWebhookEvents/${queueId}`, seededRecord(`organizerMessagingWebhookEvents/${queueId}`, queue));
     assert.equal((await receipts.consumeQueued(queueId)).kind, "recorded");
     h.tick();
     await h.worker.dispatch(id);
@@ -586,7 +587,7 @@ test("a later endpoint STOP suppresses SMS after WhatsApp technical failure",
     h.tick();
     const endpointHash = hashEndpoint(phone);
     const stopId = whatsappStopId(org, endpointHash);
-    h.db.write(`organizerWhatsappEndpointStops/${stopId}`, {
+    h.db.write(`organizerWhatsappEndpointStops/${stopId}`, seededRecord(`organizerWhatsappEndpointStops/${stopId}`, {
       schemaVersion: 1,
       stopId,
       organizerId: org,
@@ -598,7 +599,7 @@ test("a later endpoint STOP suppresses SMS after WhatsApp technical failure",
       stoppedAt: h.clock(),
       observedAt: h.clock(),
       revision: 1,
-    });
+    }));
     await h.worker.dispatch(id);
     assert.deepEqual(h.sent, ["approvalWhatsapp"]);
   });
@@ -647,8 +648,8 @@ for (const channel of ["eventOperations", "sms", "marketing", "undated"]) {
         channel === "undated" ? "whatsapp:eventOperations" :
           `whatsapp:${channel}`;
       h.db.write(`users/${uid}/contactPermissions/organizer_${org}`,
-        {senderKind: "organizer", senderId: org,
-          grants: {[key]: decision}, granted: []});
+        seededRecord(`users/${uid}/contactPermissions/organizer_${org}`, {senderKind: "organizer", senderId: org,
+          grants: {[key]: decision}, granted: []}));
       h.outcome({kind: "accepted", providerMessageId: "provider2"});
       await h.worker.dispatch(id);
       await h.worker.dispatch(emailId);
@@ -662,12 +663,12 @@ test("a fresh explicit event choice can supersede an earlier withdrawal",
   async () => {
     const h = await fixture();
     h.db.write(`users/${uid}/contactPermissions/organizer_${org}`,
-      {senderKind: "organizer", senderId: org, granted: [],
+      seededRecord(`users/${uid}/contactPermissions/organizer_${org}`, {senderKind: "organizer", senderId: org, granted: [],
         grants: {"whatsapp:eventOperations": {
           status: "optedOut",
           updatedAt: {_seconds: Math.floor(h.clock() / 1000),
             _nanoseconds: 0},
-        }}});
+        }}}));
     h.tick();
     await h.optIn();
     const [id] = await h.enqueue();

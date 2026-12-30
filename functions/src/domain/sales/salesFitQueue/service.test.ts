@@ -7,6 +7,7 @@ import {evaluateScore, hash, parsePolicy, type Assessment,
 import {entryVisible, projectScore, scoreExpiry,
   type FitQueueEntry} from "./model";
 import {listFitQueue, refreshFitQueue, refreshFitQueueBatch, type FitQueueDeps} from "./service";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const at = "2026-09-28T10:00:00.000Z";
 const factors = ["a", "b", "c", "d", "e", "f", "g"];
@@ -200,8 +201,8 @@ function deps(db: FakeDb, authorize = async () => {}) : FitQueueDeps {
     now: () => new Date(at), authorize};
 }
 function seedPolicy(db: FakeDb, status: "active" | "paused" = "active") {
-  db.rows.set("salesIntelligencePolicies/current", {...policy, status});
-  db.rows.set("salesFitQueueMeta/current", {generation: 3});
+  db.rows.set("salesIntelligencePolicies/current", seededRecord("salesIntelligencePolicies/current", {...policy, status}));
+  db.rows.set("salesFitQueueMeta/current", seededRecord("salesFitQueueMeta/current", {generation: 3}));
 }
 function seededEntry(id: string, score: number | null): FitQueueEntry {
   return {...projectScore(account, policy,
@@ -223,11 +224,11 @@ test("score pages use score then ID ties and reject a changed generation", async
     {view: "ranked", limit: 1, cursor: first.nextCursor});
   assert.deepEqual(second.rows.map((row) => row.organizerId), ["org-b"]);
   assert.equal(db.queryCount, 2); // no account/evidence query per listed host
-  db.rows.set("salesFitQueueMeta/current", {generation: 4});
+  db.rows.set("salesFitQueueMeta/current", seededRecord("salesFitQueueMeta/current", {generation: 4}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "ranked", limit: 1, cursor: first.nextCursor}),
   /Fit queue changed/);
-  db.onFitQuery = () => db.rows.set("salesFitQueueMeta/current", {generation: 5});
+  db.onFitQuery = () => db.rows.set("salesFitQueueMeta/current", seededRecord("salesFitQueueMeta/current", {generation: 5}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "ranked", limit: 1}), /Fit queue changed/);
 });
@@ -235,11 +236,11 @@ test("score pages use score then ID ties and reject a changed generation", async
 test("listing omits expired rows and fails closed on policy pause and revoked role", async () => {
   const db = new FakeDb(); seedPolicy(db);
   db.rows.set("salesFitQueueEntries/org-a",
-    {...seededEntry("org-a", 80), expiresAt: at});
+    seededRecord("salesFitQueueEntries/org-a", {...seededEntry("org-a", 80), expiresAt: at}));
   const listed = await listFitQueue(deps(db), employee, {view: "ranked"});
   assert.equal(listed.rows.length, 0);
   assert.equal(listed.omittedExpiredInPage, 1);
-  db.rows.set("salesIntelligencePolicies/current", {...policy, status: "paused"});
+  db.rows.set("salesIntelligencePolicies/current", seededRecord("salesIntelligencePolicies/current", {...policy, status: "paused"}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "ranked"}), /paused/);
   await assert.rejects(listFitQueue(deps(db),
@@ -255,29 +256,29 @@ test("candidate cursor binds qualification policy and fails on mid-read policy d
     distinctSourceRoots: false, maxAgeDays: 30}];
   const firstHash = qualificationPolicyHash({policyId: "qual",
     version: "v1", rules});
-  db.rows.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+  db.rows.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {schemaVersion: 1,
     classification: "sales_private", status: "active", policyId: "qual",
-    version: "v1", rules, policyHash: firstHash});
+    version: "v1", rules, policyHash: firstHash}));
   for (const id of ["org-a", "org-b"]) {
-    db.rows.set(`salesFitQueueEntries/${id}`, {...seededEntry(id, 80),
-      qualificationPolicyHash: firstHash});
+    db.rows.set(`salesFitQueueEntries/${id}`, seededRecord(`salesFitQueueEntries/${id}`, {...seededEntry(id, 80),
+      qualificationPolicyHash: firstHash}));
   }
   const first = await listFitQueue(deps(db), employee,
     {view: "outreach_review_candidate", limit: 1});
   assert.deepEqual(first.rows.map((row) => row.organizerId), ["org-a"]);
   const nextHash = qualificationPolicyHash({policyId: "qual",
     version: "v2", rules});
-  db.rows.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+  db.rows.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {schemaVersion: 1,
     classification: "sales_private", status: "active", policyId: "qual",
-    version: "v2", rules, policyHash: nextHash});
+    version: "v2", rules, policyHash: nextHash}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "outreach_review_candidate", limit: 1, cursor: first.nextCursor}),
   /Fit queue changed/);
-  db.rows.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+  db.rows.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {schemaVersion: 1,
     classification: "sales_private", status: "active", policyId: "qual",
-    version: "v1", rules, policyHash: firstHash});
+    version: "v1", rules, policyHash: firstHash}));
   db.onFitQuery = () => db.rows.set("salesIntelligencePolicies/current",
-    {...policy, revision: 3});
+    seededRecord("salesIntelligencePolicies/current", {...policy, revision: 3}));
   await assert.rejects(listFitQueue(deps(db), employee,
     {view: "ranked"}), /Fit queue changed/);
 });
@@ -288,7 +289,7 @@ test("refresh persists current source projection and exact receipt once", async 
   for (const [index, factorId] of factors.entries()) {
     db.rows.set(`salesIntelligenceAssessments/assess-${hash(["org-a", factorId]).slice(0, 32)}`,
       assessments[index] as unknown as Row);
-    db.rows.set(`salesEvidence/evidence-${factorId}`, evidence[index]);
+    db.rows.set(`salesEvidence/evidence-${factorId}`, seededRecord(`salesEvidence/evidence-${factorId}`, evidence[index]));
   }
   const payload = {organizerId: "org-a", requestId: "refresh-0001",
     expectedAccountRevision: 3};
@@ -316,7 +317,7 @@ function completeQueueSource(db: FakeDb) {
   for (const [index, factorId] of factors.entries()) {
     db.rows.set(`salesIntelligenceAssessments/assess-${hash(["org-a", factorId]).slice(0, 32)}`,
       assessments[index] as unknown as Row);
-    db.rows.set(`salesEvidence/evidence-${factorId}`, evidence[index]);
+    db.rows.set(`salesEvidence/evidence-${factorId}`, seededRecord(`salesEvidence/evidence-${factorId}`, evidence[index]));
   }
 }
 
@@ -327,16 +328,16 @@ test("qualification proof expires independently of otherwise fresh scored eviden
       sourceTypes: ["first_party"], confidence: ["high"], minimumCount: 1,
       distinctSignalIds: false, distinctSourceRoots: false, maxAgeDays: 1}];
     const policyHash = qualificationPolicyHash({policyId: "qual", version: "v1", rules});
-    db.rows.set("salesSettings/qualificationPolicy", {schemaVersion: 1,
+    db.rows.set("salesSettings/qualificationPolicy", seededRecord("salesSettings/qualificationPolicy", {schemaVersion: 1,
       classification: "sales_private", status: "active", policyId: "qual",
-      version: "v1", rules, policyHash});
-    db.rows.set("organizerSalesAccounts/org-a", {...account,
-      qualificationPolicy: {policyId: "qual", version: "v1", policyHash}});
+      version: "v1", rules, policyHash}));
+    db.rows.set("organizerSalesAccounts/org-a", seededRecord("organizerSalesAccounts/org-a", {...account,
+      qualificationPolicy: {policyId: "qual", version: "v1", policyHash}}));
     const identityEvidence = {classification: "sales_private",
       evidenceId: "identity-source", organizerId: "org-a", contactId: null,
       claimKey: "identity", sourceType: "first_party", confidence: "high",
       observedAt: "2026-09-26T10:00:00.000Z", validThrough: null};
-    db.rows.set("salesEvidence/identity-source", identityEvidence);
+    db.rows.set("salesEvidence/identity-source", seededRecord("salesEvidence/identity-source", identityEvidence));
     const expired = await refreshFitQueue(deps(db), employee,
       {organizerId: "org-a", requestId: "expired-qual-001"});
     assert.equal(expired.entry.score, 80);
@@ -351,9 +352,9 @@ test("qualification proof expires independently of otherwise fresh scored eviden
     assert.equal(researchTasks().length, 1, "one open research task at a time");
     assert.equal((await listFitQueue(deps(db), employee,
       {view: "outreach_review_candidate"})).rows.length, 0);
-    db.rows.set("salesEvidence/identity-source", {...identityEvidence,
+    db.rows.set("salesEvidence/identity-source", seededRecord("salesEvidence/identity-source", {...identityEvidence,
       observedAt: "2026-09-28T09:59:00.000Z",
-      validThrough: "2026-09-28T10:01:00.000Z"});
+      validThrough: "2026-09-28T10:01:00.000Z"}));
     const fresh = await refreshFitQueue(deps(db), employee,
       {organizerId: "org-a", requestId: "fresh-qual-001"});
     assert.equal(fresh.entry.eligibleForOutreachReview, true);
@@ -372,7 +373,7 @@ test("batch retry reports invalidated historical refresh as needing review",
     const first = await refreshFitQueueBatch(deps(db), employee, input);
     assert.equal(first.rows[0].result, "refreshed");
     db.rows.delete("salesFitQueueEntries/org-a");
-    db.rows.set("organizerSalesAccounts/org-a", {...account, revision: 4});
+    db.rows.set("organizerSalesAccounts/org-a", seededRecord("organizerSalesAccounts/org-a", {...account, revision: 4}));
     const retry = await refreshFitQueueBatch(deps(db), employee, input);
     assert.equal(retry.rows[0].result, "needs_review");
     assert.equal(db.rows.has("salesFitQueueEntries/org-a"), false);

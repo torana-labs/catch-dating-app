@@ -8,6 +8,7 @@ import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {guestEventCard} from "./guestEventCard";
 import {refreshSavedEventCard, refreshSavedEventCardsForEvent} from
   "./savedEventCards";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const asEvent = (data: Record<string, unknown>) =>
   data as unknown as EventDocument;
@@ -99,7 +100,7 @@ test("an event change rewrites only its stale saved cards", async () => {
   assert.equal(await refreshSavedEventCardsForEvent(firestore, "e1"), 2);
   assert.equal(await refreshSavedEventCardsForEvent(firestore, "e1"), 0);
   assert.equal(savedCard(db, "savedEvents/a_e2"), undefined);
-  db.put("events/e1", event({name: "Renamed", bookedCount: 39}));
+  db.put("events/e1", seededRecord("events/e1", event({name: "Renamed", bookedCount: 39})));
   assert.equal(await refreshSavedEventCardsForEvent(firestore, "e1"), 2);
   assert.equal(savedCard(db, "savedEvents/b_e1")?.name, "Renamed");
 });

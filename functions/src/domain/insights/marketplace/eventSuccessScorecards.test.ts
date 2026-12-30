@@ -12,6 +12,7 @@ import {
   refreshEventSuccessScorecard,
   writeEventSafetyReportIfNeeded,
 } from "./eventSuccessScorecards";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 test("buildEventSuccessScorecard computes event aggregates", () => {
   const scorecard = buildEventSuccessScorecard({
@@ -318,7 +319,7 @@ test(
   async () => {
     const writes: Record<string, unknown> = {};
     await refreshEventSuccessScorecard("event-1", {
-      firestore: () => fakeFirestore({
+      firestore: () => fakeFirestore(seededRecords({
         "events/event-1": {
           organizerId: "club-1",
           bookedCount: 4,
@@ -366,7 +367,7 @@ test(
           createdAt: "CREATED_AT",
           source: "profile",
         },
-      }, writes),
+      }), writes),
       serverTimestamp: () => "SERVER_TIMESTAMP" as never,
     });
 
@@ -434,7 +435,7 @@ test(
   async () => {
     const writes: Record<string, unknown> = {};
     await refreshEventSuccessScorecard("event-2", {
-      firestore: () => fakeFirestore({
+      firestore: () => fakeFirestore(seededRecords({
         "events/event-2": {
           organizerId: "club-1",
           bookedCount: 2,
@@ -468,7 +469,7 @@ test(
           uid: "user-2",
           status: "attended",
         },
-      }, writes),
+      }), writes),
       serverTimestamp: () => "SERVER_TIMESTAMP" as never,
     });
 
@@ -485,7 +486,7 @@ test(
   async () => {
     const writes: Record<string, unknown> = {};
     await refreshEventSuccessScorecard("event-1", {
-      firestore: () => fakeFirestore({
+      firestore: () => fakeFirestore(seededRecords({
         "events/event-1": {
           organizerId: "club-1",
           bookedCount: 2,
@@ -520,7 +521,7 @@ test(
             organizerId: "club-1",
           }
         ),
-      }, writes),
+      }), writes),
       serverTimestamp: () => "SERVER_TIMESTAMP" as never,
     });
 

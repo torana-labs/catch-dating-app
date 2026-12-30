@@ -6,6 +6,7 @@ import {followOrganizerByPhoneHandler} from "./followOrganizerByPhone";
 import {effectiveFollowerWhatsappStatus} from "../messaging/organizerFollowerWhatsapp";
 import {organizerCommunicationPreferenceId} from
   "../../platform/contact/organizerCommunicationPreferences";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 
@@ -70,8 +71,8 @@ const phone = "+919812345678";
 
 function setup() {
   const store = new MemoryStore();
-  store.docs.set("organizers/org-1", {name: "Sunrise Runners",
-    followerCount: 4});
+  store.docs.set("organizers/org-1", seededRecord("organizers/org-1", {name: "Sunrise Runners",
+    followerCount: 4}));
   const deps = {
     firestore: () => store as unknown as FirebaseFirestore.Firestore,
     now: () => Timestamp.fromMillis(10_000),

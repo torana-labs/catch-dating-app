@@ -12,6 +12,7 @@ import {
   PUBLIC_PAYMENT_COLLECTION,
   parsePublicPayment,
 } from "../../payments/publicEventPayments";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const cohort = "womenInterestedInMen";
 const offerExpiresAt = now + 60 * 60 * 1000;
@@ -37,19 +38,19 @@ function putOffer(
   const expiresAt = Timestamp.fromMillis(state === "expired" ? now :
     offerExpiresAt);
   const offerStatus = state === "expired" ? "accepted" : state;
-  h.store.put(`eventBookings/${eventId}_${guest}`, {
+  h.store.put(`eventBookings/${eventId}_${guest}`, seededRecord(`eventBookings/${eventId}_${guest}`, {
     eventId, uid: guest, organizerId: org, status: "waitlisted",
     waitlistOfferStatus: offerStatus,
     waitlistOfferExpiresAt: expiresAt,
     waitlistOfferId: `${eventId}_${guest}`,
-  });
-  h.store.put(`eventWaitlistOffers/${eventId}_${guest}`, {
+  }));
+  h.store.put(`eventWaitlistOffers/${eventId}_${guest}`, seededRecord(`eventWaitlistOffers/${eventId}_${guest}`, {
     eventId, uid: guest, organizerId: org, status: offerStatus,
     source: "host", expiresAt, offeredAt: Timestamp.fromMillis(now - 100),
-  });
-  h.store.put(`eventBookingPrivateFacts/${eventId}_${guest}`, {
+  }));
+  h.store.put(`eventBookingPrivateFacts/${eventId}_${guest}`, seededRecord(`eventBookingPrivateFacts/${eventId}_${guest}`, {
     eventId, uid: guest, cohortAtOffer: cohort,
-  });
+  }));
 }
 
 /**
@@ -66,8 +67,8 @@ async function waitlistFixture(state: OfferState | null) {
     waitlistedCohortCounts: {[cohort]: 1},
     cohortCounts: {[cohort]: 1},
   });
-  h.store.put(`users/${uid}`, {uid, name: "Ada Guest", gender: "woman",
-    interestedInGenders: ["man"]});
+  h.store.put(`users/${uid}`, seededRecord(`users/${uid}`, {uid, name: "Ada Guest", gender: "woman",
+    interestedInGenders: ["man"]}));
   if (state) putOffer(h, uid, state);
   else putOffer(h, rival, "active");
   const quote = () => handle(request({action: "quote", eventId}), h.deps);

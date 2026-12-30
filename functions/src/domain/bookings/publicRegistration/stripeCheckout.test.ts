@@ -19,6 +19,7 @@ import type {StripeFields, StripeObject} from
 import {PublicPaymentProcessor} from "./paymentProcessor";
 import {projectPublicPayment} from "./projection";
 import {publicFixture, now, uid, eventId, org} from "./testFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const connectionId = `${org}_stripe_test`;
 const accountId = "acct_1Lantern";
@@ -37,11 +38,11 @@ async function stripeFixture(kind: "direct" | "destination") {
   Object.assign(h.organizer, {locationMarketId: "us-ny-new-york"});
   const route = kind === "direct" ? "stripeConnectDirect" as const :
     "stripeConnectDestination" as const;
-  h.store.put("paymentRoutingPolicies/market_US", {scope: "market",
+  h.store.put("paymentRoutingPolicies/market_US", seededRecord("paymentRoutingPolicies/market_US", {scope: "market",
     organizerId: null, countryIsoCode: "US", revision: 1,
     updatedAt: Timestamp.fromMillis(now), formFee: null,
-    eventAdmission: {route, ...selection}});
-  h.store.put(`organizerPaymentConnections/${connectionId}`, {
+    eventAdmission: {route, ...selection}}));
+  h.store.put(`organizerPaymentConnections/${connectionId}`, seededRecord(`organizerPaymentConnections/${connectionId}`, {
     organizerId: org, provider: "stripe", connection: "hostedOnboarding",
     mode: "test", status: "ready", accountId, publicToken: null,
     secretVersionResource: null, tokenExpiresAt: null, webhookId: null,
@@ -55,7 +56,7 @@ async function stripeFixture(kind: "direct" | "destination") {
       disabledReason: null, requirementsCurrentlyDue: [],
       requirementsPastDue: [], requirementsPendingVerification: [],
       razorpayProductId: null, lastProviderEventId: null},
-  });
+  }));
   const routing: PaymentRoutingSnapshot = {version: 1, organizerId: org,
     purpose: "eventAdmission", amountMinor: 10000,
     selection: {route, ...selection}, policySource: "market",

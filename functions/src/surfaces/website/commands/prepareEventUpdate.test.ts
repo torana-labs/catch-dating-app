@@ -11,6 +11,8 @@ import {type FcmParams, createActivityForActiveUserIfAbsent} from "../../../plat
 import {type FakeData, FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {guestInstallation} from "../../../platform/testing/pushInstallationFixture";
 import {type PrepareEventUpdateDeps, prepareEventUpdateHandler} from "./prepareEventUpdate";
+import {seededRecord, seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const NOW = Date.UTC(2026, 10, 18, 8, 0, 0);
 const HOUR = 60 * 60 * 1000;
@@ -19,14 +21,14 @@ const BODY = "Doors open at 7:45. See you tonight.";
 const PRIVATE_WRITES = ["eventBroadcasts/", "organizerBroadcastSummaries/", "notifications/", "commandReceipts/"];
 const validate = contractValidator("PrepareEventUpdateCallableResponse");
 
-const booking = (uid: string, status = "signedUp") => ({[`eventBookings/event-1_${uid}`]: {eventId: "event-1", uid, status}});
+const booking = (uid: string, status = "signedUp") => (seededRecords({[`eventBookings/event-1_${uid}`]: {eventId: "event-1", uid, status}}));
 const rosterRow = (id: string, linkedUid: string | null, status = "registered") =>
-  ({[`eventAttendees/${id}`]: {eventId: "event-1", organizerId: "org-1", linkedUid, status}});
-const block = (from: string, to: string) => ({[`blocks/${blockDocId(from, to)}`]: {blockerUserId: from, blockedUserId: to}});
+  (seededRecords({[`eventAttendees/${id}`]: {eventId: "event-1", organizerId: "org-1", linkedUid, status}}));
+const block = (from: string, to: string) => (seededRecords({[`blocks/${blockDocId(from, to)}`]: {blockerUserId: from, blockedUserId: to}}));
 
 /** Six bookings of others; two can get the update, and one waits. */
 function seed(): Record<string, FakeData> {
-  return {
+  return seededRecords({
     "organizers/org-1": {name: "Driftwood Bay Runners", ownerUserId: "host-1", hostUserId: "host-1",
       hostUserIds: ["host-1", "host-2"], status: "active"},
     "organizers/org-2": {name: "Lantern Street Quiz", ownerUserId: "host-9", hostUserId: "host-9",
@@ -44,7 +46,7 @@ function seed(): Record<string, FakeData> {
     ...rosterRow("row-guest-1", "guest-1"), ...rosterRow("row-host", "host-1"), ...rosterRow("row-import", null),
     ...rosterRow("row-door", null, "checkedIn"), ...rosterRow("row-no-booking", "someone-else"),
     ...rosterRow("row-cancelled", null, "cancelled"), ...rosterRow("row-waiting", null, "waitlisted"),
-  };
+  });
 }
 
 function harness() {
@@ -142,7 +144,7 @@ test("each audience counts its own guests and guest-list entries", async () => {
   const everyone = await h.run(previewOf({audience: "everyone"}));
   assert.deepEqual([everyone.result.recipientCount, everyone.result.unreachableCount], [3, 4]);
 
-  for (let i = 0; i < 1001; i++) h.db.put(`eventAttendees/bulk-${i}`, {eventId: "event-1", linkedUid: null, status: "registered"});
+  for (let i = 0; i < 1001; i++) h.db.put(`eventAttendees/bulk-${i}`, seededRecord(`eventAttendees/bulk-${i}`, {eventId: "event-1", linkedUid: null, status: "registered"}));
   const long = await h.run(previewOf());
   assert.equal(long.result.unreachableCount, null);
   assert.ok(long.summary.lines.some((line) => line.includes("too long to count")));
@@ -176,17 +178,17 @@ test("an apply needs a confirm, from a person in our own screens", async () => {
 test("a change since the preview is refused and nothing is sent", async () => {
   const event = seed()["events/event-1"];
   const changes: Array<[string, (h: ReturnType<typeof harness>) => void, Record<string, unknown>?]> = [
-    ["a new booking", (h) => h.db.put("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"})],
-    ["a guest who left", (h) => h.db.put("eventBookings/event-1_guest-2", {eventId: "event-1", uid: "guest-2", status: "cancelled"})],
-    ["a new block", (h) => h.db.put(`blocks/${blockDocId("guest-1", "host-1")}`, {blockerUserId: "guest-1", blockedUserId: "host-1"})],
+    ["a new booking", (h) => h.db.put("eventBookings/event-1_late-1", seededRecord("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"}))],
+    ["a guest who left", (h) => h.db.put("eventBookings/event-1_guest-2", seededRecord("eventBookings/event-1_guest-2", {eventId: "event-1", uid: "guest-2", status: "cancelled"}))],
+    ["a new block", (h) => h.db.put(`blocks/${blockDocId("guest-1", "host-1")}`, seededRecord(`blocks/${blockDocId("guest-1", "host-1")}`, {blockerUserId: "guest-1", blockedUserId: "host-1"}))],
     ["other text", () => undefined, {body: "Doors open at 8:45."}],
     ["another audience", () => undefined, {audience: "everyone"}],
-    ["a new end time", (h) => h.db.put("events/event-1", {...event, endTime: Timestamp.fromMillis(NOW + 4 * HOUR)})],
-    ["a canceled event", (h) => h.db.put("events/event-1", {...event, status: "cancelled"})],
+    ["a new end time", (h) => h.db.put("events/event-1", seededRecord("events/event-1", {...event, endTime: Timestamp.fromMillis(NOW + 4 * HOUR)}))],
+    ["a canceled event", (h) => h.db.put("events/event-1", seededRecord("events/event-1", {...event, status: "cancelled"}))],
     ["an event that ended", (h) => {
       h.clock.now = NOW + 4 * HOUR;
     }],
-    ["a new organizer name", (h) => h.db.put("organizers/org-1", {...seed()["organizers/org-1"], name: "Driftwood Runners"})],
+    ["a new organizer name", (h) => h.db.put("organizers/org-1", seededRecord("organizers/org-1", {...seed()["organizers/org-1"], name: "Driftwood Runners"}))],
   ];
   for (const [label, change, extra] of changes) {
     const h = harness();
@@ -200,7 +202,7 @@ test("a change since the preview is refused and nothing is sent", async () => {
 test("a booking that lands between the check and the send stops the send", async () => {
   const h = harness();
   const {previewHash} = await h.run(previewOf());
-  h.hooks.beforeSend = () => h.db.put("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"});
+  h.hooks.beforeSend = () => h.db.put("eventBookings/event-1_late-1", seededRecord("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"}));
   await assert.rejects(h.run(applyOf(previewHash)), refusal("aborted", "changed_since_preview"));
   assert.deepEqual([h.sends.count, h.written()], [1, []]);
 });
@@ -209,7 +211,7 @@ test("an exact retry replays and sends once; the key can't carry another approva
   const h = harness();
   const {previewHash} = await h.run(previewOf());
   const applied = await h.run(applyOf(previewHash));
-  h.db.put("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"});
+  h.db.put("eventBookings/event-1_late-1", seededRecord("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"}));
   const replay = await h.run(applyOf(previewHash));
   assert.deepEqual(replay, {...applied, status: "replayed"});
   assert.deepEqual([h.sends.count, h.notified().length, h.pushes.length], [1, 2, 1]);
@@ -227,7 +229,7 @@ test("a crash after the send and before the receipt replays, even when the event
   };
   await assert.rejects(h.run(applyOf(previewHash)), /injected transaction interruption/u);
   assert.deepEqual([h.notified().length, h.db.paths("commandReceipts/").length], [2, 0]);
-  h.db.put("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"});
+  h.db.put("eventBookings/event-1_late-1", seededRecord("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"}));
   h.clock.now = NOW + 4 * HOUR;
   await assert.rejects(h.run(applyOf(previewHash, {body: "Different text."})), refusal("already-exists", "idempotency_key_reused"));
   const retry = await h.run(applyOf(previewHash));
@@ -249,7 +251,7 @@ test("a crash during the send finishes the same frozen audience once", async () 
   h.db.put(path, {...h.db.get(path), status: "processing"});
   h.hooks.failNoticeFor = undefined;
   h.hooks.afterSend = undefined;
-  h.db.put("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"});
+  h.db.put("eventBookings/event-1_late-1", seededRecord("eventBookings/event-1_late-1", {eventId: "event-1", uid: "late-1", status: "signedUp"}));
   await assert.rejects(h.run(applyOf(previewHash)), refusal("aborted", "send_in_progress"));
   h.clock.now = NOW + 4 * HOUR;
   await assert.rejects(h.run(applyOf(previewHash)), refusal("failed-precondition", "send_unfinished"));
@@ -300,7 +302,7 @@ test("only a phone-verified manager of the event's organizer can prepare or send
   await assert.rejects(h.run(previewOf({eventId: "event-9"})), refusal("not-found"));
   await assert.rejects(h.run(previewOf({eventId: "event-1/x"})), refusal("invalid-argument"));
   await assert.rejects(h.run(previewOf({body: "   "})), refusal("invalid-argument"));
-  h.db.put("deletedUsers/host-1", {});
+  h.db.put("deletedUsers/host-1", seededRecord("deletedUsers/host-1", {}));
   await assert.rejects(h.run(previewOf()), refusal("failed-precondition"));
   assert.deepEqual([h.sends.count, h.written()], [0, []]);
 });
@@ -308,14 +310,14 @@ test("only a phone-verified manager of the event's organizer can prepare or send
 test("what the team can fix comes back as a refused preview, and approving it sends nothing", async () => {
   const event = seed()["events/event-1"];
   const cases: Array<[string, (db: FakeFirestore) => void, Record<string, unknown>?]> = [
-    ["event_ended", (db) => db.put("events/event-1", {...event, endTime: Timestamp.fromMillis(NOW)})],
-    ["event_cancelled", (db) => db.put("events/event-1", {...event, status: "cancelled"})],
-    ["event_needs_end_time", (db) => db.put("events/event-1", {...event, endTime: undefined})],
-    ["organizer_name_not_allowed", (db) => db.put("organizers/org-1", {...seed()["organizers/org-1"], name: "Kill yourself club"})],
+    ["event_ended", (db) => db.put("events/event-1", seededRecord("events/event-1", {...event, endTime: Timestamp.fromMillis(NOW)}))],
+    ["event_cancelled", (db) => db.put("events/event-1", seededRecord("events/event-1", {...event, status: "cancelled"}))],
+    ["event_needs_end_time", (db) => db.put("events/event-1", seededRecord("events/event-1", {...event, endTime: undefined}))],
+    ["organizer_name_not_allowed", (db) => db.put("organizers/org-1", seededRecord("organizers/org-1", {...seed()["organizers/org-1"], name: "Kill yourself club"}))],
     ["text_not_allowed", () => undefined, {body: "go kill yourself"}],
     ["no_recipients", (db) => db.paths("eventBookings/").forEach((path) => db.remove(path))],
     ["too_many_recipients", (db) => {
-      for (let i = 0; i < 501; i++) db.put(`eventBookings/event-1_bulk-${i}`, {eventId: "event-1", uid: `bulk-${i}`, status: "signedUp"});
+      for (let i = 0; i < 501; i++) db.put(`eventBookings/event-1_bulk-${i}`, seededRecord(`eventBookings/event-1_bulk-${i}`, {eventId: "event-1", uid: `bulk-${i}`, status: "signedUp"}));
     }],
   ];
   for (const [reason, change, extra] of cases) {

@@ -17,6 +17,7 @@ import type {KhaltiLookup} from "../../payments/khalti/khaltiClient";
 import {PublicPaymentProcessor} from "./paymentProcessor";
 import {projectPublicPayment} from "./projection";
 import {publicFixture, now, uid, eventId, org} from "./testFixture";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const connectionId = `kpc_${"a".repeat(32)}`;
 const pidx = "KhaltiTestPidx000001";
@@ -27,10 +28,10 @@ async function khaltiFixture() {
   Object.assign(h.event, {currency: "NPR"});
   const selection = {route: "nepalDirect" as const, mode: "test" as const,
     currency: "NPR", merchantCountry: "NP"};
-  h.store.put("paymentRoutingPolicies/app", {scope: "app", organizerId: null,
+  h.store.put("paymentRoutingPolicies/app", seededRecord("paymentRoutingPolicies/app", {scope: "app", organizerId: null,
     revision: 1, updatedAt: Timestamp.fromMillis(now), formFee: null,
-    eventAdmission: selection});
-  h.store.put(`organizerPaymentConnections/${connectionId}`, {
+    eventAdmission: selection}));
+  h.store.put(`organizerPaymentConnections/${connectionId}`, seededRecord(`organizerPaymentConnections/${connectionId}`, {
     organizerId: org, provider: "khalti",
     connection: "apiKeys", mode: "test", status: "ready",
     accountId: null, publicToken: null,
@@ -41,7 +42,7 @@ async function khaltiFixture() {
     refreshLeaseUntil: null, createdAt: Timestamp.fromMillis(now),
     updatedAt: Timestamp.fromMillis(now), disconnectedAt: null,
     lastErrorCode: null,
-  });
+  }));
   const routing: PaymentRoutingSnapshot = {version: 1, organizerId: org,
     purpose: "eventAdmission", amountMinor: 10000, selection,
     policySource: "app", appRevision: 1, organizerRevision: 0,

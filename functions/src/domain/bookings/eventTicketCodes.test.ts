@@ -14,6 +14,7 @@ import {
   signEventTicketCode,
   verifyEventTicketCode,
 } from "./eventTicketCodes";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 const now = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
 const keyRing = (currentKeyId = "k2") => parseGuestLinkKeys({
@@ -35,7 +36,7 @@ function attendee(overrides: FakeData = {}): FakeData {
 }
 
 function seed(): Record<string, FakeData> {
-  return {
+  return seededRecords({
     "events/event-1": {organizerId: "club-1", status: "active"},
     "organizers/club-1": {hostUserId: "host-1", ownerUserId: "host-1",
       hostUserIds: ["host-1"]},
@@ -52,7 +53,7 @@ function seed(): Record<string, FakeData> {
       organizerId: "club-1", uid: "viewer-1", status: "active",
       role: "checkInOperator", permissions: ["viewRoster"],
       expiresAt: admin.firestore.Timestamp.fromMillis(now.toMillis() + 1e7)},
-  };
+  });
 }
 
 function deps(firestore: FakeFirestore,

@@ -4,6 +4,7 @@ import type {Firestore} from "firebase-admin/firestore";
 import type {FcmParams} from "../../platform/push/notifications";
 import {FakeFirestore} from "../../platform/testing/programFirestore";
 import {roundupCopy, roundupDay, sendWeeklyRoundups} from "./weeklyRoundup";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 const IST = "Asia/Kolkata";
 // Thursday 31 December 2026, 6 pm in Mumbai.
@@ -45,11 +46,11 @@ test("it counts the next seven days, and stays quiet in a thin week", () => {
 });
 
 function world(patch: Record<string, Record<string, unknown>> = {}) {
-  const person = (uid: string, data: Record<string, unknown>) => ({
+  const person = (uid: string, data: Record<string, unknown>) => (seededRecords({
     [`users/${uid}`]: {prefsWeeklyDigest: true, city: "in-mh-mumbai", ...data},
     [`users/${uid}/pushInstallations/${uid}-phone`]:
       {appRole: "consumer", token: `${uid}-phone`},
-  });
+  }));
   const db = new FakeFirestore({
     "cityPlans/mumbai": city(week) as Record<string, unknown>,
     ...person("guest-1", {}), ...person("guest-2", {}),

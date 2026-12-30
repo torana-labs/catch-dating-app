@@ -5,8 +5,7 @@ import {readRecord} from
   "../records/checkedReads";
 import {validateHostProfileDocument} from
   "../generated/validators/hostProfileDocument";
-import {validateUserProfileDocument} from
-  "../generated/validators/userProfileDocument";
+import {validateStoredUser} from "../records/storedUser";
 
 export type {HostProfileDocument} from "../generated/firestoreAdminTypes";
 
@@ -33,7 +32,7 @@ export function professionalHostSnapshot(params: {
     readRecord(params.hostProfileSnap, validateHostProfileDocument) :
     null;
   const user = params.userSnap?.exists ?
-    readRecord(params.userSnap, validateUserProfileDocument) :
+    readRecord(params.userSnap, validateStoredUser) :
     null;
   const displayName =
     nonBlank(hostProfile?.displayName) ??

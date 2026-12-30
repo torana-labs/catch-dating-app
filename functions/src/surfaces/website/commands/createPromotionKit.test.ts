@@ -7,6 +7,7 @@ import {schemaErrorMessages} from "../../../platform/generated/schemaValidationR
 import {BRAND} from "../../../platform/generated/brand";
 import {inviteLinkTokenHash} from "../../../domain/events/inviteLinks";
 import {createPromotionKitHandler} from "./createPromotionKit";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const NOW_MILLIS = Date.UTC(2026, 10, 18, 8, 0, 0);
 const KEY = "promotion-kit-0001";
@@ -17,9 +18,9 @@ function valid(value: unknown, label: string) {
 
 function harness() {
   const db = new FakeFirestore();
-  db.write("organizers/org-1", {name: "Driftwood Bay Runners", ownerUserId: "host-1", hostUserId: "host-1",
-    hostUserIds: ["host-1"], status: "active"});
-  db.write("events/event-1", {organizerId: "org-1", name: "Sunday sea-face run"});
+  db.write("organizers/org-1", seededRecord("organizers/org-1", {name: "Driftwood Bay Runners", ownerUserId: "host-1", hostUserId: "host-1",
+    hostUserIds: ["host-1"], status: "active"}));
+  db.write("events/event-1", seededRecord("events/event-1", {organizerId: "org-1", name: "Sunday sea-face run"}));
   const deps = {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(NOW_MILLIS),

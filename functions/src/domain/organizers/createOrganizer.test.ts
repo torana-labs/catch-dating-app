@@ -3,6 +3,7 @@ import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {createOrganizerHandler} from "./createOrganizer";
 import {defaultOrganizerPublicSlug} from "./organizerIdentity";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -87,9 +88,9 @@ class FakeTransaction {
 test("app creation keeps opaque identity separate from the public route",
   async () => {
     const organizerId = "AbCdEfGhIjKlMnOpQr12";
-    const firestore = new FakeFirestore({
+    const firestore = new FakeFirestore(seededRecords({
       "users/owner-1": {name: "Owner"},
-    });
+    }));
     const routes: FakeData[] = [];
     const result = await createOrganizerHandler({
       auth: {uid: "owner-1", token: {}} as CallableRequest["auth"],
@@ -136,7 +137,7 @@ test("app creation keeps opaque identity separate from the public route",
 
 test("setup's answer is stored once with the server time, a skip stores none",
   async () => {
-    const firestore = new FakeFirestore({"users/owner-1": {name: "Owner"}});
+    const firestore = new FakeFirestore(seededRecords({"users/owner-1": {name: "Owner"}}));
     const create = (organizerId: string, signupSource?: string) =>
       createOrganizerHandler({
         auth: {uid: "owner-1", token: {}} as CallableRequest["auth"],

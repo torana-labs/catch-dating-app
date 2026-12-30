@@ -6,8 +6,7 @@ import type {
 import {eventAgeRange} from "../../platform/profiles/profileReadiness";
 import {readRecordIfAny} from
   "../../platform/records/checkedReads";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 export function eventAgeEligibility(
   event: EventDocument,
@@ -53,7 +52,7 @@ export async function assertPublicEventAge(input: {
   const user = readRecordIfAny((
     await input.tx.get(input.db.collection("users").doc(input.uid))
   ),
-  validateUserProfileDocument);
+  validateStoredUser);
   const eligibility = eventAgeEligibility(
     input.event,
     user,

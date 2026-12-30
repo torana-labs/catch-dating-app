@@ -12,8 +12,7 @@ import {readRecord, readRecords} from
   "../../platform/records/checkedReads";
 import {validateCityPlansDocument} from
   "../../platform/generated/validators/cityPlansDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 /**
  * The weekly round-up: on Thursday evening, what is on in someone's city over
@@ -129,7 +128,7 @@ async function sendToCity(deps: RoundupDeps, city: City, day: string,
     const people = (await query.get()).docs;
     for (let i = 0; i < people.length; i += AT_ONCE) {
       const told = await Promise.all(readRecords(people.slice(i, i + AT_ONCE),
-        validateUserProfileDocument)
+        validateStoredUser)
         .map(async ({snap: person, data}) => {
           const made = await createActivityForActiveUserIfAbsent(db, {
             id, uid: person.id, type, ...copy,

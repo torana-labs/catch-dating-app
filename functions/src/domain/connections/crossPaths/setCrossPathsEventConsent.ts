@@ -29,8 +29,7 @@ import {validateEventCrossPathsConsentDocument} from
   "../../../platform/generated/validators/eventCrossPathsConsentDocument";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../../platform/records/storedUser";
 
 export const currentCrossPathsTermsVersion = 1;
 
@@ -113,7 +112,7 @@ export async function setCrossPathsEventConsentHandler(
       if (!userSnap.exists) {
         throw new HttpsError("not-found", "User profile not found.");
       }
-      const user = readRecord(userSnap, validateUserProfileDocument);
+      const user = readRecord(userSnap, validateStoredUser);
       if (user.prefsShowInCrossPaths !== true) {
         throw new HttpsError(
           "failed-precondition",

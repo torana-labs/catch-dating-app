@@ -13,6 +13,8 @@ import {exportFormResponses, listFormResponses, listForms, type AgentFormDeps}
   from "./readForms";
 import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
+import {seededRecord, seededRecords} from
+  "../../../../platform/testing/storedRecord";
 
 // The form reads run the Host app's own handlers, and its export worker,
 // against one in-memory Firestore.
@@ -56,18 +58,18 @@ function response(formId: string, submittedAt: string, more: Data = {}): Data {
     submittedAt: at(submittedAt), withdrawnAt: null, ...more};
 }
 
-const form = (organizerId: string, formId: string) => ({
+const form = (organizerId: string, formId: string) => (seededRecords({
   [`organizerForms/${formId}`]: {organizerId, title: `Form ${formId}`,
     activeVersionId: `${formId}-v1`, publishedVersion: 1},
   [`organizerFormVersions/${formId}-v1`]: {organizerId, formId, version: 1,
     definition: {sections: [{questions: QUESTIONS}]}},
-});
+}));
 
 const summary = (organizerId: string, formId: string, status: string,
-  updatedAtMillis: number) => ({[`hostFormSummaries/${formId}`]: {organizerId,
+  updatedAtMillis: number) => (seededRecords({[`hostFormSummaries/${formId}`]: {organizerId,
   formId, updatedAtMillis, status, purpose: "registration", version: 1,
   row: {title: `Form ${formId}`, submittedResponseCount: 2,
-    templateId: "secret-template", publicFormId: "secret-public"}}});
+    templateId: "secret-template", publicFormId: "secret-public"}}}));
 
 function fixture() {
   return new FakeFirestore({
@@ -214,9 +216,9 @@ test("responses include contact details with the scope, and still no internals",
 
 test("an answer whose question is missing from its version is treated as a contact detail", async () => {
   const db = fixture();
-  db.put("organizerFormVersions/signup-v1", {organizerId: "org-one",
+  db.put("organizerFormVersions/signup-v1", seededRecord("organizerFormVersions/signup-v1", {organizerId: "org-one",
     formId: "signup", version: 1, definition: {sections: [{questions: [
-      question("diet", "multiChoice")]}]}});
+      question("diet", "multiChoice")]}]}}));
   const given = answers(rows(await responsesOf(run(db).context))[1]);
   assert.deepEqual([given.why, given.diet], [null, ["Vegan", "Nuts"]]);
 });
@@ -314,7 +316,7 @@ test("a withdrawal after the file was made gives a new file, never the old link"
   assert.equal((await ask()).status, "completed");
   const [id, answered] = db.children("organizerFormResponses").find(([, data]) => data.status === "submitted" &&
     JSON.stringify(data).includes("asha@guests.example")) as [string, Data];
-  db.put(`organizerFormResponses/${id}`, {...answered, status: "withdrawn", withdrawnAt: Timestamp.fromDate(NOW)});
+  db.put(`organizerFormResponses/${id}`, seededRecord(`organizerFormResponses/${id}`, {...answered, status: "withdrawn", withdrawnAt: Timestamp.fromDate(NOW)}));
   const next = await ask();
   assert.deepEqual([next.status, next.downloadUrl], ["pending", null]);
   await build();

@@ -21,6 +21,7 @@ import {commitEventOffers, mutateEventOffer, prepareEventOfferHandoff,
   previewEventOffers} from "./eventOfferService";
 import {attestedPaymentId} from
   "../../payments/attestedPayments/attestedPayment";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const now = 1_800_000_000_000;
 const organizerId = "organizer-one";
@@ -126,8 +127,8 @@ test("a setup change invalidates an already reviewed offer plan",
     const repository = new FirestoreEventOfferRepository(
       store.asFirestore(), () => now);
     const first = await previewEventOffers({repository, actor, input});
-    store.docs[`events/${eventId}`] = {...store.docs[`events/${eventId}`],
-      setupRevision: 2};
+    store.docs[`events/${eventId}`] = seededRecord(`events/${eventId}`, {...store.docs[`events/${eventId}`],
+      setupRevision: 2});
     await assert.rejects(() => commitEventOffers({repository, actor,
       input: {...input, requestId: "stale-setup-offer",
         planDigest: first.planDigest}}));
@@ -169,14 +170,14 @@ test("private payment projection rejects malformed or foreign snapshots",
       new FirestoreEventOfferRepository(missing.asFirestore(), () => now),
     actor, input}));
     const foreign = fixture();
-    foreign.docs[`events/${eventId}`] = {...foreign.docs[`events/${eventId}`],
-      organizerId: "another-organizer"};
+    foreign.docs[`events/${eventId}`] = seededRecord(`events/${eventId}`, {...foreign.docs[`events/${eventId}`],
+      organizerId: "another-organizer"});
     await assert.rejects(() => previewEventOffers({repository:
       new FirestoreEventOfferRepository(foreign.asFirestore(), () => now),
     actor, input}));
     const setupOnly = fixture();
-    setupOnly.docs[`events/${eventId}`] = {
-      ...setupOnly.docs[`events/${eventId}`], setupRevision: 3};
+    setupOnly.docs[`events/${eventId}`] = seededRecord(`events/${eventId}`, {
+      ...setupOnly.docs[`events/${eventId}`], setupRevision: 3});
     const preview = await previewEventOffers({repository:
       new FirestoreEventOfferRepository(setupOnly.asFirestore(), () => now),
     actor, input});
@@ -186,14 +187,14 @@ test("private payment projection rejects malformed or foreign snapshots",
 test("app-free manual handoff respects opt-out, admin suppression and STOP",
   async () => {
     const store = fixture();
-    store.docs[`organizerContacts/${contactId}`] = {
+    store.docs[`organizerContacts/${contactId}`] = seededRecord(`organizerContacts/${contactId}`, {
       ...store.docs[`organizerContacts/${contactId}`],
       identityState: "unlinked", displayName: "Asha",
       linkedUid: null, phoneE164: "+919876543210",
-      whatsappStatus: "unknown"};
-    store.docs[`events/${eventId}`] = {
+      whatsappStatus: "unknown"});
+    store.docs[`events/${eventId}`] = seededRecord(`events/${eventId}`, {
       ...store.docs[`events/${eventId}`], name: "Saturday Social",
-      eventTimezone: "Asia/Kolkata"};
+      eventTimezone: "Asia/Kolkata"});
     const repository = new FirestoreEventOfferRepository(
       store.asFirestore(), () => now);
     const preview = await previewEventOffers({repository, actor, input});
@@ -215,9 +216,9 @@ test("app-free manual handoff respects opt-out, admin suppression and STOP",
     store.docs[`organizerContacts/${contactId}`].whatsappStatus = "unknown";
     const channelId = organizerContactChannelStateId(organizerId,
       contactId);
-    store.docs[`organizerContactChannelStates/${channelId}`] = {
+    store.docs[`organizerContactChannelStates/${channelId}`] = seededRecord(`organizerContactChannelStates/${channelId}`, {
       organizerId, contactId, adminSuppressed: true,
-      suppressionStatus: "adminSuppressed"};
+      suppressionStatus: "adminSuppressed"});
     const suppressed = await prepareEventOfferHandoff(request);
     assert.equal(suppressed.kind, "blocked");
     if (suppressed.kind === "blocked") {
@@ -227,7 +228,7 @@ test("app-free manual handoff respects opt-out, admin suppression and STOP",
     const stopId = whatsappStopId(organizerId,
       hashEndpoint("+919876543210"));
     store.docs[`organizerWhatsappEndpointStops/${stopId}`] =
-      {organizerId, endpointHash: hashEndpoint("+919876543210")};
+      seededRecord(`organizerWhatsappEndpointStops/${stopId}`, {organizerId, endpointHash: hashEndpoint("+919876543210")});
     const stopped = await prepareEventOfferHandoff(request);
     assert.equal(stopped.kind, "blocked");
     if (stopped.kind === "blocked") {
@@ -243,18 +244,18 @@ test("actual adapter writes the attested record beside the offer's review",
       collectionPreference: {value: "manualInstructions", source: "event"},
       paymentInstructions: {value: "Pay the club by UPI", source: "event"},
       expectedAmountMinor: {value: 1200, source: "event"}};
-    store.docs[`eventSetupPreferences/${eventId}`] = {organizerId, eventId,
+    store.docs[`eventSetupPreferences/${eventId}`] = seededRecord(`eventSetupPreferences/${eventId}`, {organizerId, eventId,
       revision: 1, paymentTerms: eventPaymentTermsFromPreferences(paid, 1),
-      preferences: paid};
-    store.docs[`organizers/${organizerId}`] = {
+      preferences: paid});
+    store.docs[`organizers/${organizerId}`] = seededRecord(`organizers/${organizerId}`, {
       ...store.docs[`organizers/${organizerId}`],
-      locationMarketId: "in-mh-mumbai"};
-    store.docs[`organizerEventSetupDefaults/${organizerId}`] = {organizerId,
+      locationMarketId: "in-mh-mumbai"});
+    store.docs[`organizerEventSetupDefaults/${organizerId}`] = seededRecord(`organizerEventSetupDefaults/${organizerId}`, {organizerId,
       revision: 1, eventSetup: {collectionMethods: {
         paymentLink: {enabled: false, url: null},
         localTransfer: {enabled: true, rail: "upi",
           payee: "riverside@upi"},
-        cash: {enabled: false}}}};
+        cash: {enabled: false}}}});
     const repository = new FirestoreEventOfferRepository(
       store.asFirestore(), () => now);
     const preview = await previewEventOffers({repository, actor, input});

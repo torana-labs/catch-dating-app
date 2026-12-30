@@ -23,6 +23,7 @@ import {
   generateCycleBills,
   regenerateToSendCycleBills,
 } from "./organizerCycleBills";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 // First events 10 Nov 2026, 12:00 IST: after the move to rolling cycles.
@@ -58,10 +59,10 @@ let paymentCount = 0;
 function payment(organizerId: string, atMillis: number, amountPaise: number,
   refundedAmountPaise = 0): Record<string, FakeData> {
   paymentCount++;
-  return {[`guestPayments/rp${paymentCount}`]: {
+  return seededRecords({[`guestPayments/rp${paymentCount}`]: {
     purpose: "publicEvent", organizerId, eventId: `${organizerId}-ev`,
     capturedAt: Timestamp.fromMillis(atMillis), amountPaise,
-    refundedAmountPaise, routing: {selection: {route: "razorpayOAuth"}}}};
+    refundedAmountPaise, routing: {selection: {route: "razorpayOAuth"}}}});
 }
 
 function seed(extra: Record<string, FakeData | undefined> = {}):
@@ -98,7 +99,7 @@ function referral(db: FakeFirestore): OrganizerReferralDocument {
 test("a referred host's 60-day trial anchors its first billing cycle",
   async () => {
     const trialEnd = firstEvent + 60 * dayMillis;
-    const db = seed({
+    const db = seed(seededRecords({
       ...commercialTermsRecords({organizers: [
         organizerTermsDocument("referred", {trial: {days: 60}})]}),
       "organizerGrowthFacts/referred": facts("referred"),
@@ -108,7 +109,7 @@ test("a referred host's 60-day trial anchors its first billing cycle",
       ...payment("referred", firstEvent + 40 * dayMillis, 1_000_000),
       // After the 60 days: ₹2,000, so ₹100 at 5%.
       ...payment("referred", trialEnd + dayMillis, 200_000),
-    });
+    }));
     // Day 70 would be a closed cycle under a 30-day trial: nothing yet.
     assert.equal(await generateCycleBills(deps(db, firstEvent +
       70 * dayMillis), null), 0);
@@ -153,9 +154,9 @@ test("the referrer's next cycle bill is free, and the one after is billed",
 
 function messageCharges(atMillis: number, amountMicros: number):
   Record<string, FakeData> {
-  return {[`organizerMessageCharges/m${++paymentCount}`]: {
+  return seededRecords({[`organizerMessageCharges/m${++paymentCount}`]: {
     organizerId: "referrer-org", eventId: null, outcome: "priced",
-    category: "utility", amountMicros, chargedAtMillis: atMillis}};
+    category: "utility", amountMicros, chargedAtMillis: atMillis}});
 }
 
 test("a free month does not cover message charges", async () => {
@@ -290,7 +291,7 @@ test("the referred host's first paid bill earns the reward, exactly once, " +
   "and no cash credit", async () => {
   const nominator = {uid: "referrer", role: "guest",
     nominatedAt: Timestamp.fromMillis(firstEvent - 20 * dayMillis)};
-  const db = seed({
+  const db = seed(seededRecords({
     "organizerGrowthFacts/referred": facts("referred", {nominator}),
     "organizerReferrals/referred": referralDoc("pending") as
       unknown as FakeData,
@@ -298,7 +299,7 @@ test("the referred host's first paid bill earns the reward, exactly once, " +
       unknown as FakeData,
     "organizerBills/referred_c2027-02-08": sentBill("referred_c2027-02-08", {
       month: "2027-03"}) as unknown as FakeData,
-  });
+  }));
   const first = firstEvent + 95 * dayMillis;
   await markPaid(db, "referred_c2027-01-09", first);
   assert.deepEqual([referral(db).reward.status,
@@ -312,11 +313,11 @@ test("the referred host's first paid bill earns the reward, exactly once, " +
   assert.equal(db.getDoc("nominatorCredits/referred_c2027-02-08"), undefined);
 
   // Without a host referral the same nominator still earns credit.
-  const plain = seed({
+  const plain = seed(seededRecords({
     "organizerGrowthFacts/referred": facts("referred", {nominator}),
     "organizerBills/referred_c2027-01-09": sentBill("referred_c2027-01-09") as
       unknown as FakeData,
-  });
+  }));
   await markPaid(plain, "referred_c2027-01-09", first);
   assert.ok(plain.getDoc("nominatorCredits/referred_c2027-01-09"));
   assert.equal(plain.getDoc("organizerReferrals/referred"), undefined);

@@ -46,8 +46,7 @@ import {readRecord} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 export interface SignUpForFreeEventDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -123,7 +122,7 @@ export async function signUpForFreeEventHandler(
 
   const event = await fetchEventWithCohortCounts(db, eventId,
     requirePublicConfiguredEvent(readRecord(eventSnap, validateEventDocument)));
-  const user = readRecord(userSnap, validateUserProfileDocument);
+  const user = readRecord(userSnap, validateStoredUser);
   const policy = eventPolicyFromEvent(event);
   const cohortId = cohortIdForUser(user);
   const roster = await rosterWithReservedWaitlistOffers(

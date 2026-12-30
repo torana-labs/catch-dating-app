@@ -14,6 +14,7 @@ import type {ManageWebsiteAccountCallableResponse} from
   "../../platform/generated/manageWebsiteAccountCallableResponse";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {websiteAccountDeps} from "../../entries/profiles/wiring/websiteAccount";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validateManageWebsiteAccountCallableResponse =
   contractValidator<ManageWebsiteAccountCallableResponse>(
@@ -83,7 +84,7 @@ test("completion preserves richer fields and omitted birthday", async () => {
     occupation: "Architect",
     profileRevision: 4,
   };
-  h.store.records.set("users/guest", profile);
+  h.store.records.set("users/guest", seededRecord("users/guest", profile));
   await manage(
     h.request({...h.complete, expectedProfileRevision: 4}),
     h.deps
@@ -115,7 +116,7 @@ test("disabled, deleted and unverified accounts are denied", async () => {
     code: "permission-denied",
   });
   h.authUser.disabled = false;
-  h.store.records.set("deletedUsers/guest", {});
+  h.store.records.set("deletedUsers/guest", seededRecord("deletedUsers/guest", {}));
   await assert.rejects(manage(h.request(h.complete), h.deps), {
     code: "permission-denied",
   });
@@ -134,8 +135,8 @@ test("disabled, deleted and unverified accounts are denied", async () => {
 test("read returns only this account's persisted follow edge", async () => {
   const h = fixture();
   await manage(h.request(h.complete), h.deps);
-  h.store.records.set("organizerFollows/host_guest", {status: "active"});
-  h.store.records.set("organizerFollows/other_else", {status: "active"});
+  h.store.records.set("organizerFollows/host_guest", seededRecord("organizerFollows/host_guest", {status: "active"}));
+  h.store.records.set("organizerFollows/other_else", seededRecord("organizerFollows/other_else", {status: "active"}));
   assert.equal(
     (await manage(h.request({action: "read", organizerId: "host"}), h.deps))
       .following,
@@ -163,7 +164,7 @@ test("calendar validation rejects impossible or future dates", () => {
 
 test("partial identity gains defaults without social questions", async () => {
   const h = fixture();
-  h.store.records.set("users/guest", {name: "Ada", phoneNumber: phone});
+  h.store.records.set("users/guest", seededRecord("users/guest", {name: "Ada", phoneNumber: phone}));
   const result = await manage(h.request(h.complete), h.deps);
   assert.equal(result.accountReady, true);
   const profile = h.store.records.get("users/guest")!;

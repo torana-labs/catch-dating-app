@@ -6,6 +6,7 @@ import {
   adminListOrganizerDetailsHandler,
   adminUpdateOrganizerDetailsHandler,
 } from "./organizerDetails";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -367,9 +368,9 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 
 test("adminGetOrganizerDetailsHandler returns a review-safe club snapshot",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     const result = await adminGetOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -389,7 +390,7 @@ test("adminGetOrganizerDetailsHandler returns a review-safe club snapshot",
 
 test("adminListOrganizerDetailsHandler returns canonical organizer rows",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
       "organizers/bandra-social-run": organizerDoc({
         name: "Harbour Line Social Run",
@@ -420,7 +421,7 @@ test("adminListOrganizerDetailsHandler returns canonical organizer rows",
         targetPath: "organizers/bandra-social-run",
         routePath: "/organizers/mumbai/bandra-social-run/",
       },
-    });
+    }));
 
     const result = await adminListOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -444,7 +445,7 @@ test("adminListOrganizerDetailsHandler returns canonical organizer rows",
 test(
   "adminListOrganizerDetailsHandler supports bounded launch-city filters",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
       "organizers/bandra-social-run": organizerDoc({
         name: "Harbour Line Social Run",
@@ -482,7 +483,7 @@ test(
           lastRenderedAt: null,
         },
       }),
-    });
+    }));
 
     const result = await adminListOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -501,9 +502,9 @@ test(
 
 test("adminUpdateOrganizerDetailsHandler saves allowed cleanup fields",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     const result = await adminUpdateOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -552,9 +553,9 @@ test("adminUpdateOrganizerDetailsHandler saves allowed cleanup fields",
 test("admins set, clear and release the organizer women-led label",
   async () => {
     const id = "moonmoth-run-club-indore";
-    const h = harness({[`organizers/${id}`]: organizerDoc({womenLed: {
+    const h = harness(seededRecords({[`organizers/${id}`]: organizerDoc({womenLed: {
       value: true, setByUid: "host-1", setByRole: "owner",
-      setAt: "EARLIER", lockedByAdmin: false}})});
+      setAt: "EARLIER", lockedByAdmin: false}})}));
     const moderate = (womenLed: string, token: FakeData = {admin: true}) =>
       adminUpdateOrganizerDetailsHandler(callableRequest("admin-1", {
         organizerId: id, fields: {womenLed},
@@ -588,7 +589,7 @@ test("admins set, clear and release the organizer women-led label",
 
 test("adminUpdateOrganizerDetailsHandler replaces the organizer page links",
   async () => {
-    const h = harness({"organizers/moonmoth-run-club-indore": organizerDoc()});
+    const h = harness(seededRecords({"organizers/moonmoth-run-club-indore": organizerDoc()}));
 
     await adminUpdateOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -628,13 +629,13 @@ test("staff take a note off a page, and the reason and the note are kept",
   async () => {
     const id = "moonmoth-run-club-indore";
     const at = (seconds: number) => ({_seconds: seconds, _nanoseconds: 0});
-    const h = harness({[`organizers/${id}`]: {...organizerDoc(),
+    const h = harness(seededRecords({[`organizers/${id}`]: {...organizerDoc(),
       publicNotes: [
         {id: "note-2", text: "Second note", pinned: false,
           createdAt: at(1_797_000_060)},
         {id: "note-1", text: "First note", pinned: true,
           createdAt: at(1_797_000_000)},
-      ]}});
+      ]}}));
     const read = () => adminGetOrganizerDetailsHandler(
       callableRequest("admin-1", {organizerId: id}, {support: true}), h.deps);
     assert.deepEqual((await read()).organizer.publicNotes.map((n) => n.id),
@@ -656,7 +657,7 @@ test("staff take a note off a page, and the reason and the note are kept",
 test("adminUpdateOrganizerDetailsHandler refuses links the page may not show",
   async () => {
     const before = organizerDoc();
-    const h = harness({"organizers/moonmoth-run-club-indore": before});
+    const h = harness(seededRecords({"organizers/moonmoth-run-club-indore": before}));
     const link = {id: "short", label: "Tickets", subtitle: null,
       url: "https://bit.ly/moonmoth", icon: null, pinned: false,
       showUntil: null};
@@ -713,11 +714,11 @@ test("first edit of source-seeded fields records immutable corrections",
       ],
       capturedAt: "SERVER_TIMESTAMP",
     };
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc({
         intakeLearningSource: source,
       }),
-    });
+    }));
 
     await adminUpdateOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -764,14 +765,14 @@ test("first edit of source-seeded fields records immutable corrections",
 
 test("adminUpdateOrganizerDetailsHandler reserves changed canonical routes",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
       "publicRouteReservations/organizers__indore__moonmoth-run-club": {
         status: "active",
         targetPath: "organizers/moonmoth-run-club-indore",
         routePath: "/organizers/indore/moonmoth-run-club/",
       },
-    });
+    }));
 
     const result = await adminUpdateOrganizerDetailsHandler(
       callableRequest("admin-1", {
@@ -819,7 +820,7 @@ test("adminUpdateOrganizerDetailsHandler reserves changed canonical routes",
 
 test("adminUpdateOrganizerDetailsHandler rejects reserved route conflicts",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/duplicate-moonmoth": organizerDoc({
         name: "Duplicate Moonmoth",
         publicPage: {
@@ -839,7 +840,7 @@ test("adminUpdateOrganizerDetailsHandler rejects reserved route conflicts",
         targetPath: "organizers/other-organizer",
         routePath: "/organizers/indore/claimed-route/",
       },
-    });
+    }));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(
@@ -863,7 +864,7 @@ test("adminUpdateOrganizerDetailsHandler rejects reserved route conflicts",
 
 test("adminUpdateOrganizerDetailsHandler rejects duplicate canonical paths",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
       "organizers/duplicate-moonmoth": organizerDoc({
         name: "Duplicate Moonmoth",
@@ -879,7 +880,7 @@ test("adminUpdateOrganizerDetailsHandler rejects duplicate canonical paths",
           lastRenderedAt: null,
         },
       }),
-    });
+    }));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(
@@ -903,9 +904,9 @@ test("adminUpdateOrganizerDetailsHandler rejects duplicate canonical paths",
 
 test("adminUpdateOrganizerDetailsHandler rejects path and slug mismatch",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(
@@ -928,9 +929,9 @@ test("adminUpdateOrganizerDetailsHandler rejects path and slug mismatch",
 
 test("adminUpdateOrganizerDetailsHandler rejects protected index fields",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(
@@ -953,7 +954,7 @@ test(
   "adminUpdateOrganizerDetailsHandler keeps operator text out of public fields",
   async () => {
     const before = organizerDoc();
-    const h = harness({"organizers/moonmoth-run-club-indore": before});
+    const h = harness(seededRecords({"organizers/moonmoth-run-club-indore": before}));
 
     for (const fields of [
       {publicProfile: {
@@ -1013,7 +1014,7 @@ test("adminUpdateOrganizerDetailsHandler refuses to publish operator content",
         lastCheckedAt: null,
       }],
     });
-    const h = harness({"organizers/moonmoth-run-club-indore": leaked});
+    const h = harness(seededRecords({"organizers/moonmoth-run-club-indore": leaked}));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(
@@ -1037,9 +1038,9 @@ test("adminUpdateOrganizerDetailsHandler refuses to publish operator content",
       "qa"
     );
 
-    const clean = harness({
+    const clean = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
     await adminUpdateOrganizerDetailsHandler(
       callableRequest("admin-1", {
         organizerId: "moonmoth-run-club-indore",
@@ -1056,9 +1057,9 @@ test("adminUpdateOrganizerDetailsHandler refuses to publish operator content",
   });
 
 test("adminUpdateOrganizerDetailsHandler requires review notes", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth-run-club-indore": organizerDoc(),
-  });
+  }));
 
   await assert.rejects(
     () => adminUpdateOrganizerDetailsHandler(
@@ -1074,9 +1075,9 @@ test("adminUpdateOrganizerDetailsHandler requires review notes", async () => {
 
 test("adminUpdateOrganizerDetailsHandler blocks viewer-only admins",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth-run-club-indore": organizerDoc(),
-    });
+    }));
 
     await assert.rejects(
       () => adminUpdateOrganizerDetailsHandler(

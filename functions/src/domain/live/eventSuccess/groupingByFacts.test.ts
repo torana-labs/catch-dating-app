@@ -9,6 +9,8 @@ import {generateEventSuccessPodsHandler} from "./generateEventSuccessPods";
 import {generateEventSuccessRotationsHandler} from
   "./generateEventSuccessRotations";
 import {groupingRuleResults} from "./groupingResults";
+import {seededRecords, seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 // Guests here signed up on the web: they have an attendee record and a phone
 // check, and no Catch profile or booking.
@@ -33,7 +35,7 @@ const courts = {unitKind: "pairs", unitSize: 2, topology: "sequence",
     resourceLabelId: "court", seatsPerUnit: null}};
 
 function event(guests: Guest[], plan: object = {}) {
-  const docs: Record<string, object> = {
+  const docs: Record<string, object> = seededRecords({
     "events/event": {organizerId: "org", status: "active", startTime: start,
       endTime: end, eventFormat: {version: 1, activityKind: "pickleball",
         interactionModel: "pairedRotations"}},
@@ -51,29 +53,29 @@ function event(guests: Guest[], plan: object = {}) {
           ({optionId: id, value: id, label: id}))}]}]}},
     "organizerContactTagVocabularies/org": {organizerId: "org",
       tags: [{tagId: TAG, label: "Volunteer"}]},
-  };
+  });
   for (const {uid, college, choices, contact} of guests) {
-    docs[`eventRuntimeParticipants/event_${uid}`] = {eventId: "event", uid,
+    docs[`eventRuntimeParticipants/event_${uid}`] = seededRecord(`eventRuntimeParticipants/event_${uid}`, {eventId: "event", uid,
       accessStatus: "ready", eventAttendeeId: `attendee_${uid}`,
       runtimeProfile: {displayName: uid, gender: null,
         interestedInGenders: [], relationshipGoal: null, dateOfBirth: null,
-        paceBand: null, skillBand: null}};
-    docs[`eventAttendees/attendee_${uid}`] = {eventId: "event",
+        paceBand: null, skillBand: null}});
+    docs[`eventAttendees/attendee_${uid}`] = seededRecord(`eventAttendees/attendee_${uid}`, {eventId: "event",
       linkedUid: uid, status: "registered", arrivalGroup: null,
-      checkedInAt: null};
+      checkedInAt: null});
     if (college) {
-      docs[`organizerFormResponses/response_${uid}`] = {organizerId: "org",
+      docs[`organizerFormResponses/response_${uid}`] = seededRecord(`organizerFormResponses/response_${uid}`, {organizerId: "org",
         formId: "form", versionId: "version", respondentUid: uid,
         identityKind: "phoneVerified", status: "submitted",
         withdrawnAt: null, submittedAt: start, answers: {college},
         ...(choices === null ? {} : {groupingChoices: choices ??
-          {optedOut: false, allowedQuestionIds: []}})};
+          {optedOut: false, allowedQuestionIds: []}})});
     }
     if (contact) {
-      docs[`organizerContacts/contact_${uid}`] = {organizerId: "org",
-        linkedUid: uid, manualTagIds: contact.tagIds ?? []};
+      docs[`organizerContacts/contact_${uid}`] = seededRecord(`organizerContacts/contact_${uid}`, {organizerId: "org",
+        linkedUid: uid, manualTagIds: contact.tagIds ?? []});
       docs[`organizerContactTraits/contact_${uid}`] =
-        {firstAttendedAt: contact.firstAttendedAt ?? null};
+        seededRecord(`organizerContactTraits/contact_${uid}`, {firstAttendedAt: contact.firstAttendedAt ?? null});
     }
   }
   const store = new AudienceTestStore(docs as never);
@@ -155,7 +157,7 @@ test("two people who blocked each other stay apart whatever the rule wants",
       {uid: "ben", college: "north"}, {uid: "cam", college: "south"},
       {uid: "dee", college: "north"}]);
     blocked.store.docs["blocks/b1"] =
-      {blockerUserId: "ann", blockedUserId: "cam"};
+      seededRecord("blocks/b1", {blockerUserId: "ann", blockedUserId: "cam"});
     const made = await blocked.makeTeams();
     assert.equal(made.with.ann.includes("cam"), false);
   });

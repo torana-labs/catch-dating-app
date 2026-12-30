@@ -7,6 +7,7 @@ import {salesError} from "../errors";
 import {executeSalesRead} from "../service";
 import {merged} from "./assistantDoorTestSupport";
 import {AssistantGatewayDeps, createSalesAssistantGateway} from "./gateway";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 const NOW = new Date("2026-09-28T10:00:00.000Z");
 
@@ -69,16 +70,16 @@ class MemoryDb {
 
 function fixture() {
   const db = new MemoryDb();
-  db.docs.set("assistantClients/client-1", {
+  db.docs.set("assistantClients/client-1", seededRecord("assistantClients/client-1", {
     active: true, authUid: "client-uid",
-  });
-  db.docs.set("assistantDelegations/delegation-1", {
+  }));
+  db.docs.set("assistantDelegations/delegation-1", seededRecord("assistantDelegations/delegation-1", {
     actorUid: "employee-uid", clientId: "client-1",
     allowedActions: ["hosts.get", "fields.setValue"],
     organizerIds: ["host-one"], fieldIds: ["sales.demo_language"],
     expiresAt: "2026-09-29T10:00:00.000Z", revoked: false,
     maxRequestsPerMinute: 2, maxRequestsPerDay: 10,
-  });
+  }));
   const dispatched: Array<{action: string; uid: string}> = [];
   const deps: AssistantGatewayDeps = {
     db: db as unknown as FirebaseFirestore.Firestore,
@@ -580,23 +581,23 @@ test("access issued before every-host access stays exactly as narrow",
       return {organizerId: "host-one"};
     };
     // Empty organizers without hostScope never read as every host.
-    db.docs.set("assistantDelegations/delegation-1", {
+    db.docs.set("assistantDelegations/delegation-1", seededRecord("assistantDelegations/delegation-1", {
       ...db.docs.get("assistantDelegations/delegation-1"),
-      allowedActions: ["hosts.get", "hosts.search"], organizerIds: []});
+      allowedActions: ["hosts.get", "hosts.search"], organizerIds: []}));
     const blank = await call(deps, request("/v1/actions/hosts.get",
       {organizerId: "host-one"}));
     assert.equal(blank.status, 403);
-    db.docs.set("assistantDelegations/delegation-1", {
+    db.docs.set("assistantDelegations/delegation-1", seededRecord("assistantDelegations/delegation-1", {
       ...db.docs.get("assistantDelegations/delegation-1"),
-      organizerIds: ["host-one"]});
+      organizerIds: ["host-one"]}));
     const other = await call(deps, request("/v1/actions/hosts.get",
       {organizerId: "host-two"}));
     assert.equal(other.status, 403);
     assert.equal(typeof other.body.remedy, "string");
     // The Owner's approval is what widens it.
-    db.docs.set("assistantDelegations/delegation-1", {
+    db.docs.set("assistantDelegations/delegation-1", seededRecord("assistantDelegations/delegation-1", {
       ...db.docs.get("assistantDelegations/delegation-1"),
-      hostScope: "all", organizerIds: [], maxRequestsPerMinute: 10});
+      hostScope: "all", organizerIds: [], maxRequestsPerMinute: 10}));
     const wide = await call(deps, request("/v1/actions/hosts.get",
       {organizerId: "host-two"}));
     assert.equal(wide.status, 200, JSON.stringify(wide.body));

@@ -54,8 +54,7 @@ import {validateOrganizerClaimVerificationDocument} from
   "../../platform/generated/validators/organizerClaimVerificationDocument";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
-import {validateUserProfileDocument} from
-  "../../platform/generated/validators/userProfileDocument";
+import {validateStoredUser} from "../../platform/records/storedUser";
 
 type ClaimMethod = StartOrganizerClaimVerificationCallablePayload["method"];
 // The receipt also records nomination replies (instagramInboundRouter.ts);
@@ -238,7 +237,7 @@ export async function startOrganizerClaimVerificationHandler(
     const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     purpose.assertEligible(organizer, requesterUid);
     if (!userSnap.exists || !isAccountReadyUserProfile(
-      readRecord(userSnap, validateUserProfileDocument))) {
+      readRecord(userSnap, validateStoredUser))) {
       throw new HttpsError("failed-precondition",
         purpose.accountNotReadyMessage);
     }

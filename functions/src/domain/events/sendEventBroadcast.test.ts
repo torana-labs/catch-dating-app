@@ -9,6 +9,7 @@ import {
 import {blockDocId} from "../safety/blocking";
 import {FcmParams} from "../../platform/push/notifications";
 import {sendEventBroadcastHandler} from "./sendEventBroadcast";
+import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
@@ -243,7 +244,7 @@ function baseDocs(
   overrides: Record<string, FakeData | undefined> = {}
 ): Record<string, FakeData | undefined> {
   const now = Date.parse("2026-07-10T12:00:00.000Z");
-  return {
+  return seededRecords({
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
@@ -293,7 +294,7 @@ function baseDocs(
       deletedAt: null,
     },
     ...overrides,
-  };
+  });
 }
 
 function harness(
@@ -345,13 +346,13 @@ function hasHttpsCode(error: unknown, code: string) {
 
 test("sendEventBroadcast sends booked Activity and preference-gated push",
   async () => {
-    const h = harness(baseDocs({
+    const h = harness(baseDocs(seededRecords({
       "events/event-1": {
         ...baseDocs()["events/event-1"],
         publicationState: "private",
         setupRevision: 1,
       },
-    }));
+    })));
     const result = await sendEventBroadcastHandler(
       request("host-1", payload()),
       h.deps
@@ -401,7 +402,7 @@ test("sendEventBroadcast sends booked Activity and preference-gated push",
 
 test("prospective audience excludes blocks, deleted users, and missing users",
   async () => {
-    const docs = baseDocs({
+    const docs = baseDocs(seededRecords({
       "eventBookings/event-1_user-4": {
         eventId: "event-1",
         uid: "user-4",
@@ -426,7 +427,7 @@ test("prospective audience excludes blocks, deleted users, and missing users",
         blockerUserId: "user-5",
         blockedUserId: "cohost-1",
       },
-    });
+    }));
     const h = harness(docs);
     const result = await sendEventBroadcastHandler(
       request("cohost-1", payload({audience: "prospective"})),
@@ -563,7 +564,7 @@ test("authorization, moderation, and lifecycle failures write nothing",
     );
     assert.equal(flagged.activities.length, 0);
 
-    const past = harness(baseDocs({
+    const past = harness(baseDocs(seededRecords({
       "events/event-1": {
         organizerId: "club-1",
         status: "active",
@@ -571,21 +572,21 @@ test("authorization, moderation, and lifecycle failures write nothing",
           Date.parse("2026-07-10T11:59:00.000Z")
         ),
       },
-    }));
+    })));
     await assert.rejects(
       sendEventBroadcastHandler(request("host-1", payload()), past.deps),
       (error) => hasHttpsCode(error, "failed-precondition")
     );
     assert.equal(past.activities.length, 0);
 
-    const incomplete = harness(baseDocs({
+    const incomplete = harness(baseDocs(seededRecords({
       "events/event-1": {
         organizerId: "club-1",
         status: "active",
         publicationState: "private",
         setupRevision: 1,
       },
-    }));
+    })));
     await assert.rejects(
       sendEventBroadcastHandler(request("host-1", payload()),
         incomplete.deps),
@@ -602,11 +603,11 @@ test("raw audience cap rejects 501 before sender filtering or fanout",
       "eventBookings/event-1_user-3": undefined,
     });
     for (let i = 0; i < 501; i += 1) {
-      docs[`eventBookings/event-1_cap-${i}`] = {
+      docs[`eventBookings/event-1_cap-${i}`] = seededRecord(`eventBookings/event-1_cap-${i}`, {
         eventId: "event-1",
         uid: i === 500 ? "host-1" : `cap-${i}`,
         status: "signedUp",
-      };
+      });
     }
     const h = harness(docs);
     await assert.rejects(
@@ -623,11 +624,11 @@ test("raw audience cap accepts exactly 500 before deduplication", async () => {
     "eventBookings/event-1_user-3": undefined,
   });
   for (let i = 0; i < 500; i += 1) {
-    docs[`eventBookings/event-1_cap-${i}`] = {
+    docs[`eventBookings/event-1_cap-${i}`] = seededRecord(`eventBookings/event-1_cap-${i}`, {
       eventId: "event-1",
       uid: "user-1",
       status: "signedUp",
-    };
+    });
   }
   const h = harness(docs);
   const result = await sendEventBroadcastHandler(
@@ -649,9 +650,9 @@ test("rejects invalid event paths and partially deleted actors", async () => {
     (error) => hasHttpsCode(error, "invalid-argument")
   );
 
-  const deletedActor = harness(baseDocs({
+  const deletedActor = harness(baseDocs(seededRecords({
     "users/host-1": {deleted: true},
-  }));
+  })));
   await assert.rejects(
     sendEventBroadcastHandler(
       request("host-1", payload()),
@@ -663,12 +664,12 @@ test("rejects invalid event paths and partially deleted actors", async () => {
 });
 
 test("excludes a user deleted before recipient resolution", async () => {
-  const h = harness(baseDocs({
+  const h = harness(baseDocs(seededRecords({
     "users/user-1": {
       deleted: true,
       prefsRunStatusUpdates: true,
     },
-  }));
+  })));
   const result = await sendEventBroadcastHandler(
     request("host-1", payload()),
     h.deps

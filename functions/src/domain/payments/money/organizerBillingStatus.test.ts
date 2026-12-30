@@ -8,6 +8,7 @@ import {
   getOrganizerBillingStatusHandler,
   type BillingStatusDeps,
 } from "./organizerBillingStatus";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 const firstEvent = Date.UTC(2026, 9, 1, 12);
 
@@ -30,10 +31,10 @@ function deps(records: Record<string, Record<string, unknown>>,
   };
 }
 
-const organizer = {"organizers/org": {ownerUserId: "owner",
-  hostUserIds: ["owner", "manager"]}};
-const facts = {"organizerGrowthFacts/org": {milestones: {
-  firstEventAt: Timestamp.fromMillis(firstEvent), firstPaidBookingAt: null}}};
+const organizer = seededRecords({"organizers/org": {ownerUserId: "owner",
+  hostUserIds: ["owner", "manager"]}});
+const facts = seededRecords({"organizerGrowthFacts/org": {milestones: {
+  firstEventAt: Timestamp.fromMillis(firstEvent), firstPaidBookingAt: null}}});
 
 const request = (uid: string) => ({auth: {uid}, data: {organizerId: "org"}}) as
   unknown as CallableRequest<unknown>;

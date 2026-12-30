@@ -6,6 +6,7 @@ import {
   eventSuccessPresencePolicy,
   heartbeatEventSuccessPresenceHandler,
 } from "./presence";
+import {seededRecord} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -116,17 +117,17 @@ test("presence state observes the exact liveness boundaries", () => {
 test("checked-in heartbeat is server-owned and returns policy", async () => {
   const firestore = new FakeFirestore();
   const attendedAt = {toMillis: () => 1_000};
-  firestore.docs.set("events/event-1", {
+  firestore.docs.set("events/event-1", seededRecord("events/event-1", {
     organizerId: "club-1",
     status: "active",
-  });
-  firestore.docs.set("eventBookings/event-1_guest-1", {
+  }));
+  firestore.docs.set("eventBookings/event-1_guest-1", seededRecord("eventBookings/event-1_guest-1", {
     eventId: "event-1",
     organizerId: "club-1",
     uid: "guest-1",
     status: "attended",
     attendedAt,
-  });
+  }));
   const serverTimestamp = {server: true};
   const result = await heartbeatEventSuccessPresenceHandler({
     auth: {uid: "guest-1"},

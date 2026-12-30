@@ -4,6 +4,7 @@ import {FakeFirestore, type FakeData} from "../../platform/testing/fakeFirestore
 import {eventAttendeeId} from "../../platform/contact/rosterIdentity";
 import {prepareMarkBookingAttended, setBookingArrival} from
   "./bookingAttendance";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const bookingPath = "eventBookings/event-1_runner-1";
 
@@ -52,10 +53,10 @@ test("marking a booking attended moves the booking, roster and counter",
 test("marking attended keeps a booking's existing roster link", async () => {
   const rosterId = eventAttendeeId("event-1", "phone:+919876543210");
   const firestore = seed({attendeeId: rosterId});
-  firestore.put(`eventAttendees/${rosterId}`, {eventId: "event-1",
+  firestore.put(`eventAttendees/${rosterId}`, seededRecord(`eventAttendees/${rosterId}`, {eventId: "event-1",
     organizerId: "organizer-1", source: "hostImport", status: "registered",
     displayName: "Asha (Host list)", linkedUid: "runner-1",
-    phoneE164: "+919876543210"});
+    phoneE164: "+919876543210"}));
   await markAttended(firestore);
 
   assert.equal(firestore.get(bookingPath)?.attendeeId, rosterId);
@@ -81,9 +82,9 @@ test("missing signup facts are left alone, not written as undefined",
 test("a guest the host already checked in is not counted twice", async () => {
   const rosterId = eventAttendeeId("event-1", "uid:runner-1");
   const firestore = seed({attendeeId: rosterId});
-  firestore.put(`eventAttendees/${rosterId}`, {eventId: "event-1",
+  firestore.put(`eventAttendees/${rosterId}`, seededRecord(`eventAttendees/${rosterId}`, {eventId: "event-1",
     organizerId: "organizer-1", source: "catchBooking", status: "checkedIn",
-    displayName: "Asha Rao", linkedUid: "runner-1"});
+    displayName: "Asha Rao", linkedUid: "runner-1"}));
   await markAttended(firestore);
 
   assert.equal(firestore.get(bookingPath)?.status, "attended");

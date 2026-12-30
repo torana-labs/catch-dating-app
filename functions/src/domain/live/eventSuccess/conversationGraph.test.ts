@@ -7,6 +7,7 @@ import {
   getEventSuccessConversationGraphHandler,
   submitEventSuccessConversationGraphHandler,
 } from "./conversationGraph";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -141,7 +142,7 @@ function request(data: FakeData): CallableRequest<unknown> {
 }
 
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const firestore = new FakeFirestore(seededRecords({
     "events/event-1": event(),
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
@@ -160,7 +161,7 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       peerUids: ["runner-2"],
     },
     ...overrides,
-  });
+  }));
   const rateLimits: string[] = [];
   return {
     firestore,
@@ -208,21 +209,21 @@ test(
 );
 
 test("incomplete setup cannot expose conversation graph", async () => {
-  const h = harness({"events/event-1": event({
+  const h = harness(seededRecords({"events/event-1": event({
     endTime: undefined,
-  })});
+  })}));
   await assert.rejects(getEventSuccessConversationGraphHandler(
     request({eventId: "event-1"}), h.deps
   ), (error) => hasCode(error, "failed-precondition"));
 });
 
 test("configured opt-out preselects only assigned attendees", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       conversationGraphConsentMode: "optOut",
     },
-  });
+  }));
   const response = await getEventSuccessConversationGraphHandler(
     request({eventId: "event-1"}),
     h.deps
@@ -233,7 +234,7 @@ test("configured opt-out preselects only assigned attendees", async () => {
 });
 
 test("blocked assignments are neither preselected nor aggregated", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "eventSuccessPlans/event-1": {
       eventId: "event-1",
       conversationGraphConsentMode: "optOut",
@@ -242,7 +243,7 @@ test("blocked assignments are neither preselected nor aggregated", async () => {
       blockerUserId: "runner-1",
       blockedUserId: "runner-2",
     },
-  });
+  }));
   const response = await getEventSuccessConversationGraphHandler(
     request({eventId: "event-1"}),
     h.deps
@@ -326,11 +327,11 @@ test("a skipped response cannot smuggle conversation edges", async () => {
 });
 
 test("conversation graph is unavailable before event end", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "events/event-1": event({
       endTime: timestamp("2026-08-11T16:00:00.000Z"),
     }),
-  });
+  }));
   await assert.rejects(
     () => getEventSuccessConversationGraphHandler(
       request({eventId: "event-1"}),

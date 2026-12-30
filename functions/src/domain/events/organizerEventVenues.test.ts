@@ -6,6 +6,7 @@ import {
   organizerEventVenueDocumentId,
   upsertOrganizerEventVenueHandler,
 } from "./organizerEventVenues";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -114,7 +115,7 @@ test("venue ids use the organizer-scoped deterministic document key", () => {
 
 test("manager can create a normalized reusable venue", async () => {
   const firestore = new FakeFirestore();
-  firestore.docs.set("organizers/organizer-1", organizer());
+  firestore.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
   const now = {toMillis: () => 1_000};
 
   const result = await upsertOrganizerEventVenueHandler(
@@ -149,7 +150,7 @@ test("manager can create a normalized reusable venue", async () => {
 
 test("non-manager cannot create an organizer venue", async () => {
   const firestore = new FakeFirestore();
-  firestore.docs.set("organizers/organizer-1", organizer());
+  firestore.docs.set("organizers/organizer-1", seededRecord("organizers/organizer-1", organizer()));
 
   await assert.rejects(
     upsertOrganizerEventVenueHandler(request("runner-1"), {

@@ -8,6 +8,7 @@ import {
   adminListEventDetailsHandler,
   adminUpdateEventDetailsHandler,
 } from "./eventDetails";
+import {seededRecords} from "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -425,7 +426,7 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 }
 
 test("adminListEventDetailsHandler returns canonical event rows", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc(),
     "events/bandra-run-1": eventDoc({
@@ -447,7 +448,7 @@ test("adminListEventDetailsHandler returns canonical event rows", async () => {
       locationMarketId: "in-mh-mumbai",
       cityName: "Mumbai",
     }),
-  });
+  }));
 
   const result = await adminListEventDetailsHandler(
     callableRequest("admin-1", {
@@ -469,7 +470,7 @@ test("adminListEventDetailsHandler returns canonical event rows", async () => {
 test(
   "adminListEventDetailsHandler supports bounded launch-city filters",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth": organizerDoc(),
       "events/moonmoth-social-run-1": eventDoc(),
       "events/bandra-run-1": eventDoc({
@@ -503,7 +504,7 @@ test(
         locationMarketId: "in-mh-mumbai",
         cityName: "Mumbai",
       }),
-    });
+    }));
 
     const result = await adminListEventDetailsHandler(
       callableRequest("admin-1", {
@@ -521,7 +522,7 @@ test(
 );
 
 test("adminListEventDetailsHandler applies upcoming time windows", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-old-run-1": eventDoc({
       startTime: new Date("2020-01-01T01:30:00.000Z"),
@@ -568,7 +569,7 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
         updatedBySource: "adminEventSearchBackfill",
       },
     }),
-  });
+  }));
 
   const result = await adminListEventDetailsHandler(
     callableRequest("admin-1", {
@@ -586,10 +587,10 @@ test("adminListEventDetailsHandler applies upcoming time windows", async () => {
 });
 
 test("adminGetEventDetailsHandler returns editable event details", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc(),
-  });
+  }));
 
   const result = await adminGetEventDetailsHandler(
     callableRequest("admin-1", {
@@ -607,7 +608,7 @@ test("adminGetEventDetailsHandler returns editable event details", async () => {
 });
 
 test("rich admin details skip incomplete private basics", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/private-1": eventDoc({
       name: "September meetup",
@@ -617,7 +618,7 @@ test("rich admin details skip incomplete private basics", async () => {
       capacityLimit: undefined,
       priceInPaise: undefined,
     }),
-  });
+  }));
   const listed = await adminListEventDetailsHandler(
     callableRequest("admin-1", {limit: 10}, {support: true}), h.deps
   );
@@ -631,7 +632,7 @@ test("rich admin details skip incomplete private basics", async () => {
 test(
   "admin owners can select a bounded upcoming Mumbai pilot event",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/sandbar-runners": organizerDoc({
         name: "Sandbar Runners",
         location: "in-mh-mumbai",
@@ -644,7 +645,7 @@ test(
         discoveryCityName: "mumbai",
         discoveryMarketId: "in-mh-mumbai",
       }),
-    });
+    }));
 
     const result = await adminUpdateEventDetailsHandler(
       callableRequest("admin-1", {
@@ -667,7 +668,7 @@ test(
 test(
   "admin owners can select a Mumbai event with bounded pair inventory",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/sandbar-runners": organizerDoc({
         name: "Sandbar Runners",
         location: "in-mh-mumbai",
@@ -710,7 +711,7 @@ test(
           settlement: {hostPayoutTiming: "afterEventCompletion"},
         },
       }),
-    });
+    }));
 
     const result = await adminUpdateEventDetailsHandler(
       callableRequest("admin-1", {
@@ -730,12 +731,12 @@ test(
 );
 
 test("support cannot change the Cross Paths selected-event gate", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/sandbar-runners": organizerDoc(),
     "events/bandra-run-1": eventDoc({
       discoveryMarketId: "in-mh-mumbai",
     }),
-  });
+  }));
 
   await assert.rejects(
     () => adminUpdateEventDetailsHandler(
@@ -761,13 +762,13 @@ test(
         startTime: new Date(`2026-07-0${index + 4}T01:30:00.000Z`),
       }),
     ]));
-    const overBroad = harness({
+    const overBroad = harness(seededRecords({
       "organizers/sandbar-runners": organizerDoc(),
       ...selected,
       "events/bandra-run-1": eventDoc({
         discoveryMarketId: "in-mh-mumbai",
       }),
-    });
+    }));
     await assert.rejects(
       () => adminUpdateEventDetailsHandler(
         callableRequest("admin-1", {
@@ -780,10 +781,10 @@ test(
       (error) => assertHttpsCode(error, "resource-exhausted")
     );
 
-    const nonMumbai = harness({
+    const nonMumbai = harness(seededRecords({
       "organizers/moonmoth": organizerDoc(),
       "events/moonmoth-social-run-1": eventDoc(),
-    });
+    }));
     await assert.rejects(
       () => adminUpdateEventDetailsHandler(
         callableRequest("admin-1", {
@@ -799,7 +800,7 @@ test(
 );
 
 test("adminUpdateEventDetailsHandler saves audited safe fields", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc({
       eventFormat: {
@@ -816,7 +817,7 @@ test("adminUpdateEventDetailsHandler saves audited safe fields", async () => {
         activityDetails: {surface: "park"},
       },
     }),
-  });
+  }));
 
   const result = await adminUpdateEventDetailsHandler(
     callableRequest("admin-1", {
@@ -879,12 +880,12 @@ test("adminUpdateEventDetailsHandler saves audited safe fields", async () => {
 
 test("admins clear, release and set an event's women-led override",
   async () => {
-    const h = harness({
+    const h = harness(seededRecords({
       "organizers/moonmoth": organizerDoc(),
       "events/moonmoth-social-run-1": eventDoc({womenLed: {value: true,
         setByUid: "host-1", setByRole: "manager", setAt: "EARLIER",
         lockedByAdmin: false}}),
-    });
+    }));
     const moderate = (womenLed: string) => adminUpdateEventDetailsHandler(
       callableRequest("admin-1", {
         eventId: "moonmoth-social-run-1", fields: {womenLed},
@@ -910,10 +911,10 @@ test("admins clear, release and set an event's women-led override",
   });
 
 test("adminUpdateEventDetailsHandler rejects cancelled events", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc({status: "cancelled"}),
-  });
+  }));
 
   await assert.rejects(
     () => adminUpdateEventDetailsHandler(
@@ -929,10 +930,10 @@ test("adminUpdateEventDetailsHandler rejects cancelled events", async () => {
 });
 
 test("adminUpdateEventDetailsHandler requires review notes", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc(),
-  });
+  }));
 
   await assert.rejects(
     () => adminUpdateEventDetailsHandler(
@@ -947,10 +948,10 @@ test("adminUpdateEventDetailsHandler requires review notes", async () => {
 });
 
 test("adminGetEventDetailsHandler denies viewer-only admins", async () => {
-  const h = harness({
+  const h = harness(seededRecords({
     "organizers/moonmoth": organizerDoc(),
     "events/moonmoth-social-run-1": eventDoc(),
-  });
+  }));
 
   await assert.rejects(
     () => adminGetEventDetailsHandler(
@@ -965,8 +966,8 @@ test("adminGetEventDetailsHandler denies viewer-only admins", async () => {
 
 test("real pilot review is private, audited and rejects stale staff decisions",
   async () => {
-    const h = harness({"organizers/moonmoth": organizerDoc(),
-      "events/moonmoth-social-run-1": eventDoc()});
+    const h = harness(seededRecords({"organizers/moonmoth": organizerDoc(),
+      "events/moonmoth-social-run-1": eventDoc()}));
     const data = {eventId: "moonmoth-social-run-1", reviewNote: "Real pilot",
       fields: {hostPilotReview: {realEvent: true, expectedRevision: 0}}};
     await assert.rejects(adminUpdateEventDetailsHandler(
@@ -985,9 +986,9 @@ test("real pilot review is private, audited and rejects stale staff decisions",
 
 test("pilot review cannot recreate data after a Sales privacy restriction",
   async () => {
-    const h = harness({"organizers/moonmoth": organizerDoc(),
+    const h = harness(seededRecords({"organizers/moonmoth": organizerDoc(),
       "events/moonmoth-social-run-1": eventDoc(),
-      "salesPrivacyRestrictions/moonmoth": {}});
+      "salesPrivacyRestrictions/moonmoth": {}}));
     await assert.rejects(adminUpdateEventDetailsHandler(
       callableRequest("staff", {eventId: "moonmoth-social-run-1",
         reviewNote: "Synthetic restricted organiser",

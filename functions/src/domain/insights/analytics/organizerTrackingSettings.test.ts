@@ -6,9 +6,10 @@ import {setOrganizerTrackingSettingsHandler, TrackingSettingsDependencies} from
   "./organizerTrackingSettings";
 import {organizerTrackingEventPolicyReason, trackingConfigurationEligible} from
   "./organizerTrackingPublicationPolicy";
+import {seededRecords} from "../../../platform/testing/storedRecord";
 
 function fixture() {
-  const docs: Record<string, Record<string, unknown>> = {
+  const docs: Record<string, Record<string, unknown>> = seededRecords({
     "organizers/org-1": {ownerUserId: "owner", hostUserId: "owner",
       hostUserIds: [], hostProfiles: [], status: "active", archived: false,
       ownership: {state: "userCreated"}, claim: {state: "verified"},
@@ -18,7 +19,7 @@ function fixture() {
       status: "active",
       eventFormat: {version: 1, activityKind: "running",
         interactionModel: "pacePods"}},
-  };
+  });
   const reads: string[] = [];
   const docs_ = docs;
   const ref = (path: string) => ({path, get: async () => {

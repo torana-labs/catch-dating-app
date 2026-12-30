@@ -12,6 +12,7 @@ import {effectiveContactKeys, organizerWhatsappKeys,
   type ContactGrant, type ContactPermission} from
   "../../platform/contact/contactPermissions";
 import {contractValidator} from "../../platform/testing/contractTestValidators";
+import {seededRecord} from "../../platform/testing/storedRecord";
 
 const validReceipt = contractValidator("ContactPermissionReceiptDocument");
 const validPermission = contractValidator("ContactPermissionDocument");
@@ -49,7 +50,7 @@ function fixture(organizerWhatsapp: boolean, catchWhatsapp: boolean) {
     phoneVerified: true, now: chosenAt,
   });
   h.store.records.set("organizerFormResponseDrafts/draft",
-    {...h.draft, messagingDecision: decision});
+    seededRecord("organizerFormResponseDrafts/draft", {...h.draft, messagingDecision: decision}));
   const records = (collection: string) => [...h.store.records.entries()]
     .filter(([path]) => path.startsWith(collection + "/"));
   return {...h, decision: decision!, records};
@@ -183,8 +184,8 @@ test("consent mutation after checkout invalidates frozen submission",
     const h = fixture(true, false);
     const {paymentId} = await h.reserve();
     const draft = h.store.records.get("organizerFormResponseDrafts/draft")!;
-    h.store.records.set("organizerFormResponseDrafts/draft", {...draft,
-      messagingDecision: {...h.decision, catchWhatsapp: true}});
+    h.store.records.set("organizerFormResponseDrafts/draft", seededRecord("organizerFormResponseDrafts/draft", {...draft,
+      messagingDecision: {...h.decision, catchWhatsapp: true}}));
     h.capture(paymentId);
     assert.equal(await h.finalize(paymentId), "refundPending");
     assert.equal(h.records("organizerFormResponses").length, 0);
@@ -195,7 +196,7 @@ test("deleted participant cannot be re-subscribed by a delayed payment",
   async () => {
     const h = fixture(true, true);
     const {paymentId} = await h.reserve();
-    h.store.records.set("deletedUsers/person", {status: "processing"});
+    h.store.records.set("deletedUsers/person", seededRecord("deletedUsers/person", {status: "processing"}));
     h.capture(paymentId);
     await h.finalize(paymentId);
     assert.equal(h.records("contactPermissionReceipts").length, 0);
@@ -220,7 +221,7 @@ test("v2 keeps unverified choices pending until same-source verified claim",
     });
     assert.equal(decision?.organizerOperationsWhatsapp, true);
     h.store.records.set("organizerFormResponseDrafts/draft",
-      {...h.draft, messagingDecision: decision});
+      seededRecord("organizerFormResponseDrafts/draft", {...h.draft, messagingDecision: decision}));
     const {paymentId} = await h.reserve();
     h.capture(paymentId);
     assert.equal(await h.finalize(paymentId), "submitted");
@@ -249,19 +250,19 @@ test("v2 keeps unverified choices pending until same-source verified claim",
       } as never, deps), /unavailable/u);
     const validIntent = pending;
     h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      {...validIntent, decisions: (
+      seededRecord(`formCommunicationConsentIntents/${responseId}`, {...validIntent, decisions: (
         validIntent.decisions as Array<Record<string, unknown>>
-      ).map((entry) => ({...entry, copyHash: "tampered"}))});
+      ).map((entry) => ({...entry, copyHash: "tampered"}))}));
     await assert.rejects(
       promoteFormCommunicationIntentHandler(callableRequest, deps),
       /unavailable/u);
     h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      {...validIntent, createdAt: Timestamp.fromMillis(1100)});
+      seededRecord(`formCommunicationConsentIntents/${responseId}`, {...validIntent, createdAt: Timestamp.fromMillis(1100)}));
     await assert.rejects(
       promoteFormCommunicationIntentHandler(callableRequest, deps),
       /unavailable/u);
     h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
-      validIntent);
+      seededRecord(`formCommunicationConsentIntents/${responseId}`, validIntent));
     const promoted = await promoteFormCommunicationIntentHandler(
       callableRequest, deps);
     assert.deepEqual(promoted.promotedPurposes,
@@ -301,7 +302,7 @@ test("pending v2 choice cannot revive a later sender STOP", async () => {
     phoneVerified: false, now: chosenAt,
   });
   h.store.records.set("organizerFormResponseDrafts/draft",
-    {...h.draft, messagingDecision: decision});
+    seededRecord("organizerFormResponseDrafts/draft", {...h.draft, messagingDecision: decision}));
   const {paymentId} = await h.reserve();
   h.capture(paymentId);
   assert.equal(await h.finalize(paymentId), "submitted");
