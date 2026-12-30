@@ -233,6 +233,22 @@ void main() {
     expect(find.text('Every runner has a pod'), findsOneWidget);
   });
 
+  testWidgets('sweep: nobody checked in is not everyone back', (tester) async {
+    await _pump(
+      tester,
+      HostFormatsSweepBody(
+        state: const HostFormatsSweepState(
+          status: HostFormatsSweepStatus.ready,
+        ),
+        onAccounted: (_) {},
+        onCall: (_) {},
+        onRetry: () {},
+      ),
+    );
+    expect(find.text('Everyone is back'), findsNothing);
+    expect(find.text('Nobody has checked in yet'), findsOneWidget);
+  });
+
   testWidgets('sweep: what comes next says when it could not be read', (
     tester,
   ) async {

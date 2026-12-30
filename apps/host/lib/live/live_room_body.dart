@@ -67,7 +67,9 @@ class HostLiveRoomBody extends StatelessWidget {
               ),
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomWaiting,
-                value: numbers.format(waiting),
+                value: state.needsChecking || state.needsError != null
+                    ? '–'
+                    : numbers.format(waiting),
               ),
             ],
           ),

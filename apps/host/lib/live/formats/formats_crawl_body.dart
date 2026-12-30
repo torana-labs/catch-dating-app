@@ -198,7 +198,9 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 )
               : null,
           whenEmpty: CatchEmptyReason.allClear(
-            title: l10n.emptyCrawlNotHereYetTitle,
+            title: state.booked == 0
+                ? l10n.emptyEventGuestsTitle
+                : l10n.emptyCrawlNotHereYetTitle,
           ),
           children: [
             for (final person in state.missing.take(missingShown))

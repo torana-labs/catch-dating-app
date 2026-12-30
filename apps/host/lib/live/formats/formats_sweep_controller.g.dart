@@ -84,7 +84,7 @@ final class HostFormatsSweepControllerProvider
 }
 
 String _$hostFormatsSweepControllerHash() =>
-    r'3c5c2ba00cfaa2676f63cd58296a14e6f7c1018e';
+    r'24cc81c5b3df4b5bf8f7648f12c43adcedacad48';
 
 /// The sweep, composed from listeners only: the guest list (who is checked
 /// in and who is accounted for), the plan (its revision and whether it is

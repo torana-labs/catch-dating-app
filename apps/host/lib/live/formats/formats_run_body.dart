@@ -192,8 +192,11 @@ class HostFormatsRunBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsRunStillOut(count: sweep.out.length),
+          // Safety first: nobody checked in is not everybody back.
           whenEmpty: CatchEmptyReason.allClear(
-            title: l10n.emptyRunStillOutTitle,
+            title: sweep.checkedIn == 0
+                ? l10n.emptyGroupsSweepTitle
+                : l10n.emptyRunStillOutTitle,
           ),
           children: [
             if (!showOut)

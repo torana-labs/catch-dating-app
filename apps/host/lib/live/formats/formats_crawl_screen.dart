@@ -152,10 +152,13 @@ class _HostFormatsCrawlScreenState extends ConsumerState<HostFormatsCrawlScreen>
                       ),
                     ]
                   : const [],
-              status: l10n.hostFormatsCrawlTopKicker(
-                host: widget.organizer.name,
-                count: state.booked,
-              ),
+              // No count until the guest list is read.
+              status: state.status == HostFormatsCrawlStatus.running
+                  ? l10n.hostFormatsCrawlTopKicker(
+                      host: widget.organizer.name,
+                      count: state.booked,
+                    )
+                  : widget.organizer.name,
             ),
             body: HostFormatsCrawlBody(
               state: state,
