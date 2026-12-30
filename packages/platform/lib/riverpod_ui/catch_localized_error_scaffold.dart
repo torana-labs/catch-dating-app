@@ -9,6 +9,7 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
     this.error, {
     super.key,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
     this.retryLabel,
     this.icon,
@@ -16,6 +17,10 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
   }) : errorContext = context;
 
   final Object error;
+
+  /// What could not load: "We couldn’t load your chats". Every read says this;
+  /// without it the title is only as specific as [errorContext].
+  final String? title;
   final AppErrorContext errorContext;
   final VoidCallback? onRetry;
   final String? retryLabel;
@@ -30,9 +35,15 @@ class CatchLocalizedErrorScaffold extends StatelessWidget {
       context: errorContext,
     );
     return CatchErrorScaffold(
-      title: descriptor.title,
-      message: descriptor.message,
-      icon: icon ?? descriptor.icon,
+      title: title ?? descriptor.title,
+      message: title == null || descriptor.adds
+          ? descriptor.message
+          : context.l10n.loadFailedCheckConnection,
+      icon:
+          icon ??
+          (title == null || descriptor.adds
+              ? descriptor.icon
+              : CatchIcons.offline),
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.
       onRetry: onRetry,

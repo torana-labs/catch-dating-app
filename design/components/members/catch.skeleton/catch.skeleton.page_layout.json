@@ -1,0 +1,33 @@
+{
+  "id": "catch.skeleton.page_layout",
+  "symbol": "CatchSkeletonPageLayout",
+  "file": "packages/catch_ui/lib/src/patterns/catch_skeleton_page_layout.dart",
+  "summary": "What CatchSkeleton.page draws: a page in outline, one per CatchSkeletonBlock.",
+  "states": [
+    "rows",
+    "cards",
+    "chat",
+    "detail",
+    "form",
+    "numbers",
+    "photos",
+    "table",
+    "map"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.skeleton",
+    "parentConceptId": "catch.skeleton",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.skeleton"
+  },
+  "level": "L4",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "SkeletonPage",
+    "comparedWith": [
+      "catch.skeleton"
+    ],
+    "reason": "Internal to the kit. CatchSkeleton owns the shimmer and hides the outline from screen readers; this only arranges the blocks."
+  }
+}

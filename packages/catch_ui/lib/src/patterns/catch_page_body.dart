@@ -39,13 +39,13 @@ class CatchPageBody extends StatelessWidget {
   /// reading and forms: the content is capped at the 600 reading lane and
   /// centred once the window is wider.
   ///
-  /// [rest] goes under [children], in the middle of the room they leave: the
+  /// [body] goes under [children], in the middle of the room they leave: the
   /// message of an empty page that keeps its search field or tabs.
   const CatchPageBody.screen({
     super.key,
     Widget? child,
     List<Widget>? children,
-    Widget? rest,
+    Widget? body,
     CatchPageBodyGap gap = CatchPageBodyGap.section,
     CatchPageBodySize lane = CatchPageBodySize.full,
     bool gutter = true,
@@ -56,12 +56,12 @@ class CatchPageBody extends StatelessWidget {
          (child == null) != (children == null),
          'CatchPageBody.screen takes a child or children, not both.',
        ),
-       assert(rest == null || children != null, 'rest goes under children.'),
+       assert(body == null || children != null, 'body goes under children.'),
        _inset = null,
        _screen = (
          child: child,
          children: children,
-         rest: rest,
+         body: body,
          gap: gap,
          lane: lane,
          gutter: gutter,
@@ -74,7 +74,7 @@ class CatchPageBody extends StatelessWidget {
   final ({
     Widget? child,
     List<Widget>? children,
-    Widget? rest,
+    Widget? body,
     CatchPageBodyGap gap,
     CatchPageBodySize lane,
     bool gutter,
@@ -113,14 +113,14 @@ class CatchPageBody extends StatelessWidget {
         width: double.infinity,
         child:
             screen.child ??
-            (screen.rest == null
+            (screen.body == null
                 ? stack
                 // The page holds this open to its height, so the space left
                 // over splits evenly above and below the message.
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [stack!, screen.rest!, const SizedBox.shrink()],
+                    children: [stack!, screen.body!, const SizedBox.shrink()],
                   )),
       );
       if (screen.lane == CatchPageBodySize.reading) {

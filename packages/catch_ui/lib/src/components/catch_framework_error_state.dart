@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_error_back_button.dart';
 import 'package:catch_ui/src/components/catch_error_details_accordion.dart';
 import 'package:catch_ui/src/components/catch_error_state.dart';
+import 'package:catch_ui/src/foundations/catch_icons.g.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +50,7 @@ class CatchFrameworkErrorState extends StatelessWidget {
     Widget page = Builder(
       builder: (context) {
         Widget content = CatchErrorState(
+          icon: CatchIcons.error,
           title: copy.title,
           message: copy.message,
           actions: [

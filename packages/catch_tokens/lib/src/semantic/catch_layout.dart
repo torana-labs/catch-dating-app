@@ -165,6 +165,15 @@ abstract final class CatchLayout {
   static const double sheetViewportMaxHeightFraction = 0.9;
   static const double skeletonCardHeight = 120.0;
   static const double skeletonTextHeight = CatchIconSize.sm;
+
+  /// The blocks of a page in outline: an event picture, a number tile, a
+  /// photo, a field, a chat bubble and a map.
+  static const double skeletonPictureHeight = 210.0;
+  static const double skeletonTileHeight = 118.0;
+  static const double skeletonPhotoHeight = 130.0;
+  static const double skeletonFieldHeight = 50.0;
+  static const double skeletonBubbleHeight = 46.0;
+  static const double skeletonMapHeight = 560.0;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;

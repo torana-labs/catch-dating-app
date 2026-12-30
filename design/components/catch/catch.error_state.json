@@ -18,7 +18,7 @@
     "RetryState",
     "FailureState"
   ],
-  "summary": "Canonical cardless error content with typed full-screen, inline and compact modes, caller-resolved copy, retry and additional actions.",
+  "summary": "One look for what could not load. A whole page is the centered message of an empty page, with a retry; one part of a page is one row in that part, with the retry at its end.",
   "dart": {
     "symbol": "CatchErrorState",
     "file": "packages/catch_ui/lib/src/components/catch_error_state.dart",
@@ -77,15 +77,16 @@
       {
         "name": "message",
         "type": "string",
-        "required": true,
-        "dartType": "String",
-        "tsType": "string"
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The line under the title. One part of a page usually needs only the title."
       },
       {
         "name": "icon",
         "type": "object",
         "required": false,
-        "default": "CatchIcons.error",
+        "default": "CatchIcons.offline",
         "dartType": "IconData",
         "tsType": "ReactNode"
       },

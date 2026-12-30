@@ -36,6 +36,7 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     this.loadingBuilder,
     this.errorBuilder,
     this.errorContext = AppErrorContext.generic,
+    this.errorTitle,
     this.onRetry,
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
@@ -46,6 +47,9 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
   final WidgetBuilder? loadingBuilder;
   final CatchAsyncBoundaryErrorBuilder? errorBuilder;
   final AppErrorContext errorContext;
+
+  /// What could not load, as in "We couldn’t load your chats".
+  final String? errorTitle;
   final VoidCallback? onRetry;
   final Set<CatchAsyncBoundaryMode> retainDataOn;
   final Duration? initialLoadTimeout;
@@ -156,7 +160,7 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
         return widget.builder(context, value.requireValue);
       case CatchAsyncBoundaryStatus.loading:
         final custom = widget.loadingBuilder?.call(context);
-        return custom ?? const CatchLoadingIndicator();
+        return custom ?? const CatchSkeleton.page(CatchSkeletonBlock.rows);
       case CatchAsyncBoundaryStatus.error:
         final error = _timedOut
             ? catchAsyncInitialLoadTimeoutException
@@ -170,6 +174,7 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
             CatchLocalizedErrorState(
               error,
               context: widget.errorContext,
+              title: widget.errorTitle,
               onRetry: retry,
             );
     }

@@ -1,14 +1,19 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/patterns/catch_skeleton_block.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_effect.dart';
+import 'package:catch_ui/src/patterns/catch_skeleton_page_layout.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_variant.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// Derives loading paint from real content or a single unresolved leaf shape.
 ///
-/// Repeated rows and cards belong to CatchSection and the actual child layout.
-/// Generic repeated-shape recipes are intentionally absent, so they cannot
-/// create a loading geometry that differs from the loaded screen.
+/// Loading is the page in outline, never a spinner: the same rows or cards in
+/// gray, so nothing jumps when they arrive. Where a page has a layout of its
+/// own, wrap that layout with sample data in [CatchSkeleton.content]. Where it
+/// is one of the usual shapes, use [CatchSkeleton.page], which is drawn with
+/// the same rows, tiles and fields the page will use. One part of a page is
+/// `CatchSection.loading`.
 class CatchSkeleton extends StatelessWidget {
   /// Representative text for measuring unresolved content, never product copy.
   ///
@@ -28,14 +33,23 @@ class CatchSkeleton extends StatelessWidget {
 
   const CatchSkeleton._({required this.child})
     : variant = CatchSkeletonVariant.shape,
-      enabled = true;
+      enabled = true,
+      _shape = null;
 
   /// Derive placeholders from the real composition, restoring it when disabled.
   const CatchSkeleton.content({
     super.key,
     required this.child,
     this.enabled = true,
-  }) : variant = CatchSkeletonVariant.content;
+  }) : variant = CatchSkeletonVariant.content,
+       _shape = null;
+
+  /// A whole page in outline, in one of the usual shapes.
+  const CatchSkeleton.page(CatchSkeletonBlock shape, {super.key})
+    : child = const SizedBox.shrink(),
+      variant = CatchSkeletonVariant.page,
+      enabled = true,
+      _shape = shape;
 
   /// Rounded-rectangle card placeholder.
   ///
@@ -133,9 +147,24 @@ class CatchSkeleton extends StatelessWidget {
   final CatchSkeletonVariant variant;
   final Widget child;
   final bool enabled;
+  final CatchSkeletonBlock? _shape;
 
   @override
   Widget build(BuildContext context) {
+    if (_shape case final shape?) {
+      final outline = CatchSkeletonPageLayout(shape: shape);
+      return LayoutBuilder(
+        builder: (context, constraints) => constraints.hasBoundedHeight
+            // A page that does not scroll cuts its outline off at the bottom,
+            // as it does the list that will be there.
+            ? SingleChildScrollView(
+                primary: false,
+                physics: const NeverScrollableScrollPhysics(),
+                child: outline,
+              )
+            : outline,
+      );
+    }
     return IgnorePointer(
       ignoring: enabled,
       child: ExcludeSemantics(

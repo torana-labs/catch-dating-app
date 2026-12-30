@@ -71,8 +71,8 @@ bool _isListed(CatchEmptyReason reason) => switch (reason) {
   CatchEmptyPickOne() => true,
 };
 
-Widget _state(CatchEmptyReason reason, {List<Widget> below = const []}) =>
-    CatchEmptyState.because(reason, icon: Icons.event, below: below);
+Widget _state(CatchEmptyReason reason, {List<Widget> next = const []}) =>
+    CatchEmptyState.because(reason, icon: Icons.event, next: next);
 
 void main() {
   for (final reason in _reasons) {
@@ -106,9 +106,7 @@ void main() {
         CatchPageBody.screen(
           child: _state(
             reason,
-            below: const [
-              SizedBox(width: double.infinity, child: Text('Next')),
-            ],
+            next: const [SizedBox(width: double.infinity, child: Text('Next'))],
           ),
         ),
       );
@@ -161,7 +159,7 @@ void main() {
     await _pump(
       tester,
       CatchPageBody.screen(
-        rest: _state(const CatchEmptyReason.pickOne(title: 'Title')),
+        body: _state(const CatchEmptyReason.pickOne(title: 'Title')),
         children: const [SizedBox(height: 100, child: Text('Search'))],
       ),
     );

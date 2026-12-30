@@ -1,0 +1,28 @@
+{
+  "id": "catch.empty_state.status",
+  "symbol": "CatchStatusState",
+  "file": "packages/catch_ui/lib/src/components/catch_status_state.dart",
+  "summary": "A page that says where something stands: under review, an update needed, or still being set up.",
+  "states": [
+    "status",
+    "with-action",
+    "working"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.empty_state",
+    "parentConceptId": "catch.empty_state",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.empty_state"
+  },
+  "level": "L3",
+  "roleNoun": "EmptyState",
+  "naming": {
+    "useCase": "Status",
+    "comparedWith": [
+      "catch.empty_state",
+      "catch.error_state"
+    ],
+    "reason": "Nothing is missing and nothing failed, so neither the empty reasons nor a retry fits. It draws the same message as both, and its working form is the one place a page shows a spinner beside words."
+  }
+}

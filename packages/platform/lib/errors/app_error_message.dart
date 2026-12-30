@@ -35,6 +35,7 @@ class AppErrorDescriptor {
     required this.retryLabel,
     required this.retryable,
     required this.severity,
+    this.adds = true,
   });
 
   final String title;
@@ -43,6 +44,10 @@ class AppErrorDescriptor {
   final String retryLabel;
   final bool retryable;
   final AppErrorSeverity severity;
+
+  /// Whether [message] tells the person more than that it did not work and to
+  /// try again: that they may not see this, say, or that it is gone.
+  final bool adds;
 }
 
 final _explained = Expando<bool>('explained errors');
@@ -68,6 +73,10 @@ AppErrorDescriptor appErrorDescriptor(
     retryLabel: _retryLabelFor(l10n, appException, context),
     retryable: _isRetryable(error, appException),
     severity: appException?.severity ?? AppErrorSeverity.error,
+    adds:
+        !_isNetworkError(error, appException) &&
+        _messageFor(l10n, error, appException, context) !=
+            l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease,
   );
 }
 

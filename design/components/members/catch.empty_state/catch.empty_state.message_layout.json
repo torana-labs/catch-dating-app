@@ -1,0 +1,28 @@
+{
+  "id": "catch.empty_state.message_layout",
+  "symbol": "CatchMessageLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_message_layout.dart",
+  "summary": "The centered icon, title, line and buttons of a message that is alone on a page.",
+  "states": [
+    "icon",
+    "working",
+    "with-action"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.empty_state",
+    "parentConceptId": "catch.empty_state",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.empty_state"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "Message",
+    "comparedWith": [
+      "catch.empty_state",
+      "catch.error_state"
+    ],
+    "reason": "Internal to the kit. The empty, failed and status pages all draw it, so a page never changes shape between them."
+  }
+}

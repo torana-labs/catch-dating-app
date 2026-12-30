@@ -1,2 +1,3 @@
-/// The only loading recipes: one leaf shape or the real content layout.
-enum CatchSkeletonVariant { shape, content }
+/// The loading recipes: one leaf shape, the real content layout, or a page in
+/// one of the usual shapes.
+enum CatchSkeletonVariant { shape, content, page }

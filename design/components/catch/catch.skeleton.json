@@ -24,7 +24,8 @@
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.textBlock",
-      "CatchSkeleton.content"
+      "CatchSkeleton.content",
+      "CatchSkeleton.page"
     ]
   },
   "react": {
@@ -91,6 +92,25 @@
         "required": false,
         "dartType": "double",
         "tsType": "number"
+      },
+      {
+        "name": "block",
+        "type": "enum",
+        "required": false,
+        "dartType": "CatchSkeletonBlock?",
+        "values": [
+          "rows",
+          "cards",
+          "chat",
+          "detail",
+          "form",
+          "numbers",
+          "photos",
+          "table",
+          "map"
+        ],
+        "notes": "CatchSkeleton.page only: which kind of page is on its way.",
+        "tsType": "CatchSkeletonBlock"
       }
     ],
     "states": [
@@ -98,7 +118,8 @@
       "box",
       "text",
       "text-block",
-      "derived-content"
+      "derived-content",
+      "page"
     ],
     "slots": [
       {
@@ -121,7 +142,8 @@
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.textBlock",
-      "CatchSkeleton.content"
+      "CatchSkeleton.content",
+      "CatchSkeleton.page"
     ],
     "goldens": [],
     "members": [],

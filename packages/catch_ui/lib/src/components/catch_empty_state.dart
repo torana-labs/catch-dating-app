@@ -4,6 +4,7 @@ import 'package:catch_ui/src/components/catch_empty_reason.dart';
 import 'package:catch_ui/src/components/catch_empty_reason_rows.dart';
 import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
+import 'package:catch_ui/src/components/catch_message_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -36,13 +37,13 @@ class CatchEmptyState extends StatelessWidget {
     this.titleStyle,
     this.messageStyle,
   }) : reason = null,
-       below = const [];
+       next = const [];
 
   /// The message of a page or pane with nothing in it.
   ///
   /// How it looks follows from what is around it, never from [reason]:
   /// - alone, it is centered with its [icon];
-  /// - with something [below] it, or ways to start, it is the first thing on
+  /// - with something [next], or ways to start, it is the first thing on
   ///   the page, so it starts at the top on the same edge as what follows;
   /// - an empty section among others is not this: `CatchSection.whenEmpty`
   ///   makes it a row in that section's box.
@@ -50,7 +51,7 @@ class CatchEmptyState extends StatelessWidget {
     CatchEmptyReason this.reason, {
     super.key,
     required IconData this.icon,
-    this.below = const [],
+    this.next = const [],
   }) : title = null,
        message = null,
        actions = const [],
@@ -67,7 +68,7 @@ class CatchEmptyState extends StatelessWidget {
 
   /// Real things to pick from under the message, such as events nearby. When
   /// there are none the message is alone, and centers.
-  final List<Widget> below;
+  final List<Widget> next;
 
   final IconData? icon;
   final String? title;
@@ -99,7 +100,7 @@ class CatchEmptyState extends StatelessWidget {
               onPressed: action.onPressed,
             );
 
-      if (below.isNotEmpty || reason is CatchEmptyWaysToStart) {
+      if (next.isNotEmpty || reason is CatchEmptyWaysToStart) {
         return SizedBox(
           width: double.infinity,
           child: CatchStack(
@@ -138,63 +139,17 @@ class CatchEmptyState extends StatelessWidget {
                   title: reason.waysTitle,
                   children: catchEmptyReasonRows(reason),
                 ),
-              ...below,
+              ...next,
             ],
           ),
         );
       }
 
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final content = SizedBox(
-            width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CatchIconTile.empty(icon: icon!),
-                  gapH12,
-                  CatchText(
-                    reason.title,
-                    variant: CatchTextVariant.titleRow,
-                    align: TextAlign.center,
-                  ),
-                  if (message != null) ...[
-                    gapH4,
-                    CatchText(
-                      message,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: CatchTextTone.secondary,
-                      align: TextAlign.center,
-                    ),
-                  ],
-                  if (button != null) ...[gapH16, button],
-                ],
-              ),
-            ),
-          );
-          if (constraints.hasBoundedHeight) {
-            // Short room, such as a split pane at large text, scrolls.
-            return SingleChildScrollView(
-              primary: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(child: content),
-              ),
-            );
-          }
-          return constraints.minHeight > 0
-              ? Center(child: content)
-              // Under a search field the page body centers it in what is
-              // left; this is the least room it keeps around itself there.
-              : Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: CatchSpacing.s16,
-                  ),
-                  child: content,
-                );
-        },
+      return CatchMessageLayout(
+        icon: icon!,
+        title: reason.title,
+        message: message,
+        actions: [?button],
       );
     }
     final t = CatchTokens.of(context);
