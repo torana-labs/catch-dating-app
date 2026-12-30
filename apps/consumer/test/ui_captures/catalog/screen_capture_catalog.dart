@@ -3906,6 +3906,7 @@ List<Object> _eventRecapProviderOverrides({
       rosterProfilesValue ??
           AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
     ),
+    isObviouslyOfflineProvider.overrideWithValue(false),
     eventHostPhotoAlbumProvider(eventId).overrideWith(
       (ref) async =>
           _eventRecapHostPhotoAlbum(eventId, hostPhotos, open: guestPhotos),

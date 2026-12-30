@@ -37,6 +37,8 @@ import {EventRcsPreferencesPanel} from "../../eventMessaging/ui/EventRcsPreferen
 import {EventSmsPreferencePanel} from "../../eventMessaging/ui/EventSmsPreferencePanel";
 import {EventWhatsappPreferencesPanel} from "../../eventMessaging/ui/EventWhatsappPreferencesPanel";
 import {GuestMatches} from "../../eventMatches/ui/GuestMatches";
+import {EventPhotos} from "../../eventPhotos/ui/EventPhotos";
+import {EventUpdateEmailPanel} from "./EventUpdateEmailPanel";
 import {useEventRuntimeController} from "../controllers/useEventRuntimeController";
 import {
   eventVenueSessionTokenFromFragment,
@@ -364,14 +366,21 @@ function PreferenceProfileFields({controller}: {controller: EventRuntimeControll
 function MessagingPreferences({controller}: {controller: EventRuntimeController}) {
   const event = controller.bootstrap?.event;
   const attendeeId = controller.bootstrap?.participant?.eventAttendeeId;
+  const uid = controller.uid;
   if (!event || !attendeeId) return null;
   return (
     <>
+      {uid && controller.liveState.plan?.sendsMessages ?
+        <EventUpdateEmailPanel email={controller.verifiedEmail} eventId={event.eventId} key={uid} uid={uid} /> : null}
       <EventSmsPreferencePanel attendeeId={attendeeId} eventId={event.eventId} />
       <EventRcsPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
       <EventWhatsappPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
     </>
   );
+}
+
+function Photos({controller: {bootstrap, uid}}: {controller: EventRuntimeController}) {
+  return bootstrap && uid ? <EventPhotos eventId={bootstrap.event.eventId} key={uid} uid={uid} /> : null;
 }
 
 /** The round (RbWebLive) and, once the final scores are out, the reveal (RbWebLiveReveal). */
@@ -405,6 +414,7 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
         <>
           <RevealSpotlight format={format} round={standingRound} standings={standings} yours={yours} />
           <StandingsSection round={standingRound} standings={standings} title={copy.everyoneTitle} yours={yours} />
+          <Photos controller={controller} />
           <CatchStack gap={8}>
             <CatchButton fill href={copy.getAppHref} label={copy.stayInTouch} />
             <HelpButton />
@@ -417,6 +427,7 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
             <GuestMatches eventId={event.eventId} format={format} note={plan?.attendeePrompt}
               otherwise={<NowSpotlight controller={controller} format={format} />} uid={controller.uid} />
           ) : <NowSpotlight controller={controller} format={format} />}
+          <Photos controller={controller} />
           <LiveModules controller={controller} />
           <ArrivalGuidance event={event} />
           <ShareTile controller={controller} />

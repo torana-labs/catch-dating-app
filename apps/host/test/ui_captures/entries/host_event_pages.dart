@@ -92,6 +92,7 @@ HostEventPlanState _planState() {
     status: HostEventPlanStatus.ready,
     eventTitle: _title,
     plan: ready.plan,
+    profile: ready.profile,
     format: ready.format,
     formatLabel: ready.formatLabel,
     playbookTitle: ready.playbookTitle,

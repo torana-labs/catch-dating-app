@@ -837,6 +837,7 @@ export function useEventRuntimeController(
     toggleConversationUid,
     toggleInterest,
     uid: user?.uid ?? null,
+    verifiedEmail: user?.emailVerified ? user.email : null,
     requestHostHelp,
     safetyConcern,
     welcomeRating,

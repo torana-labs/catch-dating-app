@@ -133,7 +133,7 @@ describe("EventRuntimePage conversation graph", () => {
     runtimeController.value.liveState.plan = {
       attendeePrompt: null,
       activeStepIndex: 0,
-      activeRevealRoundIndex: 2,
+      sendsMessages: false, activeRevealRoundIndex: 2,
       publishedRevealRoundIndex: -1,
       publishedRotationRoundIndex: -1,
       revealCountdownSeconds: 10,
@@ -305,7 +305,7 @@ describe("EventRuntimePage conversation graph", () => {
     runtimeController.value.liveState.plan = {
       attendeePrompt: null,
       activeStepIndex: 1,
-      activeRevealRoundIndex: 0,
+      sendsMessages: false, activeRevealRoundIndex: 0,
       publishedRevealRoundIndex: -1,
       publishedRotationRoundIndex: -1,
       revealCountdownSeconds: null,

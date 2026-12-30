@@ -1,6 +1,6 @@
 /*
  * Website v2 photo tile (CAT-249): 220px tall, 170px below 840px, at radius
- * lg. On a photo the copy is white over CatchHeroImage's scrim; on a ground it
+ * lg; square when it opens its photo. On a photo the copy is white over CatchHeroImage's scrim; on a ground it
  * takes the ground's inks. A placeholder (CAT-251) is white inside a dashed
  * ink outline at 25%.
  */
@@ -45,4 +45,21 @@
 
 @container catch-page (width < 840px) {
   .tile { min-height: 170px; }
+}
+
+.tile[data-square] {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  border: 0;
+  padding: var(--catch-space-s2);
+  border-radius: var(--catch-radius-md);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tile[data-square]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }

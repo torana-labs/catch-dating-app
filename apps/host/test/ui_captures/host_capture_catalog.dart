@@ -77,6 +77,7 @@ import 'package:catch_host_app/insights/host_event_report_screen.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
+import 'package:catch_host_app/insights/host_photos_ready_controller.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.dart';
@@ -833,6 +834,10 @@ List<Object> _hostReportCaptureOverrides() => [
         ),
     ]),
   ),
+  isObviouslyOfflineProvider.overrideWithValue(false),
+  hostPhotosReadyControllerProvider.overrideWith2(
+    (_) => _HostReportPhotosReadyController(),
+  ),
   watchReviewsForEventProvider(
     _hostReportEvent.id,
   ).overrideWith((ref) => Stream.value(_hostReportReviews)),
@@ -873,6 +878,13 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
   urlsExpireAt: _hostReportNow.add(const Duration(minutes: 15)),
 );
 
+/// A report whose guests can still be told the photos are ready.
+class _HostReportPhotosReadyController extends HostPhotosReadyController {
+  @override
+  Future<EventPhotosReadyNotice> build(String eventId) async =>
+      const EventPhotosReadyNotice(available: true, newlyTold: 0, toldAt: null);
+}
+
 /// The report's photos while one picked photo uploads and one failed.
 class _HostReportUploadingPhotosController extends EventPhotosController {
   @override
@@ -895,7 +907,7 @@ class _HostReportUploadingPhotosController extends EventPhotosController {
 
 Future<void> _driveHostReportToPhotos(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('host-event-photos')),
+    find.byKey(const ValueKey('event-photos')),
     320,
     scrollable: findVerticalScrollable(
       within: find.byKey(const ValueKey('host-event-report-scroll-view')),
