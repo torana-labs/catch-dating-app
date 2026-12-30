@@ -18,8 +18,7 @@
       "error",
       "loading",
       "mutation",
-      "offline",
-      "permission"
+      "offline"
     ],
     "owner": "registered screen state controller and Catch state surfaces"
   },
