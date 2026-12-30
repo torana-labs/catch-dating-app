@@ -17,7 +17,8 @@ import {
   StripeClient,
 } from "./stripe";
 import {BRAND} from "../../platform/generated/brand";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 test("createStripeHostOnboardingLinkHandler stores the organizer's account",
   async () => {
@@ -223,6 +224,8 @@ test("syncStripeConnectionByAccountId applies a webhook to the connection",
         provider: "razorpay", connection: "oauth", accountId: "acct_host",
       },
     }));
+    const other = copyRecord(
+      firestore.data["organizerPaymentConnections/rpc_other"]);
     await syncStripeConnectionByAccountId({
       db: firestore as unknown as FirebaseFirestore.Firestore,
       stripeAccountId: "acct_host",
@@ -241,7 +244,7 @@ test("syncStripeConnectionByAccountId applies a webhook to the connection",
     assert.equal(stored.onboarding?.lastProviderEventId, "evt_new");
     assert.equal(stored.connectedByUid, "host-1");
     assert.deepEqual(firestore.data["organizerPaymentConnections/rpc_other"],
-      {provider: "razorpay", connection: "oauth", accountId: "acct_host"});
+      other);
   });
 
 function deps(

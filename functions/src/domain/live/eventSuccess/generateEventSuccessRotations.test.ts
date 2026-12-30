@@ -8,7 +8,7 @@ import {
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {assignmentFeatureConsentId} from
   "./assignmentFeatureConsent";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
@@ -305,6 +305,7 @@ test(
 
 test("incomplete setup cannot generate a rotation draft", async () => {
   const {deps} = harness(seededRecords({"events/event-1": {
+    organizerId: "club-1",
     publicationState: "private",
     setupRevision: 1,
     endTime: undefined,
@@ -453,11 +454,11 @@ test("configured consented answers affect generated rotation drafts",
     const slots = assignment.rotationSlots as Array<FakeData>;
     assert.equal(slots[0].peerUid, "woman-1");
     const guard = manOne?.assignmentFeatureGuard as FakeData;
-    assert.equal(guard.configHash, "hash-1");
+    assert.equal(guard.configHash, "a".repeat(64));
     assert.equal((guard.snapshots as unknown[]).length, 1);
     const audit = assignment.assignmentFeatureAudit as FakeData;
     assert.equal(audit.algorithmVersion, "typed-soft-features-v1");
-    assert.equal(audit.configHash, "hash-1");
+    assert.equal(audit.configHash, "a".repeat(64));
     assert.match(audit.inputSnapshotId as string, /^[a-f0-9]{64}$/u);
     assert.equal(JSON.stringify(assignment).includes("response-man"), false);
     assert.equal(JSON.stringify(assignment).includes("answer"), false);

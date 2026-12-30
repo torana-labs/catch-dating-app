@@ -96,7 +96,8 @@ function fixture(options: {enabled?: boolean; lumaEnabled?: boolean} = {}) {
   const {docs, db} = fakeFirestore();
   docs.set(`organizers/${organizerId}`, seededRecord(`organizers/${organizerId}`, {
     name: "Driftwood Bay Runners", instagramHandle: null,
-    ownership: {state: "programmatic"},
+    ownership: {state: "programmatic", ownerUserId: null, primaryHostUserId: null,
+      hostUserIds: [], claimedAt: null, claimedByUid: null},
     claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null},
     provenance: {origin: "import"},
     publicSources: [{type: "instagram", label: "instagram page",
@@ -459,7 +460,9 @@ function importedWorkspace(options: {verification?: string} = {}) {
   const organizer = setup.docs.get(`organizers/${organizerId}`)!;
   Object.assign(organizer, {
     ownerUserId: requesterUid,
-    ownership: {state: "claimed", ownerUserId: requesterUid},
+    ownership: {state: "claimed", ownerUserId: requesterUid,
+      primaryHostUserId: requesterUid, hostUserIds: [requesterUid],
+      claimedAt: null, claimedByUid: requesterUid},
     claim: {state: "claimed", claimHref: null, lastClaimRequestId: null},
     instagramHandle: "someoneelse",
     publicSources: [{type: "instagram", label: "instagram page",

@@ -89,6 +89,30 @@ export function readCopy<T>(snap: Snapshot | null | undefined,
 }
 
 /**
+ * One record of a list whose others must not wait for it, or null when there
+ * is none or it is broken, which is logged. The same limits as readRecords:
+ * where money, access or safety turns on it, refuse that one with a null
+ * check, or use readRecordIfAny.
+ */
+export const readListed: <T>(snap: Snapshot | null | undefined,
+  validate: ValidateFunction<T>) => Stored<T> | null = readCopy;
+
+/**
+ * Runs one item of a job that serves many, giving null when a broken record
+ * refused it: the rest go on, and the item is tried again next time. The read
+ * that refused has logged the record.
+ */
+export async function unlessBroken<T>(work: () => Promise<T>):
+  Promise<T | null> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof BrokenRecordError) return null;
+    throw error;
+  }
+}
+
+/**
  * The record as it is stored, checked against nothing. Only for deleting,
  * erasing, taking down or repairing records, where a broken one must still be
  * dealt with. Treat every field as possibly missing or wrong.

@@ -51,7 +51,7 @@ import {fetchEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {signedIn} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecord, readRecords} from
+import {readListed, readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateCrossPathsShowcaseEligibilityDocument} from
   "../../../platform/generated/validators/crossPathsShowcaseEligibilityDocument";
@@ -262,10 +262,10 @@ export async function getCrossPathsSuggestionsHandler(
     }
     const consentSnap = consentSnaps.get(pairKey);
     if (!consentSnap) continue;
-    if (!consentSnap.exists) continue;
-    const consent = readRecord(consentSnap,
+    const consent = readListed(consentSnap,
       validateEventCrossPathsConsentDocument);
     if (
+      !consent ||
       consent.enabled !== true ||
       consent.termsVersion !== currentCrossPathsTermsVersion
     ) {

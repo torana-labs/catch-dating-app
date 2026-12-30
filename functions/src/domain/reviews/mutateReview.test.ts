@@ -8,7 +8,10 @@ import {
   setReviewResponseHandler,
   updateEventReviewHandler,
 } from "./mutateReview";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
+
+import {publicPageItem} from "../../platform/testing/publicPageItem";
 
 type FakeData = Record<string, unknown>;
 
@@ -253,10 +256,10 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 function baseDocs(overrides: Record<string, FakeData | undefined> = {}) {
   return seededRecords({
     "organizers/club-1": organizerDoc(),
-    "organizerPublicPage/club-1": {pastMoments: [{event: {
+    "organizerPublicPage/club-1": {pastMoments: [publicPageItem({
       startTime: "2020-01-01T10:00:00.000Z",
       endTime: "2020-01-01T12:00:00.000Z",
-    }}], upcomingEvents: []},
+    })], upcomingEvents: []},
     "users/runner-1": {
       name: "Runner One",
       firstName: "Runner",
@@ -495,9 +498,9 @@ for (const [what, docs, reason] of [
     claim: {state: "claimed", claimHref: null, lastClaimRequestId: null},
   }}), /Only people who went/u],
   ["an organizer with no finished event", seededRecords({
-    "organizerPublicPage/club-1": {pastMoments: [], upcomingEvents: [{
-      event: {startTime: "2999-01-01T10:00:00.000Z", endTime: null},
-    }]},
+    "organizerPublicPage/club-1": {pastMoments: [], upcomingEvents: [
+      publicPageItem({startTime: "2999-01-01T10:00:00.000Z", endTime: null}),
+    ]},
   }), /has finished/u],
   ["an organizer with no public page", {
     "organizerPublicPage/club-1": undefined,

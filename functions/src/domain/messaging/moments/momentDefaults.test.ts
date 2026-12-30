@@ -1,3 +1,5 @@
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -55,9 +57,9 @@ function runnerDeps(db: FakeFirestore): MomentRunnerDeps {
 
 test("provisions an armed system-default reminder for upcoming events",
   async () => {
-    const db = new FakeFirestore({
+    const db = new FakeFirestore(seededRecords({
       "events/e1": activeEvent(NOW + 60 * 60 * 1000),
-    });
+    }));
     const summary = await ensureEventDefaultMoments(deps(db));
     assert.equal(summary.scanned, 1);
     // The start reminder and the feedback request.
@@ -76,12 +78,12 @@ test("provisions an armed system-default reminder for upcoming events",
   });
 
 test("skips past and non-active events", async () => {
-  const db = new FakeFirestore({
+  const db = new FakeFirestore(seededRecords({
     "events/past": activeEvent(NOW - 60 * 60 * 1000),
     "events/cancelled": {...activeEvent(NOW + 3_600_000),
       status: "cancelled"},
     "events/far": activeEvent(NOW + 30 * 24 * 60 * 60 * 1000),
-  });
+  }));
   const summary = await ensureEventDefaultMoments(deps(db));
   assert.equal(summary.scanned, 0);
   assert.equal(summary.created, 0);
@@ -90,7 +92,7 @@ test("skips past and non-active events", async () => {
 });
 
 test("does not clobber an existing paused moment", async () => {
-  const db = new FakeFirestore({
+  const db = new FakeFirestore(seededRecords({
     "events/e1": activeEvent(NOW + 60 * 60 * 1000),
     "organizerMoments/e1_event_start_reminder": {
       momentId: "e1_event_start_reminder",
@@ -109,7 +111,7 @@ test("does not clobber an existing paused moment", async () => {
       revision: 2,
       createdAtMillis: 1, updatedAtMillis: 2,
     },
-  });
+  }));
   const summary = await ensureEventDefaultMoments(deps(db));
   // Only the feedback request is new; the paused reminder stays as is.
   assert.equal(summary.created, 1);
@@ -121,12 +123,12 @@ test("does not clobber an existing paused moment", async () => {
 
 test("provisioned reminder fires through the sweep and honors the " +
     "legacy send-once semantics", async () => {
-  const db = new FakeFirestore({
+  const db = new FakeFirestore(seededRecords({
     "events/e1": activeEvent(NOW + 10 * 60 * 1000),
     "eventBookings/p1":
       {eventId: "e1", uid: "u1", status: "signedUp"},
     "users/u1": {},
-  });
+  }));
   await ensureEventDefaultMoments(deps(db));
   const pushed: string[] = [];
   const runner: MomentRunnerDeps = {
@@ -151,7 +153,7 @@ test("an at-anchor run inside the grace window skips once the anchor " +
   // "starts now" after the fact.
   const start = NOW - 3 * 60 * 1000;
   const runId = `e1_at_start_1_${start}`;
-  const db = new FakeFirestore({
+  const db = new FakeFirestore(seededRecords({
     "events/e1": activeEvent(start),
     "eventBookings/p1":
       {eventId: "e1", uid: "u1", status: "signedUp"},
@@ -180,7 +182,7 @@ test("an at-anchor run inside the grace window skips once the anchor " +
       anchorRevision: 1,
       status: "planned",
     },
-  });
+  }));
   const pushed: string[] = [];
   const runner: MomentRunnerDeps = {
     ...runnerDeps(db),
@@ -199,9 +201,9 @@ test("an at-anchor run inside the grace window skips once the anchor " +
 
 test("private and unconfigured events are never provisioned", async () => {
   const catchBooking = {mode: "catchNative", bookingAuthority: "catch"};
-  const db = new FakeFirestore({
+  const db = new FakeFirestore(seededRecords({
     "events/priv": {...activeEvent(NOW + 60 * 60 * 1000),
-      publicationState: "private", publicRegistrationEnabled: true},
+      publicationState: "private", publicRegistrationEnabled: false},
     "events/unconf": {...activeEvent(NOW + 60 * 60 * 1000),
       publicRegistrationEnabled: false},
     "events/reg": {...activeEvent(NOW + 60 * 60 * 1000),
@@ -210,7 +212,7 @@ test("private and unconfigured events are never provisioned", async () => {
       eventOrigin: catchBooking},
     "events/bookedClosed": {...activeEvent(NOW + 60 * 60 * 1000),
       eventOrigin: catchBooking, publicRegistrationEnabled: false},
-  });
+  }));
   const summary = await ensureEventDefaultMoments(deps(db));
   assert.equal(summary.created, 6);
   assert.equal(db.getDoc(
@@ -252,11 +254,11 @@ function dawnEvent(): Record<string, unknown> {
 
 test("a 06:30 event's start reminder goes at 06:15 despite quiet hours",
   async () => {
-    const db = new FakeFirestore({
+    const db = new FakeFirestore(seededRecords({
       "events/dawn": dawnEvent(),
       "eventBookings/p1": {eventId: "dawn", uid: "u1", status: "signedUp"},
       "users/u1": {},
-    });
+    }));
     const provision = await ensureEventDefaultMoments({
       firestore: () => db as never,
       nowMillis: () => DAWN_DUE - 60 * 60_000,
@@ -289,13 +291,13 @@ test("a non-critical push at 06:15 still defers to the end of quiet hours",
       origin: "organizer",
       revision: 1,
     };
-    const db = new FakeFirestore({
+    const db = new FakeFirestore(seededRecords({
       "events/dawn": dawnEvent(),
       "eventBookings/p1": {eventId: "dawn", uid: "u1", status: "signedUp"},
       "users/u1": {},
       "organizerMoments/dawn_host_note":
         momentToDocument(organizerPush, 1, true),
-    });
+    }));
     const pushed: string[] = [];
     const summary = await runMomentSweep(dawnRunner(db, pushed));
     assert.equal(summary.runsFired, 0);

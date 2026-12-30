@@ -92,7 +92,20 @@ test("only absent canonical organizer permits legacy fallback", async () => {
   assert.equal(h.activity()[0].organizerId, "legacy-org");
 });
 
-for (const invalid of [null, 7, "", " ", ".", "..", "a/b", "a\\b",
+for (const damaged of [null, 7, ""]) {
+  test(`an event with organizer ${JSON.stringify(damaged)} sends nothing`,
+    async () => {
+      const h = setup({organizerId: damaged});
+      const provision = await ensureEventDefaultMoments({
+        firestore: () => h.db as never, nowMillis: () => NOW,
+        timestampFromMillis: (millis) => millis,
+      });
+      assert.equal(provision.created, 0);
+      assert.deepEqual(h.messages, []);
+    });
+}
+
+for (const invalid of [" ", ".", "..", "a/b", "a\\b",
   "a?b", "a#b", "%2e%2e", "a%2fb", "a:b", " a", "a ",
   "org\n", "org\r", "org\t"]) {
   test(`invalid canonical organizer ${JSON.stringify(invalid)} withholds FCM`,

@@ -20,10 +20,9 @@ import {ORGANIZER_PHONE_LEADS, enabledEntries, phoneLeadId} from "./store";
 import {signedIn, withPhone} from "../../../platform/callables/policies";
 import {callableWithSecrets, noPayload} from
   "../../../platform/callables/callable";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
+import {readListed} from "../../../platform/records/checkedReads";
 
 // findClaimableOrganizers: the "Is this you?" read for Catch Host sign-up.
 // The phone comes only from the caller's verified Firebase token, never from
@@ -138,8 +137,8 @@ export async function findClaimableOrganizersHandler(
   for (const [organizerId, list] of byOrganizer) {
     if (candidates.length >= MAX_CANDIDATES) break;
     const snap = await db.collection("organizers").doc(organizerId).get();
-    if (!snap.exists) continue;
-    const organizer = readRecord(snap, validateOrganizerDocument);
+    const organizer = readListed(snap, validateOrganizerDocument);
+    if (!organizer) continue;
     try {
       assertCanBeClaimed(organizer);
     } catch {

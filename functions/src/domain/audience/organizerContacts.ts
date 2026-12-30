@@ -122,7 +122,7 @@ import {
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
   "../../platform/callables/callable";
-import {readRecord, readRecordIfAny, readRecords} from
+import {readListed, readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateChatMessageDocument} from
   "../../platform/generated/validators/chatMessageDocument";
@@ -1546,7 +1546,7 @@ async function activeMergeRows(params: {
   return Promise.all(activeReceipts.map(async (receipt) => {
     const sourceSnapshot = await params.db.collection("organizerContacts")
       .doc(receipt.data.sourceContactId).get();
-    const source = readRecordIfAny(sourceSnapshot,
+    const source = readListed(sourceSnapshot,
       validateOrganizerContactDocument);
     return {
       mergeReceiptId: receipt.id,
@@ -2187,7 +2187,7 @@ export async function exportOrganizerContactsHandler(
   const rows = page.contacts.map((doc, index) => ({
     id: doc.id,
     contact: doc.data,
-    trait: readRecordIfAny(traitSnaps[index],
+    trait: readListed(traitSnaps[index],
       validateOrganizerContactTraitDocument),
   })).filter((row) => row.trait?.organizerId === data.organizerId);
   const header = [

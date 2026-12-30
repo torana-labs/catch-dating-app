@@ -14,7 +14,7 @@ import type {AssignmentFeatureRule, AssignmentFeatureValue,
 import {validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
 import {typedAnswerMatcher, type TypedAnswerGroup, type TypedAnswerOption}
   from "./typedAnswerGroups";
-import {readRecord} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerFormResponseDocument} from
   "../../../platform/generated/validators/organizerFormResponseDocument";
@@ -102,8 +102,8 @@ async function loadLatestResponses(
       throw new HttpsError("failed-precondition",
         "Too many form responses to group by safely.");
     }
-    for (const doc of snap.docs) {
-      const response = readRecord(doc, validateOrganizerFormResponseDocument);
+    for (const {snap: doc, data: response} of readRecords(snap.docs,
+      validateOrganizerFormResponseDocument)) {
       const uid = response.respondentUid;
       if (uid && response.status === "submitted" && !latest.has(uid)) {
         latest.set(uid, {id: doc.id, response});
@@ -285,12 +285,8 @@ export async function loadAuthorizedAnswers(params: AnswerQuery): Promise<{
     const refs = responseIds.slice(offset, offset + 200).map((id) =>
       db.collection("organizerFormResponses").doc(id));
     const snaps = await db.getAll(...refs);
-    for (const snap of snaps) {
-      if (snap.exists) {
-        responses.set(snap.id, readRecord(snap,
-          validateOrganizerFormResponseDocument));
-      }
-    }
+    for (const {snap, data} of readRecords(snaps,
+      validateOrganizerFormResponseDocument)) responses.set(snap.id, data);
   }
   const snapshots = selected.flatMap(({decision, rule}) => {
     const source = {eventId, organizerId, uid: decision.uid, rule, decision,

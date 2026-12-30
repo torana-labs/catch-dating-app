@@ -8,7 +8,7 @@ import {sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
 import {activityNotificationId, createActivityForActiveUserIfAbsent} from
   "../../platform/push/notifications";
-import {readRecord, readRecords} from
+import {readListed, readRecords} from
   "../../platform/records/checkedReads";
 import {validateCityPlansDocument} from
   "../../platform/generated/validators/cityPlansDocument";
@@ -101,9 +101,8 @@ export async function sendWeeklyRoundups(deps: RoundupDeps,
       roundupDay(city.timeZone, deps.now()) : null;
     if (!day) continue;
     const snap = await deps.db().collection("cityPlans").doc(city.slug).get();
-    const copy = snap.exists ?
-      roundupCopy(readRecord(snap,
-        validateCityPlansDocument), deps.now()) : null;
+    const plans = readListed(snap, validateCityPlansDocument);
+    const copy = plans && roundupCopy(plans, deps.now());
     if (copy) sent += await sendToCity(deps, city, day, copy);
   }
   return sent;

@@ -5,10 +5,9 @@ import * as logger from "firebase-functions/logger";
 import {formPaymentPlatform, formPaymentsConfigured} from
   "./formPaymentPlatform";
 import type {FormPaymentCredentials} from "./formPaymentCredentials";
-import {readRecord} from
-  "../../../platform/records/checkedReads";
 import {validateOrganizerPaymentConnectionDocument} from
   "../../../platform/generated/validators/organizerPaymentConnectionDocument";
+import {readListed} from "../../../platform/records/checkedReads";
 
 /** Ready connections are refreshed this long before their token expires, so
  * a checkout never meets an expired token while the refresh token is valid. */
@@ -36,11 +35,11 @@ export async function refreshOrganizerFormPaymentTokensHandler(deps: {
   let cursor = 0;
   for (; cursor < due.docs.length && clock() < deadline; cursor++) {
     const snap = due.docs[cursor];
-    const value = readRecord(snap, validateOrganizerPaymentConnectionDocument);
+    const value = readListed(snap, validateOrganizerPaymentConnectionDocument);
     // The partner client refreshes only its own mode's Razorpay merchants.
     // Unbound, disconnected or flagged records need the Host, not another
     // refresh. Other providers' keys never expire.
-    if (!isRazorpayConnection(value) ||
+    if (!value || !isRazorpayConnection(value) ||
         value.status !== "ready" || value.mode !== deps.mode ||
         !value.organizerId || !value.accountId ||
         !value.secretVersionResource || value.disconnectedAt ||

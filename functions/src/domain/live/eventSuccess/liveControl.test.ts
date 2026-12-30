@@ -203,7 +203,7 @@ test("revoked answer blocks publishing a prepared round", async () => {
     responseId: "response-1", consentReceiptId: "receipt-1",
     value: {kind: "category" as const, optionId: "option-1"}};
   const audit = buildAssignmentFeatureAudit({eventId, organizerId: "org-1",
-    configHash: "hash-1", snapshots: [snapshot]});
+    configHash: "a".repeat(64), snapshots: [snapshot]});
   const rule = {featureId, formId: "form-1", versionId: "version-1",
     questionId: "question-1", transformVersion: 1, kind: "category",
     mode: "preferSimilar", weight: 1, optionIds: ["option-1"]};
@@ -222,7 +222,7 @@ test("revoked answer blocks publishing a prepared round", async () => {
       eventId, organizerId: "org-1", uid,
       moduleId: "guided_rotations", roundIndex: 0,
       baseAssignmentRevision: 1,
-      assignmentFeatureGuard: {revision: 1, configHash: "hash-1",
+      assignmentFeatureGuard: {revision: 1, configHash: "a".repeat(64),
         snapshots: [snapshot]},
       assignment: {eventId, uid, moduleId: "guided_rotations",
         assignmentFeatureAudit: audit,

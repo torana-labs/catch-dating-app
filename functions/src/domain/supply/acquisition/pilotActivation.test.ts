@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {Firestore} from "firebase-admin/firestore";
 import {nextPilotReview, recordHostPilotActivation} from "./pilotActivation";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 const time = (n: number) => ({toMillis: () => n});
 const review = nextPilotReview({eventId: "e", organizerId: "o",
@@ -15,6 +15,7 @@ function fixture() {
     ["eventAttendees/a", after], ["hostPilotEventReviews/e", {...review}],
     ["organizers/o", {}], ["events/e", {
       organizerId: "o", publicationState: "published",
+      publicRegistrationEnabled: false,
       status: "active", startTime: time(100), endTime: time(1000),
       eventFormat: {version: 1, activityKind: "running",
         interactionModel: "hostLedProgram"}, capacityLimit: 20,

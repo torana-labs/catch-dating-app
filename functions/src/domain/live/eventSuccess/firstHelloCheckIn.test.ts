@@ -9,7 +9,8 @@ import {
 import {isHttpsError} from "../../../platform/testing/testUtils";
 import {eventVenueSessionRedemptionId} from "../../events/venueSessions";
 import {buildAttendanceSignalFact} from "../../insights/marketplace/signalBuilders";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const venueSessionId = "session_123456789012345678901234";
 const venueSessionToken =
@@ -491,7 +492,8 @@ test("complete First Hello rejects invalid answers", async () => {
       targetDisplayName: "Rhea",
       targetContext: "They are checked in and ready for the same room.",
       question: "Ask them: what made this event sound fun?",
-      answerOptions: [{id: "people", label: "The people"}],
+      answerOptions: [{id: "people", label: "The people"},
+        {id: "activity", label: "The activity"}],
       venueSessionId,
       venueSessionRedemptionId: venueRedemptionId,
       status: "active",

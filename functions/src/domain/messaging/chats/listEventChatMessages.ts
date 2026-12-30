@@ -12,7 +12,7 @@ import type {ListEventChatMessagesCallableResponse as Result} from
   "../../../platform/generated/listEventChatMessagesCallableResponse";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {readRecord, readRecords} from
+import {readListed, readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventChatMessageDocument} from
   "../../../platform/generated/validators/eventChatMessageDocument";
@@ -72,20 +72,18 @@ export async function listEventChatMessagesHandler(
         view.reactionCounts = message.reactionCounts;
         const reactionSnap = await tx.get(db.collection("eventChatReactions")
           .doc(eventChatReactionId(row.id, uid)));
-        if (reactionSnap.exists) {
-          const reaction = readRecord(reactionSnap,
-            validateEventChatReactionDocument);
-          if (reaction.eventId === data.eventId && reaction.uid === uid &&
-              reaction.messageId === row.id) {
-            view.myReaction = reaction.reaction;
-            view.myReactionRevision = reaction.revision;
-          }
+        const reaction = readListed(reactionSnap,
+          validateEventChatReactionDocument);
+        if (reaction?.eventId === data.eventId && reaction.uid === uid &&
+            reaction.messageId === row.id) {
+          view.myReaction = reaction.reaction;
+          view.myReactionRevision = reaction.revision;
         }
         if (message.replyToMessageId) {
           const parentSnap = await tx.get(db.collection("eventChatMessages")
             .doc(message.replyToMessageId));
-          const parent = parentSnap.exists ? readRecord(parentSnap,
-            validateEventChatMessageDocument) : null;
+          const parent = readListed(parentSnap,
+            validateEventChatMessageDocument);
           const readableParent = await readableChatMessage(parent,
             data.eventId, access.view.organizerId, identity);
           view.reply = {messageId: message.replyToMessageId,

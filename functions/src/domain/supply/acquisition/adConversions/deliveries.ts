@@ -19,10 +19,9 @@ import {
   isAdMatchingOptedOut,
 } from "../adMatching/optOuts";
 import {firebaseVerifiedEmail} from "../adMatching/verifiedEmail";
-import {readRecord} from
-  "../../../../platform/records/checkedReads";
 import {validateAdConversionDeliveryDocument} from
   "../../../../platform/generated/validators/adConversionDeliveryDocument";
+import {readRecords} from "../../../../platform/records/checkedReads";
 
 export const AD_CONVERSION_DELIVERIES = "adConversionDeliveries";
 export const MAX_DELIVERY_ATTEMPTS = 5;
@@ -190,8 +189,9 @@ export async function cancelOptedOutDeliveries(db: FirebaseFirestore.Firestore,
     if (!digest) continue;
     const rows = await db.collection(AD_CONVERSION_DELIVERIES)
       .where(field, "==", digest).limit(100).get();
-    for (const doc of rows.docs) {
-      const delivery = readRecord(doc, validateAdConversionDeliveryDocument);
+    // A broken delivery is never sent, so it can't hold up this opt-out.
+    for (const {snap: doc, data: delivery} of readRecords(rows.docs,
+      validateAdConversionDeliveryDocument)) {
       if (seen.has(doc.id) || delivery.status !== "pending") continue;
       seen.add(doc.id);
       await doc.ref.update(optedOutCancellation(delivery, nowMillis));

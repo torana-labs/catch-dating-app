@@ -10,6 +10,8 @@ import {publishedEventSetup, withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
 import {freeSignUpDeps} from "../../entries/events/wiring/freeSignUp";
 
+import {BrokenRecordError} from "../../platform/records/checkedReads";
+
 test(
   "signUpForFreeEventHandler books a free event through shared signer",
   async () => {
@@ -130,12 +132,15 @@ test("signUpForFreeEventHandler rejects paid events", async () => {
   );
 });
 
+const DAMAGED = new BrokenRecordError().message;
+
 test("private or missing-price setup cannot enter free signup", async () => {
   for (const [candidate, message] of [
     [{publicationState: "private", setupRevision: 1},
       "This event is not open for public booking."],
-    [{priceInPaise: undefined}, "This event is not ready for booking."],
-    [{capacityLimit: undefined}, "This event is not ready for booking."],
+    // A published event always has both, so without one it is damaged.
+    [{priceInPaise: undefined}, DAMAGED],
+    [{capacityLimit: undefined}, DAMAGED],
   ] as const) {
     let signedUp = false;
     await assert.rejects(signUpForFreeEventHandler(

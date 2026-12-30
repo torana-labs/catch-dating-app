@@ -17,7 +17,7 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
 import {BRAND} from "../../platform/generated/brand";
 import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
   "../../platform/records/sourceVersion";
-import {readRecord, readRecordIfAny} from
+import {readListed, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateStoredUser} from "../../platform/records/storedUser";
 import {validateHostProfileDocument} from
@@ -218,8 +218,8 @@ export async function syncOrganizerHostProfile(
   for (const candidate of docsByPath.values()) {
     await db.runTransaction(async (tx) => {
       const current = await tx.get(candidate.ref);
-      if (!current.exists) return;
-      const organizer = readRecord(current, validateOrganizerDocument);
+      const organizer = readListed(current, validateOrganizerDocument);
+      if (!organizer) return;
       const managerIds = new Set(organizerManagerUserIds(organizer));
       if (!managerIds.has(userId)) return;
       const host = typeof patch === "function" ? await patch(tx) : patch;

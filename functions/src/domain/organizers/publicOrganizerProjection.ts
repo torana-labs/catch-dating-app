@@ -9,7 +9,7 @@ import {
   refreshOrganizerEventSummaries,
 } from "./eventOrganizerSummary";
 import {defineProjections} from "../../platform/dispatch/runtime";
-import {readRecord, readRecords} from
+import {readRecords, readUncheckedRecord} from
   "../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
@@ -137,8 +137,9 @@ export async function reconcilePublicOrganizerDetailed(organizerId: string,
   return db.runTransaction(async (tx) => {
     const [sourceSnap, publicSnap] =
       await Promise.all([tx.get(sourceRef), tx.get(publicRef)]);
-    const source = sourceSnap.exists ?
-      readRecord(sourceSnap, validateOrganizerDocument) : undefined;
+    // What becomes public is checked below, so a fault in a private field
+    // doesn't take the organizer's page away.
+    const source = readUncheckedRecord<Source>(sourceSnap);
     const current = publicSnap.exists ? publicSnap.data() : undefined;
     if (!publicOrganizerEligible(source)) {
       if (!publicSnap.exists) {

@@ -1,7 +1,7 @@
 import type {
   OrganizerAudienceSummaryDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {readRecord, readRecordIfAny} from
+import {readListed, readRecord} from
   "../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../platform/generated/validators/eventAttendeeDocument";
@@ -66,9 +66,10 @@ async function everyGuestIsFiled(db: FirebaseFirestore.Firestore,
     if (docs.length === 0) return true;
     const filed = await db.getAll(...docs.map((doc) => edges.doc(doc.id)));
     for (const [index, doc] of docs.entries()) {
-      const edge = readRecordIfAny(filed[index],
+      const edge = readListed(filed[index],
         validateOrganizerContactEventEdgeDocument);
-      const guest = readRecord(doc, validateEventAttendeeDocument);
+      const guest = readListed(doc, validateEventAttendeeDocument);
+      if (!guest) continue;
       if (edge?.sourceUpdatedAt.toMillis() !== guest.updatedAt.toMillis()) {
         return false;
       }

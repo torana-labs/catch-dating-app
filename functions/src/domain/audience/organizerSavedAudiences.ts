@@ -397,12 +397,13 @@ export async function resolveSavedAudienceRows(params: {
       .collection("organizerContactChannelStates")
       .doc(organizerContactChannelStateId(params.organizerId, row.contactId))),
   );
-  const channels = new Map(channelSnaps.filter((snap) => snap.exists)
-    .map((snap) => {
-      const value = readRecord(snap,
-        validateOrganizerContactChannelStateDocument);
-      return [value.contactId, value] as const;
-    }));
+  const channels = new Map(readRecords(channelSnaps,
+    validateOrganizerContactChannelStateDocument)
+    .map(({data}) => [data.contactId, data] as const));
+  // Whether someone said stop can't be read here, so they are left out.
+  const unreadable = new Set(contacts.filter((row, index) =>
+    channelSnaps[index].exists && !channels.has(row.contactId))
+    .map((row) => row.contactId));
   const sourceMatches = await savedAudienceSourceMatches(
     params.db, params.organizerId, params.definition,
     params.applicationAccess, params.now.toMillis());
@@ -410,6 +411,7 @@ export async function resolveSavedAudienceRows(params: {
     if (row.contact.mergedIntoContactId != null ||
         row.contact.identityState === "merged") return [];
     const trait = traits.get(row.contactId);
+    if (unreadable.has(row.contactId)) return [];
     if (!trait || trait.organizerId !== params.organizerId) return [];
     const candidate: SavedAudienceEvaluationRow = {
       ...row,

@@ -41,7 +41,7 @@ import {seededRecord, seededRecords} from
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);
 const E164 = "+919800000009";
-const VARIABLES = {"1": "Catch"};
+const VARIABLES = {brand: "Catch"};
 
 const ts = (millis: number) => ({_seconds: Math.floor(millis / 1000),
   _nanoseconds: (millis % 1000) * 1_000_000});
@@ -109,9 +109,9 @@ function seedCrm(): Record<string, Record<string, unknown>> {
       organizerId: "org-1",
       connectionId: "conn-1",
       status: "APPROVED",
-      variableNames: ["1"],
+      variableNames: ["brand"],
       parameterBindings: [],
-      contentHash: null,
+      contentHash: "c".repeat(64),
     },
   });
 }

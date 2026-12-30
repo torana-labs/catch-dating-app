@@ -10,7 +10,8 @@ import {
 } from "./publicOrganizerProjection";
 import {validatePublicOrganizerDocument} from
   "../../platform/generated/validators/publicOrganizerDocument";
-import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from
+  "../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 

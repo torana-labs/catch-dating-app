@@ -9,7 +9,7 @@ import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
 import {formPaymentPartnerWebhookConfig} from "./formPaymentPlatform";
 import {PaymentProviderError} from "../providerPort";
 import {RAZORPAY_OAUTH_CONNECTION} from "./razorpayConnections";
-import {readRecord, readRecordIfAny} from
+import {readListed, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
@@ -65,8 +65,8 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
       .where("accountId", "==", target.accountId)
       .where("connection", "==", RAZORPAY_OAUTH_CONNECTION).limit(20).get())
       .docs
-      .filter((doc) => readRecord(doc,
-        validateOrganizerPaymentConnectionDocument).mode === target.mode)
+      .filter((doc) => readListed(doc,
+        validateOrganizerPaymentConnectionDocument)?.mode === target.mode)
       .map((doc) => doc.ref) :
     target.connectionIds.map((id) => db.collection(connectionsCollection)
       .doc(id));
@@ -74,7 +74,7 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
   for (const ref of refs) {
     const organizerId = await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
-      const connection = readRecordIfAny(snap,
+      const connection = readListed(snap,
         validateOrganizerPaymentConnectionDocument);
       if (!connection || !liveStatuses.has(connection.status) ||
           connection.disconnectedAt !== null ||

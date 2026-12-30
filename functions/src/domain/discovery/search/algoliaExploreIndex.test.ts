@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -114,7 +116,9 @@ function event(overrides: Partial<EventDocument> = {}): EventDocument {
     genderCounts: {},
     cohortCounts: {},
     waitlistedCohortCounts: {},
-    constraints: {minAge: 18, maxAge: 99},
+    cancelledAt: null,
+    cancellationReason: null,
+    constraints: {minAge: 18, maxAge: 99, maxMen: null, maxWomen: null},
     status: "active" as const,
     discoveryCityName: "indore",
     discoveryMarketId: "in-mp-indore",
@@ -309,7 +313,8 @@ function searchDeps(currentEvent: () => EventDocument,
   return {
     firestore: () => ({collection: (path: string) => ({
       doc: () => ({get: async () => ({exists: true,
-        data: () => path === "events" ? currentEvent() : organizer()})}),
+        data: () => seededRecord(`${path}/one`, {...path === "events" ?
+          currentEvent() : organizer()})})}),
     })}) as unknown as FirebaseFirestore.Firestore,
     writeApiKey: () => "test-key",
     fetchImpl: (async (_url: unknown, init: RequestInit) => {

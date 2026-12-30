@@ -15,18 +15,11 @@ import {
   organizerPostPayloadHash,
 } from "./organizerPostDelivery";
 import {createOrganizerPostHandler} from "./organizerPosts";
-import {seededRecords} from
+import {seededRecord, seededRecords} from
   "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 type Filter = {field: string; op: string; value: unknown};
-
-class FakeTimestamp {
-  constructor(readonly millis: number) {}
-  toMillis() {
-    return this.millis;
-  }
-}
 
 class FakeIncrement {
   constructor(readonly value: number) {}
@@ -34,9 +27,6 @@ class FakeIncrement {
 
 function cloneFake<T>(value: T): T {
   if (value instanceof Timestamp) return value;
-  if (value instanceof FakeTimestamp) {
-    return new FakeTimestamp(value.millis) as T;
-  }
   if (value instanceof FakeIncrement) {
     return new FakeIncrement(value.value) as T;
   }
@@ -199,14 +189,14 @@ class FakeFirestore {
         const value = row.data[filter.field];
         if (filter.op === "==") return value === filter.value;
         if (filter.op === "<=") {
-          return value instanceof FakeTimestamp &&
-            filter.value instanceof FakeTimestamp &&
-            value.millis <= filter.value.millis;
+          return value instanceof Timestamp &&
+            filter.value instanceof Timestamp &&
+            value.toMillis() <= filter.value.toMillis();
         }
         if (filter.op === ">=") {
-          return value instanceof FakeTimestamp &&
-            filter.value instanceof FakeTimestamp &&
-            value.millis >= filter.value.millis;
+          return value instanceof Timestamp &&
+            filter.value instanceof Timestamp &&
+            value.toMillis() >= filter.value.toMillis();
         }
         throw new Error(`unsupported filter ${filter.op}`);
       }));
@@ -257,8 +247,8 @@ function operation(postId = "post-1"): FakeData {
     attemptCount: 0,
     leaseOwner: null,
     leaseExpiresAt: null,
-    createdAt: new FakeTimestamp(nowMillis),
-    updatedAt: new FakeTimestamp(nowMillis),
+    createdAt: Timestamp.fromMillis(nowMillis),
+    updatedAt: Timestamp.fromMillis(nowMillis),
     completedAt: null,
   };
 }
@@ -280,7 +270,7 @@ function deliveryHarness(options: {
       eventId: null,
       audience: "followers",
       status: "active",
-      createdAt: new FakeTimestamp(nowMillis),
+      createdAt: Timestamp.fromMillis(nowMillis),
     },
     "organizerFollows/organizer-1_host-1": {
       organizerId: "organizer-1",
@@ -312,14 +302,14 @@ function deliveryHarness(options: {
   let invocation = 0;
   const deps: OrganizerPostDeliveryDeps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-    now: () => new FakeTimestamp(clock.millis) as unknown as
+    now: () => Timestamp.fromMillis(clock.millis) as unknown as
       FirebaseFirestore.Timestamp,
     invocationId: () => `invocation-${invocation++}`,
     documentIdField: () => "__name__" as unknown as
       FirebaseFirestore.FieldPath,
-    timestampFromMillis: (millis) => new FakeTimestamp(millis) as unknown as
+    timestampFromMillis: (millis) => Timestamp.fromMillis(millis) as unknown as
       FirebaseFirestore.Timestamp,
-    serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+    serverTimestamp: () => Timestamp.fromMillis(nowMillis) as unknown as
       FirebaseFirestore.FieldValue,
     increment: (value) => new FakeIncrement(value) as unknown as
       FirebaseFirestore.FieldValue,
@@ -375,7 +365,7 @@ test("follower updates build the durable Organizer Activity route", () => {
 
 test("follower push needs both follow-level and user-level permission", () => {
   const devices = [{appRole: "consumer", token: "token-1",
-    updatedAt: new FakeTimestamp(nowMillis)}];
+    updatedAt: Timestamp.fromMillis(nowMillis)}];
   const reason = (overrides: Parameters<typeof delivery>[0], phones = devices) => {
     const {type, muted, person} = delivery(overrides).message;
     return chooseDevices({type, muted, settings: person?.settings,
@@ -562,9 +552,9 @@ test("lost callable response replay returns one post and consumes quota once",
     const deps: CreateDeps = {
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
       now: () => new Date(nowMillis),
-      timestampFromMillis: (millis) => new FakeTimestamp(millis) as unknown as
+      timestampFromMillis: (millis) => Timestamp.fromMillis(millis) as unknown as
         FirebaseFirestore.Timestamp,
-      serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+      serverTimestamp: () => Timestamp.fromMillis(nowMillis) as unknown as
         FirebaseFirestore.FieldValue,
       checkRateLimit: async (_db, uid, action) => {
         rateLimitCalls.push(`${uid}:${action}`);
@@ -619,9 +609,9 @@ test("follower posts cannot link a private setup event", async () => {
   const deps: CreateDeps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(nowMillis),
-    timestampFromMillis: (millis) => new FakeTimestamp(millis) as unknown as
+    timestampFromMillis: (millis) => Timestamp.fromMillis(millis) as unknown as
       FirebaseFirestore.Timestamp,
-    serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+    serverTimestamp: () => Timestamp.fromMillis(nowMillis) as unknown as
       FirebaseFirestore.FieldValue,
     dispatchDelivery: async () => null,
   };
@@ -653,9 +643,9 @@ test("follower updates reject moderated copy before writing or rate limiting",
     const deps: CreateDeps = {
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
       now: () => new Date(nowMillis),
-      timestampFromMillis: (millis) => new FakeTimestamp(millis) as unknown as
+      timestampFromMillis: (millis) => Timestamp.fromMillis(millis) as unknown as
         FirebaseFirestore.Timestamp,
-      serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+      serverTimestamp: () => Timestamp.fromMillis(nowMillis) as unknown as
         FirebaseFirestore.FieldValue,
       checkRateLimit: async (_db, uid, action) => {
         rateLimitCalls.push(`${uid}:${action}`);
@@ -700,9 +690,9 @@ function followerWhatsappDocs(): Record<string, FakeData> {
         endpointE164: "+919812345678", receiptId: "ocpr_user1",
         termsVersion: "follower-whatsapp-v1",
         source: "organizerFollowByPhone",
-        updatedAt: new FakeTimestamp(nowMillis - 1000)}},
+        updatedAt: Timestamp.fromMillis(nowMillis - 1000)}},
       granted: ["whatsapp:followerUpdates"],
-      updatedAt: new FakeTimestamp(nowMillis - 1000)},
+      updatedAt: Timestamp.fromMillis(nowMillis - 1000)},
   });
 }
 
@@ -713,9 +703,9 @@ function postHarness(docs: Record<string, FakeData> = {}) {
   return {firestore, deps: {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
     now: () => new Date(nowMillis),
-    timestampFromMillis: (millis: number) => new FakeTimestamp(millis) as
+    timestampFromMillis: (millis: number) => Timestamp.fromMillis(millis) as
       unknown as FirebaseFirestore.Timestamp,
-    serverTimestamp: () => new FakeTimestamp(nowMillis) as unknown as
+    serverTimestamp: () => Timestamp.fromMillis(nowMillis) as unknown as
       FirebaseFirestore.FieldValue,
     checkRateLimit: async () => undefined,
     dispatchDelivery: async () => null,
@@ -788,12 +778,13 @@ test("follower pages freeze consented followers into the WhatsApp campaign",
     for (const [path, value] of Object.entries(followerWhatsappDocs())) {
       h.firestore.create(path, value);
     }
-    h.firestore.create("organizerCampaigns/ofwa_post-1", {
+    h.firestore.create("organizerCampaigns/ofwa_post-1", seededRecord(
+      "organizerCampaigns/ofwa_post-1", {
       organizerId: "organizer-1", status: "approved",
       recipientSource: {kind: "organizerFollowers"},
       templateVariables: {update_text: "Meet by the east gate."},
       audienceCounts: {total: 0, reachable: 0},
-      deliveryCounts: {pending: 0}});
+      deliveryCounts: {pending: 0}}));
     h.firestore.update("organizerPostDeliveryOperations/post-1", {
       channels: ["app", "whatsapp"], whatsapp: {campaignId: "ofwa_post-1",
         status: "collecting", queuedCount: 0, skippedCount: 0, sentCount: 0,
@@ -897,7 +888,8 @@ test("WhatsApp never repeats an update the app may have shown", async () => {
     for (const [path, value] of Object.entries(followerWhatsappDocs())) {
       h.firestore.create(path, value);
     }
-    h.firestore.create("organizerCampaigns/ofwa_post-1", update);
+    h.firestore.create("organizerCampaigns/ofwa_post-1",
+      seededRecord("organizerCampaigns/ofwa_post-1", {...update}));
     h.firestore.update("organizerPostDeliveryOperations/post-1", {
       whatsapp: {campaignId: "ofwa_post-1", status: "collecting",
         queuedCount: 0, skippedCount: 0, sentCount: 0, deliveredCount: 0,

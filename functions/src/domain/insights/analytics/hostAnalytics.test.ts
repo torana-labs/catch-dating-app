@@ -568,7 +568,8 @@ function martRow(overrides: Record<string, unknown> = {}) {
 test("getHostAnalytics verifies fresh manager " +
   "authority before any cached aggregate read", async () => {
   const fixture = hostCallableFixture();
-  fixture.organizer.hostProfiles = [{uid: "manager", role: "host"}];
+  fixture.organizer.hostProfiles = [{uid: "manager", role: "host",
+    displayName: "Asha Rao", avatarUrl: null}];
   fixture.organizer.hostUserIds = ["manager"];
   const result = await getHostAnalyticsHandler(
     fixture.request("manager", {organizerId: "org"}),
@@ -626,7 +627,8 @@ function hostCallableFixture(moveEvent = false) {
     ownerUserId: string;
     hostUserId: null;
     hostUserIds: string[];
-    hostProfiles: Array<{ uid: string; role: string }>;
+    hostProfiles: Array<{uid: string; role: string; displayName: string;
+      avatarUrl: string | null}>;
   } = seededRecord("organizers/org", {
     name: "Organizer",
     ownerUserId: "owner",

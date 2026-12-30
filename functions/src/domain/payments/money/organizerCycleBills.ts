@@ -50,7 +50,7 @@ import {
 } from "./organizerReferrals";
 import {billingPlanForCycle, planOfBill, type BillingPlan} from
   "./billingPlan";
-import {readRecord, readRecordIfAny, readRecords} from
+import {readRecord, readRecordIfAny, readRecords, unlessBroken} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerBillingPlanDocument} from
   "../../../platform/generated/validators/organizerBillingPlanDocument";
@@ -410,7 +410,9 @@ export async function generateCycleBills(deps: CycleBillDeps,
   const candidates = await candidateOrganizers(db);
   const work: OrganizerWork[] = [];
   for (const [organizerId, facts] of candidates) {
-    const item = await organizerWork(db, organizerId, facts, now);
+    // An organizer whose records can't be read is billed once they can.
+    const item = await unlessBroken(() =>
+      organizerWork(db, organizerId, facts, now));
     if (item) work.push(item);
   }
   if (work.length === 0) return 0;
@@ -439,7 +441,7 @@ export async function generateCycleBills(deps: CycleBillDeps,
         .doc(cycleBillId(item.organizerId, cycle.startMillis));
       const planRef = db.collection(organizerBillingPlansCollectionName)
         .doc(item.organizerId);
-      const wrote = await db.runTransaction(async (tx) => {
+      const wrote = await unlessBroken(() => db.runTransaction(async (tx) => {
         const [pointerSnap, billSnap, planSnap, billsSnap, referralsSnap] =
           await Promise.all([tx.get(pointerRef), tx.get(billRef),
             tx.get(planRef), tx.get(organizerBillsQuery(db, item.organizerId)),
@@ -522,7 +524,9 @@ export async function generateCycleBills(deps: CycleBillDeps,
             {messagesBilledThroughMillis: bill.messages.toMillis} : {}),
           updatedAtMillis: now}));
         return bill !== null;
-      });
+      }));
+      // The next cycle follows on from this one, so it waits too.
+      if (wrote === null) break;
       if (wrote) written++;
     }
   }
@@ -576,7 +580,7 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
     // A bill keeps the plan it was made on (#1126: never both).
     const plan = planOfBill(stale);
     const ref = db.collection(organizerBillsCollectionName).doc(stale.billId);
-    const wrote = await db.runTransaction(async (tx) => {
+    const wrote = await unlessBroken(() => db.runTransaction(async (tx) => {
       const [currentSnap, billsSnap] = await Promise.all([tx.get(ref),
         tx.get(organizerBillsQuery(db, stale.organizerId))]);
       const current = readRecordIfAny(currentSnap,
@@ -616,7 +620,7 @@ export async function regenerateToSendCycleBills(deps: CycleBillDeps,
         tx.set(rewardRef, referralWithReward(referral, null, now));
       }
       return true;
-    });
+    }));
     if (wrote) written++;
   }
   return written;

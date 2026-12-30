@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import type {
-  OrganizerCampaignDocument,
-  OrganizerFollowDocument,
-  OrganizerPostDeliveryOperationDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerFollowDocument, OrganizerPostDeliveryOperationDocument} from "../../platform/generated/firestoreAdminTypes";
 import {organizerPermissionSeed} from
   "../../platform/testing/contactPermissionFixtures";
 import {whatsappStopId} from "../../platform/contact/organizerWhatsappStops";
@@ -22,7 +18,8 @@ import {
   prepareFollowerWhatsappPage,
   syncFollowerWhatsappLeg,
 } from "./organizerFollowerWhatsappLeg";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 type Filter = [string, unknown];
@@ -192,10 +189,9 @@ test("the leg mirrors campaign delivery counts and settles", async () => {
   store.docs.set("organizerPostDeliveryOperations/post-1", seededRecord("organizerPostDeliveryOperations/post-1", {whatsapp: {
     ...initialFollowerWhatsappLeg(campaignId), status: "sending",
     queuedCount: 3, skippedCount: 2}}));
-  store.docs.set(`organizerCampaigns/${campaignId}`, {status: "sending",
+  store.docs.set(`organizerCampaigns/${campaignId}`, seededRecord(`organizerCampaigns/${campaignId}`, {status: "sending",
     deliveryCounts: {pending: 0, suppressed: 1, accepted: 0, sent: 0,
-      delivered: 1, read: 1, failed: 0, replied: 0, optedOut: 0}} as
-    Partial<OrganizerCampaignDocument> as never);
+      delivered: 1, read: 1, failed: 0, replied: 0, optedOut: 0}}) as never);
   const sending = await syncFollowerWhatsappLeg(db(store), "post-1", now);
   assert.deepEqual([sending?.status, sending?.sentCount,
     sending?.deliveredCount, sending?.suppressedCount],

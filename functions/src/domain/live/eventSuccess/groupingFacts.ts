@@ -3,7 +3,7 @@ import {isActivityListRule, type EventGroupingRule} from
 import type {AssignmentParticipant} from "./assignmentOptimizer";
 import type {AssignmentFeatureMode, GroupingFactValues} from
   "./assignmentFeatureScoring";
-import {readRecordIfAny, readRecords} from
+import {readListed, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerContactTagVocabularyDocument} from
   "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
@@ -145,7 +145,7 @@ async function loadReturning(
     const snaps = await db.getAll(...batch.map(([, {id}]) =>
       db.collection("organizerContactTraits").doc(id)));
     snaps.forEach((snap, index) => {
-      const first = readRecordIfAny(snap,
+      const first = readListed(snap,
         validateOrganizerContactTraitDocument)?.firstAttendedAt;
       if (first && first.toMillis() < eventStartMillis - CHECK_IN_LEAD_MS) {
         returning.add(batch[index][0]);

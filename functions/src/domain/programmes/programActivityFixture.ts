@@ -9,6 +9,7 @@ import type {ProgramDeliveryMessageDocument} from
   "../../platform/generated/programDeliveryMessageDocument";
 import type {ProgramActivityRequest} from
   "../messaging/programMomentSends";
+import {seededRecord} from "../../platform/testing/storedRecord";
 import {deliverProgramActivity} from "./programActivityDelivery";
 
 export const ACTIVITY_NOW = 12 * 60 * 60_000;
@@ -81,10 +82,10 @@ export function activityFirestore(request = activityRequest): FakeFirestore {
   };
   const ts = admin.firestore.Timestamp.fromMillis;
   const until = ACTIVITY_NOW + 2 * ACTIVITY_WINDOW;
-  db.setDoc("organizerPrograms/prog", {organizerId: "org-1", status: "active",
+  db.setDoc("organizerPrograms/prog", seededRecord("organizerPrograms/prog", {organizerId: "org-1", status: "active",
     title: "Travel program", kind: "wedding", timezone: "UTC", revision: 1,
     createdBy: "mgr", startsAt: ts(ACTIVITY_NOW - 1), endsAt: ts(until),
-    capabilities: ["messaging"]});
+    capabilities: ["messaging"]}));
   db.setDoc("organizerMoments/m_flight",
     momentToDocument(request.moment, ACTIVITY_NOW, true));
   db.setDoc(`organizerMomentRuns/${request.run.runId}`, {...request.run});

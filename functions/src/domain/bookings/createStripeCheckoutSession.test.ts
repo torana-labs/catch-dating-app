@@ -20,7 +20,10 @@ import type {HostMembershipContext} from
   "../payments/hostMemberships/entitlementReader";
 import type {PlanBenefit} from "../payments/hostMemberships/entitlement";
 import {stripeCheckoutDeps} from "../../entries/payments/wiring/stripeCheckoutSession";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
+
+import {BrokenRecordError} from "../../platform/records/checkedReads";
 
 test("createStripeCheckoutSessionHandler creates trusted destination checkout",
   async () => {
@@ -108,14 +111,15 @@ test("createStripeCheckoutSessionHandler creates trusted destination checkout",
     });
   });
 
+const DAMAGED = new BrokenRecordError().message;
+
 test("private or incomplete events never start Stripe checkout", async () => {
   for (const [event, message] of [
     [buildEventDoc({publicationState: "private"} as
       Partial<EventDocument>), "This event is not open for public booking."],
-    [buildEventDoc({capacityLimit: undefined}),
-      "This event is not ready for booking."],
-    [buildEventDoc({priceInPaise: undefined}),
-      "This event is not ready for booking."],
+    // A published event always has both, so without one it is damaged.
+    [buildEventDoc({capacityLimit: undefined}), DAMAGED],
+    [buildEventDoc({priceInPaise: undefined}), DAMAGED],
   ] as const) {
     const firestore = new FakeFirestore(seededRecords({
       "events/event-1": event,

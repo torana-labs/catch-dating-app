@@ -6,7 +6,8 @@ import {FakeFirestore} from "../../platform/operations/testFirestore";
 import {adminListOrganizerDirectoryHandler} from "./organizerDirectory";
 import {adminListEventDirectoryHandler} from "./eventDirectory";
 import {adminGetOrganizerOverviewHandler} from "./organizerOverview";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const now = new Date("2026-11-01T12:00:00.000Z");
 const at = (iso: string) => Timestamp.fromDate(new Date(iso));
@@ -83,7 +84,7 @@ function seed(): FakeFirestore {
       submittedBy: {role: "associate", uid: "riya", partnerId: null},
       seed: {name: "Moonmoth", urls: ["https://luma.com/moonmoth"]}},
     result: {eventCount: 3},
-    approval: {organizerId: "moonmoth", approvedByUid: "suvrat",
+    approval: {organizerId: "moonmoth", approvedByUid: "meera",
       approvedAt: "2026-10-31T07:50:00.000Z"},
   }));
   db.write("organizerClaimRequests/claim-1", seededRecord("organizerClaimRequests/claim-1", {organizerId: "indore",
@@ -101,7 +102,7 @@ function seed(): FakeFirestore {
 
 const staffNames = async (uids: string[]) => new Map(uids.flatMap((uid) =>
   uid === "riya" ? [[uid, "Riya Sharma"] as [string, string]] :
-    uid === "suvrat" ? [[uid, "Suvrat"] as [string, string]] : []));
+    uid === "meera" ? [[uid, "Suvrat"] as [string, string]] : []));
 const count = async (query: FirebaseFirestore.Query) =>
   (await query.get()).size;
 

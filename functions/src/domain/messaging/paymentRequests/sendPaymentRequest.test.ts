@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {eventPaymentTermsFromPreferences} from
@@ -212,10 +214,11 @@ test("a phone changed since the channel was recorded gets no WhatsApp",
   async () => {
     const {store, send} = await offered();
     store.docs["organizerContactChannelStates/" +
-      organizerContactChannelStateId(ids.organizerId, ids.contactId)] = {
-      organizerId: ids.organizerId, contactId: ids.contactId,
-      adminSuppressed: false, suppressionStatus: "none",
-      endpointHash: "d".repeat(64)};
+      organizerContactChannelStateId(ids.organizerId, ids.contactId)] =
+      seededRecord("organizerContactChannelStates/x", {
+        organizerId: ids.organizerId, contactId: ids.contactId,
+        adminSuppressed: false, suppressionStatus: "none",
+        endpointHash: "d".repeat(64)});
     assert.deepEqual((await send()).lanes, lanes("queued", "unreachable"));
   });
 

@@ -14,12 +14,11 @@ import {agentRateLimit, count, idInput, iso, isoMillis, memberRequest, only,
 import {contactsGranted, hideContacts, personName, requireContacts} from
   "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
-import {readRecordIfAny} from
-  "../../../../platform/records/checkedReads";
 import {validateOrganizerFormResponseDocument} from
   "../../../../platform/generated/validators/organizerFormResponseDocument";
 import {validateOrganizerFormVersionDocument} from
   "../../../../platform/generated/validators/organizerFormVersionDocument";
+import {readListed} from "../../../../platform/records/checkedReads";
 
 // The organizer's forms and what people answered. Withdrawn answers never
 // leave the server. Everything a guest wrote is returned as data only.
@@ -161,7 +160,7 @@ export async function listFormResponses(context: AgentReadContext,
   const responses = (ids.length === 0 ? [] : await db.getAll(...ids.map((id) =>
     db.collection("organizerFormResponses").doc(id))))
     .flatMap((snap) => {
-      const data = readRecordIfAny(snap, validateOrganizerFormResponseDocument);
+      const data = readListed(snap, validateOrganizerFormResponseDocument);
       return data && data.organizerId === organizerId &&
         data.formId === formId && data.status === "submitted" ?
         [{id: snap.id, data}] : [];
@@ -170,7 +169,7 @@ export async function listFormResponses(context: AgentReadContext,
   const versions = versionIds.length === 0 ? [] : await db.getAll(
     ...versionIds.map((id) => db.collection("organizerFormVersions").doc(id)));
   const questions = new Map(versions.flatMap((snap) => {
-    const version = readRecordIfAny(snap, validateOrganizerFormVersionDocument);
+    const version = readListed(snap, validateOrganizerFormVersionDocument);
     return version && version.organizerId === organizerId &&
       version.formId === formId ? version.definition.sections
         .flatMap((section) => section.questions).map((question) =>

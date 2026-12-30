@@ -19,18 +19,8 @@ type HandlerDeps = NonNullable<
   Parameters<typeof sendEventBroadcastHandler>[1]
 >;
 
-class FakeTimestamp {
-  constructor(readonly millis: number) {}
-  toMillis() {
-    return this.millis;
-  }
-}
-
 function cloneFake<T>(value: T): T {
   if (value instanceof Timestamp) return value;
-  if (value instanceof FakeTimestamp) {
-    return new FakeTimestamp(value.millis) as T;
-  }
   if (Array.isArray(value)) {
     return value.map((item) => cloneFake(item)) as T;
   }
@@ -251,7 +241,7 @@ function baseDocs(
     "events/event-1": {
       organizerId: "club-1",
       status: "active",
-      endTime: new FakeTimestamp(now + 3 * 60 * 60 * 1000),
+      endTime: Timestamp.fromMillis(now + 3 * 60 * 60 * 1000),
     },
     "organizers/club-1": {
       name: "Tuesday Trivia",
@@ -316,10 +306,10 @@ function harness(
     now: () => now,
     invocationId: () => `invocation-${rateLimitCalls.length}`,
     timestampFromDate: (date) =>
-      new FakeTimestamp(date.getTime()) as unknown as
+      Timestamp.fromMillis(date.getTime()) as unknown as
         FirebaseFirestore.Timestamp,
     serverTimestamp: () =>
-      new FakeTimestamp(now.getTime()) as unknown as
+      Timestamp.fromMillis(now.getTime()) as unknown as
         FirebaseFirestore.FieldValue,
     checkRateLimit: async (_db, uid, action) => {
       rateLimitCalls.push(`${uid}:${action}`);
@@ -571,7 +561,7 @@ test("authorization, moderation, and lifecycle failures write nothing",
       "events/event-1": {
         organizerId: "club-1",
         status: "active",
-        endTime: new FakeTimestamp(
+        endTime: Timestamp.fromMillis(
           Date.parse("2026-07-10T11:59:00.000Z")
         ),
       },

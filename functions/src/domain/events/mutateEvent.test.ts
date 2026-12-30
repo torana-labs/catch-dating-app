@@ -21,7 +21,8 @@ import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 import {publishedEventSetup, withStoredEventPolicy} from
   "./testing/eventSetupFixture";
 import {withEventSeatLedgers} from "../bookings/seatAuthority/eventSeatLedgerTestSupport";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -1334,7 +1335,7 @@ test("deleteEvent removes the event's success plan and invite links",
 test("rich mutations refuse an event without a setup state", async () => {
   for (const missing of ["publicationState", "setupRevision"]) {
     const stored = event();
-    delete stored[missing];
+    stored[missing] = null;
     const h = harness(seededRecords({"organizers/club-1": organizer(),
       "events/event-1": stored}));
     for (const change of [

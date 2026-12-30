@@ -6,7 +6,8 @@ import {followOrganizerByPhoneHandler} from "./followOrganizerByPhone";
 import {effectiveFollowerWhatsappStatus} from "../messaging/organizerFollowerWhatsapp";
 import {organizerCommunicationPreferenceId} from
   "../../platform/contact/organizerCommunicationPreferences";
-import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord, written} from
+  "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 
@@ -49,13 +50,13 @@ class MemoryTransaction {
     return ref.snapshot();
   }
   set(ref: MemoryRef, value: Data, options?: {merge?: boolean}) {
-    this.writes.push(() => this.store.docs.set(ref.path, options?.merge ?
-      {...(this.store.docs.get(ref.path) ?? {}), ...value} : value));
+    this.writes.push(() => this.store.docs.set(ref.path, written(options?.merge ?
+      {...(this.store.docs.get(ref.path) ?? {}), ...value} : value)));
   }
   create(ref: MemoryRef, value: Data) {
     this.writes.push(() => {
       if (this.store.docs.has(ref.path)) throw new Error("exists");
-      this.store.docs.set(ref.path, value);
+      this.store.docs.set(ref.path, written(value));
     });
   }
   update(ref: MemoryRef, value: Data) {

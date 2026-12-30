@@ -1,3 +1,4 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
@@ -21,7 +22,8 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
   const docs = seededRecords(new Map<string, Data>([
     ["organizers/example-host", {name: "Example Host",
       ...(visibility ? {appVisibility: visibility} : {}), publicPage,
-      ownership: {state: "programmatic"},
+      ownership: {state: "programmatic", ownerUserId: null, primaryHostUserId: null,
+        hostUserIds: [], claimedAt: null, claimedByUid: null},
       claim: {state: "claimPending", lastClaimRequestId: "claim-one"}}],
     ["organizerClaimRequests/claim-one", {requestId: "claim-one",
       organizerId: "example-host", requesterUid: "host-one",
@@ -75,7 +77,7 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
   };
   const deps = {prepareSalesStep: prepareClaimSalesTransition,
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
-    serverTimestamp: () => ({kind: "serverTimestamp"}) as unknown as
+    serverTimestamp: () => Timestamp.fromMillis(1) as unknown as
       FirebaseFirestore.FieldValue};
   const request = {auth: {uid: "reviewer", token: {admin: true}},
     data: {requestId: "claim-one", decision: "approve"},

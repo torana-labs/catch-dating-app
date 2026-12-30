@@ -252,7 +252,7 @@ test("v2 keeps unverified choices pending until same-source verified claim",
     h.store.records.set(`formCommunicationConsentIntents/${responseId}`,
       seededRecord(`formCommunicationConsentIntents/${responseId}`, {...validIntent, decisions: (
         validIntent.decisions as Array<Record<string, unknown>>
-      ).map((entry) => ({...entry, copyHash: "tampered"}))}));
+      ).map((entry) => ({...entry, copyHash: "0".repeat(64)}))}));
     await assert.rejects(
       promoteFormCommunicationIntentHandler(callableRequest, deps),
       /unavailable/u);

@@ -19,7 +19,8 @@ import {TransactionalMessageWorker} from "../transactional/worker";
 import {type PhotosReadyDeps, tellEventGuestsPhotosReadyHandler} from
   "./photosReady";
 import {boardChanged, groupChanged, planChanged} from "./triggers";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 // Four kinds of guest: one with the app, one who signed in on the website and
 // added an email, one the host only has an email for, and one nobody can
@@ -131,7 +132,8 @@ const contest = (change: Partial<Contest> = {}): Contest => ({
 const board = (change: Partial<EventContestDocument> = {}) => ({
   eventId: "event", organizerId: "org", revision: 1,
   shownAt: Timestamp.fromMillis(NOW), revealedAt: null,
-  progression: {kind: "knockout"}, result: {kind: "match", allowDraw: false},
+  progression: {kind: "knockout", thirdPlace: false, matchMinutes: 20,
+    changeoverMinutes: 5}, result: {kind: "match", allowDraw: false},
   entries: [["lanterns", "Lanterns"], ["rivers", "Rivers"]]
     .map(([entryId, name]) => ({entryId, name, withdrawn: false})),
   resources: [{id: "c1", label: "Court 1"}, {id: "c2", label: "Court 2"}],

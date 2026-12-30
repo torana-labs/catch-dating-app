@@ -7,7 +7,8 @@ import {
   projectPartnerDemoReview,
   type PartnerDemoReviewGrant,
 } from "./partnerReview";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 const at = new Date("2026-10-04T12:00:00.000Z");
 const scope = {
   actorUid: "partner-one",

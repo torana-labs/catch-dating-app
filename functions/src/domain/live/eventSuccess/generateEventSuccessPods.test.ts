@@ -661,7 +661,7 @@ test("configured consented answers influence published pod groups",
     assert.deepEqual(runnerOne?.peerUids, ["runner-3"]);
     const audit = runnerOne?.assignmentFeatureAudit as FakeData;
     assert.equal(audit.algorithmVersion, "typed-soft-features-v1");
-    assert.equal(audit.configHash, "hash-1");
+    assert.equal(audit.configHash, "a".repeat(64));
     assert.match(audit.inputSnapshotId as string, /^[a-f0-9]{64}$/u);
     assert.equal(JSON.stringify(runnerOne).includes("response-runner"), false);
     assert.equal(JSON.stringify(runnerOne).includes("answer"), false);

@@ -14,7 +14,8 @@ import {manageEventContestsHandler, reportEventContestResultHandler} from
 import {manageEventEntryHandler} from "./eventEntries";
 import {getEventScreenHandler, manageEventScreenLinkHandler} from
   "./eventScreens";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 const valid = {
   board: contractValidator("EventContestDocument"),

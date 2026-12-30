@@ -12,7 +12,8 @@ import {reviewedDefaults} from
 import {configureEventOfferPreferences,
   ConfigureEventOfferPreferencesCommand} from
   "./eventOfferConfigurationService";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 type Row = Record<string, unknown>;
 const NOW = Date.parse("2026-10-20T18:00:00Z");
@@ -203,7 +204,7 @@ test("tenant, cancelled, manager, deleted and missing revision deny",
       if (kind === "deleted") h.rows.set("deletedUsers/host1", seededRecord("deletedUsers/host1", {}));
       if (kind === "missingRevision") {
         const event = {...h.rows.get("events/event1")};
-        delete event.setupRevision;
+        event.setupRevision = null;
         h.rows.set("events/event1", seededRecord("events/event1", event));
       }
       await assert.rejects(h.save(), code(kind === "foreign" ? "not-found" :

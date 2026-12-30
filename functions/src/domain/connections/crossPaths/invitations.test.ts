@@ -602,7 +602,8 @@ function showcase(publicProfile: FakeData): FakeData {
     reasonCodes: [],
     ruleVersion: 1,
     reviewVersion: 1,
-    profileFingerprint: crossPathsProfileFingerprint(publicProfile),
+    profileFingerprint: crossPathsProfileFingerprint(
+      seededRecord("publicProfiles/fixture", publicProfile)),
   };
 }
 

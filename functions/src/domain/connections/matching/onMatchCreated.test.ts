@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -15,12 +17,12 @@ function event() {
   return {
     params: {matchId: "match-1"},
     data: {
-      data: () => ({
+      data: () => seededRecord("matches/match-1", {
         user1Id: "runner-1",
         user2Id: "runner-2",
         participantIds: ["runner-1", "runner-2"],
         eventIds: ["event-1"],
-        createdAt: {seconds: 0, nanoseconds: 0},
+        createdAt: SERVER_TIME,
         unreadCounts: {"runner-1": 0, "runner-2": 0},
         status: "active",
       }),

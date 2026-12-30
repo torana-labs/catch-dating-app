@@ -428,7 +428,7 @@ export async function setOrganizerFormAutomationStateHandler(
     );
   }
   const rule = await db.runTransaction(async (tx) => {
-    const live = readRecord((
+    const live = readRecordIfAny((
       await tx.get(ref)
     ),
     validateOrganizerFormAutomationRuleDocument);
@@ -854,7 +854,7 @@ export async function processOrganizerAutomationRun(
         continue;
       }
       // Recheck between actions too: a pause must stop remaining side effects.
-      const current = readRecord((
+      const current = readRecordIfAny((
         await db
           .collection("organizerFormAutomationRules")
           .doc(run.ruleId)

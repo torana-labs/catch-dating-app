@@ -120,7 +120,7 @@ async function completeIntake(db: FakeFirestore, request: SupplyIntakeRequest, e
     failure: null, approval: null, createdAt: NOW, updatedAt: NOW, ...db.read(requestPath), status: "completed",
     result: {runId: result.runId, listingId: result.listing.listingId, listingWorkItemId: result.listingWorkItemId,
       eventWorkItemIds: result.eventWorkItemIds, listingContentHash: result.listing.contentHash, gaps: [],
-      researchNeeded: false, eventCount: result.eventWorkItemIds.length, stoppedReason: null, artifactHash: null,
+      researchNeeded: false, eventCount: result.eventWorkItemIds.length, stoppedReason: null, artifactHash: "a".repeat(64),
       snapshotRefs: [], captureReceipts: []}});
   return {result, requestPath};
 }

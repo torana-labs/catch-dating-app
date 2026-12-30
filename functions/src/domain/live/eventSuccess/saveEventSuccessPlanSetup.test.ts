@@ -1,10 +1,11 @@
+import {Timestamp} from "firebase-admin/firestore";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {HttpsError} from "firebase-functions/v2/https";
 import {AudienceTestStore} from "../../audience/organizerAudienceTestStore";
 import {PLAN_SETUP_FIELDS, planSetupRefusal, setupBlockedByEvent, timestampMicros} from "./planSetup";
 import {saveEventSuccessPlanSetupHandler} from "./saveEventSuccessPlanSetup";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 const code = (expected: string, reason?: string) => (error: unknown) =>
@@ -65,9 +66,10 @@ test("a host saves exactly the setup fields, including topology and resource cap
   assert.deepEqual(plan.updatedAt, NEW_STAMP);
   // Everything that isn't a setup field is untouched.
   assert.equal(plan.liveControlRevision, 3);
-  assert.deepEqual(plan.stepOverrides, [{stepId: "kept"}]);
+  assert.deepEqual((plan.stepOverrides as Array<{stepId: string}>)
+    .map(({stepId}) => stepId), ["kept"]);
   assert.equal(plan.status, "setup");
-  assert.deepEqual(plan.createdAt, {_seconds: 1, _nanoseconds: 0});
+  assert.deepEqual(plan.createdAt, new Timestamp(1, 0));
 });
 
 test("teams are saved only when the event's groups can hold them", async () => {

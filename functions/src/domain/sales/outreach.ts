@@ -452,8 +452,8 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   ]);
   let used = counted;
   // One message per organizer at a time; an unreported one still counts.
-  const candidates = firstPerHost(ready.docs
-    .map((doc) => readRecord(doc, validateSalesOutreachQueueEntryDocument))
+  const candidates = firstPerHost(readRecords(ready.docs,
+    validateSalesOutreachQueueEntryDocument).map(({data}) => data)
     .filter((entry) => inScope(principal, entry.organizerId) &&
       (!input.channel || entry.draftChannel === input.channel)),
   new Set(leased.docs.map((doc) =>

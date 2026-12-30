@@ -23,7 +23,8 @@ import {
   generateCycleBills,
   regenerateToSendCycleBills,
 } from "./organizerCycleBills";
-import {seededRecords} from "../../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../../platform/testing/storedRecord";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 // First events 10 Nov 2026, 12:00 IST: after the move to rolling cycles.
@@ -154,7 +155,8 @@ test("the referrer's next cycle bill is free, and the one after is billed",
 
 function messageCharges(atMillis: number, amountMicros: number):
   Record<string, FakeData> {
-  return seededRecords({[`organizerMessageCharges/m${++paymentCount}`]: {
+  const chargeId = String(++paymentCount).padStart(64, "0");
+  return seededRecords({[`organizerMessageCharges/${chargeId}`]: {
     organizerId: "referrer-org", eventId: null, outcome: "priced",
     category: "utility", amountMicros, chargedAtMillis: atMillis}});
 }

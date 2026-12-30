@@ -242,9 +242,9 @@ test("a stored reusable page folds into the payment link", async () => {
     reusableForEvents: true};
   const link = {enabled: true, url: page.url};
   // The shape of contracts/fixtures/valid/organizer_setup_preferences_sparse.
-  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 3, eventSetup: {currency: "INR", reusablePaymentPage: page,
-      collectionMethods: defaultCollectionMethods()}}));
+      collectionMethods: defaultCollectionMethods()}});
   const current = await read(h.deps);
   assert.deepEqual(current.preferences, {currency: "INR",
     collectionMethods: {...defaultCollectionMethods(), paymentLink: link}});
@@ -261,13 +261,13 @@ test("a stored reusable page folds into the payment link", async () => {
 test("a folded page keeps the defaults hash the page gave", async () => {
   const h = harness();
   const url = "https://payments.example/offer";
-  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 3, eventSetup: {currency: "INR",
-      reusablePaymentPage: {url, reusableForEvents: true}}}));
+      reusablePaymentPage: {url, reusableForEvents: true}}});
   const folded = await read(h.deps);
-  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 3, eventSetup: {currency: "INR", collectionMethods: {
-      ...defaultCollectionMethods(), paymentLink: {enabled: true, url}}}}));
+      ...defaultCollectionMethods(), paymentLink: {enabled: true, url}}}});
   const linked = await read(h.deps);
   assert.equal(folded.preferencesHash, linked.preferencesHash);
   assert.equal(folded.reviewedDefaultsHash, linked.reviewedDefaultsHash);
@@ -276,18 +276,18 @@ test("a folded page keeps the defaults hash the page gave", async () => {
 test("a link already on wins over a stored page", async () => {
   const h = harness();
   const own = {enabled: true, url: "https://pay.riverside.example/club"};
-  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 3, eventSetup: {reusablePaymentPage: {
       url: "https://payments.example/offer", reusableForEvents: true},
-    collectionMethods: {...defaultCollectionMethods(), paymentLink: own}}}));
+    collectionMethods: {...defaultCollectionMethods(), paymentLink: own}}});
   assert.deepEqual((await read(h.deps)).preferences.collectionMethods
     ?.paymentLink, own);
   // An off link, even one with a url, takes the page.
-  h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+  h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
     revision: 3, eventSetup: {reusablePaymentPage: {
       url: "https://payments.example/offer", reusableForEvents: true},
     collectionMethods: {...defaultCollectionMethods(),
-      paymentLink: {enabled: false, url: own.url}}}}));
+      paymentLink: {enabled: false, url: own.url}}}});
   assert.deepEqual((await read(h.deps)).preferences.collectionMethods
     ?.paymentLink, {enabled: true, url: "https://payments.example/offer"});
 });
@@ -300,9 +300,9 @@ test("a stored page that was never valid is dropped and blocks nothing",
       {url: "http://127.0.0.1/offer", reusableForEvents: true},
     ]) {
       const h = harness();
-      h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
         revision: 3, eventSetup: {currency: "INR",
-          reusablePaymentPage: page}}));
+          reusablePaymentPage: page}});
       assert.deepEqual((await read(h.deps)).preferences, {currency: "INR",
         collectionMethods: defaultCollectionMethods()});
       await update(h.deps, {expectedRevision: 3});
@@ -397,13 +397,13 @@ test("the first save stores every collection method off", async () => {
 test("an older document without collection methods reads as all off",
   async () => {
     const h = harness();
-    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 3, eventSetup: {currency: "INR"}}));
+    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 3, eventSetup: {currency: "INR"}});
     const current = await read(h.deps);
     assert.deepEqual(current.preferences.collectionMethods,
       defaultCollectionMethods());
-    h.rows.set("organizerEventSetupDefaults/org1", seededRecord("organizerEventSetupDefaults/org1", {organizerId: "org1",
-      revision: 3, eventSetup: {collectionMethods: {cash: {enabled: true}}}}));
+    h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
+      revision: 3, eventSetup: {collectionMethods: {cash: {enabled: true}}}});
     await assert.rejects(read(h.deps), {code: "failed-precondition"});
   });
 

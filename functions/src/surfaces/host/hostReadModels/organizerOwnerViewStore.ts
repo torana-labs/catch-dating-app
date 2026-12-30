@@ -20,7 +20,7 @@ import {
   followerMessageQuotasCollection,
 } from "../../../domain/insights/organizerInsights/followerMessages";
 import {reconcileOrganizerView} from "./organizerAccountViews";
-import {readRecord, readRecordIfAny} from
+import {readListed, readRecord} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
@@ -82,7 +82,7 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snaps = await Promise.all([...dayRefs, ...quotaRefs]
     .map((ref) => tx.get(ref)));
   const insightDays = snaps.slice(0, dayRefs.length).flatMap((day) => {
-    const row = readRecordIfAny(day, validateOrganizerInsightsDocument);
+    const row = readListed(day, validateOrganizerInsightsDocument);
     if (!row || row.organizerId !== organizerId) return [];
     return [{date: row.date, visits: row.visits, linkClicks: row.linkClicks,
       bookingClicks: row.bookingClicks, newFollowers: row.newFollowers,

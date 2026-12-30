@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {followOrganizerHandler, unfollowOrganizerHandler} from "./follows";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords, written} from
+  "../../platform/testing/storedRecord";
 
 type Data = Record<string, unknown>;
 function fixture(profile: Data = {name: "Ada", phoneNumber: "+919876543210",
@@ -15,7 +16,7 @@ function fixture(profile: Data = {name: "Ada", phoneNumber: "+919876543210",
     runTransaction: async (run: (tx: unknown) => Promise<void>) => {
       const writes: Array<() => void> = [];
       const set = (path: string, patch: Data) => writes.push(() =>
-        docs.set(path, {...docs.get(path), ...patch}));
+        docs.set(path, written({...docs.get(path), ...patch})));
       await run({get: async (path: string) => {
         assert.equal(writes.length, 0, "All reads precede writes");
         return {exists: docs.has(path), data: () => docs.get(path)};
@@ -43,7 +44,8 @@ test("minimal accounts follow idempotently", async () => {
   assert.equal(docs.get("organizers/host")?.followerCount, 1);
 });
 
-for (const profile of [{name: "Ada"}, {phoneNumber: "+919876543210"},
+for (const profile of [{name: "Ada", phoneNumber: undefined},
+  {name: undefined, phoneNumber: "+919876543210"},
   {name: "Ada", phoneNumber: "+919876543210", deleted: true}]) {
   test("incomplete or deleted identity cannot follow", async () => {
     const {docs, deps, request} = fixture(profile);

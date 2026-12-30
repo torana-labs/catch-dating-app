@@ -73,7 +73,7 @@ import {organizerContactChannelStateId} from
   "../audience/contactChannelState";
 import {hashCanonical} from "../../platform/records/canonicalHash";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecordIfAny, readRecords} from
+import {readListed, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -994,7 +994,7 @@ async function loadLegacyAudienceRows(params: {
         ),
       );
   const contacts = contactSnaps.map(
-    (snap) => readRecordIfAny(snap, validateOrganizerContactDocument),
+    (snap) => readListed(snap, validateOrganizerContactDocument) ?? undefined,
   );
   const sender = {kind: "organizer" as const,
     organizerId: params.organizerId};
@@ -1015,17 +1015,17 @@ async function loadLegacyAudienceRows(params: {
   const permissions = new Map(linkedUids.map((uid, index) => [uid,
     readContactPermission(permissionSnaps[index]?.data(), sender)]));
   const channelStates = new Map(
-    channelSnaps.map((snap) => [
-      readRecordIfAny(snap, validateOrganizerContactChannelStateDocument)
-        ?.contactId,
-      readRecordIfAny(snap, validateOrganizerContactChannelStateDocument),
-    ]),
+    readRecords(channelSnaps, validateOrganizerContactChannelStateDocument)
+      .map(({data}) => [data.contactId, data]),
   );
   return {
     rows: evaluateAudienceRows(
       readRecords(selected, validateOrganizerContactTraitDocument)
         .map(({snap, data: trait}) => {
-          const contact = contacts[selected.indexOf(snap)];
+          const index = selected.indexOf(snap);
+          // Whether someone said stop can't be read: treat them as gone.
+          const contact = channelSnaps[index].exists &&
+            !channelStates.has(snap.id) ? undefined : contacts[index];
           return {
             contactId: snap.id,
             trait,
@@ -1050,22 +1050,22 @@ function audienceRowsFromSnapshots(params: {
 }): AudienceRow[] {
   let index = 0;
   const inputs = params.originalRows.map((original) => {
-    const contact = readRecordIfAny(params.snapshots[index++],
-      validateOrganizerContactDocument);
-    const trait = readRecordIfAny(params.snapshots[index++],
-      validateOrganizerContactTraitDocument);
+    const contact = readListed(params.snapshots[index++],
+      validateOrganizerContactDocument) ?? undefined;
+    const trait = readListed(params.snapshots[index++],
+      validateOrganizerContactTraitDocument) ?? undefined;
     let permission: ContactPermission | null = null;
     if (original.contact?.linkedUid) {
       permission = readContactPermission(
         params.snapshots[index++].data(),
         {kind: "organizer", organizerId: params.organizerId});
     }
-    const channelState =
-      readRecordIfAny(params.snapshots[index++],
-        validateOrganizerContactChannelStateDocument) ?? null;
+    const channelSnap = params.snapshots[index++];
+    const channelState = readListed(channelSnap,
+      validateOrganizerContactChannelStateDocument);
     return {
       contactId: original.contactId,
-      contact,
+      contact: channelSnap.exists && !channelState ? undefined : contact,
       trait,
       permission,
       channelState,

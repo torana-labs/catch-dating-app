@@ -20,7 +20,7 @@ import {blockDocId} from "../safety/blocking";
 import {entriesPlayedBy, loadContestBoard} from "./eventSuccess/contestStore";
 import {entryKey, entryMembers, entryName, holdsPlace, placesOf} from
   "./eventSuccess/entryGroups";
-import {readRecord, readRecordIfAny} from
+import {readListed, readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../platform/generated/validators/eventAttendeeDocument";
@@ -158,10 +158,9 @@ async function loadState(
     if (!snap.exists) return null;
     const entry = readRecord(snap, validateEventEntryDocument);
     if (entry.eventId !== eventId || entry.status === "withdrawn") return null;
-    const members = entryMembers(rows.docs.map((doc) => {
-      const row = readRecord(doc, validateEventAttendeeDocument);
-      return {...row, member: {ref: doc.ref, row}};
-    }), settings.maxMembers).get(entryKey(id) ?? "") ?? [];
+    const members = entryMembers(readRecords(rows.docs,
+      validateEventAttendeeDocument).map(({snap, data: row}) =>
+      ({...row, member: {ref: snap.ref, row}})), settings.maxMembers).get(entryKey(id) ?? "") ?? [];
     return {ref, entry, members: members.map(({member}) => member)};
   };
   const [[group, invited], playing] = await Promise.all([
@@ -198,7 +197,7 @@ async function playedBy(
     return {entryId: id, name: entry.name,
       memberNames: entry.kind === "person" ? [entry.name] :
         members.flatMap((doc) => {
-          const row = readRecordIfAny(doc, validateEventAttendeeDocument);
+          const row = readListed(doc, validateEventAttendeeDocument);
           return row && holdsPlace(row) ? namesOn(row) : [];
         })};
   }));

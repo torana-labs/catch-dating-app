@@ -96,7 +96,7 @@ import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {eitherSide, eligibleGuests} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecord, readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateCrossPathsInvitationDocument} from
   "../../../platform/generated/validators/crossPathsInvitationDocument";
@@ -962,8 +962,9 @@ export async function invalidateCrossPathsInvitations(params: {
   const now = admin.firestore.Timestamp.now();
   const batch = db.batch();
   let count = 0;
-  for (const doc of snap.docs) {
-    const invitation = readRecord(doc, validateCrossPathsInvitationDocument);
+  // A broken invitation can't be answered, and must not keep the rest open.
+  for (const {snap: doc, data: invitation} of readRecords(snap.docs,
+    validateCrossPathsInvitationDocument)) {
     if (eventId && invitation.eventId !== eventId) continue;
     if (peerUid && !invitation.participantIds.includes(peerUid)) continue;
     if (

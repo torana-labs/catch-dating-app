@@ -8,7 +8,7 @@ import {
   journeyViewId,
   reconcileOrganizerJourneyViews,
 } from "./organizerJourneyViewStore";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 const validate = contractValidator("HostOrganizerJourneyViewDocument");
@@ -25,10 +25,10 @@ function seed(extra: Record<string, Record<string, unknown>> = {}) {
     "organizers/org": {name: "Moonmoth", createdAt: at(100),
       ownerUserId: "owner", hostUserIds: ["owner", "manager"]},
     "supplyIntakeRequests/intake-1": {
-      request: {kind: "nomination", submittedAt: at(50),
+      request: {kind: "nomination", submittedAt: "1970-01-01T00:00:00.050Z",
         submittedBy: {uid: "nominator"},
         seed: {urls: ["https://example.test/moonmoth"]}},
-      approval: {organizerId: "org", approvedAt: at(60),
+      approval: {organizerId: "org", approvedAt: "1970-01-01T00:00:00.060Z",
         approvedByUid: "staff"},
     },
     "organizerClaimRequests/claim-1": claim("claimant", "pending", 200),

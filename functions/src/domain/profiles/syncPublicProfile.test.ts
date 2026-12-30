@@ -376,6 +376,7 @@ test("syncHostProfileProjectionsHandler owns organizer host display snapshots",
         ],
       },
     }));
+    const before = firestore.get("organizers/club-1");
 
     await syncHostProfileProjectionsHandler(
       "host-1",
@@ -383,6 +384,7 @@ test("syncHostProfileProjectionsHandler owns organizer host display snapshots",
     );
 
     assert.deepEqual(firestore.get("organizers/club-1"), {
+      ...before,
       ownerUserId: "host-1",
       hostUserId: "host-1",
       hostName: "Asha Studio",

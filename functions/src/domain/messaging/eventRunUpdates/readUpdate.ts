@@ -2,7 +2,7 @@ import type {EventAttendeeDocument, EventDocument, EventRunUpdateDocument} from 
 import {DEFAULT_SCOPE_TIMEZONE} from "../moments/momentPlanning";
 import {accountsNamedIn, type EntryFacts, groupWords, photoWords, resultWords,
   roundWords, startWords, type UpdateWords, upNextWords} from "./words";
-import {readRecordIfAny} from
+import {readListed, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -78,7 +78,7 @@ async function readEntry(
     (entry.attendeeIds ?? []).map((id) =>
       get(db.collection("eventAttendees").doc(id))));
   const others = members.flatMap((snap) => {
-    const row = readRecordIfAny(snap, validateEventAttendeeDocument);
+    const row = readListed(snap, validateEventAttendeeDocument);
     return !row || !hasPlace(row) ? [] :
       [...snap.id === update.attendeeId ? [] : [row.displayName],
         ...row.guestNames ?? []];

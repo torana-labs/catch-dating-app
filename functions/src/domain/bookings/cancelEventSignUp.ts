@@ -80,7 +80,7 @@ import {readEventWithCohortCounts} from
   "../events/eventCohortCounts";
 import {recordOwner} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
-import {readRecord} from
+import {readListed, readRecord} from
   "../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../platform/generated/validators/eventBookingDocument";
@@ -335,9 +335,9 @@ export async function cancelEventSignUpHandler(
         continue;
       }
 
-      const waitlistUser = readRecord(waitlistUserSnap,
+      const waitlistUser = readListed(waitlistUserSnap,
         validateStoredUser);
-      if (!isBookingReadyUserProfile(waitlistUser, event) ||
+      if (!waitlistUser || !isBookingReadyUserProfile(waitlistUser, event) ||
           eventAgeEligibility(event, waitlistUser,
             new Date(deps.nowMillis()))?.eligible === false) continue;
       const wGender = waitlistUser.gender;

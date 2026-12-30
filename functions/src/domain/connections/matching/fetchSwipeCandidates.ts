@@ -24,7 +24,7 @@ import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {isDeckEraDecision} from "./deckEraDecision";
 import {signedIn} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecord, readRecords} from
+import {readListed, readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
@@ -129,10 +129,9 @@ export async function fetchSwipeCandidatesHandler(
     visibleIds.map((uid) => db.collection("users").doc(uid).get())
   );
   const reciprocalIds = visibleIds.filter((uid, index) => {
-    const snap = candidateUserSnaps[index];
-    if (!snap.exists) return false;
-    const candidate = readRecord(snap, validateStoredUser);
-    return candidate.profileComplete === true && isReciprocallyEligible({
+    const candidate = readListed(candidateUserSnaps[index],
+      validateStoredUser);
+    return candidate?.profileComplete === true && isReciprocallyEligible({
       viewer,
       candidate,
       nowMillis,

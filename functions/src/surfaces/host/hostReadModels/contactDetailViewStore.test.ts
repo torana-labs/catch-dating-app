@@ -112,7 +112,7 @@ test("the view lists active merges into the contact, not reversed ones",
       survivorRevision: 3, sourceRevision: 1, movedEdgeIds: ["e"],
       movedIdentityEvidenceIds: [], movedClaimIds: [], movedOriginIds: ["o"],
       movedEdgeCount: 1, movedIdentityEvidenceCount: 0, movedClaimCount: 0,
-      movedOriginCount: 1, idempotencyKey: `key-${millis}`,
+      movedOriginCount: 1, idempotencyKey: `merge-key-${millis}`,
       reversalOfReceiptId, createdAt: at(millis)});
     const db = world(seededRecords({
       "organizerContacts/old-person": {organizerId: "org-1",

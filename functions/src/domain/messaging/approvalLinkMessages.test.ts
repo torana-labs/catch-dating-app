@@ -6,12 +6,14 @@ import {recordLinkOpen, type LinkMessageReaders} from "../../platform/links/site
 import {contractValidator} from "../../platform/testing/contractTestValidators";
 import {APPROVAL_SITE_LINKS_ENABLED, LINK_NOT_MADE_MESSAGE, approvalLinkMessage, approvalMessageUrl} from "./approvalLinkMessages";
 import {eventUrl, type Intent} from "./approvalNotifications/model";
-import {seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../platform/testing/storedRecord";
 
 const now = new Date("2026-12-25T10:00:00.000Z");
 const messageId = `outbox:${"a".repeat(64)}`;
 const intent = (lane: "phone" | "email" = "phone") => ({lane, context: {eventId: "event-1", uid: "guest-1"}}) as unknown as Intent;
-const attempt = (kind: string) => ({createdAt: now.getTime(), state: {kind, at: now.getTime() + 60_000}});
+const attempt = (kind: string) => ({createdAt: now.getTime(), state: {kind, at: now.getTime() + 60_000,
+    ...["accepted", "delivered", "read"].includes(kind) ? {messageId: "m"} : {}}});
 const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});
 const readers: LinkMessageReaders = {salesOutreach: unread, broadcast: unread, referral: unread, approval: approvalLinkMessage};
 

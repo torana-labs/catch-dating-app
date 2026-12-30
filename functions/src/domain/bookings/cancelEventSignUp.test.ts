@@ -22,7 +22,8 @@ import {seatIdentityAliasId, seatIdentityValueHash,
 import {publishedEventSetup, withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords, written} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -105,11 +106,11 @@ class FakeFirestore {
   }
 
   set(path: string, data: FakeData | undefined) {
-    this.docs[path] = data;
+    this.docs[path] = data && written(data);
   }
 
   merge(path: string, patch: FakeData) {
-    this.docs[path] = {...(this.docs[path] ?? {}), ...patch};
+    this.docs[path] = written({...(this.docs[path] ?? {}), ...patch});
   }
 
   query(

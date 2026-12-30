@@ -123,9 +123,9 @@ function seedAutomation(
       organizerId: "org-1",
       connectionId: "conn-1",
       status: "APPROVED",
-      variableNames: ["1"],
+      variableNames: ["brand"],
       parameterBindings: [],
-      contentHash: null,
+      contentHash: "c".repeat(64),
     },
     "organizerForms/form-1": {organizerId: "org-1"},
     "organizerFormResponses/resp-1": {
@@ -266,7 +266,7 @@ const eventRecipe = () => new FakeFirestore(seedAutomation({
     status: "APPROVED",
     variableNames: ["invite_url"],
     parameterBindings: [],
-    contentHash: null,
+    contentHash: "c".repeat(64),
   },
   "events/ev-1": {
     organizerId: "org-1",

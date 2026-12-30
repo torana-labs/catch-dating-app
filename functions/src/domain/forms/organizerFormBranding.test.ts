@@ -6,6 +6,12 @@ import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
 
 const publicFormId = "organizer_branding_test_form";
 
+const photo = (url: string) => ({id: "logo", url, storagePath: "logo.jpg",
+  thumbnailUrl: null, thumbnailStoragePath: null, position: 0,
+  createdAt: admin.firestore.Timestamp.fromMillis(1),
+  updatedAt: admin.firestore.Timestamp.fromMillis(1), prompt: null,
+  caption: null});
+
 async function publicOrganizer(media: Record<string, unknown>) {
   const store = new AudienceTestStore({
     "organizers/org-1": {name: "Neemwood Run Club", ...media},
@@ -40,7 +46,7 @@ async function publicOrganizer(media: Record<string, unknown>) {
 
 test("public form prefers the Host profile logo", async () => {
   assert.deepEqual(await publicOrganizer({
-    logoPhoto: {url: "https://example.com/logo.png"},
+    logoPhoto: photo("https://example.com/logo.png"),
     profileImageUrl: "https://example.com/legacy-logo.png",
     imageUrl: "https://example.com/gallery-cover.png",
   }), {
@@ -59,7 +65,7 @@ test("legacy organizer profile logos remain supported", async () => {
 test("missing logos never fall back to gallery covers", async () => {
   for (const profileImageUrl of [undefined, null, "", "   "]) {
     const organizer = await publicOrganizer({
-      logoPhoto: {url: "   "}, profileImageUrl,
+      logoPhoto: null, profileImageUrl,
       imageUrl: "https://example.com/gallery-cover.png",
     });
     assert.equal(organizer.name, "Neemwood Run Club");

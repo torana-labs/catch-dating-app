@@ -89,7 +89,9 @@ describe("an organizer's own web address", () => {
       await assert.rejects(host.request(), /Only the organizer's owner/u);
       await assert.rejects(owner(kit, "stranger").get(), /can access/u);
       kit.changeOrganizer("organizer-1",
-        {ownership: {state: "programmatic"}});
+        {ownership: {state: "programmatic", ownerUserId: null,
+          primaryHostUserId: null, hostUserIds: [], claimedAt: null,
+          claimedByUid: null}});
       await assert.rejects(owner(kit).request(), /Claim your organizer page/u);
     });
 

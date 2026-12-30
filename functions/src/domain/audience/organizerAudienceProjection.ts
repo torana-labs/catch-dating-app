@@ -52,7 +52,7 @@ import {
   SourceVersion,
   sourceVersionOf,
 } from "../../platform/records/sourceVersion";
-import {readCopy, readRecord, readRecordIfAny} from
+import {readCopy, readListed, readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -597,7 +597,7 @@ Promise<string[]> {
         tx.get(permissionRef), tx.get(doc.ref),
       ]);
       if (isStaleSourceEvent(permissionSnap, eventVersion)) return false;
-      const contact = readRecordIfAny(contactSnap,
+      const contact = readListed(contactSnap,
         validateOrganizerContactDocument);
       if (!contact || contact.organizerId !== organizerId ||
           contact.linkedUid !== uid) return false;

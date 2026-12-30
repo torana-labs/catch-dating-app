@@ -1,3 +1,5 @@
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
@@ -230,9 +232,9 @@ test("delivery statuses update the sent reply, early ones included",
     const h = harness();
     await inbound(h, "cwhe_1", "Hi");
     // A "sent" status that arrives before the send call returns.
-    h.db.setDoc(`${CATCH_RECEIPTS}/cwhe_early`, {...scope,
+    h.db.setDoc(`${CATCH_RECEIPTS}/cwhe_early`, seededRecord(`${CATCH_RECEIPTS}/cwhe_early`, {...scope,
       eventKind: "status", messageId: "wamid.out1", deliveryStatus: "sent",
-      participantId: PHONE.slice(1), errorCodes: []});
+      participantId: PHONE.slice(1), errorCodes: []}));
     h.clock.millis += 60_000;
     await sendSupportConversationReply(request({}), h.deps);
     assert.equal(messageDoc(h)!.deliveryState, "sent");

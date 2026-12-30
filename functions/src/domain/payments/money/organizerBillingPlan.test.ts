@@ -284,7 +284,7 @@ test("a prepaid bill is already paid, so its messages go on the next one",
     await call("buyToolsOnly", 0);
     links.pay("plink_tools1");
     await markToolsOnlyPaidFromLink(deps, "plink_tools1", "catch-test");
-    db.setDoc("organizerMessageCharges/one", seededRecord("organizerMessageCharges/one", {organizerId: "org",
+    db.setDoc(`organizerMessageCharges/${"1".repeat(64)}`, seededRecord(`organizerMessageCharges/${"1".repeat(64)}`, {organizerId: "org",
       eventId: null, outcome: "priced", category: "utility",
       amountMicros: 1_150_000, chargedAtMillis: trialEnd + 1}));
     await generateCycleBills({db: deps.db,

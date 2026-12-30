@@ -24,7 +24,11 @@ import {
 import {programMomentSends} from "../programmes/momentSends";
 import {dispatchMomentRun} from "./moments/momentRunner";
 import {buildMomentRunnerDeps} from "./moments/momentWiring";
-import {copyRecord, seededRecord} from "../../platform/testing/storedRecord";
+import {copyRecord, seededRecord} from
+  "../../platform/testing/storedRecord";
+
+const EXISTING_TAG = "a".repeat(32);
+const NEW_TAG = "b".repeat(32);
 
 const time = 1800000000000;
 const stamp = (offset = 0) => Timestamp.fromMillis(time + offset);
@@ -609,7 +613,7 @@ test("answer rules reject stale versions and options", async () => {
               questionId: "drink",
               kind: "singleChoice",
               hostPresentation: "filterable",
-              privacyClass: "standard",
+              privacyClass: "organizerCustom",
               options: [{value: "coffee", label: "Coffee"}],
             },
           ],
@@ -754,29 +758,29 @@ test("tag appends preserve existing tags and are idempotent", async () => {
   h.store.docs["organizerContacts/person"] = seededRecord("organizerContacts/person", {
     organizerId: "org",
     revision: 1,
-    manualTagIds: ["existing"],
+    manualTagIds: [EXISTING_TAG],
   });
   h.store.docs["organizerContactTagVocabularies/org"] = seededRecord("organizerContactTagVocabularies/org", {
     organizerId: "org",
-    tags: [{tagId: "existing"}, {tagId: "new"}],
+    tags: [{tagId: EXISTING_TAG}, {tagId: NEW_TAG}],
   });
   const params = {
     db: h.store.asFirestore(),
     organizerId: "org",
     contactId: "person",
-    tagId: "new",
+    tagId: NEW_TAG,
     actorUid: "host",
     now: stamp(),
   };
   await addExistingOrganizerContactTag(params);
   await addExistingOrganizerContactTag(params);
   assert.deepEqual(h.store.docs["organizerContacts/person"].manualTagIds, [
-    "existing",
-    "new",
+    EXISTING_TAG,
+    NEW_TAG,
   ]);
   assert.equal(h.store.docs["organizerContacts/person"].revision, 2);
   h.store.docs["organizerContactTagVocabularies/org"].tags = [
-    {tagId: "existing"},
+    {tagId: EXISTING_TAG},
   ];
   await assert.rejects(addExistingOrganizerContactTag(params), {
     code: "failed-precondition",

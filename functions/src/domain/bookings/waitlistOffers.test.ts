@@ -623,6 +623,7 @@ test("offer issue reads every candidate before writing", async () => {
           format: "membersOnly",
           membershipRequired: true,
           capacityLimit: 10,
+          waitlistPolicy: {mode: "rankedOffer", offerWindowMinutes: 20},
         },
       },
     }),

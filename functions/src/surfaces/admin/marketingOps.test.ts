@@ -10,7 +10,10 @@ import {
 import {BRAND} from "../../platform/generated/brand";
 import {type FakeData, FakeFirestore} from
   "../../platform/testing/fakeFirestore";
-import {seededRecords} from "../../platform/testing/storedRecord";
+import {seededRecords} from
+  "../../platform/testing/storedRecord";
+
+import {publicPageItem} from "../../platform/testing/publicPageItem";
 
 function harness(initialDocs: Record<string, FakeData | undefined> = {}) {
   const firestore = new FakeFirestore(initialDocs);
@@ -70,7 +73,7 @@ function page(eventId: string, overrides: {
     schemaVersion: 1, eventId, organizerId: "organizer-1",
     path: `/events/${eventId}/`,
     ...(overrides.cancelled ? {cancelled: true} : {}),
-    item: {source: "catch", eventId, path: `/events/${eventId}/`, event: {
+    item: {...publicPageItem({
       id: eventId, title: overrides.title ?? "Harbour Photo Walk",
       activityKind: overrides.activityKind ?? "openActivity",
       startTime: overrides.startTime ?? "2026-06-26T14:00:00.000Z",
@@ -81,7 +84,7 @@ function page(eventId: string, overrides: {
       photoUrl: overrides.photoUrl === undefined ?
         "https://example.test/walk.jpg" : overrides.photoUrl,
       priceLabel: "Free",
-    }},
+    }), eventId, path: `/events/${eventId}/`},
     capacity: {state: overrides.state ?? "open"},
     organizer: {name: "Harbour Walks", verified: true,
       city: overrides.city ?? "Mumbai"},

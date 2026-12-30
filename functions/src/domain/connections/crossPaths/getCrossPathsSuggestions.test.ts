@@ -8,7 +8,7 @@ import {
 import {crossPathsProfileFingerprint} from "./showcaseEligibility";
 import {publishedEventSetup, withStoredEventPolicy} from
   "../../events/testing/eventSetupFixture";
-import {seededRecords, seededRecord} from
+import {seededRecord, seededRecords} from
   "../../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
@@ -571,7 +571,8 @@ function showcase(publicProfile: FakeData): FakeData {
     reasonCodes: [],
     ruleVersion: 1,
     reviewVersion: 1,
-    profileFingerprint: crossPathsProfileFingerprint(publicProfile),
+    profileFingerprint: crossPathsProfileFingerprint(
+      seededRecord("publicProfiles/fixture", publicProfile)),
   };
 }
 

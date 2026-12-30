@@ -1,5 +1,5 @@
 import type {ValidateFunction} from "ajv";
-import {Timestamp} from "firebase-admin/firestore";
+import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {contractSchema, contractValidator, storedKinds} from
   "./contractTestValidators";
 
@@ -127,7 +127,11 @@ function fill(value: unknown, schema: Schema, path: string,
     value.splice(0, value.length, ...filled);
     return value;
   }
-  if (!isPlain(value) || !isPlain(schema.properties)) return value;
+  if (!isPlain(value)) return value;
+  if (!isPlain(schema.properties)) {
+    const variant = variantFor(value, schema);
+    return variant ? fill(value, variant, path, added) : value;
+  }
   const properties = schema.properties as Record<string, Schema>;
   // The test's own object, so what it changes later is what the store holds.
   const result: Fields = Object.isFrozen(value) ? {...value} : value;
@@ -142,6 +146,19 @@ function fill(value: unknown, schema: Schema, path: string,
     result[key] = sample(properties[key] ?? {}, `${path}/${key}`, added);
   }
   return result;
+}
+
+/** The one shape, among those a schema allows, that the given fields name. */
+function variantFor(value: Fields, schema: Schema): Schema | undefined {
+  const shapes = ((schema.anyOf ?? schema.oneOf ?? []) as Schema[])
+    .filter(({properties}) => isPlain(properties));
+  const named = shapes.filter(({properties}) =>
+    Object.entries(value).every(([key, given]) => {
+      const rule = (properties as Record<string, Schema>)[key];
+      return rule !== undefined && !("const" in rule && rule.const !== given) &&
+        !(rule.enum && !(rule.enum as unknown[]).includes(given));
+    }));
+  return named[0];
 }
 
 function isTime(schema: Schema): boolean {
@@ -193,7 +210,8 @@ function sample(schema: Schema, path: string, added: Set<string>): unknown {
     }
     return Math.max(0, Number(schema.minimum ?? 0),
     Number(schema.exclusiveMinimum ?? -1) + 1);
-  case "boolean": return false;
+  // Someone who never touched their settings still hears from us.
+  case "boolean": return /\/prefs[A-Z]\w*$/u.test(path);
   case "array": return Array.from({length: Number(schema.minItems ?? 0)},
     (_, index) => sample((schema.items ?? {}) as Schema, `${path}/${index}`,
       added));
@@ -291,4 +309,27 @@ export function copyRecord<T>(value: T): T {
   if (!isPlain(value)) return value;
   return Object.fromEntries(Object.entries(value)
     .map(([key, inner]) => [key, copyRecord(inner)])) as T;
+}
+
+const SERVER_TIMESTAMP = FieldValue.serverTimestamp();
+const DELETE = FieldValue.delete();
+
+/**
+ * What Firestore holds once a write commits: server times filled in and
+ * deleted fields gone. An in-memory store passes every write through this, so
+ * reading back what the code wrote gives a real record.
+ */
+export function written<T extends object>(fields: T): T {
+  return settle(fields) as T;
+}
+
+function settle(value: unknown): unknown {
+  if (value instanceof FieldValue) {
+    return value.isEqual(SERVER_TIMESTAMP) ? Timestamp.now() : value;
+  }
+  if (Array.isArray(value)) return value.map(settle);
+  if (!isPlain(value)) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, item]) => !(item instanceof FieldValue && item.isEqual(DELETE)))
+    .map(([key, item]) => [key, settle(item)]));
 }

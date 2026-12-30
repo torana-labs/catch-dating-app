@@ -17,7 +17,8 @@ import {publishedEventSetup, withStoredEventPolicy} from
   "../events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
 import {preparePairPlan} from "../connections/pairPlanBooking";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords, written} from
+  "../../platform/testing/storedRecord";
 
 type FakeData = Record<string, unknown>;
 
@@ -126,7 +127,7 @@ class FakeFirestore {
   }
 
   set(path: string, data: FakeData) {
-    this.docs[path] = data;
+    this.docs[path] = written(data);
   }
 
   collectionDocs(

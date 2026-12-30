@@ -5,7 +5,8 @@ import {
   refreshOrganizerNextEvent,
   syncOrganizerNextEventHandler,
 } from "./syncOrganizerNextEvent";
-import {seededRecords, seededRecord} from "../../platform/testing/storedRecord";
+import {seededRecord, seededRecords} from
+  "../../platform/testing/storedRecord";
 
 test("refreshOrganizerNextEvent stores the earliest upcoming active event",
   async () => {
@@ -33,9 +34,7 @@ test("refreshOrganizerNextEvent stores the earliest upcoming active event",
       nextEventAt: soon,
       nextEventLabel: "Soon gate",
     };
-    assert.deepEqual(
-      firestore.get("organizers/organizer-1"), expectedProjection
-    );
+    assert.deepEqual(nextEventOf(firestore), expectedProjection);
   }
 );
 
@@ -65,9 +64,7 @@ test("refreshOrganizerNextEvent clears projection when no future event exists",
       nextEventAt: null,
       nextEventLabel: null,
     };
-    assert.deepEqual(
-      firestore.get("organizers/organizer-1"), expectedProjection
-    );
+    assert.deepEqual(nextEventOf(firestore), expectedProjection);
   }
 );
 
@@ -135,7 +132,7 @@ test("private-only events clear the old public projection", async () => {
     firestore: () => firestore as never,
     nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),
   });
-  assert.deepEqual(firestore.get("organizers/organizer-1"), {
+  assert.deepEqual(nextEventOf(firestore), {
     nextEventAt: null, nextEventLabel: null,
   });
 });
@@ -176,7 +173,7 @@ test("private drafts do not mask the next published event",
         firestore: () => firestore as never,
         nowTimestamp: () => timestamp("2026-05-12T10:00:00.000Z"),
       });
-      assert.deepEqual(firestore.get("organizers/organizer-1"), {
+      assert.deepEqual(nextEventOf(firestore), {
         nextEventAt: start, nextEventLabel: "Public gate",
       });
       assert.equal(firestore.queryReads(), 3);
@@ -200,6 +197,13 @@ test("invalid progressive publication does not hide a later public row",
     assert.equal(firestore.get("organizers/organizer-1").nextEventLabel,
       "Public gate");
   });
+
+/** The two fields this keeps on an organizer. */
+function nextEventOf(firestore: ReturnType<typeof fakeFirestore>) {
+  const {nextEventAt, nextEventLabel} =
+    firestore.get("organizers/organizer-1");
+  return {nextEventAt, nextEventLabel};
+}
 
 function event(
   organizerId: string,

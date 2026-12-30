@@ -1,6 +1,8 @@
 import {initialPolicyFromTerms} from "../../events/eventPolicy";
 import assert from "node:assert/strict";
 import test from "node:test";
+import {catchNativeEventOrigin} from
+  "../../../platform/testing/testUtils";
 import type {
   EventDocument,
   OrganizerDocument,
@@ -18,7 +20,7 @@ import {publicRegistrationMode} from
 
 test("paid opt-in is explicit, revision-checked and replay-safe", async () => {
   const h = await publicFixture();
-  h.event.eventOrigin = {kind: "catchNative", label: "Original source"};
+  h.event.eventOrigin = {...nativeOrigin};
   const command = {
     organizerId: org,
     eventId,
@@ -43,10 +45,7 @@ test("paid opt-in is explicit, revision-checked and replay-safe", async () => {
     "replay");
   assert.equal(classifyRegistrationReceipt(prior, actorUid,
     {...command, mode: "free"}, now), "conflict");
-  assert.deepEqual(h.event.eventOrigin, {
-    kind: "catchNative",
-    label: "Original source",
-  });
+  assert.deepEqual(h.event.eventOrigin, nativeOrigin);
   await assert.rejects(
     configureEventRegistration({
       db: h.store.db(),
@@ -89,13 +88,19 @@ test("paid enablement needs a ready route", async () => {
   );
 });
 
+const nativeOrigin = catchNativeEventOrigin();
+const externalOrigin = {mode: "externalCompanion", bookingAuthority: "external",
+  rosterAuthority: "manual", provider: "luma", externalEventId: null,
+  externalEventUrl: null, sourceExternalEventId: null, adapterVersion: null,
+  connectedAt: null, connectedBy: null};
+
 test("external free opt-in and closing preserve event origin", async () => {
   const h = await publicFixture();
   Object.assign(h.event, {
     priceInPaise: 0,
     eventPolicy: initialPolicyFromTerms({...h.event, priceInPaise: 0,
       eventPolicy: undefined} as unknown as EventDocument),
-    eventOrigin: {kind: "externalCompanion", provider: "luma"},
+    eventOrigin: {...externalOrigin},
   });
   const command = {
     organizerId: org,
@@ -125,10 +130,7 @@ test("external free opt-in and closing preserve event origin", async () => {
   const event = h.store.get(`events/${eventId}`)!;
   assert.equal(event.publicRegistrationEnabled, false);
   assert.equal(event.publicRegistrationMode, "closed");
-  assert.deepEqual(event.eventOrigin, {
-    kind: "externalCompanion",
-    provider: "luma",
-  });
+  assert.deepEqual(event.eventOrigin, externalOrigin);
 });
 
 test("legacy enabled flag never opts into paid registration", async () => {

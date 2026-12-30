@@ -33,7 +33,7 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {readRecordIfAny, readRecordParts} from
+import {readListed, readRecordParts} from
   "../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../platform/generated/validators/organizerDocument";
@@ -332,7 +332,7 @@ export async function loadOrganizerNames(
   const names = new Map<string, string>();
   await Promise.all(ids.map(async (id) => {
     const snap = await db.collection("organizers").doc(id).get();
-    const name = readRecordIfAny(snap, validateOrganizerDocument)
+    const name = readListed(snap, validateOrganizerDocument)
       ?.name?.trim();
     if (name) names.set(id, name);
   }));

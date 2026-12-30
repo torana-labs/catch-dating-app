@@ -8,7 +8,7 @@ import {
   activityAttributesForProfile,
   activityAttributesForRuntimeProfile,
 } from "./assignmentPrimitiveControls";
-import {readRecord, readRecords} from
+import {readListed, readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
@@ -71,14 +71,11 @@ export async function loadEventSuccessRoster(
   const byUid = new Map<string, EventSuccessRosterParticipant>();
   consumerEdges.forEach((edge, index) => {
     if (edge.status !== "signedUp" && edge.status !== "attended") return;
-    const profileSnap = consumerProfiles[index];
-    const profile = profileSnap.exists ?
-      readRecord(profileSnap, validateStoredUser) :
+    // One guest's broken profile must not stop everyone else's evening.
+    const profile = readListed(consumerProfiles[index], validateStoredUser) ??
       {} as UserProfileDocument;
-    const publicProfileSnap = publicProfiles[index];
-    const publicProfile = publicProfileSnap.exists ?
-      readRecord(publicProfileSnap, validatePublicProfileDocument) :
-      null;
+    const publicProfile = readListed(publicProfiles[index],
+      validatePublicProfileDocument);
     const gender = normalizeRuntimeGender(profile.gender) ??
       normalizeRuntimeGender(edge.genderAtSignup) ??
       normalizeRuntimeGender(publicProfile?.gender);
@@ -115,9 +112,9 @@ export async function loadEventSuccessRoster(
   const attendeeSnaps = await Promise.all(runtimeEdges.map((edge) =>
     db.collection("eventAttendees").doc(edge.eventAttendeeId!).get()));
   runtimeEdges.forEach((edge, index) => {
-    const attendeeSnap = attendeeSnaps[index];
-    if (!attendeeSnap.exists) return;
-    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
+    const attendee = readListed(attendeeSnaps[index],
+      validateEventAttendeeDocument);
+    if (!attendee) return;
     const gender = edge.runtimeProfile.gender ?? undefined;
     const interests = edge.runtimeProfile.interestedInGenders;
     const status = runtimeRosterStatus(attendee, eventId, edge.uid);

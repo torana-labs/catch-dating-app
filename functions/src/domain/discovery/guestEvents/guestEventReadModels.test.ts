@@ -24,7 +24,8 @@ import {
 } from "./triggers";
 import {readParticipantContext} from
   "../../live/eventSuccess/operations/participantContext";
-import {seededRecord} from "../../../platform/testing/storedRecord";
+import {seededRecord} from
+  "../../../platform/testing/storedRecord";
 
 const validateEventGuestEntryDocument =
   contractValidator<EventGuestEntryDocument>("EventGuestEntryDocument");
@@ -137,7 +138,8 @@ test("an unchanged entry is not rewritten; an unpublished event has none",
     assert.equal(await refreshEventGuestEntry(db, eventId, now), "written");
     assert.equal(await refreshEventGuestEntry(db, eventId, now + 5),
       "unchanged");
-    h.event.publicationState = "private";
+    Object.assign(h.event, {publicationState: "private",
+      publicRegistrationEnabled: false});
     assert.equal(await readEntry(h.store), null);
   });
 
