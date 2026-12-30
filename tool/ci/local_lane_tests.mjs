@@ -31,6 +31,11 @@ const screens = (command) => emulators("firestore", "demo-catch-screens", comman
 const appScreens = (app) => screens(`cd apps/${app} && CATCH_SCREENS_DO=open,fail,press flutter test --concurrency=2 test/screens && ` +
   "CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open flutter test --concurrency=2 test/screens");
 
+// A cloud session's proxy blocks these services and also catches the Firebase
+// CLI's own local calls, so say which failures it explains.
+const OUTSIDE_SERVICES = "Behind a network proxy, a screen or callable that says analytics, file storage or payments " +
+  "\"isn't answering\" fails for that reason alone. Any other failure is real.";
+
 /**
  * The suites verify_local cannot run, by lane. `ci` is text the lane's workflow
  * must still hold, so a suite CI changes is noticed here
@@ -42,18 +47,16 @@ export const SUITES = [
   {lane: "firestore_rules", label: "Firestore and Storage rules and emulator tests", workflow: "firestore-rules-ci.yml",
     ci: "npm --prefix functions run test:rules", needs: ["emulators"],
     command: emulators("firestore,storage", "demo-catch-rules", "npm --prefix functions run test:rules"),
-    // A cloud session's proxy also catches the Firebase CLI's own local calls.
-    behindProxy: "Storage rules that read Firestore, and the callable sweep's calls to outside services, fail behind a network proxy. " +
-      "Any other failure is real."},
+    behindProxy: `Storage rules that read Firestore fail behind a network proxy too. ${OUTSIDE_SERVICES}`},
   {lane: "flutter", label: "Flutter unit and widget tests the change can reach", workflow: "flutter-ci.yml",
     ci: "dart run tool/harness/lib/flutter_test_selection.dart", flutterSelection: true,
     command: `node tool/test/run_flutter_tests.mjs --concurrency=2 --exclude-tags=golden --paths-from ${FLUTTER_TESTS}`},
   {lane: "flutter", label: "Every consumer app screen", workflow: "flutter-ci.yml",
     ci: "CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open", needs: ["emulators"],
-    command: `npm --prefix functions run build && ${appScreens("consumer")}`},
+    command: `npm --prefix functions run build && ${appScreens("consumer")}`, behindProxy: OUTSIDE_SERVICES},
   {lane: "flutter", label: "Every host app screen", workflow: "flutter-ci.yml",
     ci: "CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open", needs: ["emulators"],
-    command: `npm --prefix functions run build && ${appScreens("host")}`},
+    command: `npm --prefix functions run build && ${appScreens("host")}`, behindProxy: OUTSIDE_SERVICES},
   {lane: "admin", label: "Every Admin page", workflow: "react-surface-validation.yml",
     ci: "node functions/test/screens/admin.cjs", needs: ["emulators", "browser"],
     command: `npm --prefix functions run build && ${screens("node functions/test/screens/admin.cjs")}`},
