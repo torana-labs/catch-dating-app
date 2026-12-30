@@ -17,6 +17,7 @@ import {EventRuntimePage} from "./EventRuntimePage";
 function controller() {
   return new Proxy({
     attendeeInviteLink: null,
+    uid: null,
     attendeeInviteLinkLoading: false,
     bootstrap: {
       event: {

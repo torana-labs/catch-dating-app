@@ -27,6 +27,20 @@
       "twitterDescription": "A safe, no-download guest view for an Outmore event dress rehearsal.",
       "robots": "noindex, follow"
     },
+    "event_judging": {
+      "title": "Judge an event | Outmore",
+      "description": "Give your marks to the teams on stage at an Outmore event.",
+      "canonicalPath": "/judge/",
+      "twitterDescription": "Give your marks at an Outmore event.",
+      "robots": "noindex, follow"
+    },
+    "event_screen": {
+      "title": "Event screen | Outmore",
+      "description": "What is on now and what is next at an Outmore event.",
+      "canonicalPath": "/screen/",
+      "twitterDescription": "What is on now and next at an Outmore event.",
+      "robots": "noindex, follow"
+    },
     "event_invite": {
       "title": "Event invitation | Outmore",
       "description": "Open a private event invitation and continue to its verified registration or event-mode destination.",
