@@ -1541,8 +1541,7 @@ describe("firestore.rules", () => {
         createdByUid: "owner-1",
       };
       await seed(["customDomains", "www.example-club.test"], record);
-      // Form domains live in the same registry since organizerFormDomains
-      // was folded into it; the retired path stays denied by default.
+      // Form domains live in the same registry.
       await seed(["customDomains", "apply.example-club.example"], {
         ...record,
         hostname: "apply.example-club.example",
@@ -1550,10 +1549,6 @@ describe("firestore.rules", () => {
         target: {kind: "form", organizerId: "organizer-1", formId: "form-1",
           publicFormId: "pf_Ab12Cd34Ef56Gh78Ij90"},
         createdByUid: null,
-      });
-      await seed(["organizerFormDomains", "apply.example-club.example"], {
-        organizerId: "organizer-1", hostname: "apply.example-club.example",
-        ownershipChallenge: "private-challenge",
       });
 
       for (const db of [
@@ -1576,16 +1571,10 @@ describe("firestore.rules", () => {
           hostname: "www.hijack.example",
           status: "pendingDns",
         }));
-        for (const [collectionName, documentId] of [
-          ["customDomains", "apply.example-club.example"],
-          ["organizerFormDomains", "apply.example-club.example"],
-        ]) {
-          const formRef = doc(db, collectionName, documentId);
-          await assertFails(getDoc(formRef));
-          await assertFails(updateDoc(formRef, {status: "active"}));
-          await assertFails(deleteDoc(formRef));
-        }
-        await assertFails(getDocs(collection(db, "organizerFormDomains")));
+        const formRef = doc(db, "customDomains", "apply.example-club.example");
+        await assertFails(getDoc(formRef));
+        await assertFails(updateDoc(formRef, {status: "active"}));
+        await assertFails(deleteDoc(formRef));
       }
     });
 

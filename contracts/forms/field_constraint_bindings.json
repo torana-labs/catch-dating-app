@@ -15,7 +15,7 @@
       "wantsToHost",
       "whyCatch"
     ],
-    "addOrganizerHostCallablePayload": [
+    "addOrganizerManagerCallablePayload": [
       "phoneNumber"
     ],
     "commitEventOffersCallablePayload": [
@@ -333,6 +333,9 @@
     ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
+    ],
+    "requestOrganizerDomainCallablePayload": [
+      "hostname"
     ],
     "resolveEventAssistanceCaseCallablePayload": [
       "command.payload.owner"
