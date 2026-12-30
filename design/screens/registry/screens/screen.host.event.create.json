@@ -39,7 +39,7 @@
     "symbol": "CreateRouteScreen"
   },
   "stateController": {
-    "primary": "createRouteStatus + CreateEventWizardStep + CreateEventWizardState + CreateEventDraftSnapshot + CreateEventDraftActionState + CreateEventDraftRestoreState + CreateEventScheduleState + CreateEventPhotoDraftState + CreateEventPolicyState + CreateEventScreen + CreateEventController + CreateEventDraftController",
+    "primary": "createRouteStatus + CreateRouteScreen + CreateScreen + CreateController + CreateFlowState + CreateEventDraftController",
     "files": [
       {
         "file": "apps/host/lib/create/create_route_screen.dart",
@@ -333,7 +333,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "One three-stage form serves new events, repeated templates, restored drafts, and imported events: Event basics; When & where; then Guests/Booking & live guide. Optional details are disclosed on demand. Review is explicit before creation. createRouteStatus resolves route club loading/error/not-found/ready branches before CreateRouteScreen renders CreateEventScreen. CreateEventWizardStep owns canonical step order, titles, form-key spec construction, and schedule-validation metadata. CreateEventWizardValidationPlan owns current form-key selection and schedule validation policy. CreateEventWizardState owns step header/footer/mutation/success display state plus typed back/primary/save-draft intents. CreateEventSuccessNavigationEffect owns success destination, manage-event route parameters, and route extra payload. CreateEventDraftSnapshot owns draft dirty-tracking signature and EventDraft serialization. CreateEventDraftActionState owns new-vs-existing draft dirty decisions, draft id selection, and save/update success copy. CreateEventDraftRestoreState owns EventDraft-to-form restore mapping, stale enum fallback, restored schedule text, location restore state, policy restore state, and restored Event Success defaults. CreateEventDraftSideEffectState owns draft-check, picker visibility, picker delete intent, and post-submit delete intent policy. CreateEventScreen keeps form-controller assignment, PageController movement, platform picker execution, controller mutation triggers, and Navigator/context side effects inline.",
+    "currentLayout": "createRouteStatus resolves the organizer and the signed-in host before CreateRouteScreen opens CreateScreen: four steps and the share screen on a phone (CreateBasicsScreen, CreateWhenScreen, CreateTicketsScreen, CreatePlanScreen, CreateShareScreen), one editor with the step list and a live preview on an expanded window (CreateEditorScreen). CreateController owns the draft and CreateFlowState its display values; CreateHandlers carries what the host does to the step screens and bodies as callbacks; CreateEventDraftController owns draft persistence. New events, repeats (CreateEventPrefill) and restored drafts use the same flow.",
     "targetLayout": "Host Create Event should keep expanding route-level and wizard/controller state boundaries until validation, draft persistence, submit state, picker callbacks, Event Success defaults, and navigation intents are outside visual step sections.",
     "sections": [
       {

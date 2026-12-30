@@ -209,7 +209,7 @@
       "id": "profile_error",
       "kind": "error",
       "status": "captured",
-      "source": "watchUserProfileProvider AsyncError renders _DashboardErrorScreen with Dashboard unavailable copy and invalidates the profile provider on retry.",
+      "source": "watchUserProfileProvider AsyncError renders DashboardScreen's error state with Dashboard unavailable copy and invalidates the profile provider on retry.",
       "nextAction": "Add a focused widget test for the profile-load error branch and reconcile offline-specific copy once network behavior is defined.",
       "previewIds": [
         "DashboardScreen/Screen states"
@@ -222,7 +222,7 @@
       "id": "memberships_error",
       "kind": "error",
       "status": "captured",
-      "source": "watchActiveOrganizerMembershipsForUserProvider errors render _DashboardErrorScreen with Unable to load your clubs copy and retry invalidation.",
+      "source": "watchActiveOrganizerMembershipsForUserProvider errors render DashboardScreen's error state with Unable to load your clubs copy and retry invalidation.",
       "nextAction": "Add a focused widget test for the membership-load error branch and reconcile offline-specific copy once network behavior is defined.",
       "previewIds": [
         "DashboardScreen/Screen states"
@@ -235,7 +235,7 @@
       "id": "booked_events_error",
       "kind": "error",
       "status": "captured",
-      "source": "watchSignedUpEventCardsProvider errors render _DashboardErrorScreen with Unable to load your booked events copy and retry invalidation.",
+      "source": "watchSignedUpEventCardsProvider errors render DashboardScreen's error state with Unable to load your booked events copy and retry invalidation.",
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
@@ -357,38 +357,6 @@
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Move club display data resolution behind a batched dashboard seam before adding more joined-club states.",
-      "previewIds": [
-        "DashboardScreen/Screen states"
-      ]
-    },
-    {
-      "id": "weekly_activity_permission",
-      "kind": "permission",
-      "status": "captured",
-      "source": "WeeklyActivitySnapshot.permissionRequired renders DashboardStrideSection and StrideCard with the Connect Apple Health CTA; the composing Dashboard body supplies typed retry/connect/install callbacks plus display-only busy state.",
-      "captureIds": [
-        "dashboard_home"
-      ],
-      "tests": [
-        "apps/consumer/test/home/dashboard_screen_test.dart"
-      ],
-      "nextAction": "Add Widgetbook states for connected, unsupported, permission-required, connecting, install Health Connect, loading, and error variants.",
-      "previewIds": [
-        "DashboardScreen/Screen states"
-      ]
-    },
-    {
-      "id": "recommendations_ready",
-      "kind": "populated",
-      "status": "captured",
-      "source": "dashboardRecommendedEventsProvider candidates are ranked into DashboardEventRecommendation rows and rendered by ExploreRecommendationsSection.",
-      "captureIds": [
-        "dashboard_home"
-      ],
-      "tests": [
-        "apps/consumer/test/home/dashboard_screen_test.dart"
-      ],
-      "nextAction": "Add section previews for recommendation count, long club/location copy, price/free states, and empty hidden state.",
       "previewIds": [
         "DashboardScreen/Screen states"
       ]
@@ -549,7 +517,7 @@
           "compact",
           "wide"
         ],
-        "migration": "Complete. Replaces EventFocusList, EmptyHeroCard, OrganizerPostsHomeSection and DashboardFullSliverBody with one composition of registered components.",
+        "migration": "Complete. One composition of registered components.",
         "previewIds": [
           "DashboardHomeBody/Home body states",
           "DashboardHomeSkeleton/Home loading"
