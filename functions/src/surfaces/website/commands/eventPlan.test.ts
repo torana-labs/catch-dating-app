@@ -5,7 +5,7 @@ import type {FakeData} from "../../../platform/testing/fakeFirestore";
 import {eventPlanPresets} from "../../../platform/generated/eventPlanPresets";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
 import {assignmentFeatureRuleMatchesVersion} from "../../../domain/live/eventSuccess/assignmentFeatureConsent";
-import {harness} from "./eventPlanTestFixture";
+import {harness, UID} from "./eventPlanTestFixture";
 
 // The two example prompts, from preview to a public event, and what a plan
 // asks for, refuses and offers instead. Every name is made up.
