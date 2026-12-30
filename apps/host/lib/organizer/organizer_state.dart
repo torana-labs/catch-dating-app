@@ -1,5 +1,6 @@
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:flutter/foundation.dart';
@@ -68,6 +69,7 @@ enum OrganizerAction {
   team,
   whatsapp,
   agents,
+  webAddress,
   settings,
   help,
 }
@@ -100,6 +102,7 @@ class OrganizerState {
     this.now,
     this.whatsapp,
     this.agentCount,
+    this.webAddress,
     this.accountName,
   });
 
@@ -152,10 +155,34 @@ class OrganizerState {
   final OrganizerConnection? whatsapp;
   final int? agentCount;
 
+  /// The organizer's own web address; null while it is read, and for anyone
+  /// but the owner.
+  final WebAddressStanding? webAddress;
+
   /// The signed-in person's first name, for the Settings row.
   final String? accountName;
 
   int get teamCount => organizer.displayHostProfiles.length;
+
+  /// Shown once web addresses are switched on and the organizer may have one.
+  bool get showsWebAddress =>
+      webAddress != null &&
+      (webAddress!.canManage || webAddress!.address != null);
+
+  /// Null when there is nothing to say yet, or only a wait on our side.
+  OrganizerConnection? get webAddressConnection {
+    final address = webAddress?.address;
+    return switch (address?.status) {
+      WebAddressStatus.waiting
+          when address?.problem != WebAddressProblem.review =>
+        OrganizerConnection.unfinished,
+      WebAddressStatus.live => OrganizerConnection.ready,
+      WebAddressStatus.stopped ||
+      WebAddressStatus.paused ||
+      WebAddressStatus.failed => OrganizerConnection.broken,
+      _ => null,
+    };
+  }
 
   bool has(OrganizerPermission permission) => can.contains(permission);
 }

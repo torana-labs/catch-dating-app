@@ -465,17 +465,13 @@
       "title": "An organizer page on its own web address",
       "for": "hosts",
       "state": "off",
-      "why": "The backend, website and Admin parts are built, and the Host screen follows. It needs a separate web address of ours and a Cloudflare account to point organizers' addresses at.",
+      "why": "Built. It needs a separate web address of ours and a Cloudflare account to point organizers' addresses at.",
       "next": "The owner buys the address, then follow infra/custom-domain-worker/README.md and try one address on dev.",
       "waitingOn": "owner",
       "review": "2027-01-31",
       "issue": 1110,
       "gates": [
-        "param:CUSTOM_DOMAINS_ENABLED",
-        "callable:checkOrganizerDomain",
-        "callable:getOrganizerDomain",
-        "callable:removeOrganizerDomain",
-        "callable:requestOrganizerDomain"
+        "param:CUSTOM_DOMAINS_ENABLED"
       ]
     },
     {
