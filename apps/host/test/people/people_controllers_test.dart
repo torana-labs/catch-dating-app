@@ -291,6 +291,7 @@ void main() {
       {
         HostPeopleFilter.everyone: 1284,
         HostPeopleFilter.regulars: 84,
+        HostPeopleFilter.cameBack: 0,
         HostPeopleFilter.newFaces: 148,
         HostPeopleFilter.drifting: 37,
       },

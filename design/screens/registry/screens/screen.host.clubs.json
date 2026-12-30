@@ -121,8 +121,8 @@
         "symbol": "OrganizerLiveGuideScreen"
       },
       {
-        "file": "apps/host/lib/organizer/audience_screen.dart",
-        "symbol": "OrganizerAudienceScreen"
+        "file": "apps/host/lib/insights/host_reviews_screen.dart",
+        "symbol": "HostReviewsScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_screen.dart",

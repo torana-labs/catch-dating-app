@@ -36,13 +36,13 @@ import 'package:catch_host_app/forms/responses_screen.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
+import 'package:catch_host_app/insights/host_reviews_screen.dart';
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
-import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/bill_screen.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
@@ -69,6 +69,7 @@ import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
@@ -108,6 +109,7 @@ import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
+import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -857,11 +859,16 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
-    path: Routes.hostOrganizerAudienceScreen.path,
-    name: Routes.hostOrganizerAudienceScreen.name,
+    path: '/host/organizers/audience',
+    redirect: (context, state) => hostAudiencePageRedirect(state.uri),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerReviewsScreen.path,
+    name: Routes.hostOrganizerReviewsScreen.name,
     builder: hostOrganizerBuilder(
       (context, state, organizerId) =>
-          OrganizerAudienceScreen(organizerId: organizerId),
+          HostReviewsScreen(organizerId: organizerId),
     ),
   ),
   HostWorkspaceDestination(
@@ -1306,6 +1313,13 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
       uid: state.pathParameters['uid']!,
       initialProfile: _routePublicProfileExtra(state),
     ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.reviewReplyScreen.path,
+    name: Routes.reviewReplyScreen.name,
+    builder: (context, state) =>
+        ReviewReplyScreen(reviewId: state.pathParameters['reviewId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,

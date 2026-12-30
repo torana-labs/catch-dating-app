@@ -5910,35 +5910,7 @@
     "x-owner": "product",
     "x-surface": "reviews.shared.reviews_section"
   },
-  "reviewsReviewsSectionTitleRespondToReview": "Respond to review",
-  "@reviewsReviewsSectionTitleRespondToReview": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
-  "reviewsReviewsSectionTitleEditResponse": "Edit response",
-  "@reviewsReviewsSectionTitleEditResponse": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
-  "reviewsReviewsSectionLabelSaveResponse": "Save response",
-  "@reviewsReviewsSectionLabelSaveResponse": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
-  "reviewsReviewsSectionTitleResponse": "Response",
-  "@reviewsReviewsSectionTitleResponse": {
-    "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "reviews.shared.reviews_section"
-  },
-  "reviewsReviewsSectionPlaceholderThankTheAttendeeOr": "Thank the attendee or clarify what happened",
+  "reviewsReviewsSectionPlaceholderThankTheAttendeeOr": "Thank them, or explain what happened",
   "@reviewsReviewsSectionPlaceholderThankTheAttendeeOr": {
     "description": "Product copy used by packages/catch_pages/lib/reviews/reviews_section.dart (placeholder).",
     "x-audience": "consumer",
@@ -9138,154 +9110,9 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_operations.host_organizer"
   },
-  "hostsHostOrganizerLabelRatingReviewcountReviews": "Rating · {reviewCount, plural, =1{1 review} other{{reviewCount} reviews}}",
-  "@hostsHostOrganizerLabelRatingReviewcountReviews": {
-    "description": "Product copy used by apps/host/lib/presentation/host_operations/host_organizer.dart (label).",
-    "placeholders": {
-      "reviewCount": {"type": "int"}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerLabelRating": "Rating",
-  "@hostsHostOrganizerLabelRating": {
-    "description": "Product copy used by apps/host/lib/presentation/host_operations/host_organizer.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
   "hostsHostOrganizerLabelEventsHosted": "Events hosted",
   "@hostsHostOrganizerLabelEventsHosted": {
     "description": "Product copy used by apps/host/lib/presentation/host_operations/host_organizer.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerLabelUpcoming": "Upcoming",
-  "@hostsHostOrganizerLabelUpcoming": {
-    "description": "Product copy used by apps/host/lib/presentation/host_operations/host_organizer.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmTitle": "Audience",
-  "@hostsHostOrganizerCrmTitle": {
-    "description": "Title for the privacy-bounded organizer audience summary.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmContacts": "Total contacts",
-  "@hostsHostOrganizerCrmContacts": {
-    "description": "Organizer audience summary label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmPastAttendees": "Past attendees",
-  "@hostsHostOrganizerCrmPastAttendees": {
-    "description": "Organizer audience summary label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmRepeatAttendees": "Repeat attendees",
-  "@hostsHostOrganizerCrmRepeatAttendees": {
-    "description": "Organizer audience summary label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmImportedContacts": "Imported contacts",
-  "@hostsHostOrganizerCrmImportedContacts": {
-    "description": "Organizer audience summary label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmChannels": "Messaging channels",
-  "@hostsHostOrganizerCrmChannels": {
-    "description": "Organizer audience summary label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmLoading": "Counting deduplicated roster history…",
-  "@hostsHostOrganizerCrmLoading": {
-    "description": "Loading message for the organizer audience summary.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmUnavailable": "Audience counts are temporarily unavailable.",
-  "@hostsHostOrganizerCrmUnavailable": {
-    "description": "Error message for the organizer audience summary.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmCatchApp": "Outmore app",
-  "@hostsHostOrganizerCrmCatchApp": {
-    "description": "Label for the Outmore in-app audience channel.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmLinked": "{count} linked",
-  "@hostsHostOrganizerCrmLinked": {
-    "description": "Count of contacts linked to Outmore identities.",
-    "placeholders": {"count": {}},
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmCurrentEventLive": "Current-event broadcasts live",
-  "@hostsHostOrganizerCrmCurrentEventLive": {
-    "description": "Readiness status for the existing in-app event broadcast.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmWhatsapp": "WhatsApp",
-  "@hostsHostOrganizerCrmWhatsapp": {
-    "description": "Label for the organizer WhatsApp channel.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmOptedIn": "{count} opted in",
-  "@hostsHostOrganizerCrmOptedIn": {
-    "description": "Count of contacts explicitly opted into a channel.",
-    "placeholders": {"count": {}},
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmWhatsappSetup": "Business provider + template setup required",
-  "@hostsHostOrganizerCrmWhatsappSetup": {
-    "description": "Readiness status for WhatsApp delivery.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmTextMessage": "Text message",
-  "@hostsHostOrganizerCrmTextMessage": {
-    "description": "Label for the organizer SMS channel.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmSmsSetup": "SMS provider + India DLT setup required",
-  "@hostsHostOrganizerCrmSmsSetup": {
-    "description": "Readiness status for SMS delivery in India.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.host_operations.host_organizer"
-  },
-  "hostsHostOrganizerCrmTruncated": "This preview is capped at 2,500 roster records.",
-  "@hostsHostOrganizerCrmTruncated": {
-    "description": "Notice shown when the bounded audience summary is truncated.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_operations.host_organizer"
@@ -27647,6 +27474,60 @@
   "@hostEventReviewsReplyNote": {"description": "Event reviews screen: how replying works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_report"},
   "hostEventReviewsWithReply": "{comment}\n\nYour reply: {reply}",
   "@hostEventReviewsWithReply": {"description": "Event reviews screen: a review with the host's reply under it.", "placeholders": {"comment": {"type": "String"}, "reply": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_report"},
+  "hostInsightsRating": "Rating",
+  "@hostInsightsRating": {"description": "Insights, All time: the organizer rating row.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostInsightsRatingReviews": "{count, plural, =0{No reviews yet} =1{1 review} other{{count} reviews}}",
+  "@hostInsightsRatingReviews": {"description": "Insights, All time: how many reviews the rating counts.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostInsightsRatingToAnswer": "{reviews}, {count} to answer",
+  "@hostInsightsRatingToAnswer": {"description": "Insights, All time: reviews without a reply, after the review count.", "placeholders": {"reviews": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostInsightsCameBackAllTime": "People who came back",
+  "@hostInsightsCameBackAllTime": {"description": "Insights, All time: guests who came more than once.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostInsightsCameBackAllTimeNote": "Opens them in People",
+  "@hostInsightsCameBackAllTimeNote": {"description": "Insights, All time: what the came-back row opens.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsTitle": "Reviews",
+  "@hostReviewsTitle": {"description": "Organizer reviews screen title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsToAnswer": "To answer ({count})",
+  "@hostReviewsToAnswer": {"description": "Reviews screen: the segment with reviews that have no reply.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsAll": "All",
+  "@hostReviewsAll": {"description": "Reviews screen: the segment with every review.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsReplyNote": "Tap a review to reply. Guests see your reply with it on your page.",
+  "@hostReviewsReplyNote": {"description": "Reviews screen: how replying works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsReplyLocked": "Only people who can edit your page can reply.",
+  "@hostReviewsReplyLocked": {"description": "Reviews screen note for a host who may not reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsNoEvent": "On your page",
+  "@hostReviewsNoEvent": {"description": "Reviews screen: heading over reviews that name no event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsAnsweredTitle": "All answered",
+  "@hostReviewsAnsweredTitle": {"description": "Reviews screen: nothing waits for a reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsAnsweredBody": "New reviews will show here.",
+  "@hostReviewsAnsweredBody": {"description": "Reviews screen: nothing waits for a reply, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsEmptyTitle": "No reviews yet",
+  "@hostReviewsEmptyTitle": {"description": "Reviews screen: no review was ever left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsEmptyBody": "Guests can leave one the morning after an event.",
+  "@hostReviewsEmptyBody": {"description": "Reviews screen: no review yet, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsErrorTitle": "Your reviews didn’t load",
+  "@hostReviewsErrorTitle": {"description": "Reviews screen could not read the reviews.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsErrorBody": "Check your connection and try again.",
+  "@hostReviewsErrorBody": {"description": "Reviews screen could not read the reviews, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsLatest": "Showing your {count} latest reviews.",
+  "@hostReviewsLatest": {"description": "Reviews screen footer when older reviews are left out.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyTitle": "Reply",
+  "@reviewReplyTitle": {"description": "Reply to a review: screen title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyEditTitle": "Your reply",
+  "@reviewReplyEditTitle": {"description": "Reply to a review: screen title when changing a reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyField": "Your reply",
+  "@reviewReplyField": {"description": "Reply to a review: the text field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyNote": "Anyone who sees your page can read this.",
+  "@reviewReplyNote": {"description": "Reply to a review: who sees it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyPost": "Post reply",
+  "@reviewReplyPost": {"description": "Reply to a review: the button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplySave": "Save reply",
+  "@reviewReplySave": {"description": "Reply to a review: the button when changing a reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyFailed": "That didn’t post. Your reply is still here.",
+  "@reviewReplyFailed": {"description": "Reply to a review: the reply was not saved.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyGoneTitle": "This review is gone",
+  "@reviewReplyGoneTitle": {"description": "Reply to a review: the review was removed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyGoneBody": "The guest may have deleted it.",
+  "@reviewReplyGoneBody": {"description": "Reply to a review: the review was removed, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostLiveScoresStopCountdown": "Stop the countdown",
   "@hostLiveScoresStopCountdown": {"description": "Live scores: cancels a running reveal countdown.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostEventsGuestSourcesTitle": "Guest sources",

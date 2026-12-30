@@ -173,6 +173,58 @@ void main() {
     expect(retries, 1);
   });
 
+  testWidgets('all time opens the reviews and the guests who came back', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var reviews = 0;
+    var cameBack = 0;
+    Future<void> pump(HostInsightsAllTime allTime) => tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CatchRoot(
+          child: CatchScreen(
+            body: HostInsightsBody(
+              state: _content(HostInsightsRange.thirtyDays),
+              onRangeChanged: (_) {},
+              onOpenNight: (_) {},
+              allTime: allTime,
+              onOpenReviews: () => reviews++,
+              onOpenCameBack: () => cameBack++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump(
+      const HostInsightsAllTime(
+        followers: 1428,
+        rating: 4.75,
+        reviewCount: 48,
+        toAnswer: 3,
+        eventsHosted: 64,
+        showsCameBack: true,
+        cameBack: 117,
+      ),
+    );
+    expect(find.text('48 reviews, 3 to answer'), findsOneWidget);
+    expect(find.text('4.8'), findsOneWidget);
+    expect(find.text('1,428'), findsOneWidget);
+    expect(find.text('64'), findsWidgets);
+    await tester.tap(find.text('Rating'));
+    await tester.tap(find.text('People who came back'));
+    expect((reviews, cameBack), (1, 1));
+
+    // Before the first review, for a host who can't see the guests.
+    await pump(const HostInsightsAllTime(followers: 0));
+    expect(find.text('No reviews yet'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget);
+    expect(find.text('People who came back'), findsNothing);
+  });
+
   testWidgets('seven days counts bookings each day', (tester) async {
     await _pump(
       tester,

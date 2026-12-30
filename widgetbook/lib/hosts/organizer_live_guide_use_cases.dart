@@ -1,8 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
-import 'package:catch_host_app/organizer/audience_body.dart';
-import 'package:catch_host_app/organizer/audience_screen.dart';
-import 'package:catch_host_app/organizer/audience_state.dart';
 import 'package:catch_host_app/organizer/event_policy_section.dart';
 import 'package:catch_host_app/organizer/live_guide_body.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
@@ -72,30 +69,6 @@ Widget hostProfilePreviewSheetUseCase(BuildContext context) =>
       ),
       organizers: [_organizer],
     );
-
-@widgetbook.UseCase(
-  name: 'Audience unavailable',
-  type: OrganizerAudienceBody,
-  path: _path,
-)
-Widget organizerAudienceBodyUseCase(BuildContext context) =>
-    OrganizerAudienceBody(
-      state: OrganizerAudienceState(
-        organizer: _organizer,
-        eventCount: 12,
-        upcomingCount: 3,
-        audienceStatus: OrganizerAudienceStatus.unavailable,
-      ),
-      onRetry: () {},
-    );
-
-@widgetbook.UseCase(
-  name: 'Before the organizer loads',
-  type: OrganizerAudienceScreen,
-  path: _path,
-)
-Widget organizerAudienceScreenUseCase(BuildContext context) =>
-    ProviderScope(child: OrganizerAudienceScreen(organizerId: _organizer.id));
 
 @widgetbook.UseCase(
   name: 'Who can come',

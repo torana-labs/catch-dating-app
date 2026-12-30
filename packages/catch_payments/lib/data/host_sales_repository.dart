@@ -10,7 +10,8 @@ part 'host_sales_repository.g.dart';
 
 /// The organizer's own sales from the owner's `hostSaleViews`: one view per
 /// captured guest payment into the organizer's provider account, keyed by
-/// India-time month. Only the organizer's owner may read them.
+/// India-time month. Only the owner, or a host who may see sales,
+/// can read them.
 class HostSalesRepository {
   const HostSalesRepository(this._firestore);
 
