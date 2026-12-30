@@ -47,8 +47,7 @@ export async function resolveStaticAudienceSelection(
       const snapshots = await db.getAll(...ids.map((id) =>
         db.collection("organizerContacts").doc(id)));
       for (const snap of snapshots) {
-        const contact = readRecordIfAny(snap,
-          validateOrganizerContactDocument);
+        const contact = readRecordIfAny(snap, validateOrganizerContactDocument);
         if (contact && contact.organizerId !== organizerId) {
           throw new HttpsError("not-found", "Selected person is unavailable.");
         }
@@ -124,8 +123,7 @@ export async function savedAudienceSpendMatches(params: {
   ]);
   const events = new Map(eventSnapshots.flatMap((snap) =>
     withoutProgramEvents(snap.docs).map((doc) =>
-      [doc.id, readRecord(doc,
-        validateEventDocument)] as const)));
+      [doc.id, readRecord(doc, validateEventDocument)] as const)));
   if (events.size > maxEvents ||
       eventSnapshots.some((snap) => snap.size > maxEvents)) {
     throw new HttpsError("resource-exhausted",
@@ -157,8 +155,7 @@ export async function savedAudienceSpendMatches(params: {
   const byUid = new Map<string, string[]>();
   const uidCounts = new Map<string, number>();
   for (const snap of contacts.docs) {
-    const contact = readRecord(snap,
-      validateOrganizerContactDocument);
+    const contact = readRecord(snap, validateOrganizerContactDocument);
     if (contact.linkedUid && !contact.mergedIntoContactId) {
       uidCounts.set(contact.linkedUid,
         (uidCounts.get(contact.linkedUid) ?? 0) + 1);

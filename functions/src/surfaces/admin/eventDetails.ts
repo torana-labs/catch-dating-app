@@ -21,11 +21,7 @@ import {
 import {
   validateAdminUpdateEventDetailsCallablePayload,
 } from "../../platform/generated/validators/adminUpdateEventDetailsInput";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {setAdminAuditLogInTransaction} from "../../platform/access/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
@@ -59,10 +55,14 @@ import {readEventWithCohortCounts} from
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecord} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
+import {validateHostPilotEventReviewDocument} from
+  "../../platform/generated/validators/hostPilotEventReviewDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 const eventDetailsRoles = ["admin", "adminOwner", "support"] as const;
 type EventListTimeWindow = "upcoming" | "past" | "all";
@@ -240,9 +240,10 @@ export async function adminListEventDetailsHandler(
   const snapshot = await query
     .limit(queryLimitForSearch(limit, hasSearchQuery))
     .get();
-  const events = snapshot.docs.map((doc) => ({
+  const events = snapshot.docs.map((doc): {eventId: string;
+    event: EventDocument} => ({
     eventId: doc.id,
-    event: requireDoc<EventDocument>(doc, "EventDocument"),
+    event: readRecord(doc, validateEventDocument),
   })).filter((row): row is {eventId: string;
     event: AdminRichEventDocument} => isAdminRichEvent(row.event));
   const organizerNames = await loadOrganizerNames(
@@ -290,10 +291,11 @@ export async function adminGetEventDetailsHandler(
     throw new HttpsError("not-found", "Event not found.");
   }
   const event = requireAdminRichEvent(
-    requireDoc<EventDocument>(eventSnap, "EventDocument"));
+    readRecord(eventSnap, validateEventDocument));
   const organizer = await loadOrganizer(db, event.organizerId);
-  const review = docIfAny<HostPilotEventReviewDocument>(await db.collection(HOST_PILOT_REVIEWS)
-    .doc(data.eventId).get());
+  const review = readRecordIfAny(await db.collection(HOST_PILOT_REVIEWS)
+    .doc(data.eventId).get(),
+      validateHostPilotEventReviewDocument);
   const activation = (await db.collection(HOST_ACTIVATIONS)
     .doc(event.organizerId).get()).data();
   return {
@@ -368,7 +370,7 @@ export async function adminUpdateEventDetailsHandler(
     }
     const before = await readEventWithCohortCounts(tx, db, data.eventId,
       requireAdminRichEvent(
-        requireDoc<EventDocument>(eventSnap, "EventDocument")));
+        readRecord(eventSnap, validateEventDocument)));
     if (before.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -385,7 +387,7 @@ export async function adminUpdateEventDetailsHandler(
         null;
     const organizerSnap = await tx.get(organizerRef);
     const organizer = organizerSnap.exists ?
-      requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument") :
+      readRecord(organizerSnap, validateOrganizerDocument) :
       null;
     if (rawPatch.crossPathsDiscoveryEnabled === true) {
       assertCrossPathsPilotEventCanBeEnabled({
@@ -410,7 +412,8 @@ export async function adminUpdateEventDetailsHandler(
           organizerId: before.organizerId,
           realEvent: pilotReview.realEvent,
           expectedRevision: pilotReview.expectedRevision,
-          current: docIfAny<HostPilotEventReviewDocument>(previousReview),
+          current: readRecordIfAny(previousReview,
+            validateHostPilotEventReviewDocument),
           actorUid: adminContext.uid,
           now: (deps.now?.() ?? new Date()).getTime()});
       } catch {
@@ -612,8 +615,7 @@ function assertCrossPathsPilotEventCanBeEnabled(params: {
   }
   const otherActivePilotEvents = selectedEvents.filter((snapshot) => {
     if (snapshot.id === eventId) return false;
-    const selected = readRecord(snapshot,
-      validateEventDocument);
+    const selected = readRecord(snapshot, validateEventDocument);
     const selectedStartMillis = timestampMillis(selected.startTime);
     return selected.status === "active" &&
       selectedStartMillis !== null &&
@@ -686,8 +688,7 @@ async function loadOrganizer(
   organizerId: string
 ): Promise<OrganizerDocument | null> {
   const snap = await db.collection("organizers").doc(organizerId).get();
-  return snap.exists ? requireDoc<OrganizerDocument>(snap,
-    "OrganizerDocument") : null;
+  return snap.exists ? readRecord(snap, validateOrganizerDocument) : null;
 }
 
 /**

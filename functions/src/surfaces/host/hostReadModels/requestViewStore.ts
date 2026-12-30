@@ -110,8 +110,7 @@ export function requestViewParticipationFacts(
 export async function hostEventRequestView(db: Db, tx: Tx, eventId: string,
   nowMillis: number): Promise<HostEventRequestViewDocument | null> {
   const eventSnap = await tx.get(db.collection("events").doc(eventId));
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   const organizerId = event?.organizerId;
   const endMillis = millisOf(event?.endTime);
   if (!event || !validId(organizerId) || event.status !== "active" ||

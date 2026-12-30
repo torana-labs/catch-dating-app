@@ -19,7 +19,10 @@ import {TransactionalMessageWorker} from "../transactional/worker";
 import {EVENT_RUN_UPDATES, type Get, hasPlace, readUpdateWords, type Update}
   from "./readUpdate";
 import type {DueUpdate} from "./updatesDue";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
 
 // Tells each guest one thing once: in the app when their phone can show it,
 // else by email. A guest with neither hears nothing, and still sees it on the
@@ -149,8 +152,7 @@ export async function guestsOf(db: FirebaseFirestore.Firestore,
   const rows = await db.collection("eventAttendees")
     .where("eventId", "==", eventId).get();
   return rows.docs.map((doc) => ({attendeeId: doc.id,
-    row: requireDoc<EventAttendeeDocument>(doc,
-      "EventAttendeeDocument")}))
+    row: readRecord(doc, validateEventAttendeeDocument)}))
     .filter(({row}) => hasPlace(row));
 }
 

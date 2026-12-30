@@ -3,13 +3,14 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventContestDocument, EventEntryDocument} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import type {ContestProgression} from "../../formats/eventRunSettings";
 import {planContests, type SavedContest} from "./contestPlan";
 import {readRecord} from
   "../../../platform/records/checkedReads";
 import {validateEventEntryDocument} from
   "../../../platform/generated/validators/eventEntryDocument";
+import {validateEventContestDocument} from
+  "../../../platform/generated/validators/eventContestDocument";
 
 // An event's matches or stage turns as saved, and the one way they change:
 // someone edits a contest or an entry, then everything not begun is planned
@@ -33,7 +34,7 @@ export async function loadContestBoard(
 ): Promise<EventContestDocument | null> {
   const snap = await tx.get(contestBoardRef(db, eventId));
   return snap.exists ?
-    requireDoc<EventContestDocument>(snap, "EventContestDocument") : null;
+    readRecord(snap, validateEventContestDocument) : null;
 }
 
 /** The entries these bookings play as, which only the draw sets. */
@@ -47,8 +48,7 @@ export async function entriesPlayedBy(
     tx.get(db.collection("eventEntries")
       .where("attendeeIds", "array-contains", attendeeId).limit(20))));
   const entries = new Map(snaps.flatMap(({docs}) => docs.map((doc) =>
-    [doc.id, readRecord(doc,
-      validateEventEntryDocument)] as const)));
+    [doc.id, readRecord(doc, validateEventEntryDocument)] as const)));
   return [...entries].map(([id, entry]) => ({id, entry}))
     .filter(({entry}) => entry.eventId === eventId);
 }

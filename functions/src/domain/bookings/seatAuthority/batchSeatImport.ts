@@ -13,7 +13,16 @@ import {putEventSeatLedgerInTransaction} from
   "../../events/eventSeatLedgers";
 import {assertReadySeatState, SeatReceipt, SeatReservation} from
   "./seatAuthority";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSeatLedgerDocument} from
+  "../../../platform/generated/validators/eventSeatLedgerDocument";
+import {validateEventSeatRequestReceiptDocument} from
+  "../../../platform/generated/validators/eventSeatRequestReceiptDocument";
+import {validateEventSeatReservationDocument} from
+  "../../../platform/generated/validators/eventSeatReservationDocument";
+import {validateEventSeatIdentityAliasDocument} from
+  "../../../platform/generated/validators/eventSeatIdentityAliasDocument";
 
 type AliasKind = "attendee" | "phone" | "external";
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
@@ -151,20 +160,20 @@ export async function readFirestoreBatchImportSeats(params: {
       tx.get(db.collection("eventSeatRequestReceipts").doc(receipt)),
     ]);
     return {row, aliases: keys[index].map((key, i) => ({key,
-      value: aliasSnaps[i].exists ? requireDoc<SeatIdentityAlias>(aliasSnaps[i],
-        "SeatIdentityAlias") : null})),
-    reservation: reservationSnap.exists ? requireDoc<SeatReservation>(reservationSnap,
-      "SeatReservation") : null,
-    receipt: receiptSnap.exists ? requireDoc<SeatReceipt>(receiptSnap,
-      "SeatReceipt") : null,
+      value: aliasSnaps[i].exists ? readRecord(aliasSnaps[i],
+      validateEventSeatIdentityAliasDocument) : null})),
+    reservation: reservationSnap.exists ? readRecord(reservationSnap,
+      validateEventSeatReservationDocument) : null,
+    receipt: receiptSnap.exists ? readRecord(receiptSnap,
+      validateEventSeatRequestReceiptDocument) : null,
     canonicalKey, receiptId: receipt,
     requestHash: digest([eventId, organizerId, importId, row.rowId,
       row.attendeeId, row.status, row.phoneE164 ?? "",
       row.externalReference?.trim().toLowerCase() ?? ""])};
   }));
   return {eventId, organizerId, importId, event: eventSnap.data() ?? null,
-    ledger: ledgerSnap.exists ? requireDoc<SeatLedger>(ledgerSnap,
-      "SeatLedger") : null,
+    ledger: ledgerSnap.exists ? readRecord(ledgerSnap,
+      validateEventSeatLedgerDocument) : null,
     rows: rowReads, nowMillis};
 }
 

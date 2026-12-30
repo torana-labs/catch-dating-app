@@ -18,16 +18,8 @@ import {
   writeAdminAuditLog,
 } from "../../../platform/access/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
-import type {
-  SupportConversationDocument,
-  SupportConversationMessageDocument,
-  SupportSavedReplyDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import type {SupportConversationDocument, SupportSavedReplyDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {AdminListSupportConversationsCallablePayload} from
   "../../../platform/generated/adminListSupportConversationsCallablePayload";
 import type {AdminListSupportConversationsCallableResponse} from
@@ -72,15 +64,18 @@ import {
 } from "./conversations";
 import {adminRoles} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
-import {readRecords} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateSupportSavedReplyDocument} from
   "../../../platform/generated/validators/supportSavedReplyDocument";
+import {validateSupportConversationDocument} from
+  "../../../platform/generated/validators/supportConversationDocument";
+import {validateSupportConversationMessageDocument} from
+  "../../../platform/generated/validators/supportConversationMessageDocument";
 
 export {SUPPORT_ROLES} from "./conversations";
 
 type Conversation = SupportConversationDocument;
-type Message = SupportConversationMessageDocument;
 
 export interface AdminSupportDeps extends SupportInboxDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
@@ -180,18 +175,18 @@ export async function adminListSupportConversationsHandler(
       collection.where("status", "==", "closed").limit(500).get() :
       Promise.resolve(null),
   ]);
-  const openItems = open.docs.map((doc) => requireDoc<Conversation>(doc,
-    "Conversation"));
-  const waitingItems = waiting.docs.map((doc) => requireDoc<Conversation>(doc,
-    "Conversation"));
+  const openItems = open.docs.map((doc) => readRecord(doc,
+    validateSupportConversationDocument));
+  const waitingItems = waiting.docs.map((doc) => readRecord(doc,
+    validateSupportConversationDocument));
   const mine = openItems.filter((item) => item.ownerUid === context.uid);
   let items: Conversation[];
   if (payload.view === "open") items = openItems;
   else if (payload.view === "mine") items = mine;
   else if (payload.view === "waitingOnThem") items = waitingItems;
   else {
-    items = (closed?.docs ?? []).map((doc) => requireDoc<Conversation>(doc,
-      "Conversation"));
+    items = (closed?.docs ?? []).map((doc) => readRecord(doc,
+      validateSupportConversationDocument));
   }
   if (payload.audience) {
     items = items.filter((item) => item.audience === payload.audience);
@@ -233,13 +228,12 @@ export async function adminGetSupportConversationHandler(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Conversation not found.");
   }
-  const conversation = requireDoc<Conversation>(snap,
-    "Conversation");
+  const conversation = readRecord(snap, validateSupportConversationDocument);
   const messages = (await db.collection(
     `${SUPPORT_CONVERSATIONS}/${payload.conversationId}/messages`)
     .orderBy("at", "desc").limit(200).get())
-    .docs.map((doc) => requireDoc<Message>(doc,
-      "Message")).reverse();
+    .docs.map((doc) => readRecord(doc,
+      validateSupportConversationMessageDocument)).reverse();
   const reply = await replyStateFor(db, conversation, deps);
   await writeAdminAuditLog(db, context, {
     action: "adminGetSupportConversation",
@@ -309,8 +303,7 @@ export async function adminUpdateSupportConversationHandler(
       throw new HttpsError("not-found",
         `Linked record not found: ${paths[missing]}.`);
     }
-    const before = requireDoc<Conversation>(snap,
-      "Conversation");
+    const before = readRecord(snap, validateSupportConversationDocument);
     const closing = payload.status === "closed" && before.status !== "closed";
     const reopening = payload.status !== "closed" &&
       before.status === "closed";
@@ -377,7 +370,8 @@ export async function adminRecordSupportMessageHandler(
   if (payload.conversationId) {
     const snap = await db.collection(SUPPORT_CONVERSATIONS)
       .doc(payload.conversationId).get();
-    const conversation = docIfAny<Conversation>(snap);
+    const conversation = readRecordIfAny(snap,
+      validateSupportConversationDocument);
     if (!conversation || conversation.channel !== payload.channel) {
       throw new HttpsError("not-found", "Conversation not found.");
     }

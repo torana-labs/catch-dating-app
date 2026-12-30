@@ -2,7 +2,6 @@ import * as admin from "firebase-admin";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
-import {requireDoc} from "../../../platform/callables/validation";
 import {activityNotificationId, activityNotificationRef,
   setActivityNotificationInTransaction} from
   "../../../platform/push/notifications";
@@ -13,6 +12,10 @@ import {hasBlockingRelationshipInTransaction} from "../../safety/blocking";
 import type {EventChatMessageDocument as Message} from
   "../../../platform/generated/firestoreAdminTypes";
 import {requireEventChatMember} from "./eventChatAccess";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatMessageDocument} from
+  "../../../platform/generated/validators/eventChatMessageDocument";
 
 /** Ordinary messages alert a person at most once an hour in each room. */
 export const eventChatQuietMillis = 60 * 60 * 1000;
@@ -52,7 +55,7 @@ export async function alertEventChatMembers(messageId: string,
   const db = deps.db();
   const snap = await db.collection("eventChatMessages").doc(messageId).get();
   if (!snap.exists) return 0;
-  const message = requireDoc<Message>(snap, "EventChatMessageDocument");
+  const message = readRecord(snap, validateEventChatMessageDocument);
   if (message.status !== "visible" || !message.uid ||
       deps.nowMillis() - message.createdAt.toMillis() > staleMillis) return 0;
   const [members, parent] = await Promise.all([

@@ -3,9 +3,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
-import type {EventChatMembershipDocument as Membership,
-  EventBookingDocument, EventAttendeeDocument} from
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
+import type {EventChatMembershipDocument as Membership} from
   "../../../platform/generated/firestoreAdminTypes";
 import {validateManageEventChatMemberCallablePayload} from
   "../../../platform/generated/validators/manageEventChatMemberInput";
@@ -22,6 +21,14 @@ import {eventChatMembershipId, hasEventChatAdmission,
   readEventChatAccess, requireEventChatActor} from "./eventChatAccess";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventChatMembershipDocument} from
+  "../../../platform/generated/validators/eventChatMembershipDocument";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -65,8 +72,8 @@ export async function manageEventChatMemberHandler(
     const memberRef = db.collection("eventChatMemberships")
       .doc(eventChatMembershipId(data.eventId, data.targetUid));
     const snap = await tx.get(memberRef);
-    const member = snap.exists ? requireDoc<Membership>(snap,
-      "EventChatMembershipDocument") : null;
+    const member = snap.exists ? readRecord(snap,
+      validateEventChatMembershipDocument) : null;
     if (!member || member.uid !== data.targetUid ||
         member.eventId !== data.eventId ||
         member.organizerId !== actor.view.organizerId) {
@@ -87,10 +94,9 @@ export async function manageEventChatMemberHandler(
           .where("linkedUid", "==", data.targetUid).limit(2)),
       ]);
       const participation = participationSnap.exists ?
-        requireDoc<EventBookingDocument>(participationSnap,
-          "EventBookingDocument") : null;
+        readRecord(participationSnap, validateEventBookingDocument) : null;
       const attendees = attendeeRows.docs.map((row) =>
-        requireDoc<EventAttendeeDocument>(row, "EventAttendeeDocument"));
+        readRecord(row, validateEventAttendeeDocument));
       if (!hasEventChatAdmission(data.eventId, actor.view.organizerId,
         data.targetUid, participation, attendees)) {
         throw new HttpsError("permission-denied", "Admission is unavailable.");

@@ -259,8 +259,7 @@ export async function manageWalkthroughBookingHandler(request: CallableRequest<u
   const result = await db.runTransaction(async (tx): Promise<ManageWalkthroughBookingResponse> => {
     const bookingSnap = await tx.get(ref);
     if (!bookingSnap.exists) throw refusal("not-found", "We could not find that booking.", "not_found");
-    const booking = readRecord(bookingSnap,
-      validateWalkthroughBookingDocument);
+    const booking = readRecord(bookingSnap, validateWalkthroughBookingDocument);
     const actor = manageTokenMatches(data.manageToken, booking.manageTokenHash) ? "booker_token" as const :
       request.auth?.token?.phone_number === booking.phone ? "booker_phone" as const : null;
     if (!actor) {

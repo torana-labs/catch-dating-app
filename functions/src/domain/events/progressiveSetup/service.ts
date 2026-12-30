@@ -8,7 +8,6 @@ import {validateCreatePrivateEventSetupCallablePayload} from
   "../../../platform/generated/validators/createPrivateEventSetupInput";
 import {validateUpdatePrivateEventBasicsCallablePayload} from
   "../../../platform/generated/validators/updatePrivateEventBasicsInput";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../platform/businessRules";
 import {
   normalizePrivateEventBasics,
@@ -23,6 +22,14 @@ import {projectManagerEventSetupDefaults} from
   "../../formats/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
   "../../formats/eventSetupDefaults/dependencies";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSetupReceiptDocument} from
+  "../../../platform/generated/validators/eventSetupReceiptDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 export interface CreatePrivateEventSetupCommand {
   organizerId: string;
@@ -89,14 +96,14 @@ export async function createPrivateEventSetup(params: {
       organizerSnap, deletedSnap, actorUid
     );
     if (receiptSnap.exists) {
-      const receipt = requireDoc<Record<string, unknown>>(receiptSnap,
-        "receipt");
+      const receipt = readRecord(receiptSnap,
+        validateEventSetupReceiptDocument);
       assertReceipt(receipt, "create", actorUid, command.organizerId,
         requestHash);
       const priorEventId = receipt.eventId as string;
       const currentSnap = await tx.get(db.collection("events")
         .doc(priorEventId));
-      const current = docIfAny<Record<string, unknown>>(currentSnap);
+      const current = readRecordIfAny(currentSnap, validateEventDocument);
       if (!current || current.organizerId !== command.organizerId) {
         throw new HttpsError("failed-precondition", "Event is unavailable.");
       }
@@ -188,13 +195,13 @@ export async function updatePrivateEventBasics(params: {
     const organizer = authorizeSetupManager(
       organizerSnap, deletedSnap, actorUid
     );
-    const event = docIfAny<Record<string, unknown>>(eventSnap);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     if (!event || event.organizerId !== command.organizerId) {
       throw new HttpsError("not-found", "Event not found.");
     }
     if (receiptSnap.exists) {
-      const receipt = requireDoc<Record<string, unknown>>(receiptSnap,
-        "receipt");
+      const receipt = readRecord(receiptSnap,
+        validateEventSetupReceiptDocument);
       assertReceipt(receipt,
         "update", actorUid, command.organizerId, requestHash,
         command.eventId);
@@ -358,8 +365,7 @@ export function authorizeSetupManager(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = requireDoc<OrganizerDocument>(organizerSnap,
-    "OrganizerDocument");
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   if (!organizerCan(organizer, actorUid, "events")) {
     throw new HttpsError("permission-denied",
       "Only organizer owners and managers can manage events.");

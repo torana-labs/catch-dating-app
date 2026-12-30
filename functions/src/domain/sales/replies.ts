@@ -1,8 +1,12 @@
 import {appendOpportunityStageHistory} from "./salesCommercial/service";
 import type {MessageHistory} from "./sentMessages";
-import type {SalesOpportunity, SalesOpportunityStage, SalesPrincipal,
-  SalesTask} from "./types";
-import {docIfAny} from "../../platform/callables/validation";
+import type {SalesOpportunity, SalesOpportunityStage, SalesPrincipal} from "./types";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateSalesOpportunityDocument} from
+  "../../platform/generated/validators/salesOpportunityDocument";
+import {validateSalesTaskDocument} from
+  "../../platform/generated/validators/salesTaskDocument";
 
 const DAY_MS = 86_400_000;
 /** Stages a reply moves forward; a later stage already says more. */
@@ -46,12 +50,14 @@ export async function prepareReply(tx: FirebaseFirestore.Transaction,
     opportunityRef ? tx.get(opportunityRef) : Promise.resolve(null),
     ...taskIds.map((id) => tx.get(db.collection("salesTasks").doc(id)))]);
   const openTasks = taskSnaps.flatMap((snap) => {
-    const task = docIfAny<SalesTask>(snap);
+    const task = readRecordIfAny(snap,
+      validateSalesTaskDocument);
     return task && task.organizerId === input.organizerId &&
       task.kind === "follow_up" && task.status === "open" ?
       [{ref: snap.ref, task}] : [];
   });
-  const current = docIfAny<SalesOpportunity>(opportunitySnap);
+  const current = readRecordIfAny(opportunitySnap,
+      validateSalesOpportunityDocument);
   const opportunity = current?.organizerId === input.organizerId ?
     current : null;
   const next: SalesOpportunity | null = opportunity &&

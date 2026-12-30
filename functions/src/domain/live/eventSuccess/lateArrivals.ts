@@ -1,6 +1,5 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {ResolveEventSuccessLateArrivalCallablePayload} from
   "../../../platform/generated/resolveEventSuccessLateArrivalCallablePayload";
 import type {ResolveEventSuccessLateArrivalCallableResponse} from
@@ -16,7 +15,7 @@ import {
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
 import {ROTATIONS_KIND} from "./groupingInputs";
 import {groupingRecords} from "./groupingWrites";
@@ -28,6 +27,10 @@ import {
 } from "./presence";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 type LateArrivalStatus = ResolveEventSuccessLateArrivalCallableResponse[
   "status"
@@ -306,7 +309,7 @@ export async function resolveEventSuccessLateArrivalHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!canForEventOrganizer(organizer, event, hostUid, "door")) {

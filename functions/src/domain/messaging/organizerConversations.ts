@@ -2,11 +2,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {requireAuth} from "../../platform/access/auth";
-import type {
-  EventDocument,
-  MatchDocument,
-  OrganizerDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   validateStartOrganizerContactConversationCallablePayload,
@@ -26,17 +21,23 @@ import {normalizeOrganizerHostPayload} from
   "../organizers/organizerPayloadNormalization";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {BRAND} from "../../platform/generated/brand";
 import {stageOrganizerInquiry} from
   "../connections/organizerInquiry";
 import {organizerManagers, signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 import {isProgramEvent} from "../../platform/records/programEvents";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateMatchDocument} from
+  "../../platform/generated/validators/matchDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -179,10 +180,8 @@ async function startOrganizerConversationCore(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer not found.");
     }
-    const hostUserIds = organizerManagerUserIds(requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    ));
+    const hostUserIds = organizerManagerUserIds(readRecord(organizerSnap,
+      validateOrganizerDocument));
     if (!hostUserIds.includes(options.managerUid ?? data.hostUid)) {
       throw new HttpsError(
         "permission-denied",
@@ -193,7 +192,7 @@ async function startOrganizerConversationCore(
       if (!eventSnap?.exists) {
         throw new HttpsError("not-found", "Event not found.");
       }
-      const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+      const event = readRecord(eventSnap, validateEventDocument);
       if (isProgramEvent(event) || event.organizerId !== data.organizerId) {
         throw new HttpsError(
           "failed-precondition",
@@ -209,10 +208,7 @@ async function startOrganizerConversationCore(
     );
 
     if (matchSnap.exists) {
-      const match = requireDoc<MatchDocument>(
-        matchSnap,
-        "MatchDocument"
-      );
+      const match = readRecord(matchSnap, validateMatchDocument);
       if (match.conversationType !== "organizerHostInquiry" ||
           match.organizerId !== data.organizerId) {
         throw new HttpsError(

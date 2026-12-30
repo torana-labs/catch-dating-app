@@ -523,8 +523,7 @@ export async function approveOrganizerCampaignHandler(
     const liveSummary = readRecordIfAny(snapshots[1],
       validateOrganizerAudienceSummaryDocument);
     const liveSavedAudience = savedAudienceRef ?
-      readRecordIfAny(snapshots[2],
-        validateOrganizerSavedAudienceDocument) :
+      readRecordIfAny(snapshots[2], validateOrganizerSavedAudienceDocument) :
       undefined;
     const rowSnapshotOffset = savedAudienceRef ? 3 : 2;
     const liveCoverage = effectiveOrganizerAudienceCoverage(
@@ -715,8 +714,7 @@ export async function cancelOrganizerCampaignHandler(
   const now = deps.now();
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const campaign = readRecordIfAny(snap,
-      validateOrganizerCampaignDocument);
+    const campaign = readRecordIfAny(snap, validateOrganizerCampaignDocument);
     if (!campaign || campaign.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Campaign not found.");
     }
@@ -839,8 +837,7 @@ async function campaignContext(
     validateOrganizerSenderConnectionDocument);
   const template = readRecordIfAny(templateSnap,
     validateOrganizerMessageTemplateDocument);
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   const summary = readRecordIfAny(summarySnap,
     validateOrganizerAudienceSummaryDocument);
   const savedAudience = readRecordIfAny(savedAudienceSnap,
@@ -997,8 +994,7 @@ async function loadLegacyAudienceRows(params: {
         ),
       );
   const contacts = contactSnaps.map(
-    (snap) => readRecordIfAny(snap,
-      validateOrganizerContactDocument),
+    (snap) => readRecordIfAny(snap, validateOrganizerContactDocument),
   );
   const sender = {kind: "organizer" as const,
     organizerId: params.organizerId};
@@ -1020,19 +1016,16 @@ async function loadLegacyAudienceRows(params: {
     readContactPermission(permissionSnaps[index]?.data(), sender)]));
   const channelStates = new Map(
     channelSnaps.map((snap) => [
-      readRecordIfAny(snap,
-        validateOrganizerContactChannelStateDocument)
+      readRecordIfAny(snap, validateOrganizerContactChannelStateDocument)
         ?.contactId,
-      readRecordIfAny(snap,
-        validateOrganizerContactChannelStateDocument),
+      readRecordIfAny(snap, validateOrganizerContactChannelStateDocument),
     ]),
   );
   return {
     rows: evaluateAudienceRows(
       selected.map((traitSnap, index) => ({
         contactId: traitSnap.id,
-        trait: readRecord(traitSnap,
-          validateOrganizerContactTraitDocument),
+        trait: readRecord(traitSnap, validateOrganizerContactTraitDocument),
         contact: contacts[index],
         permission: contacts[index]?.linkedUid ?
           (permissions.get(contacts[index]?.linkedUid ?? "") ?? null) :

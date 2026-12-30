@@ -2,10 +2,7 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {
   ManageOrganizerOwnerPageCallablePayload,
@@ -133,8 +130,7 @@ async function previewPage(
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   const snap = await db.collection("organizers").doc(data.organizerId).get();
   if (!snap.exists ||
-      !ownerViewRole(readRecord(snap,
-        validateOrganizerDocument), uid)) {
+      !ownerViewRole(readRecord(snap, validateOrganizerDocument), uid)) {
     throw new HttpsError("permission-denied",
       "Only this organizer's team can preview the page.");
   }
@@ -154,7 +150,7 @@ async function setLinks(
   const saved = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError("not-found", "Organizer not found.");
-    const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+    const organizer = readRecord(snap, validateOrganizerDocument);
     requireOwnerViewCapability(organizer, uid, "links");
     const ownerLinks = storedOwnerLinks(data.links ?? [],
       deps.timestampFromDate);
@@ -178,7 +174,7 @@ async function changeNotes(
   const {notes, replay} = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError("not-found", "Organizer not found.");
-    const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+    const organizer = readRecord(snap, validateOrganizerDocument);
     requireOwnerViewCapability(organizer, uid, "links");
     const current = organizer.publicNotes;
     const next = data.action === "addNote" ? withOrganizerNote(current, {
@@ -219,7 +215,7 @@ async function setPhotoOrder(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError("not-found", "Organizer not found.");
-    const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+    const organizer = readRecord(snap, validateOrganizerDocument);
     requireOwnerViewCapability(organizer, uid, "photos");
     const photos = organizer.organizerPhotos ?? [];
     const byId = new Map(photos.map((photo) => [photo.id, photo]));
@@ -244,7 +240,7 @@ async function sendFollowerMessage(
 ): Promise<ManageOrganizerOwnerPageCallableResponse> {
   const snap = await db.collection("organizers").doc(data.organizerId).get();
   if (!snap.exists) throw new HttpsError("not-found", "Organizer not found.");
-  const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+  const organizer = readRecord(snap, validateOrganizerDocument);
   requireOwnerViewCapability(organizer, uid, "messageFollowers");
   const now = deps.now();
   const reservation = await reserveFollowerMessage(db, {

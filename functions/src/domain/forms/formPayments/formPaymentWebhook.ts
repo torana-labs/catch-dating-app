@@ -2,11 +2,8 @@ import {isRazorpayConnection} from "../../payments/formPayments/razorpayConnecti
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
-import type {OrganizerPaymentConnectionDocument as Connection,
-  OrganizerFormPaymentDocument as Payment,
-  OrganizerFormPaymentWebhookDocument as Receipt} from
+import type {OrganizerFormPaymentWebhookDocument as Receipt} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import type {WebhookProvider} from "../../payments/providerPort";
 import type {RazorpayCredentialVault} from "../../payments/formPayments/razorpayCredentialVault";
 import type {FormPaymentProcessor} from "./formPaymentProcessor";
@@ -15,6 +12,14 @@ import type {FormPaymentCredentials} from "../../payments/formPayments/formPayme
 import {processVerifiedEventPaymentOrder} from
   "../eventCheckout/eventPaymentWebhookDispatch";
 import {InvalidPaymentWebhook} from "../../payments/invalidPaymentWebhook";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
+import {validateOrganizerFormPaymentWebhookDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentWebhookDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 interface WebhookDeps {
   db: FirebaseFirestore.Firestore;
@@ -36,8 +41,8 @@ export async function recordFormPaymentWebhook(input: {
   const snap = await deps.db.collection("organizerPaymentConnections")
     .doc(input.connectionId).get();
   if (!snap.exists) invalid();
-  const connection = requireDoc<Connection>(snap,
-    "OrganizerPaymentConnectionDocument");
+  const connection = readRecord(snap,
+    validateOrganizerPaymentConnectionDocument);
   if (!isRazorpayConnection(connection) || !connection.accountId ||
       !connection.secretVersionResource) invalid();
   const credential = await deps.vault.access(connection.secretVersionResource, {
@@ -79,13 +84,13 @@ export async function processFormPaymentWebhook(receiptId: string,
   if (!/^fpwh_[a-f0-9]{64}$/u.test(receiptId)) invalid();
   const ref = deps.db.collection("organizerFormPaymentWebhooks")
     .doc(receiptId);
-  const receipt = requireDoc<Receipt>(await ref.get(),
-    "OrganizerFormPaymentWebhookDocument");
+  const receipt = readRecord(await ref.get(),
+    validateOrganizerFormPaymentWebhookDocument);
   if (receipt.status !== "pending") return;
   if (!receipt.connectionId || receipt.platformConfigurationVersion) invalid();
-  const connection = requireDoc<Connection>(await deps.db
+  const connection = readRecord(await deps.db
     .collection("organizerPaymentConnections").doc(receipt.connectionId).get(),
-  "OrganizerPaymentConnectionDocument");
+      validateOrganizerPaymentConnectionDocument);
   if (connection.accountId !== receipt.accountId ||
       !connection.secretVersionResource) invalid();
   const binding = {
@@ -99,8 +104,8 @@ export async function processFormPaymentWebhook(receiptId: string,
     credential.token.accessToken, receipt.providerPaymentId);
   if (!providerPayment.orderId) {
     await deps.db.runTransaction(async (tx) => {
-      const current = requireDoc<Receipt>(await tx.get(ref),
-        "OrganizerFormPaymentWebhookDocument");
+      const current = readRecord(await tx.get(ref),
+        validateOrganizerFormPaymentWebhookDocument);
       if (current.status !== "pending") return;
       tx.update(ref, {status: "ignored",
         processedAt: Timestamp.fromMillis((deps.now ?? Date.now)())});
@@ -125,8 +130,7 @@ export async function processFormPaymentWebhook(receiptId: string,
   }
   const candidate = candidates.docs[0];
   if (candidate) {
-    const payment = requireDoc<Payment>(candidate,
-      "OrganizerFormPaymentDocument");
+    const payment = readRecord(candidate, validateOrganizerFormPaymentDocument);
     if (payment.accountId !== receipt.accountId ||
         payment.organizerId !== connection.organizerId ||
         payment.amountPaise !== order.amount ||
@@ -143,8 +147,8 @@ export async function processFormPaymentWebhook(receiptId: string,
     }
   }
   await deps.db.runTransaction(async (tx) => {
-    const current = requireDoc<Receipt>(await tx.get(ref),
-      "OrganizerFormPaymentWebhookDocument");
+    const current = readRecord(await tx.get(ref),
+      validateOrganizerFormPaymentWebhookDocument);
     if (current.status !== "pending") return;
     tx.update(ref, {
       status: candidate || offerProcessed ? "processed" : "ignored",

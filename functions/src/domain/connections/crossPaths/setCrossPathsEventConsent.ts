@@ -1,12 +1,7 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../../../platform/access/auth";
-import type {
-  EventDocument,
-  EventCrossPathsConsentDocument,
-  EventBookingDocument,
-  UserProfileDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventCrossPathsConsentDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {SetCrossPathsEventConsentCallablePayload} from
   "../../../platform/generated/setCrossPathsEventConsentCallablePayload";
 import type {SetCrossPathsEventConsentCallableResponse} from
@@ -20,12 +15,22 @@ import {
 } from
   "../../../platform/generated/validators/setCrossPathsEventConsentOutput";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {normalizeEventIdPayload} from
   "../../events/eventPayloadNormalization";
 import {crossPathsPilotEventEnabled} from "./pilotPolicy";
 import {signedIn} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventCrossPathsConsentDocument} from
+  "../../../platform/generated/validators/eventCrossPathsConsentDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export const currentCrossPathsTermsVersion = 1;
 
@@ -108,10 +113,7 @@ export async function setCrossPathsEventConsentHandler(
       if (!userSnap.exists) {
         throw new HttpsError("not-found", "User profile not found.");
       }
-      const user = requireDoc<UserProfileDocument>(
-        userSnap,
-        "UserProfileDocument"
-      );
+      const user = readRecord(userSnap, validateUserProfileDocument);
       if (user.prefsShowInCrossPaths !== true) {
         throw new HttpsError(
           "failed-precondition",
@@ -121,7 +123,7 @@ export async function setCrossPathsEventConsentHandler(
       if (!eventSnap.exists) {
         throw new HttpsError("not-found", "Event not found.");
       }
-      const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+      const event = readRecord(eventSnap, validateEventDocument);
       if (
         !crossPathsPilotEventEnabled(event) ||
         event.status !== "active" ||
@@ -138,10 +140,8 @@ export async function setCrossPathsEventConsentHandler(
           "A confirmed event booking is required."
         );
       }
-      const participation = requireDoc<EventBookingDocument>(
-        participationSnap,
-        "EventBookingDocument"
-      );
+      const participation = readRecord(participationSnap,
+        validateEventBookingDocument);
       if (
         participation.uid !== uid ||
         participation.eventId !== data.eventId ||
@@ -155,10 +155,7 @@ export async function setCrossPathsEventConsentHandler(
     }
 
     const previous = consentSnap.exists ?
-      requireDoc<EventCrossPathsConsentDocument>(
-        consentSnap,
-        "EventCrossPathsConsentDocument"
-      ) :
+      readRecord(consentSnap, validateEventCrossPathsConsentDocument) :
       undefined;
     const consentedAt = data.enabled ? previous?.consentedAt ?? now :
       previous?.consentedAt ?? null;

@@ -1,3 +1,4 @@
+import type {ValidateFunction} from "ajv";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -23,7 +24,7 @@ import {validateOrganizerContactMergeReceiptDocument} from
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {AudienceProjectionDeps, rebuildOrganizerContact} from
   "./organizerAudienceProjection";
 import {assertContactMergeReceiptBudget, MergeOrigin,
@@ -37,6 +38,12 @@ import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
 import {validateOrganizerContactIdentityClaimDocument} from
   "../../platform/generated/validators/organizerContactIdentityClaimDocument";
+import {validateOrganizerContactEventEdgeDocument} from
+  "../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateOrganizerContactIdentityLinkDocument} from
+  "../../platform/generated/validators/organizerContactIdentityLinkDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
 
 const maxAtomicMergeDocuments = 400;
 
@@ -363,8 +370,15 @@ function mergeMoveReferences(
   ];
 }
 
+const moveValidators = {
+  edge: validateOrganizerContactEventEdgeDocument,
+  evidence: validateOrganizerContactIdentityLinkDocument,
+  claim: validateOrganizerContactIdentityClaimDocument,
+  origin: validateOrganizerContactOriginDocument,
+};
+
 function assertReversibleMove(
-  kind: "edge" | "evidence" | "claim" | "origin",
+  kind: keyof typeof moveValidators,
   snap: FirebaseFirestore.DocumentSnapshot,
   receipt: OrganizerContactMergeReceiptDocument
 ): void {
@@ -374,8 +388,9 @@ function assertReversibleMove(
       "A merged source fact is missing."
     );
   }
-  const data = requireDoc<Record<string, unknown>>(snap,
-    kind);
+  const data = readRecord(snap,
+    moveValidators[kind] as ValidateFunction<object>) as
+    Record<string, unknown>;
   const current = kind === "claim" ? data.verifiedContactId :
     kind === "origin" ? data.currentContactId : data.contactId;
   const origin = kind === "claim" ? data.originVerifiedContactId :
@@ -391,12 +406,13 @@ function assertReversibleMove(
 }
 
 function restoredMovePatch(
-  kind: "edge" | "evidence" | "claim" | "origin",
+  kind: keyof typeof moveValidators,
   snap: FirebaseFirestore.DocumentSnapshot,
   now: FirebaseFirestore.Timestamp
 ): Record<string, unknown> {
-  const data = requireDoc<Record<string, unknown>>(snap,
-    kind);
+  const data = readRecord(snap,
+    moveValidators[kind] as ValidateFunction<object>) as
+    Record<string, unknown>;
   if (kind === "claim") {
     return {
       verifiedContactId: data.originVerifiedContactId,
@@ -414,8 +430,7 @@ function activeContact(
   snap: FirebaseFirestore.DocumentSnapshot,
   organizerId: string
 ): OrganizerContactDocument {
-  const contact = readRecordIfAny(snap,
-    validateOrganizerContactDocument);
+  const contact = readRecordIfAny(snap, validateOrganizerContactDocument);
   if (!contact || contact.organizerId !== organizerId ||
       contact.deletedAt !== null || contact.identityState === "merged") {
     throw new HttpsError("not-found", "Audience contact not found.");

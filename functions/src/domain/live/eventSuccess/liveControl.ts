@@ -22,10 +22,7 @@ import {
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {
   requireAccountabilityAcknowledgement,
   unresolvedAccountabilityCount,
@@ -58,6 +55,10 @@ import {readRecord} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 interface EventSuccessLiveControlDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -451,8 +452,7 @@ export async function controlEventSuccessLiveHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = requireDoc<LivePlanDocument>(planSnap,
-      "LivePlanDocument");
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     assertPlanIdentity(plan, payload.eventId);
     const state = livePlanState(plan);
     const resolution = resolveEventSuccessLiveAction(
@@ -555,8 +555,7 @@ export async function publishEventSuccessRotationRoundHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = requireDoc<LivePlanDocument>(planSnap,
-      "LivePlanDocument");
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     assertPlanIdentity(plan, payload.eventId);
     const currentRevision = nonNegativeInteger(plan.liveControlRevision);
     const publishedRoundIndex = integerOr(plan.publishedRotationRoundIndex, -1);
@@ -737,7 +736,7 @@ export async function requireEventManager(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!canForEventOrganizer(organizer, event, uid, "door")) {

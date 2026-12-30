@@ -29,7 +29,6 @@ import {
   messages,
   newMessage,
   parseMessage,
-  timestampMillis,
   type Intent,
   type Message,
 } from "./model";
@@ -157,7 +156,7 @@ export async function enqueueApproval(
       return [];
     }
     const expiresAt = Math.min(
-      timestampMillis(source.event.startTime),
+      source.event.startTime.toMillis(),
       basis.approvedAtMillis + 48 * 3_600_000,
     );
     if (expiresAt <= now) return [];

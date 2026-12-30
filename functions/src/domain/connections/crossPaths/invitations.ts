@@ -11,11 +11,7 @@ import {normalizePayloadStrings} from
 import type {
   CrossPathsInvitationDocument,
   CrossPathsPairHoldDocument,
-  CrossPathsShowcaseEligibilityDocument,
-  EventCrossPathsConsentDocument,
-  EventDocument,
   EventBookingDocument,
-  PublicProfileDocument,
   UserProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {CancelCrossPathsInvitationOrPlanCallablePayload} from
@@ -61,7 +57,7 @@ import {sendMessage} from "../../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible} from
   "../../../platform/access/relationshipEligibility";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../../events/configuredEvent";
 import {isEventPubliclyAccessible} from
@@ -110,6 +106,12 @@ import {validateEventCrossPathsConsentDocument} from
   "../../../platform/generated/validators/eventCrossPathsConsentDocument";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
+import {validateCrossPathsShowcaseEligibilityDocument} from
+  "../../../platform/generated/validators/crossPathsShowcaseEligibilityDocument";
+import {validatePublicProfileDocument} from
+  "../../../platform/generated/validators/publicProfileDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;
@@ -377,10 +379,8 @@ export async function respondCrossPathsInvitationHandler(
     .doc(data.invitationId);
   const preflightSnap = await invitationRef.get();
   if (!preflightSnap.exists) throw unavailable();
-  const preflight = requireDoc<CrossPathsInvitationDocument>(
-    preflightSnap,
-    "CrossPathsInvitationDocument"
-  );
+  const preflight = readRecord(preflightSnap,
+    validateCrossPathsInvitationDocument);
   if (
     preflight.recipientUid !== uid ||
     await hasUnsafeReportOrModeration(
@@ -400,10 +400,8 @@ export async function respondCrossPathsInvitationHandler(
   await db.runTransaction(async (tx) => {
     const invitationSnap = await tx.get(invitationRef);
     if (!invitationSnap.exists) throw unavailable();
-    const invitation = requireDoc<CrossPathsInvitationDocument>(
-      invitationSnap,
-      "CrossPathsInvitationDocument"
-    );
+    const invitation = readRecord(invitationSnap,
+      validateCrossPathsInvitationDocument);
     if (invitation.recipientUid !== uid) throw unavailable();
     senderUid = invitation.senderUid;
     eventId = invitation.eventId;
@@ -825,10 +823,7 @@ export async function cancelCrossPathsInvitationOrPlanHandler(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(invitationRef);
     if (!snap.exists) throw unavailable();
-    const invitation = requireDoc<CrossPathsInvitationDocument>(
-      snap,
-      "CrossPathsInvitationDocument"
-    );
+    const invitation = readRecord(snap, validateCrossPathsInvitationDocument);
     if (!invitation.participantIds.includes(uid)) throw unavailable();
     eventId = invitation.eventId;
     notifyUid = invitation.senderUid === uid ?
@@ -969,8 +964,7 @@ export async function invalidateCrossPathsInvitations(params: {
   const batch = db.batch();
   let count = 0;
   for (const doc of snap.docs) {
-    const invitation = readRecord(doc,
-      validateCrossPathsInvitationDocument);
+    const invitation = readRecord(doc, validateCrossPathsInvitationDocument);
     if (eventId && invitation.eventId !== eventId) continue;
     if (peerUid && !invitation.participantIds.includes(peerUid)) continue;
     if (
@@ -1102,10 +1096,8 @@ export const onCrossPathsConsentWritten = onDocumentWritten(
 export const onCrossPathsEventWritten = onDocumentWritten(
   "events/{eventId}",
   async (event) => {
-    const before = readRecordIfAny(event.data?.before,
-      validateEventDocument);
-    const after = readRecordIfAny(event.data?.after,
-      validateEventDocument);
+    const before = readRecordIfAny(event.data?.before, validateEventDocument);
+    const after = readRecordIfAny(event.data?.after, validateEventDocument);
     const invalidationMode = crossPathsEventWriteInvalidationMode(
       before,
       after
@@ -1176,14 +1168,9 @@ function hasEligibleShowcase(
   showcaseSnap: FirebaseFirestore.DocumentSnapshot
 ): boolean {
   if (!publicSnap.exists || !showcaseSnap.exists) return false;
-  const publicProfile = requireDoc<PublicProfileDocument>(
-    publicSnap,
-    "PublicProfileDocument (Cross Paths invitation)"
-  );
-  const storedShowcase = requireDoc<CrossPathsShowcaseEligibilityDocument>(
-    showcaseSnap,
-    "CrossPathsShowcaseEligibilityDocument"
-  );
+  const publicProfile = readRecord(publicSnap, validatePublicProfileDocument);
+  const storedShowcase = readRecord(showcaseSnap,
+    validateCrossPathsShowcaseEligibilityDocument);
   return effectiveCrossPathsShowcaseEligibility(
     evaluateCrossPathsShowcaseReadiness(publicProfile),
     storedShowcase
@@ -1197,7 +1184,7 @@ function validUpcomingEvent(
 ): ScheduledEventDocument {
   if (!snap.exists) throw unavailable();
   const event = requireScheduledEvent(
-    requireDoc<EventDocument>(snap, "EventDocument"));
+    readRecord(snap, validateEventDocument));
   const minimumStart = now.toMillis() +
     (requireLead ? minimumInvitationLeadMillis : responseBufferMillis);
   if (
@@ -1217,10 +1204,7 @@ function signedUpParticipation(
   uid: string
 ): EventBookingDocument | undefined {
   if (!snap.exists) return undefined;
-  const row = requireDoc<EventBookingDocument>(
-    snap,
-    "EventBookingDocument (Cross Paths invitation)"
-  );
+  const row = readRecord(snap, validateEventBookingDocument);
   return row.eventId === eventId &&
     row.uid === uid &&
     row.status === "signedUp" ? row : undefined;
@@ -1232,10 +1216,7 @@ function missingOrCancelledParticipation(
   uid: string
 ): boolean {
   if (!snap.exists) return true;
-  const row = requireDoc<EventBookingDocument>(
-    snap,
-    "EventBookingDocument (Cross Paths pair requester)"
-  );
+  const row = readRecord(snap, validateEventBookingDocument);
   return row.eventId === eventId && row.uid === uid &&
     row.status === "cancelled";
 }
@@ -1246,10 +1227,7 @@ function effectiveConsent(
   uid: string
 ): boolean {
   if (!snap.exists) return false;
-  const row = requireDoc<EventCrossPathsConsentDocument>(
-    snap,
-    "EventCrossPathsConsentDocument (Cross Paths invitation)"
-  );
+  const row = readRecord(snap, validateEventCrossPathsConsentDocument);
   return row.eventId === eventId && row.uid === uid && row.enabled === true;
 }
 
@@ -1257,10 +1235,7 @@ function activeUser(
   snap: FirebaseFirestore.DocumentSnapshot
 ): UserProfileDocument {
   if (!snap.exists) throw unavailable();
-  const user = requireDoc<UserProfileDocument>(
-    snap,
-    "UserProfileDocument (Cross Paths invitation)"
-  );
+  const user = readRecord(snap, validateUserProfileDocument);
   if (user.deleted === true || user.profileComplete !== true) {
     throw unavailable();
   }

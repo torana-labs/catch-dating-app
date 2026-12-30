@@ -175,8 +175,7 @@ export async function reachableConnection(deps: OAuthDeps, uid: string,
     deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
       .where("familyId", "==", input.connectionId).limit(1).get(),
   ]);
-  const organizer = readRecordIfAny(organizerDoc,
-    validateOrganizerDocument);
+  const organizer = readRecordIfAny(organizerDoc, validateOrganizerDocument);
   const grant = tokens.docs[0]?.data();
   if (!organizer || !isOrganizerManager(organizer, uid) || !grant ||
       grant.organizerId !== input.organizerId ||

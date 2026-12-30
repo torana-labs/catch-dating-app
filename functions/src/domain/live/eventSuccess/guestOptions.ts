@@ -4,12 +4,7 @@ import {requireAuth} from "../../../platform/access/auth";
 import {callable} from "../../../platform/callables/callable";
 import {eventManagers} from "../../../platform/callables/policies";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
-import type {EventDocument, EventSuccessPlanDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {SaveEventGuestOptionsCallablePayload} from
   "../../../platform/generated/saveEventGuestOptionsCallablePayload";
 import type {SaveEventGuestOptionsCallableResponse} from
@@ -19,6 +14,12 @@ import {validateSaveEventGuestOptionsCallablePayload} from
 import {eventRunSettingsFor, type EventRunSettingsPlan, guestMessageProblems}
   from "../../formats/eventRunSettings";
 import {requireEventManager} from "./liveControl";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 // What the event tells its guests by itself, and whether guests can add
 // photos. Neither changes how the event runs, so unlike the rest of the setup
@@ -52,8 +53,8 @@ export async function saveEventGuestOptionsHandler(
   await db.runTransaction(async (tx) => {
     const [eventSnap, planSnap] = await Promise.all([
       tx.get(db.collection("events").doc(eventId)), tx.get(planRef)]);
-    const event = docIfAny<EventDocument>(eventSnap);
-    const plan = docIfAny<EventSuccessPlanDocument>(planSnap);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
+    const plan = readRecordIfAny(planSnap, validateEventSuccessPlanDocument);
     if (!event || !plan) {
       throw new HttpsError("failed-precondition",
         "The live event guide no longer exists.", {reason: "plan_missing"});

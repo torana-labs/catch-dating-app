@@ -19,9 +19,7 @@ import {
 } from "../../../platform/access/candidateVisibility";
 import type {
   CrossPathsShowcaseEligibilityDocument,
-  EventCrossPathsConsentDocument,
   EventDocument,
-  EventBookingDocument,
   PublicProfileDocument,
   UserProfileDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
@@ -39,7 +37,7 @@ import {
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible, ageAt} from
   "../../../platform/access/relationshipEligibility";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {
   effectiveCrossPathsShowcaseEligibility,
   evaluateCrossPathsShowcaseReadiness,
@@ -53,6 +51,20 @@ import {fetchEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {signedIn} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateCrossPathsShowcaseEligibilityDocument} from
+  "../../../platform/generated/validators/crossPathsShowcaseEligibilityDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventCrossPathsConsentDocument} from
+  "../../../platform/generated/validators/eventCrossPathsConsentDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validatePublicProfileDocument} from
+  "../../../platform/generated/validators/publicProfileDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export const crossPathsSuggestionSigningKey = defineSecret(
   "CROSS_PATHS_SUGGESTION_SIGNING_KEY"
@@ -139,10 +151,7 @@ export async function getCrossPathsSuggestionsHandler(
 
   const viewerSnap = await db.collection("users").doc(viewerUid).get();
   if (!viewerSnap.exists) return emptyResponse();
-  const viewer = requireDoc<UserProfileDocument>(
-    viewerSnap,
-    "UserProfileDocument (Cross Paths viewer)"
-  );
+  const viewer = readRecord(viewerSnap, validateUserProfileDocument);
   if (viewer.profileComplete !== true || viewer.deleted === true) {
     return emptyResponse();
   }
@@ -255,10 +264,8 @@ export async function getCrossPathsSuggestionsHandler(
     const consentSnap = consentSnaps.get(pairKey);
     if (!consentSnap) continue;
     if (!consentSnap.exists) continue;
-    const consent = requireDoc<EventCrossPathsConsentDocument>(
-      consentSnap,
-      "EventCrossPathsConsentDocument (Cross Paths candidate)"
-    );
+    const consent = readRecord(consentSnap,
+      validateEventCrossPathsConsentDocument);
     if (
       consent.enabled !== true ||
       consent.termsVersion !== currentCrossPathsTermsVersion
@@ -344,10 +351,7 @@ async function loadEventContext(params: {
       .doc(`${eventId}_${viewerUid}`).get(),
   ]);
   if (!eventSnap.exists) return null;
-  const candidate = requireDoc<EventDocument>(
-    eventSnap,
-    "EventDocument (Cross Paths suggestion)"
-  );
+  const candidate = readRecord(eventSnap, validateEventDocument);
   if (!isPublicConfiguredEvent(candidate)) return null;
   const event = await fetchEventWithCohortCounts(db, eventId, candidate);
   const startMillis = event.startTime.toMillis();
@@ -371,10 +375,7 @@ async function loadEventContext(params: {
   let viewerBookingStatus: EventContext["viewerBookingStatus"];
   let pairHoldAvailable = false;
   const viewerParticipation = viewerParticipationSnap.exists ?
-    requireDoc<EventBookingDocument>(
-      viewerParticipationSnap,
-      "EventBookingDocument (Cross Paths viewer)"
-    ) : null;
+    readRecord(viewerParticipationSnap, validateEventBookingDocument) : null;
   if (viewerParticipation?.status === "signedUp") {
     viewerBookingStatus = "signedUp";
   } else {
@@ -442,10 +443,7 @@ async function loadEventContext(params: {
     .limit(maximumEventRosterCandidates)
     .get();
   const candidateUids = [...new Set(participationSnap.docs
-    .map((snap) => requireDoc<EventBookingDocument>(
-      snap,
-      "EventBookingDocument (Cross Paths roster)"
-    ))
+    .map((snap) => readRecord(snap, validateEventBookingDocument))
     .filter((participation) =>
       participation.eventId === eventId &&
       participation.status === "signedUp" &&
@@ -482,18 +480,10 @@ async function loadCandidateBundle(
     return null;
   }
   return {
-    user: requireDoc<UserProfileDocument>(
-      userSnap,
-      "UserProfileDocument (Cross Paths candidate)"
-    ),
-    publicProfile: requireDoc<PublicProfileDocument>(
-      publicSnap,
-      "PublicProfileDocument (Cross Paths candidate)"
-    ),
-    showcase: requireDoc<CrossPathsShowcaseEligibilityDocument>(
-      showcaseSnap,
-      "CrossPathsShowcaseEligibilityDocument"
-    ),
+    user: readRecord(userSnap, validateUserProfileDocument),
+    publicProfile: readRecord(publicSnap, validatePublicProfileDocument),
+    showcase: readRecord(showcaseSnap,
+      validateCrossPathsShowcaseEligibilityDocument),
   };
 }
 

@@ -6,7 +6,10 @@ import type {SalesAccount, SalesPrincipal} from "./types";
 import {personKeys} from "./contactEndpoints";
 import {salesError} from "./errors";
 import {salesRelationshipId} from "./records";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerSalesAccountDocument} from
+  "../../platform/generated/validators/organizerSalesAccountDocument";
 
 export interface AccountSuppressionInput {
   organizerId: string;
@@ -97,8 +100,7 @@ export async function setAccountSuppression(
   if (!snap.exists || snap.data()?.classification !== "sales_private") {
     throw new HttpsError("not-found", "Sales account not found.");
   }
-  const current = requireDoc<SalesAccount>(snap,
-    "SalesAccount");
+  const current = readRecord(snap, validateOrganizerSalesAccountDocument);
   if (current.revision !== input.expectedRevision) {
     throw new HttpsError("aborted", "Sales account changed since review.");
   }

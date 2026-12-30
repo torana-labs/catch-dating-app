@@ -1,14 +1,11 @@
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {validateGetParticipantFormPhotoCallablePayload} from
   "../../platform/generated/validators/getParticipantFormPhotoInput";
 import type {GetParticipantFormPhotoCallableResponse as Preview} from
   "../../platform/generated/getParticipantFormPhotoCallableResponse";
-import type {OrganizerFormAssetDocument as Asset,
-  OrganizerFormResponseDocument as Response} from
-  "../../platform/generated/firestoreAdminTypes";
 import {requireVerifiedParticipant} from "./claimFormProfile";
 import {readParticipantFormProfileProposal} from
   "./formProfileProposals";
@@ -17,6 +14,12 @@ import {assertClaimPhotoAsset, normalizeFormPhotoPreview,
   "./formProfilePhoto";
 import {recordOwner, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFormAssetDocument} from
+  "../../platform/generated/validators/organizerFormAssetDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -51,9 +54,9 @@ export async function getParticipantFormPhotoHandler(
       tx.get(db.collection("organizerFormResponses").doc(data.responseId)),
     ]);
     if (!assetSnap.exists || !responseSnap.exists) throw unavailable();
-    const asset = requireDoc<Asset>(assetSnap, "OrganizerFormAssetDocument");
-    const response = requireDoc<Response>(responseSnap,
-      "OrganizerFormResponseDocument");
+    const asset = readRecord(assetSnap, validateOrganizerFormAssetDocument);
+    const response = readRecord(responseSnap,
+      validateOrganizerFormResponseDocument);
     assertClaimPhotoAsset({uid, questionId: data.questionId,
       assetId: data.assetId, asset, response, now: deps.now(),
       allowMultiple: field.destination === "organizerCard"});

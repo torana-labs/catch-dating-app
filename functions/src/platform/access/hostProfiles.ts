@@ -30,12 +30,10 @@ export function professionalHostSnapshot(params: {
   role: OrganizerHostRole;
 }): OrganizerHostProfile {
   const hostProfile = params.hostProfileSnap.exists ?
-    readRecord(params.hostProfileSnap,
-      validateHostProfileDocument) :
+    readRecord(params.hostProfileSnap, validateHostProfileDocument) :
     null;
   const user = params.userSnap?.exists ?
-    readRecord(params.userSnap,
-      validateUserProfileDocument) :
+    readRecord(params.userSnap, validateUserProfileDocument) :
     null;
   const displayName =
     nonBlank(hostProfile?.displayName) ??

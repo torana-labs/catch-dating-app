@@ -131,8 +131,7 @@ async function adminGetGrowthWork(
   const facts = readRecords(factsSnap.docs,
     validateOrganizerGrowthFactsDocument).map(({data: record}) => record);
   const bills = billsSnap.docs.map((doc) =>
-    readRecord(doc,
-      validateOrganizerBillDocument));
+    readRecord(doc, validateOrganizerBillDocument));
   const personNames = new Map<string, string>();
   for (const doc of nominatorsSnap.docs) {
     const {uid, displayName} = doc.data();
@@ -156,8 +155,7 @@ async function adminGetGrowthWork(
   for (const [uid, name] of users) personNames.set(uid, name);
   const result = buildGrowth({range: data.range, nowMillis: Date.now(), facts,
     bills, credits: creditsSnap.docs.map((doc) =>
-      readRecord(doc,
-        validateNominatorCreditDocument)),
+      readRecord(doc, validateNominatorCreditDocument)),
     costs: costsSnap.docs.map((doc) => readRecord(doc,
       validatePlatformCostDocument)),
     organizerNames, personNames, signupSources});

@@ -1,7 +1,10 @@
 import type {EventPublicPageDocument} from
-  "../../platform/generated/eventPublicPageDocument";
+  "../../platform/generated/firestoreAdminTypes";
 import {BRAND} from "../../platform/generated/brand";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventPublicPageDocument} from
+  "../../platform/generated/validators/eventPublicPageDocument";
 
 /**
  * The events Marketing can post about: the public event pages of the next
@@ -51,8 +54,7 @@ export async function readMarketingWeekPages(
     .limit(marketingWeekReadLimit)
     .get();
   return snapshot.docs
-    .map((doc) => requireDoc<EventPublicPageDocument>(doc,
-      "EventPublicPageDocument"))
+    .map((doc) => readRecord(doc, validateEventPublicPageDocument))
     .filter((page) => page.cancelled !== true);
 }
 

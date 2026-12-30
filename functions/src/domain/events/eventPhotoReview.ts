@@ -3,10 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {callable} from "../../platform/callables/callable";
 import {organizerManagers} from "../../platform/callables/policies";
-import {
-  docIfAny,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {EventHostPhotoCallableResponse} from
   "../../platform/generated/eventHostPhotoCallableResponse";
 import type {EventHostPhotoDocument} from
@@ -30,6 +27,10 @@ import {
   hasCheckedIn, HOST_PHOTO_READ_URL_MILLIS, isHeld, loadEventAuthority,
   photoItem, requireHost, requireValid,
 } from "./eventHostPhotos";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventHostPhotoDocument} from
+  "../../platform/generated/validators/eventHostPhotoDocument";
 
 // What happens to an event photo after it was added: anyone who can see it
 // can report it, which hides it until the host has looked, and the host shows
@@ -47,7 +48,8 @@ async function changePhoto(db: FirebaseFirestore.Firestore,
   const ref = db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .doc(eventHostPhotoDocId(eventId, photoId));
   return db.runTransaction(async (tx) => {
-    const photo = docIfAny<EventHostPhotoDocument>(await tx.get(ref));
+    const photo = readRecordIfAny(await tx.get(ref),
+      validateEventHostPhotoDocument);
     if (!photo || photo.eventId !== eventId ||
         photo.organizerId !== organizerId) {
       throw new HttpsError("not-found", "This photo has been removed.");

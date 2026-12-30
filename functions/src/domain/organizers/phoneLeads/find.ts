@@ -139,8 +139,7 @@ export async function findClaimableOrganizersHandler(
     if (candidates.length >= MAX_CANDIDATES) break;
     const snap = await db.collection("organizers").doc(organizerId).get();
     if (!snap.exists) continue;
-    const organizer = readRecord(snap,
-      validateOrganizerDocument);
+    const organizer = readRecord(snap, validateOrganizerDocument);
     try {
       assertCanBeClaimed(organizer);
     } catch {

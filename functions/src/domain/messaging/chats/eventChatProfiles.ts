@@ -1,16 +1,11 @@
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {hasBlockingRelationshipInTransaction} from "../../safety/blocking";
 import {requireVerifiedParticipant} from "../../profiles/claimFormProfile";
 import {readParticipantFormProfileProposal} from
   "../../profiles/formProfileProposals";
-import type {
-  EventChatProfileShareDocument as Share,
-  ParticipantOrganizerCardDocument as Card,
-  OrganizerFormResponseDocument as FormResponse,
-  OrganizerFormVersionDocument as FormVersion,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventChatProfileShareDocument as Share} from "../../../platform/generated/firestoreAdminTypes";
 import {
   eventChatReceiptRef,
   eventChatRequestHash,
@@ -50,6 +45,16 @@ import {
 } from "./eventChatProfileProjection";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatProfileShareDocument} from
+  "../../../platform/generated/validators/eventChatProfileShareDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
+import {validateParticipantOrganizerCardDocument} from
+  "../../../platform/generated/validators/participantOrganizerCardDocument";
 
 type Selection = NonNullable<Share["selection"]>;
 type Access = Awaited<ReturnType<typeof readEventChatAccess>>;
@@ -81,7 +86,7 @@ async function readShare(
 ) {
   const snap = await tx.get(shareRef(db, eventId, uid));
   if (!snap.exists) return null;
-  const share = requireDoc<Share>(snap, "EventChatProfileShareDocument");
+  const share = readRecord(snap, validateEventChatProfileShareDocument);
   if (share.uid !== uid || share.eventId !== eventId) throw unavailable();
   return share;
 }
@@ -98,7 +103,7 @@ async function cardFields(
     db.collection("participantOrganizerCards").doc(choice.responseId),
   );
   if (!snap.exists) throw stale();
-  const card = requireDoc<Card>(snap, "ParticipantOrganizerCardDocument");
+  const card = readRecord(snap, validateParticipantOrganizerCardDocument);
   if (
     card.uid !== uid ||
     card.organizerId !== organizerId ||
@@ -122,13 +127,12 @@ async function cardFields(
   const responseSnap = await tx.get(db.collection("organizerFormResponses")
     .doc(choice.responseId));
   if (!responseSnap.exists) throw unavailable();
-  const response = requireDoc<FormResponse>(responseSnap,
-    "OrganizerFormResponseDocument");
+  const response = readRecord(responseSnap,
+    validateOrganizerFormResponseDocument);
   const versionSnap = await tx.get(db.collection("organizerFormVersions")
     .doc(response.versionId));
   if (!versionSnap.exists) throw unavailable();
-  const version = requireDoc<FormVersion>(versionSnap,
-    "OrganizerFormVersionDocument");
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   if (version.organizerId !== organizerId ||
     version.formId !== proposal.formId ||
     version.definition.eventProfile?.enabled !== true ||

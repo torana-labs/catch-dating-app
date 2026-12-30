@@ -38,8 +38,7 @@ export async function contactWithWhatsappNumber(
   // A full page may hide more people, so it never settles on one.
   if (found.size === SHARED_NUMBER_LIMIT) return null;
   const people = found.docs.filter((doc) => {
-    const contact = readRecord(doc,
-      validateOrganizerContactDocument);
+    const contact = readRecord(doc, validateOrganizerContactDocument);
     return !contact.deletedAt && !contact.hiddenAt &&
       !contact.mergedIntoContactId && contact.identityState !== "merged";
   });

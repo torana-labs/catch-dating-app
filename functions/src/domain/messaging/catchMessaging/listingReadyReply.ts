@@ -7,7 +7,10 @@ import {nominationLabel, replyCopy} from "./inboundRouter";
 import {catchAutoReply, messageNominationsEnabled} from "./inboundRouterRuntime";
 import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
 import {configuredConsumerScope} from "./whatsappReceiptConsumer";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readCopy, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSupplyIntakeRequestsDocument} from
+  "../../../platform/generated/validators/supplyIntakeRequestsDocument";
 
 // When a listing nominated by message finishes building, publish it if a
 // registered associate sent it and it is complete (autoPublish.ts). A
@@ -60,5 +63,7 @@ export async function answerFinishedNomination(
   const db = getFirestore();
   await replyWhenListingReady({db, reply: catchAutoReply(db, scope),
     publish}, event.params.requestId,
-  docIfAny<NominatedRequestState>(event.data.before), docIfAny<NominatedRequestState>(event.data.after));
+  (readCopy(event.data.before,
+      validateSupplyIntakeRequestsDocument) ?? undefined), readRecordIfAny(event.data.after,
+      validateSupplyIntakeRequestsDocument));
 }

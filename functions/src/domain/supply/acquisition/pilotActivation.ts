@@ -80,8 +80,7 @@ export async function recordHostPilotActivation(input: {
           .doc(after.organizerId as string)),
       ]);
     const row = current.data();
-    const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     const review = reviewSnap.data() as
       HostPilotEventReviewDocument | undefined;
     if (restriction.exists || !organizer.exists ||

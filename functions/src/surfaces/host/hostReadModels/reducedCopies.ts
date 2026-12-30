@@ -174,8 +174,7 @@ export async function reconcileAttendeeCopies(db: FirebaseFirestore.Firestore,
   await db.runTransaction(async (tx) => {
     const source = await tx.get(db.collection("eventAttendees").doc(attendeeId));
     stageReducedCopies(tx, db, "eventAttendees", attendeeId,
-      readRecordIfAny(source,
-        validateEventAttendeeDocument) ?? null);
+      readRecordIfAny(source, validateEventAttendeeDocument) ?? null);
   });
 }
 

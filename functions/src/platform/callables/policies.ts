@@ -9,7 +9,10 @@ import type {OrganizerDocument} from
   "../generated/firestoreAdminTypes";
 import {assertOrganizerCan} from "../access/organizerManagerAuthority";
 import type {OrganizerNeed} from "../access/organizerPermissions";
-import {requireDoc} from "./validation";
+import {readRecord} from
+  "../records/checkedReads";
+import {validateOrganizerDocument} from
+  "../generated/validators/organizerDocument";
 
 /**
  * Who may call a callable (STR-10, issue #2532). Every callable built with
@@ -212,8 +215,7 @@ export function organizerManager<P>(select: (data: P) => string,
       if (!snap.exists) {
         throw new HttpsError("not-found", "Organizer not found.");
       }
-      const organizer = requireDoc<OrganizerDocument>(snap,
-        "OrganizerDocument");
+      const organizer = readRecord(snap, validateOrganizerDocument);
       assertOrganizerCan(organizer, actor.uid,
         typeof need === "function" ? need(data) : need);
       return {uid: actor.uid, organizerId, organizer};

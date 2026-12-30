@@ -1,11 +1,6 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {
-  EventDocument,
-  EventSuccessAssignmentDocument,
-  EventSuccessConversationGraphDocument,
-  EventSuccessPlanDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventSuccessConversationGraphDocument, EventSuccessPlanDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {EventIdCallablePayload} from
   "../../../platform/generated/eventIdCallablePayload";
 import type {GetEventSuccessConversationGraphCallableResponse} from
@@ -24,7 +19,7 @@ import {
 import {requireAuth} from "../../../platform/access/auth";
 import {fetchUidsBlockedWithViewer} from "../../../platform/access/candidateVisibility";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../../events/configuredEvent";
@@ -38,6 +33,16 @@ import {
 } from "./eventSuccessRoster";
 import {eventGuests} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSuccessAssignmentDocument} from
+  "../../../platform/generated/validators/eventSuccessAssignmentDocument";
+import {validateEventSuccessConversationGraphDocument} from
+  "../../../platform/generated/validators/eventSuccessConversationGraphDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 const ASSIGNMENT_MODULE_IDS = ["micro_pods", "guided_rotations"] as const;
 
@@ -238,7 +243,7 @@ async function loadConversationGraphContext(params: {
     throw new HttpsError("not-found", "Event not found.");
   }
   const event = requireScheduledEvent(
-    requireDoc<EventDocument>(eventSnap, "EventDocument"));
+    readRecord(eventSnap, validateEventDocument));
   if (event.status === "cancelled" || event.endTime.toMillis() > nowMillis) {
     throw new HttpsError(
       "failed-precondition",
@@ -271,15 +276,10 @@ async function loadConversationGraphContext(params: {
       Number(right.assigned) - Number(left.assigned) ||
       left.displayName.localeCompare(right.displayName, "en") ||
       left.uid.localeCompare(right.uid));
-  const plan = planSnap.exists ? requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  ) : null;
+  const plan = planSnap.exists ? readRecord(planSnap,
+    validateEventSuccessPlanDocument) : null;
   const existing = graphSnap.exists ?
-    requireDoc<EventSuccessConversationGraphDocument>(
-      graphSnap,
-      "EventSuccessConversationGraphDocument"
-    ) : null;
+    readRecord(graphSnap, validateEventSuccessConversationGraphDocument) : null;
   return {event, plan, candidates, assignedUids, existing};
 }
 
@@ -291,10 +291,8 @@ function assignedPeerUids(
   const assigned = new Set<string>();
   for (const snapshot of snapshots) {
     if (!snapshot.exists) continue;
-    const assignment = requireDoc<EventSuccessAssignmentDocument>(
-      snapshot,
-      "EventSuccessAssignmentDocument"
-    );
+    const assignment = readRecord(snapshot,
+      validateEventSuccessAssignmentDocument);
     if (assignment.eventId !== eventId || assignment.uid !== uid) continue;
     for (const peerUid of assignment.peerUids) assigned.add(peerUid);
     for (const slot of assignment.rotationSlots ?? []) {

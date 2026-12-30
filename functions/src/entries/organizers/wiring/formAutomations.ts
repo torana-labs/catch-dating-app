@@ -40,8 +40,7 @@ export const onOrganizerFormResponseAutomated = onDocumentWritten(
       event.params.responseId,
       readRecordIfAny(event.data?.before,
         validateOrganizerFormResponseDocument),
-      readRecordIfAny(event.data?.after,
-        validateOrganizerFormResponseDocument),
+      readRecordIfAny(event.data?.after, validateOrganizerFormResponseDocument),
       automationRunDeps,
     ),
 );
@@ -57,10 +56,8 @@ export const onOrganizerApplicationAutomated = onDocumentWritten(
   (event) =>
     dispatchOrganizerApplicationAutomations(
       event.params.applicationId,
-      readRecordIfAny(event.data?.before,
-        validateOrganizerApplicationDocument),
-      readRecordIfAny(event.data?.after,
-        validateOrganizerApplicationDocument),
+      readRecordIfAny(event.data?.before, validateOrganizerApplicationDocument),
+      readRecordIfAny(event.data?.after, validateOrganizerApplicationDocument),
       automationRunDeps,
     ),
 );

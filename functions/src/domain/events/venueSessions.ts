@@ -26,7 +26,7 @@ import {
   "../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {randomId} from "../../platform/records/randomId";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   EVENT_SELF_CHECK_IN_WINDOW_AFTER_MINUTES,
   EVENT_SELF_CHECK_IN_WINDOW_BEFORE_MINUTES,
@@ -34,6 +34,12 @@ import {
 import {normalizeEventIdPayload} from "./eventPayloadNormalization";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateEventVenueSessionDocument} from
+  "../../platform/generated/validators/eventVenueSessionDocument";
 
 export const eventVenueSessionSigningKey = defineSecret(
   "EVENT_VENUE_SESSION_SIGNING_KEY"
@@ -123,7 +129,7 @@ export async function createEventVenueSessionHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
@@ -240,10 +246,7 @@ export function requireEventVenueSessionDocument(
   nowMillis: number
 ): EventVenueSessionDocument {
   if (!snapshot.exists) throw invalidVenueSession();
-  const session = requireDoc<EventVenueSessionDocument>(
-    snapshot,
-    "EventVenueSessionDocument"
-  );
+  const session = readRecord(snapshot, validateEventVenueSessionDocument);
   if (
     session.eventId !== claims.eventId ||
     session.organizerId !== claims.organizerId ||

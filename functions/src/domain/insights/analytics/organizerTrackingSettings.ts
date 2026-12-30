@@ -72,8 +72,7 @@ export async function setOrganizerTrackingSettingsHandler(
       actorUid, transaction, need: "page"});
     const organizerSnapshot = await transaction.get(db.collection("organizers")
       .doc(command.organizerId));
-    const organizer = readRecord(organizerSnapshot,
-      validateOrganizerDocument);
+    const organizer = readRecord(organizerSnapshot, validateOrganizerDocument);
     if (!trackingConfigurationEligible(organizer)) {
       throw new HttpsError("failed-precondition",
         "Tracking settings require a first-party " +

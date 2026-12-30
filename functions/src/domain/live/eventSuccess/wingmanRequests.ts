@@ -1,11 +1,6 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {
-  EventAttendeeDocument,
-  EventDocument,
-  EventBookingDocument,
-  EventRuntimeParticipantDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {requireAuth} from "../../../platform/access/auth";
 import type {EventIdCallablePayload} from
   "../../../platform/generated/eventIdCallablePayload";
@@ -18,10 +13,7 @@ import {
   validateSubmitEventSuccessWingmanRequestCallablePayload,
 } from
   "../../../platform/generated/validators/submitEventSuccessWingmanRequestInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {blockDocId} from "../../safety/blocking";
@@ -38,6 +30,20 @@ import {
 import {eventRuntimeParticipantId} from "./eventRuntime";
 import {eventGuests, recordOwner} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventRuntimeParticipantDocument} from
+  "../../../platform/generated/validators/eventRuntimeParticipantDocument";
+import {validateEventSuccessWingmanRequestDocument} from
+  "../../../platform/generated/validators/eventSuccessWingmanRequestDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 const WINGMAN_REQUESTS_MODULE_ID = "wingman_requests";
 
@@ -46,22 +52,6 @@ interface WingmanRequestDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   nowMillis: () => number;
   checkRateLimit?: typeof defaultCheckRateLimit;
-}
-
-interface EventSuccessPlanDocument {
-  eventId?: string;
-  organizerId?: string;
-  selectedModuleIds?: unknown;
-  wingmanRequestsEnabled?: boolean;
-}
-
-interface ExistingWingmanRequestDocument {
-  eventId?: string;
-  requesterUid?: string;
-  targetUid?: string;
-  hostVisibleConsent?: boolean;
-  note?: string | null;
-  createdAt?: unknown;
 }
 
 const defaultDeps: WingmanRequestDeps = {
@@ -243,8 +233,8 @@ export async function submitEventSuccessWingmanRequestHandler(
     }
 
     const existing = existingRequestSnap.exists ?
-      requireDoc<ExistingWingmanRequestDocument>(existingRequestSnap,
-        "ExistingWingmanRequestDocument") :
+      readRecord(existingRequestSnap,
+        validateEventSuccessWingmanRequestDocument) :
       null;
     const now = deps.serverTimestamp();
     tx.set(requestRef, {
@@ -295,8 +285,8 @@ export async function withdrawEventSuccessWingmanRequestHandler(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(requestRef);
     if (!snap.exists) return;
-    const existing = requireDoc<ExistingWingmanRequestDocument>(snap,
-      "ExistingWingmanRequestDocument");
+    const existing = readRecord(snap,
+      validateEventSuccessWingmanRequestDocument);
     if (existing.eventId !== data.eventId ||
       existing.requesterUid !== requesterUid) {
       throw new HttpsError(
@@ -377,10 +367,7 @@ function requireActiveWingmanEvent(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(
-    snap,
-    "EventDocument"
-  );
+  const event = readRecord(snap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
@@ -412,10 +399,8 @@ function requireWingmanPlan(
       "The host has not enabled live guidance for this event."
     );
   }
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    snap,
-    "EventSuccessPlanDocument"
-  );
+  const plan = readRecord(snap,
+      validateEventSuccessPlanDocument);
   if (
     (plan.eventId !== undefined && plan.eventId !== eventId) ||
     (plan.organizerId !== undefined && plan.organizerId !== organizerId) ||
@@ -448,10 +433,8 @@ async function requireCheckedInEventSuccessParticipant(
     tx.get(runtimeRef),
   ]);
   if (participationSnap.exists) {
-    const participation = requireDoc<EventBookingDocument>(
-      participationSnap,
-      "EventBookingDocument"
-    );
+    const participation = readRecord(participationSnap,
+      validateEventBookingDocument);
     if (
       participation.eventId === eventId &&
       participation.uid === uid &&
@@ -461,10 +444,8 @@ async function requireCheckedInEventSuccessParticipant(
   if (!runtimeSnap.exists) {
     throw checkedInRequiredError();
   }
-  const runtime = requireDoc<EventRuntimeParticipantDocument>(
-    runtimeSnap,
-    "EventRuntimeParticipantDocument"
-  );
+  const runtime = readRecord(runtimeSnap,
+    validateEventRuntimeParticipantDocument);
   if (
     runtime.eventId !== eventId ||
     runtime.uid !== uid ||
@@ -477,10 +458,7 @@ async function requireCheckedInEventSuccessParticipant(
     db.collection("eventAttendees").doc(runtime.eventAttendeeId)
   );
   if (!attendeeSnap.exists) throw checkedInRequiredError();
-  const attendee = requireDoc<EventAttendeeDocument>(
-    attendeeSnap,
-    "EventAttendeeDocument"
-  );
+  const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
   if (
     attendee.eventId !== eventId ||
     attendee.linkedUid !== uid ||

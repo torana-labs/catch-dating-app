@@ -139,8 +139,7 @@ export async function reconcileEventSetupView(
     const committed = shapeEditable ?
       await hasEventCommitment(tx, db, eventId) : false;
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventSetupViewDocument) : null;
+      readCopy(viewSnap, validateHostEventSetupViewDocument) : null;
     let summary: PrivateEventSetupSummary | null;
     let invalid: EventSetupSourceInvalidError | null = null;
     try {

@@ -87,8 +87,7 @@ async function project(db: FirebaseFirestore.Firestore,
   }
   let row: Entry;
   if (kind === "application") {
-    const app = readRecord(source,
-      validateOrganizerApplicationDocument);
+    const app = readRecord(source, validateOrganizerApplicationDocument);
     // Converted generic submissions own their response entry, including after
     // withdrawal. They must never appear a second time as an application.
     if (app.source.kind === "native" &&
@@ -97,15 +96,13 @@ async function project(db: FirebaseFirestore.Firestore,
       submittedAtMillis: app.submittedAt.toMillis(), response: null,
       application: await applicationRow(db, tx, id, app)};
   } else {
-    const response = readRecord(source,
-      validateOrganizerFormResponseDocument);
+    const response = readRecord(source, validateOrganizerFormResponseDocument);
     const [formSnap, versionSnap, appSnap] = await tx.getAll(
       db.collection("organizerForms").doc(response.formId),
       db.collection("organizerFormVersions").doc(response.versionId),
       db.collection("organizerApplications")
         .doc(genericFormApplicationId(id)));
-    const form = readRecordIfAny(formSnap,
-      validateOrganizerFormDocument);
+    const form = readRecordIfAny(formSnap, validateOrganizerFormDocument);
     const version = readRecordIfAny(versionSnap,
       validateOrganizerFormVersionDocument);
     if (!form || !version || form.organizerId !== organizerId ||
@@ -125,8 +122,7 @@ async function project(db: FirebaseFirestore.Firestore,
         .where("status", "==", "completed").limit(1));
       if (!receipt.empty) conversionKinds.push(conversion);
     }
-    const app = readRecordIfAny(appSnap,
-      validateOrganizerApplicationDocument);
+    const app = readRecordIfAny(appSnap, validateOrganizerApplicationDocument);
     const application = app?.organizerId === organizerId &&
       app.formId === response.formId &&
       app.formVersionId === response.versionId && app.latestResponseId === id ?
@@ -182,8 +178,7 @@ export async function reconcileResponseSummary(db: FirebaseFirestore.Firestore,
 export async function reconcileApplicationSummary(
   db: FirebaseFirestore.Firestore, id: string): Promise<void> {
   const snap = await db.collection("organizerApplications").doc(id).get();
-  const app = readRecordIfAny(snap,
-    validateOrganizerApplicationDocument);
+  const app = readRecordIfAny(snap, validateOrganizerApplicationDocument);
   await reconcileResponseSummary(db, "application", id);
   if (app?.source.kind === "native" &&
       id === genericFormApplicationId(app.latestResponseId)) {

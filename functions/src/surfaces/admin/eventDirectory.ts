@@ -1,11 +1,7 @@
 import {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import type {
-  EventDocument,
-  ExternalEventDocument,
-  OrganizerDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventDocument, ExternalEventDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {AdminListEventDirectoryCallablePayload} from
   "../../platform/generated/adminListEventDirectoryCallablePayload";
 import type {AdminListEventDirectoryCallableResponse} from
@@ -37,7 +33,14 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecordIfAny, readRecordParts} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateExternalEventDocument} from
+  "../../platform/generated/validators/externalEventDocument";
 
 /** The most events of one source a directory read covers. */
 export const eventDirectoryScanLimit = 3000;
@@ -131,12 +134,10 @@ async function adminListEventDirectoryWork(
   const importedDocs = importedSnap.docs.slice(0, eventDirectoryScanLimit);
 
   const candidates: Candidate[] = [
-    ...withoutProgramEvents(catchDocs).map((doc) => catchCandidate(doc.id,
-      requireDoc<Partial<EventDocument>>(doc,
-        "doc"))),
-    ...importedDocs.map((doc) => importedCandidate(doc.id,
-      requireDoc<Partial<ExternalEventDocument>>(doc,
-        "doc"))),
+    ...readRecordParts(withoutProgramEvents(catchDocs), validateEventDocument)
+      .map(({snap, data: event}) => catchCandidate(snap.id, event)),
+    ...readRecordParts(importedDocs, validateExternalEventDocument)
+      .map(({snap, data: event}) => importedCandidate(snap.id, event)),
   ].filter((c) => inView(c, view, now.getTime()));
 
   const queryText = normalizeQueryText(data.query);
@@ -309,10 +310,10 @@ async function allOrganizerNames(
 ): Promise<Map<string, string>> {
   const snapshot = await db.collection("organizers").select("name")
     .limit(eventDirectoryScanLimit).get();
-  return new Map(snapshot.docs.flatMap((doc) => {
-    const name = requireDoc<Partial<OrganizerDocument>>(doc,
-      "doc").name?.trim();
-    return name ? [[doc.id, name] as [string, string]] : [];
+  return new Map(readRecordParts(snapshot.docs, validateOrganizerDocument)
+    .flatMap(({snap, data}) => {
+      const name = data.name?.trim();
+      return name ? [[snap.id, name] as [string, string]] : [];
   }));
 }
 
@@ -331,7 +332,7 @@ export async function loadOrganizerNames(
   const names = new Map<string, string>();
   await Promise.all(ids.map(async (id) => {
     const snap = await db.collection("organizers").doc(id).get();
-    const name = docIfAny<Partial<OrganizerDocument>>(snap)
+    const name = readRecordIfAny(snap, validateOrganizerDocument)
       ?.name?.trim();
     if (name) names.set(id, name);
   }));

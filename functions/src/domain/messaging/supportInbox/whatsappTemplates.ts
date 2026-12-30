@@ -13,7 +13,12 @@ import {
   type SupportInboxDeps,
 } from "./conversations";
 import {SupportReplyRefused} from "./whatsappReplies";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSupportConversationDocument} from
+  "../../../platform/generated/validators/supportConversationDocument";
+import {validateSupportConversationMessageDocument} from
+  "../../../platform/generated/validators/supportConversationMessageDocument";
 
 // Approved WhatsApp template messages sent from Catch's number, as Support
 // conversation state. Unlike a free-form reply, a template may go out when
@@ -91,8 +96,8 @@ export async function claimSupportWhatsappTemplate(
       tx.get(context.stopRef(address)),
     ]);
     if (messageSnap.exists) {
-      const message = requireDoc<Message>(messageSnap,
-        "Message");
+      const message = readRecord(messageSnap,
+        validateSupportConversationMessageDocument);
       if (message.bodyHash !== claim.bodyHash ||
           message.direction !== "outbound") {
         throw new SupportReplyRefused("conflict");
@@ -110,12 +115,13 @@ export async function claimSupportWhatsappTemplate(
       return {kind: "replay" as const, conversationId, message};
     }
     const now = deps.now();
-    const current = docIfAny<Conversation>(conversationSnap);
+    const current = readRecordIfAny(conversationSnap,
+      validateSupportConversationDocument);
     const recent = current ? (await tx.get(messages
       .where("at", ">=", Timestamp.fromMillis(context.recentSinceMillis))
       .limit(TEMPLATE_RECENT_SCAN_LIMIT))).docs
-      .map((doc) => requireDoc<Message>(doc,
-        "Message")) : [];
+      .map((doc) => readRecord(doc,
+        validateSupportConversationMessageDocument)) : [];
     context.check({conversation: current ?? null, stopped: stop.exists,
       nowMillis: now.toMillis(), recent});
     const text = claim.text.trim().slice(0, 4000);

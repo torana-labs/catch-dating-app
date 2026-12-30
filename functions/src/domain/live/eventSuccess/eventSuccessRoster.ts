@@ -1,21 +1,25 @@
-import type {
-  EventAttendeeDocument,
-  EventBookingDocument,
-  EventRuntimeParticipantDocument,
-  Gender,
-  PublicProfileDocument,
-  UserProfileDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventAttendeeDocument, Gender, UserProfileDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventParticipationId} from "../../../platform/access/relationshipDocuments";
 import {bookingPrivateFactsRef, fetchBookingCohorts, legacyBookingCohort,
   storedBookingCohort} from "../../../platform/profiles/bookingPrivateFacts";
-import {requireDoc} from "../../../platform/callables/validation";
 import {eventRuntimeParticipantId} from "./eventRuntime";
 import {
   activityAttributesForProfile,
   activityAttributesForRuntimeProfile,
 } from "./assignmentPrimitiveControls";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventRuntimeParticipantDocument} from
+  "../../../platform/generated/validators/eventRuntimeParticipantDocument";
+import {validatePublicProfileDocument} from
+  "../../../platform/generated/validators/publicProfileDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export type EventSuccessRosterStatus = "signedUp" | "attended";
 
@@ -55,10 +59,7 @@ export async function loadEventSuccessRoster(
       "Event roster exceeds supported preview cohort.");
   }
   const consumerEdges = participationSnap.docs.map((snap) =>
-    requireDoc<EventBookingDocument>(
-      snap,
-      "EventBookingDocument"
-    ));
+    readRecord(snap, validateEventBookingDocument));
   const [consumerProfiles, publicProfiles, bookingCohorts] =
     await Promise.all([
       Promise.all(consumerEdges.map((edge) =>
@@ -73,14 +74,11 @@ export async function loadEventSuccessRoster(
     if (edge.status !== "signedUp" && edge.status !== "attended") return;
     const profileSnap = consumerProfiles[index];
     const profile = profileSnap.exists ?
-      requireDoc<UserProfileDocument>(profileSnap, "UserProfileDocument") :
+      readRecord(profileSnap, validateUserProfileDocument) :
       {} as UserProfileDocument;
     const publicProfileSnap = publicProfiles[index];
     const publicProfile = publicProfileSnap.exists ?
-      requireDoc<PublicProfileDocument>(
-        publicProfileSnap,
-        "PublicProfileDocument"
-      ) :
+      readRecord(publicProfileSnap, validatePublicProfileDocument) :
       null;
     const gender = normalizeRuntimeGender(profile.gender) ??
       normalizeRuntimeGender(edge.genderAtSignup) ??
@@ -108,10 +106,7 @@ export async function loadEventSuccessRoster(
   });
 
   const runtimeEdges = runtimeSnap.docs
-    .map((snap) => requireDoc<EventRuntimeParticipantDocument>(
-      snap,
-      "EventRuntimeParticipantDocument"
-    ))
+    .map((snap) => readRecord(snap, validateEventRuntimeParticipantDocument))
     .filter((edge) =>
       edge.eventId === eventId &&
       edge.accessStatus === "ready" &&
@@ -122,10 +117,7 @@ export async function loadEventSuccessRoster(
   runtimeEdges.forEach((edge, index) => {
     const attendeeSnap = attendeeSnaps[index];
     if (!attendeeSnap.exists) return;
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     const gender = edge.runtimeProfile.gender ?? undefined;
     const interests = edge.runtimeProfile.interestedInGenders;
     const status = runtimeRosterStatus(attendee, eventId, edge.uid);
@@ -179,19 +171,11 @@ export async function loadEventSuccessRosterParticipant(
     bookingPrivateFactsRef(db, eventParticipationId(eventId, uid)).get(),
   ]);
   if (participationSnap.exists) {
-    const edge = requireDoc<EventBookingDocument>(
-      participationSnap,
-      "EventBookingDocument"
-    );
-    const profile = userSnap.exists ? requireDoc<UserProfileDocument>(
-      userSnap,
-      "UserProfileDocument"
-    ) : {} as UserProfileDocument;
+    const edge = readRecord(participationSnap, validateEventBookingDocument);
+    const profile = userSnap.exists ? readRecord(userSnap,
+      validateUserProfileDocument) : {} as UserProfileDocument;
     const publicProfile = publicProfileSnap.exists ?
-      requireDoc<PublicProfileDocument>(
-        publicProfileSnap,
-        "PublicProfileDocument"
-      ) :
+      readRecord(publicProfileSnap, validatePublicProfileDocument) :
       null;
     if (edge.status === "signedUp" || edge.status === "attended") {
       const gender = normalizeRuntimeGender(profile.gender) ??
@@ -220,10 +204,7 @@ export async function loadEventSuccessRosterParticipant(
     }
   }
   if (!runtimeSnap.exists) return null;
-  const edge = requireDoc<EventRuntimeParticipantDocument>(
-    runtimeSnap,
-    "EventRuntimeParticipantDocument"
-  );
+  const edge = readRecord(runtimeSnap, validateEventRuntimeParticipantDocument);
   if (
     edge.eventId !== eventId ||
     edge.uid !== uid ||
@@ -234,10 +215,7 @@ export async function loadEventSuccessRosterParticipant(
     .doc(edge.eventAttendeeId)
     .get();
   if (!attendeeSnap.exists) return null;
-  const attendee = requireDoc<EventAttendeeDocument>(
-    attendeeSnap,
-    "EventAttendeeDocument"
-  );
+  const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
   const status = runtimeRosterStatus(attendee, eventId, uid);
   if (!status) return null;
   return {

@@ -2,7 +2,10 @@ import {invalidateFitQueueInTransaction} from "./salesFitQueue/service";
 import {salesError} from "./errors";
 import {assertSalesMaterialPrivacyOpen} from "./privacyBoundary";
 import type {SalesAccount, SalesPrincipal} from "./types";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerSalesAccountDocument} from
+  "../../platform/generated/validators/organizerSalesAccountDocument";
 
 // Two Sales hosts that are one organizer. An assistant can only say it thinks
 // so; an employee decides. Merging keeps one host and archives the other with
@@ -82,8 +85,9 @@ export async function settleDuplicate(tx: FirebaseFirestore.Transaction,
   const ref = db.collection(ACCOUNTS).doc(organizerId);
   const otherRef = db.collection(ACCOUNTS).doc(otherOrganizerId);
   const [snap, otherSnap] = await Promise.all([tx.get(ref), tx.get(otherRef)]);
-  const account = docIfAny<SalesAccount>(snap);
-  const other = docIfAny<SalesAccount>(otherSnap);
+  const account = readRecordIfAny(snap, validateOrganizerSalesAccountDocument);
+  const other = readRecordIfAny(otherSnap,
+    validateOrganizerSalesAccountDocument);
   if (account?.classification !== "sales_private" ||
       other?.classification !== "sales_private") {
     throw salesError("not-found", "host_not_found",

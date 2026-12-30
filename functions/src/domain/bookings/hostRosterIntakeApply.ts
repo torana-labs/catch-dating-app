@@ -1,10 +1,7 @@
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  EventAttendeeDocument,
-  EventDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventAttendeeDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {ImportEventAttendeesCallablePayload} from
   "../../platform/generated/importEventAttendeesCallablePayload";
 import {
@@ -12,7 +9,6 @@ import {
   canForEventOrganizer,
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
-import {requireDoc} from "../../platform/callables/validation";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {
   EventAttendeeImportResult,
@@ -29,6 +25,12 @@ import {
   HostRosterAppliedReview,
   HostRosterIntakeSessionStore,
 } from "./hostRosterIntakeSessionStore";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 type CommitSource = NonNullable<Parameters<
   typeof importEventAttendeesForHost>[0]["commitSource"]>;
@@ -193,7 +195,7 @@ function managerAuthorizer(db: Firestore): AuthorizeHostRosterSession {
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
     if ((event.organizerId) !== organizerId ||
         event.status === "cancelled") {
       throw new HttpsError("failed-precondition",
@@ -218,8 +220,7 @@ async function loadCurrentRows(db: Firestore, tx: Transaction,
       "Roster is too large for one reviewed intake operation.");
   }
   return new Map(snap.docs.map((doc) => {
-    const row = requireDoc<EventAttendeeDocument>(doc,
-      "EventAttendeeDocument");
+    const row = readRecord(doc, validateEventAttendeeDocument);
     return [doc.id, currentRow(doc.id, row)];
   }));
 }

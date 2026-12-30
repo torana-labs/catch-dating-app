@@ -6,10 +6,7 @@ import {runAssistanceTransaction as transact} from
   "../../platform/records/transactionCallback";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {WithdrawParticipantMessagingPermissionCallableResponse as Result}
   from
   "../../platform/generated/withdrawParticipantMessagingPermissionCallableResponse";
@@ -30,6 +27,10 @@ import {grantFromReceipt, nextContactPermission,
 import {BRAND} from "../../platform/generated/brand";
 import {signedIn} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateContactPermissionReceiptDocument} from
+  "../../platform/generated/validators/contactPermissionReceiptDocument";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -86,8 +87,8 @@ export async function withdrawParticipantMessagingPermissionHandler(
     ]);
     const grants = contact.existing?.grants ?? {};
     if (replay.exists) {
-      const receipt = requireDoc<ContactPermissionReceipt>(replay,
-        "ContactPermissionReceipt");
+      const receipt = readRecord(replay,
+        validateContactPermissionReceiptDocument);
       if (receipt.uid !== uid || receipt.source !== "participantSettings" ||
           receipt.senderKind !== sender.kind ||
           receipt.decision !== "optedOut" ||

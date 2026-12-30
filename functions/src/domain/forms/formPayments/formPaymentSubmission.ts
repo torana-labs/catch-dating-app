@@ -18,7 +18,6 @@ import type {OrganizerFormDocument as Form,
   "../../../platform/generated/firestoreAdminTypes";
 import type {SubmitOrganizerFormResponseCallablePayload} from
   "../../../platform/generated/submitOrganizerFormResponseCallablePayload";
-import {requireDoc} from "../../../platform/callables/validation";
 import {answersForSubmission} from "../organizerFormLogic";
 import {availabilityFor, persistOrganizerFormSubmission, requireReadyAssets,
   requireResponseIdentity, responseIdentitySnapshot, validateAnswerShape} from
@@ -31,6 +30,18 @@ import type {FormPaymentAuthority} from "../../payments/formPayments/formPayment
 import {stageFormPaymentRefundDue, stageFormPaymentReservationReleased,
   stageFormPaymentSubmitted, stageNewGuestPayment} from
   "../../payments/guestPaymentWrites";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
+import {validateOrganizerFormResponseDraftDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDraftDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 /** Reserves capacity and freezes the draft before any provider side effect. */
 export async function reserveFormPayment(params: {
@@ -56,8 +67,8 @@ export async function reserveFormPayment(params: {
       tx.get(paymentRef), tx.get(draftRef),
     ]);
     if (paymentSnap.exists) {
-      const payment = requireDoc<Payment>(paymentSnap,
-        "OrganizerFormPaymentDocument");
+      const payment = readRecord(paymentSnap,
+        validateOrganizerFormPaymentDocument);
       if (payment.respondentUid !== uid || payment.draftId !== data.draftId) {
         throw new HttpsError("permission-denied",
           "Payment unavailable.");
@@ -68,8 +79,8 @@ export async function reserveFormPayment(params: {
       throw new HttpsError("not-found",
         "Response draft not found.");
     }
-    const draft = requireDoc<Draft>(draftSnap,
-      "OrganizerFormResponseDraftDocument");
+    const draft = readRecord(draftSnap,
+      validateOrganizerFormResponseDraftDocument);
     if (draft.respondentUid !== uid || draft.identityKind !== "phoneVerified") {
       throw new HttpsError("permission-denied",
         "Response draft unavailable.");
@@ -87,9 +98,9 @@ export async function reserveFormPayment(params: {
       tx.get(db.collection("organizerForms").doc(draft.formId)),
       tx.get(db.collection("organizerFormVersions").doc(draft.versionId)),
     ]);
-    const form = requireDoc<Form>(formSnap, "OrganizerFormDocument");
-    const version = requireDoc<Version>(versionSnap,
-      "OrganizerFormVersionDocument");
+    const form = readRecord(formSnap, validateOrganizerFormDocument);
+    const version = readRecord(versionSnap,
+      validateOrganizerFormVersionDocument);
     const fee = version.definition.payment;
     if (!fee || form.activeVersionId !== draft.versionId ||
         form.organizerId !== draft.organizerId ||
@@ -151,8 +162,8 @@ export async function reserveFormPayment(params: {
       const connectionSnap = await tx.get(
         db.collection("organizerPaymentConnections").doc(fee.connectionId));
       connection = requireReadyFormPaymentConnection(connectionSnap.exists ?
-        requireDoc<Connection>(connectionSnap,
-          "OrganizerPaymentConnectionDocument") : null,
+        readRecord(connectionSnap,
+          validateOrganizerPaymentConnectionDocument) : null,
       draft.organizerId, now.toMillis());
       if (routing && (routing.bindingId !== fee.connectionId ||
           routing.merchantAccountId !== connection.accountId ||
@@ -226,8 +237,8 @@ export async function finalizeCapturedFormPayment(params: {
   const {db, paymentId, now} = params;
   return db.runTransaction(async (tx) => {
     const ref = db.collection(GUEST_PAYMENTS).doc(paymentId);
-    const payment = requireDoc<Payment>(await tx.get(ref),
-      "OrganizerFormPaymentDocument");
+    const payment = readRecord(await tx.get(ref),
+      validateOrganizerFormPaymentDocument);
     if (payment.responseId || payment.status !== "captured") {
       return payment.status;
     }
@@ -246,12 +257,12 @@ export async function finalizeCapturedFormPayment(params: {
       tx.get(db.collection("organizerFormVersions").doc(payment.versionId)),
       tx.get(db.collection("organizerForms").doc(payment.formId)),
     ]);
-    const draft = draftSnap.exists ? requireDoc<Draft>(draftSnap,
-      "OrganizerFormResponseDraftDocument") : null;
-    const version = versionSnap.exists ? requireDoc<Version>(versionSnap,
-      "OrganizerFormVersionDocument") : null;
-    const form = formSnap.exists ? requireDoc<Form>(formSnap,
-      "OrganizerFormDocument") : null;
+    const draft = draftSnap.exists ? readRecord(draftSnap,
+      validateOrganizerFormResponseDraftDocument) : null;
+    const version = versionSnap.exists ? readRecord(versionSnap,
+      validateOrganizerFormVersionDocument) : null;
+    const form = formSnap.exists ? readRecord(formSnap,
+      validateOrganizerFormDocument) : null;
     if (!canFinalizeFrozenForm({paymentId, payment, draft, version, form})) {
       stageFormPaymentRefundDue(tx, db, paymentId, {now,
         lastErrorCode: "frozenSubmissionUnavailable"});
@@ -302,14 +313,14 @@ export async function expireFormPaymentReservation(params: {
   const {db, paymentId, now} = params;
   await db.runTransaction(async (tx) => {
     const ref = db.collection(GUEST_PAYMENTS).doc(paymentId);
-    const payment = requireDoc<Payment>(await tx.get(ref),
-      "OrganizerFormPaymentDocument");
+    const payment = readRecord(await tx.get(ref),
+      validateOrganizerFormPaymentDocument);
     if (payment.responseId || payment.reservationReleased ||
         payment.checkoutExpiresAt.toMillis() > now.toMillis()) return;
     const formRef = db.collection("organizerForms").doc(payment.formId);
     const formSnap = await tx.get(formRef);
-    const form = formSnap.exists ? requireDoc<Form>(formSnap,
-      "OrganizerFormDocument") : null;
+    const form = formSnap.exists ? readRecord(formSnap,
+      validateOrganizerFormDocument) : null;
     if (form && form.organizerId === payment.organizerId &&
         (form.pendingPaymentCount ?? 0) > 0) {
       tx.update(formRef, {pendingPaymentCount: FieldValue.increment(-1)});

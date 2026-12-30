@@ -15,7 +15,10 @@ import {
   prepareFirestoreSeatBatch,
 } from "./seatAuthority/firestoreAdapter";
 import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventSeatIdentityAliasDocument} from
+  "../../platform/generated/validators/eventSeatIdentityAliasDocument";
 
 const ACTIVE = new Set(["registered", "checkedIn"]);
 const MAX_READY_GUESTS = 50;
@@ -131,7 +134,8 @@ export async function prepareProviderSeatChanges(params: {
     const reads = await Promise.all(aliases.map(async (alias) => {
       const ref = db.collection("eventSeatIdentityAliases")
         .doc(seatIdentityAliasId(eventId, alias.kind, alias.value));
-      return {alias, ref, value: docIfAny<SeatIdentityAlias>(await tx.get(ref))};
+      return {alias, ref, value: readRecordIfAny(await tx.get(ref),
+        validateEventSeatIdentityAliasDocument)};
     }));
     const attendeeAlias = reads[0].value;
     const key = attendeeAlias?.canonicalKey ?? guestKey(eventId, id);

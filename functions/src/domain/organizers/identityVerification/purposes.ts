@@ -1,11 +1,6 @@
 /* eslint-disable max-len */
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  OrganizerClaimRequestDocument,
-  OrganizerClaimVerificationDocument,
-  OrganizerDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
+import type {OrganizerClaimVerificationDocument, OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {
   assertCanBeClaimed,
   organizerClaimRequestId,
@@ -14,6 +9,12 @@ import {
 } from "../organizerClaimApproval";
 import {verificationMethod, type VerificationMethod, type VerificationMethodId} from "./methods";
 import {BRAND} from "../../../platform/generated/brand";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerClaimRequestDocument} from
+  "../../../platform/generated/validators/organizerClaimRequestDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 // What a verified proof unlocks (issue #2096). The method proves control of
 // a channel; the purpose decides what that proof is for: claiming a listing,
@@ -81,8 +82,8 @@ const claim: VerificationPurpose = {
     const requestSnap = await tx.get(
       db.collection("organizerClaimRequests").doc(requestId));
     const pendingRequest = requestSnap.exists &&
-      requireDoc<OrganizerClaimRequestDocument>(requestSnap,
-        "OrganizerClaimRequestDocument").status === "pending";
+      readRecord(requestSnap,
+        validateOrganizerClaimRequestDocument).status === "pending";
     let stageApproval: () => void;
     try {
       if (!organizerSnap.exists) {
@@ -92,8 +93,7 @@ const claim: VerificationPurpose = {
         requestId,
         organizerId: attempt.organizerId,
         requesterUid: attempt.requesterUid,
-        organizer: requireDoc<OrganizerDocument>(organizerSnap,
-          "OrganizerDocument"),
+        organizer: readRecord(organizerSnap, validateOrganizerDocument),
         decidedByUid: null,
         decisionReason: proof.decisionReason,
         notificationActorUid: attempt.requesterUid,
@@ -155,7 +155,7 @@ const importVerification: VerificationPurpose = {
     const organizerRef = db.collection("organizers").doc(attempt.organizerId);
     const organizerSnap = await tx.get(organizerRef);
     if (!organizerSnap.exists) return null;
-    const organizer = requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument");
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     if (!awaitingImportVerification(organizer, attempt.requesterUid)) return null;
     // A later import replaced the identities this attempt was started for.
     if (importVerification.proofTarget(verificationMethod(attempt.method), organizer) !== attempt.proofTarget) return null;

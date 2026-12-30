@@ -4,16 +4,17 @@ import type {AdminSearchPeopleCallablePayload} from "../../platform/generated/ad
 import type {AdminSearchPeopleCallableResponse} from "../../platform/generated/adminSearchPeopleCallableResponse";
 import {validateAdminSearchPeopleCallablePayload} from "../../platform/generated/validators/adminSearchPeopleInput";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
 import {writeAdminAuditLog} from "../../platform/access/adminAudit";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {defineProjections} from "../../platform/dispatch/runtime";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateAdminPeopleIndexDocument} from
+  "../../platform/generated/validators/adminPeopleIndexDocument";
 
 /**
  * People search for ops: by name, phone or user id. Firestore cannot search
@@ -139,8 +140,8 @@ export async function adminSearchPeopleHandler(request: CallableRequest<unknown>
       await db.collection(PEOPLE_INDEX_COLLECTION).doc(query).get() : null;
     if (exact?.exists) {
       kind = "uid";
-      rows = [row(requireDoc<PeopleIndexDocument>(exact,
-        "PeopleIndexDocument"))];
+      rows = [row(readRecord(exact,
+      validateAdminPeopleIndexDocument))];
     } else {
       kind = "name";
       const words = nameWords(query);
@@ -163,8 +164,8 @@ async function byToken(db: FirebaseFirestore.Firestore, token: string, limit: nu
   keep: (entry: PeopleIndexDocument) => boolean): Promise<Row[]> {
   const snapshot = await db.collection(PEOPLE_INDEX_COLLECTION)
     .where("tokens", "array-contains", token).limit(limit * 4).get();
-  return snapshot.docs.map((doc) => requireDoc<PeopleIndexDocument>(doc,
-    "PeopleIndexDocument"))
+  return snapshot.docs.map((doc) => readRecord(doc,
+    validateAdminPeopleIndexDocument))
     .filter(keep).slice(0, limit).map(row);
 }
 

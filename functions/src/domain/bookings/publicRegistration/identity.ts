@@ -44,8 +44,7 @@ export async function preparePublicGuestIdentity(input: {
   const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
   const snap = await tx.get(attendeeRef);
   const existing = snap.exists ?
-    readRecord(snap,
-      validateEventAttendeeDocument) :
+    readRecord(snap, validateEventAttendeeDocument) :
     null;
   if (
     existing &&

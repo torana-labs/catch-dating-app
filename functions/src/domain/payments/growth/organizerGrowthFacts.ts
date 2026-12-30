@@ -368,8 +368,7 @@ export async function recordOrganizerMilestones(deps: GrowthDeps,
   const ref = db.collection(growthFactsCollection).doc(organizerId);
   const result = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    let facts = readRecordIfAny(snap,
-      validateOrganizerGrowthFactsDocument);
+    let facts = readRecordIfAny(snap, validateOrganizerGrowthFactsDocument);
     if (!facts) {
       const organizer = (await tx.get(
         db.collection("organizers").doc(organizerId))).data();

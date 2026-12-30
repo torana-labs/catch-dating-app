@@ -7,7 +7,6 @@ import type {
 import {
   hostAttentionPolicyCatalog,
 } from "../../../platform/generated/catalogs/hostAttentionPolicyCatalog";
-import {requireDoc} from "../../../platform/callables/validation";
 import {
   AttentionOrganizerMissingError,
   attentionResolutionPatch,
@@ -22,6 +21,10 @@ import {
   deriveOrganizerAttention,
   OrganizerAttentionSources,
 } from "../organizerAttentionPolicy";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerAttentionItemDocument} from
+  "../../../platform/generated/validators/organizerAttentionItemDocument";
 
 /** One evaluation writes at most this many attention rows, plus the
  *  schedule document. More is recorded as over cap, never split. */
@@ -109,9 +112,7 @@ export async function reconcileOrganizerAttention(
     if (organizerMissing) {
       let resolved = 0;
       for (const doc of openSnapshot.docs) {
-        const current = requireDoc<OrganizerAttentionItemDocument>(
-          doc, "OrganizerAttentionItemDocument"
-        );
+        const current = readRecord(doc, validateOrganizerAttentionItemDocument);
         if (current.status !== "open") continue;
         tx.update(items.doc(doc.id), attentionResolutionPatch(current, now));
         resolved++;
@@ -168,9 +169,8 @@ export async function reconcileOrganizerAttention(
     const existing = new Map<string, OrganizerAttentionItemDocument>();
     for (const doc of [...openSnapshot.docs, ...desiredSnapshots]) {
       if (doc.exists) {
-        existing.set(doc.id, requireDoc<OrganizerAttentionItemDocument>(
-          doc, "OrganizerAttentionItemDocument"
-        ));
+        existing.set(doc.id, readRecord(doc,
+          validateOrganizerAttentionItemDocument));
       }
     }
     const plan = buildOrganizerAttentionProjectionPlan({

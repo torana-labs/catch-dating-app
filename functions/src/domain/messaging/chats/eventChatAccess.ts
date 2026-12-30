@@ -5,14 +5,16 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {checkInstanceRateLimit} from "../../../platform/callables/instanceRateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {eventOrganizerId, eventOrganizerRef, requireEventOrganizer,
   canForEventOrganizer} from "../../../platform/access/eventOrganizers";
 import {requireVerifiedParticipant} from "../../profiles/claimFormProfile";
-import type {EventDocument, UserProfileDocument,
-  EventBookingDocument, EventAttendeeDocument,
-  EventChatRoomDocument as Room, EventChatMembershipDocument as Membership,
-  EventChatProfileShareDocument as ProfileShare} from
+import type {
+  EventBookingDocument,
+  EventAttendeeDocument,
+  EventChatRoomDocument as Room,
+  EventChatMembershipDocument as Membership,
+} from
   "../../../platform/generated/firestoreAdminTypes";
 import {
   eventChatReceiptRef,
@@ -32,6 +34,22 @@ import {canPostEventChatMode, canReadEventChatMode,
   effectiveEventChatRoomMode} from "./eventChatRoomPolicy";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventChatMembershipDocument} from
+  "../../../platform/generated/validators/eventChatMembershipDocument";
+import {validateEventChatProfileShareDocument} from
+  "../../../platform/generated/validators/eventChatProfileShareDocument";
+import {validateEventChatRoomDocument} from
+  "../../../platform/generated/validators/eventChatRoomDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export function requireEventChatActor(uid: string, expectedUid: string) {
   if (uid !== expectedUid) {
@@ -79,8 +97,7 @@ export async function readEventChatAccount(db: FirebaseFirestore.Firestore,
   if (deleted.exists || user.data()?.deleted === true) {
     throw new HttpsError("permission-denied", "This account is unavailable.");
   }
-  return user.exists ? requireDoc<UserProfileDocument>(user,
-    "UserProfileDocument") : null;
+  return user.exists ? readRecord(user, validateUserProfileDocument) : null;
 }
 
 /** Reads current event authority without trusting a cached roster grant. */
@@ -90,7 +107,7 @@ export async function readEventChatAccess(db: FirebaseFirestore.Firestore,
   const user = await readEventChatAccount(db, tx, uid);
   const eventSnap = await tx.get(db.collection("events").doc(eventId));
   if (!eventSnap.exists) throw unavailable();
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerId = eventOrganizerId(event);
   const organizer = requireEventOrganizer(await tx.get(
     eventOrganizerRef(db, event)), event);
@@ -102,21 +119,20 @@ export async function readEventChatAccess(db: FirebaseFirestore.Firestore,
         .where("linkedUid", "==", uid).limit(2)),
     ]);
     const participation = participationSnap.exists ?
-      requireDoc<EventBookingDocument>(participationSnap,
-        "EventBookingDocument") : null;
+      readRecord(participationSnap, validateEventBookingDocument) : null;
     if (!hasEventChatAdmission(eventId, organizerId, uid, participation,
-      attendeeRows.docs.map((row) => requireDoc<EventAttendeeDocument>(row,
-        "EventAttendeeDocument")))) throw unavailable();
+      attendeeRows.docs.map((row) => readRecord(row,
+        validateEventAttendeeDocument)))) throw unavailable();
   }
   const [roomSnap, memberSnap] = await Promise.all([
     tx.get(db.collection("eventChatRooms").doc(eventId)),
     tx.get(db.collection("eventChatMemberships")
       .doc(eventChatMembershipId(eventId, uid))),
   ]);
-  const room = roomSnap.exists ? requireDoc<Room>(roomSnap,
-    "EventChatRoomDocument") : null;
-  const member = memberSnap.exists ? requireDoc<Membership>(memberSnap,
-    "EventChatMembershipDocument") : null;
+  const room = roomSnap.exists ? readRecord(roomSnap,
+    validateEventChatRoomDocument) : null;
+  const member = memberSnap.exists ? readRecord(memberSnap,
+    validateEventChatMembershipDocument) : null;
   if ((room && (room.eventId !== eventId ||
       room.organizerId !== organizerId)) ||
       (member && (member.eventId !== eventId || member.uid !== uid ||
@@ -219,8 +235,8 @@ export async function updateEventChatAccessHandler(
     if (["leave", "mute", "unmute"].includes(data.action)) {
       // Withdrawal is available even after admission or the event disappears.
       const snap = await tx.get(memberRef);
-      const member = snap.exists ? requireDoc<Membership>(snap,
-        "EventChatMembershipDocument") : null;
+      const member = snap.exists ? readRecord(snap,
+        validateEventChatMembershipDocument) : null;
       if (!member || member.uid !== uid || member.eventId !== data.eventId) {
         throw unavailable();
       }
@@ -237,8 +253,8 @@ export async function updateEventChatAccessHandler(
           .doc(eventChatMembershipId(data.eventId, uid));
         const shareSnap = await tx.get(shareRef);
         if (shareSnap.exists) {
-          const share = requireDoc<ProfileShare>(shareSnap,
-            "EventChatProfileShareDocument");
+          const share = readRecord(shareSnap,
+            validateEventChatProfileShareDocument);
           const selectedRevision = share.selection?.membershipRevision;
           // Mute is a setting within the same membership, not a new profile
           // consent. Advance only a choice still valid before this change.

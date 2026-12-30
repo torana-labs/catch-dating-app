@@ -1,8 +1,5 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import type {
-  EventDocument,
-  EventMembershipRulesDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventMembershipRulesDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {ManageEventMembershipRulesCallablePayload as Payload} from
   "../../../platform/generated/manageEventMembershipRulesCallablePayload";
 import type {ManageEventMembershipRulesCallableResponse as Response} from
@@ -17,7 +14,7 @@ import {validateManageEventMembershipRulesCallableResponse} from
   "../../../platform/generated/validators/manageEventMembershipRulesOutput";
 import {currencyFor, formatMinorAmount} from "../../../platform/locations/marketConfig";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {
   defaultHostMembershipCallableDeps,
   type HostMembershipCallableDeps,
@@ -28,6 +25,10 @@ import {collections, readValid} from "./membershipStore";
 import {organizerManagers} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {isProgramEvent} from "../../../platform/records/programEvents";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 const hourMillis = 60 * 60 * 1000;
 type Save = Extract<Payload, {action: "save"}>;
@@ -100,7 +101,7 @@ export async function manageEventMembershipRulesHandler(
   if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerId = event.organizerId;
   await deps.requireManager({db, organizerId, actorUid: uid, need: "money"});
   const nowMillis = deps.nowMillis();

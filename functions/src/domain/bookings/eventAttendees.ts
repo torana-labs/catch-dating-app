@@ -58,11 +58,7 @@ import {
   commandRequestHash,
   writeCommandReceipt,
 } from "../../platform/records/commandReceipts";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   publicRegistrationPermissionReceipt,
 } from
@@ -106,6 +102,16 @@ import {type MovedBooking, setBookingArrival} from
 import {eligibleGuests, eventManagers, withPhone}
   from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventAttendeeImportDocument} from
+  "../../platform/generated/validators/eventAttendeeImportDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateContactPermissionReceiptDocument} from
+  "../../platform/generated/validators/contactPermissionReceiptDocument";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
@@ -333,7 +339,7 @@ export async function importEventAttendeesForHost(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
     if (event.status === "cancelled") {
       throw new HttpsError("failed-precondition", "This event is cancelled.");
     }
@@ -347,8 +353,8 @@ export async function importEventAttendeesForHost(
     }
     const existingImportSnap = await tx.get(importRef);
     if (existingImportSnap.exists) {
-      const existing = requireDoc<EventAttendeeImportDocument>(
-        existingImportSnap, "EventAttendeeImportDocument");
+      const existing = readRecord(existingImportSnap,
+        validateEventAttendeeImportDocument);
       if (existing.payloadHash !== payloadHash) {
         throw new HttpsError("failed-precondition",
           "This import key was already used for different roster data.");
@@ -385,8 +391,8 @@ export async function importEventAttendeesForHost(
       tx.get(ref)));
     const existingById = new Map(existingAttendeeSnaps
       .filter((snap) => snap.exists)
-      .map((snap) => [snap.id, requireDoc<EventAttendeeDocument>(snap,
-        "EventAttendeeDocument")]));
+      .map((snap) => [snap.id, readRecord(snap,
+        validateEventAttendeeDocument)]));
     // An identity claim and a re-import must serialize on the same attendee
     // document. A changed endpoint cannot inherit its former UID grant.
     for (const row of prepared) {
@@ -595,7 +601,7 @@ export async function markEventAttendeeAttendanceHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
     if (event.status === "cancelled") {
       throw new HttpsError("failed-precondition", "This event is cancelled.");
     }
@@ -615,10 +621,7 @@ export async function markEventAttendeeAttendanceHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "Attendee not found.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (attendee.eventId !== payload.eventId) {
       throw new HttpsError(
         "failed-precondition",
@@ -718,7 +721,7 @@ export async function setEventAttendeeAttendanceHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
     if (event.status === "cancelled") {
       throw new HttpsError("failed-precondition", "This event is cancelled.");
     }
@@ -763,10 +766,7 @@ export async function setEventAttendeeAttendanceHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "Attendee not found.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (attendee.eventId !== payload.eventId) {
       throw new HttpsError(
         "failed-precondition",
@@ -891,7 +891,7 @@ export async function registerPublicEventHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const candidate = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const candidate = readRecord(eventSnap, validateEventDocument);
     if (!isEventPubliclyAccessible(candidate)) {
       throw new HttpsError("failed-precondition",
         "This event isn’t open for registration.");
@@ -923,7 +923,7 @@ export async function registerPublicEventHandler(
     const organizer = requireEventOrganizer(organizerSnap, event);
     const policy = eventPolicyFromEvent(event);
     const existing = attendeeSnap.exists ?
-      requireDoc<EventAttendeeDocument>(attendeeSnap, "EventAttendeeDocument") :
+      readRecord(attendeeSnap, validateEventAttendeeDocument) :
       null;
     const alreadyRegistered = existing?.status === "registered" ||
       existing?.status === "checkedIn";
@@ -1153,7 +1153,8 @@ function assertPermissionReceiptReplay(
   snapshot: FirebaseFirestore.DocumentSnapshot,
   expected: ContactPermissionReceipt
 ): void {
-  const existing = docIfAny<ContactPermissionReceipt>(snapshot);
+  const existing = readRecordIfAny(snapshot,
+      validateContactPermissionReceiptDocument);
   if (!existing || existing.senderKind !== expected.senderKind ||
       existing.senderId !== expected.senderId ||
       existing.uid !== expected.uid || existing.channel !== expected.channel ||

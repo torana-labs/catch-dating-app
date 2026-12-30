@@ -28,7 +28,10 @@ import {prepareInboundIntentLink} from "../sales/inboundIntents";
 import {stageListingSalesRecords} from "../sales/listingSales";
 import {checkListingSuppression, suppressionModule} from "../../platform/listingSuppressions/registry";
 import {BRAND} from "../../platform/generated/brand";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateSupplyIntakeRequestsDocument} from
+  "../../platform/generated/validators/supplyIntakeRequestsDocument";
 
 const curationCollection = "organizerIntakeCurationDecisions";
 const reviewDecisionCollection = "organizerIntakeReviewDecisions";
@@ -157,7 +160,8 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     const receiptRef = db.collection(curationCollection).doc(approvalId);
     const requestRef = db.collection(supplyIntakeCollections.requests).doc(listing.requestId);
     const [receiptSnap, requestSnap] = await Promise.all([tx.get(receiptRef), tx.get(requestRef)]);
-    const stored = docIfAny<StoredRequest>(requestSnap);
+    const stored = readRecordIfAny(requestSnap,
+      validateSupplyIntakeRequestsDocument);
     if (receiptSnap.exists) {
       // The request's approval replays an identical approval and refuses a different one.
       const receipt = receiptSnap.data() ?? {};

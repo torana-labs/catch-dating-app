@@ -206,8 +206,7 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
   const organizer = authorizeSetupManager(organizerSnap, deletedSnap, uid);
   const defaults = projectManagerEventSetupDefaults(input.organizerId, organizer, defaultsSnap.data(),
     eventSetupDefaultsDependencies(db));
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   const none = (reason: string): Plan => ({draft: null, reasons: [reason], revision: null, city: null,
     basicsChange: false, details: {}, preferencesHash: defaults.preferencesHash,
     hash: commandPreviewHash(COMMAND_ID, uid, input, {reason})});

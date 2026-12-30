@@ -10,10 +10,7 @@ import {validateChangeEventCrawlStopCallableResponse} from
   "../../../platform/generated/validators/changeEventCrawlStopOutput";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {sendEventBroadcastHandler} from "../../events/sendEventBroadcast";
 import {requireEventManager} from "./liveControl";
 import {nextRevision} from "./liveRevision";
@@ -25,6 +22,10 @@ import {
 } from "./liveCommandReceipts";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 /**
  * The crawl move's single command: change one stop of tonight's route and
@@ -124,8 +125,7 @@ export async function changeEventCrawlStopHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = requireDoc<Record<string, unknown>>(planSnap,
-      "plan");
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     if (plan.status === "complete") {
       throw new HttpsError("failed-precondition",
         "The night is already over.");

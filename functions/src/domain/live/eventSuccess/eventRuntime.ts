@@ -10,7 +10,6 @@ import type {
   EventRuntimeParticipantDocument,
   EventSuccessCompatibilityResponseDocument,
   EventSuccessPlanDocument,
-  OrganizerEventSuccessLayoutDocument,
   OnboardingDraftDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {ApproveEventRuntimeClaimCallablePayload} from
@@ -56,10 +55,7 @@ import {
 import {requireEventOperatorPermission} from
   "../../../platform/access/eventOperatorAuthority";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {onboardingDraftSeed, prepareOnboardingPrefill} from
   "../../profiles/onboardingDrafts";
 import {resolveInviteAttributionToken} from "../../events/inviteLinks";
@@ -111,10 +107,22 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {eventGuests, eventTeam, publicCallable, withPhone}
   from "../../../platform/callables/policies";
 import {callable, callableWithSecrets} from "../../../platform/callables/callable";
-import {readRecords} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateEventLivePositionDocument} from
   "../../../platform/generated/validators/eventLivePositionDocument";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventRuntimeClaimRequestDocument} from
+  "../../../platform/generated/validators/eventRuntimeClaimRequestDocument";
+import {validateEventRuntimeParticipantDocument} from
+  "../../../platform/generated/validators/eventRuntimeParticipantDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateOrganizerEventSuccessLayoutDocument} from
+  "../../../platform/generated/validators/organizerEventSuccessLayoutDocument";
 
 
 interface EventRuntimeDeps {
@@ -165,10 +173,8 @@ export async function getEventRuntimeBootstrapHandler(
     db.collection("eventSuccessPlans").doc(resolved.eventId).get(),
     publicLivePositions(db, resolved.event, resolved.eventId, now),
   ]);
-  const plan = planSnap.exists ? requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  ) : null;
+  const plan = planSnap.exists ? readRecord(planSnap,
+    validateEventSuccessPlanDocument) : null;
   let participant = participantSnap?.exists ?
     requireRuntimeParticipant(
       participantSnap,
@@ -197,10 +203,7 @@ export async function getEventRuntimeBootstrapHandler(
       .doc(participant.eventAttendeeId)
       .get();
     if (attendeeSnap.exists) {
-      const attendee = requireDoc<EventAttendeeDocument>(
-        attendeeSnap,
-        "EventAttendeeDocument"
-      );
+      const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
       if (attendee.eventId === resolved.eventId) {
         attendeeStatus = attendee.status;
       }
@@ -285,7 +288,7 @@ export async function claimEventRuntimeAccessHandler(
       tx.get(planRef),
     ]);
     const currentEvent = requireRuntimeVenueEvent(
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
+      readRecord(eventSnap, validateEventDocument));
     if (currentEvent.status !== "active" ||
         currentEvent.runtimeAccess?.enabled !== true ||
         currentEvent.runtimeAccess.publicRuntimeId !==
@@ -346,16 +349,12 @@ export async function claimEventRuntimeAccessHandler(
       }
     }
 
-    const plan = planSnap.exists ? requireDoc<EventSuccessPlanDocument>(
-      planSnap,
-      "EventSuccessPlanDocument"
-    ) : null;
+    const plan = planSnap.exists ? readRecord(planSnap,
+      validateEventSuccessPlanDocument) : null;
     const requiredFieldIds = requiredRuntimeFieldIds(currentEvent, plan);
     const now = deps.timestamp();
-    let attendee = attendeeSnap.exists ? requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    ) : null;
+    let attendee = attendeeSnap.exists ? readRecord(attendeeSnap,
+      validateEventAttendeeDocument) : null;
     if (attendee && attendee.eventId !== resolved.eventId) {
       throw new HttpsError("internal", "Roster identity is inconsistent.");
     }
@@ -503,10 +502,8 @@ export async function submitEventRuntimeProfileHandler(
     if (participant.accessStatus === "revoked") {
       throw new HttpsError("permission-denied", "The host removed your access. Ask them for help.");
     }
-    const plan = planSnap.exists ? requireDoc<EventSuccessPlanDocument>(
-      planSnap,
-      "EventSuccessPlanDocument"
-    ) : null;
+    const plan = planSnap.exists ? readRecord(planSnap,
+      validateEventSuccessPlanDocument) : null;
     const requiredFieldIds = requiredRuntimeFieldIds(resolved.event, plan);
     assertFormatProfilePayload(resolved.event, payload.fields);
     const profile = mergeRuntimeProfile(
@@ -623,7 +620,7 @@ export async function checkInEventRuntimeHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = requireRuntimeVenueEvent(
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
+      readRecord(eventSnap, validateEventDocument));
     const participant = requireRuntimeParticipant(
       participantSnap,
       resolved.eventId,
@@ -641,10 +638,7 @@ export async function checkInEventRuntimeHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "You’re not on the guest list yet. Ask the host for help.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (
       attendee.eventId !== resolved.eventId ||
       attendee.linkedUid !== uid ||
@@ -728,7 +722,7 @@ export async function approveEventRuntimeClaimHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = requireRuntimeVenueEvent(
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
+      readRecord(eventSnap, validateEventDocument));
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
     await requireEventOperatorPermission({
@@ -753,10 +747,8 @@ export async function approveEventRuntimeClaimHandler(
     if (!claimSnap.exists) {
       throw new HttpsError("not-found", "Runtime claim not found.");
     }
-    const claim = requireDoc<EventRuntimeClaimRequestDocument>(
-      claimSnap,
-      "EventRuntimeClaimRequestDocument"
-    );
+    const claim = readRecord(claimSnap,
+      validateEventRuntimeClaimRequestDocument);
     if (claim.status !== "pending" ||
         participant.accessStatus !== "pendingApproval") {
       throw new HttpsError(
@@ -793,10 +785,7 @@ export async function approveEventRuntimeClaimHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "Attendee not found.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (attendee.eventId !== payload.eventId ||
         attendee.status === "cancelled" ||
         (attendee.linkedUid && attendee.linkedUid !== payload.uid)) {
@@ -856,7 +845,7 @@ export async function resolveRuntimeEvent(
   }
   const eventSnap = snapshot.docs[0];
   const event = requireRuntimeVenueEvent(
-    requireDoc<EventDocument>(eventSnap, "EventDocument"));
+    readRecord(eventSnap, validateEventDocument));
   if (
     event.status === "cancelled" ||
     event.runtimeAccess?.enabled !== true ||
@@ -902,10 +891,8 @@ export function requireRuntimeParticipant(
       "Join the event before continuing."
     );
   }
-  const participant = requireDoc<EventRuntimeParticipantDocument>(
-    snapshot,
-    "EventRuntimeParticipantDocument"
-  );
+  const participant = readRecord(snapshot,
+    validateEventRuntimeParticipantDocument);
   if (participant.eventId !== eventId || participant.uid !== uid) {
     throw new HttpsError("permission-denied", "Runtime identity mismatch.");
   }
@@ -1017,10 +1004,7 @@ async function runtimeSpatialLayout(
   const snap = await db.collection("organizerEventSuccessLayouts").doc(
     organizerEventSuccessLayoutDocumentId(organizerId, plan.layoutId)
   ).get();
-  const layout = requireDoc<OrganizerEventSuccessLayoutDocument>(
-    snap,
-    "OrganizerEventSuccessLayoutDocument"
-  );
+  const layout = readRecord(snap, validateOrganizerEventSuccessLayoutDocument);
   if (layout.organizerId !== organizerId || layout.layoutId !== plan.layoutId) {
     throw new HttpsError("failed-precondition", "Selected layout mismatch.");
   }

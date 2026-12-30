@@ -1,4 +1,3 @@
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
 import {
   bookingPayments,
   isBookingPaymentData,
@@ -6,7 +5,6 @@ import {
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import type {
-  BlockDocument,
   EventDocument,
   EventInviteLinkDocument,
   EventBookingDocument,
@@ -14,7 +12,6 @@ import type {
   EventWaitlistOfferDocument,
   MatchDocument,
   PaymentDocument,
-  SwipeDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
   schemaProfileDecisionCollectionPath,
@@ -25,7 +22,7 @@ import {
   recordParticipantSignalFactsBestEffort,
 } from "./participantSignals";
 import {defineProjections} from "../../../platform/dispatch/runtime";
-import {readRecord, readRecordIfAny} from
+import {readCopy, readRecord, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateEventBookingDocument} from
   "../../../platform/generated/validators/eventBookingDocument";
@@ -41,6 +38,12 @@ import {validateMatchDocument} from
   "../../../platform/generated/validators/matchDocument";
 import {validatePaymentDocument} from
   "../../../platform/generated/validators/paymentDocument";
+import {validateEventSuccessFeedbackDocument} from
+  "../../../platform/generated/validators/eventSuccessFeedbackDocument";
+import {validateBlockDocument} from
+  "../../../platform/generated/validators/blockDocument";
+import {validateSwipeDocument} from
+  "../../../platform/generated/validators/swipeDocument";
 
 const eventSuccessFeedbackCollection = "eventSuccessFeedback";
 const eventSuccessConversationGraphsCollection =
@@ -156,8 +159,7 @@ export async function refreshEventSuccessScorecard(
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return;
 
-  const event = readRecord(eventSnap,
-    validateEventDocument);
+  const event = readRecord(eventSnap, validateEventDocument);
   const [
     feedbackSnap,
     conversationGraphsSnap,
@@ -189,36 +191,29 @@ export async function refreshEventSuccessScorecard(
   ]);
 
   const feedback = feedbackSnap.docs.map(
-    (doc) => requireDoc<EventSuccessFeedbackDocument>(doc,
-      "EventSuccessFeedbackDocument")
+    (doc) => readRecord(doc, validateEventSuccessFeedbackDocument)
   );
   const conversationGraphs = conversationGraphsSnap.docs.map(
-    (doc) => readRecord(doc,
-      validateEventSuccessConversationGraphDocument)
+    (doc) => readRecord(doc, validateEventSuccessConversationGraphDocument)
   );
   // Host inquiries may carry event provenance, but they are support threads,
   // not attendee-to-attendee connections. Keep legacy guest matches whose
   // conversationType predates the discriminator while excluding every
   // organizerHostInquiry before the shared scorecard and funnel paths.
   const matches = matchesSnap.docs
-    .map((doc) => readRecord(doc,
-      validateMatchDocument))
+    .map((doc) => readRecord(doc, validateMatchDocument))
     .filter(isDatingMatch);
   const participations = participationsSnap.docs.map(
-    (doc) => readRecord(doc,
-      validateEventBookingDocument)
+    (doc) => readRecord(doc, validateEventBookingDocument)
   );
   const waitlistOffers = waitlistOffersSnap.docs.map(
-    (doc) => readRecord(doc,
-      validateEventWaitlistOfferDocument)
+    (doc) => readRecord(doc, validateEventWaitlistOfferDocument)
   );
   const payments = paymentsSnap.docs.map(
-    (doc) => readRecord(doc,
-      validatePaymentDocument)
+    (doc) => readRecord(doc, validatePaymentDocument)
   );
   const inviteLinks = inviteLinksSnap.docs.map(
-    (doc) => readRecord(doc,
-      validateEventInviteLinkDocument)
+    (doc) => readRecord(doc, validateEventInviteLinkDocument)
   );
   const attendedUids = new Set(
     participations
@@ -511,8 +506,7 @@ async function loadRepeatAttendeeCount(params: {
         .where("status", "in", statuses)
         .get();
       return snap.docs.some((doc) => {
-        const participation = requireDoc<Partial<EventBookingDocument>>(doc,
-          "doc");
+        const participation = readRecord(doc, validateEventBookingDocument);
         return participation.organizerId === organizerId &&
           participation.eventId !== params.eventId;
       });
@@ -560,8 +554,10 @@ export const onEventSuccessFeedbackWritten = onDocumentWritten(
   "eventSuccessFeedback/{feedbackId}",
   async (event) => {
     const feedbackId = event.params.feedbackId;
-    const before = docIfAny<EventSuccessFeedbackDocument>(event.data?.before);
-    const after = docIfAny<EventSuccessFeedbackDocument>(event.data?.after);
+    const before = (readCopy(event.data?.before,
+      validateEventSuccessFeedbackDocument) ?? undefined);
+    const after = readRecordIfAny(event.data?.after,
+      validateEventSuccessFeedbackDocument);
     await onEventSuccessFeedbackWrittenHandler(feedbackId, before, after);
   }
 );
@@ -725,8 +721,8 @@ async function loadCatchAggregates(params: {
   const recipientUids = new Set<string>();
   for (const snap of swipeSnaps) {
     for (const doc of snap.docs) {
-      const swipe = requireDoc<Partial<SwipeDocument>>(doc,
-        "doc");
+      const swipe = readRecord(doc,
+      validateSwipeDocument);
       if (swipe.direction !== "like" || swipe.eventId !== params.eventId) {
         continue;
       }
@@ -783,8 +779,8 @@ async function fetchBlockedPairs(
   const blockedPairs = new Set<string>();
   for (const snap of snaps) {
     for (const doc of snap.docs) {
-      const block = requireDoc<Partial<BlockDocument>>(doc,
-        "doc");
+      const block = readRecord(doc,
+      validateBlockDocument);
       if (
         typeof block.blockerUserId !== "string" ||
         typeof block.blockedUserId !== "string" ||

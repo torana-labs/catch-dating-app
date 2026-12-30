@@ -52,8 +52,7 @@ export async function applicationAdmissionContactId(params: {
         "Review duplicate contacts before accepting this application.");
     }
     for (const doc of matches.docs) {
-      const contact = readRecord(doc,
-        validateOrganizerContactDocument);
+      const contact = readRecord(doc, validateOrganizerContactDocument);
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && application.linkedUid &&

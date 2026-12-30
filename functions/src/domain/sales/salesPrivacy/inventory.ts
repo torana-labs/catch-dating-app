@@ -2,7 +2,8 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {linksSentTo} from "../../../platform/links/siteLinks";
 import {INVENTORY_PAGE_SIZE, MAX_COLLECTION_SCAN, MAX_INVENTORY_ITEMS, privacyHash,
   privacyId} from "./model";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readUncheckedRecord} from
+  "../../../platform/records/checkedReads";
 
 export interface InventoryRow {path: string; data: Record<string, unknown>}
 export interface InventoryPort {
@@ -90,8 +91,7 @@ export function isPlanPath(path: string): boolean {
 
 export function firestoreInventoryPort(db: FirebaseFirestore.Firestore): InventoryPort {
   const rows = (docs: FirebaseFirestore.QueryDocumentSnapshot[]) => docs.map(
-    (snap) => ({path: snap.ref.path, data: requireDoc<Record<string, unknown>>(snap,
-      "snap")}));
+    (snap) => ({path: snap.ref.path, data: readUncheckedRecord<Record<string, unknown>>(snap) ?? {}}));
   const bounded = async (base: FirebaseFirestore.Query) => {
     const result: InventoryRow[] = [];
     let cursor: FirebaseFirestore.QueryDocumentSnapshot | null = null;
@@ -113,8 +113,7 @@ export function firestoreInventoryPort(db: FirebaseFirestore.Firestore): Invento
     get: async (path) => {
       const snap = await db.doc(path).get();
       return snap.exists ? {path: snap.ref.path,
-        data: requireDoc<Record<string, unknown>>(snap,
-          "snap")} : null;
+        data: readUncheckedRecord<Record<string, unknown>>(snap) ?? {}} : null;
     },
     scan: (collection, organizerId) => bounded(organizerId ?
       db.collection(collection).where("organizerId", "==", organizerId)

@@ -179,8 +179,7 @@ export interface EventAuthority {
 export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   eventId: string, uid: string): Promise<EventAuthority> {
   const eventSnap = await db.collection("events").doc(eventId).get();
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   if (!event || isProgramEvent(event)) {
     throw new HttpsError("not-found", "Event not found.");
   }
@@ -190,8 +189,7 @@ export async function loadEventAuthority(db: FirebaseFirestore.Firestore,
   }
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer) throw new HttpsError("not-found", "Organizer not found.");
   return {event, organizer, organizerId,
     isHost: organizerCan(organizer, uid, ["events", "page"])};

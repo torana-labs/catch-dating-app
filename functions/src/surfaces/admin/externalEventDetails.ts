@@ -8,7 +8,6 @@ import {
   validateAdminListExternalEventDetailsCallablePayload,
 } from
   "../../platform/generated/validators/adminListExternalEventDetailsInput";
-import {requireDoc} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   callable,
@@ -18,6 +17,10 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateExternalEventDocument} from
+  "../../platform/generated/validators/externalEventDocument";
 
 const externalEventDetailsRoles = ["admin", "adminOwner", "support"] as const;
 type EventListTimeWindow = "upcoming" | "past" | "all";
@@ -148,7 +151,7 @@ async function adminListExternalEventDetailsWork(
   const rows = snapshot.docs
     .map((doc) => publicExternalEventListRow(
       doc.id,
-      requireDoc<ExternalEventDocument>(doc, "ExternalEventDocument")
+      readRecord(doc, validateExternalEventDocument)
     ))
     .filter((row) => externalEventListRowMatchesQuery(row, queryText))
     .sort((a, b) => compareExternalEventRows(a, b, timeWindow))
@@ -186,7 +189,7 @@ async function readOneExternalEvent(
   if (!snapshot.exists) return [];
   return [publicExternalEventListRow(
     snapshot.id,
-    requireDoc<ExternalEventDocument>(snapshot, "ExternalEventDocument")
+    readRecord(snapshot, validateExternalEventDocument)
   )];
 }
 

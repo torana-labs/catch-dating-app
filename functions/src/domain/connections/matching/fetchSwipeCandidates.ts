@@ -1,10 +1,6 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {
-  EventDocument,
-  EventBookingDocument,
-  UserProfileDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventDocument, EventBookingDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {EventIdCallablePayload} from
   "../../../platform/generated/eventIdCallablePayload";
 import type {FetchSwipeCandidatesCallableResponse} from
@@ -23,11 +19,19 @@ import {
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {isReciprocallyEligible} from
   "../../../platform/access/relationshipEligibility";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {isDeckEraDecision} from "./deckEraDecision";
 import {signedIn} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 const swipeWindowDurationMs = 24 * 60 * 60 * 1000;
 const boundedCandidateLimit = 1000;
@@ -80,15 +84,10 @@ export async function fetchSwipeCandidatesHandler(
     return emptyResponse();
   }
 
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const viewerParticipation = requireDoc<EventBookingDocument>(
-    viewerParticipationSnap,
-    "EventBookingDocument"
-  );
-  const viewer = requireDoc<UserProfileDocument>(
-    viewerSnap,
-    "UserProfileDocument"
-  );
+  const event = readRecord(eventSnap, validateEventDocument);
+  const viewerParticipation = readRecord(viewerParticipationSnap,
+    validateEventBookingDocument);
+  const viewer = readRecord(viewerSnap, validateUserProfileDocument);
   const nowMillis = deps.nowMillis();
   if (
     !hasOpenSwipeWindow(event, nowMillis) ||
@@ -133,10 +132,7 @@ export async function fetchSwipeCandidatesHandler(
   const reciprocalIds = visibleIds.filter((uid, index) => {
     const snap = candidateUserSnaps[index];
     if (!snap.exists) return false;
-    const candidate = requireDoc<UserProfileDocument>(
-      snap,
-      "UserProfileDocument"
-    );
+    const candidate = readRecord(snap, validateUserProfileDocument);
     return candidate.profileComplete === true && isReciprocallyEligible({
       viewer,
       candidate,
@@ -180,10 +176,7 @@ function orderedUniqueCandidateIds(
   viewerUid: string
 ): string[] {
   const participations = docs
-    .map((doc) => requireDoc<EventBookingDocument>(
-      doc,
-      "EventBookingDocument"
-    ))
+    .map((doc) => readRecord(doc, validateEventBookingDocument))
     .filter((participation) =>
       participation.uid !== viewerUid && participation.status === "attended"
     )

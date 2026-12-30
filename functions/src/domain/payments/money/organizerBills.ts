@@ -7,11 +7,7 @@ import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit
 import {createRazorpayClient, razorpayKeySecret} from "../razorpay";
 import {razorpayRuntimeProject} from "../razorpayOrderOwnership";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {
   OrganizerBillDocument,
   OrganizerBillingCycleDocument,
@@ -55,6 +51,10 @@ import {
 } from "./organizerCycleBills";
 import {adminRoles} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerBillingCycleDocument} from
+  "../../../platform/generated/validators/organizerBillingCycleDocument";
 
 export const organizerBillsCollection = "organizerBills";
 const historyLimit = 60;
@@ -130,7 +130,8 @@ async function actOnBill(deps: BillDeps, actor: AdminContext | null,
   const action = data.action;
   const note = actor ? data.note?.trim() || null : autoSendNote;
   const after = await db.runTransaction(async (tx) => {
-    const bill = docIfAny<Bill>(await tx.get(ref));
+    const bill = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillDocument);
     if (!bill) throw new HttpsError("not-found", "Bill not found.");
     if (bill.revision !== data.expectedRevision) {
       throw new HttpsError("aborted", "This bill changed. Review it again.");
@@ -146,8 +147,9 @@ async function actOnBill(deps: BillDeps, actor: AdminContext | null,
     const now = deps.now();
     if (!actor) {
       // The daily run sends only what is due and not held, rechecked here.
-      const pointer = docIfAny<Pointer>(await tx.get(db.collection(
-        organizerBillingCyclesCollection).doc(bill.organizerId)));
+      const pointer = readRecordIfAny(await tx.get(db.collection(
+        organizerBillingCyclesCollection).doc(bill.organizerId)),
+      validateOrganizerBillingCycleDocument);
       if (action !== "send" || bill.periodKind !== "cycle" ||
           bill.sendHold || pointer?.sendHold ||
           bill.autoSendAtMillis === null ||
@@ -266,7 +268,8 @@ async function setOrganizerHold(deps: BillDeps, actor: AdminContext,
     .doc(data.organizerId);
   const note = data.note?.trim() || null;
   await db.runTransaction(async (tx) => {
-    const pointer = docIfAny<Pointer>(await tx.get(ref));
+    const pointer = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillingCycleDocument);
     if (!pointer) {
       throw new HttpsError("failed-precondition",
         "This organizer has not been billed for a cycle yet. Its first " +
@@ -305,8 +308,8 @@ export async function sendDueCycleBills(deps: BillDeps): Promise<number> {
   const now = deps.now();
   const snap = await db.collection(organizerBillsCollection)
     .where("status", "==", "toSend").limit(500).get();
-  const due = snap.docs.map((doc) => requireDoc<Bill>(doc,
-    "Bill")).filter((bill) =>
+  const due = snap.docs.map((doc) => readRecord(doc,
+    validateOrganizerBillDocument)).filter((bill) =>
     bill.periodKind === "cycle" && !bill.sendHold &&
     typeof bill.autoSendAtMillis === "number" &&
     bill.autoSendAtMillis <= now + autoSendToleranceMillis);
@@ -315,8 +318,9 @@ export async function sendDueCycleBills(deps: BillDeps): Promise<number> {
     new Set(due.map((bill) => bill.billId)));
   let sent = 0;
   for (const stale of due) {
-    const bill = docIfAny<Bill>(await db.collection(organizerBillsCollection)
-      .doc(stale.billId).get());
+    const bill = readRecordIfAny(await db.collection(organizerBillsCollection)
+      .doc(stale.billId).get(),
+      validateOrganizerBillDocument);
     // Refunds may have left nothing to bill.
     if (!bill || bill.status !== "toSend") continue;
     try {
@@ -361,7 +365,8 @@ async function attachInvoice(deps: BillDeps, bill: Bill):
   const db = deps.db();
   const ref = db.collection(organizerBillsCollection).doc(bill.billId);
   return db.runTransaction(async (tx) => {
-    const current = docIfAny<Bill>(await tx.get(ref));
+    const current = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillDocument);
     if (!current || current.paymentLink || current.razorpayInvoice ||
         current.status !== "sent") return current ?? null;
     const next = checked({...current,
@@ -391,7 +396,8 @@ export async function markBillPaidFromInvoice(
   const db = deps.db();
   const ref = db.collection(organizerBillsCollection).doc(invoice.billId);
   return db.runTransaction(async (tx) => {
-    const bill = docIfAny<Bill>(await tx.get(ref));
+    const bill = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillDocument);
     if (!bill || bill.status !== "sent" ||
         bill.razorpayInvoice?.invoiceId !== invoiceId ||
         invoice.amountPaid < bill.totalMinor) return false;
@@ -427,7 +433,8 @@ export async function markBillPaidFromLink(
   const db = deps.db();
   const ref = db.collection(organizerBillsCollection).doc(link.billId);
   return db.runTransaction(async (tx) => {
-    const bill = docIfAny<Bill>(await tx.get(ref));
+    const bill = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillDocument);
     if (!bill || bill.status !== "sent" ||
         bill.paymentLink?.linkId !== linkId ||
         link.amountPaid < bill.totalMinor) return false;
@@ -462,8 +469,8 @@ export async function listBills(db: Db,
       .limit(1000) :
     db.collection(organizerBillsCollection)
       .where("organizerId", "==", scope.organizerId).limit(240)).get();
-  const bills = snap.docs.map((doc) => requireDoc<Bill>(doc,
-    "Bill"))
+  const bills = snap.docs.map((doc) => readRecord(doc,
+    validateOrganizerBillDocument))
     .sort((a, b) => "month" in scope ?
       b.updatedAtMillis - a.updatedAtMillis : b.month.localeCompare(a.month));
   const counts = {all: bills.length, toSend: 0, sent: 0, overdue: 0, paid: 0,
@@ -518,8 +525,8 @@ async function readPointers(db: Db, organizerIds: string[]):
     db.collection(organizerBillingCyclesCollection).doc(id).get()));
   for (const snap of snaps) {
     if (snap.exists) {
-      result.set(snap.id, requireDoc<Pointer>(snap,
-        "Pointer"));
+      result.set(snap.id, readRecord(snap,
+        validateOrganizerBillingCycleDocument));
     }
   }
   return result;

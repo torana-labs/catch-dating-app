@@ -48,7 +48,6 @@ import type {
   OrganizerFormDocument,
   OrganizerFormDraftDocument,
   OrganizerFormVersionDocument,
-  OrganizerPaymentConnectionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   organizerFormTemplateCatalog,
@@ -82,11 +81,21 @@ import {normalizePayloadStrings} from
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {randomId} from "../../platform/records/randomId";
 import {BRAND} from "../../platform/generated/brand";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormDraftDocument} from
+  "../../platform/generated/validators/organizerFormDraftDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 type FormDefinition = OrganizerFormDraftDocument["definition"];
 type WireDefinition = UpdateOrganizerFormDraftCallablePayload["definition"];
@@ -541,8 +550,8 @@ export async function publishOrganizerFormHandler(
         db.collection("organizerPaymentConnections").doc(payment.connectionId)
       ) : null;
       const connection = connectionSnap?.exists ?
-        requireDoc<OrganizerPaymentConnectionDocument>(connectionSnap,
-          "OrganizerPaymentConnectionDocument") : null;
+        readRecord(connectionSnap,
+          validateOrganizerPaymentConnectionDocument) : null;
       const {selection} = await readPaymentRoute({db, tx,
         organizerId: data.organizerId, purpose: "formFee",
         // A fee older than routing policies is on the legacy OAuth route,
@@ -588,10 +597,8 @@ export async function publishOrganizerFormHandler(
           .doc(current.form.activeVersionId)
       );
       if (activeSnap.exists) {
-        const active = requireDoc<OrganizerFormVersionDocument>(
-          activeSnap,
-          "OrganizerFormVersionDocument"
-        );
+        const active = readRecord(activeSnap,
+          validateOrganizerFormVersionDocument);
         if (active.sourceDraftRevision === data.expectedRevision &&
             sameDefinition(active.definition, current.draft.definition)) {
           if (current.form.status === "published") return current.form;
@@ -695,8 +702,8 @@ export async function setOrganizerFormLifecycleHandler(
       if (!versionSnap.exists) {
         throw invalidTransition("The published form version is missing.");
       }
-      const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
-        "OrganizerFormVersionDocument");
+      const version = readRecord(versionSnap,
+        validateOrganizerFormVersionDocument);
       if (version.organizerId !== data.organizerId ||
           version.formId !== data.formId) {
         throw invalidTransition("The published form version needs review.");
@@ -1592,10 +1599,8 @@ function requireOwnedFormAndDraft(params: {
   if (!params.draftSnap.exists) {
     throw new HttpsError("not-found", "Form draft not found.");
   }
-  const draft = requireDoc<OrganizerFormDraftDocument>(
-    params.draftSnap,
-    "OrganizerFormDraftDocument"
-  );
+  const draft = readRecord(params.draftSnap,
+    validateOrganizerFormDraftDocument);
   if (draft.organizerId !== params.organizerId ||
       draft.formId !== params.formSnap.id) {
     throw new HttpsError("not-found", "Form draft not found.");
@@ -1610,10 +1615,7 @@ function requireOwnedForm(
   if (!snapshot.exists) {
     throw new HttpsError("not-found", "Form not found.");
   }
-  const form = requireDoc<OrganizerFormDocument>(
-    snapshot,
-    "OrganizerFormDocument"
-  );
+  const form = readRecord(snapshot, validateOrganizerFormDocument);
   if (form.organizerId !== organizerId) {
     throw new HttpsError("not-found", "Form not found.");
   }

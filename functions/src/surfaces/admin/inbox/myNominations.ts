@@ -4,7 +4,7 @@ import type {AdminListMyNominationsCallablePayload} from "../../../platform/gene
 import type {AdminListMyNominationsCallableResponse} from "../../../platform/generated/adminListMyNominationsCallableResponse";
 import {validateAdminListMyNominationsCallablePayload} from "../../../platform/generated/validators/adminListMyNominationsInput";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {INBOX_ITEMS_COLLECTION, InboxItemDocument} from "./model";
+import {INBOX_ITEMS_COLLECTION} from "./model";
 import {
   callable,
   type CallableContext,
@@ -13,7 +13,10 @@ import {
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
 import type {AdminContext} from "../../../platform/access/adminAuth";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateAdminInboxItemDocument} from
+  "../../../platform/generated/validators/adminInboxItemDocument";
 
 /**
  * What happened to every organizer a sales associate nominated, newest
@@ -86,8 +89,8 @@ async function adminListMyNominationsWork(
   const [snapshot, all, published, waiting, stuck] = await Promise.all([
     page.get(), count("all"), count("published"), count("waiting"), count("stuck"),
   ]);
-  const docs = snapshot.docs.slice(0, data.limit).map((doc) => requireDoc<InboxItemDocument>(doc,
-    "InboxItemDocument"));
+  const docs = snapshot.docs.slice(0, data.limit).map((doc) => readRecord(doc,
+      validateAdminInboxItemDocument));
   const last = docs.at(-1);
   return {
     generatedAt: deps.now().toISOString(),

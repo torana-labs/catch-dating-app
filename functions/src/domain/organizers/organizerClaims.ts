@@ -4,10 +4,6 @@ import * as admin from "firebase-admin";
 import {requireAuth} from "../../platform/access/auth";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {setAdminAuditLogInTransaction} from "../../platform/access/adminAudit";
-import type {
-  OrganizerClaimRequestDocument,
-  OrganizerDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import type {RequestOrganizerClaimCallablePayload} from
   "../../platform/generated/requestOrganizerClaimCallablePayload";
 import type {RequestOrganizerClaimCallableResponse} from
@@ -22,7 +18,7 @@ import {
   validateRequestOrganizerClaimCallablePayload,
 } from "../../platform/generated/validators/requestOrganizerClaimInput";
 import {prepareMissingAccount} from "../profiles/newAccount";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   activityNotificationId,
@@ -39,6 +35,12 @@ import {
 } from "./organizerClaimApproval";
 import {phoneMatchEvidence} from "./phoneLeads/find";
 import {BRAND} from "../../platform/generated/brand";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerClaimRequestDocument} from
+  "../../platform/generated/validators/organizerClaimRequestDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 // Ops recommend a claim (adminRecommendOrganizerClaim); only the owner
 // approves or rejects it.
@@ -109,16 +111,11 @@ export async function requestOrganizerClaimHandler(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer listing not found.");
     }
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     assertCanBeClaimed(organizer);
     if (requestSnap.exists) {
-      const existing = requireDoc<OrganizerClaimRequestDocument>(
-        requestSnap,
-        "OrganizerClaimRequestDocument"
-      );
+      const existing = readRecord(requestSnap,
+        validateOrganizerClaimRequestDocument);
       if (existing.status === "pending") {
         if (claimRequestOwnsPendingState(organizer, requestId)) {
           stageAccount();
@@ -217,10 +214,8 @@ export async function adminDecideOrganizerClaimHandler(
     if (!requestSnap.exists) {
       throw new HttpsError("not-found", "Organizer claim request not found.");
     }
-    const claimRequest = requireDoc<OrganizerClaimRequestDocument>(
-      requestSnap,
-      "OrganizerClaimRequestDocument"
-    );
+    const claimRequest = readRecord(requestSnap,
+      validateOrganizerClaimRequestDocument);
     if (claimRequest.status !== "pending") {
       throw new HttpsError(
         "failed-precondition",
@@ -231,7 +226,7 @@ export async function adminDecideOrganizerClaimHandler(
       .doc(claimRequest.organizerId);
     const organizerSnap = await tx.get(organizerRef);
     const organizer = organizerSnap.exists ?
-      requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument") : null;
+      readRecord(organizerSnap, validateOrganizerDocument) : null;
 
     if (data.decision === "reject") {
       const stageSalesTransition = await deps.prepareSalesStep(tx, db, {

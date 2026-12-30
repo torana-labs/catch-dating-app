@@ -24,10 +24,7 @@ import {
   validateCompleteEventSuccessFirstHelloMissionCallablePayload,
 } from
   "../../../platform/generated/validators/completeEventSuccessFirstHelloMissionInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {blockDocId} from "../../safety/blocking";
@@ -50,6 +47,22 @@ import {
   requireEventVenueSessionDocument,
   verifyEventVenueSessionToken,
 } from "../../events/venueSessions";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventRuntimeParticipantDocument} from
+  "../../../platform/generated/validators/eventRuntimeParticipantDocument";
+import {validateEventSuccessArrivalMissionDocument} from
+  "../../../platform/generated/validators/eventSuccessArrivalMissionDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateEventVenueSessionRedemptionDocument} from
+  "../../../platform/generated/validators/eventVenueSessionRedemptionDocument";
 
 const FIRST_HELLO_MODULE_ID = "first_hello_check_in";
 
@@ -67,12 +80,6 @@ export interface FirstHelloDeps {
     attended: boolean;
     sourceId: string;
   }) => Promise<void>;
-}
-
-interface EventSuccessPlanDocument {
-  eventId?: string;
-  organizerId?: string;
-  selectedModuleIds?: unknown;
 }
 
 interface FirstHelloAnswerOption {
@@ -178,10 +185,8 @@ export async function startEventSuccessFirstHelloMissionHandler(
   requireCheckInWindow(event, deps.nowMillis());
 
   if (existingMissionSnap.exists) {
-    const existing = requireDoc<FirstHelloMissionDocument>(
-      existingMissionSnap,
-      "EventSuccessArrivalMissionDocument"
-    );
+    const existing = readRecord(existingMissionSnap,
+      validateEventSuccessArrivalMissionDocument);
     if (
       existing.eventId === data.eventId &&
       existing.observerUid === observerUid &&
@@ -233,10 +238,8 @@ export async function startEventSuccessFirstHelloMissionHandler(
         tx.get(redemptionRef),
       ]);
     if (currentMissionSnap.exists) {
-      const currentMission = requireDoc<FirstHelloMissionDocument>(
-        currentMissionSnap,
-        "EventSuccessArrivalMissionDocument"
-      );
+      const currentMission = readRecord(currentMissionSnap,
+        validateEventSuccessArrivalMissionDocument);
       if (
         currentMission.eventId === data.eventId &&
         currentMission.observerUid === observerUid &&
@@ -357,10 +360,8 @@ export async function completeEventSuccessFirstHelloMissionHandler(
         "Start First Hello before completing check-in."
       );
     }
-    const mission = requireDoc<FirstHelloMissionDocument>(
-      missionSnap,
-      "EventSuccessArrivalMissionDocument"
-    );
+    const mission = readRecord(missionSnap,
+      validateEventSuccessArrivalMissionDocument);
     requireOwnedActiveMission(
       mission,
       data.eventId,
@@ -618,10 +619,7 @@ function requireFirstHelloEvent(snap: FirebaseFirestore.DocumentSnapshot):
   if (!snap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(
-    snap,
-    "EventDocument"
-  );
+  const event = readRecord(snap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
@@ -645,10 +643,8 @@ function requireFirstHelloPlan(
       "The host has not enabled live guidance for this event."
     );
   }
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    snap,
-    "EventSuccessPlanDocument"
-  );
+  const plan = readRecord(snap,
+      validateEventSuccessPlanDocument);
   if (
     (plan.eventId !== undefined && plan.eventId !== eventId) ||
     (plan.organizerId !== undefined && plan.organizerId !== organizerId) ||
@@ -677,10 +673,7 @@ function requireSignedUpParticipant(
       "You must be signed up for this event to use First Hello."
     );
   }
-  const participation = requireDoc<EventBookingDocument>(
-    snap,
-    "EventBookingDocument"
-  );
+  const participation = readRecord(snap, validateEventBookingDocument);
   if (
     participation.uid !== uid ||
     (participation.status !== "signedUp" &&
@@ -705,10 +698,7 @@ function requireReadyRuntimeParticipant(
       "Join this event before using First Hello."
     );
   }
-  const participant = requireDoc<EventRuntimeParticipantDocument>(
-    snap,
-    "EventRuntimeParticipantDocument"
-  );
+  const participant = readRecord(snap, validateEventRuntimeParticipantDocument);
   if (
     participant.eventId !== eventId ||
     participant.uid !== uid ||
@@ -735,10 +725,7 @@ function requireRuntimeAttendee(
       "This event runtime attendee is no longer active."
     );
   }
-  const attendee = requireDoc<EventAttendeeDocument>(
-    snap,
-    "EventAttendeeDocument"
-  );
+  const attendee = readRecord(snap, validateEventAttendeeDocument);
   if (
     attendee.eventId !== eventId ||
     attendee.linkedUid !== uid ||
@@ -767,10 +754,7 @@ function requireAttendedTarget(
       "This First Hello partner is no longer available."
     );
   }
-  const participation = requireDoc<EventBookingDocument>(
-    snap,
-    "EventBookingDocument"
-  );
+  const participation = readRecord(snap, validateEventBookingDocument);
   if (participation.uid !== uid || participation.status !== "attended") {
     throw new HttpsError(
       "failed-precondition",
@@ -822,14 +806,8 @@ function requireFirstHelloVenueRedemption(
       "First Hello has no valid venue-presence proof. Scan the live Host QR."
     );
   }
-  const redemption = requireDoc<{
-    eventId?: string;
-    sessionId?: string;
-    uid?: string;
-    purpose?: string;
-    consumedAt?: unknown;
-  }>(snapshot,
-    "snapshot");
+  const redemption = readRecord(snapshot,
+      validateEventVenueSessionRedemptionDocument);
   if (
     redemption.eventId !== eventId ||
     redemption.sessionId !== mission.venueSessionId ||

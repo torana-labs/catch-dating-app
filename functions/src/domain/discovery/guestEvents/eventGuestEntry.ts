@@ -57,8 +57,7 @@ export async function eventPublicFormId(
     .where("purpose", "==", "application")
     .where("status", "==", "published").limit(2));
   if (forms.size !== 1) return null;
-  const form = readRecord(forms.docs[0],
-    validateOrganizerFormDocument);
+  const form = readRecord(forms.docs[0], validateOrganizerFormDocument);
   if (!form.activeVersionId) return null;
   const version = readRecordIfAny((await tx.get(db.collection("organizerFormVersions")
     .doc(form.activeVersionId))),
@@ -129,8 +128,7 @@ export async function eventGuestEntry(
       typeof event.organizerId !== "string" ||
       typeof event.startTime?.toMillis !== "function") return null;
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer) return null;
   const startAtMillis = event.startTime.toMillis();
   const publicFormId = await eventPublicFormId(db, tx, eventId,

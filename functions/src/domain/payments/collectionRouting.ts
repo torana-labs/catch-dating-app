@@ -3,9 +3,6 @@ import {razorpayConnectionsQuery} from
 import * as admin from "firebase-admin";
 import Razorpay from "razorpay";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {OrganizerPaymentConnectionDocument as Connection} from
-  "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
 import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
   "../../platform/payments/paymentRoutes";
 import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
@@ -28,6 +25,10 @@ import {assertKhaltiBindingReady, khaltiCollectionReady,
 import {assertStripeBindingReady, defaultStripeMerchantDeps, isStripeRoute,
   prepareStripeBinding, stripeCollectionReady,
   type StripeMerchantDeps} from "./stripe/stripeCollection";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 /**
  * Collection routing for every route: which merchant a new payment is bound
@@ -95,8 +96,8 @@ export async function prepareCollectionRouting(input: {
   if (!["formFee", "eventAdmission"].includes(purpose)) unavailable();
   const connectionSnap = connectionId ? await db
     .collection("organizerPaymentConnections").doc(connectionId).get() : null;
-  let connection = connectionSnap?.exists ? requireDoc<Connection>(
-    connectionSnap, "OrganizerPaymentConnectionDocument") : null;
+  let connection = connectionSnap?.exists ? readRecord(connectionSnap,
+    validateOrganizerPaymentConnectionDocument) : null;
   const selected = await readPaymentRoute({db, organizerId, purpose,
     legacySelection: purpose === "formFee" && connection ? {
       route: "razorpayOAuth", mode: connection.mode,
@@ -109,8 +110,8 @@ export async function prepareCollectionRouting(input: {
     // Multiple merchants require Host reconciliation, never a guessed choice.
     if (candidates.docs.length !== 1) unavailable();
     connectionId = candidates.docs[0].id;
-    connection = requireDoc<Connection>(candidates.docs[0],
-      "OrganizerPaymentConnectionDocument");
+    connection = readRecord(candidates.docs[0],
+      validateOrganizerPaymentConnectionDocument);
   }
   // Terms are frozen with the attempt. A platformSplit route deducts its fee
   // from them, so it cannot run without them; a hostCollected route only
@@ -226,8 +227,8 @@ export async function eventAdmissionCollectionReady(input: {
       const candidates = await razorpayConnectionsQuery(db, {organizerId,
         mode: selection.mode, status: "ready"}).limit(2).get();
       if (candidates.docs.length !== 1) return false;
-      requireReadyFormPaymentConnection(requireDoc<Connection>(
-        candidates.docs[0], "OrganizerPaymentConnectionDocument"),
+      requireReadyFormPaymentConnection(readRecord(candidates.docs[0],
+        validateOrganizerPaymentConnectionDocument),
       organizerId, nowMillis);
       return true;
     }
@@ -302,9 +303,9 @@ export async function assertCollectionBindingReady(params: {
     return;
   }
   if (snapshot.selection.route !== "razorpayOAuth") unavailable();
-  const connection = requireDoc<Connection>(await tx.get(db
+  const connection = readRecord(await tx.get(db
     .collection("organizerPaymentConnections").doc(snapshot.bindingId)),
-  "OrganizerPaymentConnectionDocument");
+      validateOrganizerPaymentConnectionDocument);
   const ready = requireReadyFormPaymentConnection(connection,
     snapshot.organizerId, nowMillis);
   if (ready.accountId !== snapshot.merchantAccountId ||

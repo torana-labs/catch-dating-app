@@ -34,7 +34,7 @@ import {
   "../../platform/generated/validators/setOrganizerFormAutomationStateInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {convertOrganizerFormResponseHandler} from "../forms/organizerFormConversions";
 import {organizerManagerUserIds} from "../../platform/access/organizerHosts";
@@ -433,8 +433,7 @@ export async function setOrganizerFormAutomationStateHandler(
     ),
     validateOrganizerFormAutomationRuleDocument);
     const formSnap = form.ref ? await tx.get(form.ref) : null;
-    const liveForm = readRecordIfAny(formSnap,
-      validateOrganizerFormDocument);
+    const liveForm = readRecordIfAny(formSnap, validateOrganizerFormDocument);
     if (!live || live.revision !== data.expectedRevision) {
       throw revisionConflict();
     }
@@ -634,10 +633,7 @@ export async function projectApplicationPurposeResponse(
     .doc(after.versionId)
     .get();
   if (!versionSnap.exists) return;
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    versionSnap,
-    "OrganizerFormVersionDocument",
-  );
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   if (
     version.formId !== after.formId ||
     version.organizerId !== after.organizerId ||

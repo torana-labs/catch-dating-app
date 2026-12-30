@@ -11,7 +11,12 @@ import {
   readFirstMessagePage,
   writeMessagePageExpiry,
 } from "./retention";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSupportConversationDocument} from
+  "../../../platform/generated/validators/supportConversationDocument";
+import {validateSupportConversationMessageDocument} from
+  "../../../platform/generated/validators/supportConversationMessageDocument";
 
 // WhatsApp replies sent from Catch's number to a Support conversation, as
 // conversation state: the 24-hour customer-service window, the message that
@@ -119,14 +124,15 @@ export async function claimSupportWhatsappReply(
     const [conversationSnap, messageSnap] = await Promise.all([
       tx.get(conversationRef), tx.get(messageRef),
     ]);
-    const conversation = docIfAny<Conversation>(conversationSnap);
+    const conversation = readRecordIfAny(conversationSnap,
+      validateSupportConversationDocument);
     if (!conversation) throw new SupportReplyRefused("notFound");
     if (conversation.channel !== "whatsapp") {
       throw new SupportReplyRefused("notWhatsapp");
     }
     if (messageSnap.exists) {
-      const message = requireDoc<Message>(messageSnap,
-        "Message");
+      const message = readRecord(messageSnap,
+        validateSupportConversationMessageDocument);
       if (message.bodyHash !== claim.bodyHash ||
           message.direction !== "outbound") {
         throw new SupportReplyRefused("conflict");
@@ -204,8 +210,10 @@ export async function completeSupportWhatsappReply(
     const [conversationSnap, messageSnap] = await Promise.all([
       tx.get(conversationRef), tx.get(messageRef),
     ]);
-    const conversation = docIfAny<Conversation>(conversationSnap);
-    const message = docIfAny<Message>(messageSnap);
+    const conversation = readRecordIfAny(conversationSnap,
+      validateSupportConversationDocument);
+    const message = readRecordIfAny(messageSnap,
+      validateSupportConversationMessageDocument);
     if (!conversation || !message || message.bodyHash !== input.bodyHash ||
         message.deliveryState !== "sending") {
       throw new Error("Support reply claim changed.");
@@ -259,7 +267,8 @@ export async function endSupportWhatsappReply(
   const messageRef = db.doc(messagePath(input.conversationId,
     input.messageId));
   await db.runTransaction(async (tx) => {
-    const message = docIfAny<Message>(await tx.get(messageRef));
+    const message = readRecordIfAny(await tx.get(messageRef),
+      validateSupportConversationMessageDocument);
     if (!message || message.bodyHash !== input.bodyHash ||
         message.deliveryState !== "sending") return;
     tx.update(messageRef, {deliveryState: input.state,
@@ -306,7 +315,8 @@ export async function applySupportWhatsappStatus(
   const ref = db.doc(messagePath(status.conversationId,
     matches.docs[0].id));
   return db.runTransaction(async (tx) => {
-    const message = docIfAny<Message>(await tx.get(ref));
+    const message = readRecordIfAny(await tx.get(ref),
+      validateSupportConversationMessageDocument);
     if (!message || message.providerMessageId !== status.providerMessageId) {
       return "unmatched" as const;
     }

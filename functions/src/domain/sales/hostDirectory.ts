@@ -5,7 +5,12 @@ import {salesError} from "./errors";
 import {salesLifecycle} from "./lifecycle";
 import {hasCurrentDraftContact} from "./suppression";
 import type {SalesAccount, SalesOpportunity} from "./types";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerSalesAccountDocument} from
+  "../../platform/generated/validators/organizerSalesAccountDocument";
+import {validateSalesOpportunityDocument} from
+  "../../platform/generated/validators/salesOpportunityDocument";
 
 // Finding hosts, and saying what stands between one host and a message.
 
@@ -72,8 +77,8 @@ async function latestDeals(db: FirebaseFirestore.Firestore, ids: string[]):
       .limit(DEALS_LIMIT).get()));
   const latest = new Map<string, SalesOpportunity>();
   for (const deal of found.flatMap((snap) =>
-    snap.docs.map((doc) => requireDoc<SalesOpportunity>(doc,
-      "SalesOpportunity")))) {
+    snap.docs.map((doc) => readRecord(doc,
+      validateSalesOpportunityDocument)))) {
     const known = latest.get(deal.organizerId);
     if (!known || Date.parse(deal.updatedAt) > Date.parse(known.updatedAt)) {
       latest.set(deal.organizerId, deal);
@@ -140,8 +145,8 @@ export async function searchHosts(db: FirebaseFirestore.Firestore,
     const page = snap.docs.slice(0, size);
     more = snap.size > size;
     scanned += page.length;
-    const accounts = page.map((doc) => requireDoc<SalesAccount>(doc,
-      "SalesAccount"));
+    const accounts = page.map((doc) => readRecord(doc,
+      validateOrganizerSalesAccountDocument));
     const deals = await latestDeals(db, accounts.filter(passes)
       .map((account) => account.organizerId));
     for (const [index, account] of accounts.entries()) {

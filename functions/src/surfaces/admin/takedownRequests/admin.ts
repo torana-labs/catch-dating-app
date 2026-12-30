@@ -26,7 +26,8 @@ import {adminRoles} from "../../../platform/callables/policies";
 import {prepareSalesTakedown} from "../../../domain/sales/salesDemo/takedown";
 import {stageOrganizerSuspension} from "../../../domain/organizers/organizerPageWrites";
 import {stageTakedownRequest} from "../../../domain/supply/takedownRequestWrites";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readUncheckedRecord} from
+  "../../../platform/records/checkedReads";
 
 /**
  * Admin's steps on a listing request. Ops and support acknowledge, ask for
@@ -144,8 +145,7 @@ async function adminGetTakedownRequestWork(
   await deps.checkRateLimit?.(db, context.uid, "adminGetTakedownRequest", {maxRequests: 240, windowMs: 60 * 1000});
   const snap = await db.collection(TAKEDOWN_REQUESTS_COLLECTION).doc(data.requestId).get();
   if (!snap.exists) throw new HttpsError("not-found", "This request was not found.");
-  const stored = requireDoc<Stored>(snap,
-    "Stored");
+  const stored = readUncheckedRecord<Stored>(snap) as Stored;
   const policy = REQUEST_POLICIES[stored.requestType as RequestType];
   return {
     request: takedownRow(stored),
@@ -332,8 +332,7 @@ async function adminUpdateTakedownRequestWork(
   const after = await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError("not-found", "This request was not found.");
-    const before = requireDoc<Stored>(snap,
-      "Stored");
+    const before = readUncheckedRecord<Stored>(snap) as Stored;
     const {changes, status, detail} = nextTakedownState(before, step, context, now);
     const suspension = step.action === "suspendOrganizer" ? await readOrganizerSuspension(tx, db, before) : null;
     // The same step switches off everything Sales holds for the organizer:

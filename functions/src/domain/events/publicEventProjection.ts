@@ -1,7 +1,10 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 /**
  * Public event copy (#1666).
@@ -176,8 +179,7 @@ export async function reconcilePublicEvent(eventId: string,
     const [sourceSnap, publicSnap] =
       await Promise.all([tx.get(sourceRef), tx.get(publicRef)]);
     const source = sourceSnap.exists ?
-      requireDoc<Source>(sourceSnap,
-        "Source") : undefined;
+      readRecord(sourceSnap, validateEventDocument) : undefined;
     if (!source || !isEventPubliclyAccessible(source)) {
       if (!publicSnap.exists) return "absent" as const;
       tx.delete(publicRef);

@@ -35,7 +35,10 @@ import {CATCH_ENDPOINT_STOPS, CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchReplyHash, catchStopId} from
   "./whatsappReply";
 import {BRAND} from "../../../platform/generated/brand";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateCatchWhatsappWebhookEventDocument} from
+  "../../../platform/generated/validators/catchWhatsappWebhookEventDocument";
 
 // Staff replies from Admin → Support to a WhatsApp conversation, sent as a
 // free-form text from Catch's own number. One request id is one send: the
@@ -287,9 +290,7 @@ export async function reconcileEarlyStatuses(db: Firestore,
     .where("messageId", "==", providerMessageId)
     .limit(STATUS_RECONCILE_LIMIT).get();
   for (const doc of receipts.docs) {
-    const receipt = requireDoc<{deliveryStatus?: unknown;
-      errorCodes?: unknown; participantId?: unknown}>(doc,
-        "doc");
+    const receipt = readRecord(doc, validateCatchWhatsappWebhookEventDocument);
     const status = receipt.deliveryStatus;
     if ((status !== "sent" && status !== "delivered" && status !== "read" &&
         status !== "failed") || typeof receipt.participantId !== "string" ||

@@ -71,8 +71,7 @@ export async function reconcileCustomDomainsOnce(
     await attempt(async () => {
       const organizer = await db.collection("organizers")
         .doc(record.target.organizerId).get();
-      const data = readRecordIfAny(organizer,
-        validateOrganizerDocument);
+      const data = readRecordIfAny(organizer, validateOrganizerDocument);
       if (!data || !mayHaveOwnAddress(data)) {
         await removeCustomDomain(db, {fence: record, actor: lifecycle,
           reason: "The organizer is gone, archived or unclaimed"}, now);

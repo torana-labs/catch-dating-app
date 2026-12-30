@@ -302,8 +302,7 @@ async function readCampaignFacts(
     validateOrganizerSenderConnectionDocument);
   const template = readRecordIfAny(related[3],
     validateOrganizerMessageTemplateDocument);
-  const event = readRecordIfAny(related[4],
-    validateEventDocument);
+  const event = readRecordIfAny(related[4], validateEventDocument);
   const inviteToken = inviteAddressToken(related[5]?.data());
   const endpointGuest = readRecordIfAny(related[6],
     validateProgramGuestDocument);
@@ -311,8 +310,7 @@ async function readCampaignFacts(
     validateProgramHouseholdDocument);
   const endpointHistory = related[8] ?
     (related[8] as FirebaseFirestore.QuerySnapshot).docs.map((doc) =>
-      readRecord(doc,
-        validateOrganizerCampaignRecipientDocument)
+      readRecord(doc, validateOrganizerCampaignRecipientDocument)
     ) :
     [];
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
@@ -942,8 +940,7 @@ export class CampaignDeliveryWorker {
     ]);
     const template = readRecordIfAny(tplSnap,
       validateOrganizerMessageTemplateDocument);
-    const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     const recipientSnap = await this.db
       .collection("organizerCampaignRecipients").doc(recipientId).get();
     const recipientDoc = readRecordIfAny(recipientSnap,

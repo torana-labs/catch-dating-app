@@ -7,12 +7,15 @@ import type {
   OrganizerFormResponseDocument,
   OrganizerFormVersionDocument,
 } from "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
 import {isTypedAnswer} from "./formTypedAnswers";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateOrganizerFormResponseDocument} from
   "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormAggregateDocument} from
+  "../../platform/generated/validators/organizerFormAggregateDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type AggregateEventKind = OrganizerFormAggregateEventDocument["eventKind"];
 type FormSections = OrganizerFormVersionDocument["definition"]["sections"];
@@ -55,10 +58,8 @@ export async function incrementOrganizerFormFunnel(params: {
     .doc(versionAggregateId(params.formId, params.versionId));
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    const aggregate = snap.exists ? requireDoc<OrganizerFormAggregateDocument>(
-      snap,
-      "OrganizerFormAggregateDocument"
-    ) : emptyVersionAggregate(params, deps.timestamp());
+    const aggregate = snap.exists ? readRecord(snap,
+      validateOrganizerFormAggregateDocument) : emptyVersionAggregate(params, deps.timestamp());
     tx.set(ref, {
       ...aggregate,
       [params.counter]: aggregate[params.counter] + 1,
@@ -85,10 +86,7 @@ export async function projectOrganizerFormResponseAggregate(
   const versionRef = db.collection("organizerFormVersions")
     .doc(response.versionId);
   const versionSnap = await versionRef.get();
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    versionSnap,
-    "OrganizerFormVersionDocument"
-  );
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   if (version.organizerId !== response.organizerId ||
       version.formId !== response.formId) return;
   const questions = new Map(version.definition.sections.flatMap((section) =>
@@ -116,10 +114,8 @@ export async function projectOrganizerFormResponseAggregate(
     if (markerSnap.exists) return;
     const now = deps.timestamp();
     const aggregate = versionAggregateSnap.exists ?
-      requireDoc<OrganizerFormAggregateDocument>(
-        versionAggregateSnap,
-        "OrganizerFormAggregateDocument"
-      ) : emptyVersionAggregate(response, now);
+      readRecord(versionAggregateSnap,
+        validateOrganizerFormAggregateDocument) : emptyVersionAggregate(response, now);
     const updatedVersion = eventKind === "submitted" ? {
       ...aggregate,
       submissions: aggregate.submissions + 1,
@@ -140,10 +136,8 @@ export async function projectOrganizerFormResponseAggregate(
     if (eventKind === "submitted") {
       answerEntries.forEach(({question, answer}, index) => {
         const current = questionSnaps[index].exists ?
-          requireDoc<OrganizerFormAggregateDocument>(
-            questionSnaps[index],
-            "OrganizerFormAggregateDocument"
-          ) : emptyQuestionAggregate(response, question, now);
+          readRecord(questionSnaps[index],
+            validateOrganizerFormAggregateDocument) : emptyQuestionAggregate(response, question, now);
         tx.set(questionRefs[index], aggregateQuestionAnswer(
           current,
           question,

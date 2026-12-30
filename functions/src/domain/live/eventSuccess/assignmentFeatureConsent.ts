@@ -7,7 +7,6 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {isTypedAnswer} from "../../forms/formTypedAnswers";
 import {canUseForGrouping, formGroupingUse} from
   "../../forms/formGroupingUse";
-import {requireDoc} from "../../../platform/callables/validation";
 import {validateEventAssignmentFeatureConsentDocument} from
   "../../../platform/generated/validators/eventAssignmentFeatureConsentDocument";
 import type {AssignmentFeatureRule, AssignmentFeatureValue,
@@ -15,6 +14,12 @@ import type {AssignmentFeatureRule, AssignmentFeatureValue,
 import {validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
 import {typedAnswerMatcher, type TypedAnswerGroup, type TypedAnswerOption}
   from "./typedAnswerGroups";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
 
 /** A participant decision is bound to one event and one immutable answer. */
 export interface AssignmentFeatureConsentDecision {
@@ -98,8 +103,7 @@ async function loadLatestResponses(
         "Too many form responses to group by safely.");
     }
     for (const doc of snap.docs) {
-      const response = requireDoc<Response>(doc,
-        "OrganizerFormResponseDocument");
+      const response = readRecord(doc, validateOrganizerFormResponseDocument);
       const uid = response.respondentUid;
       if (uid && response.status === "submitted" && !latest.has(uid)) {
         latest.set(uid, {id: doc.id, response});
@@ -248,8 +252,8 @@ export async function loadAuthorizedAnswers(params: AnswerQuery): Promise<{
     rule.versionId))].map((id) => db.collection("organizerFormVersions")
     .doc(id).get()));
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, requireDoc<Version>(snap,
-      "OrganizerFormVersionDocument")]));
+    .map((snap) => [snap.id, readRecord(snap,
+      validateOrganizerFormVersionDocument)]));
   const responses = new Map<string, Response>();
   const refused = await loadRefusedAnswers(db, eventId, rules);
   await Promise.all([...new Set(rules.map((rule) => rule.formId))]
@@ -283,8 +287,8 @@ export async function loadAuthorizedAnswers(params: AnswerQuery): Promise<{
     const snaps = await db.getAll(...refs);
     for (const snap of snaps) {
       if (snap.exists) {
-        responses.set(snap.id, requireDoc<Response>(snap,
-          "OrganizerFormResponseDocument"));
+        responses.set(snap.id, readRecord(snap,
+          validateOrganizerFormResponseDocument));
       }
     }
   }
@@ -336,11 +340,11 @@ export async function recheckAssignmentFeatureSnapshots(params: {
       tx.get(db.collection("organizerFormVersions").doc(id)))),
   ]);
   const responses = new Map(responseSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, requireDoc<Response>(snap,
-      "OrganizerFormResponseDocument")]));
+    .map((snap) => [snap.id, readRecord(snap,
+      validateOrganizerFormResponseDocument)]));
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, requireDoc<Version>(snap,
-      "OrganizerFormVersionDocument")]));
+    .map((snap) => [snap.id, readRecord(snap,
+      validateOrganizerFormVersionDocument)]));
   for (const {snapshot, chosen} of source) {
     const rule = byFeature.get(snapshot.featureId);
     const response = responses.get(snapshot.responseId);

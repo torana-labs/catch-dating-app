@@ -6,11 +6,16 @@ import type {OrganizerPaymentConnectionDocument as Connection,
   OrganizerPaymentOauthStateDocument as OauthState} from
   "../../../platform/generated/firestoreAdminTypes";
 import {requireOrganizerManager} from "../../../platform/access/organizerManagerAuthority";
-import {requireDoc} from "../../../platform/callables/validation";
 import type {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import type {RazorpayFormProvider} from "./razorpayFormProvider";
 import {BRAND} from "../../../platform/generated/brand";
 import {logHiddenCause} from "../../../platform/callables/hiddenCause";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
+import {validateOrganizerPaymentOauthStateDocument} from
+  "../../../platform/generated/validators/organizerPaymentOauthStateDocument";
 
 export interface OrganizerRazorpayConnectionDeps {
   db: FirebaseFirestore.Firestore;
@@ -124,10 +129,10 @@ export class OrganizerRazorpayConnectionService {
           tx.get(this.connectionRef(oauth.connectionId)),
           this.readyConnections(oauth.organizerId, tx),
         ]);
-        const current = requireDoc<OauthState>(stateSnap,
-          "OrganizerPaymentOauthStateDocument");
-        const connection = requireDoc<Connection>(connectionSnap,
-          "OrganizerPaymentConnectionDocument");
+        const current = readRecord(stateSnap,
+          validateOrganizerPaymentOauthStateDocument);
+        const connection = readRecord(connectionSnap,
+          validateOrganizerPaymentConnectionDocument);
         assertConnecting(connection, oauth);
         // Another account became ready while this one was authorizing.
         if (ready.docs.some((doc) => doc.id !== oauth.connectionId)) {
@@ -173,8 +178,8 @@ export class OrganizerRazorpayConnectionService {
     await this.ownedConnection(organizerId, actorUid, connectionId);
     await this.deps.db.runTransaction(async (tx) => {
       const ref = this.connectionRef(connectionId);
-      const connection = requireDoc<Connection>(await tx.get(ref),
-        "OrganizerPaymentConnectionDocument");
+      const connection = readRecord(await tx.get(ref),
+        validateOrganizerPaymentConnectionDocument);
       if (connection.organizerId !== organizerId) invalidCallback();
       if (connection.status === "disconnected") return;
       const now = Timestamp.fromMillis(this.now());
@@ -189,14 +194,14 @@ export class OrganizerRazorpayConnectionService {
       const ref = this.stateRef(stateHash);
       const snap = await tx.get(ref);
       if (!snap.exists) invalidCallback();
-      const oauth = requireDoc<OauthState>(snap,
-        "OrganizerPaymentOauthStateDocument");
+      const oauth = readRecord(snap,
+        validateOrganizerPaymentOauthStateDocument);
       const connectionSnap = await tx.get(
         this.connectionRef(oauth.connectionId));
       if (!connectionSnap.exists || oauth.mode !== this.deps.mode ||
           oauth.expiresAt.toMillis() <= this.now()) invalidCallback();
-      const connection = requireDoc<Connection>(connectionSnap,
-        "OrganizerPaymentConnectionDocument");
+      const connection = readRecord(connectionSnap,
+        validateOrganizerPaymentConnectionDocument);
       if (oauth.status === "completed" && connection.status === "ready" &&
           connection.organizerId === oauth.organizerId &&
           connection.connectedByUid === oauth.actorUid) {
@@ -213,8 +218,8 @@ export class OrganizerRazorpayConnectionService {
     patch: Partial<Connection>): Promise<void> {
     await this.deps.db.runTransaction(async (tx) => {
       const ref = this.connectionRef(oauth.connectionId);
-      const connection = requireDoc<Connection>(await tx.get(ref),
-        "OrganizerPaymentConnectionDocument");
+      const connection = readRecord(await tx.get(ref),
+        validateOrganizerPaymentConnectionDocument);
       assertConnecting(connection, oauth);
       tx.update(ref, {...patch,
         updatedAt: Timestamp.fromMillis(this.now()),
@@ -230,10 +235,10 @@ export class OrganizerRazorpayConnectionService {
       const [stateSnap, connectionSnap] = await Promise.all([
         tx.get(stateRef), tx.get(ref),
       ]);
-      const current = requireDoc<OauthState>(stateSnap,
-        "OrganizerPaymentOauthStateDocument");
-      const connection = requireDoc<Connection>(connectionSnap,
-        "OrganizerPaymentConnectionDocument");
+      const current = readRecord(stateSnap,
+        validateOrganizerPaymentOauthStateDocument);
+      const connection = readRecord(connectionSnap,
+        validateOrganizerPaymentConnectionDocument);
       if (current.status !== "exchanging") return;
       tx.update(stateRef, {status: "failed",
         completedAt: Timestamp.fromMillis(this.now())});
@@ -255,8 +260,8 @@ export class OrganizerRazorpayConnectionService {
     if (!snap.exists) {
       throw new HttpsError("not-found", "Connection not found.");
     }
-    const connection = requireDoc<Connection>(snap,
-      "OrganizerPaymentConnectionDocument");
+    const connection = readRecord(snap,
+      validateOrganizerPaymentConnectionDocument);
     if (connection.organizerId !== organizerId) {
       throw new HttpsError("not-found", "Connection not found.");
     }

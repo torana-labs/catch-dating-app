@@ -1,4 +1,5 @@
 import {isDeepStrictEqual} from "node:util";
+import type {ValidateFunction} from "ajv";
 import {Timestamp} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -6,13 +7,33 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
 import {monthOf} from "../../../domain/payments/money/billComputation";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validatePublicEventPaymentDocument} from
+  "../../../platform/generated/validators/publicEventPaymentDocument";
+import {validateOrganizerEventOfferPaymentDocument} from
+  "../../../platform/generated/validators/organizerEventOfferPaymentDocument";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
 
 export const hostSaleViewsCollection = "hostSaleViews";
 
 /** Checkouts paid into the organizer's own provider account. */
+const paymentValidators: Record<SalePurpose, ValidateFunction<object>> = {
+  publicEvent: validatePublicEventPaymentDocument,
+  offer: validateOrganizerEventOfferPaymentDocument,
+  form: validateOrganizerFormPaymentDocument,
+};
+
 export const salePurposes: ReadonlySet<unknown> =
-  new Set(["publicEvent", "offer", "form"]);
+  new Set(Object.keys(paymentValidators));
+
+const isSalePurpose = (value: unknown): value is SalePurpose =>
+  salePurposes.has(value);
 
 type Raw = Record<string, unknown>;
 type SalePurpose = HostSaleViewDocument["purpose"];
@@ -97,13 +118,16 @@ export async function readHostSaleView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   paymentId: string): Promise<HostSaleViewDocument | null> {
   const snapshot = await tx.get(db.collection(GUEST_PAYMENTS).doc(paymentId));
-  const payment = docIfAny<Raw>(snapshot);
-  if (!payment || !salePurposes.has(payment.purpose) ||
+  const stored = snapshot.data()?.purpose;
+  if (!isSalePurpose(stored)) return null;
+  const payment = readRecordIfAny(snapshot,
+    paymentValidators[stored]) as Raw | undefined;
+  if (!payment ||
       !nonEmpty(payment.organizerId) ||
       !(payment.capturedAt instanceof Timestamp)) {
     return null;
   }
-  const purpose = payment.purpose as SalePurpose;
+  const purpose = stored;
   const organizerId = payment.organizerId;
   const currency = payment.currency;
   if (typeof currency !== "string" || !/^[A-Z]{3}$/u.test(currency)) {
@@ -131,8 +155,10 @@ export async function readHostSaleView(
       nonEmpty(contactId) ?
         tx.get(db.collection("organizerContacts").doc(contactId)) : null,
     ]);
-    itemName = shownName(docIfAny<Raw>(event)?.name);
-    guestName = contactName(docIfAny<Raw>(contact), organizerId);
+    itemName = shownName(readRecordIfAny(event,
+      validateEventDocument)?.name);
+    guestName = contactName(readRecordIfAny(contact,
+      validateOrganizerContactDocument), organizerId);
   } else {
     itemName = shownName(payment.description);
     const identity = payment.identity as Raw | undefined | null;

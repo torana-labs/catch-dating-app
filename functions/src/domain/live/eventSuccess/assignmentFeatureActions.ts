@@ -1,11 +1,7 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import type {EventDocument, EventSuccessPlanDocument,
-  OrganizerFormDocument as Form,
-  OrganizerFormResponseDocument as Response,
-  OrganizerFormVersionDocument as Version,
-  EventAssignmentFeatureConsentDocument as Consent} from
+import type {OrganizerFormVersionDocument as Version, EventAssignmentFeatureConsentDocument as Consent} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {
   ConfigureEventAssignmentFeaturesCallablePayload as ConfigInput} from
@@ -43,7 +39,7 @@ import {requireAuth} from "../../../platform/access/auth";
 import {eventOrganizerRef, canForEventOrganizer,
   requireEventOrganizer} from "../../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {loadEventSuccessRoster,
   loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
 import {answerKey, assignmentFeatureConsentId,
@@ -65,6 +61,18 @@ import {loadTypedAnswerSortings, sortingsFor, withTypedAnswerSortings,
   "./typedAnswerSortings";
 import {eventManagers, recordOwner} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -114,9 +122,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
       db.collection("eventSuccessPlans").doc(data.eventId).get(),
     ]);
     if (eventSnap.exists && planSnap.exists) {
-      const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-      const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
-        "EventSuccessPlanDocument");
+      const event = readRecord(eventSnap, validateEventDocument);
+      const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
       const organizerId = event.organizerId;
       const rules = withTypedAnswerSortings(validateAssignmentFeatureRules(
         plan.assignmentFeatureRules ?? []),
@@ -129,8 +136,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
         const versionSnaps = await Promise.all(versionIds.map((id) =>
           db.collection("organizerFormVersions").doc(id).get()));
         const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-          .map((snap) => [snap.id, requireDoc<Version>(snap,
-            "OrganizerFormVersionDocument")]));
+          .map((snap) => [snap.id, readRecord(snap,
+            validateOrganizerFormVersionDocument)]));
         const formIds = [...new Set(rules.map((rule) => rule.formId))];
         for (const formId of formIds) {
           const responses = await db.collection("organizerFormResponses")
@@ -140,8 +147,8 @@ export async function listEventAssignmentFeatureChoicesHandler(
           const latest = responses.docs.find((snap) =>
             snap.data().status === "submitted")?.id;
           for (const responseSnap of responses.docs) {
-            const response = requireDoc<Response>(responseSnap,
-              "OrganizerFormResponseDocument");
+            const response = readRecord(responseSnap,
+              validateOrganizerFormResponseDocument);
             if (response.respondentUid !== uid ||
                 response.identityKind !== "phoneVerified" ||
                 response.identity.phoneE164 !== phone ||
@@ -279,9 +286,8 @@ export async function previewEventAssignmentFeaturesHandler(
     db.collection("eventSuccessPlans").doc(data.eventId).get(),
   ]);
   if (!eventSnap.exists || !planSnap.exists) throw unavailable();
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
-    "EventSuccessPlanDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
+  const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) throw unavailable();
@@ -304,8 +310,7 @@ export async function previewEventAssignmentFeaturesHandler(
   const formSnaps = await Promise.all(formIds.map((id) =>
     db.collection("organizerForms").doc(id).get()));
   const forms = new Map(formSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, requireDoc<Form>(snap,
-      "OrganizerFormDocument")]));
+    .map((snap) => [snap.id, readRecord(snap, validateOrganizerFormDocument)]));
   if (formIds.some((id) => forms.get(id)?.organizerId !== organizerId)) {
     throw unavailable();
   }
@@ -317,8 +322,8 @@ export async function previewEventAssignmentFeaturesHandler(
   const versionSnaps = await Promise.all(versionIds.map((id) =>
     db.collection("organizerFormVersions").doc(id).get()));
   const versions = new Map(versionSnaps.filter((snap) => snap.exists)
-    .map((snap) => [snap.id, requireDoc<Version>(snap,
-      "OrganizerFormVersionDocument")]));
+    .map((snap) => [snap.id, readRecord(snap,
+      validateOrganizerFormVersionDocument)]));
   if (rules.some((rule) => {
     const version = versions.get(rule.versionId);
     return !version || !assignmentFeatureRuleMatchesVersion(rule,
@@ -406,9 +411,8 @@ export async function configureEventAssignmentFeaturesHandler(
       tx.get(eventRef), tx.get(planRef),
     ]);
     if (!eventSnap.exists || !planSnap.exists) throw unavailable();
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-    const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
-      "EventSuccessPlanDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);
     if (!canForEventOrganizer(organizer, event, uid, ["events", "door"])) throw unavailable();
@@ -439,8 +443,8 @@ export async function configureEventAssignmentFeaturesHandler(
     const versions = await Promise.all(versionIds.map((id) =>
       tx.get(db.collection("organizerFormVersions").doc(id))));
     const byVersion = new Map(versions.filter((snap) => snap.exists)
-      .map((snap) => [snap.id, requireDoc<Version>(snap,
-        "OrganizerFormVersionDocument")]));
+      .map((snap) => [snap.id, readRecord(snap,
+        validateOrganizerFormVersionDocument)]));
     const organizerId = event.organizerId;
     if (withTypedAnswerSortings(rules, sortings).some((rule) => {
       const version = byVersion.get(rule.versionId);
@@ -531,11 +535,10 @@ export async function setEventAssignmentFeatureConsentHandler(
     }
     if (!eventSnap.exists || !planSnap.exists ||
         !responseSnap.exists || deleted.exists) throw unavailable();
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-    const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
-      "EventSuccessPlanDocument");
-    const response = requireDoc<Response>(responseSnap,
-      "OrganizerFormResponseDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
+    const response = readRecord(responseSnap,
+      validateOrganizerFormResponseDocument);
     const organizerId = event.organizerId;
     if (plan.eventId !== data.eventId ||
         plan.organizerId !== event.organizerId ||
@@ -560,8 +563,8 @@ export async function setEventAssignmentFeatureConsentHandler(
     const versionSnap = await tx.get(db.collection("organizerFormVersions")
       .doc(source.versionId));
     if (!versionSnap.exists) throw unavailable();
-    const version = requireDoc<Version>(versionSnap,
-      "OrganizerFormVersionDocument");
+    const version = readRecord(versionSnap,
+      validateOrganizerFormVersionDocument);
     if (withdrawsFormYes && !formNoticeDecision({eventId: data.eventId,
       organizerId, uid, rule, responseId: data.responseId, response,
       version})) throw unavailable();

@@ -2,11 +2,14 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import type {RazorpayCredentialVault, RazorpayCredentialBinding,
   RazorpayStoredCredential} from "./razorpayCredentialVault";
 import type {RazorpayFormProvider} from "./razorpayFormProvider";
 import {PaymentProviderError} from "../providerPort";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 interface CredentialDeps {
   db: FirebaseFirestore.Firestore;
@@ -40,8 +43,8 @@ export class FormPaymentCredentials {
         refreshWithin < formPaymentMandatoryRefreshMillis) unavailable();
     const ref = this.deps.db.collection("organizerPaymentConnections")
       .doc(binding.connectionId);
-    const current = requireDoc<Connection>(await ref.get(),
-      "OrganizerPaymentConnectionDocument");
+    const current = readRecord(await ref.get(),
+      validateOrganizerPaymentConnectionDocument);
     assertBinding(current, binding);
     const credential = await this.deps.vault.access(
       current.secretVersionResource!, binding);
@@ -54,8 +57,8 @@ export class FormPaymentCredentials {
       this.now() + formPaymentMandatoryRefreshMillis;
     const leaseUntil = Timestamp.fromMillis(this.now() + 60_000);
     const claimed = await this.deps.db.runTransaction(async (tx) => {
-      const latest = requireDoc<Connection>(await tx.get(ref),
-        "OrganizerPaymentConnectionDocument");
+      const latest = readRecord(await tx.get(ref),
+        validateOrganizerPaymentConnectionDocument);
       assertBinding(latest, binding);
       if (latest.secretVersionResource !== current.secretVersionResource) {
         return "reload" as const;
@@ -93,8 +96,8 @@ export class FormPaymentCredentials {
       newVersion = await this.deps.vault.save(refreshed);
       const savedVersion = newVersion;
       await this.deps.db.runTransaction(async (tx) => {
-        const latest = requireDoc<Connection>(await tx.get(ref),
-          "OrganizerPaymentConnectionDocument");
+        const latest = readRecord(await tx.get(ref),
+          validateOrganizerPaymentConnectionDocument);
         assertBinding(latest, binding);
         if (latest.secretVersionResource !== current.secretVersionResource ||
             latest.refreshLeaseUntil?.toMillis() !== leaseUntil.toMillis()) {
@@ -113,8 +116,8 @@ export class FormPaymentCredentials {
     } catch (error) {
       // Do not disable a potentially attached secret after an uncertain
       // Firestore commit. Re-read first; recovery keeps the winning version.
-      const latest = requireDoc<Connection>(await ref.get(),
-        "OrganizerPaymentConnectionDocument");
+      const latest = readRecord(await ref.get(),
+        validateOrganizerPaymentConnectionDocument);
       if (newVersion && latest.secretVersionResource === newVersion) {
         return this.deps.vault.access(newVersion, binding);
       }
@@ -122,8 +125,8 @@ export class FormPaymentCredentials {
         await this.deps.vault.disable(newVersion).catch(() => undefined);
       }
       await this.deps.db.runTransaction(async (tx) => {
-        const value = requireDoc<Connection>(await tx.get(ref),
-          "OrganizerPaymentConnectionDocument");
+        const value = readRecord(await tx.get(ref),
+          validateOrganizerPaymentConnectionDocument);
         if (value.secretVersionResource !== current.secretVersionResource ||
             value.refreshLeaseUntil?.toMillis() !== leaseUntil.toMillis()) {
           return;

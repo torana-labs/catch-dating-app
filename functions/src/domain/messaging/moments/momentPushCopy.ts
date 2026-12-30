@@ -5,7 +5,10 @@ import {
   type ActivityNotificationType,
 } from "../../../platform/push/notifications";
 import type {MomentDefinition} from "./momentModel";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 export const ACTIVITY_TYPES: ReadonlySet<string> = new Set([
   "message", "match", "eventReminder", "eventSignup", "waitlistPromotion",
@@ -23,8 +26,9 @@ export async function momentPushCopy(
   if (moment.scope.kind === "event" &&
       moment.action.kind === "push" &&
       moment.action.notificationType === "eventFeedback") {
-    const event = docIfAny<Parameters<typeof eventFeedbackNotificationCopy>[0]>(await db.collection("events")
-      .doc(moment.scope.eventId).get());
+    const event = readRecordIfAny(await db.collection("events")
+      .doc(moment.scope.eventId).get(),
+      validateEventDocument);
     if (event) {
       return eventFeedbackNotificationCopy(event,
         await organizerName(db, event.organizerId));
@@ -35,7 +39,7 @@ export async function momentPushCopy(
       ACTIVITY_TYPES.has(moment.action.notificationType)) {
     const eventSnap = await db.collection("events")
       .doc(moment.scope.eventId).get();
-    const event = docIfAny<Parameters<typeof eventActivityNotificationCopy>[1]>(eventSnap);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     if (event) {
       return eventActivityNotificationCopy(
         moment.action.notificationType as ActivityNotificationType, event);

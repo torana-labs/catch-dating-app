@@ -1,6 +1,5 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {HeartbeatEventSuccessPresenceCallablePayload} from
   "../../../platform/generated/heartbeatEventSuccessPresenceCallablePayload";
 import type {HeartbeatEventSuccessPresenceCallableResponse} from
@@ -11,11 +10,15 @@ import {
   "../../../platform/generated/validators/heartbeatEventSuccessPresenceInput";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
 import {eventSuccessPresencePolicyCatalog} from "./presencePolicy";
 import {eventGuests} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 export type EventSuccessPresenceState =
   "present" | "idle" | "likelyDeparted";
@@ -119,7 +122,7 @@ export async function heartbeatEventSuccessPresenceHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event was cancelled.");
   }

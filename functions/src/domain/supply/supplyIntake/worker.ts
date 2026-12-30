@@ -22,7 +22,12 @@ import {
   type IntakePageSource,
   type SupplyIntakeRequest,
 } from "./runtime";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSupplyIntakeRequestsDocument} from
+  "../../../platform/generated/validators/supplyIntakeRequestsDocument";
+import {validateSupplyIntakeUsageDocument} from
+  "../../../platform/generated/validators/supplyIntakeUsageDocument";
 
 export const supplyIntakeCollections = {
   requests: "supplyIntakeRequests",
@@ -51,13 +56,6 @@ export interface SupplyIntakeWorkerDeps {
 
 export type SupplyIntakeOutcome = "completed" | "failed" | "retry" | "busy" | "skipped";
 
-interface StoredRequest {
-  status: "queued" | "running" | "completed" | "failed";
-  attempts: number;
-  leaseUntil: string | null;
-  request: SupplyIntakeRequest;
-}
-
 /**
  * Runs one intake request. A lease keeps concurrent triggers from running it
  * twice; the month's fetch allowance is reserved in a transaction before any
@@ -70,8 +68,7 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
   const claim = await deps.db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return {outcome: "skipped" as const};
-    const stored = requireDoc<StoredRequest>(snapshot,
-      "StoredRequest");
+    const stored = readRecord(snapshot, validateSupplyIntakeRequestsDocument);
     const now = deps.now();
     if (stored.status === "completed" || stored.status === "failed") return {outcome: "skipped" as const};
     if (stored.status === "running" && stored.leaseUntil && Date.parse(stored.leaseUntil) > now.getTime()) {
@@ -80,7 +77,9 @@ export async function processSupplyIntakeRequest(deps: SupplyIntakeWorkerDeps, r
     const attempts = stored.attempts + 1;
     tx.update(ref, {status: "running", attempts, leaseUntil: new Date(now.getTime() + SUPPLY_INTAKE_LEASE_MS).toISOString(),
       updatedAt: now.toISOString()});
-    return {outcome: "claimed" as const, request: stored.request, attempts};
+    return {outcome: "claimed" as const, 
+      // The contract checks the seed's fields; its generated type leaves them out.
+      request: stored.request as unknown as SupplyIntakeRequest, attempts};
   });
   if (claim.outcome !== "claimed") return claim.outcome;
   const {request, attempts} = claim;
@@ -204,8 +203,8 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
   new runtime.GuardedPageFetchPort({policy, policyDecision: decision.data() ?? null, budgets: draft, clock: deps.now});
   const {used, reserved} = await deps.db.runTransaction(async (tx) => {
     const usage = await tx.get(usageRef);
-    const used = usage.exists ? Number(requireDoc<{networkRequests?: number}>(usage,
-      "usage").networkRequests ?? 0) : 0;
+    const used = usage.exists ? Number(readRecord(usage,
+      validateSupplyIntakeUsageDocument).networkRequests ?? 0) : 0;
     const reserved = Math.max(0, Math.min(cap, monthlyCap - used));
     tx.set(usageRef, {schemaVersion: 1, monthKey, networkRequests: used + reserved, updatedAt: deps.now().toISOString()});
     return {used, reserved};
@@ -224,7 +223,8 @@ export async function pageSourceFor(deps: Pick<SupplyIntakeWorkerDeps, "db" | "n
       if (unused <= 0) return;
       await deps.db.runTransaction(async (tx) => {
         const usage = await tx.get(usageRef);
-        const current = Number(docIfAny<{networkRequests?: number}>(usage)?.networkRequests ?? 0);
+        const current = Number(readRecordIfAny(usage,
+          validateSupplyIntakeUsageDocument)?.networkRequests ?? 0);
         tx.set(usageRef, {schemaVersion: 1, monthKey, networkRequests: Math.max(0, current - unused),
           updatedAt: deps.now().toISOString()});
       });

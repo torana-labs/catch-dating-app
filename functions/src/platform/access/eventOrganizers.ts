@@ -4,8 +4,11 @@ import type {
   OrganizerDocument,
 } from "../generated/firestoreAdminTypes";
 import {organizerCan, type OrganizerNeed} from "./organizerPermissions";
-import {requireDoc} from "../callables/validation";
 import {isProgramEvent} from "../records/programEvents";
+import {readRecord} from
+  "../records/checkedReads";
+import {validateOrganizerDocument} from
+  "../generated/validators/organizerDocument";
 
 export type EventOrganizerDocument = OrganizerDocument;
 
@@ -41,7 +44,7 @@ export function requireEventOrganizer(
     throw new HttpsError("not-found", "Organizer not found.");
   }
   eventOrganizerId(event);
-  return requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+  return readRecord(snap, validateOrganizerDocument);
 }
 
 /** Checks what an account on the event's organizer team can do. */

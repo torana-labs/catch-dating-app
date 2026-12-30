@@ -25,7 +25,7 @@ export {GROUP_DUTY_PERMISSIONS, GroupPermission} from
 
 /** Routine attendance, progress and schedule changes preserve a duty. */
 export function groupDutySource(context: ProgressContext, groupId: string,
-  event: EventDocument, generation: unknown) {
+  event: Pick<EventDocument, "eventFormat">, generation: unknown) {
   requireDocumentId(context.eventId);
   requireDocumentId(context.organizerId);
   requireDocumentId(groupId);

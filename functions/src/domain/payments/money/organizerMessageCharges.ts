@@ -139,8 +139,7 @@ async function rangeOf(db: Db, data: Payload, nowMillis: number):
   }
   const bills = (await db.collection("organizerBills")
     .where("organizerId", "==", data.organizerId).limit(240).get()).docs
-    .map((doc) => readRecord(doc,
-      validateOrganizerBillDocument))
+    .map((doc) => readRecord(doc, validateOrganizerBillDocument))
     .filter((bill) => bill.periodKind === "cycle")
     .sort((a, b) => b.periodEndMillis - a.periodEndMillis);
   const last = bills[0];

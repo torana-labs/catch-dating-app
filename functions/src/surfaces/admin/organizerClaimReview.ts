@@ -6,10 +6,17 @@ import type {
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc} from "../../platform/callables/validation";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable, checkedByHandler} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerClaimRequestDocument} from
+  "../../platform/generated/validators/organizerClaimRequestDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 const claimReviewRoles = ["admin", "adminOwner", "support"] as const;
 const claimRequestIdPattern = /^[A-Za-z0-9_-]{1,200}$/u;
@@ -96,19 +103,17 @@ export async function adminGetOrganizerClaimRequestDetailsHandler(
   if (!requestSnapshot.exists) {
     throw new HttpsError("not-found", "Organizer claim request not found.");
   }
-  const claimRequest = requireDoc<OrganizerClaimRequestDocument>(
-    requestSnapshot,
-    "OrganizerClaimRequestDocument"
-  );
+  const claimRequest = readRecord(requestSnapshot,
+    validateOrganizerClaimRequestDocument);
   const [organizerSnapshot, requesterSnapshot] = await Promise.all([
     db.collection("organizers").doc(claimRequest.organizerId).get(),
     db.collection("users").doc(claimRequest.requesterUid).get(),
   ]);
   const organizer = organizerSnapshot.exists ?
-    requireDoc<OrganizerDocument>(organizerSnapshot, "OrganizerDocument") :
+    readRecord(organizerSnapshot, validateOrganizerDocument) :
     null;
   const requester = requesterSnapshot.exists ?
-    requireDoc<UserProfileDocument>(requesterSnapshot, "UserProfileDocument") :
+    readRecord(requesterSnapshot, validateUserProfileDocument) :
     null;
   return {
     request: claimDetails(payload.requestId, claimRequest, organizer,

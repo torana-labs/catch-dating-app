@@ -239,8 +239,7 @@ export async function reconcileRosterInsightView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventRosterInsightViewDocument) : null;
+      readCopy(viewSnap, validateHostEventRosterInsightViewDocument) : null;
     const startTime = event.startTime;
     if (!isTimestamp(startTime) || !isNullableTimestamp(event.endTime)) {
       return recordInvalid(tx, viewRef, {eventId, organizerId, previous, now,
@@ -265,8 +264,7 @@ export async function reconcileRosterInsightView(
     const totalsSnap = await tx.get(db.collection(spendTotalsCollection)
       .doc(organizerId));
     const spend = await rosterSpend(db, tx, {organizerId, cutoffAtMillis,
-      totals: readRecordIfAny(totalsSnap,
-        validateOrganizerSpendTotalsDocument),
+      totals: readRecordIfAny(totalsSnap, validateOrganizerSpendTotalsDocument),
       uids: [...sources.contacts.values()]
         .map((contact) => contact.data.linkedUid)
         .filter((uid): uid is string => uid !== null)});

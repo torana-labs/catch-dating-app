@@ -10,7 +10,6 @@ import type {EventDocument, OrganizerEventVenueDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
-import {requireDoc} from "../../../platform/callables/validation";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../platform/businessRules";
 import {organizerEventVenueDocumentId,
   assertOrganizerEventVenueSource} from "../organizerEventVenues";
@@ -33,6 +32,10 @@ import type {UpdatePrivateEventDetailsCallablePayload} from
   "../../../platform/generated/updatePrivateEventDetailsCallablePayload";
 import {validateUpdatePrivateEventDetailsCallablePayload} from
   "../../../platform/generated/validators/updatePrivateEventDetailsInput";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerEventVenueDocument} from
+  "../../../platform/generated/validators/organizerEventVenueDocument";
 
 export type UpdatePrivateEventDetailsCommand =
   UpdatePrivateEventDetailsCallablePayload;
@@ -144,8 +147,7 @@ export async function updatePrivateEventDetails(params: {
         throw new HttpsError("failed-precondition",
           "The saved place is unavailable.");
       }
-      savedVenue = requireDoc<OrganizerEventVenueDocument>(venueSnap,
-        "OrganizerEventVenueDocument");
+      savedVenue = readRecord(venueSnap, validateOrganizerEventVenueDocument);
       assertOrganizerEventVenueSource({venue: savedVenue,
         organizerId: command.organizerId, venueId: preferredVenueId,
         meetingLocation: savedVenue.meetingLocation});

@@ -5,7 +5,8 @@ import type {
 import {
   validateOrganizerFollowerMessageQuotaDocument,
 } from "../../../platform/generated/validators/organizerFollowerMessageQuotaDocument";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 
 /**
  * "Message followers" from the website owner view (#1109): at most two per
@@ -57,8 +58,7 @@ export async function reserveFollowerMessage(
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const current = snap.exists ?
-      requireDoc<OrganizerFollowerMessageQuotaDocument>(snap,
-        "OrganizerFollowerMessageQuotaDocument") : null;
+      readRecord(snap, validateOrganizerFollowerMessageQuotaDocument) : null;
     const requestIds = current?.organizerId === input.organizerId &&
       Array.isArray(current.requestIds) ? current.requestIds : [];
     if (requestIds.includes(input.requestId)) {
@@ -98,8 +98,8 @@ export async function releaseFollowerMessage(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
-    const current = requireDoc<OrganizerFollowerMessageQuotaDocument>(snap,
-      "OrganizerFollowerMessageQuotaDocument");
+    const current = readRecord(snap,
+      validateOrganizerFollowerMessageQuotaDocument);
     if (!current.requestIds.includes(input.requestId)) return;
     tx.set(ref, {...current,
       requestIds: current.requestIds.filter((id) => id !== input.requestId),

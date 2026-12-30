@@ -22,7 +22,10 @@ import {
 } from "../adMatching/optOuts";
 import {newHostConversions} from "./hostConversions";
 import {sendGoogle, sendMeta} from "./platforms";
-import {docIfAny, requireDoc} from "../../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../../platform/records/checkedReads";
+import {validateAdConversionDeliveryDocument} from
+  "../../../../platform/generated/validators/adConversionDeliveryDocument";
 
 /**
  * Delivery is off unless this environment says otherwise. `validate` sends
@@ -96,8 +99,7 @@ async function reclaimStaleLeases(deps: WorkerDeps): Promise<void> {
   const leased = await deps.db.collection(AD_CONVERSION_DELIVERIES)
     .where("status", "==", "sending").limit(BATCH).get();
   for (const doc of leased.docs) {
-    const delivery = requireDoc<Delivery>(doc,
-      "Delivery");
+    const delivery = readRecord(doc, validateAdConversionDeliveryDocument);
     if (deps.now() - delivery.updatedAt.toMillis() < STALE_LEASE_MILLIS) {
       continue;
     }
@@ -123,12 +125,11 @@ export async function runAdConversionWorker(deps: WorkerDeps):
     .where("status", "==", "pending").limit(BATCH * 4).get();
   const now = deps.now();
   const due = snap.docs.filter((doc) =>
-    requireDoc<Delivery>(doc,
-      "Delivery").nextAttemptAt.toMillis() <= now).slice(0, BATCH);
+    readRecord(doc,
+      validateAdConversionDeliveryDocument).nextAttemptAt.toMillis() <= now).slice(0, BATCH);
   let attempted = 0;
   for (const doc of due) {
-    const delivery = requireDoc<Delivery>(doc,
-      "Delivery");
+    const delivery = readRecord(doc, validateAdConversionDeliveryDocument);
     const cancelled = await cancellation(deps, delivery);
     if (cancelled === "opted_out") {
       await doc.ref.update(optedOutCancellation(delivery, deps.now()));
@@ -142,7 +143,8 @@ export async function runAdConversionWorker(deps: WorkerDeps):
     }
     if (deps.mode === "live") {
       const leased = await deps.db.runTransaction(async (tx) => {
-        const fresh = docIfAny<Delivery>(await tx.get(doc.ref));
+        const fresh = readRecordIfAny(await tx.get(doc.ref),
+          validateAdConversionDeliveryDocument);
         if (fresh?.status !== "pending") return false;
         tx.update(doc.ref, {status: "sending",
           updatedAt: Timestamp.fromMillis(deps.now())});

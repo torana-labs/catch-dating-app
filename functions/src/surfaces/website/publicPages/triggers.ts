@@ -21,7 +21,6 @@ import {
 import {isServable, parseCustomDomain} from
   "../../../domain/organizers/customDomains/domainPolicy";
 import {defineProjections} from "../../../platform/dispatch/runtime";
-import {docIfAny} from "../../../platform/callables/validation";
 
 type Raw = Record<string, unknown> | undefined;
 const options = {retry: true, memory: "512MiB" as const, timeoutSeconds: 300};
@@ -124,8 +123,8 @@ export const onPublicPageExternalEventWritten = onDocumentWritten({
   ...options, document: "externalEvents/{eventId}",
 }, async (event) => {
   const eventId = event.params.eventId;
-  const before = docIfAny<Raw>(event.data?.before);
-  const after = docIfAny<Raw>(event.data?.after);
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
   const previous = externalEventContribution(eventId, before);
   const next = externalEventContribution(eventId, after);
   if (previous === next) return;
@@ -142,8 +141,8 @@ export const onPublicPageReviewWritten = onDocumentWritten({
   ...options, document: "reviews/{reviewId}",
 }, async (event) => {
   const reviewId = event.params.reviewId;
-  const before = docIfAny<Raw>(event.data?.before);
-  const after = docIfAny<Raw>(event.data?.after);
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
   if (reviewContribution(reviewId, before) ===
       reviewContribution(reviewId, after)) return;
   await rebuildAll(reviewOrganizerIds(before, after), "review");
@@ -164,8 +163,8 @@ function servedPage(data: Raw): string | null {
 export const onPublicPageCustomDomainWritten = onDocumentWritten({
   ...options, document: "customDomains/{hostname}",
 }, async (event) => {
-  const before = servedPage(docIfAny<Raw>(event.data?.before));
-  const after = servedPage(docIfAny<Raw>(event.data?.after));
+  const before = servedPage(event.data?.before.data());
+  const after = servedPage(event.data?.after.data());
   if (before === after) return;
   await rebuildAll([before, after].filter((id) => id !== null),
     "customDomain");

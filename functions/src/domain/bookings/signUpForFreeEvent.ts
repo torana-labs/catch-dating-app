@@ -122,10 +122,8 @@ export async function signUpForFreeEventHandler(
   }
 
   const event = await fetchEventWithCohortCounts(db, eventId,
-    requirePublicConfiguredEvent(readRecord(eventSnap,
-      validateEventDocument)));
-  const user = readRecord(userSnap,
-    validateUserProfileDocument);
+    requirePublicConfiguredEvent(readRecord(eventSnap, validateEventDocument)));
+  const user = readRecord(userSnap, validateUserProfileDocument);
   const policy = eventPolicyFromEvent(event);
   const cohortId = cohortIdForUser(user);
   const roster = await rosterWithReservedWaitlistOffers(

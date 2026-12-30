@@ -3,10 +3,13 @@ import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc} from "../../../platform/callables/validation";
 import {hasBlockingRelationshipInTransaction} from "../../safety/blocking";
-import type {EventChatMessageDocument as Message, UserProfileDocument} from
+import type {EventChatMessageDocument as Message} from
   "../../../platform/generated/firestoreAdminTypes";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateUserProfileDocument} from
+  "../../../platform/generated/validators/userProfileDocument";
 
 export interface EventChatMessageDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -48,8 +51,7 @@ export function chatIdentityReader(db: FirebaseFirestore.Firestore,
         hasBlockingRelationshipInTransaction(tx, db, viewerUid, [uid]),
       ]);
       if (deleted.exists || !user.exists || blocked) return null;
-      const profile = requireDoc<UserProfileDocument>(user,
-        "UserProfileDocument");
+      const profile = readRecord(user, validateUserProfileDocument);
       if (profile.deleted === true ||
           (!profile.profileComplete && profile.profileClaimedAt == null)) {
         return null;

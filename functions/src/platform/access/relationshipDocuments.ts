@@ -1,5 +1,8 @@
 import * as admin from "firebase-admin";
-import {requireDoc} from "../callables/validation";
+import {readRecord} from
+  "../records/checkedReads";
+import {validateEventBookingDocument} from
+  "../generated/validators/eventBookingDocument";
 
 export type EventParticipationStatus =
   "signedUp" | "waitlisted" | "attended" | "cancelled" | "deleted";
@@ -11,7 +14,7 @@ export interface EventParticipationSnapshot {
     organizerId: string;
     uid: string;
     status: EventParticipationStatus;
-    genderAtSignup?: string;
+    genderAtSignup?: string | null;
   };
 }
 
@@ -120,8 +123,7 @@ export async function eventBookingsByStatusInTransaction(
   const snap = await tx.get(query);
   return snap.docs.map((doc) => ({
     ref: doc.ref,
-    data: requireDoc<EventParticipationSnapshot["data"]>(doc,
-      "doc"),
+    data: readRecord(doc, validateEventBookingDocument),
   }));
 }
 
@@ -145,8 +147,7 @@ export async function waitlistedEventParticipationsInTransaction(
   const snap = await tx.get(query);
   return snap.docs.map((doc) => ({
     ref: doc.ref,
-    data: requireDoc<EventParticipationSnapshot["data"]>(doc,
-      "doc"),
+    data: readRecord(doc, validateEventBookingDocument),
   }));
 }
 
@@ -185,7 +186,7 @@ export function eventParticipationPatch(params: {
   organizerId: string;
   uid: string;
   status: EventParticipationStatus;
-  genderAtSignup?: string;
+  genderAtSignup?: string | null;
   paymentId?: string;
 }) {
   const now = admin.firestore.FieldValue.serverTimestamp();

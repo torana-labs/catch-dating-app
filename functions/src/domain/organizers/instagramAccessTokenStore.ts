@@ -66,8 +66,7 @@ export class InstagramAccessTokenStore {
     return this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const revision = snap.exists ?
-        readRecord(snap,
-          validateInstagramAccessTokenDocument).revision : null;
+        readRecord(snap, validateInstagramAccessTokenDocument).revision : null;
       if (revision !== expectedRevision) return false;
       const now = Timestamp.fromMillis(refresh.nowMillis);
       tx.set(this.ref(accountId), {
@@ -90,8 +89,7 @@ export class InstagramAccessTokenStore {
     await this.db.runTransaction(async (tx) => {
       const snap = await tx.get(this.ref(accountId));
       const current = snap.exists ?
-        readRecord(snap,
-          validateInstagramAccessTokenDocument) : null;
+        readRecord(snap, validateInstagramAccessTokenDocument) : null;
       if ((current?.revision ?? null) !== expectedRevision) return;
       tx.set(this.ref(accountId), {
         accountId,

@@ -43,10 +43,8 @@ export const onEventAttendeeAudienceProjected = onDocumentWritten(
   async (event) => {
     await fileEventAttendee(
       event.params.attendeeId,
-      readRecordIfAny(event.data?.before,
-        validateEventAttendeeDocument),
-      readRecordIfAny(event.data?.after,
-        validateEventAttendeeDocument),
+      readRecordIfAny(event.data?.before, validateEventAttendeeDocument),
+      readRecordIfAny(event.data?.after, validateEventAttendeeDocument),
       event.id,
       attendeeProjectionDeps
     );

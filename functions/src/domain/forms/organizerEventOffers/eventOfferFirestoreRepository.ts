@@ -437,8 +437,7 @@ export class FirestoreEventOfferRepository implements OfferRepository {
         event: async (eventId): Promise<OfferEvent | null> => {
           const eventSnap = await firestoreTx.get(
             this.db.collection("events").doc(eventId));
-          const data = readRecordIfAny(eventSnap,
-            validateEventDocument);
+          const data = readRecordIfAny(eventSnap, validateEventDocument);
           if (!data) return null;
           let sourceRevision: number | null = null;
           try {

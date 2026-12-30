@@ -1,15 +1,13 @@
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {info} from "firebase-functions/logger";
-import type {OrganizerFormDocument, OrganizerFormResponseDocument,
-  OrganizerFormVersionDocument} from
+import type {OrganizerFormResponseDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {assertOrganizerCan, requireOrganizerAccess, requireOrganizerManager}
   from "../../../platform/access/organizerManagerAuthority";
 import {asksForContactDetails, withoutContactDetails} from
   "../../../platform/access/contactDetails";
 import {organizerCan} from "../../../platform/access/organizerPermissions";
-import {requireDoc} from "../../../platform/callables/validation";
 import {
   compileResponseQuery,
   materializeResponseQuery,
@@ -17,6 +15,14 @@ import {
   staleResponseQuery,
 } from "./query";
 import type {Predicate, ResponseQueryRow, ResponseQuerySource} from "./query";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
 
 interface Scope {
   db: FirebaseFirestore.Firestore;
@@ -104,10 +110,9 @@ export function firestoreResponseQuerySource(scope: Scope,
         if (!formSnap.exists) {
           throw new HttpsError("not-found", "Form not found.");
         }
-        const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
-          "OrganizerFormVersionDocument");
-        const form = requireDoc<OrganizerFormDocument>(formSnap,
-          "OrganizerFormDocument");
+        const version = readRecord(versionSnap,
+          validateOrganizerFormVersionDocument);
+        const form = readRecord(formSnap, validateOrganizerFormDocument);
         if (version.organizerId !== scope.organizerId ||
             version.formId !== scope.formId ||
             form.organizerId !== scope.organizerId) {
@@ -153,8 +158,8 @@ export function firestoreResponseQuerySource(scope: Scope,
           if (page.empty) break;
           for (const doc of page.docs) {
             last = doc;
-            const response = requireDoc<OrganizerFormResponseDocument>(doc,
-              "OrganizerFormResponseDocument");
+            const response = readRecord(doc,
+              validateOrganizerFormResponseDocument);
             if (response.organizerId !== scope.organizerId ||
                 response.formId !== scope.formId) {
               throw new HttpsError("permission-denied",
@@ -215,8 +220,7 @@ async function prepare(scope: Scope, input: unknown) {
   if (!versionSnap.exists) {
     throw new HttpsError("not-found", "Published form version not found.");
   }
-  const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
-    "OrganizerFormVersionDocument");
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   if (version.organizerId !== scope.organizerId ||
       version.formId !== scope.formId) {
     throw new HttpsError("not-found", "Published form version not found.");

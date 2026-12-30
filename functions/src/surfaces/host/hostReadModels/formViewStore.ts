@@ -1,22 +1,20 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import type {
-  HostFormAnalyticsViewDocument,
-  HostFormEditorViewDocument,
-  HostFormSourceViewDocument,
-  OrganizerFormDocument,
-  OrganizerFormDraftDocument,
-  OrganizerFormVersionDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
+import type {HostFormAnalyticsViewDocument, HostFormEditorViewDocument, HostFormSourceViewDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {projectEditor} from "../../../domain/forms/organizerForms";
 import {formSourceFunnels, formVersionAnalytics} from
   "../../../domain/forms/organizerFormOperations";
-import {readRecords} from
+import {readRecord, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerFormAggregateDocument} from
   "../../../platform/generated/validators/organizerFormAggregateDocument";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormDraftDocument} from
+  "../../../platform/generated/validators/organizerFormDraftDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
 
 export const hostFormEditorViewsCollection = "hostFormEditorViews";
 export const hostFormAnalyticsViewsCollection = "hostFormAnalyticsViews";
@@ -43,10 +41,8 @@ export async function readFormEditorView(db: Db, tx: Tx, formId: string):
     tx.get(db.collection("organizerForms").doc(formId)),
     tx.get(db.collection("organizerFormDrafts").doc(formId))]);
   if (!formSnap.exists || !draftSnap.exists) return null;
-  const form = requireDoc<OrganizerFormDocument>(formSnap,
-    "OrganizerFormDocument");
-  const draft = requireDoc<OrganizerFormDraftDocument>(draftSnap,
-    "OrganizerFormDraftDocument");
+  const form = readRecord(formSnap, validateOrganizerFormDocument);
+  const draft = readRecord(draftSnap, validateOrganizerFormDraftDocument);
   if (draft.organizerId !== form.organizerId || draft.formId !== formId) {
     return null;
   }
@@ -76,8 +72,7 @@ export async function readFormAnalyticsView(db: Db, tx: Tx,
   const versionSnap = await tx.get(db.collection("organizerFormVersions")
     .doc(versionId));
   if (!versionSnap.exists) return null;
-  const version = requireDoc<OrganizerFormVersionDocument>(versionSnap,
-    "OrganizerFormVersionDocument");
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   const aggregates = await tx.get(db.collection("organizerFormAggregates")
     .where("organizerId", "==", version.organizerId)
     .where("formId", "==", version.formId)
@@ -107,8 +102,7 @@ export async function readFormSourceView(db: Db, tx: Tx, formId: string):
   Promise<HostFormSourceViewDocument | null> {
   const formSnap = await tx.get(db.collection("organizerForms").doc(formId));
   if (!formSnap.exists) return null;
-  const form = requireDoc<OrganizerFormDocument>(formSnap,
-    "OrganizerFormDocument");
+  const form = readRecord(formSnap, validateOrganizerFormDocument);
   const links = await tx.get(db.collection("organizerFormShareLinks")
     .where("organizerId", "==", form.organizerId)
     .where("formId", "==", formId)

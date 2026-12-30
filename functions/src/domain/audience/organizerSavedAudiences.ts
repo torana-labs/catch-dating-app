@@ -178,8 +178,7 @@ export async function upsertOrganizerSavedAudienceHandler(
     else tx.create(ref, next);
   });
   return savedAudienceResponse(
-    readRecord((await ref.get()),
-      validateOrganizerSavedAudienceDocument),
+    readRecord((await ref.get()), validateOrganizerSavedAudienceDocument),
   );
 }
 
@@ -322,8 +321,7 @@ export async function archiveOrganizerSavedAudienceHandler(
     }
   });
   return savedAudienceResponse(
-    readRecord((await ref.get()),
-      validateOrganizerSavedAudienceDocument),
+    readRecord((await ref.get()), validateOrganizerSavedAudienceDocument),
   );
 }
 
@@ -366,8 +364,7 @@ export async function resolveSavedAudienceRows(params: {
   }
   const contacts = contactSnap.docs.map((doc) => ({
     contactId: doc.id,
-    contact: readRecord(doc,
-      validateOrganizerContactDocument),
+    contact: readRecord(doc, validateOrganizerContactDocument),
   }));
   const traitSnaps = await getAllChunked(
     params.db,
@@ -378,8 +375,7 @@ export async function resolveSavedAudienceRows(params: {
   const traits = new Map(
     traitSnaps.filter((snap) => snap.exists).map((snap) => [
       snap.id,
-      readRecord(snap,
-        validateOrganizerContactTraitDocument),
+      readRecord(snap, validateOrganizerContactTraitDocument),
     ]),
   );
   const linkedContacts = contacts.filter((row) => row.contact.linkedUid);

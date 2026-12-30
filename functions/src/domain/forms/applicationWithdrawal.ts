@@ -1,4 +1,7 @@
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerApplicationDocument} from
+  "../../platform/generated/validators/organizerApplicationDocument";
 /**
  * Marks an application withdrawn after its response was; an application that
  * was never created, or already withdrawn, is left alone.
@@ -12,8 +15,8 @@ export async function withdrawApplication(
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return;
-    const application = requireDoc<{reviewStatus?: string}>(snapshot,
-      "snapshot");
+    const application = readRecord(snapshot,
+      validateOrganizerApplicationDocument);
     if (application.reviewStatus === "withdrawn") return;
     tx.update(ref, {
       reviewStatus: "withdrawn",

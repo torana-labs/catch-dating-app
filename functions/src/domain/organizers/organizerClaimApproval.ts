@@ -1,12 +1,7 @@
 import * as admin from "firebase-admin";
 import crypto from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  OrganizerClaimRequestDocument,
-  OrganizerDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
+import type {OrganizerClaimRequestDocument, OrganizerDocument} from "../../platform/generated/firestoreAdminTypes";
 import {
   activeOrganizerTeamMembershipPatch,
   organizerRelationshipId,
@@ -23,6 +18,10 @@ import {organizerSupplyCapabilitiesFor} from
 import {stageOrganizerAccessGrants} from
   "../access/organizerAccessGrants";
 import {BRAND} from "../../platform/generated/brand";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 /** A claim's recorded decision, for the records that follow it. */
 export interface OrganizerClaimTransition {
@@ -114,10 +113,7 @@ export async function prepareOrganizerClaimApproval(
       "This claim request is no longer the active organizer claim."
     );
   }
-  const user = requireDoc<UserProfileDocument>(
-    requesterSnap,
-    "UserProfileDocument"
-  );
+  const user = readRecord(requesterSnap, validateUserProfileDocument);
   // Running an organiser page needs an account (name and verified phone),
   // not the social profile that matching needs.
   if (!isAccountReadyUserProfile(user)) {

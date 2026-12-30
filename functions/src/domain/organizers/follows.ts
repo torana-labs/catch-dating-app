@@ -2,10 +2,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {isAccountReadyUserProfile} from "../../platform/profiles/profileReadiness";
 import {requireAuth} from "../../platform/access/auth";
-import type {
-  OrganizerDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import type {OrganizerFollowCallablePayload} from
   "../../platform/generated/organizerFollowCallablePayload";
 import type {SetOrganizerNotificationPreferenceCallablePayload} from
@@ -17,11 +13,7 @@ import {
   validateSetOrganizerNotificationPreferenceCallablePayload,
 } from
   "../../platform/generated/validators/setOrganizerNotificationPreferenceInput";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   activeOrganizerFollowPatch,
@@ -31,6 +23,14 @@ import {normalizeOrganizerIdPayload} from
   "./organizerPayloadNormalization";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerFollowDocument} from
+  "../../platform/generated/validators/organizerFollowDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 interface OrganizerFollowDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -78,14 +78,9 @@ export async function followOrganizerHandler(
       tx.get(followRef),
     ]);
     assertCanFollow(organizerSnap, userSnap, deletedUserSnap);
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
-    const previous = docIfAny<{
-      status?: string;
-      pushNotificationsEnabled?: boolean;
-    }>(followSnap);
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
+    const previous = readRecordIfAny(followSnap,
+      validateOrganizerFollowDocument);
     if (previous?.status !== "active") {
       tx.update(organizerRef, {
         followerCount: (organizer.followerCount ?? 0) + 1,
@@ -129,11 +124,8 @@ export async function unfollowOrganizerHandler(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer not found.");
     }
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
-    const follow = docIfAny<{status?: string}>(followSnap);
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
+    const follow = readRecordIfAny(followSnap, validateOrganizerFollowDocument);
     if (follow?.status === "active") {
       tx.update(organizerRef, {
         followerCount: Math.max(0, (organizer.followerCount ?? 0) - 1),
@@ -202,7 +194,7 @@ function assertCanFollow(
       "This account cannot follow organizers."
     );
   }
-  const user = requireDoc<UserProfileDocument>(userSnap, "UserProfileDocument");
+  const user = readRecord(userSnap, validateUserProfileDocument);
   if (!isAccountReadyUserProfile(user, "organizerFollow")) {
     throw new HttpsError(
       "failed-precondition",

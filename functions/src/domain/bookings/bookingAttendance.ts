@@ -5,10 +5,7 @@
  * attended status, its roster row and the event's checked-in counter.
  */
 
-import {docIfAny} from "../../platform/callables/validation";
 import * as admin from "firebase-admin";
-import type {EventBookingDocument} from
-  "../../platform/generated/firestoreAdminTypes";
 import {eventParticipationPatch} from "../../platform/access/relationshipDocuments";
 import {
   loadVerifiedRosterPhone,
@@ -46,8 +43,7 @@ export function setBookingArrival(params: {
   now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
 }): MovedBooking | null {
   const {tx, bookingSnap, arrived, now} = params;
-  const booking = readRecordIfAny(bookingSnap,
-    validateEventBookingDocument);
+  const booking = readRecordIfAny(bookingSnap, validateEventBookingDocument);
   if (!bookingSnap || !booking ||
       booking.status !== (arrived ? "signedUp" : "attended")) return null;
   tx.update(bookingSnap.ref, {
@@ -94,7 +90,8 @@ export async function prepareMarkBookingAttended(params: {
       (() => loadVerifiedRosterPhone(uid))});
   return {
     apply: ({bookingSnap, organizerId}) => {
-      const booking = docIfAny<Partial<EventBookingDocument>>(bookingSnap);
+      const booking = readRecordIfAny(bookingSnap,
+      validateEventBookingDocument);
       // Someone the host already checked in was counted then.
       if (slot.existing?.status !== "checkedIn") {
         updateEventBookingCounters(tx, db.collection("events").doc(eventId), {

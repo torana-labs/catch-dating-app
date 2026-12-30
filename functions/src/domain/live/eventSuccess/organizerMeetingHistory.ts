@@ -1,6 +1,11 @@
 import * as admin from "firebase-admin";
 import type {AssignmentHistoryInput} from "./assignmentOptimizer";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessAssignmentDocument} from
+  "../../../platform/generated/validators/eventSuccessAssignmentDocument";
+import {validateOrganizerMeetingHistoryDocument} from
+  "../../../platform/generated/validators/organizerMeetingHistoryDocument";
 
 /**
  * Who met whom at an organiser's events, so a weekly event avoids last
@@ -225,8 +230,8 @@ export async function loadOrganizerMeetingHistory(
   const snaps = await db.getAll(...refs);
   const documents = snaps
     .filter((snap) => snap.exists)
-    .map((snap) => requireDoc<OrganizerMeetingHistoryDocument>(snap,
-      "OrganizerMeetingHistoryDocument"));
+    .map((snap) => readRecord(snap,
+      validateOrganizerMeetingHistoryDocument));
   return historyInputFromDocuments(documents, new Set(uids), nowMillis);
 }
 
@@ -255,8 +260,8 @@ export async function recordCompletedEventMeetings(
     .where("moduleId", "==", "guided_rotations")
     .get();
   const meetings = meetingsFromPublishedAssignments(
-    snap.docs.map((doc) => requireDoc<MeetingHistoryAssignment>(doc,
-      "MeetingHistoryAssignment")),
+    snap.docs.map((doc) => readRecord(doc,
+      validateEventSuccessAssignmentDocument)),
     params.publishedRoundIndex
   );
   return recordOrganizerMeetingHistory({

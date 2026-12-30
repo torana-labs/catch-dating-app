@@ -1,10 +1,5 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  BlockDocument,
-  EventAttendeeDocument,
-  EventDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
+import type {EventAttendeeDocument, EventDocument, EventSuccessPlanDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {
   eventOrganizerRef,
   canForEventOrganizer,
@@ -28,6 +23,12 @@ import {readRecord} from
   "../../../platform/records/checkedReads";
 import {validateEventAttendeeDocument} from
   "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateBlockDocument} from
+  "../../../platform/generated/validators/blockDocument";
 
 const MAX_IN_FILTER_VALUES = 30;
 
@@ -65,12 +66,6 @@ export const ROTATIONS_KIND: GroupingKind = {
 };
 
 /** The plan fields every grouping reads before it starts. */
-interface GroupingPlan {
-  eventId?: string;
-  organizerId?: string;
-  selectedModuleIds?: unknown;
-}
-
 export interface GroupingGuest extends AssignmentParticipant {
   uid: string;
   status: "attended" | "signedUp";
@@ -86,12 +81,12 @@ export interface GroupingGuest extends AssignmentParticipant {
  * manager the caller is the server itself.
  * @return {Promise<object>} The event and its plan.
  */
-export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
+export async function loadGroupingContext(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
   kind: GroupingKind;
   managerUid?: string;
-}): Promise<{event: EventDocument; plan: Plan}> {
+}): Promise<{event: EventDocument; plan: EventSuccessPlanDocument}> {
   const {db, eventId, kind, managerUid} = params;
   const [eventSnap, planSnap] = await Promise.all([
     db.collection("events").doc(eventId).get(),
@@ -104,7 +99,7 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
     throw new HttpsError("failed-precondition",
       "Event-success setup has not been saved.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition",
       "This event has been cancelled.");
@@ -116,7 +111,7 @@ export async function loadGroupingContext<Plan extends GroupingPlan>(params: {
       throw new HttpsError("permission-denied", kind.notManagerMessage);
     }
   }
-  const plan = requireDoc<Plan>(planSnap, "EventSuccessPlanDocument");
+  const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
   if (plan.eventId !== undefined && plan.eventId !== eventId) {
     throw new HttpsError("failed-precondition",
       "Event-success plan does not match this event.");
@@ -273,8 +268,8 @@ async function loadBlockedPairs(
   for (const snap of snaps) {
     for (const doc of snap.docs) {
       const {blockerUserId, blockedUserId} =
-        requireDoc<Partial<BlockDocument>>(doc,
-          "doc");
+        readRecord(doc,
+      validateBlockDocument);
       if (typeof blockerUserId !== "string" ||
           typeof blockedUserId !== "string" ||
           !here.has(blockerUserId) || !here.has(blockedUserId)) continue;

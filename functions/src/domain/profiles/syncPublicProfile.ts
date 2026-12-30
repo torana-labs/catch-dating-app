@@ -1,4 +1,3 @@
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
@@ -11,7 +10,6 @@ import {
 import {isSocialReadyUserProfile} from "../../platform/profiles/profileReadiness";
 import {organizerHostProfiles, organizerManagerUserIds} from
   "../../platform/access/organizerHosts";
-import {HostProfileDocument} from "../../platform/access/hostProfiles";
 import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
   eventGuestProfileData, eventGuestProfileRef, maxEventGuestProfileCopies}
   from
@@ -19,10 +17,14 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
 import {BRAND} from "../../platform/generated/brand";
 import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
   "../../platform/records/sourceVersion";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateHostProfileDocument} from
+  "../../platform/generated/validators/hostProfileDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 interface SyncPublicProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -106,8 +108,7 @@ export async function syncUserProfileProjectionsHandler(
   const result = await db.runTransaction(async (tx) => {
     const source = await tx.get(userRef);
     if (isStaleSourceEvent(source, eventVersion)) return "stale" as const;
-    const user = readRecordIfAny(source,
-      validateUserProfileDocument);
+    const user = readRecordIfAny(source, validateUserProfileDocument);
     const reason = hiddenReason(user);
     if (reason || !user) {
       const copies = await tx.get(eventCopies);
@@ -172,7 +173,8 @@ export async function syncHostProfileProjectionsHandler(
   const hostProfileRef = deps.firestore().collection("hostProfiles")
     .doc(userId);
   await syncOrganizerHostProfile(userId, async (tx) => {
-    const hostProfile = docIfAny<HostProfileDocument>(await tx.get(hostProfileRef));
+    const hostProfile = readRecordIfAny(await tx.get(hostProfileRef),
+      validateHostProfileDocument);
     return {
       hostName: nonBlank(hostProfile?.displayName) ?? BRAND.stores.hostAppName,
       hostAvatarUrl: nonBlank(hostProfile?.avatarUrl),
@@ -218,8 +220,7 @@ export async function syncOrganizerHostProfile(
     await db.runTransaction(async (tx) => {
       const current = await tx.get(candidate.ref);
       if (!current.exists) return;
-      const organizer = requireDoc<Parameters<typeof organizerHostProfiles>[0]>(current,
-        "current");
+      const organizer = readRecord(current, validateOrganizerDocument);
       const managerIds = new Set(organizerManagerUserIds(organizer));
       if (!managerIds.has(userId)) return;
       const host = typeof patch === "function" ? await patch(tx) : patch;

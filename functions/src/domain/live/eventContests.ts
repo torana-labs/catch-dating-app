@@ -6,18 +6,10 @@ import {callable} from "../../platform/callables/callable";
 import {eventGuests, eventManagers} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {EventContestsCallableResponse} from
   "../../platform/generated/eventContestsCallableResponse";
-import type {
-  EventContestDocument,
-  EventDocument,
-  EventEntryDocument,
-  EventSuccessPlanDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventContestDocument, EventEntryDocument, EventSuccessPlanDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {ManageEventContestsCallablePayload} from
   "../../platform/generated/manageEventContestsCallablePayload";
 import type {ReportEventContestResultCallablePayload} from
@@ -57,6 +49,12 @@ import {validateEventContestMarkDocument} from
   "../../platform/generated/validators/eventContestMarkDocument";
 import {validateEventEntryDocument} from
   "../../platform/generated/validators/eventEntryDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateEventSuccessAssignmentDocument} from
+  "../../platform/generated/validators/eventSuccessAssignmentDocument";
 
 // manageEventContests: the host draws the matches or stage turns, sends them
 // on, settles scores and reveals the judges' marks.
@@ -170,12 +168,11 @@ export async function loadContestState(
     throw new HttpsError("not-found", "This event is no longer available.");
   }
   const event = requireScheduledEvent(
-    requireDoc<EventDocument>(eventSnap, "EventDocument"));
+    readRecord(eventSnap, validateEventDocument));
   if (event.status === "cancelled") {
     throw refuse("cancelled", "This event has been cancelled.");
   }
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    planSnap, "EventSuccessPlanDocument");
+  const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
   return {db, tx, eventId, event, plan, previous, now};
 }
 
@@ -237,11 +234,9 @@ async function draw(
     throw refuse("tooMany", "This event has too many guests for a draw.");
   }
   const attendees = attendeeSnap.docs.map((doc): AttendeeRow =>
-    ({id: doc.id, row: readRecord(doc,
-      validateEventAttendeeDocument)}));
+    ({id: doc.id, row: readRecord(doc, validateEventAttendeeDocument)}));
   const saved = entrySnap.docs.map((doc) =>
-    ({id: doc.id, entry: readRecord(doc,
-      validateEventEntryDocument)}));
+    ({id: doc.id, entry: readRecord(doc, validateEventEntryDocument)}));
   const groups = groupSnap === null ? [] : groupsOf(wholeGrouping(groupSnap));
   if (!alone && groups.length === 0) {
     throw refuse("noGroups", `Make the ${settings.kind}s and show them to ` +
@@ -304,8 +299,8 @@ function groupsOf(
 ): string[][] {
   const groups = new Map<number, string[]>();
   for (const doc of assignments) {
-    const {uid, unitIndex} = requireDoc<{uid: string; unitIndex?: number}>(doc,
-      "doc");
+    const {uid, unitIndex} = readRecord(doc,
+      validateEventSuccessAssignmentDocument);
     const index = unitIndex ?? 0;
     groups.set(index, [...groups.get(index) ?? [], uid]);
   }
@@ -568,8 +563,7 @@ async function reveal(
   }
   const marks = new Map<string, number[]>();
   for (const doc of snap.docs) {
-    const {entryId, mark} = readRecord(doc,
-      validateEventContestMarkDocument);
+    const {entryId, mark} = readRecord(doc, validateEventContestMarkDocument);
     marks.set(entryId, [...marks.get(entryId) ?? [], mark]);
   }
   const marksOf = ({sides: [{entryId}]}: Contest) =>
@@ -598,8 +592,7 @@ async function entriesOf(
   const own = await tx.get(db.collection("eventAttendees")
     .where("eventId", "==", eventId).where("linkedUid", "==", uid).limit(5));
   const playing = await entriesPlayedBy(db, tx, eventId, own.docs
-    .filter((doc) => holdsPlace(readRecord(doc,
-      validateEventAttendeeDocument)))
+    .filter((doc) => holdsPlace(readRecord(doc, validateEventAttendeeDocument)))
     .map(({id}) => id));
   return new Set(playing.map(({id}) => id));
 }

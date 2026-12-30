@@ -7,9 +7,7 @@ import type {AdminSetOrganizerIndexStatusCallablePayload} from
 import {
   validateAdminSetOrganizerIndexStatusCallablePayload,
 } from "../../platform/generated/validators/adminSetOrganizerIndexStatusInput";
-import {requireDoc} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import type {OrganizerDocument} from "../../platform/generated/firestoreAdminTypes";
 import {
   reserveOrganizerCanonicalRoute,
 } from "../../domain/organizers/organizerPublishingGuards";
@@ -29,6 +27,10 @@ import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {stageOrganizerIndexReview} from
   "../../domain/organizers/organizerPageWrites";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 const indexReviewRoles = ["admin", "adminOwner", "support"] as const;
 
@@ -112,8 +114,7 @@ async function adminSetOrganizerIndexStatusWork(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer listing not found.");
     }
-    const before = requireDoc<OrganizerDocument>(organizerSnap,
-      "OrganizerDocument");
+    const before = readRecord(organizerSnap, validateOrganizerDocument);
     if (!before.publicPage) {
       throw new HttpsError("failed-precondition",
         "This organizer has no public page yet.");

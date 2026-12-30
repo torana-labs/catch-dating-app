@@ -1,4 +1,3 @@
-import {docIfAny} from "../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import type {
   OrganizerCampaignDocument,
@@ -38,6 +37,8 @@ import {validateOrganizerMessageTemplateDocument} from
   "../../platform/generated/validators/organizerMessageTemplateDocument";
 import {validateOrganizerSenderConnectionDocument} from
   "../../platform/generated/validators/organizerSenderConnectionDocument";
+import {validateOrganizerPostDeliveryOperationDocument} from
+  "../../platform/generated/validators/organizerPostDeliveryOperationDocument";
 
 /**
  * The WhatsApp leg of a follower update. It never sends anything itself:
@@ -348,7 +349,8 @@ export async function syncFollowerWhatsappLeg(
   const operationRef = db.collection("organizerPostDeliveryOperations")
     .doc(postId);
   return db.runTransaction(async (tx) => {
-    const operation = docIfAny<Operation>(await tx.get(operationRef));
+    const operation = readRecordIfAny(await tx.get(operationRef),
+      validateOrganizerPostDeliveryOperationDocument);
     const leg = operation?.whatsapp;
     if (!leg || leg.status !== "sending") return leg ?? null;
     const campaign = readRecordIfAny((await tx.get(db.collection("organizerCampaigns")

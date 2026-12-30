@@ -1,10 +1,8 @@
 import {FieldPath} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {hasBlockingRelationshipInTransaction} from "../../safety/blocking";
-import type {EventChatMembershipDocument as Membership} from
-  "../../../platform/generated/firestoreAdminTypes";
 import type {ListEventChatParticipantsCallableResponse as Result} from
   "../../../platform/generated/listEventChatParticipantsCallableResponse";
 import {validateListEventChatParticipantsCallablePayload} from
@@ -15,6 +13,10 @@ import {messageDefaults, type EventChatMessageDeps} from
   "./eventChatMessageShared";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatMembershipDocument} from
+  "../../../platform/generated/validators/eventChatMembershipDocument";
 
 /** Membership rows are candidates, never an admission or profile grant.
  * One bounded transaction checks the viewer and every returned participant. */
@@ -45,7 +47,7 @@ export async function listEventChatParticipantsHandler(
     const rows = candidates.docs.slice(0, data.limit);
     const items: Result["items"] = [];
     for (const row of rows) {
-      const member = requireDoc<Membership>(row, "EventChatMembershipDocument");
+      const member = readRecord(row, validateEventChatMembershipDocument);
       if (member.status === "left") continue;
       if (member.eventId !== data.eventId ||
           member.organizerId !== viewer.view.organizerId ||

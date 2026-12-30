@@ -4,14 +4,25 @@ import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {classifyCommandReceiptData, commandReceiptRef, commandRequestHash,
   writeCommandReceipt} from "../../../platform/records/commandReceipts";
-import type {SalesAccount, SalesPrincipal} from "../types";
+import type {SalesPrincipal} from "../types";
 import {evaluateQualification, readQualificationPolicy} from "../qualificationPolicy";
-import {evaluateScore, hash, parsePolicy, type Assessment,
-  type IntelligencePolicy} from "../salesIntelligence/model";
+import {
+  evaluateScore,
+  hash,
+  parsePolicy,
+  type IntelligencePolicy,
+} from "../salesIntelligence/model";
 import {boundedLimit, decodeCursor, encodeCursor, entryVisible, exactFields,
   failed, identifier, invalid, projectScore, receiptId, stableRequestId,
   viewOf, type FitQueueEntry, type FitQueueView} from "./model";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerSalesAccountDocument} from
+  "../../../platform/generated/validators/organizerSalesAccountDocument";
+import {validateSalesFitQueueEntryDocument} from
+  "../../../platform/generated/validators/salesFitQueueEntryDocument";
+import {validateSalesIntelligenceAssessmentDocument} from
+  "../../../platform/generated/validators/salesIntelligenceAssessmentsDocument";
 
 export interface FitQueueDeps {
   db: FirebaseFirestore.Firestore;
@@ -117,7 +128,8 @@ export async function refreshFitQueue(deps: FitQueueDeps,
         tx.get(deps.db.collection("salesFitQueueEntries").doc(organizerId)),
         tx.get(deps.db.doc(policyPath)), tx.get(deps.db.doc(qualificationPath)),
       ]);
-      const entry = docIfAny<FitQueueEntry>(projection);
+      const entry = readRecordIfAny(projection,
+        validateSalesFitQueueEntryDocument);
       const policy = currentPolicy(policySnap.data());
       const now = deps.now().toISOString();
       if (!entry || entry.sourceHash !== prior.sourceHash ||
@@ -140,7 +152,8 @@ export async function refreshFitQueue(deps: FitQueueDeps,
         tx.get(deps.db.collection("salesEvidence")
           .where("organizerId", "==", organizerId).limit(maxEvidence + 1)),
       ]);
-    const account = docIfAny<SalesAccount>(accountSnap);
+    const account = readRecordIfAny(accountSnap,
+      validateOrganizerSalesAccountDocument);
     if (!accountSnap.exists || account?.classification !== "sales_private" ||
         account.organizerId !== organizerId ||
         !Number.isSafeInteger(account.revision)) {
@@ -157,8 +170,8 @@ export async function refreshFitQueue(deps: FitQueueDeps,
       tx.get(deps.db.collection("salesIntelligenceAssessments")
         .doc(assessmentIdFor(organizerId, factor.id)))));
     const assessments = assessmentSnaps.filter((doc) => doc.exists)
-      .map((doc) => requireDoc<Assessment>(doc,
-        "Assessment"));
+      .map((doc) => readRecord(doc,
+      validateSalesIntelligenceAssessmentDocument));
     const evidence = evidenceSnap.docs.map((doc) => doc.data());
     const now = deps.now().toISOString();
     const snapshot = evaluateScore(policy, organizerId, account.revision,
@@ -259,8 +272,7 @@ export async function listFitQueue(deps: FitQueueDeps,
   const now = deps.now().toISOString();
   for (const doc of snapshot.docs) {
     last = doc;
-    const entry = requireDoc<FitQueueEntry>(doc,
-      "FitQueueEntry");
+    const entry = readRecord(doc, validateSalesFitQueueEntryDocument);
     if (entry.expiresAt !== null && entry.expiresAt <= now) {
       omittedExpired++;
     } else if (entryVisible(entry, view, policy.revision,

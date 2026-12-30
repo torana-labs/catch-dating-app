@@ -5,7 +5,16 @@ import {commercialQuoteId} from "./ids";
 import type {CommercialDecision, EvidenceReference,
   HostSettlementAttestation, HostSettlementAttestationInput,
   QuoteHead, QuoteVersion} from "./types";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSalesCommercialDecisionsDocument} from
+  "../../../platform/generated/validators/salesCommercialDecisionsDocument";
+import {validateSalesHostSettlementAttestationsDocument} from
+  "../../../platform/generated/validators/salesHostSettlementAttestations";
+import {validateSalesQuoteVersionsDocument} from
+  "../../../platform/generated/validators/salesQuoteVersionsDocument";
+import {validateSalesQuotesDocument} from
+  "../../../platform/generated/validators/salesQuotesDocument";
 
 const attestations = "salesHostSettlementAttestations";
 const evidenceUses = "salesHostSettlementEvidenceUses";
@@ -70,8 +79,7 @@ async function acceptedQuote(tx: FirebaseFirestore.Transaction,
     throw new HttpsError("failed-precondition",
       "An accepted quote is required.");
   }
-  const head = requireDoc<QuoteHead>(headSnap,
-    "QuoteHead");
+  const head = readRecord(headSnap, validateSalesQuotesDocument);
   if (head.classification !== "sales_private" ||
     head.organizerId !== organizerId ||
     head.opportunityId !== opportunityId || head.quoteId !== quoteId ||
@@ -87,8 +95,10 @@ async function acceptedQuote(tx: FirebaseFirestore.Transaction,
     tx.get(db.collection(versions).doc(`${quoteId}-v${head.termVersion}`)),
     tx.get(db.collection(decisions).doc(head.acceptedDecisionId)),
   ]);
-  const version = docIfAny<QuoteVersion>(versionSnap);
-  const acceptance = docIfAny<CommercialDecision>(acceptanceSnap);
+  const version = readRecordIfAny(versionSnap,
+    validateSalesQuoteVersionsDocument);
+  const acceptance = readRecordIfAny(acceptanceSnap,
+    validateSalesCommercialDecisionsDocument);
   if (!versionSnap.exists || !acceptanceSnap.exists ||
     !version || !acceptance ||
     version.classification !== "sales_private" ||
@@ -229,7 +239,8 @@ export async function validateHostFinanceCloseInTransaction(
       "Closed won needs this accepted quote's finance attestation.");
   }
   const snap = await tx.get(db.collection(attestations).doc(attestationId));
-  const attestation = docIfAny<HostSettlementAttestation>(snap);
+  const attestation = readRecordIfAny(snap,
+    validateSalesHostSettlementAttestationsDocument);
   if (!snap.exists || !attestation ||
     attestation.classification !== "sales_private" ||
     attestation.organizerId !== organizerId ||

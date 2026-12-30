@@ -6,12 +6,8 @@ import {callable} from "../../platform/callables/callable";
 import {eventManagers, linkHolder} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
-import type {
-  EventContestDocument,
-  EventDocument,
-  EventScreenLinkDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
+import type {EventContestDocument, EventScreenLinkDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {GetEventScreenCallablePayload} from
   "../../platform/generated/getEventScreenCallablePayload";
 import type {GetEventScreenCallableResponse} from
@@ -27,10 +23,14 @@ import {validateManageEventScreenLinkCallablePayload} from
 import {eventTitleLabel} from "../../platform/profiles/eventLabels";
 import {contestBoardRef} from "./eventSuccess/contestStore";
 import {requireEventManager} from "./eventSuccess/liveControl";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventScreenLinkDocument} from
   "../../platform/generated/validators/eventScreenLinkDocument";
+import {validateEventContestDocument} from
+  "../../platform/generated/validators/eventContestDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 // The big screen: matches or the stage order on a TV or projector nobody signs
 // in to. The host turns its link on and off; whoever holds the link sees what
@@ -112,11 +112,11 @@ export async function getEventScreenHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "This event is no longer available.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   return {
     title: eventTitleLabel(event),
     board: boardSnap.exists ? screenBoard(
-      requireDoc<EventContestDocument>(boardSnap, "EventContestDocument")) :
+      readRecord(boardSnap, validateEventContestDocument)) :
       null,
   };
 }

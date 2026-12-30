@@ -7,21 +7,14 @@ import {hasEventCommunityMembership} from
   "../payments/memberships/communityMembershipAuthority";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import type {
-  EventDocument,
-  OrganizerDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
 import {hasBlockingRelationship} from "../safety/blocking";
 import {assertNoUserEventScheduleConflict} from "../events/scheduleConflicts";
 import {normalizePayloadStrings} from "../../platform/callables/callablePayloadNormalization";
 import {requireCatchBookingAuthority} from "../events/eventOrigin";
 import {requirePublicConfiguredEvent} from "../events/configuredEvent";
 import {requireAuth} from "../../platform/access/auth";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {organizerOwnerUserId} from "../../platform/access/organizerHosts";
@@ -64,6 +57,16 @@ import {
   hostMembershipRestrictionCopy,
   readHostMembershipContext,
 } from "../payments/hostMemberships/entitlementReader";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 export interface CreateStripeCheckoutSessionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -129,15 +132,9 @@ export async function createStripeCheckoutSessionHandler(
   }
 
   const event = await fetchEventWithCohortCounts(db, eventId,
-    requirePublicConfiguredEvent(requireDoc<EventDocument>(
-      eventSnap,
-      "EventDocument"
-    )));
+    requirePublicConfiguredEvent(readRecord(eventSnap, validateEventDocument)));
   requireCatchBookingAuthority(event);
-  const user = requireDoc<UserProfileDocument>(
-    userSnap,
-    "UserProfileDocument"
-  );
+  const user = readRecord(userSnap, validateUserProfileDocument);
   const currency = currencyFor({currency: event.currency,
     marketId: event.eventMarketId ??
       event.discoveryMarketId}).toUpperCase();
@@ -153,8 +150,7 @@ export async function createStripeCheckoutSessionHandler(
   }
 
   const participation = participationSnap.exists ?
-    requireDoc<{status?: string}>(participationSnap,
-      "participation") :
+    readRecord(participationSnap, validateEventBookingDocument) :
     null;
   if (
     participation?.status === "signedUp" ||
@@ -284,10 +280,8 @@ export async function createStripeCheckoutSessionHandler(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const hostUserId = organizerOwnerUserId(requireDoc<OrganizerDocument>(
-    organizerSnap,
-    "OrganizerDocument"
-  ));
+  const hostUserId = organizerOwnerUserId(readRecord(organizerSnap,
+    validateOrganizerDocument));
   if (!hostUserId) {
     throw new HttpsError(
       "failed-precondition",

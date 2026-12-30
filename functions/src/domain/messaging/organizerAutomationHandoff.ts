@@ -1,4 +1,3 @@
-import {requireDoc} from "../../platform/callables/validation";
 import {DELIVERY_MESSAGES} from "../../platform/delivery/deliveryMessages";
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
@@ -26,7 +25,7 @@ import {
   momentFromDocument, momentToDocument, MOMENT_RUNS_COLLECTION,
   MOMENTS_COLLECTION,
 } from "./moments/momentDocuments";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -36,6 +35,10 @@ import {validateOrganizerFormAutomationRuleDocument} from
   "../../platform/generated/validators/organizerFormAutomationRuleDocument";
 import {validateOrganizerMessageTemplateDocument} from
   "../../platform/generated/validators/organizerMessageTemplateDocument";
+import {validateOrganizerMomentDocument} from
+  "../../platform/generated/validators/organizerMomentDocument";
+import {validateOrganizerMomentRunDocument} from
+  "../../platform/generated/validators/organizerMomentRunDocument";
 
 /**
  * The typed messaging handoff between the automation engine and Moments.
@@ -123,13 +126,12 @@ export async function syncAutomationCompanionMoments(params: {
   ]);
   const recipes = new Map(recipeIds.map((id, index) => [
     id,
-    readRecordIfAny(recipeSnaps[index],
-      validateOrganizerCampaignDocument),
+    readRecordIfAny(recipeSnaps[index], validateOrganizerCampaignDocument),
   ]));
   const wantedIds = new Set(companionIds);
   const companions = boundSnap.docs
-    .map((doc) => momentFromDocument(requireDoc<Record<string, unknown>>(doc,
-      "doc")))
+    .map((doc) => momentFromDocument(readRecord(doc,
+      validateOrganizerMomentDocument)))
     .filter((moment): moment is MomentDefinition =>
       moment !== null && moment.initiation.kind === "triggered" &&
       moment.initiation.automation?.ruleId === ruleId);
@@ -189,8 +191,8 @@ export async function syncAutomationCompanionMoments(params: {
     if (rule.enabled && existing?.status === "paused") {
       const skipped = skippedSnaps[companionIds.indexOf(momentId)];
       for (const doc of skipped.docs) {
-        const data = requireDoc<Record<string, unknown>>(doc,
-          "doc");
+        const data = readRecord(doc,
+      validateOrganizerMomentRunDocument);
         const automation = data.automation as
           {ruleRevision?: unknown} | undefined;
         const expiresAtMillis = typeof data.expiresAtMillis === "number" ?
@@ -299,8 +301,7 @@ export async function handoffAutomationMessage(params: {
       throw new HttpsError(
         "failed-precondition", "Automation message template missing.");
     }
-    const eventDoc = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const eventDoc = readRecordIfAny(eventSnap, validateEventDocument);
     if (recipe.eventId &&
         (!eventDoc || (eventDoc.organizerId) !==
           rule.organizerId)) {
@@ -311,8 +312,8 @@ export async function handoffAutomationMessage(params: {
     // Companion moment — self-heals for rules that predate projection
     // sync; the binding must match the revisions this handoff pins.
     const moment = momentSnap.exists ?
-      momentFromDocument(requireDoc<Record<string, unknown>>(momentSnap,
-        "moment")) :
+      momentFromDocument(readRecord(momentSnap,
+        validateOrganizerMomentDocument)) :
       null;
     const momentMatch = moment !== null &&
       moment.scope.kind === "organizer" &&
@@ -453,8 +454,8 @@ export async function handoffAutomationMessage(params: {
     };
     if (runSnap.exists) {
       // Retried handoff: the run already materialized for this occurrence.
-      const existingRun = requireDoc<Record<string, unknown>>(runSnap,
-        "run");
+      const existingRun = readRecord(runSnap,
+        validateOrganizerMomentRunDocument);
       const existingDue = typeof existingRun.dueAtMillis === "number" ?
         existingRun.dueAtMillis : dueAtMillis;
       return {kind: "delegated" as const, momentRunId,

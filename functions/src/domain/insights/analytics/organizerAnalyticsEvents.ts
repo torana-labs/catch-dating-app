@@ -158,8 +158,7 @@ async function assertOrganizerScope(
   if (!organizerSnapshot.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = readRecord(organizerSnapshot,
-    validateOrganizerDocument);
+  const organizer = readRecord(organizerSnapshot, validateOrganizerDocument);
   const eventPage = payload.eventId ?
     `/events/${encodeURIComponent(payload.eventId)}/` : null;
   const isEventPage = eventPage !== null &&

@@ -1,12 +1,15 @@
 import {GUEST_PAYMENTS} from "../guestPayments";
 import {HttpsError} from "firebase-functions/v2/https";
-import {requireDoc} from "../../../platform/callables/validation";
 import {formPaymentId} from "./formPaymentIdentity";
 import type {ListOrganizerFormPaymentsCallableResponse as Result} from
   "../../../platform/generated/listOrganizerFormPaymentsCallableResponse";
 import type {OrganizerFormPaymentDocument as Payment,
   OrganizerFormResponseDocument as Response} from
   "../../../platform/generated/firestoreAdminTypes";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
 
 /** A form fee as managers see it, without answers or respondent identity. */
 export function projectLedgerRow(paymentId: string, payment: Payment):
@@ -32,7 +35,7 @@ export async function readResponsePayment(db: FirebaseFirestore.Firestore,
   const id = formPaymentId(response.draftId);
   const snap = await db.collection(GUEST_PAYMENTS).doc(id).get();
   if (!snap.exists) return null;
-  const payment = requireDoc<Payment>(snap, "OrganizerFormPaymentDocument");
+  const payment = readRecord(snap, validateOrganizerFormPaymentDocument);
   if (payment.organizerId !== response.organizerId ||
       payment.formId !== response.formId ||
       payment.versionId !== response.versionId ||

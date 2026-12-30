@@ -1,12 +1,15 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  OrganizerFormResponseDocument as Response,
-  OrganizerFormVersionDocument as Version,
-  ParticipantFormProfileProposalDocument as Proposal,
-} from "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
+import type {ParticipantFormProfileProposalDocument as Proposal} from "../../platform/generated/firestoreAdminTypes";
 import type {OrganizerFormDraftDocument} from
   "../../platform/generated/organizerFormDraftDocument";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
+import {validateParticipantFormProfileProposalDocument} from
+  "../../platform/generated/validators/participantFormProfileProposalDocument";
 
 /** One owner-only projection for claim and organizer-card review callers. */
 export async function readParticipantFormProfileProposal(params: {
@@ -27,10 +30,10 @@ export async function readParticipantFormProfileProposal(params: {
     if (!proposalSnap.exists || !responseSnap.exists || deleted.exists) {
       throw unavailable();
     }
-    const proposal = requireDoc<Proposal>(proposalSnap,
-      "ParticipantFormProfileProposalDocument");
-    const response = requireDoc<Response>(responseSnap,
-      "OrganizerFormResponseDocument");
+    const proposal = readRecord(proposalSnap,
+      validateParticipantFormProfileProposalDocument);
+    const response = readRecord(responseSnap,
+      validateOrganizerFormResponseDocument);
     if (proposal.uid !== uid || response.respondentUid !== uid ||
         proposal.responseId !== responseId || response.status !== "submitted" ||
         response.withdrawnAt !== null ||
@@ -41,8 +44,8 @@ export async function readParticipantFormProfileProposal(params: {
     const versionSnap = await tx.get(db.collection("organizerFormVersions")
       .doc(proposal.versionId));
     if (!versionSnap.exists) throw unavailable();
-    const version = requireDoc<Version>(versionSnap,
-      "OrganizerFormVersionDocument");
+    const version = readRecord(versionSnap,
+      validateOrganizerFormVersionDocument);
     if (version.organizerId !== proposal.organizerId ||
         version.formId !== proposal.formId ||
         version.definition.identityPolicy !== "phoneVerified" ||

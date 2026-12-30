@@ -122,8 +122,7 @@ export async function reconcileProviderConnectionView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostProviderConnectionViewDocument) : null;
+      readCopy(viewSnap, validateHostProviderConnectionViewDocument) : null;
     let connections: ProviderConnectionRow[];
     let invalid: SourceInvalidError | null = null;
     try {

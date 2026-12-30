@@ -1,4 +1,3 @@
-import {docIfAny} from "../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
@@ -17,7 +16,6 @@ import type {
   OrganizerContactIdentityClaimDocument,
   OrganizerContactIdentityLinkDocument,
   OrganizerContactTraitDocument,
-  HostMembershipDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {
   attendeeIdentityEvidence,
@@ -54,7 +52,7 @@ import {
   SourceVersion,
   sourceVersionOf,
 } from "../../platform/records/sourceVersion";
-import {readRecord, readRecordIfAny} from
+import {readCopy, readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
@@ -72,6 +70,8 @@ import {validateOrganizerContactOriginDocument} from
   "../../platform/generated/validators/organizerContactOriginDocument";
 import {validateOrganizerContactTraitDocument} from
   "../../platform/generated/validators/organizerContactTraitDocument";
+import {validateContactPermissionDocument} from
+  "../../platform/generated/validators/contactPermissionDocument";
 
 export interface AudienceProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -271,8 +271,7 @@ export async function projectEventAttendeeToOrganizerAudience(
   affectedContactIds.add(contactId);
 
   const eventSnap = await db.collection("events").doc(after.eventId).get();
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   const existingContactRef = db.collection("organizerContacts").doc(contactId);
   const sender = {kind: "organizer" as const, organizerId: after.organizerId};
   const permissionRef = after.linkedUid === null ? null :
@@ -482,12 +481,10 @@ export async function rebuildOrganizerContact(
         current.organizerId !== contact.organizerId ||
         current.hiddenAt != null || current.identityState === "merged") return;
     const edges = edgesSnap.docs.map((doc) =>
-      readRecord(doc,
-        validateOrganizerContactEventEdgeDocument)
+      readRecord(doc, validateOrganizerContactEventEdgeDocument)
     ).filter((edge) => edge.organizerId === current.organizerId);
     const origins = originsSnap.docs.map((doc) =>
-      readRecord(doc,
-        validateOrganizerContactOriginDocument));
+      readRecord(doc, validateOrganizerContactOriginDocument));
     // Origins establish relationship lifetime, not field-specific disclosure.
     const hasStandaloneOrigin = origins.some((origin) =>
       origin.sourceEntityKind === "manualEntry" ||
@@ -837,8 +834,10 @@ export const onHostMembershipAudienceProjected = onDocumentWritten(
   async (event) => {
     if (onlySavingsChanged(event.data?.before.data(),
       event.data?.after.data())) return;
-    const membership = docIfAny<HostMembershipDocument>(event.data?.after) ??
-      docIfAny<HostMembershipDocument>(event.data?.before);
+    const membership = readRecordIfAny(event.data?.after,
+      validateHostMembershipDocument) ??
+      (readCopy(event.data?.before,
+        validateHostMembershipDocument) ?? undefined);
     if (!membership?.organizerId || !membership.uid) return;
     await projectHostMembershipToContacts({
       organizerId: membership.organizerId, uid: membership.uid,
@@ -866,7 +865,9 @@ export async function projectContactPermissionWrite(params: {
     return;
   }
   await projectContactPermission(uid, senderKey,
-    docIfAny<ContactPermission>(before),
-    docIfAny<ContactPermission>(after),
+    (readCopy(before, validateContactPermissionDocument) ?? undefined) as
+      ContactPermission | undefined,
+    readRecordIfAny(after, validateContactPermissionDocument) as
+      ContactPermission | undefined,
     sourceVersionOf(after), triggerEventId);
 }

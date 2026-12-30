@@ -1,5 +1,5 @@
 import {BRAND} from "../../../platform/generated/brand";
-import type {EventAttendeeDocument, EventDocument, OrganizerDocument} from
+import type {EventDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {validateEventRunUpdateDocument} from
   "../../../platform/generated/validators/eventRunUpdateDocument";
@@ -11,7 +11,12 @@ import type {MessageTypeDefinition} from "../transactional/registry";
 import {EVENT_RUN_UPDATES, type Get, hasPlace, readUpdateWords, runningEvent}
   from "./readUpdate";
 import type {UpdateWords} from "./words";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
 
 /** The email a guest gets when their phone can't be reached by the app. */
 export function renderEventRunEmail({words, eventId, event, organizerName,
@@ -59,7 +64,8 @@ export const eventRunUpdateMessage: MessageTypeDefinition = {
     ]);
     const event = runningEvent(eventSnap.data());
     if (!event) return stop("eventUnavailable");
-    const attendee = docIfAny<EventAttendeeDocument>(attendeeSnap);
+    const attendee = readRecordIfAny(attendeeSnap,
+      validateEventAttendeeDocument);
     if (!attendee || !hasPlace(attendee) ||
         (attendee.linkedUid ?? null) !== update.uid) {
       return stop("noPlace");
@@ -71,7 +77,7 @@ export const eventRunUpdateMessage: MessageTypeDefinition = {
     const words = await readUpdateWords(db, ((target: never) =>
       tx.get(target)) as Get, update, event, now);
     if (!words) return stop("outOfDate");
-    const organizer = docIfAny<OrganizerDocument>(organizerSnap);
+    const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
     return {
       kind: "ready",
       content: {email: renderEventRunEmail({words, eventId: update.eventId,

@@ -95,8 +95,7 @@ export async function reconcileCheckpointView(
       const stale = await tx.get(db.collection(checkpointViewsCollection)
         .where("rosterId", "==", rosterId).limit(1));
       const previous = stale.empty ? null :
-        readCopy(stale.docs[0],
-          validateHostEventCheckpointViewDocument);
+        readCopy(stale.docs[0], validateHostEventCheckpointViewDocument);
       return keepInvalid(tx, stale.empty ? null : stale.docs[0].ref, previous,
         new SourceInvalidError(DEPARTURE_ROSTERS,
           "The roster fails its contract."), deps);

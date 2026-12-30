@@ -5,9 +5,14 @@ import type {OrganizerFormAssetDocument as Asset,
   OrganizerFormResponseDocument as Response, ProfilePhoto} from
   "../../platform/generated/firestoreAdminTypes";
 import {fromOutside} from "../../platform/callables/outsideService";
-import {requireDoc} from "../../platform/callables/validation";
 import {profilePhotoPolicy} from
   "../../platform/generated/catalogs/profilePhotoPolicy";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFormAssetDocument} from
+  "../../platform/generated/validators/organizerFormAssetDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
 
 export interface FormProfilePhotoInput {
   db: FirebaseFirestore.Firestore; uid: string; responseId: string;
@@ -35,9 +40,9 @@ export async function copyFormProfilePhoto(input: FormProfilePhotoInput):
     db.collection("organizerFormAssets").doc(assetId).get(),
   ]);
   if (!responseSnap.exists || !assetSnap.exists) throw unavailable();
-  const response = requireDoc<Response>(responseSnap,
-    "OrganizerFormResponseDocument");
-  const asset = requireDoc<Asset>(assetSnap, "OrganizerFormAssetDocument");
+  const response = readRecord(responseSnap,
+    validateOrganizerFormResponseDocument);
+  const asset = readRecord(assetSnap, validateOrganizerFormAssetDocument);
   assertClaimPhotoAsset({uid, questionId, assetId, response, asset, now});
   const bucket = admin.storage().bucket();
   const bytes = await readFormPhotoBytes(asset);

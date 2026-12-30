@@ -826,8 +826,7 @@ async function resolveOrganizers(
     if (!eventSnap.exists || isProgramEvent(eventSnap.data())) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = readRecord(eventSnap,
-      validateEventDocument);
+    const event = readRecord(eventSnap, validateEventDocument);
     const eventOwnerId = event.organizerId;
     const requestedOwnerId = payload.organizerId;
     if (requestedOwnerId && requestedOwnerId !== eventOwnerId) {
@@ -894,8 +893,7 @@ async function resolveEvents(
     if (!snap.exists || isProgramEvent(snap.data())) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = readRecord(snap,
-      validateEventDocument);
+    const event = readRecord(snap, validateEventDocument);
     if (!organizers.some((organizer) =>
       organizer.id === (event.organizerId))) {
       throw new HttpsError("permission-denied", "Event scope changed.");
@@ -1032,8 +1030,7 @@ async function getOrganizerRecord(
     throw new HttpsError("not-found", "Organizer not found.");
   }
   return {id: organizerSnap.id,
-    data: readRecord(organizerSnap,
-      validateOrganizerDocument)};
+    data: readRecord(organizerSnap, validateOrganizerDocument)};
 }
 
 function assertCanReadOrganizer(

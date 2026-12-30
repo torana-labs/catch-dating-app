@@ -121,8 +121,7 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
   ]);
   const rows: LedgerRow[] = [];
   for (const doc of billed.docs) {
-    const bill = readRecord(doc,
-      validateOrganizerBillDocument);
+    const bill = readRecord(doc, validateOrganizerBillDocument);
     if (!bill.invoiceNumber || bill.sentAtMillis === null) continue;
     rows.push({date: istDate(bill.sentAtMillis), type: "Invoice",
       reference: bill.invoiceNumber, party: bill.organizerName,
@@ -131,8 +130,7 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
       status: bill.status});
   }
   for (const doc of paid.docs) {
-    const bill = readRecord(doc,
-      validateOrganizerBillDocument);
+    const bill = readRecord(doc, validateOrganizerBillDocument);
     if (bill.paidAtMillis === null) continue;
     rows.push({date: istDate(bill.paidAtMillis), type: "Payment received",
       reference: bill.invoiceNumber ?? bill.billId, party: bill.organizerName,
@@ -142,8 +140,7 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
       status: "paid"});
   }
   for (const doc of credits.docs) {
-    const credit = readRecord(doc,
-      validateNominatorCreditDocument);
+    const credit = readRecord(doc, validateNominatorCreditDocument);
     rows.push({date: istDate(credit.paidAtMillis ?? startMillis),
       type: "Nominator credit paid", reference: credit.creditId,
       party: credit.nominatorUid,

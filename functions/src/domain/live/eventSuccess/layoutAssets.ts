@@ -4,11 +4,8 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import type {
   EventDocument,
-  EventBookingDocument,
-  EventRuntimeParticipantDocument,
   EventSuccessAssignmentDocument,
   EventSuccessPlanDocument,
-  OrganizerDocument,
   OrganizerEventSuccessLayoutDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {EventSuccessSpatialActionCallablePayload} from
@@ -43,7 +40,7 @@ import {organizerCan} from
   "../../../platform/access/organizerPermissions";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {eventParticipationId} from "../../../platform/access/relationshipDocuments";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {assignmentConstraintPairKey} from "./assignmentConstraints";
 import {organizerEventSuccessLayoutDocumentId} from
   "../../formats/layoutDocumentId";
@@ -59,6 +56,22 @@ import {
 import {eventGuestsAndTeam, eventManagers, organizerManagers} from
   "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventRuntimeParticipantDocument} from
+  "../../../platform/generated/validators/eventRuntimeParticipantDocument";
+import {validateEventSuccessAssignmentDocument} from
+  "../../../platform/generated/validators/eventSuccessAssignmentDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerEventSuccessLayoutDocument} from
+  "../../../platform/generated/validators/organizerEventSuccessLayoutDocument";
 
 interface EventSuccessLayoutDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -102,10 +115,8 @@ export async function upsertEventSuccessLayoutHandler(
   const saved = await db.runTransaction(async (tx) => {
     const existing = await tx.get(ref);
     if (existing.exists) {
-      const current = requireDoc<OrganizerEventSuccessLayoutDocument>(
-        existing,
-        "OrganizerEventSuccessLayoutDocument"
-      );
+      const current = readRecord(existing,
+        validateOrganizerEventSuccessLayoutDocument);
       if (
         current.organizerId !== payload.organizerId ||
         current.layoutId !== layoutId
@@ -122,10 +133,8 @@ export async function upsertEventSuccessLayoutHandler(
       label,
       units: payload.units,
       createdAt: existing.exists ?
-        requireDoc<OrganizerEventSuccessLayoutDocument>(
-          existing,
-          "OrganizerEventSuccessLayoutDocument"
-        ).createdAt : now,
+        readRecord(existing,
+          validateOrganizerEventSuccessLayoutDocument).createdAt : now,
       updatedAt: now,
     };
     tx.set(ref, layout);
@@ -242,10 +251,7 @@ async function applySpatialActionTransaction(params: {
     .doc(params.payload.eventId);
   return params.db.runTransaction(async (tx) => {
     const planSnap = await tx.get(planRef);
-    const plan = requireDoc<EventSuccessPlanDocument>(
-      planSnap,
-      "EventSuccessPlanDocument"
-    );
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     const revision = requireSpatialRevision(
       plan.liveControlRevision,
       params.payload.expectedRevision
@@ -275,10 +281,7 @@ async function applySpatialActionTransaction(params: {
       plan.layoutId
     );
     const assignments = assignmentSnap.docs.map((doc) =>
-      requireDoc<EventSuccessAssignmentDocument>(
-        doc,
-        "EventSuccessAssignmentDocument"
-      )
+      readRecord(doc, validateEventSuccessAssignmentDocument)
     );
     const assignmentDoc = assignmentSnap.docs.find(
       (doc) => doc.data().uid === params.payload.uid
@@ -358,10 +361,8 @@ async function applySpatialActionTransaction(params: {
         updatedAt: params.now,
       };
     } else if (params.payload.action === "confirmPosition") {
-      const assignment = requireDoc<EventSuccessAssignmentDocument>(
-        assignmentDoc,
-        "EventSuccessAssignmentDocument"
-      );
+      const assignment = readRecord(assignmentDoc,
+        validateEventSuccessAssignmentDocument);
       assignmentPatch = {
         confirmedLayoutUnitId: confirmedSpatialUnitId(assignment),
         updatedAt: params.now,
@@ -390,11 +391,8 @@ async function loadEventAndPlan(
     db.collection("events").doc(eventId).get(),
     db.collection("eventSuccessPlans").doc(eventId).get(),
   ]);
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const plan = requireDoc<EventSuccessPlanDocument>(
-    planSnap,
-    "EventSuccessPlanDocument"
-  );
+  const event = readRecord(eventSnap, validateEventDocument);
+  const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
   if (plan.eventId !== eventId) {
     throw new HttpsError("failed-precondition", "Event-success plan mismatch.");
   }
@@ -421,10 +419,7 @@ function requireSelectedLayout(
   organizerId: string,
   layoutId: string
 ): OrganizerEventSuccessLayoutDocument {
-  const layout = requireDoc<OrganizerEventSuccessLayoutDocument>(
-    snap,
-    "OrganizerEventSuccessLayoutDocument"
-  );
+  const layout = readRecord(snap, validateOrganizerEventSuccessLayoutDocument);
   if (layout.organizerId !== organizerId || layout.layoutId !== layoutId) {
     throw new HttpsError("failed-precondition", "Selected layout mismatch.");
   }
@@ -440,10 +435,8 @@ async function loadModuleAssignments(
     .where("eventId", "==", eventId)
     .where("moduleId", "==", moduleId)
     .get();
-  return snap.docs.map((doc) => requireDoc<EventSuccessAssignmentDocument>(
-    doc,
-    "EventSuccessAssignmentDocument"
-  ));
+  return snap.docs.map((doc) => readRecord(doc,
+    validateEventSuccessAssignmentDocument));
 }
 
 async function requireEventLayoutManager(
@@ -469,7 +462,7 @@ async function requireOrganizerLayoutManager(
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
   const allowed = organizerSnap.exists && organizerCan(
-    requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"),
+    readRecord(organizerSnap, validateOrganizerDocument),
     uid, ["events", "door"]
   );
   if (!allowed) {
@@ -504,15 +497,9 @@ async function requireSpatialReader(
     db.collection("eventRuntimeParticipants").doc(`${eventId}_${uid}`).get(),
   ]);
   const participation = participationSnap.exists ?
-    requireDoc<EventBookingDocument>(
-      participationSnap,
-      "EventBookingDocument"
-    ) : null;
+    readRecord(participationSnap, validateEventBookingDocument) : null;
   const runtime = runtimeSnap.exists ?
-    requireDoc<EventRuntimeParticipantDocument>(
-      runtimeSnap,
-      "EventRuntimeParticipantDocument"
-    ) : null;
+    readRecord(runtimeSnap, validateEventRuntimeParticipantDocument) : null;
   const participantAllowed = participation?.eventId === eventId &&
     participation.uid === uid &&
     (

@@ -68,8 +68,7 @@ async function everyGuestIsFiled(db: FirebaseFirestore.Firestore,
     for (const [index, doc] of docs.entries()) {
       const edge = readRecordIfAny(filed[index],
         validateOrganizerContactEventEdgeDocument);
-      const guest = readRecord(doc,
-        validateEventAttendeeDocument);
+      const guest = readRecord(doc, validateEventAttendeeDocument);
       if (edge?.sourceUpdatedAt.toMillis() !== guest.updatedAt.toMillis()) {
         return false;
       }
@@ -95,8 +94,7 @@ export async function settleOrganizerAudienceCoverage(params: {
   const {db, organizerId, now} = params;
   const ref = db.collection("organizerAudienceSummaries").doc(organizerId);
   const isPartial = (snap: FirebaseFirestore.DocumentSnapshot) =>
-    snap.exists && readRecord(snap,
-      validateOrganizerAudienceSummaryDocument)
+    snap.exists && readRecord(snap, validateOrganizerAudienceSummaryDocument)
       .sourceCoverage !== "exact";
   if (!isPartial(await ref.get())) return false;
   if (!await everyGuestIsFiled(db, organizerId)) return false;

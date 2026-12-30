@@ -21,7 +21,7 @@ import {requireAuth} from "../../platform/access/auth";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerApplicationAccess, organizerApplicationContactId} from
   "./organizerApplicationAccess";
 import {applicationAdmissionContactId} from "./organizerApplicationAdmission";
@@ -31,6 +31,10 @@ import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCov
 import {applicationReviewRateLimit} from "./applicationReviewRateLimit";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerApplicationDocument} from
+  "../../platform/generated/validators/organizerApplicationDocument";
 
 type Answer = OrganizerApplicationResponseDocument["answers"][number];
 interface OrganizerApplicationDeps {
@@ -155,8 +159,8 @@ export async function reviewOrganizerApplicationHandler(
       throw new HttpsError("not-found",
         "Application not found.");
     }
-    const application = requireDoc<OrganizerApplicationDocument>(
-      snapshot, "OrganizerApplicationDocument");
+    const application = readRecord(snapshot,
+      validateOrganizerApplicationDocument);
     if (application.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Application not found.");
     }

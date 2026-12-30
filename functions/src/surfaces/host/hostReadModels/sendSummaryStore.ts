@@ -126,8 +126,7 @@ export async function readHostSendSummary(db: FirebaseFirestore.Firestore,
       tx.get(db.collection("organizerPostDeliveryOperations")
         .doc(source.postId)),
     ]);
-    const post = readRecordIfAny(postSnapshot,
-      validateOrganizerPostDocument);
+    const post = readRecordIfAny(postSnapshot, validateOrganizerPostDocument);
     if (!post) return null;
     const operation = readRecordIfAny(operationSnapshot,
       validateOrganizerPostDeliveryOperationDocument);

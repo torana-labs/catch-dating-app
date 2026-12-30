@@ -2,6 +2,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
+  EventSuccessPlanDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import {requireAuth} from "../../../platform/access/auth";
 import type {PrepareEventSuccessGroupsCallablePayload} from
@@ -36,20 +37,21 @@ import {
 import {
   eventSuccessPrimitivesFor,
 } from "../../formats/formatPrimitives";
-import {
-  AssignmentPrimitiveStructureConfig,
-  engineInputsForPlan,
-} from "./assignmentPrimitiveControls";
-import type {EventRunSettings} from
-  "../../formats/eventRunSettings";
+import {engineInputsForPlan} from "./assignmentPrimitiveControls";
 import {GROUPS_KIND, loadGroupingContext, loadGroupingGuests,
   type GroupingGuest} from "./groupingInputs";
 import type {GroupingRuleResult} from "./groupingResults";
-import {describeGroupingResults, groupingAssignmentId,
-  groupingEngineInputs, loadGroupingFeatures,
-  rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
-  type GroupingFeatures, type MatchingPlan,
-  type RotationFairness} from "./groupingPlan";
+import {
+  describeGroupingResults,
+  groupingAssignmentId,
+  groupingEngineInputs,
+  loadGroupingFeatures,
+  rotationFairness,
+  stampFeatureAudit,
+  type GroupingEngineInputs,
+  type GroupingFeatures,
+  type RotationFairness,
+} from "./groupingPlan";
 import {saveGroupingDraft, showGroupingNow} from "./groupingWrites";
 import type {AssignmentFeatureAudit} from "./assignmentFeatureAudit";
 import {
@@ -65,33 +67,6 @@ interface EventSuccessPodsDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
-}
-
-interface EventSuccessPlanDocument extends MatchingPlan {
-  eventId?: string;
-  organizerId?: string;
-  selectedModuleIds?: unknown;
-  runSettings?: EventRunSettings;
-  entry?: EventRunSettings["entry"];
-  layoutId?: string | null;
-  affinityConstraints?: Array<{
-    aUid: string;
-    bUid: string;
-    value: "mustPair" | "mustSplit" | "avoidRepeat" | "neutral";
-    scope: "thisRound" | "pinned";
-  }>;
-  spatialOverrides?: Array<{
-    uid: string;
-    targetPeerUid: string;
-    layoutUnitId: string;
-    scope: "thisRound" | "pinned";
-  }>;
-  structureConfig?: {
-    unitKind?: unknown;
-    unitSize?: unknown;
-    unitCount?: unknown;
-    rotationIntervalMinutes?: unknown;
-  } & AssignmentPrimitiveStructureConfig;
 }
 
 type GroupCompatibilitySignal =
@@ -210,7 +185,7 @@ export async function generateEventSuccessPodsHandler(
     maxRequests: 30, windowMs: 60 * 1000,
   });
 
-  const {event, plan} = await loadGroupingContext<EventSuccessPlanDocument>({
+  const {event, plan} = await loadGroupingContext({
     db, eventId, kind: GROUPS_KIND, managerUid: uid,
   });
 
@@ -320,9 +295,7 @@ export async function overrideEventSuccessGroupsHandler(
     maxRequests: 30, windowMs: 60 * 1000,
   });
 
-  const {event, plan} = await loadGroupingContext<
-    EventSuccessPlanDocument
-  >({
+  const {event, plan} = await loadGroupingContext({
     db, eventId: payload.eventId, kind: GROUPS_KIND, managerUid: uid,
   });
   const {guests: eligibleParticipants, blockedPairs} =

@@ -4,11 +4,12 @@ import type {EventRehearsalDocument, EventRehearsalHostViewDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {EventRehearsalBootstrapCallableResponse} from
   "../../../platform/generated/eventRehearsalBootstrapCallableResponse";
-import {requireDoc} from "../../../platform/callables/validation";
 import {readRecord} from
   "../../../platform/records/checkedReads";
 import {validateEventRehearsalHostViewDocument} from
   "../../../platform/generated/validators/eventRehearsalHostViewDocument";
+import {validateEventRehearsalDocument} from
+  "../../../platform/generated/validators/eventRehearsalDocument";
 
 type Firestore = FirebaseFirestore.Firestore;
 type Bootstrap = EventRehearsalBootstrapCallableResponse;
@@ -64,15 +65,13 @@ export async function publishRehearsalHostView(
       await removeHostView(db, viewRef);
       return null;
     }
-    const session = requireDoc<EventRehearsalDocument>(sessionSnap,
-      "EventRehearsalDocument");
+    const session = readRecord(sessionSnap, validateEventRehearsalDocument);
     if (session.expiresAt.toMillis() <= Date.now()) {
       await removeHostView(db, viewRef);
       return null;
     }
     const previous = viewSnap.exists ?
-      readRecord(viewSnap,
-        validateEventRehearsalHostViewDocument) : undefined;
+      readRecord(viewSnap, validateEventRehearsalHostViewDocument) : undefined;
     const viewer = {
       uid: session.ownerUid,
       canUseInternalFaults: ownerCanUseInternalFaults ??

@@ -1,6 +1,11 @@
 import {createHash} from "node:crypto";
 import type {Blueprint, Invitation} from "./model";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readUncheckedRecord} from
+  "../../../platform/records/checkedReads";
+
+/** A damaged record still gets withdrawn, so its count may start over. */
+const nextRevision = (revision: unknown): number =>
+  (typeof revision === "number" ? revision : 0) + 1;
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -41,17 +46,17 @@ export async function prepareSalesTakedown(
     tx.get(db.collection(BLUEPRINTS)
       .where("organizerId", "==", input.organizerId).limit(MAX_BLUEPRINTS)),
   ]);
-  const blueprints = blueprintSnap.docs.map((doc) => requireDoc<Blueprint>(doc,
-    "Blueprint"));
+  const blueprints = blueprintSnap.docs.map((doc) =>
+    ({ref: doc.ref, data: readUncheckedRecord<Blueprint>(doc)}));
   const invitationSnaps = await Promise.all(blueprints.map((blueprint) =>
     tx.get(db.collection(INVITATIONS)
-      .where("blueprintId", "==", blueprint.blueprintId)
+      .where("blueprintId", "==", blueprint.ref.id)
       .where("revoked", "==", false).limit(MAX_INVITATIONS_PER_BLUEPRINT))));
   const live = blueprints.filter((blueprint) =>
-    blueprint.state !== "withdrawn");
+    blueprint.data?.state !== "withdrawn");
   const invitations = invitationSnaps.flatMap((snap) =>
-    snap.docs.map((doc) => requireDoc<Invitation>(doc,
-      "Invitation")));
+    snap.docs.map((doc) =>
+      ({ref: doc.ref, data: readUncheckedRecord<Invitation>(doc)})));
   const account = accountSnap.data();
   const suppress = Boolean(account &&
     account.suppressionStatus !== "suppressed");
@@ -80,13 +85,13 @@ export async function prepareSalesTakedown(
           accountRevision: revision});
       }
       for (const blueprint of live) {
-        tx.update(db.collection(BLUEPRINTS).doc(blueprint.blueprintId), {
-          state: "withdrawn", revision: blueprint.revision + 1,
+        tx.update(blueprint.ref, {
+          state: "withdrawn", revision: nextRevision(blueprint.data?.revision),
           updatedAt: now, updatedByUid: input.actorUid});
       }
       for (const invitation of invitations) {
-        tx.update(db.collection(INVITATIONS).doc(invitation.invitationId), {
-          revoked: true, revision: invitation.revision + 1, revokedAt: now,
+        tx.update(invitation.ref, {
+          revoked: true, revision: nextRevision(invitation.data?.revision), revokedAt: now,
           revokedByUid: input.actorUid});
       }
     },

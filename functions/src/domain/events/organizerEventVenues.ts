@@ -2,10 +2,7 @@ import {randomBytes} from "crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
-import type {
-  OrganizerDocument,
-  OrganizerEventVenueDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerEventVenueDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {UpsertOrganizerEventVenueCallablePayload} from
   "../../platform/generated/upsertOrganizerEventVenueCallablePayload";
 import type {UpsertOrganizerEventVenueCallableResponse} from
@@ -17,9 +14,15 @@ import {
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerEventVenueDocument} from
+  "../../platform/generated/validators/organizerEventVenueDocument";
 
 interface OrganizerEventVenueDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -68,10 +71,7 @@ export async function upsertOrganizerEventVenueHandler(
 
   const organizerSnap = await db.collection("organizers")
     .doc(payload.organizerId).get();
-  const organizer = requireDoc<OrganizerDocument>(
-    organizerSnap,
-    "OrganizerDocument"
-  );
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   if (!organizerCan(organizer, uid, "events")) {
     throw new HttpsError(
       "permission-denied",
@@ -87,10 +87,7 @@ export async function upsertOrganizerEventVenueHandler(
   const saved = await db.runTransaction(async (tx) => {
     const existing = await tx.get(ref);
     const current = existing.exists ?
-      requireDoc<OrganizerEventVenueDocument>(
-        existing,
-        "OrganizerEventVenueDocument"
-      ) : null;
+      readRecord(existing, validateOrganizerEventVenueDocument) : null;
     if (
       current &&
       (current.organizerId !== payload.organizerId ||

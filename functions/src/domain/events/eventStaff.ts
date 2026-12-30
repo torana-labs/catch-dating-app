@@ -30,7 +30,7 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {normalizeRosterPhone} from "../../platform/contact/rosterIdentity";
 import {stageEventStaffGrant} from "./eventStaffGrants";
 import {stageEventAccessGrant} from "../access/eventAccessGrants";
@@ -41,6 +41,8 @@ import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateEventStaffGrantDocument} from
   "../../platform/generated/validators/eventStaffGrantDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 interface EventStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -195,8 +197,7 @@ export async function revokeEventStaffHandler(
   await db.runTransaction(async (tx) => {
     await requireEventManager(db, data.eventId, actorUid, tx);
     const snap = await tx.get(ref);
-    const grant = readRecordIfAny(snap,
-      validateEventStaffGrantDocument);
+    const grant = readRecordIfAny(snap, validateEventStaffGrantDocument);
     if (!grant || grant.eventId !== data.eventId) {
       throw new HttpsError("not-found", "Event staff member not found.");
     }
@@ -231,8 +232,7 @@ async function eventStaffList(
     .limit(maxStaff)
     .get();
   const members = snap.docs
-    .map((doc) => readRecord(doc,
-      validateEventStaffGrantDocument))
+    .map((doc) => readRecord(doc, validateEventStaffGrantDocument))
     .sort((a, b) => b.updatedAt.toMillis() - a.updatedAt.toMillis());
   return {
     eventId,
@@ -294,7 +294,7 @@ async function requireEventManager(
   const eventSnap = transaction ? await transaction.get(eventRef) :
     await eventRef.get();
   if (!eventSnap.exists) throw new HttpsError("not-found", "Event not found.");
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerRef = eventOrganizerRef(db, event);
   const organizer = requireEventOrganizer(transaction ?
     await transaction.get(organizerRef) : await organizerRef.get(), event);

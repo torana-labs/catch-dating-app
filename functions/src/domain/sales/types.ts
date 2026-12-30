@@ -1,3 +1,5 @@
+import type {SalesActionReceiptDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import type {CommercialAction, CommercialRead} from "./salesCommercial/types";
 export type SalesResearchStatus =
   | "new"
@@ -247,7 +249,7 @@ export interface SalesActionReceipt {
   classification: "sales_private";
   requestId: string;
   requestHash: string;
-  action: SalesMutationAction;
+  action: SalesActionReceiptDocument["action"];
   actorUid: string;
   clientId: string | null;
   clientAuthUid: string | null;

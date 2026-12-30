@@ -2,11 +2,8 @@ import {isRazorpayConnection} from "../../payments/formPayments/razorpayConnecti
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {Timestamp, FieldValue} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {OrganizerFormPaymentDocument as Payment,
-  OrganizerPaymentConnectionDocument as Connection,
-  OrganizerFormDocument as Form} from
+import type {OrganizerFormPaymentDocument as Payment} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import {assertPaymentRouteSnapshot, type PaymentRoutingSnapshot} from
   "../../payments/paymentRouting";
 import type {RazorpayCredentialVault} from "../../payments/formPayments/razorpayCredentialVault";
@@ -19,6 +16,12 @@ import {CheckoutProcessor, type CheckoutSourcePort} from
   "../../payments/checkout/checkoutProcessor";
 import {FormPaymentAuthority, FormPaymentMerchant} from
   "../../payments/formPayments/formPaymentAuthority";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 interface ProcessorDeps {
   db: FirebaseFirestore.Firestore;
@@ -109,8 +112,8 @@ function formCheckoutPort(db: FirebaseFirestore.Firestore,
     onRefundRecorded: async (tx, current) => {
       const formRef = db.collection("organizerForms").doc(current.formId);
       const formSnap = await tx.get(formRef);
-      const form = formSnap.exists ? requireDoc<Form>(formSnap,
-        "OrganizerFormDocument") : null;
+      const form = formSnap.exists ? readRecord(formSnap,
+        validateOrganizerFormDocument) : null;
       if (!current.reservationReleased && form &&
           form.organizerId === current.organizerId &&
           (form.pendingPaymentCount ?? 0) > 0) {
@@ -158,8 +161,8 @@ class LegacyConnectionAuthority implements FormPaymentAuthority {
     }
     const snap = await this.deps.db.collection("organizerPaymentConnections")
       .doc(payment.connectionId).get();
-    const connection = requireDoc<Connection>(snap,
-      "OrganizerPaymentConnectionDocument");
+    const connection = readRecord(snap,
+      validateOrganizerPaymentConnectionDocument);
     if (!isRazorpayConnection(connection) ||
         connection.organizerId !== payment.organizerId ||
         connection.accountId !== payment.accountId ||
@@ -189,8 +192,8 @@ class LegacyConnectionAuthority implements FormPaymentAuthority {
     }
     const connectionSnap = await tx.get(this.deps.db
       .collection("organizerPaymentConnections").doc(payment.connectionId));
-    const connection = requireDoc<Connection>(connectionSnap,
-      "OrganizerPaymentConnectionDocument");
+    const connection = readRecord(connectionSnap,
+      validateOrganizerPaymentConnectionDocument);
     requireReadyFormPaymentConnection(connection, payment.organizerId,
       this.now());
     if (connection.accountId !== merchant.accountId ||

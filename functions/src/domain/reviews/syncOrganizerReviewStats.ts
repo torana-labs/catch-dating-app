@@ -3,7 +3,10 @@ import * as admin from "firebase-admin";
 import {AggregateField} from "firebase-admin/firestore";
 import {saveOrganizerReviewTotals} from
   "../organizers/organizerPageWrites";
-import {docIfAny} from "../../platform/callables/validation";
+import {readCopy, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateReviewDocument} from
+  "../../platform/generated/validators/reviewDocument";
 
 interface SyncOrganizerReviewStatsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -102,8 +105,10 @@ export async function syncOrganizerReviewStatsHandler(
 export const syncOrganizerReviewStats = onDocumentWritten(
   "reviews/{reviewId}",
   async (event) => {
-    const before = docIfAny<{organizerId?: string}>(event.data?.before);
-    const after = docIfAny<{organizerId?: string}>(event.data?.after);
+    const before = (readCopy(event.data?.before,
+      validateReviewDocument) ?? undefined);
+    const after = readRecordIfAny(event.data?.after,
+      validateReviewDocument);
     await syncOrganizerReviewStatsHandler(before, after);
   }
 );

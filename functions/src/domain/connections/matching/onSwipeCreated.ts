@@ -106,8 +106,7 @@ export async function onSwipeCreatedHandler(
     .doc(swiperId)
     .get();
 
-  const reverseSwipe = readRecordIfAny(reverseSwipeDoc,
-    validateSwipeDocument);
+  const reverseSwipe = readRecordIfAny(reverseSwipeDoc, validateSwipeDocument);
   if (!reverseSwipeDoc.exists || !isCurrentPick(reverseSwipe)) {
     return;
   }

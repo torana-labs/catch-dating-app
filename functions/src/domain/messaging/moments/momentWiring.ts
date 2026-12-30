@@ -1,4 +1,3 @@
-import {docIfAny} from "../../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import type {Firestore} from "firebase-admin/firestore";
 import {
@@ -46,6 +45,8 @@ import {validateOrganizerContactChannelStateDocument} from
   "../../../platform/generated/validators/organizerContactChannelStateDocument";
 import {validateOrganizerContactDocument} from
   "../../../platform/generated/validators/organizerContactDocument";
+import {validateProgramHouseholdDocument} from
+  "../../../platform/generated/validators/programHouseholdDocument";
 
 /**
  * Production seams for the moment runner. The runner decides who/whether;
@@ -315,7 +316,7 @@ async function consentFacts(
   if (recipient.householdId !== null) {
     const snap = await db.collection("programHouseholds")
       .doc(recipient.householdId).get();
-    const consent = docIfAny<Record<string, unknown>>(snap)
+    const consent = readRecordIfAny(snap, validateProgramHouseholdDocument)
       ?.messagingConsent;
     if (typeof consent === "object" && consent !== null &&
         typeof (consent as {granted?: unknown}).granted === "boolean") {

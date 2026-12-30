@@ -1,15 +1,17 @@
-import type {
-  EventAttendeeDocument,
-  EventContestDocument,
-  EventDocument,
-  EventEntryDocument,
-  EventRunUpdateDocument,
-  EventSuccessAssignmentDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {EventAttendeeDocument, EventDocument, EventRunUpdateDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {DEFAULT_SCOPE_TIMEZONE} from "../moments/momentPlanning";
 import {accountsNamedIn, type EntryFacts, groupWords, photoWords, resultWords,
   roundWords, startWords, type UpdateWords, upNextWords} from "./words";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventContestDocument} from
+  "../../../platform/generated/validators/eventContestDocument";
+import {validateEventEntryDocument} from
+  "../../../platform/generated/validators/eventEntryDocument";
+import {validateEventSuccessAssignmentDocument} from
+  "../../../platform/generated/validators/eventSuccessAssignmentDocument";
 
 // Reads what a message says from the event as it is when the message goes
 // out, so a late one never repeats something that has changed.
@@ -68,15 +70,15 @@ async function readEntry(
     get(db.collection("eventContests").doc(update.eventId)),
     get(db.collection("eventEntries").doc(entryId)),
   ]);
-  const board = docIfAny<EventContestDocument>(boardSnap);
-  const entry = docIfAny<EventEntryDocument>(entrySnap);
+  const board = readRecordIfAny(boardSnap, validateEventContestDocument);
+  const entry = readRecordIfAny(entrySnap, validateEventEntryDocument);
   if (!board?.shownAt || !entry || !board.entries.some((drawn) =>
     drawn.entryId === entryId && !drawn.withdrawn)) return null;
   const members = entry.kind === "person" ? [] : await Promise.all(
     (entry.attendeeIds ?? []).map((id) =>
       get(db.collection("eventAttendees").doc(id))));
   const others = members.flatMap((snap) => {
-    const row = docIfAny<EventAttendeeDocument>(snap);
+    const row = readRecordIfAny(snap, validateEventAttendeeDocument);
     return !row || !hasPlace(row) ? [] :
       [...snap.id === update.attendeeId ? [] : [row.displayName],
         ...row.guestNames ?? []];
@@ -89,8 +91,9 @@ async function readGroup(
 ): Promise<UpdateWords | null> {
   const {eventId, kind, roundIndex} = update;
   const moduleId = kind === "start" ? "micro_pods" : "guided_rotations";
-  const assignment = docIfAny<EventSuccessAssignmentDocument>(await get(db.collection("eventSuccessAssignments")
-    .doc(`${eventId}_${moduleId}_${uid}`)));
+  const assignment = readRecordIfAny(await get(db.collection("eventSuccessAssignments")
+    .doc(`${eventId}_${moduleId}_${uid}`)),
+      validateEventSuccessAssignmentDocument);
   if (!assignment) return null;
   const names = new Map(await Promise.all(
     accountsNamedIn(assignment, roundIndex).map(async (other) => {

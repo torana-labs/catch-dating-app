@@ -6,15 +6,19 @@ import {assertStripeBindingReady, isStripeRoute} from
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GetOrganizerFormPaymentCallableResponse} from
   "../../../platform/generated/getOrganizerFormPaymentCallableResponse";
-import type {OrganizerFormPaymentDocument as Payment,
-  OrganizerPaymentConnectionDocument as Connection,
-  OrganizerFormResponseDocument as Response,
-  OrganizerFormVersionDocument as Version} from
+import type {OrganizerFormPaymentDocument as Payment} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import {assertPaymentRouteSnapshot} from "../../payments/paymentRouting";
 import {organizerFormResponseReceipt} from
   "../organizerFormResponses";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormResponseDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 /** Never expose an order unless this caller owns its frozen submission. */
 export async function projectFormPayment(input: {
@@ -33,10 +37,10 @@ export async function projectFormPayment(input: {
       db.collection("organizerFormResponses").doc(payment.responseId).get(),
       db.collection("organizerFormVersions").doc(payment.versionId).get(),
     ]);
-    const response = requireDoc<Response>(responseSnap,
-      "OrganizerFormResponseDocument");
-    const version = requireDoc<Version>(versionSnap,
-      "OrganizerFormVersionDocument");
+    const response = readRecord(responseSnap,
+      validateOrganizerFormResponseDocument);
+    const version = readRecord(versionSnap,
+      validateOrganizerFormVersionDocument);
     if (response.respondentUid !== respondentUid ||
         response.formId !== payment.formId ||
         response.versionId !== payment.versionId ||
@@ -88,9 +92,10 @@ export async function projectFormPayment(input: {
     }
     if (payment.connectionId && (!payment.routing ||
         payment.routing.selection.route === "razorpayOAuth")) {
-      const connection = requireDoc<Connection>(await db
+      const connection = readRecord(await db
         .collection("organizerPaymentConnections").doc(payment.connectionId)
-        .get(), "OrganizerPaymentConnectionDocument");
+        .get(),
+      validateOrganizerPaymentConnectionDocument);
       if (connection.status === "ready" && !connection.disconnectedAt &&
           connection.organizerId === payment.organizerId &&
           connection.accountId === payment.accountId &&

@@ -52,8 +52,7 @@ export async function onMatchCreatedHandler(
   deps: MatchCreatedDeps
 ): Promise<void> {
   const {matchId} = event.params;
-  const match = readRecordIfAny(event.data,
-    validateMatchDocument);
+  const match = readRecordIfAny(event.data, validateMatchDocument);
   if (!match) return;
   if (match.conversationType && match.conversationType !== "match") {
     logger.info("Skipping non-match conversation notification", {matchId});
@@ -69,14 +68,10 @@ export async function onMatchCreatedHandler(
     db.collection("publicProfiles").doc(user2Id).get(),
   ]);
 
-  const user1 = readRecordIfAny(user1Doc,
-    validateUserProfileDocument);
-  const user2 = readRecordIfAny(user2Doc,
-    validateUserProfileDocument);
-  const profile1 = readRecordIfAny(profile1Doc,
-    validatePublicProfileDocument);
-  const profile2 = readRecordIfAny(profile2Doc,
-    validatePublicProfileDocument);
+  const user1 = readRecordIfAny(user1Doc, validateUserProfileDocument);
+  const user2 = readRecordIfAny(user2Doc, validateUserProfileDocument);
+  const profile1 = readRecordIfAny(profile1Doc, validatePublicProfileDocument);
+  const profile2 = readRecordIfAny(profile2Doc, validatePublicProfileDocument);
   const profile1Name = profile1?.name ?? "Someone";
   const profile2Name = profile2?.name ?? "Someone";
   const latestEventId = latestMatchEventId(match);

@@ -1,9 +1,17 @@
+import type {ValidateFunction} from "ajv";
 import type {Firestore} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {SalesPrincipal} from "../types";
 import {reportableHosts, summarizeFunnel, summarizeLifecycle, validateInput, type ReportRow} from "./model";
 import {draftClauseIds, summarizeOutreach} from "./outreach";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecords} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
+import {validateSalesOutreachDraftsDocument} from
+  "../../../platform/generated/validators/salesOutreachDraftsDocument";
+import {validateSalesIntelligenceClauseDocument} from
+  "../../../platform/generated/validators/salesIntelligenceClausesDocument";
 
 const MAX_OUTREACH_ACTIVITIES = 5000;
 
@@ -43,24 +51,25 @@ export async function getSalesFunnel(deps: FunnelDeps,
         "The reviewed report limit was exceeded. No partial company totals are shown.");
     }
     const activities = activitySnap.docs.map((doc) => ({id: doc.id, data: doc.data()} as ReportRow));
-    const readAll = async (collection: string, ids: string[]) => {
+    const readAll = async (collection: string, ids: string[],
+      validate: ValidateFunction<object>) => {
       const unique = [...new Set(ids)].sort();
       if (unique.length === 0) return new Map<string, Record<string, unknown>>();
       const snaps = await tx.getAll(...unique.map((id) => deps.db.collection(collection).doc(id)));
-      return new Map(snaps.filter((snap) => snap.exists)
-        .map((snap) => [snap.id, requireDoc<Record<string, unknown>>(snap,
-          "snap")]));
+      return new Map(readRecords(snaps.filter((snap) => snap.exists), validate)
+        .map(({snap, data}) => [snap.id, data as Record<string, unknown>]));
     };
     const draftIds = activities.map(({data}) => data).filter((data) =>
       data.type === "outreach_sent_manual" && typeof data.draftId === "string" &&
       known.has(String(data.organizerId)) && String(data.occurredAt) >= input.since)
       .map((data) => String(data.draftId));
     const [facts, drafts, templateSnap] = await Promise.all([
-      readAll("organizerGrowthFacts", [...known.keys()]),
-      readAll("salesOutreachDrafts", draftIds),
+      readAll("organizerGrowthFacts", [...known.keys()], validateOrganizerGrowthFactsDocument),
+      readAll("salesOutreachDrafts", draftIds, validateSalesOutreachDraftsDocument),
       tx.get(deps.db.collection("salesSettings").doc("outreachTemplates")),
     ]);
-    const clauses = await readAll("salesIntelligenceClauses", draftClauseIds(drafts.values()));
+    const clauses = await readAll("salesIntelligenceClauses", draftClauseIds(drafts.values()),
+      validateSalesIntelligenceClauseDocument);
     const templates = new Map(((templateSnap.data()?.templates ?? []) as Array<{templateId?: unknown; text?: unknown}>)
       .filter((item) => typeof item.templateId === "string" && typeof item.text === "string")
       .map((item) => [String(item.templateId), String(item.text)]));

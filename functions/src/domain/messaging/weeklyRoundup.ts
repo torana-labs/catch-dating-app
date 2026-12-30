@@ -6,10 +6,14 @@ import type {CityPlansDocument} from
 import {canonicalMarkets} from "../../platform/locations/marketConfig";
 import {sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
-import {activityNotificationId, createActivityForActiveUserIfAbsent,
-  type NotificationPreferenceDocument} from
+import {activityNotificationId, createActivityForActiveUserIfAbsent} from
   "../../platform/push/notifications";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateCityPlansDocument} from
+  "../../platform/generated/validators/cityPlansDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 /**
  * The weekly round-up: on Thursday evening, what is on in someone's city over
@@ -99,8 +103,8 @@ export async function sendWeeklyRoundups(deps: RoundupDeps,
     if (!day) continue;
     const snap = await deps.db().collection("cityPlans").doc(city.slug).get();
     const copy = snap.exists ?
-      roundupCopy(requireDoc<Plans>(snap,
-        "Plans"), deps.now()) : null;
+      roundupCopy(readRecord(snap,
+        validateCityPlansDocument), deps.now()) : null;
     if (copy) sent += await sendToCity(deps, city, day, copy);
   }
   return sent;
@@ -132,8 +136,7 @@ async function sendToCity(deps: RoundupDeps, city: City, day: string,
           if (made !== "created") return false;
           const outcome = await sendMessage(db, {type: "weeklyRoundup",
             uid: person.id, person: {settings:
-              requireDoc<NotificationPreferenceDocument>(person,
-                "NotificationPreferenceDocument")},
+              readRecord(person, validateUserProfileDocument)},
             content: {type: "weeklyRoundup", ...copy, notificationId: id}},
           deps.sendToDevice);
           return outcome.status === "accepted";

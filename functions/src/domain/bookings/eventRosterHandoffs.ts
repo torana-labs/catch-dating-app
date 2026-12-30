@@ -23,7 +23,7 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {guestIntakeInput} from "./guestImport/intakeRows";
 import {suggestExtraMapping} from "./guestImport/mapping";
 import {readGuestTable} from "./guestImport/registry";
@@ -36,6 +36,12 @@ import {
 import {ExternalRosterProvider} from "./guestImport/canonical";
 import {eventManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateEventRosterHandoffDocument} from
+  "../../platform/generated/validators/eventRosterHandoffDocument";
 
 export const rosterIngestionWebhookSecret = defineSecret(
   "ROSTER_INGESTION_WEBHOOK_SECRET"
@@ -92,7 +98,7 @@ export async function createEventRosterHandoffHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
@@ -187,10 +193,7 @@ export async function ingestEventRosterWebhookHandler(
   const handoffSnap = await db.collection("eventRosterHandoffs")
     .doc(tokenHash).get();
   if (!handoffSnap.exists) throw new Error("handoff_not_found");
-  const handoff = requireDoc<EventRosterHandoffDocument>(
-    handoffSnap,
-    "EventRosterHandoffDocument"
-  );
+  const handoff = readRecord(handoffSnap, validateEventRosterHandoffDocument);
   const expiresAt = handoff.expiresAt as unknown as
     FirebaseFirestore.Timestamp;
   if (handoff.status !== "active" ||

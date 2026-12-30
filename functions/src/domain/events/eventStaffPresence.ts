@@ -5,10 +5,7 @@ import {requireEventOperatorPermission} from
   "../../platform/access/eventOperatorAuthority";
 import {eventOrganizerRef, requireEventOrganizer} from
   "../../platform/access/eventOrganizers";
-import type {
-  EventDocument,
-  EventStaffPresenceDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventStaffPresenceDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {HeartbeatEventStaffPresenceCallablePayload} from
   "../../platform/generated/heartbeatEventStaffPresenceCallablePayload";
 import type {HeartbeatEventStaffPresenceCallableResponse} from
@@ -21,9 +18,13 @@ import {validateHeartbeatEventStaffPresenceCallableResponse} from
   "../../platform/generated/validators/heartbeatEventStaffPresenceOutput";
 import {organizerHostProfiles} from "../../platform/access/organizerHosts";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {eventTeam} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 export const eventStaffPresenceCollection = "eventStaffPresence";
 
@@ -71,7 +72,7 @@ export async function heartbeatEventStaffPresenceHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.status === "cancelled") {
     throw new HttpsError("failed-precondition", "This event was cancelled.");
   }

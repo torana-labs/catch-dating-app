@@ -57,8 +57,7 @@ export async function loadSelectedEventSuccessLayout(
       "The selected room layout no longer exists."
     );
   }
-  const layout = readRecord(snap,
-    validateOrganizerEventSuccessLayoutDocument);
+  const layout = readRecord(snap, validateOrganizerEventSuccessLayoutDocument);
   if (layout.organizerId !== organizerId || layout.layoutId !== plan.layoutId) {
     throw new HttpsError("failed-precondition", "Selected layout mismatch.");
   }

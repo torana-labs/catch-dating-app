@@ -200,8 +200,7 @@ function unreachable(roster: FirebaseFirestore.QuerySnapshot, reached: string[])
   if (roster.size > ROSTER_SCAN_LIMIT) return null;
   const uids = new Set(reached);
   return roster.docs.filter((doc) => {
-    const {linkedUid} = readRecord(doc,
-      validateEventAttendeeDocument);
+    const {linkedUid} = readRecord(doc, validateEventAttendeeDocument);
     return !linkedUid || !uids.has(linkedUid);
   }).length;
 }

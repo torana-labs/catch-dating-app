@@ -89,8 +89,7 @@ export async function guestEventStatus(params: {
     tx.get(db.collection("events").doc(eventId)),
     tx.get(db.collection("deletedUsers").doc(uid)),
   ]);
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   if (!event || deleted.exists || typeof event.organizerId !== "string") {
     return null;
   }
@@ -129,8 +128,7 @@ export async function guestEventStatus(params: {
   // rather than ranked. Names and phone guesses never match.
   row.rosterLink = guestRosterLink(event.status,
     attendees.docs.map((doc) => doc.id));
-  const participation = readRecordIfAny(native,
-    validateEventBookingDocument);
+  const participation = readRecordIfAny(native, validateEventBookingDocument);
   if (participation && validateEventBookingDocument(participation) &&
       participation.eventId === eventId && participation.uid === uid &&
       participation.organizerId === organizerId) {

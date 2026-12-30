@@ -21,10 +21,7 @@ import type {EventJoinRequestDecisionCallablePayload} from
 import {
   validateEventJoinRequestDecisionCallablePayload,
 } from "../../platform/generated/validators/eventJoinRequestDecisionInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   activityNotificationId,
   setActivityNotificationInTransaction,
@@ -59,6 +56,14 @@ import {readEventWithCohortCounts} from
   "../events/eventCohortCounts";
 import {eventManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 interface DecideEventJoinRequestDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -140,11 +145,8 @@ export async function decideEventJoinRequestHandler(
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
-    const requester = requireDoc<UserProfileDocument>(
-      requesterSnap,
-      "UserProfileDocument (join request)"
-    );
+      readRecord(eventSnap, validateEventDocument));
+    const requester = readRecord(requesterSnap, validateUserProfileDocument);
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -170,10 +172,7 @@ export async function decideEventJoinRequestHandler(
     }
 
     const participation = participationSnap.exists ?
-      requireDoc<{
-        status?: string;
-      }>(participationSnap,
-        "participation") :
+      readRecord(participationSnap, validateEventBookingDocument) :
       null;
 
     if (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type {EventPublicPageDocument} from
-  "../../platform/generated/eventPublicPageDocument";
+  "../../platform/generated/firestoreAdminTypes";
 import {
   buildMarketingWeek,
   firstSentence,

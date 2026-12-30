@@ -12,10 +12,7 @@ import type {
 import {
   validateEventIdCallablePayload,
 } from "../../platform/generated/validators/eventIdInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   participantUids,
   eventParticipationId,
@@ -66,6 +63,8 @@ import {validateEventDocument} from
   "../../platform/generated/validators/eventDocument";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
 
 interface WaitlistDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -145,10 +144,8 @@ export async function joinEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      readRecord(eventSnap,
-        validateEventDocument));
-    const user = readRecord(userSnap,
-      validateUserProfileDocument);
+      readRecord(eventSnap, validateEventDocument));
+    const user = readRecord(userSnap, validateUserProfileDocument);
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
@@ -158,8 +155,7 @@ export async function joinEventWaitlistHandler(
     requireCatchBookingAuthority(event);
     const configuredEvent = requirePublicConfiguredEvent(event);
     const existingParticipation = participationSnap.exists ?
-      requireDoc<{status?: string}>(participationSnap,
-        "participation") :
+      readRecord(participationSnap, validateEventBookingDocument) :
       null;
     if (
       existingParticipation?.status === "signedUp" ||
@@ -334,11 +330,9 @@ export async function leaveEventWaitlistHandler(
     await requireEventSeatLedger({db, tx, eventId});
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      readRecord(eventSnap,
-        validateEventDocument));
+      readRecord(eventSnap, validateEventDocument));
     const existingParticipation = participationSnap.exists ?
-      requireDoc<{status?: string}>(participationSnap,
-        "participation") :
+      readRecord(participationSnap, validateEventBookingDocument) :
       null;
     const isWaitlisted = existingParticipation?.status === "waitlisted";
 

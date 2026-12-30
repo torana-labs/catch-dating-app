@@ -2,13 +2,6 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../../platform/access/auth";
 import {moderateText} from "../safety/moderation/textFilter";
-import type {
-  ReviewDocument,
-  EventDocument,
-  EventBookingDocument,
-  UserProfileDocument,
-  OrganizerDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import {
   checkIpRateLimit,
   checkRateLimit as defaultCheckRateLimit,
@@ -46,11 +39,7 @@ import type {UpdateEventReviewCallablePayload} from
   "../../platform/generated/updateEventReviewCallablePayload";
 import {normalizePayloadStrings, normalizeSingleIdPayload} from
   "../../platform/callables/callablePayloadNormalization";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   publicAvatarUrl,
   publicDisplayName,
@@ -66,10 +55,20 @@ import {organizerSupplyCapabilitiesFor} from
 import {eventGuests, organizerManagers, publicCallable, recordOwner} from
   "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateOrganizerPublicPageDocument} from
   "../../platform/generated/validators/organizerPublicPageDocument";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateReviewDocument} from
+  "../../platform/generated/validators/reviewDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 /**
  * Moderation status for a freshly written review. If the comment or the
@@ -160,13 +159,7 @@ export async function createEventReviewHandler(
       data.organizerId
     );
 
-    const user = requireDoc<UserProfileDocument>(
-
-      userSnap,
-
-      "UserProfileDocument"
-
-    );
+    const user = readRecord(userSnap, validateUserProfileDocument);
     tx.create(reviewRef, {
       organizerId: eventOrganizerId(eventSnap),
       eventId: data.eventId,
@@ -370,10 +363,7 @@ export async function setReviewResponseHandler(
     if (!reviewSnap.exists) {
       throw new HttpsError("not-found", "Review not found.");
     }
-    const review = requireDoc<ReviewDocument>(
-      reviewSnap,
-      "ReviewDocument"
-    );
+    const review = readRecord(reviewSnap, validateReviewDocument);
     const organizerId = review.organizerId;
     if (!organizerId) {
       throw new HttpsError(
@@ -397,14 +387,9 @@ export async function setReviewResponseHandler(
       deletedUserSnap,
       hostUserId
     );
-    const hostProfiles = organizerHostProfiles(requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    ));
-    const user = requireDoc<UserProfileDocument>(
-      userSnap,
-      "UserProfileDocument"
-    );
+    const hostProfiles = organizerHostProfiles(readRecord(organizerSnap,
+      validateOrganizerDocument));
+    const user = readRecord(userSnap, validateUserProfileDocument);
     const existingResponse = responseRecord(review.ownerResponse);
     const hostProfile = hostProfiles
       .find((profile) => profile.uid === hostUserId);
@@ -475,13 +460,7 @@ function assertCanWriteReview(
     throw new HttpsError("not-found", "Event not found.");
   }
 
-  const event = requireDoc<EventDocument>(
-
-    eventSnap,
-
-    "EventDocument"
-
-  );
+  const event = readRecord(eventSnap, validateEventDocument);
   if (event.organizerId !== organizerId) {
     throw new HttpsError(
       "failed-precondition",
@@ -495,10 +474,8 @@ function assertCanWriteReview(
     );
   }
 
-  const participation = requireDoc<EventBookingDocument>(
-    participationSnap,
-    "EventBookingDocument"
-  );
+  const participation = readRecord(participationSnap,
+    validateEventBookingDocument);
   if (participation.status !== "attended") {
     throw new HttpsError(
       "failed-precondition",
@@ -510,7 +487,8 @@ function assertCanWriteReview(
 function eventOrganizerId(
   eventSnap: FirebaseFirestore.DocumentSnapshot
 ): string {
-  const event = docIfAny<{organizerId?: unknown}>(eventSnap);
+  const event = readRecordIfAny(eventSnap,
+      validateEventDocument);
   if (typeof event?.organizerId === "string") return event.organizerId;
   throw new HttpsError("failed-precondition", "Event organizer is missing.");
 }
@@ -522,10 +500,7 @@ function assertCanReceivePublicReview(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer profile not found.");
   }
-  const organizer = requireDoc<OrganizerDocument>(
-    organizerSnap,
-    "OrganizerDocument"
-  );
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   assertPublicOrganizerPageEligible(organizer, {pagePath: submittedFromPath});
   const {reviewPolicy} = organizerSupplyCapabilitiesFor({
     ownershipState: organizer.ownership?.state,
@@ -550,8 +525,7 @@ function assertHasFinishedEvent(
   pageSnap: FirebaseFirestore.DocumentSnapshot,
   now: number
 ) {
-  const page = readRecordIfAny(pageSnap,
-    validateOrganizerPublicPageDocument);
+  const page = readRecordIfAny(pageSnap, validateOrganizerPublicPageDocument);
   const finished = [
     ...page?.pastMoments ?? [], ...page?.upcomingEvents ?? [],
   ].some((item) =>
@@ -571,10 +545,7 @@ function assertOwnsReview(
   if (!reviewSnap.exists) {
     throw new HttpsError("not-found", "Review not found.");
   }
-  const review = requireDoc<ReviewDocument>(
-    reviewSnap,
-    "ReviewDocument"
-  );
+  const review = readRecord(reviewSnap, validateReviewDocument);
   if (review.reviewerUserId !== reviewerUserId) {
     throw new HttpsError(
       "permission-denied",
@@ -602,7 +573,7 @@ function assertCanRespondToReview(
     throw new HttpsError("not-found", "Organizer not found.");
   }
   const canRespond = organizerCan(
-    requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"),
+    readRecord(organizerSnap, validateOrganizerDocument),
     hostUserId, "page"
   );
   if (!canRespond) {

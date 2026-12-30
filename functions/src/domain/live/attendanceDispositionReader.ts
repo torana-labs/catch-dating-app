@@ -3,8 +3,6 @@ import type {DocumentSnapshot} from "firebase-admin/firestore";
 import {operationContentHash as hash} from "../../platform/operations/durableActions";
 import {organizerCan, type OrganizerNeed} from
   "../../platform/access/organizerPermissions";
-import type {OrganizerDocument} from
-  "../../platform/generated/firestoreAdminTypes";
 import type {GetEventAttendanceDispositionCallablePayload as Scope} from
   "../../platform/generated/getEventAttendanceDispositionCallablePayload";
 import {validateEventDocument} from
@@ -22,7 +20,8 @@ import {guestIdentity, parseGuest, guestSourceFactsFromSnapshots} from
 import {invalidSource} from "./eventSuccess/operations/groupProgressSource";
 import {DispositionSource, dispositionIdentity} from
   "./attendanceDispositionPolicy";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
 
 export const dispositionCollections = {records: "eventAttendanceDispositions",
   receipts: "eventAttendanceDispositionReceipts"} as const;
@@ -39,7 +38,7 @@ export function attendanceEventAuthority(actorUid: string,
   const source = attendanceEventSource(context, eventSnap, organizerSnap,
     planSnap);
   if (!organizerCan(
-    requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument"), actorUid, need)) {
+    readRecord(organizerSnap, validateOrganizerDocument), actorUid, need)) {
     throw new HttpsError("permission-denied",
       "Only an organizer manager can review attendance closeout.");
   }

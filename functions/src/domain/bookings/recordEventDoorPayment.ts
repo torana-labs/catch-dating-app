@@ -10,8 +10,6 @@ import {requireEventOperatorPermission} from
   "../../platform/access/eventOperatorAuthority";
 import {eventOrganizerId, eventOrganizerRef, requireEventOrganizer} from
   "../../platform/access/eventOrganizers";
-import type {EventAttendeeDocument, EventDocument} from
-  "../../platform/generated/firestoreAdminTypes";
 import type {RecordDoorPaymentCallableResponse} from
   "../../platform/generated/recordDoorPaymentCallableResponse";
 import type {RecordEventDoorPaymentCallablePayload} from
@@ -19,7 +17,12 @@ import type {RecordEventDoorPaymentCallablePayload} from
 import {validateRecordEventDoorPaymentCallablePayload} from
   "../../platform/generated/validators/recordEventDoorPaymentInput";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 export interface EventDoorPaymentDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -65,7 +68,7 @@ export function eventDoorPaymentSpec(
         if (!eventSnap.exists) {
           throw new HttpsError("not-found", "Event not found.");
         }
-        const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+        const event = readRecord(eventSnap, validateEventDocument);
         const organizer = requireEventOrganizer(
           await tx.get(eventOrganizerRef(db, event)), event);
         await requireEventOperatorPermission({db, organizer, event,
@@ -73,8 +76,7 @@ export function eventDoorPaymentSpec(
           permission: "setAttendance", now, transaction: tx});
         const attendeeSnap = await tx.get(attendeeRef);
         const attendee = attendeeSnap.exists ?
-          requireDoc<EventAttendeeDocument>(attendeeSnap,
-            "EventAttendeeDocument") : null;
+          readRecord(attendeeSnap, validateEventAttendeeDocument) : null;
         if (attendee?.eventId !== data.eventId) {
           throw new HttpsError("not-found", "Attendee not found.");
         }

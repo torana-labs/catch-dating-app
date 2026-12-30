@@ -139,8 +139,7 @@ export async function reconcileEventDeliveryView(
     const now = deps.now();
     const nowMillis = now.toMillis();
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventDeliveryViewDocument) : null;
+      readCopy(viewSnap, validateHostEventDeliveryViewDocument) : null;
     let view: HostEventDeliveryViewDocument["view"];
     let relevantUntilMillis: number | null;
     let createdAt: number;

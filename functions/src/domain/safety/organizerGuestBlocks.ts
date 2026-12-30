@@ -113,8 +113,7 @@ export async function listOrganizerGuestBlocksHandler(
   const blocks = await db.collection(ORGANIZER_GUEST_BLOCKS)
     .where("organizerId", "==", payload.organizerId).limit(500).get();
   const items = blocks.docs.map((doc) =>
-    readRecord(doc,
-      validateOrganizerGuestBlockDocument));
+    readRecord(doc, validateOrganizerGuestBlockDocument));
   const users = await Promise.all(items.map((item) =>
     db.collection("users").doc(item.uid).get()));
   return {

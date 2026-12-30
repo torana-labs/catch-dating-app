@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import type {OrganizerDocument, OrganizerFormPaymentDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import type {ManageOrganizerRefundsCallablePayload as Payload} from
   "../../../platform/generated/manageOrganizerRefundsCallablePayload";
 import type {ManageOrganizerRefundsCallableResponse as Response} from
@@ -13,7 +11,6 @@ import {validateManageOrganizerRefundsCallableResponse} from
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {assertOrganizerCan} from
   "../../../platform/access/organizerManagerAuthority";
-import {requireDoc} from "../../../platform/callables/validation";
 import {callableWithLimits, runCallable, type CallableContext,
   type CallableSpec} from "../../../platform/callables/callable";
 import {customPolicy, type CallablePolicy} from
@@ -27,6 +24,12 @@ import {publicPaymentExecutionFor} from
 import {offerPaymentExecutionFor} from "../offerPayments/offerPaymentRuntime";
 import {formPaymentExecutionFor} from
   "../formPayments/formPaymentRoutingRuntime";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
 
 /**
  * Refunds the organizer makes by hand (#2718). Where a payment's provider has
@@ -66,9 +69,9 @@ async function recordOrganizerRefund(db: FirebaseFirestore.Firestore,
     return (await (await offerPaymentExecutionFor({db, paymentId}))
       .recordOutsideRefund(byUid)).status;
   }
-  const payment = requireDoc<OrganizerFormPaymentDocument>(await db
+  const payment = readRecord(await db
     .collection(GUEST_PAYMENTS).doc(paymentId).get(),
-  "OrganizerFormPaymentDocument");
+      validateOrganizerFormPaymentDocument);
   const {processor} = await formPaymentExecutionFor({db, paymentId, payment});
   return (await processor.recordOutsideRefund(paymentId, byUid)).status;
 }
@@ -103,8 +106,7 @@ export function organizerRefundsPolicy(
       if (!snap.exists) {
         throw new HttpsError("not-found", "Organizer not found.");
       }
-      const organizer = requireDoc<OrganizerDocument>(snap,
-        "OrganizerDocument");
+      const organizer = readRecord(snap, validateOrganizerDocument);
       assertOrganizerCan(organizer, uid ?? "",
         data.action === "list" ? "sales" : "owner");
       return {uid: uid!};

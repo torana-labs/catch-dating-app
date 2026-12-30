@@ -386,8 +386,7 @@ export async function syncOrganizerProviderEventHandler(
   const created = await db.runTransaction(async (tx) => {
     const currentRun = await tx.get(runRef);
     if (currentRun.exists) {
-      const run = readRecord(currentRun,
-        validateProviderSyncRunDocument);
+      const run = readRecord(currentRun, validateProviderSyncRunDocument);
       if (run.status !== "failed" || run.inputHash !== inputHash) return false;
     }
     tx.set(runRef, running);
@@ -529,8 +528,7 @@ export async function disconnectOrganizerProviderHandler(
     .where("connectionId", "==", data.connectionId).limit(100).get();
   const connectionStillUsed = siblingMappings.docs.some((doc) => {
     if (doc.id === mappingRef.id) return false;
-    const value = readRecord(doc,
-      validateExternalEventMappingDocument);
+    const value = readRecord(doc, validateExternalEventMappingDocument);
     return value.status === "active";
   });
   if (!connectionStillUsed && connection.secretVersionResource) {
@@ -616,8 +614,7 @@ export async function reconcileLumaGuests(params: {
       organizerId: params.run.organizerId, actorUid: params.actorUid,
       transaction: tx, need: "events"});
     const eventSnap = await tx.get(params.db.collection("events").doc(eventId));
-    const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     if (!event || (event.organizerId) !==
         params.run.organizerId || event.status === "cancelled" ||
         event.eventOrigin?.mode !== "externalCompanion" ||
@@ -639,8 +636,7 @@ export async function reconcileLumaGuests(params: {
       validateExternalEventMappingDocument);
     const connection = readRecordIfAny(connectionSnap,
       validateOrganizerProviderConnectionDocument);
-    const run = readRecordIfAny(runSnap,
-      validateProviderSyncRunDocument);
+    const run = readRecordIfAny(runSnap, validateProviderSyncRunDocument);
     if (!mapping || mapping.organizerId !== params.run.organizerId ||
       mapping.eventId !== eventId || mapping.status !== "active" ||
       mapping.connectionId !== params.connectionId ||
@@ -664,8 +660,7 @@ export async function reconcileLumaGuests(params: {
     }
     const existing = existingSnap.docs.map((doc) => ({
       id: doc.id,
-      data: readRecord(doc,
-        validateEventAttendeeDocument),
+      data: readRecord(doc, validateEventAttendeeDocument),
     }));
     if (existing.some((row) => row.data.eventId !== eventId ||
         row.data.organizerId !== params.run.organizerId ||
@@ -870,8 +865,7 @@ async function requireScopedEvent(
   expectedProvider?: "luma",
 ): Promise<EventDocument> {
   const snap = await db.collection("events").doc(eventId).get();
-  const event = readRecordIfAny(snap,
-    validateEventDocument);
+  const event = readRecordIfAny(snap, validateEventDocument);
   if (!event || (event.organizerId) !== organizerId) {
     throw new HttpsError("not-found", "Event not found for this organizer.");
   }

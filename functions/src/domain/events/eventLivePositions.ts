@@ -3,10 +3,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {requireEventOperatorPermission} from
   "../../platform/access/eventOperatorAuthority";
-import type {
-  EventDocument,
-  EventLivePositionDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {EventLivePositionDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {PublishEventLivePositionCallablePayload} from
   "../../platform/generated/publishEventLivePositionCallablePayload";
 import type {PublishEventLivePositionCallableResponse} from
@@ -19,10 +16,7 @@ import {
   requireEventOrganizer,
 } from "../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {requireScheduledEvent} from "./configuredEvent";
 import {eventTeam} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
@@ -30,6 +24,8 @@ import {readRecord} from
   "../../platform/records/checkedReads";
 import {validateEventLivePositionDocument} from
   "../../platform/generated/validators/eventLivePositionDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 interface EventLivePositionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -68,7 +64,7 @@ export async function publishEventLivePositionHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const routePlan = event.eventFormat?.activityDetails?.routePlan;
   const policy = routePlan?.version === 2 ? routePlan.liveTrackingPolicy : null;
   if (!policy || policy.mode === "disabled") {
@@ -142,8 +138,7 @@ export async function publishEventLivePositionHandler(
       recordedAt: now,
       expiresAt,
       createdAt: current.exists ?
-        readRecord(current,
-          validateEventLivePositionDocument).createdAt : now,
+        readRecord(current, validateEventLivePositionDocument).createdAt : now,
       updatedAt: now,
     };
     transaction.set(positionRef, document);

@@ -1,7 +1,10 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {deriveEventSeatPolicy, heldSeatCount, SeatLedger} from
   "./eventSeatPolicy";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventSeatLedgerDocument} from
+  "../../platform/generated/validators/eventSeatLedgerDocument";
 
 /**
  * An event's seat ledger lifecycle. Every event is created with its ledger,
@@ -82,7 +85,8 @@ export async function requireEventSeatLedger(params: {
   eventId: string;
 }): Promise<SeatLedger> {
   const {db, tx, eventId} = params;
-  const ledger = docIfAny<SeatLedger>(await tx.get(db.collection(ledgers).doc(eventId)));
+  const ledger = readRecordIfAny(await tx.get(db.collection(ledgers).doc(eventId)),
+    validateEventSeatLedgerDocument);
   if (!ledger || ledger.eventId !== eventId || ledger.state !== "ready") {
     throw new HttpsError("failed-precondition",
       "This event's seat ledger is unavailable.");

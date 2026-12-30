@@ -11,7 +11,7 @@ import {asksForContactDetails, withoutContactDetails} from
   "../../platform/access/contactDetails";
 import {organizerCan} from "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import type {ListOrganizerFormResponsesCallablePayload} from
   "../../platform/generated/listOrganizerFormResponsesCallablePayload";
 import type {ListOrganizerFormResponsesCallableResponse} from
@@ -23,8 +23,6 @@ import type {GetOrganizerFormResponseDetailCallableResponse} from
 import type {GetOrganizerFormAnalyticsCallableResponse} from
   "../../platform/generated/getOrganizerFormAnalyticsCallableResponse";
 import type {
-  OrganizerApplicationFormDocument,
-  OrganizerApplicationFormVersionDocument,
   OrganizerFormAggregateDocument,
   OrganizerFormDocument,
   OrganizerFormResponseDocument,
@@ -61,6 +59,12 @@ import {validateOrganizerFormShareLinkDocument} from
   "../../platform/generated/validators/organizerFormShareLinkDocument";
 import {validateOrganizerFormVersionDocument} from
   "../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerApplicationFormDocument} from
+  "../../platform/generated/validators/organizerApplicationFormDocument";
+import {validateOrganizerApplicationFormVersionDocument} from
+  "../../platform/generated/validators/organizerApplicationFormVersionDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
 
 type ResponseRow = ListOrganizerFormResponsesCallableResponse["items"][number];
 
@@ -127,8 +131,8 @@ export async function listOrganizerFormResponsesHandler(
       if (!importedSnap.exists) {
         throw new HttpsError("not-found", "Form not found.");
       }
-      const imported = requireDoc<OrganizerApplicationFormDocument>(
-        importedSnap, "OrganizerApplicationFormDocument");
+      const imported = readRecord(importedSnap,
+        validateOrganizerApplicationFormDocument);
       if (imported.organizerId !== data.organizerId) {
         throw new HttpsError("not-found", "Form not found.");
       }
@@ -139,8 +143,8 @@ export async function listOrganizerFormResponsesHandler(
         if (!versionSnap.exists) {
           throw new HttpsError("not-found", "Form version not found.");
         }
-        const version = requireDoc<OrganizerApplicationFormVersionDocument>(
-          versionSnap, "OrganizerApplicationFormVersionDocument");
+        const version = readRecord(versionSnap,
+          validateOrganizerApplicationFormVersionDocument);
         if (version.organizerId !== data.organizerId ||
             version.formId !== data.formId) {
           throw new HttpsError("not-found", "Form version not found.");
@@ -239,10 +243,7 @@ export async function listOrganizerFormResponsesHandler(
     for (const doc of page.docs) {
       scanned += 1;
       lastScanned = doc;
-      const response = requireDoc<OrganizerFormResponseDocument>(
-        doc,
-        "OrganizerFormResponseDocument"
-      );
+      const response = readRecord(doc, validateOrganizerFormResponseDocument);
       if (matchesResponse(response, data, contactDetails)) {
         let matches = true;
         if (answerFilters.length > 0) {
@@ -313,10 +314,8 @@ export async function getOrganizerFormResponseDetailHandler(
   if (!responseSnap.exists) {
     throw new HttpsError("not-found", "Form response not found.");
   }
-  const response = requireDoc<OrganizerFormResponseDocument>(
-    responseSnap,
-    "OrganizerFormResponseDocument"
-  );
+  const response = readRecord(responseSnap,
+    validateOrganizerFormResponseDocument);
   if (response.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Form response not found.");
   }
@@ -335,8 +334,7 @@ export async function getOrganizerFormResponseDetailHandler(
     response.formId
   );
   const source = sourceSnap?.exists ?
-    readRecord(sourceSnap,
-      validateOrganizerFormShareLinkDocument) : null;
+    readRecord(sourceSnap, validateOrganizerFormShareLinkDocument) : null;
   const row = responseRow(
     responseSnap.id,
     response,
@@ -549,10 +547,7 @@ async function responseRows(
 ): Promise<ResponseRow[]> {
   if (snapshots.length === 0) return [];
   const responses = snapshots.map((snap) =>
-    requireDoc<OrganizerFormResponseDocument>(
-      snap,
-      "OrganizerFormResponseDocument"
-    ));
+    readRecord(snap, validateOrganizerFormResponseDocument));
   const formIds = [...new Set(responses.map((item) => item.formId))];
   const versionIds = [...new Set(responses.map((item) => item.versionId))];
   const sourceIds = [...new Set(responses.flatMap((item) =>
@@ -677,10 +672,7 @@ function requireOwnedForm(
   organizerId: string
 ): OrganizerFormDocument {
   if (!snapshot.exists) throw new HttpsError("not-found", "Form not found.");
-  const form = requireDoc<OrganizerFormDocument>(
-    snapshot,
-    "OrganizerFormDocument"
-  );
+  const form = readRecord(snapshot, validateOrganizerFormDocument);
   if (form.organizerId !== organizerId) {
     throw new HttpsError("not-found", "Form not found.");
   }
@@ -695,10 +687,7 @@ function requireOwnedVersion(
   if (!snapshot.exists) {
     throw new HttpsError("not-found", "Form version not found.");
   }
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    snapshot,
-    "OrganizerFormVersionDocument"
-  );
+  const version = readRecord(snapshot, validateOrganizerFormVersionDocument);
   if (version.organizerId !== organizerId || version.formId !== formId) {
     throw new HttpsError("not-found", "Form version not found.");
   }

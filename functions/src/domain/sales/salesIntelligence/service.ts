@@ -25,7 +25,12 @@ import {expectRevision, type PartnerActor, type PartnerDeps} from "../partners/m
 import {Assessment, Clause, IntelligencePolicy, ScoreSnapshot,
   currentReviewedEvidence, currentClauseEvidence, evaluateScore, fail, hash, id, iso, object, parsePolicy, requestId,
   revision, text, uniqueIds} from "./model";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSalesIntelligenceClauseDocument} from
+  "../../../platform/generated/validators/salesIntelligenceClausesDocument";
+import {validateSalesIntelligenceAssessmentDocument} from
+  "../../../platform/generated/validators/salesIntelligenceAssessmentsDocument";
 
 export interface IntelligenceDeps {
   db: FirebaseFirestore.Firestore;
@@ -299,8 +304,8 @@ export async function getIntelligenceScore(deps: IntelligenceDeps,
   await deps.authorize(principal, false);
   const snapshot = evaluateScore(policy, organizerId,
     accountSnap.data()!.revision as number,
-    assessments.filter((doc) => doc.exists).map((doc) => requireDoc<Assessment>(doc,
-      "Assessment")),
+    assessments.filter((doc) => doc.exists).map((doc) => readRecord(doc,
+      validateSalesIntelligenceAssessmentDocument)),
     evidenceSnap.docs.map((doc) => doc.data()), deps.now().toISOString());
   await assertSalesPrivacyOpenRead(db, organizerId);
   await assertSalesStaffAccount(db, principal, organizerId);
@@ -335,10 +340,10 @@ export async function getIntelligenceCatalog(deps: IntelligenceDeps,
       .doc(assessmentIdFor(organizerId, factor.id)).get())) : [];
   await deps.authorize(principal, false);
   const assessments = assessmentSnaps.filter((doc) => doc.exists)
-    .map((doc) => requireDoc<Assessment>(doc,
-      "Assessment"));
-  const clauses = clauseSnap.docs.map((doc) => requireDoc<Clause>(doc,
-    "Clause"));
+    .map((doc) => readRecord(doc,
+      validateSalesIntelligenceAssessmentDocument));
+  const clauses = clauseSnap.docs.map((doc) => readRecord(doc,
+    validateSalesIntelligenceClauseDocument));
   if (assessments.some((row) => row.classification !== "sales_private" ||
       row.organizerId !== organizerId ||
       (policy && !policy.factors.some((factor) => factor.id === row.factorId))) ||
@@ -543,8 +548,8 @@ export async function saveScoreSnapshot(deps: IntelligenceDeps,
       }
       const snapshot = evaluateScore(policy, organizerId, account.revision,
         assessmentSnaps.filter((doc) => doc.exists)
-          .map((doc) => requireDoc<Assessment>(doc,
-            "Assessment")),
+          .map((doc) => readRecord(doc,
+      validateSalesIntelligenceAssessmentDocument)),
         evidence.docs.map((doc) => doc.data()), now);
       tx.create(db.collection("salesIntelligenceScoreSnapshots")
         .doc(snapshot.snapshotId), snapshot);
@@ -657,7 +662,8 @@ export async function reviewIntelligenceClause(deps: IntelligenceDeps,
     {clauseId, expectedRevision, decision,
       ...(input.partnerCitations !== undefined ? {partnerCitations} : {})}, true, async (tx, now) => {
       const ref = deps.db.collection("salesIntelligenceClauses").doc(clauseId);
-      const prior = docIfAny<Clause>(await tx.get(ref));
+      const prior = readRecordIfAny(await tx.get(ref),
+        validateSalesIntelligenceClauseDocument);
       if (!prior || prior.classification !== "sales_private") {
         return fail("not-found", "Clause not found.");
       }
@@ -812,7 +818,8 @@ async function buildOutreachInputCore(deps: Pick<IntelligenceDeps, "db" | "now">
   if (allEvidence.size > MAX_EVIDENCE) {
     return fail("resource-exhausted", "Evidence must be curated before drafting.");
   }
-  const clauses = clauseSnaps.map((snap) => docIfAny<Clause>(snap));
+  const clauses = clauseSnaps.map((snap) => readRecordIfAny(snap,
+      validateSalesIntelligenceClauseDocument));
   const sourceEvidence: Array<Record<string, unknown>> = [];
   const expectedKinds = [
     ...observationIds.map(() => "observation"),

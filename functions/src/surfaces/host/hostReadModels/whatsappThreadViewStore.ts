@@ -73,8 +73,7 @@ export async function readHostWhatsappThreadView(
   const contact = typeof contactId === "string" && contactId ?
     await tx.get(db.collection("organizerContacts").doc(contactId)) : null;
   return hostWhatsappThreadView(threadId, thread.data(),
-    readRecordIfAny(contact,
-      validateOrganizerContactDocument), nowMillis);
+    readRecordIfAny(contact, validateOrganizerContactDocument), nowMillis);
 }
 
 /**

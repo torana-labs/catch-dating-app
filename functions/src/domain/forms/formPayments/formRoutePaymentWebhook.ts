@@ -2,10 +2,8 @@ import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
-import type {OrganizerFormPaymentDocument as Payment,
-  OrganizerFormPaymentWebhookDocument as Receipt} from
+import type {OrganizerFormPaymentWebhookDocument as Receipt} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import {razorpayPlatformPaymentConfigVersion} from
   "../../payments/razorpayPlatformPaymentConfig";
 import {assertPaymentRouteSnapshot} from "../../payments/paymentRouting";
@@ -19,6 +17,12 @@ import type {FormPaymentProcessor} from "./formPaymentProcessor";
 import {processVerifiedEventPaymentOrder} from
   "../eventCheckout/eventPaymentWebhookDispatch";
 import {InvalidPaymentWebhook} from "../../payments/invalidPaymentWebhook";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
+import {validateOrganizerFormPaymentWebhookDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentWebhookDocument";
 
 /** The public URL must name the current configured profile version. */
 export function formRouteWebhookConfigurationVersion(version: string,
@@ -85,8 +89,8 @@ export async function processFormRoutePaymentWebhook(receiptId: string,
   if (!/^fpwh_[a-f0-9]{64}$/u.test(receiptId)) invalid();
   const ref = deps.db.collection("organizerFormPaymentWebhooks")
     .doc(receiptId);
-  const receipt = requireDoc<Receipt>(await ref.get(),
-    "OrganizerFormPaymentWebhookDocument");
+  const receipt = readRecord(await ref.get(),
+    validateOrganizerFormPaymentWebhookDocument);
   if (receipt.status !== "pending") return;
   if (receipt.connectionId !== null ||
       receipt.platformConfigurationVersion !== deps.configurationVersion ||
@@ -111,8 +115,8 @@ export async function processFormRoutePaymentWebhook(receiptId: string,
       if (candidates.docs.length > 1) invalid();
       const candidate = candidates.docs[0];
       if (candidate) {
-        const payment = requireDoc<Payment>(candidate,
-          "OrganizerFormPaymentDocument");
+        const payment = readRecord(candidate,
+          validateOrganizerFormPaymentDocument);
         if (!payment.routing) invalid();
         assertPaymentRouteSnapshot(payment.routing, {
           organizerId: payment.organizerId, purpose: "formFee",
@@ -138,8 +142,8 @@ export async function processFormRoutePaymentWebhook(receiptId: string,
     }
   }
   await deps.db.runTransaction(async (tx) => {
-    const current = requireDoc<Receipt>(await tx.get(ref),
-      "OrganizerFormPaymentWebhookDocument");
+    const current = readRecord(await tx.get(ref),
+      validateOrganizerFormPaymentWebhookDocument);
     if (current.status !== "pending") return;
     tx.update(ref, {status: processed ? "processed" : "ignored",
       processedAt: Timestamp.fromMillis(deps.now())});
@@ -150,9 +154,9 @@ export async function processFormRoutePaymentWebhook(receiptId: string,
 export async function processRecordedFormPaymentWebhook(receiptId: string,
   context: {db: FirebaseFirestore.Firestore;
     processor: Pick<FormPaymentProcessor, "reconcile">}): Promise<void> {
-  const receipt = requireDoc<Receipt>(await context.db
+  const receipt = readRecord(await context.db
     .collection("organizerFormPaymentWebhooks").doc(receiptId).get(),
-  "OrganizerFormPaymentWebhookDocument");
+      validateOrganizerFormPaymentWebhookDocument);
   if (receipt.status !== "pending") return;
   if (receipt.platformConfigurationVersion) {
     const runtime = await formRouteWebhookRuntime(

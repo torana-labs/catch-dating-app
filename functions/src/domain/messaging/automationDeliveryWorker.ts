@@ -145,10 +145,8 @@ async function readAutomationFacts(
   const rule = readRecordIfAny(ruleSnap,
     validateOrganizerFormAutomationRuleDocument);
   const momentDoc = momentSnap.data() as Record<string, unknown> | undefined;
-  const recipe = readRecordIfAny(recipeSnap,
-    validateOrganizerCampaignDocument);
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const recipe = readRecordIfAny(recipeSnap, validateOrganizerCampaignDocument);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
 
   // --- Authorization bindings: rule, recipe, and companion revisions.
   if (!rule || rule.organizerId !== context.organizerId || !rule.enabled) {
@@ -264,8 +262,7 @@ async function readAutomationFacts(
     validateOrganizerSenderConnectionDocument);
   const template = readRecordIfAny(templateSnap,
     validateOrganizerMessageTemplateDocument);
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   const inviteLink = readRecordIfAny(inviteLinkSnap,
     validateEventInviteLinkDocument);
   const inviteToken = inviteAddressToken(inviteSecretSnap?.data());

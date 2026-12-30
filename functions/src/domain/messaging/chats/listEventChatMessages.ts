@@ -1,20 +1,25 @@
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {eventChatMembershipId, readEventChatAccess,
   requireEventChatMember} from "./eventChatAccess";
 import {chatIdentityReader, emptyReactionCounts, eventChatReactionId,
   messageDefaults, readableChatMessage, type EventChatMessageDeps} from
   "./eventChatMessageShared";
-import type {EventChatMessageDocument as Message,
-  EventChatReactionDocument as Reaction, EventChatPresenceDocument as Presence}
-  from "../../../platform/generated/firestoreAdminTypes";
 import {validateListEventChatMessagesCallablePayload} from
   "../../../platform/generated/validators/listEventChatMessagesInput";
 import type {ListEventChatMessagesCallableResponse as Result} from
   "../../../platform/generated/listEventChatMessagesCallableResponse";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatMessageDocument} from
+  "../../../platform/generated/validators/eventChatMessageDocument";
+import {validateEventChatPresenceDocument} from
+  "../../../platform/generated/validators/eventChatPresenceDocument";
+import {validateEventChatReactionDocument} from
+  "../../../platform/generated/validators/eventChatReactionDocument";
 
 export async function listEventChatMessagesHandler(
   request: CallableRequest<unknown>,
@@ -46,7 +51,7 @@ export async function listEventChatMessagesHandler(
     const identity = chatIdentityReader(db, tx, uid);
     const messages: Result["messages"] = [];
     for (const row of rows.docs.slice(0, data.limit)) {
-      const message = requireDoc<Message>(row, "EventChatMessageDocument");
+      const message = readRecord(row, validateEventChatMessageDocument);
       const readable = await readableChatMessage(message, data.eventId,
         access.view.organizerId, identity);
       const view: Result["messages"][number] = {
@@ -67,8 +72,8 @@ export async function listEventChatMessagesHandler(
         const reactionSnap = await tx.get(db.collection("eventChatReactions")
           .doc(eventChatReactionId(row.id, uid)));
         if (reactionSnap.exists) {
-          const reaction = requireDoc<Reaction>(reactionSnap,
-            "EventChatReactionDocument");
+          const reaction = readRecord(reactionSnap,
+            validateEventChatReactionDocument);
           if (reaction.eventId === data.eventId && reaction.uid === uid &&
               reaction.messageId === row.id) {
             view.myReaction = reaction.reaction;
@@ -78,8 +83,8 @@ export async function listEventChatMessagesHandler(
         if (message.replyToMessageId) {
           const parentSnap = await tx.get(db.collection("eventChatMessages")
             .doc(message.replyToMessageId));
-          const parent = parentSnap.exists ? requireDoc<Message>(parentSnap,
-            "EventChatMessageDocument") : null;
+          const parent = parentSnap.exists ? readRecord(parentSnap,
+            validateEventChatMessageDocument) : null;
           const readableParent = await readableChatMessage(parent,
             data.eventId, access.view.organizerId, identity);
           view.reply = {messageId: message.replyToMessageId,
@@ -93,7 +98,7 @@ export async function listEventChatMessagesHandler(
     }
     const typing: Result["typing"] = [];
     for (const row of activePresence.docs) {
-      const presence = requireDoc<Presence>(row, "EventChatPresenceDocument");
+      const presence = readRecord(row, validateEventChatPresenceDocument);
       if (presence.uid === uid || presence.eventId !== data.eventId ||
           row.id !== eventChatMembershipId(data.eventId, presence.uid)) {
         continue;
@@ -112,8 +117,8 @@ export async function listEventChatMessagesHandler(
       typing.push({uid: presence.uid, displayName,
         expiresAtMillis: presence.expiresAt.toMillis()});
     }
-    const own = ownPresence.exists ? requireDoc<Presence>(ownPresence,
-      "EventChatPresenceDocument") : null;
+    const own = ownPresence.exists ? readRecord(ownPresence,
+      validateEventChatPresenceDocument) : null;
     return {messages, nextBeforeSequence: rows.size > data.limit ?
       messages.at(-1)!.sequence : null, typing: typing.slice(0, 10),
     typingHasMore: typing.length > 10,

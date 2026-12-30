@@ -23,7 +23,10 @@ import {
   type HeldAlert,
   type OperatorAlert,
 } from "./alerts";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateHostOperatorAlertWindowDocument} from
+  "../../../platform/generated/validators/hostOperatorAlertWindowDocument";
 
 /**
  * Staff alert delivery: the Firestore side. One receipt per source in
@@ -158,7 +161,8 @@ export async function deliverOperatorAlert(deps: OperatorAlertDeps,
     const [receipt, window] = await Promise.all([tx.get(receiptRef),
       tx.get(windowRef)]);
     if (receipt.exists) return null;
-    const current = docIfAny<Window>(window);
+    const current = readRecordIfAny(window,
+      validateHostOperatorAlertWindowDocument);
     const held = (current?.sentCount ?? 0) >= config.hourlyCap;
     const row: Receipt = {
       schemaVersion: 2, alertId: alert.alertId, kind: alert.kind,
@@ -261,7 +265,8 @@ export async function summariseOverflow(deps: OperatorAlertDeps):
   for (const doc of pending.docs) {
     if (doc.id >= currentWindow) continue;
     const claimed = await db.runTransaction(async (tx) => {
-      const row = docIfAny<Window>(await tx.get(doc.ref));
+      const row = readRecordIfAny(await tx.get(doc.ref),
+        validateHostOperatorAlertWindowDocument);
       if (row?.summaryStatus !== "pending") return null;
       tx.update(doc.ref, {summaryStatus: "sending",
         updatedAtMillis: deps.now()});
@@ -273,8 +278,8 @@ export async function summariseOverflow(deps: OperatorAlertDeps):
     const heldRows = await db.collection(ALERTS)
       .where("windowId", "==", doc.id).where("status", "==", "overflow")
       .limit(SUMMARY_LIMIT).get();
-    const held: HeldAlert[] = heldRows.docs.map((row) => requireDoc<Receipt>(row,
-      "Receipt"))
+    const held: HeldAlert[] = heldRows.docs.map((row) => readRecord(row,
+      validateHostOperatorAlertDocument))
       .map(({kind, adminPath, occurredAtMillis}) =>
         ({kind, adminPath, occurredAtMillis}))
       .sort((a, b) => a.occurredAtMillis - b.occurredAtMillis);

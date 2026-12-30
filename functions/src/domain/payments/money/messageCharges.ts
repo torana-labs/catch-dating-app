@@ -9,7 +9,8 @@ import {
   type WhatsappMessageRateVersion,
 } from "../../../platform/generated/whatsappMessageRates";
 import {istDay} from "./messageChargeTotals";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 
 /**
  * What an organizer's WhatsApp messages from the platform's own number cost
@@ -181,8 +182,8 @@ export async function applyMessageChargeReports(db: Db, chargeId: string,
       return {outcome: "unmatched" as const, changed: false,
         unpricedReason: null};
     }
-    const charge = checked(requireDoc<Charge>(snap,
-      "Charge"));
+    const charge = checked(readRecord(snap,
+      validateOrganizerMessageChargeDocument));
     const next = chargeWithReports(charge, reports, nowMillis);
     if (next !== charge) tx.set(ref, next);
     return {outcome: next.outcome, changed: next !== charge,
@@ -208,6 +209,6 @@ export async function waitingMessageCharges(db: Db, nowMillis: number,
     .where("chargedAtMillis", "==", null)
     .where("acceptedAtMillis", ">", nowMillis - chargeWaitMillis)
     .orderBy("acceptedAtMillis", "desc").limit(limit).get();
-  return snap.docs.map((doc) => checked(requireDoc<Charge>(doc,
-    "Charge")));
+  return snap.docs.map((doc) => checked(readRecord(doc,
+    validateOrganizerMessageChargeDocument)));
 }

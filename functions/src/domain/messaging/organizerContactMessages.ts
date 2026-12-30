@@ -1,3 +1,4 @@
+import type {ValidateFunction} from "ajv";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
@@ -6,13 +7,7 @@ import {momentPushCopy} from "./moments/momentPushCopy";
 import {organizerManagers} from "../../platform/callables/policies";
 import {requireAuth} from "../../platform/access/auth";
 import {callableWithLimits} from "../../platform/callables/callable";
-import type {
-  EventBroadcastDocument,
-  OrganizerCampaignDocument,
-  OrganizerMomentSendDocument,
-  OrganizerPostDeliveryRecipientDocument,
-  OrganizerPostDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerMomentSendDocument, OrganizerPostDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {ListOrganizerContactMessagesCallablePayload} from
   "../../platform/generated/listOrganizerContactMessagesCallablePayload";
 import type {ListOrganizerContactMessagesCallableResponse} from
@@ -21,10 +16,10 @@ import {validateListOrganizerContactMessagesCallablePayload} from
   "../../platform/generated/validators/listOrganizerContactMessagesInput";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerFollowerReceiptId} from "./organizerPostDelivery";
 import {isUnknownWhatsappSender} from "./unknownWhatsappSender";
-import {readRecord, readRecordIfAny, readRecords} from
+import {type Stored, readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateOrganizerBroadcastSummaryDocument} from
   "../../platform/generated/validators/organizerBroadcastSummaryDocument";
@@ -36,6 +31,14 @@ import {validateOrganizerMomentSendDocument} from
   "../../platform/generated/validators/organizerMomentSendDocument";
 import {validateOrganizerPostDocument} from
   "../../platform/generated/validators/organizerPostDocument";
+import {validateEventBroadcastDocument} from
+  "../../platform/generated/validators/eventBroadcastDocument";
+import {validateOrganizerCampaignDocument} from
+  "../../platform/generated/validators/organizerCampaignDocument";
+import {validateOrganizerPostDeliveryRecipientDocument} from
+  "../../platform/generated/validators/organizerPostDeliveryRecipientDocument";
+import {validateOrganizerMomentDocument} from
+  "../../platform/generated/validators/organizerMomentDocument";
 
 const maxMessages = 200;
 const maxPerSource = 100;
@@ -146,8 +149,7 @@ async function resolvePerson(
     .limit(5)
     .get();
   const contact = linked.docs.find((document) => {
-    const value = readRecord(document,
-      validateOrganizerContactDocument);
+    const value = readRecord(document, validateOrganizerContactDocument);
     return value.deletedAt === null && value.identityState !== "merged";
   });
   return {contactId: contact?.id ?? null, uid};
@@ -156,13 +158,14 @@ async function resolvePerson(
 /** Reads documents by id into a map; none asked for reads nothing. */
 async function readAll<T>(
   db: Firestore,
-  refs: FirebaseFirestore.DocumentReference[]
-): Promise<Map<string, T>> {
+  refs: FirebaseFirestore.DocumentReference[],
+  validate: ValidateFunction<T>
+): Promise<Map<string, Stored<T>>> {
   if (refs.length === 0) return new Map();
   const snapshots = await db.getAll(...refs);
-  return new Map(snapshots.filter((snapshot) => snapshot.exists)
-    .map((snapshot) => [snapshot.id, requireDoc<T>(snapshot,
-      "T")]));
+  return new Map(readRecords(
+    snapshots.filter((snapshot) => snapshot.exists), validate)
+    .map(({snap, data}) => [snap.id, data]));
 }
 
 async function eventUpdates(
@@ -177,9 +180,10 @@ async function eventUpdates(
   const summaries = readRecords(snapshot.docs.slice(0, maxPerSource),
     validateOrganizerBroadcastSummaryDocument)
     .map(({data: record}) => record);
-  const broadcasts = await readAll<EventBroadcastDocument>(db,
+  const broadcasts = await readAll(db,
     summaries.map(
-      (summary) => db.collection("eventBroadcasts").doc(summary.broadcastId)));
+      (summary) => db.collection("eventBroadcasts").doc(summary.broadcastId)),
+    validateEventBroadcastDocument);
   return {
     truncated: snapshot.docs.length > maxPerSource,
     messages: summaries.map((summary) => ({
@@ -212,14 +216,16 @@ async function campaigns(
     // Still waiting, or held back: nothing went out.
     .filter(({status}) =>
       !["pending", "sending", "suppressed"].includes(status));
-  const found = await readAll<OrganizerCampaignDocument>(db,
+  const found = await readAll(db,
     [...new Set(recipients.map((recipient) => recipient.campaignId))]
-      .map((id) => db.collection("organizerCampaigns").doc(id)));
+      .map((id) => db.collection("organizerCampaigns").doc(id)),
+    validateOrganizerCampaignDocument);
   const postIds = [...found.values()].map((campaign) =>
     campaign.organizerPostId).filter((id): id is string => Boolean(id));
-  const posts = await readAll<OrganizerPostDocument>(db,
+  const posts = await readAll(db,
     [...new Set(postIds)]
-      .map((id) => postsOf(db, organizerId).doc(id)));
+      .map((id) => postsOf(db, organizerId).doc(id)),
+    validateOrganizerPostDocument);
   const messages = recipients.flatMap((recipient): Message[] => {
     const campaign = found.get(recipient.campaignId);
     if (!campaign || campaign.organizerId !== organizerId) return [];
@@ -247,9 +253,10 @@ async function followerUpdates(
   const posts = snapshot.docs.slice(0, maxPosts);
   // Receipts are named by the update and the follower, so no query over
   // other people's receipts is needed.
-  const receipts = await readAll<OrganizerPostDeliveryRecipientDocument>(db,
+  const receipts = await readAll(db,
     posts.map((post) => db.collection("organizerPostDeliveryRecipients")
-      .doc(organizerFollowerReceiptId(post.id, uid))));
+      .doc(organizerFollowerReceiptId(post.id, uid))),
+    validateOrganizerPostDeliveryRecipientDocument);
   const messages = readRecords(posts,
     validateOrganizerPostDocument).flatMap(({snap: document, data: record}): Message[] => {
     const receipt = receipts.get(organizerFollowerReceiptId(document.id, uid));
@@ -286,9 +293,10 @@ async function automaticMessages(
     }))
     .filter(({data}) => data.decision === "sent" &&
       data.actionKind !== "staffAttention");
-  const documents = await readAll<Record<string, unknown>>(db,
+  const documents = await readAll(db,
     [...new Set(sends.map(({data}) => data.momentId))]
-      .map((id) => db.collection("organizerMoments").doc(id)));
+      .map((id) => db.collection("organizerMoments").doc(id)),
+    validateOrganizerMomentDocument);
   // One account can be a guest of many organizers: keep only this one's.
   const moments = new Map((await Promise.all([...documents].map(
     async ([id, document]) => {

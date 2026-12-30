@@ -2,10 +2,6 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {operationContentHash} from "../../../platform/operations/durableActions";
 import {requireAuth} from "../../../platform/access/auth";
-import type {EventAssistanceCaseDocument} from
-  "../../../platform/generated/eventAssistanceCaseDocument";
-import type {EventAttendeeDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
 import type {RequestEventRuntimeHostHelpCallablePayload} from
   "../../../platform/generated/requestEventRuntimeHostHelpCallablePayload";
 import type {RequestEventRuntimeHostHelpCallableResponse} from
@@ -17,10 +13,7 @@ import {validateRequestEventRuntimeHostHelpCallablePayload} from
 import {validateRequestEventRuntimeHostHelpCallableResponse} from
   "../../../platform/generated/validators/requestEventRuntimeHostHelpOutput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {
   eventVenueSessionSigningKey,
   verifyEventVenueSessionToken,
@@ -40,6 +33,10 @@ import {
 import {logHiddenCause} from "../../../platform/callables/hiddenCause";
 import {eventGuests} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
 
 /** Help stays open to guests for a while after the event's end. */
 const helpAfterEndMillis = 2 * 60 * 60 * 1000;
@@ -109,8 +106,8 @@ export async function requestEventRuntimeHostHelpHandler(
     const [caseSnap, participantSnap] = await Promise.all([
       tx.get(caseRef), tx.get(participantRef)]);
     if (caseSnap.exists) {
-      const existing = requireDoc<Partial<EventAssistanceCaseDocument>>(caseSnap,
-        "case");
+      const existing = readRecord(caseSnap,
+        validateEventAssistanceCaseDocument);
       if (existing.responseId !== responseId) {
         throw new HttpsError("internal", "Help request identity collided.");
       }
@@ -129,8 +126,7 @@ export async function requestEventRuntimeHostHelpHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "Guest-list entry not found.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(attendeeSnap,
-      "EventAttendeeDocument");
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (attendee.eventId !== eventId || attendee.linkedUid !== uid ||
         (attendee.status !== "registered" &&
           attendee.status !== "checkedIn")) {

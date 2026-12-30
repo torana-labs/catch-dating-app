@@ -1,7 +1,10 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerDocument} from "../generated/firestoreAdminTypes";
 import {organizerCan, type OrganizerNeed} from "./organizerPermissions";
-import {requireDoc} from "../callables/validation";
+import {readRecord} from
+  "../records/checkedReads";
+import {validateOrganizerDocument} from
+  "../generated/validators/organizerDocument";
 
 /**
  * Requires a place on the organizer's team and what the action [need]s, and
@@ -25,7 +28,7 @@ export async function requireOrganizerAccess(params: {
     throw new HttpsError("not-found", "Organizer not found.");
   }
   const organizer =
-    requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument");
+    readRecord(organizerSnap, validateOrganizerDocument);
   assertOrganizerCan(organizer, params.actorUid, params.need);
   return organizer;
 }

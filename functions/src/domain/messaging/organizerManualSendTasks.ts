@@ -151,8 +151,7 @@ export async function prepareOrganizerManualSendTaskHandler(
       });
     }
     const contact = activeOrganizerContact(
-      readRecordIfAny(contactSnapshot,
-        validateOrganizerContactDocument),
+      readRecordIfAny(contactSnapshot, validateOrganizerContactDocument),
       data.organizerId,
     );
     const channelState = readRecordIfAny(channelSnapshot,
@@ -326,8 +325,7 @@ export async function markOrganizerManualSendTaskHandler(
   const updated = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(taskRef);
     const task = activeManualTask(
-      readRecordIfAny(snapshot,
-        validateOrganizerManualSendTaskDocument),
+      readRecordIfAny(snapshot, validateOrganizerManualSendTaskDocument),
       data.organizerId,
       data.expectedRevision,
       now,
@@ -387,8 +385,7 @@ export async function replanOrganizerManualSendTasksHandler(
   ));
   const contacts = new Map(contactIds.map((contactId, index) => [
     contactId,
-    readRecordIfAny(contactSnapshots[index],
-      validateOrganizerContactDocument),
+    readRecordIfAny(contactSnapshots[index], validateOrganizerContactDocument),
   ]));
   const channels = new Map(contactIds.map((contactId, index) => [
     contactId,
@@ -560,8 +557,7 @@ async function readLaunchableManualTask(
   const taskRef = db.collection("organizerManualSendTasks").doc(taskId);
   const taskSnapshot = await transaction.get(taskRef);
   const task = activeManualTask(
-    readRecordIfAny(taskSnapshot,
-      validateOrganizerManualSendTaskDocument),
+    readRecordIfAny(taskSnapshot, validateOrganizerManualSendTaskDocument),
     organizerId,
     expectedRevision,
     now,
@@ -576,8 +572,7 @@ async function readLaunchableManualTask(
   ]);
   return assertManualHandoffLaunchable({
     task,
-    contact: readRecordIfAny(contactSnapshot,
-      validateOrganizerContactDocument),
+    contact: readRecordIfAny(contactSnapshot, validateOrganizerContactDocument),
     channelState: readRecordIfAny(channelSnapshot,
       validateOrganizerContactChannelStateDocument),
     organizerId,

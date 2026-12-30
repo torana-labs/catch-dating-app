@@ -10,10 +10,7 @@ import {razorpayRuntimeProject} from "../razorpayOrderOwnership";
 import {requireAuth} from "../../../platform/access/auth";
 import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {
   OrganizerBillingPlanDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
@@ -119,7 +116,7 @@ export async function readBillingPlan(db: Db, organizerId: string):
   Promise<Plan | undefined> {
   const snap = await db.collection(organizerBillingPlansCollection)
     .doc(organizerId).get();
-  return docIfAny<Plan>(snap);
+  return readRecordIfAny(snap, validateOrganizerBillingPlanDocument);
 }
 
 /**
@@ -218,15 +215,15 @@ export async function manageOrganizerBillingPlanHandler(
     {maxRequests: 30, windowMs: 60 * 1000});
   const organizerSnap = await db.collection("organizers")
     .doc(data.organizerId).get();
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can change its plan.");
   }
   const ref = db.collection(organizerBillingPlansCollection)
     .doc(data.organizerId);
-  let plan = docIfAny<Plan>(await ref.get());
+  let plan = readRecordIfAny(await ref.get(),
+    validateOrganizerBillingPlanDocument);
   if (data.action !== "read" &&
       (plan?.revision ?? 0) !== data.expectedRevision) {
     throw new HttpsError("aborted", "Your plan changed. Review it again.");
@@ -290,7 +287,8 @@ async function buyToolsOnly(deps: PlanDeps, organizerId: string,
     amountMinor, nowMillis: now});
   const ref = db.collection(organizerBillingPlansCollection).doc(organizerId);
   return db.runTransaction(async (tx) => {
-    const current = docIfAny<Plan>(await tx.get(ref));
+    const current = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillingPlanDocument);
     if ((current?.revision ?? 0) !== (plan?.revision ?? 0)) {
       throw new HttpsError("aborted", "Your plan changed. Review it again.");
     }
@@ -324,7 +322,8 @@ async function cancelToolsOnly(deps: PlanDeps, organizerId: string,
           String(error)});
     });
     return db.runTransaction(async (tx) => {
-      const current = docIfAny<Plan>(await tx.get(ref));
+      const current = readRecordIfAny(await tx.get(ref),
+        validateOrganizerBillingPlanDocument);
       if (current?.revision !== plan.revision) {
         throw new HttpsError("aborted", "Your plan changed. Review it again.");
       }
@@ -350,7 +349,8 @@ async function cancelToolsOnly(deps: PlanDeps, organizerId: string,
     plan.startsAtMillis !== null ? plan.startsAtMillis + length : 0;
   const endsAtMillis = Math.max(nextStart, prepaidEnd);
   return db.runTransaction(async (tx) => {
-    const current = docIfAny<Plan>(await tx.get(ref));
+    const current = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillingPlanDocument);
     if (current?.revision !== plan.revision) {
       throw new HttpsError("aborted", "Your plan changed. Review it again.");
     }
@@ -389,7 +389,8 @@ export async function markToolsOnlyPaidFromLink(
   const nextStart = terms ? await nextCycleStartMillis({db, organizerId,
     terms, nowMillis: deps.now()}) : null;
   const result = await db.runTransaction(async (tx) => {
-    const plan = docIfAny<Plan>(await tx.get(ref));
+    const plan = readRecordIfAny(await tx.get(ref),
+      validateOrganizerBillingPlanDocument);
     const purchase = plan?.purchase;
     if (!plan || !purchase) return "unknown" as const;
     if (purchase.linkId !== linkId) return "superseded" as const;

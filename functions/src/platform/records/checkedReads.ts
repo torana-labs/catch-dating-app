@@ -26,7 +26,8 @@ type Schema = Record<string, unknown>;
 export type Stored<T> =
   T extends {_seconds: number; _nanoseconds: number} ?
     FirebaseFirestore.Timestamp :
-    T extends object ? {[K in keyof T]: Stored<T[K]>} : T;
+    T extends FirebaseFirestore.Timestamp ? T :
+      T extends object ? {[K in keyof T]: Stored<T[K]>} : T;
 
 /** A stored record that breaks its contract. Its message is for people. */
 export class BrokenRecordError extends HttpsError {
@@ -96,6 +97,44 @@ export function readUncheckedRecord<T>(snap: Snapshot | null | undefined):
   Partial<T> | undefined {
   return snap?.data() as Partial<T> | undefined;
 }
+
+/**
+ * What a query with `select` returned: the chosen fields are checked and the
+ * rest are simply not there. A broken one is left out and logged.
+ */
+export function readRecordParts<S extends Snapshot, T>(snaps: readonly S[],
+  validate: ValidateFunction<T>): {snap: S; data: Partial<Stored<T>>}[] {
+  return readRecords(snaps, partOf(validate) as ValidateFunction<Partial<T>>)
+    .map(({snap, data}) => ({snap, data: data as Partial<Stored<T>>}));
+}
+
+const parts = new WeakMap<ValidateFunction, ValidateFunction>();
+
+function partOf(validate: ValidateFunction): ValidateFunction {
+  let found = parts.get(validate);
+  if (!found) {
+    found = lazyValidator(withoutRequirements(validate.schema) as Schema);
+    parts.set(validate, found);
+  }
+  return found;
+}
+
+/** The same schema, asking for no field and tying none to another. */
+function withoutRequirements(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(withoutRequirements);
+  if (typeof schema !== "object" || schema === null) return schema;
+  return Object.fromEntries(Object.entries(schema)
+    .filter(([key, value]) => !(NEEDS_WHOLE.has(key) &&
+      (key !== "required" || Array.isArray(value))) && key !== "$id")
+    .map(([key, value]) => [key, SCHEMA_MAPS.has(key) ?
+      Object.fromEntries(Object.entries(value as Schema)
+        .map(([name, inner]) => [name, withoutRequirements(inner)])) :
+      SCHEMA_VALUES.has(key) ? withoutRequirements(value) : value]));
+}
+
+const NEEDS_WHOLE = new Set(["required", "minProperties", "dependencies",
+  "dependentRequired", "dependentSchemas", "if", "then", "else", "not",
+  "allOf"]);
 
 const tolerant = new WeakMap<ValidateFunction, ValidateFunction>();
 

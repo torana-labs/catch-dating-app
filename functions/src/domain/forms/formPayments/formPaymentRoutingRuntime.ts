@@ -6,7 +6,6 @@ import {watchConnectionAuthorization} from
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerFormPaymentDocument as Payment} from
   "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
 import {readPaymentRoute, assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot} from "../../payments/paymentRouting";
 import {prepareCollectionRouting, loadRazorpayPlatformProfile,
@@ -27,6 +26,10 @@ import type {HostedCheckoutPage} from "../../payments/khalti/khaltiCheckoutProvi
 import {paysOnHostedPage} from "../../payments/checkout/nextAction";
 import {BRAND} from "../../../platform/generated/brand";
 import {type FormPaymentAuthority} from "../../payments/formPayments/formPaymentAuthority";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
 
 export interface FormPaymentExecution {
   processor: FormPaymentProcessor;
@@ -154,9 +157,9 @@ function unavailable(): never {
 /** Recovery does not depend on current routing configuration. */
 export function routedFormPaymentProcessor(db: FirebaseFirestore.Firestore) {
   return {reconcile: async (paymentId: string, providerPaymentId?: string) => {
-    const payment = requireDoc<Payment>(await db
+    const payment = readRecord(await db
       .collection(GUEST_PAYMENTS).doc(paymentId).get(),
-    "OrganizerFormPaymentDocument");
+      validateOrganizerFormPaymentDocument);
     const {processor} = await formPaymentExecutionFor({db, paymentId, payment});
     return processor.reconcile(paymentId, providerPaymentId);
   }};

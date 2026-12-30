@@ -15,7 +15,6 @@ import {validateOrganizerSenderConnectionDocument} from
   "../../../platform/generated/validators/organizerSenderConnectionDocument";
 import {validateOrganizerMessageTemplateDocument} from
   "../../../platform/generated/validators/organizerMessageTemplateDocument";
-import {requireDoc} from "../../../platform/callables/validation";
 import {metaTemplateFromDocument} from
   "../../../platform/delivery/organizerWhatsappProvider";
 import {
@@ -36,6 +35,8 @@ import {
   type Binding,
   type Intent,
 } from "./model";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 export interface Snapshot {
   preference: Preference;
   settings: Settings;
@@ -153,18 +154,12 @@ export async function readFacts(
   ]);
   const connection =
     connSnap && validateOrganizerSenderConnectionDocument(connSnap.data()) ?
-      requireDoc<Connection>(
-        connSnap,
-        "OrganizerSenderConnectionDocument",
-      ) :
+      readRecord(connSnap, validateOrganizerSenderConnectionDocument) :
       null;
   const template =
     templateSnap &&
     validateOrganizerMessageTemplateDocument(templateSnap.data()) ?
-      requireDoc<Template>(
-        templateSnap,
-        "OrganizerMessageTemplateDocument",
-      ) :
+      readRecord(templateSnap, validateOrganizerMessageTemplateDocument) :
       null;
   const snapshot: Snapshot = {
     preference,

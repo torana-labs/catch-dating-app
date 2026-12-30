@@ -386,8 +386,7 @@ async function assertActiveContacts(
     db.collection("organizerContacts").doc(contactId).get()
   ));
   for (const snapshot of snapshots) {
-    const contact = readRecordIfAny(snapshot,
-      validateOrganizerContactDocument);
+    const contact = readRecordIfAny(snapshot, validateOrganizerContactDocument);
     if (!contact || contact.organizerId !== organizerId ||
         contact.deletedAt !== null || contact.hiddenAt != null ||
         contact.identityState === "merged") {
@@ -431,8 +430,7 @@ async function candidatePairExists(
     organizerId,
     linkSnapshot.docs.map((document) => ({
       id: document.id,
-      data: readRecord(document,
-        validateOrganizerContactIdentityLinkDocument),
+      data: readRecord(document, validateOrganizerContactIdentityLinkDocument),
     }))
   ).some((seed) => samePair(seed.contactIds, contactIds));
 }

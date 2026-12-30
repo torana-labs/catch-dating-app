@@ -1,14 +1,12 @@
 import {bumpEventChatSignalIn} from "../chatSignals/eventChatSignals";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {readEventChatAccount, requireEventChatActor,
   requireEventChatMember} from "./eventChatAccess";
 import {chatHash, chatIdentityReader, messageDefaults, messageUnavailable,
   readableChatMessage, type EventChatMessageDeps} from
   "./eventChatMessageShared";
-import type {EventChatMessageDocument as Message} from
-  "../../../platform/generated/firestoreAdminTypes";
 import {
   eventChatReceiptRef,
   eventChatRequestHash,
@@ -23,6 +21,10 @@ import {prepareUserBlock, stageUserReport} from
   "../../safety/safetyRecordWrites";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatMessageDocument} from
+  "../../../platform/generated/validators/eventChatMessageDocument";
 
 /** Safety actions bind the reviewed account and immutable room message.
  * Targets never come from the client; retries never restore a block. */
@@ -59,8 +61,8 @@ export async function actOnEventChatMessageHandler(
     const access = await requireEventChatMember(db, tx, data.eventId, uid);
     const messageRef = db.collection("eventChatMessages").doc(data.messageId);
     const snap = await tx.get(messageRef);
-    const message = snap.exists ? requireDoc<Message>(snap,
-      "EventChatMessageDocument") : null;
+    const message = snap.exists ? readRecord(snap,
+      validateEventChatMessageDocument) : null;
     if (!message || !await readableChatMessage(message, data.eventId,
       access.view.organizerId, chatIdentityReader(db, tx, uid))) {
       throw messageUnavailable();

@@ -16,7 +16,20 @@ import {
   programOwnerAuthorizationDeadline,
   programStaffGrantId,
 } from "../../../platform/access/programAuthority";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateEventStaffGrantDocument} from
+  "../../../platform/generated/validators/eventStaffGrantDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerProgramDocument} from
+  "../../../platform/generated/validators/organizerProgramDocument";
+import {validateOrganizerTeamMembershipDocument} from
+  "../../../platform/generated/validators/organizerTeamMembershipDocument";
+import {validateProgramStaffGrantDocument} from
+  "../../../platform/generated/validators/programStaffGrantDocument";
 
 export const hostAssignmentViewsCollection = "hostAssignmentViews";
 
@@ -163,9 +176,6 @@ export function teamAssignmentView(uid: string, organizerId: string,
     grantExpiresAtMillis: null, duties: [], version: 1};
 }
 
-const data = <T>(snap: FirebaseFirestore.DocumentSnapshot): T | undefined =>
-  docIfAny<T>(snap);
-
 /** One account's programme row from current sources, read only. */
 export async function readProgramAssignmentView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
@@ -176,13 +186,16 @@ export async function readProgramAssignmentView(
       .doc(programStaffGrantId(programId, uid))),
     tx.get(db.collection("organizerPrograms").doc(programId)),
   ]);
-  const grant = data<ProgramStaffGrantDocument>(grantSnap);
+  const grant = readRecordIfAny(grantSnap,
+      validateProgramStaffGrantDocument);
   const organizerSnap = typeof grant?.organizerId === "string" &&
     grant.organizerId ?
     await tx.get(db.collection("organizers").doc(grant.organizerId)) : null;
   return programAssignmentView(uid, programId, grant,
-    data<OrganizerProgramDocument>(programSnap),
-    organizerSnap ? data<OrganizerDocument>(organizerSnap) : undefined,
+    readRecordIfAny(programSnap,
+      validateOrganizerProgramDocument),
+    organizerSnap ? readRecordIfAny(organizerSnap,
+      validateOrganizerDocument) : undefined,
     nowMillis);
 }
 
@@ -193,7 +206,8 @@ export async function readEventAssignmentView(
     view: HostAssignmentViewDocument | null}> {
   const grantSnap = await tx.get(db.collection("eventStaffGrants")
     .doc(grantId));
-  const grant = data<EventStaffGrantDocument>(grantSnap);
+  const grant = readRecordIfAny(grantSnap,
+      validateEventStaffGrantDocument);
   if (!grant || typeof grant.uid !== "string" || !grant.uid ||
       typeof grant.eventId !== "string" || !grant.eventId) {
     return {viewId: null, view: null};
@@ -206,8 +220,10 @@ export async function readEventAssignmentView(
   ]);
   return {viewId: hostAssignmentViewId(grant.uid, "event", grant.eventId),
     view: eventAssignmentView(grant.uid, grant.eventId, grant,
-      data<EventDocument>(eventSnap),
-      organizerSnap ? data<OrganizerDocument>(organizerSnap) : undefined)};
+      readRecordIfAny(eventSnap,
+      validateEventDocument),
+      organizerSnap ? readRecordIfAny(organizerSnap,
+      validateOrganizerDocument) : undefined)};
 }
 
 /** One membership's team row from current sources, read only. */
@@ -215,13 +231,15 @@ export async function readTeamAssignmentView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   membershipId: string): Promise<{viewId: string | null;
     view: HostAssignmentViewDocument | null}> {
-  const membership = data<OrganizerTeamMembershipDocument>(await tx.get(
-    db.collection("organizerTeamMemberships").doc(membershipId)));
+  const membership = readRecordIfAny(await tx.get(
+    db.collection("organizerTeamMemberships").doc(membershipId)),
+      validateOrganizerTeamMembershipDocument);
   if (!membership || typeof membership.uid !== "string" || !membership.uid ||
       typeof membership.organizerId !== "string" ||
       !membership.organizerId) return {viewId: null, view: null};
-  const organizer = data<OrganizerDocument>(await tx.get(
-    db.collection("organizers").doc(membership.organizerId)));
+  const organizer = readRecordIfAny(await tx.get(
+    db.collection("organizers").doc(membership.organizerId)),
+      validateOrganizerDocument);
   return {viewId: hostAssignmentViewId(membership.uid, "team",
     membership.organizerId), view: teamAssignmentView(membership.uid,
     membership.organizerId, membership, organizer)};

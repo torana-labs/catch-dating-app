@@ -16,10 +16,10 @@ import {validateReportGuestCallablePayload} from
   "../../platform/generated/validators/reportGuestInput";
 import type {ReportGuestCallableResponse} from
   "../../platform/generated/reportGuestCallableResponse";
-import type {EventDocument, ReportDocument} from
+import type {ReportDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {normalizePayloadStrings} from "../../platform/callables/callablePayloadNormalization";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {safetySource} from "./safetySource";
 import {requireOrganizerManager} from "../../platform/access/organizerManagerAuthority";
 import {requireEventOperatorPermission} from
@@ -43,6 +43,10 @@ import {
   safetyReasonFor,
 } from "./safetyPolicy";
 import {BRAND} from "../../platform/generated/brand";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 export interface ReportingDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -228,7 +232,7 @@ export async function reportGuestHandler(
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
     }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+    const event = readRecord(eventSnap, validateEventDocument);
     if (event.organizerId !== data.organizerId) {
       throw new HttpsError("invalid-argument",
         "That event belongs to another organizer.");

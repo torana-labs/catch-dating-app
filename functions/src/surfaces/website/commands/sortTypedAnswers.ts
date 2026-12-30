@@ -1,4 +1,3 @@
-import {requireDoc} from "../../../platform/callables/validation";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import {type CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -22,7 +21,7 @@ import {
   requirePhoneVerifiedCaller, type CommandSummary,
 } from "../../../platform/commands/envelope";
 import {BRAND} from "../../../platform/generated/brand";
-import type {EventDocument, EventSuccessPlanDocument} from
+import type {EventDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {SortTypedAnswersCallablePayload as Payload} from
   "../../../platform/generated/sortTypedAnswersCallablePayload";
@@ -31,10 +30,12 @@ import type {SortTypedAnswersCallableResponse as Response} from
 import {validateSortTypedAnswersCallablePayload} from
   "../../../platform/generated/validators/sortTypedAnswersInput";
 import {eventTitleLabel} from "../../../platform/profiles/eventLabels";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateEventSuccessPlanDocument} from
   "../../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 // Command groups.sort-answers (contracts/commands/catalog.json). An assistant
 // suggests which typed "Other" answers mean the same thing. The summary lists
@@ -157,9 +158,8 @@ async function evaluate(run: Run): Promise<Evaluation> {
     db.collection("events").doc(eventId).get(),
     db.collection("eventSuccessPlans").doc(eventId).get(),
   ]);
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const plan = requireDoc<EventSuccessPlanDocument>(planSnap,
-    "EventSuccessPlanDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
+  const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
 
   const reasons = new Set<string>();
   if (plan.status !== "setup") reasons.add("groups_locked");

@@ -64,7 +64,6 @@ export const onSwipeCreated = onDocumentCreated(
   (event) => onSwipeCreatedHandler({
     swiperId: event.params.swiperId,
     targetId: event.params.targetId,
-    swipeData: readRecordIfAny(event.data,
-      validateSwipeDocument),
+    swipeData: readRecordIfAny(event.data, validateSwipeDocument),
   }, swipeCreatedDeps)
 );

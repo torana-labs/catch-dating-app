@@ -226,8 +226,7 @@ function authorize(organizerSnap: FirebaseFirestore.DocumentSnapshot,
   if (deletedSnap.exists || !organizerSnap.exists) {
     throw new HttpsError("permission-denied", "Manager access unavailable.");
   }
-  const organizer = readRecord(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   if (!organizerCan(organizer, actorUid, "events") || organizer.archived ||
       organizer.status !== "active") {
     throw new HttpsError("permission-denied", "Manager access unavailable.");

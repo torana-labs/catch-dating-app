@@ -20,7 +20,6 @@ import type {
   OrganizerDocument,
   OrganizerFormAutomationRuleDocument,
   OrganizerFormAutomationRunDocument,
-  OrganizerPaymentConnectionDocument,
   ProviderSyncRunDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {paymentsCatalog} from "../../platform/generated/paymentsCatalog";
@@ -44,7 +43,14 @@ import {
 } from "./organizerAttentionPolicy";
 import {momentAttentionWindowMillis} from "../../domain/messaging/moments/momentDocuments";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readCopy, readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerMomentSendDocument} from
+  "../../platform/generated/validators/organizerMomentSendDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../platform/generated/validators/organizerPaymentConnectionDocument";
+import {validateOrganizerEventOfferDocument} from
+  "../../platform/generated/validators/organizerEventOfferDocument";
 
 export const maxAttentionSourceRows = 400;
 const resolvedRetentionMillis = 30 * 24 * 60 * 60 * 1000;
@@ -398,8 +404,8 @@ async function loadReadyConnection(
         .limit(2));
     if (snapshot.docs.length !== 1) continue;
     const [doc] = snapshot.docs;
-    const data = requireDoc<Partial<OrganizerPaymentConnectionDocument>>(doc,
-      "doc");
+    const data = readRecord(doc,
+      validateOrganizerPaymentConnectionDocument);
     if (data.organizerId !== organizerId || data.status !== "ready" ||
         data.disconnectedAt || data.lastErrorCode) continue;
     return sourceRowFromSnapshot(doc, {connectionId: doc.id, mode},
@@ -414,7 +420,7 @@ async function loadReadyConnection(
 function momentAttentionSendRow(
   snapshot: FirebaseFirestore.DocumentSnapshot
 ): AttentionSourceRow<MomentAttentionSendSource> | null {
-  const data = docIfAny<Record<string, unknown>>(snapshot);
+  const data = readCopy(snapshot, validateOrganizerMomentSendDocument);
   if (!data) return null;
   const runId = data.runId;
   const momentId = data.momentId;
@@ -449,7 +455,7 @@ function momentAttentionSendRow(
 function offerAttentionSourceRow(
   snapshot: FirebaseFirestore.DocumentSnapshot
 ): AttentionSourceRow<OfferAttentionSource> | null {
-  const data = docIfAny<Record<string, unknown>>(snapshot);
+  const data = readCopy(snapshot, validateOrganizerEventOfferDocument);
   if (!data) return null;
   const eventId = data.eventId;
   const status = data.status;

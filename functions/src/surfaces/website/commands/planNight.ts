@@ -2,7 +2,7 @@
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {planNight as buildNightPlan, type NightPlan} from "../../../domain/live/eventSuccess/nightPlan";
 import {effectiveInteractionModelFor, eventSuccessPrimitivesFor} from "../../../domain/formats/formatPrimitives";
 import {buildEventSuccessPlanDoc, createEventSuccessPlan, type EventSuccessPlanDefaults} from "../../../domain/live/eventSuccessPlan";
@@ -38,6 +38,8 @@ import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 // Command night.plan (contracts/commands/catalog.json; #2062 C4). A
 // phone-verified visitor with a try-it workspace names a format and a head
@@ -147,8 +149,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
     const planRef = db.collection("eventSuccessPlans").doc(eventId);
     const [eventSnap, planSnap] = await Promise.all([tx.get(eventRef), tx.get(planRef)]);
     const current = await readTryItWorkspace(tx, db, ctx.uid);
-    const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     const refusal = refusalFor(event, organizerId, plan, planSnap.data());
     if (refusal) return respond(ctx, "refused", {organizerId, plan, hash, eventId, reasons: [refusal]});
 
@@ -157,8 +158,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
       organizerName: typeof lookup.organizer.name === "string" ? lookup.organizer.name : "Organizer",
       marketId: "", serverTimestamp: deps.serverTimestamp});
     if (planSnap.exists) {
-      const existing = requireDoc<Data>(planSnap,
-        "Data");
+      const existing = readRecord(planSnap, validateEventSuccessPlanDocument);
       stagePlanSetupUpdate(tx, planRef, {playbookId: plan.playbookId, targetAttendeeCount: plan.guestCount,
         structureConfig: {...(existing.structureConfig as Data | undefined ?? {}),
           ...unitFields(plan)} as PlanSetupFields["structureConfig"]}, deps.serverTimestamp);
@@ -193,8 +193,7 @@ async function setTryItDraftActivity(db: FirebaseFirestore.Firestore, deps: Plan
     db.collection("organizers").doc(params.organizerId).get(),
     db.collection("organizerEventSetupDefaults").doc(params.organizerId).get(),
   ]);
-  const event = readRecordIfAny(eventSnap,
-    validateEventDocument);
+  const event = readRecordIfAny(eventSnap, validateEventDocument);
   if (!event || event.organizerId !== params.organizerId || event.publicationState !== "private" ||
       event.eventFormat?.interactionModel || !organizerSnap.exists) return;
   const defaults = projectManagerEventSetupDefaults(params.organizerId, readRecord(organizerSnap,

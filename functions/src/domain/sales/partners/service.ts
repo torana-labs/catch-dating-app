@@ -11,7 +11,12 @@ import {PARTNER_TERMS_VERSION, MEMBERSHIPS, ASSIGNMENTS,
   type PartnerDeps, type PartnerMembership,
   type PartnerMarketingGrant,
 } from "./model";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateSalesPartnerAssignmentDocument} from
+  "../../../platform/generated/validators/salesPartnerAssignmentDocument";
+import {validateSalesPartnerMembershipDocument} from
+  "../../../platform/generated/validators/salesPartnerMembershipDocument";
 
 type Tx = FirebaseFirestore.Transaction;
 
@@ -27,7 +32,7 @@ async function readPartnerMembership(deps: PartnerDeps, tx: Tx,
     tx.get(deps.db.collection(MEMBERSHIPS).doc(uid)),
     tx.get(deps.db.collection("deletedUsers").doc(uid)),
   ]);
-  const row = docIfAny<PartnerMembership>(snap);
+  const row = readRecordIfAny(snap, validateSalesPartnerMembershipDocument);
   if (deleted.exists || row?.uid !== uid || row.schemaVersion !== 1 ||
       row.classification !== "sales_private" || row.status !== "active" ||
       row.termsVersion !== PARTNER_TERMS_VERSION ||
@@ -80,7 +85,7 @@ async function readPartnerAssignment(
     tx.get(deps.db.collection("organizerSalesAccounts").doc(organizerId)),
     tx.get(deps.db.collection("organizers").doc(organizerId)),
   ]);
-  const row = docIfAny<PartnerAssignment>(snap);
+  const row = readRecordIfAny(snap, validateSalesPartnerAssignmentDocument);
   if (row?.classification !== "sales_private" || row.schemaVersion !== 1 ||
       row.organizerId !== organizerId || row.partnerUid !== partnerUid ||
       !(allowDeclined ?
@@ -306,7 +311,8 @@ export async function assignPartner(deps: PartnerDeps, actor: PartnerActor,
       }
     }, async (tx, now) => {
       const ref = deps.db.collection(ASSIGNMENTS).doc(organizerId);
-      const prior = docIfAny<PartnerAssignment>(await tx.get(ref));
+      const prior = readRecordIfAny(await tx.get(ref),
+        validateSalesPartnerAssignmentDocument);
       expectRevision(prior?.revision ?? 0, expectedRevision);
       if (
         prior && ["offered", "accepted"].includes(prior.status) &&
@@ -494,14 +500,16 @@ export async function getPartnerAccess(
     const at = Date.parse(String(value));
     return Number.isFinite(at) && at > now.getTime();
   };
-  const row = docIfAny<PartnerAssignment>(await deps.db.collection(ASSIGNMENTS).doc(organizerId).get());
+  const row = readRecordIfAny(await deps.db.collection(ASSIGNMENTS).doc(organizerId).get(),
+    validateSalesPartnerAssignmentDocument);
   if (!row || row.organizerId !== organizerId) {
     return {organizerId, assignment: null, membership: null,
       evaluatedAt: now.toISOString()};
   }
   const live = row.status === "offered" || row.status === "accepted";
-  const member = docIfAny<PartnerMembership>(await deps.db.collection(MEMBERSHIPS).doc(row.partnerUid)
-    .get());
+  const member = readRecordIfAny(await deps.db.collection(MEMBERSHIPS).doc(row.partnerUid)
+    .get(),
+      validateSalesPartnerMembershipDocument);
   return {
     organizerId,
     assignment: {
@@ -910,7 +918,8 @@ export async function revokePartnerMarketingGrant(
   const expectedGrantRevision = revision(input.expectedGrantRevision);
   const reason = text(input.reason, 1000);
   const readState = async (tx: Tx) => {
-    const membership = docIfAny<PartnerMembership>(await tx.get(deps.db.collection(MEMBERSHIPS).doc(partnerUid)));
+    const membership = readRecordIfAny(await tx.get(deps.db.collection(MEMBERSHIPS).doc(partnerUid)),
+      validateSalesPartnerMembershipDocument);
     if (!membership || membership.uid !== partnerUid ||
         membership.schemaVersion !== 1 ||
         membership.classification !== "sales_private") {

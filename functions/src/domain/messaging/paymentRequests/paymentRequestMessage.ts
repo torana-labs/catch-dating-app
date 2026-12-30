@@ -197,8 +197,7 @@ export const paymentRequestMessage: MessageTypeDefinition = {
           .doc(organizerContactChannelStateId(offer.organizerId,
             offer.contactId))),
       ]);
-    const event = readRecordIfAny(eventSnap,
-      validateEventDocument);
+    const event = readRecordIfAny(eventSnap, validateEventDocument);
     const contact = readRecordIfAny(contactSnap,
       validateOrganizerContactDocument);
     if (!event || event.organizerId !== offer.organizerId ||

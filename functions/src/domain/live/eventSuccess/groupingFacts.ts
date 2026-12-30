@@ -1,14 +1,16 @@
-import type {
-  OrganizerContactDocument,
-  OrganizerContactTagVocabularyDocument,
-  OrganizerContactTraitDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
 import {isActivityListRule, type EventGroupingRule} from
   "../../formats/eventRunSettings";
 import type {AssignmentParticipant} from "./assignmentOptimizer";
 import type {AssignmentFeatureMode, GroupingFactValues} from
   "./assignmentFeatureScoring";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerContactTagVocabularyDocument} from
+  "../../../platform/generated/validators/organizerContactTagVocabularyDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactTraitDocument} from
+  "../../../platform/generated/validators/organizerContactTraitDocument";
 
 // What an event's rules can know about a guest besides their form answers.
 // Every fact ends up as one value per guest, so the engine scores a contact
@@ -121,8 +123,8 @@ async function loadContacts(
       .limit(IN_FILTER * CONTACTS_PER_GUEST).get()));
   const contacts = new Map<string, {id: string; tagIds: string[]}>();
   for (const doc of snaps.flatMap((snap) => snap.docs)) {
-    const contact = requireDoc<Partial<OrganizerContactDocument>>(doc,
-      "doc");
+    const contact = readRecord(doc,
+      validateOrganizerContactDocument);
     const uid = contact.linkedUid;
     if (!uid || contacts.has(uid) || contact.deletedAt ||
         contact.mergedIntoContactId) continue;
@@ -144,7 +146,8 @@ async function loadReturning(
     const snaps = await db.getAll(...batch.map(([, {id}]) =>
       db.collection("organizerContactTraits").doc(id)));
     snaps.forEach((snap, index) => {
-      const first = docIfAny<Partial<OrganizerContactTraitDocument>>(snap)?.firstAttendedAt;
+      const first = readRecordIfAny(snap,
+      validateOrganizerContactTraitDocument)?.firstAttendedAt;
       if (first && first.toMillis() < eventStartMillis - CHECK_IN_LEAD_MS) {
         returning.add(batch[index][0]);
       }
@@ -158,6 +161,7 @@ async function loadTagLabels(
 ): Promise<Map<string, string>> {
   const snap = await db.collection("organizerContactTagVocabularies")
     .doc(organizerId).get();
-  const tags = docIfAny<Partial<OrganizerContactTagVocabularyDocument>>(snap)?.tags ?? [];
+  const tags = readRecordIfAny(snap,
+    validateOrganizerContactTagVocabularyDocument)?.tags ?? [];
   return new Map(tags.map((tag) => [tag.tagId, tag.label]));
 }

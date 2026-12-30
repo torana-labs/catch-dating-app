@@ -1,11 +1,13 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GroupingKind} from "./groupingInputs";
-import {recheckGroupingFeatures, type GroupingFeatures,
-  type MatchingPlan} from "./groupingPlan";
+import {recheckGroupingFeatures, type GroupingFeatures} from "./groupingPlan";
 import {integerOr, nextRevision, nonNegativeInteger,
   staleLiveGuideError} from "./liveRevision";
 import {persistentSpatialPlanFields} from "./spatialLayout";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 /** The most records one save may touch when guest answers must be rechecked. */
 const MAX_CHECKED_WRITES = 400;
@@ -17,13 +19,6 @@ interface SavedAssignment {
   organizerId: string;
   uid: string;
 }
-
-type LiveGroupingPlan = MatchingPlan &
-  Parameters<typeof persistentSpatialPlanFields>[0] & {
-    liveControlRevision?: unknown;
-    assignmentDraftRevision?: unknown;
-    publishedRotationRoundIndex?: unknown;
-  };
 
 interface GroupingSave<T extends SavedAssignment> {
   db: FirebaseFirestore.Firestore;
@@ -91,8 +86,8 @@ export async function showGroupingNow<T extends SavedAssignment>(
       throw new HttpsError("aborted", "Assignment feature setup changed.");
     }
     await recheckGroupingFeatures({
-      tx, db, features, plan: requireDoc<LiveGroupingPlan>(planSnap,
-        "LiveGroupingPlan"),
+      tx, db, features, plan: readRecord(planSnap,
+        validateEventSuccessPlanDocument),
     });
     for (const doc of stale) tx.delete(doc.ref);
     for (const [id, assignment] of assignments) {
@@ -130,8 +125,7 @@ export async function saveGroupingDraft<T extends SavedAssignment>(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = requireDoc<LiveGroupingPlan>(planSnap,
-      "LiveGroupingPlan");
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     if (features !== undefined) {
       await recheckGroupingFeatures({tx, db, plan, features});
     }

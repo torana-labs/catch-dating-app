@@ -1,16 +1,7 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import type {
-  EventDocument,
-  ExternalEventDocument,
-  OrganizerClaimRequestDocument,
-  OrganizerDocument,
-  OrganizerGrowthFactsDocument,
-  OrganizerPaymentConnectionDocument,
-  OrganizerSalesAccountDocument,
-  SupplyIntakeRequestsDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerDocument, OrganizerPaymentConnectionDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {AdminGetOrganizerOverviewCallablePayload} from
   "../../platform/generated/adminGetOrganizerOverviewCallablePayload";
 import type {AdminGetOrganizerOverviewCallableResponse} from
@@ -18,11 +9,7 @@ import type {AdminGetOrganizerOverviewCallableResponse} from
 import {
   validateAdminGetOrganizerOverviewCallablePayload,
 } from "../../platform/generated/validators/adminGetOrganizerOverviewInput";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {journeyOf} from "../../domain/organizers/organizerJourneySteps";
@@ -47,10 +34,26 @@ import {timestampIso, timestampMillis} from "../../platform/records/dates";
 import {catchEventTitle} from "../../platform/profiles/eventLabels";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-import {readRecords} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../platform/records/checkedReads";
 import {validateSalesTaskDocument} from
   "../../platform/generated/validators/salesTaskDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateExternalEventDocument} from
+  "../../platform/generated/validators/externalEventDocument";
+import {validateOrganizerClaimRequestDocument} from
+  "../../platform/generated/validators/organizerClaimRequestDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../platform/generated/validators/organizerGrowthFactsDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../platform/generated/validators/organizerPaymentConnectionDocument";
+import {validateOrganizerSalesAccountDocument} from
+  "../../platform/generated/validators/organizerSalesAccountDocument";
+import {validateSupplyIntakeRequestsDocument} from
+  "../../platform/generated/validators/supplyIntakeRequestsDocument";
 
 type Response = AdminGetOrganizerOverviewCallableResponse;
 type UpcomingEvent = Response["upcomingEvents"][number];
@@ -101,15 +104,15 @@ export async function adminGetOrganizerOverviewHandler(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = requireDoc<Partial<OrganizerDocument>>(organizerSnap,
-    "organizer");
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   const events = db.collection("events");
   const at = Timestamp.fromDate(now);
 
   const [account, tasks, terms, connections, claims, intake, firstEvent,
     upcomingCatch, upcomingCatchCount, imported, growth] = await Promise.all([
     db.collection("organizerSalesAccounts").doc(organizerId).get()
-      .then((snap) => docIfAny<Partial<OrganizerSalesAccountDocument>>(snap)),
+      .then((snap) => readRecordIfAny(snap,
+        validateOrganizerSalesAccountDocument)),
     db.collection("salesTasks").where("organizerId", "==", organizerId)
       .orderBy("dueAt", "asc").limit(20).get()
       .then((snap) => readRecords(snap.docs,
@@ -118,29 +121,25 @@ export async function adminGetOrganizerOverviewHandler(
     db.collection("organizerPaymentConnections")
       .where("organizerId", "==", organizerId).limit(10).get()
       .then((snap) => snap.docs.map((doc) =>
-        requireDoc<Partial<OrganizerPaymentConnectionDocument>>(doc,
-          "doc"))),
+        readRecord(doc, validateOrganizerPaymentConnectionDocument))),
     db.collection("organizerClaimRequests")
       .where("organizerId", "==", organizerId).limit(20).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        claim: requireDoc<Partial<OrganizerClaimRequestDocument>>(doc,
-          "doc")}))),
+        claim: readRecord(doc, validateOrganizerClaimRequestDocument)}))),
     db.collection("supplyIntakeRequests")
       .where("approval.organizerId", "==", organizerId).limit(10).get()
       .then((snap) => snap.docs.map((doc) =>
-        requireDoc<Partial<SupplyIntakeRequestsDocument>>(doc,
-          "doc"))),
+        readRecord(doc, validateSupplyIntakeRequestsDocument))),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .orderBy("startTime", "asc").limit(1).get()
-      .then((snap) => docIfAny<Partial<EventDocument>>(snap.docs[0])),
+      .then((snap) => readRecordIfAny(snap.docs[0], validateEventDocument)),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at).orderBy("startTime", "asc")
       .limit(upcomingShown).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: requireDoc<Partial<EventDocument>>(doc,
-          "doc")}))),
+        event: readRecord(doc, validateEventDocument)}))),
     deps.count(events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
       .where("startTime", ">=", at)),
@@ -148,10 +147,10 @@ export async function adminGetOrganizerOverviewHandler(
     db.collection("externalEvents")
       .where("canonicalHostId", "==", organizerId).limit(200).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
-        event: requireDoc<Partial<ExternalEventDocument>>(doc,
-          "doc")}))),
+        event: readRecord(doc, validateExternalEventDocument)}))),
     db.collection("organizerGrowthFacts").doc(organizerId).get()
-      .then((snap) => docIfAny<Partial<OrganizerGrowthFactsDocument>>(snap)),
+      .then((snap) => readRecordIfAny(snap,
+        validateOrganizerGrowthFactsDocument)),
   ]);
 
   const nomination = intake.find((item) => item.request?.kind !==

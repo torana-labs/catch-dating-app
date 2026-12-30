@@ -9,10 +9,13 @@ import {
   eventOrganizerRef,
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
-import {requireDoc} from "../../../platform/callables/validation";
 import {normalizeRosterPhone} from "../../../platform/contact/rosterIdentity";
 import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 /** Recheck Admin Auth on transaction retries, including webhook fulfillment.
  * Public OTP guests need no Consumer profile, but deleted accounts are denied.
@@ -76,10 +79,8 @@ export async function readPublicEventSource(input: {
 }) {
   const {db, tx, eventId} = input;
   const event = await readEventWithCohortCounts(tx, db, eventId,
-    requireDoc<EventDocument>(
-      await tx.get(db.collection("events").doc(eventId)),
-      "EventDocument",
-    ));
+    readRecord(await tx.get(db.collection("events").doc(eventId)),
+      validateEventDocument));
   const organizer = requireEventOrganizer(
     await tx.get(eventOrganizerRef(db, event)),
     event,

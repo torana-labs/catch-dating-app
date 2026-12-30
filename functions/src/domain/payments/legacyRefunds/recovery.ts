@@ -11,7 +11,6 @@ import {validateNativeRefundRecoveryCursorDocument} from
   "../../../platform/generated/validators/nativeRefundRecoveryCursorDocument";
 import {validatePaymentDocument} from
   "../../../platform/generated/validators/paymentDocument";
-import {requireDoc} from "../../../platform/callables/validation";
 import {razorpayKeySecret} from "../razorpay";
 import {stripeSecretKey} from "../stripe";
 import {planLegacyCancellationRefund,
@@ -20,6 +19,8 @@ import {processLegacyCancellationRefund} from "./processor";
 import {NativeCancellationRefundProvider} from "./provider";
 import {razorpayRuntimeProject} from "../razorpayOrderOwnership";
 import {LegacyRefundReviewRequired} from "./errors";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 
 type RefundRecoveryContinuation = NonNullable<
   NativeRefundRecoveryCursorDocument["cursor"]>;
@@ -60,7 +61,7 @@ export async function stageCancelledEventPayment(input: {
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return;
-    const payment = requireDoc<PaymentDocument>(snapshot, "PaymentDocument");
+    const payment = readRecord(snapshot, validatePaymentDocument);
     if (!["completed", "refunded"].includes(payment.status) ||
         payment.signUpFailed) return;
     if ((payment.provider ?? "razorpay") === "razorpay" &&

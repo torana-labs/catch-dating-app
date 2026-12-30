@@ -1,5 +1,8 @@
 import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateSalesImportJobRowDocument} from
+  "../../platform/generated/validators/salesImportJobRowDocument";
 
 // An import row Sales could not tie to a host stays in its batch's lineage
 // (salesImportJobs/{importId}/rows/{rowId}) and nothing else is created for
@@ -77,8 +80,8 @@ export async function openHeldRowsOf(job: FirebaseFirestore.DocumentSnapshot): P
   const rows = await job.ref.collection("rows").where("disposition", "==", "unresolved")
     .limit(IMPORT_BATCH_SIZE).get();
   return rows.docs.filter((row) => isOpenHeldRow(row.data())).map((row) =>
-    ({ref: row.ref, importId: job.id, rowId: row.id, data: requireDoc<HeldRowData>(row,
-      "HeldRowData")}));
+    ({ref: row.ref, importId: job.id, rowId: row.id, data: readRecord(row,
+      validateSalesImportJobRowDocument)}));
 }
 
 /** The open held rows of recent batches. */

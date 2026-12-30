@@ -120,13 +120,11 @@ export async function prepareNominatorCredit(db: Db, tx: Tx,
   // The first month is the first Catch earned something: a bill of message
   // charges alone does not start the clock.
   const months = [bill, ...paidBills.docs.map((doc) =>
-    readRecord(doc,
-      validateOrganizerBillDocument))]
+    readRecord(doc, validateOrganizerBillDocument))]
     .filter((paid) => paid.messages ? billOwnTotalMinor(paid) > 0 : true)
     .map((paid) => paid.month).sort();
   const credit = creditForPaidBill({bill,
-    facts: readRecordIfAny(facts,
-      validateOrganizerGrowthFactsDocument),
+    facts: readRecordIfAny(facts, validateOrganizerGrowthFactsDocument),
     firstPaidMonth: months[0] ?? bill.month,
     rule: settings.nominatorCredit, nowMillis,
     hostReferrerUid: referral.exists ?
@@ -218,8 +216,7 @@ async function adminManageNominatorCreditsWork(
         .where("nominatorUid", "==", data.nominatorUid)
         .where("status", "==", from));
       const entries = snap.docs.map((doc) =>
-        readRecord(doc,
-          validateNominatorCreditDocument));
+        readRecord(doc, validateNominatorCreditDocument));
       const sum = entries.reduce((total, entry) =>
         total + entry.creditMinor, 0);
       if (!entries.length) {
@@ -253,8 +250,7 @@ async function adminManageNominatorCreditsWork(
   const snap = await db.collection(nominatorCreditsCollection)
     .orderBy("createdAtMillis", "desc").limit(2000).get();
   const credits = snap.docs.map((doc) =>
-    readRecord(doc,
-      validateNominatorCreditDocument));
+    readRecord(doc, validateNominatorCreditDocument));
   const result: Result = {minimumPayoutMinor: minimum,
     nominators: nominatorTotals(credits, minimum), credits};
   if (!validateAdminManageNominatorCreditsCallableResponse(result)) {

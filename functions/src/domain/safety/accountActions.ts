@@ -1,4 +1,3 @@
-import {requireDoc} from "../../platform/callables/validation";
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
@@ -64,10 +63,12 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import {BRAND} from "../../platform/generated/brand";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateAccountSafetyStateDocument} from
   "../../platform/generated/validators/accountSafetyStateDocument";
+import {validateAccountSafetyActionDocument} from
+  "../../platform/generated/validators/accountSafetyActionDocument";
 
 type ActionDoc = AccountSafetyActionDocument;
 type Kind = ActionDoc["kind"];
@@ -397,8 +398,7 @@ export async function endAccountSafetyAction(
     if (!snap.exists) {
       throw new HttpsError("not-found", "Account action not found.");
     }
-    const action = requireDoc<ActionDoc>(snap,
-      "ActionDoc");
+    const action = readRecord(snap, validateAccountSafetyActionDocument);
     if (action.status !== "active") return;
     input.authorize?.(action);
     const [stateSnap, actives] = await Promise.all([
@@ -629,8 +629,8 @@ async function adminListAccountSafetyActionsWork(
   const snap = payload.uid || payload.view !== "recent" ?
     await query.limit(500).get() :
     await query.orderBy("createdAt", "desc").limit(payload.limit).get();
-  const actions = snap.docs.map((doc) => requireDoc<ActionDoc>(doc,
-    "ActionDoc"))
+  const actions = snap.docs.map((doc) => readRecord(doc,
+    validateAccountSafetyActionDocument))
     .filter((action) => payload.view !== "appeals" ||
       action.appeal?.status === "open")
     .sort((a, b) => (millisOf(b.createdAt) ?? 0) -

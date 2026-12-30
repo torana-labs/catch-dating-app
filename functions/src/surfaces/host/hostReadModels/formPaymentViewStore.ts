@@ -1,12 +1,12 @@
 import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
-import type {
-  HostFormPaymentViewDocument,
-  OrganizerFormPaymentDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {HostFormPaymentViewDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {GUEST_PAYMENTS} from "../../../domain/payments/guestPayments";
 import {projectLedgerRow} from "../../../domain/payments/formPayments/formPaymentLedger";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
 
 export const hostFormPaymentViewsCollection = "hostFormPaymentViews";
 
@@ -27,9 +27,10 @@ export async function readHostFormPaymentView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   paymentId: string): Promise<HostFormPaymentViewDocument | null> {
   const snapshot = await tx.get(db.collection(GUEST_PAYMENTS).doc(paymentId));
-  const payment = docIfAny<(OrganizerFormPaymentDocument & {purpose?: unknown})>(snapshot);
-  if (!payment || payment.purpose !== "form" ||
-      !nonEmpty(payment.organizerId) || !nonEmpty(payment.formId)) {
+  if (snapshot.data()?.purpose !== "form") return null;
+  const payment = readRecordIfAny(snapshot,
+      validateOrganizerFormPaymentDocument);
+  if (!payment || !nonEmpty(payment.organizerId) || !nonEmpty(payment.formId)) {
     return null;
   }
   const row = projectLedgerRow(paymentId, payment);

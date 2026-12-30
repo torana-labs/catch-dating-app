@@ -1,4 +1,3 @@
-import {docIfAny} from "../../platform/callables/validation";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import type {
@@ -17,6 +16,8 @@ import {validateEventInviteLinkDocument} from
   "../../platform/generated/validators/eventInviteLinkDocument";
 import {validateOrganizerContactEventEdgeDocument} from
   "../../platform/generated/validators/organizerContactEventEdgeDocument";
+import {validateEventInviteAttributionDocument} from
+  "../../platform/generated/validators/eventInviteAttributionDocument";
 
 export interface AttributionProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -89,8 +90,7 @@ export async function projectEventInviteAttributionEvent(
   const snap = await edgeRef.get();
   if (isStaleSourceEvent(snap, eventVersion)) return "stale";
   const current = snap.exists ?
-    readRecord(snap,
-      validateOrganizerContactEventEdgeDocument) : undefined;
+    readRecord(snap, validateOrganizerContactEventEdgeDocument) : undefined;
   await projectEventInviteAttributions(before, current, deps, edgeRef);
   return "applied";
 }
@@ -142,8 +142,7 @@ async function projectAttributionTransition(
     if (attributionSnap.exists || !linkSnap.exists) return null;
     if (latest && (latest.inviteLinkId !== inviteLinkId ||
         !latest.linkedUid)) return null;
-    const link = readRecord(linkSnap,
-      validateEventInviteLinkDocument);
+    const link = readRecord(linkSnap, validateEventInviteLinkDocument);
     if (link.eventId !== edge.eventId ||
         link.organizerId !== edge.organizerId) return null;
     const people = inviteLinkPeople(link, secretSnap.data());
@@ -160,7 +159,8 @@ async function projectAttributionTransition(
       subjectContactId: edge.contactId,
     });
     const now = deps.timestamp();
-    const credit = docIfAny<Partial<EventInviteAttributionDocument>>(creditSnap);
+    const credit = readRecordIfAny(creditSnap,
+      validateEventInviteAttributionDocument);
     const occurredAt = operation === "reversal" ? credit?.occurredAt :
       attributionOccurredAt(edge, factKind);
     if (!occurredAt) return null;

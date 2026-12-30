@@ -7,18 +7,12 @@ import {preparePairSeatTransition} from "./pairSeatTransition";
 import {heldSeatCount} from "../events/eventSeatPolicy";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  CrossPathsPairHoldDocument,
-  EventDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import type {PairPlan, PreparePairPlan} from "./pairPlan";
 import {assertNoBlockingRelationshipInTransaction} from "../safety/blocking";
 import {computeAge} from "../../platform/records/dates";
 import {assertBookingReadyUserProfile} from "../../platform/profiles/profileReadiness";
 import {assertRunPreferencesReadyForEvent} from
   "../../platform/profiles/runPreferencesReadiness";
-import {requireDoc} from "../../platform/callables/validation";
 import {
   participantUids,
   eventParticipationId,
@@ -68,6 +62,16 @@ import {
 } from "../events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../events/eventCohortCounts";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateCrossPathsPairHoldDocument} from
+  "../../platform/generated/validators/crossPathsPairHoldDocument";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 /**
  * Core sign-up business logic — shared by signUpForFreeEvent (free events),
@@ -155,13 +159,10 @@ export async function signUpUserForEvent(
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
+      readRecord(eventSnap, validateEventDocument));
     const pairHoldSnap = pairHoldRef ? await tx.get(pairHoldRef) : null;
     const pairHold = pairHoldSnap?.exists ?
-      requireDoc<CrossPathsPairHoldDocument>(
-        pairHoldSnap,
-        "CrossPathsPairHoldDocument (booking)"
-      ) : null;
+      readRecord(pairHoldSnap, validateCrossPathsPairHoldDocument) : null;
     if (options.crossPathsPairHoldId && !pairHold) {
       throw new HttpsError(
         "failed-precondition",
@@ -176,21 +177,11 @@ export async function signUpUserForEvent(
     }
     requireCatchBookingAuthority(event);
     const configuredEvent = requirePublicConfiguredEvent(event);
-    const user = requireDoc<UserProfileDocument>(
-      userSnap,
-      "UserProfileDocument"
-    );
+    const user = readRecord(userSnap, validateUserProfileDocument);
     assertBookingReadyUserProfile(user, event);
     assertRunPreferencesReadyForEvent(user, event);
     const existingParticipation = participationSnap.exists ?
-      requireDoc<{
-        status?: string;
-        paymentId?: string;
-        communityMembershipAtSignup?: unknown;
-        inviteLinkId?: string | null;
-        inviteSource?: string | null;
-      }>(participationSnap,
-        "participation") :
+      readRecord(participationSnap, validateEventBookingDocument) :
       null;
 
     if (

@@ -6,12 +6,8 @@ import {callable} from "../../platform/callables/callable";
 import {signedInWithin} from "../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from
   "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
-import type {
-  EventAttendeeDocument,
-  EventDocument,
-  EventEntryDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
+import type {EventAttendeeDocument, EventEntryDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {ManageEventEntryCallablePayload} from
   "../../platform/generated/manageEventEntryCallablePayload";
 import type {ManageEventEntryCallableResponse} from
@@ -32,6 +28,8 @@ import {validateEventEntryDocument} from
   "../../platform/generated/validators/eventEntryDocument";
 import {validateEventSuccessPlanDocument} from
   "../../platform/generated/validators/eventSuccessPlanDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 // manageEventEntry: a guest who has booked starts a pair or team, joins one
 // from its link, or leaves it. The app and the website both use it, after any
@@ -138,9 +136,8 @@ async function loadState(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "This event is no longer available.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-  const plan = readRecordIfAny(planSnap,
-    validateEventSuccessPlanDocument);
+  const event = readRecord(eventSnap, validateEventDocument);
+  const plan = readRecordIfAny(planSnap, validateEventSuccessPlanDocument);
   const run = eventRunSettingsFor(
     (plan ?? {}) as Parameters<typeof eventRunSettingsFor>[0],
     event.eventFormat);
@@ -159,11 +156,10 @@ async function loadState(
       tx.get(attendees.where("arrivalGroup", "==", id)
         .limit(MAX_ENTRY_ROWS))]);
     if (!snap.exists) return null;
-    const entry = requireDoc<EventEntryDocument>(snap, "EventEntryDocument");
+    const entry = readRecord(snap, validateEventEntryDocument);
     if (entry.eventId !== eventId || entry.status === "withdrawn") return null;
     const members = entryMembers(rows.docs.map((doc) => {
-      const row = readRecord(doc,
-        validateEventAttendeeDocument);
+      const row = readRecord(doc, validateEventAttendeeDocument);
       return {...row, member: {ref: doc.ref, row}};
     }), settings.maxMembers).get(entryKey(id) ?? "") ?? [];
     return {ref, entry, members: members.map(({member}) => member)};
@@ -202,8 +198,7 @@ async function playedBy(
     return {entryId: id, name: entry.name,
       memberNames: entry.kind === "person" ? [entry.name] :
         members.flatMap((doc) => {
-          const row = readRecordIfAny(doc,
-            validateEventAttendeeDocument);
+          const row = readRecordIfAny(doc, validateEventAttendeeDocument);
           return row && holdsPlace(row) ? namesOn(row) : [];
         })};
   }));
@@ -283,8 +278,7 @@ async function start(
   }
   const others = (await tx.get(db.collection(COLLECTION)
     .where("eventId", "==", state.eventId).limit(MAX_ENTRIES))).docs
-    .map((doc) => readRecord(doc,
-      validateEventEntryDocument));
+    .map((doc) => readRecord(doc, validateEventEntryDocument));
   if (others.length >= MAX_ENTRIES) {
     throw new HttpsError("resource-exhausted",
       `This event can't take another ${settings.kind}.`);

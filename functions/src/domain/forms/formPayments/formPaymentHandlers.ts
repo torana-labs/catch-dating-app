@@ -23,16 +23,12 @@ import {validateGetOrganizerFormPaymentCallablePayload} from
   "../../../platform/generated/validators/getOrganizerFormPaymentInput";
 import {validateManageOrganizerFormPaymentConnectionCallablePayload} from
   "../../../platform/generated/validators/manageOrganizerFormPaymentConnectionInput";
-import type {OrganizerFormResponseDraftDocument as Draft,
-  OrganizerFormDocument as Form,
-  OrganizerFormVersionDocument as Version,
-  OrganizerFormPaymentDocument as Payment,
-  OrganizerPaymentConnectionDocument as Connection} from
+import type {OrganizerFormPaymentDocument as Payment} from
   "../../../platform/generated/firestoreAdminTypes";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {requireOrganizerManager} from "../../../platform/access/organizerManagerAuthority";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {reserveFormPayment} from "./formPaymentSubmission";
 import {formPaymentsConfigured} from "../../payments/formPayments/formPaymentPlatform";
 import {formPaymentRuntime} from "./formPaymentRuntime";
@@ -45,6 +41,18 @@ import {organizerManagers, recordOwner} from
   "../../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
   "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormPaymentDocument} from
+  "../../../platform/generated/validators/organizerFormPaymentDocument";
+import {validateOrganizerFormResponseDraftDocument} from
+  "../../../platform/generated/validators/organizerFormResponseDraftDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../../platform/generated/validators/organizerFormVersionDocument";
+import {validateOrganizerPaymentConnectionDocument} from
+  "../../../platform/generated/validators/organizerPaymentConnectionDocument";
 
 interface HandlerDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -73,23 +81,23 @@ export async function prepareOrganizerFormPaymentHandler(
   await deps.rateLimit(db, uid, "prepareOrganizerFormPayment", {
     maxRequests: 10, windowMs: 60 * 1000,
   });
-  const draft = requireDoc<Draft>(await db
+  const draft = readRecord(await db
     .collection("organizerFormResponseDrafts").doc(data.draftId).get(),
-  "OrganizerFormResponseDraftDocument");
+      validateOrganizerFormResponseDraftDocument);
   if (draft.respondentUid !== uid) unavailable();
   const paymentId = formPaymentId(data.draftId);
   const existing = await db.collection(GUEST_PAYMENTS)
     .doc(paymentId).get();
   let current: Payment;
   if (existing.exists) {
-    current = requireDoc<Payment>(existing, "OrganizerFormPaymentDocument");
+    current = readRecord(existing, validateOrganizerFormPaymentDocument);
     if (current.respondentUid !== uid || current.draftId !== data.draftId) {
       unavailable();
     }
   } else {
-    const version = requireDoc<Version>(await db
+    const version = readRecord(await db
       .collection("organizerFormVersions").doc(draft.versionId).get(),
-    "OrganizerFormVersionDocument");
+      validateOrganizerFormVersionDocument);
     const fee = version.definition.payment;
     if (!fee || version.organizerId !== draft.organizerId ||
         version.formId !== draft.formId) unavailable();
@@ -122,9 +130,9 @@ export async function getOrganizerFormPaymentHandler(
   await deps.rateLimit(db, uid, "getOrganizerFormPayment", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  const current = requireDoc<Payment>(await db
+  const current = readRecord(await db
     .collection(GUEST_PAYMENTS).doc(data.paymentId).get(),
-  "OrganizerFormPaymentDocument");
+      validateOrganizerFormPaymentDocument);
   if (current.respondentUid !== uid) unavailable();
   // Receipts and ended/manual-review attempts remain readable during provider
   // outages. A read is never permission to retry a payment needing review.
@@ -161,7 +169,7 @@ export async function findOrganizerFormPaymentHandler(
     .where("publicFormId", "==", data.publicFormId).limit(2).get();
   if (forms.docs.length !== 1) return {payment: null};
   const formSnap = forms.docs[0];
-  const form = requireDoc<Form>(formSnap, "OrganizerFormDocument");
+  const form = readRecord(formSnap, validateOrganizerFormDocument);
   const payments = await db.collection(GUEST_PAYMENTS)
     .where("purpose", "==", "form")
     .where("formId", "==", formSnap.id)
@@ -169,7 +177,7 @@ export async function findOrganizerFormPaymentHandler(
     .orderBy("createdAt", "desc").limit(26).get();
   if (!payments.docs.length) return {payment: null};
   for (const snap of payments.docs.slice(0, 25)) {
-    const payment = requireDoc<Payment>(snap, "OrganizerFormPaymentDocument");
+    const payment = readRecord(snap, validateOrganizerFormPaymentDocument);
     if (payment.respondentUid !== uid || payment.formId !== formSnap.id ||
         payment.organizerId !== form.organizerId) unavailable();
     // A newer abandoned retry must not conceal an earlier receipt or
@@ -214,9 +222,9 @@ export async function manageOrganizerFormPaymentConnectionHandler(
     await connections.disconnect(data.organizerId, uid, data.connectionId);
   } else if (data.action === "refresh") {
     if (!data.connectionId) invalidAction();
-    const current = requireDoc<Connection>(await db
+    const current = readRecord(await db
       .collection("organizerPaymentConnections").doc(data.connectionId).get(),
-    "OrganizerPaymentConnectionDocument");
+      validateOrganizerPaymentConnectionDocument);
     if (current.organizerId !== data.organizerId) unavailable();
     if (current.status === "ready" && current.accountId) {
       const {credentials} = await deps.runtime();
@@ -232,8 +240,7 @@ export async function manageOrganizerFormPaymentConnectionHandler(
   // screens. They share the organizer index and are dropped here.
   result.connections = snaps.docs.filter((snap) =>
     isRazorpayConnection(snap.data())).map((snap) => {
-    const value = requireDoc<Connection>(snap,
-      "OrganizerPaymentConnectionDocument");
+    const value = readRecord(snap, validateOrganizerPaymentConnectionDocument);
     return {connectionId: snap.id, status: value.status, mode: value.mode,
       accountId: value.accountId, webhookVerified: !!value.webhookVerifiedAt,
       lastErrorCode: value.lastErrorCode};

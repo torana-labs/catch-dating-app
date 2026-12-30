@@ -1,7 +1,6 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../../platform/access/auth";
-import type {OrganizerDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {AddOrganizerManagerCallablePayload} from
   "../../platform/generated/addOrganizerManagerCallablePayload";
 import type {SetOrganizerHostPermissionsCallablePayload} from
@@ -24,7 +23,7 @@ import {
   validateTransferOrganizerOwnershipCallablePayload,
 } from
   "../../platform/generated/validators/transferOrganizerOwnershipInput";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {
   activeOrganizerTeamMembershipPatch,
@@ -46,6 +45,10 @@ import {stageOrganizerAccessGrants} from
 import {BRAND} from "../../platform/generated/brand";
 import {organizerOwner} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 interface ManageOrganizerTeamDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -103,10 +106,7 @@ export async function addOrganizerManagerHandler(
         "This account cannot manage organizers."
       );
     }
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     const isNew = !organizerManagerUserIds(organizer).includes(targetUid);
     // What a host can do changes only on their own screen: an invite with
     // nothing on must never clear someone who is already here.
@@ -176,10 +176,7 @@ export async function removeOrganizerManagerHandler(
         tx.get(teamRef),
       ]);
     assertOwner(organizerSnap, callerDeletedSnap, callerUid);
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     if (isOrganizerOwner(organizer, data.uid)) {
       throw new HttpsError(
         "failed-precondition",
@@ -240,10 +237,7 @@ export async function setOrganizerHostPermissionsHandler(
       tx.get(db.collection("deletedUsers").doc(callerUid)),
     ]);
     assertOwner(organizerSnap, callerDeletedSnap, callerUid);
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     if (isOrganizerOwner(organizer, data.uid)) {
       throw new HttpsError("failed-precondition",
         "The owner can already do everything.");
@@ -316,10 +310,7 @@ export async function transferOrganizerOwnershipHandler(
         "This account cannot own organizers."
       );
     }
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     if (!organizerManagerUserIds(organizer).includes(data.uid)) {
       throw new HttpsError(
         "failed-precondition",
@@ -400,10 +391,7 @@ function assertOwner(
   if (!organizerSnap.exists) {
     throw new HttpsError("not-found", "Organizer not found.");
   }
-  const organizer = requireDoc<OrganizerDocument>(
-    organizerSnap,
-    "OrganizerDocument"
-  );
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   if (!isOrganizerOwner(organizer, callerUid)) {
     throw new HttpsError(
       "permission-denied",

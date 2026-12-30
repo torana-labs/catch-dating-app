@@ -3,13 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {organizerManagers} from "../../../platform/callables/policies";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
-import type {EventHostPhotoDocument, EventRunUpdateDocument} from
-  "../../../platform/generated/firestoreAdminTypes";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {TellEventGuestsPhotosReadyCallablePayload} from
   "../../../platform/generated/tellEventGuestsPhotosReadyCallablePayload";
 import type {TellEventGuestsPhotosReadyCallableResponse} from
@@ -22,6 +16,12 @@ import {EVENT_HOST_PHOTOS_COLLECTION, isHeld, loadEventAuthority,
 import {EVENT_RUN_UPDATES, runningEvent} from "./readUpdate";
 import {firestore, guestsOf, tellGuests, type TellGuestsDeps, tellGuestsDeps}
   from "./tellGuests";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventHostPhotoDocument} from
+  "../../../platform/generated/validators/eventHostPhotoDocument";
+import {validateEventRunUpdateDocument} from
+  "../../../platform/generated/validators/eventRunUpdateDocument";
 
 // The host's button that tells the guests who came that the event's photos
 // are ready. Pressing it again tells only those who haven't heard.
@@ -76,8 +76,7 @@ async function hasShownPhoto(db: FirebaseFirestore.Firestore,
   const photos = await db.collection(EVENT_HOST_PHOTOS_COLLECTION)
     .where("eventId", "==", eventId).limit(MAX_EVENT_PHOTOS).get();
   return photos.docs.some((doc) =>
-    !isHeld(requireDoc<EventHostPhotoDocument>(doc,
-      "EventHostPhotoDocument")));
+    !isHeld(readRecord(doc, validateEventHostPhotoDocument)));
 }
 
 async function firstToldAt(db: FirebaseFirestore.Firestore,
@@ -85,7 +84,7 @@ async function firstToldAt(db: FirebaseFirestore.Firestore,
   const first = await db.collection(EVENT_RUN_UPDATES)
     .where("eventId", "==", eventId).where("kind", "==", "photos")
     .orderBy("createdAtMillis").limit(1).get();
-  const told = docIfAny<EventRunUpdateDocument>(first.docs[0]);
+  const told = readRecordIfAny(first.docs[0], validateEventRunUpdateDocument);
   return told?.createdAtMillis ?? null;
 }
 

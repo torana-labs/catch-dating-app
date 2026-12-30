@@ -86,8 +86,7 @@ export async function reconcileEventCaseView(
     if (!organizerSnap.exists || !eventSnap.exists) return remove();
     const now = deps.now();
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventCaseViewDocument) : null;
+      readCopy(viewSnap, validateHostEventCaseViewDocument) : null;
     let view: HostEventCaseViewDocument["view"];
     let status: HostEventCaseViewDocument["status"];
     let receivedAt: number;

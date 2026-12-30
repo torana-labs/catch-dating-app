@@ -6,10 +6,6 @@ import {requireEventOperatorPermission} from
   "../../platform/access/eventOperatorAuthority";
 import {eventOrganizerRef, requireEventOrganizer} from
   "../../platform/access/eventOrganizers";
-import type {
-  EventAttendeeDocument,
-  EventDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import type {GetEventTicketCodeCallablePayload} from
   "../../platform/generated/getEventTicketCodeCallablePayload";
 import type {GetEventTicketCodeCallableResponse} from
@@ -27,16 +23,19 @@ import {validateResolveEventTicketCodeCallablePayload} from
 import {validateResolveEventTicketCodeCallableResponse} from
   "../../platform/generated/validators/resolveEventTicketCodeOutput";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {GuestLinkKeyStore} from
   "../../platform/links/guestLinkKeyStore";
 import type {GuestLinkSigningKeys} from "../../platform/links/guestLinkSigningKeys";
 import {logHiddenCause} from "../../platform/callables/hiddenCause";
 import {eventTeam, recordOwner} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 /**
  * Guest ticket codes. A code is stateless: it names one attendee row of one
@@ -142,8 +141,7 @@ export async function getEventTicketCodeHandler(
     .get();
   const holding = rows.docs
     .map((doc) => ({id: doc.id,
-      row: requireDoc<Partial<EventAttendeeDocument>>(doc,
-        "doc")}))
+      row: readRecord(doc, validateEventAttendeeDocument)}))
     .filter(({row}) => row.eventId === payload.eventId &&
       row.linkedUid === uid && holdingStatuses.has(row.status ?? ""))
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -187,7 +185,7 @@ export async function resolveEventTicketCodeHandler(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizer = requireEventOrganizer(
     await eventOrganizerRef(db, event).get(), event);
   await requireEventOperatorPermission({db, organizer, event,
@@ -200,8 +198,7 @@ export async function resolveEventTicketCodeHandler(
   const attendeeSnap = await db.collection("eventAttendees")
     .doc(attendeeId).get();
   if (!attendeeSnap.exists) throw invalidTicket();
-  const attendee = requireDoc<EventAttendeeDocument>(attendeeSnap,
-    "EventAttendeeDocument");
+  const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
   if (attendee.eventId !== payload.eventId ||
       attendee.organizerId !== event.organizerId) throw invalidTicket();
   if (attendee.status === "cancelled") {

@@ -6,7 +6,8 @@ import type {CatchWhatsappAutoReplyDocument} from "../../../platform/generated/c
 import {validateCatchWhatsappAutoReplyDocument} from "../../../platform/generated/validators/catchWhatsappAutoReplyDocument";
 import {CATCH_ENDPOINT_STOPS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchStopId, CATCH_SUPPORT_WINDOW_MS} from "./whatsappReply";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
 
 // Automatic replies from Catch's WhatsApp number to someone who just
 // messaged it (owner decision, 30 Oct 2026: acknowledgements need no staff
@@ -71,7 +72,8 @@ export async function sendCatchAutoReplyWithId(deps: CatchAutoReplyDeps, request
   const claim = await deps.db.runTransaction(async (tx) => {
     const [existing, stop] = await Promise.all([tx.get(ref), tx.get(stopRef)]);
     if (existing.exists) {
-      const saved = docIfAny<Partial<CatchWhatsappAutoReplyDocument>>(existing);
+      const saved = readRecordIfAny(existing,
+        validateCatchWhatsappAutoReplyDocument);
       replayedId = saved?.state === "sent" && typeof saved.providerMessageId === "string" ?
         saved.providerMessageId : null;
       return "replayed" as const;

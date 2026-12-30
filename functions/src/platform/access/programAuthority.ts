@@ -6,8 +6,13 @@ import type {
   ProgramStaffGrantDocument,
   ProgramStaffInviteDocument,
 } from "../generated/firestoreAdminTypes";
-import {requireDoc} from "../callables/validation";
 import {staffTimestampMillis} from "./eventOperatorAuthority";
+import {readRecord} from
+  "../records/checkedReads";
+import {validateOrganizerDocument} from
+  "../generated/validators/organizerDocument";
+import {validateOrganizerProgramDocument} from
+  "../generated/validators/organizerProgramDocument";
 
 export type ProgramStaffDuty =
   ProgramStaffGrantDocument["duties"][number]["duty"];
@@ -113,8 +118,7 @@ export async function loadProgramBundle(params: {
   if (!programSnap.exists) {
     throw new HttpsError("not-found", "Program not found.");
   }
-  const program = requireDoc<OrganizerProgramDocument>(
-    programSnap, "OrganizerProgramDocument");
+  const program = readRecord(programSnap, validateOrganizerProgramDocument);
   const organizerSnap = params.transaction ?
     await params.transaction.get(
       params.db.collection("organizers").doc(program.organizerId)) :
@@ -122,8 +126,7 @@ export async function loadProgramBundle(params: {
   if (!organizerSnap.exists) {
     throw new HttpsError("failed-precondition", "Program organizer missing.");
   }
-  const organizer = requireDoc<OrganizerDocument>(
-    organizerSnap, "OrganizerDocument");
+  const organizer = readRecord(organizerSnap, validateOrganizerDocument);
   return {program, organizer};
 }
 

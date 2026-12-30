@@ -144,8 +144,7 @@ export async function describeGroupingResults(params: {
     [...new Set(features.rules.map((rule) => rule.versionId))].map((id) =>
       db.collection("organizerFormVersions").doc(id).get())))
     .map((snap) => [snap.id,
-      readRecordIfAny(snap,
-        validateOrganizerFormVersionDocument)]));
+      readRecordIfAny(snap, validateOrganizerFormVersionDocument)]));
   const labels = new Map([
     ...features.facts.map((fact) => [fact.ruleId, fact.label] as const),
     ...features.rules.map((rule) => [rule.featureId,

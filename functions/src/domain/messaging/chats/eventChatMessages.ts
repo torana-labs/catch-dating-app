@@ -1,7 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {moderateText} from "../../safety/moderation/textFilter";
 import {assertAccountMayMessage} from "../../safety/accountStanding";
 import {eventChatMembershipId, requireEventChatMember,
@@ -36,6 +36,14 @@ import type {SetEventChatTypingCallableResponse} from
 import {stageModerationFlag} from "../../safety/safetyRecordWrites";
 import {eventGuestsAndTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventChatMessageDocument} from
+  "../../../platform/generated/validators/eventChatMessageDocument";
+import {validateEventChatPresenceDocument} from
+  "../../../platform/generated/validators/eventChatPresenceDocument";
+import {validateEventChatReactionDocument} from
+  "../../../platform/generated/validators/eventChatReactionDocument";
 
 export async function sendEventChatMessageHandler(
   request: CallableRequest<unknown>,
@@ -71,7 +79,7 @@ export async function sendEventChatMessageHandler(
           kind !== "announcement")) throw messageUnavailable();
     const existing = await tx.get(messageRef);
     if (existing.exists) {
-      const message = requireDoc<Message>(existing, "EventChatMessageDocument");
+      const message = readRecord(existing, validateEventChatMessageDocument);
       if (message.uid !== uid || message.eventId !== data.eventId ||
           message.organizerId !== access.view.organizerId ||
           message.payloadHash !== payloadHash) {
@@ -84,8 +92,8 @@ export async function sendEventChatMessageHandler(
     if (data.replyToMessageId !== null) {
       const parent = await tx.get(db.collection("eventChatMessages")
         .doc(data.replyToMessageId));
-      const message = parent.exists ? requireDoc<Message>(parent,
-        "EventChatMessageDocument") : null;
+      const message = parent.exists ? readRecord(parent,
+        validateEventChatMessageDocument) : null;
       if (!await readableChatMessage(message, data.eventId,
         access.view.organizerId, chatIdentityReader(db, tx, uid))) {
         throw messageUnavailable();
@@ -145,14 +153,14 @@ export async function setEventChatReactionHandler(
     const [messageSnap, reactionSnap] = await Promise.all([
       tx.get(messageRef), tx.get(reactionRef),
     ]);
-    const message = messageSnap.exists ? requireDoc<Message>(messageSnap,
-      "EventChatMessageDocument") : null;
+    const message = messageSnap.exists ? readRecord(messageSnap,
+      validateEventChatMessageDocument) : null;
     if (!message || !await readableChatMessage(message, data.eventId,
       access.view.organizerId, chatIdentityReader(db, tx, uid))) {
       throw messageUnavailable();
     }
-    const previous = reactionSnap.exists ? requireDoc<Reaction>(reactionSnap,
-      "EventChatReactionDocument") : null;
+    const previous = reactionSnap.exists ? readRecord(reactionSnap,
+      validateEventChatReactionDocument) : null;
     if (previous && (previous.uid !== uid ||
         previous.eventId !== data.eventId ||
         previous.messageId !== data.messageId)) throw messageUnavailable();
@@ -199,8 +207,8 @@ export async function setEventChatTypingHandler(
       await readEventChatAccount(db, tx, uid);
     }
     const snap = await tx.get(presenceRef);
-    const previous = snap.exists ? requireDoc<Presence>(snap,
-      "EventChatPresenceDocument") : null;
+    const previous = snap.exists ? readRecord(snap,
+      validateEventChatPresenceDocument) : null;
     if (previous && (previous.uid !== uid ||
         previous.eventId !== data.eventId)) throw messageUnavailable();
     if (!data.isTyping && !previous) {

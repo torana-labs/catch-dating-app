@@ -2,12 +2,7 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
-import {
-  docIfAny,
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
-import type {ContactPermissionReceipt} from "../../platform/contact/contactPermissions";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {contactPermissionReceiptRef} from "../../platform/contact/contactPermissions";
 import type {FollowOrganizerByPhoneCallablePayload} from
   "../../platform/generated/followOrganizerByPhoneCallablePayload";
@@ -30,8 +25,12 @@ import {
 } from "./followerWhatsappConsent";
 import {signedIn, withPhone} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
-
-type Receipt = ContactPermissionReceipt;
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFollowDocument} from
+  "../../platform/generated/validators/organizerFollowDocument";
+import {validateContactPermissionReceiptDocument} from
+  "../../platform/generated/validators/contactPermissionReceiptDocument";
 
 export interface FollowOrganizerByPhoneDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -111,7 +110,7 @@ export async function followOrganizerByPhoneHandler(
     const replaySnap = receiptRef ? await tx.get(receiptRef) : null;
 
     // Follow edge: identical to followOrganizer, minus the profile gate.
-    const follow = docIfAny<{status?: string; pushNotificationsEnabled?: boolean}>(followSnap);
+    const follow = readRecordIfAny(followSnap, validateOrganizerFollowDocument);
     if (follow?.status !== "active") {
       const followerCount = organizerSnap.get("followerCount");
       tx.update(organizerRef, {followerCount:
@@ -128,8 +127,8 @@ export async function followOrganizerByPhoneHandler(
         receiptId: null, idempotentReplay: false};
     }
     if (replaySnap?.exists) {
-      const stored = requireDoc<Receipt>(replaySnap,
-        "Receipt");
+      const stored = readRecord(replaySnap,
+      validateContactPermissionReceiptDocument);
       if (stored.uid !== uid || stored.senderId !== data.organizerId ||
           stored.purpose !== "followerUpdates" ||
           stored.endpointE164 !== phone || stored.decision !== "optedIn") {

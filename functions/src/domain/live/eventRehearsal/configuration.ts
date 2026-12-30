@@ -1,13 +1,12 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import type {
-  EventAttendeeDocument,
-  EventRehearsalActorDocument,
-  EventRehearsalDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../../platform/callables/validation";
+import type {EventRehearsalActorDocument, EventRehearsalDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {buildRehearsalActors, REHEARSAL_MAX_ACTORS} from "./engine";
 
 import {advancePracticeVisit} from "./visitState";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
 
 type RosterSnapshot = NonNullable<EventRehearsalDocument["rosterSnapshot"]>;
 
@@ -27,10 +26,7 @@ export async function loadRehearsalRosterSnapshot(
   const roster = snapshot.docs
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((doc) => {
-      const attendee = requireDoc<EventAttendeeDocument>(
-        doc,
-        "EventAttendeeDocument",
-      );
+      const attendee = readRecord(doc, validateEventAttendeeDocument);
       if (
         attendee.organizerId !== organizerId ||
         attendee.eventId !== eventId

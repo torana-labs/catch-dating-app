@@ -38,8 +38,7 @@ export async function ownedOrganizersPage(db: Db, uid: string,
   const byId = new Map<string, OrganizerDocument>();
   for (const snap of snaps) {
     for (const doc of snap.docs) {
-      const data = readRecord(doc,
-        validateOrganizerDocument);
+      const data = readRecord(doc, validateOrganizerDocument);
       // A legacy hostUserId match counts only when no owner is recorded.
       if (isOrganizerOwner(data, uid)) byId.set(doc.id, data);
     }

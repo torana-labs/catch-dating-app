@@ -1,9 +1,12 @@
 import {bookingPaymentRef} from "../bookingPayments";
 import type {PaymentDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {LegacyRefundReviewRequired} from "./errors";
-import {requireDoc} from "../../../platform/callables/validation";
 import {assertLegacyRefundAuthority, legacyRefundAttemptKey,
   type LegacyRefundAttempt, type LegacyRefundIntent} from "./intent";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validatePaymentDocument} from
+  "../../../platform/generated/validators/paymentDocument";
 
 export interface LegacyRefundProvider {
   verifyPayment(payment: PaymentDocument, intent: LegacyRefundIntent):
@@ -38,8 +41,7 @@ export async function processLegacyCancellationRefund(input: {
   // unknown or unavailable order must not create a lease, attempt or review
   // write merely because it occupied the due queue.
   const preflight = await db.runTransaction(async (tx) => {
-    const payment = requireDoc<PaymentDocument>(await tx.get(ref),
-      "PaymentDocument");
+    const payment = readRecord(await tx.get(ref), validatePaymentDocument);
     const intent = payment.cancellationRefund;
     if (!intent || intent.state !== "pending") return null;
     assertLegacyRefundAuthority(payment, intent);
@@ -55,8 +57,7 @@ export async function processLegacyCancellationRefund(input: {
     preflight.intent
   );
   const claim = await db.runTransaction(async (tx) => {
-    const payment = requireDoc<PaymentDocument>(await tx.get(ref),
-      "PaymentDocument");
+    const payment = readRecord(await tx.get(ref), validatePaymentDocument);
     const old = payment.cancellationRefund;
     if (!old || old.state !== "pending") return null;
     assertLegacyRefundAuthority(payment, old);
@@ -110,8 +111,7 @@ export async function processLegacyCancellationRefund(input: {
         "Refund differs from its frozen payment authority.");
     }
     await db.runTransaction(async (tx) => {
-      const payment = requireDoc<PaymentDocument>(await tx.get(ref),
-        "PaymentDocument");
+      const payment = readRecord(await tx.get(ref), validatePaymentDocument);
       const current = payment.cancellationRefund;
       if (!current ||
           current.leaseUntilMillis !== claim.intent.leaseUntilMillis) {
@@ -139,8 +139,7 @@ export async function processLegacyCancellationRefund(input: {
     });
   } catch (error) {
     await db.runTransaction(async (tx) => {
-      const payment = requireDoc<PaymentDocument>(await tx.get(ref),
-        "PaymentDocument");
+      const payment = readRecord(await tx.get(ref), validatePaymentDocument);
       const current = payment.cancellationRefund;
       if (current?.leaseUntilMillis === claim.intent.leaseUntilMillis) {
         tx.update(ref, {cancellationRefund: {...current, leaseUntilMillis: 0,

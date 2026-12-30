@@ -1,11 +1,7 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../../platform/access/auth";
-import type {
-  EventDocument,
-  OrganizerDocument,
-  OrganizerPostDeliveryOperationDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerPostDeliveryOperationDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {CreateOrganizerPostCallablePayload} from
   "../../platform/generated/createOrganizerPostCallablePayload";
 import type {CreateOrganizerPostCallableResponse} from
@@ -13,10 +9,7 @@ import type {CreateOrganizerPostCallableResponse} from
 import {
   validateCreateOrganizerPostCallablePayload,
 } from "../../platform/generated/validators/createOrganizerPostInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {
@@ -43,6 +36,10 @@ import {readRecord} from
   "../../platform/records/checkedReads";
 import {validateOrganizerPostDeliveryOperationDocument} from
   "../../platform/generated/validators/organizerPostDeliveryOperationDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
 
 
 const weeklyQuota = 3;
@@ -112,8 +109,7 @@ export async function createOrganizerPostHandler(
     if (dispatched) return {...dispatched, idempotentReplay: true};
     const refreshed = await operationRef.get();
     return operationResponse(
-      readRecord(refreshed,
-        validateOrganizerPostDeliveryOperationDocument),
+      readRecord(refreshed, validateOrganizerPostDeliveryOperationDocument),
       true,
     );
   }
@@ -174,10 +170,7 @@ export async function createOrganizerPostHandler(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer not found.");
     }
-    const organizer = requireDoc<OrganizerDocument>(
-      organizerSnap,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     if (!organizerCan(organizer, authorUid, "messages")) {
       throw new HttpsError(
         "permission-denied",
@@ -193,7 +186,7 @@ export async function createOrganizerPostHandler(
         throw new HttpsError("failed-precondition",
           "Publish the event before linking a follower update.");
       }
-      const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+      const event = readRecord(eventSnap, validateEventDocument);
       if ((event.organizerId) !== data.organizerId) {
         throw new HttpsError(
           "failed-precondition",

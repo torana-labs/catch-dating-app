@@ -292,13 +292,11 @@ async function currentEventRecord(eventId: string,
   const db = deps.firestore();
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) return null;
-  const event = readRecord(eventSnap,
-    validateEventDocument);
+  const event = readRecord(eventSnap, validateEventDocument);
   if (!isEventPubliclyAccessible(event)) return null;
   const organizerSnap = await eventOrganizerRef(db, event).get();
   return organizerSnap.exists ? buildEventSearchRecord(eventId, event,
-    readRecord(organizerSnap,
-      validateOrganizerDocument)) : null;
+    readRecord(organizerSnap, validateOrganizerDocument)) : null;
 }
 
 /** Current source and a post-write fence repair publication changes.
@@ -553,8 +551,7 @@ export const syncAlgoliaEventIndex = onDocumentWritten(
     secrets: [algoliaWriteApiKey],
   },
   async (event) => {
-    const eventDoc = readRecordIfAny(event.data?.after,
-      validateEventDocument);
+    const eventDoc = readRecordIfAny(event.data?.after, validateEventDocument);
     // A program's event is never listed, so there is nothing to remove.
     if (isProgramEvent(eventDoc ?? event.data?.before.data())) return;
     await syncOrDropAlgolia(

@@ -1,11 +1,15 @@
 import {createHash, randomBytes} from "node:crypto";
+import type {ValidateFunction} from "ajv";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {BRAND} from "../generated/brand";
 import {destinationPath, type LinkDestination, type StoredDestination} from
   "./destinations";
 import {classifyOpen, type LinkChannel, type OpenRequest} from
   "./classifyOpen";
-import {docIfAny} from "../callables/validation";
+import {readRecordIfAny} from
+  "../records/checkedReads";
+import {validateTrackedLinkDocument} from
+  "../generated/validators/trackedLinkDocument";
 
 /**
  * The one place a link to our site gets made for a message. A link is
@@ -132,6 +136,10 @@ interface AnonymousLink {
 
 type StoredLink = PersonalLink | AnonymousLink;
 
+/** The contract says which fields each audience has; its type can't. */
+const validateStoredLink = validateTrackedLinkDocument as unknown as
+  ValidateFunction<StoredLink>;
+
 function sha256(...parts: string[]): string {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
@@ -252,7 +260,7 @@ export async function issueLinks(tx: FirebaseFirestore.Transaction,
   const linkIds = [...new Set(identities.map(({linkId}) => linkId))];
   const known = new Map((await Promise.all(linkIds.map((linkId) =>
     tx.get(db.collection(LINKS).doc(linkId))))).map((snap, index) =>
-    [linkIds[index], docIfAny<StoredLink>(snap)]));
+    [linkIds[index], readRecordIfAny(snap, validateStoredLink)]));
   return requests.map((request, index) => {
     const {linkId, audience} = identities[index];
     const {kind, id} = request.destination;
@@ -295,7 +303,8 @@ export async function issueLink(tx: FirebaseFirestore.Transaction,
  */
 export async function issuedLink(db: FirebaseFirestore.Firestore,
   linkId: string): Promise<SiteLink | null> {
-  const link = docIfAny<StoredLink>(await db.collection(LINKS).doc(linkId).get());
+  const link = readRecordIfAny(await db.collection(LINKS).doc(linkId).get(),
+    validateStoredLink);
   return link ? siteLink(linkId, link.token,
     link.audience === "anonymous" ? null : link.expiresAt) : null;
 }
@@ -328,7 +337,7 @@ export async function linkMessageKey(db: FirebaseFirestore.Firestore,
   if (!isLinkToken(token)) return null;
   const found = await db.collection(LINKS).where("token", "==", token)
     .limit(1).get();
-  const link = docIfAny<StoredLink>(found.docs[0]);
+  const link = readRecordIfAny(found.docs[0], validateStoredLink);
   return link && link.audience !== "anonymous" &&
     purposes.includes(link.purpose) ? link.messageKey : null;
 }
@@ -387,7 +396,7 @@ export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
 ): Promise<"recorded" | "counted" | "capped" | "ignored"> {
   const ref = db.collection(LINKS).doc(linkId);
   return db.runTransaction(async (tx) => {
-    const link = docIfAny<StoredLink>(await tx.get(ref));
+    const link = readRecordIfAny(await tx.get(ref), validateStoredLink);
     if (link?.audience === "anonymous") {
       const automatic =
         classifyOpen(request, "message", null).kind === "automated";

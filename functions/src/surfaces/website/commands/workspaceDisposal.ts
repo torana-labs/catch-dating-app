@@ -2,9 +2,11 @@ import type {StoredTryItWorkspace} from "./workspace";
 import {deleteTryItDraftEvent} from "../../../domain/events/eventDocumentWrites";
 import {deleteEventSeatLedgerInTransaction, eventSeatRecordCollections,
   seatLedgerHasHolds} from "../../../domain/events/eventSeatLedgers";
-import type {SeatLedger} from "../../../domain/events/eventSeatPolicy";
 import {isTryItFormDraft} from "../../../domain/forms/tryItForms";
-import {docIfAny} from "../../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventSeatLedgerDocument} from
+  "../../../platform/generated/validators/eventSeatLedgerDocument";
 
 // Removing a try-it workspace's guest data before its organizer goes (owner
 // decision on #2061, 19 Nov 2026, question 1 (a)). A due workspace whose
@@ -170,7 +172,8 @@ export async function deleteTryItDrafts(db: FirebaseFirestore.Firestore,
       const [event, ledger] = await Promise.all([
         tx.get(eventRef).then((snap) => snap.data()),
         tx.get(db.collection("eventSeatLedgers").doc(eventId))
-          .then((snap) => docIfAny<SeatLedger>(snap)),
+          .then((snap) => readRecordIfAny(snap,
+            validateEventSeatLedgerDocument)),
       ]);
       // A draft published since the sweep looked is left for the next run,
       // which keeps the workspace, as is one with a checkout in progress.

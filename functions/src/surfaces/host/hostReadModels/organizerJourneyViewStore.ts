@@ -1,19 +1,24 @@
 import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
-import type {
-  EventDocument,
-  HostOrganizerJourneyViewDocument,
-  OrganizerDocument,
-  OrganizerGrowthFactsDocument,
-  SupplyIntakeRequestsDocument,
-} from "../../../platform/generated/firestoreAdminTypes";
+import type {HostOrganizerJourneyViewDocument, OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
 import {organizerManagerUserIds} from "../../../platform/access/organizerHosts";
 import {
   type Claim,
   organizerJourneyFromSources,
   organizerJourneySourceRefs,
 } from "../../../domain/organizers/organizerJourney";
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../../platform/records/checkedReads";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerClaimRequestDocument} from
+  "../../../platform/generated/validators/organizerClaimRequestDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerGrowthFactsDocument} from
+  "../../../platform/generated/validators/organizerGrowthFactsDocument";
+import {validateSupplyIntakeRequestsDocument} from
+  "../../../platform/generated/validators/supplyIntakeRequestsDocument";
 
 export const hostOrganizerJourneyViewsCollection = "hostOrganizerJourneyViews";
 
@@ -74,17 +79,16 @@ export async function readOrganizerJourneyViews(
       tx.get(refs.growth),
     ]);
   const views = new Map<string, HostOrganizerJourneyViewDocument>();
-  const organizer = docIfAny<Partial<OrganizerDocument>>(organizerSnap);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer) return views;
-  const claims = claimSnap.docs.map((doc) => requireDoc<Claim>(doc,
-    "Claim"));
+  const claims = claimSnap.docs.map((doc) => readRecord(doc,
+    validateOrganizerClaimRequestDocument));
   const sources = {
     claims,
     intake: intakeSnap.docs.map((doc) =>
-      requireDoc<Partial<SupplyIntakeRequestsDocument>>(doc,
-        "doc")),
-    firstEvent: docIfAny<Partial<EventDocument>>(eventSnap.docs[0]),
-    growth: docIfAny<Partial<OrganizerGrowthFactsDocument>>(growthSnap),
+      readRecord(doc, validateSupplyIntakeRequestsDocument)),
+    firstEvent: readRecordIfAny(eventSnap.docs[0], validateEventDocument),
+    growth: readRecordIfAny(growthSnap, validateOrganizerGrowthFactsDocument),
   };
   for (const uid of journeyReaders(organizer, claims)) {
     const journey = organizerJourneyFromSources(organizerId, organizer,

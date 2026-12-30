@@ -4,7 +4,16 @@ import {mergedHostIds} from "./duplicates";
 import type {OutreachQueueEntry} from "./outreach";
 import type {SalesAccount, SalesActivity, SalesOpportunity,
   SalesOpportunityStage, SalesPrincipal, SalesTask} from "./types";
-import {docIfAny, requireDoc} from "../../platform/callables/validation";
+import {readRecord, readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateSalesOpportunityDocument} from
+  "../../platform/generated/validators/salesOpportunityDocument";
+import {validateSalesActivityDocument} from
+  "../../platform/generated/validators/salesActivityDocument";
+import {validateSalesOutreachQueueEntryDocument} from
+  "../../platform/generated/validators/salesOutreachQueueEntryDocument";
+import {validateSalesTaskDocument} from
+  "../../platform/generated/validators/salesTaskDocument";
 
 // What a sent message changes, however it was sent. A message from the
 // outreach queue (confirmOutreach) and one a person or assistant sent
@@ -65,12 +74,12 @@ export async function readMessageHistory(tx: FirebaseFirestore.Transaction,
     tx.get(activities.where("type", "==", "reply").limit(HISTORY_LIMIT)),
     tx.get(ofHost("salesOutreachQueue").limit(HISTORY_LIMIT)),
   ]);
-  const queue = queued.docs.map((doc) => requireDoc<OutreachQueueEntry>(doc,
-    "OutreachQueueEntry"));
+  const queue = queued.docs.map((doc) => readRecord(doc,
+      validateSalesOutreachQueueEntryDocument));
   const sends = new Map<string, RecordedSend>();
   for (const doc of sent.docs) {
-    const activity = requireDoc<SalesActivity>(doc,
-      "SalesActivity");
+    const activity = readRecord(doc,
+      validateSalesActivityDocument);
     sends.set(activity.activityId ?? doc.id, {activity,
       occurredAt: activity.occurredAt, opportunityId: activity.opportunityId,
       followUpTaskId: activity.followUpTaskId ?? null,
@@ -89,8 +98,8 @@ export async function readMessageHistory(tx: FirebaseFirestore.Transaction,
   return {queue,
     sends: [...sends.values()].sort((left, right) =>
       at(right.occurredAt) - at(left.occurredAt)),
-    replies: replied.docs.map((doc) => requireDoc<SalesActivity>(doc,
-      "SalesActivity"))};
+    replies: replied.docs.map((doc) => readRecord(doc,
+      validateSalesActivityDocument))};
 }
 
 /** Whether a host's conversation already has a place in a day's count. */
@@ -145,19 +154,19 @@ export async function prepareSentMessage(tx: FirebaseFirestore.Transaction,
   const [found, ...taskSnaps] = await Promise.all([
     input.opportunityId ?
       tx.get(deals.doc(input.opportunityId)).then((snap) =>
-        snap.exists ? [requireDoc<SalesOpportunity>(snap,
-          "SalesOpportunity")] : []) :
+        snap.exists ? [readRecord(snap,
+          validateSalesOpportunityDocument)] : []) :
       tx.get(deals.where("organizerId", "==", organizerId).limit(50))
         .then((snap) => snap.docs.map((doc) =>
-          requireDoc<SalesOpportunity>(doc,
-            "SalesOpportunity"))),
+          readRecord(doc, validateSalesOpportunityDocument))),
     ...earlierTasks.map((id) => tx.get(db.collection("salesTasks").doc(id))),
   ]);
   const own = found.filter((deal) => deal.organizerId === organizerId)
     .sort((left, right) => at(right.updatedAt) - at(left.updatedAt));
   const deal = own.find((row) => !CLOSED.has(row.stage)) ?? null;
   const openTasks = taskSnaps.flatMap((snap) => {
-    const task = docIfAny<SalesTask>(snap);
+    const task = readRecordIfAny(snap,
+      validateSalesTaskDocument);
     return task?.organizerId === organizerId && task.kind === "follow_up" &&
       task.status === "open" ? [{ref: snap.ref, task}] : [];
   });

@@ -11,7 +11,6 @@ import type {ConvertOrganizerFormResponseCallableResponse} from
   "../../platform/generated/convertOrganizerFormResponseCallableResponse";
 import type {
   OrganizerApplicationDocument,
-  OrganizerContactOriginDocument,
   OrganizerFormConversionReceiptDocument,
   OrganizerFormDocument,
   OrganizerFormResponseDocument,
@@ -32,10 +31,7 @@ import {
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {createOrganizerContactInTransaction} from "../audience/organizerContacts";
 import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCoverage";
@@ -56,6 +52,16 @@ import {validateOrganizerApplicationDocument} from
   "../../platform/generated/validators/organizerApplicationDocument";
 import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerContactOriginDocument} from
+  "../../platform/generated/validators/organizerContactOriginDocument";
+import {validateOrganizerFormConversionReceiptDocument} from
+  "../../platform/generated/validators/organizerFormConversionReceiptDocument";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];
@@ -166,10 +172,8 @@ export async function convertOrganizerFormResponseHandler(
   let receipt = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(receiptRef);
     if (snapshot.exists) {
-      const existing = requireDoc<OrganizerFormConversionReceiptDocument>(
-        snapshot,
-        "OrganizerFormConversionReceiptDocument"
-      );
+      const existing = readRecord(snapshot,
+        validateOrganizerFormConversionReceiptDocument);
       if (existing.organizerId !== data.organizerId ||
           existing.responseId !== data.responseId ||
           existing.kind !== data.kind) {
@@ -261,10 +265,8 @@ async function conversionContext(
   if (!responseSnap.exists) {
     throw new HttpsError("not-found", "Form response not found.");
   }
-  const response = requireDoc<OrganizerFormResponseDocument>(
-    responseSnap,
-    "OrganizerFormResponseDocument"
-  );
+  const response = readRecord(responseSnap,
+    validateOrganizerFormResponseDocument);
   if (response.organizerId !== data.organizerId) {
     throw new HttpsError("not-found", "Form response not found.");
   }
@@ -275,19 +277,11 @@ async function conversionContext(
       .doc(formConversionReceiptId(
         data.responseId, data.kind, data.eventId))),
   ]);
-  const form = requireDoc<OrganizerFormDocument>(
-    formSnap,
-    "OrganizerFormDocument"
-  );
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    versionSnap,
-    "OrganizerFormVersionDocument"
-  );
+  const form = readRecord(formSnap, validateOrganizerFormDocument);
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   const receipt = receiptSnap.exists ?
-    requireDoc<OrganizerFormConversionReceiptDocument>(
-      receiptSnap,
-      "OrganizerFormConversionReceiptDocument"
-    ) : null;
+    readRecord(receiptSnap,
+      validateOrganizerFormConversionReceiptDocument) : null;
   if (form.organizerId !== data.organizerId ||
       version.organizerId !== data.organizerId ||
       version.formId !== response.formId) {
@@ -408,8 +402,8 @@ async function convertResponseInTransaction(params: {
     }
     const receiptSnap = await tx.get(receiptRef);
     const existing = receiptSnap.exists ?
-      requireDoc<OrganizerFormConversionReceiptDocument>(receiptSnap,
-        "OrganizerFormConversionReceiptDocument") : null;
+      readRecord(receiptSnap,
+        validateOrganizerFormConversionReceiptDocument) : null;
     if (existing && (existing.organizerId !== data.organizerId ||
         existing.responseId !== data.responseId ||
         existing.kind !== data.kind)) {
@@ -440,8 +434,8 @@ async function convertResponseInTransaction(params: {
       if (originSnap.exists) {
         // Recover an older destination-success / receipt-failure attempt.
         // Provenance, not an endpoint match, proves this response completed.
-        const origin = requireDoc<OrganizerContactOriginDocument>(originSnap,
-          "OrganizerContactOriginDocument");
+        const origin = readRecord(originSnap,
+          validateOrganizerContactOriginDocument);
         if (origin.organizerId !== data.organizerId ||
             origin.formId !== context.response.formId ||
             origin.responseId !== data.responseId ||
@@ -752,8 +746,7 @@ async function findExistingContact(
         "Review duplicate contacts before converting this response.");
     }
     for (const doc of snapshot.docs) {
-      const contact = readRecord(doc,
-        validateOrganizerContactDocument);
+      const contact = readRecord(doc, validateOrganizerContactDocument);
       if (contact.deletedAt !== null || contact.hiddenAt !== null ||
           contact.mergedIntoContactId !== null) continue;
       if (contact.linkedUid && response.respondentUid &&

@@ -1,12 +1,6 @@
 import {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import type {
-  ExternalEventDocument,
-  EventDocument,
-  OrganizerDocument,
-  OrganizerSalesAccountDocument,
-} from "../../platform/generated/firestoreAdminTypes";
 import type {AdminListOrganizerDirectoryCallablePayload} from
   "../../platform/generated/adminListOrganizerDirectoryCallablePayload";
 import type {AdminListOrganizerDirectoryCallableResponse} from
@@ -42,7 +36,16 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecordParts} from
+  "../../platform/records/checkedReads";
+import {validateExternalEventDocument} from
+  "../../platform/generated/validators/externalEventDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerSalesAccountDocument} from
+  "../../platform/generated/validators/organizerSalesAccountDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 /** The most organizers, sales accounts or upcoming events one read covers. */
 export const organizerDirectoryScanLimit = 5000;
@@ -129,16 +132,13 @@ async function adminListOrganizerDirectoryWork(
   const complete = organizers.docs.length <= organizerDirectoryScanLimit;
   const organizerDocs = organizers.docs.slice(0, organizerDirectoryScanLimit);
   const ownerByOrganizer = new Map<string, string>();
-  for (const doc of owners.docs) {
-    const owner = requireDoc<Partial<OrganizerSalesAccountDocument>>(doc,
-      "doc")
-      .assignedOwnerUid;
-    if (owner) ownerByOrganizer.set(doc.id, owner);
+  for (const {snap, data: {assignedOwnerUid}} of readRecordParts(owners.docs,
+    validateOrganizerSalesAccountDocument)) {
+    if (assignedOwnerUid) ownerByOrganizer.set(snap.id, assignedOwnerUid);
   }
 
-  const candidates: Candidate[] = organizerDocs.flatMap((doc) => {
-    const organizer = requireDoc<Partial<OrganizerDocument>>(doc,
-      "doc");
+  const candidates: Candidate[] = readRecordParts(organizerDocs,
+    validateOrganizerDocument).flatMap(({snap: doc, data: organizer}) => {
     if (organizer.status === "archived") return [];
     const kindLabel = organizerKindLabel(organizer);
     const city = cityOf(organizer.locationMarketId ?? organizer.cityName);
@@ -270,14 +270,12 @@ export async function upcomingEventCounts(
     if (!organizerId) return;
     counts.set(organizerId, (counts.get(organizerId) ?? 0) + 1);
   };
-  for (const doc of withoutProgramEvents(catchEvents.docs)) {
-    const event = requireDoc<Partial<EventDocument>>(doc,
-      "doc");
+  for (const {data: event} of readRecordParts(
+    withoutProgramEvents(catchEvents.docs), validateEventDocument)) {
     if (event.status !== "cancelled") add(event.organizerId);
   }
-  for (const doc of importedEvents.docs) {
-    const event = requireDoc<Partial<ExternalEventDocument>>(doc,
-      "doc");
+  for (const {data: event} of readRecordParts(importedEvents.docs,
+    validateExternalEventDocument)) {
     if (event.status !== "cancelled" &&
         event.publicationStatus !== "removed" &&
         event.publicationStatus !== "archived") add(event.canonicalHostId);

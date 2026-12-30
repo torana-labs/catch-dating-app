@@ -1,17 +1,16 @@
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import type {OrganizerApplicationDocument as Application} from
-  "../../../platform/generated/firestoreAdminTypes";
-import type {EventDocument} from "../../../platform/generated/eventDocument";
-import {timestampMillis} from "./model";
+import type {EventDocument, OrganizerApplicationDocument as Application}
+  from "../../../platform/generated/firestoreAdminTypes";
 import {validateOrganizerApplicationDocument} from
   "../../../platform/generated/validators/organizerApplicationDocument";
 import {validateEventDocument} from
   "../../../platform/generated/validators/eventDocument";
 import {organizerApplicationAccess} from
   "../../forms/organizerApplicationAccess";
-import {requireDoc} from "../../../platform/callables/validation";
 import {isEventPubliclyAccessible} from "../../events/eventPublicationAccess";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
 
 export type Identity = Pick<
   admin.auth.UserRecord,
@@ -48,11 +47,9 @@ export async function readApplication(
   ) {
     return null;
   }
-  const application = requireDoc<Application>(
-    applicationSnap,
-    "OrganizerApplicationDocument",
-  );
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const application = readRecord(applicationSnap,
+    validateOrganizerApplicationDocument);
+  const event = readRecord(eventSnap, validateEventDocument);
   if (
     application.linkedUid !== uid ||
     application.targetKind !== "event" ||
@@ -60,7 +57,7 @@ export async function readApplication(
     application.organizerId !== (event.organizerId) ||
     application.reviewStatus === "withdrawn" ||
     event.status !== "active" ||
-    timestampMillis(event.startTime) <= now ||
+    event.startTime.toMillis() <= now ||
     !isEventPubliclyAccessible(event)
   ) {
     return null;

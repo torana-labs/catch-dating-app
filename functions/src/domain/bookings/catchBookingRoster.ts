@@ -86,8 +86,7 @@ export async function readCatchBookingRoster(params: {
   ]);
   const name = profileSnap.data()?.name;
   return {bookingRef, linkedAttendeeId, attendeeRef,
-    existing: readRecordIfAny(attendeeSnap,
-      validateEventAttendeeDocument),
+    existing: readRecordIfAny(attendeeSnap, validateEventAttendeeDocument),
     displayName: typeof name === "string" && name.trim() ?
       name.trim() : undefined,
     profile: guestProfileSnap.data() ?? profileSnap.data()};

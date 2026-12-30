@@ -145,8 +145,7 @@ export async function savedAudienceSourceMatches(
       .where("sourceKind", "==", "hostForm")) : [];
   const contactsByResponse = new Map<string, string>();
   for (const doc of origins) {
-    const origin = readRecord(doc,
-      validateOrganizerContactOriginDocument);
+    const origin = readRecord(doc, validateOrganizerContactOriginDocument);
     if (origin.sourceEntityKind === "hostFormResponse" ||
         origin.sourceEntityKind === "hostApplicationResponse") {
       contactsByResponse.set(origin.sourceEntityKind + ":" +
@@ -190,8 +189,7 @@ export async function savedAudienceSourceMatches(
       const responses = await formDocuments("organizerFormResponses",
         predicate.formId);
       for (const doc of responses) {
-        const response = readRecord(doc,
-          validateOrganizerFormResponseDocument);
+        const response = readRecord(doc, validateOrganizerFormResponseDocument);
         if (response.status !== "submitted" ||
             response.versionId !== predicate.versionId) continue;
         const value = response.answers[predicate.questionId];
@@ -207,8 +205,7 @@ export async function savedAudienceSourceMatches(
         .where("organizerId", "==", organizerId)
         .where("eventId", "==", predicate.eventId));
       for (const doc of edges) {
-        const edge = readRecord(doc,
-          validateOrganizerContactEventEdgeDocument);
+        const edge = readRecord(doc, validateOrganizerContactEventEdgeDocument);
         if (edge.checkedIn && !edge.cancelled) ids.add(edge.contactId);
       }
     }

@@ -57,8 +57,7 @@ async function readTrial(db: Db, tx: Tx, organizerId: string):
   const facts = await tx.get(db.collection(growthFactsCollection)
     .doc(organizerId));
   const window = days === null ? null : trialWindow(trialAnchorsFromFacts(
-    readRecordIfAny(facts,
-      validateOrganizerGrowthFactsDocument)), days);
+    readRecordIfAny(facts, validateOrganizerGrowthFactsDocument)), days);
   return {days, anchor: window?.anchor ?? null,
     startsAtMillis: window?.startsAtMillis ?? null,
     endsAtMillis: window?.endsAtMillis ?? null};

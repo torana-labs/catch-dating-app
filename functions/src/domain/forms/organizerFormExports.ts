@@ -7,12 +7,7 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from
   "../../platform/callables/callablePayloadNormalization";
 import {requireAuth} from "../../platform/access/auth";
-import type {
-  OrganizerFormDocument,
-  OrganizerFormExportDocument,
-  OrganizerFormResponseDocument,
-  OrganizerFormVersionDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerFormExportDocument, OrganizerFormResponseDocument, OrganizerFormVersionDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {RequestOrganizerFormExportCallablePayload} from
   "../../platform/generated/requestOrganizerFormExportCallablePayload";
 import type {RequestOrganizerFormExportCallableResponse} from
@@ -24,11 +19,21 @@ import {
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {BRAND} from "../../platform/generated/brand";
 import {privateFileLink} from "../../platform/links/privateFileLink";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormExportDocument} from
+  "../../platform/generated/validators/organizerFormExportDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 interface FormExportDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -114,10 +119,8 @@ export async function requestOrganizerFormExportHandler(
     }
     const snapshot = await tx.get(exportRef);
     if (snapshot.exists) {
-      const existing = requireDoc<OrganizerFormExportDocument>(
-        snapshot,
-        "OrganizerFormExportDocument"
-      );
+      const existing = readRecord(snapshot,
+        validateOrganizerFormExportDocument);
       assertSameExport(existing, data, actorUid);
       const now = deps.timestamp();
       const patch = interruptedExport(existing, now) ??
@@ -129,8 +132,8 @@ export async function requestOrganizerFormExportHandler(
     }
     const formSnap = await tx.get(db.collection("organizerForms")
       .doc(data.formId));
-    const form = formSnap.exists ? requireDoc<OrganizerFormDocument>(
-      formSnap, "OrganizerFormDocument") : null;
+    const form = formSnap.exists ? readRecord(formSnap,
+      validateOrganizerFormDocument) : null;
     if (!form || form.organizerId !== data.organizerId) {
       throw new HttpsError("not-found", "Form not found.");
     }
@@ -192,8 +195,7 @@ export async function readOrganizerFormExport(
   const snapshot = await deps.firestore().collection("organizerFormExports")
     .doc(exportId).get();
   if (!snapshot.exists) return null;
-  const document = requireDoc<OrganizerFormExportDocument>(snapshot,
-    "OrganizerFormExportDocument");
+  const document = readRecord(snapshot, validateOrganizerFormExportDocument);
   if (document.requestedByUid !== request.actorUid ||
       document.createdAt.toMillis() < request.createdSinceMillis) return null;
   return exportProjection(exportId, {...document,
@@ -210,10 +212,7 @@ export async function processOrganizerFormExport(
   const document = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(exportRef);
     if (!snapshot.exists) return null;
-    const current = requireDoc<OrganizerFormExportDocument>(
-      snapshot,
-      "OrganizerFormExportDocument"
-    );
+    const current = readRecord(snapshot, validateOrganizerFormExportDocument);
     if (current.status !== "pending") return null;
     const now = deps.timestamp();
     const interrupted = interruptedExport(current, now);
@@ -302,10 +301,7 @@ export async function processOrganizerFormExport(
             "Export scan exceeds 50,000 responses. Narrow the filters.");
         }
         last = doc;
-        const response = requireDoc<OrganizerFormResponseDocument>(
-          doc,
-          "OrganizerFormResponseDocument"
-        );
+        const response = readRecord(doc, validateOrganizerFormResponseDocument);
         if (!exportIncludesResponse(document, response)) continue;
         // A further matching row proves the bounded export would be partial.
         // Fail the receipt before writing an apparently complete file.
@@ -317,10 +313,8 @@ export async function processOrganizerFormExport(
         if (!version) {
           const versionSnap = await db.collection("organizerFormVersions")
             .doc(response.versionId).get();
-          version = requireDoc<OrganizerFormVersionDocument>(
-            versionSnap,
-            "OrganizerFormVersionDocument"
-          );
+          version = readRecord(versionSnap,
+            validateOrganizerFormVersionDocument);
           versions.set(response.versionId, version);
         }
         const values = baseExportValues(doc.id, response, version.version);
@@ -399,8 +393,7 @@ async function settleExport(
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) return;
-    const current = requireDoc<OrganizerFormExportDocument>(snapshot,
-      "OrganizerFormExportDocument");
+    const current = readRecord(snapshot, validateOrganizerFormExportDocument);
     if (current.status !== "running" || !current.updatedAt.isEqual(
       running.updatedAt)) return;
     tx.update(ref, interruptedExport(current, deps.timestamp()) ?? patch);

@@ -3,10 +3,7 @@ import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {formMessagingTerms} from "./organizerFormMessagingConsent";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
@@ -17,15 +14,20 @@ import {
   type ContactGrantKey,
   type ContactPermissionReceipt,
 } from "../../platform/contact/contactPermissions";
-import type {FormCommunicationConsentIntentDocument as Intent,
-  OrganizerFormResponseDocument as Response} from
-  "../../platform/generated/firestoreAdminTypes";
 import {validatePromoteFormCommunicationIntentCallablePayload} from
   "../../platform/generated/validators/promoteFormCommunicationIntentInput";
 import type {PromoteFormCommunicationIntentCallableResponse as Result} from
   "../../platform/generated/promoteFormCommunicationIntentCallableResponse";
 import {recordOwner, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateFormCommunicationConsentIntentDocument} from
+  "../../platform/generated/validators/formCommunicationConsentIntentDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateContactPermissionReceiptDocument} from
+  "../../platform/generated/validators/contactPermissionReceiptDocument";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -66,10 +68,10 @@ export async function promoteFormCommunicationIntentHandler(
     if (deleted.exists || !responseSnap.exists || !intentSnap.exists) {
       throw unavailable();
     }
-    const response = requireDoc<Response>(responseSnap,
-      "OrganizerFormResponseDocument");
-    const intent = requireDoc<Intent>(intentSnap,
-      "FormCommunicationConsentIntentDocument");
+    const response = readRecord(responseSnap,
+      validateOrganizerFormResponseDocument);
+    const intent = readRecord(intentSnap,
+      validateFormCommunicationConsentIntentDocument);
     if (response.status !== "submitted" || response.withdrawnAt !== null ||
         response.identity.phoneE164 !== phone ||
         intent.endpointE164 !== phone ||
@@ -137,8 +139,8 @@ export async function promoteFormCommunicationIntentHandler(
       const {decision, key, receiptId} = evidence[i];
       const scope = decision.principal;
       if (receiptSnaps[i].exists) {
-        const old = requireDoc<ContactPermissionReceipt>(receiptSnaps[i],
-          "ContactPermissionReceipt");
+        const old = readRecord(receiptSnaps[i],
+      validateContactPermissionReceiptDocument);
         if (old.uid !== uid || old.sourceResponseId !== data.responseId ||
             old.senderKind !== scope ||
             old.decision !== "optedIn" || old.purpose !== decision.purpose ||

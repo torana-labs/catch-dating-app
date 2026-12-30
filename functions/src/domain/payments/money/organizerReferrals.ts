@@ -1,4 +1,3 @@
-import {docIfAny} from "../../../platform/callables/validation";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
@@ -332,10 +331,8 @@ export async function attachOrganizerReferral(deps: ReferralDeps, input: {
       await Promise.all([tx.get(referralRef), tx.get(organizerRef),
         tx.get(referrerRef), tx.get(factsRef)]);
     if (referralSnap.exists) return skip("alreadyAttached");
-    const current = readRecordIfAny(organizerSnap,
-      validateOrganizerDocument);
-    const referrer = readRecordIfAny(referrerSnap,
-      validateOrganizerDocument);
+    const current = readRecordIfAny(organizerSnap, validateOrganizerDocument);
+    const referrer = readRecordIfAny(referrerSnap, validateOrganizerDocument);
     const now = deps.now();
     // Whatever changed since the reads above is decided again next time.
     if (!current || organizerOwnerUserId(current) !== ownerUid || !referrer ||
@@ -492,7 +489,8 @@ export async function prepareReferralReward(db: Db, tx: Tx, bill: Bill,
   nowMillis: number): Promise<() => OrganizerReferral | null> {
   const ref = db.collection(organizerReferralsCollection)
     .doc(bill.organizerId);
-  const referral = docIfAny<OrganizerReferral>(await tx.get(ref));
+  const referral = readRecordIfAny(await tx.get(ref),
+    validateOrganizerReferralDocument);
   return () => {
     if (!referral || referral.reward.status !== "pending" ||
         bill.status !== "paid" || !(bill.paidMinor ?? bill.totalMinor) ||

@@ -253,8 +253,7 @@ async function closeMatchesForBlockedPair({
   const batch = db.batch();
   let updates = 0;
   for (const doc of snap.docs) {
-    const match = readRecord(doc,
-      validateMatchDocument);
+    const match = readRecord(doc, validateMatchDocument);
     if (!match.participantIds?.includes(userBId)) continue;
 
     batch.update(doc.ref, {
@@ -291,8 +290,7 @@ export const unblockUser = callable({
 export const onBlockCreated = onDocumentCreated(
   "blocks/{blockId}",
   async (event) => {
-    const block = readRecordIfAny(event.data,
-      validateBlockDocument);
+    const block = readRecordIfAny(event.data, validateBlockDocument);
     if (!block) return;
 
     logger.info("Block created", {

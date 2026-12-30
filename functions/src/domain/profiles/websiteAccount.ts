@@ -80,8 +80,7 @@ export async function manageWebsiteAccountHandler(
           tx.get(db.collection("events").doc(data.eventId)) :
           null,
       ]);
-    const current = readRecordIfAny(snapshot,
-      validateUserProfileDocument);
+    const current = readRecordIfAny(snapshot, validateUserProfileDocument);
     if (
       authUser.uid !== uid ||
       authUser.disabled ||

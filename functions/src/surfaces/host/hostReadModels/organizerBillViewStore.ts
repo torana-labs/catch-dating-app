@@ -53,8 +53,7 @@ export async function reconcileOrganizerBillView(
     let next: HostOrganizerBillViewDocument | null;
     try {
       next = organizerBillView(billId,
-        readRecordIfAny(source,
-          validateOrganizerBillDocument));
+        readRecordIfAny(source, validateOrganizerBillDocument));
     } catch (error) {
       logger.warn("Bill view kept a bill that fails its contract.",
         {billId, reason: error instanceof Error ? error.message :

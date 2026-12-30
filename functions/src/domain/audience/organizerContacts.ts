@@ -95,7 +95,7 @@ import {withoutContactDetails} from "../../platform/access/contactDetails";
 import {organizerCan} from
   "../../platform/access/organizerPermissions";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {docIfAny, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerContactChannelStateId} from
   "./contactChannelState";
 import {
@@ -118,7 +118,6 @@ import {
   contactPermissionReceiptRef,
   contactPermissionRef,
   readContactPermission,
-  type ContactPermissionReceipt,
 } from "../../platform/contact/contactPermissions";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithLimits, callableWithSecrets} from
@@ -167,6 +166,8 @@ import {validateOrganizerWhatsappMessageDocument} from
   "../../platform/generated/validators/organizerWhatsappMessageDocument";
 import {validatePaymentDocument} from
   "../../platform/generated/validators/paymentDocument";
+import {validateContactPermissionReceiptDocument} from
+  "../../platform/generated/validators/contactPermissionReceiptDocument";
 
 // Creating and changing contacts share one mutation budget.
 const mutateContactRateLimit = {maxRequests: 60, windowMs: 60 * 1000};
@@ -614,8 +615,7 @@ export async function createOrganizerContactInTransaction(
     tx.get(originRef),
   ]);
   if (contactSnap.exists) {
-    const existing = readRecord(contactSnap,
-      validateOrganizerContactDocument);
+    const existing = readRecord(contactSnap, validateOrganizerContactDocument);
     if (existing.organizerId !== params.organizerId) {
       throw new HttpsError("already-exists", "Contact identity is in use.");
     }
@@ -646,8 +646,7 @@ export async function createOrganizerContactInTransaction(
   if (initialNoteRef && initialNote) tx.create(initialNoteRef, initialNote);
   tx.set(summaryRef, summaryWithTrait(
     params.organizerId,
-    readRecordIfAny(summarySnap,
-      validateOrganizerAudienceSummaryDocument),
+    readRecordIfAny(summarySnap, validateOrganizerAudienceSummaryDocument),
     trait,
     now,
     initialSourceCoverage,
@@ -995,8 +994,7 @@ export async function getOrganizerContactDetailHandler(
       manualContactDetailsEditable(contact),
     ambiguousCandidateContactIds: contact.ambiguousCandidateContactIds,
     whatsappAdminSuppressed:
-      readRecordIfAny(channelSnap,
-        validateOrganizerContactChannelStateDocument)
+      readRecordIfAny(channelSnap, validateOrganizerContactChannelStateDocument)
         ?.adminSuppressed === true,
     whatsappPermission: permission,
     origins: provenance.origins,
@@ -1186,7 +1184,8 @@ async function contactWhatsappPermission(params: {
       params.organizerId,
       params.contact.linkedUid
     );
-  const receipt = docIfAny<ContactPermissionReceipt>(receiptSnapshot);
+  const receipt = readRecordIfAny(receiptSnapshot,
+      validateContactPermissionReceiptDocument);
   const validReceipt = receipt && receipt.senderKind === "organizer" &&
     receipt.senderId === params.organizerId &&
     receipt.uid === params.contact.linkedUid &&
@@ -1199,8 +1198,7 @@ async function contactWhatsappPermission(params: {
       params.organizerId,
       params.contact.linkedUid
     );
-  const form = readRecordIfAny(formSnapshot,
-    validateOrganizerFormDocument);
+  const form = readRecordIfAny(formSnapshot, validateOrganizerFormDocument);
   return {
     status: headline.status,
     evidenceStatus: validReceipt ? "complete" : "incomplete",
@@ -1522,8 +1520,7 @@ export async function readActiveContactMerges(
     organizerId,
     receipts: receipts.docs.map((document) => ({
       id: document.id,
-      data: readRecord(document,
-        validateOrganizerContactMergeReceiptDocument),
+      data: readRecord(document, validateOrganizerContactMergeReceiptDocument),
     })),
   });
 }
@@ -1592,8 +1589,7 @@ export async function contactRevenue(params: {
     .get();
   const paymentFacts = contactPaymentRevenueFacts(
     paymentsSnap.docs.slice(0, maxContactPayments)
-      .map((paymentSnap) => readRecord(paymentSnap,
-        validatePaymentDocument)),
+      .map((paymentSnap) => readRecord(paymentSnap, validatePaymentDocument)),
     eventIds,
   );
   const paidEventIds = new Set(paymentFacts.map((fact) => fact.eventId));
@@ -2604,8 +2600,7 @@ async function getContactsById(
   ));
   return snapshots.filter((snap) => snap.exists).map((snap) => ({
     id: snap.id,
-    data: readRecord(snap,
-      validateOrganizerContactDocument),
+    data: readRecord(snap, validateOrganizerContactDocument),
   })).filter((item) => item.data.deletedAt === null &&
     item.data.hiddenAt == null &&
     item.data.identityState !== "merged");

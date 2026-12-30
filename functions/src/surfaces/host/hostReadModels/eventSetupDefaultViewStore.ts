@@ -97,8 +97,7 @@ export async function reconcileEventSetupDefaultView(
       return {kind: "removed", existed: viewSnap.exists};
     }
     const previous = viewSnap.exists ?
-      readCopy(viewSnap,
-        validateHostEventSetupDefaultViewDocument) : null;
+      readCopy(viewSnap, validateHostEventSetupDefaultViewDocument) : null;
     const raw = defaultsSnap.data();
     let view: ManagerDefaults | null;
     let collectionMethods: OrganizerCollectionMethods | null;
@@ -109,8 +108,7 @@ export async function reconcileEventSetupDefaultView(
       const source = raw === undefined ? "organizers" :
         "organizerEventSetupDefaults";
       const projected = stage(source, () => projectManagerEventSetupDefaults(
-        organizerId, readRecord(organizerSnap,
-          validateOrganizerDocument), raw,
+        organizerId, readRecord(organizerSnap, validateOrganizerDocument), raw,
         {...deps.defaults(db), db,
           serverTimestamp: admin.firestore.FieldValue.serverTimestamp}));
       // Published Host apps refuse preference keys they do not know, so

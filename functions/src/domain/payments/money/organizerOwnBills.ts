@@ -4,7 +4,7 @@ import {HttpsError, type CallableRequest} from
 import {requireAuth} from "../../../platform/access/auth";
 import {isOrganizerOwner} from "../../../platform/access/organizerHosts";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import type {
   OrganizerBillDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
@@ -17,10 +17,12 @@ import {validateListOrganizerBillsCallablePayload} from
 import {validateListOrganizerBillsCallableResponse} from
   "../../../platform/generated/validators/listOrganizerBillsOutput";
 import {organizerBillsCollection} from "./organizerBills";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerBillDocument} from
+  "../../../platform/generated/validators/organizerBillDocument";
 
 type Bill = OrganizerBillDocument;
 type VisibleStatus = Result["bills"][number]["status"];
@@ -100,16 +102,15 @@ export async function listOrganizerBillsHandler(
     {maxRequests: 60, windowMs: 60 * 1000});
   const organizerSnap = await db.collection("organizers").doc(organizerId)
     .get();
-  const organizer = readRecordIfAny(organizerSnap,
-    validateOrganizerDocument);
+  const organizer = readRecordIfAny(organizerSnap, validateOrganizerDocument);
   if (!organizer || !isOrganizerOwner(organizer, uid)) {
     throw new HttpsError("permission-denied",
       "Only the organizer's owner can see its bills.");
   }
   const snap = await db.collection(organizerBillsCollection)
     .where("organizerId", "==", organizerId).limit(240).get();
-  const bills = snap.docs.map((doc) => ownBillView(requireDoc<Bill>(doc,
-    "Bill")))
+  const bills = snap.docs.map((doc) => ownBillView(readRecord(doc,
+    validateOrganizerBillDocument)))
     .filter((bill) => bill !== null)
     .sort((a, b) => b.periodEndMillis - a.periodEndMillis ||
       b.month.localeCompare(a.month));

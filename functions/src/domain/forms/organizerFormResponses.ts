@@ -45,7 +45,6 @@ import type {WithdrawOrganizerFormResponseCallablePayload} from
 import type {WithdrawOrganizerFormResponseCallableResponse} from
   "../../platform/generated/withdrawOrganizerFormResponseCallableResponse";
 import type {
-  OrganizerDocument,
   OrganizerFormAssetDocument,
   OrganizerFormDocument,
   OrganizerFormResponseDocument,
@@ -90,7 +89,7 @@ import {requireAuth} from "../../platform/access/auth";
 import {requireOrganizerManager} from
   "../../platform/access/organizerManagerAuthority";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {answersForSubmission, reachableFormSections}
   from "./organizerFormLogic";
 import {incrementOrganizerFormFunnel} from "./organizerFormAggregates";
@@ -109,12 +108,26 @@ import {linkHolder, organizerManagers, publicCallable} from
 import {acceptsSingleChoice} from "./formTypedAnswers";
 import {callableAsFormUploader, callableWithLimits} from
   "../../platform/callables/callable";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateParticipantIntakeProfileDocument} from
   "../../platform/generated/validators/participantIntakeProfileDocument";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateOrganizerFormAssetDocument} from
+  "../../platform/generated/validators/organizerFormAssetDocument";
+import {validateOrganizerFormDocument} from
+  "../../platform/generated/validators/organizerFormDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateOrganizerFormResponseDraftDocument} from
+  "../../platform/generated/validators/organizerFormResponseDraftDocument";
+import {validateOrganizerFormShareLinkDocument} from
+  "../../platform/generated/validators/organizerFormShareLinkDocument";
+import {validateOrganizerFormVersionDocument} from
+  "../../platform/generated/validators/organizerFormVersionDocument";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -288,10 +301,8 @@ export async function beginOrganizerFormResponseHandler(
       targetId: resolved.version.definition.defaultTargetId,
       nowMillis: deps.timestamp().toMillis()});
     if (snapshot.exists) {
-      const existing = requireDoc<OrganizerFormResponseDraftDocument>(
-        snapshot,
-        "OrganizerFormResponseDraftDocument"
-      );
+      const existing = readRecord(snapshot,
+        validateOrganizerFormResponseDraftDocument);
       if (existing.formId !== resolved.formId ||
           existing.versionId !== resolved.versionId ||
           existing.respondentUid !== identity.uid ||
@@ -369,8 +380,7 @@ export async function beginOrganizerFormResponseHandler(
         definition: resolved.version.definition,
         intake: readRecordIfAny(intake,
           validateParticipantIntakeProfileDocument),
-        profile: readRecordIfAny(profile,
-          validateUserProfileDocument),
+        profile: readRecordIfAny(profile, validateUserProfileDocument),
         verifiedPhone: String(request.auth?.token.phone_number ?? ""),
       });
     }
@@ -504,10 +514,7 @@ export async function createOrganizerFormAssetIntentHandler(
   const draft = requireActiveDraft(draftSnap, request, data.draftToken, deps);
   const versionSnap = await db.collection("organizerFormVersions")
     .doc(draft.versionId).get();
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    versionSnap,
-    "OrganizerFormVersionDocument"
-  );
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   const question = version.definition.sections.flatMap((section) =>
     section.questions).find((candidate) =>
     candidate.questionId === data.questionId);
@@ -548,10 +555,7 @@ export async function createOrganizerFormAssetIntentHandler(
   const asset = await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(assetRef);
     if (snapshot.exists) {
-      const existing = requireDoc<OrganizerFormAssetDocument>(
-        snapshot,
-        "OrganizerFormAssetDocument"
-      );
+      const existing = readRecord(snapshot, validateOrganizerFormAssetDocument);
       if (existing.draftId !== data.draftId ||
           existing.questionId !== data.questionId ||
           existing.respondentUid !== draft.respondentUid ||
@@ -645,10 +649,7 @@ export async function finalizeOrganizerFormAssetHandler(
     db.collection("organizerFormAssets").doc(data.assetId).get(),
   ]);
   const draft = requireActiveDraft(draftSnap, request, data.draftToken, deps);
-  const asset = requireDoc<OrganizerFormAssetDocument>(
-    assetSnap,
-    "OrganizerFormAssetDocument"
-  );
+  const asset = readRecord(assetSnap, validateOrganizerFormAssetDocument);
   requireAssetAuthority(asset, data.draftId, draft, data.uploadToken);
   if (asset.status === "ready" && asset.sizeBytes !== null) {
     return {assetId: data.assetId, status: "ready", sizeBytes: asset.sizeBytes};
@@ -733,10 +734,8 @@ export async function submitOrganizerFormResponseHandler(
       tx.get(responseRef),
     ]);
     if (responseSnap.exists) {
-      const response = requireDoc<OrganizerFormResponseDocument>(
-        responseSnap,
-        "OrganizerFormResponseDocument"
-      );
+      const response = readRecord(responseSnap,
+        validateOrganizerFormResponseDocument);
       requireResponseAuthority(response, request, withdrawalToken);
       const version = await getVersion(tx, db, response.versionId);
       return {response, version};
@@ -757,10 +756,7 @@ export async function submitOrganizerFormResponseHandler(
       tx.get(db.collection("organizerForms").doc(draft.formId)),
       getVersion(tx, db, draft.versionId),
     ]);
-    const form = requireDoc<OrganizerFormDocument>(
-      formSnap,
-      "OrganizerFormDocument"
-    );
+    const form = readRecord(formSnap, validateOrganizerFormDocument);
     requireFreeFormSubmission(version.definition);
     const availability = availabilityFor(form, version, deps.timestamp());
     if (availability.status !== "active") {
@@ -972,10 +968,7 @@ export async function withdrawOrganizerFormResponseHandler(
     if (!snapshot.exists) {
       throw new HttpsError("not-found", "Form response not found.");
     }
-    const current = requireDoc<OrganizerFormResponseDocument>(
-      snapshot,
-      "OrganizerFormResponseDocument"
-    );
+    const current = readRecord(snapshot, validateOrganizerFormResponseDocument);
     requireResponseAuthority(current, request, data.withdrawalToken);
     // An answer outlives its form, and a guest may still take it back.
     const formRef = db.collection("organizerForms").doc(current.formId);
@@ -1041,10 +1034,8 @@ export async function createOrganizerFormShareLinkHandler(
   await db.runTransaction(async (tx) => {
     const snapshot = await tx.get(linkRef);
     if (snapshot.exists) {
-      const existing = requireDoc<OrganizerFormShareLinkDocument>(
-        snapshot,
-        "OrganizerFormShareLinkDocument"
-      );
+      const existing = readRecord(snapshot,
+        validateOrganizerFormShareLinkDocument);
       if (existing.organizerId !== data.organizerId ||
           existing.formId !== data.formId || existing.label !== data.label ||
           existing.source !== data.source) {
@@ -1097,10 +1088,7 @@ async function resolvePublicForm(
     throw new HttpsError("not-found", "Form not found.");
   }
   const formSnap = snapshot.docs[0];
-  const form = requireDoc<OrganizerFormDocument>(
-    formSnap,
-    "OrganizerFormDocument"
-  );
+  const form = readRecord(formSnap, validateOrganizerFormDocument);
   if (!form.activeVersionId || form.publishedVersion < 1) {
     throw new HttpsError("not-found", "Form not found.");
   }
@@ -1108,10 +1096,7 @@ async function resolvePublicForm(
     db.collection("organizerFormVersions").doc(form.activeVersionId).get(),
     organizerPresentation(db, form.organizerId),
   ]);
-  const version = requireDoc<OrganizerFormVersionDocument>(
-    versionSnap,
-    "OrganizerFormVersionDocument"
-  );
+  const version = readRecord(versionSnap, validateOrganizerFormVersionDocument);
   if (version.formId !== formSnap.id ||
       version.organizerId !== form.organizerId) {
     throw new HttpsError("not-found", "Form not found.");
@@ -1154,10 +1139,7 @@ async function organizerPresentation(
 ): Promise<PublicFormProjection["organizer"]> {
   const canonical = await db.collection("organizers").doc(organizerId).get();
   if (canonical.exists) {
-    const organizer = requireDoc<OrganizerDocument>(
-      canonical,
-      "OrganizerDocument"
-    );
+    const organizer = readRecord(canonical, validateOrganizerDocument);
     return {
       organizerId,
       name: organizer.name,
@@ -1259,10 +1241,8 @@ function requireActiveDraft(
   if (!snapshot.exists) {
     throw new HttpsError("not-found", "Response draft not found.");
   }
-  const draft = requireDoc<OrganizerFormResponseDraftDocument>(
-    snapshot,
-    "OrganizerFormResponseDraftDocument"
-  );
+  const draft = readRecord(snapshot,
+    validateOrganizerFormResponseDraftDocument);
   if (draft.status !== "active" || draft.paymentAttemptId) {
     throw new HttpsError(
       "failed-precondition",
@@ -1348,10 +1328,7 @@ async function getVersion(
   const snapshot = await tx.get(
     db.collection("organizerFormVersions").doc(versionId)
   );
-  return requireDoc<OrganizerFormVersionDocument>(
-    snapshot,
-    "OrganizerFormVersionDocument"
-  );
+  return readRecord(snapshot, validateOrganizerFormVersionDocument);
 }
 
 export function validateAnswerShape(
@@ -1487,10 +1464,7 @@ export async function requireReadyAssets(params: {
     documentRefs.map((reference) => params.tx.get(reference))
   );
   snapshots.forEach((snapshot, index) => {
-    const asset = requireDoc<OrganizerFormAssetDocument>(
-      snapshot,
-      "OrganizerFormAssetDocument"
-    );
+    const asset = readRecord(snapshot, validateOrganizerFormAssetDocument);
     const reference = references[index];
     if (asset.organizerId !== params.draft.organizerId ||
         asset.formId !== params.draft.formId ||
@@ -1627,10 +1601,7 @@ function requireOwnedPublishedForm(
   organizerId: string
 ): OrganizerFormDocument {
   if (!snapshot.exists) throw new HttpsError("not-found", "Form not found.");
-  const form = requireDoc<OrganizerFormDocument>(
-    snapshot,
-    "OrganizerFormDocument"
-  );
+  const form = readRecord(snapshot, validateOrganizerFormDocument);
   if (form.organizerId !== organizerId) {
     throw new HttpsError("not-found", "Form not found.");
   }
@@ -1654,10 +1625,7 @@ async function resolveSourceLink(
     .doc(sourceToken)
     .get();
   if (!snapshot.exists) return null;
-  const link = requireDoc<OrganizerFormShareLinkDocument>(
-    snapshot,
-    "OrganizerFormShareLinkDocument"
-  );
+  const link = readRecord(snapshot, validateOrganizerFormShareLinkDocument);
   if (link.formId !== formId || link.tokenHash !== hashToken(sourceToken)) {
     return null;
   }

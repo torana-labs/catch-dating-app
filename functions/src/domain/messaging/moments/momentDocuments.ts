@@ -1,4 +1,4 @@
-import {docIfAny, requireDoc} from "../../../platform/callables/validation";
+import type {ValidateFunction} from "ajv";
 import {validateOrganizerMomentRunDocument} from
   "../../../platform/generated/validators/organizerMomentRunDocument";
 import type {Query, Firestore, Transaction} from "firebase-admin/firestore";
@@ -26,10 +26,34 @@ import {
 } from "./momentTravel";
 import {PROGRAM_FUNCTION_LIMIT, programFunctionOf} from
   "../../../platform/records/programEvents";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny, readRecords} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerProgramDocument} from
   "../../../platform/generated/validators/organizerProgramDocument";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
+import {validateOrganizerContactDocument} from
+  "../../../platform/generated/validators/organizerContactDocument";
+import {validateOrganizerDocument} from
+  "../../../platform/generated/validators/organizerDocument";
+import {validateProgramFunctionGuestDocument} from
+  "../../../platform/generated/validators/programFunctionGuestDocument";
+import {validateProgramGuestDocument} from
+  "../../../platform/generated/validators/programGuestDocument";
+import {validateProgramGuestGroupDocument} from
+  "../../../platform/generated/validators/programGuestGroupDocument";
+import {validateProgramHotelDocument} from
+  "../../../platform/generated/validators/programHotelDocument";
+import {validateProgramHouseholdDocument} from
+  "../../../platform/generated/validators/programHouseholdDocument";
+import {validateProgramTravelLegDocument} from
+  "../../../platform/generated/validators/programTravelLegDocument";
+import {validateProgramStaffGrantDocument} from
+  "../../../platform/generated/validators/programStaffGrantDocument";
+import {validateEventStaffGrantDocument} from
+  "../../../platform/generated/validators/eventStaffGrantDocument";
 
 /**
  * Document <-> domain boundary for the moments collections. Documents are
@@ -225,14 +249,13 @@ export async function loadAnchorFacts(
     const doc = await db.collection("organizers").doc(scope.organizerId)
       .get();
     if (!doc.exists) return null;
-    const data = requireDoc<Record<string, unknown>>(doc,
-      "doc");
+    const data = readRecord(doc, validateOrganizerDocument);
     return {
       scope: {
         startsAtMillis: readTimestamp(data.createdAt) ?? 0,
         endsAtMillis: null,
         rsvpDeadlineAtMillis: null,
-        revision: readInt(data.revision, 0),
+        revision: 0,
         messagingEnabled: true,
         cancelled: data.archived === true || data.status === "archived",
         organizerId: scope.organizerId,
@@ -244,8 +267,7 @@ export async function loadAnchorFacts(
   if (scope.kind === "event") {
     const doc = await db.collection("events").doc(scope.eventId).get();
     if (!doc.exists) return null;
-    const data = requireDoc<Record<string, unknown>>(doc,
-      "doc");
+    const data = readRecord(doc, validateEventDocument);
     const start = readTimestamp(data.startTime);
     if (start === null) return null;
     return {
@@ -254,7 +276,7 @@ export async function loadAnchorFacts(
         endsAtMillis: readTimestamp(data.endTime),
         // Events have no RSVP deadline; the anchor stays program-only.
         rsvpDeadlineAtMillis: null,
-        revision: readInt(data.revision, 0),
+        revision: 0,
         messagingEnabled: true,
         cancelled: data.status !== "active",
         timeZone: readString(data.timezone) ?? undefined,
@@ -268,8 +290,7 @@ export async function loadAnchorFacts(
   const program = await db.collection("organizerPrograms")
     .doc(scope.programId).get();
   if (!program.exists) return null;
-  const pdata = requireDoc<Record<string, unknown>>(program,
-    "program");
+  const pdata = readRecord(program, validateOrganizerProgramDocument);
   const startsAt = readTimestamp(pdata.startsAt);
   if (startsAt === null) return null;
   const capabilities = Array.isArray(pdata.capabilities) ?
@@ -301,8 +322,7 @@ export async function loadAnchorFacts(
       }]] : [];
     })),
     travelLegs: Object.fromEntries(legs.docs.map((doc) => {
-      const leg = requireDoc<Record<string, unknown>>(doc,
-        "doc");
+      const leg = readRecord(doc, validateProgramTravelLegDocument);
       // The moment anchor follows the leg's effective departure time:
       // an operator-supplied curb time wins over the scheduled arrival.
       return [doc.id, {
@@ -331,16 +351,14 @@ export async function loadTravelFacts(
   ]);
   const groupHotelIds: Record<string, string> = {};
   for (const doc of groups.docs) {
-    const hotelId = requireDoc<Record<string, unknown>>(doc,
-      "doc").hotelId;
+    const hotelId = readRecord(doc, validateProgramGuestGroupDocument).hotelId;
     if (typeof hotelId === "string" && hotelId.length > 0) {
       groupHotelIds[doc.id] = hotelId;
     }
   }
   const hotelLocations: Record<string, GeoPoint> = {};
   for (const doc of hotels.docs) {
-    const data = requireDoc<Record<string, unknown>>(doc,
-      "doc");
+    const data = readRecord(doc, validateProgramHotelDocument);
     if (typeof data.latitude === "number" &&
         typeof data.longitude === "number") {
       hotelLocations[doc.id] = {
@@ -397,7 +415,7 @@ export async function resolveMomentRecipients(
       for (let hop = 0; hop < 10; hop += 1) {
         const snap = await db.collection("organizerContacts").doc(contactId)
           .get();
-        data = docIfAny<Record<string, unknown>>(snap);
+        data = readRecordIfAny(snap, validateOrganizerContactDocument);
         const mergedInto = typeof data?.mergedIntoContactId === "string" ?
           data.mergedIntoContactId : null;
         if (!mergedInto || mergedInto === contactId) break;
@@ -420,8 +438,7 @@ export async function resolveMomentRecipients(
     }
     const leg = await db.collection("programTravelLegs").doc(subject).get();
     if (!leg.exists) return {recipients: [], suppressedNoEndpoint: 0};
-    const legData = requireDoc<Record<string, unknown>>(leg,
-      "leg");
+    const legData = readRecord(leg, validateProgramTravelLegDocument);
     const guestId = typeof legData.guestId === "string" ?
       legData.guestId : null;
     if (!guestId) return {recipients: [], suppressedNoEndpoint: 1};
@@ -437,8 +454,7 @@ export async function resolveMomentRecipients(
       .where("functionId", "==", audience.functionId).get();
     const invited = new Map<string, string>();
     for (const row of joinRows.docs) {
-      const data = requireDoc<Record<string, unknown>>(row,
-        "row");
+      const data = readRecord(row, validateProgramFunctionGuestDocument);
       if (data.invited !== true) continue;
       if (typeof data.guestId === "string") {
         invited.set(data.guestId,
@@ -460,8 +476,7 @@ export async function resolveMomentRecipients(
     const recipients: ResolvedRecipient[] = [];
     let suppressedNoEndpoint = 0;
     for (const doc of households.docs) {
-      const data = requireDoc<Record<string, unknown>>(doc,
-        "doc");
+      const data = readRecord(doc, validateProgramHouseholdDocument);
       if (audience.rsvpPendingOnly &&
           !await householdHasPendingMember(db, scope.programId, doc.id)) {
         continue;
@@ -487,9 +502,10 @@ export async function resolveMomentRecipients(
         readRecordIfAny((await tx.get(db.collection("organizerPrograms").doc(scope.programId))),
           validateOrganizerProgramDocument) : undefined;
       const recipients: ResolvedRecipient[] = [];
-      for (const doc of grants.docs) {
-        const data = requireDoc<Record<string, unknown>>(doc,
-          "doc");
+      const held = readRecords(grants.docs, (scope.kind === "program" ?
+        validateProgramStaffGrantDocument : validateEventStaffGrantDocument) as unknown as
+        ValidateFunction<ProgramStaffGrantDocument | EventStaffGrantDocument>);
+      for (const {snap: doc, data} of held) {
         if (data.status !== "active" || data.revokedAt != null ||
             data.revokedBy != null) continue;
         if (scope.kind === "program") {
@@ -522,8 +538,7 @@ export async function resolveMomentRecipients(
       .where("eventId", "==", scope.eventId).get();
     const recipients: ResolvedRecipient[] = [];
     for (const doc of participations.docs) {
-      const data = requireDoc<Record<string, unknown>>(doc,
-        "doc");
+      const data = readRecord(doc, validateEventBookingDocument);
       if (data.deletedAt != null || data.cancelledAt != null) continue;
       if (!(audience.statuses as ReadonlyArray<string>).includes(
         String(data.status))) continue;
@@ -559,8 +574,7 @@ async function guestsByIds(
   return snap.docs
     .filter((doc) => wanted.has(doc.id))
     .map((doc) => {
-      const data = requireDoc<Record<string, unknown>>(doc,
-        "doc");
+      const data = readRecord(doc, validateProgramGuestDocument);
       return {
         guestId: doc.id,
         householdId: typeof data.householdId === "string" ?
@@ -649,8 +663,7 @@ async function householdHasPendingMember(
     .where("programId", "==", programId)
     .where("householdId", "==", householdId).get();
   return guests.docs.some((doc) =>
-    requireDoc<Record<string, unknown>>(doc,
-      "doc").rsvpStatus === "pending");
+    readRecord(doc, validateProgramGuestDocument).rsvpStatus === "pending");
 }
 
 async function staffGrantsFor(

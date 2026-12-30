@@ -4,16 +4,11 @@ import * as logger from "firebase-functions/logger";
 import {defineBoolean, defineString} from "firebase-functions/params";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import type {RateLimitConfig} from "../../platform/callables/rateLimit";
 import {isAccountReadyUserProfile} from "../../platform/profiles/profileReadiness";
-import type {
-  OrganizerClaimInstagramCodeDocument,
-  OrganizerClaimVerificationDocument,
-  OrganizerDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {OrganizerClaimInstagramCodeDocument, OrganizerClaimVerificationDocument} from "../../platform/generated/firestoreAdminTypes";
 import type {StartOrganizerClaimVerificationCallablePayload} from
   "../../platform/generated/startOrganizerClaimVerificationCallablePayload";
 import type {StartOrganizerClaimVerificationCallableResponse} from
@@ -51,6 +46,16 @@ import {
   type VerificationPurposeId,
   type VerifiedProof,
 } from "./identityVerification/purposes";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateOrganizerClaimInstagramCodeDocument} from
+  "../../platform/generated/validators/organizerClaimInstagramCodeDocument";
+import {validateOrganizerClaimVerificationDocument} from
+  "../../platform/generated/validators/organizerClaimVerificationDocument";
+import {validateOrganizerDocument} from
+  "../../platform/generated/validators/organizerDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 type ClaimMethod = StartOrganizerClaimVerificationCallablePayload["method"];
 // The receipt also records nomination replies (instagramInboundRouter.ts);
@@ -162,7 +167,7 @@ export async function getOrganizerClaimVerificationOptionsHandler(
   if (!snap.exists) {
     throw new HttpsError("not-found", "Organizer listing not found.");
   }
-  const organizer = requireDoc<OrganizerDocument>(snap, "OrganizerDocument");
+  const organizer = readRecord(snap, validateOrganizerDocument);
   const purpose = verificationPurpose(data.purpose);
   purpose.assertEligible(organizer, uid);
   const config = deps.config();
@@ -230,11 +235,10 @@ export async function startOrganizerClaimVerificationHandler(
     if (!organizerSnap.exists) {
       throw new HttpsError("not-found", "Organizer listing not found.");
     }
-    const organizer = requireDoc<OrganizerDocument>(organizerSnap,
-      "OrganizerDocument");
+    const organizer = readRecord(organizerSnap, validateOrganizerDocument);
     purpose.assertEligible(organizer, requesterUid);
     if (!userSnap.exists || !isAccountReadyUserProfile(
-      requireDoc<UserProfileDocument>(userSnap, "UserProfileDocument"))) {
+      readRecord(userSnap, validateUserProfileDocument))) {
       throw new HttpsError("failed-precondition",
         purpose.accountNotReadyMessage);
     }
@@ -243,8 +247,8 @@ export async function startOrganizerClaimVerificationHandler(
       throw new HttpsError("failed-precondition", method.noTargetMessage);
     }
     const existing = attemptSnap.exists ?
-      requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
-        "OrganizerClaimVerificationDocument") : null;
+      readRecord(attemptSnap,
+        validateOrganizerClaimVerificationDocument) : null;
     if (existing?.status === "awaitingProof" &&
         existing.proofTarget === proofTarget &&
         existing.expiresAt.toMillis() - nowMillis >
@@ -262,8 +266,8 @@ export async function startOrganizerClaimVerificationHandler(
     const code = instagram ? candidates.find((_candidate, index) => {
       const snap = candidateSnaps[index];
       return snap !== null && (!snap.exists ||
-        requireDoc<OrganizerClaimInstagramCodeDocument>(snap,
-          "OrganizerClaimInstagramCodeDocument").expiresAt.toMillis() <=
+        readRecord(snap,
+          validateOrganizerClaimInstagramCodeDocument).expiresAt.toMillis() <=
           nowMillis);
     }) : candidates[0];
     if (!code) {
@@ -377,8 +381,7 @@ async function processInstagramClaimMessage(
     .doc(reservation.attemptId);
   const attemptSnap = await attemptRef.get();
   const attempt = attemptSnap.exists ?
-    requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
-      "OrganizerClaimVerificationDocument") : null;
+    readRecord(attemptSnap, validateOrganizerClaimVerificationDocument) : null;
   if (!attempt || attempt.code !== code ||
       attempt.status !== "awaitingProof") {
     return recordOutcome(db, deps, message, "codeAlreadyUsed",
@@ -415,14 +418,13 @@ async function approveInstagramClaim(
     if (receiptSnap.exists) return null;
     const nowMillis = deps.now();
     const reservation = codeSnap.exists ?
-      requireDoc<OrganizerClaimInstagramCodeDocument>(codeSnap,
-        "OrganizerClaimInstagramCodeDocument") : null;
+      readRecord(codeSnap, validateOrganizerClaimInstagramCodeDocument) : null;
     const attemptRef = reservation ?
       db.collection(collections.attempts).doc(reservation.attemptId) : null;
     const attemptSnap = attemptRef ? await tx.get(attemptRef) : null;
     const attempt = attemptSnap?.exists ?
-      requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
-        "OrganizerClaimVerificationDocument") : null;
+      readRecord(attemptSnap,
+        validateOrganizerClaimVerificationDocument) : null;
     const stale: MessageOutcome | null = !reservation || !attempt ?
       "unknownCode" : reservation.consumedAt ||
       attempt.status !== "awaitingProof" || attempt.code !== code ?
@@ -520,8 +522,7 @@ export async function confirmOrganizerClaimVerificationHandler(
   const attemptRef = db.collection(collections.attempts).doc(data.attemptId);
   const attemptSnap = await attemptRef.get();
   const attempt = attemptSnap.exists ?
-    requireDoc<OrganizerClaimVerificationDocument>(attemptSnap,
-      "OrganizerClaimVerificationDocument") : null;
+    readRecord(attemptSnap, validateOrganizerClaimVerificationDocument) : null;
   if (!attempt || attempt.requesterUid !== uid) {
     throw new HttpsError("not-found", "Claim attempt not found.");
   }
@@ -567,8 +568,8 @@ export async function confirmOrganizerClaimVerificationHandler(
   const recordedAt = new Date(deps.now()).toISOString();
   return db.runTransaction(async (tx) => {
     const currentSnap = await tx.get(attemptRef);
-    const current = requireDoc<OrganizerClaimVerificationDocument>(
-      currentSnap, "OrganizerClaimVerificationDocument");
+    const current = readRecord(currentSnap,
+      validateOrganizerClaimVerificationDocument);
     if (current.status === "verified") {
       return respond("verified", null, current.claimRequestId);
     }
@@ -642,8 +643,8 @@ function stageReceipt(
 async function readReservation(ref: FirebaseFirestore.DocumentReference):
   Promise<OrganizerClaimInstagramCodeDocument | null> {
   const snap = await ref.get();
-  return snap.exists ? requireDoc<OrganizerClaimInstagramCodeDocument>(snap,
-    "OrganizerClaimInstagramCodeDocument") : null;
+  return snap.exists ? readRecord(snap,
+    validateOrganizerClaimInstagramCodeDocument) : null;
 }
 
 /**

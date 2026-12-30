@@ -7,7 +7,10 @@ import {
   SeatLedger,
   validSeatCapacity,
 } from "./eventSeatPolicy";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventSeatLedgerDocument} from
+  "../../platform/generated/validators/eventSeatLedgerDocument";
 
 /** Keep permitted event policy edits atomic with their capacity authority.
  *
@@ -27,7 +30,7 @@ export async function prepareEventMutationLedger(
 ): Promise<{update: SeatLedger | null; reserved: number;
   termsChanged: boolean}> {
   const snap = await tx.get(db.collection("eventSeatLedgers").doc(eventId));
-  const ledger = docIfAny<SeatLedger>(snap);
+  const ledger = readRecordIfAny(snap, validateEventSeatLedgerDocument);
   let previous;
   let next;
   try {

@@ -344,8 +344,7 @@ async function resolveAutomationContactTx(
     if (seen.has(current)) return null; // merge cycle — fail closed
     seen.add(current);
     const snap = await tx.get(db.collection("organizerContacts").doc(current));
-    const contact = readRecordIfAny(snap,
-      validateOrganizerContactDocument);
+    const contact = readRecordIfAny(snap, validateOrganizerContactDocument);
     if (!contact || contact.organizerId !== organizerId) return null;
     if (contact.mergedIntoContactId) {
       current = contact.mergedIntoContactId;

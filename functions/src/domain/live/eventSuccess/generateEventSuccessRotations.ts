@@ -9,6 +9,7 @@ import {
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
+  EventSuccessPlanDocument,
   OrganizerEventSuccessLayoutDocument,
 } from
   "../../../platform/generated/firestoreAdminTypes";
@@ -25,10 +26,7 @@ import {
   validateOverrideEventSuccessRotationsCallablePayload,
 } from
   "../../../platform/generated/validators/overrideEventSuccessRotationsInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {normalizeEventIdPayload} from "../../events/eventPayloadNormalization";
 import {requireScheduledEvent,
@@ -62,22 +60,22 @@ import {
   eventSuccessPrimitivesFor,
   eventSuccessVariableResolutionFor,
 } from "../../formats/formatPrimitives";
-import {
-  AssignmentPrimitiveStructureConfig,
-  engineInputsForPlan,
-  type StructureConfigEngineInputs,
-} from "./assignmentPrimitiveControls";
-import type {EventRunSettings} from
-  "../../formats/eventRunSettings";
+import {engineInputsForPlan, type StructureConfigEngineInputs} from "./assignmentPrimitiveControls";
 import {ROTATIONS_KIND, loadGroupingContext, loadGroupingGuests,
   planUsesModule, type GroupingGuest} from "./groupingInputs";
 import {assignmentFeaturePairAdjustment,
   buildAssignmentFeatureScoringContext} from "./assignmentFeatureScoring";
 import type {GroupingRuleResult} from "./groupingResults";
-import {describeGroupingResults, groupingAssignmentId,
-  groupingEngineInputs, loadGroupingFeatures,
-  rotationFairness, stampFeatureAudit, type GroupingEngineInputs,
-  type MatchingPlan, type RotationFairness} from "./groupingPlan";
+import {
+  describeGroupingResults,
+  groupingAssignmentId,
+  groupingEngineInputs,
+  loadGroupingFeatures,
+  rotationFairness,
+  stampFeatureAudit,
+  type GroupingEngineInputs,
+  type RotationFairness,
+} from "./groupingPlan";
 import {saveGroupingDraft} from "./groupingWrites";
 import {integerOr, nonNegativeInteger,
   staleLiveGuideError} from "./liveRevision";
@@ -91,6 +89,10 @@ import {
 import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessCompatibilityResponseDocument} from
+  "../../../platform/generated/validators/eventSuccessCompatibilityResponseDocument";
 
 const COMPATIBILITY_QUESTIONNAIRE_MODULE_ID = "compatibility_questionnaire";
 const ROUND_LENGTH_MINUTES = 15;
@@ -100,44 +102,6 @@ interface EventSuccessRotationsDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
   nowMillis?: () => number;
-}
-
-interface EventSuccessPlanDocument extends MatchingPlan {
-  eventId?: string;
-  organizerId?: string;
-  selectedModuleIds?: unknown;
-  runSettings?: EventRunSettings;
-  compatibilityAffectsRanking?: unknown;
-  liveControlRevision?: unknown;
-  assignmentDraftRevision?: unknown;
-  publishedRotationRoundIndex?: unknown;
-  layoutId?: string | null;
-  affinityConstraints?: Array<{
-    aUid: string;
-    bUid: string;
-    value: "mustPair" | "mustSplit" | "avoidRepeat" | "neutral";
-    scope: "thisRound" | "pinned";
-  }>;
-  spatialOverrides?: Array<{
-    uid: string;
-    targetPeerUid: string;
-    layoutUnitId: string;
-    scope: "thisRound" | "pinned";
-  }>;
-  structureConfig?: {
-    unitKind?: unknown;
-    unitSize?: unknown;
-    unitCount?: unknown;
-    rotationIntervalMinutes?: unknown;
-    topology?: unknown;
-    resourceCapacity?: unknown;
-  } & AssignmentPrimitiveStructureConfig;
-}
-
-interface EventSuccessCompatibilityResponseDocument {
-  uid?: string;
-  eventId?: string;
-  answerIds?: unknown;
 }
 
 interface RotationParticipant extends GroupingGuest {
@@ -573,7 +537,7 @@ async function loadRotationEventContext(
   questionnaireMode: QuestionnaireScoringMode;
   structureInputs: StructureConfigEngineInputs;
 }> {
-  const context = await loadGroupingContext<EventSuccessPlanDocument>({
+  const context = await loadGroupingContext({
     db, eventId, kind: ROTATIONS_KIND, managerUid: uid,
   });
   const event = requireScheduledEvent(context.event);
@@ -665,8 +629,8 @@ async function fetchCompatibilityAnswerIdsByUid(
     .get();
   const answerIdsByUid = new Map<string, string[]>();
   for (const doc of snap.docs) {
-    const response = requireDoc<EventSuccessCompatibilityResponseDocument>(doc,
-      "EventSuccessCompatibilityResponseDocument");
+    const response = readRecord(doc,
+      validateEventSuccessCompatibilityResponseDocument);
     if (
       typeof response.uid !== "string" ||
       response.uid.length === 0 ||

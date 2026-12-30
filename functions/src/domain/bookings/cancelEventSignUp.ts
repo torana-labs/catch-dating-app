@@ -6,11 +6,7 @@ import {hasEventCommunityMembership} from
 import {HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import type {
-  EventDocument,
-  PaymentDocument,
-  UserProfileDocument,
-} from "../../platform/generated/firestoreAdminTypes";
+import type {PaymentDocument, UserProfileDocument} from "../../platform/generated/firestoreAdminTypes";
 import {hasBlockingRelationshipInTransaction} from "../safety/blocking";
 import {requireAuth} from "../../platform/access/auth";
 import type {
@@ -19,10 +15,7 @@ import type {
 import {
   validateEventIdCallablePayload,
 } from "../../platform/generated/validators/eventIdInput";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {
   razorpayKeySecret,
 } from "../payments/razorpay";
@@ -87,6 +80,16 @@ import {readEventWithCohortCounts} from
   "../events/eventCohortCounts";
 import {recordOwner} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../platform/generated/validators/eventBookingDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
+import {validatePaymentDocument} from
+  "../../platform/generated/validators/paymentDocument";
+import {validateUserProfileDocument} from
+  "../../platform/generated/validators/userProfileDocument";
 
 interface CancelEventSignUpDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -188,15 +191,10 @@ export async function cancelEventSignUpHandler(
     }
 
     const event = await readEventWithCohortCounts(tx, db, eventId,
-      requireDoc<EventDocument>(eventSnap, "EventDocument"));
-    const user = requireDoc<UserProfileDocument>(
-      userSnap,
-      "UserProfileDocument"
-    );
+      readRecord(eventSnap, validateEventDocument));
+    const user = readRecord(userSnap, validateUserProfileDocument);
     const participation = participationSnap.exists ?
-      requireDoc<{status?: string;
-          paymentId?: string | null}>(participationSnap,
-            "participation") :
+      readRecord(participationSnap, validateEventBookingDocument) :
       null;
     // An organizer-routed paid booking is refunded from the organizer's
     // account under its frozen terms; Catch's native refund cannot release it.
@@ -211,8 +209,8 @@ export async function cancelEventSignUpHandler(
         "Multiple payments need reconciliation before cancellation.");
     }
     const paymentDoc = payments.docs[0];
-    const payment = paymentDoc ? requireDoc<PaymentDocument>(paymentDoc,
-      "PaymentDocument") : null;
+    const payment = paymentDoc ? readRecord(paymentDoc,
+      validatePaymentDocument) : null;
     const needsRazorpayAuthorization = payment &&
       (participation?.status === "signedUp" ||
         payment.cancellationRefund?.state === "pending");
@@ -338,9 +336,8 @@ export async function cancelEventSignUpHandler(
         continue;
       }
 
-      const waitlistUser = requireDoc<UserProfileDocument>(
-        waitlistUserSnap, "UserProfileDocument (waitlist)"
-      );
+      const waitlistUser = readRecord(waitlistUserSnap,
+        validateUserProfileDocument);
       if (!isBookingReadyUserProfile(waitlistUser, event) ||
           eventAgeEligibility(event, waitlistUser,
             new Date(deps.nowMillis()))?.eligible === false) continue;
@@ -629,7 +626,7 @@ async function cancellationRefundPreflight(input: {
   }
   const snapshot = payments.docs[0];
   if (!snapshot) return null;
-  const payment = requireDoc<PaymentDocument>(snapshot, "PaymentDocument");
+  const payment = readRecord(snapshot, validatePaymentDocument);
   const participation = await input.db.collection("eventBookings")
     .doc(eventParticipationId(input.eventId, input.userId)).get();
   const needsAuthorization = participation.data()?.status === "signedUp" ||

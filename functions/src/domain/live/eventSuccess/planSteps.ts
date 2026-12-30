@@ -10,10 +10,7 @@ import {validateSaveEventPlanStepCallableResponse} from
   "../../../platform/generated/validators/saveEventPlanStepOutput";
 import {requireAuth} from "../../../platform/access/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {
-  requireDoc,
-  validateCallableWithAjv,
-} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {requireEventManager} from "./liveControl";
 import {nextRevision, nonNegativeInteger} from "./liveRevision";
 import {
@@ -24,6 +21,10 @@ import {
 } from "./liveCommandReceipts";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventSuccessPlanDocument} from
+  "../../../platform/generated/validators/eventSuccessPlanDocument";
 
 /**
  * Run-of-show step edits. The run of show derives from the playbook until
@@ -187,8 +188,7 @@ export async function saveEventPlanStepHandler(
       throw new HttpsError("failed-precondition",
         "Event-success setup has not been saved.");
     }
-    const plan = requireDoc<Record<string, unknown>>(planSnap,
-      "plan");
+    const plan = readRecord(planSnap, validateEventSuccessPlanDocument);
     if (plan.eventId !== undefined && plan.eventId !== payload.eventId) {
       throw new HttpsError("failed-precondition",
         "Event-success plan does not match this event.");

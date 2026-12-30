@@ -38,8 +38,7 @@ export async function endAccountHostMemberships(uid: string,
   let ended = 0;
   for (const doc of live) {
     try {
-      const membership = readRecord(doc,
-        validateHostMembershipDocument);
+      const membership = readRecord(doc, validateHostMembershipDocument);
       if (membership.billing === "prepaid") {
         await applyPrepaidIntent({db, membershipId: doc.id,
           intent: "accountDeleted", nowMillis: runtime.nowMillis()});

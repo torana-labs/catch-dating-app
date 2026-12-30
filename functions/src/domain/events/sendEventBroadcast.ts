@@ -36,7 +36,7 @@ import {messageReachesApp, sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {blockDocIdsForPairs} from "../safety/blocking";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {eventManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 import {readRecord, readRecordIfAny} from
@@ -47,6 +47,10 @@ import {validateOrganizerContactDocument} from
   "../../platform/generated/validators/organizerContactDocument";
 import {validateUserProfileDocument} from
   "../../platform/generated/validators/userProfileDocument";
+import {validateEventBroadcastDocument} from
+  "../../platform/generated/validators/eventBroadcastDocument";
+import {validateEventDocument} from
+  "../../platform/generated/validators/eventDocument";
 
 const maxRecipients = 500;
 const fanOutConcurrency = 20;
@@ -87,7 +91,7 @@ interface BroadcastReceiptData {
   deliveries?: Record<string, DeliveryEvidence>;
   createdAt?: FirebaseFirestore.Timestamp;
   updatedAt?: FirebaseFirestore.Timestamp;
-  completedAt?: FirebaseFirestore.Timestamp;
+  completedAt?: FirebaseFirestore.Timestamp | null;
 }
 
 interface SendEventBroadcastDeps {
@@ -125,7 +129,7 @@ interface BroadcastClaim {
   organizer: EventOrganizerDocument;
   targetUids: string[];
   priorDeliveries: Record<string, DeliveryEvidence>;
-  completedAt?: FirebaseFirestore.Timestamp;
+  completedAt?: FirebaseFirestore.Timestamp | null;
   replay?: SendEventBroadcastCallableResponse;
 }
 
@@ -309,8 +313,7 @@ async function claimBroadcast(params: {
     }
 
     const existing = receiptSnap.exists ?
-      requireDoc<BroadcastReceiptData>(receiptSnap,
-        "BroadcastReceiptData") :
+      readRecord(receiptSnap, validateEventBroadcastDocument) :
       undefined;
     if (existing) {
       assertMatchingReceipt(existing, params.data, params.actorUid);
@@ -434,7 +437,7 @@ export async function readBroadcastTarget(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerSnap = await tx.get(eventOrganizerRef(db, event));
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!canForEventOrganizer(organizer, event, actorUid, "messages")) {
@@ -493,8 +496,7 @@ export async function readBroadcastTargetUids(
   const participationSnap = await tx.get(participationQuery);
   if (participationSnap.size > maxRecipients) return null;
   return [...new Set(participationSnap.docs
-    .map((doc) => readRecord(doc,
-      validateEventBookingDocument).uid)
+    .map((doc) => readRecord(doc, validateEventBookingDocument).uid)
     .filter((uid): uid is string =>
       typeof uid === "string" &&
       uid.length > 0 &&
@@ -511,8 +513,8 @@ export function finishedBroadcast(
   data: SendEventBroadcastCallablePayload,
   actorUid: string
 ): SendEventBroadcastCallableResponse | null {
-  const receipt = requireDoc<BroadcastReceiptData>(snap,
-    "BroadcastReceiptData");
+  const receipt = readRecord(snap,
+      validateEventBroadcastDocument);
   assertMatchingReceipt(receipt, data, actorUid);
   return isReplayableReceipt(receipt) ?
     responseFromReceipt(snap.id, receipt) : null;
@@ -593,8 +595,7 @@ async function finalizeBroadcast(params: {
         "This broadcast was removed before delivery completed."
       );
     }
-    const receipt = requireDoc<BroadcastReceiptData>(snap,
-      "BroadcastReceiptData");
+    const receipt = readRecord(snap, validateEventBroadcastDocument);
     if (receipt.status !== "processing" ||
         receipt.leaseOwner !== params.claim.leaseOwner) {
       throw new HttpsError(
@@ -715,8 +716,7 @@ async function resolveBroadcastContactIds(params: {
       .where("linkedUid", "in", batch)
       .get();
     for (const document of snapshot.docs) {
-      const contact = readRecord(document,
-        validateOrganizerContactDocument);
+      const contact = readRecord(document, validateOrganizerContactDocument);
       if (contact.organizerId !== params.organizerId ||
           contact.identityState !== "verified" ||
           contact.deletedAt !== null) continue;
@@ -804,8 +804,7 @@ async function markBroadcastFailed(params: {
   await params.db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
-    const receipt = requireDoc<BroadcastReceiptData>(snap,
-      "BroadcastReceiptData");
+    const receipt = readRecord(snap, validateEventBroadcastDocument);
     if (receipt.status !== "processing" ||
         receipt.leaseOwner !== params.claim.leaseOwner) {
       return;
@@ -828,8 +827,7 @@ async function deleteNewRateLimitedClaim(params: {
   await params.db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) return;
-    const receipt = requireDoc<BroadcastReceiptData>(snap,
-      "BroadcastReceiptData");
+    const receipt = readRecord(snap, validateEventBroadcastDocument);
     if (receipt.status === "processing" &&
         receipt.leaseOwner === params.claim.leaseOwner) {
       tx.delete(ref);
@@ -873,8 +871,7 @@ export async function resolveRecipients(params: {
         params.db.collection("users").doc(uid).get(),
         params.db.collection("deletedUsers").doc(uid).get(),
       ]);
-      const user = readRecordIfAny(userSnap,
-        validateUserProfileDocument);
+      const user = readRecordIfAny(userSnap, validateUserProfileDocument);
       if (!userSnap.exists || deletedSnap.exists || user?.deleted === true) {
         return null;
       }

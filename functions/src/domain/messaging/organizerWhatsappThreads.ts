@@ -619,8 +619,7 @@ async function loadRecipientEventId(
   if (!recipient) return null;
   const snapshot = await db.collection("organizerCampaigns")
     .doc(recipient.campaignId).get();
-  const campaign = readRecordIfAny(snapshot,
-    validateOrganizerCampaignDocument);
+  const campaign = readRecordIfAny(snapshot, validateOrganizerCampaignDocument);
   return campaign?.organizerId === recipient.organizerId ?
     campaign.eventId : null;
 }

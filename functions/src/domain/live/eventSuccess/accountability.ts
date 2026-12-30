@@ -17,7 +17,7 @@ import {
   requireEventOrganizer,
 } from "../../../platform/access/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../../platform/callables/validation";
 import {eventSuccessPrimitivesFor} from "../../formats/formatPrimitives";
 import {
   type AttendeeVisit,
@@ -28,6 +28,12 @@ import {
 } from "../../bookings/attendeeAccountability";
 import {eventManagers} from "../../../platform/callables/policies";
 import {callable} from "../../../platform/callables/callable";
+import {readRecord} from
+  "../../../platform/records/checkedReads";
+import {validateEventAttendeeDocument} from
+  "../../../platform/generated/validators/eventAttendeeDocument";
+import {validateEventDocument} from
+  "../../../platform/generated/validators/eventDocument";
 
 export type EventSuccessAccountabilityResolution = "returned" | "departed";
 type AccountabilityResult = AttendeeVisit &
@@ -129,10 +135,7 @@ export async function setEventSuccessAccountabilityResolutionHandler(
     if (!attendeeSnap.exists) {
       throw new HttpsError("not-found", "Event attendee not found.");
     }
-    const attendee = requireDoc<EventAttendeeDocument>(
-      attendeeSnap,
-      "EventAttendeeDocument"
-    );
+    const attendee = readRecord(attendeeSnap, validateEventAttendeeDocument);
     if (attendee.eventId !== payload.eventId) {
       throw new HttpsError(
         "failed-precondition",
@@ -169,7 +172,7 @@ async function requireEventManager(
   if (!eventSnap.exists) {
     throw new HttpsError("not-found", "Event not found.");
   }
-  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const event = readRecord(eventSnap, validateEventDocument);
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);
   if (!canForEventOrganizer(organizer, event, uid, "door")) {

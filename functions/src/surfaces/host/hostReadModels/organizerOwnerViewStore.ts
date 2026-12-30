@@ -1,9 +1,6 @@
-import {docIfAny} from "../../../platform/callables/validation";
 import type {
   HostOrganizerOwnerViewDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
-import type {OrganizerInsightsDocument} from
-  "../../../platform/generated/organizerInsightsDocument";
 import {organizerManagerUserIds, organizerOwnerUserId} from
   "../../../platform/access/organizerHosts";
 import {adminOwnerLinks} from "../../../domain/organizers/organizerLinks";
@@ -23,10 +20,12 @@ import {
   followerMessageQuotasCollection,
 } from "../../../domain/insights/organizerInsights/followerMessages";
 import {reconcileOrganizerView} from "./organizerAccountViews";
-import {readRecord} from
+import {readRecord, readRecordIfAny} from
   "../../../platform/records/checkedReads";
 import {validateOrganizerDocument} from
   "../../../platform/generated/validators/organizerDocument";
+import {validateOrganizerInsightsDocument} from
+  "../../../platform/generated/validators/organizerInsightsDocument";
 
 export const hostOrganizerOwnerViewsCollection = "hostOrganizerOwnerViews";
 
@@ -72,8 +71,7 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snap = await tx.get(db.collection("organizers").doc(organizerId));
   if (!snap.exists) return null;
   // Read as the callable read it: the fields the page shows, unvalidated.
-  const organizer = readRecord(snap,
-    validateOrganizerDocument);
+  const organizer = readRecord(snap, validateOrganizerDocument);
   const dayRefs = Array.from({length: ownerViewInsightDays}, (_, index) =>
     db.collection(organizerInsightsCollection).doc(organizerInsightsId(
       organizerId, utcDayKey(now, ownerViewInsightDays - index))));
@@ -84,7 +82,7 @@ export async function readOrganizerOwnerView(db: Db, tx: Tx,
   const snaps = await Promise.all([...dayRefs, ...quotaRefs]
     .map((ref) => tx.get(ref)));
   const insightDays = snaps.slice(0, dayRefs.length).flatMap((day) => {
-    const row = docIfAny<OrganizerInsightsDocument>(day);
+    const row = readRecordIfAny(day, validateOrganizerInsightsDocument);
     if (!row || row.organizerId !== organizerId) return [];
     return [{date: row.date, visits: row.visits, linkClicks: row.linkClicks,
       bookingClicks: row.bookingClicks, newFollowers: row.newFollowers,

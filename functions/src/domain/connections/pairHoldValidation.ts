@@ -1,7 +1,10 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {CrossPathsPairHoldDocument} from
   "../../platform/generated/firestoreAdminTypes";
-import {requireDoc} from "../../platform/callables/validation";
+import {readRecord} from
+  "../../platform/records/checkedReads";
+import {validateCrossPathsPairHoldDocument} from
+  "../../platform/generated/validators/crossPathsPairHoldDocument";
 
 export async function requireActiveCrossPathsPairHold(params: {
   db: FirebaseFirestore.Firestore;
@@ -13,10 +16,7 @@ export async function requireActiveCrossPathsPairHold(params: {
   const snap = await params.db.collection("crossPathsPairHolds")
     .doc(params.holdId).get();
   if (!snap.exists) throw unavailable();
-  const hold = requireDoc<CrossPathsPairHoldDocument>(
-    snap,
-    "CrossPathsPairHoldDocument (payment preflight)"
-  );
+  const hold = readRecord(snap, validateCrossPathsPairHoldDocument);
   if (
     hold.eventId !== params.eventId ||
     hold.requesterUid !== params.requesterUid ||

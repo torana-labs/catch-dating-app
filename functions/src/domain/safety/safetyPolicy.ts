@@ -106,8 +106,7 @@ export async function readSafetySettings(
   const ref = db.doc(SAFETY_SETTINGS_PATH);
   const snap = tx ? await tx.get(ref) : await ref.get();
   if (!snap.exists) return DEFAULT_SAFETY_SETTINGS;
-  const data = readRecord(snap,
-    validateSafetySettingsDocument);
+  const data = readRecord(snap, validateSafetySettingsDocument);
   return {
     reasons: data.reasons,
     restrictOnSevereReport: data.restrictOnSevereReport,

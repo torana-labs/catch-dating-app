@@ -15,13 +15,16 @@ import type {ExportEventReportCallablePayload as Payload} from
   "../../../platform/generated/exportEventReportCallablePayload";
 import type {ExportEventReportCallableResponse as Result} from
   "../../../platform/generated/exportEventReportCallableResponse";
-import type {EventBookingDocument, HostSaleViewDocument} from
+import type {HostSaleViewDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {validateExportEventReportCallablePayload} from
   "../../../platform/generated/validators/exportEventReportInput";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import {isProgramEvent} from "../../../platform/records/programEvents";
-import {requireDoc} from "../../../platform/callables/validation";
+import {readRecordParts} from
+  "../../../platform/records/checkedReads";
+import {validateEventBookingDocument} from
+  "../../../platform/generated/validators/eventBookingDocument";
 
 // One event's guest list or its payments, as the CSV the Host app shares.
 // The files print the same reports connected agents read, so a no-show is
@@ -123,10 +126,9 @@ async function guestRows(db: FirebaseFirestore.Firestore, input: {
         "waitlistOfferStatus", "waitlistOfferExpiresAt", "inviteSource")
       .get(),
   ]);
-  const bookings = new Map(capped(bookingRows.docs, GUESTS_TOO_MANY)
-    .map((doc) => requireDoc<Partial<EventBookingDocument>>(doc,
-      "doc"))
-    .map((booking) => [booking.attendeeId, booking]));
+  const bookings = new Map(readRecordParts(
+    capped(bookingRows.docs, GUESTS_TOO_MANY), validateEventBookingDocument)
+    .map(({data}) => [data.attendeeId, data]));
   const {zone, format} = clock;
   const rows: Row[] = [["Guest", "Status", "Places", "Arriving with",
     "Ticket", "Added from", "Invite source", "Join request",

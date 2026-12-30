@@ -10,7 +10,7 @@ import {
   writeCommandReceipt,
 } from "../../platform/records/commandReceipts";
 import {checkRateLimit} from "../../platform/callables/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
+import {validateCallableWithAjv} from "../../platform/callables/validation";
 import {validateClaimParticipantFormProfileCallablePayload} from
   "../../platform/generated/validators/claimParticipantFormProfileInput";
 import {userProfileDocumentSchema} from
@@ -21,11 +21,12 @@ import type {ClaimParticipantFormProfileCallablePayload as Payload} from
   "../../platform/generated/claimParticipantFormProfileCallablePayload";
 import type {ClaimParticipantFormProfileCallableResponse as Result} from
   "../../platform/generated/claimParticipantFormProfileCallableResponse";
-import type {UserProfileDocument as User, ProfilePhoto,
-  OrganizerFormAssetDocument as Asset,
-  OrganizerFormResponseDocument as Response,
+import type {
+  UserProfileDocument as User,
+  ProfilePhoto,
   ParticipantIntakeProfileDocument as Intake,
-  ParticipantOrganizerCardDocument as Card} from
+  ParticipantOrganizerCardDocument as Card,
+} from
   "../../platform/generated/firestoreAdminTypes";
 import {readParticipantFormProfileProposal} from
   "./formProfileProposals";
@@ -37,10 +38,16 @@ import {profilePhotoPolicy} from
   "../../platform/generated/catalogs/profilePhotoPolicy";
 import {recordOwner, withPhone} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
-import {readRecordIfAny} from
+import {readRecord, readRecordIfAny} from
   "../../platform/records/checkedReads";
 import {validateParticipantIntakeProfileDocument} from
   "../../platform/generated/validators/participantIntakeProfileDocument";
+import {validateOrganizerFormAssetDocument} from
+  "../../platform/generated/validators/organizerFormAssetDocument";
+import {validateOrganizerFormResponseDocument} from
+  "../../platform/generated/validators/organizerFormResponseDocument";
+import {validateParticipantOrganizerCardDocument} from
+  "../../platform/generated/validators/participantOrganizerCardDocument";
 
 interface ClaimDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -86,8 +93,8 @@ export async function claimParticipantFormProfileHandler(
       tx.get(receiptRef), tx.get(userRef),
       tx.get(db.collection("deletedUsers").doc(uid)), tx.get(intakeRef),
     ]);
-    const user = userSnap.exists ? requireDoc<User>(userSnap,
-      "UserProfileDocument") : undefined;
+    const user = userSnap.exists ? readRecord(userSnap,
+      validateUserProfileDocument) : undefined;
     if (deleted.exists || user?.deleted) throw unavailable();
     const lookup = classifyCommandReceipt<ClaimReceiptResult>(receiptSnap,
       {command: receiptCommand, requestHash, nowMillis: now.toMillis()});
@@ -150,13 +157,13 @@ export async function claimParticipantFormProfileHandler(
       ]);
       if (!assetSnap.exists || !responseSnap.exists) throw unavailable();
       assertClaimPhotoAsset({uid, questionId: photoField.questionId, assetId,
-        asset: requireDoc<Asset>(assetSnap, "OrganizerFormAssetDocument"),
-        response: requireDoc<Response>(responseSnap,
-          "OrganizerFormResponseDocument"), now: deps.now()});
+        asset: readRecord(assetSnap, validateOrganizerFormAssetDocument),
+        response: readRecord(responseSnap,
+          validateOrganizerFormResponseDocument), now: deps.now()});
     }
     const cardSnap = await tx.get(cardRef);
-    const card = cardSnap.exists ? requireDoc<Card>(cardSnap,
-      "ParticipantOrganizerCardDocument") : undefined;
+    const card = cardSnap.exists ? readRecord(cardSnap,
+      validateParticipantOrganizerCardDocument) : undefined;
     if (card && (card.uid !== uid ||
         card.organizerId !== current.proposal!.organizerId ||
         card.responseId !== data.responseId)) throw unavailable();

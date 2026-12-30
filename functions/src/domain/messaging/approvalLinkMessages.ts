@@ -4,9 +4,12 @@ import {eventDestination} from "../../platform/links/destinations";
 import {failureCode, within} from "../../platform/links/linkFailure";
 import {issueLink, type LinkMessageReaders} from
   "../../platform/links/siteLinks";
-import {eventUrl, messages, type Intent, type Message} from
+import {eventUrl, messages, type Intent} from
   "./approvalNotifications/model";
-import {docIfAny} from "../../platform/callables/validation";
+import {readRecordIfAny} from
+  "../../platform/records/checkedReads";
+import {validateEventApprovalNotificationMessageDocument} from
+  "../../platform/generated/validators/eventApprovalNotificationMessageDocument";
 
 /**
  * Whether approval messages go out with a site link (`/go/<token>`). Off,
@@ -55,8 +58,9 @@ const TAKEN_BY_PROVIDER = new Set(["accepted", "delivered", "read"]);
  */
 export const approvalLinkMessage: LinkMessageReaders["approval"] =
   async (tx, db, link) => {
-    const message = docIfAny<Message>(await tx.get(db.collection(messages)
-      .doc(link.messageKey)));
+    const message = readRecordIfAny(await tx.get(db.collection(messages)
+      .doc(link.messageKey)),
+      validateEventApprovalNotificationMessageDocument);
     if (message?.intent.context.uid !== link.subject.id) {
       return {record: false, sendState: "unconfirmed", sentAt: null};
     }

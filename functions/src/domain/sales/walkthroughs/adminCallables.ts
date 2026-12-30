@@ -193,8 +193,7 @@ export async function adminUpdateWalkthroughBookingHandler(request: CallableRequ
   return db.runTransaction(async (tx) => {
     const snapshot = await tx.get(ref);
     if (!snapshot.exists) throw refusal("not-found", "We could not find that booking.", "not_found");
-    const booking = readRecord(snapshot,
-      validateWalkthroughBookingDocument);
+    const booking = readRecord(snapshot, validateWalkthroughBookingDocument);
     const audit = (after: WalkthroughBookingDocument) => setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: `walkthroughs.${data.action}-booking`, targetPath: ref.path, request,
       before: {status: booking.status, slotStartAt: booking.slot.startAt, confirmed: isConfirmed(booking)},

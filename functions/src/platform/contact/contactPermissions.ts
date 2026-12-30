@@ -4,7 +4,10 @@ import type {
 } from "../generated/firestoreAdminTypes";
 import type {ListParticipantMessagingPreferencesCallableResponse as Page} from
   "../generated/listParticipantMessagingPreferencesCallableResponse";
-import {docIfAny} from "../callables/validation";
+import {readRecordIfAny} from
+  "../records/checkedReads";
+import {validateContactPermissionReceiptDocument} from
+  "../generated/validators/contactPermissionReceiptDocument";
 
 /**
  * Contact permissions (issue #2460): the single answer to whether a sender
@@ -160,8 +163,9 @@ export async function catchWithdrewAllWhatsapp(
   const grant = permission.grants["whatsapp:marketing"];
   if (grant?.status !== "optedOut") return false;
   if (!grant.receiptId) return true;
-  const receipt = docIfAny<ContactPermissionReceipt>(await read(contactPermissionReceiptRef(db,
-    grant.receiptId)));
+  const receipt = readRecordIfAny(await read(contactPermissionReceiptRef(db,
+    grant.receiptId)),
+      validateContactPermissionReceiptDocument);
   return !receipt || receipt.senderKind !== "catch" || !receipt.purpose;
 }
 
