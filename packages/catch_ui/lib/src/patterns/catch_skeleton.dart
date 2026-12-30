@@ -31,7 +31,7 @@ class CatchSkeleton extends StatelessWidget {
   static const sampleLocationText = 'Loading location';
   static const sampleDateText = 'Loading date';
 
-  const CatchSkeleton._({required this.child})
+  const CatchSkeleton._({required this.child, this._box = false})
     : variant = CatchSkeletonVariant.shape,
       enabled = true,
       _shape = null;
@@ -41,12 +41,14 @@ class CatchSkeleton extends StatelessWidget {
     super.key,
     required this.child,
     this.enabled = true,
-  }) : variant = CatchSkeletonVariant.content,
+  }) : _box = false,
+       variant = CatchSkeletonVariant.content,
        _shape = null;
 
   /// A whole page in outline, in one of the usual shapes.
   const CatchSkeleton.page(CatchSkeletonBlock shape, {super.key})
-    : child = const SizedBox.shrink(),
+    : _box = false,
+      child = const SizedBox.shrink(),
       variant = CatchSkeletonVariant.page,
       enabled = true,
       _shape = shape;
@@ -60,6 +62,7 @@ class CatchSkeleton extends StatelessWidget {
     double height = CatchLayout.skeletonCardHeight,
   }) {
     return CatchSkeleton._(
+      box: true,
       child: Builder(
         builder: (context) => Container(
           width: width ?? double.infinity,
@@ -148,6 +151,7 @@ class CatchSkeleton extends StatelessWidget {
   final Widget child;
   final bool enabled;
   final CatchSkeletonBlock? _shape;
+  final bool _box;
 
   @override
   Widget build(BuildContext context) {
@@ -173,11 +177,13 @@ class CatchSkeleton extends StatelessWidget {
             ? Skeletonizer(
                 enabled: enabled,
                 effect: catchSkeletonEffect(context),
-                ignoreContainers: true,
+                // Every box is the page's gray: a card's own color belongs to
+                // the event it will show, which is not known yet.
+                containersColor: CatchTokens.of(context).tile,
                 child: child,
               )
             : Skeletonizer.zone(
-                effect: catchSkeletonEffect(context),
+                effect: catchSkeletonEffect(context, box: _box),
                 child: Skeleton.shade(child: child),
               ),
       ),

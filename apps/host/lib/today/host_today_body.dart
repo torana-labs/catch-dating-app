@@ -151,110 +151,125 @@ class HostTodayBody extends StatelessWidget {
     );
     final needsYou = state.needsYou;
     final applications = needsYou.applications;
-    final needsYouSection = CatchSection(
-      title: l10n.hostTodayNeedsYouTitle,
-      note: needsYou.checking
-          ? l10n.hostTodayNeedsYouChecking
-          : needsYou.failed
-          ? l10n.hostTodayNeedsYouFailed
-          : needsYou.dueBeforeDoors > 0
-          ? l10n.hostTodayNeedsYouBeforeDoors(count: needsYou.dueBeforeDoors)
-          : null,
-      action: needsYou.failed
-          ? CatchSectionAction(
-              label: l10n.hostTodayNeedsYouRetry,
-              onPressed: onRetry,
-            )
-          : null,
-      empty: needsYou.checking || needsYou.failed
-          ? null
-          : l10n.hostTodayNeedsYouEmpty,
-      children: [
-        if (onAddName case final addName?)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-today-add-name'),
-            title: l10n.hostTodayAddNameTitle,
-            subtitle: l10n.hostTodayAddNameBody,
-            onTap: addName,
-            marker: CatchIndexRowTone.info,
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
+    final needsYouRows = [
+      if (onAddName case final addName?)
+        CatchIndexRow(
+          key: const ValueKey<String>('host-today-add-name'),
+          title: l10n.hostTodayAddNameTitle,
+          subtitle: l10n.hostTodayAddNameBody,
+          onTap: addName,
+          marker: CatchIndexRowTone.info,
+          end: const CatchRowEnd.opens(),
+          density: CatchIndexRowSize.roomy,
+        ),
+      if (needsYou.refunds case final refunds?)
+        CatchIndexRow(
+          key: const ValueKey<String>('host-today-refunds'),
+          title: l10n.hostTodayRefundsTitle(count: refunds.count),
+          subtitle: _refundsLine(context, refunds),
+          onTap: onOpenRefunds,
+          marker: CatchIndexRowTone.warning,
+          end: const CatchRowEnd.opens(),
+          density: CatchIndexRowSize.roomy,
+        ),
+      if (needsYou.agentApprovals case final approvals?)
+        CatchIndexRow(
+          key: const ValueKey<String>('host-today-agent-approvals'),
+          title: l10n.hostTodayAgentApprovalsTitle,
+          subtitle: approvals.count == 1
+              ? approvals.headline
+              : l10n.hostTodayAgentApprovalsMore(
+                  headline: approvals.headline,
+                  count: approvals.count - 1,
+                ),
+          onTap: onOpenAgentApprovals,
+          marker: CatchIndexRowTone.info,
+          end: const CatchRowEnd.opens(),
+          density: CatchIndexRowSize.roomy,
+        ),
+      for (final item in needsYou.items)
+        if (applications.length < 2 || !applications.contains(item))
+          HostAttentionRow(
+            key: ValueKey<String>('host-today-attention-${item.id}'),
+            item: item,
+            onOpen: switch (needsYou.requestFocusOf(item)) {
+              final focus? => () => onOpenRequests(focus),
+              null => () => onOpenAttention(item),
+            },
+          )
+        else if (item == applications.first)
+          HostApplicationsRow(
+            key: const ValueKey<String>('host-today-applications'),
+            items: applications,
+            onOpen: onOpenApplications,
           ),
-        if (needsYou.refunds case final refunds?)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-today-refunds'),
-            title: l10n.hostTodayRefundsTitle(count: refunds.count),
-            subtitle: _refundsLine(context, refunds),
-            onTap: onOpenRefunds,
-            marker: CatchIndexRowTone.warning,
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
+      // Waiting people no item covers, in the attention row's shape and
+      // copy.
+      for (final group in needsYou.requestGroups)
+        CatchIndexRow(
+          key: ValueKey<String>(
+            'host-today-requests-${group.focus.eventId}-'
+            '${group.focus.kind.name}',
           ),
-        if (needsYou.agentApprovals case final approvals?)
-          CatchIndexRow(
-            key: const ValueKey<String>('host-today-agent-approvals'),
-            title: l10n.hostTodayAgentApprovalsTitle,
-            subtitle: approvals.count == 1
-                ? approvals.headline
-                : l10n.hostTodayAgentApprovalsMore(
-                    headline: approvals.headline,
-                    count: approvals.count - 1,
-                  ),
-            onTap: onOpenAgentApprovals,
-            marker: CatchIndexRowTone.info,
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
-          ),
-        for (final item in needsYou.items)
-          if (applications.length < 2 || !applications.contains(item))
-            HostAttentionRow(
-              key: ValueKey<String>('host-today-attention-${item.id}'),
-              item: item,
-              onOpen: switch (needsYou.requestFocusOf(item)) {
-                final focus? => () => onOpenRequests(focus),
-                null => () => onOpenAttention(item),
-              },
-            )
-          else if (item == applications.first)
-            HostApplicationsRow(
-              key: const ValueKey<String>('host-today-applications'),
-              items: applications,
-              onOpen: onOpenApplications,
-            ),
-        // Waiting people no item covers, in the attention row's shape and
-        // copy.
-        for (final group in needsYou.requestGroups)
-          CatchIndexRow(
-            key: ValueKey<String>(
-              'host-today-requests-${group.focus.eventId}-'
-              '${group.focus.kind.name}',
-            ),
-            title: group.focus.kind == HostRequestKind.request
-                ? l10n.hostTodayAttentionJoinTitle
-                : l10n.hostsHostHomeScreenStateTitleReviewWaitlist,
-            subtitle: group.focus.kind == HostRequestKind.request
-                ? l10n.hostTodayAttentionJoinBody(
-                    count: group.count,
-                    eventName: group.eventName,
-                  )
-                : l10n.hostTodayAttentionWaitlistBody(
-                    count: group.count,
-                    eventName: group.eventName,
-                  ),
-            onTap: () => onOpenRequests(group.focus),
-            marker: CatchIndexRowTone.info,
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
-          ),
-        if (!needsYou.requestsComplete)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-today-requests-partial'),
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.info,
-            body: l10n.hostRequestsPartial,
-          ),
-      ],
-    );
+          title: group.focus.kind == HostRequestKind.request
+              ? l10n.hostTodayAttentionJoinTitle
+              : l10n.hostsHostHomeScreenStateTitleReviewWaitlist,
+          subtitle: group.focus.kind == HostRequestKind.request
+              ? l10n.hostTodayAttentionJoinBody(
+                  count: group.count,
+                  eventName: group.eventName,
+                )
+              : l10n.hostTodayAttentionWaitlistBody(
+                  count: group.count,
+                  eventName: group.eventName,
+                ),
+          onTap: () => onOpenRequests(group.focus),
+          marker: CatchIndexRowTone.info,
+          end: const CatchRowEnd.opens(),
+          density: CatchIndexRowSize.roomy,
+        ),
+      if (!needsYou.requestsComplete)
+        CatchNotice.inline(
+          key: const ValueKey<String>('host-today-requests-partial'),
+          tone: CatchNoticeTone.neutral,
+          icon: CatchIcons.info,
+          body: l10n.hostRequestsPartial,
+        ),
+    ];
+    final needsYouTitle = l10n.hostTodayNeedsYouTitle;
+    // What is known shows at once; with nothing known yet the section says
+    // which it is, still checking or could not be read, never all clear.
+    final needsYouSection = switch (needsYou) {
+      HostTodayNeedsYou(failed: true) when needsYouRows.isEmpty =>
+        CatchSection.failed(
+          title: needsYouTitle,
+          message: l10n.loadFailedWhatNeedsYou,
+          retryLabel: l10n.sharedActionTryAgain,
+          onRetry: onRetry,
+        ),
+      HostTodayNeedsYou(checking: true) when needsYouRows.isEmpty =>
+        CatchSection.loading(title: needsYouTitle),
+      _ => CatchSection(
+        title: needsYouTitle,
+        note: needsYou.checking
+            ? l10n.hostTodayNeedsYouChecking
+            : needsYou.failed
+            ? l10n.hostTodayNeedsYouFailed
+            : needsYou.dueBeforeDoors > 0
+            ? l10n.hostTodayNeedsYouBeforeDoors(count: needsYou.dueBeforeDoors)
+            : null,
+        action: needsYou.failed
+            ? CatchSectionAction(
+                label: l10n.hostTodayNeedsYouRetry,
+                onPressed: onRetry,
+              )
+            : null,
+        whenEmpty: CatchEmptyReason.allClear(
+          title: l10n.emptyTodayNeedsYouTitle,
+        ),
+        children: needsYouRows,
+      ),
+    };
     final setupSection = switch ((onSetupStep, onHideSetup)) {
       (final open?, final hide?)
           when setupSteps.isNotEmpty && !(tonight?.isLive ?? false) =>
@@ -267,7 +282,9 @@ class HostTodayBody extends StatelessWidget {
         label: l10n.hostTodayAllEvents,
         onPressed: onViewEvents,
       ),
-      empty: l10n.hostTodayThisWeekEmpty,
+      whenEmpty: CatchEmptyReason.fillsItself(
+        title: l10n.emptyTodayThisWeekTitle,
+      ),
       children: [
         for (final event in state.thisWeek)
           HostEventWeekRow(
@@ -277,28 +294,40 @@ class HostTodayBody extends StatelessWidget {
           ),
       ],
     );
-    final statsSection = CatchSection(
-      title: l10n.hostTodayLastThirtyDaysTitle,
-      action: CatchSectionAction.opens(
-        label: l10n.hostTodayInsights,
-        onPressed: onOpenInsights,
-      ),
-      dividers: CatchSectionPlacement.none,
-      empty: l10n.hostTodayLastThirtyDaysEmpty,
-      children: [
-        if (state.statsPending)
-          const CatchSkeleton.content(child: _HostTodayStatRow.placeholder())
-        else if (state.lastThirtyDays.isNotEmpty)
-          _HostTodayStatRow(
-            stats: hostTodayVisibleStats(
-              state.lastThirtyDays,
-              wide:
-                  CatchRootScope.sizeClassOf(context) ==
-                  CatchWindowSize.expanded,
+    final statsTitle = l10n.hostTodayLastThirtyDaysTitle;
+    // With nothing to count yet the section is left out.
+    final statsSection = state.statsFailed
+        ? CatchSection.failed(
+            title: statsTitle,
+            message: l10n.loadFailedYourNumbers,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRetry,
+          )
+        : !state.statsPending && state.lastThirtyDays.isEmpty
+        ? null
+        : CatchSection(
+            title: statsTitle,
+            action: CatchSectionAction.opens(
+              label: l10n.hostTodayInsights,
+              onPressed: onOpenInsights,
             ),
-          ),
-      ],
-    );
+            dividers: CatchSectionPlacement.none,
+            children: [
+              if (state.statsPending)
+                const CatchSkeleton.content(
+                  child: _HostTodayStatRow.placeholder(),
+                )
+              else
+                _HostTodayStatRow(
+                  stats: hostTodayVisibleStats(
+                    state.lastThirtyDays,
+                    wide:
+                        CatchRootScope.sizeClassOf(context) ==
+                        CatchWindowSize.expanded,
+                  ),
+                ),
+            ],
+          );
 
     final invitesSection = invites.isEmpty
         ? null
@@ -322,7 +351,7 @@ class HostTodayBody extends StatelessWidget {
                 ?invitesSection,
                 needsYouSection,
                 ?setupSection,
-                statsSection,
+                ?statsSection,
               ],
             ),
           ],
@@ -339,7 +368,7 @@ class HostTodayBody extends StatelessWidget {
           needsYouSection,
           ?setupSection,
           weekSection,
-          statsSection,
+          ?statsSection,
         ],
       ),
     );
@@ -421,7 +450,7 @@ class _HostTodayLoading extends StatelessWidget {
     final l10n = context.l10n;
     final row = CatchIndexRow(
       title: l10n.hostTodayNeedsYouTitle,
-      subtitle: l10n.hostTodayNeedsYouEmpty,
+      subtitle: l10n.emptyTodayNeedsYouTitle,
       onTap: null,
       end: const CatchRowEnd.none(),
       density: CatchIndexRowSize.roomy,

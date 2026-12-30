@@ -392,9 +392,9 @@ void main() {
 
     expect(find.byType(CatchEventCard), findsNothing);
     expect(find.text('Open the door'), findsNothing);
-    expect(find.text('Nothing needs you right now.'), findsOneWidget);
-    expect(find.text('Nothing else on this week.'), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsOneWidget);
+    expect(find.text('You’re all caught up'), findsOneWidget);
+    expect(find.text('Nothing else this week'), findsOneWidget);
+    expect(find.text('Last 30 days'), findsNothing);
     await tester.tap(find.text('New event'));
     expect(calls.actions, [HostTodayAction.newEvent]);
   });
@@ -407,8 +407,23 @@ void main() {
       _content(needsYou: const HostTodayNeedsYou(checking: true)),
     );
 
-    expect(find.text('Still checking'), findsOneWidget);
-    expect(find.text('Nothing needs you right now.'), findsNothing);
+    expect(find.text('Needs you'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.text('You’re all caught up'), findsNothing);
+  });
+
+  testWidgets('a report that failed says so instead of showing no numbers', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      const HostTodayState(status: HostTodayStatus.empty, statsFailed: true),
+    );
+
+    expect(find.text('Last 30 days'), findsOneWidget);
+    expect(find.text('We couldn’t load your numbers'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(calls.retries, 1);
   });
 
   testWidgets('a failed attention read offers a retry', (tester) async {
@@ -417,7 +432,8 @@ void main() {
       _content(needsYou: const HostTodayNeedsYou(failed: true)),
     );
 
-    expect(find.text('Nothing needs you right now.'), findsNothing);
+    expect(find.text('We couldn’t load what needs you'), findsOneWidget);
+    expect(find.text('You’re all caught up'), findsNothing);
     await tester.tap(find.text('Try again'));
     expect(calls.retries, 1);
   });
@@ -426,7 +442,7 @@ void main() {
     await _pump(tester, _content(statsPending: true));
 
     expect(find.byType(CatchSkeleton), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsNothing);
+    expect(find.text('We couldn’t load your numbers'), findsNothing);
   });
 
   testWidgets('loading draws the board shape from the real components', (

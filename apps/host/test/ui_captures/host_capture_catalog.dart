@@ -167,6 +167,8 @@ import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
+import 'entries/events_states.dart';
+import 'entries/forms_states.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_chat_pages.dart';
@@ -251,6 +253,12 @@ import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
 import 'entries/host_state_pages.dart';
 import 'entries/host_work_pages.dart';
+import 'entries/live_states.dart';
+import 'entries/organizer_states.dart';
+import 'entries/people_states.dart';
+import 'entries/programs_states.dart';
+import 'entries/staff_states.dart';
+import 'entries/today_states.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
@@ -2397,6 +2405,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostOrganizerPageCaptures,
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,
+  ...eventsStateCaptures,
+  ...liveStateCaptures,
+  ...formsStateCaptures,
+  ...peopleStateCaptures,
+  ...organizerStateCaptures,
+  ...programsStateCaptures,
+  ...staffStateCaptures,
+  ...todayStateCaptures,
   ...hostWorkPageCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',

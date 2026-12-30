@@ -235,6 +235,7 @@ class HostTodayState {
     this.thisWeek = const <Event>[],
     this.lastThirtyDays = const <HostTodayStat>[],
     this.statsPending = false,
+    this.statsFailed = false,
     this.error,
     this.stackTrace,
   });
@@ -251,6 +252,9 @@ class HostTodayState {
 
   /// The thirty-day report is still being read.
   final bool statsPending;
+
+  /// The report could not be read, which is not the same as nothing to count.
+  final bool statsFailed;
   final Object? error;
   final StackTrace? stackTrace;
 
@@ -261,6 +265,7 @@ class HostTodayState {
     thisWeek: thisWeek,
     lastThirtyDays: lastThirtyDays,
     statsPending: statsPending,
+    statsFailed: statsFailed,
     error: error,
     stackTrace: stackTrace,
   );

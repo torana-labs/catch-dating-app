@@ -52,7 +52,11 @@ class CatchLocalizedErrorState extends StatelessWidget {
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.
       onRetry: onRetry,
-      retryLabel: retryLabel ?? descriptor.retryLabel,
+      retryLabel:
+          retryLabel ??
+          (title == null
+              ? descriptor.retryLabel
+              : context.l10n.sharedActionTryAgain),
       actions: actions,
       mode: mode,
     );

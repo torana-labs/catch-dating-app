@@ -14,6 +14,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
@@ -106,7 +107,8 @@ HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   final featured = active
       .where((event) => !event.startTime.isAfter(weekEnd))
       .firstOrNull;
-  final stats = _stats(ref, request);
+  final report = _report(ref, request);
+  final cards = report?.value?.data.summaryCards;
 
   return HostTodayState(
     status: featured == null ? HostTodayStatus.empty : HostTodayStatus.content,
@@ -118,8 +120,11 @@ HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
             !identical(event, featured) && !event.startTime.isAfter(weekEnd),
       ),
     ),
-    lastThirtyDays: stats ?? const <HostTodayStat>[],
-    statsPending: stats == null,
+    lastThirtyDays: cards == null
+        ? const <HostTodayStat>[]
+        : _stats(cards, request),
+    statsPending: cards == null && !(report?.hasError ?? false),
+    statsFailed: cards == null && (report?.hasError ?? false),
   );
 }
 
@@ -197,7 +202,8 @@ class HostTodayReadActions {
 
   /// Starts again the reads behind what failed: the events listener for a
   /// screen error, the attention and requests listeners when they ended in
-  /// an error, and the outbox read. A healthy listener is left alone.
+  /// an error, the outbox read and the thirty-day report. A healthy listener
+  /// is left alone.
   void retryHostTodayReads(HostTodayRequest request) {
     _ref.invalidate(watchActiveEventsForOrganizerProvider(request.eventsQuery));
     if (_ref
@@ -211,6 +217,14 @@ class HostTodayReadActions {
       _ref.invalidate(hostOrganizerRequestsProvider(request.organizerId));
     }
     _ref.invalidate(hostTodayAttendanceOutboxProvider(request.accountId));
+    final report = _reportRead(
+      request,
+      session: _ref.read(authenticatedSessionProvider),
+      timezone: _ref.read(hostAnalyticsDeviceTimezoneProvider),
+    );
+    if (report != null && _ref.read(hostAnalyticsProvider(report)).hasError) {
+      _ref.invalidate(hostAnalyticsProvider(report));
+    }
   }
 }
 
@@ -308,36 +322,45 @@ List<HostTodayRequestGroup> hostTodayRequestGroups(
   return List<HostTodayRequestGroup>.unmodifiable(groups.values);
 }
 
-/// The thirty-day report as stats, or null while it is first read. A failed
-/// read gives no stats rather than an error, since the rest of Today stands.
-List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
-  final session = catchAsyncStateFromAsyncValue(
-    ref.watch(authenticatedSessionProvider),
-  ).value;
-  if (session == null) return null;
-  final timezone =
-      catchAsyncStateFromAsyncValue(
-        ref.watch(hostAnalyticsDeviceTimezoneProvider),
-      ).value ??
-      marketForCityName(request.cityName).timeZone;
-  final report = catchAsyncStateFromAsyncValue(
-    ref.watch(
-      hostAnalyticsProvider(
-        HostAnalyticsRead(
-          session,
-          HostAnalyticsQuery(
-            organizerId: request.organizerId,
-            granularity: HostAnalyticsGranularity.week,
-            timezone: timezone,
-          ),
-        ),
-      ),
+/// Which thirty-day report Today asks for; null until the session is known.
+HostAnalyticsRead? _reportRead(
+  HostTodayRequest request, {
+  required AsyncValue<AuthenticatedSession?> session,
+  required AsyncValue<String?> timezone,
+}) => switch (catchAsyncStateFromAsyncValue(session).value) {
+  null => null,
+  final session => HostAnalyticsRead(
+    session,
+    HostAnalyticsQuery(
+      organizerId: request.organizerId,
+      granularity: HostAnalyticsGranularity.week,
+      timezone:
+          catchAsyncStateFromAsyncValue(timezone).value ??
+          marketForCityName(request.cityName).timeZone,
     ),
+  ),
+};
+
+/// The thirty-day report. It fails on its own: the rest of Today stands.
+CatchAsyncState<CachedRead<HostAnalyticsReport>>? _report(
+  Ref ref,
+  HostTodayRequest request,
+) {
+  final read = _reportRead(
+    request,
+    session: ref.watch(authenticatedSessionProvider),
+    timezone: ref.watch(hostAnalyticsDeviceTimezoneProvider),
   );
-  final cards = report.value?.data.summaryCards;
-  if (cards == null) {
-    return report.hasError ? const <HostTodayStat>[] : null;
-  }
+  return read == null
+      ? null
+      : catchAsyncStateFromAsyncValue(ref.watch(hostAnalyticsProvider(read)));
+}
+
+/// The report's cards as Today's stats, without the ones that have no figure.
+List<HostTodayStat> _stats(
+  List<HostAnalyticsMetricCard> cards,
+  HostTodayRequest request,
+) {
   HostTodayStat? stat(
     String id,
     HostTodayStatKind kind, {

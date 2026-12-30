@@ -64,22 +64,11 @@ class HostTodayRequestsSheet extends ConsumerWidget {
             ? CatchLocalizedErrorState(
                 error,
                 context: AppErrorContext.event,
+                title: l10n.loadFailedRequests,
                 onRetry: () =>
                     ref.invalidate(hostOrganizerRequestsProvider(organizerId)),
               )
-            : CatchSkeleton.content(
-                child: CatchSection(
-                  children: [
-                    for (var row = 0; row < 3; row++)
-                      CatchIndexRow(
-                        title: l10n.hostRequestsGuest,
-                        subtitle: l10n.hostRequestsNew,
-                        onTap: null,
-                        end: const CatchRowEnd.none(),
-                      ),
-                  ],
-                ),
-              ),
+            : const CatchSection.loading(rows: 3),
       );
     }
     final mutations = <String, List<Mutation<void>>>{
@@ -256,10 +245,12 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
     if (all.isEmpty) {
       return CatchSheet.standard(
         title: l10n.hostRequestsTab,
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostRequestsEmptyTitle,
-          message: l10n.hostRequestsEmptyBody,
+        child: CatchEmptyState.because(
+          CatchEmptyReason.allClear(
+            title: l10n.hostRequestsEmptyTitle,
+            message: l10n.emptyRequestsBody,
+          ),
+          icon: CatchIcons.success,
         ),
       );
     }
@@ -296,7 +287,9 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
             }),
           ),
           CatchSection(
-            empty: l10n.hostRequestsEmptyTitle,
+            whenEmpty: CatchEmptyReason.allClear(
+              title: l10n.hostRequestsEmptyTitle,
+            ),
             children: [
               for (final (rowIndex, row) in rows.indexed)
                 CatchIndexRow(

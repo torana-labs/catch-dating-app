@@ -174,6 +174,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       body = CatchLocalizedErrorState(
         organizersValue.error!,
         context: AppErrorContext.organizer,
+        title: l10n.loadFailedYourOrganizers,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
     } else if (organizers == null ||
@@ -193,28 +194,24 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onRetry: () {},
       );
     } else if (organizer == null) {
-      body = CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            if (invites.isNotEmpty)
-              StaffInvitesSection(invites: invites, onJoin: _joinProgram),
-            const HostWaitingClaimsSection(),
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-              message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-              actions: [
-                CatchButton(
-                  label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-                  leading: CatchIcon(CatchIcons.add),
-                  onPressed: () =>
-                      context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-                ),
-              ],
+      body = CatchPageBody.screen(
+        body: CatchEmptyState.because(
+          CatchEmptyReason.firstUse(
+            title: l10n.hostEventsNoOrganizerTitle,
+            message: l10n.emptyTodayNoOrganizerYetBody,
+            action: CatchEmptyAction(
+              label: l10n.hostEventsCreateOrganizer,
+              onPressed: () =>
+                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
             ),
-          ],
+          ),
+          icon: CatchIcons.organizer,
         ),
+        children: [
+          if (invites.isNotEmpty)
+            StaffInvitesSection(invites: invites, onJoin: _joinProgram),
+          const HostWaitingClaimsSection(),
+        ],
       );
     } else {
       final request = HostTodayRequest(
@@ -267,6 +264,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           ? CatchLocalizedErrorState(
               state.error!,
               context: AppErrorContext.event,
+              title: l10n.hostPeopleComposeErrorTitle,
               onRetry: () => ref
                   .read(hostTodayReadActionsProvider)
                   .retryHostTodayReads(request),
