@@ -313,6 +313,11 @@ async function main() {
       "event_success_playbook_shapes.g.dart",
     renderDartEventSuccessPlaybookShapes(eventSuccessPlaybookShapeCatalog)
   );
+  addTextOutput(
+    "functions/src/platform/generated/eventPlanPresets.ts",
+    renderTsEventPlanPresets(readContractJson(
+      "catalogs/event_plan_presets.json"))
+  );
   const whatsappMessageRateCatalog = readContractJson(
     "catalogs/whatsapp_message_rates.json"
   );
@@ -1860,6 +1865,26 @@ export interface WhatsappMessageRateVersion {
 /** Every price list WhatsApp has announced, newest first. */
 export const whatsappMessageRateVersions:
   readonly WhatsappMessageRateVersion[] = ${JSON.stringify(versions, null, 2)};
+`;
+}
+
+/** Setting values event.plan can start from, by id. */
+function renderTsEventPlanPresets(catalog) {
+  const settings = Object.fromEntries(catalog.presets.map((preset) =>
+    [preset.id, preset.settings]));
+  return `${tsGeneratedHeader()}// Source: contracts/catalogs/event_plan_presets.json.
+
+import type {PlanEventCallablePayload} from "./planEventCallablePayload";
+
+type Input = PlanEventCallablePayload["input"];
+
+export type EventPlanPresetId = NonNullable<Input["startFrom"]>;
+
+/** Values only: each field is one the plan takes. */
+export const eventPlanPresets: Readonly<Record<EventPlanPresetId,
+  Readonly<Pick<Input, "entry" | "rules" | "progression" | "result" |
+    "messages" | "guestPhotos" | "questions">>>> = ${
+  JSON.stringify(settings, null, 2)};
 `;
 }
 

@@ -20,7 +20,8 @@ import {AGENT_COMMAND_HANDLERS} from "./handlers";
 import {readMeter} from "./limits";
 import {authServer, call, connect, fixture, HASH, ISSUER, mcp, NOW, pending,
   SCOPES, toolText, type Data} from "./doorTestFixtures";
-import {agentIdempotencyKey, APPLY_DRAFT, handleMcp} from "./mcp";
+import {agentIdempotencyKey, APPLY_DRAFT, APPROVALS_STATUS, ASK_FOR_APPROVAL,
+  handleMcp} from "./mcp";
 import {AGENT_READ_HANDLERS} from "./reads";
 
 // The organizer door end to end: a team member connects an agent for one
@@ -31,6 +32,10 @@ test("every agent command has a handler and names an event or leaves the organiz
   assert.ok(AGENT_COMMAND_TOOLS.length > 0);
   for (const tool of AGENT_COMMAND_TOOLS) {
     assert.ok(AGENT_COMMAND_HANDLERS[tool.callable], tool.callable);
+    if (tool.approval) {
+      assert.ok(AGENT_COMMAND_HANDLERS[tool.approval.callable],
+        tool.approval.callable);
+    }
     assert.equal((tool.inputSchema.required as string[]).includes("eventId"),
       tool.target === "event", tool.commandId);
     assert.equal((tool.inputSchema.properties as Data).organizerId, undefined,
@@ -81,7 +86,8 @@ test("an agent's tools come from the catalog and run its commands as the member"
   assert.deepEqual(tools.map((tool) => tool.name),
     [...AGENT_COMMAND_TOOLS.filter((tool) => tool.scope === "drafts:write" &&
       tool.alsoNeeds.length === 0)
-      .map((tool) => tool.name), APPLY_DRAFT, REPORT_MISSING_FEATURE]);
+      .map((tool) => tool.name), APPLY_DRAFT, ASK_FOR_APPROVAL,
+    APPROVALS_STATUS, REPORT_MISSING_FEATURE]);
 
   const input = {eventId: "event-one", links: [{label: "Instagram"}]};
   const preview = await mcp(f, tokens.access_token, "tools/call",
@@ -168,7 +174,7 @@ test("an organizer's command gets the connected organizer from the door, never f
   const f = fixture();
   const {access_token: token} = await connect(f);
   const draft = (args: Data) => mcp(f, token, "tools/call",
-    {name: "event_draft", arguments: args});
+    {name: "event_plan", arguments: args});
   const input = {name: "Harbor Lane Run", localDate: "2027-01-10",
     localStartTime: "07:00"};
   await draft(input);
@@ -188,7 +194,7 @@ test("an organizer's command gets the connected organizer from the door, never f
   // Setting an earlier value again is a new action; a retry is not.
   const apply = async (previewHash: string) => {
     await mcp(f, token, "tools/call", {name: APPLY_DRAFT, arguments: {
-      tool: "event_draft", input: {eventId: "event-one", capacity: 20},
+      tool: "event_plan", input: {eventId: "event-one", capacity: 20},
       previewHash}});
     return (f.requests.at(-1)?.data as Data).idempotencyKey;
   };

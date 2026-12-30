@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://catch.app/contracts/callables/draft_event_payload.schema.json",
-  "title": "DraftEventCallablePayload",
-  "description": "Command event.draft (contracts/commands/catalog.json). A phone-verified manager of the organizer creates a private draft event, or changes one that was never published, through the event setup services the Host app uses. Nothing becomes visible to guests: a person reviews and publishes it.",
+  "$id": "https://catch.app/contracts/callables/plan_event_payload.schema.json",
+  "title": "PlanEventCallablePayload",
+  "description": "Command event.plan (contracts/commands/catalog.json). A phone-verified manager of the organizer describes one event: the basics, and optionally how it runs. It creates a private draft event with its live plan and sign-up form, or changes one that was never published, through the services the Host app uses. Nothing becomes visible to guests: a person approves it with event.approve-plan.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -77,13 +77,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 240,
-          "description": "The place's name as the organizer says it. A person picks its exact address on the review page."
+          "description": "The place's name as the organizer says it. A person picks its exact address before it is published."
         },
         "capacity": {
           "type": "integer",
           "minimum": 1,
           "maximum": 1000,
-          "description": "How many guests can come. Send it with priceMinor the first time."
+          "description": "How many people can come, counting every member of a pair or team. Send it with priceMinor the first time."
         },
         "priceMinor": {
           "type": "integer",
@@ -109,6 +109,51 @@
         "pace": {
           "$ref": "../shared/event_common.schema.json#/definitions/paceLevel",
           "description": "For runs, walks and rides."
+        },
+        "startFrom": {
+          "type": "string",
+          "enum": [
+            "tournament",
+            "hackathon"
+          ],
+          "description": "Fill in every run setting below that you leave out from a saved set of values. tournament: pairs, pools then a knockout, a score for each match. hackathon: teams of up to 4 from different colleges with every role, one turn each on a stage, marked by judges. It only fills in values: nothing else depends on it, and any of them can be changed."
+        },
+        "entry": {
+          "$ref": "../shared/event_run_settings.schema.json#/definitions/entry"
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "../shared/event_run_settings.schema.json#/definitions/groupingRule"
+          },
+          "description": "Who is put with whom when pairs, teams or tables are made. Replaces every rule the draft has. For a form answer, use source form and a question's key."
+        },
+        "progression": {
+          "$ref": "../shared/event_run_settings.schema.json#/definitions/progression"
+        },
+        "result": {
+          "$ref": "../shared/event_run_settings.schema.json#/definitions/result"
+        },
+        "messages": {
+          "$ref": "../shared/event_run_settings.schema.json#/definitions/messages"
+        },
+        "guestPhotos": {
+          "$ref": "../shared/event_run_settings.schema.json#/definitions/guestPhotos"
+        },
+        "courts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many matches can be played at once. Needed for pools and knockouts. Stage turns always use one stage."
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "../shared/event_plan.schema.json#/definitions/questionInput"
+          },
+          "description": "What the sign-up form asks besides the guest's name. Replaces every question the draft has; with startFrom, a question with the same key changes that one."
         }
       }
     }

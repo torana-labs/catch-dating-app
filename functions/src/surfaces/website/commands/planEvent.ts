@@ -1,12 +1,12 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {callable} from "../../../platform/callables/callable";
 import {organizerManagers, type SignedInActor, withPhone}
   from "../../../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
-import {validateCallableWithAjv} from "../../../platform/callables/validation";
-import {currencyFor, currencyMinorUnitExponent, marketForIdOrAlias} from "../../../platform/locations/marketConfig";
+import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
+import {currencyFor, marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {assertPrivateEventBasicsEditable} from "../../../domain/events/progressiveSetup/commitments";
 import {localStartMillis} from "../../../domain/events/progressiveSetup/basics";
 import {updatePrivateEventDetails, type UpdatePrivateEventDetailsCommand} from "../../../domain/events/progressiveSetup/details";
@@ -18,10 +18,11 @@ import {eventPolicyFromEvent} from "../../../domain/events/eventPolicy";
 import {isEventPolicyTerms} from "../../../domain/events/configuredEvent";
 import {projectManagerEventSetupDefaults} from "../../../domain/formats/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from "../../../domain/formats/eventSetupDefaults/dependencies";
-import type {DraftEventCallablePayload} from "../../../platform/generated/draftEventCallablePayload";
-import type {DraftEventCallableResponse} from "../../../platform/generated/draftEventCallableResponse";
-import type {EventDocument, OrganizerDocument} from "../../../platform/generated/firestoreAdminTypes";
-import {validateDraftEventCallablePayload} from "../../../platform/generated/validators/draftEventInput";
+import type {PlanEventCallablePayload} from "../../../platform/generated/planEventCallablePayload";
+import type {PlanEventCallableResponse} from "../../../platform/generated/planEventCallableResponse";
+import type {EventDocument, EventFormatSnapshot, EventSuccessPlanDocument, OrganizerDocument, OrganizerFormDocument,
+  OrganizerFormDraftDocument} from "../../../platform/generated/firestoreAdminTypes";
+import {validatePlanEventCallablePayload} from "../../../platform/generated/validators/planEventInput";
 import {
   assertConfirmMatches,
   commandPreviewHash,
@@ -32,76 +33,69 @@ import {
   replayCommand,
   requirePhoneVerifiedCaller,
 } from "../../../platform/commands/envelope";
+import {createEventSuccessPlan} from "../../../domain/live/eventSuccessPlan";
+import {assignmentFeaturePatch, stageAssignmentFeatureRules} from "../../../domain/live/eventSuccess/assignmentFeatureActions";
+import {planSetupRefusal, stagePlanSetupUpdate} from "../../../domain/live/eventSuccess/planSetup";
+import {eventRunUpdatesOn} from "../../../domain/messaging/eventRunUpdates/tellGuests";
+import {createOrganizerFormInTransaction,
+  replaceOrganizerFormDraftInTransaction} from "../../../domain/forms/organizerForms";
+import {randomId} from "../../../platform/records/randomId";
+import {ACTIVITY_FORMATS, DISTANCE_ACTIVITIES} from "./eventPlanActivities";
+import {planFormId} from "./eventPlanForm";
+import {planRun, RUN_ASKS, same, withStartingValues, type PlannedRun, type PlanProblem, type PlanRunParams,
+  type SavedRun} from "./eventPlanSettings";
+import {basicsLines, missingWords, runLines} from "./eventPlanWords";
 import {eventReviewUrl} from "./eventReviewLink";
 
-// Command event.draft (contracts/commands/catalog.json). A phone-verified
-// manager of an organizer describes an event in flat, plain fields; preview
-// shows the whole draft as it would be saved, and apply saves it through the
-// event setup services the Host app uses: createPrivateEventSetup or
-// updatePrivateEventBasics for the name, date and time, then
-// updatePrivateEventDetails for the rest. Each keeps its own receipt, so a
-// retry never makes a second draft. An edit that stops halfway changed the
-// event, so its retry is refused and a new preview shows what is left.
+// Command event.plan (contracts/commands/catalog.json). A phone-verified
+// manager of an organizer describes an event in flat, plain fields: the
+// basics, and how it runs when it is more than a meetup. Preview shows the
+// whole plan as it would be saved, and apply saves it through the services the
+// Host app uses: createPrivateEventSetup or updatePrivateEventBasics for the
+// name, date and time, updatePrivateEventDetails for the rest, then the live
+// plan and the sign-up form (eventPlanSettings.ts, eventPlanForm.ts). Each step
+// keeps its own receipt, so a retry never makes a second event. An edit that
+// stops halfway changed the event, so its retry is refused and a new preview
+// shows what is left.
 //
-// The draft is private. The venue is only a name here: a person picks the
-// exact place, checks everything and publishes on the review page
-// (/host/events/review/). Published events are changed in the Host app.
+// The plan is private. The venue is only a name here: a person picks the exact
+// place and approves everything at once with event.approve-plan. Published
+// events are changed in the Host app.
 
-export const COMMAND_ID = "event.draft";
+export const COMMAND_ID = "event.plan";
 const MINUTE_MS = 60 * 1000;
 
-type Response = DraftEventCallableResponse;
-type Input = DraftEventCallablePayload["input"];
+type Response = PlanEventCallableResponse;
+type Input = PlanEventCallablePayload["input"];
 type Draft = NonNullable<Response["result"]["draft"]>;
 type Details = UpdatePrivateEventDetailsCommand["details"];
-type Activity = NonNullable<Input["activity"]>;
 
-/**
- * Each activity's format, as the Host app's activity picker saves it
- * (packages/kernel/lib/activity_taxonomy.dart; draftEvent.test.ts compares).
- */
-export const ACTIVITY_FORMATS: Readonly<Record<Activity, {interactionModel: string; defaultPlaybookId: string}>> = {
-  socialRun: {interactionModel: "pacePods", defaultPlaybookId: "social_run_light"},
-  running: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  walking: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  cycling: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  spinClass: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  yoga: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  strengthTraining: {interactionModel: "hostLedProgram", defaultPlaybookId: "host_led_social"},
-  pickleball: {interactionModel: "pairedRotations", defaultPlaybookId: "pickleball_rotations"},
-  padel: {interactionModel: "pairedRotations", defaultPlaybookId: "pickleball_rotations"},
-  tennis: {interactionModel: "pairedRotations", defaultPlaybookId: "pickleball_rotations"},
-  badminton: {interactionModel: "pairedRotations", defaultPlaybookId: "pickleball_rotations"},
-  pubQuiz: {interactionModel: "teamRotations", defaultPlaybookId: "pub_quiz_team_mixer"},
-  dinner: {interactionModel: "seatedTable", defaultPlaybookId: "dinner_table_mixer"},
-  barCrawl: {interactionModel: "routeStops", defaultPlaybookId: "bar_crawl_route"},
-  singlesMixer: {interactionModel: "freeFormMixer", defaultPlaybookId: "algorithmic_mixer_reveal"},
-  openActivity: {interactionModel: "openFormat", defaultPlaybookId: "host_led_social"},
-};
-
-/** Runs, walks and rides: the activities with a distance and a pace. */
-const DISTANCE_ACTIVITIES: ReadonlySet<string> = new Set(["socialRun", "running", "walking", "cycling"]);
-
-export interface DraftEventDeps {
+export interface PlanEventDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => Date;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   timestampFromMillis: (millis: number) => FirebaseFirestore.Timestamp;
   checkRateLimit: typeof defaultCheckRateLimit;
+  /** Whether events tell guests anything yet. */
+  messagesOn: () => boolean;
 }
 
-const defaultDeps: DraftEventDeps = {
+const defaultDeps: PlanEventDeps = {
   firestore: () => admin.firestore(),
   now: () => new Date(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   timestampFromMillis: (millis) => admin.firestore.Timestamp.fromMillis(millis),
   checkRateLimit: defaultCheckRateLimit,
+  messagesOn: eventRunUpdatesOn,
 };
 
 /** What apply would save, worked out from the input and the stored event. */
 interface Plan {
   draft: Draft | null;
-  reasons: string[];
+  problems: PlanProblem[];
+  run: PlannedRun;
+  /** What the run was worked out from, but for the event's own records. */
+  runParams: Omit<PlanRunParams, "saved" | "eventId" | "formId"> | null;
   hash: string;
   /** The stored event's revision; null for a new draft. */
   revision: number | null;
@@ -111,13 +105,13 @@ interface Plan {
   preferencesHash: string;
 }
 
-export async function draftEventHandler(request: CallableRequest<unknown>,
-  deps: DraftEventDeps = defaultDeps): Promise<Response> {
+export async function planEventHandler(request: CallableRequest<unknown>,
+  deps: PlanEventDeps = defaultDeps): Promise<Response> {
   const {uid} = requirePhoneVerifiedCaller(request);
-  const data = validateCallableWithAjv<DraftEventCallablePayload>(request, validateDraftEventCallablePayload);
+  const data = validateCallableWithAjv<PlanEventCallablePayload>(request, validatePlanEventCallablePayload);
   const input = normalizedInput(data.input);
   const db = deps.firestore();
-  await deps.checkRateLimit(db, uid, "draftEvent", {maxRequests: 60, windowMs: MINUTE_MS});
+  await deps.checkRateLimit(db, uid, "planEvent", {maxRequests: 60, windowMs: MINUTE_MS});
   if (data.mode === "preview") {
     const plan = await db.runTransaction((tx) => planDraft(tx, db, deps, uid, input), {readOnly: true});
     return respond(input, planStatus(plan), plan);
@@ -125,34 +119,34 @@ export async function draftEventHandler(request: CallableRequest<unknown>,
   return apply(db, deps, uid, data, input);
 }
 
-export const draftEvent = callable<DraftEventCallablePayload, SignedInActor, Response>({
-  name: "draftEvent",
+export const planEvent = callable<PlanEventCallablePayload, SignedInActor, Response>({
+  name: "planEvent",
   // Checked in the transaction that reads the event.
   policy: withPhone(organizerManagers),
-  input: validateDraftEventCallablePayload,
-  handle: ({request}) => draftEventHandler(request),
+  input: validatePlanEventCallablePayload,
+  handle: ({request}) => planEventHandler(request),
 });
 
-async function apply(db: FirebaseFirestore.Firestore, deps: DraftEventDeps, uid: string,
-  data: DraftEventCallablePayload, input: Input): Promise<Response> {
+async function apply(db: FirebaseFirestore.Firestore, deps: PlanEventDeps, uid: string,
+  data: PlanEventCallablePayload, input: Input): Promise<Response> {
   const nowMillis = deps.now().getTime();
   const requestHash = commandRequestHash(COMMAND_ID, uid, input, data.confirm ?? null);
   const receipt = {commandId: COMMAND_ID, uid, idempotencyKey: data.idempotencyKey, requestHash, nowMillis};
   const replay = await db.runTransaction((tx) => replayCommand<Response>(tx, db, receipt));
-  if (replay) return {...replay.response, status: "replayed"};
+  if (replay) return replayed(db, deps, uid, replay.response);
 
   const plan = await db.runTransaction((tx) => planDraft(tx, db, deps, uid, input), {readOnly: true});
-  if (!plan.draft || !plan.city || plan.reasons.length > 0) return respond(input, planStatus(plan), plan);
+  if (!plan.draft || !plan.city || plan.problems.length > 0) return respond(input, planStatus(plan), plan);
   assertConfirmMatches(COMMAND_ID, data.confirm, plan.hash);
   if (!input.eventId) {
-    await deps.checkRateLimit(db, uid, "draftEventCreate", {maxRequests: 10, windowMs: MINUTE_MS});
+    await deps.checkRateLimit(db, uid, "planEventCreate", {maxRequests: 10, windowMs: MINUTE_MS});
   }
 
   const {draft} = plan;
   const organizerId = input.organizerId;
   const service: ProgressiveSetupDependencies = {db, timestampFromMillis: deps.timestampFromMillis,
     serverTimestamp: deps.serverTimestamp, assertBasicsEditable: assertPrivateEventBasicsEditable};
-  const requestId = (step: string) => `draft${step}-${createHash("sha256")
+  const requestId = (step: string) => `plan${step}-${createHash("sha256")
     .update(commandReceiptKey(uid, data.idempotencyKey)).digest("hex").slice(0, 40)}`;
   const basics = {name: draft.name, city: {mode: "set" as const, value: plan.city}, localDate: draft.localDate,
     localStartTime: draft.localStartTime, timezone: {mode: "set" as const, value: draft.timezone}};
@@ -165,39 +159,148 @@ async function apply(db: FirebaseFirestore.Firestore, deps: DraftEventDeps, uid:
       requestId: requestId("basics"), basics, eventId: input.eventId, expectedSetupRevision: saved.setupRevision}});
   }
   if (Object.keys(plan.details).length > 0) {
-    await updatePrivateEventDetails({actorUid: uid, deps: service, command: {organizerId, eventId: saved.eventId,
+    saved = await updatePrivateEventDetails({actorUid: uid, deps: service, command: {organizerId,
+      eventId: saved.eventId,
       requestId: requestId("details"), expectedSetupRevision: saved.setupRevision,
       reviewedDefaultsHash: plan.preferencesHash, details: plan.details}});
   }
 
-  return db.runTransaction(async (tx) => {
+  const formId = planFormId(organizerId, saved.eventId);
+  const {first, response} = await db.runTransaction(async (tx) => {
     const again = await replayCommand<Response>(tx, db, receipt);
-    if (again) return {...again.response, status: "replayed"};
-    const [eventSnap, organizerSnap] = await Promise.all([
-      tx.get(db.collection("events").doc(saved.eventId)), tx.get(db.collection("organizers").doc(organizerId))]);
+    if (again) return {first: false, response: again.response};
+    const [eventSnap, organizerSnap, savedRun] = await Promise.all([
+      tx.get(db.collection("events").doc(saved.eventId)), tx.get(db.collection("organizers").doc(organizerId)),
+      readSavedRun((ref) => tx.get(ref), db, organizerId, saved.eventId)]);
+    // Nobody changed the event, its plan or its form since the preview.
+    const run = planRun({...plan.runParams!, saved: savedRun, eventId: saved.eventId, formId});
+    if ((eventSnap.data() as EventDocument).setupRevision !== saved.setupRevision || !same(run.view, plan.run.view)) {
+      throw new HttpsError("aborted", "This changed since your preview. Review it again.",
+        {reason: "changed_since_preview"});
+    }
+    if (run.save) {
+      await saveRun({tx, db, deps, uid, run: run.save, saved: savedRun, event: eventSnap.data() as EventDocument,
+        organizerId, eventId: saved.eventId, formId, requestId: requestId("rules"), nowMillis});
+    }
     const {missing} = eventPublicationReadiness({event: eventSnap.data() as EventDocument,
       organizer: organizerSnap.data() as OrganizerDocument, nowMillis, timestampFromMillis: deps.timestampFromMillis});
     const applied = respond(input, "applied", plan, {eventId: saved.eventId, missing,
       receiptId: commandReceiptDocumentId(db, COMMAND_ID, uid, data.idempotencyKey)});
-    recordCommand(tx, db, {...receipt, response: applied});
-    return applied;
+    // Receipts hold 4 KB, so a replay reads the plan back from the event.
+    recordCommand(tx, db, {...receipt, response: {...applied, result: {...applied.result, draft: null, plan: null}}});
+    return {first: true, response: applied};
   });
+  return first ? response : replayed(db, deps, uid, response);
+}
+
+/** The first answer again, with the plan as the event has it now. */
+async function replayed(db: FirebaseFirestore.Firestore, deps: PlanEventDeps, uid: string,
+  response: Response): Promise<Response> {
+  const {organizerId, eventId} = response.result;
+  const now = eventId ? await readManagedEventPlan(db, deps, uid, {organizerId, eventId}) : null;
+  return {...response, status: "replayed", result: {...response.result, draft: now?.draft ?? null,
+    plan: now?.run.view ?? null}};
+}
+
+/** The plan as saved, for someone who may still manage it. */
+export const readManagedEventPlan = (db: FirebaseFirestore.Firestore, deps: Parameters<typeof readEventPlan>[2],
+  uid: string, {organizerId, eventId}: {organizerId: string; eventId: string}) => db.runTransaction(async (tx) => {
+  const [organizerSnap, deletedSnap, plan] = await Promise.all([tx.get(db.collection("organizers").doc(organizerId)),
+    tx.get(db.collection("deletedUsers").doc(uid)),
+    readEventPlan((ref) => tx.get(ref), db, deps, organizerId, eventId)]);
+  authorizeSetupManager(organizerSnap, deletedSnap, uid);
+  return plan;
+}, {readOnly: true});
+
+type Read = (ref: FirebaseFirestore.DocumentReference) => Promise<FirebaseFirestore.DocumentSnapshot>;
+
+export async function readSavedRun(get: Read, db: FirebaseFirestore.Firestore, organizerId: string,
+  eventId: string): Promise<SavedRun> {
+  const formId = planFormId(organizerId, eventId);
+  const [plan, form, draft] = await Promise.all([get(db.collection("eventSuccessPlans").doc(eventId)),
+    get(db.collection("organizerForms").doc(formId)), get(db.collection("organizerFormDrafts").doc(formId))]);
+  return {
+    plan: plan.exists ? requireDoc<EventSuccessPlanDocument>(plan, "EventSuccessPlanDocument") : null,
+    form: form.exists ? requireDoc<OrganizerFormDocument>(form, "OrganizerFormDocument") : null,
+    definition: draft.exists ? requireDoc<OrganizerFormDraftDocument>(draft,
+      "OrganizerFormDraftDocument").definition : null,
+  };
+}
+
+export interface EventPlanRead {
+  event: EventDocument; organizer: OrganizerDocument; draft: Draft; run: PlannedRun; saved: SavedRun; formId: string;
+}
+
+/** A saved plan, checked in full; null when the event isn't this organizer's. */
+export async function readEventPlan(get: Read, db: FirebaseFirestore.Firestore,
+  deps: Pick<PlanEventDeps, "messagesOn" | "serverTimestamp" | "timestampFromMillis">, organizerId: string,
+  eventId: string): Promise<EventPlanRead | null> {
+  const [eventSnap, organizerSnap, saved] = await Promise.all([get(db.collection("events").doc(eventId)),
+    get(db.collection("organizers").doc(organizerId)), readSavedRun(get, db, organizerId, eventId)]);
+  const event = eventSnap.data() as EventDocument | undefined;
+  const organizer = organizerSnap.data() as OrganizerDocument | undefined;
+  if (!event || !organizer || event.organizerId !== organizerId || event.setupRevision === undefined) return null;
+  const draft = storedDraft(event);
+  const formId = planFormId(organizerId, eventId);
+  return {event, organizer, draft, saved, formId, run: planRun({input: {organizerId}, draft, format: event.eventFormat,
+    shapeChanged: false, activityChanged: false, recheck: true, startMillis: event.startTime.toMillis(), saved,
+    organizer,
+    organizerId, eventId, formId, messagesOn: deps.messagesOn(), serverTimestamp: deps.serverTimestamp,
+    timestampFromMillis: deps.timestampFromMillis})};
+}
+
+/** Writes the form, then the live plan. The forms service reads before it writes, so it goes first. */
+export async function saveRun({tx, db, deps, uid, run, saved, event, organizerId, eventId, formId, requestId,
+  nowMillis}: {
+  tx: FirebaseFirestore.Transaction; db: FirebaseFirestore.Firestore; uid: string;
+  deps: Pick<PlanEventDeps, "serverTimestamp" | "timestampFromMillis">;
+  run: NonNullable<PlannedRun["save"]>; saved: SavedRun; event: EventDocument; organizerId: string; eventId: string;
+  formId: string; requestId: string; nowMillis: number;
+}): Promise<void> {
+  const planRef = db.collection("eventSuccessPlans").doc(eventId);
+  if (saved.plan && planSetupRefusal(event, saved.plan as unknown as Record<string, unknown>, eventId, nowMillis)) {
+    throw new HttpsError("failed-precondition", "This event's plan can't be changed any more. Open it in the Host app.",
+      {reason: "plan_not_editable"});
+  }
+  const timestamp = () => deps.timestampFromMillis(nowMillis);
+  if (run.form?.content) {
+    await createOrganizerFormInTransaction({db, tx, actorUid: uid, organizerId, formId, templateId: "", title: null,
+      defaultTargetKind: "event", defaultTargetId: eventId, publicFormId: randomId(24), timestamp,
+      imported: run.form.content});
+  } else if (run.form) {
+    await replaceOrganizerFormDraftInTransaction({db, tx, actorUid: uid, organizerId, formId, timestamp,
+      expectedRevision: saved.form!.draftRevision, definition: run.form.definition});
+  }
+  const rules = run.featureRules;
+  if (run.newPlan) {
+    createEventSuccessPlan(db, tx, eventId, {...run.newPlan, ...(rules ? assignmentFeaturePatch(rules, 0,
+      requestId) : {})});
+    return;
+  }
+  stagePlanSetupUpdate(tx, planRef, run.fields, deps.serverTimestamp);
+  if (rules) {
+    stageAssignmentFeatureRules(tx, planRef, {rules, revision: saved.plan?.assignmentFeatureRevision ?? 0, requestId,
+      updatedAt: deps.serverTimestamp()});
+  }
 }
 
 /** Reads the organizer and, for a change, the event; writes nothing. */
-async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore, deps: DraftEventDeps,
+async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore, deps: PlanEventDeps,
   uid: string, input: Input): Promise<Plan> {
-  const [organizerSnap, deletedSnap, defaultsSnap, eventSnap] = await Promise.all([
+  const [organizerSnap, deletedSnap, defaultsSnap, eventSnap, saved] = await Promise.all([
     tx.get(db.collection("organizers").doc(input.organizerId)),
     tx.get(db.collection("deletedUsers").doc(uid)),
     tx.get(db.collection("organizerEventSetupDefaults").doc(input.organizerId)),
     input.eventId ? tx.get(db.collection("events").doc(input.eventId)) : Promise.resolve(null),
+    input.eventId ? readSavedRun((ref) => tx.get(ref), db, input.organizerId, input.eventId) :
+      Promise.resolve({plan: null, form: null, definition: null}),
   ]);
   const organizer = authorizeSetupManager(organizerSnap, deletedSnap, uid);
   const defaults = projectManagerEventSetupDefaults(input.organizerId, organizer, defaultsSnap.data(),
     eventSetupDefaultsDependencies(db));
   const event = eventSnap?.data() as EventDocument | undefined;
-  const none = (reason: string): Plan => ({draft: null, reasons: [reason], revision: null, city: null,
+  const none = (reason: string): Plan => ({draft: null, problems: [explained(reason)],
+    run: {view: null, problems: [], save: null}, runParams: null, revision: null, city: null,
     basicsChange: false, details: {}, preferencesHash: defaults.preferencesHash,
     hash: commandPreviewHash(COMMAND_ID, uid, input, {reason})});
   if (input.eventId) {
@@ -271,9 +374,6 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
         cancellationPolicyId: cancellationPolicy};
     }
   }
-  if (before && !basicsChange && Object.keys(details).length === 0 && reasons.length === 0) {
-    reasons.push("nothing_to_change");
-  }
   const draft: Draft = {name, localDate, localStartTime, timezone,
     durationMinutes: input.durationMinutes ?? before?.durationMinutes ?? null,
     activity: input.activity ?? before?.activity ?? null,
@@ -284,9 +384,26 @@ async function planDraft(tx: FirebaseFirestore.Transaction, db: FirebaseFirestor
     distanceKm: moves ? input.distanceKm ?? before?.distanceKm ?? null : null,
     pace: moves ? input.pace ?? before?.pace ?? null : null};
   const revision = event?.setupRevision ?? null;
-  return {draft, reasons, revision, city: {cityId: market.cityId, marketId: market.marketId}, basicsChange, details,
+  const activityChanged = details.eventFormat !== undefined;
+  const runParams: Plan["runParams"] = {input, draft, organizer, organizerId: input.organizerId, startMillis,
+    activityChanged, shapeChanged: activityChanged || draft.durationMinutes !== before?.durationMinutes ||
+      draft.capacity !== before?.capacity,
+    format: input.activity && (activityChanged || !event) ? {version: 1, activityKind: input.activity,
+      ...ACTIVITY_FORMATS[input.activity]} as EventFormatSnapshot : event?.eventFormat,
+    messagesOn: deps.messagesOn(), serverTimestamp: deps.serverTimestamp,
+    timestampFromMillis: deps.timestampFromMillis};
+  // A new event has no id yet. Nothing shown or hashed depends on it.
+  const run = planRun({...runParams, saved, eventId: input.eventId ?? "new",
+    formId: planFormId(input.organizerId, input.eventId ?? "new")});
+  if (before && !basicsChange && Object.keys(details).length === 0 && reasons.length === 0 &&
+    run.problems.length === 0 &&
+      !run.save) reasons.push("nothing_to_change");
+  const problems = [...reasons.map(explained),
+    ...run.problems.filter(({reason}) => !reasons.includes(reason))].slice(0, 20);
+  return {draft, problems, run, runParams, revision, city: {cityId: market.cityId, marketId: market.marketId},
+    basicsChange, details,
     preferencesHash: defaults.preferencesHash, hash: commandPreviewHash(COMMAND_ID, uid, input,
-      {draft, revision, reasons, preferencesHash: defaults.preferencesHash})};
+      {draft, revision, plan: run.view, problems, preferencesHash: defaults.preferencesHash})};
 }
 
 /** A stored draft in this command's own words. */
@@ -295,7 +412,8 @@ function storedDraft(event: EventDocument): Draft {
   const terms = isEventPolicyTerms(event);
   const duration = event.endTime && event.startTime ?
     Math.round((event.endTime.toMillis() - event.startTime.toMillis()) / MINUTE_MS) : null;
-  return {name: event.name ?? "", localDate: event.eventLocalDate ?? "", localStartTime: event.eventLocalStartTime ?? "",
+  return {name: event.name ?? "", localDate: event.eventLocalDate ?? "",
+    localStartTime: event.eventLocalStartTime ?? "",
     timezone: event.eventTimezone ?? "", durationMinutes: duration,
     activity: event.eventFormat?.activityKind ?? null, description: event.description || null,
     venueName: event.meetingLocation?.name ?? event.meetingPoint ?? null, placeChosen: Boolean(event.meetingLocation),
@@ -316,7 +434,7 @@ function normalizedInput(input: Input): Input {
   }
   if (next.name === "") delete next.name;
   if (next.venueName === "") delete next.venueName;
-  return next as unknown as Input;
+  return withStartingValues(next as unknown as Input);
 }
 
 const ASKS: Readonly<Record<string, string>> = {
@@ -336,65 +454,52 @@ const REFUSALS: Readonly<Record<string, string>> = {
   nothing_to_change: "The draft already says this.",
 };
 
-function planStatus(plan: Plan): Response["status"] {
-  if (plan.reasons.length === 0) return "previewed";
-  return plan.reasons.every((reason) => reason in ASKS) ? "needs_input" : "refused";
-}
+const explained = (reason: string): PlanProblem => ({reason, fixes: [],
+  message: ASKS[reason] ?? REFUSALS[reason] ?? "Check the event and try again."});
 
-const MISSING: Readonly<Record<string, string>> = {
-  futureActive: "a start time that hasn't passed", organizerVisibility: "a public organizer page",
-  duration: "how long it lasts", venue: "the exact place", format: "the activity",
-  admissionTerms: "the price and how many guests can come", distancePace: "the distance and pace",
-  contract: "a check of its details",
-};
+function planStatus({problems}: Plan): Response["status"] {
+  if (problems.length === 0) return "previewed";
+  return problems.every(({reason}) => reason in ASKS || RUN_ASKS.has(reason)) ? "needs_input" : "refused";
+}
 
 function respond(input: Input, status: Response["status"], plan: Plan,
   saved?: {eventId: string; missing: string[]; receiptId: string}): Response {
   const eventId = saved?.eventId ?? input.eventId ?? null;
+  const {save} = plan.run;
   return {
     commandId: COMMAND_ID, status, previewHash: plan.hash,
     summary: summaryFor(input, status, plan, saved?.missing ?? null),
     effects: saved && plan.draft ? [{kind: "draft_event", ref: `events/${saved.eventId}`,
-      label: `Private draft: ${plan.draft.name}`.slice(0, 200)}] : [],
+      label: `Private draft: ${plan.draft.name}`.slice(0, 200)},
+    ...(save?.form ? [{kind: "draft_form", ref: `organizerForms/${planFormId(input.organizerId, saved.eventId)}`,
+      label: "Sign-up form, not open yet"}] : []),
+    ...(save ? [{kind: "draft_plan", ref: `eventSuccessPlans/${saved.eventId}`,
+      label: "How the event runs"}] : [])] : [],
     next: [], receiptId: saved?.receiptId ?? null,
-    result: {organizerId: input.organizerId, eventId, draft: plan.draft, missing: saved?.missing ?? null,
-      reviewUrl: saved ? eventReviewUrl(saved.eventId) : null, reasons: plan.reasons},
+    result: {organizerId: input.organizerId, eventId, draft: plan.draft, plan: plan.run.view,
+      missing: saved?.missing ?? null,
+      reviewUrl: saved ? eventReviewUrl(saved.eventId) : null,
+      reasons: [...new Set(plan.problems.map(({reason}) => reason))], problems: plan.problems},
   };
 }
 
-function summaryFor(input: Input, status: Response["status"], plan: Plan, missing: string[] | null): Response["summary"] {
+function summaryFor(input: Input, status: Response["status"], plan: Plan,
+  missing: string[] | null): Response["summary"] {
   const {draft} = plan;
-  if (!draft || plan.reasons.length > 0) {
+  if (!draft || plan.problems.length > 0) {
     return {headline: status === "needs_input" ? "This draft needs a little more." : "We can't save this draft.",
-      lines: plan.reasons.map((reason) => ASKS[reason] ?? REFUSALS[reason] ?? "Check the event and try again.")};
+      lines: plan.problems.flatMap(({message, fixes}) => [message.slice(0, 300),
+        ...(fixes.length > 0 ? [`You could: ${fixes.map(({label}) => label).join(" Or: ")}`.slice(0,
+          300)] : [])]).slice(0, 12)};
   }
   if (status !== "previewed") {
     return {headline: `"${draft.name}" is saved as a private draft.`.slice(0, 200), lines: [
       "Nobody outside the team can see or book it.",
-      missing?.length ? `Before it can go public it needs ${list(missing.map((id) => MISSING[id] ?? "a check of its details"))}.` :
+      missing?.length ? `Before it can go public it needs ${missingWords(missing)}.` :
         "It has everything it needs to go public.",
-      "Someone on the team opens the review page to finish and publish it."]};
+      "Someone on the team opens the review page to finish and approve it."]};
   }
-  const lines = [`${draft.localDate} at ${draft.localStartTime} (${draft.timezone})` +
-    (draft.durationMinutes ? `, for ${draft.durationMinutes} minutes.` : ".")];
-  if (draft.venueName) {
-    lines.push(`At ${draft.venueName}.${draft.placeChosen ? "" : " Someone on the team picks the exact place on the review page."}`);
-  }
-  if (draft.price) {
-    const price = draft.price.amountMinor === 0 ? "Free" : `${money(draft.price)} each, ${draft.cancellationPolicy} refunds`;
-    lines.push(`${price}, up to ${draft.capacity} guests.`);
-  }
-  if (draft.description) lines.push(draft.description.length > 200 ? `${draft.description.slice(0, 199)}…` : draft.description);
-  lines.push("It stays private until someone on the team publishes it.");
+  const lines = [...basicsLines(draft), ...runLines(plan.run.view),
+    "It stays private until someone on the team approves it."];
   return {headline: `${input.eventId ? "This changes the draft" : "This creates a private draft of"} "${draft.name}".`.slice(0, 200), lines};
-}
-
-function list(items: string[]): string {
-  return new Intl.ListFormat("en", {type: "conjunction"}).format([...new Set(items)]);
-}
-
-function money({amountMinor, currency}: {amountMinor: number; currency: string}): string {
-  const digits = currencyMinorUnitExponent(currency) ?? 2;
-  return new Intl.NumberFormat("en", {style: "currency", currency, minimumFractionDigits: 0,
-    maximumFractionDigits: digits}).format(amountMinor / 10 ** digits);
 }

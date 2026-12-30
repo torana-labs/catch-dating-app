@@ -156,6 +156,9 @@ export const agentNameFallbacks = {
 
 /** What an agent did, by the command catalog's id (contracts/commands/catalog.json). */
 export const agentActionLabels: Readonly<Record<string, string>> = {
+  "event.plan": "Planned an event",
+  "event.approve-plan": "Asked to approve an event plan",
+  // Entries from before event.plan.
   "event.draft": "Drafted an event",
   "promotion.create-kit": "Made tracked links",
   "guests.import-list": "Added a guest list",

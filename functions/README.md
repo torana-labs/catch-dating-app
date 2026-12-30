@@ -450,7 +450,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `declineEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest turns down the place they were offered. |
 | `deleteEventHostPhoto` | `src/domain/events/eventHostPhotos.ts` | Removes an event photo and its files: any for the host, their own for a guest. |
 | `disableEventInviteLink` | `src/domain/events/inviteLinks.ts` | Turns an invite link off: a manager, or the guest who owns a referral link. |
-| `draftEvent` | `src/surfaces/website/commands/draftEvent.ts` | Command `event.draft`: a manager's connected agent creates or edits a private event draft from plain fields; a person picks its place and publishes it on `/host/events/review/`. |
+| `planEvent` | `src/surfaces/website/commands/planEvent.ts` | Command `event.plan`: a manager's connected agent creates or edits a private event, its run settings and its sign-up form from plain fields; it asks for what is missing and refuses a plan that doesn't fit the time. |
+| `approveEventPlan` | `src/surfaces/website/commands/approveEventPlan.ts` | Command `event.approve-plan`: a manager approves that plan once; its form opens, the event becomes public and booking opens. |
 | `ensureTryItWorkspace` | `src/surfaces/website/commands/ensureTryItWorkspace.ts` | Command `workspace.ensure`: gives a phone-verified caller their one private try-it organizer workspace. |
 | `exploreSearch` | `src/domain/discovery/search/exploreSearch.ts` | Searches organizers and upcoming events through Algolia and returns matching ids. |
 | `findClaimableOrganizers` | `src/domain/organizers/phoneLeads/find.ts` | Shadow profiles (off): the "Is this you?" read for Catch Host setup; unclaimed organizers matched to the caller's verified phone, with prefill and missing fields. |

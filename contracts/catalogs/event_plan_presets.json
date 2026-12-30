@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "eventPlanPresets",
+  "description": "Saved setting values an event plan can start from (event.plan's startFrom). Values only: every field is one event.plan takes, a caller may change any of them, and nothing reads a preset's id after its values are filled in.",
+  "presets": [
+    {
+      "id": "tournament",
+      "label": "Tournament",
+      "settings": {
+        "entry": {
+          "kind": "pair",
+          "minMembers": 2,
+          "maxMembers": 2,
+          "placeSolo": true
+        },
+        "rules": [
+          {
+            "fact": {
+              "source": "activity",
+              "key": "skillBand"
+            },
+            "mode": "balance",
+            "strength": "medium"
+          }
+        ],
+        "progression": {
+          "kind": "poolsThenKnockout",
+          "poolSize": 4,
+          "advancePerPool": 2,
+          "thirdPlace": true,
+          "matchMinutes": 15,
+          "changeoverMinutes": 3
+        },
+        "result": {
+          "kind": "match",
+          "allowDraw": false
+        },
+        "messages": [
+          "start",
+          "upNext",
+          "results"
+        ],
+        "guestPhotos": true,
+        "questions": []
+      }
+    },
+    {
+      "id": "hackathon",
+      "label": "Hackathon",
+      "settings": {
+        "entry": {
+          "kind": "team",
+          "minMembers": 2,
+          "maxMembers": 4,
+          "placeSolo": true
+        },
+        "rules": [
+          {
+            "fact": {
+              "source": "form",
+              "key": "college"
+            },
+            "mode": "split",
+            "strength": "strong"
+          },
+          {
+            "fact": {
+              "source": "form",
+              "key": "role"
+            },
+            "mode": "oneOfEach",
+            "strength": "strong"
+          }
+        ],
+        "progression": {
+          "kind": "turns",
+          "turnMinutes": 5,
+          "changeoverMinutes": 2
+        },
+        "result": {
+          "kind": "judged",
+          "minimumMark": 1,
+          "maximumMark": 10
+        },
+        "messages": [
+          "start",
+          "upNext",
+          "results"
+        ],
+        "guestPhotos": true,
+        "questions": [
+          {
+            "key": "college",
+            "label": "Which college are you at?",
+            "kind": "singleChoice",
+            "options": [],
+            "allowsOther": true
+          },
+          {
+            "key": "major",
+            "label": "What do you study?",
+            "kind": "singleChoice",
+            "options": [
+              "Computer science",
+              "Engineering",
+              "Design",
+              "Business",
+              "Science",
+              "Arts"
+            ],
+            "allowsOther": true
+          },
+          {
+            "key": "role",
+            "label": "What will you do on the team?",
+            "kind": "singleChoice",
+            "options": [
+              "Designer",
+              "Developer",
+              "Product and pitch"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
