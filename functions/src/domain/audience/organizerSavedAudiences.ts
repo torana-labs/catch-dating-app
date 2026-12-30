@@ -129,6 +129,11 @@ export async function upsertOrganizerSavedAudienceHandler(
         "Archived audiences cannot be edited.",
       );
     }
+    const definitionHash = hashCanonical(definition);
+    // Sent again after its answer was lost: it is already saved.
+    if (existing && existing.definitionHash === definitionHash &&
+        existing.name === data.name &&
+        existing.revision === (data.expectedRevision ?? 0) + 1) return;
     if (
       existing && data.expectedRevision != null &&
       existing.revision !== data.expectedRevision
@@ -145,7 +150,7 @@ export async function upsertOrganizerSavedAudienceHandler(
       name: data.name,
       status: "active",
       definition,
-      definitionHash: hashCanonical(definition),
+      definitionHash,
       definitionVersion: organizerSavedAudienceDefinitionVersion,
       revision: (existing?.revision ?? 0) + 1,
       createdByUid: existing?.createdByUid ?? actorUid,

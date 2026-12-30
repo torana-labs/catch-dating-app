@@ -79,56 +79,41 @@ class OrganizerAboutSection extends StatelessWidget {
     final message = onMessageHost;
     return CatchSection(
       title: l10n.organizerPageAbout,
-      dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g16,
-          children: [
-            if (page.description.isNotEmpty) CatchText(page.description),
-            if (facts.isNotEmpty || hosts.isNotEmpty)
-              CatchSection(
-                children: [
-                  for (final fact in facts)
-                    CatchIndexRow(
-                      title: fact.label,
-                      body: fact.value,
-                      end: const CatchRowEnd.none(),
-                      onTap: null,
-                    ),
-                  for (final host in hosts)
-                    CatchIndexRow(
-                      key: ValueKey<String>('organizer-host-${host.uid}'),
-                      title: host.displayName,
-                      subtitle: switch (host.role) {
-                        OrganizerHostRole.owner => l10n.organizerPageRunsIt,
-                        OrganizerHostRole.host => l10n.organizerPageHostHost,
-                      },
-                      density: CatchIndexRowSize.compact,
-                      leading: CatchAvatar.system(
-                        size: CatchAvatarSize.md,
-                        name: host.displayName,
-                        imageUrl: host.avatarUrl,
-                      ),
-                      end:
-                          message != null &&
-                              messageableHostUids.contains(host.uid)
-                          ? CatchRowEnd.action(
-                              label: l10n.organizerPageMessageHost,
-                              onPressed: isMessageHostPending
-                                  ? null
-                                  : () => unawaited(message(context, host)),
-                            )
-                          : viewProfile == null
-                          ? const CatchRowEnd.none()
-                          : const CatchRowEnd.opens(),
-                      onTap: viewProfile == null
-                          ? null
-                          : () => viewProfile(host.uid),
-                    ),
-                ],
-              ),
-          ],
-        ),
+        if (page.description.isNotEmpty) CatchText(page.description),
+        for (final fact in facts)
+          CatchIndexRow(
+            title: fact.label,
+            body: fact.value,
+            end: const CatchRowEnd.none(),
+            onTap: null,
+          ),
+        for (final host in hosts)
+          CatchIndexRow(
+            key: ValueKey<String>('organizer-host-${host.uid}'),
+            title: host.displayName,
+            subtitle: switch (host.role) {
+              OrganizerHostRole.owner => l10n.organizerPageRunsIt,
+              OrganizerHostRole.host => l10n.organizerPageHostHost,
+            },
+            density: CatchIndexRowSize.compact,
+            leading: CatchAvatar.system(
+              size: CatchAvatarSize.md,
+              name: host.displayName,
+              imageUrl: host.avatarUrl,
+            ),
+            end: message != null && messageableHostUids.contains(host.uid)
+                ? CatchRowEnd.action(
+                    label: l10n.organizerPageMessageHost,
+                    onPressed: isMessageHostPending
+                        ? null
+                        : () => unawaited(message(context, host)),
+                  )
+                : viewProfile == null
+                ? const CatchRowEnd.none()
+                : const CatchRowEnd.opens(),
+            onTap: viewProfile == null ? null : () => viewProfile(host.uid),
+          ),
       ],
     );
   }

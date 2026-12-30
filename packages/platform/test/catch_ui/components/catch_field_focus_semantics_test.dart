@@ -626,7 +626,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('full-bleed keyboard focus paints one inset perimeter', (
+  testWidgets('keyboard focus rings a row from side to side of its box', (
     tester,
   ) async {
     final previousHighlightStrategy = FocusManager.instance.highlightStrategy;
@@ -681,8 +681,8 @@ void main() {
     );
     expect(decoration.borderRadius, BorderRadius.zero);
     expect(decoration.boxShadow, isEmpty);
-    expect(overlayRect.left, 0);
-    expect(overlayRect.right, 390);
+    expect(overlayRect.left, CatchSpacing.screenPx);
+    expect(overlayRect.right, 390 - CatchSpacing.screenPx);
   });
 
   testWidgets(
