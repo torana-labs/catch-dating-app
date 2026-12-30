@@ -14,9 +14,10 @@ const validateSupplyIntakeRequestsDocument =
 
 const NOW = new Date("2026-10-25T08:00:00.000Z");
 
-const call = (db: FakeFirestore, data: Record<string, unknown>, token: Record<string, unknown> = {salesStaff: true}) =>
+const call = (db: FakeFirestore, data: Record<string, unknown>, token: Record<string, unknown> = {salesStaff: true},
+  now = NOW) =>
   adminRefreshOrganizerEventsHandler({auth: {uid: "associate-1", token}, data, rawRequest: {headers: {}}} as
-    unknown as CallableRequest<unknown>, {firestore: () => db as unknown as Firestore, now: () => NOW,
+    unknown as CallableRequest<unknown>, {firestore: () => db as unknown as Firestore, now: () => now,
     serverTimestamp: () => "SERVER_TIMESTAMP" as unknown as FirebaseFirestore.FieldValue});
 
 function listedOrganizer(overrides: Record<string, unknown> = {}) {
@@ -43,7 +44,9 @@ test("staff read new events for a listed organizer from its page's calendar link
     ["queued", "moonmoth", "associate-1"]);
   assert.equal(db.entries().filter(([path]) => path.startsWith("adminAuditLogs/")).length, 1);
 
-  const replay = await call(db, {requestId: "refresh-001", organizerId: "moonmoth", urls: []});
+  // The answer was lost, so the same request arrives again a few seconds later.
+  const replay = await call(db, {requestId: "refresh-001", organizerId: "moonmoth", urls: []}, {salesStaff: true},
+    new Date(NOW.getTime() + 5000));
   assert.equal(replay.created, false);
   const given = await call(db, {requestId: "refresh-002", organizerId: "moonmoth", urls: ["https://lu.ma/moonmoth-x"]});
   assert.deepEqual(given.urls, ["https://lu.ma/moonmoth-x"]);

@@ -188,6 +188,18 @@ test("an approval that stops at any step finishes when it is repeated, and doubl
   }
 });
 
+test("a decision sent again because its answer was lost gets the same answer", {skip: !enabled}, async () => {
+  await host("twice-one");
+  await bot.tool("outreach_propose", proposal("twice-one", "twice-propose-1"));
+  const card = await waitingFor("twice-one") as Data;
+  const words = {decision: "edit", observation: "Your monthly walks fill up."};
+  assert.deepEqual(await decide(card, words), await decide(card, words));
+  const edited = await waitingFor("twice-one") as Data;
+  assert.deepEqual(await approve(edited), await approve(edited));
+  assert.equal((await rows("salesOutreachQueue", "twice-one")).length, 1, "it is queued once");
+  await assert.rejects(decide(edited, {decision: "reject", reason: "No."}), /already decided/u);
+});
+
 test("an approval whose last write was lost can only be finished, not sent back", {skip: !enabled}, async () => {
   await host("late-one");
   await bot.tool("outreach_propose", proposal("late-one", "late-propose-1"));
