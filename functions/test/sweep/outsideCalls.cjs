@@ -8,6 +8,24 @@ const {AsyncLocalStorage} = require("node:async_hooks");
 
 const REFUSAL = "The sweep does not let calls leave this machine";
 const current = new AsyncLocalStorage();
+/**
+ * Forgets the machine's proxy. A client that uses one connects to it, often on
+ * this machine, and the call would leave through a door the guard lets open.
+ */
+function forgetProxy(env = process.env) {
+  for (const name of Object.keys(env)) {
+    if (/^(?:npm_config_)?(?:https?|all)_proxy$|^npm_config_proxy$|^NODE_USE_ENV_PROXY$/iu.test(name)) delete env[name];
+  }
+}
+
+/** What a provider answers while a story says it does, by host. */
+const answers = new Map();
+
+/** Has a provider answer until the returned function is called. */
+function answerFor(host, answer) {
+  answers.set(host, answer);
+  return () => answers.delete(host);
+}
 
 class OutsideWorldError extends Error {
   constructor(host) {
@@ -37,4 +55,4 @@ function refusedHost(error) {
   return String(error?.message ?? "").match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
-module.exports = {OutsideWorldError, followCall, noteOutside, refusedHost};
+module.exports = {OutsideWorldError, answerFor, answers, followCall, forgetProxy, noteOutside, refusedHost};

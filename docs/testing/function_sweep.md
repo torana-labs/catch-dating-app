@@ -88,6 +88,15 @@ A story can also use a Function through its web address, as an outside program
 does. `stories/assistant.cjs` connects an assistant and uses every tool a host
 can give it, so a new tool fails there until a step uses it.
 
+A story can also stand in for what the emulator doesn't have. All of it is
+undone when the story ends:
+
+- `provider(host, answer)` answers for a provider we call;
+- `settings(values)` sets environment settings;
+- `swap(target, name, replacement)` replaces one method;
+- `refuses(name, person, payload, words)` is a step that must be refused, with
+  those words.
+
 Prefer a story to an entry under `unreached`.
 
 ## What this doesn't show

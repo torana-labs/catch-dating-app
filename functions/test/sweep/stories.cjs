@@ -14,6 +14,7 @@ const {bind} = require("./world.cjs");
 const {build} = require("./contractValues.cjs");
 const {outsiders} = require("./verdict.cjs");
 const {askAgain} = require("./sweep.cjs");
+const {answerFor} = require("./outsideCalls.cjs");
 
 /** Every story, or one file's. */
 function stories(file) {
@@ -56,11 +57,12 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
+  const undo = [];
   const put = async (at, data) => {
     paths.add(at);
     await db.doc(at).set(data);
   };
-  return {paths, tools: {
+  return {paths, undo, tools: {
     db, now, put, build, bind,
     PEOPLE: require("./world.cjs").PEOPLE,
     lib: (file) => require(path.join(LIB, file)),
@@ -95,6 +97,28 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeat
       for (const entry of again?.answer.paths ?? []) paths.add(entry);
       for (const why of again?.faults ?? []) repeats.push({title, name, why});
       return result;
+    },
+    /** Calls a Function that must say no, with these words in its reason. */
+    refuses: async (name, person, payload, words) => {
+      const {outcome, paths: wrote} = await call(name, person, payload, {leave: true});
+      for (const entry of wrote) paths.add(entry);
+      if (outcome.kind !== "refused" || !outcome.why.includes(words)) throw new Stopped(`${name} as ${person} should refuse with "${words}": ${outcome.kind}, ${outcome.why ?? "it worked"}`);
+    },
+    /** Has a provider answer for the rest of this story; without this, nothing outside answers. */
+    provider: (host, answer) => undo.push(answerFor(host, answer)),
+    /** Gives this environment other settings for the rest of this story. */
+    settings: (values) => {
+      for (const [name, value] of Object.entries(values)) {
+        const before = process.env[name];
+        process.env[name] = value;
+        undo.push(() => before === undefined ? delete process.env[name] : process.env[name] = before);
+      }
+    },
+    /** Swaps one method for the rest of this story. */
+    swap: (target, name, replacement) => {
+      const own = Object.getOwnPropertyDescriptor(target, name);
+      target[name] = replacement;
+      undo.push(() => own ? Object.defineProperty(target, name, own) : delete target[name]);
     },
     /** Asks a Function that serves web requests, such as an assistant's door, and returns its whole answer. */
     page: async (name, request) => {
@@ -151,11 +175,13 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
   };
   for (const [title, run] of stories(file)) {
     if (only && !title.includes(only)) continue;
-    const {paths, tools} = teller(opened, {title, done, log, turnAway, repeats});
+    const {paths, undo, tools} = teller(opened, {title, done, log, turnAway, repeats});
     try {
       await run(tools);
     } catch (error) {
       failed.push({title, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
+    } finally {
+      for (const back of undo.reverse()) back();
     }
     for (const at of keep ? paths : []) {
       const snap = opened.world.baseline.has(at) ? null : await opened.stage.db.doc(at).get();
