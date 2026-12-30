@@ -78,7 +78,7 @@ describe("a guest's matches", () => {
 
 describe("a judge's sheet", () => {
   it("holds whoever has been on, the latest first, and puts an unsent mark over the saved one", () => {
-    const sheet = judgeSheet(stageBoard, {"team-2": {mark: 4, note: "Calm"}},
+    const sheet = judgeSheet(stageBoard, {"team-2": {mark: 4, note: null}},
       [{kind: "mark", id: "one", payload: {eventId: "e", entryId: "team-2", mark: 8}}])!;
     expect(sheet.begun.map(({entryId, mark, unsent}) => [entryId, mark, unsent])).toEqual([["team-2", 8, true], ["team-1", null, false], ["team-0", null, false]]);
     expect(sheet.onStage?.entryId).toBe("team-2");

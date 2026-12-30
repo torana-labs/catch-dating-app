@@ -2249,6 +2249,364 @@
       "notes": "Pure guest-phone presentation used by the route and deterministic Storybook fixtures; all remote state remains in the feature controller. Visual promotion remains planned until reviewed Darwin and pinned Linux baselines exist. Drawn on @catch/web-ui since P4.6; event-runtime.css stays only for the map primitives."
     },
     {
+      "id": "event_guest_matches",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/GuestMatches.tsx",
+      "exportName": "GuestMatchesView",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "next-match",
+          "enter-score",
+          "confirm-score",
+          "waiting",
+          "disputed",
+          "unsent",
+          "pools",
+          "stage-turn",
+          "final-place",
+          "empty",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "A guest's matches or stage turn on the live page: what they do next, a score to enter or confirm, and how everyone stands. An event that moves on by rounds keeps its own spotlight."
+    },
+    {
+      "id": "event_guest_matches_container",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/GuestMatches.tsx",
+      "exportName": "GuestMatches",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "next-match",
+          "enter-score",
+          "confirm-score",
+          "waiting",
+          "disputed",
+          "unsent",
+          "pools",
+          "stage-turn",
+          "final-place",
+          "empty",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "The live data and actions behind the guest's matches."
+    },
+    {
+      "id": "event_matches_offline_notice",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime",
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "OfflineNotice",
+      "css": [
+        "packages/web-ui/src/components/CatchNotice.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScoreNotSent",
+        "states": [
+          "offline"
+        ]
+      },
+      "notes": "Says when the page last heard from the server."
+    },
+    {
+      "id": "event_matches_stage_order",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "StageOrder",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "StageTurn",
+        "states": [
+          "stage-turn"
+        ]
+      },
+      "notes": "The stage order from the turn before the one that is on."
+    },
+    {
+      "id": "event_matches_final_places",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "FinalPlaces",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "FinalPlace",
+        "states": [
+          "final-place"
+        ]
+      },
+      "notes": "The final places, best first."
+    },
+    {
+      "id": "event_matches_pool_table",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "PoolTable",
+      "css": [
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "pools"
+        ]
+      },
+      "notes": "One pool's places, with who goes through."
+    },
+    {
+      "id": "route_event_judging",
+      "kind": "route",
+      "routeIds": [
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "exportName": "JudgeScoringPage",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchChip.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "JudgeOnStage",
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "/judge/:eventId/: the judge's page."
+    },
+    {
+      "id": "event_judging_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "exportName": "JudgeScoringView",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchChip.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "JudgeOnStage",
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "Presentation only; the route's controller brings the data."
+    },
+    {
+      "id": "route_event_screen",
+      "kind": "route",
+      "routeIds": [
+        "event_screen"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "exportName": "EventScreenPage",
+      "css": [
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchViewport.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScreenBracket",
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ]
+      },
+      "notes": "/screen/:eventId/:token/: the big screen."
+    },
+    {
+      "id": "event_screen_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_screen"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "exportName": "EventScreenView",
+      "css": [
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchViewport.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScreenBracket",
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ]
+      },
+      "notes": "Presentation only; the route's controller brings the data."
+    },
+    {
       "id": "route_event_invite",
       "kind": "route",
       "routeIds": [
