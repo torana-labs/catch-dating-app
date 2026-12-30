@@ -12,8 +12,21 @@ import {lazyValidator} from "../generated/schemaValidationRuntime";
  * an older Function reads what a newer one wrote. Writes still refuse them.
  */
 
-type Snapshot = FirebaseFirestore.DocumentSnapshot;
+/** A stored record as read, or as a trigger hands it over. */
+interface Snapshot {
+  ref?: {path: string};
+  data(): FirebaseFirestore.DocumentData | undefined;
+}
 type Schema = Record<string, unknown>;
+
+/**
+ * A contract's type as Firestore hands it back: contracts describe a time the
+ * way it is serialized, and a read returns a live Timestamp.
+ */
+export type Stored<T> =
+  T extends {_seconds: number; _nanoseconds: number} ?
+    FirebaseFirestore.Timestamp :
+    T extends object ? {[K in keyof T]: Stored<T[K]>} : T;
 
 /** A stored record that breaks its contract. Its message is for people. */
 export class BrokenRecordError extends HttpsError {
@@ -25,7 +38,7 @@ export class BrokenRecordError extends HttpsError {
 
 /** The record, which the caller can't go on without. */
 export function readRecord<T>(snap: Snapshot, validate: ValidateFunction<T>):
-  T {
+  Stored<T> {
   const data = readRecordIfAny(snap, validate);
   if (data === undefined) {
     logger.warn("Record missing", {path: snap.ref?.path});
@@ -39,8 +52,8 @@ export function readRecord<T>(snap: Snapshot, validate: ValidateFunction<T>):
  * The record, or undefined when there is none. A broken record is refused and
  * never reads as missing: a stop or a refund that can't be read still counts.
  */
-export function readRecordIfAny<T>(snap: Snapshot | undefined,
-  validate: ValidateFunction<T>): T | undefined {
+export function readRecordIfAny<T>(snap: Snapshot | null | undefined,
+  validate: ValidateFunction<T>): Stored<T> | undefined {
   const data = snap?.data();
   if (data === undefined) return undefined;
   if (matches(data, validate)) return data;
@@ -54,7 +67,7 @@ export function readRecordIfAny<T>(snap: Snapshot | undefined,
  * read as "none", so use readRecordIfAny.
  */
 export function readRecords<T, S extends Snapshot>(snaps: readonly S[],
-  validate: ValidateFunction<T>): {snap: S; data: T}[] {
+  validate: ValidateFunction<T>): {snap: S; data: Stored<T>}[] {
   return snaps.flatMap((snap) => {
     const data = snap.data();
     if (data === undefined) return [];
@@ -64,9 +77,19 @@ export function readRecords<T, S extends Snapshot>(snaps: readonly S[],
   });
 }
 
+/**
+ * The record as it is stored, checked against nothing. Only for deleting,
+ * erasing, taking down or repairing records, where a broken one must still be
+ * dealt with. Treat every field as possibly missing or wrong.
+ */
+export function readUncheckedRecord<T>(snap: Snapshot | null | undefined):
+  Partial<T> | undefined {
+  return snap?.data() as Partial<T> | undefined;
+}
+
 const tolerant = new WeakMap<ValidateFunction, ValidateFunction>();
 
-function matches<T>(data: unknown, validate: ValidateFunction<T>): data is T {
+function matches<T>(data: unknown, validate: ValidateFunction<T>): data is Stored<T> {
   if (validate(data)) return true;
   // Only now is it worth asking whether unknown fields are all that's wrong.
   return tolerantOf(validate)(data);

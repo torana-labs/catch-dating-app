@@ -61,6 +61,10 @@ const FIRESTORE_ADMIN_EMBEDDED_SPECS = [
     source: "embedded/activity_preferences.schema.json",
   },
   {
+    name: "EventOrigin",
+    source: "embedded/event_origin.schema.json",
+  },
+  {
     name: "OrganizerSupplyCapabilities",
     source: "embedded/organizer_supply_capabilities.schema.json",
   },
