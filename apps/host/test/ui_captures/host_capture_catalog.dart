@@ -264,6 +264,7 @@ import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
 import 'entries/host_state_pages.dart';
+import 'entries/host_today_needs_you_fragment.dart';
 import 'entries/host_waitlist_phone.dart';
 import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
@@ -2340,6 +2341,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_staff_door_phone': () => hostStaffDoorPhoneCapture,
   'host_staff_departures_phone': () => hostStaffDeparturesPhoneCapture,
   'host_home_dashboard': () => hostHomeDashboardCapture,
+  'host_today_needs_you_fragment': () => hostTodayNeedsYouFragmentCapture,
   'host_door_arriving': () => hostDoorArrivingCapture,
   'host_door_arriving_new_guest_fragment': () =>
       hostDoorArrivingNewGuestFragmentCapture,

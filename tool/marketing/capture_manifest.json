@@ -53,6 +53,28 @@
       ]
     },
     {
+      "id": "host-today-needs-you",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host Today, cut out",
+      "status": "active",
+      "device": "fragment-phone",
+      "fragmentOf": "host-today",
+      "fixtureKey": "hostMarketingIndia.host.todayDashboard.needsYou",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "today"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-today-needs-you.png",
+      "websitePath": "website/public/assets/app-screenshots/host-today-needs-you.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-today-needs-you.png",
+      "alt": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "caption": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "walkthroughStep": "Today",
+      "pages": []
+    },
+    {
       "id": "host-live-tablet",
       "kind": "app-capture",
       "audience": "host",

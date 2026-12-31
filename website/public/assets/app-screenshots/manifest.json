@@ -31,6 +31,21 @@
       ]
     },
     {
+      "id": "host-today-needs-you",
+      "audience": "host",
+      "surface": "Outmore Host Today, cut out",
+      "device": "fragment-phone",
+      "webPath": "/assets/app-screenshots/host-today-needs-you.png",
+      "width": 716,
+      "height": 144,
+      "fragmentOf": "host-today",
+      "screenRect": null,
+      "alt": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "caption": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "walkthroughStep": "Today",
+      "pages": []
+    },
+    {
       "id": "host-live-tablet",
       "audience": "host",
       "surface": "Outmore Host live console on a tablet",
