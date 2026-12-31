@@ -13,7 +13,7 @@ import {adminListOrganizerDirectoryHandler} from "../organizerDirectory";
 import {
   adminListTestRecordsSpec, adminMarkTestRecordSpec, readsLikeTest,
 } from "./callables";
-import {adminDeps, mark, now, ownerRequest, testPhone} from
+import {adminDeps, mark, marking, now, ownerRequest, testPhone} from
   "./testRecordsFixture";
 
 const validMark = contractValidator("TestRecordDocument");
@@ -92,20 +92,18 @@ test("the dry run suggests, changes nothing, and drops what is marked",
 
     const change = (data: unknown) => runCallable(
       adminMarkTestRecordSpec(deps), ownerRequest(data));
-    const marked = await change({kind: "organizer", value: "org-named",
-      test: true});
+    const marked = await change(marking("organizer", "org-named"));
     assert.deepEqual([marked.changed, marked.test], [true, true]);
     const stored = db.get(`testRecords/${marked.recordId}`);
     assert.equal(validMark(stored), true, JSON.stringify(validMark.errors));
     assert.equal(stored?.label, "Payments TEST fixture");
-    assert.equal((await change({kind: "organizer", value: "org-named",
-      test: true})).changed, false);
+    assert.equal((await change(marking("organizer", "org-named"))).changed, false);
     const after = await list();
     assert.deepEqual(after.marked.map((row) => row.value), ["org-named"]);
     assert.equal(after.suggested.some((row) => row.value === "org-named"),
       false);
     // Taking the mark off removes it, and the organizer was never touched.
-    await change({kind: "organizer", value: "org-named", test: false});
+    await change(marking("organizer", "org-named", false));
     assert.equal(db.get(`testRecords/${marked.recordId}`), undefined);
     assert.equal(db.get("organizers/org-named")?.status, "active");
   });
@@ -114,17 +112,14 @@ test("a mark needs a real record or a full phone number", async () => {
   const db = new FakeFirestore();
   const change = (data: unknown) => runCallable(
     adminMarkTestRecordSpec(adminDeps(db)), ownerRequest(data));
-  await assert.rejects(change({kind: "organizer", value: "nobody",
-    test: true}), {code: "not-found"});
-  await assert.rejects(change({kind: "phone", value: "9000000099",
-    test: true}), {code: "invalid-argument"});
-  const phone = await change({kind: "phone", value: "+1 650-555-0100",
-    test: true});
+  await assert.rejects(change(marking("organizer", "nobody")), {code: "not-found"});
+  await assert.rejects(change(marking("phone", "9000000099")), {code: "invalid-argument"});
+  const phone = await change(marking("phone", "+1 650-555-0100"));
   assert.equal(phone.recordId, testRecordId("phone", "+16505550100"));
   const [[, log]] = db.children("adminAuditLogs");
   assert.equal(JSON.stringify(log).includes("6505550100"), false);
   await assert.rejects(runCallable(adminMarkTestRecordSpec(adminDeps(db)),
-    {...ownerRequest({kind: "phone", value: testPhone, test: true}),
+    {...ownerRequest(marking("phone", testPhone)),
       auth: {uid: "ops", token: {support: true}}} as never),
   {code: "permission-denied"});
 });

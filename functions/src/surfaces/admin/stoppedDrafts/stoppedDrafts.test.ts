@@ -17,9 +17,9 @@ const notice = {page: "/run-clubs/", helpNotice: "try-it-help-v1"};
 
 const draft = (uid: string, expiresAt: string | null,
   extra: Record<string, unknown> = {}) => [`tryItWorkspaces/${uid}`, {
-  uid, organizerId: `org-${uid}`, state: expiresAt ? "active" : "kept",
-  keptReason: null, createdAt: "2026-12-20T10:00:00.000Z",
-  lastCommandAt: "2026-12-21T10:00:00.000Z", expiresAt, ...extra}] as const;
+    uid, organizerId: `org-${uid}`, state: expiresAt ? "active" : "kept",
+    keptReason: null, createdAt: "2026-12-20T10:00:00.000Z",
+    lastCommandAt: "2026-12-21T10:00:00.000Z", expiresAt, ...extra}] as const;
 const organizer = (uid: string) => [`organizers/org-${uid}`, {
   name: "Sunrise Social Club", ownerUserId: uid,
   locationMarketId: "in-mh-mumbai",

@@ -4,6 +4,8 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 import {setAdminAuditLogInTransaction} from "../../../platform/access/adminAudit";
 import {prepareGrowthFactsRemoval} from "../../../domain/payments/growth/organizerGrowthFacts";
 import {pushInstallationsQuery} from "../../../platform/push/consumerPushToken";
+import {reasonToKeep, usesHostApp} from
+  "../../../domain/organizers/tryItWorkspaceClaim";
 import {deleteOldExportFiles} from "./exportFileSweep";
 import {
   TRY_IT_WORKSPACES,
@@ -212,31 +214,6 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
         incomplete: pass.incomplete});
   }
   return pass.incomplete ? "disposing" : "ready";
-}
-
-/**
- * Why a due workspace's organizer must stay, or null when it is still the
- * untouched private profile the try-it tools made.
- * @return {WorkspaceKeptReason|null} The reason, or null.
- */
-export function reasonToKeep(organizer: Record<string, unknown>, uid: string,
-  hasEvents: boolean, openedInHost: boolean): WorkspaceKeptReason | null {
-  if (organizer.ownerUserId !== uid) return "not_owner";
-  const page = organizer.publicPage as {publishStatus?: unknown} | undefined;
-  if (page?.publishStatus !== "draft") return "published";
-  if (Array.isArray(organizer.hostUserIds) &&
-      organizer.hostUserIds.some((host) => host !== uid)) {
-    return "team_member";
-  }
-  if (hasEvents) return "has_events";
-  if (openedInHost) return "owner_kept";
-  return null;
-}
-
-/** Whether the owner is signed in to Catch Host on any device. */
-function usesHostApp(
-  installations: FirebaseFirestore.QuerySnapshot): boolean {
-  return installations.docs.some((doc) => doc.data().appRole === "host");
 }
 
 export const expireTryItWorkspaces = onSchedule({

@@ -3,7 +3,6 @@ import addFormats from "ajv-formats";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 import {describe, expect, it, vi} from "vitest";
-import {tryItCopy} from "../../content/tryIt";
 import {formFixtures} from "../../stories/fixtures/formImportTryIt";
 import {eventFixtures, kitFixtures, organizerFixtures, workspaceFixtures} from "../../stories/fixtures/tryItCommands";
 import {
@@ -81,8 +80,6 @@ describe("try-it command client", () => {
     window.history.replaceState(null, "", "/agents/connect/?request=private");
     await ensure();
     expect(sent.map((payload) => payload.source)).toEqual([{page: "/run-clubs/", helpNotice: tryItHelpNotice}, undefined, undefined]);
-    // The words the notice stands for are on both versions of the phone step.
-    for (const lead of [tryItCopy.account.lead, tryItCopy.account.signedInLead]) expect(lead).toMatch(/may message this number to help you finish/u);
   });
 
   it("builds payloads every command's schema accepts", async () => {

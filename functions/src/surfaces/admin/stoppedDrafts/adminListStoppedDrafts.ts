@@ -3,6 +3,7 @@ import {defineString} from "firebase-functions/params";
 import {HttpsError} from "firebase-functions/v2/https";
 import {CATCH_ENDPOINT_STOPS} from
   "../../../domain/messaging/catchMessaging/whatsappEndpointStops";
+import {draftClaimed} from "../../../domain/organizers/tryItWorkspaceClaim";
 import {catchEndpointHash, catchStopId} from
   "../../../domain/messaging/catchMessaging/whatsappReply";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
@@ -29,7 +30,6 @@ import {
   type AccountsByPhone,
 } from "../../../platform/records/testRecords";
 import {cityOf} from "../recordsDirectory";
-import {draftClaimed} from "./draftClaimed";
 
 type Row = Result["rows"][number];
 type Tool = Row["tools"][number];

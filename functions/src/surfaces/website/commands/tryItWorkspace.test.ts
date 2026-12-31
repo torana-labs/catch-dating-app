@@ -9,7 +9,8 @@ import {schemaErrorMessages} from "../../../platform/generated/schemaValidationR
 import {organizerRelationshipId} from "../../../platform/access/relationshipDocuments";
 import {ensureTryItWorkspaceHandler} from "./ensureTryItWorkspace";
 import {tryItWorkspaceOrganizerId} from "./workspace";
-import {expireDueTryItWorkspaces, reasonToKeep} from "./workspaceExpiry";
+import {reasonToKeep} from "../../../domain/organizers/tryItWorkspaceClaim";
+import {expireDueTryItWorkspaces} from "./workspaceExpiry";
 
 // The do-not-list probe loads the packaged Operations runtime from lib.
 execFileSync(process.execPath, [path.join(__dirname, "../../../../scripts/copy-operations-runtime.cjs")]);

@@ -32,3 +32,8 @@ export function mark(kind: TestRecordKind, value: string):
     label: value, note: null, markedByUid: "owner-1",
     markedAt: "2026-12-30T10:00:00.000Z"}];
 }
+
+/** The payload that marks a record, or takes its mark off. */
+export function marking(kind: TestRecordKind, value: string, marked = true) {
+  return {kind, value, test: marked};
+}

@@ -7,5 +7,14 @@
   "owner": "adminMarkTestRecord",
   "writerContext": "admin",
   "read": "server only; adminListTestRecords for owners, and Admin counts and lists that leave marked records out",
-  "write": "server only; adminMarkTestRecord"
+  "write": "server only; adminMarkTestRecord",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A mark covers organizers, phone numbers and inbox items. They live in different collections, and a phone number has no record of its own. A flag on each would need a backfill and indexes on every one, and would change the marked record, which marking must never do.",
+    "readers": [
+      "adminListTestRecords",
+      "adminGetHostSources",
+      "adminListStoppedDrafts",
+      "functions/src/platform/records/testRecords.ts"
+    ]
+  }
 }

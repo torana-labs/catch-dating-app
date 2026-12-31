@@ -2,6 +2,7 @@ import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {organizerBillsCollection} from
   "../../../domain/payments/money/organizerBills";
+import {draftClaimed} from "../../../domain/organizers/tryItWorkspaceClaim";
 import {billed} from "../../../domain/payments/growth/growthReadModel";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
 import type {
@@ -33,7 +34,6 @@ import {
   type AccountsByPhone,
 } from "../../../platform/records/testRecords";
 import {inboxItemId} from "../inbox/model";
-import {draftClaimed} from "../stoppedDrafts/draftClaimed";
 import {
   buildHostSources,
   hostSourcesStart,

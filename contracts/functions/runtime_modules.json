@@ -32,7 +32,6 @@
     "AdminListTestRecordsCallablePayload",
     "AdminListTestRecordsCallableResponse",
     "AdminMarkTestRecordCallablePayload",
-    "AdminMarkTestRecordCallableResponse",
     "AdminGetCityInterestCallablePayload",
     "AdminGetCityInterestCallableResponse",
     "AdminGetGrowthCallablePayload",
@@ -835,6 +834,7 @@
     "PublishEventSeriesCallablePayload"
   ],
   "types": [
+    "AdminMarkTestRecordCallableResponse",
     "ActOnEventChatMessageCallableResponse",
     "AdminApproveOrganizerListingCallableResponse",
     "AdminAssignSafetyTriageItemCallableResponse",
