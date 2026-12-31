@@ -5,6 +5,8 @@
     "vehicle": "plugin",
     "replaces": [
       "DropdownButton",
+      "DropdownButtonFormField",
+      "DropdownMenu",
       "MenuAnchor",
       "PopupMenuButton"
     ],

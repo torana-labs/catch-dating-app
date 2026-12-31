@@ -5,7 +5,8 @@
     "vehicle": "plugin",
     "replaces": [
       "CircularProgressIndicator",
-      "CupertinoActivityIndicator"
+      "CupertinoActivityIndicator",
+      "LinearProgressIndicator"
     ],
     "replacement": "CatchLoadingIndicator",
     "steeringGroup": "control",

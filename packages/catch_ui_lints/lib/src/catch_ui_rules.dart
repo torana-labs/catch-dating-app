@@ -1716,6 +1716,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool _isAllowedPrimitiveRawControl(String typeName) {
     return (_isCatchCheckboxInputImplementationPath &&
             typeName == 'CheckboxListTile') ||
+        (_isCatchDialogImplementationPath &&
+            typeName == 'CupertinoAlertDialog') ||
         (_isCatchLoadingIndicatorImplementationPath &&
             typeName == 'CircularProgressIndicator');
   }
@@ -2148,6 +2150,12 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchCheckboxInputImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_checkbox_input.dart',
+    );
+  }
+
+  bool get _isCatchDialogImplementationPath {
+    return path.endsWith(
+      '/packages/catch_ui/lib/src/components/catch_dialog.dart',
     );
   }
 

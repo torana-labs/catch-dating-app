@@ -17,8 +17,12 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         Checkbox(value: false, onChanged: (_) {}),
         // catch.chip: catch_no_raw_material_control
         Chip(label: const Text('x')),
+        // catch.confirm_dialog: catch_no_raw_material_control
+        AlertDialog(),
         // catch.field: catch_no_raw_button_control
         TextField(),
+        // catch.index_row: catch_no_raw_material_control
+        ListTile(),
         // catch.loading_indicator: catch_no_raw_material_control
         CircularProgressIndicator(),
         // catch.menu: catch_no_raw_button_control
@@ -27,6 +31,8 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         Slider(value: 0.5, onChanged: (_) {}),
         // catch.surface: catch_no_raw_material_control
         Card(child: const SizedBox()),
+        // catch.tab_rail: catch_no_raw_material_control
+        TabBar(tabs: const []),
         // catch.toggle: catch_no_raw_button_control
         Switch(value: false, onChanged: (_) {}),
         // catch.top_bar: catch_no_raw_material_control

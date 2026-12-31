@@ -2178,6 +2178,10 @@ packages/catch_ui/lib/src/components/catch_slider_input.dart|catch_no_raw_button
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_button_control|1|Widget slide() => Slider(value: 0, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_checkbox_input.dart|catch_no_raw_material_control|0|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|1|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_dialog.dart|catch_no_raw_material_control|0|Widget ask() => const CupertinoAlertDialog();
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|2|Widget ask() => const Column(children: [CupertinoAlertDialog(), AlertDialog()]);
+apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget pick() => Column(children: [RadioListTile<int>(value: 1), DropdownMenu<int>(dropdownMenuEntries: const [])]);
+apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget list() => const Column(children: [ListTile(), LinearProgressIndicator()]);
 packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart|catch_no_raw_material_control|0|Widget wait() => const CircularProgressIndicator();
 packages/catch_ui/lib/src/primitives/catch_probe.dart|catch_no_raw_material_control|1|Widget wait() => const CircularProgressIndicator();
 apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget type() => const Column(children: [CupertinoTextField(), CupertinoSearchTextField()]);
