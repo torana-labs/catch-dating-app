@@ -24,12 +24,6 @@ void main() {
       semanticLabel: 'Go',
       onChanged: activate == null ? null : (_) => activate(),
     ),
-    'field toggle': (activate) => CatchToggleInput.field(
-      key: _controlKey,
-      value: false,
-      semanticLabel: 'Go',
-      onChanged: activate == null ? null : (_) => activate(),
-    ),
     'field choice': (activate) => CatchChip.choice(
       key: _controlKey,
       label: 'Go',

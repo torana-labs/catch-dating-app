@@ -5,7 +5,10 @@ import 'package:intl/intl.dart';
 
 /// The kit's standard words in [l10n]'s language. The app's root gives them to
 /// every screen through one [CatchCopyScope].
-CatchCopy catchCopy(AppLocalizations l10n) => CatchCopy(
+///
+/// One catalog gives one object, so the root can build again, as it does when
+/// the connection drops, without every field on screen building with it.
+CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   field: catchFieldCopy(l10n),
   search: catchSearchFieldCopy(l10n),
   datePicker: catchDatePickerCopy(l10n),
@@ -15,6 +18,8 @@ CatchCopy catchCopy(AppLocalizations l10n) => CatchCopy(
   noMatches: l10n.coreCatchSearchNoMatches,
   date: DateFormat('EEE d MMM y', l10n.localeName).format,
 );
+
+final _copies = Expando<CatchCopy>();
 
 /// Resolves field grammar and actions at the app's localization boundary.
 CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
