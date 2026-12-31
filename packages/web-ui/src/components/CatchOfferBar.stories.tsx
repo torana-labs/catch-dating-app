@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 /** The offer with a word to change and a link, and the bare sentence on the page where the offer is taken up. */
 export const States: Story = {
-  parameters: {catchComponent: {id: "shared_offer_bar", states: ["with-link", "without-link"]}},
+  parameters: {catchComponent: {id: "shared_offer_bar", routeIds: ["host", "pricing"], states: ["with-link", "without-link"]}},
   render: () => (
     <StoryPage>
       <CatchOfferBar {...args} />
