@@ -72,9 +72,7 @@
       "alt": "Outmore Host's live console during the night, with who's here and what's next",
       "caption": "The live console: who's here and what's next.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report",
@@ -87,9 +85,7 @@
       "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
       "caption": "After the night: who came, who was new and what they said.",
       "walkthroughStep": "Follow up",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report-more",
@@ -170,9 +166,7 @@
       "alt": "Outmore Host's door screen listing the guests who are in, each with the time they arrived",
       "caption": "Everyone who's in, with the time they arrived.",
       "walkthroughStep": "Check in",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-door-arriving",
@@ -240,9 +234,7 @@
       "alt": "Outmore Host's live console showing who needs attention right now",
       "caption": "What needs you right now, in one list.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules",
@@ -255,9 +247,7 @@
       "alt": "Outmore Host's rules for a format: table sizes, levels and who to keep apart",
       "caption": "Set the rules once; Outmore plans around them.",
       "walkthroughStep": "Plan",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules-consent",
@@ -541,7 +531,6 @@
       "caption": "Checked in: the small group you’ll meet first.",
       "walkthroughStep": "Show up",
       "pages": [
-        "/",
         "/mumbai/run-clubs/"
       ]
     },
@@ -600,7 +589,7 @@
     {
       "id": "guest-follow-host",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app",
+      "surface": "An organiser's page in the Outmore app",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host.png",
       "width": 804,
@@ -613,7 +602,7 @@
     {
       "id": "guest-follow-host-followers",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-followers.png",
       "width": 398,
@@ -633,7 +622,7 @@
     {
       "id": "guest-follow-host-follow",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-follow.png",
       "width": 664,
@@ -673,8 +662,8 @@
       "webPath": "/assets/app-screenshots/host-create-colleges.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Freshers' Film Screening as a film screening",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Freshers’ Film Screening, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -686,8 +675,8 @@
       "webPath": "/assets/app-screenshots/host-create-communities.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Monthly Book Club as a book club meetup",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Monthly Book Club, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -699,8 +688,8 @@
       "webPath": "/assets/app-screenshots/host-create-nightlife.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Bandra Pub Crawl as a bar crawl",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Bandra Pub Crawl, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -712,8 +701,8 @@
       "webPath": "/assets/app-screenshots/host-create-racket-sports.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Pickleball Mixer as pickleball",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Pickleball Mixer, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -725,8 +714,8 @@
       "webPath": "/assets/app-screenshots/host-create-run-clubs.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Sunday 6 AM Social Run as a social run",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Sunday 6 AM Social Run, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -738,8 +727,8 @@
       "webPath": "/assets/app-screenshots/host-create-studios.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Saturday Sunrise Yoga as yoga",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Saturday Sunrise Yoga, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -751,8 +740,8 @@
       "webPath": "/assets/app-screenshots/host-create-supper-clubs.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Supper for Twelve as a supper",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Supper for Twelve, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -764,8 +753,8 @@
       "webPath": "/assets/app-screenshots/host-create-teams.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Team Social as a team social",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Team Social, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -777,8 +766,8 @@
       "webPath": "/assets/app-screenshots/host-create-venues.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Thursday Open Mic as an open mic",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Thursday Open Mic, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -857,7 +846,7 @@
     {
       "id": "host-people",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host",
+      "surface": "The organiser's people in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-people.png",
       "width": 804,
@@ -870,7 +859,7 @@
     {
       "id": "host-people-regular",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-regular.png",
       "width": 780,
@@ -890,7 +879,7 @@
     {
       "id": "host-people-drifting",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-drifting.png",
       "width": 780,
@@ -982,7 +971,7 @@
     {
       "id": "host-team",
       "audience": "host",
-      "surface": "The organizer's team in Outmore Host",
+      "surface": "The organiser's team in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-team.png",
       "width": 804,
@@ -1010,7 +999,7 @@
     {
       "id": "host-insights",
       "audience": "host",
-      "surface": "Insights for an organizer in Outmore Host",
+      "surface": "Insights for an organiser in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-insights.png",
       "width": 804,
@@ -1031,7 +1020,9 @@
       "alt": "A guest's event companion in the Outmore app: a first-arrival mission to find one person, with a question to ask them",
       "caption": "A first hello, with a mission.",
       "walkthroughStep": "First hello",
-      "pages": []
+      "pages": [
+        "/host/"
+      ]
     },
     {
       "id": "host-staff-arrivals",
