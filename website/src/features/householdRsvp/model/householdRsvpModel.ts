@@ -180,6 +180,14 @@ export function travelDraftHasContent(draft: TravelDraft): boolean {
     (draft.passengers ?? 1) !== 1 || (draft.luggageUnits ?? 0) !== 0);
 }
 
+/**
+ * The leg as the server takes it: "ai 610", the way people type a flight, is
+ * AI610. With the space the server refuses the whole reply.
+ */
+export function sentTravelDraft(draft: TravelDraft): TravelDraft {
+  return draft.flightNumber ? {...draft, flightNumber: draft.flightNumber.replace(/\s+/gu, "").toUpperCase() || null} : draft;
+}
+
 /** A partially-filled block needs a destination and an arrival time. */
 export function travelDraftIncomplete(draft: TravelDraft): boolean {
   return travelDraftHasContent(draft) && (
