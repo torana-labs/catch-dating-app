@@ -63,11 +63,8 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
     if (state.status == HostInsightsStatus.loading) {
-      return CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [period, const _HostInsightsLoading()],
-        ),
+      return CatchPageBody.sections(
+        children: [period, const _HostInsightsLoading()],
       );
     }
 
@@ -197,36 +194,9 @@ class HostInsightsBody extends StatelessWidget {
       null => null,
     };
 
-    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [period, ?refreshFailed, ?stats, bookings],
-            ),
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [?sources, nights, ?all],
-            ),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          period,
-          ?refreshFailed,
-          ?stats,
-          bookings,
-          ?sources,
-          nights,
-          ?all,
-        ],
-      ),
+    return CatchPageBody.sections(
+      children: [period, ?refreshFailed, ?stats, bookings],
+      aside: [?sources, nights, ?all],
     );
   }
 }
