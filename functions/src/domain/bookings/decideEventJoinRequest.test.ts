@@ -3,6 +3,8 @@ import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {decideEventJoinRequestHandler} from "./decideEventJoinRequest";
+import {answerEventRequestsHandler, sortEventRequestsHandler} from
+  "./eventRequestPiles";
 import type {FcmParams} from "../../platform/push/notifications";
 import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
 
@@ -320,6 +322,84 @@ test("decideEventJoinRequestHandler rejects non-hosts", async () => {
       error instanceof HttpsError && error.code === "permission-denied"
   );
 });
+
+/** Someone who asked, on the guest list, in one of the team's piles. */
+function asked(uid: string, requestPile: string | null, booking = {}) {
+  return {
+    [`users/${uid}`]: {gender: "man", interestedInGenders: ["woman"]},
+    [`eventBookings/event-1_${uid}`]: {...participation(uid),
+      attendeeId: `row-${uid}`, ...booking},
+    [`eventAttendees/row-${uid}`]: {eventId: "event-1", source: "catchBooking",
+      organizerId: "club-1", displayName: uid, status: "waitlisted",
+      linkedUid: uid, requestPile},
+  };
+}
+
+test("sorting requests answers nobody and never shows on their booking",
+  async () => {
+    const h = harness({...asked("one", null), ...asked("two", "maybe"),
+      ...asked("in", null, {status: "signedUp",
+        hostApprovalStatus: "approved"}),
+      "eventBookings/event-1_new": participation("new")});
+    const sorted = await sortEventRequestsHandler(request({eventId: "event-1",
+      guests: [{userId: "one", pile: "letIn"}, {userId: "two", pile: null},
+        {userId: "in", pile: "notNow"}, {userId: "new", pile: "letIn"},
+        {userId: "gone", pile: "letIn"}]}), h.deps);
+    assert.deepEqual(sorted.guests.map((guest) => guest.outcome),
+      ["saved", "saved", "decided", "unavailable", "decided"]);
+    assert.equal(h.firestore.get("eventAttendees/row-one")?.requestPile,
+      "letIn");
+    assert.equal(h.firestore.get("eventAttendees/row-two")?.requestPile, null);
+    const booking = h.firestore.get("eventBookings/event-1_one");
+    assert.equal(booking?.hostApprovalStatus, "pending");
+    assert.equal("requestPile" in booking!, false);
+    assert.deepEqual(h.notifications, []);
+    await assert.rejects(sortEventRequestsHandler(request({
+      eventId: "event-1", guests: [{userId: "one", pile: "maybe"}]},
+    "runner-1"), h.deps), {code: "permission-denied"});
+  });
+
+test("answering the piles gives each request its own result", async () => {
+  const h = harness({
+    "events/event-1": event({priceInPaise: 25000, waitlistedCount: 6,
+      capacityLimit: 12}),
+    ...asked("yes", "letIn"), ...asked("no", "notNow"),
+    ...asked("moved", "maybe"),
+    ...asked("done", null, {hostApprovalStatus: "approved"}),
+    ...asked("left", "letIn", {status: "cancelled"}),
+  });
+  const answered = await answerEventRequestsHandler(request({
+    eventId: "event-1", guests: [{userId: "yes", pile: "letIn"},
+      {userId: "moved", pile: "letIn"}, {userId: "done", pile: "letIn"},
+      {userId: "left", pile: "letIn"}, {userId: "no", pile: "notNow"}],
+  }), h.deps);
+  assert.deepEqual(answered.guests.map((guest) => guest.outcome),
+    ["sent", "moved", "answered", "unavailable", "sent"]);
+  const stored = (uid: string) =>
+    h.firestore.get(`eventBookings/event-1_${uid}`)?.hostApprovalStatus;
+  assert.equal(stored("yes"), "approved");
+  assert.equal(stored("no"), "declined");
+  assert.equal(stored("moved"), "pending");
+  // Answered, so out of the piles.
+  assert.equal(h.firestore.get("eventAttendees/row-yes")?.requestPile, null);
+  assert.equal(h.firestore.get("eventAttendees/row-no")?.requestPile, null);
+});
+
+test("a full event answers the ones it can and says who has no place",
+  async () => {
+    const h = harness({
+      "events/event-1": event({priceInPaise: 25000, waitlistedCount: 2,
+        capacityLimit: 12, bookedCount: 12}),
+      ...asked("yes", "letIn"), ...asked("no", "notNow"),
+    });
+    const answered = await answerEventRequestsHandler(request({
+      eventId: "event-1", guests: [{userId: "yes", pile: "letIn"},
+        {userId: "no", pile: "notNow"}]}), h.deps);
+    assert.deepEqual(answered.guests.map((guest) => guest.outcome),
+      ["full", "sent"]);
+    assert.equal(h.firestore.get("eventAttendees/row-yes")?.requestPile,
+      "letIn");
+  });
 
 /** The event's ready seat ledger, built from its fixture's counters. */
 function seatLedgerFor(

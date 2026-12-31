@@ -1785,6 +1785,17 @@ algorithms, is owned by the Event Success format resolver documented in
 `docs/event_success.md`; generated contract files must not encode a separate
 fallback.
 
+### Requests To Join
+
+`eventAttendees/{attendeeId}.requestPile` (`letIn`, `maybe` or `notNow`; absent
+or null means still to sort) is where the event's team has put someone who asked
+to join. It sits on the roster row, which only the team reads; the guest's own
+`eventBookings` row never carries it. `sortEventRequests` writes it for up to
+100 guests and notifies nobody. `answerEventRequests` answers up to 25 as they
+were sorted, one after another so that each approval sees the places left, and
+only while a guest still waits in the pile the manager saw. The roster row drops
+its pile once the request is answered or withdrawn.
+
 ### Event Success Accountability Boundary
 
 `eventAttendees/{attendeeId}` carries optional Host-owned accountability fields:

@@ -448,6 +448,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createEventWaitlistOffers` | `src/domain/bookings/waitlistOffers.ts` | A manager offers a freed place to chosen people on the waitlist; each offer has a deadline and sends a notification. |
 | `createProgramAssetUpload` | `src/domain/programmes/programAssets.ts` | Signs one private programme file upload (guest ID, hamper photo, function photo, cover). |
 | `createPromotionKit` | `src/surfaces/website/commands/createPromotionKit.ts` | Command `promotion.create-kit`: one tracked invite link per channel or promoter for an event the caller manages. |
+| `sortEventRequests` / `answerEventRequests` | `src/domain/bookings/eventRequestPiles.ts` | Moves people who asked to join between the team's shared piles, and answers up to 25 of them as they were sorted, each with its own outcome |
 | `decideEventJoinRequest` | `src/domain/bookings/decideEventJoinRequest.ts` | A manager approves or declines a request to join. A free request is booked at once; a paid one can then be paid for. |
 | `decideProgramGuestId` | `src/domain/programmes/guestIds.ts` | Guest relations accept a guest's ID or ask again. |
 | `declineEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest turns down the place they were offered. |

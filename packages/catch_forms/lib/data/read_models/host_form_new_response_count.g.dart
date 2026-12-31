@@ -77,7 +77,7 @@ final class HostFormNewResponseCountProvider
 }
 
 String _$hostFormNewResponseCountHash() =>
-    r'4d8abe73fe4d38a619c1d7a8c6d3a05f7d66ba1f';
+    r'110823e24576900f6f0d1dd729a84774502cba1f';
 
 /// How many of one form's answers wait for the host's first look: the
 /// applications still `submitted`. Answers with no application (feedback,

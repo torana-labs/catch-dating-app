@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/answer_event_requests_payload.schema.json",
+  "title": "AnswerEventRequestsCallablePayload",
+  "description": "Answers people who asked to join as the team sorted them. Someone who left that pile since is not answered.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "guests"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "guests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["userId", "pile"],
+        "properties": {
+          "userId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+          "pile": {
+            "description": "The pile the manager saw them in, which is their answer: letIn approves the request and notNow declines it.",
+            "type": "string", "enum": ["letIn", "notNow"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ export 'domain/event_meeting_location.dart';
 export 'domain/event_policy.dart';
 export 'domain/event_policy_defaults.dart';
 export 'domain/event_profile_requirements.dart';
+export 'domain/event_request_pile.dart';
 export 'domain/guest_event_card.dart';
 export 'domain/page_event.dart';
 export 'domain/route_event_plan.dart';

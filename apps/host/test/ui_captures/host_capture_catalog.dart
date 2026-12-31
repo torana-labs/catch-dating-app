@@ -188,6 +188,7 @@ import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
 import 'entries/host_event_pages.dart';
+import 'entries/host_event_requests.dart';
 import 'entries/host_event_share_links.dart';
 import 'entries/host_event_share_links_whatsapp_fragment.dart';
 import 'entries/host_form_responses_new_fragment.dart';
@@ -2403,6 +2404,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostApplicationSortCaptures,
+  ...hostEventRequestCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,

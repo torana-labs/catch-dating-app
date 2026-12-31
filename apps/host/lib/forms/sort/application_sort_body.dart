@@ -6,6 +6,8 @@ import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_section.dart';
+import 'package:catch_host_app/forms/sort/widgets/pick_several_row.dart';
+import 'package:catch_host_app/forms/sort/widgets/pile_filter_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -103,47 +105,18 @@ class HostApplicationSortBody extends StatelessWidget {
               onPressed: onRetryTally!,
             ),
           ),
-        CatchPageTabBar<HostPileFilter>.segmented(
+        HostPileFilterRow(
           selected: tab,
-          size: CatchPageTabBarSize.sm,
-          fill: false,
-          label: l10n.hostSortPiles,
-          options: [
-            for (final option in HostPileFilter.values)
-              CatchOption(
-                value: option,
-                label: hostPileFilterText(l10n, option),
-                count: state.loading ? null : state.count(option),
-              ),
-          ],
+          count: (pile) => state.loading ? null : state.count(pile),
           onChanged: onTab,
         ),
         if (onFilters != null || entries.length > 1)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
+          HostPickSeveralRow(
+            picked: picked?.length,
+            total: entries.length,
+            onPicking: onPicking,
+            onPickAll: onPickAll,
             children: [
-              if (onPicking != null && (entries.length > 1 || picked != null))
-                CatchChip.filter(
-                  key: const ValueKey<String>('host-sort-pick'),
-                  label: picked == null
-                      ? l10n.hostSortPickSeveral
-                      : l10n.hostSortPickDone,
-                  leading: CatchIcon(
-                    picked == null ? CatchIcons.checklist : CatchIcons.close,
-                  ),
-                  size: CatchChipSize.sm,
-                  onPressed: onPicking,
-                ),
-              if (picked != null && onPickAll != null)
-                CatchChip.filter(
-                  key: const ValueKey<String>('host-sort-pick-all'),
-                  label: l10n.hostSortPickAll,
-                  leading: CatchIcon(CatchIcons.selected),
-                  size: CatchChipSize.sm,
-                  onPressed: picked.length == entries.length ? null : onPickAll,
-                ),
               if (onFilters != null)
                 CatchChip.filter(
                   key: const ValueKey<String>('host-sort-filters'),

@@ -821,7 +821,9 @@
     "GetSalesPartnerMarketingAssetsCallablePayload",
     "SortOrganizerApplicationsCallablePayload",
     "BalanceOrganizerApplicationsCallablePayload",
-    "AnswerOrganizerApplicationsCallablePayload"
+    "AnswerOrganizerApplicationsCallablePayload",
+    "SortEventRequestsCallablePayload",
+    "AnswerEventRequestsCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1071,6 +1073,8 @@
     "ListMyOrganizerJourneysCallableResponse",
     "SortOrganizerApplicationsCallableResponse",
     "BalanceOrganizerApplicationsCallableResponse",
-    "AnswerOrganizerApplicationsCallableResponse"
+    "AnswerOrganizerApplicationsCallableResponse",
+    "SortEventRequestsCallableResponse",
+    "AnswerEventRequestsCallableResponse"
   ]
 }

@@ -46,5 +46,7 @@ String hostAnswerOutcomeText(
   HostApplicationAnswerOutcome.unavailable => l10n.hostAnswerUnavailable,
   HostApplicationAnswerOutcome.noContact => l10n.hostAnswerNoContact,
   HostApplicationAnswerOutcome.duplicate => l10n.hostAnswerDuplicate,
+  HostApplicationAnswerOutcome.full => l10n.hostAnswerFull,
+  HostApplicationAnswerOutcome.notAllowed => l10n.hostAnswerNotAllowed,
   HostApplicationAnswerOutcome.failed => l10n.hostAnswerFailed,
 };

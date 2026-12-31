@@ -21,6 +21,10 @@ enum HostApplicationPile {
       : formOperationEnumByName(values, '$value', 'application pile');
 }
 
+/// What became of one move: it was saved, someone had answered them already,
+/// the note had changed meanwhile, or they left.
+enum HostApplicationSortOutcome { saved, decided, changed, unavailable }
+
 /// What became of one person when their pile was sent. Everyone but [sent]
 /// is still where they were.
 enum HostApplicationAnswerOutcome {
@@ -40,6 +44,12 @@ enum HostApplicationAnswerOutcome {
 
   /// They match more than one person in People.
   duplicate,
+
+  /// The event has no place left for them.
+  full,
+
+  /// The event's booking rules keep them out.
+  notAllowed,
 
   /// It did not go through, and can be sent again.
   failed,
