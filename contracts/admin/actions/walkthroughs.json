@@ -116,7 +116,9 @@
             "summary": "Prepare recording that a walkthrough was confirmed.",
             "before": {
               "action": "walkthroughs.list-bookings",
-              "input": {},
+              "input": {
+                "days": 60
+              },
               "find": "$bookingId"
             }
           },
@@ -126,7 +128,9 @@
             "summary": "Prepare canceling a walkthrough.",
             "before": {
               "action": "walkthroughs.list-bookings",
-              "input": {},
+              "input": {
+                "days": 60
+              },
               "find": "$bookingId"
             }
           }
