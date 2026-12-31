@@ -53,7 +53,6 @@ export const publicFormsCopy = {
   codeSentTo: "We sent a code to {phone}.",
   emailSentTo: "We sent a link to {email}.",
   resendIn: "Didn’t get it? Resend in {time}",
-  resendCode: "Resend code",
   resendEmailLink: "Resend link",
   changePhone: "Change number",
   changeEmail: "Change email address",

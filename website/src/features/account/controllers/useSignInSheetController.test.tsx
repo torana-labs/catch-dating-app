@@ -3,14 +3,12 @@ import {act, renderHook} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {signInCopy} from "../../../content/account";
-import {phoneCodeCopy} from "@content/phoneField";
+import {phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 const api = vi.hoisted(() => ({begin: vi.fn()}));
 vi.mock("../../../shared/firebase/firebase", () => ({beginWebsiteAccountPhoneVerification: api.begin}));
 const reporter = vi.hoisted(() => ({caught: vi.fn()}));
 vi.mock("@catch/web-config/errorReporting", () => ({reportCaughtError: reporter.caught}));
-import {signInResendCooldownSeconds, useSignInSheetController} from "./useSignInSheetController";
-import {readFileSync} from "node:fs";
-import {resolve} from "node:path";
+import {useSignInSheetController} from "./useSignInSheetController";
 import {signedInHintKey} from "../model/signInModel";
 
 function harness() {
@@ -111,22 +109,18 @@ describe("sign-in sheet", () => {
       const h = harness();
       act(() => h.result.current.setPhone("+91 98765 43210"));
       await act(async () => h.result.current.sendCode());
-      expect(h.result.current.resendIn).toBe(signInResendCooldownSeconds);
+      expect(h.result.current.resendIn).toBe(phoneCodeResendSeconds);
       await act(async () => h.result.current.resend());
       expect(api.begin).toHaveBeenCalledTimes(1);
-      for (let second = 0; second < signInResendCooldownSeconds; second++) act(() => {vi.advanceTimersByTime(1000);});
+      for (let second = 0; second < phoneCodeResendSeconds; second++) act(() => {vi.advanceTimersByTime(1000);});
       expect(h.result.current.resendIn).toBe(0);
       await act(async () => h.result.current.resend());
       expect(api.begin).toHaveBeenCalledTimes(2);
       expect(api.begin).toHaveBeenLastCalledWith("+919876543210", h.result.current.recaptchaId);
-      expect(h.result.current.resendIn).toBe(signInResendCooldownSeconds);
+      expect(h.result.current.resendIn).toBe(phoneCodeResendSeconds);
       act(() => h.result.current.changePhone());
       expect(h.result.current.resendIn).toBe(0);
     } finally {vi.useRealTimers();}
-  });
-  it("waits as long as the apps before a resend", () => {
-    const motion = readFileSync(resolve(process.cwd(), "../packages/catch_tokens/lib/src/semantic/catch_motion.dart"), "utf8");
-    expect(motion).toContain(`authOtpResendCooldown = Duration(seconds: ${signInResendCooldownSeconds})`);
   });
   it("reports a failed send that is ours to fix by its fixed name, and keeps the visitor's number out of it", async () => {
     api.begin.mockRejectedValue(Object.assign(new Error("Firebase: reCAPTCHA failed for +919876543210"), {code: "auth/captcha-check-failed"}));

@@ -24,7 +24,6 @@ type Story = StoryObj<typeof meta>;
 
 /** Both halves: the number, the code with the resend wait, resend offered, and a refused code. */
 export const States: Story = {
-  parameters: {catchComponent: {id: "shared_phone_code_step", routeIds: ["account", "event_detail_canonical"], states: ["phone", "code", "resend", "error"]}},
   render: () => (
     <StoryPage>
       <CatchSurface aria-label="Phone and code" as="section" block="band" padding="compact">
