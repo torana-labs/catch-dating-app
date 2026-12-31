@@ -193,6 +193,16 @@ export const homePageCopy = {
     phone: "WhatsApp number",
     phoneHint: "98765 43210",
     marketing: "Also send me news about new hosts and plans in {city}",
+    /** What the person would come to: optional, so we know which hosts to bring first. */
+    interests: "What would you come to?",
+    interestOptions: [
+      {id: "runs", label: "Run clubs"},
+      {id: "dinners", label: "Dinners"},
+      {id: "quizzes", label: "Quiz nights"},
+      {id: "courts", label: "Racket sports"},
+      {id: "nights_out", label: "Nights out"},
+      {id: "workshops", label: "Workshops"},
+    ],
     action: "Notify me",
     consent: `On WhatsApp, from ${brand.name}.`,
     /** Names this wording on every stored consent; change it whenever the wording changes. */
@@ -219,9 +229,16 @@ export const homePageCopy = {
     title: "Feel good about going on your own.",
     lead: "Here’s what’s in place before, during and after every plan.",
     checks: [
+      // Each point is one /safety/ explains (content/playbook/pages, safety).
+      {title: "You know whose page it is", body: "Hosts prove a page is theirs. Until they do, it says Unclaimed."},
       {title: "Reviews from people who went", body: `Reviews carry “Booked on ${brand.name}” when the writer was really there.`},
       {title: "A quieter way to ask", body: "With Help me say hi, you ask the host for an introduction, privately."},
+      {title: "The same rules for everyone", body: "Everyone agrees to them, and our team looks into every report."},
     ],
+    action: "How we keep plans safe",
+    /** An approved photo (#875); a review from someone who went sits under it once there is one. */
+    photo: "/assets/marketing/home-dinner.jpg",
+    photoAlt: "Five people talking and laughing over dinner at one table",
     /** The badge on a review whose writer booked the plan. */
     verified: `Booked on ${brand.name}`,
     rating: "{rating} out of 5",
@@ -240,14 +257,16 @@ export const homePageCopy = {
     unclaimed: "Not claimed yet",
     joining: "Joining at launch",
     claim: "Is this you? Claim it",
-    claimBandAction: "Claim your page",
+    /** The card's button: following happens on the organizer's own page. */
+    open: "See their page",
+    claimTile: {title: "Run something in {city}?", body: "Your page may be here already. Claim it and it’s yours to run.", action: "Claim your page"},
   },
   host: {
     eyebrow: "For hosts",
     title: "Bring people together? Run the whole night from one screen.",
     body: "Bookings paid upfront, the door, groups, the first hello and the follow-up. Free for 30 days, then 5% of ticket sales, capped at ₹10,000 a month. Free events stay free.",
-    /** A thin or launching city while its founding-host counter reads open: the offer, without a places count. */
-    foundingBody: "Founding hosts in {city}: 90 days without fees. Payment gateway fees are charged separately by the payment provider.",
+    /** A thin or launching city while its founding-host counter reads open: the offer as a figure, without a places count. */
+    founding: {value: "90 days", label: `without ${brand.name} fees`, note: "For founding hosts in {city}"},
     fees: "Payment gateway fees are charged separately by the payment provider.",
     trial: "Start your free trial",
     action: `See ${brand.name} for hosts`,
@@ -292,6 +311,9 @@ export const homePageCopy = {
     /** Each question once; the app answer follows the stores (guestAppLive). */
     items: [
       {id: "solo", question: "Can I come on my own?", answer: "Yes, and lots of people do. Hosts plan a group, a team or a first hello so nobody stands on their own."},
+      {id: "safe", question: "Is it safe?",
+        answer: "Hosts prove a page is theirs, and it says Unclaimed until they do. Plan pages show how many people are going, never who. If something isn’t right, tell your host or us, and our team looks into every report.",
+        link: {label: "See how we keep plans safe", href: "/safety/"}},
       {id: "app", question: "Do I need the app?",
         answer: "Not yet. You can browse and book on the website. The app is coming soon; leave your number to hear the day it launches.",
         liveAnswer: "You can browse and book on the website. The app keeps your plans, reminders, group chats and the hosts you follow in one place."},

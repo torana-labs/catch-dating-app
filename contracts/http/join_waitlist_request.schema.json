@@ -538,6 +538,25 @@
         "newPlans": {
           "type": "boolean",
           "description": "App-launch requests only: also send new plans in the person's city on WhatsApp. Off unless the person ticked it."
+        },
+        "interests": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "description": "City-opening requests: the kinds of plan the person picked, so we know which hosts to bring first. Absent when they picked none.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "runs",
+              "courts",
+              "dinners",
+              "quizzes",
+              "nights_out",
+              "fitness",
+              "workshops",
+              "books"
+            ]
+          }
         }
       },
       "if": {

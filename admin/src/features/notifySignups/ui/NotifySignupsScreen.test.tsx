@@ -31,6 +31,14 @@ describe("Get notified", () => {
     expect(onExport).toHaveBeenCalled();
   });
 
+  it("says what a city's people would come to, and nothing where nobody said", () => {
+    setup(groups[0]!);
+    expect(screen.getByText("Run clubs 92, Dinners 61, Racket sports 37")).toBeTruthy();
+    cleanup();
+    setup(groups[2]!);
+    expect(screen.queryByText("What they'd come to")).toBeNull();
+  });
+
   it("messages an open city only after the owner has seen the words and confirmed", () => {
     const {controller} = setup(openCity);
     expect(screen.getAllByText(/You asked us to message you the day we opened/u).length).toBeGreaterThan(0);

@@ -68,6 +68,13 @@
       "type": "object",
       "x-catch-ownership": "server-only"
     },
+    "interests": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "The kinds of plan a city-opening request asked for, from its chips. Absent when the person picked none.",
+      "items": {"type": "string", "maxLength": 20},
+      "x-catch-ownership": "server-only"
+    },
     "opening": {
       "type": "object",
       "additionalProperties": false,

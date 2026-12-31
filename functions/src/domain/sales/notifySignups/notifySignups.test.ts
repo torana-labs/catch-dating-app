@@ -40,10 +40,12 @@ const notice = (n: number, more: Data = {}) => ({channel: "whatsapp",
 
 function setup({on = true, now = NOW} = {}) {
   const store = new FakeFirestore();
-  store.write("launchWaitlist/one", notice(1));
-  store.write("launchWaitlist/two", notice(2));
+  store.write("launchWaitlist/one", notice(1, {interests: ["runs"]}));
+  store.write("launchWaitlist/two", notice(2,
+    {interests: ["quizzes", "runs", "a word we don't list"]}));
   // The same person, who typed the city another way.
   store.write("launchWaitlist/twoAgain", notice(2, {city: "the city",
+    interests: ["runs"],
     createdAt: Timestamp.fromMillis(NOW - 20 * DAY)}));
   store.write("launchWaitlist/stopped", notice(3));
   store.write("launchWaitlist/app", notice(4, {notice: "appLaunch",
@@ -103,6 +105,10 @@ test("the list counts people by city and by what they asked for", async () => {
     "=Smallville cityLaunch": [1, 1]});
   assert.equal(all.people, 6);
   assert.equal(all.complete, true);
+  // What they'd come to, each person once, most wanted first.
+  assert.deepEqual(all.groups.map((group) => group.interests).filter(
+    (interests) => interests.length > 0), [[{label: "Run clubs", people: 2},
+    {label: "Quiz and game nights", people: 1}]]);
   const app = await h.list({notice: "appLaunch"});
   assert.deepEqual(app.signups.map((row) =>
     [row.phoneMasked, row.newPlans, row.marketing]),

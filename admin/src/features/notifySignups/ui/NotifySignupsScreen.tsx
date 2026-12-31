@@ -108,6 +108,13 @@ function GroupPane({controller, data, group}: {controller: NotifySignupsControll
         <CatchStack gap={28}>
           {data.opening ? <OpeningSection canApprove={data.canApproveOpening} controller={controller}
             key={data.opening.reviewHash} opening={data.opening} /> : null}
+          {group.interests.length > 0 ? (
+            <CatchSection dividers="none" title="What they'd come to">
+              <CatchText as="p" variant="body">
+                {group.interests.map((interest) => `${interest.label} ${count(interest.people)}`).join(", ")}
+              </CatchText>
+            </CatchSection>
+          ) : null}
           <CatchSection dividers="none" note={rows.length < data.people ? `newest ${count(rows.length)}` : undefined} title="People">
             <CatchTable<PersonRow> columns={personColumns} density="compact" label="People who asked" rowKey="key" rows={rows} />
           </CatchSection>

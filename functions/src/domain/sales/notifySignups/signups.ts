@@ -23,6 +23,8 @@ export interface Signup {
   askedAtMillis: number;
   newPlans: boolean;
   marketing: boolean;
+  /** The kinds of plan they picked, in the words staff read. */
+  interests: string[];
   /** Asked for the WhatsApp message itself, so it may be sent. */
   mayMessage: boolean;
   /** When their city's message was approved and queued. */
@@ -37,7 +39,15 @@ export interface SignupFilter {
 /** The most notices one read covers. */
 const MAX_NOTICES = 10_000;
 const FIELDS = ["channel", "notice", "phone", "city", "cityId", "consents",
-  "createdAt", "opening"];
+  "createdAt", "opening", "interests"];
+
+/** The sign-up form's chips (contracts/http/join_waitlist_request). */
+const interestLabels: ReadonlyMap<unknown, string> = new Map([
+  ["runs", "Run clubs"], ["courts", "Racket sports"], ["dinners", "Dinners"],
+  ["quizzes", "Quiz and game nights"], ["nights_out", "Nights out"],
+  ["fitness", "Yoga and fitness"], ["workshops", "Workshops"],
+  ["books", "Book clubs"],
+]);
 
 function readSignup(noticeId: string, data: LaunchNotice): Signup | null {
   const phoneE164 = validMobileNumber(data.phone);
@@ -59,6 +69,8 @@ function readSignup(noticeId: string, data: LaunchNotice): Signup | null {
     askedAtMillis: timestampMillis(data.createdAt) ?? 0,
     newPlans: consents.newPlans?.granted === true,
     marketing: consents.marketing?.granted === true,
+    interests: (Array.isArray(data.interests) ? data.interests : [])
+      .flatMap((interest) => interestLabels.get(interest) ?? []),
     mayMessage: askedAboutOpening(data),
     messagedAtMillis: typeof queued === "number" ? queued : null,
   };
@@ -107,7 +119,13 @@ export function groupSignups(signups: readonly Signup[], now: number) {
     }
     return {cityKey, cityId, label, notice, people: first.size,
       last7: [...first.values()].filter((at) => at > now - WEEK_MILLIS).length,
-      messaged: peopleIn(rows.filter((row) => row.messagedAtMillis !== null))};
+      messaged: peopleIn(rows.filter((row) => row.messagedAtMillis !== null)),
+      interests: [...interestLabels.values()].map((interest) => ({
+        label: interest,
+        people: peopleIn(rows.filter((row) =>
+          row.interests.includes(interest)))}))
+        .filter((interest) => interest.people > 0)
+        .sort((a, b) => b.people - a.people)};
   }).sort((a, b) => b.people - a.people || a.label.localeCompare(b.label) ||
     a.notice.localeCompare(b.notice));
 }
@@ -133,11 +151,11 @@ const date = (millis: number) => new Date(millis).toISOString();
 /** The download: one row for each notice, numbers in full. */
 export function signupsCsv(signups: readonly Signup[]): string {
   const header = ["Phone", "City", "Asked for", "Asked at (UTC)",
-    "Wants new plans in the city", "Agreed to marketing",
+    "Would come to", "Wants new plans in the city", "Agreed to marketing",
     "City opening message queued (UTC)"];
   return [header, ...signups.map((row) => [row.phoneE164, row.label,
-    noticeLabels[row.notice], date(row.askedAtMillis), yesNo(row.newPlans),
-    yesNo(row.marketing),
+    noticeLabels[row.notice], date(row.askedAtMillis),
+    row.interests.join("; "), yesNo(row.newPlans), yesNo(row.marketing),
     row.messagedAtMillis === null ? "" : date(row.messagedAtMillis)])]
     .map((fields) => fields.map(csvField).join(",")).join("\n") + "\n";
 }

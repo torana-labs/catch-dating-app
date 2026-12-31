@@ -17,20 +17,25 @@ export interface LaunchNoticePlace {
   readonly source?: CitySource;
 }
 
+/** A kind of plan the person would come to, one of the sign-up's chips. */
+export type LaunchInterest = NonNullable<NonNullable<JoinWaitlistHTTPRequest["whatsapp"]>["interests"]>[number];
+
 /**
- * The phone-only member request: the launch notice, and marketing only when
- * ticked. A listed city also sends its catalog id and country, and how the
+ * The phone-only member request: the launch notice, what they would come to
+ * when they picked any, and marketing only when ticked. A listed city also sends its catalog id and country, and how the
  * site reached it, so interest counts by city; `city` keeps the label older
  * readers use.
  */
-export function launchNoticeRequest(city: string, phone: string, marketing: boolean, place?: LaunchNoticePlace): JoinWaitlistHTTPRequest {
+export function launchNoticeRequest(city: string, phone: string, marketing: boolean, place?: LaunchNoticePlace,
+  interests: readonly LaunchInterest[] = []): JoinWaitlistHTTPRequest {
   const listed = place ? websiteCities.find((item) => item.slug === place.slug) : undefined;
   return {
     city,
     ...(listed ? {cityId: listed.id, countryIsoCode: listed.countryIsoCode, ...(place?.source ? {citySource: place.source} : {})} : {}),
     role: "member",
     website: "",
-    whatsapp: {phone, launchNotice: true, marketing, consentVersion: copy.notice.consentVersion},
+    whatsapp: {phone, launchNotice: true, marketing, consentVersion: copy.notice.consentVersion,
+      ...(interests.length > 0 ? {interests: [...interests]} : {})},
   };
 }
 

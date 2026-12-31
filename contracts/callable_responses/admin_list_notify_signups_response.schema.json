@@ -39,7 +39,8 @@
           "notice",
           "people",
           "last7",
-          "messaged"
+          "messaged",
+          "interests"
         ],
         "properties": {
           "cityKey": {
@@ -87,6 +88,20 @@
             "minimum": 0,
             "maximum": 1000000,
             "description": "People whose message was approved and queued."
+          },
+          "interests": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "The kinds of plan people here picked, most wanted first.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "people"],
+              "properties": {
+                "label": {"type": "string", "minLength": 1, "maxLength": 40},
+                "people": {"type": "integer", "minimum": 1, "maximum": 1000000}
+              }
+            }
           }
         }
       }

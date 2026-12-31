@@ -55,7 +55,9 @@ export function sampleNotifySignups(group: SignupGroup | null, options: {canAppr
   const live = cities.find((city) => city.lifecycle === "live")!;
   const [first, second] = cities.filter((city) => city.lifecycle === "waitlist");
   const row = (city: typeof cities[number] | null, notice: SignupGroup["notice"], people: number, last7: number, messaged = 0): SignupGroup =>
-    ({cityKey: city?.marketId ?? "other:hillford", cityId: city?.marketId ?? null, label: city?.label ?? "Hillford", notice, people, last7, messaged});
+    ({cityKey: city?.marketId ?? "other:hillford", cityId: city?.marketId ?? null, label: city?.label ?? "Hillford", notice, people, last7, messaged,
+      interests: notice === "cityLaunch" && city ? [{label: "Run clubs", people: Math.round(people / 2)},
+        {label: "Dinners", people: Math.round(people / 3)}, {label: "Racket sports", people: Math.round(people / 5)}] : []});
   const groups = [row(first!, "cityLaunch", 184, 31), row(live, "cityLaunch", 96, 4, 0), row(live, "appLaunch", 72, 18),
     row(second!, "cityLaunch", 58, 6), row(null, "cityLaunch", 7, 1)];
   const shown = group ? groups.filter(({cityKey, notice}) => cityKey === group.cityKey && notice === group.notice) : groups;

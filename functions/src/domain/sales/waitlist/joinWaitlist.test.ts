@@ -162,6 +162,15 @@ test("WhatsApp launch notices store the consented phone per city",
       (again.consents as typeof consents).marketing.granted, true);
     assert.equal(again.status, "pending");
 
+    // What they would come to is kept when they say, and a later request
+    // that says nothing about it leaves it alone.
+    assert.equal("interests" in again, false);
+    await submit({...body, whatsapp: {...whatsapp,
+      interests: ["runs", "dinners"]}});
+    await submit(body);
+    assert.deepEqual(records.get(`launchWaitlist/${id}`)!.interests,
+      ["runs", "dinners"]);
+
     // Another city is its own request.
     await submit({...body, city: "Jaipur"});
     assert.equal([...records.keys()].filter(
@@ -195,6 +204,7 @@ test("WhatsApp launch notices store the consented phone per city",
       {...body, city: ""},
       {...body, whatsapp: {...whatsapp, launchNotice: false}},
       {...body, whatsapp: {...whatsapp, marketing: undefined}},
+      {...body, whatsapp: {...whatsapp, interests: ["karaoke"]}},
     ]) {
       assert.equal((await submit(rejected)).status, 400);
     }
