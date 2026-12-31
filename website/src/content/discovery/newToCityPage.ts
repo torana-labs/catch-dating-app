@@ -53,9 +53,9 @@ export const newToCityPageCopy = {
   trust: {
     kicker: "Hosts you can trust",
     title: "Real hosts, real reviews.",
-    lead: "Every plan is run by a host with a page, past events and reviews from people who booked. You pay the host directly, and you can see the cancellation policy before you book.",
+    lead: "Every plan is run by a host with a page, past events and reviews. You pay the host directly, and you can see the cancellation policy before you book.",
     items: [
-      {title: "Reviews from people who went", body: "Only people who booked can review."},
+      {title: "Reviews that say who booked", body: `Reviews from people who booked are marked “Booked on ${brand.name}”. Everyone else’s are marked Unverified.`},
       {title: "Busy, public places", body: "Cafés, bars, parks and courts."},
       {title: "You choose what you hear", body: "Updates from a host only if you say yes."},
       {title: "Help on the night", body: "Ask the host from your phone."},

@@ -17,7 +17,7 @@ import type {OrganizerPageView} from "../../../model/organizerPageView";
 /** The team's short notes: the pinned one first, then the newest. */
 export function OrganizerNotesSection({notes}: {notes: OrganizerPageView["notes"]}) {
   return (
-    <CatchSection dividers="none" title={headings.notes}>
+    <CatchSection dividers="none" size="lg" title={headings.notes}>
       <CatchStack gap={12} id="notes">
         {notes.map((note) => <CatchNoteCard body={note.body} key={note.key} pinned={note.pinned} when={note.when} />)}
       </CatchStack>
@@ -29,8 +29,8 @@ export function OrganizerNotesSection({notes}: {notes: OrganizerPageView["notes"
 export function OrganizerAboutSection({about}: {about: OrganizerPageView["about"]}) {
   return (
     <CatchStack gap={8} id="about">
-      <CatchSection dividers="none" title={headings.about}>
-        {about.text ? <CatchText as="p" variant="body">{about.text}</CatchText> : null}
+      <CatchSection dividers="none" size="lg" title={headings.about}>
+        {about.text ? <CatchText as="p" variant="body-lead">{about.text}</CatchText> : null}
       </CatchSection>
       {about.facts.length || about.host ? (
         <CatchSection>

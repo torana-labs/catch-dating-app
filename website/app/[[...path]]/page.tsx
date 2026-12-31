@@ -1,6 +1,7 @@
 import {headers} from "next/headers";
 import {foundingPlacesFor} from "../../src/server/foundingPlaces";
 import {FoundingPlaces} from "../../src/app/next/FoundingPlaces";
+import {readCityLinks} from "../../src/server/cityLinks";
 import {readHomeCatalog} from "../../src/server/homeCatalog";
 import {markPublicPageUnavailable} from "../../src/server/publicPageCacheResponse";
 import {notFound, permanentRedirect} from "next/navigation";
@@ -50,6 +51,9 @@ export default async function Page(props: Props) {
     await readHomeCatalog(route.citySlug ?? requestedCity) : undefined;
   // A city that could not be read keeps its message but answers 503, so no cache keeps it.
   if (cityCatalog?.phase === "unavailable") markPublicPageUnavailable();
+  // An event or organizer page links the pages its own city has.
+  const place = route.event?.city ?? route.listingRoute?.listing.city;
+  const cityLinks = place ? await readCityLinks(place) : undefined;
   // Only public allowlisted discovery choices enter the initial client state.
   const publicSearch = new URLSearchParams(["city", "format", "q", "when", "show"].flatMap((key) =>
     typeof search[key] === "string" && search[key] ? [[key, search[key] as string]] : []));
@@ -57,7 +61,7 @@ export default async function Page(props: Props) {
     : route.page === "home" && cityCatalog ? `?${new URLSearchParams({city: cityCatalog.selected.slug})}` : "";
   return <PublicProviders pathname={route.pathname} initialSearch={initialSearch} catalog={route.catalog} live={route.live}>
     <FoundingPlaces places={route.page === "host" ? await foundingPlacesFor(await headers()) : undefined}>
-      <PublicPage page={route.page} readAt={route.catalog.readAt} contact={route.contact ?? undefined} home={cityCatalog} />
+      <PublicPage cityLinks={cityLinks} page={route.page} readAt={route.catalog.readAt} contact={route.contact ?? undefined} home={cityCatalog} />
     </FoundingPlaces>
   </PublicProviders>;
 }

@@ -23,6 +23,7 @@ describe("New to the city page", {timeout: 20_000}, () => {
     expect(within(plans).queryByRole("link", {name: /Pickleball Social/u})).toBeNull();
     expect(screen.getByRole("heading", {name: "Four plans, then you’re a regular."})).toBeTruthy();
     expect(screen.getByRole("heading", {name: "Get newcomer-friendly plans on WhatsApp."})).toBeTruthy();
+    expect(screen.getByText("Week 1")).toBeTruthy();
     expect(screen.queryByText(/came alone/iu)).toBeNull();
   });
 

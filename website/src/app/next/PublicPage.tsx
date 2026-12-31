@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import {useEffect} from "react";
 import {retiredMarketingDestination} from "../retiredMarketingRoutes";
 import {useLocation, useNavigate} from "react-router";
-import {PageShell} from "../../shared/site";
+import {PageShell, type SiteCityLinks} from "../../shared/site";
 import {isLegalPageKey, type PageKey} from "../pageMeta";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 import {usePublicHostListings} from "../../features/organizers/controllers/usePublicHostListings";
@@ -49,7 +49,9 @@ const Missing = dynamic(() => import("../../features/notFound/ui/NotFoundPage").
  * new-to-the-city page the server matched and read the city for (`home`);
  * it renders whatever the page key says.
  */
-export function PublicPage({page, readAt, contact, home, discovery}: {
+export function PublicPage({page, readAt, cityLinks, contact, home, discovery}: {
+  /** The city's own pages, for an event or organizer page's header and footer. */
+  cityLinks?: SiteCityLinks;
   page: PageKey; readAt: number; contact?: PublicContact; home?: HomeCatalog; discovery?: DiscoveryRoute;
 }) {
   const location = useLocation();
@@ -81,7 +83,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const listing = getHostListingRouteForPath(location.pathname, listings)?.listing;
     if (listing) structured = {"@context": "https://schema.org", "@type": "Organization",
       name: listing.name, description: listing.description, url: `${brand.web.origin}${listing.path}`};
-    content = listing && organizerPage ? <Listing listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
+    content = listing && organizerPage ? <Listing cityLinks={cityLinks} listing={listing} page={organizerPage} readAt={currentReadAt ?? readAt} /> : <Missing />;
   } else if (page === "event_detail") {
     const event = getEventDetailForPath(location.pathname, buildPublicEventDetailRecords(listings, currentReadAt ?? readAt));
     if (event) structured = {"@context": "https://schema.org", "@type": "Event", name: event.title,
@@ -94,7 +96,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     if (structured !== null && shown) structured = [structured, eventBreadcrumbJsonLd(
       eventBreadcrumbs({city: event!.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
     content = event && shown ?
-      <Event listing={event.listing} mapImageUrl={eventRoute!.mapImageUrl} page={shown} /> : <Missing />;
+      <Event cityLinks={cityLinks} listing={event.listing} mapImageUrl={eventRoute!.mapImageUrl} page={shown} /> : <Missing />;
   } else if (page === "claim") {
     content = <Claim key={location.pathname + location.search} routeState={claimRouteStateForLocation(location, directory)} />;
   } else if (page === "listing_requests") {

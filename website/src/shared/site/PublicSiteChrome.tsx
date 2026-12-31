@@ -149,6 +149,7 @@ export function PublicSiteHeader({
   actions,
   breadcrumbs,
   links,
+  menuLinks: phoneLinks = [],
   newToCity,
   offer,
   showWhatsOn = true,
@@ -162,6 +163,8 @@ export function PublicSiteHeader({
   breadcrumbs?: SiteBreadcrumbs;
   /** A product page's own sections in place of the variant's links. */
   links?: readonly SiteNavItem[];
+  /** Links only the phone menu adds, for an action the phone bar has no room for (wideActions). */
+  menuLinks?: readonly SiteNavItem[];
   /** A guest page's city's new-to-the-city page, after What's on (the canvas's "New to Mumbai"). */
   newToCity?: SiteNavItem;
   /** A strip above the bar, such as the founding-host places on host pages. It is persistent and has no dismiss. */
@@ -190,7 +193,7 @@ export function PublicSiteHeader({
     : navPlan([...whatsOn, ...(variant === "guest" && newToCity ? [newToCity] : []), ...siteHeaderCopy[variant].nav]);
   // Below 600px the dropdowns draw nothing, so the phone menu lists their pages after the links.
   const menuLinks = plan.menus.flatMap((menu) => menu.links);
-  const menuActions = plan.menus.flatMap(phoneMenuLinks);
+  const menuActions = [...phoneLinks.map(withNavTracking), ...plan.menus.flatMap(phoneMenuLinks)];
   const plainLinks = plan.items.filter((item): item is SiteNavItem => !isGroup(item));
   const primary = actions ?? (minimal ? null : <PrimaryAction link={siteHeaderCopy[variant].action} />);
   return (
@@ -205,7 +208,7 @@ export function PublicSiteHeader({
         linksLabel={publicSiteCopy.menu.navLabel}
         menuExtras={minimal ? undefined : [...menuActions, ...(account ? [{...account.menu, startsSection: menuActions.length > 0}] : [])]}
         menuLabel={publicSiteCopy.menu.openLabel}
-        siteMenu={minimal ? undefined : account?.phoneMenu?.([...plainLinks, ...menuLinks], publicSiteCopy.menu.openLabel)}
+        siteMenu={minimal ? undefined : account?.phoneMenu?.([...plainLinks, ...phoneLinks, ...menuLinks], publicSiteCopy.menu.openLabel)}
         subBrand={subBrand}
         title={brand}
         variant="site"
@@ -391,6 +394,14 @@ export interface SiteFooterCityPages {
   /** The column's title, such as "Things to do in Mumbai". */
   title: string;
   formats: readonly SiteNavItem[];
+}
+
+/** The pages of one city that exist, for a page about something in it: an event or an organizer. */
+export interface SiteCityLinks {
+  /** The city's own What's on, while it has something to list. */
+  whatsOnHref?: string;
+  newToCity?: SiteNavItem;
+  cityFormats?: SiteFooterCityPages;
 }
 
 /** A page's own footer column: its title and links. */
