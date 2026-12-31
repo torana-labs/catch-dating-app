@@ -19,6 +19,7 @@ import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -77,10 +78,12 @@ class OnboardingController extends _$OnboardingController {
   Future<void>? _saveProfileInFlight;
   Future<void>? _completionInFlight;
   final _editedProfileFields = <String>{};
+  Timer? _draftTimer;
 
   @override
   OnboardingData build() {
     ref.retainForCurrentSession();
+    ref.onDispose(() => _draftTimer?.cancel());
     return const OnboardingData();
   }
 
@@ -163,6 +166,17 @@ class OnboardingController extends _$OnboardingController {
               interestedInGenders: draft.interestedInGenders,
               instagramHandle: draft.instagramHandle,
               profilePrompts: draft.profilePrompts,
+              formats: [
+                for (final name in draft.formats)
+                  ?SetupFormat.values.asNameMap()[name],
+              ],
+              freeTimes: [
+                for (final name in draft.freeTimes)
+                  ?SetupFreeTime.values.asNameMap()[name],
+              ],
+              city: draft.city,
+              ticketReminders: draft.ticketReminders,
+              followedOrganizerUpdates: draft.followedOrganizerUpdates,
             ),
           ),
         );
@@ -287,6 +301,37 @@ class OnboardingController extends _$OnboardingController {
     ]);
   }
 
+  /// Keeps setup's About step as it is filled in, for a visit that stops
+  /// halfway. Next checks it.
+  void keepAbout({
+    required Gender? gender,
+    required List<Gender> interestedInGenders,
+    required String aboutYou,
+    required String instagramHandle,
+  }) {
+    if (_hasPendingOperation) return;
+    setAboutYou(aboutYou);
+    final handle = instagramHandle.trim();
+    state = state.copyWith(
+      profileDraft: state.profileDraft.copyWith(
+        gender: gender,
+        interestedInGenders: interestedInGenders,
+        instagramHandle: handle.isEmpty ? null : handle,
+      ),
+    );
+    _saveDraftSoon();
+  }
+
+  /// Keeps each pick of setup's Likes step as it is made.
+  void keepLikes({
+    required List<SetupFormat> formats,
+    required List<SetupFreeTime> freeTimes,
+  }) {
+    if (_hasPendingOperation) return;
+    setLikes(formats: formats, freeTimes: freeTimes);
+    _saveDraft();
+  }
+
   void setLikes({
     required List<SetupFormat> formats,
     required List<SetupFreeTime> freeTimes,
@@ -304,6 +349,7 @@ class OnboardingController extends _$OnboardingController {
     state = state.copyWith(
       profileDraft: state.profileDraft.copyWith(city: city),
     );
+    _saveDraft();
   }
 
   void setTicketReminders(bool on) {
@@ -311,6 +357,7 @@ class OnboardingController extends _$OnboardingController {
     state = state.copyWith(
       profileDraft: state.profileDraft.copyWith(ticketReminders: on),
     );
+    _saveDraft();
   }
 
   void setFollowedOrganizerUpdates(bool on) {
@@ -318,6 +365,7 @@ class OnboardingController extends _$OnboardingController {
     state = state.copyWith(
       profileDraft: state.profileDraft.copyWith(followedOrganizerUpdates: on),
     );
+    _saveDraft();
   }
 
   /// Setup step 1 → 2: name and birthday are in the draft.
@@ -635,7 +683,14 @@ class OnboardingController extends _$OnboardingController {
     return OnboardingStep.prompts;
   }
 
+  /// Text saves once the typing pauses.
+  void _saveDraftSoon() {
+    _draftTimer?.cancel();
+    _draftTimer = Timer(CatchMotion.searchDebounce, _saveDraft);
+  }
+
   void _saveDraft() {
+    _draftTimer?.cancel();
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null) return;
 
@@ -658,6 +713,16 @@ class OnboardingController extends _$OnboardingController {
               interestedInGenders: state.interestedInGenders,
               instagramHandle: state.instagramHandle,
               profilePrompts: state.profilePrompts,
+              formats: [
+                for (final format in state.profileDraft.formats) format.name,
+              ],
+              freeTimes: [
+                for (final time in state.profileDraft.freeTimes) time.name,
+              ],
+              city: state.profileDraft.city,
+              ticketReminders: state.profileDraft.ticketReminders,
+              followedOrganizerUpdates:
+                  state.profileDraft.followedOrganizerUpdates,
             ),
           )
           .catchError((Object error, StackTrace stack) {
@@ -679,6 +744,7 @@ class OnboardingController extends _$OnboardingController {
   }
 
   Future<void> _deleteDraftNow() async {
+    _draftTimer?.cancel();
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null) return;
 

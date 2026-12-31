@@ -16,6 +16,11 @@
       "answer": "Easy kilometres and coffee after."
     }
   ],
+  "formats": ["suppers", "quizzes"],
+  "freeTimes": ["weekendNights"],
+  "city": "in-mh-mumbai",
+  "ticketReminders": true,
+  "followedOrganizerUpdates": false,
   "futureStepPayload": {
     "canEvolveWithoutRulesDeploy": true
   }

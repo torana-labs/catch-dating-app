@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
@@ -18,6 +19,7 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
+import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -75,6 +77,45 @@ void main() {
         OnboardingStep.about,
       );
       expect(find.text('A bit about you'), findsOneWidget);
+    });
+
+    testWidgets('each pick is kept as it is made, before Next', (tester) async {
+      final drafts = FakeOnboardingDraftRepository();
+      final container = createOnboardingTestContainer(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('guest-1')),
+          onboardingDraftRepositoryProvider.overrideWithValue(drafts),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(uidProvider, (_, _) {});
+      await pumpOnboardingScreen(
+        tester,
+        container: container,
+        child: const OnboardingScreen(),
+      );
+      container
+          .read(onboardingControllerProvider.notifier)
+          .goToStep(OnboardingStep.about);
+      await pumpOnboardingUi(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(OnboardingFormKeys.aboutYou),
+          matching: find.byType(EditableText),
+        ),
+        'A long table',
+      );
+      await pumpOnboardingUi(tester);
+      expect(drafts.draft!.profilePrompts.single.answer, 'A long table');
+
+      container
+          .read(onboardingControllerProvider.notifier)
+          .goToStep(OnboardingStep.likes);
+      await pumpOnboardingUi(tester);
+      await tester.tap(find.text('Suppers'));
+      await pumpOnboardingUi(tester);
+      expect(drafts.draft!.step, OnboardingStep.likes.index);
+      expect(drafts.draft!.formats, ['suppers']);
     });
   });
 
