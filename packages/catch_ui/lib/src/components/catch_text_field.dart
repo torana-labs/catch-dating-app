@@ -1,5 +1,4 @@
 import 'package:catch_ui/src/components/catch_field.dart';
-import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_entry.dart';
 import 'package:flutter/services.dart';
@@ -82,9 +81,13 @@ class CatchTextField extends StatelessWidget {
       onSubmitted: onDone,
       contract: limits.constraints,
       maxLength: paragraph ? limits.maxLength : null,
-      labelMode: optional
-          ? CatchFieldLabelTextMode.optional
-          : CatchFieldLabelTextMode.visible,
+      labelMode: CatchFormScope.labelModeOf(
+        context,
+        field: field,
+        optional: optional,
+        empty: value.trim().isEmpty,
+        error: error,
+      ),
       helperText: help,
       errorText: error,
       inputHint: example,

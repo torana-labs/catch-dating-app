@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_limits.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -20,6 +21,29 @@ class CatchFormScope extends InheritedWidget {
         ?.limits[field];
     assert(limits != null, 'No CatchFormScope above has limits for $field.');
     return limits ?? const CatchFieldLimits();
+  }
+
+  /// How a field's label reads, from the same facts as its rule: a field that
+  /// must be answered can't call itself optional, and an optional one can't ask
+  /// for an answer.
+  static CatchFieldLabelTextMode labelModeOf(
+    BuildContext context, {
+    required Object? field,
+    required bool optional,
+    required bool empty,
+    required String? error,
+  }) {
+    assert(
+      !optional || !limitsOf(context, field).required,
+      '$field is required by its form, so it cannot say it is optional.',
+    );
+    assert(
+      !optional || !empty || error == null,
+      'An optional field left empty is right, so it cannot say "$error".',
+    );
+    return optional
+        ? CatchFieldLabelTextMode.optional
+        : CatchFieldLabelTextMode.visible;
   }
 
   @override
