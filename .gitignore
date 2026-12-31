@@ -169,3 +169,7 @@ apps/host/lib/catch_ui_lints_probe
 # Route and widget catalog inventories: derived from live source by the checks
 # that read them; --update/--write put a copy under build/generated/.
 /tool/ui_capture/route_inventory.json
+
+# Smaller copies of the website's pictures: tool/marketing/size_website_pictures.mjs
+# writes them before each website build.
+/website/public/assets/sized/

@@ -1,6 +1,5 @@
 import {generatedWebsiteCities as websiteCities} from "./markets/generated/catalog.ts";
 import {brand} from "./brand.ts";
-import {publishedLegalContent} from "./legal.ts";
 import {marketingConsentPreferencesCopy} from "./marketingConsent.ts";
 import type {StoreCtaCopy} from "./types";
 
@@ -182,7 +181,8 @@ export const publicSiteCopy = {
    */
   whatsOn: whatsOnLink,
   forHosts: forHostsLink,
-  footerOperator: publishedLegalContent.ui.footerBody,
+  /** The legal document's footer line (legal.json ui.footerBody), written here so a page does not load that document for it. */
+  footerOperator: `${brand.name} is operated by ${brand.operator.legalName}.`,
   /** The footer control that reopens the consent banner. */
   privacyChoices: marketingConsentPreferencesCopy.preferences,
 } as const;

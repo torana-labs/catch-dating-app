@@ -11,6 +11,7 @@ export default defineConfig({
   }),
   resolve: {
     alias: {
+      "next/dynamic": fileURLToPath(new URL("./src/stories/fixtures/nextDynamic.tsx", import.meta.url)),
       "@content": fileURLToPath(new URL("./src/content", import.meta.url)),
     },
   },

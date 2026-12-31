@@ -327,7 +327,8 @@ export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchRating} from "./components/CatchRating";
 export type {CatchRatingProps, CatchRatingSize} from "./components/CatchRating";
 export type {CatchSkeletonProps} from "./components/CatchSkeleton";
-export {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor} from "./components/CatchAdaptiveSheet";
+export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
+export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
 export type {
@@ -398,10 +399,11 @@ export type {
 export {CatchText} from "./components/CatchText";
 export type {CatchTextAs, CatchTextProps, CatchWebTextVariant} from "./components/CatchText";
 // Core library (redesign P2.1): Root, Surface and their shared vocabulary.
+export {CatchPictureProvider} from "./components/catchPictureContext";
+export type {CatchPictureSources} from "./components/catchPictureContext";
 export {CatchRoot} from "./components/CatchRoot";
 export type {CatchRootProps} from "./components/CatchRoot";
 export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";
-export {useCatch} from "./components/catchRootContext";
 export type {CatchContextValue} from "./components/catchRootContext";
 export {catchBandColor} from "./components/catchBandParts";
 export {CatchSurface} from "./components/CatchSurface";

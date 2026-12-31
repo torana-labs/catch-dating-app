@@ -12,7 +12,6 @@ import {
   CatchStepList,
   CatchSurface,
   CatchText,
-  useCatch,
   type CatchAppCaptureImageProps,
   type CatchIconName,
   type CatchTextTone,
@@ -136,7 +135,6 @@ function Chapter({id, kicker, tone, title, body, points, children}: {
 }
 
 function Hero({screens}: {screens: Screens}) {
-  const {sizeClass} = useCatch();
   const rsvp = screens[copy.hero.slot];
   return (
     <CatchSurface aria-labelledby="wed-hero-title" as="section" block="band">
@@ -144,7 +142,7 @@ function Hero({screens}: {screens: Screens}) {
         <CatchStack gap={20}>
           <CatchText tone="danger" variant="label-kicker">{copy.hero.kicker}</CatchText>
           {/* One h1: the shorter line on a phone (owner, 9 Nov). */}
-          <CatchText as="h1" id="wed-hero-title" variant="display-hero">{sizeClass === "compact" ? copy.hero.titleShort : copy.hero.title}</CatchText>
+          <CatchText as="h1" id="wed-hero-title" variant="display-hero" compactText={copy.hero.titleShort}>{copy.hero.title}</CatchText>
           <CatchText tone="secondary" variant="body-lead">{copy.hero.body}</CatchText>
           <CatchStack direction="row" gap={8} wrap>
             <CatchButton href="#apply" label={copy.hero.apply} />

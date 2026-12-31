@@ -41,12 +41,28 @@ renders. Pages receive the records as their `captures` prop. Every capture is
 the screen alone, so the website draws the only frame: `captureSlot` passes
 the record's device (`phone` for `generic-phone`, `tablet` for
 `generic-tablet`) and `CatchAppCaptureImage` draws the screen in
-`CatchDeviceFrame`. Playbook pages draw captures through `CatchScreenPreview`,
-which uses the same frame. A page never shows a frame inside a frame. A
+`CatchDeviceFrame`. Playbook pages draw captures the same way: the hero's
+screen loads with the page and every other one as the reader scrolls near it.
+A page never shows a frame inside a frame. A
 playbook section's media is a capture slot, a photo or a QR code: the
 playbook contract has no kind for a drawn app screen, so an app screen on a
 playbook page is always a capture (the drawn `excerpt` cards were retired on
 20 Nov 2026).
+
+### Smaller copies
+
+Pages never send the full PNG to a browser that can take less. `npm run
+build:next` first runs `tool/marketing/size_website_pictures.mjs`, which saves
+WebP copies of every capture, and of the photos under `assets/marketing/` and
+`assets/events/`, in `website/public/assets/sized/`. The widths come from
+`website/src/shared/media/pictureSizes.ts`, the one rule the tool and the pages
+share. The copies are build output, never committed: they are made after the
+release has imported its verified captures, so they always match them.
+
+`SitePictures` offers the copies to the image widgets of `@catch/web-ui`
+(`CatchPictureProvider`), and each widget tells the browser how wide it draws
+the picture. Storybook, unit tests and `next dev` without a build have no
+copies and load the PNG or JPG itself, which stays every image's `src`.
 
 ### Generic devices
 

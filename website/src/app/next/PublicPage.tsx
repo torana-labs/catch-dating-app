@@ -14,27 +14,26 @@ import {getHostListingRouteForPath} from "../../features/organizers/model/routin
 import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../features/events/model/eventDetailModel";
 import {useEventPage} from "../../features/events/model/eventPageContext";
 import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/model/eventBreadcrumbs";
-import {publishedLegalContent} from "../../content/legal";
 import type {PublicContact} from "../../content/publicContact";
 import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConsentBanner";
-import {marketingCaptures} from "../marketingCaptures";
+import {withCaptures} from "./withCaptures";
 import {claimRouteStateForLocation} from "../../features/claims/model/claimRouting";
 import {brand} from "@catch/brand";
 
-const Home = dynamic(() => import("../../features/home/ui/HomePage").then(m => m.HomePage));
-const Explore = dynamic(() => import("../../features/home/ui/ExplorePage").then(m => m.ExplorePage));
+const Home = dynamic(() => withCaptures(import("../../features/home/ui/HomePage").then(m => m.HomePage)));
+const Explore = dynamic(() => withCaptures(import("../../features/home/ui/ExplorePage").then(m => m.ExplorePage)));
 const Cities = dynamic(() => import("../../features/home/ui/CitiesPage").then(m => m.CitiesPage));
 const CityFormat = dynamic(() => import("../../features/discovery/ui/CityFormatPage").then(m => m.CityFormatPage));
 const NewToCity = dynamic(() => import("../../features/discovery/ui/NewToCityPage").then(m => m.NewToCityPage));
-const Host = dynamic(() => import("../../features/host/ui/HostPage").then(m => m.HostPage));
-const Weddings = dynamic(() => import("../../features/weddings/ui/WeddingsPage").then(m => m.WeddingsPage));
+const Host = dynamic(() => withCaptures(import("../../features/host/ui/HostPage").then(m => m.HostPage)));
+const Weddings = dynamic(() => withCaptures(import("../../features/weddings/ui/WeddingsPage").then(m => m.WeddingsPage)));
 const WeddingsApply = dynamic(() => import("../../features/weddings/ui/WeddingsApplicationPage").then(m => m.WeddingsApplicationPage));
 const Listing = dynamic(() => import("../../features/organizers/ui/HostListingPage").then(m => m.HostListingPage));
 const Event = dynamic(() => import("../../features/events/ui/EventDetailPage").then(m => m.EventDetailPage));
 const Claim = dynamic(() => import("../../features/claims/ui/ClaimPage").then(m => m.ClaimPage));
 const ListingRequest = dynamic(() => import("../../features/listingRequests/ui/ListingRequestPage").then(m => m.ListingRequestPage));
 const ListingPolicy = dynamic(() => import("../../features/listingRequests/ui/ListingPolicyPage").then(m => m.ListingPolicyPage));
-const Legal = dynamic(() => import("../../features/legal/ui/LegalPage").then(m => m.LegalPage));
+const Legal = dynamic(() => import("./LegalDocumentPage").then(m => m.LegalDocumentPage));
 const AppMemberships = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.AppMembershipsPage));
 const MembershipCheckout = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.MembershipCheckoutPage));
 const LinkUnavailable = dynamic(() => import("../../features/linkUnavailable/ui/LinkUnavailablePage").then(m => m.LinkUnavailablePage));
@@ -63,12 +62,12 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   let structured: unknown = null;
   if (discovery) content = !home ? <Missing /> : discovery.kind === "cityFormat" ?
     <CityFormat catalog={home} format={discovery.format} /> : <NewToCity catalog={home} />;
-  else if (page === "home") content = home ? <Home captures={marketingCaptures} catalog={home} /> : <Missing />;
-  else if (page === "visitor_discovery") content = home ? <Explore captures={marketingCaptures} catalog={home} /> : <Missing />;
+  else if (page === "home") content = home ? <Home catalog={home} /> : <Missing />;
+  else if (page === "visitor_discovery") content = home ? <Explore catalog={home} /> : <Missing />;
   else if (page === "cities") content = home ? <Cities catalog={home} /> : <Missing />;
-  else if (page === "host") content = <Host captures={marketingCaptures} />;
+  else if (page === "host") content = <Host />;
   else if (page === "weddings") content = location.pathname.replace(/\/$/, "") === "/weddings/apply"
-    ? <WeddingsApply /> : <Weddings captures={marketingCaptures} />;
+    ? <WeddingsApply /> : <Weddings />;
   else if (page === "listing") {
     const listing = getHostListingRouteForPath(location.pathname, listings)?.listing;
     if (listing) structured = {"@context": "https://schema.org", "@type": "Organization",
@@ -100,7 +99,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   } else if (page === "link_unavailable") {
     content = <LinkUnavailable />;
   } else if (isLegalPageKey(page)) {
-    content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
+    content = <Legal page={page} contact={contact} />;
   } else content = <Missing />;
   return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}{page === "link_unavailable" ? null : <MarketingConsentBanner serverRendered />}</PageShell>;
 }

@@ -21,6 +21,7 @@ import {CatchText} from "./CatchText";
 import type {CatchActivityKind} from "./activityArtwork";
 import {EventBackdropImage} from "./EventBackdropImage";
 import {formatActivityKinds, type Format, type Ground} from "./palette";
+import {useCatchPicture} from "./catchPictureContext";
 import styles from "./CatchCardGrid.module.css";
 
 /** The card each item draws: plan, organizer, city, review, story, person, entry tile or format card. */
@@ -214,13 +215,15 @@ function EntryCard({entry, heading}: {entry: CatchCardGridEntry; heading: "h2" |
 }
 
 function FormatCard({card, heading}: {card: CatchCardGridFormat; heading: "h2" | "h3"}) {
+  const picture = useCatchPicture();
   const photo = card.photoUrl?.trim();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
     <a className={styles.format} href={card.href}>
       <span className={styles.mat} data-ground={card.ground}>
         <span className={styles.matInner}>
-          {photo && failedUrl !== photo ? <img alt="" decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} /> : (
+          {photo && failedUrl !== photo ? <img alt="" decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
+            {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} /> : (
             <EventBackdropImage activityKind={formatActivityKinds[card.format][0] as CatchActivityKind} mirrored />
           )}
         </span>
