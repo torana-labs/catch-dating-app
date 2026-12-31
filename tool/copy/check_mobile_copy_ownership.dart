@@ -327,6 +327,7 @@ bool _supportsFileAllowance(String file) =>
     file == 'packages/catch_ui/lib/src/foundations/catch_copy.dart' ||
     file == 'packages/kernel/lib/city_catalog.dart' ||
     file == 'packages/kernel/lib/country_markets.dart' ||
+    file == 'packages/kernel/lib/currency_names.dart' ||
     file == 'packages/kernel/lib/market_catalog.dart' ||
     file == 'packages/kernel/lib/phone_countries.dart' ||
     file == 'packages/catch_payments/lib/domain/payments_catalog.dart';
