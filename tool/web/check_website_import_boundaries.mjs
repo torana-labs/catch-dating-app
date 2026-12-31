@@ -50,6 +50,14 @@ const allowedFeatureImports = new Map([
   ["hostBilling", new Set(["account"])],
   // The host landing's hero hands a pasted Instagram to the page-from-link tool.
   ["host", new Set(["marketing", "tryIt"])],
+  // Your organizer signs hosts in with the one shared sheet, says where the
+  // trial and the next bill stand as billing does, and drafts an event with
+  // the sign-up's form.
+  ["hostHome", new Set(["account", "hostBilling", "hostStart", "marketing", "tryIt"])],
+  // The trial page's start leads with the founding places and offers Catch
+  // Host with the shared store badges, QR code and link capture. Signing up
+  // there uses the one phone-code step and the try-it tools' commands.
+  ["hostStart", new Set(["account", "marketing", "tryIt"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
   // The organizer page on the organizer's own address draws the same sections.
   ["ownDomain", new Set(["organizers"])],
@@ -62,7 +70,8 @@ const allowedFeatureImports = new Map([
   // uploads are their own features), and the /refer/ form carries the
   // referral sign-in above it.
   // The walkthrough page's form is the slot picker (features/walkthroughs).
-  ["playbook", new Set(["guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  // /host/start/'s first band is the host sign-up (features/hostStart).
+  ["playbook", new Set(["guestImportTryIt", "hostStart", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
   // The /refer/ form signs the referrer in with the one shared sign-in sheet.
   ["referral", new Set(["account"])],
   ["reviews", new Set(["organizers"])],

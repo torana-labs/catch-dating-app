@@ -13,6 +13,7 @@ import {
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {hostBillingCopy as copy} from "../../../content/hostBilling";
+import {hostHomeCopy} from "../../../content/hostHome";
 import {publicSiteCopy} from "../../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {SignInButton} from "../../account/ui/SignInSheet";
@@ -24,6 +25,7 @@ import {
   percent,
   planActions,
   rupees,
+  trialText,
   type Bill,
   type PlanView,
   type TrialStatus,
@@ -50,7 +52,7 @@ export function HostBillingView(props: HostBillingController) {
   const organizerName = props.organizers.find((item) => item.organizerId === props.organizerId)?.organizerName;
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts], current: copy.title}} variant="host" />
+      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts, hostHomeCopy.crumb], current: copy.title}} variant="host" />
       <WebsitePageMain id="host-billing">
         <CatchFlowLayout
           kicker={signedOut ? copy.title : organizerName ? fill(copy.kicker, {name: organizerName}) : undefined}
@@ -96,20 +98,6 @@ function BillingSections(props: HostBillingController) {
       </CatchStack>
     </>
   );
-}
-
-export function trialText(trial: TrialStatus): string {
-  const end = trial.endsAtMillis === null ? "" : dayLabel(trial.endsAtMillis);
-  switch (trial.state) {
-  case "notStarted": return copy.trial.notStarted;
-  case "scheduled": return fill(copy.trial.scheduled,
-    {date: trial.startsAtMillis === null ? "" : dayLabel(trial.startsAtMillis)});
-  case "active": return trial.daysLeft === 1 ? fill(copy.trial.activeOne, {date: end}) :
-    fill(copy.trial.active, {days: `${trial.daysLeft ?? 0} days`, date: end});
-  case "ended": return fill(copy.trial.ended, {date: end});
-  case "none": return copy.trial.none;
-  default: return copy.trial.unconfigured;
-  }
 }
 
 function TrialSection({trial}: {trial: TrialStatus}) {

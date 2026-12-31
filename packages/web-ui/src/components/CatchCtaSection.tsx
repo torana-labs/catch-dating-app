@@ -50,6 +50,8 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
    * tablets keep the badges.
    */
   storesWide?: ReactNode;
+  /** What comes under the badges, such as "Text me the link" on a page whose downloads come first. */
+  afterStores?: ReactNode;
   /**
    * The phone-number capture under the actions: the page passes its real
    * form (a CatchField and a submit button), which owns its state and submit.
@@ -105,6 +107,7 @@ export function CatchCtaSection({
   actions,
   stores,
   storesWide,
+  afterStores,
   capture,
   media,
   form,
@@ -126,6 +129,7 @@ export function CatchCtaSection({
         </CatchStack>
       ) : null}
       {storesWide != null ? <div className={styles.storesWide}>{storesWide}</div> : null}
+      {afterStores != null ? <div className={styles.capture}>{afterStores}</div> : null}
     </CatchStack>
   );
   if (tiles && tiles.length > 0) {

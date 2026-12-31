@@ -161,6 +161,13 @@
       "twitterDescription": "Your Outmore account.",
       "robots": "noindex, follow"
     },
+    "host_home": {
+      "title": "Your organizer | Outmore",
+      "description": "Create an event, finish a draft, and open your page, billing and connected agents on Outmore.",
+      "canonicalPath": "/host/home/",
+      "twitterDescription": "Your organizer on Outmore.",
+      "robots": "noindex, follow"
+    },
     "host_billing": {
       "title": "Billing | Outmore",
       "description": "Your organizer's free trial, plan, Outmore's prices and bills, for the organizer's owner.",

@@ -34,6 +34,13 @@ describe("CatchCtaSection", () => {
     expect(screen.getByRole("button", {name: "Get it on Google Play"})).toBeTruthy();
   });
 
+  it("draws what comes after the badges under them", () => {
+    render(<CatchCtaSection afterStores={<form aria-label="Sample link" />} stores={[{store: "appStore", label: "Download on the App Store",
+      badgeSrc: "/app-store.svg", href: "https://example.com/app"}]} title="Headline" />);
+    const store = screen.getByRole("link", {name: "Download on the App Store"});
+    expect(store.compareDocumentPosition(screen.getByRole("form", {name: "Sample link"})) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("sets media beside the copy on an expanded page and runs it flush", () => {
     render(
       <CatchRoot size="expanded" theme="day">

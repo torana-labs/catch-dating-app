@@ -1967,6 +1967,7 @@
                   "pricingOrganisations",
                   "foundingPlaces",
                   "hostCompare",
+                  "hostTrialStart",
                   "founderNote"
                 ]
               },

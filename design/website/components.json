@@ -89,6 +89,7 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -133,6 +134,7 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -1684,6 +1686,7 @@
         "host_walkthrough",
         "host_start",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -4805,6 +4808,7 @@
         "organizer_listing_canonical",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5219,6 +5223,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "event_detail_canonical",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review"
@@ -5253,6 +5258,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "host",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5572,6 +5578,74 @@
         ]
       },
       "notes": "The account page's tabs (Plans with passes, Following, Reviews, Details, Messages, Privacy and data) drawn from the system; empty states per tab."
+    },
+    {
+      "id": "route_host_home",
+      "kind": "route",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomePage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "/host/home/: Your organizer, a signed-in host's start page. Private and noindex; signed out it offers the sign-in sheet."
+    },
+    {
+      "id": "host_home_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomeView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostHome.stories.tsx",
+        "exportName": "Ready1280",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "Create event with the sign-up's form, the drafts to finish and the events coming up, beside the organizer's page, Razorpay, billing, connected agents and the Host app. Links into the Host app's browser version follow content/hostWebApp.ts."
     },
     {
       "id": "route_host_billing",
@@ -6602,6 +6676,82 @@
         ]
       },
       "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it."
+    },
+    {
+      "id": "host_trial_start",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostTrialStart.tsx",
+      "exportName": "HostTrialStart",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "Start390",
+        "states": [
+          "founding",
+          "standard",
+          "browser-app"
+        ]
+      },
+      "notes": "/host/start/'s first band (the hostTrialStart custom section): the free days founding hosts get while a city has places, then Catch Host's store badges (a QR code on wide pages) and Text me the link. Signing up in the browser sits beside them (HostSignUp). Open in your browser and Sign in show once content/hostWebApp.ts names the Host app's address."
+    },
+    {
+      "id": "host_sign_up",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostSignUp.tsx",
+      "exportName": "HostSignUp",
+      "css": [
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchCodeInput.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpDone1280",
+        "states": [
+          "code",
+          "details",
+          "payments",
+          "event",
+          "done"
+        ]
+      },
+      "notes": "The free trial's sign-up in the browser: a phone code, brand, city and format (workspace.ensure), Razorpay first, then a first private draft event and the app for the night. On a phone it waits behind one button under the store badges."
+    },
+    {
+      "id": "host_new_event_form",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start",
+        "host_home"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/NewEventForm.tsx",
+      "exportName": "NewEventForm",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpLink1280",
+        "states": [
+          "link"
+        ]
+      },
+      "notes": "A new private event draft, typed in (event.plan) or read from a public event page (event.import-from-link). The trial's sign-up and Your organizer use it."
     },
     {
       "id": "founding_places_strip",
