@@ -318,10 +318,10 @@ void main() {
     );
 
     expect(find.text('Cancelled event', skipOffstage: false), findsOneWidget);
-    final name = tester.widget<CatchField>(
+    final name = tester.widget<CatchTextField>(
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );
-    expect(name.enabled, isFalse);
+    expect(name.onChanged, isNull);
     final dock = tester.widget<CatchDock>(find.byType(CatchDock));
     expect(dock.primary!.onPressed, isNull);
   });

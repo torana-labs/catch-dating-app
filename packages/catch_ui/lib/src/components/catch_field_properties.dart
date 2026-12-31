@@ -175,6 +175,9 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     // Generated value constraints already distinguish required non-empty values
     // from nullable/empty values; patch-property omission is not consulted here.
     if (_inputConfig == null || contract == null) return mode;
+    // Limits from a form carry no path: the field above this one has already
+    // settled with them whether it is optional.
+    if (contract!.path.isEmpty) return mode;
     return contract!.required
         ? (mode.showsLabel
               ? CatchFieldLabelTextMode.visible
