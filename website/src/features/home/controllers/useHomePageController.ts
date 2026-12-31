@@ -83,7 +83,7 @@ export function useHomePageController(catalog: HomeCatalog, navigate: (href: str
     showWhatsOn: showWhatsOnFor(catalog),
     note,
     /** Only the organizers Settings → Discovery lets the band show, and none below its minimum. */
-    organizers: homeOrganizers(plans).slice(0, live ? 8 : 4).map((organizer) => organizerCard(organizer, city)),
+    organizers: homeOrganizers(plans).slice(0, 4).map((organizer) => organizerCard(organizer, city)),
     /** Whether the organizers band offers "Claim your page". */
     organizersClaimAction: homeDiscoveryOf(plans).homeClaimAction,
     coming: comingFormats(plans),
