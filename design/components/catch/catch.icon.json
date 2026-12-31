@@ -179,6 +179,10 @@
     {
       "entry": "website:shared_video_embed",
       "reason": "One video as a still that becomes a player in place: a frame, a play button, the source and running time, and the title under it. It marks the play button with catch.icon; it is a media player, not an icon."
+    },
+    {
+      "entry": "website:shared_offer_bar_choice",
+      "reason": "The city's name inside the offer bar's opening words: a button that opens the other cities, with a catch.icon chevron beside the name. It is a menu's trigger, not an icon."
     }
   ],
   "system": {

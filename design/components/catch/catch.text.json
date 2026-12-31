@@ -420,6 +420,10 @@
     {
       "entry": "website:shared_note_card",
       "reason": "One note from an organizer's team on their public page. It sets the date and the note with catch.text roles; the card is their arrangement on a tile, not a text role."
+    },
+    {
+      "entry": "website:shared_offer_bar",
+      "reason": "The one-line announcement across the top of a website page: an offer in yellow with its details, an optional note and a link, on the night ground. It sets its words with catch.text; it is a page band that holds text, not a text part."
     }
   ],
   "system": {

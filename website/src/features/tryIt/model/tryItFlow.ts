@@ -82,7 +82,7 @@ export type TryItStage =
   | {readonly name: "done"; readonly step: "form"; readonly summary: TryItSummary; readonly form: TryItFormOutline; readonly flags: readonly TryItFormFlag[]}
   | {readonly name: "listed"; readonly summary: TryItSummary; readonly match: TryItOrganizerMatch};
 
-export type TryItFieldProblem = "linkRequired" | "linkInvalid" | TryItAccountProblem | TryItKitLinksProblem;
+type TryItFieldProblem = "linkRequired" | "linkInvalid" | TryItAccountProblem | TryItKitLinksProblem;
 
 export interface TryItFlowState extends TryItFrameState<TryItStage> {
   readonly tool: TryItToolKind;

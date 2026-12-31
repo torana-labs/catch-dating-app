@@ -183,7 +183,6 @@ export const homePageCopy = {
   },
   /** The plans band of a city that has not opened: the launch notice. */
   soon: {
-    eyebrow: "Launching soon",
     title: "Here for the plans?",
     lead: "{coming} are on their way to {city}. Leave your WhatsApp number and we’ll message you when the first ones go up.",
     comingFallback: "Runs, dinners, games and nights out",

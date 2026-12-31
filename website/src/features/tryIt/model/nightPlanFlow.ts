@@ -69,7 +69,7 @@ export type NightStage =
   | TryItFrameStage<NightStopReason>
   | ({readonly name: "plan"} & NightPlanShown);
 
-export type NightFieldProblem = "formatRequired" | "guestsInvalid" | TryItAccountProblem;
+type NightFieldProblem = "formatRequired" | "guestsInvalid" | TryItAccountProblem;
 
 export interface NightPlanFlowState extends TryItFrameState<NightStage> {
   /** Which of the plan's two buttons is in flight, so the view shows the right one as busy. */

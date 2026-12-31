@@ -25,6 +25,7 @@ function Turn({turn, controller}: {turn: AskOutmoreTurn; controller: AskOutmoreC
   return (
     <CatchGroundCard ground="paper">
       <CatchStack gap={8}>
+        <CatchText as="p" tone="secondary" variant="body-small">{copy.you}</CatchText>
         <CatchText as="h3" variant="title-bar">{turn.question}</CatchText>
         <CatchStack aria-live="polite" gap={8} role="status">
           {state.name === "asking" ? (

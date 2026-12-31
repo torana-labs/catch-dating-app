@@ -1537,6 +1537,31 @@
       "notes": "One offer in one centered line above a page's header, from the website playbook's drawings: flat ink from edge to edge, a yellow opening, a note and a plain link. CatchOfferBarChoice is a word in it the reader can change."
     },
     {
+      "id": "shared_offer_bar_choice",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchOfferBar.tsx",
+      "exportName": "CatchOfferBarChoice",
+      "css": [
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchOfferBar.stories.tsx",
+        "exportName": "CityChoice",
+        "states": [
+          "closed",
+          "open"
+        ]
+      },
+      "notes": "The city's name in the offer bar's opening words, as a button that opens the other cities (FoundingPlacesStrip). The caller owns the list it opens."
+    },
+    {
       "id": "shared_split_section",
       "kind": "supporting-component",
       "routeIds": [
