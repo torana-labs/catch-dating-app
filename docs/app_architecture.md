@@ -1623,9 +1623,8 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
 - `CatchInsets.formStepBody` for create and edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, and
-  `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
-  compact-control internals.
+- `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
+  internals.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
