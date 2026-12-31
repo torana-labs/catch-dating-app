@@ -13,8 +13,10 @@
         "price": "booking",
         "placesLeft": "booking",
         "arrivalNote": "gettingThere",
-        "bookedCount": "going"
+        "bookedCount": "going",
+        "cancellation": "goodToKnow"
       },
+      "alsoInBooking": ["when", "cancellation"],
       "sections": {
         "heading": {"note": "The kind of event and its name, inside the format's color when there is no photo."},
         "status": {"note": "How the event stands for this reader: booked, waitlisted, ended or cancelled."},
