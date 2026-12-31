@@ -17,6 +17,15 @@ bool _dashed(WidgetTester tester) => tester
     .widgetList<CustomPaint>(find.byType(CustomPaint))
     .any((paint) => paint.foregroundPainter is CatchDashedOutlinePainter);
 
+/// The widths of every solid edge drawn in the tile.
+Iterable<double> _edges(WidgetTester tester) => tester
+    .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+    .map((box) => box.decoration)
+    .whereType<BoxDecoration>()
+    .map((decoration) => decoration.border)
+    .whereType<Border>()
+    .map((border) => border.top.width);
+
 void main() {
   testWidgets('an empty tile is a dashed button that adds a photo', (
     tester,
@@ -84,6 +93,7 @@ void main() {
     );
 
     expect(_dashed(tester), isFalse);
+    expect(_edges(tester), isEmpty, reason: 'a photo has no outline');
     expect(find.text('MAIN'), findsOneWidget);
     expect(find.text('My Sunday long run'), findsOneWidget);
     expect(find.byType(CatchIconTile), findsOneWidget);
@@ -102,13 +112,6 @@ void main() {
       ),
     );
 
-    final edges = tester
-        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-        .map((box) => box.decoration)
-        .whereType<BoxDecoration>()
-        .map((decoration) => decoration.border)
-        .whereType<Border>()
-        .map((border) => border.top.width);
-    expect(edges, contains(CatchStroke.selected));
+    expect(_edges(tester), [CatchStroke.selected]);
   });
 }

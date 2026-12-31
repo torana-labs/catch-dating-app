@@ -21,7 +21,6 @@ class EventActivityBadge extends StatelessWidget {
       icon: visual.icon,
       iconColor: visual.deep,
       backgroundColor: visual.soft.withValues(alpha: CatchOpacity.scrimFill),
-      borderColor: visual.accent.withValues(alpha: CatchOpacity.mutedBorder),
       size: size,
       iconSize: iconSize,
       radius: CatchRadius.pill,
