@@ -74,6 +74,9 @@
     "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable"],
     "phrases": ["something went wrong", "didn't load", "could not load", "couldn't load"],
     "expected": {
+      "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
+      "event_success_companion_no_booking": "A guest without a booking has no companion.",
+      "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
       "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
       "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
       "host_manage_not_found": "The event is gone, and the screen says so.",

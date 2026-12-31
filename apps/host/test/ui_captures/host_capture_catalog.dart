@@ -2,6 +2,7 @@
 // Host app code. tool/ui_capture/run_captures.mjs runs these through
 // host_capture_runner_test.dart; guest and shared-page captures stay in
 // ../catalog/screen_capture_catalog.dart.
+import '../support/events/event_membership_rules_fixture.dart';
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
@@ -51,7 +52,6 @@ import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
-import 'package:catch_host_app/create/host_event_membership_rules_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
@@ -119,7 +119,6 @@ import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
-import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
@@ -1219,20 +1218,7 @@ List<Object> _hostEditEventProviderOverrides({
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
     ),
-    // An organizer without paid memberships: the form has no section for them.
-    hostEventMembershipRulesControllerProvider(
-      effectiveEvent.id,
-    ).overrideWithBuild(
-      (ref, _) => HostEventMembershipRules(
-        eventId: effectiveEvent.id,
-        overrides: const [],
-        earlyAccessHours: null,
-        generalSaleOpensAt: null,
-        membersOnly: false,
-        revision: 0,
-        plans: const [],
-      ),
-    ),
+    eventWithoutMembershipRules(effectiveEvent.id),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
   ];
