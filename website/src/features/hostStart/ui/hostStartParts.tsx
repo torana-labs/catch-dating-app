@@ -9,7 +9,7 @@ import type {HostStartError} from "../model/hostStartClient";
 export function stepHead(title: string, lead?: string): ReactNode {
   return (
     <CatchStack aria-live="polite" gap={4} role="status">
-      <CatchText as="h3" variant="display-xs">{title}</CatchText>
+      <CatchText as="h2" variant="display-xs">{title}</CatchText>
       {lead ? <CatchText as="p" tone="secondary" variant="body">{lead}</CatchText> : null}
     </CatchStack>
   );

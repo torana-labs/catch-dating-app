@@ -6,6 +6,7 @@ import start from "@content/playbook/pages/host/start.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {marketingCaptures} from "../app/marketingCaptures";
 import {provideSignInClient} from "../features/account/model/signInClientContext";
+import {signedInHintKey} from "../features/account/model/signInModel";
 import {provideHostStartClient} from "../features/hostStart/model/hostStartClientContext";
 import {HostTrialStart} from "../features/hostStart/ui/HostTrialStart";
 import {FoundingPlacesProvider} from "../features/marketing/controllers/useFoundingPlaces";
@@ -30,6 +31,8 @@ const meta = {
     catchComponentRegistry: {path: "design/website/components.json"},
     catchRouteContract: {path: "design/website/routes.json"},
   },
+  // Each story signs up as a new visitor: the last one's sign-in is forgotten.
+  beforeEach: () => window.localStorage.removeItem(signedInHintKey),
 } satisfies Meta;
 
 export default meta;
