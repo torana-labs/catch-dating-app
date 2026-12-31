@@ -65,6 +65,8 @@ test("a wedding enquiry stored as the homepage says its page is unknown",
         programme: "weddings"}),
       "salesInboundIntents/new": intent({email: "b@example.com",
         programme: "weddings", entryRoute: "/weddings/apply/"}),
+      "salesInboundIntents/odd": intent({email: "c@example.com",
+        entryRoute: "not a path"}),
       "salesInboundIntents/meta": intent({phone: "+919000000003",
         source: "meta_lead_ad", entryRoute: null}),
       "salesInboundIntents/home": intent({phone: "+919000000004",
@@ -72,7 +74,7 @@ test("a wedding enquiry stored as the homepage says its page is unknown",
     });
     assert.deepEqual(counts(result), {"/": [1, 0, 0],
       "/weddings/apply/": [1, 0, 0], "metaForm": [1, 0, 0],
-      "unknown": [1, 0, 0]});
+      "unknown": [2, 0, 0]});
   });
 
 test("guests, partners and organizers already here are not host leads",
