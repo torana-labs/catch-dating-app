@@ -85,8 +85,8 @@ class CatchSectionAction {
 /// an outlined box, gets no line beside it. [footer] is support text or a
 /// control under the rows.
 ///
-/// A long list (a wedding's guests) builds its rows in steps as the page
-/// scrolls toward them, so opening it and changing it stay quick.
+/// A long list (a wedding's guests) builds its rows a screen at a time as the
+/// page scrolls toward them, so opening it and changing it stay quick.
 class CatchListSection extends StatelessWidget {
   const CatchListSection({
     super.key,

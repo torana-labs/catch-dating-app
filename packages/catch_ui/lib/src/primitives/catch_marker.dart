@@ -176,23 +176,26 @@ class _CatchMarkerState extends State<CatchMarker>
     );
     final pulse = _pulse;
     if (pulse != null) {
-      marker = AnimatedBuilder(
-        animation: pulse,
-        child: marker,
-        builder: (context, child) {
-          // Grows from the dot and fades out by 70% of the cycle.
-          final progress = (pulse.value / 0.7).clamp(0.0, 1.0);
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: CatchElevation.ring(
-                color.withValues(alpha: 1 - progress),
-                CatchMarker._pulseSpread * progress,
+      // Its own layer, so what it sits beside is not painted at each step.
+      marker = RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: pulse,
+          child: marker,
+          builder: (context, child) {
+            // Grows from the dot and fades out by 70% of the cycle.
+            final progress = (pulse.value / 0.7).clamp(0.0, 1.0);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: CatchElevation.ring(
+                  color.withValues(alpha: 1 - progress),
+                  CatchMarker._pulseSpread * progress,
+                ),
               ),
-            ),
-            child: child,
-          );
-        },
+              child: child,
+            );
+          },
+        ),
       );
     }
     return ExcludeSemantics(child: marker);
