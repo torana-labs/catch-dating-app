@@ -5,7 +5,6 @@ import {
   CatchFlowLayout,
   CatchFormStepList,
   CatchGroundCard,
-  CatchIcon,
   CatchIndexRow,
   CatchMeter,
   CatchRoot,
@@ -22,7 +21,7 @@ import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {weddingsCopy} from "@content/weddings";
 import {weddingsApplyCopy} from "../../../../content/weddingsApply";
-import {PublicSiteFooter, WebsitePageMain} from "../../../../shared/site";
+import {hostWhatsAppContact, PublicSiteFooter, useHostQuestionHref, WebsitePageMain} from "../../../../shared/site";
 import type {WeddingsApplicationController, WeddingsStepOne} from "../../controllers/useWeddingsController";
 import {firstName, sentSummary, stepTwoContact, stepTwoSummary} from "../../model/weddingsModel";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -165,21 +164,15 @@ function StepTwoForm({application}: {application: WeddingsApplicationController}
   );
 }
 
-/** After Send: the thanks, what was sent, and the way back. */
+/** After Send, under the thanks: what was sent, and the way back. */
 function SentCard({application}: {application: WeddingsApplicationController}) {
   return (
-    <CatchGroundCard aria-labelledby="weddings-sent-title" aria-live="polite" as="section" ground="white" outlined padding="spacious">
+    <CatchGroundCard aria-labelledby="weddings-sent-summary" as="section" ground="white" outlined padding="spacious">
       <CatchStack gap={20}>
-      <CatchStack align="center" direction="row" gap={8}>
-        <CatchIcon label={sent.badge} name="success" size={24} />
-        <CatchText tone="success" variant="label-action">{sent.badge}</CatchText>
-      </CatchStack>
-      <CatchText as="h2" id="weddings-sent-title" variant="display-lg">{fill(sent.title, {name: firstName(application.stepOne.draft.name)})}</CatchText>
-      <CatchText variant="body-lead">{sent.body}</CatchText>
-      <CatchSurface block="tile" padding="md">
-        <CatchText tone="secondary" variant="label-kicker">{sent.summaryTitle}</CatchText>
+      <CatchStack gap={4}>
+        <CatchText as="h2" id="weddings-sent-summary" tone="secondary" variant="label-kicker">{sent.summaryTitle}</CatchText>
         <CatchText variant="body">{sentSummary(application.stepTwo)}</CatchText>
-      </CatchSurface>
+      </CatchStack>
       <CatchStack direction="row" gap={8} wrap>
         <CatchButton href="/weddings/" label={sent.back} />
         <CatchButton href="/weddings/#follow" label={sent.follow} variant="secondary" />
@@ -200,20 +193,25 @@ function ApplicationSteps({current}: {current: number}) {
 /** Step 2 and the sent state as flow blocks: the summary, the form or the thanks, then what happens next. */
 function StepTwoPage({application}: {application: WeddingsApplicationController}) {
   const done = application.stage === "sent";
-  return (
-    <CatchFlowLayout kicker={done ? sent.kicker : two.kicker} kickerTone="info"
-      navigation={done ? undefined : <ApplicationSteps current={1} />} title={done ? sent.heading : two.heading}>
-      <CatchGroundCard ground="white" outlined>
-        <CatchStack gap={4}>
-          <CatchText tone="secondary" variant="label-kicker">{two.yours}</CatchText>
-          <CatchText variant="title-row">{stepTwoSummary(application.stepOne.draft)}</CatchText>
-          <CatchText tone="secondary" variant="body-small">{stepTwoContact(application.stepOne.draft)}</CatchText>
-          <CatchStack align="start">
-            <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} size="sm" variant="quiet" />
-          </CatchStack>
+  const wedding = (
+    <CatchGroundCard ground="white" outlined>
+      <CatchStack gap={4}>
+        <CatchText tone="secondary" variant="label-kicker">{two.yours}</CatchText>
+        <CatchText variant="title-row">{stepTwoSummary(application.stepOne.draft)}</CatchText>
+        <CatchText tone="secondary" variant="body-small">{stepTwoContact(application.stepOne.draft)}</CatchText>
+        <CatchStack align="start">
+          <CatchButton label={two.change} leadingIcon="back" onPressed={application.changeStepOne} size="sm" variant="quiet" />
         </CatchStack>
-      </CatchGroundCard>
+      </CatchStack>
+    </CatchGroundCard>
+  );
+  return (
+    <CatchFlowLayout aria-live={done ? "polite" : undefined} kicker={done ? sent.kicker : two.kicker} kickerTone="info" lead={done ? sent.body : undefined}
+      navigation={done ? undefined : <ApplicationSteps current={1} />}
+      title={done ? fill(sent.title, {name: firstName(application.stepOne.draft.name)}) : two.heading}>
+      {done ? null : wedding}
       {done ? <SentCard application={application} /> : <StepTwoForm application={application} />}
+      {done ? wedding : null}
       <CatchGroundCard ground="white" outlined>
         <CatchStack gap={16}>
           <CatchText as="h2" variant="display-sm">{two.nextTitle}</CatchText>
@@ -231,7 +229,7 @@ function StepTwoPage({application}: {application: WeddingsApplicationController}
 export function WeddingsApplicationView({application}: {application: WeddingsApplicationController}) {
   return (
     <CatchRoot format="nightsOut" theme="day">
-      <CatchTopBar homeHref="/weddings/" links={[{label: sent.back, href: "/weddings/"}]} linksLabel={weddingsCopy.header.title} title={weddingsCopy.header.title}
+      <CatchTopBar contact={hostWhatsAppContact(useHostQuestionHref())} homeHref="/weddings/" links={[{label: sent.back, href: "/weddings/"}]} linksLabel={weddingsCopy.header.title} title={weddingsCopy.header.title}
         variant="site" />
       <WebsitePageMain id="top">
         {application.stage === "stepOne" ? (

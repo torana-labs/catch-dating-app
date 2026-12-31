@@ -117,6 +117,6 @@ export const ApplySent: Story = {
     await userEvent.click(canvas.getByRole("button", {name: two.wants.options[0]}));
     await userEvent.click(canvas.getByRole("radio", {name: two.heard.options[0]}));
     await userEvent.click(canvas.getByRole("button", {name: two.send}));
-    await expect(await canvas.findByRole("heading", {level: 1, name: copy.sent.heading})).toBeVisible();
+    await expect(await canvas.findByRole("heading", {level: 1, name: copy.sent.title.replace("{name}", "Meher")})).toBeVisible();
   },
 };

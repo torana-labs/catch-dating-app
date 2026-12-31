@@ -72,7 +72,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const states = ["signed-out", "loading", "ticketing", "trial-active", "tools-only-pending", "tools-only-active",
+const states = ["signed-out", "loading", "ticketing", "overdue", "trial-active", "tools-only-pending", "tools-only-active",
   "message-dates", "messages-loading", "messages-failed", "messages-empty", "not-owner", "failed"];
 
 /** Ticketing after the trial: a bill to pay from its invoice, and a free month. */
@@ -87,6 +87,13 @@ export const Ticketing: Story = {
   },
 };
 export const TicketingDesktop: Story = {...desktop};
+/** A late bill leads the page with its own pay button, and stays in the list. */
+export const Overdue: Story = {args: {nowMillis: trialEnd + 47 * day}, play: async ({canvasElement}) => {
+  const canvas = within(canvasElement);
+  await expect(canvas.getAllByText(/^Overdue since/u)).toHaveLength(2);
+  await expect(canvas.getAllByRole("button", {name: "Pay ₹7,000"})).toHaveLength(2);
+}};
+export const OverdueDesktop: Story = {...desktop, args: Overdue.args};
 export const TrialActive: Story = {args: {trial: {state: "active", startsAtMillis: now - 18 * day,
   endsAtMillis: now + 12 * day, daysLeft: 12}, bills: []}};
 export const ToolsOnlyPending: Story = {args: {planView: {...ticketing, revision: 1, paymentUrl: "https://rzp.io/l/fixture",

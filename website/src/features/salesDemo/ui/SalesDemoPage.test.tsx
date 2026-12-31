@@ -170,10 +170,39 @@ describe("private demo landing", () => {
     expect(window.location.hash).toBe("");
   });
 
+  it("offers a signed-in host one button, and other accounts on request", async () => {
+    renderCompleted(manualSetup);
+    await screen.findByRole("button", {name: "Try a sample first"});
+    expect(screen.queryByLabelText("Your phone number")).toBeNull();
+    expect(screen.queryByRole("button", {name: "Use this Google account"})).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Use a different account"}));
+    expect(screen.getByLabelText("Your phone number")).toBeTruthy();
+    expect(screen.getByRole("button", {name: "Use this Google account"})).toBeTruthy();
+  });
+
+  it("puts the applicant's answers in front of the host's decision", async () => {
+    const active: SalesDemoSession = {...completed, status: "active", step: "application", revision: 1,
+      allowedActions: ["reviewApplication"], reply: {status: "none", template: "none"},
+      application: {applicantName: "Aarav", request: "Example sign-up", review: "pending",
+        answers: [{question: "Your level", answer: "New"}, {question: "Is anyone coming with you?", answer: "Just me."}]},
+      guest: {status: "not_admitted", displayName: "Aarav"}};
+    const api = renderCompleted(manualSetup);
+    vi.mocked(api.start).mockResolvedValue(active);
+    fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
+    expect(await screen.findByRole("heading", {name: "Aarav, a made-up applicant"})).toBeTruthy();
+    expect(screen.getByText("Your level")).toBeTruthy();
+    expect(screen.getByText("Just me.")).toBeTruthy();
+    expect(screen.getByText("Aarav is waiting for your decision.")).toBeTruthy();
+    expect(screen.queryByText(/not admitted|Review:/u)).toBeNull();
+    expect(screen.getByRole("button", {name: "Approve sample application"})).toBeTruthy();
+  });
+
   it("shows manual handoff only after explicit completed-session review", async () => {
     const api = renderCompleted(manualSetup);
     fireEvent.click(await screen.findByRole("button", {name: "Try a sample first"}));
     expect(await screen.findByText(/That’s the sample/u)).toBeTruthy();
+    // A session started before the sample had answers still says where it stands.
+    expect(screen.getByText("Sample Applicant is in.")).toBeTruthy();
     expect(api.getSetup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {name: "Continue"}));
     expect(await screen.findByText("Meet the Catch team")).toBeTruthy();
