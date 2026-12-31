@@ -4,6 +4,7 @@ import 'package:catch_platform/drafts/form_draft_store.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/persistence/on_device_storage_provider.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
@@ -116,7 +117,7 @@ void main() {
           child: _Form(name, key: ValueKey(name)),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       return tester.state(find.byType(_Form));
     }
 
@@ -127,7 +128,7 @@ void main() {
           child: const SizedBox.shrink(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
     }
 
     testWidgets('brings back what was typed, even in its last moment', (
@@ -172,7 +173,7 @@ void main() {
         ),
       );
       final form = tester.state<_FormState>(find.byType(_Form))..type('New');
-      await tester.pumpAndSettle();
+      await pumpFeatureUi(tester);
       expect(form.text, 'New');
       await close(tester);
       expect(
