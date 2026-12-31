@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
