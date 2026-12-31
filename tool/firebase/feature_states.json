@@ -232,6 +232,19 @@
       ]
     },
     {
+      "id": "program-ticket-reading",
+      "title": "A guest's ticket photo becomes a flight they confirm",
+      "for": "planners",
+      "state": "off",
+      "why": "Our privacy policy does not cover guests' tickets yet, and it needs the assistant on.",
+      "next": "The owner approves the privacy line; then switch on after the assistant.",
+      "waitingOn": "owner",
+      "review": "2027-02-01",
+      "gates": [
+        "param:PROGRAM_TICKET_READING_ENABLED"
+      ]
+    },
+    {
       "id": "guest-receipts-whatsapp",
       "title": "A guest gets a receipt on WhatsApp",
       "for": "guests",
@@ -359,7 +372,7 @@
       "for": "planners",
       "state": "off",
       "why": "Needs a flight-data provider account.",
-      "next": "The owner chooses the provider; the alerts then need their last step.",
+      "next": "The owner chooses the provider; then try one real flight on dev.",
       "waitingOn": "provider",
       "review": "2027-02-28",
       "gates": [

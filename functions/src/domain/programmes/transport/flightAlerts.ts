@@ -1,5 +1,11 @@
+/* firestore-index: programTravelLegs (
+  programId:ASCENDING,
+  scheduledArrivalAt:ASCENDING
+) */
 import * as admin from "firebase-admin";
-import {snapshotMatchesLeg} from "./flightIdentity";
+import {timingSafeEqual} from "node:crypto";
+import {flightInstanceKey, resolveFlightRecords, snapshotMatchesLeg} from
+  "./flightIdentity";
 import * as logger from "firebase-functions/logger";
 import {onRequest} from "firebase-functions/v2/https";
 
@@ -12,6 +18,10 @@ import {
 import {
   writeFlightSnapshot,
 } from "./flightRefresh";
+import {flightProviderConfigVersion, loadFlightProviderConfig} from
+  "./flightProviderConfig";
+import {countFlightAlert, loadFlightProviderPolicy, pilotAllowsProgram} from
+  "./flightProviderPolicy";
 
 interface PushedFlight {
   snapshot: FlightStatusSnapshot;
@@ -62,21 +72,48 @@ export interface FlightAlertWebhookDeps {
   firestore: () => FirebaseFirestore.Firestore;
   secret: () => string | Promise<string>;
   now: () => Date;
+  /** Absent allows every wedding. */
+  allowsProgram?: (programId: string) => boolean;
+}
+
+/** One secret read per pinned version and instance, not one per request. */
+let cachedSecret: {version: string; secret: string} | null = null;
+
+/** Blank, which refuses every request, unless the policy is on alerts. */
+async function webhookSecret(): Promise<string> {
+  if (loadFlightProviderPolicy()?.mode !== "alerts") return "";
+  const version = flightProviderConfigVersion.value();
+  if (cachedSecret?.version !== version) {
+    const config = await loadFlightProviderConfig();
+    if (!config) return "";
+    cachedSecret = {version, secret: config.webhookSecret};
+  }
+  return cachedSecret.secret;
+}
+
+function sameSecret(given: unknown, secret: string): boolean {
+  if (typeof given !== "string" || !secret) return false;
+  const [a, b] = [Buffer.from(given), Buffer.from(secret)];
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export const defaultFlightAlertWebhookDeps: FlightAlertWebhookDeps = {
   firestore: () => admin.firestore(),
-  // No alert-enabled mode is admitted yet. Stored credentials cannot enable
-  // webhook ingestion or delivery-credit spending in the polling-only pilot.
-  secret: () => "",
+  secret: webhookSecret,
   now: () => new Date(),
+  allowsProgram: (programId) => {
+    const policy = loadFlightProviderPolicy();
+    return !!policy && pilotAllowsProgram(policy, programId, Date.now());
+  },
 };
 
 export type FlightAlertOutcome =
   | "applied" | "skipped" | "no-match" | "missing-leg";
 
 /**
- * Applies a pushed flight update to the leg named by `?leg=`. The URL
+ * Applies a pushed flight update to the leg named by `?leg=` and to every
+ * guest of the same wedding on that flight, who share its one paid
+ * subscription. The URL
  * secret is the only authentication — the path is unguessable and
  * revocation is a redeploy. A pushed flight whose flight number or
  * arrival date does not match the leg is ignored: the same flight
@@ -88,32 +125,56 @@ export async function flightAlertWebhookHandler(
   deps: FlightAlertWebhookDeps = defaultFlightAlertWebhookDeps,
 ): Promise<FlightAlertOutcome> {
   const secret = await deps.secret();
-  if (!secret || query["key"] !== secret) {
+  if (!sameSecret(query["key"], secret)) {
     throw new FlightAlertAuthError();
   }
   const legId = typeof query["leg"] === "string" ? query["leg"] : null;
+  const db = deps.firestore();
+  const nowMillis = deps.now().getTime();
+  await countFlightAlert(db, nowMillis);
   if (!legId || legId.includes("/") || legId.length > 180) return "no-match";
   const flights = pushedFlights(body);
   if (flights.length === 0) return "no-match";
 
-  const db = deps.firestore();
   const legRef = db.collection("programTravelLegs").doc(legId);
   const legSnap = await legRef.get();
   const leg = legSnap.data() as ProgramTravelLegDocument | undefined;
   if (!leg) return "missing-leg";
+  if (deps.allowsProgram?.(leg.programId) === false) return "skipped";
 
   const matching = flights.filter((flight) =>
     snapshotMatchesLeg(leg, flight.snapshot));
   if (matching.length === 0) return "no-match";
 
-  // Latest provider observation wins within one delivery.
+  // A diversion wins over its onward leg; otherwise the latest observation
+  // within one delivery does.
   matching.sort((a, b) =>
     (a.snapshot.providerUpdatedAtMillis ?? 0) -
     (b.snapshot.providerUpdatedAtMillis ?? 0));
-  const snapshot = matching[matching.length - 1].snapshot;
-  const nowMillis = deps.now().getTime();
-  const written = await writeFlightSnapshot(legRef, leg, snapshot, nowMillis);
-  return written ? "applied" : "skipped";
+  const snapshot = resolveFlightRecords(
+    matching.map((flight) => flight.snapshot)) ??
+    matching[matching.length - 1].snapshot;
+  let applied = false;
+  for (const same of await flightCompanions(db, leg, legRef)) {
+    applied = await writeFlightSnapshot(same.ref, same.leg, snapshot,
+      nowMillis) !== null || applied;
+  }
+  return applied ? "applied" : "skipped";
+}
+
+/** Every leg of this wedding on exactly this flight, itself included. */
+export async function flightCompanions(db: FirebaseFirestore.Firestore,
+  leg: ProgramTravelLegDocument, ref: FirebaseFirestore.DocumentReference):
+  Promise<Array<{ref: FirebaseFirestore.DocumentReference;
+    leg: ProgramTravelLegDocument}>> {
+  const snap = await db.collection("programTravelLegs")
+    .where("programId", "==", leg.programId)
+    .where("scheduledArrivalAt", "==", leg.scheduledArrivalAt).get();
+  const same = snap.docs.map((doc) => ({ref: doc.ref,
+    leg: doc.data() as ProgramTravelLegDocument}))
+    .filter((other) => other.ref.id !== ref.id && other.leg.kind === leg.kind &&
+      flightInstanceKey(other.leg) === flightInstanceKey(leg));
+  return [{ref, leg}, ...same];
 }
 
 export class FlightAlertAuthError extends Error {

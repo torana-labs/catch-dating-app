@@ -122,6 +122,78 @@
       "description": "The guest's language when known (set by the assistant).",
       "x-catch-ownership": "server-only"
     },
+    "ticketAsks": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "Flights read from tickets the household sent, waiting for a guest to confirm. Nothing here is on the travel list yet. Never the ticket, its booking reference or the names printed on it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runId",
+          "askedAtMillis",
+          "flights"
+        ],
+        "properties": {
+          "runId": {
+            "type": "string",
+            "pattern": "^par_[a-f0-9]{40}$"
+          },
+          "askedAtMillis": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "flights": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "guestId",
+                "kind",
+                "flightNumber",
+                "originIata",
+                "destinationIata",
+                "scheduledAtMillis"
+              ],
+              "properties": {
+                "guestId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "inbound",
+                    "outbound"
+                  ]
+                },
+                "flightNumber": {
+                  "$ref": "../shared/program_common.schema.json#/definitions/flightDesignator"
+                },
+                "originIata": {
+                  "$ref": "../shared/program_common.schema.json#/definitions/iataCode"
+                },
+                "destinationIata": {
+                  "$ref": "../shared/program_common.schema.json#/definitions/iataCode"
+                },
+                "scheduledAtMillis": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 253402300799999,
+                  "description": "When an arrival lands or a departure takes off, as on a travel leg."
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-catch-ownership": "server-only"
+    },
     "escalationReason": {
       "type": [
         "string",

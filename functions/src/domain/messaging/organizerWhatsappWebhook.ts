@@ -632,7 +632,8 @@ function parseNativeReply(message: Record<string, unknown>):
 
 /**
  * What someone attached and the words under it. The file itself stays with
- * WhatsApp: it is never fetched or stored here.
+ * WhatsApp: it is never fetched or stored here. A photo or file keeps
+ * WhatsApp's id for it, so a wedding can read a ticket a guest sent.
  */
 function parseMedia(message: Record<string, unknown>): InboundMedia | null {
   const type = stringValue(message.type);
@@ -641,8 +642,15 @@ function parseMedia(message: Record<string, unknown>): InboundMedia | null {
     type === "video" ? "video" :
       type === "audio" && content.voice === true ? "voiceNote" :
         type === "audio" || type === "document" ? "file" : null;
-  return kind && {kind,
-    caption: stringValue(content.caption)?.trim().slice(0, 4000) || null};
+  if (!kind) return null;
+  const mediaId = providerIdentity(content.id);
+  const mimeType = stringValue(content.mime_type)?.split(";")[0].trim()
+    .toLowerCase();
+  return {kind,
+    caption: stringValue(content.caption)?.trim().slice(0, 4000) || null,
+    ...(mediaId && (type === "image" || type === "document") ? {mediaId} : {}),
+    ...(mimeType && /^[a-z0-9.+-]{1,64}\/[a-z0-9.+-]{1,96}$/.test(mimeType) ?
+      {mimeType} : {})};
 }
 
 const ATTACHMENTS: Record<InboundMedia["kind"], string> = {

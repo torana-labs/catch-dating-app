@@ -4625,10 +4625,10 @@ Airport coordination and manual arrival updates deploy without a flight-provider
 account. Credential storage is separate from rollout. Keep
 `FLIGHT_PROVIDER_CONFIG_VERSION` and `FLIGHT_PROVIDER_POLICY` blank while
 inactive. Even a populated numeric credential reference cannot enable enrichment
-without a valid policy. Deployment materialization forces the policy blank and
-rejects all nonblank overrides. The inactive scheduler returns before reading
-Firestore or calling a provider, manual provider refresh fails closed, and the
-webhook rejects requests. No placeholder API key or webhook secret is provisioned.
+without a valid policy: on its own it only lets the sweep delete alert
+subscriptions left on record, and the key is read only when there is one. Deployment materialization forces the policy blank and
+rejects all nonblank overrides. With a blank reference the scheduler returns before
+reading Firestore or calling a provider, and the webhook rejects requests. No placeholder API key or webhook secret is provisioned.
 
 The credential envelope remains a Secret Manager JSON object with exactly
 `schema: "catch.flight-provider/v1"`, `apiKey`, and `webhookSecret`; the webhook
@@ -4639,12 +4639,12 @@ references. Secret access and parsing failures fail closed without logging
 credential contents. `FLIGHT_WEBHOOK_BASE_URL` is only an explicit HTTPS override;
 otherwise the function derives its project-owned endpoint.
 
-Storing credentials authorizes no provider activity. A later reviewed source
-and rollout change must admit the bounded polling pilot only after plan-specific
-observation retention, subscription cleanup, and runtime-identity acceptance.
-Alerts and webhook ingestion remain disabled. See the
-[flight preparation guide](../functions/src/domain/programmes/transport/README.md) for secure
-user-only credential entry, exact controls, and activation blockers.
+Storing credentials authorizes no provider activity. The alerts mode is built
+and tested, and the release still refuses every policy. That refusal is lifted
+in a reviewed change once the owner has chosen the provider. See the
+[flight guide](../functions/src/domain/programmes/transport/README.md) for the
+steps in order, the provider comparison, secure credential entry and the one
+open retention question.
 
 ## Host App Icons
 

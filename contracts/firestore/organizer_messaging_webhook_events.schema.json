@@ -64,7 +64,7 @@
     "hasReply": {"type": "boolean"},
     "inboundBody": {"type": ["string", "null"], "minLength": 1, "maxLength": 4096},
     "inboundMedia": {
-      "description": "What the sender attached, and the words under it. The file and its provider id are never kept. Null without an attachment; absent on events queued before it was recorded.",
+      "description": "What the sender attached, and the words under it. The file is never kept. A photo or file carries WhatsApp's own id for it, so a wedding's assistant can read a ticket. Null without an attachment; absent on events queued before it was recorded.",
       "oneOf": [
         {"type": "null"},
         {
@@ -72,7 +72,9 @@
           "required": ["kind", "caption"],
           "properties": {
             "kind": {"type": "string", "enum": ["photo", "video", "voiceNote", "file"]},
-            "caption": {"type": ["string", "null"], "minLength": 1, "maxLength": 4000}
+            "caption": {"type": ["string", "null"], "minLength": 1, "maxLength": 4000},
+            "mediaId": {"type": "string", "pattern": "^[0-9]{1,32}$"},
+            "mimeType": {"type": "string", "maxLength": 161}
           }
         }
       ]
