@@ -173,8 +173,7 @@
       "link",
       "system-timeline",
       "system-columns",
-      "system-kicker",
-      "more"
+      "system-kicker"
     ],
     "slots": [
       {
@@ -357,8 +356,7 @@
         {
           "states": [
             "menu",
-            "link",
-            "more"
+            "link"
           ],
           "reason": "Only the apps have menus of doors, links to a list's full screen and lists that load on a tap; a web section keeps the plain and tile containers until a web page needs them."
         }
