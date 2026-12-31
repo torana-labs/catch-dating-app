@@ -160,6 +160,56 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a row with no date keeps the tile, so the titles line up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Column(
+        children: [
+          for (final (title, date) in [
+            (
+              'Long Table Supper',
+              const CatchIndexRowDate(day: 'Wed', date: '4'),
+            ),
+            ('Untitled event', CatchIndexRowDate.none(CatchIcons.edit)),
+          ])
+            CatchIndexRow(
+              title: title,
+              meta: 'Add a date',
+              date: date,
+              density: CatchIndexRowSize.regular,
+              onTap: () {},
+              end: const CatchRowEnd.opens(),
+            ),
+        ],
+      ),
+    );
+
+    final supper = tester.getRect(
+      find.widgetWithText(CatchIndexRow, 'Long Table Supper'),
+    );
+    final untitled = tester.getRect(
+      find.widgetWithText(CatchIndexRow, 'Untitled event'),
+    );
+    expect(
+      tester.getTopLeft(find.text('Untitled event')).dx,
+      tester.getTopLeft(find.text('Long Table Supper')).dx,
+    );
+    expect(untitled.height, supper.height);
+    final tile = tester.getRect(
+      find
+          .ancestor(
+            of: find.byIcon(CatchIcons.edit),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is ConstrainedBox || widget is Container,
+            ),
+          )
+          .first,
+    );
+    expect(tester.getCenter(find.byIcon(CatchIcons.edit)).dx, tile.center.dx);
+  });
+
   testWidgets('the system section draws lines between rows or its empty copy', (
     tester,
   ) async {

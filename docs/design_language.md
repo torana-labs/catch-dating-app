@@ -485,7 +485,9 @@ segmented items stay round on `radius-pill`. Heights are `control-lg`,
 secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
-(100ms) and colour takes `duration-quick` (160ms).
+(100ms) and colour takes `duration-quick` (160ms). A label is never drawn
+smaller than its text style: it takes a second line, or the buttons beside each
+other stack (R7 in `docs/ui_rules.md`).
 
 ### 7.1 Containment doctrine — when a surface earns a border
 
@@ -1070,8 +1072,8 @@ lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
 Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
-shows the day once there is one, and the line under it says what is left or that
-the draft is on this phone. Blocking source policy and rendered geometry tests
+shows the day, or a pencil until there is one, and the line under it says what
+is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover
 action roles and persistent dismissal at small viewports and 200% text.
 

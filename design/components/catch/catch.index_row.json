@@ -1,8 +1,8 @@
 {
   "id": "catch.index_row",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "The compiler refuses a CatchIndexRow without an end, so no lint is needed; its Widgetbook contract shows every ending."
+  "enforcement": {
+    "code": "catch_index_row_keeps_its_date_tile",
+    "vehicle": "plugin"
   },
   "name": "CatchIndexRow",
   "status": "active",
@@ -161,7 +161,7 @@
         "required": false,
         "dartType": "CatchIndexRowDate?",
         "tsType": "DateTileProps",
-        "notes": "day, date and an optional CatchFormat tint: the system's DateTile."
+        "notes": "day, date and an optional CatchFormat tint: the system's DateTile. Flutter's CatchIndexRowDate.none draws the same tile with an icon, for a row that has no date yet in a list of dated ones, so every title starts at the same place."
       },
       {
         "name": "meta",

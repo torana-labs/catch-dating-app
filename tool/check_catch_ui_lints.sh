@@ -1271,6 +1271,51 @@ Widget view() => CatchViewScreen<String>(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
+# Buttons side by side are children of a CatchStack row, which measures their
+# labels. One stretched by hand, or wrapped inside an equal row, is reported in
+# any branch; a direct child, a rail and other stretched widgets stay legal.
+probe_path="$probe_root/apps/host/lib/events/button_row_probe.dart"
+stage_probe "buttons in a row" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+final _anchor = GlobalKey();
+
+Widget stretched(bool on) => Row(
+  children: [
+    Expanded(child: CatchButton(label: 'Reject', onPressed: () {})),
+    Flexible(
+      child: on
+          ? CatchButton(label: 'Pause', onPressed: () {})
+          : const CatchText('Paused'),
+    ),
+    const Expanded(child: CatchText('Two seats left')),
+  ],
+);
+
+Widget wrapped(bool on) => CatchStack(
+  direction: CatchStackDirection.row,
+  equal: true,
+  children: [
+    if (on)
+      Builder(
+        builder: (context) => CatchButton(label: 'Invite', onPressed: () {}),
+      ),
+    CatchButton(key: _anchor, label: 'Share', onPressed: () {}),
+  ],
+);
+
+Widget rail() => CatchStack(
+  direction: CatchStackDirection.row,
+  railWidth: CatchStackSize.fit,
+  children: [
+    CatchButton(label: 'Next guest', onPressed: () {}),
+    CatchButton(label: 'Undo', onPressed: () {}),
+  ],
+);
+DART
+expect_probe exact "catch_button_row_measures_labels" 3
+
 # "…" is CatchActionMenu, which draws it. The icon on a button that anchors a
 # menu by hand, or on any other control, is reported; the menu itself and a
 # same-named icon of the caller's own stay legal, and so does the kit's file.
@@ -1438,7 +1483,10 @@ Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
 Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(title: 'Someone'));
 Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(title: 'Someone'));
+Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
+  date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
+expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
 expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
@@ -1452,6 +1500,8 @@ Widget rows() => ui.CatchSection(children: const [ui.CatchField.read(title: 'Som
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
+Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
+  date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
 typedef FieldAlias = ui.CatchField;
@@ -1459,6 +1509,7 @@ FieldAlias fieldFactory() => const ui.CatchField.read(title: 'Someone');
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
+expect_probe exact catch_index_row_keeps_its_date_tile 0
 expect_probe exact catch_field_owns_row_interaction 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only

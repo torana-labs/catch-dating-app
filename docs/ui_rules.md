@@ -245,8 +245,11 @@ question, not a new mix.
 - Several tasks of one kind are one row with a count that opens the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- Titles in one list start at the same place. An event without a date keeps the
+  date tile, with an icon in it (`CatchIndexRowDate.none`).
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
+the `catch_index_row_keeps_its_date_tile` lint;
 audit fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -256,6 +259,11 @@ audit fit findings on row second lines; the row kinds by eye.
   never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
+- **A button's label never shrinks.** One too long for its button takes a second
+  line. Buttons side by side stack instead, as soon as one label would not fit
+  on one line, each the full width. `CatchStack` does it: an `equal` row, or a
+  `fit` rail for a short button beside a long one. The `catch_button_row_measures_labels` lint rejects
+  a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
@@ -141,18 +140,10 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         key: ValueKey<String>('explore-map-sheet-${event.id}'),
         scrim: false,
         overMap: true,
-        // Side by side while both labels fit in half the card; a narrow phone
-        // or large text stacks them.
         footer: CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
           equal: true,
-          minShare: math.max(
-            CatchButton.minimumLabelWidth(context, l10n.exploreMapSeeEvent),
-            CatchButton.minimumLabelWidth(context, l10n.exploreMapDirections) +
-                CatchIconSize.xs +
-                CatchSpacing.micro6,
-          ),
           children: [
             CatchButton(
               key: const ValueKey<String>('explore-map-open'),

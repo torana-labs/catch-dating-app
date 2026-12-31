@@ -133,6 +133,10 @@ void main() {
       expect(find.text('8:00 PM · on this phone'), findsOneWidget);
       expect(find.text('Untitled event'), findsOneWidget);
       expect(find.text('On this phone'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Untitled event')).dx,
+        tester.getTopLeft(find.text('Rooftop Supper')).dx,
+      );
       await tester.tap(find.text('Rooftop Supper'));
       expect(calls.single, draft);
     });
