@@ -350,6 +350,59 @@ void main() {
     });
   });
 
+  testWidgets('a phone field is one box: digits, a chip, one label', (
+    tester,
+  ) async {
+    final heard = <String>[];
+    Widget field({String? error, bool locked = false, double scale = 1}) =>
+        _app(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(scale)),
+              child: SizedBox(
+                width: 320,
+                child: CatchPhoneField(
+                  label: 'Phone',
+                  number: '',
+                  dialCode: '+91',
+                  country: 'IN',
+                  countries: const [
+                    CatchSelectionMenuItem(value: 'IN', label: 'India (+91)'),
+                  ],
+                  countryLabel: 'Country code',
+                  error: error,
+                  onChanged: locked ? null : heard.add,
+                  onCountry: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+    await tester.pumpWidget(field());
+    final chip = find.byType(CatchFieldCountryCodePicker);
+    expect(
+      tester.getCenter(chip).dy,
+      closeTo(tester.getCenter(find.byType(TextField)).dy, 1),
+    );
+    await tester.enterText(find.byType(TextField), '98000 00-003');
+    expect(heard, ['9800000003']);
+
+    await tester.pumpWidget(field(locked: true, error: 'Not a number'));
+    expect(_box(tester).enabled, isFalse);
+    expect(tester.widget<CatchFieldCountryCodePicker>(chip).onChanged, isNull);
+    expect(find.text('Not a number'), findsOneWidget);
+
+    await tester.pumpWidget(field(scale: 2));
+    await pumpUi(tester);
+    expect(
+      tester.getTopLeft(find.byType(TextField)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(chip).dy - 1),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a section draws no line and no box around fields', (
     tester,
   ) async {

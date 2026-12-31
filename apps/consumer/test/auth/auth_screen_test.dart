@@ -5,8 +5,8 @@ import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
-import 'package:catch_pages/sign_in/auth_step_screen.dart';
 import 'package:catch_pages/sign_in/sign_in_body.dart';
+import 'package:catch_platform/forms/phone_field.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -124,7 +124,7 @@ void main() {
       // The Host app's two sentences about itself stay out of the guest app.
       expect(find.byKey(AuthFormKeys.hostPitch), findsNothing);
       expect(find.byKey(AuthFormKeys.sendCode), findsOneWidget);
-      expect(find.byType(AuthPhoneNumberField), findsOneWidget);
+      expect(find.byType(PhoneField), findsOneWidget);
       expect(find.text('Your mobile number'), findsOneWidget);
       expect(
         find.text(
@@ -293,7 +293,7 @@ void main() {
         themeMode: ThemeMode.dark,
       );
 
-      await tester.tap(find.byKey(AuthFormKeys.countryCode));
+      await tester.tap(find.byType(CatchFieldCountryCodePicker));
       await pumpFeatureUi(tester);
 
       expect(find.text('Country code'), findsOneWidget);
@@ -424,14 +424,14 @@ void main() {
         expect(
           tester
               .widget<CatchFieldCountryCodePicker>(
-                find.byKey(AuthFormKeys.countryCode),
+                find.byType(CatchFieldCountryCodePicker),
               )
               .onChanged,
           isNull,
         );
 
         await tester.tap(find.byKey(AuthFormKeys.sendCode));
-        await tester.tap(find.byKey(AuthFormKeys.countryCode));
+        await tester.tap(find.byType(CatchFieldCountryCodePicker));
         await tester.pump();
 
         expect(repository.verifyPhoneNumberCallCount, 1);

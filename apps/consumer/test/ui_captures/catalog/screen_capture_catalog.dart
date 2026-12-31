@@ -4978,7 +4978,7 @@ Future<void> _driveAuthPhoneValidationError(WidgetTester tester) async {
 }
 
 Future<void> _driveAuthCountryPickerOpen(WidgetTester tester) async {
-  await tester.tap(find.byKey(AuthFormKeys.countryCode));
+  await tester.tap(find.byType(CatchFieldCountryCodePicker));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
   expect(find.byType(CatchSearchSheet<String>), findsOneWidget);
