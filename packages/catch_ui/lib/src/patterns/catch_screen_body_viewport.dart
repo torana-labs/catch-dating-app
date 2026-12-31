@@ -23,6 +23,9 @@ import 'package:material_ui/material_ui.dart';
 /// at least that tall, measured for its intrinsic height, so a column inside
 /// can share the height with Expanded and Spacer (a form pinned to the
 /// bottom); it then must not hold a LayoutBuilder or a lazy list.
+///
+/// The card and the body each keep their own layer, so a scroll moves what is
+/// painted and paints none of it again.
 class CatchScreenBodyViewport extends StatelessWidget {
   const CatchScreenBodyViewport({
     super.key,
@@ -60,21 +63,24 @@ class CatchScreenBodyViewport extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           key: const ValueKey<String>('catch_screen.title_card'),
-          child: titleCard,
+          child: RepaintBoundary(child: titleCard),
         ),
         if (fill)
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
               padding: EdgeInsets.only(bottom: clearance),
-              child: child,
+              child: RepaintBoundary(child: child),
             ),
           )
         else
           SliverPadding(
             key: const ValueKey<String>('catch_screen.body'),
             padding: EdgeInsets.only(bottom: clearance),
-            sliver: CatchSliverPageBody(clearance: clearance, child: child),
+            sliver: CatchSliverPageBody(
+              clearance: clearance,
+              child: RepaintBoundary(child: child),
+            ),
           ),
       ],
     );

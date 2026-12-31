@@ -140,17 +140,21 @@ class CatchSkeleton extends StatelessWidget {
       ignoring: enabled,
       child: ExcludeSemantics(
         excluding: enabled,
-        child: variant == CatchSkeletonVariant.content
-            ? Skeletonizer(
-                enabled: enabled,
-                effect: catchSkeletonEffect(context),
-                ignoreContainers: true,
-                child: child,
-              )
-            : Skeletonizer.zone(
-                effect: catchSkeletonEffect(context),
-                child: Skeleton.shade(child: child),
-              ),
+        // Its own layer, so the shimmer paints nothing beside it, and its
+        // light starts at this shape's own edge, not the page's.
+        child: RepaintBoundary(
+          child: variant == CatchSkeletonVariant.content
+              ? Skeletonizer(
+                  enabled: enabled,
+                  effect: catchSkeletonEffect(context),
+                  ignoreContainers: true,
+                  child: child,
+                )
+              : Skeletonizer.zone(
+                  effect: catchSkeletonEffect(context),
+                  child: Skeleton.shade(child: child),
+                ),
+        ),
       ),
     );
   }

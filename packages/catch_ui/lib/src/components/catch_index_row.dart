@@ -175,7 +175,8 @@ class CatchIndexRow extends StatelessWidget {
   }
 
   /// A row always sits in a box. A list's section draws one for all of
-  /// its rows; a row on its own, between two fields, draws its own.
+  /// its rows; a row on its own, between two fields, draws its own. It keeps
+  /// its own layer, so a press or a moving switch paints this row alone.
   @override
   Widget build(BuildContext context) {
     final row = Builder(
@@ -660,7 +661,9 @@ class CatchIndexRow extends StatelessWidget {
         );
       },
     );
-    return CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row);
+    return RepaintBoundary(
+      child: CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row),
+    );
   }
 
   /// The leading part the row draws itself: the date tile, the icon tile,

@@ -430,7 +430,7 @@ class CatchSheet extends StatelessWidget {
                             Flexible(
                               child: SingleChildScrollView(
                                 key: const ValueKey('catch-sheet-scroll'),
-                                child: content.child,
+                                child: RepaintBoundary(child: content.child),
                               ),
                             ),
                             Padding(
@@ -447,7 +447,7 @@ class CatchSheet extends StatelessWidget {
                       )
                     : SingleChildScrollView(
                         key: const ValueKey('catch-sheet-scroll'),
-                        child: content,
+                        child: RepaintBoundary(child: content),
                       ),
               ),
             ),
@@ -456,7 +456,7 @@ class CatchSheet extends StatelessWidget {
       );
     }
     return mode == CatchSheetMode.scrollable
-        ? SingleChildScrollView(child: content)
+        ? SingleChildScrollView(child: RepaintBoundary(child: content))
         : content;
   }
 
@@ -527,7 +527,7 @@ class CatchSheet extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   key: const ValueKey('catch-sheet-scroll'),
-                  child: child,
+                  child: RepaintBoundary(child: child),
                 ),
               ),
               ?footer,

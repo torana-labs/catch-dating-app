@@ -251,27 +251,32 @@ class CatchTableRow extends StatelessWidget {
       ),
     );
     final onTap = this.onTap;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        if (onTap == null)
-          row
-        else
-          CatchRowPressSurface(
-            onTap: onTap,
-            bandBuilder: CatchIndexRow.bandFor,
-            child: row,
+    // Its own layer, as a list's row has.
+    return RepaintBoundary(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (onTap == null)
+            row
+          else
+            CatchRowPressSurface(
+              onTap: onTap,
+              bandBuilder: CatchIndexRow.bandFor,
+              child: row,
+            ),
+          // Apart from the row, so it joins the band of either row it touches.
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: IgnorePointer(
+              child: CatchRowDividerLayout.asDrawn(
+                child: CatchDivider.section(),
+              ),
+            ),
           ),
-        // Apart from the row, so it joins the band of either row it touches.
-        const Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: IgnorePointer(
-            child: CatchRowDividerLayout.asDrawn(child: CatchDivider.section()),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
