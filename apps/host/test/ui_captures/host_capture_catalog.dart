@@ -90,6 +90,7 @@ import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -1233,6 +1234,31 @@ enum _HostProfileMutationCaptureMode {
   saveOffline,
   signOutError,
   signOutOffline,
+}
+
+/// Opens the switcher the shell opens from the Organizer tab: Today itself
+/// names no organizer.
+Future<void> _openOrganizerSwitcher(
+  WidgetTester tester, {
+  required List<Organizer> organizers,
+  required String selectedOrganizerId,
+}) async {
+  unawaited(
+    showHostOrganizerSwitcherSheet(
+      context: tester.element(find.byType(HostTodayScreen)),
+      uid: HostOperationsFixtures.hostUid,
+      organizers: organizers,
+      selectedOrganizerId: selectedOrganizerId,
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _closeOrganizerSwitcher(WidgetTester tester) async {
+  final sheet = find.byType(HostOrganizerSwitcherSheet).evaluate();
+  if (sheet.isEmpty) return;
+  Navigator.of(sheet.first).pop();
+  await pumpFeatureUi(tester);
 }
 
 class _HostProfileMutationCapture extends ConsumerStatefulWidget {
@@ -3175,6 +3201,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       role: AppRole.host,
       child: HostTodayScreen(initialOrganizerId: 'design-host-cohost-club'),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: HostOperationsFixtures.organizers,
+      selectedOrganizerId: 'design-host-cohost-club',
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_long_club_names',
@@ -3199,6 +3232,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         initialOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
       ),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: [
+        _hostHomeLongNameOwnerOrganizer,
+        _hostHomeLongNameCoHostedOrganizer,
+      ],
+      selectedOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_signed_out',
@@ -3944,8 +3987,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostOrganizerTeamScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: organizerProfileEditCapture(),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_team_save_profile_pending',
@@ -3956,7 +4001,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.savePending,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3969,7 +4014,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveError,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3982,7 +4027,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveOffline,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),

@@ -629,44 +629,38 @@ class _EventDetailBookingMutationCapture extends ConsumerStatefulWidget {
 
 class _EventDetailBookingMutationCaptureState
     extends ConsumerState<_EventDetailBookingMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      _eventDetailBookingMutationResetContainer = ProviderScope.containerOf(
-        context,
-        listen: false,
-      );
-      _resetEventDetailBookingMutations();
-      switch (widget.mode) {
-        case _EventDetailBookingMutationCaptureMode.bookPending:
-          _runPending(EventBookingController.bookMutation, true);
-          break;
-        case _EventDetailBookingMutationCaptureMode.bookSuccess:
-          _runSuccess(EventBookingController.bookMutation, true);
-          break;
-        case _EventDetailBookingMutationCaptureMode.bookError:
-          unawaited(
-            _runError(EventBookingController.bookMutation, 'booking failed'),
-          );
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelPending:
-          _runPending<void>(EventBookingController.cancelMutation, null);
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-          _runSuccess<void>(EventBookingController.cancelMutation, null);
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelError:
-          unawaited(
-            _runError(EventBookingController.cancelMutation, 'cancel failed'),
-          );
-          break;
-      }
-    });
+  /// Runs once the page is loaded: a booking that nothing on the page follows
+  /// yet leaves no trace on it.
+  void start() {
+    _eventDetailBookingMutationResetContainer = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    _resetEventDetailBookingMutations();
+    switch (widget.mode) {
+      case _EventDetailBookingMutationCaptureMode.bookPending:
+        _runPending(EventBookingController.bookMutation, true);
+        break;
+      case _EventDetailBookingMutationCaptureMode.bookSuccess:
+        _runSuccess(EventBookingController.bookMutation, true);
+        break;
+      case _EventDetailBookingMutationCaptureMode.bookError:
+        unawaited(
+          _runError(EventBookingController.bookMutation, 'booking failed'),
+        );
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelPending:
+        _runPending<void>(EventBookingController.cancelMutation, null);
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelSuccess:
+        _runSuccess<void>(EventBookingController.cancelMutation, null);
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelError:
+        unawaited(
+          _runError(EventBookingController.cancelMutation, 'cancel failed'),
+        );
+        break;
+    }
   }
 
   void _resetEventDetailBookingMutations() {
@@ -723,6 +717,16 @@ enum _EventDetailBookingMutationCaptureMode {
   cancelPending,
   cancelSuccess,
   cancelError,
+}
+
+Future<void> _driveEventDetailBookingMutation(WidgetTester tester) async {
+  tester
+      .state<_EventDetailBookingMutationCaptureState>(
+        find.byType(_EventDetailBookingMutationCapture),
+      )
+      .start();
+  await tester.pump();
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
 }
 
 Completer<void>? _eventDetailBookingMutationPendingCompleter;
@@ -914,6 +918,31 @@ List<Object> _exploreProviderOverrides({
     ),
     exploreRecommendationsProvider.overrideWithValue(AsyncData(forYou)),
   ];
+}
+
+/// What Explore finds for [word]: the overrides stand in for the search and
+/// the filters, so they have to leave out what those would.
+List<Object> _exploreMatchingProviderOverrides(String word) {
+  final organizers = [
+    for (final organizer in memberDiscoveryOrganizers)
+      if (organizer.tags.contains(word)) organizer,
+  ];
+  return _exploreProviderOverrides(
+    viewModel: AsyncData(
+      ExploreViewModel.partition(
+        organizers: organizers,
+        joinedOrganizerIds: const <String>{},
+      ),
+    ),
+    feed: AsyncData(
+      ExploreFeedViewModel(
+        items: [
+          for (final item in memberDiscoveryItems)
+            if (organizers.contains(item.organizer)) item,
+        ],
+      ),
+    ),
+  );
 }
 
 /// Three picks from the discovery fixtures, each with a different reason.
@@ -4391,7 +4420,23 @@ enum _AuthCaptureMode {
   verifyCodePending,
   verifyCodeError,
   resendPending,
-  resendError,
+  resendError;
+
+  /// Whether the picture is of the step that asks for the code.
+  bool get opensCodeStep => switch (this) {
+    phoneEntry ||
+    phoneValid ||
+    countryCodeAustralia ||
+    sendCodePending ||
+    sendCodeError => false,
+    otpEntry ||
+    otpPartial ||
+    resendReady ||
+    verifyCodePending ||
+    verifyCodeError ||
+    resendPending ||
+    resendError => true,
+  };
 }
 
 class _AuthCapture extends StatelessWidget {
@@ -4867,6 +4912,7 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
   static const _countryCode = '+91';
 
   var _seeded = false;
+  var _codeStepOpen = false;
 
   @override
   void initState() {
@@ -4951,10 +4997,13 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
     }
   }
 
-  Future<void> _seedOtpStep() {
-    return ref
+  /// The screen clears the code when the code step opens, so a seeded code
+  /// needs the step to be open before the screen is.
+  Future<void> _seedOtpStep() async {
+    await ref
         .read(authControllerProvider.notifier)
         .sendOtp(_phoneNumber, _countryCode);
+    if (mounted) setState(() => _codeStepOpen = true);
   }
 
   void _runPending(Mutation<void> mutation) {
@@ -4967,7 +5016,10 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      _codeStepOpen || !widget.mode.opensCodeStep
+      ? widget.child
+      : const SizedBox.expand();
 }
 
 Future<void> _driveAuthPhoneValidationError(WidgetTester tester) async {
@@ -5082,6 +5134,9 @@ class _LaunchAccessSubmitPendingCaptureState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       LaunchAccessController.submitMutation.reset(ref);
+      // The form follows this only once it has loaded; until then nothing
+      // else would keep it.
+      ref.listenManual(LaunchAccessController.submitMutation, (_, _) {});
       final completer = Completer<void>();
       unawaited(
         LaunchAccessController.submitMutation.run(ref, (_) => completer.future),
@@ -5926,6 +5981,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookPending,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationPending,
   ),
   ScreenCaptureEntry(
@@ -5936,6 +5992,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookSuccess,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -5952,6 +6009,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookError,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -5964,6 +6022,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelPending,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationPending,
   ),
   ScreenCaptureEntry(
@@ -5976,6 +6035,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelSuccess,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -5988,6 +6048,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelError,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -7284,18 +7345,18 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_search_query',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _exploreProviderOverrides(),
+    providerOverrides: _exploreMatchingProviderOverrides('pickleball'),
     builder: (context) => _exploreCapture(searchQuery: 'pickleball'),
   ),
   ScreenCaptureEntry(
     id: 'explore_filters_active',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _exploreProviderOverrides(),
+    providerOverrides: _exploreMatchingProviderOverrides('pickleball'),
     builder: (context) => _exploreCapture(
       seedFilters: const _ExploreCaptureFilterSeed(
         time: ExploreTimeFilter.nextWeek,
-        distance: ExploreDistanceFilter.threeKm,
+        distance: ExploreDistanceFilter.fiveKm,
         activity: ActivityKind.pickleball,
         highRatedOnly: true,
       ),
@@ -8304,9 +8365,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
-      now: EventSuccessCompanionFixtures.racketStart.subtract(
-        const Duration(hours: 1),
-      ),
+      standings: EventSuccessCompanionFixtures.racketStandings,
+      now: EventSuccessCompanionFixtures.racketStart,
     ),
   ),
   ScreenCaptureEntry(
@@ -8320,6 +8380,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       participation: EventSuccessCompanionFixtures.attendedParticipation(
         event: _eventSuccessMotionParityEvent,
       ),
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: _eventSuccessMotionParityAnchor.add(const Duration(seconds: 5)),
     ),
   ),
@@ -8336,6 +8397,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: EventSuccessCompanionFixtures.racketStart.subtract(
         const Duration(hours: 1),
       ),
@@ -8442,6 +8504,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: EventSuccessCompanionFixtures.racketStart.subtract(
         const Duration(hours: 1),
       ),
