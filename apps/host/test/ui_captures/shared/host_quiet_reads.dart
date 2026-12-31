@@ -1,0 +1,119 @@
+import 'dart:async';
+
+import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
+import 'package:catch_bookings/data/event_staff_presence_repository.dart';
+import 'package:catch_events/data/event_runtime_claim_repository.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/data/organizer_event_venue_repository.dart';
+import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_host_app/events/host_events_timeline_controller.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
+import 'package:catch_insights/data/host_today_preference_repository.dart';
+import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
+import 'package:catch_organizers/data/organizer_journey_repository.dart';
+import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/persistence/on_device_storage_provider.dart';
+import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import '../../support/today/host_today_setup_fixtures.dart';
+
+/// What the reads beside a screen's subject answer when a capture says
+/// nothing about them: the host is signed in, and has no plan, invites,
+/// drafts, claims or helpers.
+///
+/// Without an answer the read fails, and the app says that some of the screen
+/// didn't load. A read that is a screen's subject does not belong here: a
+/// capture that forgets it has to fail.
+List<Override> _quietReads() => [
+  firebaseAuthProvider.overrideWithValue(
+    MockFirebaseAuth(
+      signedIn: true,
+      mockUser: MockUser(uid: HostOperationsFixtures.hostUid),
+    ),
+  ),
+  onDeviceStorageProvider.overrideWithValue(
+    () async => MemoryCommandJournalStorage(),
+  ),
+  hostTodayPreferenceRepositoryProvider.overrideWithValue(SetupPreferences()),
+  organizerEntitlementStreamProvider.overrideWith(
+    (ref, organizerId) => Stream.value(
+      OrganizerEntitlement(organizerId: organizerId, hasWeddingsPlan: false),
+    ),
+  ),
+  hostOrganizerBillingStatusStreamProvider.overrideWith(
+    (ref, organizerId) => Stream.value(
+      const HostOrganizerBillingStatus(
+        trial: HostTrialStatus(
+          state: HostTrialState.none,
+          startsAt: null,
+          endsAt: null,
+          daysLeft: null,
+        ),
+      ),
+    ),
+  ),
+  myProgramStaffInvitesProvider.overrideWith((ref) => Stream.value(const [])),
+  hostWorkAssignmentsProvider.overrideWith((ref) => const Stream.empty()),
+  organizerJourneysProvider.overrideWith(
+    (ref, organizerId) => Stream.value(const []),
+  ),
+  hostEventDraftsProvider.overrideWith(
+    (ref, request) =>
+        Stream.value(const HostEventDraftWindow(events: [], hasMore: false)),
+  ),
+  managerEventSetupDefaultsViewProvider.overrideWith(
+    (ref, organizerId) => Stream.value(
+      ManagerEventSetupDefaultsView(
+        organizerId: organizerId,
+        sourceCoverage: ManagerEventSetupDefaultsCoverage.complete,
+      ),
+    ),
+  ),
+  watchOrganizerEventVenuesProvider.overrideWith(
+    (ref, organizerId) => Stream.value(const []),
+  ),
+  watchPendingEventRuntimeClaimsProvider.overrideWith(
+    (ref, eventId) => Stream.value(const []),
+  ),
+  watchEventStaffPresenceProvider.overrideWith(
+    (ref, eventId) => Stream.value(const []),
+  ),
+  hostOwnEventStaffGrantProvider.overrideWith(
+    (ref, request) => Stream.value(null),
+  ),
+  watchEventSuccessPlanProvider.overrideWith(
+    (ref, eventId) => Stream.value(null),
+  ),
+  hostEventRosterInsightsProvider.overrideWith(
+    (ref, eventId) => Stream.value(HostEventRosterInsights.missing(eventId)),
+  ),
+  hostSavedAudienceFilterOptionsStreamProvider.overrideWith(
+    (ref, organizerId) =>
+        Stream.value(const HostSavedAudienceFilterOptions.empty()),
+  ),
+  hostDuplicateReviewPagesProvider.overrideWith2((_) => _NoDuplicates()),
+];
+
+final class _NoDuplicates extends HostDuplicateReviewPages {
+  @override
+  Stream<HostDuplicateReview> build(String organizerId) => Stream.value(
+    const HostDuplicateReview(open: [], marked: [], hasMore: false),
+  );
+}
+
+/// [entry] with [_quietReads] behind its own answers, which always win.
+ScreenCaptureEntry withQuietReads(ScreenCaptureEntry entry) =>
+    entry.withAnswersBehind(_quietReads());

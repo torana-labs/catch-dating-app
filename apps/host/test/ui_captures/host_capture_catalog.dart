@@ -299,6 +299,7 @@ import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
+import 'shared/host_quiet_reads.dart';
 import 'shared/host_routed_shell_capture.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -1009,7 +1010,9 @@ class _HostOrganizersMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // The screen has to follow an action before it can show it.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
@@ -4915,9 +4918,9 @@ ScreenCaptureEntry findScreenCapture(String id) {
   // Host captures speak in Host's register, as HostPlatformApp sets it.
   CatchRoot.defaultRegister = hostRegister;
   final marketing = marketingScreenCaptures[id];
-  if (marketing != null) return marketing();
+  if (marketing != null) return withQuietReads(marketing());
   for (final entry in screenCaptureCatalog) {
-    if (entry.id == id) return entry;
+    if (entry.id == id) return withQuietReads(entry);
   }
   throw ArgumentError.value(id, 'id', 'Unknown screen capture id.');
 }

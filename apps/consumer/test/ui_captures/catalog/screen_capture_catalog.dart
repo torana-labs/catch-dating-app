@@ -208,6 +208,7 @@ import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
 import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
+import 'shared/consumer_quiet_reads.dart';
 import 'shared/event_success_companion_capture.dart';
 import 'shared/match_chat_fixtures.dart';
 import 'shared/member_discovery_items.dart';
@@ -1950,6 +1951,11 @@ List<Object> _dashboardProviderOverrides({
 
 enum _DashboardCheckInMutationMode { pending, error }
 
+/// Until the screen has loaded and follows what a capture is about to run. An
+/// action nothing follows yet leaves no trace on the screen.
+Future<void> _untilFollowed() =>
+    Future<void>.delayed(const Duration(milliseconds: 100));
+
 class _DashboardCheckInMutationCapture extends ConsumerStatefulWidget {
   const _DashboardCheckInMutationCapture({required this.mode});
 
@@ -1967,7 +1973,8 @@ class _DashboardCheckInMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       EventBookingController.selfCheckInMutation.reset(ref);
@@ -5007,7 +5014,9 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
     await ref
         .read(authControllerProvider.notifier)
         .sendOtp(_phoneNumber, _countryCode);
-    if (mounted) setState(() => _codeStepOpen = true);
+    if (!mounted) return;
+    setState(() => _codeStepOpen = true);
+    await _untilFollowed();
   }
 
   void _runPending(Mutation<void> mutation) {
@@ -9805,9 +9814,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
 
 ScreenCaptureEntry findScreenCapture(String id) {
   final marketing = marketingScreenCaptures[id];
-  if (marketing != null) return marketing();
+  if (marketing != null) return withQuietReads(marketing());
   for (final entry in screenCaptureCatalog) {
-    if (entry.id == id) return entry;
+    if (entry.id == id) return withQuietReads(entry);
   }
   throw ArgumentError.value(id, 'id', 'Unknown screen capture id.');
 }

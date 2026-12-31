@@ -27,6 +27,7 @@ import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
@@ -74,6 +75,20 @@ List<Override> plannerCaptureOverrides({ProgramPlannedMessages? messages}) => [
   hostProgramControllerProvider(
     plannerProgramId,
   ).overrideWithValue(plannerState),
+  // The parts of a page that read the program itself, not through its
+  // controller.
+  organizerProgramDetailProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData(plannerDetail)),
+  programGuestListProvider(
+    plannerProgramId,
+  ).overrideWithValue(AsyncData(plannerGuests)),
+  programGuestGroupListProvider(
+    plannerProgramId,
+  ).overrideWithValue(const AsyncData([])),
+  programHouseholdListProvider(
+    plannerProgramId,
+  ).overrideWithValue(const AsyncData([])),
   hostProgramTravelControllerProvider(
     plannerProgramId,
   ).overrideWithValue(plannerTravel),
