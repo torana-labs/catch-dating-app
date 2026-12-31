@@ -144,15 +144,10 @@ Widget catchTimeFieldContractStates(BuildContext context) {
   path: '[Core primitives]/Inputs',
 )
 Widget catchDurationFieldContractStates(BuildContext context) {
-  CatchDurationField field(Duration? value) => CatchDurationField(
+  CatchDurationField field(int? minutes) => CatchDurationField(
     label: 'How long',
-    value: value,
-    steps: const [
-      Duration(minutes: 30),
-      Duration(minutes: 90),
-      Duration(hours: 2),
-      Duration(days: 1),
-    ],
+    minutes: minutes,
+    steps: const [30, 90, 120, 1440],
     onChanged: _ignore,
   );
   return WidgetbookContractFrame(
@@ -161,14 +156,8 @@ Widget catchDurationFieldContractStates(BuildContext context) {
     states: const ['empty', 'filled', 'off-step'],
     children: [
       WidgetbookContractStateCard(label: 'empty', child: field(null)),
-      WidgetbookContractStateCard(
-        label: 'filled',
-        child: field(const Duration(days: 1)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'off-step',
-        child: field(const Duration(minutes: 75)),
-      ),
+      WidgetbookContractStateCard(label: 'filled', child: field(1440)),
+      WidgetbookContractStateCard(label: 'off-step', child: field(75)),
     ],
   );
 }
