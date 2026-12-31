@@ -239,7 +239,17 @@ class DoorBody extends StatelessWidget {
           ? null
           : labels != null && state.label != HostRosterInsightFilter.all
           ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
-          : l10n.doorEmpty,
+          : state.query.trim().isNotEmpty
+          ? l10n.hostStaffDoorNoMatch
+          : switch (state.filter) {
+              DoorFilter.arriving =>
+                state.checkedIn > 0
+                    ? l10n.doorEmptyArriving
+                    : l10n.doorEmptyNoGuests,
+              DoorFilter.checkedIn => l10n.doorEmpty,
+              DoorFilter.waitlist => l10n.doorEmptyWaitlist,
+              DoorFilter.asked => l10n.doorEmptyAsked,
+            },
       children: [
         if (requestsShown.isLoading) const CatchLoadingIndicator(),
         if (requestsShown.error case final error?)

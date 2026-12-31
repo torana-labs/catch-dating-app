@@ -4,7 +4,7 @@
     {"word": "provider", "match": "providers?", "say": "the service's name, or the payment or messaging service", "left": 19},
     {"word": "readiness", "match": "readiness", "say": "ready, or what is missing", "left": 0},
     {"word": "roster", "match": "rosters?", "say": "guest list", "left": 13},
-    {"word": "attendee", "match": "attendees?", "say": "guest", "left": 43},
+    {"word": "attendee", "match": "attendees?", "say": "guest", "left": 42},
     {"word": "participant", "match": "participants?", "say": "guest, or people", "left": 5},
     {"word": "scope", "match": "scopes?", "say": "the event, page or program by name", "left": 2},
     {"word": "eligible", "match": "(?:in)?eligib(?:le|ility)", "say": "can, or can't, and why", "left": 11},

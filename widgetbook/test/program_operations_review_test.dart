@@ -109,7 +109,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Demo Guest'), findsNWidgets(2));
       expect(find.text('Take guest'), findsOneWidget);
-      expect(find.text('Guest ready at curb'), findsOneWidget);
+      expect(find.text('Guest is out'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectLater(
         find.byType(MaterialApp),
@@ -131,7 +131,7 @@ void main() {
         'markReady',
       );
       expect(find.text('Take guest'), findsNothing);
-      expect(find.text('Guest ready at curb'), findsOneWidget);
+      expect(find.text('Guest is out'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

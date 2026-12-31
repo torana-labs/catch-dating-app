@@ -99,7 +99,7 @@ void main() {
     expect(top(find.text('Here')), lessThan(top(find.text('Needs you now'))));
     expect(
       top(find.text('Needs you now')),
-      lessThan(top(find.text("The plan"))),
+      lessThan(top(find.text('The plan'))),
     );
 
     await tester.tap(find.text('Next: ${steps[2].title}'));

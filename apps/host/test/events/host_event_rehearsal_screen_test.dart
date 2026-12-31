@@ -188,7 +188,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Virtual event'), findsOneWidget);
+    expect(find.text('Practice event'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Next moment'), findsOneWidget);
     expect(find.text('+15 min'), findsOneWidget);
@@ -243,12 +243,12 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Start the practice event'), findsOneWidget);
-    await tester.tap(find.text('Apply issue'));
+    await tester.tap(find.text('Try it'));
     expect(appliedCount, 0);
 
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.running)));
     await tester.pump();
-    await tester.tap(find.text('Apply issue'));
+    await tester.tap(find.text('Try it'));
     expect(appliedCount, 1);
   });
 }
