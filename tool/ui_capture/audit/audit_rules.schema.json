@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "errorState", "textMix", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -167,6 +167,17 @@
         "skipPieces": {"$ref": "#/$defs/names"},
         "minLetters": {"type": "integer", "minimum": 1},
         "maxWords": {"type": "integer", "minimum": 1}
+      }
+    },
+    "errorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "idWords", "phrases", "expected"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "idWords": {"$ref": "#/$defs/names"},
+        "phrases": {"$ref": "#/$defs/names"},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
       }
     },
     "textMix": {

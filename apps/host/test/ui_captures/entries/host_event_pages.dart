@@ -211,9 +211,15 @@ class _DoorStaff extends Fake implements HostEventStaffRepository {
   }) => _list();
 }
 
-List<Object> _door(Future<HostEventStaffList> Function() list) => [
+List<Object> _door(
+  Future<HostEventStaffList> Function() list, {
+  Event? event,
+}) => [
   ..._hostOverrides(),
   hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff(list)),
+  watchEventProvider(
+    _request.eventId,
+  ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -241,11 +247,10 @@ List<Object> _runDoor() {
     eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
   );
   return [
-    ..._door(() async => _doorStaff()),
+    ..._door(() async => _doorStaff(), event: event),
     appClockProvider.overrideWithValue(
       AppClock.custom(() => events_fixtures.eventsDoors),
     ),
-    watchEventProvider(event.id).overrideWithValue(AsyncData(event)),
     eventGroupStaffProvider(
       organizerId: _request.organizerId,
       eventId: _request.eventId,

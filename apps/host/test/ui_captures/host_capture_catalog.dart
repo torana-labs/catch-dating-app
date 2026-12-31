@@ -51,6 +51,7 @@ import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_host_app/create/host_event_membership_rules_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
@@ -118,6 +119,7 @@ import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
+import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
@@ -552,10 +554,12 @@ List<Object> _hostTodayCaptureOverrides() => [
     },
     attentionByOrganizer: {hostTodayOrganizer.id: _hostTodayAttentionItems},
   ),
-  watchEventAttendeesProvider(hostTodayTonight.id)
-      .overrideWith((ref) => Stream.value(_hostTodayAttendees)),
-  hostEventRosterInsightsProvider(hostTodayTonight.id)
-      .overrideWith((ref) => Stream.value(_hostTodayRoster)),
+  watchEventAttendeesProvider(
+    hostTodayTonight.id,
+  ).overrideWith((ref) => Stream.value(_hostTodayAttendees)),
+  hostEventRosterInsightsProvider(
+    hostTodayTonight.id,
+  ).overrideWith((ref) => Stream.value(_hostTodayRoster)),
 ];
 
 // The create flow boards: each step screen with the trivia night from the
@@ -889,16 +893,18 @@ List<Object> _hostReportCaptureOverrides() => [
   hostPhotosReadyControllerProvider.overrideWith2(
     (_) => _HostReportPhotosReadyController(),
   ),
-  watchReviewsForEventProvider(_hostReportEvent.id)
-      .overrideWith((ref) => Stream.value(_hostReportReviews)),
+  watchReviewsForEventProvider(
+    _hostReportEvent.id,
+  ).overrideWith((ref) => Stream.value(_hostReportReviews)),
   watchActiveEventsForOrganizerProvider(
     ActiveOrganizerEventsQuery(
       organizerId: hostTodayOrganizer.id,
       day: _hostReportNow,
     ),
   ).overrideWith((ref) => Stream.value([_hostReportNext])),
-  eventHostPhotoAlbumProvider(_hostReportEvent.id)
-      .overrideWith((ref) async => _hostReportPhotoAlbum),
+  eventHostPhotoAlbumProvider(
+    _hostReportEvent.id,
+  ).overrideWith((ref) async => _hostReportPhotoAlbum),
 ];
 
 /// Three shared photos, drawn from the capture fixture portraits.
@@ -1167,10 +1173,12 @@ List<Object> _hostCreateEventProviderOverrides({
       organizerValue ?? AsyncData<Organizer?>(resolvedOrganizer),
     ),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
-    watchOrganizerEventVenuesProvider(resolvedOrganizer.id)
-        .overrideWith((ref) => Stream.value(const <OrganizerEventVenue>[])),
-    watchOrganizerEventSuccessLayoutsProvider(resolvedOrganizer.id)
-        .overrideWith((ref) => Stream.value(const <EventSuccessLayout>[])),
+    watchOrganizerEventVenuesProvider(
+      resolvedOrganizer.id,
+    ).overrideWith((ref) => Stream.value(const <OrganizerEventVenue>[])),
+    watchOrganizerEventSuccessLayoutsProvider(
+      resolvedOrganizer.id,
+    ).overrideWith((ref) => Stream.value(const <EventSuccessLayout>[])),
     eventDraftRepositoryProvider.overrideWithValue(
       HostFixtureEventDraftRepository(drafts: drafts),
     ),
@@ -1205,10 +1213,25 @@ List<Object> _hostEditEventProviderOverrides({
     watchOrganizerProvider(_dashboardHostOrganizer.id).overrideWithValue(
       organizerValue ?? AsyncData<Organizer?>(_dashboardHostOrganizer),
     ),
-    watchEventProvider(effectiveEvent.id)
-        .overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
+    watchEventProvider(
+      effectiveEvent.id,
+    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
+    ),
+    // An organizer without paid memberships: the form has no section for them.
+    hostEventMembershipRulesControllerProvider(
+      effectiveEvent.id,
+    ).overrideWithBuild(
+      (ref, _) => HostEventMembershipRules(
+        eventId: effectiveEvent.id,
+        overrides: const [],
+        earlyAccessHours: null,
+        generalSaleOpensAt: null,
+        membersOnly: false,
+        revision: 0,
+        plans: const [],
+      ),
     ),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
@@ -1440,12 +1463,15 @@ List<Object> _hostManageRouteProviderOverrides({
     watchOrganizerProvider(effectiveOrganizer.id).overrideWithValue(
       organizerValue ?? AsyncData<Organizer?>(effectiveOrganizer),
     ),
-    watchEventProvider(effectiveEvent.id)
-        .overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
-    watchEventParticipationRosterProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(roster)),
-    watchEventParticipationsForEventProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(effectiveParticipations)),
+    watchEventProvider(
+      effectiveEvent.id,
+    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
+    watchEventParticipationRosterProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(roster)),
+    watchEventParticipationsForEventProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(effectiveParticipations)),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ??
           AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
@@ -1457,14 +1483,18 @@ List<Object> _hostManageRouteProviderOverrides({
     watchEventSuccessPlanProvider(
       effectiveEvent.id,
     ).overrideWithValue(planValue ?? const AsyncData<EventSuccessPlan?>(null)),
-    watchEventSuccessAssignmentsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(assignments)),
-    watchEventSuccessRotationAssignmentsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(rotationAssignments)),
-    watchEventSuccessPreferencesProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(preferences)),
-    watchEventSuccessWingmanRequestsProvider(effectiveEvent.id)
-        .overrideWith((ref) => Stream.value(wingmanRequests)),
+    watchEventSuccessAssignmentsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(assignments)),
+    watchEventSuccessRotationAssignmentsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(rotationAssignments)),
+    watchEventSuccessPreferencesProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(preferences)),
+    watchEventSuccessWingmanRequestsProvider(
+      effectiveEvent.id,
+    ).overrideWith((ref) => Stream.value(wingmanRequests)),
     if (assignments.isNotEmpty)
       eventSuccessAssignmentPeerProfilesProvider(
         eventSuccessPeerUidsKey(
@@ -4486,8 +4516,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       watchUserProfileProvider.overrideWith(
         (ref) => Stream.value(captureViewer),
       ),
-      watchEventProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomReferenceEvent)),
+      watchEventProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceEvent)),
       eventParticipationRepositoryProvider.overrideWithValue(
         _hostLiveReferenceParticipationRepository,
       ),
@@ -4497,26 +4528,30 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       publicProfileRepositoryProvider.overrideWithValue(
         _hostLiveReferencePublicProfileRepository,
       ),
-      watchEventSuccessPlanProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomReferencePlan)),
+      watchEventSuccessPlanProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferencePlan)),
       watchEventSuccessSelectedLayoutProvider(
         organizerId: _hostLiveRoomReferenceEvent.organizerId,
         layoutId: _hostLiveRoomReferenceLayout.layoutId,
       ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceLayout)),
-      watchEventParticipationRosterProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomRoster)),
-      watchEventSuccessAssignmentsProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith((ref) => Stream.value(_hostLiveRoomAssignments)),
+      watchEventParticipationRosterProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomRoster)),
+      watchEventSuccessAssignmentsProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith((ref) => Stream.value(_hostLiveRoomAssignments)),
       watchEventSuccessRotationAssignmentsProvider(
         _hostLiveRoomReferenceEvent.id,
       ).overrideWith((ref) => Stream.value(const <EventSuccessAssignment>[])),
       watchEventSuccessPreferencesProvider(
         _hostLiveRoomReferenceEvent.id,
       ).overrideWith((ref) => Stream.value(const <EventSuccessPreference>[])),
-      watchEventSuccessWingmanRequestsProvider(_hostLiveRoomReferenceEvent.id)
-          .overrideWith(
-            (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
-          ),
+      watchEventSuccessWingmanRequestsProvider(
+        _hostLiveRoomReferenceEvent.id,
+      ).overrideWith(
+        (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
+      ),
     ],
     builder: (context) => HostLiveScreen(
       organizer: _hostLiveReferenceOrganizer,
