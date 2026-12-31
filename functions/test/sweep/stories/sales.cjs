@@ -62,6 +62,9 @@ module.exports = {
     if (snapshot.status !== "complete") throw new Error(`score is ${snapshot.status}`);
     await step("adminSaveSalesScoreSnapshot", "staff", {requestId: newId("score"), organizerId: ORGANIZER, expectedAccountRevision: snapshot.accountRevision, expectedPolicyRevision: snapshot.policyRevision});
     await step("adminRefreshSalesFitQueue", "staff", {organizerId: ORGANIZER, requestId: newId("fitq")});
+    const {rows} = await step("adminRefreshSalesFitQueueBatch", "staff", {requestId: newId("fitbatch"), limit: 10});
+    const row = rows.find(({organizerId}) => organizerId === ORGANIZER);
+    if (row?.result !== "refreshed") throw new Error(`the batch says ${row?.reason ?? "nothing"}`);
     await step("adminListSalesFitQueue", "staff", {view: "ranked", limit: 25});
   },
   "a message is drafted, approved and sent": async (t) => {
