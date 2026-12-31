@@ -244,6 +244,23 @@ test("organizer overview reads the journey from nomination on", async () => {
   assert.equal(response.upcomingEventCount, 2);
 });
 
+test("a cancelled event takes no place among an organizer's upcoming ones", async () => {
+  const db = seed();
+  for (let day = 1; day <= 12; day++) {
+    db.write(`events/more-${day}`, {organizerId: "lantern",
+      name: `Supper ${day}`, status: day > 3 ? "active" : "cancelled",
+      publicationState: day === 4 ? "private" : "published",
+      startTime: at(`2026-11-${String(day + 5).padStart(2, "0")}T14:00:00Z`)});
+  }
+  const lantern = await adminGetOrganizerOverviewHandler(
+    request({organizerId: "lantern"}), deps(db));
+  assert.equal(lantern.upcomingEventCount, 11);
+  assert.equal(lantern.upcomingEvents.length, 10);
+  assert.deepEqual(lantern.upcomingEvents.slice(0, 2)
+    .map((event) => [event.key, event.status]),
+  [["catch:trivia", "live"], ["catch:more-4", "draft"]]);
+});
+
 test("organizer overview shows a waiting claim and a host", async () => {
   const db = seed();
   const indore = await adminGetOrganizerOverviewHandler(
