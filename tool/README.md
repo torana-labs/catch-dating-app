@@ -1000,6 +1000,11 @@ problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
+`node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
+still uses a kit piece or option that a new piece replaces, and `--folder
+<path>` says it per file. It reads the source and draws nothing. The list is
+`tool/ui_capture/audit/old_ways.json`.
+
 ## Marketing App Screenshot Context
 
 Marketing app screenshots are tracked by `tool/marketing/capture_manifest.json`.

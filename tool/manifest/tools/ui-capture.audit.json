@@ -19,6 +19,7 @@
   },
   "checks": [
     "node --check tool/ui_capture/audit/run.mjs",
-    "node --test tool/ui_capture/audit/score.test.mjs tool/ui_capture/audit/report.test.mjs tool/ui_capture/audit/repeat.test.mjs"
+    "node --check tool/ui_capture/audit/old_ways.mjs",
+    "node --test tool/ui_capture/audit/score.test.mjs tool/ui_capture/audit/report.test.mjs tool/ui_capture/audit/repeat.test.mjs tool/ui_capture/audit/old_ways.test.mjs"
   ]
 }
