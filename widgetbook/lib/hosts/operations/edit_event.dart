@@ -653,6 +653,7 @@ final _createHandlers = CreateHandlers(
 
 const _editHandlers = CreateEditHandlers(
   onSave: _ignore,
+  onDiscard: _ignore,
   onPlaceName: _ignore,
   onRoutePlan: _ignore,
 );

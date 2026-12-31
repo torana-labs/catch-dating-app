@@ -1,6 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
@@ -66,6 +68,22 @@ class HostTodayEventDraft extends HostTodayUnfinished {
   DateTime get day => DateTime.fromMillisecondsSinceEpoch(item.startTimeMillis);
 }
 
+/// Changes to a published event that are only on this phone.
+class HostTodayEventEdit extends HostTodayUnfinished {
+  const HostTodayEventEdit(this.edit);
+
+  final EventEdit edit;
+
+  @override
+  String get id => 'edit-${edit.eventId}';
+
+  @override
+  String get name => (edit.before.name ?? '').trim();
+
+  @override
+  DateTime? get day => DateTime.tryParse(edit.before.eventLocalDate ?? '');
+}
+
 /// Contacts picked for a wedding on this phone and not on its guest list yet.
 class HostTodayPhoneContacts extends HostTodayUnfinished {
   const HostTodayPhoneContacts(this.pile);
@@ -84,7 +102,8 @@ class HostTodayPhoneContacts extends HostTodayUnfinished {
 
 /// What this host started for [organizer] and has not finished. Contacts
 /// picked for a wedding lead, because only this row leads back to them. Then
-/// the drafts on this phone and the ones saved for the team, the nearest day
+/// the drafts on this phone, the ones saved for the team and changes to
+/// published events that guests do not see yet, the nearest day
 /// first and those without one after, last touched first.
 ///
 /// It is a reminder, not a task, so a read that is missing or failed leaves
@@ -100,6 +119,9 @@ List<HostTodayUnfinished> hostTodayUnfinished(
   ).value;
   final saved = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventDraftsProvider(organizer.id, day)),
+  ).value;
+  final edits = catchAsyncStateFromAsyncValue(
+    ref.watch(organizerEventEditsProvider(organizerId: organizer.id)),
   ).value;
   final account = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
   final piles = account == null
@@ -118,6 +140,13 @@ List<HostTodayUnfinished> hostTodayUnfinished(
     for (final item
         in saved?.events ?? const <PrivateEventSetupInventoryItem>[])
       HostTodayEventDraft(item),
+    for (final edit in edits?.values ?? const <EventEdit>[])
+      // Once the event is over there is nothing left to change.
+      if (!(DateTime.tryParse(
+            edit.before.eventLocalDate ?? '',
+          )?.isBefore(DateTime(day.year, day.month, day.day)) ??
+          false))
+        HostTodayEventEdit(edit),
   ];
   final dated = [
     for (final item in items)

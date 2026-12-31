@@ -479,6 +479,15 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
             initialDraft: draft,
           ),
         ),
+        HostTodayEventEdit(:final edit) => unawaited(
+          context.pushNamed(
+            Routes.hostAppEditEventScreen.name,
+            pathParameters: {
+              'organizerId': organizer.id,
+              'eventId': edit.eventId,
+            },
+          ),
+        ),
         HostTodayEventDraft(:final item) => _openDraft(
           organizer,
           HostCreateEventRouteArguments(
