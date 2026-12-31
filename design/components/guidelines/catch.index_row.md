@@ -12,11 +12,25 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | `none` | Nothing | The row is not tappable |
 | `opens` | A chevron, always; a spinner while `busy` | Tapping the row opens something |
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens. It sits on the title's line at the title's size, in the quieter ink | The row says one short thing |
-| `action` | One quiet chip, no chevron | Something other than opening the row: check in, let in, collect |
+| `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect |
 | `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
 | `choice` | Small chips | The row is answered in place: came or didn't, required or not |
 
 A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width, or when a value would wrap the title. A second line is one size smaller; color, not size, says what matters most. The line between two rows starts where their text starts. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
+
+## Rows named by job (Flutter)
+R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
+
+| Row | For | Give it |
+|---|---|---|
+| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `destructive` |
+| `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
+| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `action` for Copy, Export or Open file |
+
+- A setting with more than two answers is a link row whose `value` is the chosen one.
+- In one list give every link row an icon or none, so the titles line up.
+- `onTap: null` or `onChanged: null` means "not now". The row keeps its shape while a save is on its way.
+- A paragraph is text in the section, not a row.
 
 ## What you provide
 `title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; one `end`, which Flutter requires (in React still `status`, `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12 by default, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.

@@ -6679,7 +6679,7 @@
         {
           "name": "CatchFieldToggle",
           "action": "absorb",
-          "target": "CatchToggleInput.field"
+          "target": "CatchToggleInput"
         }
       ],
       "rationale": "The field wrapper had one production construction site and only forwarded every argument to the existing CatchToggle.field recipe. Remove that extra identity and retain the shared normal/field implementation under the explicit Toggle Input role. The new implementation is byte-identical after symbol renames; both original geometry images, keyboard/save/semantics behavior, platform touch targets and affected Host flows pass. The duplicate field preview is folded into the canonical contract with no lost production state. The lint canonical-control name and existing form-policy path follow the rename; lint-plugin validation remains CI-only.",
