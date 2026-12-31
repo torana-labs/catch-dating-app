@@ -230,6 +230,38 @@ void main() {
     expect(audiences, [HostComposeAudience.everyone]);
   });
 
+  testWidgets('with several events, tapping the event picks another', (
+    tester,
+  ) async {
+    final later = composeEvent.copyWith(id: 'later', name: 'Court Doubles');
+    final picked = <String>[];
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await pumpPeopleBody(
+      tester,
+      HostComposeBody(
+        state: HostComposeState(
+          status: composeState.status,
+          event: composeEvent,
+          events: [composeEvent, later],
+          booked: 79,
+        ),
+        organizerName: 'Lantern Lane',
+        audience: HostComposeAudience.booked,
+        message: controller,
+        onAudience: (_) {},
+        onEvent: (event) => picked.add(event.id),
+        onRetry: () {},
+      ),
+    );
+    await tester.ensureVisible(find.text('Tuesday Trivia Night'));
+    await tester.tap(find.text('Tuesday Trivia Night'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Court Doubles'));
+    await pumpFeatureUi(tester);
+    expect(picked, ['later']);
+  });
+
   testWidgets('Compose with no event to message about', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
