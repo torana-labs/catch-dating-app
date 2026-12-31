@@ -4,7 +4,6 @@ import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 /// Shows the join-only door poster for an event (owner decision on #2061,
 /// 19 Nov 2026: door mode (a1)), through the app's share-card sheet, which
@@ -65,12 +64,10 @@ class HostDoorPoster extends StatelessWidget {
           variant: CatchTextVariant.titleRow,
           align: TextAlign.center,
         ),
-        QrImageView(
+        CatchQrImage(
           key: const ValueKey('host_door_poster_qr'),
-          data: hostDoorPosterQrData(joinLink),
-          size: CatchLayout.eventSuccessVenueQrExtent,
-          padding: EdgeInsets.zero,
-          backgroundColor: CatchTokens.editorialWhite,
+          value: hostDoorPosterQrData(joinLink),
+          semanticLabel: context.l10n.hostsDoorPosterStepJoin,
         ),
         CatchText(
           context.l10n.hostsDoorPosterStepJoin,

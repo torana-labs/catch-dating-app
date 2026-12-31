@@ -12,7 +12,6 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 /// The venue check-in QR for a night that runs on the web runtime, with a
 /// button that shares the runtime link and one that opens the join-only door
@@ -77,23 +76,18 @@ class _HostEventCheckInQrSectionState
       align: CatchStackAlign.start,
       children: [
         venueSessionAsync.when(
-          data: (session) => CatchSurface(
-            block: CatchSurfaceBlock.floating,
-            padding: CatchSurfacePadding.sm,
-            child: QrImageView(
-              key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
-              data: hostEventVenueQrData(
-                event: widget.event,
-                venueSessionToken: session.venueSessionToken,
-              ),
-              size: CatchLayout.eventSuccessVenueQrExtent,
-              padding: EdgeInsets.zero,
-              backgroundColor: CatchTokens.editorialWhite,
+          data: (session) => CatchQrImage(
+            key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
+            value: hostEventVenueQrData(
+              event: widget.event,
+              venueSessionToken: session.venueSessionToken,
             ),
+            semanticLabel:
+                context.l10n.hostsHostEventAttendancePanelTitleCheckInQr,
           ),
-          loading: () => const SizedBox.square(
-            dimension: CatchLayout.eventSuccessVenueQrExtent,
-            child: CatchLoadingIndicator(),
+          loading: () => SizedBox.square(
+            dimension: CatchQrImageSize.lg.extent,
+            child: const CatchLoadingIndicator(),
           ),
           error: (error, _) => CatchLocalizedErrorState(
             error,

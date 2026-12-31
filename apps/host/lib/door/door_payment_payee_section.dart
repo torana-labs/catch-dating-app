@@ -4,7 +4,6 @@ import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 /// What a guest scans or types to pay [payee]: a QR for the amount where the
 /// method has one, and the address itself. It shows how to pay and never
@@ -43,17 +42,10 @@ class DoorPaymentPayeeSection extends StatelessWidget {
       gap: CatchStackGap.g8,
       children: [
         if (data != null)
-          CatchSurface(
-            block: CatchSurfaceBlock.floating,
-            padding: CatchSurfacePadding.sm,
-            child: QrImageView(
-              key: const ValueKey<String>('door-payment-qr'),
-              data: data,
-              semanticsLabel: l10n.doorPaymentQrLabel,
-              size: CatchLayout.eventSuccessVenueQrExtent,
-              padding: EdgeInsets.zero,
-              backgroundColor: CatchTokens.editorialWhite,
-            ),
+          CatchQrImage(
+            key: const ValueKey<String>('door-payment-qr'),
+            value: data,
+            semanticLabel: l10n.doorPaymentQrLabel,
           ),
         CatchText(
           payee.rail.payeeIsQr
