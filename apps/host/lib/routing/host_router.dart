@@ -174,7 +174,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
       ),
       _ => OrganizerAgentsScreen(initialOrganizerId: organizerId),
     },
-    'help' => OrganizerHelpScreen(initialOrganizerId: organizerId),
+    'help' => const OrganizerHelpScreen(),
     'journey' => OrganizerJourneyScreen(initialOrganizerId: organizerId),
     'webAddress' => OrganizerWebAddressScreen(initialOrganizerId: organizerId),
     'insights' => HostInsightsScreen(initialOrganizerId: organizerId),

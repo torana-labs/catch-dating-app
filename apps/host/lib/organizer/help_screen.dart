@@ -14,9 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Each opens on the website, and one that is not set up is not shown. It
 /// needs no organizer, so someone new can read them too.
 class OrganizerHelpScreen extends ConsumerStatefulWidget {
-  const OrganizerHelpScreen({super.key, this.initialOrganizerId});
-
-  final String? initialOrganizerId;
+  const OrganizerHelpScreen({super.key});
 
   @override
   ConsumerState<OrganizerHelpScreen> createState() =>

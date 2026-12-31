@@ -151,12 +151,6 @@ class HostWorkspaceRouteScope extends InheritedWidget {
 
   final String? compactPaneId;
   final bool navigatorRoot;
-  static bool isNavigatorRoot(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<HostWorkspaceRouteScope>()
-          ?.navigatorRoot ??
-      false;
-
   final List<CatchWorkspacePane> panes;
   final VoidCallback onBack;
   @override
