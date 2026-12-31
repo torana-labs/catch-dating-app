@@ -16,7 +16,8 @@ const reader = {collection: () => ({doc: (id: string) => ({get: () => get(id)})}
 describe("a city's links for its event and organizer pages", () => {
   it("links the pages the city has, from its one document", async () => {
     const links = await assembleCityLinks(reader, "Indore", readAt);
-    expect(links).toMatchObject({whatsOnHref: "/indore/", newToCity: {href: "/new-to-indore/", label: "New to Indore"}});
+    expect(links?.whatsOnHref).toBe("/indore/");
+    expect([links?.newToCity?.href, links?.newToCity?.label]).toEqual(["/new-to-indore/", "New to Indore"]);
     expect(links?.cityFormats?.title).toBe("Things to do in Indore");
     expect(links?.cityFormats?.formats.length).toBeGreaterThan(0);
     for (const format of links!.cityFormats!.formats) expect(format.href).toMatch(/^\/indore\/[a-z-]+\/$/u);

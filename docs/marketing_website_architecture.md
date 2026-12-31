@@ -739,7 +739,11 @@ The website is already split out of the old monolithic shell:
   `packages/catch_pages/lib/public_page_layout.dart` from it. To move, add or
   rename a section, edit the catalog; both pages map every section to a node,
   so a missing one fails to compile. Each fact has one place on a page, and
-  the tests of both surfaces fail when one shows twice.
+  the tests of both surfaces fail when one shows twice, except the
+  venue, which the website's Getting there says again beside its map link.
+- An event page and an organizer page link their own city's pages in the header
+  and footer: `website/src/server/cityLinks.ts` reads that city's one
+  `cityPlans` document, and a failed read keeps the links every page has.
 - `website/src/features/organizers/ui/HostListingPage.tsx` renders the organizer
   page, a link-in-bio page rebuilt in CAT-251 from the `organizerPublicPage`
   read model. `organizerPage.ts` turns the read model (or, without one, the
