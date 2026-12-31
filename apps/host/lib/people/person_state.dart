@@ -69,8 +69,8 @@ class HostPersonHistory {
 /// The number a host may write to from their own WhatsApp, by the server's
 /// rule for a message by hand: null with no number they may see, once the
 /// person said no to WhatsApp or while the team has stopped messages to
-/// them. No answer on record is not a no: the host is the sender here, so it
-/// only holds back what Outmore sends.
+/// them. No answer on record is not a no: the host is the sender here, and
+/// that answer covers only what the app sends for them.
 String? hostPersonWhatsappNumber(HostAudienceContactDetail detail) {
   final number = detail.phoneE164;
   if (number == null || !ExternalLinkController.canOpenWhatsapp(number)) {

@@ -242,5 +242,6 @@ test("the launch gate names the Consumer store slots a live market lacks", async
   const marketCities = await loadMarketCities(repoRoot);
   assert.ok(marketCities.length > 0 && marketCities.every((city) => typeof city.status === "string"));
   assert.deepEqual(marketCities.filter((city) => city.status === "live").map((city) => city.id),
-    ["in-mh-mumbai", "in-mp-indore"], "the gate reads catalog lifecycles");
+    ["in-mh-mumbai", "in-mp-indore", "in-dl-delhi-ncr", "in-ka-bengaluru", "in-tg-hyderabad", "in-tn-chennai",
+      "in-wb-kolkata", "in-mh-pune", "in-gj-ahmedabad", "in-ga-goa"], "the gate reads catalog lifecycles");
 });
