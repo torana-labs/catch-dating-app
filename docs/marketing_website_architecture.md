@@ -98,7 +98,7 @@ delaying the first paint or escalating an existing choice. Legacy Host redirects
 ### Private pages
 
 The pages a private link or a sign-in opens, such as `/join`, `/booking`,
-`/offer`, `/rsvp`, `/f`, `/account` and `/host/billing`, are marked
+`/offer`, `/rsvp`, `/f`, `/account`, `/host/home` and `/host/billing`, are marked
 `"renderedBy": "private-page"` in `design/website/routes.json`. Their addresses
 can carry a credential, so the server learns only which page an address opens:
 
@@ -153,7 +153,7 @@ picks one explicitly:
 | Variant | Bar | Routes |
 |---|---|---|
 | `guest` (default) | What's on, New to the city (on a page with a city), Safety and For hosts; Get the app (or Get notified) | home, Explore, city pages, `/cities/`, the discovery pages, organiser pages, event pages, account, legal and help pages, 404 |
-| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
+| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/home/`, `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
 | `minimal` | the wordmark alone | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
 
 The bar opens pages, never a section of the current one (navigation proposal,
@@ -1360,6 +1360,42 @@ a minute old. These pages are never cached, because the strip depends on where
 the visitor is; caching one means moving the city guess to the browser first.
 No page's own words name a count: the strip and the table vanish once no city
 has a place, or when the counters can't be read within 1.5 seconds.
+
+### The trial page
+
+`/host/start/` opens with `features/hostStart/ui/HostTrialStart.tsx` (the
+`hostTrialStart` custom section). While a city has founding places its headline
+is their free days, from the same counters as the strip. The store badges sit
+right under it on phones, and a QR code that opens the band on the phone takes
+their place from 840px. "Text me the link" follows, and the walkthrough is last.
+
+Beside them, or under them on a phone behind one button, a host signs up in the
+browser (`HostSignUp`): the phone code, then brand, city and format. It creates
+the private page with `workspace.ensure`, offers Razorpay first
+(`manageOrganizerFormPaymentConnection`, the Host app's own call), and saves a
+first private draft with `event.plan`, or from a public event page with
+`event.import-from-link`. `/host/events/review/` finishes and publishes the
+draft. An account that already runs an organizer keeps it. A page whose only
+event came from a link is still a try-it workspace, so it is removed 30 days
+after its last use unless the host publishes or signs in to the Host app; the
+last step says so. `model/hostStartClient.ts` is the only caller of these
+commands here, and stories and tests replace it.
+
+`content/hostWebApp.ts` is the one setting for the Host app in a browser: while
+it is null, "Open in your browser", "Sign in" and every link into the Host app
+stay hidden ([switching it on](release_operations.md#switch-on-the-host-app-in-a-browser)).
+
+### Your organizer
+
+`/host/home/` (`features/hostHome`) is where a signed-in host starts on the
+web, after sign-up and from billing, agents and the owner view's settings. It
+creates an event with the sign-up's form and links to the page that does each
+other job: the organizer's page, a draft's review, billing, connected agents,
+Razorpay and the Host app. It is a start page, not a dashboard: it keeps no
+state or numbers of its own, and running an event stays in the Host app
+([host product](host_product.md)). It reads the rows the Host app reads
+(`watchHostedOrganizers`, `watchOrganizerDrafts`, `watchOrganizerComingEvents`),
+and billing only for the owner.
 
 ### Money claims on host pages
 

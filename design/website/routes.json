@@ -1347,6 +1347,53 @@
       }
     },
     {
+      "id": "host_home",
+      "kind": "static",
+      "path": "/host/home/",
+      "pageKey": "host_home",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "metaKey": "host_home",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "Your organizer: where a signed-in host starts on the web (no board; drawn from the system). It creates a private event draft and points at the pages that already do the work: the organizer's page, a draft's review, billing, connected agents, Razorpay and the Host app. A start page, not a dashboard. Reads organizers, hostEventSummaries, events, publicOrganizers and the owner's billing rows live, and manageOrganizerFormPaymentConnection for Razorpay. ?organizerId= preselects one. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "loading",
+            "ready",
+            "new-organizer",
+            "creating",
+            "created",
+            "browser-app",
+            "several",
+            "none",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "host_billing",
       "kind": "static",
       "path": "/host/billing/",

@@ -272,3 +272,5 @@ export {
   searchPlaces,
 } from "./eventReview";
 export type {PlaceDetails, PlacePrediction} from "./eventReview";
+export {manageOrganizerPaymentConnection} from "./hostPayments";
+export type {OrganizerPaymentConnections} from "./hostPayments";

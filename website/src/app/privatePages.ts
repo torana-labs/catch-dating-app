@@ -30,6 +30,7 @@ const linkPages = {
 const fixedPages = {
   "/offer": "event_offer",
   "/account": "account",
+  "/host/home": "host_home",
   "/host/billing": "host_billing",
   "/host/agents": "host_agents",
   "/host/events/review": "event_review",

@@ -59,11 +59,12 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
  * examples, the cap, what the plan includes, every city's founding places and
- * the organizations band.
+ * the organizations band. The trial page's first band is custom because its
+ * headline follows the live founding places.
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
-  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "founderNote",
+  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "hostTrialStart", "founderNote",
 ] as const;
 
 // ---------------------------------------------------------------------------

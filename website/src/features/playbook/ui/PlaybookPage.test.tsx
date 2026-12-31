@@ -12,9 +12,12 @@ import {playbookStructuredData} from "../model/playbookStructuredData";
 import {playbookTryItTool} from "../../tryIt/model/tryItModel";
 import fs from "node:fs";
 import path from "node:path";
+import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
+import {FoundingPlacesProvider} from "../../marketing/controllers/useFoundingPlaces";
+import {foundingPlacesFixture} from "../../../stories/fixtures/foundingPlaces";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "../../../stories/fixtures/walkthroughBooking";
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
@@ -185,15 +188,37 @@ describe("playbook page", () => {
     }
   });
 
-  it("starts the trial on its own page: the minimal header, a QR code of the page and the host app's store badges", async () => {
+  it("starts the trial on its own page: the store badges under the headline, then the link by text, and the walkthrough last", async () => {
     const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
-    render(<PlaybookPage captures={captures} page={start} />);
-    expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Start your free trial.");
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    const headline = screen.getByRole("heading", {level: 1});
+    expect(headline.textContent).toBe("Start your free trial.");
     expect(screen.queryByRole("navigation", {name: /breadcrumb/iu})).toBeNull();
-    expect(screen.getByRole("img", {name: /Scan to get/u})).toBeTruthy();
-    const band = within(document.getElementById("get-app")!);
-    expect(band.getByRole("link", {name: "Download on the App Store"}).getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//u);
-    expect(band.getByRole("link", {name: "Book a 15-minute walkthrough"}).getAttribute("href")).toBe("/host/walkthrough/");
+    const band = within(document.getElementById("start")!);
+    const store = band.getByRole("link", {name: "Download on the App Store"});
+    expect(store.getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//u);
+    const walkthrough = within(screen.getByRole("main")).getByRole("link", {name: "Book a 15-minute walkthrough"});
+    expect(walkthrough.getAttribute("href")).toBe("/host/walkthrough/");
+    const order = [headline, store, band.getByRole("button", {name: "Text me the link"}), walkthrough];
+    for (let index = 1; index < order.length; index++) {
+      expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    // One QR code, in the badges' place on wide pages only.
+    expect(screen.getAllByRole("img", {name: /QR code/u})).toHaveLength(1);
+    expect(store.closest("[data-phone-only]")).not.toBeNull();
+  });
+
+  it("says when free events and paid tickets can start", async () => {
+    const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    expect(screen.getByText(/^Free events can go live tonight\. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days/u)).toBeTruthy();
+  });
+
+  it("leads the trial page with the free days while founding places are open", async () => {
+    const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
+    render(<FoundingPlacesProvider value={foundingPlacesFixture}><WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider></FoundingPlacesProvider>);
+    expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Start your 90 days free.");
+    expect(within(document.getElementById("start")!).getByText("Founding hosts in Mumbai")).toBeTruthy();
   });
 
   it("texts the host app link from the start page's store badges, then shows the link with the badges and QR still there", async () => {
@@ -205,8 +230,8 @@ describe("playbook page", () => {
         {status: 200});
     }));
     window.history.replaceState(null, "", "/host/start/");
-    render(<PlaybookPage captures={captures} page={start} />);
-    const band = within(document.getElementById("get-app")!);
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    const band = within(document.getElementById("start")!);
     const form = within(band.getByRole("form", {name: "Text me the link"}));
     // The short line the other phone captures use, with the privacy policy linked, and nothing more.
     expect(form.getByText(`On WhatsApp, from ${brand.name}.`)).toBeTruthy();

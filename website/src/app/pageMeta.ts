@@ -30,6 +30,7 @@ export type PageKey =
   | "household_rsvp"
   | "programme_link"
   | "account"
+  | "host_home"
   | "host_billing"
   | "host_agents"
   | "event_review"

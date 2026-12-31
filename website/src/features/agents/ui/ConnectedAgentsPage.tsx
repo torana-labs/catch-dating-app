@@ -15,6 +15,7 @@ import {
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentOutcomeLabels, connectedAgentsCopy as copy} from "../../../content/agents";
+import {hostHomeCopy} from "../../../content/hostHome";
 import {publicSiteCopy} from "../../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {SignInButton} from "../../account/ui/SignInSheet";
@@ -39,7 +40,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
   const signedOut = phase === "signedOut";
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts], current: copy.title}} variant="host" />
+      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts, hostHomeCopy.crumb], current: copy.title}} variant="host" />
       <WebsitePageMain id="connected-agents">
         <CatchFlowLayout
           kicker={signedOut ? copy.title : organizer ? organizerName(organizer.name) : undefined}
