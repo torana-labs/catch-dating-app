@@ -1,5 +1,5 @@
 /* eslint-disable max-len */
-import {marketForIdOrAlias} from "../../../platform/locations/marketConfig";
+import {isLiveMarket, marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {BRAND} from "../../../platform/generated/brand";
 import {projectWalkthroughBooking} from "./walkthroughBookings";
 import {projectTakedownRequest} from "./takedownRequests";
@@ -264,7 +264,7 @@ function projectSupplyIntakeRequest(sourceId: string, data: Data): InboxProjecti
     state = {code: "approved", label: "Approved and published", tone: "success"};
   } else if (data.status === "completed") {
     lifecycle = "open";
-    state = market && !market.hostCreatable ?
+    state = market && !isLiveMarket(market) ?
       {code: "outside_launch_cities", label: "Outside launch cities", tone: "warning"} :
       result?.researchNeeded === true ? {code: "needs_research", label: "Needs research", tone: "warning"} :
         gaps.length ? {code: "gaps", label: `${gaps.length} ${gaps.length === 1 ? "check" : "checks"} left`, tone: "warning"} :

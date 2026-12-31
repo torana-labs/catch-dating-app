@@ -11,7 +11,7 @@ import type {
 import {validateOperationWorkItem} from "../../platform/operations/validation";
 import type {OperationWorkItem} from "../../platform/operations/models";
 import {supplyIntakeCollections} from "./supplyIntake/worker";
-import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
+import {isLiveMarket, marketForIdOrAlias} from "../../platform/locations/marketConfig";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {organizerSupplyCapabilitiesFor} from "../../platform/access/organizerSupplyCapabilities";
 import {assertOrganizerPublicContent} from "../organizers/organizerPublicContent";
@@ -112,10 +112,10 @@ export function isProgrammaticListing(kind: string): boolean {
   return kind === "nomination" || kind === "discovery";
 }
 
-/** The market a listing can be published in, or null when it is not open for organizers. */
+/** The market a listing can be published in, or null when guests cannot find it yet. */
 export function openMarket(marketId: string) {
   const market = marketForIdOrAlias(marketId);
-  return market && market.hostCreatable && market.marketId === marketId ? market : null;
+  return market && isLiveMarket(market) && market.marketId === marketId ? market : null;
 }
 
 /** The approval transaction itself, shared by staff review and auto-publishing. */

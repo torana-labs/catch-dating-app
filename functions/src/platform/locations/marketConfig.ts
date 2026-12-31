@@ -70,6 +70,11 @@ export function marketForIdOrAlias(value: string | null | undefined):
   return marketId == null ? null : marketById.get(marketId) ?? null;
 }
 
+/** Whether guests can find the city. Hosts can also work in cities that are not live yet. */
+export function isLiveMarket(market: CanonicalMarket): boolean {
+  return market.launchStatus === "launched";
+}
+
 /**
  * The home country's currency from the market catalog. Catch keeps its own
  * books, bills and ad spend in it, and it is the last fallback for a record

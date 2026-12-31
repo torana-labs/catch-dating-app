@@ -44,7 +44,7 @@ const sampleNames = [
   ["The Saffron Table", "Bengaluru", "dinners"],
   ["Meetup Circle", "Pune", "community"],
   ["City Stories", "Hyderabad", "culture"],
-  ["Mango Grove Events", "Jaipur", "music"],
+  ["Mango Grove Events", "Mumbai", "music"],
   ["Blue Door Collective", "Chennai", "workshops"],
   ["Weekend Assembly", "Kolkata", "social"],
   ["Common Ground", "Ahmedabad", "community"],

@@ -7,7 +7,6 @@ import type {CatchFormat} from "@catch/web-ui";
 import {brand} from "./brand.ts";
 import {interpolateContent as fill} from "./interpolate.ts";
 // The active market pack, by its file: Node smoke scripts import this module directly.
-import {inMarket as activeMarket} from "./markets/in.ts";
 import {hostFeeExample, hostLandingFeeExamples, hostPricingFacts, hostPricingLines} from "./pricing.ts";
 import {hostWalkthroughHref, whatsappChatCopy} from "./site.ts";
 
@@ -41,7 +40,6 @@ export interface HostNightFormat {
 
 const startTrial = "Start free trial";
 const facts = hostPricingFacts;
-const liveCities = new Intl.ListFormat(activeMarket.locale, {style: "long", type: "conjunction"}).format(activeMarket.cities.filter((city) => city.status === "live").map((city) => city.label));
 
 /** Where a link on the page goes: a band on this page, or a WhatsApp chat with the message typed. */
 export type HostLandingTarget = {anchor: string} | {whatsapp: string} | {href: string};
@@ -210,7 +208,7 @@ export const hostLandingCopy = {
   footer: {
     /** The footer's help band headline, as the PlaybookHosts board words it. */
     helpTitle: "Questions about hosting? A person answers.",
-    tagline: fill("For hosts in {cities}. Meet people in real life, through hosts who bring them together.", {cities: liveCities}),
+    tagline: "For hosts across India. Meet people in real life, through hosts who bring them together.",
   },
 } as const;
 
