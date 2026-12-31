@@ -32,7 +32,7 @@ class HostTrackingSettingsSection extends ConsumerWidget {
       return CatchSection(
         children: [
           auth.isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const CatchLoadingIndicator()
               : CatchLocalizedErrorState(
                   auth.error ??
                       const SignInRequiredException('read tracking settings'),
@@ -70,7 +70,7 @@ class HostTrackingSettingsSection extends ConsumerWidget {
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
       loadingBuilder: (_) => const CatchSection(
-        children: [Center(child: CircularProgressIndicator())],
+        children: [CatchLoadingIndicator()],
       ),
       errorBuilder: (_, error, _, retry) => CatchSection(
         children: [
