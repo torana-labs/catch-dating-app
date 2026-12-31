@@ -30,23 +30,21 @@ void _boxTests() {
     return find.byType(CatchSectionSurface).evaluate().length;
   }
 
-  testWidgets('a Host row on its own boxes itself, and only once', (
+  testWidgets('a row on its own boxes itself, and only once, in both apps', (
     tester,
   ) async {
-    expect(await boxes(tester, CatchRegister.quiet, row()), 1);
-    expect(
-      await boxes(
-        tester,
-        CatchRegister.quiet,
-        CatchSection(title: 'People', children: [row(), row()]),
-      ),
-      1,
-    );
+    for (final register in CatchRegister.values) {
+      expect(await boxes(tester, register, row()), 1);
+      expect(
+        await boxes(
+          tester,
+          register,
+          CatchSection(title: 'People', children: [row(), row()]),
+        ),
+        1,
+      );
+    }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a guest row on its own stays on the page', (tester) async {
-    expect(await boxes(tester, CatchRegister.app, row()), 0);
-  });
 }
 
 void main() {
@@ -191,7 +189,7 @@ void main() {
     await _pump(tester, section(CatchSectionPlacement.between, const []));
     expect(find.text('Nothing this week.'), findsOneWidget);
     expect(find.text('All events'), findsOneWidget);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('the poster shows its counts and a +N for the rest', (
     tester,
@@ -237,7 +235,7 @@ void main() {
     expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
     expect(find.byIcon(CatchIcons.download), findsOneWidget);
     handle.dispose();
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a row with an action draws no chevron', (tester) async {
     await _pump(

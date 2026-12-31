@@ -14,6 +14,14 @@ String? hostOrganizerAudienceRedirect(Uri uri) {
   ).toString();
 }
 
+/// The retired Audience page: Insights shows its all-time numbers.
+String hostAudiencePageRedirect(Uri uri) => uri
+    .replace(
+      path: Routes.hostOrganizerScreen.path,
+      queryParameters: {...uri.queryParameters, 'tab': 'insights'},
+    )
+    .toString();
+
 String hostApplicationsLegacyRedirect(Uri uri, {String? applicationId}) {
   if (applicationId != null) {
     return uri

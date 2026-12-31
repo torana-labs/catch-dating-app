@@ -69,6 +69,13 @@
         "tsType": "string"
       },
       {
+        "name": "max",
+        "type": "object",
+        "required": false,
+        "dartType": "DateTime?",
+        "tsType": "string"
+      },
+      {
         "name": "marked",
         "type": "list",
         "required": false,
@@ -103,6 +110,7 @@
       "month",
       "selected",
       "min",
+      "max",
       "marked",
       "repeats",
       "legend",

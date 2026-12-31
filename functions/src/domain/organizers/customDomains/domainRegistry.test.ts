@@ -324,7 +324,7 @@ describe("custom domain registry: races", () => {
       }
       if (change === "challenge") {
         store.put(path, {...expected,
-          ownershipChallenge: "catch-verification=" + "b".repeat(32)});
+          ownershipChallenge: "domain-verification=" + "b".repeat(32)});
       }
       if (change === "form-owner") {
         store.put("organizerForms/form-a", {organizerId: "other",

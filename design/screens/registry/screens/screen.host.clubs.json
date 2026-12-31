@@ -93,12 +93,32 @@
         "symbol": "OrganizerPageEditScreen"
       },
       {
+        "file": "apps/host/lib/organizer/page_notes_screen.dart",
+        "symbol": "OrganizerPageNotesScreen"
+      },
+      {
         "file": "apps/host/lib/organizer/page_note_screen.dart",
         "symbol": "OrganizerPageNoteScreen"
       },
       {
         "file": "apps/host/lib/organizer/settings_screen.dart",
         "symbol": "OrganizerSettingsScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/profile_edit_screen.dart",
+        "symbol": "HostProfileEditScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/profile_preview_screen.dart",
+        "symbol": "HostProfilePreviewScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/sale_screen.dart",
+        "symbol": "HostSaleScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/memberships/host_membership_plan_screen.dart",
+        "symbol": "HostMembershipPlanScreen"
       },
       {
         "file": "apps/host/lib/organizer/team_screen.dart",
@@ -117,8 +137,8 @@
         "symbol": "OrganizerLiveGuideScreen"
       },
       {
-        "file": "apps/host/lib/organizer/audience_screen.dart",
-        "symbol": "OrganizerAudienceScreen"
+        "file": "apps/host/lib/insights/host_reviews_screen.dart",
+        "symbol": "HostReviewsScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_screen.dart",
@@ -894,6 +914,29 @@
           "failed"
         ],
         "migration": "Carries every field, photo and listing control of the old editor."
+      },
+      {
+        "id": "section.host.clubs_page_notes",
+        "name": "Notes",
+        "status": "implemented_local",
+        "layer": "screen-adapter",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen"
+        },
+        "currentOwner": "OrganizerPageNotesScreen",
+        "targetOwner": "OrganizerPageNotesScreen",
+        "dependencies": [
+          "catch.screen"
+        ],
+        "states": [
+          "empty",
+          "populated",
+          "full",
+          "locked"
+        ],
+        "migration": "The page's notes, moved out of the page editor to a row on the Organizer tab."
       },
       {
         "id": "section.host.clubs_settings",

@@ -124,7 +124,7 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'64311203f2941d8e8512668ea285faf65824c911';
+String _$authControllerHash() => r'c9136af9457214acfee29665b2de7d6c12b3f94b';
 
 /// **Pattern B: Flow controller with freezed state + Mutations**
 ///

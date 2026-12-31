@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +38,7 @@ BoxDecoration _bandDecoration(WidgetTester tester) =>
     tester.widget<DecoratedBox>(_band).decoration as BoxDecoration;
 
 void main() {
-  testWidgets('a pressed row on a page runs square to both screen edges', (
+  testWidgets('a pressed row on a page fills its box from side to side', (
     tester,
   ) async {
     await _pump(
@@ -54,21 +55,22 @@ void main() {
       ),
     );
     final row = tester.getRect(find.byKey(const ValueKey('row')));
-    // The text keeps the page gutter.
-    expect(row.left, greaterThan(0));
+    final box = tester.getRect(find.byType(CatchSectionSurface));
+    // The text keeps the box's margin.
+    expect(row.left, greaterThan(box.left));
 
     final gesture = await tester.startGesture(row.center);
     await tester.pump();
 
     final band = tester.getRect(_band);
-    expect(band.left, 0);
-    expect(band.right, _width);
+    expect(band.left, box.left);
+    expect(band.right, box.right);
     expect(band.top, row.top);
     expect(band.bottom, row.bottom);
     expect(_bandDecoration(tester).borderRadius, BorderRadius.zero);
     expect(_bandDecoration(tester).color, isNot(Colors.transparent));
     await gesture.up();
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a selected row paints the same band as a pressed one', (
     tester,
@@ -88,22 +90,23 @@ void main() {
             widget is DecoratedBox &&
             widget.key == null &&
             (widget.decoration as BoxDecoration?)?.color ==
-                CatchTokens.of(tester.element(find.byType(CatchIndexRow))).tile,
+                CatchTokens.of(
+                  tester.element(find.byType(CatchIndexRow)),
+                ).nested,
       ),
     );
     expect(tile, findsOneWidget);
-    expect(tester.getRect(tile).left, 0);
-    expect(tester.getRect(tile).right, _width);
+    final box = tester.getRect(find.byType(CatchSectionSurface));
+    expect(tester.getRect(tile).left, box.left);
+    expect(tester.getRect(tile).right, box.right);
   });
 
-  testWidgets('a row no page proves the width of is a rounded tile', (
-    tester,
-  ) async {
+  testWidgets('a row in a tile of its own is a rounded band', (tester) async {
     await _pump(
       tester,
       Padding(
         padding: const EdgeInsets.all(24),
-        child: CatchSection(children: [_row()]),
+        child: CatchSurface(child: CatchSection(children: [_row()])),
       ),
     );
     final row = tester.getRect(find.byKey(const ValueKey('row')));

@@ -477,7 +477,33 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (!attendeeMoment.hasVisibleModule) {
+    // The guest's matches or stage turn, for an event that runs on them. They
+    // take the spotlight's place once check-in is behind the guest.
+    final matches = switch (plan.progression?.kind) {
+      final kind? when kind.hasContests => CompanionMatchesLiveSection(
+        eventId: event.id,
+        turns: !kind.hasMatches,
+        now: referenceNow,
+        color: _companionSpotlightColor(event),
+      ),
+      _ => null,
+    };
+    final matchesLead = matches != null && attendeeMoment.leavesRoomForMatches;
+    if (matches != null) {
+      if (matchesLead) {
+        momentContents.insert(0, matches);
+      } else {
+        momentContents.add(matches);
+      }
+    }
+    // Photos the guests here add, for the ones who checked in.
+    final photos = plan.guestPhotos && screenState.attended
+        ? EventPhotosLiveSection(eventId: event.id)
+        : null;
+    if (photos != null) momentContents.add(photos);
+    if (!attendeeMoment.hasVisibleModule &&
+        matches == null &&
+        photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(
@@ -497,6 +523,8 @@ class _EventSuccessCompanionScreenState
         eventEnded: screenState.eventEnded,
         selfCheckInActionState: selfCheckInActionState,
         onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
+        matches: matches,
+        photos: photos,
       );
     }
 
@@ -505,6 +533,7 @@ class _EventSuccessCompanionScreenState
       plan: plan,
       presentation: momentPresentation,
       stageTheme: stageTheme,
+      showHero: !matchesLead,
       attended: screenState.attended,
       showSelfCheckIn: attendeeMoment.showSelfCheckIn,
       eventEnded: screenState.eventEnded,

@@ -1,6 +1,7 @@
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -53,6 +54,10 @@ HostEventPlanState hostEventPlanController(Ref ref, HostEventRequest request) {
     status: HostEventPlanStatus.ready,
     eventTitle: event.title,
     plan: plan,
+    profile: EventSuccessActivityProfile.forFormat(
+      format,
+      targetAttendeeCount: plan.targetAttendeeCount,
+    ),
     format: catchFormatForActivity(format.activityKind),
     formatLabel: format.customActivityLabel ?? format.activityKind.label,
     playbookTitle: plan.playbook.title,

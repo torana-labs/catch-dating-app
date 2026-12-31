@@ -155,7 +155,7 @@ async function pushOwner(db: Db, organizerId: string): Promise<void> {
   const ownerUid = organizer ? organizerOwnerUserId(organizer) : null;
   if (!ownerUid) return;
   const copy = notificationCopy("organizerRazorpayRevoked",
-    {organizerName: String(organizer?.name ?? "Your organiser")});
+    {organizerName: String(organizer?.name ?? "Your organizer")});
   await sendMessage(db, {type: "paymentsDisconnected", uid: ownerUid,
     app: "host", content: {...copy, type: "organizerRazorpayRevoked",
       organizerId, recipientUid: ownerUid, appRole: "host"}});

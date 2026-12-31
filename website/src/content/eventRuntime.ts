@@ -123,6 +123,7 @@ export const eventRuntimeCopy = {
   wingmanSubmit: "Ask for an intro",
   wingmanWithdraw: "Withdraw request",
   wingmanEmpty: "No eligible attendees are available yet.",
+  wingmanLoadFailed: "The guest list didn't load. Trying again.",
   conversationTitle: "Who did you actually talk to?",
   conversationBody: "Choose everyone you remember speaking with. Suggested people are people the event assigned you to; they are not selected unless this event uses the configurable preselection mode.",
   conversationSuggested: "Suggested",

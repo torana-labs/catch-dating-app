@@ -35,7 +35,8 @@ class CatchStepRowsLayout extends StatefulWidget {
   final CatchSectionPlacement dividers;
 
   /// Android's list: each row is its own box, [pieceGap] apart, with full
-  /// corners only at the two ends of the list.
+  /// corners only at the two ends of the list. Paragraphs that follow each
+  /// other are one piece of writing, so they share a box.
   final bool pieces;
 
   /// The gap and the inner corners of [pieces].
@@ -122,24 +123,38 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     // A step can still end in view: a short row, a tall window.
     _checkSoon();
     if (widget.pieces) {
+      final pieces = <List<Widget>>[];
+      for (final row in rows.take(count)) {
+        if (row is CatchText && pieces.lastOrNull?.last is CatchText) {
+          pieces.last.add(row);
+        } else {
+          pieces.add([row]);
+        }
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: CatchStepRowsLayout.pieceGap,
         children: [
-          for (var index = 0; index < count; index++)
+          for (final (index, piece) in pieces.indexed)
             CatchSectionSurface(
               corners: BorderRadius.vertical(
                 top: Radius.circular(
                   index == 0 ? CatchRadius.md : CatchStepRowsLayout.pieceCorner,
                 ),
                 bottom: Radius.circular(
-                  index == rows.length - 1
+                  index == pieces.length - 1 && count == rows.length
                       ? CatchRadius.md
                       : CatchStepRowsLayout.pieceCorner,
                 ),
               ),
-              child: rows[index],
+              child: piece.length == 1
+                  ? piece.single
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: piece,
+                    ),
             ),
         ],
       );

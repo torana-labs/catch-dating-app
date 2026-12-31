@@ -17,6 +17,7 @@ import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
+import 'package:catch_organizers/data/organizer_web_address_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -345,6 +346,9 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     agentCount: member.can.isEmpty
         ? null
         : read(ref.watch(agentConnectionsProvider(id)))?.length,
+    webAddress: member.isOwner
+        ? read(ref.watch(organizerWebAddressStandingProvider(id)))
+        : null,
     accountName: _firstName(read(ref.watch(watchUserProfileProvider))),
   );
 }

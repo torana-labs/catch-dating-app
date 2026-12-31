@@ -56,7 +56,8 @@ test("message charges in the Firestore emulator: both orders, then a bill",
       phoneNumberId: String(parseInt(run, 16))};
     const config: BridgeConfig = {catchWhatsapp: scope, lanes: {
       guestPaymentReceipt: {email: false, whatsapp: true},
-      hostMembershipRenewalReminder: off, paymentRequest: off}};
+      hostMembershipRenewalReminder: off, paymentRequest: off,
+      eventRunUpdate: off}};
     // First event 10 Oct 2026, 12:00 IST; the free trial runs 30 days.
     const firstEvent = Date.UTC(2026, 9, 10, 12) - ist;
     const trialEnd = firstEvent + 30 * dayMillis;

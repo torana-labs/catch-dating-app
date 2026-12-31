@@ -21,7 +21,8 @@ test("every message we write out here has its row in the one list", () => {
 test("every channel that is on has its wording here", () => {
   for (const kind of kinds) {
     for (const channel of messageRules[kind].legs.flat()) {
-      if (!usesChannel(kind, channel)) continue;
+      // A notification's words go with the call that sends it (sendMessage).
+      if (channel === "app" || !usesChannel(kind, channel)) continue;
       assert.ok((messageTypes[kind].lanes as readonly string[])
         .includes(channel), `${kind} can't say anything by ${channel}`);
     }

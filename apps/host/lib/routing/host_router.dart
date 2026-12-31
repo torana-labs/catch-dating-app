@@ -36,13 +36,13 @@ import 'package:catch_host_app/forms/responses_screen.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
+import 'package:catch_host_app/insights/host_reviews_screen.dart';
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
-import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/bill_screen.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/journey_screen.dart';
@@ -52,6 +52,7 @@ import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
+import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/payments_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
@@ -59,6 +60,7 @@ import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team/host_agents_screen.dart';
 import 'package:catch_host_app/organizer/team/invite_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
+import 'package:catch_host_app/organizer/web_address_screen.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
@@ -68,6 +70,7 @@ import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
@@ -107,6 +110,7 @@ import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
+import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -142,7 +146,7 @@ String hostProgramsLegacyRedirect(Uri uri) =>
 /// The Organiser tab's deep links. `editField` opens the editor that owns
 /// the field: the event policy for the main activity, admission, ages and
 /// cancellation, the page editor for the rest. Otherwise `tab` picks the
-/// page editor, Settings, Connected agents (with `agentId`, what that one
+/// page editor, its Notes, Settings, Connected agents (with `agentId`, what that one
 /// did), Insights or the public page;
 /// anything else opens the tab itself.
 @visibleForTesting
@@ -161,6 +165,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
   return switch (uri.queryParameters['tab']) {
     'page' ||
     'edit' => OrganizerPageEditScreen(initialOrganizerId: organizerId),
+    'notes' => OrganizerPageNotesScreen(initialOrganizerId: organizerId),
     'settings' => OrganizerSettingsScreen(initialOrganizerId: organizerId),
     'agents' => switch (uri.queryParameters['agentId']) {
       final agentId? when agentId.isNotEmpty => OrganizerAgentActivityScreen(
@@ -171,6 +176,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
     },
     'help' => OrganizerHelpScreen(initialOrganizerId: organizerId),
     'journey' => OrganizerJourneyScreen(initialOrganizerId: organizerId),
+    'webAddress' => OrganizerWebAddressScreen(initialOrganizerId: organizerId),
     'insights' => HostInsightsScreen(initialOrganizerId: organizerId),
     'preview' when organizerId != null && organizerId.isNotEmpty =>
       OrganizerDetailScreen(organizerId: organizerId),
@@ -855,11 +861,16 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
-    path: Routes.hostOrganizerAudienceScreen.path,
-    name: Routes.hostOrganizerAudienceScreen.name,
+    path: '/host/organizers/audience',
+    redirect: (context, state) => hostAudiencePageRedirect(state.uri),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerReviewsScreen.path,
+    name: Routes.hostOrganizerReviewsScreen.name,
     builder: hostOrganizerBuilder(
       (context, state, organizerId) =>
-          OrganizerAudienceScreen(organizerId: organizerId),
+          HostReviewsScreen(organizerId: organizerId),
     ),
   ),
   HostWorkspaceDestination(
@@ -1304,6 +1315,13 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
       uid: state.pathParameters['uid']!,
       initialProfile: _routePublicProfileExtra(state),
     ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.reviewReplyScreen.path,
+    name: Routes.reviewReplyScreen.name,
+    builder: (context, state) =>
+        ReviewReplyScreen(reviewId: state.pathParameters['reviewId']!),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,

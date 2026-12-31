@@ -2741,7 +2741,7 @@ owners remain authoritative. Ordinary check-in remains an atomic domain command.
 The delivery acceptance includes typed/wire-invalid fixtures, duplicate and
 reordered signals, revision/context fences, provider ambiguity, current consent,
 mode isolation and live/rehearsal parity. Production sends, provider activation,
-full layout redesign, autonomous emergency judgement, new payment/tournament
+full layout redesign, autonomous emergency judgement, new payment
 engines and continuous background interception require their own implemented
 adapters and acceptance; they are not conferred by these type definitions.
 
@@ -3350,7 +3350,7 @@ The founding packs are:
 | Pack | Operating units | Live cadence | Outcome/accountability | Pilot boundary |
 |---|---|---|---|---|
 | Social run | Pace pods plus a composable route plan | Timed legs | Completion plus finish sweep | Static route operations only; no live GPS tracking |
-| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Points per player and standings reveal | Existing pair-rotation engine; no bracket/tournament engine |
+| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Points per player and standings reveal | Pair rotations, or matches with pools and a knockout; no double elimination |
 | Pub quiz | Balanced teams (arrival groups together, solo arrivals spread) or host/imported teams | Quiz rounds | Numeric points and standings reveal | Not a question authoring, answer validation, or buzzer system |
 | Dinner | Tables with seat order, re-seated by course | Courses | No competitive outcome | Seat adjacency is a ring order, not a floor plan; phones are continuous but kept away by norm |
 | Bar crawl | One moving group on a route with stops | Stops | No outcome; departure marking plus end-of-night sweep | No partner rotations or reveal by default; uses the movement layer |
@@ -3475,8 +3475,7 @@ Pilot success is activation and repeated operational use, not account creation:
 time to first configured event, roster readiness before doors open, successful
 check-in, live-guide use, recoveries/overrides, completed points or sweep when
 the format calls for them, recap viewed, and a second event scheduled. Billing,
-marketplace demand, a general quiz engine, tournament brackets, live run
-tracking, and fully self-serve onboarding are outside this first tranche.
+marketplace demand, a general quiz engine, live run tracking, and fully self-serve onboarding are outside this first tranche.
 
 Groups and pair rotations load the event, its plan, the guests and their blocks
 through `functions/src/domain/live/eventSuccess/groupingInputs.ts`; what differs between them
@@ -3663,6 +3662,75 @@ the website use, after any kind of booking.
 - An event where guests bring teams no longer asks for a typed team name at
   the door.
 
+**Matches and stage turns.** The plan's `progression` says how an event moves
+on: rounds, stops, pools, a knockout, pools then a knockout, or stage turns.
+Its `result` says what is recorded: a match score, a judge's mark, or what the
+older formats record. Nothing reads the event type to decide either.
+
+- `planContests` (`functions/src/domain/live/eventSuccess/contestPlan.ts`)
+  works out every match, court, time and place from the entries and the saved
+  results. It is the only planner: each command saves what happened and plans
+  the rest again. A match that has begun never moves by itself.
+- `manageEventContests` (`functions/src/domain/live/eventContests.ts`) is the
+  host's command: make the draw, show it, call a match, move it, record or
+  reopen a result, mark a no-show or undo it, bring the day forward, and
+  reveal judges' marks. A person who plays alone is one entry; pairs and teams
+  are the groups the host has shown. The schedule keeps the setup it was drawn
+  with; a later setup change applies from the next draw.
+- Anyone in a match can enter its score with `reportEventContestResult`. When
+  the other side enters the same score it is final. Different scores wait for
+  the host. Who is in a match comes from `attendeeIds` on `eventEntries`, set
+  by the draw, never from a field a guest can change.
+- Acting on a match names the sides on the person's screen (`sideEntryIds`), so
+  an old screen can't score a match that has changed.
+- A result can't change once a later match that depends on it has begun. Pool
+  results can't change once the knockout begins.
+- Later matches keep the time guests were given, even when the event runs
+  early, until the host brings them forward.
+- A judge is event staff with the `scoreContests` permission. A mark belongs
+  to the entry, so it survives a new stage order. Their marks stay
+  private in `eventContestMarks`; the average appears only when the host
+  reveals it, and no mark can change after that.
+- A guest learns which entry is theirs from `playing` in `manageEventEntry`'s
+  answer, once the host shows the matches. The board itself names no accounts.
+- The big screen is a private link the host turns on and off
+  (`functions/src/domain/live/eventScreens.ts`). `getEventScreen` answers
+  whoever holds it with the names, schedule and settled scores. One side's
+  unconfirmed score and judges' marks and averages are never sent.
+- Rounds can't run beside matches. Double elimination and best of
+  three are not built.
+
+**Messages and guest photos.** The plan's `messages` lists what guests hear by
+itself: `start` (their team and first time), `upNext` (their match, court or
+stage turn) and `results`. `guestPhotos` lets guests who checked in add photos.
+Nothing reads the event type to decide either.
+
+- `guestMessageProblems` (`functions/src/domain/formats/eventRunSettings.ts`)
+  refuses a message the event can't give, with the reason. An event that
+  reveals its groups on screen can't also send them.
+- Neither changes how an event runs, so `saveEventGuestOptions` saves both after
+  guests have booked, while the rest of the setup is frozen.
+- [Data contracts](data_contracts.md) owns how messages go out (Event Run
+  Updates) and how photos are checked, reported and removed (Event Host Photos).
+
+**One plan, one approval.** `event.plan`
+(`functions/src/surfaces/website/commands/planEvent.ts`) drafts a whole event
+from flat fields: its basics, who signs up together, the grouping rules, the
+progression and result, messages, photos and the sign-up form.
+
+- `startFrom` fills in saved values for a tournament or a hackathon
+  (`contracts/catalogs/event_plan_presets.json`). The Host app's Start from
+  uses the same catalog (`EventRunPreset`). They are values only: nothing
+  keeps or reads which one it was.
+- Settings that can't run together, or matches that don't fit the time, are
+  refused with the reason and, where one exists, changes that would work.
+- A person reads, changes and approves the plan at `/host/events/review/`.
+  Each change goes through `event.plan`. `event.approve-plan` publishes the
+  event and opens its sign-up form or booking, and only a person can run it.
+  The approval names the exact plan they read, so a later change needs
+  another look. It never sends a message, moves money or changes a published
+  event.
+
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.
 Its current and historical grants remain withdrawable after a mapping or
@@ -3742,7 +3810,7 @@ rather than embedded in event-type logic.
 
 | Collection | Owner and visibility |
 |---|---|
-| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`). `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
+| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`), and `messages` and `guestPhotos` through `saveEventGuestOptions` at any time. `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
 | `eventSuccessFeedback/{eventId_uid}` | Attendee-owned decomposed post-event feedback. Raw notes and safety details are private to attendee/backend. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Server-written post-event conversation edges. Only the subject attendee may get the deterministic document; Hosts, other attendees, lists, and every direct client write are denied. |
 | `eventSafetyReports/{feedbackId}` | Backend-owned Catch-private safety mirror for concerning feedback. |
@@ -3757,7 +3825,8 @@ rather than embedded in event-type logic.
 | `eventSuccessPresence/{eventId_uid}` | Server-owned heartbeat timestamps for checked-in Flutter and no-download runtime attendees. Current organizer managers get or list an event's heartbeats and derive presence on the phone; attendees cannot read them and every direct write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
 | `eventEntries/{entryId}` | Pairs and teams that signed up together, written only by `manageEventEntry`. Whoever may see the guest list may read their names; guests see their own through the callable. |
-| `eventContests/{contestId}`, `eventContestMarks/{markId}` | Server-only matches or stage turns, and judges' marks. No screen or callable writes them yet; the plan's `runSettings` decides which an event uses. |
+| `eventContests/{eventId}`, `eventContestMarks/{eventId_entryId_scorerUid}` | Server-written. One record holds an event's matches or stage turns. Hosts and judges may get it; participants may get it once `shownAt` is set. A mark is readable only by the judge who gave it and the event's hosts. |
+| `eventScreenLinks/{eventId}` | Server-only. The secret in the big screen's link; deleted when the host turns the link off. |
 | `eventSuccessUnitOutcomes/{eventId}` | Server-owned complete round facts for completion, score, or rank outcomes. Hosts may get the event document; attendee reads, list access, and every direct write are denied. |
 | `eventSuccessStandings/{eventId}` | Server-owned score/rank snapshots through each recorded round. Authorized Hosts, active participants, and ready external runtime identities may get the event document; list and direct writes are denied. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Reusable organizer-owned parametric room-layout assets. Organizer managers may read their assets; all writes use the validated callable. Participants receive only the selected layout's timestamp-free projection through an authorized callable/runtime bootstrap. |
@@ -4172,12 +4241,11 @@ three attendee attendance schemas.
 
 ### Unified Event Success participant resolver
 
-Functions under `functions/src/domain/live/eventSuccess/` consume one shared module:
+Functions under `functions/src/domain/live/eventSuccess/` consume one shared module, `eventSuccessRoster.ts`:
 
 ```ts
-resolveEventRuntimeParticipant(db, eventId, uid)
-listEligibleEventRuntimeParticipants(db, eventId, requirements)
-resolveEventRuntimeCandidateProjection(db, eventId, viewerUid)
+loadEventSuccessRosterParticipant(db, eventId, uid)
+loadEventSuccessRoster(db, eventId, maxEntries)
 ```
 
 For Catch-native participants the resolver may project from Consumer edges and

@@ -3,6 +3,10 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
+    "host_event_changes_waiting",
+    "host_event_requests",
+    "host_event_requests_picking",
+    "host_event_waitlist_picking",
     "host_event_report_phone",
     "host_event_report_photos_phone",
     "host_live_now_phone",

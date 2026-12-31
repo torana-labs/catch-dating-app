@@ -105,7 +105,7 @@ import {readParticipantFormProfileProposal} from
   "../profiles/formProfileProposals";
 import {prepareReusableIntakeFields} from
   "../profiles/intakeProfiles";
-import {logHiddenCause} from "../../platform/callables/hiddenCause";
+import {uploadedFileMetadata} from "../../platform/media/uploadedFile";
 import {linkHolder, organizerManagers, publicCallable} from
   "../../platform/callables/policies";
 import {acceptsSingleChoice} from "./formTypedAnswers";
@@ -652,11 +652,8 @@ export async function finalizeOrganizerFormAssetHandler(
     throw new HttpsError("deadline-exceeded", "This upload intent expired.");
   }
   const file = deps.storageBucket().file(asset.storagePath);
-  let metadata: import("@google-cloud/storage").FileMetadata;
-  try {
-    [metadata] = await file.getMetadata();
-  } catch (error) {
-    logHiddenCause("finding a file uploaded to a form", error);
+  const metadata = await uploadedFileMetadata(file);
+  if (!metadata) {
     throw new HttpsError("failed-precondition", "Upload has not completed.");
   }
   const sizeBytes = Number(metadata.size);

@@ -236,7 +236,7 @@ class PaidBookingUnavailableException extends AppException {
   }) : super(
          'paid-booking-unavailable',
          reason == PaidBookingUnavailableReason.organizerPaymentsNotReady
-             ? 'The organiser has not finished connecting their payment account.'
+             ? 'The organizer has not finished connecting their payment account.'
              : 'This event is not taking paid bookings in the app.',
        );
 

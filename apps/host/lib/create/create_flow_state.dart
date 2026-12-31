@@ -1,8 +1,12 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
+import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -63,8 +67,8 @@ enum CreateFormat {
   }
 }
 
-/// What the create command has not been sent yet, why a step cannot move,
-/// or what an edit cannot be saved without.
+/// Why a step cannot move on, what publishing still needs, or what an edit
+/// cannot be saved without.
 enum CreateProblem {
   name,
   format,
@@ -74,8 +78,15 @@ enum CreateProblem {
   place,
   price,
 
-  /// Editing: the distance of a moving event is missing or not above zero.
+  /// The distance of a moving event is missing or not above zero.
   distance,
+
+  /// A run has no pace.
+  pace,
+
+  /// Tickets are sold elsewhere and the page to buy them is missing or not a
+  /// whole link.
+  bookingLink,
 
   /// The start is not in the future.
   schedule,
@@ -94,6 +105,25 @@ enum CreateProblem {
 
   /// Demand pricing's step or maximum is missing.
   demandPricing,
+
+  /// Guests cannot see the organizer's page yet. Nothing here can set that.
+  organizer,
+
+  /// The server needs something this flow has no field for.
+  review;
+
+  /// The step that holds the field, if any does.
+  CreateStep? get step => switch (this) {
+    name || format || distance || pace => CreateStep.basics,
+    date || start || end || place || placeName || schedule => CreateStep.when,
+    price ||
+    bookingLink ||
+    capacity ||
+    inviteCode ||
+    cohortCaps ||
+    demandPricing => CreateStep.tickets,
+    organizer || review => null,
+  };
 }
 
 /// What editing a saved event adds to the editor: the event as saved, what
@@ -106,6 +136,8 @@ class CreateEditFacts {
     required this.policyLocked,
     this.inviteCodeLoading = false,
     this.inviteCodeSeed = 0,
+    this.changed = const <EventEditField>{},
+    this.dropped = const <EventEditField>{},
   });
 
   /// The event as it was when editing started.
@@ -123,24 +155,35 @@ class CreateEditFacts {
   /// Bumped when the invite code read fills the field, so it redraws.
   final int inviteCodeSeed;
 
+  /// What differs from the event guests see.
+  final Set<EventEditField> changed;
+
+  /// Kept changes that someone booking has since ruled out.
+  final Set<EventEditField> dropped;
+
   /// A cancelled event is shown but nothing on it can change.
   bool get cancelled => event.isCancelled;
 
   String get currencyCode => event.currency;
 
-  CreateEditFacts copyWith({bool? inviteCodeLoading, int? inviteCodeSeed}) =>
-      CreateEditFacts(
-        event: event,
-        scheduleLocked: scheduleLocked,
-        policyLocked: policyLocked,
-        inviteCodeLoading: inviteCodeLoading ?? this.inviteCodeLoading,
-        inviteCodeSeed: inviteCodeSeed ?? this.inviteCodeSeed,
-      );
+  CreateEditFacts copyWith({
+    bool? inviteCodeLoading,
+    int? inviteCodeSeed,
+    Set<EventEditField>? changed,
+  }) => CreateEditFacts(
+    event: event,
+    scheduleLocked: scheduleLocked,
+    policyLocked: policyLocked,
+    inviteCodeLoading: inviteCodeLoading ?? this.inviteCodeLoading,
+    inviteCodeSeed: inviteCodeSeed ?? this.inviteCodeSeed,
+    changed: changed ?? this.changed,
+    dropped: dropped,
+  );
 }
 
 /// Everything the four steps and the share screen show, as plain values.
 ///
-/// [draft] is the form: it is what Save draft stores and what a restored
+/// [draft] is the form: it is what this phone keeps and what a restored
 /// draft fills in. [eventId] is set once the create command has a receipt;
 /// from then on every step's changes are sent with the setup commands.
 @immutable
@@ -156,18 +199,24 @@ class CreateFlowState {
     this.uploadingPhotos = false,
     this.canAddPhotos = false,
     this.photoUrls = const <String>[],
+    this.pickedPhotos = const <CreatePickedPhoto>[],
     this.photosNotAdded = 0,
     this.photoChangeUnsaved = false,
     this.hasSavedPlaces = false,
     this.placeSave,
     this.problems = const <CreateProblem>{},
     this.stillToSet = const <String>[],
+    this.publishRefused = false,
     this.published = false,
     this.waitlist = true,
     this.approveEach = false,
     this.planVisible = true,
     this.repeatWeekly = false,
+    this.multiDayChoice,
     this.seriesEventIds = const <String>[],
+    this.resumed = false,
+    this.showsWhatsLeft = false,
+    this.changedSince = false,
     this.edit,
     this.error,
     this.trial,
@@ -186,10 +235,13 @@ class CreateFlowState {
   final bool savingDraft;
   final bool uploadingPhotos;
 
-  /// Photos can be added, moved and removed once the event exists and the
-  /// details read is in.
+  /// The event's own photos can be added to, moved and removed: it exists and
+  /// the details read is in.
   final bool canAddPhotos;
   final List<String> photoUrls;
+
+  /// Photos picked before the event existed, sent once it does.
+  final List<CreatePickedPhoto> pickedPhotos;
 
   /// Photos the host picked that failed and wait for a retry.
   final int photosNotAdded;
@@ -209,6 +261,9 @@ class CreateFlowState {
 
   /// The server's list of what publishing still needs.
   final List<String> stillToSet;
+
+  /// The host asked to publish while something was still to set.
+  final bool publishRefused;
   final bool published;
 
   /// Waitlist when it's full: the event's waitlist preference.
@@ -223,8 +278,21 @@ class CreateFlowState {
   /// Every week on the event's weekday: Publish sets up the next eight.
   final bool repeatWeekly;
 
+  /// The host's answer to More than one day; null until they give one.
+  final bool? multiDayChoice;
+
   /// The series' events after Publish, the first one included.
   final List<String> seriesEventIds;
+
+  /// The host came back to a draft, so Back leads to what is left of it.
+  final bool resumed;
+
+  /// What is left of a resumed draft shows, before one of its steps.
+  final bool showsWhatsLeft;
+
+  /// The event changed on the server after the host's unsent changes were
+  /// kept, so both need a look before it is published.
+  final bool changedSince;
 
   /// Set when the editor changes a saved event instead of creating one.
   final CreateEditFacts? edit;
@@ -235,23 +303,24 @@ class CreateFlowState {
   /// the note then says nothing about free days.
   final HostTrialStatus? trial;
 
+  /// The event ends on a later date than it starts. Without an answer from
+  /// the host, an event past its own night does.
+  bool get multiDay {
+    if (draft.durationMinutes >= Duration.minutesPerDay) return true;
+    final start = createMinutesOf(draft.eventLocalStartTime);
+    return multiDayChoice ??
+        (start != null &&
+            EventFormatters.endsAnotherDay(
+              DateTime(2000, 1, 1, 0, start),
+              DateTime(2000, 1, 1, 0, start + draft.durationMinutes),
+            ));
+  }
+
   /// Fields can change: false while saving and on a cancelled event.
   bool get canChange => !working && !(edit?.cancelled ?? false);
 
   CreateFormat? get format => CreateFormat.fromActivityKind(draft.activityKind);
   List<EventItineraryItem> get plan => draft.itinerary;
-
-  /// The steps the rail and Still to set name as not yet done.
-  List<CreateStep> get unsetSteps => [
-    if ((draft.name ?? '').trim().isEmpty || format == null) CreateStep.basics,
-    if (draft.eventLocalDate == null ||
-        draft.eventLocalStartTime == null ||
-        draft.meetingPoint == null)
-      CreateStep.when,
-    if (!draft.externalBookingMode && (draft.capacity ?? '').isEmpty)
-      CreateStep.tickets,
-    if (draft.itinerary.isEmpty) CreateStep.plan,
-  ];
 
   CreateFlowState copyWith({
     EventDraft? draft,
@@ -263,18 +332,24 @@ class CreateFlowState {
     bool? uploadingPhotos,
     bool? canAddPhotos,
     List<String>? photoUrls,
+    List<CreatePickedPhoto>? pickedPhotos,
     int? photosNotAdded,
     bool? photoChangeUnsaved,
     bool? hasSavedPlaces,
     CreatePlaceSave? placeSave,
     Set<CreateProblem>? problems,
     List<String>? stillToSet,
+    bool? publishRefused,
     bool? published,
     bool? waitlist,
     bool? approveEach,
     bool? planVisible,
     bool? repeatWeekly,
+    bool? multiDayChoice,
     List<String>? seriesEventIds,
+    bool? resumed,
+    bool? showsWhatsLeft,
+    bool? changedSince,
     CreateEditFacts? edit,
     Object? error,
     bool clearError = false,
@@ -290,18 +365,24 @@ class CreateFlowState {
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
     canAddPhotos: canAddPhotos ?? this.canAddPhotos,
     photoUrls: photoUrls ?? this.photoUrls,
+    pickedPhotos: pickedPhotos ?? this.pickedPhotos,
     photosNotAdded: photosNotAdded ?? this.photosNotAdded,
     photoChangeUnsaved: photoChangeUnsaved ?? this.photoChangeUnsaved,
     hasSavedPlaces: hasSavedPlaces ?? this.hasSavedPlaces,
     placeSave: placeSave ?? this.placeSave,
     problems: problems ?? this.problems,
     stillToSet: stillToSet ?? this.stillToSet,
+    publishRefused: publishRefused ?? this.publishRefused,
     published: published ?? this.published,
     waitlist: waitlist ?? this.waitlist,
     approveEach: approveEach ?? this.approveEach,
     planVisible: planVisible ?? this.planVisible,
     repeatWeekly: repeatWeekly ?? this.repeatWeekly,
+    multiDayChoice: multiDayChoice ?? this.multiDayChoice,
     seriesEventIds: seriesEventIds ?? this.seriesEventIds,
+    resumed: resumed ?? this.resumed,
+    showsWhatsLeft: showsWhatsLeft ?? this.showsWhatsLeft,
+    changedSince: changedSince ?? this.changedSince,
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
     trial: trial ?? this.trial,

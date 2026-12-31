@@ -11,6 +11,8 @@ import {defaultWebLinkDeps, verifyWebLinkOrThrow, type WebLinkDeps} from
   "./programWebLinks";
 import type {GetProgramFamilyViewCallablePayload} from
   "../../platform/generated/getProgramFamilyViewCallablePayload";
+import type {ProgramRoomBlockDocument} from
+  "../../platform/generated/firestoreAdminTypes";
 import type {ProgramFamilyViewCallableResponse} from
   "../../platform/generated/programFamilyViewCallableResponse";
 import {validateGetProgramFamilyViewCallablePayload} from
@@ -24,8 +26,34 @@ import {callableWithSecrets} from "../../platform/callables/callable";
 // family link the planner shares. It is the in-app stakeholder view's
 // counts (`getProgramStakeholderCounts`) with the function names and the
 // programme's branding: who is coming to what, heads per function and
-// food needs for the caterer, and how many households have still to reply. No
-// guest or household names, phone numbers, rooms or notes leave the server.
+// food needs for the caterer, how many held hotel rooms are given to guests,
+// and how many households have still to reply. No guest or household names,
+// phone numbers, room numbers or notes leave the server.
+
+// The most room blocks one programme may hold; more fails closed.
+const ROOM_BLOCK_LIMIT = 500;
+
+/** Rooms held and rooms given to guests across every hotel, or nothing when
+ *  the programme holds no rooms. */
+async function readRoomTotals(db: FirebaseFirestore.Firestore,
+  programId: string, organizerId: unknown):
+  Promise<Pick<ProgramFamilyViewCallableResponse, "rooms">> {
+  const snap = await db.collection("programRoomBlocks")
+    .where("programId", "==", programId).limit(ROOM_BLOCK_LIMIT + 1).get();
+  if (snap.size > ROOM_BLOCK_LIMIT) {
+    throw new HttpsError("resource-exhausted",
+      "This program has more room blocks than this page can count.");
+  }
+  let held = 0;
+  let assigned = 0;
+  for (const doc of snap.docs) {
+    const block = doc.data() as ProgramRoomBlockDocument;
+    if (block.organizerId !== organizerId) continue;
+    held += block.totalRooms;
+    assigned += block.assignedCount;
+  }
+  return held === 0 ? {} : {rooms: {held, assigned}};
+}
 
 /** The family's counts through their link; no sign-in. */
 export async function getProgramFamilyViewHandler(
@@ -45,7 +73,10 @@ export async function getProgramFamilyViewHandler(
       link.subjectId !== link.programId) {
     throw new HttpsError("not-found", "This page is no longer available.");
   }
-  const rows = await loadStakeholderRows(db, link.programId);
+  const [rows, rooms] = await Promise.all([
+    loadStakeholderRows(db, link.programId),
+    readRoomTotals(db, link.programId, program.organizerId),
+  ]);
   const counts = computeStakeholderCounts(rows);
   const replied = new Set(rows.guests.flatMap((guest) =>
     guest.householdId !== null && guest.invitationStatus === "responded" ?
@@ -83,6 +114,7 @@ export async function getProgramFamilyViewHandler(
       [...replied].filter((id) => households.has(id)).length,
     functions,
     foodNeeds: countFoodNeeds(rows),
+    ...rooms,
     ...programGuestBrandingField(program),
     expiresAtMillis: link.expiresAtMillis,
   }, "family view");

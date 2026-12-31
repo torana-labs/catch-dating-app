@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "apps/host/lib/organizer/profile_edit_screen.dart",
+      "symbol": "_HostProfileEditScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Settings and Today push the name and bio as a system pushed screen that closes once they are saved."
+}

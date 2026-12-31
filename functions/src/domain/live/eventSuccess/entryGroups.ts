@@ -1,5 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
-import type {EventAttendeeDocument} from
+import {HttpsError} from "firebase-functions/v2/https";
+import type {EventAttendeeDocument, EventEntryDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 
 // Pairs and teams that signed up together. Members are the attendees who
@@ -44,6 +45,34 @@ export function entryMembers<T extends AttendeeRow>(
   return members;
 }
 
+/** The chosen name, or the first free number: "Team 3". */
+export function entryName(
+  requested: string | undefined,
+  kind: EventEntryDocument["kind"],
+  others: ReadonlyArray<Pick<EventEntryDocument, "name" | "status">>
+): string {
+  const taken = new Set(others
+    .filter((entry) => entry.status !== "withdrawn")
+    .map((entry) => entryKey(entry.name)));
+  const name = requested?.trim().replace(/\s+/gu, " ");
+  if (name) {
+    if (/\p{Cc}/u.test(name)) {
+      throw new HttpsError("invalid-argument",
+        "Use letters and numbers in the name.", {reason: "name"});
+    }
+    if (taken.has(entryKey(name))) {
+      throw new HttpsError("already-exists",
+        `Another ${kind} already has that name. Choose a different one.`,
+        {reason: "nameTaken"});
+    }
+    return name;
+  }
+  const label = kind === "pair" ? "Pair" : "Team";
+  let number = 1;
+  while (taken.has(entryKey(`${label} ${number}`))) number++;
+  return `${label} ${number}`;
+}
+
 export interface EntryGroups {
   /** One size per group, largest first. */
   unitSizes: number[];
@@ -57,29 +86,33 @@ export interface EntryGroups {
  * the open places run out.
  */
 export function planEntryGroups(
-  guests: Array<{uid: string; arrivalGroup?: string | null}>,
+  guests: Array<{uid: string; arrivalGroup?: string | null;
+    /** Places their pair or team holds for people who have no account. */
+    heldPlaces?: number}>,
   maxMembers: number
 ): EntryGroups {
-  const entries = new Map<string, string[]>();
+  const entries = new Map<string, {uids: string[]; held: number}>();
   let alone = 0;
-  for (const {uid, arrivalGroup} of guests) {
-    const key = entryKey(arrivalGroup);
+  for (const {uid, arrivalGroup, heldPlaces: held = 0} of guests) {
+    const key = entryKey(arrivalGroup) ?? (held > 0 ? `booking/${uid}` : null);
     if (key === null) alone++;
-    else entries.set(key, [...entries.get(key) ?? [], uid]);
+    else entries.set(key, {held, uids: [...entries.get(key)?.uids ?? [], uid]});
   }
-  const groups = [...entries.values()].map((uids) => ({uids,
+  const groups = [...entries.values()].map(({uids, held}) => ({uids, held,
     size: uids.length}));
+  const held = groups.reduce((sum, group) => sum + group.held, 0);
   const count = Math.max(groups.length,
-    Math.ceil(guests.length / maxMembers));
-  while (groups.length < count) groups.push({uids: [], size: 0});
+    Math.ceil((guests.length + held) / maxMembers));
+  while (groups.length < count) groups.push({uids: [], held: 0, size: 0});
+  const places = (group: typeof groups[number]) => group.size + group.held;
   for (; alone > 0; alone--) {
-    const open = groups.filter((group) => group.size < maxMembers);
+    const open = groups.filter((group) => places(group) < maxMembers);
     if (open.length === 0) {
-      groups.push({uids: [], size: 1});
+      groups.push({uids: [], held: 0, size: 1});
       continue;
     }
     open.reduce((least, group) =>
-      group.size < least.size ? group : least).size++;
+      places(group) < places(least) ? group : least).size++;
   }
   const filled = groups.filter((group) => group.size > 0)
     .sort((a, b) => b.size - a.size);

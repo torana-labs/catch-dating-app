@@ -30,6 +30,8 @@ class CreatePlanScreen extends StatelessWidget {
     onEdit: handlers.onEditStep,
     onAdd: handlers.onAddStep,
     onPlanVisible: handlers.onPlanVisible,
+    onNeed: handlers.onNeed,
+    onRetryPhotos: handlers.onRetryPhotos,
   );
 
   @override

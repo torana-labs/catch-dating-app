@@ -1617,10 +1617,10 @@ verifies/reconciles. UTM parameters alone are not a booking receipt.
 
 ### CRM and attribution API boundaries
 
-Clients receive purpose-built paginated callable/HTTP responses, not direct
-collection scans:
+Clients receive purpose-built paginated callable/HTTP responses or read models
+made for one screen, not scans of the source collections:
 
-- `listOrganizerContacts` with server filters, safe row projection and cursor;
+- the `hostContactSummaries` rows, read directly with filters and pages;
 - `getOrganizerContactDetail` with role- and field-level authorization;
 - `previewOrganizerSegment` with total/reachable/exclusion coverage;
 - `create/update/approve/cancelOrganizerCampaign` as idempotent operations;
@@ -2716,6 +2716,17 @@ visual, release, or runtime verification.
   organizer contact. Preserve the original response, source and review note.
   A unique existing contact is reused; conflicting matches require duplicate
   resolution. Retries cannot create duplicate contacts.
+- An application form opens on Sort: To sort, Maybe, In and Not now are piles
+  the whole team shares, with a running count by an answer the team picks.
+  Sorting tells nobody. Review and send answers the In and Not now piles, one
+  person at a time, and lists whoever it could not answer and why.
+- Requests to join an event use the same piles on Guests, Asked, counted against
+  the event's places. Waitlist can offer places to several chosen guests at once.
+- Changes to a published event stay on the Host's phone until they are published.
+  Guests see the old version meanwhile. The review shows each change beside what
+  guests see now, and who is messaged. Reopening puts the kept changes over the
+  event as it is then: what a teammate changed stays, and what a booking has
+  since locked is left out and named.
 - Generic application forms use their exact submitted response authority.
   Legacy native applications continue to require their participant data grant.
   Withdrawn or inaccessible evidence cannot be approved or used for targeting.

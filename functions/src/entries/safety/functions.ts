@@ -3,7 +3,8 @@
 
 export {blockUser, unblockUser, onBlockCreated} from "../../domain/safety/blocking";
 export {requestAccountDeletion} from "./wiring/accountDeletion";
-export {reportGuest, reportUser} from "./wiring/accountActions";
+export {reportEventHostPhoto, reportGuest, reportUser} from
+  "./wiring/accountActions";
 export {
   adminLiftAccountSafetyAction,
   adminListAccountSafetyActions,

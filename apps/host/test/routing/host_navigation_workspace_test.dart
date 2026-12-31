@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -173,6 +175,7 @@ void main() {
                 Routes.eventChatParticipantsScreen,
                 Routes.eventParticipantProfileScreen,
                 Routes.publicProfileScreen,
+                Routes.reviewReplyScreen,
               }.contains(route))
             route.name,
       });
@@ -420,6 +423,70 @@ void main() {
       isNull,
     );
   });
+
+  testWidgets(
+    'a record stays under a screen it opens, not under its own page',
+    (tester) async {
+      final navigator = GlobalKey<NavigatorState>();
+      Widget frame(int pages) => MaterialApp(
+        theme: AppTheme.light,
+        home: HostWorkspaceRouteLayout(
+          index: const HostNavigationWorkspace(
+            spec: HostTaskWorkspace(content: SizedBox.shrink()),
+          ),
+          navigator: Navigator(
+            key: navigator,
+            pages: [
+              for (var page = 0; page < pages; page++)
+                MaterialPage<void>(
+                  key: ValueKey(page),
+                  child: const HostWorkspaceRouteBody(
+                    id: '/detail',
+                    builder: _detailDraft,
+                  ),
+                ),
+            ],
+            onDidRemovePage: (_) {},
+          ),
+          ancestors: const [],
+          selectedRoute: '/detail',
+          onBack: () {},
+        ),
+      );
+      final draft = find.byKey(
+        const ValueKey('detail-draft'),
+        skipOffstage: false,
+      );
+      await tester.pumpWidget(frame(1));
+      await pumpFeatureUi(tester);
+      await tester.enterText(draft, 'Typed before the map');
+      final element = tester.element(draft);
+
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Material(child: Text('Map')),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(find.text('Map'), findsOneWidget);
+      expect(tester.element(draft), same(element));
+      navigator.currentState!.pop();
+      await pumpFeatureUi(tester);
+      expect(find.text('Typed before the map'), findsOneWidget);
+
+      // The router can lay a second page of the same record over the first;
+      // the one content moves to it, and back.
+      await tester.pumpWidget(frame(2));
+      await pumpFeatureUi(tester);
+      expect(tester.element(draft), same(element));
+      await tester.pumpWidget(frame(1));
+      await pumpFeatureUi(tester);
+      expect(tester.element(draft), same(element));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'routed panes keep index state, nested Back and push results across widths',

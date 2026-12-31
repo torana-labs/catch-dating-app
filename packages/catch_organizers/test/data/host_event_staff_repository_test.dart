@@ -16,6 +16,7 @@ Map<String, Object?> _grant(
   String status = 'active',
   required Duration expiresIn,
   required int updatedMinutesAgo,
+  List<String> permissions = const ['viewRoster'],
 }) => {
   'organizerId': organizerId,
   'eventId': eventId,
@@ -23,7 +24,7 @@ Map<String, Object?> _grant(
   'displayName': 'Staff $uid',
   'phoneLastFour': '1234',
   'role': 'checkInOperator',
-  'permissions': ['viewRoster'],
+  'permissions': permissions,
   'status': status,
   'createdBy': 'host',
   'createdAt': Timestamp.fromDate(_now),
@@ -106,4 +107,33 @@ void main() {
       );
     },
   );
+
+  test('only somebody who may give marks is a judge', () async {
+    final db = FakeFirebaseFirestore();
+    for (final (uid, permissions) in [
+      ('door', ['viewRoster', 'setAttendance']),
+      ('judge', ['scoreContests']),
+    ]) {
+      await db
+          .collection('eventStaffGrants')
+          .doc('event_$uid')
+          .set(
+            _grant(
+              uid,
+              expiresIn: const Duration(hours: 2),
+              updatedMinutesAgo: 1,
+              permissions: permissions,
+            ),
+          );
+    }
+    final list = await HostEventStaffRepository(
+      _NoFunctions(),
+      db,
+      AppClock.custom(() => _now),
+    ).listStaff(organizerId: 'org', eventId: 'event');
+    expect(
+      {for (final member in list.members) member.uid: member.isJudge},
+      {'door': false, 'judge': true},
+    );
+  });
 }

@@ -104,6 +104,30 @@ for (const mode of ["preview", "commit"] as const) {
   }
 }
 
+test("an import brings a second number and a later one without it keeps it",
+  async () => {
+    const store = new MiniFirestore(seed());
+    const add = (id: string, patch: object) => importProgramManifestHandler(
+      request({programId: "program-1", mode: "commit", clientOperationId: id,
+        rows: [{displayName: "Synthetic guest", externalReference: "phone-1",
+          phoneE164: "+919900001111", ...patch}]}), deps(store));
+    const guest = () => {
+      const [, doc] = [...store.docs.entries()]
+        .find(([path]) => path.startsWith("programGuests/"))!;
+      assert.ok(validateProgramGuestDocument(doc),
+        JSON.stringify(validateProgramGuestDocument.errors));
+      return doc;
+    };
+    await add("first-import", {});
+    assert.equal("backupPhoneE164" in guest(), false);
+    await add("second-import", {backupPhoneE164: "+919900002222"});
+    assert.equal(guest().backupPhoneE164, "+919900002222");
+    await add("third-import", {});
+    assert.equal(guest().backupPhoneE164, "+919900002222");
+    await add("fourth-import", {backupPhoneE164: "+919900001111"});
+    assert.equal(guest().backupPhoneE164, null);
+  });
+
 for (const mode of ["preview", "commit"] as const) {
   for (const grantCase of ["owner-approved", "organizer-issued", "foreign",
     "revoked", "expired"] as const) {

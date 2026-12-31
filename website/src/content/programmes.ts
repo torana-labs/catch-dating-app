@@ -80,7 +80,7 @@ export const programmeGuestIdsCopy = {
 export const programmeHotelHandoverCopy = {
   topBar: (hotel: string) => `${hotel} · front desk`,
   kicker: (organizer: string | null, programme: string) => organizer ? `From ${organizer} · ${programme}` : programme,
-  title: "Rooming list and guest IDs",
+  title: "Rooming list, cars and guest IDs",
   lead: (guests: number, rooms: number, until: string) =>
     `${guests} guests in ${rooms} rooms. This link works for your front desk until ${until}.`,
   download: "Download the rooming list",
@@ -91,6 +91,17 @@ export const programmeHotelHandoverCopy = {
   statMissing: "IDs missing",
   statMissingNote: "still coming",
   table: "Rooming list with ID status",
+  roomsTitle: "Rooms and IDs",
+  carsTitle: "Cars on their way",
+  noCars: "No cars are on their way right now.",
+  refresh: "Refresh",
+  refreshing: "Refreshing…",
+  carRooms: (rooms: readonly string[]) => `${rooms.length === 1 ? "Room" : "Rooms"} ${rooms.join(", ")}`,
+  carNoRoom: "No room yet",
+  carNoRoomFor: (names: readonly string[]) => `No room yet: ${names.join(", ")}`,
+  carLeft: (time: string) => `Left ${time}`,
+  people: (count: number) => count === 1 ? "1 person" : `${count} people`,
+  carFrom: (place: string) => `from ${place}`,
   columnRoom: "Room",
   columnGuests: "Guests",
   columnArrives: "Arrives",
@@ -175,6 +186,9 @@ export const programmeFamilyCopy = {
   guests: "Guests",
   guestsNote: (households: number) => households === 1 ? "in 1 household" : `in ${households} households`,
   replied: "Households replied",
+  rooms: "Rooms given to guests",
+  roomsValue: (assigned: number, held: number) => `${assigned} of ${held}`,
+  roomsNote: (free: number) => free <= 0 ? "Every room is taken" : `${free} still free`,
   repliedNote: (waiting: number) => waiting === 0 ? "Everyone has replied" : `${waiting} still to reply`,
   coming: "Who's coming to what",
   comingLine: (when: string, venue: string | null) => venue ? `${when} · ${venue}` : when,
@@ -186,5 +200,5 @@ export const programmeFamilyCopy = {
   waiting: "Still to hear from",
   waitingLine: (households: number) => households === 0 ? "Every household has replied." :
     households === 1 ? "1 household hasn't replied yet." : `${households} households haven't replied yet.`,
-  numbersOnly: "This link shows numbers only. Names, phone numbers and rooms stay with your planner.",
+  numbersOnly: "This link shows numbers only. Names, phone numbers and who is in which room stay with your planner.",
 };

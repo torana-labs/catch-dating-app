@@ -28,7 +28,7 @@ describe("generated site icons", () => {
     }
   });
 
-  it("keeps the web manifest's icons, colours and scope consistent with the tags", () => {
+  it("keeps the web manifest's icons, colors and scope consistent with the tags", () => {
     expect(manifest.theme_color).toBe(siteIcons.themeColor);
     expect(manifest.start_url).toBe("/");
     expect(manifest.scope).toBe("/");

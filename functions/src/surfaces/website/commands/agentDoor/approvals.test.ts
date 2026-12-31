@@ -3,7 +3,7 @@ import {test} from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {
-  decideAgentApproval, listAgentApprovals, type ApprovalView,
+  answerPlanRequests, decideAgentApproval, listAgentApprovals, type ApprovalView,
 } from "./approvals";
 import {disconnectAgent, listAgentConnections} from "./connections";
 import {connect, fixture, mcp, NOW, toolText, type Data} from
@@ -249,4 +249,73 @@ test("a disabled account can't approve, and leftover tokens don't hide a request
   await assert.rejects(m.decide(approval), /isn't waiting/u);
   m.f.disabled.clear();
   assert.equal((await m.decide(approval)).status, "approved");
+});
+
+test("an agent asks for a saved plan's approval, and only the person's yes runs it", async () => {
+  const f = fixture();
+  const ran: Array<Data & {uid?: string}> = [];
+  f.deps.handlers = {...f.deps.handlers, approveEventPlan: async (request) => {
+    const data = request.data as Data;
+    ran.push({...data, uid: request.auth?.uid});
+    return {commandId: "event.approve-plan", effects: [], next: [],
+      previewHash: HASH, receiptId: null, result: {},
+      status: data.mode === "preview" ? "previewed" : "applied",
+      summary: {headline: "Approving makes it public.", lines: []}};
+  }};
+  const agent = await connect(f, ["drafts:write"]);
+  const tool = (name: string, args: Data) =>
+    mcp(f, agent.access_token, "tools/call", {name, arguments: args});
+  const listed = (await mcp(f, agent.access_token, "tools/list")).result
+    ?.tools as Array<{name: string}>;
+  assert.ok(!listed.some(({name}) => name.includes("approve_plan")));
+  const input = {eventId: "event-one"};
+  const ask = (previewHash: string) => tool("ask_for_approval",
+    {tool: "event_plan", input, previewHash});
+
+  // The draft's own hash shows what approving does, and asks nothing yet.
+  assert.match(toolText(await ask(NEXT)), /Nothing was asked yet/u);
+  assert.equal((await listAgentApprovals(f.deps, "member-uid")).approvals.length, 0);
+  // The whole plan has its own page, and the person's list links there too.
+  assert.match(toolText(await ask(HASH)), /\/host\/events\/review\/\?eventId=event-one/u);
+  const [waiting] = (await listAgentApprovals(f.deps, "member-uid")).approvals;
+  assert.equal(waiting.eventId, "event-one");
+  assert.ok(ran.every(({mode}) => mode === "preview"));
+
+  // Saving a draft never reaches the approval's command.
+  await tool("apply_draft", {tool: "event_plan", input, previewHash: HASH});
+  assert.ok(ran.every(({mode}) => mode === "preview"));
+
+  await decideAgentApproval(f.deps, {auth: {uid: "member-uid", token: {}},
+    data: {}, rawRequest: {headers: {}}} as unknown as CallableRequest<unknown>,
+  "member-uid", {approvalId: waiting.approvalId, decision: "approve",
+    surface: "website", previewHash: waiting.previewHash});
+  const applied = ran.filter(({mode}) => mode === "apply");
+  assert.equal(applied.length, 1);
+  assert.equal(applied[0].uid, "member-uid");
+  assert.equal(applied[0].surface, "website");
+  assert.deepEqual(applied[0].confirm,
+    {commandId: "event.approve-plan", previewHash: HASH});
+  assert.deepEqual(applied[0].input, {...input, organizerId: "org-one"});
+});
+
+test("approving a plan on its own page answers the agent's request for it, and no other", async () => {
+  const f = fixture();
+  f.db.put("events/event-three", {organizerId: "org-one"});
+  f.deps.handlers = {...f.deps.handlers, approveEventPlan: async () => ({commandId: "event.approve-plan", effects: [],
+    next: [], previewHash: HASH, receiptId: null, result: {}, status: "previewed",
+    summary: {headline: "Approving makes it public.", lines: []}})};
+  const agent = await connect(f, ["drafts:write"]);
+  const tool = (name: string, args: Data) =>
+    mcp(f, agent.access_token, "tools/call", {name, arguments: args});
+  for (const eventId of ["event-one", "event-three"]) {
+    await tool("ask_for_approval", {tool: "event_plan", input: {eventId}, previewHash: HASH});
+  }
+  const waiting = async () => (await listAgentApprovals(f.deps, "member-uid")).approvals.map(({eventId}) => eventId);
+  await answerPlanRequests(f.deps, "owner-uid", {organizerId: "org-one", eventId: "event-one"});
+  await answerPlanRequests(f.deps, "member-uid", {organizerId: "org-two", eventId: "event-one"});
+  assert.deepEqual((await waiting()).sort(), ["event-one", "event-three"]);
+  await answerPlanRequests(f.deps, "member-uid", {organizerId: "org-one", eventId: "event-one"});
+  assert.deepEqual(await waiting(), ["event-three"]);
+  const status = JSON.parse(toolText(await tool("approvals_status", {}))) as {approvals: Array<{status: string}>};
+  assert.deepEqual(status.approvals.map((item) => item.status).sort(), ["approved", "pending"]);
 });

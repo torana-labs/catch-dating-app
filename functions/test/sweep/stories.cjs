@@ -4,7 +4,7 @@
 // answer feeds the next. The sweep calls Functions one at a time, so many stop
 // at a refusal ("approve the draft first"); a story gets them past it.
 //
-//   node functions/test/sweep/stories.cjs [--file=forms] [--only=part of a title] [--log]
+//   node functions/test/sweep/stories.cjs [--file=forms] [--only=part of a title] [--losing] [--log]
 
 module.exports = {runStories, tellStories};
 
@@ -13,6 +13,8 @@ const path = require("node:path");
 const {bind} = require("./world.cjs");
 const {build} = require("./contractValues.cjs");
 const {outsiders} = require("./verdict.cjs");
+const {askAgain} = require("./sweep.cjs");
+const {aboutToAnswer, answerFor, keepAnswers, loseAnswer} = require("./outsideCalls.cjs");
 
 /** Every story, or one file's. */
 function stories(file) {
@@ -25,6 +27,8 @@ const DAY_MS = 86400000;
 const reviewed = require("./reviewed.json");
 
 class Stopped extends Error {}
+/** The rest of a story says nothing more. */
+class Enough extends Error {}
 
 /** Files a story says were uploaded, or lets the server write; any other file is still outside. */
 function keepUploads() {
@@ -39,27 +43,56 @@ function keepUploads() {
   for (const [name, answer] of Object.entries(answers)) {
     const outside = File.prototype[name];
     File.prototype[name] = async function kept(...args) {
-      return uploads.has(this.name) ? answer(uploads.get(this.name)) : await outside.apply(this, args);
+      if (!uploads.has(this.name)) return await outside.apply(this, args);
+      aboutToAnswer("storage.googleapis.com");
+      return answer(uploads.get(this.name));
     };
   }
   const {save} = File.prototype;
   File.prototype.save = async function kept(bytes, options = {}) {
     if (![...uploads.folders].some((folder) => this.name.startsWith(`${folder}/`))) return await save.call(this, bytes, options);
+    aboutToAnswer("storage.googleapis.com");
     uploads.set(this.name, {bytes: Buffer.from(bytes), contentType: options.contentType, metadata: options.metadata?.metadata ?? {}});
   };
   return uploads;
 }
 
 /** What one story may do: call as a person, and set the stage. */
-function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
+function teller({stage, call, now, uploads}, {title, done, log, turnAway, repeats, lost}) {
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
+  const undo = [];
   const put = async (at, data) => {
     paths.add(at);
     await db.doc(at).set(data);
   };
-  return {paths, tools: {
+  /** Calls a Function. If an answer was lost partway, the person must be told, and then asks again. */
+  const ask = async (name, person, payload) => {
+    const before = lost?.host;
+    const send = async () => {
+      const answer = await call(name, person, payload, {leave: true});
+      for (const entry of answer.paths) paths.add(entry);
+      return answer;
+    };
+    const first = await send();
+    if (!lost?.host || before) return first;
+    // It worked without that answer, so the rest of the story has nothing left to show.
+    if (first.outcome.kind === "ok") throw new Enough();
+    const {kind, why, where} = first.outcome;
+    if (kind !== "outside") throw new Stopped(`${name} as ${person}, when ${lost.host} stops answering partway: ${kind}, ${why}${where ? ` (${where})` : ""}`);
+    const second = await send();
+    if (second.outcome.kind !== "ok") second.outcome.why = `asked again once ${lost.host} answers: ${second.outcome.why}`;
+    return second;
+  };
+  let noticed = false;
+  return {paths, undo, tools: {
+    /** True once, after an answer was lost: for a story that asks by itself. */
+    lostOne: () => {
+      const now = Boolean(lost?.host) && !noticed;
+      noticed ||= now;
+      return now;
+    },
     db, now, put, build, bind,
     PEOPLE: require("./world.cjs").PEOPLE,
     lib: (file) => require(path.join(LIB, file)),
@@ -80,17 +113,42 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
      * Calls a Function, which must succeed, and returns its answer. With
      * `outside`, reaching a provider's door counts, as nothing leaves here.
      * People it is not for ask first, with the same words, and must be refused.
+     * `unsure` holds the words for not sending again what may have gone out.
      */
-    step: async (name, person, payload, {outside = false} = {}) => {
+    step: async (name, person, payload, {outside = false, unsure = null} = {}) => {
       await turnAway({title, name, payload, paths});
-      const {outcome, invalid, paths: wrote, result} = await call(name, person, payload, {leave: true});
-      for (const entry of wrote) paths.add(entry);
+      const {outcome, invalid, result} = await ask(name, person, payload);
+      if (outcome.kind === "refused" && unsure && lost?.host && outcome.why.includes(unsure)) throw new Enough();
       const wrong = [...(outcome.kind === "ok" || (outside && outcome.kind === "outside") ? [] : [`${outcome.kind}, ${outcome.why}${outcome.where ? ` (${outcome.where})` : ""}`]),
         ...invalid.map((why) => `stores a record outside its contract: ${why}`)];
       if (wrong.length) throw new Stopped(`${name} as ${person}: ${wrong.join("; ")}\n  sent ${JSON.stringify(payload).slice(0, 600)}`);
       done.add(name);
       log({title, name, payload, result});
+      const again = outcome.kind === "ok" ? await askAgain(call, name, person, payload) : null;
+      for (const entry of again?.answer.paths ?? []) paths.add(entry);
+      for (const why of again?.faults ?? []) repeats.push({title, name, why});
       return result;
+    },
+    /** Calls a Function that must say no, with these words in its reason. */
+    refuses: async (name, person, payload, words) => {
+      const {outcome} = await ask(name, person, payload);
+      if (outcome.kind !== "refused" || !outcome.why.includes(words)) throw new Stopped(`${name} as ${person} should refuse with "${words}": ${outcome.kind}, ${outcome.why ?? "it worked"}`);
+    },
+    /** Has a provider answer for the rest of this story; without this, nothing outside answers. */
+    provider: (host, answer) => undo.push(answerFor(host, answer)),
+    /** Gives this environment other settings for the rest of this story. */
+    settings: (values) => {
+      for (const [name, value] of Object.entries(values)) {
+        const before = process.env[name];
+        process.env[name] = value;
+        undo.push(() => before === undefined ? delete process.env[name] : process.env[name] = before);
+      }
+    },
+    /** Swaps one method for the rest of this story. */
+    swap: (target, name, replacement) => {
+      const own = Object.getOwnPropertyDescriptor(target, name);
+      target[name] = replacement;
+      undo.push(() => own ? Object.defineProperty(target, name, own) : delete target[name]);
     },
     /** Asks a Function that serves web requests, such as an assistant's door, and returns its whole answer. */
     page: async (name, request) => {
@@ -122,14 +180,16 @@ function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
 /**
  * Tells stories one after another in an opened world.
  * @param {boolean} [others] Has people a Function is not for try each step first.
+ * @param {boolean} [losing] Tells each story again and again, each time without one provider's answer.
  * @param {boolean} [keep] Leaves the records they made in the world, for whatever comes next.
  * @return {Promise<{failed: object[], reached: string[], refused: object}>}
  *   What stopped, every Function that did its work, and whom each turned away.
  */
-async function tellStories(opened, {only = null, file = null, keep = false, others = false, log = () => {}} = {}) {
+async function tellStories(opened, {only = null, file = null, keep = false, others = false, losing = false, log = () => {}} = {}) {
   opened.uploads ??= keepUploads();
   const done = new Set();
   const failed = [];
+  const repeats = [];
   const made = new Map();
   const refused = {};
   const policies = require(path.join(LIB, "platform/callables/callable.js")).declaredCallables();
@@ -146,22 +206,34 @@ async function tellStories(opened, {only = null, file = null, keep = false, othe
   };
   for (const [title, run] of stories(file)) {
     if (only && !title.includes(only)) continue;
-    const {paths, tools} = teller(opened, {title, done, log, turnAway});
-    try {
-      await run(tools);
-    } catch (error) {
-      failed.push({title, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
+    // Told whole first, which counts the answers it gets; then, losing, once without each.
+    let answers = 0;
+    for (let skip = -1; skip < answers; skip += 1) {
+      const whole = skip < 0;
+      const lost = losing ? loseAnswer(whole ? Infinity : skip) : null;
+      const {paths, undo, tools} = teller(opened, {title, done, log, turnAway: whole ? turnAway : async () => {}, repeats, lost});
+      try {
+        await run(tools);
+      } catch (error) {
+        const which = lost?.host ? `${title} (without answer ${skip + 1}, from ${lost.host})` : title;
+        if (!(error instanceof Enough)) failed.push({title: which, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
+      } finally {
+        keepAnswers();
+        if (whole && losing) answers = lost.answered;
+        for (const back of undo.reverse()) back();
+        if (losing) opened.uploads.clear();
+      }
+      for (const at of keep && whole ? paths : []) {
+        const snap = opened.world.baseline.has(at) ? null : await opened.stage.db.doc(at).get();
+        if (snap?.exists && !made.has(at)) made.set(at, snap.data());
+      }
+      await opened.world.putBack(paths);
     }
-    for (const at of keep ? paths : []) {
-      const snap = opened.world.baseline.has(at) ? null : await opened.stage.db.doc(at).get();
-      if (snap?.exists && !made.has(at)) made.set(at, snap.data());
-    }
-    await opened.world.putBack(paths);
   }
   // Only now, so that no story meets what another one left behind.
   for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
   await opened.world.adopt(made.keys());
-  return {failed, reached: [...done].sort(), refused};
+  return {failed, reached: [...done].sort(), refused, repeats};
 }
 
 /** Tells the stories in a practice world of their own. */
@@ -173,7 +245,8 @@ async function runStories(options = {}) {
 
 if (require.main === module) {
   const flag = (name) => process.argv.find((entry) => entry.startsWith(`--${name}`));
-  runStories({only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached}) => {
+  runStories({losing: Boolean(flag("losing")), only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached, repeats}) => {
+    for (const {title, name, why} of repeats) console.error(`↻ ${name} (${title}): ${why}`);
     for (const {title, why} of failed) console.error(`✗ ${title}\n  ${why}`);
     console.log(`${reached.length} Functions did their work; ${failed.length} stories stopped.`);
     process.exit(failed.length ? 1 : 0);

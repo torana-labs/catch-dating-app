@@ -335,18 +335,20 @@ class _ProfileInlinePromptEntryEditorState
   @override
   Widget build(BuildContext context) {
     if (widget.isAddAffordance && !_draftingNewPrompt) {
-      return CatchFieldLanes.single(
-        child: CatchField.add(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('profile-prompt-add-${widget.promptIndex}'),
-          icon: CatchIcons.create,
-          title:
-              context.l10n.userProfileInlineEditorPromptLabelAddAnotherPrompt,
-          onTap: () {
-            setState(() => _draftingNewPrompt = true);
-            widget.onTap();
-          },
-        ),
+      return CatchSection(
+        children: [
+          CatchField.add(
+            copy: catchFieldCopy(context.l10n),
+            key: ValueKey('profile-prompt-add-${widget.promptIndex}'),
+            icon: CatchIcons.create,
+            title:
+                context.l10n.userProfileInlineEditorPromptLabelAddAnotherPrompt,
+            onTap: () {
+              setState(() => _draftingNewPrompt = true);
+              widget.onTap();
+            },
+          ),
+        ],
       );
     }
 

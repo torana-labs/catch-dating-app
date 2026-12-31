@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {adminCallableNames, readAdminCallableSources} from "./callable_inventory.mjs";
 
@@ -29,6 +31,27 @@ test("the validated boundary also covers callables without the admin prefix", ()
     httpsCallable(functions, "getOrganizerEntitlement");
     call("proposeSalesPartnerDemoWording", payload);
   `), ["manageCommercialTerms", "managePaymentRoutingPolicy"]);
+});
+
+test("a name held in a constant is found when the constant is what gets called", () => {
+  assert.deepEqual(adminCallableNames(`
+    const name = "adminHeldInAConstant";
+    const other = "adminNotInvoked";
+    httpsCallable<typeof payload, Response>(functions, name)(payload);
+  `), ["adminHeldInAConstant"]);
+});
+
+test("no command named in Admin's own calls is missed", () => {
+  // A missed command has no generated check, so its screen stops with
+  // "validator is not generated" before it reaches the backend.
+  const root = fileURLToPath(new URL("../..", import.meta.url));
+  const actions = path.join(root, "contracts/admin/actions");
+  const commands = new Set(fs.readdirSync(actions).flatMap(file =>
+    [...fs.readFileSync(path.join(actions, file), "utf8").matchAll(/"callable": "([^"]+)"/gu)].map(match => match[1])));
+  const source = readAdminCallableSources(root);
+  const found = new Set(adminCallableNames(source));
+  const named = [...source.matchAll(/["']([a-z][A-Za-z0-9]+)["']/gu)].map(match => match[1]);
+  assert.deepEqual([...new Set(named)].filter(name => commands.has(name) && !found.has(name)), []);
 });
 
 test("the files are found however Admin imports its caller", () => {

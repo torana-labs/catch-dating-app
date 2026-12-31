@@ -290,6 +290,13 @@ class HostShellBackend {
         'meters': const {'flightDaysUsed': 0, 'waConversationsUsed': 0},
         'skuCatalog': const <String, Object?>{},
       },
+      // Web addresses are switched off, as they are for every organizer today.
+      'getOrganizerDomain' => {
+        'organizerId': organizerId,
+        'canManage': false,
+        'manageBlockedReason': 'featureDisabled',
+        'domain': null,
+      },
       // The event report's photos for checked-in guests: none shared yet.
       // No agent waits for an answer.
       'listAgentApprovals' => {'approvals': <Object?>[]},
@@ -306,6 +313,11 @@ class HostShellBackend {
         'feeConfigured': false,
       },
       'manageHostMembershipPlans' => {'plans': const <Object?>[]},
+      // Today and Sales list refunds the host makes by hand: none waiting.
+      'manageOrganizerRefunds' => {
+        'refunds': const <Object?>[],
+        'confirmedStatus': null,
+      },
       'listEventHostPhotos' => {
         'eventId': eventId,
         'organizerName': null,

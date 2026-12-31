@@ -8,13 +8,15 @@ import 'package:flutter/widgets.dart';
 /// payment's provider can't send one (#2718): each in its own currency, what
 /// it was for and how long it has waited. Marking one records it only after
 /// the owner confirms the guest already has the money; the guest sees the
-/// refund from then on.
+/// refund from then on. A host who sees sales reads the same rows without the
+/// action.
 class OrganizerRefundsSection extends StatelessWidget {
   const OrganizerRefundsSection({
     super.key,
     required this.refunds,
     required this.now,
     required this.onConfirm,
+    this.ownerName,
     this.confirming = false,
     this.failed = false,
   });
@@ -23,8 +25,11 @@ class OrganizerRefundsSection extends StatelessWidget {
   final List<OrganizerRefund> refunds;
   final DateTime now;
 
-  /// Records one refund the organizer already made.
-  final ValueChanged<OrganizerRefund> onConfirm;
+  /// Records one refund the owner already made; null for anyone else.
+  final ValueChanged<OrganizerRefund>? onConfirm;
+
+  /// Who makes the refunds, when it isn't the reader.
+  final String? ownerName;
 
   /// One is being recorded, so no other can start.
   final bool confirming;
@@ -38,6 +43,21 @@ class OrganizerRefundsSection extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     String money(OrganizerRefund refund) =>
         hostSalesMoney(locale, refund.currency, refund.amountMinor);
+    String detail(OrganizerRefund refund) {
+      final item =
+          refund.itemName ??
+          switch (refund.source) {
+            OrganizerRefundSource.publicEvent =>
+              l10n.hostOrganizerRefundSourcePublicEvent,
+            OrganizerRefundSource.offer => l10n.hostOrganizerRefundSourceOffer,
+            OrganizerRefundSource.form => l10n.hostOrganizerRefundSourceForm,
+          };
+      final guest = refund.guestName;
+      return guest == null
+          ? item
+          : l10n.hostOrganizerRefundDetail(guest: guest, item: item);
+    }
+
     Future<void> confirm(OrganizerRefund refund) async {
       final confirmed = await showCatchAdaptiveDialog<bool>(
         context: context,
@@ -52,43 +72,33 @@ class OrganizerRefundsSection extends StatelessWidget {
           ),
         ],
       );
-      if (confirmed == true) onConfirm(refund);
+      if (confirmed == true) onConfirm?.call(refund);
     }
 
-    // The how-to sits under the rows: a section's note is a one-line label
-    // at the title's end, too short for it.
     return CatchStack(
       key: const ValueKey<String>('host-sales-refunds'),
       children: [
         CatchSection(
           title: l10n.hostOrganizerRefundsTitle,
+          note: onConfirm == null
+              ? l10n.hostOrganizerRefundsNoteHost(owner: ownerName ?? '')
+              : l10n.hostOrganizerRefundsNote,
           children: [
             for (final refund in refunds)
               CatchIndexRow(
                 key: ValueKey<String>('host-sales-refund-${refund.paymentId}'),
                 title: money(refund),
-                subtitle: switch (refund.source) {
-                  OrganizerRefundSource.publicEvent =>
-                    l10n.hostOrganizerRefundSourcePublicEvent,
-                  OrganizerRefundSource.offer =>
-                    l10n.hostOrganizerRefundSourceOffer,
-                  OrganizerRefundSource.form =>
-                    l10n.hostOrganizerRefundSourceForm,
-                },
+                subtitle: detail(refund),
                 meta: l10n.hostOrganizerRefundDue(days: refund.daysDueAt(now)),
                 onTap: null,
-                end: CatchRowEnd.action(
-                  label: l10n.hostSaleRefunded,
-                  semanticLabel: l10n.hostOrganizerRefundMarkRefunded,
-                  onPressed: confirming ? null : () => confirm(refund),
-                ),
+                end: onConfirm == null
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.action(
+                        label: l10n.hostOrganizerRefundMarkRefunded,
+                        onPressed: confirming ? null : () => confirm(refund),
+                      ),
               ),
           ],
-        ),
-        CatchText(
-          l10n.hostOrganizerRefundsNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
         ),
         if (failed)
           CatchNotice.inline(

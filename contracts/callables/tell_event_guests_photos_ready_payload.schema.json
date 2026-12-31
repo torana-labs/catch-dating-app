@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/tell_event_guests_photos_ready_payload.schema.json",
+  "title": "TellEventGuestsPhotosReadyCallablePayload",
+  "description": "tellEventGuestsPhotosReady: tells every checked-in guest once that the event's photos are ready. view only says whether it can be sent and when it last was.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "action"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "view",
+        "send"
+      ]
+    }
+  }
+}

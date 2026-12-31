@@ -55,7 +55,7 @@ final class CreateEventDraftControllerProvider
 }
 
 String _$createEventDraftControllerHash() =>
-    r'7d79e9e0f64dbbb4b42c37bf9d4756b7a9500c99';
+    r'a85b87f9edd72bbed9c0b74f4922ff9b9f34a255';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

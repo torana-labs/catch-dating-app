@@ -128,7 +128,7 @@ export async function applyOrganizerHostProfileRepairPlan(firestore, plan) {
     const batch = firestore.batch();
     for (const repair of plan.repairs.slice(i, i + 150)) {
       batch.update(firestore.doc(repair.path), repair.expected);
-      // The organiser's access documents are written with its manager
+      // The organizer's access documents are written with its manager
       // fields, as every team command writes them (#2474 step 3): rules and
       // callables decide from them, so a repair never changes the fields
       // alone.
@@ -164,7 +164,7 @@ Recomputes club host projection fields from hostProfiles/{uid} documents.
 Backfills ownerUserId, hostUserIds, hostProfiles, and profileImageUrl for
 legacy clubs while preserving existing club host snapshots when a host profile
 document has not been created yet. Managers come from hostUserId, ownerUserId
-and hostUserIds only, and each repaired organiser's access documents
+and hostUserIds only, and each repaired organizer's access documents
 (accessGrants/organizer__{id}__{uid}), with what its owner lets each host do,
 are written in the same batch. Build Functions first.
 

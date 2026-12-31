@@ -47,7 +47,8 @@ const byInstructions: Partial<ResolvedEventPreferences> = {
 const config = (email: boolean, whatsapp: boolean): BridgeConfig => ({
   lanes: {guestPaymentReceipt: {email: false, whatsapp: false},
     hostMembershipRenewalReminder: {email: false, whatsapp: false},
-    paymentRequest: {email, whatsapp}},
+    paymentRequest: {email, whatsapp},
+    eventRunUpdate: {email: false, whatsapp: false}},
   catchWhatsapp: {wabaId: "100", phoneNumberId: "200"}});
 
 /** An offered spot made the way a host makes one, and the command. */

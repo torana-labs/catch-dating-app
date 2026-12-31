@@ -116,55 +116,55 @@ void main() {
     expect(secondary.top, greaterThan(primary.bottom));
   });
 
-  testWidgets(
-    'centered full-bleed fields reach the viewport beyond the capped lane',
-    (tester) async {
-      final previousHighlightStrategy = FocusManager.instance.highlightStrategy;
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(
-        () =>
-            FocusManager.instance.highlightStrategy = previousHighlightStrategy,
-      );
+  testWidgets('a focused field in a centered section fills its box', (
+    tester,
+  ) async {
+    final previousHighlightStrategy = FocusManager.instance.highlightStrategy;
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy = previousHighlightStrategy,
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: SizedBox(
-              width: 780,
-              height: 640,
-              child: _sectionPage(
-                items: [
-                  CatchSectionListItem(
-                    child: CatchSection(
-                      children: [
-                        CatchField.nav(
-                          copy: catchFieldCopy(AppLocalizationsEn()),
-                          title: 'Reminder timing',
-                          onTap: _noop,
-                        ),
-                      ],
-                    ),
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SizedBox(
+            width: 780,
+            height: 640,
+            child: _sectionPage(
+              items: [
+                CatchSectionListItem(
+                  child: CatchSection(
+                    children: [
+                      CatchField.nav(
+                        copy: catchFieldCopy(AppLocalizationsEn()),
+                        title: 'Reminder timing',
+                        onTap: _noop,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
 
-      final scope = FocusScope.of(tester.element(find.byType(CatchScreen)));
-      expect(scope.nextFocus(), isTrue);
-      await tester.pump();
+    final scope = FocusScope.of(tester.element(find.byType(CatchScreen)));
+    expect(scope.nextFocus(), isTrue);
+    await tester.pump();
 
-      final overlay = tester.getRect(
-        find.byKey(const ValueKey<String>('catch-field-active-overlay')),
-      );
-      expect(overlay.left, 0);
-      expect(overlay.right, 780);
-    },
-  );
+    final overlay = tester.getRect(
+      find.byKey(const ValueKey<String>('catch-field-active-overlay')),
+    );
+    final box = tester.getRect(find.byType(CatchSurface));
+    expect(overlay.left, box.left);
+    expect(overlay.right, box.right);
+    expect(box.center.dx, 390);
+  });
 
   testWidgets('split-pane full bleed is bounded by its owning lane', (
     tester,

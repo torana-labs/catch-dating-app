@@ -1,4 +1,4 @@
-import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
+import 'package:catch_host_app/organizer/profile_preview_screen.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
@@ -10,9 +10,9 @@ import '../support/organizer/organizer_fixtures.dart';
 void main() {
   testWidgets('the preview shows the profile as guests see it and the '
       'organizers the host runs', (tester) async {
-    await pumpOrganizerBody(
+    await pumpOrganizerPage(
       tester,
-      HostProfilePreviewSheet(
+      HostProfilePreviewScreen(
         profile: HostProfile(
           uid: organizerOwnerUid,
           displayName: 'Meher',

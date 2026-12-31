@@ -75,6 +75,30 @@ export async function findOrganizerPage(db: PublicReader, pathname: string): Pro
 }
 
 /**
+ * The organizer page served on this address of the organizer's own. The
+ * server names the address on the page only while it is live, so a suspended
+ * or removed one finds nothing. Two pages naming one address are both
+ * withheld rather than guessed between.
+ */
+export async function findOrganizerPageByHostname(db: PublicReader, hostname: string): Promise<OrganizerPublicPageDocument | null> {
+  const found = await db.collection("organizerPublicPage").where("customDomain.hostname", "==", hostname).limit(2).get();
+  const page = found.size === 1 ? validOrganizerPage(found.docs[0]) : null;
+  return page?.customDomain?.hostname === hostname && page.customDomain.origin === `https://${hostname}` ? page : null;
+}
+
+/**
+ * The paths of every organizer page that has an address of its own. Ordering
+ * by the field reads only the pages that carry it.
+ */
+export async function listOwnDomainOrganizerPaths(db: PublicReader): Promise<string[]> {
+  const pages = await readPaged(db.collection("organizerPublicPage").orderBy("customDomain.hostname", "asc"), catalogRead);
+  return pages.flatMap((doc) => {
+    const page = validOrganizerPage(doc);
+    return page?.customDomain ? [page.path] : [];
+  });
+}
+
+/**
  * The public address of an organizer known by its record id, or null when it
  * has no public page. Its id is never its address: slugs are readable and can change.
  */

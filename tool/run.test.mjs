@@ -92,6 +92,19 @@ test("direct check selection rejects inactive and unknown ids", () => {
   }
 });
 
+test("check --help prints the usage and an unknown option runs nothing", () => {
+  for (const args of [["check", "--help"], ["check", "-h"], ["list", "--help"]]) {
+    const help = run(args);
+    assert.equal(help.status, 0, help.stderr);
+    assert.match(help.stdout, /^Usage: node tool\/run\.mjs/u);
+    assert.doesNotMatch(help.stdout, /==>/u);
+  }
+  const unknown = run(["check", "--list"]);
+  assert.equal(unknown.status, 64);
+  assert.match(unknown.stderr, /Unknown check option: --list/u);
+  assert.equal(unknown.stdout, "");
+});
+
 test("platform declarations remain deterministic", () => {
   const darwinOnly = {id: "fixture:darwin-only", platforms: ["darwin"]};
   assert.equal(toolSupportsPlatform(darwinOnly, "darwin"), true);

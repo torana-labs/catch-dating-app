@@ -124,18 +124,21 @@ In the quiet register the display roles paint in the platform font instead:
 | Subject names and numbers (`display-title`, metric tiles) | 28 / 600, tabular figures |
 | The largest lines (`display-lg` and up; live screens) | 38 / 600, tabular figures |
 
-Rows and section headings in Host follow the phone they are on:
+Rows follow the phone they are on in both apps, and so do Host's section
+headings. A guest app heading keeps the brand font at `display-section`:
 
 | Text | iPhone | Android |
 |---|---|---|
 | Row title | 17 / 600 | 16 / 400 |
 | Value at the row's end | 17 / 400, on the title's line | 14 / 400, centered on the row |
 | Second line | 15 / 400 | 14 / 400 |
-| Section heading | 17 / 600, quieter ink | 14 / 500, quieter ink |
+| Section heading (Host) | 17 / 600, quieter ink | 14 / 500, quieter ink |
 | Link beside a heading | 17 / 400 | 14 / 500 |
 
-- Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and for
-  headings in Host on Android.
+- In the guest app a title that stands alone, such as a ticket's or a notice's,
+  stays 600 on Android. Only a list's rows go lighter.
+- Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
+  Android, for headings in Host and the link beside any heading.
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
@@ -147,29 +150,29 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 
 | Block | Looks like | Use |
 |---|---|---|
-| Plain | No box | Text and lists on the page |
-| Tile | Grey fill, 20 corners (16 in Host on Android), no outline, no shadow | A group of related facts or one task |
+| Plain | No box | A page's opening text |
+| Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
-- **Host boxes everything.** Every group of rows or numbers sits in a grey box,
+- **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
   it, so a screen never asks for it. What already has a shape stays as it is:
   a spotlight, a map, a notice, a field, a choice.
+- Text under a section heading is boxed too, so headings always line up with
+  what is below them.
 - On iPhone a list is one box with lines between its rows. On Android each row
   is its own piece, 2 apart, with 16 corners at the ends of the list and 4
-  between rows.
+  between rows. Paragraphs that follow each other share a piece.
 - Never a box inside a box of the same grey.
-- **The guest app keeps lists on the page.** There a tile does not hold a list
-  of two or more rows of people or events.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
-- Corners are 0, 4 (only between a Host list's rows on Android), 10, 16, 20, 24
+- Corners are 0, 4 (only between a list's rows on Android), 10, 16, 20, 24
   or a pill. Nothing else.
 
-Check: audit `corner`, `spot2`, `nest3`, `nestSame`, `listInTile` (guest
-app) and `looseRow` (Host); an empty tile by eye.
+Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
+tile by eye.
 
 ## R6. Rows
 
@@ -178,7 +181,7 @@ one of the row's defined parts gets its own line. A row's parts are an optional
 start, its text, and exactly one end:
 
 - **Nothing**: the row is not tappable.
-- **Opens**: a chevron. Host on Android shows none, as Android's own lists do.
+- **Opens**: a chevron. Android shows none, as its own lists do.
   No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.

@@ -4,7 +4,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_pages/reviews/review_response_sheet.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -272,37 +271,6 @@ Widget reviewHistoryItemStates(BuildContext context) {
             editEventId: null,
           ),
           onEditReview: _noopReviewHistoryEdit,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Response sheet states',
-  type: ReviewResponseSheet,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewResponseSheetStates(BuildContext context) {
-  final responseReview = _reviewWithOwnerResponse();
-  return WidgetbookPageCatalogFrame(
-    title: 'ReviewResponseSheet',
-    contractId: 'component.reviews.response_sheet',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'new response',
-        child: WidgetbookUtilitySheetFrame(
-          child: IgnorePointer(
-            child: ReviewResponseSheet(review: _reviews.first),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'edit response',
-        child: WidgetbookUtilitySheetFrame(
-          child: IgnorePointer(
-            child: ReviewResponseSheet(review: responseReview),
-          ),
         ),
       ),
     ],

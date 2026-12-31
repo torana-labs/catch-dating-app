@@ -494,24 +494,22 @@ class EventGettingThereSection extends StatelessWidget {
     return CatchSection(
       title: l10n.eventPageWhereTitle,
       dividers: CatchSectionPlacement.none,
+      footer: coordinate == null || note.isEmpty ? null : CatchText(note),
       children: [
-        CatchStack(
-          children: [
-            if (coordinate != null)
-              AspectRatio(
-                aspectRatio: CatchAspectRatio.wide16x9,
-                child: CatchPosterImage(
-                  media: MapPreview(
-                    coordinate: coordinate,
-                    path: place.routePath,
-                    fallbackLabel: l10n.eventPageMap,
-                    enableNetworkTiles: enableNetworkTiles,
-                  ),
-                ),
+        if (coordinate != null)
+          AspectRatio(
+            aspectRatio: CatchAspectRatio.wide16x9,
+            child: CatchPosterImage(
+              media: MapPreview(
+                coordinate: coordinate,
+                path: place.routePath,
+                fallbackLabel: l10n.eventPageMap,
+                enableNetworkTiles: enableNetworkTiles,
               ),
-            if (note.isNotEmpty) CatchText(note),
-          ],
-        ),
+            ),
+          )
+        else if (note.isNotEmpty)
+          CatchText(note),
       ],
     );
   }
@@ -544,13 +542,9 @@ class EventGoingSection extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.g4,
+  Widget build(BuildContext context) => CatchSection(
+    title: context.l10n.eventPageGoingTitle(count: count),
     children: [
-      CatchText(
-        context.l10n.eventPageGoingTitle(count: count),
-        variant: CatchTextVariant.sectionTitle,
-      ),
       CatchText(context.l10n.eventPageGoingNote, tone: CatchTextTone.secondary),
     ],
   );

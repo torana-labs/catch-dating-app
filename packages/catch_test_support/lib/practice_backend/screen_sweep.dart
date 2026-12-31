@@ -42,9 +42,24 @@ const _notClaims = {
 /// not match, and still counts as a change.
 final _countedAt = RegExp(r'^Counted at \d{1,2}:\d{2}(?:\s[AP]M)?\.');
 
-Set<String> _withoutCountedAt(Set<String> lines) => {
-  for (final line in lines) line.replaceFirst(_countedAt, 'Counted.'),
-};
+/// The time on a live event's screens (`hostLiveTag`), which is the phone's
+/// own clock and moves on by itself.
+final _liveAt = RegExp(r'^Live · (\d{1,2}:\d{2}(?:\s[AP]M)?)$');
+
+/// [lines] without the clocks that move while the sweep looks: when the
+/// backend counted, and the time now where a live screen says it.
+Set<String> _withoutClocks(Set<String> lines) {
+  final now = {for (final line in lines) ?_liveAt.firstMatch(line)?.group(1)};
+  return {
+    for (final line in lines)
+      if (_liveAt.hasMatch(line))
+        'Live · now'
+      else if (now.contains(line))
+        'now'
+      else
+        line.replaceFirst(_countedAt, 'Counted.'),
+  };
+}
 
 final _fromRequest = RegExp(
   r'error=(?:\[(?:cloud_firestore|firebase_functions)/'
@@ -282,7 +297,7 @@ class ScreenSweep {
     Set<String> usual,
     Future<void> Function() pump,
   ) async {
-    final before = _withoutCountedAt(usual);
+    final before = _withoutClocks(usual);
     doing = 'failing $name';
     backend.failing = name;
     await _watched(() async {
@@ -292,7 +307,7 @@ class ScreenSweep {
       while ((thrown = tester.takeException()) != null) {
         note('crashed: ${'$thrown'.split('\n').first}');
       }
-      final shown = _withoutCountedAt(texts);
+      final shown = _withoutClocks(texts);
       final claims = shown
           .difference({...before, ..._notClaims})
           .where(_claimsNothing.hasMatch);

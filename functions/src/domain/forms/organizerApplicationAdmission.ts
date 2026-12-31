@@ -8,6 +8,10 @@ import type {
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {OrganizerApplicationAccess} from "./organizerApplicationAccess";
 
+/** Why an application cannot be let in yet, as the error's reason. */
+export const duplicateContacts = "duplicate-contacts";
+export const contactMissing = "contact-missing";
+
 /** Resolve a unique organizer contact without asserting verified identity. */
 export async function applicationAdmissionContactId(params: {
   db: FirebaseFirestore.Firestore;
@@ -44,7 +48,8 @@ export async function applicationAdmissionContactId(params: {
       .where(field, "==", value).limit(10));
     if (matches.size === 10) {
       throw new HttpsError("failed-precondition",
-        "Review duplicate contacts before accepting this application.");
+        "Review duplicate contacts before accepting this application.",
+        {reason: duplicateContacts});
     }
     for (const doc of matches.docs) {
       const contact = doc.data() as OrganizerContactDocument;
@@ -54,14 +59,15 @@ export async function applicationAdmissionContactId(params: {
           contact.linkedUid !== application.linkedUid) {
         throw new HttpsError("failed-precondition",
           "The matching customer belongs to another account. " +
-            "Review duplicates.");
+            "Review duplicates.", {reason: duplicateContacts});
       }
       candidates.add(doc.id);
     }
   }
   if (candidates.size > 1) {
     throw new HttpsError("failed-precondition",
-      "The application matches conflicting contacts. Review duplicates first.");
+      "The application matches conflicting contacts. Review duplicates first.",
+      {reason: duplicateContacts});
   }
   const existingId = [...candidates][0];
   if (existingId) {
@@ -71,13 +77,15 @@ export async function applicationAdmissionContactId(params: {
         (existing.linkedUid && application.linkedUid &&
         existing.linkedUid !== application.linkedUid)) {
       throw new HttpsError("failed-precondition",
-        "The linked customer is unavailable or belongs to another account.");
+        "The linked customer is unavailable or belongs to another account.",
+        {reason: duplicateContacts});
     }
     return existingId;
   }
   if (!params.phoneE164 && !params.email) {
     throw new HttpsError("failed-precondition",
-      "A submitted phone number or email is needed to add this person.");
+      "A submitted phone number or email is needed to add this person.",
+      {reason: contactMissing});
   }
   return "applicationcontact_" + createHash("sha256")
     .update(application.organizerId + "|" + params.applicationId)

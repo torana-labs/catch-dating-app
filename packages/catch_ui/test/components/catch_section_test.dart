@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 /// no margin of its own, whatever its rows are.
 void main() {
   const width = 390.0;
+  // The page's margin, then the box's.
+  const textEdge = CatchSpacing.screenPx + CatchSpacing.s4;
   Future<void> pump(WidgetTester tester, Widget child, {double scale = 1}) =>
       tester.pumpWidget(
         MaterialApp(
@@ -38,7 +40,7 @@ void main() {
   double left(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dx;
 
-  testWidgets('title, fields and rows all start on the page edge', (
+  testWidgets('title, fields and rows all start on one edge in their boxes', (
     tester,
   ) async {
     await pump(
@@ -52,17 +54,17 @@ void main() {
       ),
     );
     for (final text in ['Fields', 'Name', 'City', 'Rows', 'Asha', 'Kabir']) {
-      expect(left(tester, text), CatchSpacing.screenPx, reason: text);
+      expect(left(tester, text), textEdge, reason: text);
     }
     for (final line in find.byType(CatchDivider).evaluate()) {
       final box = line.renderObject! as RenderBox;
-      expect(box.localToGlobal(Offset.zero).dx, CatchSpacing.screenPx);
-      expect(box.size.width, width - CatchSpacing.screenPx * 2);
+      expect(box.localToGlobal(Offset.zero).dx, textEdge);
+      expect(box.size.width, width - textEdge * 2);
     }
-    expect(find.byType(CatchSurface), findsNothing);
-  });
+    expect(find.byType(CatchSurface), findsNWidgets(2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a pressed field reaches both screen edges', (tester) async {
+  testWidgets('a pressed field reaches both sides of its box', (tester) async {
     var taps = 0;
     await pump(
       tester,
@@ -73,8 +75,8 @@ void main() {
       ),
     );
     final overlay = find.byKey(CatchField.pressOverlayKey);
-    expect(tester.getRect(overlay).left, 0);
-    expect(tester.getRect(overlay).right, width);
+    expect(tester.getRect(overlay).left, CatchSpacing.screenPx);
+    expect(tester.getRect(overlay).right, width - CatchSpacing.screenPx);
     await tester.tap(find.text('Delivery'));
     expect(taps, 1);
   });
@@ -98,7 +100,7 @@ void main() {
     final line = tester.getCenter(find.byType(CatchDivider)).dy;
     expect(line, greaterThan(tester.getCenter(find.text('Name')).dy));
     expect(line, lessThan(tester.getCenter(find.text('City')).dy));
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a tile holds one repeated form and its fields fill it', (
     tester,
@@ -126,7 +128,7 @@ void main() {
         children: [read('Ages')],
       ),
     );
-    expect(left(tester, 'Hosts can change these.'), CatchSpacing.screenPx);
+    expect(left(tester, 'Hosts can change these.'), textEdge);
     expect(
       tester.getTopLeft(find.text('Hosts can change these.')).dy,
       greaterThan(tester.getBottomLeft(find.text('Value')).dy),

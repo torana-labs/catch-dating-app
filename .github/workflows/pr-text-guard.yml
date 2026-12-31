@@ -1,7 +1,7 @@
 name: PR text guard
 run-name: PR text guard for PR #${{ github.event.pull_request.number }}
 
-# This repository is public and real organisers live only in the production
+# This repository is public and real organizers live only in the production
 # database. A bare @name in a pull request's title, body or commits notifies
 # that account, and a social URL names a real page. This job fails when the
 # title, body or commit messages @-mention an account that is not a

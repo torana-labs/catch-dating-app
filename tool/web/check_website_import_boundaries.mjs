@@ -29,7 +29,10 @@ const allowedFeatureImports = new Map([
   ["events", new Set(["account", "marketing", "organizers", "reviews", "eventMessaging"])],
   // Verified event text preferences are shared by registration and guest runtime.
   ["eventAssistance", new Set(["eventMessaging"])],
-  ["eventRuntime", new Set(["eventMessaging"])],
+  // The guest's live page shows their matches or stage turn in place.
+  ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
+  // A judge signs in with the one shared sign-in sheet.
+  ["eventMatches", new Set(["account"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one
   // sign-in sheet), cities, column choice and store badges.
   ["guestImportTryIt", new Set(["account", "marketing", "tryIt"])],
@@ -47,6 +50,8 @@ const allowedFeatureImports = new Map([
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
+  // The organizer page on the organizer's own address draws the same sections.
+  ["ownDomain", new Set(["organizers"])],
   // Reports' export upload shares the try-it tools' phone step (the one
   // sign-in sheet), cities, dates, column choice and store badges, and the
   // numbers report's amount parser.
@@ -198,6 +203,9 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   // The private page test drives the Next proxy itself, which sits beside
   // website/src, to pin that receipts, offers and invitations stay unstored.
   if (sourceRelativePath === "server/privatePageCache.test.ts" &&
+    targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
+  // So does the own-address test, which pins its 404, 503 and cache answers.
+  if (sourceRelativePath === "server/ownDomainPage.test.ts" &&
     targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
   // The route test asks the live site about every page in the register,
   // including its sitemap, which Next keeps in website/app.

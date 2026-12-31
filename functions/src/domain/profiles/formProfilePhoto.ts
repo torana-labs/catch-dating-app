@@ -4,6 +4,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerFormAssetDocument as Asset,
   OrganizerFormResponseDocument as Response, ProfilePhoto} from
   "../../platform/generated/firestoreAdminTypes";
+import {fromOutside} from "../../platform/callables/outsideService";
 import {requireDoc} from "../../platform/callables/validation";
 import {profilePhotoPolicy} from
   "../../platform/generated/catalogs/profilePhotoPolicy";
@@ -11,6 +12,18 @@ import {profilePhotoPolicy} from
 export interface FormProfilePhotoInput {
   db: FirebaseFirestore.Firestore; uid: string; responseId: string;
   questionId: string; assetId: string; now: FirebaseFirestore.Timestamp;
+}
+
+/** A file that is gone won't come back; Storage being down will. */
+function fromStorage<T>(work: () => Promise<T>): Promise<T> {
+  return fromOutside("File storage", async () => {
+    try {
+      return await work();
+    } catch (error) {
+      if ((error as {code?: unknown}).code === 404) throw unavailable();
+      throw error;
+    }
+  });
 }
 
 /** Copy only an owned, active reviewed upload into owned profile media. */
@@ -29,10 +42,9 @@ export async function copyFormProfilePhoto(input: FormProfilePhotoInput):
   const bucket = admin.storage().bucket();
   const bytes = await readFormPhotoBytes(asset);
   const vision = await import("@google-cloud/vision");
-  const [checked] = await new vision.ImageAnnotatorClient()
-    .safeSearchDetection({
-      image: {content: bytes},
-    });
+  const [checked] = await fromOutside("The photo check", () =>
+    new vision.ImageAnnotatorClient()
+      .safeSearchDetection({image: {content: bytes}}));
   // Use the same categories as normal uploads before writing profile media.
   const moderationStatus = assertFormPhotoSafety(checked.safeSearchAnnotation);
   const normalized = await normalizeFormProfilePhoto(bytes);
@@ -41,7 +53,7 @@ export async function copyFormProfilePhoto(input: FormProfilePhotoInput):
   ).digest("hex").slice(0, 40);
   const storagePath = `users/${uid}/photos/${id}.jpg`;
   const thumbnailStoragePath = `users/${uid}/photoThumbnails/${id}.jpg`;
-  const saveOnce = async (path: string, content: Buffer) => {
+  const saveOnce = (path: string, content: Buffer) => fromStorage(async () => {
     const file = bucket.file(path);
     const token = randomUUID();
     try {
@@ -62,7 +74,7 @@ export async function copyFormProfilePhoto(input: FormProfilePhotoInput):
         typeof savedToken !== "string" || !savedToken) throw unavailable();
     return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/` +
       `${encodeURIComponent(path)}?alt=media&token=${savedToken}`;
-  };
+  });
   const saved = await Promise.allSettled([
     saveOnce(storagePath, normalized.full),
     saveOnce(thumbnailStoragePath, normalized.thumbnail),
@@ -83,15 +95,16 @@ export async function copyFormProfilePhoto(input: FormProfilePhotoInput):
 export async function readFormPhotoBytes(asset: Asset): Promise<Buffer> {
   const bucket = admin.storage().bucket();
   const source = bucket.file(asset.storagePath);
-  const [metadata] = await source.getMetadata();
+  const [metadata] = await fromStorage(() => source.getMetadata());
   if (Number(metadata.size) !== asset.sizeBytes ||
       metadata.contentType !== asset.contentType) throw unavailable();
   // Pin the inspected object generation and cap the transfer, including
   // one extra byte so a replaced/oversized object cannot pass the length check.
   if (!metadata.generation) throw unavailable();
-  const [bytes] = await bucket.file(asset.storagePath, {
-    generation: metadata.generation,
-  }).download({start: 0, end: asset.sizeBytes!});
+  const pinned = bucket.file(asset.storagePath,
+    {generation: metadata.generation});
+  const [bytes] = await fromStorage(() =>
+    pinned.download({start: 0, end: asset.sizeBytes!}));
   if (bytes.length !== asset.sizeBytes ||
       createHash("sha256").update(bytes).digest("hex") !==
         asset.declaredSha256) throw unavailable();

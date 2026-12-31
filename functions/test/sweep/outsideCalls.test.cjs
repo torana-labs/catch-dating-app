@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const {OutsideWorldError, followCall, noteOutside, refusedHost} = require("./outsideCalls.cjs");
+const {OutsideWorldError, aboutToAnswer, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost} = require("./outsideCalls.cjs");
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -35,7 +35,27 @@ test("two calls at once each keep their own", async () => {
   assert.deepEqual([first.outside, second.outside], [["one.example.com"], []]);
 });
 
+test("the machine's proxy is forgotten, so no client can leave through it", () => {
+  const env = {HTTPS_PROXY: "http://127.0.0.1:3128", https_proxy: "http://127.0.0.1:3128", ALL_PROXY: "x", npm_config_https_proxy: "x", NODE_USE_ENV_PROXY: "1", PATH: "/bin"};
+  forgetProxy(env);
+  assert.deepEqual(env, {PATH: "/bin"});
+});
+
 test("an error that carries the refusal names its host", () => {
   assert.equal(refusedHost(new Error(`Upload failed: ${new OutsideWorldError("storage.example.com").message}`)), "storage.example.com");
   assert.equal(refusedHost(new Error("Only the host team can do this.")), null);
+});
+
+test("one answer is lost, the one asked for, and later ones arrive", async () => {
+  const lost = loseAnswer(1);
+  try {
+    const {outside} = await followCall(async () => {
+      aboutToAnswer("one.example.com");
+      assert.throws(() => aboutToAnswer("two.example.com"), OutsideWorldError);
+      aboutToAnswer("three.example.com");
+    });
+    assert.deepEqual([lost.host, outside], ["two.example.com", ["two.example.com"]]);
+  } finally {
+    keepAnswers();
+  }
 });

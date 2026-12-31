@@ -96,17 +96,17 @@ It regenerates:
 - Android `hostDev`/`hostProd` launcher icon resource overlays
 - Android adaptive icons for every source set: `ic_launcher_foreground` at
   108dp, `mipmap-anydpi-v26/ic_launcher{,_round}.xml` with the foreground as
-  its monochrome layer too, and the `ic_launcher_background` colour (ink for
+  its monochrome layer too, and the `ic_launcher_background` color (ink for
   production, the light tile for dev)
 - iOS `AppIcon-dev`, `AppIcon-host-dev` and `AppIcon-host-prod` asset catalogs
 - the macOS `AppIcon-dev` asset catalog
 - the independent `apps/consumer` production and dev Android/iOS
   launcher resources
-- the Consumer native splash colours (the theme's `ground`: white in light,
+- the Consumer native splash colors (the theme's `ground`: white in light,
   ink in dark, the first-run canvas) and the iOS launch-screen constraints
   that centre the 288pt launch mark
 - the Host iOS/Android launch assets, on night ink in both themes (the
-  backgrounds and the Android 12 splash colour), and the Host iOS
+  backgrounds and the Android 12 splash color), and the Host iOS
   launch-screen storyboard, which centres the 288pt Host launch mark where
   the boot screen's first Flutter frame draws it
 - `tool/branding/native_branding.generated.json`

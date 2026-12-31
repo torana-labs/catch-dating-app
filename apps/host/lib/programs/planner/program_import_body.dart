@@ -391,6 +391,7 @@ class HostProgramImportBody extends StatelessWidget {
                       body: l10n.hostProgramImportDetachBody,
                       footer: CatchStack(
                         direction: CatchStackDirection.row,
+                        wrap: true,
                         gap: CatchStackGap.g8,
                         children: [
                           CatchButton(

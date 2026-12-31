@@ -26,6 +26,21 @@ class CreateEventDraftController extends _$CreateEventDraftController {
     return draft;
   }
 
+  /// The phone's copy of the draft that became [eventId], with what the host
+  /// typed and never sent; null when this phone has none.
+  Future<EventDraft?> draftOfEvent({
+    required String organizerId,
+    required String eventId,
+  }) async {
+    final uid = requireSignedInUid(ref, action: 'load drafts');
+    final drafts = await ref
+        .read(eventDraftRepositoryProvider)
+        .loadDrafts(organizerId: organizerId, userId: uid);
+    return drafts
+        .where((draft) => draft.eventCreateReceiptEventId == eventId)
+        .firstOrNull;
+  }
+
   Future<void> deleteDraft({
     required String organizerId,
     required String draftId,

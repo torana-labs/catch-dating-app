@@ -11,6 +11,7 @@ import {
 import {householdRsvpSecret} from "./programRsvp/householdRsvp";
 import {verifyHouseholdToken} from "./programRsvp/rsvpLinkTokens";
 import {verifyWebLinkToken} from "./programWebLinks";
+import {readHotelIncomingCars} from "./hotelIncomingCars";
 import {programGuestBrandingField} from "./programBranding";
 import {
   defaultProgramAssetDeps,
@@ -442,7 +443,8 @@ export async function listProgramIdTrackerHandler(
   }, "ID tracker");
 }
 
-/** The hotel front desk's rooming list with guest IDs. */
+/** The hotel front desk's rooming list with guest IDs, and the cars on
+ *  their way. */
 export async function getProgramHotelHandoverHandler(
   request: CallableRequest<unknown>,
   deps: GuestIdDeps = defaultProgramAssetDeps,
@@ -487,6 +489,7 @@ export async function getProgramHotelHandoverHandler(
   let accepted = 0;
   let missing = 0;
   let guestCount = 0;
+  const roomByGuest = new Map<string, string | null>();
   for (const guest of roster.guests) {
     const stay = guest.stay;
     if (!stay || stay.hotelId !== hotelId) continue;
@@ -500,6 +503,7 @@ export async function getProgramHotelHandoverHandler(
       missing += 1;
     }
     const roomLabel = (stay.roomLabel as string | null) ?? null;
+    roomByGuest.set(guest.guestId, roomLabel);
     const key = roomLabel ?? `guest:${guest.guestId}`;
     const room = rooms.get(key) ?? {roomLabel,
       arrivesAtMillis: millisOrNull(stay.startsAt),
@@ -517,6 +521,8 @@ export async function getProgramHotelHandoverHandler(
       frontUrl, backUrl, visaUrl});
     rooms.set(key, room);
   }
+  const incomingCars = await readHotelIncomingCars({db, programId,
+    organizerId, hotelId, nowMillis, roomByGuest});
   if (viewed.length > 0) {
     // Record the look on each accepted ID ("Who has seen it").
     const batch = db.batch();
@@ -536,6 +542,7 @@ export async function getProgramHotelHandoverHandler(
     hotelId,
     hotelName: String(hotel.name ?? ""),
     programTitle: String(program.title ?? ""),
+    timezone: String(program.timezone ?? "UTC"),
     organizerName: typeof organizer?.name === "string" ?
       organizer.name : null,
     counts: {rooms: rooms.size, guests: guestCount, idsAccepted: accepted,
@@ -543,6 +550,7 @@ export async function getProgramHotelHandoverHandler(
     rooms: [...rooms.values()].sort((a, b) =>
       (a.roomLabel ?? "~").localeCompare(b.roomLabel ?? "~",
         undefined, {numeric: true})),
+    incomingCars,
     urlsExpireAtMillis,
     ...programGuestBrandingField(program),
     expiresAtMillis: link.payload.expiresAtMillis,

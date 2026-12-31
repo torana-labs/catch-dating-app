@@ -33,7 +33,7 @@ import {stageTakedownRequest} from "../../../domain/supply/takedownRequestWrites
  * action (with a fixed outcome, and the takedown tool's case id where the
  * outcome removes or suspends a page) or decline (with a fixed reason). One
  * appeal per request, decided by someone other than the decider. Admins and
- * the owner may also suspend the organiser page an undecided removal,
+ * the owner may also suspend the organizer page an undecided removal,
  * rights, privacy, impersonation or order request names, in the same
  * transaction as its history entry. Each step is a history entry and an
  * audit log; the Inbox item follows the document.
@@ -97,7 +97,7 @@ function canDecideAppeal(context: AdminContext, data: Stored): boolean {
 
 const undecided: readonly RequestStatus[] = ["received", "acknowledged", "verifying"];
 
-/** The organiser id a request names, if it names one. */
+/** The organizer id a request names, if it names one. */
 function namedOrganizerId(data: Stored): string | null {
   return data.target.kind === "organizer" && data.target.id ? data.target.id : null;
 }
@@ -242,7 +242,7 @@ export function nextTakedownState(before: Stored, step: AdminUpdateTakedownReque
     if (!SUSPEND_REQUEST_TYPES.includes(before.requestType as RequestType)) {
       refuse("This kind of request does not take a page down.");
     }
-    if (!namedOrganizerId(before)) refuse("This request names no organiser page to suspend.");
+    if (!namedOrganizerId(before)) refuse("This request names no organizer page to suspend.");
     const status: RequestStatus = before.status === "received" ? "acknowledged" : before.status;
     return {changes: {...acknowledged, status}, status, detail: null};
   }
@@ -268,8 +268,8 @@ interface OrganizerSuspension {
 }
 
 /**
- * Reads the organiser a suspend step names, inside the step's transaction.
- * A missing organiser or one with no public page refuses the whole step.
+ * Reads the organizer a suspend step names, inside the step's transaction.
+ * A missing organizer or one with no public page refuses the whole step.
  */
 async function readOrganizerSuspension(tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
   before: Stored): Promise<OrganizerSuspension> {
@@ -277,12 +277,12 @@ async function readOrganizerSuspension(tx: FirebaseFirestore.Transaction, db: Fi
   const ref = db.collection("organizers").doc(organizerId);
   const snap = await tx.get(ref);
   if (!snap.exists) {
-    throw new HttpsError("not-found", "The organiser this request names was not found. Check the page it names; " +
+    throw new HttpsError("not-found", "The organizer this request names was not found. Check the page it names; " +
       "a page the takedown tool already removed needs only its outcome recorded.");
   }
   const publicPage = snap.get("publicPage") as {publishStatus?: unknown} | null | undefined;
   if (!publicPage || typeof publicPage !== "object") {
-    throw new HttpsError("failed-precondition", "This organiser has no public page to suspend.");
+    throw new HttpsError("failed-precondition", "This organizer has no public page to suspend.");
   }
   const publishStatus = typeof publicPage.publishStatus === "string" ? publicPage.publishStatus : "unknown";
   const off = SUSPENDED_PUBLISH_STATUSES.includes(publishStatus);

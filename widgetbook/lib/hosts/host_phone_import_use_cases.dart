@@ -6,13 +6,13 @@ import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.
 import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programs/phone_import/widgets/phone_import_guest_section.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_saved_review_section.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_batch.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -22,59 +22,25 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 import '../preview_layout_contracts.dart';
 
 @widgetbook.UseCase(
-  name: 'Local demo · empty and selected guests',
+  name: 'Working through picked contacts',
   type: PhoneImportReviewScreen,
   path: '[P1 product surfaces]/Host/Audience/Phone import demo',
 )
 Widget hostPhoneImportReviewStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'PhoneImportReviewScreen · unconnected demo',
+      title: 'PhoneImportReviewScreen · preview',
       catalogId: 'host.phone_import_demo',
       children: [
         for (final selected in [false, true])
           WidgetbookPageStateCard(
-            label: selected ? 'Guests need review' : 'Choose contacts',
-            description: 'Synthetic contacts only. No save or CRM transport.',
+            label: selected ? 'Ready, to choose and to fix' : 'Nobody picked',
+            description: 'Synthetic contacts only. Nobody can be added here.',
             child: WidgetbookViewportFrame.constrainedDevice(
               size: const Size(
                 WidgetbookPreviewLayout.phoneChromeWidth,
                 WidgetbookPreviewLayout.phoneDeviceHeight,
               ),
               child: _PhoneImportDemo(selected: selected),
-            ),
-          ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Multiple numbers, no number, and household member',
-  type: PhoneImportGuestSection,
-  path: '[P1 product surfaces]/Host/Audience/Phone import demo',
-)
-Widget hostPhoneImportGuestStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'PhoneImportGuestSection',
-      catalogId: 'host.phone_import_guest_demo',
-      children: [
-        for (final (index, entry) in _guestEntries.indexed)
-          WidgetbookPageStateCard(
-            label: switch (index) {
-              0 => 'Choose a number and enter a name',
-              1 => 'No-number contact stays invalid',
-              _ => 'Household member without a phone',
-            },
-            child: WidgetbookContentFrame(
-              child: PhoneImportGuestSection(
-                entry: entry,
-                guestNumber: index + 1,
-                busy: false,
-                sharedPhone: false,
-                onRename: (_) {},
-                onChoosePhone: (_) {},
-                onFamilySideChanged: (_) {},
-                onHouseholdChanged: (_) {},
-                onRemove: () {},
-              ),
             ),
           ),
       ],
@@ -89,7 +55,10 @@ class _PhoneImportDemo extends StatefulWidget {
 }
 
 class _PhoneImportDemoState extends State<_PhoneImportDemo> {
-  late final _controller = PhoneImportController(picker: _SyntheticPicker());
+  late final _controller = PhoneImportController(
+    picker: _SyntheticPicker(),
+    homeDialCode: indiaDialCode,
+  );
 
   @override
   void initState() {
@@ -118,8 +87,10 @@ class _SyntheticPicker implements PhoneContactPicker {
           localId: 'sample-asha',
           displayName: 'Asha Shah',
           numbers: const [
-            PhoneContactNumber(value: '+1 202 555 0106', label: 'Mobile'),
-            PhoneContactNumber(value: '+1 202 555 0107', label: 'Home'),
+            PhoneContactNumber(value: '98200 00011', label: 'Mobile'),
+            PhoneContactNumber(value: '022 4000 0000', label: 'Home'),
+            PhoneContactNumber(value: '98200', label: 'Old'),
+            PhoneContactNumber(value: '98200 00090', label: 'Office'),
           ],
         ),
         PhoneContact(
@@ -129,30 +100,6 @@ class _SyntheticPicker implements PhoneContactPicker {
         ),
       ]);
 }
-
-final _guestEntries = [
-  PhoneImportEntry(
-    id: 'preview-multiple',
-    displayName: '',
-    numbers: const [
-      PhoneContactNumber(value: '+1 202 555 0106', label: 'Mobile'),
-      PhoneContactNumber(value: '+1 202 555 0107', label: 'Home'),
-    ],
-  ),
-  PhoneImportEntry(
-    id: 'preview-no-number',
-    displayName: 'Ravi Rao',
-    numbers: const [],
-  ),
-  PhoneImportEntry(
-    id: 'preview-manual',
-    displayName: 'Mira Rao',
-    household: 'Rao household',
-    familySide: PhoneImportFamilySide.partnerTwo,
-    source: PhoneImportEntrySource.manualHouseholdMember,
-    numbers: const [],
-  ),
-];
 
 @widgetbook.UseCase(
   name: 'Saved review · synthetic read-only rows',

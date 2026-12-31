@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/host_form_automation_run_views.schema.json",
   "title": "HostFormAutomationRunViewDocument",
-  "description": "Server-maintained manager read view of one automation run for the Host automation history, with exactly the run row listOrganizerFormAutomationRuns returns and the name of its rule joined in. The view id is the run id. Written by triggers on organizerFormAutomationRuns and on rule renames. Never the lease, the error code or the source occurrence, and never identity, permission or mutation authority.",
+  "description": "Server-maintained manager read view of one automation run for the Host automation history, with exactly the run row the retired listOrganizerFormAutomationRuns returned and the name of its rule joined in. The view id is the run id. Written by triggers on organizerFormAutomationRuns and on rule renames. Never the lease, the error code or the source occurrence, and never identity, permission or mutation authority.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "hostFormAutomationRunViews",

@@ -499,7 +499,7 @@ export function assertPolicyAllowsSignup(params: SignupPolicyInput):
   const decision = signupPolicyDecision(params);
   if (!decision.allowed) {
     throw new HttpsError("failed-precondition",
-      signupRestrictionCopy[decision.reason]);
+      signupRestrictionCopy[decision.reason], {reason: decision.reason});
   }
 }
 

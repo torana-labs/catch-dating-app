@@ -86,7 +86,7 @@ const audits = (f: Awaited<ReturnType<typeof filed>>) =>
   f.h.db.paths("adminAuditLogs/").map((path) => f.h.db.get(path) as {action: string; targetPath: string;
     before?: Record<string, unknown>; after?: Record<string, unknown>; note?: string});
 
-test("suspending the named organiser takes its page down with the request's history and audit, once", async () => {
+test("suspending the named organizer takes its page down with the request's history and audit, once", async () => {
   const f = await filed("impersonation");
   seedOrganizer(f);
   const read = await adminGetTakedownRequestHandler(f.call({requestId: f.requestId}), f.deps);
@@ -128,14 +128,14 @@ test("suspending the named organiser takes its page down with the request's hist
   assert.equal((await adminGetTakedownRequestHandler(f.call({requestId: f.requestId}), f.deps)).canSuspendOrganizer, false);
 });
 
-test("a page someone already suppressed is recorded without a second organiser write", async () => {
+test("a page someone already suppressed is recorded without a second organizer write", async () => {
   const f = await filed();
   seedOrganizer(f, "suppressed");
   await f.step({action: "acknowledge"});
   const recorded = await f.step({action: "suspendOrganizer"});
   assert.deepEqual([recorded.request.status, recorded.request.history.at(-1)?.detail], ["acknowledged", "page already suppressed"]);
   const logs = audits(f);
-  assert.equal(logs.length, 2, "acknowledge and the recorded suspension; no organiser audit");
+  assert.equal(logs.length, 2, "acknowledge and the recorded suspension; no organizer audit");
   assert.ok(logs.every((log) => log.targetPath !== organizerPath));
   assert.equal(logs.at(-1)?.after?.organizerWritten, false);
 });
@@ -193,11 +193,11 @@ test("a page already off the site still has its Sales records switched off", asy
   assert.equal((f.h.db.get("salesDemoInvitations/invite-a") as {revoked: boolean}).revoked, true);
   assert.equal((f.h.db.get("organizerSalesAccounts/lantern-lane-social") as {suppressionStatus: string})
     .suppressionStatus, "suppressed");
-  // The organiser page itself is not written a second time.
+  // The organizer page itself is not written a second time.
   assert.equal((f.h.db.get(organizerPath) as {publicPage: {publishStatus: string}}).publicPage.publishStatus, "removed");
 });
 
-test("a missing organiser, or one with no public page, refuses the suspension and changes nothing", async () => {
+test("a missing organizer, or one with no public page, refuses the suspension and changes nothing", async () => {
   const f = await filed();
   const before = clone(f.h.db.get(`takedownRequests/${f.requestId}`));
   await refused(f.step({action: "suspendOrganizer"}), "not-found");
@@ -210,7 +210,7 @@ test("a missing organiser, or one with no public page, refuses the suspension an
   assert.equal(audits(f).length, 0);
 });
 
-test("only page-removal requests that name an organiser can suspend one", async () => {
+test("only page-removal requests that name an organizer can suspend one", async () => {
   for (const type of ["claim", "correctFact"] as const) {
     const f = await filed(type);
     seedOrganizer(f);
@@ -265,7 +265,7 @@ test("the request projects to a takedown Inbox item that waits until decided and
   assert.ok(received);
   assert.deepEqual([received.type, received.sourceKind, received.lifecycle, received.state.code], ["takedown", "takedownRequest", "open", "acknowledge"]);
   assert.match(received.title, /^Remove and don't list again · LR-[A-Z2-9]{8}$/u);
-  assert.match(received.subtitle ?? "", /^Organiser page · due /u);
+  assert.match(received.subtitle ?? "", /^Organizer page · due /u);
   assert.equal(received.itemId, `takedown-${f.requestId}`);
   await f.step({action: "acknowledge"});
   assert.equal(project()?.state.code, "verify");

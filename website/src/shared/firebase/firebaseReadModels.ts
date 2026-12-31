@@ -246,3 +246,6 @@ export const watchManagedOrganizer = (organizerId: string, onValue: (data: Recor
   onError: (error: Error) => void) => watchDocument("organizers", organizerId, onValue, onError);
 export const watchOrganizerSetupDefaults = (organizerId: string, onValue: (data: Record<string, unknown> | null) => void,
   onError: (error: Error) => void) => watchDocument("hostEventSetupDefaultViews", organizerId, onValue, onError);
+/** How a guest enters the published event, for the sign-up form it takes. */
+export const watchEventEntry = (eventId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("eventGuestEntries", eventId, onValue, onError);

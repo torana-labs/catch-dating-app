@@ -29,7 +29,7 @@ describe("link-preview cards", () => {
     }
   });
 
-  it("ships what the generated cards draw with: a ground for every activity colour, the wordmark and the fonts", () => {
+  it("ships what the generated cards draw with: a ground for every activity color, the wordmark and the fonts", () => {
     const {generated} = previewCards;
     for (const meta of Object.values(activityMeta)) {
       const name = /--catch-activity-([a-z-]+)-accent/.exec(meta.token)?.[1];

@@ -108,6 +108,7 @@ export function useEventRuntimeController(
   const [liveState, setLiveState] = useState<EventRuntimeLiveState>(emptyLiveState);
   const [questionAnswers, setQuestionAnswers] = useState<Record<string, string>>({});
   const [wingmanCandidates, setWingmanCandidates] = useState<WingmanCandidate[]>([]);
+  const [wingmanCandidatesFailed, setWingmanCandidatesFailed] = useState(false);
   const [wingmanTargetUid, setWingmanTargetUid] = useState("");
   const [welcomeRating, setWelcomeRating] = useState(4);
   const [structureRating, setStructureRating] = useState(4);
@@ -241,7 +242,7 @@ export function useEventRuntimeController(
       userRef.current = nextUser;
       setUser(nextUser);
       setBootstrap(null); setLiveState(emptyLiveState);
-      setWingmanCandidates([]); setWingmanTargetUid("");
+      setWingmanCandidates([]); setWingmanCandidatesFailed(false); setWingmanTargetUid("");
       setQuestionAnswers({}); setSelectedConversationUids([]);
       setDisplayName(""); setGender(null); setInterestedInGenders([]);
       setPreferenceProfileEnabled(false); setSensitiveConsent(false);
@@ -341,9 +342,12 @@ export function useEventRuntimeController(
     if (bootstrap.event.moduleIds.includes("wingman_requests")) {
       void fetchEventRuntimeWingmanCandidates({eventId: participant.eventId})
         .then((response) => {
-          if (!disposed) setWingmanCandidates(response.candidates ?? []);
+          if (disposed) return;
+          setWingmanCandidates(response.candidates ?? []);
+          setWingmanCandidatesFailed(false);
         })
-        .catch(() => {if (!disposed) setWingmanCandidates([]);});
+        // Read again with each refresh, so one failure keeps the people already listed.
+        .catch(() => {if (!disposed) setWingmanCandidatesFailed(true);});
     }
     return () => {
       disposed = true;
@@ -836,10 +840,13 @@ export function useEventRuntimeController(
     submitWingmanRequest,
     toggleConversationUid,
     toggleInterest,
+    uid: user?.uid ?? null,
+    verifiedEmail: user?.emailVerified ? user.email : null,
     requestHostHelp,
     safetyConcern,
     welcomeRating,
     wingmanCandidates,
+    wingmanCandidatesFailed,
     wingmanTargetUid,
     withdrawWingmanRequest,
   };

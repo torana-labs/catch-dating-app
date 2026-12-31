@@ -140,7 +140,7 @@ const GROUP_ORDER = ["derived", "audit", "operations", "decisions", "scanned", "
   "intake", "organizers"];
 
 /**
- * Deletes the plan's documents (subcollections first, organisers last),
+ * Deletes the plan's documents (subcollections first, organizers last),
  * redacts audit logs, patches peers' recommendation rails, deletes Storage
  * objects and writes the apply manifest the BigQuery mode reads.
  */
@@ -202,7 +202,7 @@ export async function apply({plan, db, appBucket, store, now, fieldValues}) {
   return counts;
 }
 
-/** The keys a suppression entry hashes: the case targets plus what preserve resolved from the organisers. */
+/** The keys a suppression entry hashes: the case targets plus what preserve resolved from the organizers. */
 export function suppressionKeys(caseFile, preserveManifest) {
   const resolved = preserveManifest?.identity ?? {};
   return suppressionKeysForIdentity({
@@ -252,7 +252,7 @@ export async function suppress({db, caseFile, preserveManifest, secret, now, cre
     keyCounts: record.identityKeyCounts};
 }
 
-/** The public paths the organisers' pages answered on, from the preserved records. */
+/** The public paths the organizers' pages answered on, from the preserved records. */
 export function publicPaths(preserveManifest, preservedDocuments) {
   const paths = new Set();
   for (const slug of preserveManifest?.identity?.slugs ?? []) paths.add(`/organizers/${slug}/`);
@@ -267,7 +267,7 @@ export function publicPaths(preserveManifest, preservedDocuments) {
 /**
  * Checks that nothing is left: the plan finds nothing to delete, redact or
  * patch, no Storage object remains, no city document (its plans or its organizer
- * directory) names a case organiser, the
+ * directory) names a case organizer, the
  * suppression entry covers every key, and the public paths are gone and out
  * of the sitemap. Returns counts and a pass flag.
  */

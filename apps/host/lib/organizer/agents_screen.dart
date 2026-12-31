@@ -12,9 +12,11 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -152,6 +154,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           address: _address,
           onDecide: (approval, decision) =>
               unawaited(_decide(approval, decision)),
+          onReviewPlan: (eventId) => unawaited(_reviewPlan(eventId)),
           onRetryApprovals: () =>
               ref.invalidate(requests ?? authenticatedSessionProvider),
           onActivity: (agent) => context.goNamed(
@@ -301,6 +304,29 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       _answering = null;
       _answer = answer;
     });
+  }
+
+  /// The plan's own page on the website, where it can be changed too.
+  Future<void> _reviewPlan(String eventId) async {
+    var opened = false;
+    try {
+      opened = await ref
+          .read(externalLinkControllerProvider)
+          .openExternal(
+            AppConfig.publicSiteUrl.replace(
+              path: '/host/events/review/',
+              queryParameters: {'eventId': eventId},
+            ),
+          );
+    } on Object {
+      // The notice below is the visible result of a failed launch.
+    }
+    if (!opened && mounted) {
+      showCatchNotice(
+        context,
+        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
+      );
+    }
   }
 
   Future<void> _copyAddress() async {

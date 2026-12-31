@@ -82,6 +82,14 @@ abstract class EventDraft with _$EventDraft {
     @Default(false) bool crossPathsPairInventoryEnabled,
     String? crossPathsPairCapacity,
     @Default(EventSuccessDefaults()) EventSuccessDefaults eventSuccessDefaults,
+    // Where the host left off. The steps named here hold changes the event on
+    // the server does not have yet.
+    @Default([]) List<String> unsentSteps,
+    @JsonKey(includeIfNull: false) bool? policyEdited,
+    @JsonKey(includeIfNull: false) bool? waitlistEnabled,
+    @JsonKey(includeIfNull: false) bool? approveEach,
+    @JsonKey(includeIfNull: false) bool? planVisible,
+    @JsonKey(includeIfNull: false) bool? repeatWeekly,
   }) = _EventDraft;
 
   factory EventDraft.fromJson(Map<String, dynamic> json) =>
@@ -97,6 +105,10 @@ abstract class EventDraft with _$EventDraft {
 }
 
 extension EventDraftX on EventDraft {
+  /// No event exists for it yet: until the create command answers, the draft
+  /// is on this phone and nowhere else.
+  bool get onlyOnPhone => eventCreateReceiptEventId == null;
+
   bool get isEmpty =>
       name == null &&
       eventCityId == null &&

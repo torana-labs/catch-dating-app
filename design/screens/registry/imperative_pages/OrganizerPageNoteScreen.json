@@ -9,5 +9,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "The page editor pushes a new note as a system pushed screen and hears when it is added."
+  "reason": "The Notes screen pushes a new note as a system pushed screen and hears when it is added."
 }

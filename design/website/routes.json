@@ -311,6 +311,98 @@
       }
     },
     {
+      "id": "event_judging",
+      "kind": "clientDynamic",
+      "pathPattern": "/judge/:eventId/",
+      "pageKey": "event_judging",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "metaKey": "event_judging",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "A judge's page for an event with stage turns: who is on, one mark, a private note and the marks so far. The judge signs in with the phone number the host gave the judge role; Firestore rules decide what the page reads, and marks go through saveEventContestMark. A mark made without a connection waits on the device. Private: noindex, out of the sitemap.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "not-a-judge",
+            "nobody-on-stage",
+            "on-stage",
+            "marked",
+            "unsent",
+            "revealed",
+            "loading",
+            "offline",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "event_screen",
+      "kind": "clientDynamic",
+      "pathPattern": "/screen/:eventId/:token/",
+      "pageKey": "event_screen",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "metaKey": "event_screen",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "An event's big screen, opened from a private link the host can turn off: what is on now and next beside the pools, the bracket, the stage order or the final places. Reads getEventScreen every 15 seconds, keeps the last picture without a connection, and never shows a judge's mark. Private: noindex, out of the sitemap.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "bracket",
+            "pools",
+            "stage-order",
+            "final-places",
+            "empty",
+            "loading",
+            "offline",
+            "gone",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "event_invite",
       "kind": "clientDynamic",
       "pathPattern": "/invite/:inviteToken/",
@@ -1060,7 +1152,7 @@
       "renderedBy": "public-page",
       "indexing": "listing-controlled",
       "sitemap": "listing-controlled",
-      "notes": "Generated canonical organizer profile routes from website/src/generated/hostListings.json. The deployable projection includes only organizers with at least one market whose status is live in the active market pack; waitlist-market records remain available to review tooling and Storybook but cannot enter static output, search, or sitemap. Postbuild emits crawlable semantic profile content, Organization JSON-LD, canonical metadata, and lastVerifiedAt sitemap dates before React starts. Consumer profile presentation shares the homepage navigation and visual system. Community identity and follow/share lead into events, about, reviews, and source/ownership context. Preserve authenticated follows, review provenance and permissions, external booking links, and empty event states. Catch Experience is an explicit event-level participation declaration, never an organizer endorsement.",
+      "notes": "Generated canonical organizer profile routes from website/src/generated/hostListings.json. The deployable projection includes only organizers with at least one market whose status is live in the active market pack; waitlist-market records remain available to review tooling and Storybook but cannot enter static output, search, or sitemap. Postbuild emits crawlable semantic profile content, Organization JSON-LD, canonical metadata, and lastVerifiedAt sitemap dates before React starts. Consumer profile presentation shares the homepage navigation and visual system. Community identity and follow/share lead into events, about, reviews, and source/ownership context. Preserve authenticated follows, review provenance and permissions, external booking links, and empty event states. Catch Experience is an explicit event-level participation declaration, never an organizer endorsement. While the organizer's own web address is live (#1110), the canonical link names that address and the page leaves the sitemap; website/app/site/[hostname] serves the page there.",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -1455,7 +1547,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "The page an AI agent links to with ?eventId=<draft> (no board; drawn from the system): a person on the team checks the private draft, picks its exact place (Google Places, with its attribution), makes the organizer's page public if it isn't, publishes, and can open website booking. Reads hostEventSetupViews live; saves through updatePrivateEventDetails, updateOrganizer, setEventPublication and configureEventRegistration. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "notes": "The page an AI agent links to with ?eventId=<draft> (no board; drawn from the system): a person on the team reads the whole plan, changes any part of it, picks its exact place (Google Places, with its attribution), makes the organizer's page public if it isn't, and approves it all once, which publishes the event and opens its sign-up form or booking. Reads hostEventSetupViews and its sign-up entry live; saves through eventPlan, updatePrivateEventDetails, updateOrganizer, approveEventPlan and configureEventRegistration. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
       "review": {
         "priority": "p1",
         "status": "ready",
@@ -1472,6 +1564,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -1488,6 +1585,11 @@
             "still-needed",
             "ready",
             "past",
+            "plan",
+            "plan-problem",
+            "plan-loading",
+            "plan-failed",
+            "editing",
             "published",
             "booking-open",
             "canceled",

@@ -15,6 +15,7 @@ import 'package:catch_host_app/programs/planner/program_reconcile_screen.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_host_app/programs/planner/program_setup_screen.dart';
 import 'package:catch_host_app/programs/planner/program_setup_state.dart';
+import 'package:catch_host_app/programs/planner/program_share_screen.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -47,6 +48,7 @@ enum HostProgramPage {
   assistant,
   lodging,
   details,
+  counts,
 }
 
 /// The workspace route's screen for [uri]: the program on the view its
@@ -115,6 +117,7 @@ Widget hostProgramScreenForUri(String programId, Uri uri) {
     ),
     HostProgramPage.lodging => HostProgramLodgingScreen(programId: programId),
     HostProgramPage.details => HostProgramDetailsScreen(programId: programId),
+    HostProgramPage.counts => HostProgramShareScreen(programId: programId),
     _ => HostProgramScreen(
       programId: programId,
       view:

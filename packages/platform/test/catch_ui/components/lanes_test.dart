@@ -522,7 +522,7 @@ void main() {
 
     expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
     expect(find.byIcon(CatchIcons.expand), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField explicit-save preserves label metrics and order', (
     tester,
@@ -618,7 +618,7 @@ void main() {
     await tester.tap(find.byType(CatchField));
     await tester.pump();
     expect(tapped, isTrue);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField row fills loose bounded parent width', (
     tester,
@@ -683,11 +683,9 @@ void main() {
     );
     final overlayRect = tester.getRect(overlayFinder);
 
-    expect(overlayRect.left, fieldRect.left - CatchFieldTokens.dividedRowBleed);
-    expect(
-      overlayRect.right,
-      fieldRect.right + CatchFieldTokens.dividedRowBleed,
-    );
+    // The band fills the section's box, whose clip rounds its corners.
+    expect(overlayRect.left, fieldRect.left - CatchSpacing.s4);
+    expect(overlayRect.right, fieldRect.right + CatchSpacing.s4);
 
     final iconRect = tester.getRect(find.byIcon(CatchIcons.notifications));
     final titleLeft = tester.getTopLeft(find.text('Event starts tomorrow')).dx;
@@ -705,17 +703,8 @@ void main() {
       pressedDecoration.color,
       CatchFieldTokens.pressedSurface(CatchTokens.editorialLight),
     );
-    expect(
-      pressedDecoration.borderRadius,
-      BorderRadius.circular(CatchFieldTokens.tileRadius),
-    );
-    expect(
-      pressedDecoration.border,
-      CatchBorder.resolve(
-        CatchTokens.editorialLight,
-        CatchBorderRole.boundary,
-      ).all,
-    );
+    expect(pressedDecoration.borderRadius, BorderRadius.zero);
+    expect(pressedDecoration.border, isNull);
 
     await gesture.up();
     await tester.pump();

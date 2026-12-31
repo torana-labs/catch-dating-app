@@ -185,14 +185,17 @@ void main() {
   ) async {
     await pump(
       tester,
-      () => _setup(connection: _connection(), templates: const [_simplest]),
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+        templates: const [_simplest],
+      ),
       size: const Size(320, 844),
       textScale: 2,
     );
     final words = tester.getRect(find.text('Disconnect'));
     expect(
       words.top,
-      greaterThan(tester.getRect(_button('sendTest')).bottom),
+      greaterThan(tester.getRect(_button('openManager')).bottom),
       reason: 'the two buttons no longer wrap at this size',
     );
     expect(
@@ -241,16 +244,17 @@ void main() {
     await pumpFeatureUi(tester);
     expect(opened.single.host, 'business.facebook.com');
 
-    await tester.tap(find.text('I’ve added it'));
-    await pumpFeatureUi(tester);
+    expect(find.textContaining('Added it?'), findsOneWidget);
     expect(
       tester.widget<CatchButton>(_button('test')).onPressed,
       isNull,
       reason: 'no number yet',
     );
+    await tester.ensureVisible(_button('phone'));
     await tester.enterText(_button('phone'), ' +91 98000-00001 ');
     await tester.pump();
     connection = _connection(status: 'testing', testStatus: 'pending');
+    await tester.ensureVisible(_button('test'));
     await tester.tap(_button('test'));
     await pumpFeatureUi(tester);
     // The simplest approved message, never one that needs a picture.
@@ -298,7 +302,7 @@ void main() {
       ),
     );
     expect(find.text('Waiting for Meta'), findsOneWidget);
-    expect(_button('sendTest'), findsNothing);
+    expect(_button('test'), findsNothing);
     await tester.tap(find.text('Add a card at Meta'));
     await pumpFeatureUi(tester);
     expect(opened.single.path, contains('manage/home'));
@@ -316,7 +320,7 @@ void main() {
     );
     expect(find.text('Waiting for Meta'), findsNothing);
     expect(find.text('Open WhatsApp Manager'), findsOneWidget);
-    expect(_button('sendTest'), findsNothing);
+    expect(_button('test'), findsNothing);
   });
 
   test('a test receipt names no real money', () {

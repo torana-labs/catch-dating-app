@@ -50,7 +50,9 @@ const ts = (path: string) => "TIMESTAMP_SECONDS(SAFE_CAST(JSON_VALUE(data, " +
   `'$.${path}._seconds') AS INT64))`;
 
 /**
- * Shared CTEs: events with their organizer's market, and bookings.
+ * Shared CTEs: events with their organizer's market, and bookings. An
+ * organizer is live as the Organizers directory says it (organizerPageState).
+ * Only published events count: no drafts, programme functions or demo events.
  * @param {string} dataset project.dataset.
  * @return {string} SQL WITH clause.
  */
@@ -61,8 +63,12 @@ WITH organizers AS (
     COALESCE(JSON_VALUE(data, '$.locationMarketId'),
       JSON_VALUE(data, '$.location')) AS market_id,
     JSON_VALUE(data, '$.name') AS name,
+    COALESCE(JSON_VALUE(data, '$.status'), 'active') = 'active' AS active,
     JSON_VALUE(data, '$.publicPage.publishStatus') = 'published' AND
-      COALESCE(JSON_VALUE(data, '$.status'), 'active') = 'active' AS live
+      COALESCE(JSON_VALUE(data, '$.status'), 'active') = 'active' AND
+      JSON_VALUE(data, '$.appVisibility') IS DISTINCT FROM 'hidden' AND
+      JSON_VALUE(data, '$.publicPage.indexStatus') IS DISTINCT FROM 'noindex'
+      AS live
   FROM \`${dataset}.organizers_raw_latest\`
 ),
 events AS (
@@ -74,6 +80,8 @@ events AS (
     COALESCE(SAFE_CAST(JSON_VALUE(e.data, '$.capacityLimit') AS INT64), 0)
       AS capacity
   FROM \`${dataset}.events_raw_latest\` e
+  WHERE JSON_VALUE(e.data, '$.publicationState') = 'published'
+    AND JSON_VALUE(e.data, '$.synthetic') IS DISTINCT FROM 'true'
 ),
 bookings AS (
   SELECT JSON_VALUE(data, '$.eventId') AS event_id,
@@ -83,7 +91,8 @@ bookings AS (
   FROM \`${dataset}.event_bookings_raw_latest\`
 ),
 scoped AS (
-  SELECT ev.*, o.market_id, o.name AS organizer_name
+  SELECT ev.*, o.market_id, o.name AS organizer_name,
+    o.active AS organizer_active
   FROM events ev LEFT JOIN organizers o USING (organizer_id)
   WHERE ev.status IS DISTINCT FROM 'cancelled'
     AND (@market_id IS NULL OR o.market_id = @market_id)
@@ -197,7 +206,7 @@ ORDER BY w.week LIMIT 13`;
 
 /**
  * Organizers with no event in the last five weeks and none coming, that ran
- * at least two in the three months before.
+ * at least two in the three months before. An archived one isn't going quiet.
  * @param {string} dataset project.dataset.
  * @return {string} SQL.
  */
@@ -211,7 +220,7 @@ SELECT organizer_id AS organizerId, ANY_VALUE(organizer_name) AS name,
     AND start_time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 35 DAY)) / 3
     AS eventsPerMonthBefore
 FROM scoped
-WHERE organizer_id IS NOT NULL
+WHERE organizer_active
 GROUP BY organizer_id
 HAVING COUNTIF(start_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(),
     INTERVAL 35 DAY)) = 0

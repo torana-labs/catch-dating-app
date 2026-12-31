@@ -108,6 +108,7 @@ Future<void> editHostProgramGuest(
       guest: guest,
       displayName: draft.displayName,
       phoneE164: draft.phoneE164,
+      backupPhoneE164: draft.backupPhoneE164,
       email: draft.email,
       householdId: draft.householdId,
       groupIds: draft.groupIds,

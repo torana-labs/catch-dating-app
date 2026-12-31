@@ -127,15 +127,17 @@ export async function beginPublicEventPhoneVerification(
 export const signOutGuestUser: typeof signOutClaimUser = () => signOutClaimUser();
 
 /** Verification adds a contact to the current identity; it never signs in as another account. */
-export async function verifyGuestEmail(uid: string, email: string, eventId: string): Promise<void> {
+export async function verifyGuestEmail(uid: string, email: string, eventId: string,
+  returnPath = `/events/${encodeURIComponent(eventId)}/`): Promise<void> {
   const runtime = await getFirebaseRuntime();
   if (!runtime) throw new Error("Authentication unavailable");
   const {verifyEmailOnCurrentAccount} = await import("./firebaseClaimAccountLinking");
   await verifyEmailOnCurrentAccount(runtime.auth, uid, email,
-    new URL(`/events/${encodeURIComponent(eventId)}/`, window.location.origin).href);
+    new URL(returnPath, window.location.origin).href);
 }
 
-export async function refreshGuestIdentity(uid: string): Promise<void> {
+/** Reads the account again, and answers its email once the guest has confirmed one. */
+export async function refreshGuestIdentity(uid: string): Promise<string | null> {
   const runtime = await getFirebaseRuntime();
   if (!runtime) throw new Error("Authentication unavailable");
   const user = runtime.auth.currentUser;
@@ -143,6 +145,7 @@ export async function refreshGuestIdentity(uid: string): Promise<void> {
   await user.reload();
   if (runtime.auth.currentUser?.uid !== uid) throw new Error("Account changed");
   await user.getIdToken(true);
+  return user.emailVerified ? user.email : null;
 }
 
 export const beginSalesDemoPhoneVerification: typeof beginWebsiteAccountPhoneVerification = (phoneNumber, recaptchaContainerId) =>

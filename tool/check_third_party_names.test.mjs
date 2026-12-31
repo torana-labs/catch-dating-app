@@ -19,7 +19,7 @@ const allowlist = loadAllowlist();
 const scan = (file, text) => scanText(file, text, allowlist).map(({rule, line}) => `${rule}:${line}`);
 const checkPath = fileURLToPath(new URL("./check_third_party_names.mjs", import.meta.url));
 
-// "Kestrel Point Runners" and its handles stand in for a real organiser: the
+// "Kestrel Point Runners" and its handles stand in for a real organizer: the
 // planted violations below must be caught, and the fictional ones must pass.
 test("social URLs naming an unlisted account fail in any tracked file", () => {
   assert.deepEqual(scan("functions/src/organizers/links.ts", [

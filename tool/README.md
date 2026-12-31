@@ -1251,7 +1251,20 @@ bash tool/git/bootstrap_worktree.sh --target flutter
 
 Project commands (`tool/run.mjs`, the commit hook, bootstrap and the local PR
 gates) find the Flutter and Java that `tool/ci/toolchain.env` pins, even when
-another version is the machine's default. For your own shell or one command:
+another version is the machine's default. A command you type goes through two
+small launchers, installed once per machine:
+
+```sh
+node tool/env/check_setup.mjs --launchers
+```
+
+After that a bare `flutter` or `dart` opens the version the nearest
+`tool/ci/toolchain.env` pins, in every checkout and worktree, and the machine's
+default anywhere else. If the pinned version isn't installed the command stops
+and says so. The launchers live in `flutter-launcher` beside the SDKs, linked
+from `~/.local/bin`, which has to come before any other Flutter on PATH; the
+command says when it doesn't, and `check_setup.mjs` says what a bare command
+would open. On a machine without them, for your own shell or one command:
 
 ```sh
 eval "$(node tool/env/pinned_toolchain.mjs --shell)"
@@ -1607,12 +1620,12 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 - **Order:** deploy the warehouse, then the Functions that read it, then run
   the status check. Both need `bq` and `firebase` signed in to the project.
 
-### Organiser listings projection
+### Organizer listings projection
 
 `npm --workspace catch-marketing run generate:organizer-listings`
 (`marketing:generate-organizer-listings`, surface `remote-read`).
 
-- **What it does:** projects approved organiser intake and seed organiser
+- **What it does:** projects approved organizer intake and seed organizer
   records into `website/src/generated/hostListings.json`, a committed file.
   Demo listings stay out of production; `generate:organizer-listings:demo`
   writes the separate Storybook projection.
@@ -1631,10 +1644,10 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 (`analytics:listing-program-report`, surface `remote-read`).
 
 - **What it does:** counts, per `organizers.listingProgram.cohortId` and for
-  all cohorts together, the organisers live, suspended and removed; claim
-  requests by status; takedown requests by type for the cohort's organisers;
+  all cohorts together, the organizers live, suspended and removed; claim
+  requests by status; takedown requests by type for the cohort's organizers;
   requested and staff corrections; removals (remove-and-don't-list requests,
-  one per organiser) in the last 7 and 30 days; and the indexed format pages
+  one per organizer) in the last 7 and 30 days; and the indexed format pages
   in the cohort's cities. It also prints re-listing attempts blocked by active
   `listingSuppressions` cases and indexed format pages per city.
 - **Pause thresholds (owner decision 8, 19 Nov 2026):** any legal notice (an

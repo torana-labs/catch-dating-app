@@ -1,0 +1,25 @@
+# The edge in front of organizers' own web addresses (#1110).
+# Setup and deploy: README.md in this directory.
+name = "custom-domain-worker"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+# Reached only through the zone's route: no workers.dev address and no preview URLs.
+workers_dev = false
+preview_urls = false
+
+# Two settings, both https origins: SITE_ORIGIN, the main site, and PAGE_ORIGIN,
+# the same website on Firebase Hosting. The deploy command passes them, so no
+# address is kept here.
+
+# The zone is ours but is not named in this repository. Add the route in the
+# dashboard (README, step 3), or fill this in for one deploy without committing it.
+# [[routes]]
+# pattern = "*/*"
+# zone_name = "<the Cloudflare for SaaS zone>"
+
+[observability]
+enabled = true
+
+[observability.logs]
+# Only the Worker's own error lines: a visitor's address and headers are not kept.
+invocation_logs = false

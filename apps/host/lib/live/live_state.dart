@@ -107,6 +107,7 @@ class HostLiveState {
     this.units = const <HostLiveUnit>[],
     this.presenceRevision = 0,
     this.formatView,
+    this.contests = false,
     this.stepStartedAt,
     this.pausedAt,
     this.error,
@@ -150,7 +151,7 @@ class HostLiveState {
 
   /// The format records points, places or who finished, so entering them is
   /// one of the views.
-  bool get scores => outcome != EventSuccessUnitOutcome.none;
+  bool get scores => contests || outcome != EventSuccessUnitOutcome.none;
 
   /// What the format records each round.
   final EventSuccessUnitOutcome outcome;
@@ -163,6 +164,10 @@ class HostLiveState {
 
   /// The formats board this night has; null when it has none.
   final HostLiveFormatView? formatView;
+
+  /// The event runs on matches or stage turns, so the console shows their
+  /// board in place of the run of show.
+  final bool contests;
 
   /// When the active step started by the server's clock, moved later by
   /// any pause; null when the plan predates it, so time left follows the
