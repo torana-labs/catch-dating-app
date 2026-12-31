@@ -3988,7 +3988,16 @@ A one-off, run in production on 14 November 2026, gave the member rows of that
 time the catalog id their free-text city named and counted them through the
 same markers. A weddings pilot application
 carries `programme: "weddings"` and `programmeApplication`; older intents carry
-neither and read as an events Host enquiry.
+neither and read as an events Host enquiry. It is saved when step one is
+submitted (`programmeApplication.stage: "started"`); the finished application
+arrives with the same `analytics.eventId` and updates that intent in place,
+dropping `stage`, setting `programmeFinishedAt` and keeping any organizer link.
+A first step that arrives after the finish changes nothing, and a finished
+application still cannot be overwritten (409). First steps have their own
+hourly limit per address, so they never use up the finished send's. Admin's
+inbox shows "Started, not finished" until it is finished; one that staff
+dismissed half-filled returns when the person finishes it. Staff are alerted
+once, when it is first saved.
 
 Participant grant revocation and generic response withdrawal redact their
 verified summary (or delete an invalid view) in the **same transaction** as the authority change, including

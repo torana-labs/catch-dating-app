@@ -1510,8 +1510,11 @@ the step-1 card, questions and the foot band. `src/content/weddings.ts` owns
 the copy; `features/weddings` holds the page, the bands and the two-step
 application controller. Every excerpt is illustrative and runs nothing.
 `/weddings/apply/` (noindex) is step 2 and the sent state, taking step 1 from
-the landing through `sessionStorage` in the same tab. It has no intake front
-door yet, so Send is disabled until one is chosen.
+the landing through `sessionStorage` in the same tab. Continue on step 1 posts
+that step to `joinWaitlist` marked `stage: "started"`, in a request that
+outlives the page, and the line beside the button says so. Send posts the whole
+application under the same id, which completes the same record. A failed first
+send never holds the person up, because Send carries both steps.
 
 ### Explore discovery
 

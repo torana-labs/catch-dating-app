@@ -363,6 +363,8 @@ function projectClaim(sourceId: string, data: Data, context: InboxContext): Inbo
   };
 }
 
+const startedState: InboxState = {code: "started", label: "Started, not finished", tone: "warning"};
+
 function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
   if (typeof data.leadKind === "string") return projectLead(sourceId, data);
   const createdAt = iso(data.createdAt) ?? epoch;
@@ -371,15 +373,23 @@ function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
   const metaAd = data.source === "meta_lead_ad";
   // Optional; older intents carry no programme and read as an events Host.
   const weddings = data.programme === "weddings";
+  // Saved at step one: "started" until the same person sends the rest.
+  const started = weddings && record(data.programmeApplication)?.stage === "started";
+  const finishedAt = weddings ? iso(data.programmeFinishedAt) : null;
   const status = String(data.status);
   const journey: JourneyStep[] = [{
     stepId: "received", occurredAt: createdAt,
     title: partner ? "A partner nominated an organizer" :
       metaAd ? "Lead from a Facebook or Instagram ad" :
-        weddings ? "Weddings pilot application from the website" :
-          "Enquiry from the host website",
+        started || finishedAt ? "Weddings pilot application started on the website" :
+          weddings ? "Weddings pilot application from the website" :
+            "Enquiry from the host website",
     detail: text(data.fullName), actorUid: text(data.partnerUid), tone: "ink",
   }];
+  if (finishedAt) {
+    journey.push({stepId: "finished", occurredAt: finishedAt, title: "Finished the application",
+      detail: null, actorUid: null, tone: "success"});
+  }
   if (status === "linked") {
     journey.push({stepId: "linked", occurredAt: iso(data.linkedAt) ?? iso(data.updatedAt) ?? createdAt,
       title: "Linked to an organizer", detail: text(data.organizerId), actorUid: text(data.linkedBy), tone: "success"});
@@ -403,7 +413,7 @@ function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
       weddings ? "Weddings website" : "Host website",
     nominatorUid: text(data.partnerUid),
     city: cityOf(text(data.city)),
-    state: open ? {code: "new", label: "New", tone: "neutral"} :
+    state: open ? started ? startedState : {code: "new", label: "New", tone: "neutral"} :
       status === "linked" ? {code: "linked", label: "Linked to a host", tone: "success"} :
         {code: "dismissed", label: "Dismissed", tone: "neutral"},
     lifecycle: open ? "open" : "closed",
@@ -550,7 +560,8 @@ function weddingsSubtitle(data: Data): string {
   const parts = [text(application.planningCompany),
     text(application.weddingDate) ? `wedding from ${
       text(application.weddingDate)}` : null].filter(Boolean);
-  return parts.length ? `Weddings pilot: ${parts.join(", ")}` :
+  const label = application.stage === "started" ? "Weddings pilot, form not finished" : "Weddings pilot";
+  return parts.length ? `${label}: ${parts.join(", ")}` :
     `Wants to run a wedding on ${BRAND.name}`;
 }
 
@@ -727,14 +738,17 @@ const dismissedState: InboxState = {code: "dismissed", label: "Dismissed", tone:
 /**
  * The item a projection becomes, keeping who holds it. A snooze holds until it
  * ends; a decided item keeps the moment it was first done. A dismissal holds
- * while the source stays open, so the next source write does not bring it back.
+ * while the source stays open, so the next source write does not bring it back,
+ * except a weddings application dismissed half-filled and then finished.
  */
 export function nextInboxItem(projection: InboxProjection, existing: InboxItemDocument | null,
   now: Date): InboxItemDocument {
   const nowIso = now.toISOString();
   const snoozed = existing?.status === "snoozed" && existing.snoozedUntil !== null &&
     existing.snoozedUntil > nowIso;
-  const dismissal = projection.lifecycle === "open" && existing?.dismissal ?
+  const finishedSince = existing?.dismissal?.stateBefore.code === startedState.code &&
+    projection.state.code !== startedState.code;
+  const dismissal = projection.lifecycle === "open" && existing?.dismissal && !finishedSince ?
     {...existing.dismissal, stateBefore: projection.state} : null;
   const status: InboxStatus = dismissal || projection.lifecycle === "closed" ? "done" :
     projection.lifecycle === "working" ? "working" : snoozed ? "snoozed" : "waiting";

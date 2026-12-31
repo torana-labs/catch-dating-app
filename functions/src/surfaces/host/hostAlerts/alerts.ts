@@ -251,7 +251,9 @@ export function salesLeadAlert(intentId: string, value: unknown):
     const weddings = intent.programme === "weddings";
     kind = "websiteHostApplication";
     headline = "Website lead";
-    detail = weddings ? "Weddings pilot application" : "Host application";
+    detail = weddings ? programme.stage === "started" ?
+      "Weddings pilot application, started but not finished" :
+      "Weddings pilot application" : "Host application";
     channel = "Website";
     preview = weddings ?
       joined(programme.programmeKind, programme.weddingDate, intent.city) :

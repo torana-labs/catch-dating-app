@@ -243,6 +243,8 @@ export const weddingsCopy = {
     guests: {label: "Guests invited", options: ["Under 150", "150 to 400", "400 to 800", "800 and more"], error: "Choose how many guests are invited"},
     tools: {label: "What you use today (optional)", options: ["Spreadsheets", "WhatsApp groups", "Another app", "A hospitality agency"]},
     continue: "Continue",
+    /** Beside Continue: step 1 is sent as it is pressed. */
+    saved: "Continue sends us this step, so we can message you on WhatsApp even if you don’t get to the next one.",
     reply: "We read every application and reply on WhatsApp within two working days. If the wedding is a fit, we book a 30-minute walkthrough. Applying doesn’t commit you to anything.",
   },
   stepTwo: {

@@ -88,6 +88,10 @@ test("lead routing by source, skipping partner, city alerts, QA and closed",
         weddingDate: "12 Dec"}});
     assert.equal(weddings?.detail, "Weddings pilot application");
     assert.equal(weddings?.sender, "Sample Person, Driftwood Weddings");
+    assert.equal(salesLeadAlert(intentId, {...intent, source: "website",
+      programme: "weddings", hostApplication: null,
+      programmeApplication: {stage: "started"}})?.detail,
+    "Weddings pilot application, started but not finished");
     const venue = salesLeadAlert(intentId, {...intent, source: "website",
       hostApplication: null, fullName: null, leadKind: "venue",
       lead: {venue: {spaceName: "Sandbar Studio", area: "Baner",

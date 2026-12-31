@@ -56,7 +56,7 @@ export const Desktop: Story = {
     },
     catchComponent: {id: "route_weddings", routeIds: ["weddings"], states: ["default"]},
   },
-  render: () => <WeddingsPage captures={marketingCaptures} />,
+  render: () => <WeddingsPage captures={marketingCaptures} start={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     // The visual check also renders this story at a phone width, where the headline shortens.
@@ -72,7 +72,7 @@ export const Phone: Story = {
   name: "Landing · 390 (phone)",
   globals: phone,
   parameters: {a11y: {test: "error"}, catchComponent: {id: "route_weddings", routeIds: ["weddings"], states: ["phone"]}},
-  render: () => <WeddingsPage captures={marketingCaptures} />,
+  render: () => <WeddingsPage captures={marketingCaptures} start={resolves} />,
 };
 
 /** Step 1 on the application page, when the landing did not hand its answers over. */
@@ -88,7 +88,7 @@ export const ApplyStepOne: Story = {
     },
     catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["step-one"]},
   },
-  render: () => <WeddingsApplicationPage initialStepOne={null} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={null} start={resolves} submit={resolves} />,
 };
 
 /** Step 2, as RbWebWeddingsApply draws it. */
@@ -96,7 +96,7 @@ export const ApplyStepTwo: Story = {
   name: "Application · step 2",
   globals: phone,
   parameters: {catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["step-two"]}},
-  render: () => <WeddingsApplicationPage initialStepOne={stepOne} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={stepOne} start={resolves} submit={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: two.heading})).toBeVisible();
@@ -109,7 +109,7 @@ export const ApplySent: Story = {
   name: "Application · sent",
   globals: phone,
   parameters: {catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["sent"]}},
-  render: () => <WeddingsApplicationPage initialStepOne={stepOne} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={stepOne} start={resolves} submit={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("radio", {name: two.flying.options[2]}));
