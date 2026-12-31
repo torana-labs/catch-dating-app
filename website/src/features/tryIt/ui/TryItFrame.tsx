@@ -28,6 +28,8 @@ import {tryItCities} from "../model/tryItModel";
 export interface TryItFrameWords {
   /** The card's title; null leaves the card without its heading, as in a closing band. */
   readonly title: string | null;
+  /** The title's heading level: 2 right under the page's own title, 3 otherwise. */
+  readonly titleLevel?: 2 | 3;
   /** What happens to what the visitor gives, under the account step. */
   readonly private: string;
   /** The way back to the tool's input: "Use another link". */
@@ -162,14 +164,14 @@ function SharedStep({controller, words, problem, children}: TryItFrameProps) {
  * its input at rest, what it asks along the way, and its result.
  */
 export function TryItFrame(props: TryItFrameProps) {
-  const {title} = props.words;
+  const {title, titleLevel = 3} = props.words;
   return (
     <CatchGroundCard ground="white" outlined>
       <CatchStack gap={16}>
         {title ? (
           <CatchStack align="start" gap={8}>
             <CatchBadge label={copy.kicker} size="sm" tone="gold" />
-            <CatchText as="h3" variant="title-bar">{title}</CatchText>
+            <CatchText as={titleLevel === 2 ? "h2" : "h3"} variant="title-bar">{title}</CatchText>
           </CatchStack>
         ) : null}
         <SharedStep {...props} />

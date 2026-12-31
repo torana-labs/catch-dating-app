@@ -31,13 +31,13 @@ const formKey = ({form, pageId, sectionId}: Pick<PlaybookLeadFormProps, "form" |
  * draws its own format and head count fields. Never a number. `ready` is
  * the website-ready commands (websiteReadyTryItCommands).
  */
-const toolFormSlot = (ready: readonly string[]) => ({form, pageId, sectionId, placement}: PlaybookLeadFormProps) => {
+const toolFormSlot = (ready: readonly string[]) => ({form, pageId, sectionId, placement, titleLevel}: PlaybookLeadFormProps) => {
   const tool = (form.input ?? "tel") === "tel" ? null : playbookTryItTool(pageId, ready);
   const key = formKey({form, pageId, sectionId});
   if (tool === "guests") return form.input === "file" ? createElement(GuestImportPart, {key, form, pageId, sectionId}) : null;
   if (tool === "report") return form.input === "file" ? createElement(PastSalesPart, {key, form, placement, pageId, sectionId}) : null;
   if (tool === "night") return form.input === "text" ? createElement(NightPlanPart, {key, form, pageId, sectionId}) : null;
-  return tool && form.input !== "file" ? createElement(TryItPart, {key, form, tool, placement, pageId, sectionId}) : null;
+  return tool && form.input !== "file" ? createElement(TryItPart, {key, form, tool, placement, pageId, sectionId, titleLevel}) : null;
 };
 const playbookToolFormNode = toolFormSlot(websiteReadyTryItCommands);
 

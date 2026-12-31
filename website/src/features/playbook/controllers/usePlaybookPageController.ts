@@ -19,6 +19,8 @@ export interface PlaybookLeadFormProps {
   readonly sectionId: string;
   /** The band it sits in: a split's second column, or a closing band's capture. */
   readonly placement: "split" | "cta";
+  /** The heading level of a tool card's title: 2 right under the page's own title, 3 otherwise. */
+  readonly titleLevel?: 2 | 3;
 }
 
 /**
@@ -45,7 +47,7 @@ export interface PlaybookPageController {
   /** An action drawn as a plain link, where the kit has no click to tag. */
   readonly link: (item: PlaybookAction) => CatchBandLink;
   /** The section's lead form, or null while its kind's slot is empty or cannot draw it. */
-  readonly leadForm: (form: PlaybookLeadForm | undefined, sectionId: string, placement: PlaybookLeadFormProps["placement"]) => ReactNode;
+  readonly leadForm: (form: PlaybookLeadForm | undefined, sectionId: string, placement: PlaybookLeadFormProps["placement"], titleLevel?: PlaybookLeadFormProps["titleLevel"]) => ReactNode;
 }
 
 /** CTA analytics, route and WhatsApp destinations and lead-form slots for one page. */
@@ -71,9 +73,9 @@ export function usePlaybookPageController(page: PlaybookPageDocument, leadForms:
       action,
       actions: (items, sectionId) => items?.map((item) => action(item, sectionId)),
       link: (item) => ({label: label(item), href: href(item.to)}),
-      leadForm: (form, sectionId, placement) => {
+      leadForm: (form, sectionId, placement, titleLevel) => {
         const slot = form ? leadForms[form.requestKind] : undefined;
-        return form && slot ? slot({form, pageId: page.id, sectionId, placement}) : null;
+        return form && slot ? slot({form, pageId: page.id, sectionId, placement, ...(titleLevel ? {titleLevel} : {})}) : null;
       },
     };
   }, [city, leadForms, page.id]);

@@ -33,6 +33,7 @@ interface TryItToolProps {
   readonly form: PlaybookLeadForm;
   readonly tool: TryItLinkToolKind;
   readonly placement: TryItPlacement;
+  readonly titleLevel?: 2 | 3;
   readonly analyticsPlacement: string;
 }
 
@@ -317,7 +318,7 @@ function TryItTool(props: TryItToolProps) {
   const body = <StageBody {...props} controller={controller} />;
   const atRest = controller.state.stage.name === "start";
   if (props.placement === "cta" && atRest) return body;
-  const words = {title: props.placement === "split" ? copy.tools[props.tool].title : null, private: copy.private, back: copy.review.back, working: copy.working.title};
+  const words = {title: props.placement === "split" ? copy.tools[props.tool].title : null, titleLevel: props.titleLevel, private: copy.private, back: copy.review.back, working: copy.working.title};
   return <TryItFrame controller={controller} problem={problemWords} words={words}>{body}</TryItFrame>;
 }
 
@@ -326,7 +327,7 @@ function TryItTool(props: TryItToolProps) {
  * the closing band's capture row (a cta), running its command end to end.
  * Keyed by page, band and form, so each starts empty.
  */
-export function tryItToolNode(props: {form: PlaybookLeadForm; tool: TryItLinkToolKind; placement: TryItPlacement; pageId: string; sectionId: string}): ReactNode {
+export function tryItToolNode(props: {form: PlaybookLeadForm; tool: TryItLinkToolKind; placement: TryItPlacement; pageId: string; sectionId: string; titleLevel?: 2 | 3}): ReactNode {
   const key = `${props.pageId}-${props.sectionId}-${props.form.id}`;
-  return <TryItTool analyticsPlacement={`try_it_${props.pageId}_${props.sectionId}`} form={props.form} key={key} placement={props.placement} tool={props.tool} />;
+  return <TryItTool analyticsPlacement={`try_it_${props.pageId}_${props.sectionId}`} form={props.form} key={key} placement={props.placement} titleLevel={props.titleLevel} tool={props.tool} />;
 }

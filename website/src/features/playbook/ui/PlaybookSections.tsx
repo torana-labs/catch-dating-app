@@ -217,7 +217,7 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
 
 /** A split's second column when it holds a form: the form, behind a switch when the band names a second way to do the same thing. */
 function splitForm(section: PlaybookSectionOf<"split">, leadForm: NonNullable<PlaybookSectionOf<"split">["leadForm"]>, context: PlaybookSectionContext): ReactNode {
-  const form = context.controller.leadForm(leadForm, section.id, "split") ?? undefined;
+  const form = context.controller.leadForm(leadForm, section.id, "split", section.pageTitle ? 2 : undefined) ?? undefined;
   return section.alternative ? <LeadAlternative alternative={section.alternative} form={form} /> : form;
 }
 
