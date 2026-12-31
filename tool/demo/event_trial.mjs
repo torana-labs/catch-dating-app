@@ -75,9 +75,9 @@ async function remove(args, tools, target, say) {
   for (const line of trial.skipped) say(`  couldn't look in ${line}`);
   if (!trial.refs.length) return say("Nothing is left.");
   if (!args.apply) return say("\nNothing has been removed. To remove it, add --apply.");
-  await removeTrial(tools, args.remove, trial);
-  const left = (await findTrial(tools, args.remove)).refs.length;
-  return say(left ? `\n${left} records are still there. Run this again.` : "\nRemoved.");
+  say("\nRemoving, and waiting for background work to settle...");
+  const left = await removeTrial(tools, trial);
+  return say(left ? `\n${left} records are still there. Run this again.` : "\nRemoved. A few short-lived receipts, with no one's name in them, expire by themselves.");
 }
 
 export async function main(argv, say = console.log) {
@@ -123,6 +123,13 @@ export async function main(argv, say = console.log) {
         say("      The rest of this event was skipped.");
       }
     }
+    say("\nAfterwards");
+    await step("No message was sent to anyone", async () => {
+      const queued = (await tools.db.collection("deliveryMessages").where("intent.context.organizerId", "==", organizerId).get()).docs;
+      const tried = queued.filter((doc) => doc.data().attempts?.length).length;
+      if (tried) throw new TrialError(`${tried} messages were tried`);
+      return queued.length;
+    }, (count) => `${count} notices were considered, and none was tried`);
     if (door.retried.length) say(`\nSent again after a "try again" answer: ${[...new Set(door.retried)].join(", ")} (${door.retried.length} times).`);
   } catch (error) {
     if (!error.reported) throw error;

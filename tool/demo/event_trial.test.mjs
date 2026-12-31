@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {main, newRunId, parseArgs} from "./event_trial.mjs";
 import {nextSaturday} from "./lib/event_trial/events.mjs";
-import {castOf, findTrial, phoneFor} from "./lib/event_trial/people.mjs";
+import {castOf, findTrial, phoneFor, removeTrial} from "./lib/event_trial/people.mjs";
 import {DEV_PROJECT, loginHelp, openAdmin, targetFor} from "./lib/event_trial/world.mjs";
 
 test("a trial runs on dev or the local emulators, and nothing names production", () => {
@@ -63,6 +63,29 @@ test("removing a run stops at anything that isn't marked as made up", async () =
   await assert.rejects(findTrial({db: dbWith([user(`${runId}-host`, false)])}, runId), /isn't marked as made up/u);
   await assert.rejects(findTrial({db: dbWith([user("someone-else", true)])}, runId), /isn't from this trial/u);
   assert.deepEqual((await findTrial({db: dbWith([user(`${runId}-host`, true)])}, runId)).uids, [`${runId}-host`]);
+});
+
+test("removing a run follows its own ids, never a phone number, until background work is quiet", async () => {
+  const runId = "trial-20300105-0930-ab12";
+  const rows = new Map(Object.entries({
+    [`users/${runId}-host`]: {synthetic: true, seedPrefix: runId, phoneNumber: "+13125550100"},
+    "organizers/org": {synthetic: true, seedPrefix: runId}, "events/event": {organizerId: "org"},
+    "eventAttendees/a": {eventId: "event", phoneE164: "+13125550100"}, "eventAttendees/other": {eventId: "else", phoneE164: "+13125550100"},
+  }));
+  const ref = (path) => ({path, id: path.split("/")[1], parent: {id: path.split("/")[0]}});
+  const docs = (name, fits) => [...rows].filter(([path, row]) => path.startsWith(`${name}/`) && fits(row)).map(([path, row]) => ({id: ref(path).id, ref: ref(path), data: () => row}));
+  const collection = (id) => ({id, where: (field, how, value) => ({get: async () => ({docs: docs(id, (row) => how === "in" ? value.includes(row[field]) : row[field] === value)})})});
+  let rewrites = 1;
+  const db = {collection, doc: ref, listCollections: async () => [...new Set([...rows.keys()].map((path) => path.split("/")[0]))].map(collection),
+    recursiveDelete: async ({path}) => {
+      rows.delete(path);
+      if (path === "eventAttendees/a" && rewrites-- > 0) rows.set("hostContactSummaries/again", {organizerId: "org"});
+    }};
+  const removed = [];
+  const left = await removeTrial({db, auth: {deleteUsers: async (uids) => removed.push(...uids)}, bucket: {deleteFiles: async () => {}}}, await findTrial({db}, runId), 0);
+  assert.equal(left, 0);
+  assert.deepEqual(removed, [`${runId}-host`]);
+  assert.deepEqual([...rows.keys()], ["eventAttendees/other"]);
 });
 
 test("a login that can't run a trial is told what to do", () => {

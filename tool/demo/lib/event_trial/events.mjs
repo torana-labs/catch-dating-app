@@ -5,7 +5,7 @@
 // day can be run now; and the mark that says the data is made up.
 import {createHash} from "node:crypto";
 import {createFunctionsRequire} from "../../../lib/repo_paths.mjs";
-import {markOf} from "./people.mjs";
+import {assistantName, markOf} from "./people.mjs";
 import {TrialError, each, newId, sleep} from "./world.mjs";
 
 const REDIRECT = "https://agent.example.com/callback";
@@ -52,10 +52,10 @@ export async function openOrganizer(t) {
 }
 
 /** Connects an assistant for the host, as a chat app would. */
-export async function connectAssistant({call, page, cast, retried}, organizerId) {
+export async function connectAssistant({call, page, cast, retried, runId}, organizerId) {
   const door = (method, path, rest) => page("agentDoor", method, path, rest);
   const verifier = newId("verifier").padEnd(48, "v");
-  const registered = await door("POST", "/oauth/register", {body: {client_name: "Trial Assistant", redirect_uris: [REDIRECT]}});
+  const registered = await door("POST", "/oauth/register", {body: {client_name: assistantName(runId), redirect_uris: [REDIRECT]}});
   check(registered.body?.client_id, `the assistant couldn't register: HTTP ${registered.status}`);
   const clientId = registered.body.client_id;
   const {location, status} = await door("GET", "/oauth/authorize", {query: {client_id: clientId, redirect_uri: REDIRECT, response_type: "code", state: "trial",
