@@ -18,7 +18,8 @@
     "symbol": "CatchCheckboxInput",
     "file": "packages/catch_ui/lib/src/components/catch_checkbox_input.dart",
     "constructors": [
-      "CatchCheckboxInput"
+      "CatchCheckboxInput",
+      "CatchCheckboxInput.mark"
     ]
   },
   "react": {
@@ -105,7 +106,8 @@
       "disabled-checked",
       "description",
       "semantic-labelled",
-      "long-copy"
+      "long-copy",
+      "mark"
     ],
     "slots": [],
     "tokens": [

@@ -21,8 +21,17 @@ Widget catchCheckboxInputContractStates(
     'description',
     'semantic-labelled',
     'long-copy',
+    'mark',
   ],
   children: [
+    WidgetbookContractStateCard(
+      label: 'mark',
+      child: CatchCheckboxInput.mark(
+        value: true,
+        onChanged: (_) {},
+        semanticLabel: 'Pick Maya',
+      ),
+    ),
     for (final value in [false, true])
       WidgetbookContractStateCard(
         label: value ? 'checked' : 'unchecked',

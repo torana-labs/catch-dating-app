@@ -98,6 +98,53 @@ void main() {
       semantics.dispose();
     },
   );
+  testWidgets('the mark alone is the same box, named for a screen reader', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final heard = <bool>[];
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: [
+            CatchCheckboxInput(value: true, onChanged: (_) {}, label: 'Agree'),
+            CatchCheckboxInput.mark(
+              value: true,
+              onChanged: heard.add,
+              semanticLabel: 'Pick Maya',
+            ),
+          ],
+        ),
+      ),
+    );
+    final mark = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is CatchCheckboxInput && widget.label == null,
+      ),
+      matching: find.byType(Checkbox),
+    );
+    final labeled = tester.widget<Checkbox>(
+      find.descendant(
+        of: find.byType(CheckboxListTile),
+        matching: find.byType(Checkbox),
+      ),
+    );
+    expect(tester.widget<Checkbox>(mark).activeColor, labeled.activeColor);
+    expect(tester.widget<Checkbox>(mark).checkColor, labeled.checkColor);
+    expect(tester.getSize(mark).shortestSide, greaterThanOrEqualTo(44));
+    expect(
+      tester.getSemantics(mark),
+      isSemantics(
+        label: 'Pick Maya',
+        hasCheckedState: true,
+        isChecked: true,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(mark);
+    expect(heard, [false]);
+    semantics.dispose();
+  });
   testWidgets('keyboard space activates the checkbox', (tester) async {
     final values = <bool>[];
     await tester.pumpWidget(
