@@ -233,6 +233,15 @@ to hear when each city opens, from the website's launch notice, with the last
 7 and 30 days against the days before. Cities the catalog does not have show
 as their country's Other.
 
+Where hosts come from reads `adminGetHostSources`: host leads by the page of
+their first contact and by campaign, with how many signed up and how many pay.
+Stopped drafts reads `adminListStoppedDrafts`: hosts who confirmed a phone,
+started a draft with a website tool and left. It shows a number only when the
+phone step said we may message it. Test records reads `adminListTestRecords` and
+marks with `adminMarkTestRecord`; marked records are left out of counts and
+lists, and Organizers, Events, Marketplace, Stopped drafts and Where hosts come
+from have a "Show tests" chip.
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger

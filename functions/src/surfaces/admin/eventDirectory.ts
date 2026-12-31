@@ -118,7 +118,9 @@ async function adminListEventDirectoryWork(
   const events = db.collection("events");
   const imported = db.collection("externalEvents");
 
-  const tests = data.includeTest ? NO_TEST_RECORDS : await loadTestRecords(db);
+  // An organizer's own page shows its events whether or not it is a test.
+  const tests = data.includeTest || data.organizerId ? NO_TEST_RECORDS :
+    await loadTestRecords(db);
 
   const [allViews, testViews, catchSnap, importedSnap] = await Promise.all([
     viewCounts(deps.count, [events.where("publicationState", "in",

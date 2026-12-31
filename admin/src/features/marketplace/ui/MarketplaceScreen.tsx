@@ -101,6 +101,7 @@ export function MarketplaceScreen({
           size="sm"
         />
       )}
+      filters={{chips: [{label: "Show tests", selected: controller.includeTest, onPressed: controller.toggleTests}]}}
       note="are guests finding good, full nights, and coming back"
       title="Marketplace"
       views={{
