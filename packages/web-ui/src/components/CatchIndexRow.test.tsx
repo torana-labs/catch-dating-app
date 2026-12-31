@@ -1,6 +1,7 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchRating} from "./CatchRating";
 import {CatchSurface} from "./CatchSurface";
 
 afterEach(cleanup);
@@ -97,5 +98,11 @@ describe("CatchIndexRow as the system ListRow", () => {
     expect(screen.getByText("Thu").closest("[data-format]")?.getAttribute("data-format")).toBe("games");
     expect(document.querySelector('[data-tone="success"] svg')).not.toBeNull();
     expect((screen.getByText("Hello").closest("[data-density]") as HTMLElement).dataset.on).toBe("tile");
+  });
+
+  it("puts a mark between the title and the badge", () => {
+    render(<CatchIndexRow badge={{label: "Unverified"}} density="roomy" title="Riya S." titleMark={<CatchRating label="4 out of 5" value={4} />} wrap />);
+    const line = screen.getByRole("img", {name: "4 out of 5"}).parentElement!;
+    expect([...line.children].map((child) => child.textContent || child.getAttribute("aria-label"))).toEqual(["Riya S.", "4 out of 5", "Unverified"]);
   });
 });

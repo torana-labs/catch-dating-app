@@ -5,6 +5,7 @@
       "facts": {
         "name": "heading",
         "activity": "heading",
+        "womenLed": "heading",
         "standing": "status",
         "organizer": "facts",
         "organizerRating": "facts",
@@ -18,7 +19,7 @@
       },
       "alsoInBooking": ["when", "cancellation"],
       "sections": {
-        "heading": {"note": "The kind of event and its name, inside the format's color when there is no photo."},
+        "heading": {"note": "The kind of event, its name and its women-led label, inside the format's color when there is no photo."},
         "status": {"note": "How the event stands for this reader: booked, waitlisted, ended or cancelled."},
         "facts": {"note": "Who hosts it, when and where: a row each."},
         "yourBooking": {
@@ -31,8 +32,18 @@
         "welcome": {
           "note": "Coming on your own: what the host does so nobody stands alone.",
           "kicker": "Coming on your own?",
-          "heading": "You won’t be sitting alone.",
-          "arb": "eventPageWelcomeTitle",
+          "heading": {
+            "seated": "You won’t be sitting alone.",
+            "running": "You won’t be running alone.",
+            "playing": "You won’t be playing alone.",
+            "other": "You won’t be on your own."
+          },
+          "arb": {
+            "seated": "eventPageWelcomeTitle",
+            "running": "eventPageWelcomeTitleRunning",
+            "playing": "eventPageWelcomeTitlePlaying",
+            "other": "eventPageWelcomeTitleOther"
+          },
           "kickerArb": "eventPageWelcomeKicker"
         },
         "plan": {
@@ -89,6 +100,7 @@
       "facts": {
         "name": "heading",
         "category": "heading",
+        "womenLed": "heading",
         "place": "heading",
         "headline": "heading",
         "rating": "heading",
@@ -145,7 +157,7 @@
         "page": {
           "hero": ["heading", "follow"],
           "rail": ["nextUp", "links"],
-          "main": ["notes", "moreDates", "memberships", "photos", "reviews", "about", "claim", "credits"]
+          "main": ["moreDates", "notes", "memberships", "photos", "reviews", "about", "claim", "credits"]
         }
       }
     }

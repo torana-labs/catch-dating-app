@@ -44,7 +44,7 @@ describe("Event page sections", () => {
     main(fullEventPage);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Half-marathon training: 15K");
     expect(screen.getByRole("img", {name: "Photo for Half-marathon training: 15K"})).toBeTruthy();
-    expect(headingsOf()).toEqual(["You won’t be sitting alone.", "The plan for the morning", "Getting there", "Good to know",
+    expect(headingsOf()).toEqual(["You won’t be running alone.", "The plan for the morning", "Getting there", "Good to know",
       "27 going", "What people say", "More from this organizer"]);
     const plan = screen.getByRole("heading", {name: "The plan for the morning"}).closest("section") as HTMLElement;
     for (const [time, step] of [["5:45", "Meet at the steps"], ["6:00", "Warm-up"], ["6:10", "15K in three pace groups"], ["7:50", "Stretch and breakfast"]]) {
@@ -56,7 +56,7 @@ describe("Event page sections", () => {
     expect(screen.getByText("Nov 2026")).toBeTruthy();
     expect(screen.getByText("We've added a 7:00 per km group from this Sunday.", {exact: false})).toBeTruthy();
     expect(screen.getByRole("link", {name: /^Salt Air Run Club/u}).getAttribute("href")).toBe("/organizers/mumbai/salt-air-run-club/");
-    expect(screen.getByRole("link", {name: /Sunset Run & Social/}).getAttribute("href")).toBe("/events/salt-air-sunset-run-social/");
+    expect(screen.getByRole("link", {name: /Sunset Run & Social.*Tickets on Luma/}).getAttribute("href")).toBe("/events/salt-air-sunset-run-social/");
   });
 
   it.each([["with a photo", fullEventPage], ["without one", bareEventPage]] as const)(
@@ -104,8 +104,24 @@ describe("Event page sections", () => {
     main(importedEventPage);
     expect(screen.getByText("The exact meeting point is on the Luma page.")).toBeTruthy();
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
-    expect(screen.queryByText(`Booked on ${brand.name}`, {exact: false})).toBeNull();
+    expect(screen.queryByText(`Booked on ${brand.name}`)).toBeNull();
+    expect(screen.getByText(`Reviews marked Unverified weren’t booked on ${brand.name}.`)).toBeTruthy();
     expect(screen.queryByRole("link", {name: /claim/iu})).toBeNull();
+  });
+
+  it("confirms a women-led event under its name, with a photo or without one", () => {
+    for (const page of [fullEventPage, bareEventPage]) {
+      main({...page, item: {...page.item, womenLed: true}});
+      expect(screen.getAllByText("Women-led")).toHaveLength(1);
+      cleanup();
+    }
+    main(fullEventPage);
+    expect(screen.queryByText("Women-led")).toBeNull();
+  });
+
+  it("keeps Follow for an organizer with nothing else on", () => {
+    main({...fullEventPage, moreEvents: []});
+    expect(screen.getByRole("link", {name: "Follow Salt Air Run Club"}).getAttribute("href")).toBe("/organizers/mumbai/salt-air-run-club/#follow");
   });
 
   it("shares from beside the name", () => {
@@ -179,6 +195,16 @@ describe("EventDetailPage", () => {
     // Help appears twice on guest pages: in the help band and in the legal column.
     expect(footer.getAllByRole("link", {name: "Help"}).map((link) => link.getAttribute("href"))).toEqual(["/help/", "/help/"]);
     expect(footer.getByRole("button", {name: "Privacy choices"})).toBeTruthy();
+  });
+
+  it("links the pages of the event's own city", () => {
+    const newToCity = {href: "/new-to-mumbai/", label: "New to Mumbai"};
+    render(<EventDetailPage cityLinks={{whatsOnHref: "/mumbai/", newToCity, cityFormats: {newToCity, title: "Things to do in Mumbai",
+      formats: [{href: "/mumbai/run-clubs/", label: "Run clubs"}]}}} listing={listing} page={importedEventPage} />);
+    const primary = within(screen.getByRole("navigation", {name: "Primary"}));
+    expect(primary.getByRole("link", {name: "What’s on"}).getAttribute("href")).toBe("/mumbai/");
+    expect(primary.getByRole("link", {name: "New to Mumbai"}).getAttribute("href")).toBe("/new-to-mumbai/");
+    expect(within(screen.getByRole("contentinfo")).getByRole("link", {name: "Run clubs"}).getAttribute("href")).toBe("/mumbai/run-clubs/");
   });
 
   it("puts the guest entry in a Catch event's booking card", () => {

@@ -161,6 +161,30 @@
 
 .stack[data-wrap] { flex-wrap: wrap; }
 
+/* A row that scrolls on a phone: one line, its children at their own width. The padding keeps focus rings whole. */
+:global([data-size="compact"]) .stack[data-scroll-on-compact] {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-block: calc(-1 * var(--catch-space-s1));
+  padding-block: var(--catch-space-s1);
+  scrollbar-width: none;
+}
+
+:global([data-size="compact"]) .stack[data-scroll-on-compact] > * { flex: none; }
+
+/* The same before the root has measured itself. */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .stack[data-scroll-on-compact] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-block: calc(-1 * var(--catch-space-s1));
+    padding-block: var(--catch-space-s1);
+    scrollbar-width: none;
+  }
+
+  :global([data-size="auto"]) .stack[data-scroll-on-compact] > * { flex: none; }
+}
+
 /*
  * data-collapse-below: a row whose root has not measured itself yet, as in
  * the server's HTML. CatchStack draws the whole row and the window's width

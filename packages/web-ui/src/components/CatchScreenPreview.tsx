@@ -101,6 +101,8 @@ export interface CatchScreenPreviewProps extends Omit<HTMLAttributes<HTMLElement
   tag?: string;
   /** card: a cover image across the card's top. Decorative. */
   cover?: string;
+  /** card: without a cover, a poster across the card's top in this ground, with a short name in display type, as a plan card without a photo draws. */
+  poster?: {label: string; ground: Ground};
   /** card: a small pill above the title. */
   label?: string;
   title?: string;
@@ -134,10 +136,12 @@ const isSelected = (selected: CatchScreenPreviewChoice["selected"], index: numbe
   Array.isArray(selected) ? selected.includes(index) : selected === index;
 
 function CardBody(props: CatchScreenPreviewProps) {
-  const {cover, label, title, subtitle, search, stats, bars, rows, qr, choices, counters, fields, buttons, chip, fine} = props;
+  const {cover, poster, label, title, subtitle, search, stats, bars, rows, qr, choices, counters, fields, buttons, chip, fine} = props;
   return (
     <>
-      {cover ? <img alt="" className={styles.cover} decoding="async" loading="lazy" src={cover} /> : null}
+      {cover ? <img alt="" className={styles.cover} decoding="async" loading="lazy" src={cover} /> : poster ? (
+        <span className={styles.poster} data-ground={poster.ground}><CatchText maxLines={2} variant="display-sm">{poster.label}</CatchText></span>
+      ) : null}
       {label ? <span className={styles.pill}><CatchText variant="label-badge">{label}</CatchText></span> : null}
       {title ? <CatchText className={styles.title} variant="title-row">{title}</CatchText> : null}
       {subtitle ? <CatchText tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
@@ -310,6 +314,7 @@ export function CatchScreenPreview({
   image,
   tag,
   cover,
+  poster,
   label,
   title,
   subtitle,
@@ -331,7 +336,7 @@ export function CatchScreenPreview({
   ...rest
 }: CatchScreenPreviewProps) {
   const visual = {
-    semanticsLabel, kind, image, tag, cover, label, title, subtitle, search, stats, bars, rows, qr,
+    semanticsLabel, kind, image, tag, cover, poster, label, title, subtitle, search, stats, bars, rows, qr,
     choices, counters, fields, buttons, chip, fine, tiles, tone, tilt, flat,
   };
   return (

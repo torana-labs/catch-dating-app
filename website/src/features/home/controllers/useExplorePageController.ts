@@ -43,6 +43,9 @@ const countedSearchResults = 20;
 /** How many organizers the hosts band under the plans shows before "See all organizers". */
 const hostsBandSize = 4;
 
+/** Fewer plans or organizers than this are read at a glance, so a quiet or waiting city shows no filters over them. */
+const filtersWorthShowing = 6;
+
 /**
  * Explore's state lives in its URL, so a filtered view is a link: city in the
  * path (a city page), and q, format, when and show in the query. Filters
@@ -85,6 +88,10 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
   const state: ExploreState = unavailable ? "unavailable" : !live ? "soon" : noPlans && plansView ? "empty" : filtered ? "filtered" :
     thisWeek.length ? "full" : matchedPlans.length ? "quiet" : "empty";
   const viewHref = (view: ExploreView) => `${location.pathname}${exploreSearchFor({...filters, view}, location.search)}`;
+  const everyOrganizer = cityOrganizers(plans);
+  const listed = plansView ? plans.plans.length : everyOrganizer.length;
+  /** A city not open yet with only a few names: the page shows them all at once, with no tabs or filters. */
+  const joining = state === "soon" && !filtered && everyOrganizer.length < filtersWorthShowing;
   const organizerCards = matchedOrganizers.map((organizer) => discoveryOrganizerCard(organizer, city));
   return {
     city,
@@ -100,11 +107,20 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
     showWhatsOn: showWhatsOnFor(catalog),
     filters,
     filtered,
+    joining,
+    /** The format pills and search: always once a filter is set, so it can be cleared, and wherever there is enough to narrow. */
+    showFilters: filtered || (state !== "quiet" && state !== "soon") || listed >= filtersWorthShowing,
+    /** The date pills: in a quiet week every one of them would list nothing. */
+    showWhen: plansView && (thisWeek.length > 0 || filters.when !== "any"),
+    /** The open city's next plans, for a city not open yet. */
+    meanwhile: state === "soon" && catalog.liveCity ?
+      (catalog.liveCityPlans ?? []).map((plan) => discoveryPlanCard(plan, catalog.liveCity!.timezone)) : [],
     // Beyond today, plans carry their date, so the next two weeks read in order.
     plans: matchedPlans.map((plan) => discoveryPlanCard(plan, city.timezone, filters.when !== "today")),
     organizers: organizerCards,
     /** An open city where no host has published yet: its first hosts are on their way. */
-    firstHosts: live && cityOrganizers(plans).length === 0,
+    firstHosts: live && everyOrganizer.length === 0,
+    nobodyJoining: state === "soon" && everyOrganizer.length === 0,
     /** The hosts band under the plans: the first few organizers, and a way to see them all. */
     hosts: organizerCards.slice(0, hostsBandSize),
     moreHosts: organizerCards.length > hostsBandSize,

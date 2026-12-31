@@ -19,7 +19,7 @@ export interface CatchFeatureTileProps extends Omit<HTMLAttributes<HTMLElement>,
    * level.
    */
   level?: 2 | 3;
-  /** A small label above the title, such as when it applies: "Today". */
+  /** A small line over the title that places the tile in its set or says when it applies, such as "Week 1", "Run clubs" or "Today". */
   kicker?: string;
   /** A sentence or two under the title. */
   body?: string;

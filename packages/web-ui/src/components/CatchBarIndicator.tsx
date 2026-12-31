@@ -29,14 +29,37 @@ export interface CatchBarIndicatorChartProps {
   height?: number;
 }
 
-export type CatchBarIndicatorProps = CatchBarIndicatorDefaultProps | CatchBarIndicatorChartProps;
+/** Rows of one total, each a label, a bar and its count: a review summary's stars. */
+export interface CatchBarIndicatorRowsProps {
+  recipe: "rows";
+  rows: readonly {label: string; value: number}[];
+  /** The rows' accessible name; each row's value is read after it. */
+  label: string;
+}
+
+export type CatchBarIndicatorProps = CatchBarIndicatorDefaultProps | CatchBarIndicatorChartProps | CatchBarIndicatorRowsProps;
 
 /**
  * Flutter's CatchBarIndicator on the web: one quantitative bar, or with the chart recipe a row of
  * bars for simple weekly numbers, the latest period outlined while it is still running. The chart
- * is read aloud as one image with every value.
+ * is read aloud as one image with every value. The rows recipe lays the bars on their side, each
+ * drawn as its share of the total.
  */
 export function CatchBarIndicator(props: CatchBarIndicatorProps) {
+  if (props.recipe === "rows") {
+    const total = Math.max(1, props.rows.reduce((sum, row) => sum + row.value, 0));
+    return (
+      <div aria-label={`${props.label}: ${props.rows.map((row) => `${row.label} ${row.value}`).join("; ")}`} className={styles.rows} role="img">
+        {props.rows.map((row) => (
+          <span aria-hidden="true" className={styles.row} key={row.label}>
+            <span className={styles.rowLabel}>{row.label}</span>
+            <span className={styles.track}><span className={styles.fill} style={{width: `${(row.value / total) * 100}%`}} /></span>
+            <span className={styles.rowValue}>{row.value.toLocaleString("en-IN")}</span>
+          </span>
+        ))}
+      </div>
+    );
+  }
   if (props.recipe !== "chart") {
     const fraction = props.maxValue > 0 ? Math.min(1, Math.max(0, props.value / props.maxValue)) : 0;
     return (

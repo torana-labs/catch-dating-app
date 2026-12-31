@@ -3,6 +3,9 @@ import type {MarketCity} from "@content/markets/types";
 import {upcomingPlans, weekPlans} from "./homeModel";
 import type {HomeCatalog, HomeCity, HomeCityPlans} from "./homeTypes";
 
+/** How many of the open city's plans a city not open yet shows: one row. */
+const liveCityPlanCount = 3;
+
 /**
  * The homepage catalog from every market city's plans: the cities with their
  * status for the picker, the chosen city (the featured city by default) and
@@ -27,5 +30,8 @@ export function homeCatalogFromPlans(
   const selectedIndex = chosen >= 0 ? chosen : Math.max(0, featured);
   const liveCity = summaries.filter((city, index) => index !== selectedIndex && city.status === "live" && city.upcomingPlanCount > 0)
     .sort((a, b) => b.weekPlanCount - a.weekPlanCount || b.upcomingPlanCount - a.upcomingPlanCount)[0] ?? null;
-  return {readAt, cities: summaries, selected: summaries[selectedIndex], plans: plans[selectedIndex], liveCity};
+  const selected = summaries[selectedIndex];
+  const liveCityPlans = liveCity && selected.status !== "live" ?
+    upcomingPlans(plans[summaries.indexOf(liveCity)].plans, readAt).slice(0, liveCityPlanCount) : [];
+  return {readAt, cities: summaries, selected, plans: plans[selectedIndex], liveCity, liveCityPlans};
 }

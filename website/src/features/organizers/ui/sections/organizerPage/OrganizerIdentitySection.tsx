@@ -11,6 +11,7 @@ import {
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {organizerPageCopy as copy} from "../../../../../content/organizerPage";
+import {ownerViewCopy} from "../../../../../content/ownerView";
 import {renderAccountForm} from "../../../../account/ui/accountForm";
 import type {OrganizerPageController} from "../../../controllers/useOrganizerPageController";
 import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
@@ -59,23 +60,31 @@ export function OrganizerIdentitySection({actions, controller}: {actions: ReactN
   );
 }
 
-/** Follow and Share, with how following by phone works. */
-export function OrganizerFollowActions({controller}: {controller: OrganizerPageController}) {
+/**
+ * Follow and Share, with how following by phone works. The organizer's own
+ * team gets Message followers in Follow's place.
+ */
+export function OrganizerFollowActions({controller, messageFollowers}: {
+  controller: OrganizerPageController;
+  messageFollowers?: () => void;
+}) {
   const {follow, share} = controller;
   return (
     <CatchStack gap={8}>
       <CatchStack direction="row" equal gap={8}>
-        <CatchButton
+        {messageFollowers ? <CatchButton fill label={ownerViewCopy.followers.pageAction} onPressed={messageFollowers} /> : <CatchButton
           fill
           label={follow.following ? copy.following : copy.follow}
           leadingIcon={follow.following ? "check" : undefined}
           onPressed={follow.press}
           status={follow.pending ? "loading" : "idle"}
           variant={follow.following ? "secondary" : "primary"}
-        />
+        />}
         <CatchButton fill label={copy.share} leadingIcon="share" onPressed={share.toggle} variant="secondary" />
       </CatchStack>
-      {follow.byPhone ? <CatchText as="p" tone="secondary" variant="body-small">{copy.followNote}</CatchText> : null}
+      {messageFollowers || follow.byPhone ? (
+        <CatchText as="p" tone="secondary" variant="body-small">{messageFollowers ? ownerViewCopy.followers.pageNote : copy.followNote}</CatchText>
+      ) : null}
     </CatchStack>
   );
 }

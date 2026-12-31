@@ -452,7 +452,7 @@
           "more-events"
         ]
       },
-      "notes": "The event page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: each fact once, each section only when the event has it, and an event that is over or cancelled leading with what comes next. The story toggles all ten optional fields. Library parts only."
+      "notes": "The event page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: each fact once, each section only when the event has it, and an event that is over or cancelled leading with what comes next. The story toggles all ten optional fields. Library parts only. The first paragraph and the section titles are a step larger than the text. A women-led event says so under its name. Getting there repeats the place, with how to find the door and a Google Maps button. More from this organizer says where else a date is sold and ends with Follow."
     },
     {
       "id": "event_booking",
@@ -632,7 +632,7 @@
           "organizer-reply"
         ]
       },
-      "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws."
+      "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws. The stars sit beside the name and the reply in its own tinted box."
     },
     {
       "id": "listing_sections_assembly",
@@ -766,7 +766,7 @@
           "source-links"
         ]
       },
-      "notes": "Where else to find them, a row each: the links they chose (CAT-254), pinned first and dropped after their show-until date, with the icon of the role they gave it, then Instagram when no link has it. A page with no owner links shows the public pages its listing came from."
+      "notes": "Where else to find them, a row each: the links they chose (CAT-254), pinned first and dropped after their show-until date, with the icon of the role they gave it, then Instagram when no link has it. A page with no owner links shows the public pages its listing came from. The first pinned link is a tile in the page's format color; a link that leaves the site carries an arrow."
     },
     {
       "id": "organizer_follow_panels",
@@ -827,7 +827,7 @@
           "empty-calendar"
         ]
       },
-      "notes": "More dates: every date after the next one, soonest first, with its date tile, time, place, where else it is sold, and the price or that it is full. A women-led badge shows when the event carries the label and the organizer does not. Left out when there are none."
+      "notes": "More dates: every date after the next one, soonest first, with its date tile, time, place, where else it is sold, the price with the places left or that it is full, and a drawn button that says what the row does. A women-led badge shows when the event carries the label and the organizer does not. Left out when there are none."
     },
     {
       "id": "organizer_photos_section",
@@ -888,7 +888,7 @@
           "review-form"
         ]
       },
-      "notes": "What people say: the latest three as the review row the event page uses, each marked as booked here or Unverified, with the organizer's reply. The average is in the identity's line of numbers, so it is not said again. Left out without reviews. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview."
+      "notes": "What people say: the latest three as the review row the event page uses, each marked as booked here or Unverified, with the organizer's reply. The average is in the identity's line of numbers, so it is not said again. Left out without reviews. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview. From five reviews it opens with how many gave each number of stars, counting every published review."
     },
     {
       "id": "owner_view",
@@ -972,7 +972,7 @@
           "waiting"
         ]
       },
-      "notes": "Thirty days from the nightly organizerInsights roll-up: visits, link clicks, booking clicks and new followers, visits per week, and where link clicks came from."
+      "notes": "Thirty days from the nightly organizerInsights roll-up: visits, link clicks, booking clicks and new followers, visits per week, and where link clicks came from. From enough numbers it also says the last 14 days against the 14 before, the largest source, the most clicked link and link clicks for every 100 visits (ownerInsights.ts)."
     },
     {
       "id": "owner_links_panel",
@@ -4222,7 +4222,7 @@
           "phone"
         ]
       },
-      "notes": "Explore's sections, private to one assembly: the heading (or launching soon with the live city), search, the plans or organisers view, format and date choices, and the results or an empty state. Each arranges library parts and binds the controller's view of the city (D18)."
+      "notes": "Explore's sections, private to one assembly: the heading (or launching soon with the live city), search, the plans or organisers view, format and date choices, and the results or an empty state. Each arranges library parts and binds the controller's view of the city (D18). On a phone each filter row is one line that scrolls sideways. A quiet week drops the date row, and every filter while it lists fewer than six plans. A city not open yet with fewer than six organizers has no tabs or filters: its hosts, a card for a new host, and the open city's next three plans."
     },
     {
       "id": "route_cities",

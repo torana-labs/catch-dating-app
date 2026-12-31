@@ -161,6 +161,7 @@
 .row[data-wrap] :is(.title, .subtitle) { white-space: normal; }
 
 .line { display: flex; align-items: center; gap: var(--catch-space-s2); min-width: 0; }
+.row[data-wrap] .line:has(> [role="img"]) { flex-wrap: wrap; row-gap: var(--catch-space-micro2); }
 
 .status {
   margin-left: auto;

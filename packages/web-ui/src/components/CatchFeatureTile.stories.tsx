@@ -28,6 +28,7 @@ const anatomies: (CatchFeatureTileProps & {key: string})[] = [
   {key: "figure", title: "A sample figure", figure: "00", figureNote: "Sample unit", body, then: "A sample line about what happens afterwards."},
   {key: "list", title: "A sample checklist", list: ["The first sample line", "The second sample line", "A third sample line that runs long enough to wrap"]},
   {key: "link", title: "A sample link", body, link: {label: "Sample link", href: "#sample"}},
+  {key: "kicker", kicker: "Week 1", title: "A sample step", body},
   {key: "arrow", title: "A sample destination", body, link: {href: "#destination"}},
 ];
 
