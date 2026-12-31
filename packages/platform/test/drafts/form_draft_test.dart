@@ -5,10 +5,20 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _User extends Fake implements User {
+  @override
+  String get uid => 'me';
+}
+
+class _Auth extends Fake implements FirebaseAuth {
+  @override
+  User? get currentUser => _User();
+}
 
 class _Form extends ConsumerStatefulWidget {
   const _Form(this.name, {super.key});
@@ -93,9 +103,7 @@ void main() {
       final db = MemoryCommandJournalStorage();
       container = ProviderContainer.test(
         overrides: [
-          firebaseAuthProvider.overrideWithValue(
-            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'me')),
-          ),
+          firebaseAuthProvider.overrideWithValue(_Auth()),
           onDeviceStorageProvider.overrideWithValue(() async => db),
         ],
       );

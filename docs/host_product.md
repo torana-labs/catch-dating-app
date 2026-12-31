@@ -2731,6 +2731,10 @@ visual, release, or runtime verification.
   one row, and its sheet publishes the dates the Host leaves on. Each date takes
   what it lacks from the first published one, keeps what was set on it, and says
   why when it could not be published. Nobody is messaged.
+- A message that is not sent yet, and changes to the organizer page that are not
+  saved yet, stay on the Host's phone for 30 days and come back when the form
+  opens again. They are kept for that account only, are left out of backups, and go
+  once sent or saved.
 - Generic application forms use their exact submitted response authority.
   Legacy native applications continue to require their participant data grant.
   Withdrawn or inaccessible evidence cannot be approved or used for targeting.
