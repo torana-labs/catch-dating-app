@@ -95,6 +95,8 @@ Map<String, Object?> _entryToJson(PhoneImportEntry entry) => {
   'familySide': entry.familySide.name,
   'source': entry.source.name,
   'issue': entry.issue,
+  'backupPhone': entry.backupPhone,
+  'homeDialCode': entry.homeDialCode,
 };
 
 PhoneImportEntry? _entryFromJson(Object? value) {
@@ -125,6 +127,8 @@ PhoneImportEntry? _entryFromJson(Object? value) {
         PhoneImportEntrySource.values.asNameMap()[value['source']] ??
         PhoneImportEntrySource.systemContactPicker,
     issue: _text(value['issue']),
+    backupPhone: _text(value['backupPhone']),
+    homeDialCode: _text(value['homeDialCode']),
   );
 }
 

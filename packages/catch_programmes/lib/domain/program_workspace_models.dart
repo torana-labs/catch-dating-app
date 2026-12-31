@@ -379,6 +379,7 @@ class ProgramGuestRow {
     this.householdId,
     this.contactId,
     this.phoneE164,
+    this.backupPhoneE164,
     this.email,
     this.externalReference,
   });
@@ -389,6 +390,7 @@ class ProgramGuestRow {
     householdId: map['householdId'] as String?,
     contactId: map['contactId'] as String?,
     phoneE164: map['phoneE164'] as String?,
+    backupPhoneE164: map['backupPhoneE164'] as String?,
     email: map['email'] as String?,
     externalReference: map['externalReference'] as String?,
     groupIds: map['groupIds'] == null ? const [] : stringList(map['groupIds']),
@@ -405,6 +407,9 @@ class ProgramGuestRow {
   /// attribute contact-linked threads to this program's guests.
   final String? contactId;
   final String? phoneE164;
+
+  /// A second number to try. Nothing is sent to it.
+  final String? backupPhoneE164;
   final String? email;
   final String? externalReference;
   final List<String> groupIds;

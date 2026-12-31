@@ -5,6 +5,7 @@ import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_contact_reference.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -97,7 +98,7 @@ void main() {
       ],
     );
     controller
-      ..choosePhone(controller.toChoose.single.id, '+12025550103')
+      ..tickPhone(controller.toChoose.single.id, '+12025550103')
       ..reviewInternationalPhone(
         controller.toFix.first.id,
         '+1 (202) 555-0104',
@@ -111,13 +112,64 @@ void main() {
     ]);
     final id = controller.entries.single.id;
     controller
-      ..choosePhone(id, '202-555-0100')
+      ..tickPhone(id, '202-555-0100')
       ..reviewInternationalPhone(id, '+1 (202) 555-0100');
     expect(controller.entries.single.phoneForImport, '+12025550100');
-    controller.choosePhone(id, '202-555-0101');
+    controller
+      ..tickPhone(id, '202-555-0100')
+      ..tickPhone(id, '202-555-0101');
     expect(controller.entries.single.phoneForImport, isNull);
-    controller.choosePhone(id, '+12025550999');
+    controller.tickPhone(id, '+12025550999');
     expect(controller.entries.single.selectedPhone, '202-555-0101');
+    expect(controller.entries.single.backupPhone, isNull);
+  });
+
+  test(
+    'in an Indian wedding one whole number is chosen for the host',
+    () async {
+      controller = PhoneImportController(
+        picker: picker,
+        homeDialCode: indiaDialCode,
+      );
+      await select([
+        contact('one', 'Asha', ['98765 43210']),
+        contact('two', 'Dad', ['12345', '098765 43211', '+91 98765 43211']),
+        contact('three', 'Priya', ['98765 43212', '98765 43213']),
+        contact('four', 'Ravi', ['12345']),
+      ]);
+      expect(
+        [for (final entry in controller.ready) entry.phoneForImport],
+        ['+919876543210', '+919876543211'],
+      );
+      expect(names(controller.toChoose), ['Priya']);
+      expect(controller.toFix.single.problem, PhoneImportEntryProblem.digits);
+    },
+  );
+
+  test('ticks fill invites, then the backup, and never leave a gap', () async {
+    await select([
+      contact('one', 'Dad', ['+12025550101', '+12025550102', '+12025550103']),
+    ]);
+    final id = controller.entries.single.id;
+    (String?, String?) kept() {
+      final entry = controller.entry(id)!;
+      return (entry.phoneForImport, entry.backupForImport);
+    }
+
+    void tick(int number) => controller.tickPhone(id, '+1202555010$number');
+    tick(2);
+    expect(kept(), ('+12025550102', null));
+    tick(1);
+    expect(kept(), ('+12025550102', '+12025550101'));
+    tick(3);
+    expect(kept(), ('+12025550102', '+12025550103'));
+    tick(2);
+    expect(kept(), ('+12025550103', null));
+    tick(1);
+    tick(1);
+    expect(kept(), ('+12025550103', null));
+    tick(3);
+    expect(controller.entry(id)!.stage, PhoneImportEntryStage.chooseNumber);
   });
 
   test('two people with one number stay apart and say so', () async {

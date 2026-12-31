@@ -357,6 +357,7 @@ function retentionScrub(
       ...marker,
       displayName: `Guest ${shortId(docId)}`,
       phoneE164: null,
+      ...(data.backupPhoneE164 === undefined ? {} : {backupPhoneE164: null}),
       email: null,
       externalReference: null,
       foodNeeds: [],

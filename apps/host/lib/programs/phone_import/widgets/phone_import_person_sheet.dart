@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_number_row.dart';
 import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -57,12 +58,24 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
   bool get _manual =>
       _entry.source == PhoneImportEntrySource.manualHouseholdMember;
 
+  /// Whether there is a choice to make between numbers.
+  bool get _several => _entry.numbers.length > 1;
+
   bool get _ready =>
       _entry.displayName.trim().isNotEmpty &&
       (_manual || (_phone.isNotEmpty && programPhoneReady(_phone)));
 
+  String _title(AppLocalizations l10n) {
+    if (_manual) return l10n.phoneImportNewPerson;
+    final name = _entry.originalName.trim();
+    if (name.isEmpty) return l10n.phoneImportNoName;
+    return _several
+        ? l10n.phoneImportHasNumbers(name: name, count: _entry.numbers.length)
+        : name;
+  }
+
   void _add() {
-    if (!_manual) {
+    if (!_manual && _entry.phoneForImport != _phone) {
       widget.controller.reviewInternationalPhone(_entry.id, _phone);
     }
     Navigator.of(context).pop(true);
@@ -80,12 +93,8 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
     final entry = _entry;
     return CatchSheet.standard(
       key: const ValueKey<String>('phone-import-person-sheet'),
-      title: entry.originalName.isEmpty
-          ? l10n.phoneImportNewPerson
-          : entry.originalName,
-      subtitle: entry.numbers.length > 1
-          ? l10n.phoneImportSeveralNumbers(count: entry.numbers.length)
-          : null,
+      title: _title(l10n),
+      subtitle: _several ? l10n.phoneImportSeveralNumbers : null,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('phone-import-person-add'),
         label: l10n.phoneImportAddToGuestList,
@@ -116,23 +125,27 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
                   body: l10n.phoneImportNoPhoneNeeded,
                   bodyMaxLines: 3,
                 ),
-              if (entry.numbers.length > 1)
-                CatchField<String>.select(
-                  key: const ValueKey<String>('phone-import-phone'),
-                  copy: copy,
-                  title: l10n.phoneImportChosenNumber,
-                  contractExemption:
-                      'Picks one of the numbers saved for this contact on the phone.',
-                  values: [for (final number in entry.numbers) number.value],
-                  itemLabelBuilder: (value) => _label(entry, value),
-                  value: entry.selectedPhone,
-                  hintText: l10n.phoneImportChooseNumber,
-                  onChanged: (value) {
-                    _change((c) => c.choosePhone(entry.id, value));
-                    setState(() => _phone = _shown(_entry));
-                  },
+              if (_several)
+                CatchSection(
+                  title: l10n.phoneImportWhichNumbers,
+                  dividers: CatchSectionPlacement.none,
+                  children: [
+                    for (final number in entry.numbers)
+                      PhoneImportNumberRow(
+                        key: ValueKey<String>(
+                          'phone-import-tick-${number.value}',
+                        ),
+                        entry: entry,
+                        number: number,
+                        onTick: () {
+                          _change((c) => c.tickPhone(entry.id, number.value));
+                          setState(() => _phone = _shown(_entry));
+                        },
+                      ),
+                  ],
                 ),
-              if (entry.selectedPhone case final selected?)
+              if (entry.selectedPhone case final selected?
+                  when !_several || entry.phoneForImport == null)
                 ProgramPhoneField(
                   key: ValueKey<String>('phone-import-number-$selected'),
                   inputKey: const ValueKey<String>('phone-import-number'),
@@ -192,13 +205,5 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
         ],
       ),
     );
-  }
-
-  static String _label(PhoneImportEntry entry, String value) {
-    final label = entry.numbers
-        .firstWhere((number) => number.value == value)
-        .label
-        .trim();
-    return label.isEmpty ? value : '$label · $value';
   }
 }

@@ -56,6 +56,14 @@
       ],
       "maxLength": 20
     },
+    "backupPhoneE164": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20,
+      "description": "A second number to try. Null takes it off; a guest left with no phoneE164 loses it."
+    },
     "email": {
       "type": [
         "string",

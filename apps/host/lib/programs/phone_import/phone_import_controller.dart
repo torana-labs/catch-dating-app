@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_programmes/domain/phone_import_pile.dart';
 import 'package:flutter/foundation.dart';
 
@@ -23,7 +24,14 @@ enum PhoneImportNotice {
 /// each still needs, and how many are on the guest list already. Submission
 /// uses the canonical adapter; the keeper saves each change on this phone.
 class PhoneImportController extends ChangeNotifier {
-  PhoneImportController({required this.picker, this.contactReferenceId});
+  PhoneImportController({
+    required this.picker,
+    this.contactReferenceId,
+    this.homeDialCode,
+  });
+
+  /// The country code a number saved without one takes.
+  final String? homeDialCode;
 
   /// How many contacts a pile holds. They go out in lots of 100.
   static const limit = 300;
@@ -152,22 +160,39 @@ class PhoneImportController extends ChangeNotifier {
       if (waiting.contains(id)) {
         _addNumbers(id, contact.numbers);
       } else if (fresh.contains(id)) {
-        _entries.add(
-          PhoneImportEntry(
-            id: id,
-            displayName: contact.displayName,
-            originalName: contact.displayName,
-            numbers: contact.numbers,
-            selectedPhone: contact.numbers.length == 1
-                ? contact.numbers.single.value
-                : null,
-          ),
-        );
+        _entries.add(_picked(id, contact));
       }
     }
     return picked.keys.any(_added.contains)
         ? PhoneImportNotice.alreadyAdded
         : null;
+  }
+
+  /// Someone new, with their number chosen when they have only one: saved
+  /// twice, or beside ones that are not whole, it still is.
+  PhoneImportEntry _picked(String id, PhoneContact contact) {
+    final entry = PhoneImportEntry(
+      id: id,
+      displayName: contact.displayName,
+      originalName: contact.displayName,
+      numbers: contact.numbers,
+      homeDialCode: homeDialCode,
+    );
+    final whole = <String, String>{};
+    var unsure = false;
+    for (final number in contact.numbers) {
+      final read = entry.read(number.value);
+      unsure |= read.kind == PhoneImportNumberKind.countryCode;
+      if (read.e164 case final phone?) {
+        whole.putIfAbsent(phone, () => number.value);
+      }
+    }
+    final only = contact.numbers.length == 1
+        ? contact.numbers.single.value
+        : whole.length == 1 && !unsure
+        ? whole.values.single
+        : null;
+    return only == null ? entry : entry.copyWith(selectedPhone: only);
   }
 
   String _idFor(PhoneContact contact) => _localIds.putIfAbsent(
@@ -190,16 +215,24 @@ class PhoneImportController extends ChangeNotifier {
 
   void rename(String id, String name) =>
       _update(id, (entry) => entry.copyWith(displayName: name));
-  void choosePhone(String id, String? phone) => _update(
-    id,
-    (entry) => phone == null || entry.numbers.any((n) => n.value == phone)
-        ? entry.copyWith(
-            selectedPhone: phone,
-            clearPhone: phone == null,
-            clearReviewedPhone: true,
-          )
-        : entry,
-  );
+
+  /// Ticks or unticks one of their numbers. The first ticked is the one
+  /// invites go to and the second is the backup. Ticking a third changes the
+  /// backup, and unticking the first leaves the backup in its place.
+  void tickPhone(String id, String phone) => _update(id, (entry) {
+    if (!entry.numbers.any((n) => n.value == phone)) return entry;
+    if (entry.backupPhone == phone) return entry.copyWith(clearBackup: true);
+    if (entry.selectedPhone == null) {
+      return entry.copyWith(selectedPhone: phone, clearReviewedPhone: true);
+    }
+    if (entry.selectedPhone != phone) return entry.copyWith(backupPhone: phone);
+    return entry.copyWith(
+      selectedPhone: entry.backupPhone,
+      clearPhone: entry.backupPhone == null,
+      clearReviewedPhone: true,
+      clearBackup: true,
+    );
+  });
   void reviewInternationalPhone(String id, String value) =>
       _update(id, (entry) => entry.copyWith(reviewedInternationalPhone: value));
 

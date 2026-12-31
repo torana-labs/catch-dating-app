@@ -14,6 +14,7 @@ import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/phone_contact_reference.dart';
 import 'package:catch_programmes/domain/phone_import_access.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -108,6 +109,7 @@ class PhoneImportRouteController extends _$PhoneImportRouteController {
     );
     final review = PhoneImportController(
       picker: const NativePhoneContactPicker(),
+      homeDialCode: access.timezone == 'Asia/Kolkata' ? indiaDialCode : null,
       contactReferenceId: (localId) => phoneContactReferenceId(
         accountId: account,
         programId: programId,
