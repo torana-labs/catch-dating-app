@@ -8,6 +8,8 @@ Wrap every list in a Section. Put rows straight inside; never wrap one in side p
 ## What you provide
 `title`, `kicker`, `count`, `action` (a quiet link such as "All 4"; one that goes to another screen is gray with a chevron, as a row is, and one that acts in place is ink) or `note` (grey text such as "3 before doors"), `dividers` (between, all, none), `container` (plain, tile; menu in the apps), `timeline` (joins the rows’ leading markers with a line: a run of show, messages in order), `empty`, `more` (the apps: the rest of the list, as its last row: "Show 12 more", "Show fewer"; it shows loading and a failure too), `footer`, `columns` (2 or 3: one long list flowing down into columns, with no lines; one column on phones), children. `SectionHeader` is exported for headers without a list.
 
+A part of a page that didn't load is a section with no rows whose `more` carries the `error` and a "Try again". The rest of the page stays.
+
 ## How it adapts
 The title is a responsive section title: 24 on phones and tablets, 30 on desktops; in Host it is 17 on iPhone, the size of a row's title, and 14 on Android, both in the quieter ink. A link or note that would squeeze the title drops under it. Inside a tile the lines inset with the rows. Rows meet at a hairline; anything else in a section (chips, a note, a map, text) gets 12 px before and after from the section, so content never sits flush against its neighbour. A list holding a selected row is a pick list, like the sidebar: no lines, rows 2 px apart, no chevrons, the choice as a pill. On phones, with nothing selected, the same list keeps its lines.
 
