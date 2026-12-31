@@ -95,6 +95,11 @@
         "event_review",
         "agent_connect",
         "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy",
+        "weddings_sample",
         "weddings_apply",
         "event_booking",
         "event_invite"
@@ -140,6 +145,11 @@
         "event_review",
         "agent_connect",
         "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy",
+        "weddings_sample",
         "event_offer",
         "public_form",
         "event_booking",
@@ -4403,6 +4413,134 @@
       "notes": "The landing's bands in board order (see route_weddings). Screens come from capture slots wedding-* in tool/marketing/capture_manifest.json by literal id; the step-1 card shows what is missing on Continue and links to /weddings/apply/ only once complete."
     },
     {
+      "id": "weddings_more_pages",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/WeddingsMorePages.tsx",
+      "exportName": "WeddingsMorePages",
+      "css": [
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "The four weddings pages as rows beside the open sample wedding, on the overview and at the foot of each page (which leaves itself out)."
+    },
+    {
+      "id": "weddings_browser_shot",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "BrowserShot",
+      "css": [
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A planner or hotel screen from its capture slot in the quiet browser window, with its caption."
+    },
+    {
+      "id": "weddings_phone_shot",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "PhoneShot",
+      "css": [
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A phone screen from its capture slot, with its caption under it."
+    },
+    {
+      "id": "weddings_heading_row",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "HeadingRow",
+      "css": [
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A section opening: the kicker and headline across from the lead on a wide page."
+    },
+    {
+      "id": "weddings_points",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "Points",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A chapter's points as icon rows."
+    },
+    {
       "id": "route_weddings_apply",
       "kind": "route",
       "routeIds": [
@@ -4439,6 +4577,196 @@
         ]
       },
       "notes": "/weddings/apply/ (noindex), from the RbWebWeddingsApply board: step 1 again when the landing did not hand it over (sessionStorage, same tab), then step 2 on the tile band with the summary and next steps beside the form (every answer starts empty; who is flying, what they want and how they heard are required), then the sent state, which can reopen the answers. Send goes through the waitlist route as a programme application with applicantRole and programmeKind."
+    },
+    {
+      "id": "route_weddings_guests",
+      "kind": "route",
+      "routeIds": [
+        "weddings_guests"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "Guests",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_transport",
+      "kind": "route",
+      "routeIds": [
+        "weddings_transport"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "HotelsAndTransport",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_on_the_day",
+      "kind": "route",
+      "routeIds": [
+        "weddings_on_the_day"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "OnTheDay",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_privacy",
+      "kind": "route",
+      "routeIds": [
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "Privacy",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_sample",
+      "kind": "route",
+      "routeIds": [
+        "weddings_sample"
+      ],
+      "owner": "features/weddingSample",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePage.tsx",
+      "exportName": "WeddingSamplePage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchPageTabBar.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingSample.stories.tsx",
+        "exportName": "Planner",
+        "states": [
+          "planner",
+          "hotel",
+          "phone"
+        ]
+      },
+      "notes": "The open sample wedding: a moment bar that moves the afternoon on, role tabs, and the open role's page in a browser window. Guest, driver, hotel, vendor and family views are the real link pages inside EmbeddedLinkPageContext; the planner's board is drawn for the page."
+    },
+    {
+      "id": "wedding_sample_planner_board",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings_sample"
+      ],
+      "owner": "features/weddingSample/ui",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePlannerBoard.tsx",
+      "exportName": "WeddingSamplePlannerBoard",
+      "css": [
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchMetricTile.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "The sample's planner view: what needs the planner, the cars, who lands when and the latest reply."
     },
     {
       "id": "route_listing_request",

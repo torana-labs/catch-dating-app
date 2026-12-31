@@ -109,6 +109,7 @@ export function StepOneCard({stepOne, onContinue, continueHref, idPrefix, titleA
       <ChipGroup id={`${idPrefix}-tools`} label={one.tools.label} multiple onPressed={stepOne.toggleTool} options={one.tools.options}
         selected={(option) => draft.tools.includes(option)} />
       <CatchButton fill href={stepOne.complete ? continueHref : undefined} label={one.continue} onPressed={onContinue} trailingIcon="forward" />
+      <CatchText variant="body-small">{one.saved}</CatchText>
       <CatchText tone="secondary" variant="body-small">{one.reply}</CatchText>
     </>,
   );

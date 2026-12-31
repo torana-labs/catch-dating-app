@@ -2,7 +2,6 @@ import {
   CatchAccordion,
   CatchAppCaptureImage,
   CatchButton,
-  CatchDeviceFrame,
   CatchHeroShowcase,
   CatchIndexRow,
   CatchMetricTile,
@@ -12,104 +11,15 @@ import {
   CatchStepList,
   CatchSurface,
   CatchText,
-  type CatchAppCaptureImageProps,
-  type CatchIconName,
   type CatchTextTone,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
-import {brand} from "@content/brand";
-import {weddingsApplyPath, weddingsCopy as copy, type WeddingsScreen} from "@content/weddings";
-import {captureSlot, type CaptureSlots} from "../../../../shared/media/captureSlot";
+import {weddingsApplyPath, weddingsCopy as copy} from "@content/weddings";
+import type {CaptureSlots} from "../../../../shared/media/captureSlot";
 import type {WeddingsLandingController} from "../../controllers/useWeddingsController";
 import {StepOneCard} from "./weddingsApplicationSections";
-
-type Screens = Record<string, CatchAppCaptureImageProps | null>;
-
-/**
- * Every programme screen the page shows, by capture slot. Each slot is named
- * literally so tool/marketing/capture_manifest.json's page bindings can be
- * checked against the page (marketingCaptures.test.tsx).
- */
-function weddingScreens(captures: CaptureSlots): Screens {
-  return {
-    "wedding-rsvp": captureSlot(captures, "wedding-rsvp"),
-    "wedding-itinerary": captureSlot(captures, "wedding-itinerary"),
-    "wedding-whatsapp": captureSlot(captures, "wedding-whatsapp"),
-    "wedding-ids": captureSlot(captures, "wedding-ids"),
-    "wedding-door": captureSlot(captures, "wedding-door"),
-    "wedding-departures": captureSlot(captures, "wedding-departures"),
-    "wedding-driver": captureSlot(captures, "wedding-driver"),
-    "wedding-message": captureSlot(captures, "wedding-message"),
-    "wedding-family": captureSlot(captures, "wedding-family"),
-    "wedding-guests": captureSlot(captures, "wedding-guests"),
-    "wedding-rooms": captureSlot(captures, "wedding-rooms"),
-    "wedding-live": captureSlot(captures, "wedding-live"),
-    "wedding-reconcile": captureSlot(captures, "wedding-reconcile"),
-    "wedding-hotel": captureSlot(captures, "wedding-hotel"),
-  };
-}
-
-/** A desktop screen in the quiet browser window (W1), with the line under it. */
-function BrowserShot({screens, slot, address, caption, tone = "secondary"}: {
-  screens: Screens;
-  slot: string;
-  address: string;
-  caption?: string;
-  tone?: CatchTextTone;
-}) {
-  const screen = screens[slot];
-  if (!screen) return null;
-  return (
-    <CatchStack gap={16}>
-      <CatchDeviceFrame address={`${brand.web.domain}${address}`} kind="browser"><CatchAppCaptureImage {...screen} caption={undefined} /></CatchDeviceFrame>
-      {caption ? <CatchText tone={tone} variant="body-meta">{caption}</CatchText> : null}
-    </CatchStack>
-  );
-}
-
-/** A phone screen with its caption under it. */
-function PhoneShot({screens, screen: {slot, caption, detail}, size = "sm"}: {screens: Screens; screen: WeddingsScreen; size?: "sm" | "fill"}) {
-  const screen = screens[slot];
-  if (!screen) return null;
-  return (
-    <CatchStack align="center" gap={12}>
-      <CatchAppCaptureImage {...screen} caption={undefined} size={size} />
-      <CatchStack align="center" gap={4}>
-        <CatchText align="center" variant={detail ? "label-action" : "body-meta"}>{caption}</CatchText>
-        {detail ? <CatchText align="center" tone="secondary" variant="body-meta">{detail}</CatchText> : null}
-      </CatchStack>
-    </CatchStack>
-  );
-}
-
-/** A section opening: a colored kicker over a display headline, across from its lead on a wide page. */
-function HeadingRow({id, kicker, title, body, tone = "secondary", size = "display-xl", as = "h2"}: {
-  id?: string;
-  kicker: string;
-  title: string;
-  body: string;
-  tone?: CatchTextTone;
-  size?: "display-xl" | "display-lg";
-  as?: "h2" | "h3";
-}) {
-  return (
-    <CatchStack align="end" collapseBelow="expanded" direction="row" equal gap={48}>
-      <CatchStack gap={12}>
-        <CatchText tone={tone} variant="label-kicker">{kicker}</CatchText>
-        <CatchText as={as} id={id} variant={size}>{title}</CatchText>
-      </CatchStack>
-      <CatchText tone="secondary" variant="body-lead">{body}</CatchText>
-    </CatchStack>
-  );
-}
-
-function Points({points}: {points: readonly {icon: string; title: string; body: string}[]}) {
-  return (
-    <CatchSection dividers="none">
-      {points.map((point) => <CatchIndexRow density="regular" icon={point.icon as CatchIconName} key={point.title} subtitle={point.body} title={point.title} wrap />)}
-    </CatchSection>
-  );
-}
+import {WeddingsMorePages} from "./WeddingsMorePages";
+import {BrowserShot, HeadingRow, PhoneShot, Points, weddingScreens, type Screens} from "./weddingsParts";
 
 /** One chapter of the followed wedding: its words beside its screens; they stack below the expanded width. */
 function Chapter({id, kicker, tone, title, body, points, children}: {
@@ -395,7 +305,7 @@ function Questions() {
 /**
  * The landing's bands, as the RbWebWeddings board: the hero, the running
  * order, the problem, one wedding followed chapter by chapter in real
- * programme screens, the team, messages and the family, pricing without
+ * programme screens, the team, messages and the family, the pages that go further and the sample wedding, pricing without
  * numbers, the guided pilot with step 1, and the questions.
  */
 export function WeddingsBands({captures, landing}: {captures: CaptureSlots; landing: WeddingsLandingController}) {
@@ -408,6 +318,7 @@ export function WeddingsBands({captures, landing}: {captures: CaptureSlots; land
       <Follow screens={screens} />
       <Team screens={screens} />
       <MessagesAndFamily screens={screens} />
+      <WeddingsMorePages />
       <Pricing />
       <Pilot landing={landing} />
       <Questions />

@@ -26,10 +26,12 @@ export function driverDirectionsUrl(trip: DriverTripView): string | null {
  * passengers with their party sizes and bags, and Directions. The read
  * carries passenger names and counts only: no phone numbers or flights.
  */
-export function ProgrammeDriverTripView({screen, refresh, refreshing}: {
+export function ProgrammeDriverTripView({screen, refresh, refreshing, timezone}: {
   screen: ProgrammeLinkScreen<DriverTripView>;
   refresh: () => void;
   refreshing: boolean;
+  /** The driver's own by default: they are where the trip is. */
+  timezone?: string;
 }) {
   return (
     <ProgrammeLinkFrame
@@ -50,7 +52,7 @@ export function ProgrammeDriverTripView({screen, refresh, refreshing}: {
             <CatchSurface block="tile">
               {trip.pickupLabel ? (
                 <CatchIndexRow density="compact" icon="arrivals" title={copy.pickup(trip.pickupLabel)} wrap
-                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(programmeTime(trip.departedAtMillis))} />
+                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(programmeTime(trip.departedAtMillis, timezone))} />
               ) : null}
               {trip.destinationLabel ? (
                 <CatchIndexRow density="compact" icon="hotel" status={copy.status[trip.status]}

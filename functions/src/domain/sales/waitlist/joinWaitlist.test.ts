@@ -47,6 +47,7 @@ test(
       "fixtures/valid/join_waitlist_request_runner_compatibility.json",
       "fixtures/valid/join_waitlist_request_whatsapp.json",
       "fixtures/valid/join_waitlist_request_weddings.json",
+      "fixtures/valid/join_waitlist_request_weddings_started.json",
       "fixtures/valid/join_waitlist_request_host_phone_only.json",
       "fixtures/valid/join_waitlist_request_whatsapp_city_id.json",
       "fixtures/valid/join_waitlist_request_whatsapp_city_other.json",
@@ -768,4 +769,50 @@ test("a phone-only weddings application becomes a programme intent",
     assert.equal((await submit(noContact, "synthetic-weddings-2")).status, 400);
     assert.equal((await submit({...body, phone: "12345"},
       "synthetic-weddings-3")).status, 400);
+
+    // Step one alone is saved as started, then finished on the same record.
+    records.clear();
+    const intents = () => [...records.entries()]
+      .filter(([key]) => key.startsWith("salesInboundIntents/"));
+    const first = readFixture(
+      "fixtures/valid/join_waitlist_request_weddings_started.json") as
+      Record<string, unknown>;
+    const start = await submit(first, "synthetic-weddings-4");
+    assert.equal(start.status, 200);
+    assert.equal(intents().length, 1);
+    const [path, begun] = intents()[0];
+    const answers = begun.programmeApplication as Record<string, unknown>;
+    assert.equal(answers.stage, "started");
+    assert.equal(begun.programmeFinishedAt, undefined);
+    // Changed answers at step one replace the older ones.
+    await submit({...first, city: "Jaipur"}, "synthetic-weddings-4");
+    assert.equal(intents().length, 1);
+    assert.equal(records.get(path)?.city, "Jaipur");
+    // Staff may link it before it is finished; finishing keeps the link.
+    records.set(path, {...records.get(path), status: "linked",
+      organizerId: "organizer-a", linkedBy: "staff-a", linkRequestId: "link-a",
+      linkedAt: admin.firestore.Timestamp.now()});
+    // Starting never uses up the three sends an hour a finish needs.
+    for (let i = 0; i < 4; i += 1) {
+      await submit({...first, city: "Jaipur"}, "synthetic-weddings-4");
+    }
+    const finish = await submit(body, "synthetic-weddings-4");
+    assert.deepEqual([finish.status, finish.result], [200, start.result]);
+    assert.equal(intents().length, 1);
+    const finished = records.get(path)!;
+    assert.deepEqual(finished.programmeApplication,
+      body.programmeApplication);
+    assert.equal(finished.organizerId, "organizer-a");
+    assert.equal(finished.city, "Udaipur");
+    assert.ok(finished.programmeFinishedAt);
+    const now = admin.firestore.Timestamp.now();
+    assert.equal(validateIntent({...finished, createdAt: now, updatedAt: now,
+      programmeFinishedAt: now}), true, JSON.stringify(validateIntent.errors));
+    // A first step that arrives late, and an exact retry, change nothing.
+    await submit(first, "synthetic-weddings-5");
+    await submit(body, "synthetic-weddings-5");
+    assert.deepEqual(records.get(path), finished);
+    // A finished application still cannot be overwritten.
+    assert.equal((await submit({...body, city: "Jaipur"},
+      "synthetic-weddings-5")).status, 409);
   });

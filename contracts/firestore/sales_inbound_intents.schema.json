@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_inbound_intents.schema.json",
   "title": "SalesInboundIntentDocument",
-  "description": "Private self-reported host submission or website lead, immutable at capture and linked only after identity review.",
+  "description": "Private self-reported host submission or website lead, immutable at capture and linked only after identity review. The one exception is a weddings application saved at step one (programmeApplication.stage started), which the same submission updates until it is finished.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "salesInboundIntents",
@@ -410,6 +410,13 @@
           "additionalProperties": false,
           "description": "The weddings pilot application from /weddings/apply/. Every field is optional; the page sends what the planner answered.",
           "properties": {
+            "stage": {
+              "type": "string",
+              "enum": [
+                "started"
+              ],
+              "description": "started: only step one was sent, so the application is not finished. Absent (read as finished) once it is, and on older applications."
+            },
             "applicantRole": {
               "type": "string",
               "maxLength": 80
@@ -486,6 +493,10 @@
           "type": "null"
         }
       ]
+    },
+    "programmeFinishedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "description": "When a programme application that was first saved at step one was finished. Absent while it is only started, and when it arrived whole."
     },
     "createdAt": {
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp"

@@ -1652,8 +1652,25 @@ the step-1 card, questions and the foot band. `src/content/weddings.ts` owns
 the copy; `features/weddings` holds the page, the bands and the two-step
 application controller. Every excerpt is illustrative and runs nothing.
 `/weddings/apply/` (noindex) is step 2 and the sent state, taking step 1 from
-the landing through `sessionStorage` in the same tab. It has no intake front
-door yet, so Send is disabled until one is chosen.
+the landing through `sessionStorage` in the same tab. Continue on step 1 posts
+that step to `joinWaitlist` marked `stage: "started"`, in a request that
+outlives the page, and the line beside the button says so. Send posts the whole
+application under the same id, which completes the same record. A failed first
+send never holds the person up, because Send carries both steps.
+
+Four pages go further than the overview: `/weddings/guests/`,
+`/weddings/hotels-and-transport/`, `/weddings/on-the-day/` and
+`/weddings/privacy/`, drawn by one `WeddingsDetailPage` from
+`src/content/weddingsPages.ts`. They claim only what runs; that file names what
+was left out and why, and its test refuses those claims.
+
+`/weddings/sample/` is an open sample wedding: one fictional Friday switched
+between the planner, a guest, a driver, the hotel desk and the family
+(`features/weddingSample`). Every view reads one state object, so they cannot
+disagree, and all but the planner's board are the real link pages inside
+`EmbeddedLinkPageContext`, which keeps the page to one main landmark. The state lives
+in the page: nothing is requested, stored or uploaded. The hash names the view,
+so a page can link to `/weddings/sample/#hotel`.
 
 ### Explore discovery
 
