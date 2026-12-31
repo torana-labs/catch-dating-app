@@ -141,6 +141,23 @@ void main() {
         expect(data.orderId, 'cs_test_123');
         expect(data.status, PaymentStatus.pending);
         expect(data.provider, 'stripe');
+
+        // A price that went up since the guest saw it opens no payment page.
+        await expectLater(
+          stripeRepository.processPayment(
+            eventId: 'event-1',
+            currencyCode: 'USD',
+            shownAmountMinor: 1500,
+          ),
+          throwsA(
+            isA<EventPriceRoseException>().having(
+              (error) => error.amountInPaise,
+              'amountInPaise',
+              1999,
+            ),
+          ),
+        );
+        expect(openedUrls, hasLength(1));
       },
     );
 

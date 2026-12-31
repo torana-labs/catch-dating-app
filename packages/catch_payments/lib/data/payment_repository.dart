@@ -101,12 +101,16 @@ class PaymentRepository {
   /// [OrganizerPaymentCheckout.prepareOrganizerCheckout]). Catch never creates
   /// an order on its own merchant account there, so it is refused here before
   /// any backend call. Other currencies open Stripe Checkout.
+  ///
+  /// [shownAmountMinor] is the price the guest agreed to. A session above it
+  /// throws [EventPriceRoseException] before the payment page opens.
   Future<PaymentConfirmationData> processPayment({
     required String eventId,
     required String currencyCode,
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     if (!usesLegacyCatchStripe(currencyCode)) {
       throw const PaidBookingUnavailableException(
@@ -118,6 +122,7 @@ class PaymentRepository {
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
       crossPathsPairHoldId: crossPathsPairHoldId,
+      shownAmountMinor: shownAmountMinor,
     );
   }
 
@@ -126,6 +131,7 @@ class PaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     _requireCurrentSession();
     final result = await _createStripeCheckoutSession(
@@ -136,6 +142,7 @@ class PaymentRepository {
     );
     _requireCurrentSession();
     final session = _parseStripeCheckoutResponse(result.data);
+    _requireShownPrice(session.amountMinor, shownAmountMinor);
     final opened = await withBackendErrorContext(
       () => _externalUrlLauncher(
         session.checkoutUrl,
@@ -164,6 +171,13 @@ class PaymentRepository {
       status: PaymentStatus.pending,
       checkoutUrl: session.checkoutUrl,
     );
+  }
+
+  /// Refuses a price above the one the guest was shown. A lower one is theirs.
+  void _requireShownPrice(Object? amount, int? shown) {
+    if (shown != null && amount is int && amount > shown) {
+      throw EventPriceRoseException(amountInPaise: amount);
+    }
   }
 
   // ── Free event booking ──────────────────────────────────────────────────────

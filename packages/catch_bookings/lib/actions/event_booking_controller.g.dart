@@ -164,7 +164,7 @@ final class EventBookingControllerProvider
 }
 
 String _$eventBookingControllerHash() =>
-    r'3ff6322f7bcd989c8866a9b97b5b75782ee3d76c';
+    r'c667ed622ba6fb9a440efa22eaabf6b57337f99b';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

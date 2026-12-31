@@ -441,6 +441,34 @@ void main() {
     });
   });
 
+  test('a quote above the price shown stops before anything is held', () async {
+    replies['find'] = (_) => _response();
+    replies['quote'] = (_) => _response(quote: _quote());
+    replies['prepare'] = (_) => _response(payment: _payment());
+    Future<OrganizerCheckoutSession> prepare(int shown) =>
+        repository.prepareOrganizerCheckout(
+          eventId: _eventId,
+          displayName: 'Ada Guest',
+          shownAmountPaise: shown,
+        );
+
+    await expectLater(
+      prepare(9000),
+      throwsA(
+        isA<EventPriceRoseException>().having(
+          (error) => error.amountInPaise,
+          'amountInPaise',
+          10000,
+        ),
+      ),
+    );
+    expect(commands.map((c) => c['action']), ['find', 'quote']);
+
+    // The guest agrees to the new price; a price that came down is theirs.
+    expect((await prepare(10000)).payment.amountPaise, 10000);
+    expect((await prepare(12000)).payment.amountPaise, 10000);
+  });
+
   test('a payment in another currency is accepted as the server sent it', () {
     replies['find'] = (_) => _response();
     replies['quote'] = (_) =>

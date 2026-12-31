@@ -23,6 +23,7 @@ _EventPolicyDefaults _$EventPolicyDefaultsFromJson(Map<String, dynamic> json) =>
           ?.toInt(),
       dynamicPricingMaxInPaise: (json['dynamicPricingMaxInPaise'] as num?)
           ?.toInt(),
+      fillPricing: EventFillPricing.tryFromJson(json['fillPricing']),
       cancellationPolicyId:
           $enumDecodeNullable(
             _$EventCancellationPolicyIdEnumMap,
@@ -43,6 +44,7 @@ Map<String, dynamic> _$EventPolicyDefaultsToJson(
   'dynamicPricingEnabled': instance.dynamicPricingEnabled,
   'dynamicPricingStepInPaise': instance.dynamicPricingStepInPaise,
   'dynamicPricingMaxInPaise': instance.dynamicPricingMaxInPaise,
+  'fillPricing': ?_fillPricingToJson(instance.fillPricing),
   'cancellationPolicyId':
       _$EventCancellationPolicyIdEnumMap[instance.cancellationPolicyId]!,
 };

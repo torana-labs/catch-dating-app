@@ -85,6 +85,7 @@ int eventSignupQuoteInPaise({
         .adjustmentFor(cohortId: cohortId, roster: roster._snapshot)
         .inPaise;
   }
+  amount += pricing.fillIncreaseFor(roster.totalBooked).inPaise;
   return math.max(0, amount);
 }
 

@@ -59,6 +59,7 @@ Event buildEvent({
   int capacityLimit = 20,
   String description = 'Easy paced seaside event.',
   int priceInPaise = 0,
+  bool? priceRisesAsPlacesFill,
   String currency = defaultCurrencyCode,
   int? bookedCount,
   int? checkedInCount,
@@ -101,6 +102,7 @@ Event buildEvent({
     capacityLimit: capacityLimit,
     description: description,
     priceInPaise: priceInPaise,
+    priceRisesAsPlacesFill: priceRisesAsPlacesFill,
     crossPathsDiscoveryEnabled: crossPathsDiscoveryEnabled,
     currency: currency,
     bookedCount: bookedCount,
@@ -802,6 +804,7 @@ class FakePaymentRepository extends Fake implements PaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     if (!supportsPaid) {
       throw const PaidBookingUnsupportedException();

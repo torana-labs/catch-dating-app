@@ -82,6 +82,28 @@ extension EventX on Event {
   Map<String, int> get effectiveWaitlistedCohortCounts =>
       waitlistedCohortCounts;
 
+  /// Places already held: booked, or kept for a pair deciding.
+  int get _placesTaken => (bookedCount ?? 0) + crossPathsPairHeldCount;
+
+  /// What the next guest is asked for, before any price for one group or for
+  /// members. The public copy already carries it; a team member reads the
+  /// starting price and works it out here.
+  int get currentPriceInPaise =>
+      priceInPaise +
+      effectiveEventPolicy.pricingPolicy.fillIncreaseFor(_placesTaken).inPaise;
+
+  /// Early-bird pricing is on, so guests can have paid different prices.
+  bool get hasEarlyBirdPricing =>
+      priceRisesAsPlacesFill != null || effectiveEventPolicy.usesFillPricing;
+
+  /// The price can still go up as places fill.
+  bool get priceCanStillRise {
+    if (priceRisesAsPlacesFill case final rises?) return rises;
+    final pricing = effectiveEventPolicy.pricingPolicy;
+    return pricing.fillIncreaseFor(capacityLimit - 1).inPaise >
+        pricing.fillIncreaseFor(_placesTaken).inPaise;
+  }
+
   int priceInPaiseFor(UserProfile user) {
     final policy = effectiveEventPolicy;
     final attendee = EventAttendeeProfile.fromUserProfile(user);
@@ -91,7 +113,7 @@ extension EventX on Event {
           cohort: cohort,
           roster: EventRosterSnapshot(
             bookedCountsByCohort: effectiveCohortCounts,
-            bookedTotal: bookedCount,
+            bookedTotal: _placesTaken,
             waitlistedCountsByCohort: effectiveWaitlistedCohortCounts,
             crossPathsPairConfirmedCount: crossPathsPairConfirmedCount,
           ),

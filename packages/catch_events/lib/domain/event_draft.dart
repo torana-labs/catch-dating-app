@@ -78,6 +78,11 @@ abstract class EventDraft with _$EventDraft {
     @Default(false) bool dynamicPricingEnabled,
     String? dynamicPricingStep,
     String? dynamicPricingMax,
+    // Early-bird pricing: amounts in whole units, as the host typed them.
+    @Default(false) bool fillPricingEnabled,
+    @JsonKey(includeIfNull: false) String? fillPricingStep,
+    @JsonKey(includeIfNull: false) String? fillPricingPlaces,
+    @JsonKey(includeIfNull: false) String? fillPricingMax,
     String? cancellationPolicy,
     @Default(false) bool crossPathsPairInventoryEnabled,
     String? crossPathsPairCapacity,
@@ -157,6 +162,10 @@ extension EventDraftX on EventDraft {
       dynamicPricingEnabled == false &&
       dynamicPricingStep == null &&
       dynamicPricingMax == null &&
+      fillPricingEnabled == false &&
+      fillPricingStep == null &&
+      fillPricingPlaces == null &&
+      fillPricingMax == null &&
       cancellationPolicy == null &&
       crossPathsPairInventoryEnabled == false &&
       crossPathsPairCapacity == null &&

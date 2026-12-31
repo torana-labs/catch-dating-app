@@ -384,7 +384,7 @@ class _ViewerEventAvailabilityBuilder {
       quotedPriceInPaise:
           quotedPriceInPaise ??
           (userProfile == null
-              ? event.priceInPaise
+              ? event.currentPriceInPaise
               : event.priceInPaiseFor(userProfile!)),
       cohortId: decision?.cohort.id,
       cohortLabel: decision?.cohort.label,

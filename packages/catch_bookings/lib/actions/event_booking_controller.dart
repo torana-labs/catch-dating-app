@@ -77,6 +77,7 @@ class EventBookingController extends _$EventBookingController {
       event: event,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
+      shownPriceInPaise: currentPriceInPaise,
     );
   }
 
@@ -84,6 +85,7 @@ class EventBookingController extends _$EventBookingController {
     required Event event,
     String? inviteCode,
     String? inviteLinkId,
+    int? shownPriceInPaise,
   }) {
     final paymentRepo = ref.read(paymentRepositoryProvider);
     if (!paymentRepo.supportsPaidBookingsForCurrency(event.currency)) {
@@ -98,6 +100,7 @@ class EventBookingController extends _$EventBookingController {
       currencyCode: event.currency,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
+      shownAmountMinor: shownPriceInPaise,
     );
   }
 
@@ -144,6 +147,7 @@ class EventBookingController extends _$EventBookingController {
     bool organizerCheckout = false,
     String? inviteCode,
     String? inviteLinkId,
+    int? shownPriceInPaise,
   }) async {
     const action = 'accept a waitlist offer';
     final session = _requireBookingSession(user, action: action);
@@ -184,6 +188,7 @@ class EventBookingController extends _$EventBookingController {
             event: event,
             inviteCode: inviteCode,
             inviteLinkId: inviteLinkId,
+            shownPriceInPaise: shownPriceInPaise,
           ),
         );
       }

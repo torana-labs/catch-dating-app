@@ -365,6 +365,7 @@ class _DeferredPaymentRepository extends FakePaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     checkoutCalls++;
     final receipt = await super.processPayment(

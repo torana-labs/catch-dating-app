@@ -96,6 +96,9 @@ abstract class Event with _$Event {
     required int capacityLimit,
     required String description,
     required int priceInPaise,
+    // Only the public copy of an early-bird event says it: whether the price
+    // can still go up as places fill. Null when the price stays put.
+    @JsonKey(includeToJson: false) bool? priceRisesAsPlacesFill,
     @Default(defaultCurrencyCode) String currency,
     @JsonKey(includeIfNull: false) int? bookedCount,
     @JsonKey(includeIfNull: false) int? checkedInCount,

@@ -7,9 +7,13 @@ extension OrganizerPaymentCheckout on PaymentRepository {
   /// quote fixes the amount and refund deadline the payment page shows; the
   /// payment belongs to the organizer's own provider account, and its
   /// `nextAction` says how the app pays it.
+  ///
+  /// [shownAmountPaise] is the price the guest agreed to. A quote above it
+  /// throws [EventPriceRoseException] before anything is held or charged.
   Future<OrganizerCheckoutSession> prepareOrganizerCheckout({
     required String eventId,
     required String displayName,
+    int? shownAmountPaise,
   }) async {
     if (!supportsPaidBookings) {
       throw const PaidBookingUnsupportedException();
@@ -34,6 +38,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         );
       }
       _requireCurrentSession();
+      _requireShownPrice(quote['amountPaise'], shownAmountPaise);
       response = await _organizerCheckout({
         'action': 'prepare',
         'eventId': eventId,

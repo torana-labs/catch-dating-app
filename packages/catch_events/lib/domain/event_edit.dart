@@ -29,7 +29,13 @@ enum EventEditField {
   plan(['itinerary'], guestsHear: true),
   included(['included'], guestsHear: true),
   accessibility(['accessibility'], guestsHear: true),
-  price(['price'], locks: true),
+  price([
+    'price',
+    'fillPricingEnabled',
+    'fillPricingStep',
+    'fillPricingPlaces',
+    'fillPricingMax',
+  ], locks: true),
   capacity(['capacity'], locks: true),
   admission([
     'admissionPreset',

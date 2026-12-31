@@ -243,6 +243,24 @@ class PaidBookingUnavailableException extends AppException {
   final PaidBookingUnavailableReason reason;
 }
 
+/// The price went up between showing it and paying, so nothing was charged.
+/// The caller shows [amountInPaise] and asks again.
+class EventPriceRoseException extends AppException {
+  const EventPriceRoseException({
+    required this.amountInPaise,
+    super.debugMessage,
+    super.cause,
+    super.stackTrace,
+    super.context,
+  }) : super(
+         'event-price-rose',
+         'The price has gone up. Check it and book again.',
+       );
+
+  /// What one place costs now, in the event currency's minor units.
+  final int amountInPaise;
+}
+
 class EventBookingFailedException extends AppException {
   const EventBookingFailedException(
     String message, {

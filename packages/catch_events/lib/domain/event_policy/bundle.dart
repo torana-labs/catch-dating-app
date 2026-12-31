@@ -202,6 +202,20 @@ class EventPolicyBundle {
 
   bool get usesDemandPricing => pricingPolicy.hasDemandPricing;
 
+  /// Every guest's price goes up as places fill.
+  bool get usesFillPricing => pricingPolicy.fillPricing != null;
+
+  /// This policy with early-bird pricing, or without it when [fill] is null.
+  /// A free event and one with demand pricing keep the price they have.
+  EventPolicyBundle withFillPricing(EventFillPricing? fill) =>
+      EventPolicyBundle(
+        admissionPolicy: admissionPolicy,
+        pricingPolicy: pricingPolicy.copyWithFillPricing(fill),
+        cancellationPolicy: cancellationPolicy,
+        settlementPolicy: settlementPolicy,
+        cohortResolver: cohortResolver,
+      );
+
   bool get usesCrossPathsPairInventory =>
       admissionPolicy.crossPathsPairInventory.isEnabled;
 

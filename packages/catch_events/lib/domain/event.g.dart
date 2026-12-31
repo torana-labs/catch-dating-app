@@ -46,6 +46,7 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
   capacityLimit: (json['capacityLimit'] as num).toInt(),
   description: json['description'] as String,
   priceInPaise: (json['priceInPaise'] as num).toInt(),
+  priceRisesAsPlacesFill: json['priceRisesAsPlacesFill'] as bool?,
   currency: json['currency'] as String? ?? defaultCurrencyCode,
   bookedCount: (json['bookedCount'] as num?)?.toInt(),
   checkedInCount: (json['checkedInCount'] as num?)?.toInt(),

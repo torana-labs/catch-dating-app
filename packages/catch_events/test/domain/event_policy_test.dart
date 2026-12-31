@@ -353,6 +353,65 @@ void main() {
     });
   });
 
+  group('EventFillPricing', () {
+    const early = EventFillPricing(
+      step: MoneyAmount.inPaise(10000),
+      maxIncrease: MoneyAmount.inPaise(25000),
+      placesPerStep: 10,
+    );
+
+    EventPolicyBundle open(int price) => EventPolicyBundle.openEvent(
+      capacityLimit: 60,
+      basePriceInPaise: price,
+    ).withFillPricing(early);
+
+    test('goes up at every full step and stops at its maximum', () {
+      int at(int taken) => early.increaseFor(taken).inPaise;
+      expect([0, 9, 10, 19, 20, 29, 30, 59].map(at), [
+        0,
+        0,
+        10000,
+        10000,
+        20000,
+        20000,
+        25000,
+        25000,
+      ]);
+      expect(at(9), 0, reason: 'a cancellation brings the price back down');
+    });
+
+    test('a stored policy keeps it, and only a usable one', () {
+      final stored = EventPolicyBundle.fromJson(open(50000).toJson());
+      expect(stored.pricingPolicy.fillPricing, early);
+      expect(stored.usesFillPricing, isTrue);
+      expect(EventFillPricing.tryFromJson(null), isNull);
+      expect(
+        EventFillPricing.tryFromJson({
+          'stepInPaise': 0,
+          'maxIncreaseInPaise': 100,
+          'placesPerStep': 1,
+        }),
+        isNull,
+      );
+    });
+
+    test('never on a free event or beside demand pricing', () {
+      expect(open(0).usesFillPricing, isFalse);
+      expect(
+        (open(0).toJson()['pricing']! as Map).containsKey('fillPricing'),
+        isFalse,
+      );
+      final demand = EventPolicyBundle.demandPricedBalancedSinglesEvent(
+        capacityLimit: 60,
+        basePriceInPaise: 50000,
+        stepAdjustmentInPaise: 1000,
+        maxAdjustmentInPaise: 2000,
+      ).withFillPricing(early);
+      expect(demand.usesFillPricing, isFalse);
+      expect(demand.usesDemandPricing, isTrue);
+    });
+  });
+
   group('EventCancellationPolicy', () {
     test('says full refund or no refund, as the published terms do', () {
       const windows = {

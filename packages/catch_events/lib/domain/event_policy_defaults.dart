@@ -26,6 +26,12 @@ abstract class EventPolicyDefaults with _$EventPolicyDefaults {
     @Default(false) bool dynamicPricingEnabled,
     int? dynamicPricingStepInPaise,
     int? dynamicPricingMaxInPaise,
+    @JsonKey(
+      includeIfNull: false,
+      fromJson: EventFillPricing.tryFromJson,
+      toJson: _fillPricingToJson,
+    )
+    EventFillPricing? fillPricing,
     @Default(EventCancellationPolicyId.standard)
     EventCancellationPolicyId cancellationPolicyId,
   }) = _EventPolicyDefaults;
@@ -61,7 +67,7 @@ abstract class EventPolicyDefaults with _$EventPolicyDefaults {
     required int basePriceInPaise,
     String? inviteCodeHint,
   }) {
-    return switch (admissionPreset) {
+    final policy = switch (admissionPreset) {
       EventAdmissionDefaultPreset.openCapacity => EventPolicyBundle.openEvent(
         capacityLimit: capacityLimit,
         basePriceInPaise: basePriceInPaise,
@@ -97,5 +103,9 @@ abstract class EventPolicyDefaults with _$EventPolicyDefaults {
           cancellationPolicy: cancellationPolicy,
         ),
     };
+    return policy.withFillPricing(fillPricing);
   }
 }
+
+Map<String, Object?>? _fillPricingToJson(EventFillPricing? fill) =>
+    fill?.toJson();

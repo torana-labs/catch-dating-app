@@ -149,6 +149,9 @@ String _localizedExceptionMessage(
         l10n.coreAppErrorMessageVisiblecopyPaidBookingNotInApp,
     };
   }
+  if (exception is EventPriceRoseException) {
+    return l10n.coreAppErrorMessagePriceRose;
+  }
   if (exception is DocumentNotFoundException) {
     return l10n.coreAppErrorMessageVisiblecopyWeCouldNotFind;
   }
