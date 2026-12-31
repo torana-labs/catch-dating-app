@@ -284,6 +284,9 @@ void main() {
       addTearDown(repository.dispose);
       addTearDown(container.dispose);
 
+      // The screen and the sheet both follow the phone's own setting.
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await pumpAuthScreen(
         tester,
         container: container,
