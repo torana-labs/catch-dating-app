@@ -4295,7 +4295,8 @@ creating analytics content. The sender's number stays on the queued event only
 until the message is placed: with the campaign's guest, else with the one
 person in the organizer's people who has that number, else with a stand-in id
 for an unknown sender (`unknown_…`). A photo, voice note, video or file is
-recorded as one line that names it, never fetched or stored. For a placed
+recorded as one line that names it, never stored. Only a wedding that reads
+tickets fetches one, once (`docs/programme_assistant.md`). For a placed
 message, the bounded inbound body is also copied into
 `organizerWhatsappMessages/{messageId}` and summarized by
 `organizerWhatsappThreads/{threadId}`. Both carry a rolling 12-month

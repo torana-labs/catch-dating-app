@@ -717,6 +717,7 @@
       "credentialClass": "provider-envelope",
       "consumers": [
         "refreshProgramFlightStatuses",
+        "flightAlertWebhook",
         "anonymizeDueProgramsSweep"
       ],
       "binding": {

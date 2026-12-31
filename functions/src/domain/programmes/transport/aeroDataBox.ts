@@ -1,7 +1,8 @@
 const endpoint = "https://api.aerodatabox.com/flights/number";
 
 import {FlightStatusSnapshot, TravelLegFlightStatus,
-  normalizeFlightNumber} from "./flightIdentity";
+  normalizeFlightNumber, resolveFlightRecords, snapshotMatches} from
+  "./flightIdentity";
 
 export type {FlightStatusSnapshot} from "./flightIdentity";
 
@@ -22,7 +23,7 @@ interface MovementTime {
 interface AeroDataBoxFlight {
   number?: string;
   departure?: {airport?: {iata?: string}};
-  status?: string;
+  status?: string | number;
   lastUpdatedUtc?: string;
   arrival?: {
     airport?: {iata?: string};
@@ -50,6 +51,19 @@ const statusMap: Record<string, TravelLegFlightStatus> = {
   Diverted: "diverted",
   Unknown: "unknown",
 };
+
+/** The same statuses by number: some pushes carry the enum's value. */
+const statusNames = ["Unknown", "Expected", "EnRoute", "CheckIn", "Boarding",
+  "GateClosed", "Departed", "Delayed", "Approaching", "Arrived", "Canceled",
+  "Diverted", "CanceledUncertain"];
+
+function flightStatus(value: unknown): TravelLegFlightStatus {
+  const code = typeof value === "number" ? value :
+    typeof value === "string" && /^[0-9]{1,2}$/u.test(value) ?
+      Number(value) : null;
+  const name = code === null ? value : statusNames[code];
+  return typeof name === "string" ? statusMap[name] ?? "unknown" : "unknown";
+}
 
 function millis(value: string | undefined): number | null {
   if (typeof value !== "string" || !value) return null;
@@ -93,13 +107,10 @@ export async function fetchFlightStatus({
   }
   const body = await response.json();
   if (!Array.isArray(body)) throw new Error("Invalid flight status response.");
-  const matches = body.map(normalizeAeroFlight).filter((snapshot) =>
-    snapshot && snapshot.flightNumber === normalizeFlightNumber(flightNumber) &&
-    snapshot.destinationIata === destinationIata &&
-    (!originIata || snapshot.originIata === originIata) &&
-    snapshot.scheduledArrivalMillis === scheduledArrivalMillis);
-  // Several instances must be reviewed, never selected by array order.
-  return matches.length === 1 ? matches[0] : null;
+  return resolveFlightRecords(body.map(normalizeAeroFlight).filter(
+    (snapshot): snapshot is FlightStatusSnapshot => snapshot !== null &&
+      snapshotMatches({flightNumber, originIata: originIata ?? null,
+        destinationIata, scheduledArrivalMillis}, snapshot)));
 }
 
 /**
@@ -114,7 +125,7 @@ export function normalizeAeroFlight(
   const arrival = flight.arrival;
   if (!arrival || typeof arrival !== "object" ||
       typeof flight.number !== "string") return null;
-  const status = statusMap[flight.status ?? "Unknown"] ?? "unknown";
+  const status = flightStatus(flight.status);
   const observed = millis(flight.lastUpdatedUtc);
   if (observed == null) return null;
   return {
