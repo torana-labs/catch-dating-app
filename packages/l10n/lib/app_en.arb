@@ -15375,8 +15375,6 @@
   "@hostSendsSettings": {"description": "Opens organizer WhatsApp sender setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsCatchAnnouncementChannel": "Outmore announcement · Organizer",
   "@hostSendsCatchAnnouncementChannel": {"description": "Channel and sender label for an event announcement.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsWhatsappBusinessChannel": "WhatsApp Business · Organizer number",
-  "@hostSendsWhatsappBusinessChannel": {"description": "Channel and sender label for organizer-owned WhatsApp Business.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateChannel": "Follower update · Organizer",
   "@hostSendsFollowerUpdateChannel": {"description": "Channel and sender label for organizer follower posts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateDescription": "Followers in Outmore · Home and Activity · preference-gated push",
