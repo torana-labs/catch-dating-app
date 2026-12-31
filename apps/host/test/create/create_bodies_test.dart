@@ -862,7 +862,7 @@ void main() {
         textScale: 2,
       );
       final note = tester.getRect(
-        find.text(l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen),
+        find.text(l10n.hostsEditHostedEventScreenBodyOptionallyCapMenAndWomen),
       );
       final title = tester.getRect(
         find.text(l10n.hostsEditHostedEventScreenTitleCohortCaps),

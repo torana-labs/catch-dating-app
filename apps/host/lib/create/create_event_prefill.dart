@@ -6,6 +6,7 @@ import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_profiles/profiles.dart';
 import 'package:collection/collection.dart';
 
 /// Non-persisted values used to begin a new event from an existing event.
@@ -90,12 +91,8 @@ class CreateEventPrefill {
         durationMinutes: durationMinutes,
         minAge: '${event.constraints.minAge}',
         maxAge: '${event.constraints.maxAge}',
-        maxMen: _optionalIntText(
-          admission.cohortCapacityLimits[EventCohortIds.menInterestedInWomen],
-        ),
-        maxWomen: _optionalIntText(
-          admission.cohortCapacityLimits[EventCohortIds.womenInterestedInMen],
-        ),
+        maxMen: _optionalIntText(admission.genderCapacityLimit(Gender.man)),
+        maxWomen: _optionalIntText(admission.genderCapacityLimit(Gender.woman)),
         admissionPreset:
             admission.approvedMembersSkipReview &&
                 admission.format == EventAdmissionFormat.manualApproval
@@ -182,10 +179,8 @@ class CreateEventPrefill {
         EventPolicyBundle.fixedCohortCapsEvent(
           capacityLimit: event.capacityLimit,
           basePriceInPaise: policy.basePriceInPaise,
-          maxMenInterestedInWomen: admission
-              .cohortCapacityLimits[EventCohortIds.menInterestedInWomen],
-          maxWomenInterestedInMen: admission
-              .cohortCapacityLimits[EventCohortIds.womenInterestedInMen],
+          maxMen: admission.genderCapacityLimit(Gender.man),
+          maxWomen: admission.genderCapacityLimit(Gender.woman),
           cancellationPolicy: policy.cancellationPolicy,
         ),
       EventAdmissionFormat.balancedRatio => _canonicalBalancedPolicy(

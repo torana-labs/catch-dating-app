@@ -109,8 +109,8 @@ void main() {
 
     expect(choice('Open', selected: true), findsOneWidget);
     expect(field('Separate caps'), findsOneWidget);
-    expect(field('Max straight men'), findsNothing);
-    expect(field('Max straight women'), findsNothing);
+    expect(field('Max men'), findsNothing);
+    expect(field('Max women'), findsNothing);
 
     final cohortCaps = field('Separate caps');
     await tester.ensureVisible(cohortCaps);
@@ -121,8 +121,8 @@ void main() {
       defaults.eventPolicy.admissionPreset,
       EventAdmissionDefaultPreset.fixedCohortCaps,
     );
-    expect(field('Max straight men'), findsOneWidget);
-    expect(field('Max straight women'), findsOneWidget);
+    expect(field('Max men'), findsOneWidget);
+    expect(field('Max women'), findsOneWidget);
 
     expect(formKey.currentState!.validate(), isTrue);
   });

@@ -229,7 +229,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                   variant: CatchTextVariant.titleRow,
                 ),
                 CatchText(
-                  l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,
+                  l10n.hostsEditHostedEventScreenBodyOptionallyCapMenAndWomen,
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                 ),
@@ -248,7 +248,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             CatchField.input(
               copy: copy,
               key: CreateEventFormKeys.maxMen,
-              title: l10n.hostsEditHostedEventScreenTitleMaxStraightMen,
+              title: l10n.hostsEditHostedEventScreenTitleMaxMen,
               contract: CatchContractConstraints
                   .updateEventCallablePayloadFieldsConstraintsMaxMen,
               labelMode: CatchFieldLabelTextMode.optional,
@@ -265,7 +265,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             CatchField.input(
               copy: copy,
               key: CreateEventFormKeys.maxWomen,
-              title: l10n.hostsEditHostedEventScreenTitleMaxStraightWomen,
+              title: l10n.hostsEditHostedEventScreenTitleMaxWomen,
               contract: CatchContractConstraints
                   .updateEventCallablePayloadFieldsConstraintsMaxWomen,
               labelMode: CatchFieldLabelTextMode.optional,

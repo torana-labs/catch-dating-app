@@ -4523,22 +4523,22 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen": "New open events start with a cap for straight men and a cap for straight women.",
-  "@hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen": {
+  "hostsOrganizerHostDefaultsStepBodyOptionallyPrefillCaps": "New open events start with a cap for men and a cap for women.",
+  "@hostsOrganizerHostDefaultsStepBodyOptionallyPrefillCaps": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (body).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepTitleMaxStraightMen": "Max straight men",
-  "@hostsOrganizerHostDefaultsStepTitleMaxStraightMen": {
+  "hostsOrganizerHostDefaultsStepTitleMaxMen": "Max men",
+  "@hostsOrganizerHostDefaultsStepTitleMaxMen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepTitleMaxStraightWomen": "Max straight women",
-  "@hostsOrganizerHostDefaultsStepTitleMaxStraightWomen": {
+  "hostsOrganizerHostDefaultsStepTitleMaxWomen": "Max women",
+  "@hostsOrganizerHostDefaultsStepTitleMaxWomen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
@@ -4705,22 +4705,22 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyOptionallyCapStraightMen": "Set the most places straight men can take and the most straight women can take. Everyone else books within the total.",
-  "@hostsEditHostedEventScreenBodyOptionallyCapStraightMen": {
+  "hostsEditHostedEventScreenBodyOptionallyCapMenAndWomen": "Set the most men and the most women who can book. Everyone else books within the total.",
+  "@hostsEditHostedEventScreenBodyOptionallyCapMenAndWomen": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTitleMaxStraightMen": "Max straight men",
-  "@hostsEditHostedEventScreenTitleMaxStraightMen": {
+  "hostsEditHostedEventScreenTitleMaxMen": "Max men",
+  "@hostsEditHostedEventScreenTitleMaxMen": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTitleMaxStraightWomen": "Max straight women",
-  "@hostsEditHostedEventScreenTitleMaxStraightWomen": {
+  "hostsEditHostedEventScreenTitleMaxWomen": "Max women",
+  "@hostsEditHostedEventScreenTitleMaxWomen": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
@@ -10714,7 +10714,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": "New events start open, with separate caps for straight men and straight women.",
+  "hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": "New events start open, with separate caps for men and women.",
   "@hostsOrganizerHostDefaultsStepDescriptionNewEventsStartOpen": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (description).",
     "x-audience": "host",

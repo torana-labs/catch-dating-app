@@ -373,8 +373,8 @@ void main() {
           eventPolicy: EventPolicyBundle.fixedCohortCapsEvent(
             capacityLimit: 24,
             basePriceInPaise: 49900,
-            maxMenInterestedInWomen: 10,
-            maxWomenInterestedInMen: 12,
+            maxMen: 10,
+            maxWomen: 12,
           ),
           constraints: const EventConstraints(
             minAge: 21,

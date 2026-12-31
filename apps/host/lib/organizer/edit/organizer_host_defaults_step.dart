@@ -257,7 +257,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 CatchContractConstraints.mobileFormStateEventCohortCapsEnabled,
             body: context
                 .l10n
-                .hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen,
+                .hostsOrganizerHostDefaultsStepBodyOptionallyPrefillCaps,
             value: cohortCapsEnabled,
             onChanged: (value) => _emit(
               (current) => current.copyWith(
@@ -270,8 +270,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         if (cohortCapsEnabled) ...[
           CatchField.inputActions(
             copy: catchFieldCopy(context.l10n),
-            title:
-                context.l10n.hostsOrganizerHostDefaultsStepTitleMaxStraightMen,
+            title: context.l10n.hostsOrganizerHostDefaultsStepTitleMaxMen,
             contract: CatchContractConstraints
                 .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxMen,
             controller: _maxMenController,
@@ -300,9 +299,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
           ),
           CatchField.inputActions(
             copy: catchFieldCopy(context.l10n),
-            title: context
-                .l10n
-                .hostsOrganizerHostDefaultsStepTitleMaxStraightWomen,
+            title: context.l10n.hostsOrganizerHostDefaultsStepTitleMaxWomen,
             contract: CatchContractConstraints
                 .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen,
             controller: _maxWomenController,
