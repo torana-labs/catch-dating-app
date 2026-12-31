@@ -2,6 +2,7 @@ import {assertSalesPrivacyOpen} from "../salesPrivacy/model";
 import {filterSalesPrivacyRows} from "../privacyBoundary";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
+import {salesError} from "../errors";
 import {classifyCommandReceiptData, commandReceiptRef, commandRequestHash,
   writeCommandReceipt} from "../../../platform/records/commandReceipts";
 import type {SalesAccount, SalesPrincipal} from "../types";
@@ -37,17 +38,25 @@ function employee(principal: SalesPrincipal): void {
     throw new HttpsError("permission-denied", "A current employee Sales role is required.");
   }
 }
+/** Who can change the policy, and where. */
+const ownerSetsPolicy = "Only the Admin Owner can save it, in Admin: open a " +
+  "host in Sales, then Private fit policy.";
 function currentPolicy(raw: FirebaseFirestore.DocumentData | undefined): IntelligencePolicy {
   if (raw?.classification !== "sales_private" ||
       raw.policyRecordId !== "current" ||
       !Number.isSafeInteger(raw.revision) || raw.revision < 1) {
-    failed("Fit scoring isn't set up yet: the Owner hasn't saved a fit policy.");
+    throw salesError("failed-precondition", "fit_policy_missing",
+      "Fit scoring isn't set up yet: the Owner hasn't saved a fit policy.",
+      `${ownerSetsPolicy} Until then, find hosts with hosts.search.`);
   }
   const parsed = parsePolicy({policyId: raw!.policyId, version: raw!.version,
     status: raw!.status, factors: raw!.factors,
     priorityBands: raw!.priorityBands, promptVersion: raw!.promptVersion,
     playbookVersion: raw!.playbookVersion});
-  if (parsed.status !== "active") failed("Reviewed fit policy is paused.");
+  if (parsed.status !== "active") {
+    throw salesError("failed-precondition", "fit_policy_paused",
+      "Reviewed fit policy is paused.", ownerSetsPolicy);
+  }
   return {schemaVersion: 1, classification: "sales_private",
     policyRecordId: "current", revision: raw!.revision,
     updatedAt: raw!.updatedAt, updatedBy: raw!.updatedBy, ...parsed};
@@ -307,6 +316,8 @@ export async function refreshFitQueueBatch(deps: FitQueueDeps,
     }
   }
   await deps.authorize(principal);
+  // Without a policy no host can be scored, so say that once.
+  currentPolicy((await deps.db.doc(policyPath).get()).data());
   let query = deps.db.collection("organizerSalesAccounts")
     .orderBy(admin.firestore.FieldPath.documentId());
   if (after) query = query.startAfter(after);
