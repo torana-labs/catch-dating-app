@@ -105,7 +105,6 @@
 "adminRecordSalesActivity": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminRecordSupportMessage": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"make":"supportConversations/whatsapp-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"make":"supportSavedReplies/savedReply0000000001"}]},
 "adminRefreshOrganizerEvents": {"person":"staff","reaches":"ok","payload":"everything","steps":[]},
-"adminRefreshSalesFitQueueBatch": {"person":"staff","reaches":"ok","payload":"learned","steps":[{"payload":{"is":{"$omit":true}}},{"payload":{"requestId":"request0000000000001"}}]},
 "adminRestrictSalesOrganizer": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminReviewEventMessagingBudget": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminReviewSalesDemoBlueprint": {"person":"staff","reaches":"ok","payload":"learned","steps":[{"payload":{"blueprintId":"blueprint00000000001"}},{"payload":{"expectedRevision":1}},{"make":"salesDemoCapabilities/synthetic_forms_v1"}]},

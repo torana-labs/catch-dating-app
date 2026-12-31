@@ -28,7 +28,8 @@
       "agent": {
         "permission": "settings.read",
         "rule": "look",
-        "title": "List recent agent and command-line actions"
+        "title": "List recent command-line actions",
+        "summary": "List actions run with the Admin command-line tool. What assistants do isn't in it: a person sees that in Admin, at Settings → Assistants."
       }
     },
     {
