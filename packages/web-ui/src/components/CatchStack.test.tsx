@@ -151,4 +151,10 @@ describe("CatchStack", () => {
       for (const attribute of ["data-rail", "data-rail-side", "data-sticky-rail"]) expect(screen.getByTestId(id).hasAttribute(attribute)).toBe(false);
     }
   });
+
+  it("scrolls a wrapping row on a phone only when asked", () => {
+    render(<><CatchStack data-testid="scrolls" direction="row" scrollOnCompact wrap /><CatchStack data-testid="wraps" direction="row" wrap /></>);
+    expect(screen.getByTestId("scrolls").hasAttribute("data-scroll-on-compact")).toBe(true);
+    expect(screen.getByTestId("wraps").hasAttribute("data-scroll-on-compact")).toBe(false);
+  });
 });

@@ -56,6 +56,8 @@ export interface CatchIndexRowProps {
   trailing?: ReactNode;
   /** A value on the right ("Meher", "₹7,400", "42"). */
   value?: ReactNode;
+  /** Web only: a small mark right after the title, before the badge, such as a review's stars. */
+  titleMark?: ReactNode;
   /** A short fixed state after the title ("Women-led"), as Flutter's badge. */
   badge?: {label: string; tone?: CatchBadgeTone};
   /** Status text at the end of the title line ("Tonight", "Full"). */
@@ -109,6 +111,7 @@ export function CatchIndexRow({
   time,
   trailing,
   value,
+  titleMark,
   badge,
   status,
   statusTone = "secondary",
@@ -149,9 +152,10 @@ export function CatchIndexRow({
         <span className={styles.leading}>{timeText}{main}</span>
       ) : null}
       <span className={styles.copy}>
-        {status != null || badge ? (
+        {status != null || badge || titleMark != null ? (
           <span className={styles.line}>
             {titleNode}
+            {titleMark}
             {badge ? <CatchBadge label={badge.label} size="sm" tone={badge.tone ?? "neutral"} /> : null}
             {status != null ? <span className={styles.status} data-tone={statusTone}>{status}</span> : null}
           </span>
