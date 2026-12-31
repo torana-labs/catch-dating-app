@@ -317,6 +317,9 @@ Widget _frame({
   required ProviderObserver observer,
 }) {
   final app = ProviderScope(
+    // A capture drawn again, such as a tall page at its full height, starts
+    // over: what its driver did the first time would still be in place.
+    key: ObjectKey(observer),
     observers: [observer, FailedReadRecorder()],
     // The app retries a failed read for about a second. A capture shows what
     // is on screen after that, not the loader before it.
