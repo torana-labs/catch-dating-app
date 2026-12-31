@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,6 +182,40 @@ void main() {
     final title = tester.getSemantics(find.bySemanticsLabel('Sales'));
     expect(back.id, isNot(title.id));
     expect(title, isSemantics(label: 'Sales', isHeader: true));
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader reads the bar before the page under it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, body: const Text('The page'));
+    List<String> labels(DebugSemanticsDumpOrder order) {
+      final found = <String>[];
+      void visit(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        final label = '${data.label}${data.tooltip}';
+        if (label.isNotEmpty) found.add(label);
+        node.debugListChildrenInOrder(order).forEach(visit);
+      }
+
+      visit(
+        tester
+            .binding
+            .renderViews
+            .first
+            .owner!
+            .semanticsOwner!
+            .rootSemanticsNode!,
+      );
+      return found;
+    }
+
+    expect(labels(DebugSemanticsDumpOrder.traversalOrder), [
+      'Back',
+      'Sales',
+      'The page',
+    ]);
     semantics.dispose();
   });
 
