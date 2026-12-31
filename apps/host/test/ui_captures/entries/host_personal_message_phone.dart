@@ -3,11 +3,13 @@
 
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
+import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,13 +39,25 @@ final hostPersonalMessagePhoneCapture = ScreenCaptureEntry(
   drive: (tester) async {
     await tester.tap(find.byType(HostPersonMenu));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('WhatsApp by hand').last);
+    await tester.tap(_menuItem('WhatsApp by hand'));
     await pumpFeatureUi(tester);
-    await tester.enterText(find.byType(EditableText).last, _message);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(HostPeopleTextSheet),
+        matching: find.byType(EditableText),
+      ),
+      _message,
+    );
     FocusManager.instance.primaryFocus?.unfocus();
     await pumpFeatureUi(tester);
   },
   builder: (context) => hostPersonCapture(),
+);
+
+/// The person's history names the same send, so this looks in the open menu.
+Finder _menuItem(String label) => find.descendant(
+  of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
+  matching: find.text(label),
 );
 
 /// The message is only written here; nothing is prepared or sent.
