@@ -1,0 +1,124 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The page's width on a 390 phone.
+const _phone = 350.0;
+
+Future<void> _pump(
+  WidgetTester tester,
+  List<Widget> tiles, {
+  double width = _phone,
+  double textScale = 1,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: CatchTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+      child: CatchRoot(
+        size: width == _phone
+            ? CatchWindowSize.compact
+            : CatchWindowSize.expanded,
+        child: SingleChildScrollView(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: CatchMetricSection(children: tiles),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+List<Widget> _tiles(int count) => [
+  for (var index = 0; index < count; index += 1)
+    CatchMetricTile.stat(label: 'Label $index', value: '$index'),
+];
+
+/// How many tiles stand on each line, from the top.
+List<int> _perLine(WidgetTester tester) {
+  final lines = <double, int>{};
+  for (final tile in find.byType(CatchMetricTile).evaluate()) {
+    final top = tester.getTopLeft(find.byWidget(tile.widget)).dy;
+    lines[top] = (lines[top] ?? 0) + 1;
+  }
+  return [for (final top in lines.keys.toList()..sort()) lines[top]!];
+}
+
+void main() {
+  const phone = {
+    0: <int>[],
+    1: [1],
+    2: [2],
+    3: [3],
+    4: [2, 2],
+    5: [2, 3],
+    6: [3, 3],
+    7: [2, 2, 3],
+    8: [2, 3, 3],
+  };
+  for (final MapEntry(key: count, value: lines) in phone.entries) {
+    testWidgets('$count on a phone', (tester) async {
+      await _pump(tester, _tiles(count));
+      expect(_perLine(tester), lines);
+    });
+  }
+
+  testWidgets('each line fills the width in equal shares', (tester) async {
+    await _pump(tester, _tiles(5));
+    final widths = [
+      for (final tile in find.byType(CatchMetricTile).evaluate())
+        tile.size!.width,
+    ];
+    expect(widths.take(2), everyElement(closeTo((_phone - 12) / 2, 0.01)));
+    expect(widths.skip(2), everyElement(closeTo((_phone - 24) / 3, 0.01)));
+  });
+
+  testWidgets('a wide window gives each tile more room', (tester) async {
+    await _pump(tester, _tiles(4), width: 500);
+    expect(_perLine(tester), [2, 2]);
+    await _pump(tester, _tiles(4), width: 900);
+    expect(_perLine(tester), [4]);
+  });
+
+  testWidgets('three that do not fit side by side take a line each', (
+    tester,
+  ) async {
+    await _pump(tester, _tiles(3), width: 280);
+    expect(_perLine(tester), [1, 1, 1]);
+  });
+
+  testWidgets('large text on a phone gives each tile a line', (tester) async {
+    await _pump(tester, _tiles(4), textScale: 2);
+    expect(_perLine(tester), [1, 1, 1, 1]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a line keeps one height, read from the top', (tester) async {
+    await _pump(tester, [
+      const CatchMetricTile.stat(
+        label: 'Guests who picked someone at the end of the night',
+        value: '40%',
+        note: 'of the guests who came to the event',
+      ),
+      CatchMetricTile.stat(label: 'Came', value: '26', onPress: () {}),
+    ]);
+    final heights = {
+      for (final tile in find.byType(CatchMetricTile).evaluate())
+        tile.size!.height,
+    };
+    expect(heights, hasLength(1));
+    expect(heights.single, greaterThan(CatchMetricTile.statMinHeight));
+    expect(
+      tester.getTopLeft(find.text('Came')).dy,
+      closeTo(
+        tester.getTopLeft(find.textContaining('Guests who picked')).dy,
+        0.01,
+      ),
+    );
+  });
+}

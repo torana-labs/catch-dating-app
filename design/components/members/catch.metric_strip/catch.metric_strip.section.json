@@ -1,0 +1,31 @@
+{
+  "id": "catch.metric_strip.section",
+  "symbol": "CatchMetricSection",
+  "file": "packages/catch_ui/lib/src/components/catch_metric_section.dart",
+  "summary": "The numbers of a page or a section: CatchMetricTiles in equal shares, up to three on a phone's line and more on a wide one, never one alone on a line. It sets how many stand on a line, so a screen only lists them. React's CatchMetricSection is the same strip from data.",
+  "states": [
+    "two",
+    "three",
+    "four",
+    "five",
+    "wide",
+    "large-text"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.metric_strip",
+    "parentConceptId": "catch.metric_strip",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.metric_strip"
+  },
+  "level": "L3",
+  "roleNoun": "Section",
+  "naming": {
+    "useCase": "Metric",
+    "comparedWith": [
+      "catch.section",
+      "catch.stack"
+    ],
+    "reason": "A set of number tiles, each with its own box. A CatchSection groups rows in one box under a heading, and a CatchStack row leaves the number of tiles on a line to the screen."
+  }
+}

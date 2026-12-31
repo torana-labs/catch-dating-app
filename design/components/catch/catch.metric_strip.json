@@ -15,7 +15,7 @@
     "KpiStrip",
     "MetricGrid"
   ],
-  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, as a tile, inline or tinted on a format colour. On the web CatchMetricSection sets several in a strip.",
+  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, as a tile, inline or tinted on a format colour. CatchMetricSection sets several together.",
   "dart": {
     "symbol": "CatchMetricTile",
     "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",
@@ -128,7 +128,7 @@
     "allowedChildren": [],
     "notes": [
       "Give a stat a short label and a value the caller has already formatted, unit included.",
-      "Put two or four in a CatchStack row with equal set, so they share a height and reflow together.",
+      "Put several in a CatchMetricSection, which decides how many stand on a line and never leaves one alone.",
       "plain is the inline layout for strips inside spotlights and sheets; tinted sits on a format colour.",
       "CatchMetricValue is the value and label pair the event cards take for their counts."
     ]

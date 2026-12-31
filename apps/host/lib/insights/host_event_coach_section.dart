@@ -76,20 +76,16 @@ class HostEventCoachSection extends StatelessWidget {
               ),
               tone: CatchBadgeTone.brand,
             ),
-            for (var start = 0; start < rates.length; start += 2)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                children: [
-                  for (final (label, rate) in rates.skip(start).take(2))
-                    HostAnalyticsMetricTile(
-                      label: label,
-                      value: (rate * 100).round(),
-                      figure: HostAnalyticsFigure.percent,
-                    ),
-                  if (start + 1 >= rates.length) const CatchStack(children: []),
-                ],
-              ),
+            CatchMetricSection(
+              children: [
+                for (final (label, rate) in rates)
+                  HostAnalyticsMetricTile(
+                    label: label,
+                    value: (rate * 100).round(),
+                    figure: HostAnalyticsFigure.percent,
+                  ),
+              ],
+            ),
           ],
         ),
         if (brief.strengths.isNotEmpty)
