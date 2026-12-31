@@ -10,16 +10,8 @@ import {hashEndpoint} from "../../../platform/delivery/endpointHash";
 import {billingNoticeSettingsPath} from "../../payments/money/billNotices";
 import {validateBillingNoticeSettingsDocument} from
   "../../../platform/generated/validators/billingNoticeSettingsDocument";
-import {
-  catchWithdrewAllWhatsapp,
-  contactPermissionRef,
-  readContactPermission,
-} from "../../../platform/contact/contactPermissions";
-import {CATCH_ENDPOINT_STOPS} from "../catchMessaging/whatsappEndpointStops";
 import {channelRefusal} from "../../../platform/messaging/channelRefusal";
 import {stoppedChannels} from "../../../platform/messaging/stop";
-import {catchEndpointHash, catchStopId} from
-  "../catchMessaging/whatsappReply";
 import {
   adapter,
   messages,
@@ -43,6 +35,7 @@ import {
 import {chargeAcceptedSends} from "../messageCharges/chargeAcceptedSends";
 import {messageTypes} from "./messageTypes";
 import type {LoadAccountContact, RenderedMessage} from "./registry";
+import {ourWhatsappPermission} from "./whatsappPermission";
 
 type Outbox = FirestoreDeliveryOutbox<Context, Binding, Intent, Attempt,
   Message>;
@@ -82,6 +75,7 @@ const defaultDeps: WorkerDeps = {
 const RETRY_MS = 60_000;
 const [settingsCollection, settingsId] = billingNoticeSettingsPath.split("/");
 const SWEEP_LIMIT = 20;
+const SWEEP_MS = 90_000;
 
 /**
  * Delivers transactional messages: one lane per outbox record, at most once
@@ -142,8 +136,21 @@ export class TransactionalMessageWorker {
     }
   }
 
-  /** Every message the sweep is due to look at, a page at a time. */
+  /**
+   * Every message the sweep is due to look at, a page at a time. It stops
+   * after a minute and a half, and the next sweep carries on.
+   */
   async processDue(): Promise<number> {
+    const until = this.deps.now() + SWEEP_MS;
+    let seen = 0;
+    for (;;) {
+      const page = await this.processPage();
+      seen += page;
+      if (page < SWEEP_LIMIT || this.deps.now() >= until) return seen;
+    }
+  }
+
+  private async processPage(): Promise<number> {
     const rows = await this.db.collection(messages)
       .where("dueAtMillis", "<=", this.deps.now())
       .orderBy("dueAtMillis")
@@ -284,7 +291,8 @@ export class TransactionalMessageWorker {
         null,
     ]);
     if (resolved.kind === "stop") return stop(resolved.reason);
-    const enabled = config.lanes[context.messageType][intent.lane];
+    const enabled = config.lanes[context.messageType]?.[intent.lane] ===
+      true;
     const validUntil = Math.min(now + 30_000, intent.expiresAt);
     const blocked = (reason: string) => ({
       facts: {
@@ -319,23 +327,13 @@ export class TransactionalMessageWorker {
       const to = resolved.recipient.phoneE164;
       if (!scope) return blocked("senderUnavailable");
       if (!to) return blocked("noAddress");
-      const sender = {kind: "catch" as const};
-      const [stopSnap, permissionSnap] = await Promise.all([
-        tx.get(this.db.collection(CATCH_ENDPOINT_STOPS)
-          .doc(catchStopId(scope, catchEndpointHash(to)))),
-        context.uid ?
-          tx.get(contactPermissionRef(this.db, context.uid, sender)) : null,
-      ]);
-      // A receipt is a service message: it honors STOP to the platform's
-      // number and a withdrawal of all its WhatsApp, not marketing choices.
-      const permission = permissionSnap ?
-        readContactPermission(permissionSnap.data(), sender) : null;
-      const stopped = stopSnap.exists || (permission !== null &&
-        await catchWithdrewAllWhatsapp((ref) => tx.get(ref), this.db,
-          permission));
+      const said = await ourWhatsappPermission((ref) => tx.get(ref), this.db,
+        {scope, uid: context.uid, phoneE164: to});
       const refusal = channelRefusal(context.messageType, "whatsapp", {
         phoneE164: to, reachable: true,
-        permission: stopped ? "stopped" : "unknown"});
+        // A no comes before the yes the subject holds.
+        permission: said === "stopped" ? said :
+          resolved.askedForWhatsapp ? "granted" : said});
       // config.lanes has already applied what the row leaves switched off.
       if (refusal && refusal !== "switchedOff") {
         return blocked(refusal === "stopped" ? "recipientStopped" : refusal);

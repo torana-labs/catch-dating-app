@@ -12,6 +12,25 @@ import type {ResolveEventInviteLandingCallableResponse} from "../../../../functi
 import {eventRuntimeFirebaseConfigured, publicEventRegistrationFirebaseConfigured, publicFormsFirebaseConfigured} from "./firebaseConfig";
 import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 
+/** What a server that predates includeEventDetails says about the field. */
+const detailsUnknown = "includeEventDetails: must NOT have additional properties";
+
+/**
+ * Asks for the organizer and place with a read, and asks again without them
+ * when the server does not know the field yet, so the website and Functions
+ * can go live in either order. A strict refusal comes before any work, so the
+ * second read repeats nothing.
+ */
+async function withEventDetails<Response>(read: (details: {includeEventDetails?: true}) => Promise<Response>): Promise<Response> {
+  try {
+    return await read({includeEventDetails: true});
+  } catch (error) {
+    const {code, message} = error as {code?: unknown; message?: unknown};
+    if (code !== "functions/invalid-argument" || !String(message).includes(detailsUnknown)) throw error;
+    return read({});
+  }
+}
+
 /**
  * Public event registration, checkout, invites and the guest's live event documents.
  */
@@ -24,8 +43,11 @@ export type EventOfferCheckoutResponse = ManageEventOfferCheckoutCallableRespons
 export async function manageEventOfferCheckout(
   payload: ManageEventOfferCheckoutCallablePayload
 ): Promise<ManageEventOfferCheckoutCallableResponse> {
-  return invokeWebsiteCallable("manageEventOfferCheckout", {...payload, includeEventAccess: true},
+  const send = (details: {includeEventDetails?: true}) => invokeWebsiteCallable<unknown, ManageEventOfferCheckoutCallableResponse>(
+    "manageEventOfferCheckout", {...payload, includeEventAccess: true, ...details},
     publicFormsFirebaseConfigured, "Event invitation checkout");
+  // Only a claim or a find answers with the offer itself.
+  return payload.action === "claim" || payload.action === "find" ? withEventDetails(send) : send({});
 }
 
 export async function registerPublicEvent(
@@ -56,7 +78,10 @@ export async function resolveEventInviteLanding(
 }
 
 export async function managePublicEventCheckout(payload: ManagePublicEventCheckoutCallablePayload): Promise<ManagePublicEventCheckoutCallableResponse> {
-  return invokeWebsiteCallable("managePublicEventCheckout", payload, publicEventRegistrationFirebaseConfigured, "Event registration");
+  const send = (details: {includeEventDetails?: true}) => invokeWebsiteCallable<unknown, ManagePublicEventCheckoutCallableResponse>(
+    "managePublicEventCheckout", {...payload, ...details}, publicEventRegistrationFirebaseConfigured, "Event registration");
+  // A payment callback is sent once, as it always was.
+  return payload.action === "find" || payload.action === "status" && payload.callback === null ? withEventDetails(send) : send({});
 }
 
 /** The raw documents behind a guest's step on an event page; the caller parses them. */

@@ -42,6 +42,14 @@ it("confirms the recorded response without presenting another action", () => {
   expect(screen.queryByRole("button", {name: "I’m on my way"})).toBeNull();
 });
 
+it.each(Object.entries(copy.closedTitle))("titles a closed update by what happened: %s", (reason, title) => {
+  render(<EventAssistanceView screen={{kind: "unavailable", reason: reason as keyof typeof copy.closedTitle}}
+    submit={() => undefined} refresh={() => undefined} refreshing={false} />);
+  expect(screen.getByRole("heading", {level: 1, name: title})).toBeTruthy();
+  expect(screen.queryByText(copy.unavailableTitle)).toBeNull();
+  expect(screen.getByRole("button", {name: copy.refresh})).toBeTruthy();
+});
+
 it("retains text withdrawal controls when event instructions are closed", () => {
   render(<EventAssistanceView screen={{kind: "unavailable", reason: "eventClosed"}}
     submit={() => undefined} refresh={() => undefined} refreshing={false}

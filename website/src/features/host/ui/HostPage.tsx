@@ -11,7 +11,6 @@ import {
   CatchFeatureTile,
   CatchHeroSection,
   CatchLinkedText,
-  CatchQrCode,
   CatchRoot,
   CatchRouteCard,
   CatchSectionTopBar,
@@ -21,20 +20,24 @@ import {
   CatchSurface,
   CatchText,
   CatchTimelineSection,
-  useCatch,
 } from "@catch/web-ui";
-import {appDownloadCopy} from "@content/appDownload";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
 import {brand} from "@content/brand";
 import {hostWalkthroughHref, whatsappChatCopy, whatsappChatHref} from "@content/site";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
-import {captureSlot} from "../../../shared/media/captureSlot";
+import {captureFragment, captureSlot} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import {useOwnLinkOnScreen} from "../../marketing/controllers/useOwnLinkOnScreen";
 import {linkedParts} from "../../../shared/text/linkedParts";
+import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
+import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
+import {FounderNote} from "../../marketing/ui/FounderNote";
+import {NoShowBand} from "../../marketing/ui/NoShowBand";
 import {PricingFeeBand} from "../../marketing/ui/PricingBands";
+import {tryItToolNode} from "../../tryIt/ui/TryItTool";
 import {hostLandingHref, useHostLandingController, type HostLandingController} from "../controllers/useHostLandingController";
 
 type Host = HostLandingController;
@@ -57,37 +60,46 @@ function RetiredAnchor({id}: {id: string}) {
 function nightScreens(captures: CaptureSlots): Record<string, CatchAppCaptureImageProps | null> {
   return {
     "host-formats-pods": captureSlot(captures, "host-formats-pods"),
-    "host-door-in": captureSlot(captures, "host-door-in"),
+    "host-door-run": captureSlot(captures, "host-door-run"),
+    "guest-first-hello": captureSlot(captures, "guest-first-hello"),
+    "host-groups-back-run": captureSlot(captures, "host-groups-back-run"),
+    "host-report-run": captureSlot(captures, "host-report-run"),
+    "host-formats-courts-setup": captureSlot(captures, "host-formats-courts-setup"),
+    "host-live-phone-facilities": captureSlot(captures, "host-live-phone-facilities"),
+    "host-formats-courts": captureSlot(captures, "host-formats-courts"),
+    "host-report-courts": captureSlot(captures, "host-report-courts"),
+    "host-rules-supper": captureSlot(captures, "host-rules-supper"),
+    "host-door-supper": captureSlot(captures, "host-door-supper"),
+    "host-seating-supper": captureSlot(captures, "host-seating-supper"),
+    "host-live-phone-supper-clubs": captureSlot(captures, "host-live-phone-supper-clubs"),
+    "host-report-supper": captureSlot(captures, "host-report-supper"),
+    "host-rules-quiz": captureSlot(captures, "host-rules-quiz"),
     "host-door-arriving": captureSlot(captures, "host-door-arriving"),
     "host-formats-mix": captureSlot(captures, "host-formats-mix"),
-    "host-live-console": captureSlot(captures, "host-live-console"),
-    "host-live-needs": captureSlot(captures, "host-live-needs"),
     "host-live-scores": captureSlot(captures, "host-live-scores"),
-    "host-post-event-report": captureSlot(captures, "host-post-event-report"),
-    "host-formats-rules": captureSlot(captures, "host-formats-rules"),
-    "host-formats-courts-setup": captureSlot(captures, "host-formats-courts-setup"),
-    "host-formats-courts": captureSlot(captures, "host-formats-courts"),
     "host-formats-crawl": captureSlot(captures, "host-formats-crawl"),
+    "host-door-crawl": captureSlot(captures, "host-door-crawl"),
     "host-formats-crawl-move": captureSlot(captures, "host-formats-crawl-move"),
+    "host-crawl-sweep": captureSlot(captures, "host-crawl-sweep"),
   };
 }
 
-/** The hero's laptop card's action (wide screens only, leak 6): a WhatsApp chat that asks for the link, as a text link like the start band's. */
-function LaptopLink() {
-  return <CatchButton href={whatsappChatHref(appDownloadCopy.host.whatsappMessage)} label={appDownloadCopy.host.whatsappLink} newTab recipe="text" tone="neutral" />;
-}
+/** The page tool's form in the hero: the same organizer import the page builder page runs. */
+const heroTryItForm = {id: "host_page", requestKind: "tool", input: "url", label: copy.hero.tryIt.label, submitLabel: copy.hero.tryIt.submit} as const;
 
-/** The coral hero: the trial first, a person on WhatsApp one tap away (leak 7), the walkthrough for organizations and, on a laptop, the QR card. */
+/**
+ * The coral hero: paste an Instagram and the page-from-link tool
+ * (features/tryIt) takes it from there in place, with the free trial beside
+ * it; a person on WhatsApp (leak 7) and the walkthrough are text links.
+ */
 function Hero({captures}: {captures: CaptureSlots}) {
-  const {sizeClass} = useCatch();
   const today = captureSlot(captures, "host-today", "eager");
+  // What needs the host tonight, cut from the same screen and floated over it; none until it is rendered.
+  const needsYou = captureFragment(captures, "host-today-needs-you", "host-today");
   const hero = copy.hero;
   return (
     <CatchHeroSection
-      actions={[
-        {label: hero.start, href: "#start"},
-        {label: hero.talk, href: whatsappChatHref(whatsappChatCopy.hostQuestionMessage), newTab: true, variant: "secondary"},
-      ]}
+      fragments={needsYou ? [needsYou] : undefined}
       ground="coral"
       id="top-hero"
       kicker={hero.kicker}
@@ -96,13 +108,19 @@ function Hero({captures}: {captures: CaptureSlots}) {
       linkLead={hero.walkthroughLead}
       media={today ? <CatchAppCaptureImage {...today} bleed caption={undefined} size="hero" tilt="left" /> : undefined}
       note={hero.terms}
-      // A phone already has the stores a tap away (the start band and the dock); the card is for a laptop.
-      notice={sizeClass === "compact" ? undefined : {
-        title: appDownloadCopy.host.title,
-        // The QR code opens the start band on the phone, where both store buttons are.
-        leading: <CatchQrCode label={appDownloadCopy.host.qrLabel} size="s" value={`${brand.web.origin}/host/#start`} />,
-        children: <LaptopLink />,
+      notice={{
+        title: hero.tryIt.title,
+        children: (
+          <CatchStack gap={16}>
+            {tryItToolNode({form: heroTryItForm, tool: "organizer", placement: "cta", pageId: "host", sectionId: "hero"})}
+            <CatchStack align="center" direction="row" gap={16} wrap>
+              <CatchButton href="#start" label={hero.start} variant="secondary" />
+              <CatchButton href={whatsappChatHref(whatsappChatCopy.hostQuestionMessage)} label={hero.talk} newTab recipe="text" tone="neutral" />
+            </CatchStack>
+          </CatchStack>
+        ),
       }}
+      proof={[{text: hero.money}]}
       title={hero.title}
     />
   );
@@ -259,8 +277,19 @@ function Talk({captures}: {captures: CaptureSlots}) {
             />
           ))}
         </CatchStack>
+        <CatchStack align="center">
+          <CatchLinkedText parts={[`${copy.notReady.lead} `, {label: copy.notReady.link, href: copy.notReady.href, arrow: true}]} tone="primary" />
+        </CatchStack>
       </CatchStack>
     </CatchSurface>
+  );
+}
+
+/** A host introduces another: what each of them gets, and the way to /refer/, where the referral is sent. */
+function Refer() {
+  const refer = copy.refer;
+  return (
+    <CatchCtaSection actions={[{label: refer.action, href: refer.href}]} ground="mint" id="refer" kicker={refer.kicker} lead={refer.lead} title={refer.title} />
   );
 }
 
@@ -334,12 +363,14 @@ function Start({captures}: {captures: CaptureSlots}) {
 /**
  * The host landing, band for band as the PlaybookHosts board: the coral
  * hero, find your page (each format and organization to its page), where
- * you are today, on the night, the comparison, the fee band with the shared
- * calculator, the ways to start, the FAQ and the yellow free-trial start.
+ * you are today, on the night, the comparison, the no-show tool in four
+ * fields, the fee band with the shared calculator, the founder's note (once it
+ * is supplied), the ways to start, refer a host, the FAQ and the yellow
+ * free-trial start.
  * The legacy route anchors (#features, #use-cases, #how-it-works,
  * #existing-tools, #layers, #apply) sit on the bands that now carry that
- * content, so retired links still land. The board's proof, story, no-show
- * tool and referral bands wait for real data and backends.
+ * content, so retired links still land. The board's proof and story bands
+ * wait for real data.
  */
 function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}) {
   return (
@@ -349,33 +380,43 @@ function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}
       <Stages />
       <Night captures={captures} host={host} />
       <Compare />
+      <NoShowBand id="no-shows" />
       <Pricing />
+      <FounderNote id="founder" />
       <Talk captures={captures} />
+      <Refer />
       <Faq />
+      <AskOutmoreBand path="/host/" />
       <Start captures={captures} />
     </>
   );
 }
 
+/** Where the page's own "Start free trial" buttons go. */
+const startHrefs = ["#start"] as const;
+
 /**
  * The host landing (the PlaybookHosts board) on the white ground: the site
  * header, then the page's sections with Start free trial in the bar that
  * takes its place once you scroll, the board's bands, the host footer and
- * the phone action bar. `captures` are the marketing capture slots
+ * the phone action bar, out of sight while one of the page's own trial
+ * buttons is on screen. `captures` are the marketing capture slots
  * (src/app/marketingCaptures.ts).
  */
 export function HostPage({captures}: {captures: CaptureSlots}) {
   const host = useHostLandingController();
+  const startOnScreen = useOwnLinkOnScreen(startHrefs);
   return (
     <CatchRoot theme="day">
       {/* A host page's primary action is the trial, never the guest app (leak 3). */}
-      <PublicSiteHeader actions={<CatchButton href="#start" label={copy.sections.start} size="sm" />} variant="host" />
+      <PublicSiteHeader actions={<CatchButton href="#start" label={copy.sections.start} size="sm" />}
+        offer={<FoundingPlacesStrip href="#start" page="host" />} variant="host" />
       <CatchSectionTopBar action={<CatchButton href="#start" label={copy.sections.start} size="sm" />} label={copy.sections.label} sections={copy.sections.items} />
       <WebsitePageMain id="top">
         <HostLandingBands captures={captures} host={host} />
       </WebsitePageMain>
       <PublicSiteFooter helpTitle={copy.footer.helpTitle} tagline={copy.footer.tagline} variant="host" />
-      <CatchSiteDock label={copy.dock.label} primary={{label: copy.dock.start, href: "#start"}}
+      <CatchSiteDock concealed={startOnScreen} label={copy.dock.label} primary={{label: copy.dock.start, href: startHrefs[0]}}
         whatsapp={{label: copy.dock.whatsapp, href: whatsappChatHref(whatsappChatCopy.hostQuestionMessage)}} />
     </CatchRoot>
   );

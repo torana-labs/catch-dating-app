@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -28,6 +29,7 @@ class EventPageState {
     required this.eventId,
     required this.title,
     required this.kicker,
+    required this.welcomeTitle,
     required this.format,
     required this.photoUrl,
     required this.organizer,
@@ -42,6 +44,7 @@ class EventPageState {
     required this.goingCount,
     required this.reviews,
     required this.more,
+    this.womenLed = false,
     this.yourBooking = const EventPageYourBooking(),
     this.status,
   });
@@ -53,6 +56,9 @@ class EventPageState {
 
   /// The kind of event: "Trivia", or "Social run · 6 km · easy pace".
   final String kicker;
+
+  /// The event is run by women: a badge under the name.
+  final bool womenLed;
   final CatchFormat format;
   final String? photoUrl;
   final EventPageOrganizer organizer;
@@ -64,6 +70,9 @@ class EventPageState {
 
   /// What the host does so nobody stands alone.
   final List<EventPageWelcome> welcome;
+
+  /// What nobody does alone here: sitting, running or playing.
+  final String welcomeTitle;
   final EventPagePlace place;
   final List<EventPageNote> goodToKnow;
 
@@ -447,6 +456,7 @@ EventPageState eventPageStateFrom({
   return EventPageState(
     eventId: page.eventId,
     title: page.title,
+    womenLed: page.womenLed,
     status: status,
     kicker: event != null && event.eventFormat.isDistanceBased
         ? l10n.eventPageRunKicker(
@@ -501,6 +511,7 @@ EventPageState eventPageStateFrom({
     description: page.summary.isEmpty ? null : page.summary,
     plan: event?.planVisibleToGuests == false ? null : _planFor(page, l10n),
     welcome: page.welcome,
+    welcomeTitle: _welcomeTitle(page.activityKind, l10n),
     place: EventPagePlace(
       note: venue.notes,
       coordinate: venue.coordinate,
@@ -724,3 +735,17 @@ EventPageReview _reviewItem({
 /// "Oct 2026".
 String _month(DateTime time) =>
     '${EventFormatters.shortMonth(time)} ${time.year}';
+
+/// The heading for guests who come alone, in the words of the activity. The
+/// website picks it the same way (`eventPageModel.ts`).
+String _welcomeTitle(ActivityKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      ActivityKind.dinner || ActivityKind.pubQuiz => l10n.eventPageWelcomeTitle,
+      ActivityKind.socialRun ||
+      ActivityKind.running => l10n.eventPageWelcomeTitleRunning,
+      ActivityKind.pickleball ||
+      ActivityKind.padel ||
+      ActivityKind.tennis ||
+      ActivityKind.badminton => l10n.eventPageWelcomeTitlePlaying,
+      _ => l10n.eventPageWelcomeTitleOther,
+    };

@@ -8,6 +8,8 @@ export const explorePageCopy = {
   lead: "Plans for the next two weeks, and the hosts who run them.",
   soonTitle: `${brand.name} is coming to {city}`,
   soonLead: "Hosts here are setting up their first plans. Here’s who’s joining, and what’s on in {liveCity} meanwhile.",
+  /** The same city before any host is listed there: no line about who is joining. */
+  soonLeadNoHosts: "No plans here yet. See what’s on in {liveCity} meanwhile.",
   /** The lead when no other city is open to point to. */
   soonLeadAlone: "Hosts here are setting up their first plans.",
   /** A city not yet open, with no plans and no filter set: waiting, not a filter miss. */
@@ -44,6 +46,16 @@ export const explorePageCopy = {
   /** A city not open yet: its kicker, and the way in for a host there. */
   soonKicker: "Launching soon",
   soonHostAction: "Host in {city}? Start free trial",
+  /** Who is joining a city not open yet, and the card that asks for more hosts there. */
+  soonHosts: {
+    kicker: "Hosts in {city}",
+    title: "Who’s joining",
+    /** Nobody has joined yet: the card stands alone. */
+    titleNone: "The first hosts here",
+    claim: {title: "Host in {city}?", body: "Be one of the first hosts here.", action: "Start free trial"},
+  },
+  /** The open city's next plans, on the page of a city not open yet. */
+  meanwhile: {kicker: "Meanwhile", title: "What’s on in {city}"},
   search: {label: "Search plans and organizers", placeholder: "A plan, an organizer or a place", clear: "Clear {query}", close: "Close search"},
   view: {label: "Show", plans: "Plans", organizers: "Organizers"},
   when: {label: "When", any: "Next two weeks", today: "Today", weekend: "This weekend", week: "Next 7 days"},

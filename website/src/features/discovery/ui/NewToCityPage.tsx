@@ -37,7 +37,7 @@ function NewToCityHero({page}: {page: Page}) {
       kicker={page.hero.kicker}
       lead={page.hero.lead}
       media={card ? (
-        <CatchScreenPreview cover={card.photo ?? undefined} kind="card" label={card.label} rows={[{title: card.price}]}
+        <CatchScreenPreview cover={card.photo ?? undefined} kind="card" label={card.label} poster={card.poster} rows={[{title: card.price}]}
           semanticsLabel={`${card.title}. ${card.subtitle}`} subtitle={card.subtitle} tilt="right" title={card.title} />
       ) : undefined}
       title={page.hero.title}
@@ -67,7 +67,7 @@ function NewToCityMonth({page}: {page: Page}) {
         <CatchBandHeader align="center" kicker={page.month.kicker} kickerAccent="indigo" size="section" title={page.month.title} titleId="new-to-city-month" />
         <CatchStack columns={4}>
           {page.month.items.map((item, index) => (
-            <CatchFeatureTile body={item.body} ground={monthGrounds[index % monthGrounds.length]} key={item.label} title={item.title} />
+            <CatchFeatureTile body={item.body} ground={monthGrounds[index % monthGrounds.length]} key={item.label} kicker={item.label} title={item.title} />
           ))}
         </CatchStack>
       </CatchStack>
@@ -77,19 +77,23 @@ function NewToCityMonth({page}: {page: Page}) {
 
 /**
  * The new-to-the-city page (/new-to-<city>/, the PlaybookNewToCity board):
- * the pink hero, this week's newcomer plans, walking in alone on ink, a
+ * the pink hero, this week's newcomer plans, the areas plans are in, walking in alone on ink, a
  * first month, why the hosts can be trusted on the tint panel, the
- * questions, the pink WhatsApp band beside the city's What's on page in
+ * questions, the pink WhatsApp band (in the plans' place while the city has none) beside the city's What's on page in
  * Safari, the footer and the phone action bar. It arranges
  * library parts and binds the controller (D18).
  */
 function NewToCityPageSections({captures, page}: {captures: CaptureSlots; page: Page}) {
   const whatsOn = captureSlot(captures, "guest-web-whats-on");
+  const {notify} = page;
   return (
     <CitySiteChrome cities={page.cities} city={page.city} discovery={page.discovery} dock={<DiscoveryDock href={page.dock.href} label={page.dock.label} message={page.notify.message} />}
       exploreHref={page.exploreHref} onChooseCity={page.chooseCity} showWhatsOn={page.showWhatsOn}>
       <NewToCityHero page={page} />
-      {page.unavailable ? (
+      {page.empty ? (
+        // The sign-up takes the plans' place, so its picture of a full What's on page stays out.
+        <CityAlertsCapture ground="paper" interests={notify.interests} kicker={notify.kicker} place={notify.place} title={notify.title} />
+      ) : page.unavailable ? (
         <CatchSurface aria-label={page.plans.title} as="section" block="band" id={newcomerPlansAnchor}>
           <CatchEmptyState announce="polite" message={explorePageCopy.unavailableBody} surface title={explorePageCopy.unavailable} />
         </CatchSurface>
@@ -105,6 +109,9 @@ function NewToCityPageSections({captures, page}: {captures: CaptureSlots; page: 
           title={page.plans.title}
         />
       )}
+      {page.areas ? (
+        <CatchCardGrid chips={page.areas.links} items={[]} kicker={page.areas.kicker} kind="plan" title={page.areas.title} />
+      ) : null}
       <NewToCityAlone page={page} />
       <NewToCityMonth page={page} />
       <CatchSplitSection
@@ -117,8 +124,10 @@ function NewToCityPageSections({captures, page}: {captures: CaptureSlots; page: 
         title={page.trust.title}
       />
       <CatchFaqSection items={page.faq.items} kicker={page.faq.kicker} title={page.faq.title} />
-      <CityAlertsCapture ground="pink" interests={page.notify.interests} kicker={page.notify.kicker} place={page.notify.place} title={page.notify.title}
-        media={whatsOn ? <CatchAppCaptureImage {...whatsOn} caption={undefined} size="md" /> : undefined} />
+      {page.empty ? null : (
+        <CityAlertsCapture ground="pink" interests={notify.interests} kicker={notify.kicker} place={notify.place} title={notify.title}
+          media={whatsOn ? <CatchAppCaptureImage {...whatsOn} caption={undefined} size="md" /> : undefined} />
+      )}
     </CitySiteChrome>
   );
 }

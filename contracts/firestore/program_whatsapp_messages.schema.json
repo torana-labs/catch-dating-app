@@ -80,6 +80,26 @@
       ],
       "x-catch-ownership": "server-only"
     },
+    "mediaRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mediaId",
+        "mimeType"
+      ],
+      "description": "WhatsApp's own id and type for a photo or file the guest sent, for reading a ticket. The file is never stored.",
+      "properties": {
+        "mediaId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,32}$"
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 161
+        }
+      },
+      "x-catch-ownership": "server-only"
+    },
     "text": {
       "type": [
         "string",

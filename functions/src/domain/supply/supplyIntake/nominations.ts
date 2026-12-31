@@ -71,10 +71,18 @@ export async function adminNominateOrganizerHandler(request: CallableRequest<unk
     seed: {name: data.name, urls: data.urls, notes: data.notes, categories},
     submittedBy: {role: "associate" as const, uid: context.uid, partnerId: null},
     submittedAt: now.toISOString(),
-    origin: {kind: "admin_nomination" as const, id: data.requestId},
+    // Named after the lead, the listing links it when a person approves it.
+    origin: data.leadIntentId ? {kind: "sales_inbound_intent" as const, id: data.leadIntentId} :
+      {kind: "admin_nomination" as const, id: data.requestId},
   };
   const result = await db.runTransaction(async (tx) => {
     await assertListingProgramOpen(db, "Nothing was queued.", tx);
+    if (data.leadIntentId) {
+      const lead = (await tx.get(db.collection("salesInboundIntents").doc(data.leadIntentId))).data();
+      if (lead?.status !== "needs_identity_review") {
+        throw new HttpsError("failed-precondition", "This lead is already linked or closed. Reload the inbox.");
+      }
+    }
     const created = await createSupplyIntakeRequest(tx, db, intake, now);
     if (created.created) {
       setAdminAuditLogInTransaction(tx, db, context, {

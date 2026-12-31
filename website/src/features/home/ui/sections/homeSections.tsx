@@ -11,11 +11,14 @@ import {
   CatchCtaSection,
   type CatchCtaSectionTile,
   CatchFaqSection,
+  CatchFeatureTile,
   CatchField,
   CatchForm,
   CatchGroundCard,
   CatchHeroSection,
+  CatchLinkedText,
   CatchReviewItem,
+  CatchScreenPreview,
   CatchSiteDock,
   CatchSplitSection,
   CatchStack,
@@ -49,7 +52,8 @@ const filterValues: HomeFilter[] = ["all", ...homeFormats.map((item) => item.for
 /**
  * The opening band. An open city leads with guests: the headline, the way to
  * its plans and the host link in the phone's first screen, with the soonest
- * plan floating over the app. A city that has not opened leads with hosts.
+ * plan floating over the app. A city that has not opened leads with hosts,
+ * and the card under their buttons takes a guest's opening-day notice.
  */
 function HomeHero({captures, home, offerOpen}: {captures: CaptureSlots; home: Home; offerOpen: boolean}) {
   const city = home.city.label;
@@ -64,6 +68,7 @@ function HomeHero({captures, home, offerOpen}: {captures: CaptureSlots; home: Ho
         lead={offerOpen ? copy.launchHero.foundingBody : copy.launchHero.body}
         link={home.liveCity ? {label: fill(copy.soon.liveCityAction, {city: home.liveCity.label}), href: home.cityHref(home.liveCity.slug)} : undefined}
         media={tablet ? <CatchAppCaptureImage {...tablet} caption={undefined} tilt="left" /> : undefined}
+        notice={{id: "whats-on", title: copy.soon.title, body: fill(copy.soon.lead, {coming: home.coming, city}), children: <LaunchNoticeForm home={home} />}}
         title={fill(copy.launchHero.title, {city})}
       />
     );
@@ -100,11 +105,11 @@ function HomeHero({captures, home, offerOpen}: {captures: CaptureSlots; home: Ho
 function HomeEntries({home}: {home: Home}) {
   const city = home.city.label;
   const targets: Record<string, Pick<CatchCardGridEntry, "href" | "ground" | "icon">> = {
-    new: {href: home.discovery.newToCity ?? home.exploreHref, ground: "coral", icon: "location"},
+    new: {href: home.discovery.newToCity ?? home.plansHref, ground: "coral", icon: "location"},
     solo: {href: "#how", ground: "pink", icon: "person"},
-    level: {href: home.exploreHref, ground: "mint", icon: "trend"},
-    friends: {href: home.exploreHref, ground: "yellow", icon: "people"},
-    daytime: {href: home.exploreHref, ground: "indigo", icon: "anytime"},
+    level: {href: home.plansHref, ground: "mint", icon: "trend"},
+    friends: {href: home.plansHref, ground: "yellow", icon: "people"},
+    daytime: {href: home.plansHref, ground: "indigo", icon: "anytime"},
     safety: {href: "#safety", ground: "ink", icon: "safety"},
   };
   return (
@@ -133,9 +138,12 @@ const formatPageHref = (home: Home, format: DiscoveryFormatKey | undefined) =>
 /**
  * "Start with what you feel like doing": the formats, each to the city's
  * page for it, and more kinds as chips. A format with no page in the city
- * yet filters the city's plans instead (?format= and ?q= keep working).
+ * yet filters the city's plans instead (?format= and ?q= keep working). A
+ * city with nothing in the next two weeks leaves the band out: every link
+ * in it would open an empty list.
  */
 function HomeFormats({home}: {home: Home}) {
+  if (home.noPlans) return null;
   const city = home.city.label;
   // Only photos approved for the live site; a format without one shows its activity artwork (website-v2 README, #875).
   const photos: Partial<Record<string, string>> = {run: "/assets/events/social-run-music-hero-960.jpg", dinner: "/assets/marketing/home-dinner.jpg"};
@@ -183,7 +191,7 @@ function PlanFilters({home}: {home: Home}) {
  * An open city's plans: this week, or the next two weeks when the week is
  * quiet or the city is thin. With nothing in the next two weeks the band is
  * the WhatsApp sign-up instead, never a heading over an empty list. A busy
- * city ends with a link to everything under its cards. The header's city
+ * city ends with a button to everything under its cards. The header's city
  * picker switches city; the band lists no other cities (21 Nov 2026).
  */
 function HomePlans({home}: {home: Home}) {
@@ -210,10 +218,10 @@ function HomePlans({home}: {home: Home}) {
       layout="rail"
       lead={thin ? fill(copy.week.thinLead, {city}) : areas ? fill(copy.week.lead, {areas}) : fill(copy.week.leadNoAreas, {city})}
       // A thin city already shows every plan; a busy one links to all of them under the cards.
-      moreLink={thin || home.unavailable ? undefined : {
+      actions={thin || home.unavailable ? undefined : [{
         label: home.weekCount === 1 ? fill(copy.week.seeAllOne, {city}) : fill(copy.week.seeAll, {count: home.weekCount, city}),
-        href: home.exploreHref,
-      }}
+        href: home.exploreHref, variant: "secondary",
+      }]}
       title={fill(home.upcoming ? copy.week.upcomingTitle : copy.week.title, {city})}
     />
   );
@@ -303,7 +311,7 @@ function CityAlertsForm({home}: {home: Home}) {
   );
 }
 
-/** "Here for the plans?": one WhatsApp message on opening day, news only if ticked. */
+/** "Here for the plans?": what the person would come to if they say, one WhatsApp message on opening day, news only if ticked. */
 function LaunchNoticeForm({home}: {home: Home}) {
   const city = home.city.label;
   const notice = useLaunchNoticeController(city, undefined, {slug: home.city.slug, source: home.citySource});
@@ -312,6 +320,15 @@ function LaunchNoticeForm({home}: {home: Home}) {
       {notice.joined ? null : (
         <CatchForm noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
           <CatchStack gap={12}>
+            <CatchStack gap={8}>
+              <CatchText as="span" id="launch-interests" variant="label-action">{copy.notice.interests}</CatchText>
+              <CatchStack aria-labelledby="launch-interests" direction="row" gap={8} role="group" wrap>
+                {copy.notice.interestOptions.map((option) => (
+                  <CatchChip disabled={notice.sending} key={option.id} label={option.label} onPressed={() => notice.toggleInterest(option.id)}
+                    selected={notice.interests.includes(option.id)} size="sm" />
+                ))}
+              </CatchStack>
+            </CatchStack>
             <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={notice.status.tone === "is-error" ? notice.status.message : null}
               inputHint={copy.notice.phoneHint} inputMode={notice.sending ? "inactive" : "editable"} labelMode="hidden" onChanged={notice.setPhone}
               recipe="phone" required title={copy.notice.phone} value={notice.phone} />
@@ -323,21 +340,6 @@ function LaunchNoticeForm({home}: {home: Home}) {
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{notice.status.tone === "is-success" ? notice.status.message : ""}</CatchText>
     </CatchStack>
-  );
-}
-
-/** A city that has not opened: what is coming, and the opening-day notice in place of plans. */
-function HomeLaunchingSoon({home}: {home: Home}) {
-  return (
-    <CatchCtaSection
-      capture={<LaunchNoticeForm home={home} />}
-      ground="paper"
-      id="whats-on"
-      kicker={copy.soon.eyebrow}
-      kickerAccent="pink"
-      lead={fill(copy.soon.lead, {coming: home.coming, city: home.city.label})}
-      title={copy.soon.title}
-    />
   );
 }
 
@@ -358,13 +360,14 @@ function HomeHosts({captures, home, offerOpen}: {captures: CaptureSlots; home: H
   return (
     <CatchSplitSection
       actions={actions}
-      body={early && offerOpen ? fill(copy.host.foundingBody, {city: home.city.label}) : copy.host.fees}
+      body={copy.host.fees}
       flush={media != null}
       ground="indigo"
       id="hosts"
       kicker={copy.host.eyebrow}
       lead={copy.host.body}
       media={media}
+      metric={early && offerOpen ? {...copy.host.founding, note: fill(copy.host.founding.note, {city: home.city.label})} : undefined}
       title={copy.host.title}
     />
   );
@@ -372,7 +375,7 @@ function HomeHosts({captures, home, offerOpen}: {captures: CaptureSlots; home: H
 
 /** How a night works: three steps beside the checked-in screen. */
 function HomeNight({captures}: {captures: CaptureSlots}) {
-  const checkedIn = captureSlot(captures, "guest-checked-in");
+  const checkedIn = captureSlot(captures, "guest-checked-in-quiz");
   return (
     <CatchSplitSection
       flush={checkedIn != null}
@@ -387,49 +390,70 @@ function HomeNight({captures}: {captures: CaptureSlots}) {
   );
 }
 
-/** Proof: what is in place, and a real review only when a guest who booked has written one. */
+/**
+ * Proof: what is in place, a way to the whole safety page and an approved
+ * photo of a table; a real review joins the photo only when a guest who booked
+ * has written one.
+ */
 function HomeProof({home}: {home: Home}) {
   const review = home.review;
   return (
     <CatchSplitSection
+      actions={[{label: copy.safety.action, href: "/safety/", variant: "secondary"}]}
       align="start"
       checks={copy.safety.checks}
       id="safety"
       kicker={copy.safety.eyebrow}
       kickerAccent="pink"
       lead={copy.safety.lead}
-      media={review ? (
-        <CatchReviewItem badge={<CatchBadge label={copy.safety.verified} size="sm" tone="success" />} body={review.comment} meta={review.eventTitle}
-          name={review.reviewerName} rating={review.rating} ratingLabel={fill(copy.safety.rating, {rating: review.rating})} variant="card" />
-      ) : undefined}
+      media={(
+        <CatchStack gap={16}>
+          <CatchScreenPreview image={copy.safety.photo} kind="photo" semanticsLabel={copy.safety.photoAlt} />
+          {review ? (
+            <CatchReviewItem badge={<CatchBadge label={copy.safety.verified} size="sm" tone="success" />} body={review.comment} meta={review.eventTitle}
+              name={review.reviewerName} rating={review.rating} ratingLabel={fill(copy.safety.rating, {rating: review.rating})} variant="card" />
+          ) : null}
+        </CatchStack>
+      )}
       title={copy.safety.title}
     />
   );
 }
 
 /**
- * The organizers band: only the organizers Settings → Discovery lets it show,
- * left out while the city has fewer than its minimum, and "Claim your page"
- * only when the setting offers it.
+ * The organizers band: up to four roomy cards, each with the next plan on its
+ * own strip and a button to the organizer's page, where following happens;
+ * phones swipe through them. Only the organizers Settings → Discovery lets it
+ * show, left out while the city has fewer than its minimum, and the mint
+ * "Claim your page" tile takes the last place only when the setting offers it.
  */
 function HomeOrganizers({home}: {home: Home}) {
   const city = home.city.label;
+  const words = copy.organizers;
   if (home.organizers.length === 0) return null;
+  const claim = home.organizersClaimAction ? words.claimTile : null;
   return (
     <CatchCardGrid
-      actions={home.organizersClaimAction ?
-        [{label: copy.organizers.claimBandAction, href: "/claim/", variant: "secondary"}] : undefined}
       columns={4}
+      ground="paper"
       id="organizers"
-      items={home.organizers.map((organizer) => ({
-        id: organizer.key, name: organizer.name, initials: organizer.initials, logoUrl: organizer.logoUrl,
-        color: organizer.color, meta: organizer.meta,
-        href: organizer.action.kind === "none" ? undefined : organizer.action.href,
-      }))}
-      kicker={fill(home.live ? copy.organizers.liveEyebrow : copy.organizers.soonEyebrow, {city})}
+      items={home.organizers.slice(0, claim ? 3 : 4).map((organizer) => {
+        const open = organizer.action.kind === "claim" ? words.claim : words.open;
+        return {
+          id: organizer.key, ground: "white", name: organizer.name, subtitle: organizer.subtitle, initials: organizer.initials, logoUrl: organizer.logoUrl,
+          monogramGround: organizer.monogramGround, next: organizer.next, footnote: organizer.footnote, href: organizer.href,
+          action: organizer.action.kind === "none" ? undefined : (
+            <CatchButton fullWidth href={organizer.action.href} label={open} semanticsLabel={`${open}: ${organizer.name}`} size="sm" variant="secondary" />
+          ),
+        };
+      })}
+      kicker={fill(home.live ? words.liveEyebrow : words.soonEyebrow, {city})}
       kind="org"
-      lead={copy.organizers.lead}
-      title={home.live ? copy.organizers.liveTitle : copy.organizers.soonTitle}
+      last={claim ? <CatchFeatureTile body={claim.body} ground="mint" link={{label: claim.action, href: "/claim/"}} title={fill(claim.title, {city})} /> : undefined}
+      // Cards with a page to open swipe on a phone; before launch there is nothing to press, so they stack.
+      layout={home.organizers.some((organizer) => organizer.href) ? "rail" : undefined}
+      lead={words.lead}
+      title={home.live ? words.liveTitle : words.soonTitle}
     />
   );
 }
@@ -567,7 +591,9 @@ function HomeFaq() {
   return (
     <CatchFaqSection
       id="faq"
-      items={copy.faq.items.map((item) => ({id: item.id, question: item.question, answer: guestAppLive && "liveAnswer" in item ? item.liveAnswer : item.answer}))}
+      items={copy.faq.items.map((item) => ({id: item.id, question: item.question, answer: "link" in item ? (
+        <CatchLinkedText parts={[`${item.answer} `, {...item.link, arrow: true}]} />
+      ) : guestAppLive && "liveAnswer" in item ? item.liveAnswer : item.answer}))}
       kicker={copy.faq.eyebrow}
       title={copy.faq.title}
     />
@@ -577,8 +603,8 @@ function HomeFaq() {
 /**
  * The homepage, band for band as the playbook's homepage board, in the
  * city's state: the site header with the city picker, the hero, the entry
- * tiles, the plans (or the launch notice), the host band early in a thin or
- * launching city, the formats, how a night works, the proof, the host band
+ * tiles, an open city's plans (a launching city takes the notice in its
+ * hero), the host band early in a thin or launching city, the formats, how a night works, the proof, the host band
  * late in a busy city, the organizers, the app band, the refer panel, the
  * FAQ, the footer and the phone action bar. It arranges the
  * library's section components and binds the controller's view of the city.
@@ -588,11 +614,14 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
   // The founding offer shows only while the city's public counter reads open, never a place that is gone.
   const offerOpen = useFoundingHostOffer(early ? home.marketId : undefined);
   const chrome = cityChromeLinks(home.city, home.discovery);
+  // Without plans the band is a sign-up, so the phone bar's main action goes there and "See plans" gives way to hosting.
+  const plansBand = home.live && !home.empty;
   return (
     <>
       <PublicSiteHeader
         actions={<CityPicker cities={home.cities} onChoose={home.chooseCity} selected={home.city} />}
         newToCity={chrome.newToCity}
+        showWhatsOn={home.showWhatsOn}
         whatsOnHref={home.exploreHref}
         // On phones the site dock carries Get notified, so the header keeps to the city and the menu.
         wideActions={<CatchButton href="#app" label={copy.header.app} size="sm" />}
@@ -600,7 +629,7 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
       <WebsitePageMain id="top">
         <HomeHero captures={captures} home={home} offerOpen={offerOpen} />
         <HomeEntries home={home} />
-        {home.live ? <HomePlans home={home} /> : <HomeLaunchingSoon home={home} />}
+        {home.live ? <HomePlans home={home} /> : null}
         {early ? <HomeHosts captures={captures} home={home} offerOpen={offerOpen} /> : null}
         <HomeFormats home={home} />
         <HomeNight captures={captures} />
@@ -611,11 +640,12 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
         <HomeRefer home={home} />
         <HomeFaq />
       </WebsitePageMain>
-      <PublicSiteFooter appHref={guestAppHref} cities={footerCities(home.cities)} cityFormats={chrome.cityFormats} exploreHref={home.exploreHref} />
+      <PublicSiteFooter appHref={guestAppHref} cities={footerCities(home.cities)} cityFormats={chrome.cityFormats} exploreHref={home.exploreHref}
+        showWhatsOn={home.showWhatsOn} />
       <CatchSiteDock
         label={copy.dock.label}
-        primary={{label: guestAppActionLabel, href: home.live ? "#app" : "#whats-on", accent: "pink"}}
-        secondary={home.live ? {label: copy.dock.plans, href: "#whats-on"} : {label: copy.hero.hostAction, href: "/host/"}}
+        primary={{label: guestAppActionLabel, href: plansBand ? "#app" : "#whats-on", accent: "pink"}}
+        secondary={plansBand ? {label: copy.dock.plans, href: "#whats-on"} : {label: copy.hero.hostAction, href: "/host/"}}
       />
     </>
   );

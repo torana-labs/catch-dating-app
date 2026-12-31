@@ -1,5 +1,5 @@
 import {websiteCities} from "@content/markets";
-import type {CitySource} from "./cityChoice";
+import type {CitySource} from "../../marketing/model/cityChoice";
 
 /** The city a homepage lead is for: the page's city, and how the site reached it. */
 export interface HomeLeadCity {

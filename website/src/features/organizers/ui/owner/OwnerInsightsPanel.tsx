@@ -1,5 +1,6 @@
 import {CatchBarIndicator, CatchIndexRow, CatchMetricSection, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../../content/ownerView";
+import {ownerInsightLines} from "../../model/ownerInsights";
 import type {OwnerViewController} from "../../controllers/useOwnerViewController";
 
 const copy = ownerViewCopy.insights;
@@ -34,12 +35,13 @@ export function renderOwnerNotice({controller, panel, saved, failed}: {
 
 /**
  * The last 30 days from the nightly organizerInsights roll-up: the four
- * numbers, visits each day, and where link clicks came from.
+ * numbers and what they add up to, visits each week, and where link clicks came from.
  */
 export function OwnerInsightsPanel({controller}: {controller: OwnerViewController}) {
   const insights = controller.data?.insights;
   if (!insights) return null;
   const {totals} = insights;
+  const lines = ownerInsightLines(controller.data!);
   const weeks = ownerWeeks(insights.days);
   const peak = weeks.reduce((max, week) => Math.max(max, week.value), 0);
   return (
@@ -48,11 +50,18 @@ export function OwnerInsightsPanel({controller}: {controller: OwnerViewControlle
         title={copy.title}>
         <CatchMetricSection label={copy.metricsLabel} metrics={[
           {label: copy.metrics.visits, value: copy.count(totals.visits)},
-          {label: copy.metrics.linkClicks, value: copy.count(totals.linkClicks)},
+          {label: copy.metrics.linkClicks, value: copy.count(totals.linkClicks), note: lines.clickRate ?? undefined},
           {label: copy.metrics.bookingClicks, value: copy.count(totals.bookingClicks)},
           {label: copy.metrics.newFollowers, value: copy.count(totals.newFollowers)},
         ]} />
       </CatchSection>
+      {lines.trend || lines.summary ? (
+        <CatchStack gap={4}>
+          {lines.trend ? <CatchText as="p" variant="title-row">{lines.trend.title}</CatchText> : null}
+          {lines.trend ? <CatchText as="p" tone="secondary" variant="body-small">{lines.trend.body}</CatchText> : null}
+          {lines.summary ? <CatchText as="p" variant="body">{lines.summary}</CatchText> : null}
+        </CatchStack>
+      ) : null}
       {peak > 0 ? (
         <CatchBarIndicator bars={weeks} height={96} label={copy.chartLabel} recipe="chart" />
       ) : null}

@@ -26,7 +26,7 @@ export interface CatchFeeCalculatorProps extends Omit<HTMLAttributes<HTMLDivElem
   /** The slider's ends as the page formats them. */
   minLabel: string;
   maxLabel: string;
-  /** The worked-out figures, two across (one column on phones). */
+  /** The worked-out figures, two across (one column on phones); an odd last one runs the full width. */
   tiles: readonly CatchFeeCalculatorTile[];
   /** A line under the tiles that says what the figures mean now, such as that the cap is reached. */
   status?: string;

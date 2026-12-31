@@ -1,0 +1,39 @@
+{
+  "components": [
+    {
+      "id": "route_stopped_drafts",
+      "kind": "route",
+      "owner": "features/stoppedDrafts",
+      "source": "admin/src/features/stoppedDrafts/ui/StoppedDraftsScreen.tsx",
+      "exportName": "StoppedDraftsScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesStoppedDrafts.stories.tsx",
+        "exportName": "StoppedDraftsRouteStory",
+        "states": [
+          "told",
+          "not-told",
+          "opted-out"
+        ]
+      },
+      "notes": "Stopped drafts: hosts who confirmed a phone and started a try-it draft, then left: tool, city, last step, claimed or not and days left, from adminListStoppedDrafts. A number shows only when the phone step said we may message it and it has not opted out. Backed by the sample in admin/src/features/stoppedDrafts/api/stoppedDraftsRepository.ts."
+    },
+    {
+      "id": "route_stopped_drafts_live_controller",
+      "kind": "route",
+      "owner": "features/stoppedDrafts",
+      "source": "admin/src/features/stoppedDrafts/ui/StoppedDraftsRouteScreen.tsx",
+      "exportName": "StoppedDraftsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Stopped drafts controller; deterministic prop-driven visual coverage remains on route_stopped_drafts."
+    }
+  ]
+}

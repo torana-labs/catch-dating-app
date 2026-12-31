@@ -1,46 +1,89 @@
-# Flight enrichment preparation
+# Live flights
 
-Flight enrichment reuses the direct AeroDataBox adapter, freshness fences,
-polling and subscription implementations. Manual `readyAt` and `manualCurbAt`
-remain operational facts. Account/key existence does not prove usability.
-No account login, key validation, purchase, secret creation, IAM mutation,
-provider call, live purge or deployment is part of offline preparation.
+Wedding guests' arrivals are tracked through AeroDataBox's direct API: a sweep
+every 15 minutes, and alerts pushed by the provider in the last six hours.
+Built and tested against made-up answers; off everywhere, because no provider
+account exists. `readyAt` and `manualCurbAt`, set by staff, always win over
+anything a provider says.
 
-## States and controls
+## What happens when a flight is diverted
 
-| State | Secret reference | Nonsecret policy | Runtime behavior |
+- The leg turns `diverted`, by push or by the next sweep. The live board shows
+  an urgent "AI847 was diverted" alert, an armed flight disruption message
+  goes to dispatchers, and the leg has no pickup time, so no car is planned.
+- A diverted record counts even when it already names the other airport, as
+  long as the number, origin and scheduled arrival agree. That airport's time
+  and terminal are never saved as this pickup's.
+- A status is read by name or by number: some pushes carry `11` for
+  `Diverted`.
+- A diversion stands until the provider gives a new arrival time for a flight
+  that is on its way again. "Landed" straight after it does not send a car,
+  because it may be the other airport. Staff mark the guest ready or set the
+  time by hand.
+- AeroDataBox documents no field naming the other airport, so the alert does
+  not name one.
+
+One push updates every guest of that wedding on the flight, and the flight has
+one paid subscription per wedding. Departures and trains are never looked up,
+and a flight two days past its time is dropped.
+
+## Switches
+
+| State | `FLIGHT_PROVIDER_CONFIG_VERSION` | `FLIGHT_PROVIDER_POLICY` | What runs |
 | --- | --- | --- | --- |
-| Unpaid / inactive (required now) | Blank | Blank | No secret access or polling; manual provider refresh fails closed; webhook rejects |
-| Credential stored, inactive | Still blank; even a populated reference is insufficient | Blank | Same inactive behavior; storage never grants rollout authority |
-| Future approved DEV polling pilot | Same-project numeric version | Valid `catch.flight-policy/v1` | Only named programs AND legs; at most five of each, at most 24 hours; alerts remain disabled |
-| Alerts or general rollout | Not supported by this preparation | Any other mode rejected | Separate acceptance and implementation required |
+| Off (now) | Blank | Blank | Nothing: no reads, no secret, no provider. The webhook refuses every request |
+| Off, key stored | Pinned version | Blank or expired | Only the release of subscriptions still on record. The key is read only if there is one |
+| Trial | Pinned version | `polling-pilot` | Up to five named journeys for up to 24 hours, polling only |
+| Live | Pinned version | `alerts` | Sweeps and pushes for named weddings or all of them |
 
-`FLIGHT_PROVIDER_POLICY` is a nonsecret Firebase string parameter, independent
-of the existing credential envelope. Blank, malformed, not-yet-started and
-expired policies fail closed before credential access. The prepared pilot
-shape has exactly `schema`, `mode`, `programIds`, `legIds`, `startsAt`,
-`expiresAt`, `maxRequestsPerDay`; mode is `polling-pilot`, timestamps identify
-an explicit window of at most 24 hours, and the daily limit is 1–100 attempts.
-No active policy is supplied by this document. The existing deployment
-materializer always writes a blank policy and rejects nonblank overrides,
-including otherwise valid pilots. Activation therefore also needs a later
-reviewed source change to admit policy materialization. No CI workflow changes
-are included here.
+The live policy is one line of JSON with exactly these fields:
 
-Both scheduler and manual refresh reserve before each HTTP attempt in the
-existing server-only `rateLimits` collection, sharing `flight-provider`
-counters for a UTC day and second. This permits one attempt per fixed second
-and at most the selected daily count per project, even across instances.
-Sequential polling pauses 1.1 seconds; concurrent traffic can still be denied.
-Failed/uncertain requests consume reservations. These are request limits, not
-billing-unit or account-wide spend guarantees. A window crossing midnight can
-consume two daily allowances. Account usage in another project/client is not
-counted; cross-environment use requires account-level budget coordination.
-The pilot reads exact leg IDs, avoiding unrelated-program sweep starvation.
-No subscription creation, automatic credit refill or webhook ingestion is
-wired into this mode. Existing alert tests remain fake-only.
+```json
+{"schema":"catch.flight-policy/v1","mode":"alerts","programIds":"all","startsAt":"2027-02-01T00:00:00Z","expiresAt":"2027-08-01T00:00:00Z","maxRequestsPerDay":1000,"maxAlertsPerDay":500}
+```
 
-## Proposed secure DEV entry (not authorized to execute yet)
+`programIds` is `"all"` or up to 50 ids. The dates may span a year at most, so
+the plan is looked at again. A malformed or expired policy is off.
+
+Limits, all in the server-only `rateLimits` collection:
+
+- every status call is reserved first, one a second and `maxRequestsPerDay` a
+  UTC day, and a failed call is not given back;
+- every alert delivery is counted. Past `maxAlertsPerDay` the sweep deletes the
+  subscriptions and polling carries on, so spending can overrun by about 15
+  minutes of deliveries.
+
+These count attempts, not the provider's units, and not use of the same
+account elsewhere. AeroDataBox alerts are prepaid credits, and nothing here
+refills them.
+
+## Turning it on
+
+The release still refuses any policy
+(`tool/firebase/prepare_functions_params_for_deploy.mjs`,
+"must remain unconfigured in this milestone"). That refusal stays until the
+owner has chosen the provider. Then, in order:
+
+1. The owner opens the account and picks the plan (comparison below), and
+   settles the retention question below.
+2. Store the key on dev as described in "Secure DEV entry", and set
+   `FLIGHT_PROVIDER_CONFIG_VERSION` on the dev GitHub environment.
+3. In one reviewed change, replace the refusal with: a policy needs
+   `FLIGHT_PROVIDER_CONFIG_VERSION`, must pass the same checks as
+   `readFlightProviderPolicy`, and is written instead of the forced `" "`.
+   Its tests assert the refusal today and change with it.
+4. On dev, run a one-day `polling-pilot` on one real flight, then `alerts` on
+   one test wedding. Keep the first real push, and check that its shape and
+   status match `pushedFlights` and `normalizeAeroFlight`. A real diversion
+   cannot be arranged: replay that push with the status changed.
+5. Set the production secret and policy, release, and set `flight-tracking` to
+   `on` in `tool/firebase/feature_states.json`.
+
+To turn it off, blank the policy and keep the credential reference until the
+sweep has released the subscriptions. Blanking both at once leaves them
+running at the provider.
+
+## Secure DEV entry (needs the owner's go-ahead)
 
 This follows the existing Secret Manager authority and the concurrent secrets
 architecture audit; it introduces no alternate credential store.
@@ -73,53 +116,42 @@ editor. The user supplies the sensitive values locally; do not send them to an
 agent, chat, PR, shell command/history, logs, screenshot, dotenv file or source.
 An agent may subsequently inspect metadata only. Secret creation/version
 addition and runtime IAM each need action-time approval; this text grants none.
-Keep both live reference and policy blank after entry. Do not test the key.
+Keep the policy blank until the steps above.
 
-## Activation decisions still required
+## Which provider
 
-CAT144 owns rollout; the central backend owner coordinates reviewed source and
-release order. Before any provider call, choose the paid plan and approve its
-billing/license terms, exact DEV targets, time window, attempt/unit budget,
-operator and stop procedure. Require independent source review, selected checks,
-explicit deployment authorization, metadata-only identity review, and a later
-separately authorized provider smoke test. Mumbai pilot quality is unproven.
+Read on 31 Dec 2026. The providers' own sites could not be opened from the
+build session, so prices and features below come from search summaries of the
+cited pages and from published client code. **Check the price page before
+paying.** Estimates are ours: 300 flights a month, 40 status checks and 8
+alerts each, before tax.
 
-Provider observation retention is an unresolved product/data decision:
+| | Business price | 300 flights | Push alerts | Diverted | India | Opening an account |
+| --- | --- | --- | --- | --- | --- | --- |
+| **AeroDataBox** ([price](https://aerodatabox.com/pricing), [alerts](https://aerodatabox.com/flight-alert-api-2026)) | $19 a month, 40,000 units | about $19 (26,400 units) | Yes | Status; other airport not named | Nothing found per airport; its [coverage page](https://aerodatabox.com/data-coverage) must be read | Self-serve dashboard; Indian cards not mentioned |
+| **FlightAware AeroAPI** ([page](https://www.flightaware.com/commercial/aeroapi/)) | Standard, $100 a month minimum | about $108 | Yes | Status, and the other airport through a second record | No official figure found | Self-serve account; card terms not found |
+| **Cirium FlightStats** ([docs](https://developer.flightstats.com/api-docs/flightstatus/v2/flightstatusresponse)) | Shown only after sign-in | Unknown | Yes | Status and the other airport, when known | Not checked | Trial approved in about a business day |
+| **Aviationstack** ([docs](https://aviationstack.com/documentation)) | $49.99, 10,000 calls | about $90 | None found | Status only | Not mentioned | Self-serve, card |
+| **AirLabs** ([docs](https://airlabs.co/docs/schedules)) | $49, 25,000 calls | about $49 | Beta | No diverted status found | Not checked | Self-serve |
 
-1. Approve whether `arrivalTerminal`, `flightStatus`, `estimatedArrivalAt` and
-   provider-authored `actualArrivalAt` become expiring observations, with
-   field-level origin, observed-at, expiry and policy-version metadata.
-2. Choose the plan-specific duration plus termination/purpose expiry. A
-   polling stop or 24-hour pilot expiry does not delete stored observations.
-3. Approve read/export behavior on expiry and a reviewed migration strategy for
-   existing fields whose individual provenance is unknown. Never infer that
-   every existing arrival field is provider-owned; do not erase independently
-   authored operational facts. No human writer of `actualArrivalAt` has been
-   established; `readyAt`/`manualCurbAt` are distinct.
-4. Amend the authored [R11 policy](../../../../../docs/plans/r11_program_retention_policy.md)
-   explicitly before implementing deletion/migration. Current R11 preserves
-   flight fields indefinitely and anonymizes only archive + 60 days. Current
-   code cleans subscriptions during anonymization, not immediately at archive;
-   blank configuration can discard subscription IDs without remote cleanup.
-   Inventory/resolve any previous subscriptions before a pilot or shutdown;
-   disabling local config cannot stop existing provider deliveries/charges.
-   The shared credential loader is also used by retention: an inactive or
-   expired policy supplies no cleanup key; an active pilot may allow retention
-   DELETE calls outside polling targets/counters. The polling limits do not
-   fence that existing cleanup path. Repair it before activation.
+**Recommendation: AeroDataBox, the $19 plan.** It is the cheapest, it is the
+one this code already speaks, and it has both pushes and a diverted status.
+Two weddings of 300 flights in one month would pass its 40,000 units; the next
+plan is $99. Before paying, read its India coverage. After paying, its free
+airport health endpoint says whether live updates work at the airports of the
+first wedding.
 
-No new field provenance or expiry is persisted in this patch because that would
-prematurely select a data contract and retention policy. These decisions and
-subscription-cleanup repair block live activation, including the polling pilot.
+If live updates are weak there, or the alert must name the other airport,
+FlightAware Standard is the one to move to. It needs a new adapter beside
+`aeroDataBox.ts`; the policy, sweep, diversion rules and board stay.
 
-Official references (checked 2026-10-03):
-[pricing and caching terms](https://aerodatabox.com/pricing),
-[alert credits and retries](https://aerodatabox.com/flight-alert-api-2026/),
-[coverage](https://aerodatabox.com/data-coverage),
-[direct API specification](https://doc.aerodatabox.com/docs/openapi-direct-v1.json).
-Direct Starter is $19/month before tax, 40,000 units and 5 requests/second,
-with seven-day caching; Growth allows extended caching while subscribed.
-No plan is selected. Alerts use credits converted 1:1 from units and charge
-attempts/retries. India coverage figures are completeness estimates, not
-accuracy or proof for a specific Mumbai flight. Review current provider terms
-and purpose/termination restrictions before selecting retention.
+## Still the owner's to decide
+
+How long a provider's times and status may be kept. An earlier reading of the
+terms (3 Oct 2026) found seven days of caching on the $19 plan and longer
+while subscribed on the $99 plan. Today the fields stay on the leg, and the
+[R11 policy](../../../../../docs/plans/r11_program_retention_policy.md) keeps
+flight fields after a wedding is archived. Either ask AeroDataBox whether a
+wedding's own arrival record counts as caching, or clear the provider's fields
+a week after landing. Nothing marks who wrote `actualArrivalAt` in old rows, so
+a clean-up must not assume it was the provider.

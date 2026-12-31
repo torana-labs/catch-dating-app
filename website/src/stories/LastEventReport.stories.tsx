@@ -1,9 +1,10 @@
 import {expect, fireEvent, within} from "storybook/test";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchRoot} from "@catch/web-ui";
+import {CatchGroundCard, CatchRoot} from "@catch/web-ui";
 import {applyBrand, brand} from "@content/brand";
 import page from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
+import {LeadAlternative} from "../features/playbook/ui/LeadAlternative";
 import {LastEventReport} from "../features/marketing/ui/LastEventReport";
 
 const meta = {
@@ -22,19 +23,35 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// The numbers band as /product/reports-and-payouts/ writes it: its words come from the page's labels.
-const section = applyBrand(validatedPlaybookPage(page)).sections.find((item) => item.type === "custom" && item.component === "lastEventReport");
-const custom = section?.type === "custom" ? section : undefined;
-const labels = Object.fromEntries((custom?.labels ?? []).map((label) => [label.key, label.text]));
+// "Enter three numbers" in the try band of /product/reports-and-payouts/: its words come from the page's labels.
+const band = applyBrand(validatedPlaybookPage(page)).sections.find((section) => section.id === "try");
+const alternative = band?.type === "split" ? band.alternative : undefined;
+const labels = Object.fromEntries((alternative?.labels ?? []).map((label) => [label.key, label.text]));
 const storyRoutes = ["product_reports"];
 
 function Report() {
   return (
     <CatchRoot theme="day">
-      <LastEventReport ground="paper" id="numbers" kicker={custom?.kicker} labels={labels} lead={custom?.lead} title={custom?.title} />
+      <LastEventReport labels={labels} lead={alternative?.lead} />
     </CatchRoot>
   );
 }
+
+/** Behind the switch in the try band, beside the page's own form; the form here is a stand-in. */
+export const SecondWay: Story = {
+  name: "Last event report · second way in the band",
+  parameters: {layout: "fullscreen", catchComponent: {id: "lead_alternative", routeIds: storyRoutes, states: ["form", "alternative"]}},
+  render: () => (
+    <CatchRoot theme="day">
+      {alternative ? <LeadAlternative alternative={alternative} form={<CatchGroundCard ground="white" outlined>{alternative.formLabel}</CatchGroundCard>} /> : null}
+    </CatchRoot>
+  ),
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole("tab", {name: alternative?.label}));
+    await expect(await canvas.findByRole("textbox", {name: labels.sold})).toBeVisible();
+  },
+};
 
 /** Before the host types anything: empty fields with the try card's hints, and no figure. */
 export const Empty: Story = {

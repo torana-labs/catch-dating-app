@@ -9,7 +9,7 @@
     "noindex": false
   },
   "header": {"variant": "guest"},
-  "footer": {"variant": "guest"},
+  "footer": {"variant": "guest", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -21,7 +21,8 @@
       "actions": [
         {"label": "See what’s on", "to": {"route": "visitor_discovery"}, "emphasis": "primary"},
         {"label": "Read the code of conduct", "to": {"anchor": "conduct"}, "emphasis": "secondary"}
-      ]
+      ],
+      "media": {"kind": "photo", "asset": "/assets/marketing/home-dinner.jpg", "alt": "Five people talking and laughing over dinner at a shared table"}
     },
     {
       "type": "tiles",
@@ -77,7 +78,42 @@
       "kicker": "Code of conduct",
       "title": "What everyone agrees to.",
       "lead": "Everyone who uses {{brand.name}} agrees to our terms of use. These are the parts about how people treat each other, in the terms’ own words.",
+      "cards": [
+        {"title": "You must", "list": ["treat other people lawfully and respectfully"]},
+        {
+          "title": "You may not",
+          "list": [
+            "impersonate someone",
+            "misrepresent age, identity, authority, or event facts",
+            "harass, threaten, stalk, discriminate against, exploit, or endanger anyone",
+            "expose private information",
+            "manipulate reviews or engagement"
+          ]
+        }
+      ],
       "actions": [{"label": "Read the full terms", "to": {"route": "terms"}, "emphasis": "secondary"}]
+    },
+    {
+      "type": "tiles",
+      "id": "find-plans",
+      "ground": "white",
+      "kicker": "Choosing a plan",
+      "title": "Find plans that feel right.",
+      "columns": 2,
+      "items": [
+        {
+          "title": "What’s on",
+          "body": "See who’s hosting, where you meet and what’s included before you book.",
+          "ground": "yellow",
+          "link": {"to": {"route": "visitor_discovery"}, "label": "See plans"}
+        },
+        {
+          "title": "Just moved?",
+          "body": "Plans that welcome first-timers, and a group on day one.",
+          "ground": "mint",
+          "link": {"to": {"kind": "newToCity"}, "label": "New to {city}"}
+        }
+      ]
     },
     {
       "type": "split",
@@ -85,7 +121,7 @@
       "ground": "ink",
       "kicker": "If something isn’t right",
       "title": "Tell someone. We look into every report.",
-      "callout": {"figure": "112", "text": "In an emergency, call India’s emergency number first."},
+      "callout": {"figure": "112", "text": "In an emergency, call India’s emergency number first.", "call": "112"},
       "steps": [
         {"label": "1", "title": "On the night, tell your host", "body": "They’re there to help, and can move groups or step in."},
         {"label": "2", "title": "Report it to us", "body": "Message us on WhatsApp, or use the Help page. Only our team sees your report."},

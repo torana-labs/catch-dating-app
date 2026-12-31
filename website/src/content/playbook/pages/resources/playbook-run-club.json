@@ -43,34 +43,84 @@
       "meta": "3 minute read",
       "sections": [
         {
-          "heading": "Before the first run",
+          "heading": "Route",
+          "stage": {
+            "title": "Before the first run"
+          },
           "paragraphs": [
-            "Route. Start and finish at the same place, so nobody has to find their way back. A loop of 3 to 5 km is a friendly start: well lit, few road crossings, easy to describe in one line (“the gate by the lake, the side with the tea stall”). Walk or run it once at the same time of day before you announce it.",
-            "Time. In most Indian cities an early weekend start beats the heat and the traffic. Picking a time you can keep every week matters more than finding the perfect slot.",
-            "Format. A social run should have room for every pace. Plan two or three pace groups, each with a lead at the front and someone at the back (a “sweep”) so nobody runs alone at the back.",
-            "Free or paid. Most social runs are free. Charge when you’re adding something, like a coach, a track session, timing or coffee at the finish.",
-            "Sign-up page. Put one link in your bio with the meeting point, start time, distance, the pace groups and what to bring. On {{brand.name}}, runners can give their pace when they book, sign a waiver if you need one, and get a confirmation that tells them where to be."
+            "Start and finish at the same place, so nobody has to find their way back. A loop of 3 to 5 km is a friendly start: well lit, few road crossings, easy to describe in one line (“the gate by the lake, the side with the tea stall”)."
+          ],
+          "tip": "Walk or run it once at the same time of day before you announce it."
+        },
+        {
+          "heading": "Time",
+          "paragraphs": [
+            "In most Indian cities an early weekend start beats the heat and the traffic."
+          ],
+          "tip": "Picking a time you can keep every week matters more than finding the perfect slot."
+        },
+        {
+          "heading": "Format",
+          "paragraphs": [
+            "A social run should have room for every pace. Plan two or three pace groups, each with a lead at the front and someone at the back (a “sweep”) so nobody runs alone at the back."
           ]
         },
         {
-          "heading": "On the morning",
+          "heading": "Free or paid",
           "paragraphs": [
-            "What to get right on the day."
+            "Most social runs are free. Charge when you’re adding something, like a coach, a track session, timing or coffee at the finish."
+          ]
+        },
+        {
+          "heading": "Sign-up page",
+          "paragraphs": [
+            "Put one link in your bio with the meeting point, start time, distance, the pace groups and what to bring.",
+            "On {{brand.name}}, runners can give their pace when they book, sign a waiver if you need one, and get a confirmation that tells them where to be."
+          ]
+        },
+        {
+          "heading": "Arrival",
+          "stage": {
+            "title": "On the morning",
+            "lead": "What to get right on the day."
+          },
+          "paragraphs": [
+            "Be at the meeting point 15 minutes early, somewhere easy to spot.",
+            "With {{brand.name}}, runners check in by scanning a code at the meeting point, and you can add walk-ins in a few seconds."
+          ]
+        },
+        {
+          "heading": "Getting people talking",
+          "paragraphs": [
+            "Many newcomers turn up on their own.",
+            "{{brand.name}} builds pace pods from the paces runners gave and gives each pod a first-hello question. While the run is on, it sends runners nothing."
+          ],
+          "tip": "Before the start, put people into their pace groups and give each group one easy question to answer together."
+        },
+        {
+          "heading": "Safety basics",
+          "paragraphs": [
+            "On {{brand.name}}, you or your sweep mark each runner back, and anyone not marked stays on your list until you close the run."
           ],
           "list": [
-            "Arrival. Be at the meeting point 15 minutes early, somewhere easy to spot. With {{brand.name}}, runners check in by scanning a code at the meeting point, and you can add walk-ins in a few seconds.",
-            "Getting people talking. Many newcomers turn up on their own. Before the start, put people into their pace groups and give each group one easy question to answer together. {{brand.name}} builds pace pods from the paces runners gave and gives each pod a first-hello question. While the run is on, it sends runners nothing.",
-            "Safety basics. Do a short warm-up and say the route out loud. Name the lead and the sweep. Carry water, a basic first-aid kit and a charged phone. At the finish, count everyone back in. On {{brand.name}}, you or your sweep mark each runner back, and anyone not marked stays on your list until you close the run."
-          ]
+            "Do a short warm-up and say the route out loud.",
+            "Name the lead and the sweep.",
+            "Carry water, a basic first-aid kit and a charged phone."
+          ],
+          "tip": "At the finish, count everyone back in."
         },
         {
           "heading": "Afterwards",
+          "stage": {},
           "paragraphs": [
-            "Thank people the same day and say when the next run is. Ask one or two questions about the pace, the route and the time. Pay particular attention to first-timers, because the week after their first run is when they decide whether to come back. {{brand.name}} sends a feedback request after the run to runners on the app, and your report shows who came for the first time and who came back. Every runner also gets their own invite link, so you can see who brings friends."
-          ]
+            "Thank people the same day and say when the next run is. Ask one or two questions about the pace, the route and the time.",
+            "{{brand.name}} sends a feedback request after the run to runners on the app, and your report shows who came for the first time and who came back. Every runner also gets their own invite link, so you can see who brings friends."
+          ],
+          "tip": "Pay particular attention to first-timers, because the week after their first run is when they decide whether to come back."
         },
         {
           "heading": "Checklist",
+          "stage": {},
           "paragraphs": [
             "Tick these off before your first one."
           ],
@@ -86,15 +136,25 @@
         }
       ],
       "aside": {
-        "ground": "paper",
-        "title": "What {{brand.name}} costs",
-        "body": "{{brand.name}} is free for 30 days from your first event, then a small share of paid tickets, capped each month. Free events stay free.",
-        "action": {
-          "label": "See pricing",
-          "to": {
-            "route": "pricing"
+        "ground": "coral",
+        "title": "Start your run club on {{brand.name}}.",
+        "body": "Sign-ups, pace pods, a first hello at the start line and every runner marked back at the finish. Without the 200-message WhatsApp thread.",
+        "actions": [
+          {
+            "label": "Start free trial",
+            "to": {
+              "route": "host_start"
+            },
+            "emphasis": "primary"
+          },
+          {
+            "label": "Run clubs on {{brand.name}}",
+            "to": {
+              "route": "host_run_clubs"
+            },
+            "emphasis": "secondary"
           }
-        }
+        ]
       }
     },
     {
@@ -111,7 +171,8 @@
           "link": {
             "to": {
               "route": "host_run_clubs"
-            }
+            },
+            "label": "See what it does"
           }
         },
         {
@@ -120,7 +181,8 @@
           "link": {
             "to": {
               "route": "host_first_event"
-            }
+            },
+            "label": "See the plan"
           }
         },
         {
@@ -129,7 +191,8 @@
           "link": {
             "to": {
               "route": "playbooks"
-            }
+            },
+            "label": "See the guides"
           }
         }
       ]
@@ -140,7 +203,7 @@
       "ground": "coral",
       "kicker": "Your next event",
       "title": "Run it on {{brand.name}}.",
-      "lead": "Start the free trial, or book a walkthrough and we’ll set it up with you.",
+      "lead": "Start the free trial, or book a walkthrough and we’ll set it up with you. {{brand.name}} is free for 30 days from your first event, then a small share of paid tickets, capped each month. Free events stay free.",
       "actions": [
         {
           "label": "Start free trial",
@@ -153,6 +216,13 @@
           "label": "Book a walkthrough",
           "to": {
             "route": "host_walkthrough"
+          },
+          "emphasis": "secondary"
+        },
+        {
+          "label": "See pricing",
+          "to": {
+            "route": "pricing"
           },
           "emphasis": "secondary"
         }

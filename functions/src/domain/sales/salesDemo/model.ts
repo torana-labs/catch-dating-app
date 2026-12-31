@@ -2,6 +2,7 @@ import type {
   PartnerDemoReviewGrant,
   PartnerDemoPreviewProposal,
 } from "./partnerReview";
+import type {SampleAnswer} from "./sampleApplicant";
 import type {SetupPlan} from "./setupPlan";
 import {HttpsError} from "firebase-functions/v2/https";
 
@@ -95,13 +96,13 @@ export interface Session {
   revision: number;
   actionCount: number;
   step: "application" | "reply" | "admission" | "complete";
-  application: {applicantName: "Sample Applicant";
-    request: "Sample event application";
-    review: "pending" | "approved" | "needs_info"};
+  application: {applicantName: string; request: string;
+    review: "pending" | "approved" | "needs_info";
+    /** Absent on sessions started before the sample answered questions. */
+    answers?: SampleAnswer[]};
   reply: {status: "none" | "prepared";
     template: "none" | "welcome" | "clarify"};
-  guest: {status: "not_admitted" | "admitted";
-    displayName: "Sample Applicant"};
+  guest: {status: "not_admitted" | "admitted"; displayName: string};
   assistanceRequested: boolean;
 }
 export interface Identity {

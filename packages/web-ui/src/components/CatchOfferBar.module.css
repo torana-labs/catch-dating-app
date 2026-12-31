@@ -1,0 +1,83 @@
+/*
+ * The offer bar above a page's header (.pg .offer in the website playbook's
+ * drawings): the ink ground from edge to edge, never a rounded panel, 10px
+ * above and below; one centered 14px line whose opening words are the bright
+ * yellow, a note and an underlined link 12px apart. Below 600px it is 13px,
+ * wraps, and its rows sit 6px apart.
+ */
+.bar {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--catch-ground-ink-fill);
+  color: var(--catch-ground-ink-ink);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--catch-space-micro6) var(--catch-space-s3);
+  padding: var(--catch-space-micro10) var(--catch-space-s4);
+  text-align: center;
+}
+
+.row .text { margin: 0; text-wrap: balance; }
+
+.lead {
+  color: var(--catch-website-color-kicker-night-yellow);
+  font-weight: var(--catch-typography-role-label-action-weight);
+}
+
+/* The words the reader can change and the link stay on the line; their press area reaches past it. */
+.choice,
+.action {
+  position: relative;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: var(--catch-stroke-hairline);
+  text-underline-offset: 0.2em;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--catch-space-micro2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.action { font-weight: var(--catch-typography-role-label-action-weight); white-space: nowrap; }
+
+.choice::after,
+.action::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--catch-space-s3)) calc(-1 * var(--catch-space-micro6));
+}
+
+.chevron { display: inline-flex; align-self: center; }
+
+.choice:active,
+.action:active { opacity: 0.7; }
+
+.choice:focus-visible,
+.action:focus-visible {
+  border-radius: var(--catch-radius-xs);
+  outline: var(--catch-stroke-focus-ring) solid currentColor;
+  outline-offset: var(--catch-space-micro2);
+}
+
+@media (hover: hover) {
+  .choice:hover,
+  .action:hover { text-decoration-thickness: var(--catch-stroke-emphasis); }
+}
+
+@container catch-site (width < 600px) {
+  .row { padding: var(--catch-space-micro10) var(--catch-space-s3); }
+  .row .text { font-size: var(--catch-typography-role-body-meta-size); line-height: var(--catch-typography-role-body-meta-line-height); }
+}

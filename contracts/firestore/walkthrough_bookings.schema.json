@@ -57,6 +57,8 @@
     },
     "sourcePage": {"type": "string", "pattern": "^/[^\\s?#]*$", "maxLength": 512},
     "entry": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"},
+    "acquisitionAttribution": {"$ref": "../shared/lead_attribution.schema.json#/definitions/attribution",
+      "description": "The campaign the booking came from, only when the visitor allowed analytics. Absent otherwise."},
     "followUp": {"$ref": "../shared/walkthrough_common.schema.json#/definitions/followUp"},
     "staffConfirmation": {
       "anyOf": [

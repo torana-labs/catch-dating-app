@@ -62,6 +62,72 @@ export async function watchOwnedOrganizers(uid: string, onValue: (rows: OwnedOrg
   return () => stops.forEach((stop) => stop());
 }
 
+/** One organizer the signed-in account runs, as its owner or as a host on its team. */
+export interface HostedOrganizerRow {
+  organizerId: string;
+  name: string;
+  isOwner: boolean;
+}
+
+/**
+ * Every live organizer the account runs: the three query shapes the
+ * organizers rules prove (owner, the legacy host field, and the team).
+ */
+export async function watchHostedOrganizers(uid: string, onValue: (rows: HostedOrganizerRow[]) => void,
+  onError: (error: Error) => void): Promise<StopWatching> {
+  const firestore = await signedInFirestore();
+  const {collection, limit, onSnapshot, query, where} = await import("firebase/firestore");
+  const filters = [where("ownerUserId", "==", uid), where("hostUserId", "==", uid), where("hostUserIds", "array-contains", uid)];
+  const snapshots: (QuerySnapshot<DocumentData> | undefined)[] = filters.map(() => undefined);
+  const stops = filters.map((filter, index) => onSnapshot(
+    query(collection(firestore, "organizers"), filter, limit(ownedOrganizerLimit)),
+    (snapshot) => {
+      snapshots[index] = snapshot;
+      if (snapshots.some((item) => item === undefined)) return;
+      onValue(hostedOrganizers(uid, snapshots.flatMap((item) => item!.docs.map((doc) => ({id: doc.id, data: doc.data()})))));
+    }, onError));
+  return () => stops.forEach((stop) => stop());
+}
+
+/** The rows as organizers, each once, live ones only, by name. */
+export function hostedOrganizers(uid: string, rows: readonly ReadModelRow[]): HostedOrganizerRow[] {
+  const organizers = new Map<string, HostedOrganizerRow>();
+  for (const {id, data} of rows) {
+    if (data.archived === true || data.status === "archived") continue;
+    const owner = typeof data.ownerUserId === "string" && data.ownerUserId ? data.ownerUserId : data.hostUserId;
+    organizers.set(id, {organizerId: id, name: typeof data.name === "string" && data.name ? data.name.slice(0, 160) : id, isOwner: owner === uid});
+  }
+  return [...organizers.values()].sort((a, b) => a.name.localeCompare(b.name) || a.organizerId.localeCompare(b.organizerId));
+}
+
+/** Most coming events of each kind Your organizer lists; the Host app has them all. */
+const comingEventLimit = 20;
+
+/**
+ * An organizer's coming private drafts (hostEventSummaries) and published
+ * events, soonest first, with the queries the Host app's Events tab sends.
+ */
+export async function watchOrganizerDrafts(organizerId: string, fromMillis: number, onValue: (rows: ReadModelRow[]) => void,
+  onError: (error: Error) => void): Promise<StopWatching> {
+  const firestore = await signedInFirestore();
+  const {collection, limit, onSnapshot, orderBy, query, where} = await import("firebase/firestore");
+  return onSnapshot(query(collection(firestore, "hostEventSummaries"), where("organizerId", "==", organizerId),
+    where("status", "==", "active"), where("startTimeMillis", ">=", fromMillis), orderBy("startTimeMillis", "asc"), limit(comingEventLimit)),
+  (snapshot) => onValue(snapshot.docs.map((doc) => ({id: doc.id, data: doc.data()}))), onError);
+}
+export async function watchOrganizerComingEvents(organizerId: string, fromMillis: number, onValue: (rows: ReadModelRow[]) => void,
+  onError: (error: Error) => void): Promise<StopWatching> {
+  const firestore = await signedInFirestore();
+  const {collection, limit, onSnapshot, orderBy, query, Timestamp, where} = await import("firebase/firestore");
+  return onSnapshot(query(collection(firestore, "events"), where("organizerId", "==", organizerId), where("publicationState", "==", "published"),
+    where("status", "==", "active"), where("startTime", ">=", Timestamp.fromMillis(fromMillis)), orderBy("startTime", "asc"), limit(comingEventLimit)),
+  (snapshot) => onValue(snapshot.docs.map((doc) => ({id: doc.id, data: doc.data()}))), onError);
+}
+
+/** An organizer's public copy, for its page's address and whether guests can find it; null while it has none. */
+export const watchPublicOrganizer = (organizerId: string, onValue: (data: Record<string, unknown> | null) => void,
+  onError: (error: Error) => void) => watchDocument("publicOrganizers", organizerId, onValue, onError);
+
 /**
  * Catch's sent and closed bills to one organizer, newest first: each
  * hostOrganizerBillViews row carries the listOrganizerBills bill. Only the

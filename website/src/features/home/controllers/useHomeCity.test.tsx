@@ -1,7 +1,7 @@
 import {renderHook, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "../../../stories/fixtures/homeCatalogs";
-import {rememberCityChoice} from "../model/cityChoice";
+import {rememberCityChoice} from "../../marketing/model/cityChoice";
 import {useHomeCity} from "./useHomeCity";
 
 const mumbai = mumbaiLiveCatalog.selected.slug;
