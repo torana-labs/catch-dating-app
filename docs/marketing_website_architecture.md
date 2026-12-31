@@ -132,6 +132,29 @@ marketing build;
 `test:next-policy` is part of pretypecheck. `test:next-runtime` requires the
 isolated local emulator and packaged server described in `website/README.md`.
 
+### What a page loads
+
+- **Layout.** The server cannot know a page's width, so its HTML says
+  `data-size="auto"` and the stylesheet picks the phone, tablet or laptop
+  layout on the site frame (`CatchRoot`, `CatchStack`, `CatchText`). The page's
+  code measures the same width later and moves nothing. A stylesheet rule on
+  `[data-size="compact"]` needs its `auto` twin; `catchSizeLayout.test.ts`
+  fails without it. A part that differs on phones takes a prop that draws both
+  versions (`compactText`, a notice's `wideOnly`), never a `sizeClass` check.
+- **Code.** `PublicPage`, `PlaybookPublicPage` and `PublicProviders` are in
+  every public page, so anything only some pages use is a `next/dynamic` part
+  with its `import()` inside the call: Next then sends its code and styles with
+  the pages that draw it. The try-it tools (`playbookLeadForms.ts`) and custom
+  sections (`PlaybookSections.tsx`) work this way. The sign-in sheet loads when
+  Sign in is pressed, and the phone number check when a phone field is touched
+  (`loadCatchPhone`); until it arrives a plain length check stands in, and the
+  server always runs the full one.
+- **Pictures.** See `marketing_app_media_pipeline.md`, Smaller copies.
+- **Fonts and the next page.** `app/layout.tsx` preloads the two faces the
+  first screen uses. `NextPageHints` lets the browser fetch a host, product or
+  pricing page while its link is touched or pointed at, for that one click.
+  Those pages stay uncached, because their founding places are read per visit.
+
 ## Canonical public chrome
 
 `shared/site/PublicSiteChrome.tsx` owns `PublicSiteHeader`, `PublicSiteFooter`
