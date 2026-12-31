@@ -34,6 +34,11 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   align?: CatchStackAlign;
   justify?: CatchStackJustify;
   wrap?: boolean;
+  /**
+   * Web only, with `wrap`: on a phone the row stays on one line and scrolls
+   * sideways instead, as a long set of filter chips does.
+   */
+  scrollOnCompact?: boolean;
   /** Children share the width equally (rows only): an equal row is a grid. */
   equal?: boolean;
   /**
@@ -133,6 +138,7 @@ export function CatchStack({
   align,
   justify,
   wrap,
+  scrollOnCompact,
   equal,
   minShare,
   collapseBelow,
@@ -198,6 +204,7 @@ export function CatchStack({
       data-justify={justify}
       data-rail={resolvedRail}
       data-rail-side={resolvedRail ? railSide : undefined}
+      data-scroll-on-compact={wrap && scrollOnCompact ? "" : undefined}
       data-sticky-rail={resolvedRail && stickyRail ? "" : undefined}
       data-wrap={wrap ? "" : undefined}
     >

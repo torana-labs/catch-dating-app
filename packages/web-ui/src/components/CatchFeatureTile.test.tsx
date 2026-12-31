@@ -34,6 +34,14 @@ describe("CatchFeatureTile", () => {
     expect(order).toEqual(["00", "Sample figure", "Sample feature", "A sample body sentence."]);
   });
 
+  it("shows a kicker over the title, as text rather than a heading", () => {
+    render(<CatchFeatureTile data-testid="tile" kicker="Week 1" title="Sample feature" />);
+    expect(screen.getByText("Week 1").dataset).toMatchObject({variant: "label-kicker", tone: "secondary"});
+    const order = [...screen.getByTestId("tile").querySelectorAll("[data-variant]")].map((node) => node.textContent);
+    expect(order).toEqual(["Week 1", "Sample feature"]);
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+  });
+
   it("leaves out a figure note without a figure", () => {
     render(<CatchFeatureTile figureNote="Orphan note" title="Sample feature" />);
     expect(screen.queryByText("Orphan note")).toBeNull();

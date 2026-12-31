@@ -6,6 +6,7 @@ import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryBadge, StoryCta, StoryPage} from "../stories/websiteV2Story";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
 import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchRating} from "./CatchRating";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -149,6 +150,7 @@ export const SystemRows: Story = {
           </CatchSection>
           <CatchSection title="system-trailing">
             <CatchIndexRow badge={{label: "Booked here", tone: "success"}} density="regular" subtitle="Sunday Social Run · Oct 2026" title="Riya S." />
+            <CatchIndexRow badge={{label: "Booked here", tone: "success"}} density="regular" title="Neha K." titleMark={<CatchRating label="4 out of 5" value={4} />} wrap />
             <CatchIndexRow density="regular" status="8 left" statusTone="warning" subtitle="Sat 6:30 PM" title="Saturday Game Night" />
             <CatchIndexRow density="regular" progress={{value: 24, max: 40, label: "Booked"}} title="Salt Air Social Run" value="24" />
             <CatchIndexRow action={{label: "Remind"}} density="regular" subtitle="Hasn’t paid yet" title="Asha Rao" />
