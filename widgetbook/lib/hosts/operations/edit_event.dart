@@ -379,6 +379,7 @@ Widget editWomenLedSectionCatalogStates(BuildContext context) {
 
   return WidgetbookPageCatalogFrame(
     title: 'EditWomenLedSection',
+    contractId: 'component.host.event.women_led_section',
     children: [
       card('follows a page that says yes', page: const WomenLed(value: true)),
       card(
