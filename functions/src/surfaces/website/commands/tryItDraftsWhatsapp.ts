@@ -66,7 +66,8 @@ interface Send {
 async function send(deps: DraftsWhatsappDeps, message: Send): Promise<DraftsLinkOutcome> {
   const {wabaId, phoneNumberId} = deps.config();
   const result = await sendAutomaticTemplate({
-    db: deps.db() as never, scope: {enabled: true, wabaId, phoneNumberId}, nowMillis: deps.nowMillis, sender: deps.sender(message.type),
+    db: deps.db(), scope: {enabled: true, wabaId, phoneNumberId}, nowMillis: deps.nowMillis,
+    sender: deps.sender(message.type),
     findUidByPhone: deps.findUidByPhone, toE164: message.toE164, displayName: message.variables.organizer_name,
     template: message.template, variables: message.variables,
     messageId: `cwdrafts_${catchReplyHash([wabaId, phoneNumberId, message.template, ...message.once.map(String)])}`,
@@ -81,7 +82,8 @@ const nameOf = (organizer: Record<string, unknown> | undefined) =>
   typeof organizer?.name === "string" && organizer.name.trim() ? organizer.name.trim().slice(0, 120) : "your brand";
 
 /** Sends the caller the link to their drafts, at most once until the drafts change again. */
-export async function sendDraftsLink(deps: DraftsWhatsappDeps, caller: {uid: string; phone: string}): Promise<DraftsLinkOutcome> {
+export async function sendDraftsLink(deps: DraftsWhatsappDeps,
+  caller: {uid: string; phone: string}): Promise<DraftsLinkOutcome> {
   if (!deps.config().linkEnabled) return "unavailable";
   const db = deps.db();
   const ref = db.collection(TRY_IT_WORKSPACES).doc(caller.uid);
