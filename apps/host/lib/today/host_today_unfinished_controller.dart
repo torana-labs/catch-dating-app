@@ -84,6 +84,26 @@ class HostTodayEventEdit extends HostTodayUnfinished {
   DateTime? get day => DateTime.tryParse(edit.before.eventLocalDate ?? '');
 }
 
+/// The drafts of one weekly event, which are published together.
+class HostTodayWeeklyDates extends HostTodayUnfinished {
+  const HostTodayWeeklyDates({required this.seriesId, required this.dates});
+
+  final String seriesId;
+
+  /// Soonest first; never empty.
+  final List<PrivateEventSetupInventoryItem> dates;
+
+  @override
+  String get id => 'series-$seriesId';
+
+  @override
+  String get name => dates.first.name.trim();
+
+  @override
+  DateTime get day =>
+      DateTime.fromMillisecondsSinceEpoch(dates.first.startTimeMillis);
+}
+
 /// Contacts picked for a wedding on this phone and not on its guest list yet.
 class HostTodayPhoneContacts extends HostTodayUnfinished {
   const HostTodayPhoneContacts(this.pile);
@@ -137,9 +157,7 @@ List<HostTodayUnfinished> hostTodayUnfinished(
           left: _needs(organizer, draft),
           total: _needsAtFirst(organizer, draft),
         ),
-    for (final item
-        in saved?.events ?? const <PrivateEventSetupInventoryItem>[])
-      HostTodayEventDraft(item),
+    ..._savedDrafts(saved?.events ?? const <PrivateEventSetupInventoryItem>[]),
     for (final edit in edits?.values ?? const <EventEdit>[])
       // Once the event is over there is nothing left to change.
       if (!(DateTime.tryParse(
@@ -160,6 +178,26 @@ List<HostTodayUnfinished> hostTodayUnfinished(
     for (final item in items)
       if (item.day == null) item,
   ]);
+}
+
+/// The team's drafts, with the dates of a weekly event as one.
+List<HostTodayUnfinished> _savedDrafts(
+  List<PrivateEventSetupInventoryItem> drafts,
+) {
+  final weekly = <String, List<PrivateEventSetupInventoryItem>>{};
+  for (final item in drafts) {
+    if (item.seriesId case final seriesId?) (weekly[seriesId] ??= []).add(item);
+  }
+  return [
+    for (final item in drafts)
+      if (item.seriesId == null) HostTodayEventDraft(item),
+    for (final MapEntry(:key, :value) in weekly.entries)
+      HostTodayWeeklyDates(
+        seriesId: key,
+        dates: value
+          ..sort((a, b) => a.startTimeMillis.compareTo(b.startTimeMillis)),
+      ),
+  ];
 }
 
 int _needs(Organizer organizer, EventDraft draft) =>

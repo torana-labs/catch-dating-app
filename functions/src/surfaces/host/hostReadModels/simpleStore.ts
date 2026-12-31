@@ -90,7 +90,9 @@ function projectStrict(model: SimpleModel,
     source as FirebaseFirestore.QueryDocumentSnapshot, data.organizerId,
     -62135596800000, data.status === "cancelled" ? "cancelled" : "upcoming");
   return {organizerId: data.organizerId, eventId: source.id,
-    startTimeMillis: row.startTimeMillis, status: row.status, row, version: 1};
+    startTimeMillis: row.startTimeMillis, status: row.status,
+    ...(typeof data.seriesId === "string" ? {seriesId: data.seriesId} : {}),
+    row, version: 1};
 }
 
 /** Current transactional sources defeat out-of-order trigger delivery. */

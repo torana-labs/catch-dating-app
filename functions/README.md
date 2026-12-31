@@ -149,6 +149,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `cancelEventSignUp` | `src/domain/bookings/` | Cancel booking (refunds paid events) |
 | `configureEventRegistration` / `managePublicEventCheckout` | `src/domain/bookings/publicRegistration/callables.ts` | Explicit manager registration settings and phone-authorized public paid checkout, the only INR paid-seat sale path (organizer's own Razorpay via `razorpayOAuth`; Catch's account only when routing explicitly selects `razorpayRoute`); frozen terms, seat holds, admission, cancellation and recovery |
 | `setEventPublication` | `src/domain/events/progressiveSetup/callables.ts` | Manager-only revision-fenced publish/unpublish |
+| `publishEventSeries` | `src/domain/events/progressiveSetup/seriesPublication.ts` | Publishes up to 8 dates of a weekly series, each filled from its published event and with its own outcome |
 | `joinEventWaitlist` / `leaveEventWaitlist` | `src/domain/bookings/` | Join or leave a full event's waitlist |
 | `placeDetails` / `placesAutocomplete` | `src/domain/discovery/places/` | Google Places lookup seam for event locations |
 | `createOrganizer` | `src/domain/organizers/` | Create a canonical organizer and follow it as owner |
