@@ -235,6 +235,8 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
           final program = state.program;
           final archived = program?.status == ProgramStatus.archived;
+          void open(HostProgramPage page) =>
+              openHostProgramPage(context, programId, page);
           final guestReads = _guestsShown ? _watchGuests(state) : null;
           final guestActions = guestReads == null
               ? null
@@ -257,57 +259,45 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               actions: [
                 // One More menu: what the family and the caterer need, then
                 // the setup pages.
-                CatchMenu<Object>.anchored(
+                CatchActionMenu<VoidCallback>(
+                  key: const ValueKey<String>('host-programme-more'),
+                  tooltip: l10n.hostPeopleMoreActions,
+                  onSelected: (run) => run(),
                   items: [
                     if (program != null && !archived) ...[
-                      CatchMenuItem<Object>(
-                        value: 'host-programme-share-family',
+                      CatchActionMenuItem(
+                        value: () => unawaited(_shareWithFamily(program.title)),
                         label: l10n.hostProgramShareFamily,
                         icon: CatchIcons.share,
-                        onSelected: (_) =>
-                            unawaited(_shareWithFamily(program.title)),
                       ),
-                      CatchMenuItem<Object>(
-                        value: HostProgramPage.counts,
+                      CatchActionMenuItem(
+                        value: () => open(HostProgramPage.counts),
                         label: l10n.hostProgramCountsTitle,
                         icon: CatchIcons.dining,
                       ),
-                      CatchMenuItem<Object>(
-                        value: HostProgramPage.details,
+                      CatchActionMenuItem(
+                        value: () => open(HostProgramPage.details),
                         label: l10n.hostProgramDetailsTitle,
                         icon: CatchIcons.edit,
                         startsSection: true,
                       ),
                     ],
-                    CatchMenuItem<Object>(
-                      value: HostProgramPage.branding,
+                    CatchActionMenuItem(
+                      value: () => open(HostProgramPage.branding),
                       label: l10n.hostProgramBrandingTitle,
                       icon: CatchIcons.brand,
                     ),
-                    CatchMenuItem<Object>(
-                      value: HostProgramPage.photos,
+                    CatchActionMenuItem(
+                      value: () => open(HostProgramPage.photos),
                       label: l10n.hostProgramPhotosTitle,
                       icon: CatchIcons.photos,
                     ),
-                    CatchMenuItem<Object>(
-                      value: HostProgramPage.idTracker,
+                    CatchActionMenuItem(
+                      value: () => open(HostProgramPage.idTracker),
                       label: l10n.hostProgramIdsTitle,
                       icon: CatchIcons.protected,
                     ),
                   ],
-                  onSelected: (value, _) {
-                    if (value is HostProgramPage) {
-                      openHostProgramPage(context, programId, value);
-                    }
-                  },
-                  builder: (context, controller, _) => CatchIconAction.toolbar(
-                    key: const ValueKey<String>('host-programme-more'),
-                    icon: CatchIcons.more,
-                    tooltip: l10n.hostPeopleMoreActions,
-                    onPressed: () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-                  ),
                 ),
               ],
             ),

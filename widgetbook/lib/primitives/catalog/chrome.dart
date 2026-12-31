@@ -229,7 +229,7 @@ Widget catchIconActionCatalogStates(BuildContext context) {
               child: Icon(CatchIcons.share, size: CatchIconSize.md),
             ),
             CatchIconAction.toolbar(
-              icon: CatchIcons.more,
+              icon: CatchIcons.edit,
               tooltip: 'Disabled',
               onPressed: null,
             ),

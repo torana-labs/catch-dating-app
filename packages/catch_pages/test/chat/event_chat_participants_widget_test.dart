@@ -318,7 +318,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Event chat'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Schedule room hours'));
     await pumpFeatureUi(tester);
@@ -362,7 +362,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Event chat'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Archive room'));
     await pumpFeatureUi(tester);

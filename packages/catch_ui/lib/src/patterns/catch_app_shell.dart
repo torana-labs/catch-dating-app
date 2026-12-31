@@ -30,16 +30,16 @@ class CatchShellScopeData {
   int get hashCode => Object.hash(navigationPlacement, bottomBarShown);
 }
 
-/// Where a [CatchAppShell] hears which screens have a dock of their own, so
-/// its bottom bar steps aside for the one on top. `CatchScreen` reports
+/// Where a [CatchAppShell] hears which screens have a bottom bar of their own,
+/// a dock or a thread's composer, so its own steps aside for the one on top. `CatchScreen` reports
 /// itself; nothing else does.
 abstract interface class CatchShellDocks {
   /// Whether the shell itself is on stage. A page over the whole shell takes
   /// it off stage, and then what is on top inside it has not changed.
   bool get onStage;
 
-  /// Records whether [screen] is on top with a bar dock. The shell follows on
-  /// the next frame.
+  /// Records whether [screen] is on top with a bottom bar of its own. The shell
+  /// follows on the next frame.
   void report(Object screen, {required bool onTop});
 }
 
@@ -84,8 +84,8 @@ class CatchShellScope extends InheritedWidget {
 /// navigation stays reachable to screen readers.
 ///
 /// With [navigationYieldsToDock] the bottom bar also steps aside while the
-/// screen on top is an inner page with a bar dock, so two bars never stack;
-/// a rail or a sidebar stays.
+/// screen on top is an inner page with a bar dock or a message thread, so two
+/// bars never stack; a rail or a sidebar stays.
 ///
 /// A shell with no destinations (a guest who has not signed in) has no
 /// navigation; it may hold a [dock] across the bottom instead, which sits
@@ -116,8 +116,9 @@ class CatchAppShell extends StatefulWidget {
 
   final CatchTabBar<Object?>? navigation;
 
-  /// Whether the bottom bar steps aside for an inner page's own bar dock. A
-  /// tab's root keeps the bar, dock or not: it is the way to the other tabs.
+  /// Whether the bottom bar steps aside for an inner page's own bar dock or a
+  /// thread's composer. A tab's root keeps the bar, dock or not: it is the way
+  /// to the other tabs.
   final bool navigationYieldsToDock;
 
   /// The bar across the bottom of a shell without navigation.

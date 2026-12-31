@@ -28,7 +28,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -305,7 +304,6 @@ String hostEventKicker(Event event) {
       '${EventFormatters.shortMonth(start)} · ${EventFormatters.time(start)}';
 }
 
-/// The workspace's Event actions menu: edit, duplicate and cancel.
 /// Whether the event can be deleted rather than cancelled: it is not
 /// cancelled and nobody has booked, checked in or joined the waitlist. The
 /// server checks again and refuses an event with bookings, payments or
@@ -316,6 +314,8 @@ bool hostEventCanDelete(Event event) =>
     event.attendedCount == 0 &&
     event.waitlistCount == 0;
 
+/// The workspace's Event actions menu: edit, duplicate, open the chat, and
+/// cancel or delete.
 class HostEventWorkspaceMenu extends StatelessWidget {
   const HostEventWorkspaceMenu({
     super.key,
@@ -333,45 +333,40 @@ class HostEventWorkspaceMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchMenu<HostEventWorkspaceAction>.anchored(
+    return CatchActionMenu<HostEventWorkspaceAction>(
+      tooltip: l10n.hostEventsMenuLabel,
+      onSelected: onSelected,
       items: [
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.edit,
           label: l10n.hostEventsMenuEdit,
           icon: CatchIcons.edit,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.duplicate,
           label: l10n.hostEventsMenuDuplicate,
           icon: CatchIcons.copy,
         ),
-        CatchMenuItem(
+        CatchActionMenuItem(
           value: HostEventWorkspaceAction.chat,
           label: l10n.hostEventsMenuChat,
           icon: CatchIcons.chat,
         ),
         if (canCancel)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostEventWorkspaceAction.cancel,
             label: l10n.hostEventsMenuCancel,
             icon: CatchIcons.delete,
-            danger: true,
+            isDestructive: true,
           ),
         if (canDelete)
-          CatchMenuItem(
+          CatchActionMenuItem(
             value: HostEventWorkspaceAction.delete,
             label: l10n.hostEventsMenuDelete,
             icon: CatchIcons.delete,
-            danger: true,
+            isDestructive: true,
           ),
       ],
-      onSelected: (action, _) => onSelected(action),
-      builder: (context, controller, _) => CatchIconAction(
-        tooltip: l10n.hostEventsMenuLabel,
-        size: GeneratedCatchSizeTokens.controlMd,
-        onPressed: controller.isOpen ? controller.close : controller.open,
-        child: CatchIcon(CatchIcons.more),
-      ),
     );
   }
 }

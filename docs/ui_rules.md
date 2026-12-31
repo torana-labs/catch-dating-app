@@ -86,7 +86,12 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
   the page moves, and with reduced motion the title changes size at once.
 - A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
   passes `identity`: the avatar and the name are one button that opens the
-  person. No separate profile icon.
+  person. No separate profile icon. The avatar is always a circle, for an event
+  or a group too: it fits the round end of its capsule.
+- A bar or a pane's header has one "…" menu, last of its small actions. The
+  menu has sections of up to five: what is the reader's own, then what changes
+  the page for everyone, with the action that cannot be undone last and red.
+  What only some people may do is a section of it, never a second menu.
 - A `step`, `live` or `moment` bar stays still with the small title, and so does
   the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
@@ -107,7 +112,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check;
+Check: audit `header` and `bar20`; the top bar contract check; a debug build
+and every test and capture fail on a header with two "…" menus;
 `packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
@@ -255,12 +261,17 @@ audit fit findings on row second lines; the row kinds by eye.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
-  own dock hides the tab bar until you leave it. A tab's first screen keeps the
-  tab bar, and the rail and sidebar never hide.
+  own dock, or a chat with its message box, hides the tab bar until you leave
+  it. A tab's first screen keeps the tab bar, and the rail and sidebar never
+  hide.
+- **The message box** is the last thing in a chat, and nothing sits on it as a
+  card. A choice about the next message is an icon in the box. While it is on, a
+  line above the box says what will happen, with a close to take it back, and it
+  is over once the message is sent.
 - One primary button per block, and none in a row.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
-  the bar's "…" menu.
+  the bar's "…" menu (R3). "…" always opens that menu, never anything else.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
 - **Fields.** An outlined box with 10 corners. The label sits above in
@@ -290,7 +301,10 @@ audit fit findings on row second lines; the row kinds by eye.
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
-hand-built control lints; the type of the frame's `floatingAction` slot; peer
+hand-built control lints, with `catch_more_icon_uses_action_menu` for "…"; the
+type of the frame's `floatingAction` slot; the tab bar by
+`apps/host/test/routing/host_shell_dock_test.dart`; a chat in any frame but
+`CatchScreen.thread` fails in debug builds and tests; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
 

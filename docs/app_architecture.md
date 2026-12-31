@@ -2661,7 +2661,13 @@ explicit confirmation. The controller binds each action to the reviewed account
 and message sender, rechecks the current snapshot and reuses its request ID after
 a lost acknowledgement. The backend derives the target and checks current room
 authority. Profile navigation uses the sender name with a full-height touch target
-so even a manager menu stays within the five-command primitive limit.
+so even a manager menu stays within the menu's five commands to a section.
+
+The room has one "…" menu: the viewer's own event profile, mute and leave, then
+a section for hosts with the room's hours, posting and archive. A host sends an
+announcement from the megaphone in the composer. It applies to one message: a
+line above the composer says who will be notified, and a saved send clears it.
+In a room for announcements only, everything a host sends is one.
 
 The screen uses the canonical route top bar and chat composer. Reply previews
 resolve against the current message snapshot, and opening reactions dismisses
@@ -5319,7 +5325,10 @@ do not both fit, a button with an `icon` is drawn as an icon action whose
 tooltip and screen-reader label are the button's label, and a label without one
 takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on
 every compact row. No screen reads the window size to swap it. `actions` holds icon actions and menus
-(`CatchIconAction`, `CatchActionMenu`), so an overflow menu stays last. The
+(`CatchIconAction`, `CatchActionMenu`), so the one overflow menu stays last. A
+bar and a pane's header each hold one: more commands are a section of it, and a
+second menu fails in debug builds. The `catch_more_icon_uses_action_menu` lint
+keeps the "…" icon to that menu. The
 `catch_top_bar_button_uses_slot` lint rejects a `CatchButton` of any
 constructor built inside `actions`, in any branch. A `CatchViewScreen` view adds
 to the same bar: its button goes in `CatchScreenView.button`, which takes the

@@ -233,7 +233,7 @@ class HostFormQuestionsBody extends StatelessWidget {
                   CatchChip.filter(
                     key: const ValueKey<String>('host-forms-add-more'),
                     label: l10n.hostFormsQuestionsMoreKinds,
-                    leading: CatchIcon(CatchIcons.more),
+                    leading: CatchIcon(CatchIcons.expand),
                     onPressed: state.busy ? null : onMoreKinds,
                   ),
               ],

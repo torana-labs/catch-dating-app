@@ -650,7 +650,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   row when its label does not fit beside the title, or whenever it asks for
   `CatchTopBarButtonMode.icon`), and icon actions and
   menus in `actions`,
-  with overflow last. A `CatchViewScreen` view puts its button in
+  with the one overflow menu last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express

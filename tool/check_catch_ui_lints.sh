@@ -1271,6 +1271,47 @@ Widget view() => CatchViewScreen<String>(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
+# "…" is CatchActionMenu, which draws it. The icon on a button that anchors a
+# menu by hand, or on any other control, is reported; the menu itself and a
+# same-named icon of the caller's own stay legal, and so does the kit's file.
+for more_scope in \
+  "packages/catch_ui/lib/src/components/catch_action_menu.dart" \
+  "packages/catch_events/lib/parts/more_menu_probe.dart" \
+  "apps/host/lib/events/more_menu_probe.dart"; do
+  probe_path="$probe_root/$more_scope"
+  stage_probe "more icon ownership $more_scope" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+abstract final class OwnIcons {
+  static const more = IconData(1);
+}
+
+Widget anchored() => CatchMenu<String>.anchored(
+  items: const [CatchMenuItem(value: 'share', label: 'Share')],
+  builder: (context, controller, _) => CatchIconAction.toolbar(
+    icon: CatchIcons.more,
+    tooltip: 'More',
+    onPressed: controller.open,
+  ),
+);
+
+Widget glyph() => CatchIcon(CatchIcons.more);
+
+Widget own() => const CatchIcon(OwnIcons.more);
+
+Widget menu() => CatchActionMenu<String>(
+  tooltip: 'More',
+  items: const [CatchActionMenuItem(value: 'share', label: 'Share')],
+);
+DART
+  if [[ "$more_scope" == packages/catch_ui/* ]]; then
+    expect_probe exact "catch_more_icon_uses_action_menu" 0
+  else
+    expect_probe exact "catch_more_icon_uses_action_menu" 2
+  fi
+done
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \

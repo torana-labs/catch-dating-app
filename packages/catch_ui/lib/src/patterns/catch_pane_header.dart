@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_top_bar_parts.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -13,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 /// A [kicker] is the breadcrumb before the [title] ("People / Rhea Kapoor"),
 /// [count] follows the title muted (how many rows the pane holds) and [note]
 /// adds a muted line after it. [back] draws a plain back or close button
-/// first; [trailing] holds the small actions at the end. It sits in a
+/// first; [trailing] holds the small actions at the end, with at most one
+/// `CatchActionMenu`, last. It sits in a
 /// [CatchWorkspaceHeader], so the headers of panes side by side share one
 /// height and one hairline.
 class CatchPaneHeader extends StatelessWidget {
@@ -36,6 +38,7 @@ class CatchPaneHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(debugOneActionMenuIn(context));
     final t = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final localizations = MaterialLocalizations.of(context);

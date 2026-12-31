@@ -1,4 +1,3 @@
-import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:flutter/widgets.dart';
 
@@ -21,14 +20,14 @@ class CatchTopBarBack {
 /// Who or what a screen is about, such as the person in a chat: the avatar
 /// beside the bar's title, and where a tap on the two goes.
 ///
-/// A phone's floating bar draws the avatar and the title in one capsule. Any
-/// other bar keeps the title, which takes the tap.
+/// A phone's floating bar draws the avatar and the title in one capsule, whose
+/// round end the avatar fills: always a circle, for a person, an event or a
+/// group alike. Any other bar keeps the title, which takes the tap.
 @immutable
 class CatchTopBarIdentity {
   const CatchTopBarIdentity({
     required this.name,
     this.imageUrl,
-    this.shape = CatchAvatarVariant.circle,
     this.label,
     this.onPressed,
   }) : assert(
@@ -39,9 +38,6 @@ class CatchTopBarIdentity {
   /// Whose initials show without a picture.
   final String name;
   final String? imageUrl;
-
-  /// A circle for a person, a square for an event or a group.
-  final CatchAvatarVariant shape;
 
   /// What a tap opens, for the tooltip and screen readers.
   final String? label;

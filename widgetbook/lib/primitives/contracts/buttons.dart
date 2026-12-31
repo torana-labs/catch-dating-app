@@ -377,7 +377,7 @@ Widget catchIconButtonContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
             CatchIconAction.icon(
-              icon: CatchIcons.more,
+              icon: CatchIcons.share,
               onPressed: widgetbookNoop,
             ),
           ],

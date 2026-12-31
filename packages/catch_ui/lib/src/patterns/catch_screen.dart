@@ -156,7 +156,8 @@ class CatchScreenScope extends InheritedWidget {
 /// ([CatchAppShell.navigationYieldsToDock]): the frame reports it, and shows
 /// the dock once the bar has stepped aside, so the two never show together
 /// and the dock never moves. A page is inner when its top bar has back or
-/// close, or is a step of a flow.
+/// close, or is a step of a flow. A [CatchScreen.thread] takes the bar's place
+/// too: what stands at its foot, such as the composer, is its own bottom bar.
 ///
 /// The frame is the only owner of a page's vertical scroll. By default it
 /// scrolls [body] and ends it clear of whatever covers the bottom of the page
@@ -218,6 +219,8 @@ class CatchScreen extends StatefulWidget {
   /// A message thread: a body that scrolls itself under the bar on a phone, so
   /// the messages run behind the bar's floating pieces. A `CatchMessageList`
   /// and a `CatchPane` in [body] keep their own ends clear of what covers them.
+  /// The shell's bottom bar steps aside for the whole thread, whatever stands
+  /// at its foot, so a composer is never under it.
   const CatchScreen.thread({
     super.key,
     required CatchTopBar this.topBar,
@@ -295,6 +298,17 @@ class CatchScreen extends StatefulWidget {
   final bool _thread;
   final bool _fullBleed;
 
+  /// Whether a conversation inside the screen around [context] has the frame
+  /// it needs: a phone's is a [CatchScreen.thread]. In any other frame the
+  /// messages stop short of the bar and the shell's own bottom bar covers the
+  /// composer. A window with room for panes, and a list outside a screen, take
+  /// any.
+  @internal
+  static bool framesThread(BuildContext context) =>
+      (context.findAncestorWidgetOfExactType<CatchScreen>()?._thread ?? true) ||
+      CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) !=
+          CatchWindowSize.compact;
+
   @override
   State<CatchScreen> createState() => _CatchScreenState();
 }
@@ -314,7 +328,7 @@ class _CatchScreenState extends State<CatchScreen>
   /// The scroll view the title follows.
   BuildContext? _followed;
 
-  /// The shell whose bottom bar steps aside for this screen's dock, if any.
+  /// The shell whose bottom bar steps aside for this screen, if any.
   CatchShellDocks? _shellDocks;
 
   /// Turns as this page is popped, which rebuilds nothing in it.
@@ -341,12 +355,13 @@ class _CatchScreenState extends State<CatchScreen>
     super.dispose();
   }
 
-  /// Whether this is an inner page whose bar dock replaces the shell's
-  /// bottom bar.
+  /// Whether this is an inner page with a bottom bar of its own, a bar dock or
+  /// the foot of a thread, which replaces the shell's.
   bool _replacesShellBar(BuildContext context) {
     final topBar = widget.topBar;
     return CatchShellScope.docksOf(context) != null &&
-        widget.dock?.placementOf(context) == CatchDockPlacement.bar &&
+        (widget._thread ||
+            widget.dock?.placementOf(context) == CatchDockPlacement.bar) &&
         topBar != null &&
         (topBar.back != null || topBar.variant == CatchTopBarVariant.step) &&
         // A sheet's footer is not the page's dock.

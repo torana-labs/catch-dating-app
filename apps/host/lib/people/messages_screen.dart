@@ -104,17 +104,11 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
             selection: threadId,
             scope: widget.threadScope,
           );
-          // The conversation's pane header carries the person, back and
-          // the actions.
-          return CatchScreen.fixed(
-            key: const ValueKey<String>('host-messages-screen'),
-            body: HostConversationScreen(
-              key: ValueKey<HostConversationRequest>(conversation),
-              request: conversation,
-              drafts: _drafts,
-              presentation: HostConversationPresentation.pane,
-              onBack: () => _closeThread(organizer.id),
-            ),
+          return HostConversationScreen(
+            key: ValueKey<HostConversationRequest>(conversation),
+            request: conversation,
+            drafts: _drafts,
+            onBack: () => _closeThread(organizer.id),
           );
         }
         return HostPeopleScreen(

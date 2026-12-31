@@ -120,7 +120,7 @@
         "required": false,
         "dartType": "CatchTopBarIdentity?",
         "tsType": "{name: string; imageUrl?: string; label?: string; onPressed?: () => void}",
-        "notes": "Who or what the screen is about, such as the person in a chat: the avatar beside the title in its capsule, and what a tap on the two opens (label is its hint). On the wide row the title alone takes the tap. Flutter only."
+        "notes": "Who or what the screen is about, such as the person in a chat: the avatar beside the title in its capsule, always a circle, and what a tap on the two opens (label is its hint). On the wide row the title alone takes the tap. Flutter only."
       },
       {
         "name": "back",
@@ -153,7 +153,7 @@
         "default": "const []",
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Toolbar glyphs and menus before the text actions; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope, and on a phone's tab and pushed pages they share one capsule. A labelled action goes in button or action."
+        "notes": "Toolbar glyphs and the one overflow menu (CatchActionMenu) before the text actions; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope, and on a phone's tab and pushed pages they share one capsule. A labelled action goes in button or action."
       },
       {
         "name": "step",

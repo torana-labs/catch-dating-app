@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
@@ -119,9 +120,10 @@ class CatchTopBar extends StatelessWidget {
   /// The screen's main action, last in the bar, drawn as text like [action].
   final CatchTopBarButton? button;
 
-  /// Toolbar glyphs and menus, before the text actions. A labelled action goes
-  /// in [button] or [action], and a fact about the screen in [status]: the
-  /// bar counts each of these as one glyph when it makes room for the title.
+  /// Toolbar glyphs, then at most one `CatchActionMenu`, before the text
+  /// actions. A labelled action goes in [button] or [action], and a fact about
+  /// the screen in [status]: the bar counts each of these as one glyph when it
+  /// makes room for the title.
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -153,6 +155,7 @@ class CatchTopBar extends StatelessWidget {
       !actions.any((action) => action is CatchBadge),
       'A badge in a top bar takes the room its title needs: use `status`.',
     );
+    assert(debugOneActionMenuIn(context));
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);
@@ -490,7 +493,6 @@ class CatchTopBar extends StatelessWidget {
                       size: CatchAvatarSize.md,
                       name: identity.name,
                       imageUrl: identity.imageUrl,
-                      variant: identity.shape,
                     ),
                   ),
                   Flexible(child: titles),
