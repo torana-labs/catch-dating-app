@@ -13,6 +13,10 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 /// While [active] is false the camera is off and a quiet surface with the
 /// scan mark holds the frame: before permission is asked, behind a result
 /// sheet, and in Widgetbook and tests, where no camera exists.
+///
+/// Both fill the room they are given. A column or a [CatchSurface] with an
+/// aspect gives any height, which the camera cannot lay out in, so there both
+/// are a square.
 class QrCameraViewport extends StatefulWidget {
   const QrCameraViewport({super.key, required this.onCode, this.active = true});
 
@@ -40,20 +44,29 @@ class _QrCameraViewportState extends State<QrCameraViewport> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.active) {
-      return CatchSurface(
-        padding: CatchSurfacePadding.md,
-        child: Center(
-          child: CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-        ),
-      );
-    }
-    return MobileScanner(
-      controller: _camera,
-      onDetect: (capture) => dispatchQrCodes(
-        capture.barcodes.map((barcode) => barcode.rawValue),
-        widget.onCode,
-      ),
+    final view = widget.active
+        ? MobileScanner(
+            controller: _camera,
+            onDetect: (capture) => dispatchQrCodes(
+              capture.barcodes.map((barcode) => barcode.rawValue),
+              widget.onCode,
+            ),
+          )
+        : CatchSurface(
+            // Already on a tile, the tile is the frame; another would turn it
+            // white.
+            block: CatchRootScope.groundOf(context) == CatchGround.tile
+                ? CatchSurfaceBlock.plain
+                : CatchSurfaceBlock.tile,
+            padding: CatchSurfacePadding.md,
+            child: Center(
+              child: CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+            ),
+          );
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedHeight
+          ? SizedBox.expand(child: view)
+          : AspectRatio(aspectRatio: 1, child: view),
     );
   }
 }

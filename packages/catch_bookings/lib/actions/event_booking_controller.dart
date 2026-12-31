@@ -30,11 +30,15 @@ bool eventPaidBookingSupport(Ref ref, String currency) => ref
 /// state for a specific action.
 @riverpod
 class EventBookingController extends _$EventBookingController {
-  static final bookMutation = Mutation<void>();
+  /// True when the guest now has a place; false when they backed out of
+  /// paying, or the payment finishes on another screen.
+  static final bookMutation = Mutation<bool>();
   static final cancelMutation = Mutation<void>();
   static final joinWaitlistMutation = Mutation<void>();
   static final leaveWaitlistMutation = Mutation<void>();
-  static final acceptWaitlistOfferMutation = Mutation<void>();
+
+  /// True when the guest now has a place, as for [bookMutation].
+  static final acceptWaitlistOfferMutation = Mutation<bool>();
   static final declineWaitlistOfferMutation = Mutation<void>();
   static final selfCheckInMutation = Mutation<void>();
 

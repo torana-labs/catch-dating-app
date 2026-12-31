@@ -51,6 +51,12 @@
           "pattern": "^[a-f0-9]{64}$",
           "description": "Names the preview shown. Send it back with the answer."
         },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event whose whole plan this would approve, shown at /host/events/review/. Only for event.approve-plan."
+        },
         "summary": {
           "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
         },

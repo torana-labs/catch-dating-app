@@ -107,8 +107,6 @@ class EventPrivateAccessPolicy {
   final String? inviteCodeHint;
   final bool privateLinkEnabled;
 
-  bool get requiresInviteCode => mode == EventPrivateAccessMode.inviteCode;
-
   factory EventPrivateAccessPolicy.fromJson(Map<String, dynamic> json) {
     return EventPrivateAccessPolicy(
       mode: _enumFromName(
@@ -286,16 +284,6 @@ class EventAdmissionPolicy {
          capacityLimit: capacityLimit,
          manualApprovalRequired: true,
          approvedMembersSkipReview: approvedMembersSkipReview,
-         waitlistPolicy: waitlistPolicy,
-       );
-
-  const EventAdmissionPolicy.membersOnly({
-    required int capacityLimit,
-    EventWaitlistPolicy waitlistPolicy = const EventWaitlistPolicy.disabled(),
-  }) : this(
-         format: EventAdmissionFormat.membersOnly,
-         capacityLimit: capacityLimit,
-         membershipRequired: true,
          waitlistPolicy: waitlistPolicy,
        );
 

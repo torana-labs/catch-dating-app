@@ -1,7 +1,3 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,17 +20,14 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
     states: const [
       'photo',
       'fallback-initials',
-      'activity-context',
-      'activity-dim',
       'ring',
       'status-dot',
       'obscured',
       'square',
       'count',
-      'veiled-run',
-      'veiled-dinner',
       'monogram',
       'monogram-display',
+      'editable',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -48,31 +41,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       const WidgetbookContractStateCard(
         label: 'fallback-initials',
         child: CatchAvatar(size: 56, name: 'Dev Malhotra'),
-      ),
-      WidgetbookContractStateCard(
-        label: 'activity-context',
-        child: CatchAvatar(
-          size: 56,
-          name: 'Run club',
-          initials: 'RC',
-          colors: ActivityPalette.resolve(
-            context,
-            ActivityKind.socialRun,
-          ).avatarColors,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'activity-dim',
-        child: CatchAvatar(
-          size: 56,
-          name: 'Dinner',
-          initials: 'DN',
-          colors: ActivityPalette.resolve(
-            context,
-            ActivityKind.dinner,
-          ).avatarColors,
-          dim: true,
-        ),
       ),
       WidgetbookContractStateCard(
         label: 'ring',
@@ -106,33 +74,9 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'count',
         child: CatchAvatar.count(
-          countLabelBuilder: catchAvatarCountLabelBuilder(context.l10n),
+          countLabelBuilder: ((count) => '+$count'),
           size: 48,
           count: 19,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'veiled-run',
-        child: CatchAvatar.veiled(
-          size: 48,
-          colors: ActivityPalette.resolve(
-            context,
-            ActivityKind.socialRun,
-          ).avatarColors,
-          borderWidth: CatchStroke.avatarRing,
-          borderColor: t.surface,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'veiled-dinner',
-        child: CatchAvatar.veiled(
-          size: 48,
-          colors: ActivityPalette.resolve(
-            context,
-            ActivityKind.dinner,
-          ).avatarColors,
-          borderWidth: CatchStroke.avatarRing,
-          borderColor: t.surface,
         ),
       ),
       const WidgetbookContractStateCard(
@@ -152,6 +96,16 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           ground: CatchBandGround.coral,
           borderWidth: WidgetbookPreviewLayout.displayAvatarBorderWidth,
           borderColor: CatchTokens.editorialWhite,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'editable',
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xl,
+          name: 'Host team',
+          variant: CatchAvatarVariant.square,
+          editLabel: 'Change logo',
+          onEdit: () {},
         ),
       ),
     ],
@@ -233,14 +187,7 @@ Widget catchAvatarInitialsSurfaceContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchAvatarInitialsSurface',
     contractId: 'catch.person_avatar.initials',
-    states: [
-      'derived',
-      'explicit',
-      'empty',
-      'activity',
-      'dim',
-      'activity-empty',
-    ],
+    states: const ['derived', 'explicit', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'derived',
@@ -265,49 +212,6 @@ Widget catchAvatarInitialsSurfaceContractStates(BuildContext context) {
         child: SizedBox.square(
           dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
           child: CatchAvatarInitialsSurface(name: '', size: 56),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'activity',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
-          child: CatchAvatarInitialsSurface.activity(
-            colors: ActivityPalette.resolve(
-              context,
-              ActivityKind.socialRun,
-            ).avatarColors,
-            initials: 'SR',
-            size: 56,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'dim',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
-          child: CatchAvatarInitialsSurface.activity(
-            colors: ActivityPalette.resolve(
-              context,
-              ActivityKind.dinner,
-            ).avatarColors,
-            initials: 'DN',
-            size: 56,
-            dim: true,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'activity-empty',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.avatarPreviewExtent,
-          child: CatchAvatarInitialsSurface.activity(
-            colors: ActivityPalette.resolve(
-              context,
-              ActivityKind.yoga,
-            ).avatarColors,
-            initials: '',
-            size: 56,
-          ),
         ),
       ),
     ],

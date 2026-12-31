@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> lateJoinUiFixture(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_success/fixtures/late_join_settings.json',
+                'packages/catch_test_support/lib/event_success/fixtures/late_join_settings.json',
               ).readAsStringSync(),
             )
             as Map<String, dynamic>)[name]

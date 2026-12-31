@@ -1,4 +1,5 @@
 import type {HTMLAttributes, ReactNode} from "react";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import type {Ground} from "./palette";
 import styles from "./CatchGroundCard.module.css";
 
@@ -23,7 +24,7 @@ export interface CatchGroundCardProps
  * A Website v2 card: a rounded block on one ground that holds whatever the
  * page arranges in it, such as a share panel, a form step or a pitch. Library
  * text inside takes the ground's inks, and the ink ground resolves components
- * through the dark theme, as `CatchBand` does for a full-width section.
+ * through the dark theme, as a `CatchSurface` band does for a full-width section.
  * A `CatchField` in the card draws the boards' boxed input at rest (a white
  * fill and a stroke in the ground's ink), so a form step reads on any ground.
  */
@@ -44,7 +45,8 @@ export function CatchGroundCard({
       data-outlined={outlined || undefined}
       data-padding={padding}
     >
-      {children}
+      {/* The card is its children's ground: the night one on ink, the plain one otherwise, so what it holds never draws for the band behind it. */}
+      <CatchGroundProvider ground={ground === "ink" ? "night" : "ground"}>{children}</CatchGroundProvider>
     </Element>
   );
 }

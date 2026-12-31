@@ -1,0 +1,17 @@
+/*
+ * catch.motion: decorative vector motion in a square, centered in its column.
+ * The art is drawn tall around a middle ring, so the square crops to it, in
+ * one tone: it takes the text color of whatever it sits on.
+ */
+.motion {
+  align-self: center;
+  aspect-ratio: 1;
+  width: 192px;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The art's hairlines are drawn for a full dark stage; a card needs more. */
+.motion [stroke] { stroke: currentcolor; stroke-width: 14px; }
+.motion [fill]:not([fill="none"]) { fill: currentcolor; }

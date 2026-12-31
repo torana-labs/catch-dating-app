@@ -264,28 +264,6 @@ ProfilePhoto _copyProfilePhotoToPosition(
   );
 }
 
-List<Map<String, dynamic>> profilePhotosToJson(Iterable<ProfilePhoto> photos) =>
-    normalizeProfilePhotos(
-      photos,
-    ).map((photo) => photo.toJson()).toList(growable: false);
-
-ProfilePhoto replaceProfilePhotoPrompt({
-  required ProfilePhoto photo,
-  required PhotoPromptDefinition definition,
-  required DateTime updatedAt,
-  String caption = '',
-}) {
-  final normalizedCaption = normalizePhotoPromptCaption(caption);
-  return photo.copyWith(
-    prompt: photoPromptAnswerFor(
-      photoIndex: photo.position,
-      definition: definition,
-      caption: normalizedCaption,
-    ),
-    updatedAt: updatedAt,
-  );
-}
-
 List<ProfilePhoto> replaceProfilePhotoPromptAtPosition({
   required Iterable<ProfilePhoto> profilePhotos,
   required int position,

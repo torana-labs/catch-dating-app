@@ -21,7 +21,8 @@
         "phoneLastFour": {"type": "string", "pattern": "^[0-9]{4}$"},
         "status": {"type": "string", "enum": ["active", "revoked", "expired"]},
         "expiresAtMillis": {"type": "integer", "minimum": 0},
-        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "isJudge": {"type": "boolean", "description": "Whether this person can mark stage turns."}
       }
     }
   }

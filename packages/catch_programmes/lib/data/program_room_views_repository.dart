@@ -111,12 +111,9 @@ Stream<ProgramHotelRooms> programHotelRooms(
   Ref ref,
   String programId,
   String hotelId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    throw const SignInRequiredException('view the room board');
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the room board',
+  (uid) => ref
       .watch(programRoomViewsRepositoryProvider)
-      .watchHotelRooms(programId, hotelId, uid);
-}
+      .watchHotelRooms(programId, hotelId, uid),
+);

@@ -1,4 +1,4 @@
-import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_delivery.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
@@ -103,10 +103,11 @@ class HostLiveState {
     this.needsError,
     this.standings = const <EventSuccessStandingEntry>[],
     this.scoredRounds = 0,
-    this.scores = false,
+    this.outcome = EventSuccessUnitOutcome.none,
     this.units = const <HostLiveUnit>[],
     this.presenceRevision = 0,
     this.formatView,
+    this.contests = false,
     this.stepStartedAt,
     this.pausedAt,
     this.error,
@@ -148,8 +149,12 @@ class HostLiveState {
   final List<EventSuccessStandingEntry> standings;
   final int scoredRounds;
 
-  /// The format keeps score, so Scores is one of the views.
-  final bool scores;
+  /// The format records points, places or who finished, so entering them is
+  /// one of the views.
+  bool get scores => contests || outcome != EventSuccessUnitOutcome.none;
+
+  /// What the format records each round.
+  final EventSuccessUnitOutcome outcome;
 
   /// The teams or tables and who sits at each, for the room view.
   final List<HostLiveUnit> units;
@@ -159,6 +164,10 @@ class HostLiveState {
 
   /// The formats board this night has; null when it has none.
   final HostLiveFormatView? formatView;
+
+  /// The event runs on matches or stage turns, so the console shows their
+  /// board in place of the run of show.
+  final bool contests;
 
   /// When the active step started by the server's clock, moved later by
   /// any pause; null when the plan predates it, so time left follows the
@@ -191,6 +200,4 @@ class HostLiveState {
 
   HostLivePlanStep? get nextStep =>
       activeIndex + 1 < steps.length ? steps[activeIndex + 1] : null;
-
-  bool get lastStep => steps.isNotEmpty && activeIndex >= steps.length - 1;
 }

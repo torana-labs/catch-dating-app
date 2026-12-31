@@ -424,7 +424,7 @@ function configuredAliasCandidates(surface, specifier) {
     if (capture === null) continue;
     matched = true;
     for (const replacement of replacements) {
-      candidates.push(path.resolve(basePath, replacement.replace("*", capture)));
+      candidates.push(path.resolve(basePath, replacement.split("*").join(capture)));
     }
   }
   if (!matched && surface.compilerOptions.baseUrl) {
@@ -538,7 +538,7 @@ function classifyNode({absolutePath, absoluteRepoRoot, surfaces, scanned}) {
   const surface = surfaceForPath(surfaces, absolutePath);
   const extension = path.extname(absolutePath);
   if (surface === null) {
-    const generatedContractPrefix = "functions/src/shared/generated/";
+    const generatedContractPrefix = "functions/src/platform/generated/";
     const generatedContract = id.startsWith(generatedContractPrefix);
     return {
       id,
@@ -586,9 +586,6 @@ function classifyNode({absolutePath, absoluteRepoRoot, surfaces, scanned}) {
   } else if (first === "styles" || extension === ".css") {
     layer = "style";
     scope = "shared";
-  } else if (first === "firebase.ts" || first === "firebaseConfig.ts") {
-    layer = "service";
-    scope = "app";
   }
 
   const group = feature === null

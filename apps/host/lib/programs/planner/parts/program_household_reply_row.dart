@@ -27,9 +27,7 @@ class ProgramHouseholdReplyRow extends StatelessWidget {
       ),
       footer: household.cells.isEmpty
           ? null
-          : CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+          : CatchStack.gridLine(
               gap: CatchStackGap.g4,
               children: [
                 for (final cell in household.cells)
@@ -48,9 +46,7 @@ class ProgramGridHeader extends StatelessWidget {
   final List<String> names;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    direction: CatchStackDirection.row,
-    equal: true,
+  Widget build(BuildContext context) => CatchStack.gridLine(
     gap: CatchStackGap.g4,
     children: [
       for (final name in names)

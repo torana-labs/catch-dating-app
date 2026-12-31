@@ -22,7 +22,7 @@ const sweep = 'practice-staff:sweep';
 Map<String, Object?> sample(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/staff_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/staff_reviews.json',
               ).readAsStringSync(),
             )
             as Map)[name]

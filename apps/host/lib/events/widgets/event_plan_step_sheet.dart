@@ -1,3 +1,4 @@
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -37,7 +38,10 @@ class HostEventPlanStepSheet extends StatefulWidget {
 class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
   late String _title = widget.step.title;
   late String _note = widget.step.hostInstruction;
-  late int _minutes = widget.step.durationMinutes.clamp(1, 240);
+  late int _minutes = widget.step.durationMinutes.clamp(
+    1,
+    BusinessRules.eventMaxDurationMinutes,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -108,12 +112,16 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
                 key: const ValueKey<String>('host-event-plan-step-minutes'),
                 value: _minutes,
                 min: 1,
-                max: 240,
+                max: BusinessRules.eventMaxDurationMinutes,
                 step: 5,
                 decreaseSemanticLabel: l10n.hostEventsPlanStepFewerMinutes,
                 increaseSemanticLabel: l10n.hostEventsPlanStepMoreMinutes,
-                onChanged: (value) =>
-                    setState(() => _minutes = value.round().clamp(1, 240)),
+                onChanged: (value) => setState(
+                  () => _minutes = value.round().clamp(
+                    1,
+                    BusinessRules.eventMaxDurationMinutes,
+                  ),
+                ),
               ),
             ),
           ),

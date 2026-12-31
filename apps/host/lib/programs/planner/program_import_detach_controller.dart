@@ -1,3 +1,4 @@
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_travel_party_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -12,7 +13,9 @@ part 'program_import_detach_controller.g.dart';
 /// planner can see a party-blocked row without being able to clear it.
 @riverpod
 bool hostProgramImportCanDetach(Ref ref, String programId) {
-  final access = ref.watch(programAccessStateProvider(programId)).value;
+  final access = catchAsyncStateFromAsyncValue(
+    ref.watch(programAccessStateProvider(programId)),
+  ).value;
   final view = access?.view;
   return access != null &&
       view != null &&

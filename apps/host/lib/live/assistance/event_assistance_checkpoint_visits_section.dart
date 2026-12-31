@@ -78,7 +78,7 @@ class _EventAssistanceCheckpointVisitsSectionState
             for (final member in matches.skip(page * 12).take(12))
               CatchIndexRow(
                 key: ValueKey('checkpoint.visit.${member.attendeeId}'),
-                icon: CatchIcons.group,
+                icon: CatchIcons.people,
                 title:
                     widget.names[member.attendeeId] ??
                     l10n.eventAssistanceCheckpointUnknownGuest,
@@ -102,7 +102,6 @@ class _EventAssistanceCheckpointVisitsSectionState
                               ? l10n.eventAssistanceCheckpointVisitBeforeDeparture
                               : l10n.eventAssistanceCheckpointVisitChanged,
                       },
-                density: CatchIndexRowSize.regular,
                 // A member opens the visit review when the viewer may
                 // record one.
                 end:

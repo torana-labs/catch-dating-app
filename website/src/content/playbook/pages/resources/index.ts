@@ -7,7 +7,7 @@ import type {PlaybookPageIndex} from "../../playbookContract.ts";
  * (the route id, or for a family page the route id and its parameters joined
  * with `/`). A section PR adds its JSON files beside this index and their
  * entries here, and touches nothing else. Every route is already registered
- * in features/playbook/playbookRoutes.ts and design/website/routes.json.
+ * in features/playbook/model/playbookRoutes.ts and design/website/routes.json.
  */
 export const resourcesPlaybookPages: PlaybookPageIndex = {
   safety: {file: "safety.json", load: () => import("./safety.json")},
@@ -31,6 +31,8 @@ export const resourcesPlaybookPages: PlaybookPageIndex = {
  * index above (docs/marketing_website_architecture.md, Shelved pages).
  * /stories/ waits for real host stories (content/stories/README.md): its
  * cards band draws nothing until content/stories/hostStories.ts has some.
+ *
+ * @feature host-stories
  */
 export const shelvedResourcesPlaybookPages: PlaybookPageIndex = {
   stories: {file: "stories.json", load: () => import("./stories.json")},

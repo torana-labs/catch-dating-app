@@ -153,7 +153,7 @@ navigation; and event learning uses report review. Their empty command lists
 and explicit external resolution boundaries are checked together. All other
 workflows use `eventAssistanceCommand` and must name at least one command.
 
-`functions/src/eventSuccess/operations/` owns the pure policy evaluators and
+`functions/src/domain/live/eventSuccess/operations/` owns the pure policy evaluators and
 command-boundary validation. The late-join evaluator accepts explicit time,
 attendance, admission, guidance, participation episode and policy authority.
 Reported intention cannot manufacture physical attendance; confirmed presence
@@ -190,7 +190,7 @@ rehearsal-only state; scenarios driven by manual Host actions gain no invented
 automatic cues. This changes existing rehearsal execution without new schemas
 or live-event effects.
 
-`eventRehearsal/assistanceMessages.ts` now provides pure transitions over the
+`domain/live/eventRehearsal/assistanceMessages.ts` now provides pure transitions over the
 existing typed message record for practice outreach, delivery outcomes and
 guest choices. It reuses the live late-join evaluator, message/choice protocol,
 route selection and delivery-evidence ordering. Simulated WhatsApp uncertainty
@@ -212,6 +212,12 @@ from the synthetic actor and virtual clock. Complete bounded message history
 uses the same projection as live late-join evaluation. Published instructions
 can refresh after the outreach cap is reached; dispatch separately rechecks
 that cap, cooldown and current actor state.
+
+Host's practice screen draws every one of these steps from
+`apps/host/lib/live/rehearsal/event_rehearsal_steps_section.dart`: checking the
+imported list, asking for missing details, suggesting then publishing a group
+change, and sending one guest's directions by hand with a chosen result. A hand
+send pauses that guest's automatic updates.
 
 Practice records live only in `eventRehearsalMessages`. A guest's
 `respondToAssistance` action validates the current anonymous slot and commits
@@ -468,28 +474,13 @@ check-in timestamp precision, independently of the attendance revision), event
 closure changes and changed cited guest intention supersede earlier decisions.
 A fresh review is required before a new decision can commit.
 
-The native `EventAttendanceDispositionRepository` now reads and submits through
-these callables with generated request DTOs. Its domain has separate sealed
-unreviewed, recorded, cleared, source-changed and superseded states; private
-constructors preserve server-reviewed evidence. The parser rejects foreign
-scope, malformed values, contradictory availability, future evidence and
-inconsistent receipts. The prepared command freezes both revisions, source
-hash, actor expectation and decision. A later replay correction stays
-separate from the original operation revision.
+In the Host app, `EventAttendanceReportRepository.recordNoShow` is the only
+caller. Close out reads the guest's current decision, stops when the server says
+one cannot be recorded, and otherwise sends the host-confirmed record with the
+revisions and source hash it just read. The app has no control for clearing a
+decision or citing a guest's own answer.
 
-`EventAttendanceDisposition` binds each guest review to the shared uninterrupted
-authenticated session, hides previous values while loading and exposes backend
-failures without inventing attendance. `EventAttendanceDispositionEditor`
-starts without a choice, validates the selected evidence/reason, shares one
-future across duplicate taps and retains the exact command after uncertainty.
-Source conflicts require a fresh review. Sign-out, auth errors or an account
-switch permanently revoke the old form, including after the same UID returns;
-late responses cannot restore it. An in-flight submission retains its owner
-until the result is reconciled. Success refreshes that guest's closeout review
-and the exact event/account attendance report. Pending, failed or old-account
-submissions cannot optimistically change counts or refresh another report.
-
-`getEventAttendanceReport` projects the current unified `eventAttendees` roster
+The attendance report (`hostEventAttendanceReports`) projects the current unified `eventAttendees` roster
 through the same authority, source-validation and disposition policy as the
 individual review. Its explicit SDK read-only transaction reads event, manager
 membership, runtime plan, roster, guest evidence and decisions in one snapshot.
@@ -510,26 +501,9 @@ individual closeout review; the aggregate grants no mutation authority. The
 callable is App-Check-protected, current-manager-only and limited to ten reads
 per minute. It neither writes report caches nor changes scorecard semantics.
 
-The native `EventAttendanceReportRepository` reads the callable with a generated
-request DTO. `EventAttendanceReportView` preserves sealed classifications,
-separate evidence/review/admission enums and typed count records. It reuses
-`AttendanceClosure`, rejects unknown fields and unsafe values, and requires
-unique members with matching coverage, roster length and every count bucket.
-Event cancellation and open-event states cannot carry contradictory no-shows.
-Parsed member collections are immutable. Each member supplies only its scoped
-id for the existing individual review; report evidence labels cannot form a
-closeout command or substitute for the guest episode/revision evidence.
-
-`EventAttendanceReport` binds the snapshot to the same uninterrupted Host auth
-period as individual closeout. Loading, reload, backend failure, sign-out or auth
-failure hides the prior report. An account switch or a later login with the same
-UID cannot restore an old response. Reads have explicit reload and no automatic
-retry. Successful closeout, including an exact replay, invalidates only the
-matching event/account report and waits for new server totals.
-
-Host roster and recap UI integration remain pending.
-Existing report no-show counts retain their current semantics until their
-separate aggregation and UI integration use this explicit decision model.
+The Host app does not call it. `EventAttendanceReportRepository.watch` listens to
+the same report as `hostEventAttendanceReports/{eventId}`, and
+`event_close_out_screen.dart` shows it.
 
 ### Participation commands
 
@@ -558,40 +532,15 @@ stop never reactivate a guest. Other programme/round return points require their
 canonical unit reader before they become selectable. The shared late-join policy
 requires known active participation; unknown participation waits, and inactive
 participation cancels its proposed work. Missing guest records remain uninitialized
-on reads. The Flutter `EventAssistanceParticipationRepository` now exposes
-typed reads and changes through these callables. Its sealed participation
-values permit a return point only for a break; commands retain the reviewed
-source hash, episode, revision and operation ID across retries. Strict response
-parsing rejects another event/organizer/attendee, rehearsal mode, malformed
-revisions and inconsistent state. Replayed receipt revisions stay separate
-from the current view. Missing deployment is a visible unavailable error,
-never an empty or active guest.
-Automatic enrollment's first saved guest revision is zero. The client
-distinguishes that current (or source-changed) record from uninitialized state
-by its episode, and retains revision zero in the first reviewed host command.
+on reads.
+Automatic enrollment's first saved guest revision is zero. A current (or
+source-changed) record differs from uninitialized state by its episode.
 
-The participation review now uses the shared uninterrupted authentication
-session. Loading, reload, errors and account transitions remove prior data;
-obsolete or foreign reviews cannot create a command. The scope-owned
-`EventAssistanceParticipationEditor` retains one unresolved decision across page
-refresh and sheet closure. It starts with no implicit selection, offers itinerary
-return points only for a temporary break, and clears the point on another choice.
-Duplicate and reentrant triggers share one future. An uncertain result permits
-only the exact retry; it cannot reload or replace the command. Definitive
-conflicts release the pending action and require new authority. A temporary
-strong auth subscription also clears detached pending state on sign-out,
-same-UID re-entry or auth failure; late responses cannot restore it.
-
-Both the repository and action owner verify the resulting scope, receipt
-revision and, for an applied result, the requested state/return point, source
-hash and unchanged attendance fact. A replay preserves the original receipt
-revision and displays the newer authoritative view. Success refreshes the guest
-review and Host assistance projection without calling attendance or inferring
-presence. These are controller guarantees; the live sheet must bind controls,
-retry and route dismissal to this owner and handle its returned errors.
-The live roster controls, module-specific opt-outs, future allocation exclusion,
-and rehearsal adapters remain integration work. Moving-group
-membership now has its own scoped command boundary below. The new command receipts need terminal retention before activation.
+The Host app has no control for these commands today; its first one was retired
+with the old host event screen. Module-specific opt-outs and future allocation
+exclusion remain integration work. Moving-group membership has its own scoped
+command boundary below. The new command receipts need terminal retention before
+activation.
 
 ### Host assistance guest read
 
@@ -621,29 +570,10 @@ policy, publish, schedule or send.
 
 Coverage is explicitly `selectedAttendees` for `lateJoin`; a selection cannot
 claim an event-wide all-clear or execution coverage for the other 45 workflows.
-The Flutter `EventAssistanceHostGuestsRepository` consumes this callable using
-the generated request DTO. Its ordered value-equality selection is immutable and
-bounded to 50 guests. Strict parsing rejects missing, duplicate, reordered or
-foreign rows, unknown states, extra fields, unsafe numbers, future observation
-times and inconsistent terminal work. Sealed guest, participation, intention,
-destination, decision and observation types retain the backend distinctions.
-Contract-driven tests enumerate every current live-work observation and
-late-join reason; adding a server variant requires a client parsing decision.
-No production JSON-schema interpreter or direct Firestore reader is added.
-
-`EventAssistanceHostGuests` owns the presentation read state and explicit reload
-action. Screens must consume this outer provider: it hides previous guest data
-immediately during sign-out, authentication failure or account changes. Its
-internal async family separates caches by account and ordered selection and
-checks the account again after I/O. Late completions cannot replace a newer
-account or reload. Successful participation commands invalidate assistance read
-queries as well as the individual participation view; no optimistic check-in or
-automation result is synthesized. Missing deployment, permission and malformed
-responses remain visible read errors.
-
-Host attention/roster presentation, rehearsal projection and activation remain
-integration work. The existing runtime and participation commands retain their
-own reviewed mutation boundaries.
+The Host app does not call it: the live console listens to
+`hostEventAccountabilityViews`, `hostEventMembershipViews`,
+`hostEventAssistanceSettingViews` and `hostEventRuntimeViews` through
+`event_assistance_guest_views.dart`.
 
 ### Practical guest-help queue and handling
 
@@ -1884,30 +1814,17 @@ visible to managers for removal. `eventAssistanceStaff` command receipts (in
 duty and basic staff identity, not full phone numbers or the event guest roster.
 
 The duty permission map now authorizes progress, departure, membership and
-accountability and checkpoint commands. Delegated staff controls and receipt
-retention remain implementation work. Group duties alone do not grant the existing event-wide live-location publishing permission.
+accountability and checkpoint commands. Group duties alone do not grant the existing event-wide live-location publishing permission.
 
-The native group-staff boundary now supplies an explicit phone lookup, verified
-account review and typed assign/remove decisions. Lookup requires a country code;
-provider labels show only the last four digits. The view separates the selected
-recorded duty from current authority and exposes event-wide operator expiry
-independently. Expired, revoked and changed-group records can be reviewed for
-removal without being treated as active duties. Pacer is offered only for a saved
-pace group; assignment expiry is checked locally against the reviewed time and
-rechecked by the server against event closeout and staff limits.
-
-`EventAssistanceGroupStaffController` owns one pending decision per group and
-verified staff UID. The full phone lookup, expected UID, source hash, staff revision,
-actor and request ID remain frozen for an uncertain retry across lookup refresh
-and sheet closure within the app session. A later phone lookup cannot silently
-retarget that decision. Account transitions retire old reviews and pending state;
-late results cannot restore them. Applied results must confirm the selected duty
-and preserve still-valid event-wide operator access. Replays display the latest
-duty record rather than restoring an older assignment. Successful writes invalidate
-staff lookups because all duties for a person share the same staff revision.
-The read uses a generated callable DTO; the nested assign/remove write union has
-a handwritten typed adapter checked against the generated canonical schema.
-Native setup screen mounting and delegated live controls remain integration work.
+Hosts assign and remove these duties in the Group staff section of an event's
+Door access screen, shown only for events that move. A duty can start up to 14
+days ahead and ends an hour after the event. Known staff are changed without
+their phone number. Staff open the event from their work list and see only
+their own groups, read through `getEventGroupDuties`: checked-in guests by
+name, with the actions their duty allows. They cannot hand a guest over, and
+see no payments, other groups or form answers. Rehearsal keeps the same decisions
+through `event_rehearsal_staff_controller.dart` and the
+`event_assistance_group_staff.dart` model.
 
 ### Typed accountability commands
 
@@ -1991,8 +1908,8 @@ the exact physical check-in and source generations. Successful writes invalidate
 accountability and Host guest reviews. Rate-limited retries preserve the original
 unconfirmed request; throttling does not prove an earlier save failed.
 
-The live runtime now uses `EventAssistanceLiveSweepSection` to open one guest's
-`EventAssistanceVisitSheet`. Rehearsal mounts the same `EventAssistanceSweepSection`
+The live runtime opens one guest's `EventAssistanceVisitSheet` from the
+checkpoint request sheet. Rehearsal shows `EventAssistanceSweepSection`
 and `EventAssistanceVisitSection` through synthetic adapters. Both show the current
 recorded result, explicit returned/departed/unmarked actions, saving, unconfirmed
 retry, changed-review and saved states. Dismissal preserves the pending owner;
@@ -2824,7 +2741,7 @@ owners remain authoritative. Ordinary check-in remains an atomic domain command.
 The delivery acceptance includes typed/wire-invalid fixtures, duplicate and
 reordered signals, revision/context fences, provider ambiguity, current consent,
 mode isolation and live/rehearsal parity. Production sends, provider activation,
-full layout redesign, autonomous emergency judgement, new payment/tournament
+full layout redesign, autonomous emergency judgement, new payment
 engines and continuous background interception require their own implemented
 adapters and acceptance; they are not conferred by these type definitions.
 
@@ -3382,6 +3299,10 @@ provisioning, deployment and provider activation remain open.
 
 ## Format Mapping And Wiring
 
+A host can also name their own kind of event. Create's "Other" asks for an
+optional name, how it runs and what is recorded, and saves them through
+`EventFormatSnapshot.custom`; a published event keeps its kind.
+
 Event-success setup is driven by the saved `EventFormatSnapshot`, not by raw
 event names alone. The intended live path is:
 
@@ -3429,7 +3350,7 @@ The founding packs are:
 | Pack | Operating units | Live cadence | Outcome/accountability | Pilot boundary |
 |---|---|---|---|---|
 | Social run | Pace pods plus a composable route plan | Timed legs | Completion plus finish sweep | Static route operations only; no live GPS tracking |
-| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Ranked outcomes | Existing pair-rotation engine; no bracket/tournament engine |
+| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Points per player and standings reveal | Pair rotations, or matches with pools and a knockout; no double elimination |
 | Pub quiz | Balanced teams (arrival groups together, solo arrivals spread) or host/imported teams | Quiz rounds | Numeric points and standings reveal | Not a question authoring, answer validation, or buzzer system |
 | Dinner | Tables with seat order, re-seated by course | Courses | No competitive outcome | Seat adjacency is a ring order, not a floor plan; phones are continuous but kept away by norm |
 | Bar crawl | One moving group on a route with stops | Stops | No outcome; departure marking plus end-of-night sweep | No partner rotations or reveal by default; uses the movement layer |
@@ -3459,6 +3380,49 @@ Attendees see standings only through the existing reveal gate. Team balancing
 teams; Host-imported teams still work, and every team needs an arrival group
 or a score unit before points can be recorded. A live reveal that shows
 standings is ready without a pod or rotation tool.
+
+#### Court points
+
+Court games use the same recorder, Scores view and reveal as quiz points. What
+changes is who the points add up for: partners rotate every round, so the unit
+is one player (`player_<uid>`), not a team. The Host types points per side on
+court. In a one-on-one game a side is one player; in doubles it is a
+partnership, and both partners take the points it scores. The rows come from
+the rotation round with the same index, once that round is sent to phones.
+Someone sitting out has no entry for the round and keeps their total. Account
+deletion keeps the points and removes the name and the account from them.
+
+#### Finishing places and who finished
+
+The same view, Save command and record also take places and finishes. The
+event's `unitOutcome` picks the input, never its activity kind: `score` takes
+points, `rank` takes one full order with no ties, and `completion` takes a
+finished or not finished switch per group. Moving a row to another place swaps
+it with the row that held that place. In court games places and finishes belong
+to one player, so partners get separate rows. The app calls the view Results
+for places and finishes.
+
+Places reach guests through the existing reveal gate. Finishes write no
+standings: Host reads them from `eventSuccessUnitOutcomes/{eventId}`, counts
+the rounds each group finished, and never shows them to guests or offers a
+reveal.
+
+#### Every published event has a plan
+
+The first publish creates the event's plan from its saved format and turns the
+guest event-day page on, in the same transaction, for events made in Host and
+by an assistant alike. Publishing again keeps the plan and the page's address.
+
+The plan starts from the organizer's saved live guide when it is on: its goal,
+guest prompt and questions always, and its tools and groups when the guide is
+for the event's playbook. "Everyone together" and recommended table numbers
+follow the event's size; a number the host chose stays. Without a guide the
+plan takes the format's defaults from
+`contracts/catalogs/event_success_playbook_shapes.json`, the same catalog the
+Host app reads.
+
+`functions/scripts/backfill-event-plans.cjs` gives a plan to upcoming events
+published before that.
 
 #### Route-based event plan contract
 
@@ -3511,8 +3475,21 @@ Pilot success is activation and repeated operational use, not account creation:
 time to first configured event, roster readiness before doors open, successful
 check-in, live-guide use, recoveries/overrides, completed points or sweep when
 the format calls for them, recap viewed, and a second event scheduled. Billing,
-marketplace demand, a general quiz engine, tournament brackets, live run
-tracking, and fully self-serve onboarding are outside this first tranche.
+marketplace demand, a general quiz engine, live run tracking, and fully self-serve onboarding are outside this first tranche.
+
+Groups and pair rotations load the event, its plan, the guests and their blocks
+through `functions/src/domain/live/eventSuccess/groupingInputs.ts`; what differs between them
+is a named setting there. A guest's saved assignment holds at most 24 rounds, so
+a longer event is planned for its first 24.
+
+Every kind of grouping can be prepared as a draft that only the event's hosts
+can read (`eventSuccessAssignmentDrafts`), then published by
+`publishEventSuccessRotationRound`. Pairs are drafted and published one round at
+a time. Tables, teams and pods are drafted and published whole, as round 0, when
+the Host app sends `expectedRevision`; host edits to a draft work the same way.
+Without `expectedRevision`, which is what Host apps released before this step
+send, guests see the groups at once. Saving lives in `groupingWrites.ts`, and
+the engine request and matching-answer checks in `groupingPlan.ts`.
 
 Assignment generation is deliberately narrower than the format taxonomy. The
 format primitives now resolve a `matchingObjective` independently from
@@ -3536,9 +3513,9 @@ combination.
 The saved format primitives also resolve `unitOutcome` independently from the
 assignment algorithm. `none` records no result, `completion` records done/not
 done units, `score` accumulates numeric round totals, and `rank` records a
-complete ordering. Pace pods default to `completion`, team rotations to
-`score`, pair rotations to `rank`, and dinner/seated-table formats to `none`;
-an explicit saved value wins. The Functions resolver enumerates this axis with
+complete ordering. Pace pods default to `completion`, team and pair
+rotations to `score`, and dinner/seated-table formats to `none`; an explicit
+saved value wins. The Functions resolver enumerates this axis with
 the other primitives rather than branching on an event name.
 
 `accountability` is another saved, format-neutral primitive with `none`,
@@ -3619,11 +3596,140 @@ category, multi-select set, bounded number, and explicit ordinal option-score
 values, with `preferSimilar`, `preferDifferent`, or
 `balanceAcrossGroups` modes. The Host preview reads the published version,
 shows saved mappings and aggregate current-roster usable/missing coverage,
-and does not show another person's answer. Coverage is a planning estimate;
+and shows no answers except the typed ones described below. Coverage is a planning estimate;
 the eligible runtime pool can differ. Host configuration never grants answer
-use. Unsupported adjacency/table engines and invalid mappings fail before
-save or generation; old events without feature rules retain their old solver
+use. One-on-one rounds take only the similar and different modes and refuse
+the others with the reason; other unsupported engines and invalid mappings fail
+before save or generation; old events without feature rules retain their old solver
 result.
+
+A form question marked `usedForGrouping` tells the guest so beside the question,
+and that line is the permission: a submitted answer may then be used for groups
+without a separate grant. The guest can opt out of all of it on the form, and a
+sensitive question (a profile field or anything not `organizerCustom`) counts
+only with its own tick. Their choices are saved as `groupingChoices` on the
+response. No `groupingChoices` means the guest was never told, so that answer
+still needs the separate grant below. A saved grant or withdrawal always wins
+over the form, and a refusal outlives the rule being removed and added again.
+`functions/src/domain/forms/formGroupingUse.ts` decides what a form permits.
+
+A single-choice question can offer "Other" with room to type (`allowsOther`).
+Typed answers count towards groups only once the organizer says what they mean:
+one of the question's own choices, or a new group. Spelling, capitals and
+punctuation are ignored; nothing else is guessed
+(`functions/src/domain/live/eventSuccess/typedAnswerGroups.ts`). Until then the
+guest counts as having no usable answer, and the preview says how many are
+waiting. Only a host with the `guests` permission sees typed answers, sorted or
+not, and the preview never says who gave one. Another host can still change the
+rule, which leaves its sorting alone.
+
+The sorting quotes guests, and guests can read `eventSuccessPlans`, so it lives
+in `eventTypedAnswerSortings/{eventId}`, which no client can read. It expires 90
+days after the event. The plan's rule lists only the question's own choices;
+`typedAnswerSortings.ts` adds the groups back when the server loads a rule.
+
+A connected assistant can read the waiting answers (`groups.answers`) and
+suggest a sorting (`groups.sort-answers`), which a person approves before it is
+saved. Its preview never says whether anyone gave an answer.
+
+Saved run settings hold every grouping rule in one shape: a fact, a mode, a
+strength. The fact can be a form answer, an activity or profile attribute, one
+of the organizer's contact tags, or whether the guest has been to one of the
+organizer's earlier events (`functions/src/domain/live/eventSuccess/groupingFacts.ts`).
+Groups made by any scored rule are planned as a whole by the shape planner.
+One-on-one rounds use a rule to choose between pairs who have waited equally,
+never to decide who sits out. Both generators return `ruleResults`: one sentence
+per rule with how many groups met it and how many people had no usable answer.
+It holds counts only and never says who opted out.
+
+**Pairs and teams at booking.** A host can let friends sign up as one group
+(the plan's `entry`). Every guest still books and pays for their own place.
+Someone who has a place can then start a pair or team, join one from its
+link, or do nothing and be placed. `manageEventEntry`
+(`functions/src/domain/live/eventEntries.ts`) is the one command the app and
+the website use, after any kind of booking.
+
+- A pair or team fills exactly one group, so `entry.maxMembers` equals the
+  group size, and groups can't change every round. Setup refuses anything else
+  with the reason.
+- `planEntryGroups` (`functions/src/domain/live/eventSuccess/entryGroups.ts`)
+  gives every pair or team its own group, never split and never merged. People
+  who came alone fill the smallest ones first, by the event's grouping rules.
+- Changes close when the event starts. A cancelled member frees their place;
+  if they book again after it was taken, they come alone.
+- A link shows a name and the open places, never who is in it. A block refuses
+  in the same words as a closed team, so it is never revealed.
+- An event where guests bring teams no longer asks for a typed team name at
+  the door.
+
+**Matches and stage turns.** The plan's `progression` says how an event moves
+on: rounds, stops, pools, a knockout, pools then a knockout, or stage turns.
+Its `result` says what is recorded: a match score, a judge's mark, or what the
+older formats record. Nothing reads the event type to decide either.
+
+- `planContests` (`functions/src/domain/live/eventSuccess/contestPlan.ts`)
+  works out every match, court, time and place from the entries and the saved
+  results. It is the only planner: each command saves what happened and plans
+  the rest again. A match that has begun never moves by itself.
+- `manageEventContests` (`functions/src/domain/live/eventContests.ts`) is the
+  host's command: make the draw, show it, call a match, move it, record or
+  reopen a result, mark a no-show or undo it, bring the day forward, and
+  reveal judges' marks. A person who plays alone is one entry; pairs and teams
+  are the groups the host has shown. The schedule keeps the setup it was drawn
+  with; a later setup change applies from the next draw.
+- Anyone in a match can enter its score with `reportEventContestResult`. When
+  the other side enters the same score it is final. Different scores wait for
+  the host. Who is in a match comes from `attendeeIds` on `eventEntries`, set
+  by the draw, never from a field a guest can change.
+- Acting on a match names the sides on the person's screen (`sideEntryIds`), so
+  an old screen can't score a match that has changed.
+- A result can't change once a later match that depends on it has begun. Pool
+  results can't change once the knockout begins.
+- Later matches keep the time guests were given, even when the event runs
+  early, until the host brings them forward.
+- A judge is event staff with the `scoreContests` permission. A mark belongs
+  to the entry, so it survives a new stage order. Their marks stay
+  private in `eventContestMarks`; the average appears only when the host
+  reveals it, and no mark can change after that.
+- A guest learns which entry is theirs from `playing` in `manageEventEntry`'s
+  answer, once the host shows the matches. The board itself names no accounts.
+- The big screen is a private link the host turns on and off
+  (`functions/src/domain/live/eventScreens.ts`). `getEventScreen` answers
+  whoever holds it with the names, schedule and settled scores. One side's
+  unconfirmed score and judges' marks and averages are never sent.
+- Rounds can't run beside matches. Double elimination and best of
+  three are not built.
+
+**Messages and guest photos.** The plan's `messages` lists what guests hear by
+itself: `start` (their team and first time), `upNext` (their match, court or
+stage turn) and `results`. `guestPhotos` lets guests who checked in add photos.
+Nothing reads the event type to decide either.
+
+- `guestMessageProblems` (`functions/src/domain/formats/eventRunSettings.ts`)
+  refuses a message the event can't give, with the reason. An event that
+  reveals its groups on screen can't also send them.
+- Neither changes how an event runs, so `saveEventGuestOptions` saves both after
+  guests have booked, while the rest of the setup is frozen.
+- [Data contracts](data_contracts.md) owns how messages go out (Event Run
+  Updates) and how photos are checked, reported and removed (Event Host Photos).
+
+**One plan, one approval.** `event.plan`
+(`functions/src/surfaces/website/commands/planEvent.ts`) drafts a whole event
+from flat fields: its basics, who signs up together, the grouping rules, the
+progression and result, messages, photos and the sign-up form.
+
+- `startFrom` fills in saved values for a tournament or a hackathon
+  (`contracts/catalogs/event_plan_presets.json`). The Host app's Start from
+  uses the same catalog (`EventRunPreset`). They are values only: nothing
+  keeps or reads which one it was.
+- Settings that can't run together, or matches that don't fit the time, are
+  refused with the reason and, where one exists, changes that would work.
+- A person reads, changes and approves the plan at `/host/events/review/`.
+  Each change goes through `event.plan`. `event.approve-plan` publishes the
+  event and opens its sign-up form or booking, and only a person can run it.
+  The approval names the exact plan they read, so a later change needs
+  another look. It never sends a message, moves money or changes a published
+  event.
 
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.
@@ -3687,24 +3793,24 @@ rather than embedded in event-type logic.
 | Domain/runtime/playbooks | `packages/catch_live/lib/domain/` (runtime), `packages/catch_formats/lib/domain/` (playbooks, structures, questionnaires, defaults) |
 | Repository/providers | `packages/catch_live/lib/data/event_success_repository.dart` |
 | Host live consoles and practice | Live nights run on the rebuilt console under `apps/host/lib/live/` (one room, run, crawl). Rehearsal practice (`apps/host/lib/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
-| Host setup components | `apps/host/lib/live/assistance/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
-| Host shared components | `apps/host/lib/live/assistance/host_live/` keeps the outcome-unit state the scores screen reads; `host_components/` keeps the compatibility section the mix board uses. |
+| Host setup components | `apps/host/lib/live/assistance/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
+| Host shared components | `apps/host/lib/live/assistance/` keeps the outcome-unit state the scores screen reads and the compatibility section the mix board uses. |
 | Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
 | Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
 | Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
 | Shared Host/attendee room map | `packages/catch_pages/lib/live_room/event_success_room_map.dart` |
 | Assignment overrides | `apps/host/lib/live/assistance/assignments/` (override sheets and typed draft models) |
 | Live reveal UI | `apps/consumer/lib/companion/reveal/` (attendee surfaces, countdown, assignments, standings, and shared clock state) |
-| Backend generators/wingman callables | `functions/src/eventSuccess/` |
+| Backend generators/wingman callables | `functions/src/domain/live/eventSuccess/` |
 | No-download guest runtime | `website/src/features/eventRuntime/` |
-| Feedback scorecards/safety mirror | `functions/src/marketplace/eventSuccessScorecards.ts` |
-| Tests | `test/event_success/`, `functions/src/eventSuccess/*.test.ts`, `functions/src/marketplace/eventSuccessScorecards.test.ts` |
+| Feedback scorecards/safety mirror | `functions/src/domain/insights/marketplace/eventSuccessScorecards.ts` |
+| Tests | `packages/catch_live/test/`, `packages/catch_formats/test/`, `packages/catch_pages/test/live_room/`, `apps/host/test/live/`, `apps/consumer/test/companion/`, `functions/src/domain/live/eventSuccess/*.test.ts`, `functions/src/domain/insights/marketplace/eventSuccessScorecards.test.ts` |
 
 ## Firestore Contracts
 
 | Collection | Owner and visibility |
 |---|---|
-| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/eventSuccess/planSetup.ts`). `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
+| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`), and `messages` and `guestPhotos` through `saveEventGuestOptions` at any time. `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
 | `eventSuccessFeedback/{eventId_uid}` | Attendee-owned decomposed post-event feedback. Raw notes and safety details are private to attendee/backend. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Server-written post-event conversation edges. Only the subject attendee may get the deterministic document; Hosts, other attendees, lists, and every direct client write are denied. |
 | `eventSafetyReports/{feedbackId}` | Backend-owned Catch-private safety mirror for concerning feedback. |
@@ -3715,16 +3821,19 @@ rather than embedded in event-type logic.
 | `eventVenueSessions/{sessionId}` | Short-lived server-owned Host venue authority. Direct client reads/writes are denied; TTL uses `expiresAt`. |
 | `eventVenueSessionRedemptions/{sha256(eventId_sessionId_uid)}` | Server-only single-use receipt. One live session may admit multiple attendees, but the same authenticated attendee cannot replay it. TTL uses `expiresAt`. |
 | `eventSuccessAssignments/{eventId_moduleId_uid}` | Server-owned assignment docs for micro-pods/guided rotations. |
-| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Server-owned, Host-readable next-round rotation drafts. Participants cannot read or write this collection. |
+| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Server-owned, Host-readable drafts: the next round of pairs, or a whole set of tables, teams or pods. Participants cannot read or write this collection. |
 | `eventSuccessPresence/{eventId_uid}` | Server-owned heartbeat timestamps for checked-in Flutter and no-download runtime attendees. Current organizer managers get or list an event's heartbeats and derive presence on the phone; attendees cannot read them and every direct write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | Server-owned Host resolution for one checked-in late attendee. The attendee and event Host may get the deterministic document, and a current organizer manager may list an event's resolutions; every direct write is denied. |
+| `eventEntries/{entryId}` | Pairs and teams that signed up together, written only by `manageEventEntry`. Whoever may see the guest list may read their names; guests see their own through the callable. |
+| `eventContests/{eventId}`, `eventContestMarks/{eventId_entryId_scorerUid}` | Server-written. One record holds an event's matches or stage turns. Hosts and judges may get it; participants may get it once `shownAt` is set. A mark is readable only by the judge who gave it and the event's hosts. |
+| `eventScreenLinks/{eventId}` | Server-only. The secret in the big screen's link; deleted when the host turns the link off. |
 | `eventSuccessUnitOutcomes/{eventId}` | Server-owned complete round facts for completion, score, or rank outcomes. Hosts may get the event document; attendee reads, list access, and every direct write are denied. |
 | `eventSuccessStandings/{eventId}` | Server-owned score/rank snapshots through each recorded round. Authorized Hosts, active participants, and ready external runtime identities may get the event document; list and direct writes are denied. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Reusable organizer-owned parametric room-layout assets. Organizer managers may read their assets; all writes use the validated callable. Participants receive only the selected layout's timestamp-free projection through an authorized callable/runtime bootstrap. |
 | `eventSuccessScorecards/{eventId}` | Server-owned aggregate coaching scorecard, server-only: it holds event-level catch, match and chat counts, so hosts get no direct read (FIX-12) until an event-level stats screen applies the group-size floor (`config/guestDataVisibility`). |
 
 Schemas live under `contracts/firestore/` and generated outputs under
-`functions/src/shared/generated/`, `packages/platform/lib/schema_contracts/generated/`, and
+`functions/src/platform/generated/`, `packages/platform/lib/schema_contracts/generated/`, and
 `tool/contracts/generated/`.
 
 ### Presence and late arrivals
@@ -4083,11 +4192,10 @@ explicitly selects `saveAsCatchPrefill`, the server fills only missing
 ### Runtime access state machine
 
 ```text
-anonymous -> phoneVerified -> rosterClaimed | hostApprovalPending
+anonymous -> phoneVerified -> rosterClaimed | pendingApproval
   -> needsInput | ready -> checkedIn -> active -> completed
 
 Any linked state -> revoked
-needsInput -> optedOut (for optional private modules only)
 ```
 
 Phone verification is Firebase Auth, not proof of one roster row. Claim
@@ -4106,11 +4214,10 @@ window, capability, hidden safety state and deterministic ids.
 | Operation | Required behavior |
 |---|---|
 | `getEventRuntimeBootstrap` | Accept opaque public runtime id; return sanitized event, required fields, auth/claim/readiness state and current moment. Never return roster or raw contacts. |
-| `claimEventRuntimeAccess` | Link/reuse exactly one attendee row, create/update runtime participant, and return `ready`, `needsInput` or `hostApprovalPending`. |
+| `claimEventRuntimeAccess` | Link/reuse exactly one attendee row, create/update runtime participant, and return `ready`, `needsInput` or `pendingApproval`. |
 | `submitEventRuntimeProfile` | Accept only required fields, validate consent/version, recompute completeness and optionally fill missing onboarding draft fields. |
 | `heartbeatEventSuccessPresence` | Accept only a checked-in caller and record a server-timestamped liveness heartbeat. Return the active configurable cadence and thresholds. |
 | `setEventSuccessAccountabilityResolution` | Organizer-manager-only returned/departed/unresolved write for one currently checked-in operational attendee on a `sweep` event. Bind the result to that exact check-in timestamp. |
-| `setEventRuntimeModuleOptOut` | Purpose-scoped opt-out that does not cancel attendance or identity. |
 | `checkInEventRuntime` | Redeem a current signed Host venue session after identity/profile readiness and apply absolute attendance; never a blind toggle. |
 | `approveEventRuntimeClaim` | Host approves one pending UID-to-attendee claim or rejects it with a bounded reason. |
 
@@ -4134,12 +4241,11 @@ three attendee attendance schemas.
 
 ### Unified Event Success participant resolver
 
-Functions under `functions/src/eventSuccess/` consume one shared module:
+Functions under `functions/src/domain/live/eventSuccess/` consume one shared module, `eventSuccessRoster.ts`:
 
 ```ts
-resolveEventRuntimeParticipant(db, eventId, uid)
-listEligibleEventRuntimeParticipants(db, eventId, requirements)
-resolveEventRuntimeCandidateProjection(db, eventId, viewerUid)
+loadEventSuccessRosterParticipant(db, eventId, uid)
+loadEventSuccessRoster(db, eventId, maxEntries)
 ```
 
 For Catch-native participants the resolver may project from Consumer edges and
@@ -4207,11 +4313,11 @@ an inbound vendor is live:
   provider-confirmed sender identity, and matches that identity to the Host's
   Firebase Auth email or phone;
 - the endpoint accepts one CSV up to 4 MiB and maps at most 250 attendees
-  through the guest import converters (`functions/src/guestImport`). Since
+  through the guest import converters (`functions/src/domain/bookings/guestImport`). Since
   19 Nov 2026 (owner decision on #2061, question 3) it writes no guest: the
   rows become a draft in the host's saved review session
   (`hostRosterIntakeSessions`), keyed by the file, and Catch Host's guest
-  intake offers to resume it (`manageHostRosterIntake` action `latest`).
+  intake offers to resume it (through `guests.import-list`).
   Approving it applies through `importEventAttendeesForHost` as any reviewed
   import does; and
 - raw attachment bytes are processed in memory and not retained. XLSX
@@ -4403,9 +4509,9 @@ wizard with a compact shared form. Durable outcomes:
   domain stage: Before the event, When people arrive, During the event, and
   After the event. Catalog order remains stable inside each stage, and
   recommendation or advanced guidance stays on the relevant toggle row.
-- **Contained configuration.** Rotation cadence, reveal countdown, and match
-  clue configuration appear directly beneath the tool that enables them in
-  `CatchSection.containedFieldRows`. Room grouping appears only when a grouping
+- **Configuration follows its switch.** Rotation cadence, reveal countdown, and
+  match clue configuration appear directly beneath the tool that enables them,
+  as rows of the same section. Room grouping appears only when a grouping
   tool or non-whole-group structure makes it relevant. Host goal and attendee
   prompt remain direct editable fields.
 - **Inline questions.** Template and custom-question editing stays in the form;
@@ -4491,16 +4597,17 @@ Web retains the metadata for parity and ships no per-attendee audio.
 
 - **Portable marquee assets.** Three checked-in Lottie vector documents under
   `assets/motion/event_success/` own theatrical, pulse, and sunrise art for the
-  Flutter companion and React guest runtime. The generated motif id selects
-  one asset, and the catalog's idle-pulse period drives playback. The former
+  Flutter companion and React guest runtime. In the app the generated motif id selects
+  one asset, and the catalog's idle-pulse period drives playback. The guest
+  event page plays pulse through the reveal countdown, then sunrise as groups
+  are revealed, and holds a still frame for reduced motion. Every keyframe
+  carries its easing, because the web player draws nothing without it. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
-- **Idle pulse + touch microinteractions.** `_StagePanel` breathes on a 6s
-  sine border-glow. `_StageGlyph` runs an entry spring tween then a
-  continuous 4s breath modulating scale + accent glow blur. `_StageBouncyPress`
-  + `_StageBouncyChip` give chips and tap targets a 220ms scale-down +
-  elastic spring-back + glow flare instead of Material's ink ripple.
-  Questionnaire and First Hello answer chips now use the kinetic variants.
+- **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the
+  catalog's idle-pulse period, and `CompanionStageTransitionViewport` fades,
+  lifts and scales one moment into the next. Answer choices are ordinary
+  `CatchChip` controls.
 - **Audio infrastructure.** `audioplayers ^6.6.0` ships a multi-channel
   controller in `event_success_live_effects_controller.dart`. One persistent
   ambient bed player (looped) and one reusable low-latency one-shot player
@@ -4510,7 +4617,7 @@ Web retains the metadata for parity and ships no per-attendee audio.
   assets are caught + memoized so the UI never blocks on the sound designer.
   Six curated stock sounds to source are documented in
   `assets/audio/event_success/README.md`.
-- **Reveal cinematic (the marquee).** `_RevealCinematicOverlay` composes the
+- **Reveal cinematic (the marquee).** `RevealCinematicOverlay` composes the
   portable vector assets with ordinary Flutter widgets over the full stage:
   anticipation (vignette darkens 0.18→0.6, 14 gold spokes rotate with
   acceleration `pow(anticipation, 1.4) × 2π × 1.8`, and the contracted particle
@@ -4520,26 +4627,23 @@ Web retains the metadata for parity and ships no per-attendee audio.
   transition and remains inside the 250ms cross-runtime gate.
 - **Co-presence layer.** Three surfaces wired off the existing
   `Event.checkedInCount` (denormalized + maintained by Cloud Functions — no
-  new Firestore listeners): `_LiveArrivalRing` on arrival moments (140×140
-  Lottie-backed ring with 24 anonymous dot slots, big tabular numeral in center,
-  scale-pulse on increment), `_LiveOthersInRoomLine` on the questionnaire
-  progress rail (pill with chip pulse on count climb), and a shared
-  anonymous-dot ring inside the reveal cinematic pulsing on the same
-  server-derived tick clock so every attendee's screen pulses on the *same* shared
-  rhythm during the countdown.
+  new Firestore listeners): `CompanionArrivalSection` on arrival moments (the
+  arrival count over its caption, with a short heartbeat when it climbs),
+  `CompanionOthersInRoomText` on the questionnaire, and the check-in dots inside
+  the reveal cinematic, which pulse on the same server-derived clock so every
+  guest's screen keeps one rhythm during the countdown.
 - **First Hello completion celebration.** When the answer submits, the
   card overlays a sunrise gradient sweep (triangle-wave alpha to 0.62 over
   800ms), `guideComplete` haptic + chime fires, and the animation runs in
   parallel with the network call so the gradient never snaps off
   mid-animation when the moment transitions.
-- **Afterglow paced reveal.** `_AfterglowBeatGrid` is Stateful: beats slide
+- **Afterglow paced reveal.** `AfterglowBeatGrid` is stateful: beats slide
   in from below + fade with a 1.4s stagger between rows. Beats can carry an
   optional `countValue` (the "X people remembered" beat uses it) — the
   first run of digits in the value string animates 0→countValue over 600ms
   on an easeOutCubic curve.
-- **Test-mode animation gate.** All repeating Tickers (portable motif playback,
-  panel pulse, glyph breath, cinematic tick, arrival ring pulse, others-in-
-  room pulse) check `_kStageAnimationsEnabled =
+- **Test-mode animation gate.** Repeating animations (motif playback, cinematic
+  tick, arrival and others-in-room heartbeats) check `_kStageAnimationsEnabled =
   !Platform.environment.containsKey('FLUTTER_TEST')` before `.repeat()`.
   Production runs fully kinetic; widget tests get a static surface and
   `pumpAndSettle` resolves.
@@ -4615,11 +4719,11 @@ Marketing and sales caveats:
 
 Current code verification is distributed across focused tests:
 
-- `test/event_success/*`
-- `functions/src/eventSuccess/*.test.ts`
-- `functions/src/marketplace/eventSuccessScorecards.test.ts`
+- `packages/catch_live/test/`, `packages/catch_pages/test/live_room/` and `apps/consumer/test/companion/`
+- `functions/src/domain/live/eventSuccess/*.test.ts`
+- `functions/src/domain/insights/marketplace/eventSuccessScorecards.test.ts`
 - `functions/test/rules/event_success.rules.test.cjs`
-- `test/core/schema_contracts_generated_test.dart`
+- `packages/platform/test/schema_contracts/schema_contracts_generated_test.dart`
 
 Do not keep long command transcripts in this doc. Git and CI preserve the
 exact-SHA test results; update this owner document only when the durable event-

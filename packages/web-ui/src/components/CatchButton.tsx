@@ -1,14 +1,15 @@
 "use client";
 
-import type {CSSProperties, MouseEvent, ReactNode} from "react";
+import {useId, type CSSProperties, type MouseEvent, type ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
+import {newTabNote} from "./newTabNote";
 import styles from "./CatchButton.module.css";
 
 /**
  * Flutter `CatchButtonVariant` plus the system's ghost (outlined on colour or
- * photos, in the ink of what it sits on) and accent (the event colour).
+ * photos, in the ink of what it sits on) and accent (the event color).
  */
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
 /** Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the default). */
@@ -16,7 +17,7 @@ export type CatchButtonSize = "sm" | "md" | "lg";
 /** Flutter `CatchButtonMode`, retiring: both draw the one 10px rectangle (radius-button). */
 export type CatchButtonMode = "pill" | "rounded";
 export type CatchButtonStatus = "idle" | "loading";
-/** The text recipe's label colour. */
+/** The text recipe's label color. */
 export type CatchButtonTone = "primary" | "neutral" | "danger";
 /** The sheet recipe's purpose: commit is primary, the rest secondary. */
 export type CatchButtonEmphasis = "dismiss" | "alternative" | "commit";
@@ -73,14 +74,6 @@ export interface CatchButtonSheetProps extends CatchButtonAction {
   status?: CatchButtonStatus;
 }
 
-/** `CatchButton.selection`: a bounded current-value trigger with a tooltip. */
-export interface CatchButtonSelectionProps extends CatchButtonAction, CatchButtonColours {
-  leading?: ReactNode;
-  recipe: "selection";
-  semanticsLabel?: string;
-  tooltip?: string;
-}
-
 /** `CatchButton.command`: an unboxed toolbar command. */
 export interface CatchButtonCommandProps extends CatchButtonAction {
   leading?: ReactNode;
@@ -119,7 +112,6 @@ export interface CatchButtonTextProps extends CatchButtonAction {
 export type CatchButtonProps =
   | CatchButtonDefaultProps
   | CatchButtonSheetProps
-  | CatchButtonSelectionProps
   | CatchButtonCommandProps
   | CatchButtonFloatingProps
   | CatchButtonTextProps;
@@ -128,7 +120,7 @@ const countLabel = (count: number) => (count > 99 ? "99+" : String(count));
 
 /**
  * Flutter's `CatchButton`: a pill (D26), primary, secondary,
- * quiet, danger and light fills, three sizes, a label-colour overlay on
+ * quiet, danger and light fills, three sizes, a label-color overlay on
  * hover and press, a 2px ring outside the button on keyboard focus, 40%
  * opacity when disabled and three dots, with busy semantics, while loading.
  */
@@ -138,6 +130,7 @@ export function CatchButton(props: CatchButtonProps) {
     props.status === "loading";
   const interactive = props.recipe === undefined || props.recipe === "default" ? props.isInteractive !== false : true;
   const {ground} = useCatch();
+  const newTabNoteId = useId();
   const action = props.onPressed ?? undefined;
   // A link button needs no handler; null still disables it.
   const enabled = interactive && !loading && (action !== undefined || (props.onPressed === undefined && props.href !== undefined));
@@ -148,7 +141,6 @@ export function CatchButton(props: CatchButtonProps) {
   let leading: ReactNode;
   let trailing: ReactNode;
   let ariaLabel: string | undefined;
-  let title: string | undefined;
   let style: CSSProperties | undefined;
   switch (props.recipe) {
     case undefined:
@@ -165,14 +157,6 @@ export function CatchButton(props: CatchButtonProps) {
       variant = props.role === "commit" ? "primary" : "secondary";
       fullWidth = true;
       leading = props.leading;
-      break;
-    case "selection":
-      variant = "secondary";
-      size = "md";
-      leading = props.leading;
-      ariaLabel = props.semanticsLabel;
-      title = props.tooltip ?? props.label;
-      style = colourOverrides(props);
       break;
     case "command":
       ({leading, trailing} = props);
@@ -220,7 +204,6 @@ export function CatchButton(props: CatchButtonProps) {
     "data-tone": props.recipe === "text" ? props.tone ?? "primary" : undefined,
     "data-variant": variant,
     style,
-    title,
   };
 
   if (!interactive) return <span {...shared} data-static="">{content}</span>;
@@ -237,6 +220,7 @@ export function CatchButton(props: CatchButtonProps) {
     return (
       <a
         {...shared}
+        aria-describedby={props.newTab ? newTabNoteId : undefined}
         aria-disabled={!enabled || undefined}
         href={enabled ? props.href : undefined}
         onClick={onClick}
@@ -244,6 +228,7 @@ export function CatchButton(props: CatchButtonProps) {
         target={props.newTab ? "_blank" : undefined}
       >
         {content}
+        {props.newTab ? <span hidden id={newTabNoteId}>{newTabNote}</span> : null}
       </a>
     );
   }

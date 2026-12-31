@@ -8,8 +8,7 @@ import {
   catalogOutputPath,
   classPurpose,
   namingFindings,
-  namingRatchetProblems,
-  prunedNamingBaseline,
+  namingProblems,
   renderCatalogInventory,
   runCatalog,
 } from "./generate_widget_catalog.mjs";
@@ -143,33 +142,24 @@ test("the inventory is derived from live source and written only to the ignored 
   assert.throws(() => runCatalog({repoRoot}), /no component-registry identity/u);
 });
 
-test("the naming ratchet rejects new debt with a redirect and fixed debt still listed", () => {
+test("a name that breaks the grammar is refused and points at the noun to use", () => {
   const widget = (name, file) => ({name, file, line: 1, classKind: "widget", visibility: "public", source: ""});
   const findings = namingFindings({
     declarations: [
       widget("ProfilePanel", "lib/profile/presentation/profile_panel.dart"),
       widget("ProfileSection", "lib/profile/presentation/profile_section.dart"),
     ],
-    symbolDeclarations: [{file: "lib/locations/shared/map.dart", kind: "class", name: "CatchMapMarker", line: 1}],
+    symbolDeclarations: [
+      {file: "lib/locations/shared/map.dart", kind: "class", name: "CatchMapMarker", line: 1},
+      {file: "packages/platform/lib/catch_async_state.dart", kind: "class", name: "CatchAsyncState", line: 1},
+    ],
   });
-  assert.deepEqual(findings.map((entry) => entry.name), ["CatchMapMarker", "ProfilePanel"]);
-  const redirects = {Panel: ["Section", "Surface"]};
-  assert.deepEqual(namingRatchetProblems({findings, baseline: {allowedFindings: [findings[0]]}, redirects}), [
+  assert.deepEqual(namingProblems({findings, redirects: {Panel: ["Section", "Surface"]}}), [
+    "lib/locations/shared/map.dart: CatchMapMarker [reserved-symbol-prefix]",
     "lib/profile/presentation/profile_panel.dart: ProfilePanel [noncanonical-feature-widget-file, " +
-      "noncanonical-feature-widget-name] is new naming debt; Panel is spelled Section or Surface here",
+      "noncanonical-feature-widget-name]; Panel is spelled Section or Surface here",
   ]);
-  const stale = {allowedFindings: [...findings,
-    {file: "lib/old/old_thing.dart", name: "OldThing", issues: ["noncanonical-feature-widget-name"]}]};
-  assert.match(namingRatchetProblems({findings, baseline: stale})[0], /OldThing .* is fixed; run node/u);
-  assert.deepEqual(prunedNamingBaseline({findings, baseline: stale}).allowedFindings, findings);
-  assert.deepEqual(namingRatchetProblems({findings, baseline: prunedNamingBaseline({findings, baseline: stale})}), []);
-  // Moving a file carries its debt; write mode records the new path.
-  const moved = {allowedFindings: [{...findings[1], file: "lib/profile/old/profile_panel.dart"}, findings[0]]};
-  assert.deepEqual(namingRatchetProblems({findings, baseline: moved}), []);
-  assert.equal(prunedNamingBaseline({findings, baseline: moved}).allowedFindings[0].file,
-    "lib/profile/presentation/profile_panel.dart");
 });
-
 test("rendered rows index registry aliases so a search for any likely name finds the widget", () => {
   const rows = buildCatalogRows({
     declarations: [declaration()],

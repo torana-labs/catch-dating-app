@@ -1,5 +1,4 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
@@ -7,7 +6,10 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/requests/request_sort_controller.dart';
 import 'package:catch_pages/event/event_attendee_lookup_controller.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -39,12 +41,14 @@ HostEventGuestsState hostEventGuestsController(
   Ref ref,
   HostEventRequest request,
 ) {
-  final eventValue = ref.watch(watchEventProvider(request.eventId));
-  final attendeesValue = ref.watch(
-    watchEventAttendeesProvider(request.eventId),
+  final eventValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventProvider(request.eventId)),
   );
-  final participationsValue = ref.watch(
-    watchEventParticipationsForEventProvider(request.eventId),
+  final attendeesValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(request.eventId)),
+  );
+  final participationsValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventParticipationsForEventProvider(request.eventId)),
   );
   final error =
       eventValue.error ?? attendeesValue.error ?? participationsValue.error;
@@ -59,9 +63,10 @@ HostEventGuestsState hostEventGuestsController(
   if (event == null || attendees == null) {
     return const HostEventGuestsState.loading();
   }
-  final insights = ref
-      .watch(hostEventRosterInsightsProvider(request.eventId))
-      .value;
+  final insightsValue = catchAsyncStateFromAsyncValue(
+    ref.watch(hostEventRosterInsightsProvider(request.eventId)),
+  );
+  final insights = insightsValue.value;
   final insightById = insights?.byAttendeeId ?? const {};
   final participationByUid = <String, EventParticipation>{
     for (final participation
@@ -104,18 +109,35 @@ HostEventGuestsState hostEventGuestsController(
           )
           .toList()
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  final askedUids = {
+    for (final participation in askedParticipations) participation.uid,
+  };
   final unnamed = [
     for (final participation in askedParticipations)
       if (!attendeeByUid.containsKey(participation.uid)) participation.uid,
   ]..sort();
-  final names = unnamed.isEmpty
-      ? const <String, (String, String?)>{}
-      : ref.watch(hostEventGuestNamesProvider(unnamed.join(','))).value ??
-            const <String, (String, String?)>{};
+  final namesValue = unnamed.isEmpty
+      ? const CatchAsyncState.data(<String, (String, String?)>{})
+      : catchAsyncStateFromAsyncValue(
+          ref.watch(hostEventGuestNamesProvider(unnamed.join(','))),
+        );
+  final names = namesValue.value ?? const <String, (String, String?)>{};
+  final moves = ref.watch(
+    hostEventRequestSortControllerProvider(request.eventId),
+  );
   final asked = [
     for (final participation in askedParticipations)
       if (attendeeByUid[participation.uid] case final attendee?)
-        guest(attendee)
+        HostEventGuest(
+          id: attendee.id,
+          name: attendee.displayName,
+          uid: participation.uid,
+          insight: insightById[attendee.id],
+          sortable: true,
+          pile: moves.containsKey(participation.uid)
+              ? moves[participation.uid]
+              : hostRequestPile(attendee.requestPile),
+        )
       else if (names[participation.uid] case (final name, final photo))
         HostEventGuest(
           id: participation.uid,
@@ -128,25 +150,24 @@ HostEventGuestsState hostEventGuestsController(
   return HostEventGuestsState(
     status: HostEventGuestsStatus.ready,
     event: event,
+    // A guest whose name did not load is missing from Asked too.
+    requests: (participationsValue.hasData ? namesValue : participationsValue)
+        .whenData((_) {}),
     lists: {
       HostEventGuestList.booked: where({
         EventAttendeeStatus.registered,
         EventAttendeeStatus.checkedIn,
       }),
       HostEventGuestList.asked: List<HostEventGuest>.unmodifiable(asked),
-      HostEventGuestList.waitlist: where({EventAttendeeStatus.waitlisted}),
+      // Someone who asked waits for an answer, not for a place.
+      HostEventGuestList.waitlist: [
+        for (final guest in where({EventAttendeeStatus.waitlisted}))
+          if (!askedUids.contains(guest.uid)) guest,
+      ],
       HostEventGuestList.cancelled: where({EventAttendeeStatus.cancelled}),
     },
-    firstTime:
-        insights == null ||
-            insights.sourceCoverage == HostRosterInsightCoverage.missing
-        ? null
-        : insights.rows
-              .where(
-                (row) =>
-                    row.signals.contains(HostRosterInsightSignal.firstTime),
-              )
-              .length,
+    firstTime: insights?.firstTimeCount,
+    labels: HostEventGuestLabels.of(insights, failed: insightsValue.hasError),
   );
 }
 
@@ -166,5 +187,7 @@ class HostEventGuestsReadActions {
     _ref.invalidate(watchEventProvider(request.eventId));
     _ref.invalidate(watchEventAttendeesProvider(request.eventId));
     _ref.invalidate(watchEventParticipationsForEventProvider(request.eventId));
+    _ref.invalidate(hostEventGuestNamesProvider);
+    _ref.invalidate(hostEventRosterInsightsProvider(request.eventId));
   }
 }

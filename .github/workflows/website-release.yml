@@ -31,6 +31,12 @@ concurrency:
   group: website-release
   cancel-in-progress: false
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   plan:
     name: Decide which validated commit of main to release

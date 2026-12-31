@@ -10,6 +10,8 @@ import {
 } from "../lib/repo_paths.mjs";
 
 const defaultArbRelativePath = "packages/l10n/lib/app_en.arb";
+const structuredCopyRelativePath = "copy/structured_domain_copy_en.json";
+const structuredCopyClass = "StructuredDomainCopy";
 
 const generatedSuffixPattern =
   /\.(?:freezed|g|gen|gr|mocks)\.dart$/u;
@@ -167,6 +169,31 @@ export function scanL10nKeyUsage({
     scannedFiles,
     excludedFiles,
   };
+}
+
+/// The constants of the structured copy catalog no Dart file names. The files
+/// its templates generate count: an app reads the copy through them.
+export function orphanedStructuredCopy({
+  repoRoot = defaultRepoRoot,
+  sourceRoots = screenSourceRoots(repoRoot)
+    .map((sourceRoot) => path.join(repoRoot, sourceRoot)),
+} = {}) {
+  const catalogPath = path.join(repoRoot, structuredCopyRelativePath);
+  if (!fs.existsSync(catalogPath)) return [];
+  const {constants} = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+  const unused = new Set(Object.keys(constants));
+  for (const filePath of sourceRoots.flatMap(collectDartFiles)) {
+    const source = fs.readFileSync(filePath, "utf8");
+    if (!source.includes(structuredCopyClass)) continue;
+    const tokens = tokenizeDartSyntax(source);
+    for (let index = 0; index + 2 < tokens.length; index += 1) {
+      if (tokens[index].identifier === structuredCopyClass &&
+          tokens[index + 1].kind === "member-access") {
+        unused.delete(tokens[index + 2].identifier);
+      }
+    }
+  }
+  return [...unused].sort(compareText);
 }
 
 export function parseArbCatalog(source, label = "ARB catalog") {
@@ -397,6 +424,15 @@ function runCli() {
     );
     process.exitCode = 1;
   }
+
+  const structured = args.check && args.sourceRoot == null ?
+    orphanedStructuredCopy({repoRoot}) : [];
+  if (structured.length > 0) {
+    console.error(`Unused constants in ${structuredCopyRelativePath}:`);
+    for (const key of structured) console.error(`- ${key}`);
+    console.error("Use each one or remove its entry.");
+    process.exitCode = 1;
+  }
 }
 
 function reportMissingCatalogReferences(references) {
@@ -421,7 +457,8 @@ handwritten production Dart under lib/ and apps/*/lib/. Missing catalog getters 
 Dart, comments, and ordinary string contents cannot affect either result.
 
 Check options:
-  --check                 Fail on any orphaned catalog key.
+  --check                 Fail on any orphaned catalog key, and on any unused
+                          constant in copy/structured_domain_copy_en.json.
   --json                  Print the complete live inventory.
 
 Path options:

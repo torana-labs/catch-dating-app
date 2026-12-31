@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow} from "../features/inbox/api/inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow, sampleWalkthroughItem} from "../features/inbox/model/inboxSampleData";
 import {InboxScreen, type InboxScreenModel} from "../features/inbox/ui/InboxScreen";
 
 const meta = {
@@ -28,12 +28,12 @@ const noop = () => undefined;
 const done = async () => true;
 
 function model(selectedItemId: string | null, canDecideClaim = false, eventSheet = false): InboxScreenModel {
-  const items = sampleInboxItems;
+  const items = selectedItemId === sampleWalkthroughItem.itemId ? [...sampleInboxItems, sampleWalkthroughItem] : sampleInboxItems;
   const index = items.findIndex((item) => item.itemId === selectedItemId);
   const item = index >= 0 ? items[index] : null;
   return {
     scope: "waiting", type: null, setScope: noop, setType: noop,
-    items,
+    items, listState: "ready", retryList: noop, hostSearchFailed: false, retryHostSearch: noop,
     totals: {scopes: {waiting: items.length, mine: 1, snoozed: 0, working: 2},
       types: {all: items.length, listing: 3, event: 1, claim: 1, enquiry: 1, lead: 1, access: 0, stuck: 1, takedown: 0}},
     oldestWaitingSince: items[0]?.waitingSince ?? null,
@@ -42,24 +42,25 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
     nextItem: index >= 0 ? items[index + 1] ?? null : null,
     previousItem: index > 0 ? items[index - 1] ?? null : null,
     selectNext: noop, selectPrevious: noop,
-    openListingReview: noop, listingReview: null, listingReviewFailed: false, approveListing: done, isApproving: false,
-    claimEvidence: selectedItemId === "claim-brindle" ? sampleClaimEvidence.brindle : null, claimEvidenceFailed: false,
-    openEventReview: noop, eventReview: eventSheet ? sampleEventReviews["work-rooftop"] : null, eventReviewFailed: false,
+    openListingReview: noop, listingReview: null, listingReviewFailed: false, retryListingReview: noop, approveListing: done, isApproving: false,
+    claimEvidence: selectedItemId === "claim-brindle" ? sampleClaimEvidence.brindle : null, claimEvidenceFailed: false, retryClaimEvidence: noop,
+    openEventReview: noop, eventReview: eventSheet ? sampleEventReviews["work-rooftop"] : null, eventReviewFailed: false, retryEventReview: noop,
     publishEvent: done, isPublishingEvent: false,
     fillInByHand: done, isFillingIn: false,
-    updateItem: done, recommendClaim: done, decideClaim: done, decideAccess: done, linkEnquiry: done,
+    updateItem: done, recommendClaim: done, decideClaim: done, decideAccess: done, linkEnquiry: done, settleWalkthrough: done,
     sendFollowUp: done, isSendingFollowUp: false,
     hostQuery: selectedItemId === "enquiry-harbor" ? "Harbor" : "", setHostQuery: noop,
     hostMatches: selectedItemId === "enquiry-harbor" ? [{organizerId: "quayside-supper", name: "Quayside Supper Club", city: "Mumbai"}] : [],
     isWorking: false,
     detail: item ? {item, journey: sampleInboxJourneys[item.itemId] ?? [], canWork: true, canDecideClaim} : null,
-    detailError: false,
+    detailError: false, detailErrorText: null, retryDetail: noop,
   };
 }
 
 const screen = (selectedItemId: string | null, canDecideClaim = false, eventSheet = false) => (
   <InboxScreen
     canFillIn
+    canSettleWalkthroughs
     model={model(selectedItemId, canDecideClaim, eventSheet)}
     onSelect={noop}
     selectedItemId={selectedItemId}
@@ -96,6 +97,12 @@ export const InboxEnquiryStory: Story = {
   name: "Inbox · an enquiry, linking it to a host",
   beforeEach: pinClock,
   render: () => screen("enquiry-harbor"),
+};
+
+export const InboxWalkthroughStory: Story = {
+  name: "Inbox · a booked walkthrough",
+  beforeEach: pinClock,
+  render: () => screen(sampleWalkthroughItem.itemId),
 };
 
 export const InboxEventStory: Story = {

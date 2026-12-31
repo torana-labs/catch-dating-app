@@ -10,7 +10,6 @@ export default defineArea({
   path: "/requests",
   title: "Requests",
   icon: "home",
-  frame: "redrawn",
   roles: adminRoleClaimKeys,
   navigation: {},
   routes: [

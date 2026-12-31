@@ -1,53 +1,86 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
+import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
-import 'package:catch_host_app/events/event_defaults_details_body.dart';
-import 'package:catch_host_app/events/event_defaults_details_screen.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
+import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-// The text and number event defaults editor: usual length, time zone and
-// venue, offers, and payment suggestions, opened from Event defaults.
+// Event defaults, and the payment details beside them on Getting paid.
 
 const _path = '[P1 product surfaces]/Host/Organizer';
 
 @widgetbook.UseCase(
-  name: 'Owner edits the defaults',
-  type: HostEventDefaultsDetailsBody,
+  name: 'An owner’s payment details',
+  type: OrganizerPaymentDetailsSectionList,
   path: _path,
 )
-Widget hostEventDefaultsDetailsBodyUseCase(BuildContext context) =>
-    HostEventDefaultsDetailsBody(
+Widget organizerPaymentDetailsUseCase(BuildContext context) =>
+    CatchPageBody.screen(
+      child: OrganizerPaymentDetailsSectionList(
+        state: const HostEventDefaultsState(
+          status: HostEventDefaultsStatus.ready,
+          preferences: ManagerEventSetupPreferences(
+            collectionPreference: EventCollectionPreference.reusablePage,
+            currency: 'INR',
+            paymentInstructions: 'Pay on the page, then show the receipt.',
+          ),
+          collectionMethods: OrganizerCollectionMethods(
+            paymentLink: PaymentLink.on('https://pay.example.com/sea-face'),
+          ),
+        ),
+        onChange: (_) {},
+        onCollectionMethods: (_) {},
+        onRetry: () {},
+      ),
+    );
+
+@widgetbook.UseCase(
+  name: 'A usual venue among saved places',
+  type: HostEventDefaultsBody,
+  path: _path,
+)
+Widget hostEventDefaultsBodyVenueUseCase(BuildContext context) =>
+    HostEventDefaultsBody(
       state: const HostEventDefaultsState(
         status: HostEventDefaultsStatus.ready,
-        preferences: ManagerEventSetupPreferences(
-          timezone: 'Asia/Kolkata',
-          usualDurationMinutes: 120,
-          offerValidityMinutes: 1440,
-          collectionPreference: EventCollectionPreference.reusablePage,
-          currency: 'INR',
-          offerMessageTemplate: 'Your place is held for a day.',
-          paymentInstructions: 'Pay on the page, then show the receipt.',
-        ),
-        collectionMethods: OrganizerCollectionMethods(
-          paymentLink: PaymentLink.on('https://pay.example.com/sea-face'),
-        ),
+        preferences: ManagerEventSetupPreferences(preferredVenueId: 'mill'),
       ),
+      venues: [
+        for (final (id, name) in [
+          ('mill', 'Mill Hall'),
+          ('pier', 'Pier Court'),
+        ])
+          OrganizerEventVenue(
+            organizerId: HostOperationsFixtures.primaryOrganizer.id,
+            venueId: id,
+            label: name,
+            meetingLocation: EventMeetingLocation(
+              name: name,
+              latitude: 19.05,
+              longitude: 72.83,
+            ),
+            status: OrganizerEventVenueStatus.active,
+          ),
+      ],
       onChange: (_) {},
-      onCollectionMethods: (_) {},
       onRetry: () {},
     );
 
 @widgetbook.UseCase(
   name: 'A save on its way',
-  type: HostEventDefaultsDetailsBody,
+  type: HostEventDefaultsBody,
   path: _path,
 )
-Widget hostEventDefaultsDetailsBodySavingUseCase(BuildContext context) =>
-    HostEventDefaultsDetailsBody(
+Widget hostEventDefaultsBodySavingUseCase(BuildContext context) =>
+    HostEventDefaultsBody(
       state: const HostEventDefaultsState(
         status: HostEventDefaultsStatus.ready,
         preferences: ManagerEventSetupPreferences(usualDurationMinutes: 90),
@@ -56,16 +89,24 @@ Widget hostEventDefaultsDetailsBodySavingUseCase(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Before the defaults load',
-  type: HostEventDefaultsDetailsScreen,
+  name: 'Before the details load',
+  type: OrganizerPaymentDetailsSection,
   path: _path,
 )
-Widget hostEventDefaultsDetailsScreenUseCase(BuildContext context) =>
+Widget organizerPaymentDetailsLoadingUseCase(BuildContext context) =>
     ProviderScope(
       overrides: [uidProvider.overrideWith((ref) => Stream.value(null))],
-      child: HostEventDefaultsDetailsScreen(
-        organizerId: HostOperationsFixtures.primaryOrganizer.id,
-        onChange: (_) {},
-        onCollectionMethods: (_) {},
+      child: CatchPageBody.screen(
+        child: OrganizerPaymentDetailsSection(
+          organizerId: HostOperationsFixtures.primaryOrganizer.id,
+        ),
       ),
     );
+
+@widgetbook.UseCase(
+  name: 'A change not confirmed',
+  type: HostEventDefaultsPendingNotice,
+  path: _path,
+)
+Widget hostEventDefaultsPendingNotice(BuildContext context) =>
+    CatchPageBody.screen(child: HostEventDefaultsPendingNotice(onRetry: () {}));

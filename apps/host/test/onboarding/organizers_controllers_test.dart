@@ -13,6 +13,7 @@ import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -21,13 +22,14 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 
-part '../../../../test/organizers/organizers_controller_media_reliability_tests.dart';
+part 'organizers_controller_media_reliability_tests.dart';
 
 OrganizerFollow _membership({
   String organizerId = 'club-1',
@@ -47,8 +49,10 @@ void main() {
   group('OrganizerFollowController', () {
     test('join requires sign-in and forwards the club id', () async {
       final fakeRepository = FakeOrganizersRepository();
+      final analytics = RecordingAnalyticsReporter();
       final container = ProviderContainer(
         overrides: [
+          appAnalyticsProvider.overrideWithValue(analytics.guestAnalytics),
           organizersRepositoryProvider.overrideWith((ref) => fakeRepository),
           uidProvider.overrideWith((ref) => Stream.value('runner-7')),
         ],
@@ -66,6 +70,11 @@ void main() {
           .join('club-7');
 
       expect(fakeRepository.joinedOrganizerId, 'club-7');
+      expect(analytics.events, [
+        const AnalyticsEventCall(AnalyticsEvents.organizerFollowed, {
+          AnalyticsParameters.organizerId: 'club-7',
+        }),
+      ]);
     });
 
     test('join throws when there is no signed-in user', () async {
@@ -460,7 +469,6 @@ void main() {
       expect(emailAction.uri.path, 'hello@stridesocial.test');
       expect(emailAction.openExternally, isFalse);
       expect(state.messageableHostUids, {'owner-1', 'host-2'});
-      expect(state.canMessageHost('runner-1'), isFalse);
       expect(
         state.eventRouteTarget,
         OrganizerDetailEventRouteTarget.consumerEventDetail,
@@ -572,31 +580,6 @@ void main() {
       expect(fakeRepository.createOrganizerCallCount, 2);
     });
 
-    test('picks multiple club photos and reads preview bytes', () async {
-      final images = [
-        XFile.fromData(Uint8List.fromList(const [1]), name: 'club-a.png'),
-        XFile.fromData(Uint8List.fromList(const [2]), name: 'club-b.png'),
-      ];
-      final fakeImageUploadRepository = FakeImageUploadRepository(
-        pickedImages: images,
-      );
-      final container = ProviderContainer(
-        overrides: [
-          imageUploadRepositoryProvider.overrideWith(
-            (ref) => fakeImageUploadRepository,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final picked = await container
-          .read(createOrganizerControllerProvider.notifier)
-          .pickOrganizerPhotos();
-
-      expect(picked.map((photo) => photo.image), images);
-      expect(picked.map((photo) => photo.bytes.single), [1, 2]);
-    });
-
     test(
       'creates a club through the repository when there are no club photos',
       () async {
@@ -649,7 +632,7 @@ void main() {
       },
     );
 
-    test('creates the club before uploading new club media', () async {
+    test('creates the organizer before uploading its logo', () async {
       final fakeRepository = FakeOrganizersRepository()
         ..generatedId = 'club-42';
       final fakeImageUploadRepository = FakeImageUploadRepository(
@@ -690,9 +673,7 @@ void main() {
             location: buildOrganizer().location,
             area: 'Bandra',
             description: 'Easy social club',
-            organizerPhotoInputs: [
-              NewOrganizerPhotoInput(fakeImageUploadRepository.pickedImage!),
-            ],
+            profileImage: fakeImageUploadRepository.pickedImage,
           );
 
       expect(fakeImageUploadRepository.lastUploadOrganizerId, 'club-42');
@@ -703,62 +684,12 @@ void main() {
       expect(fakeRepository.lastUpdatedOrganizerId, 'club-42');
       expect(
         fakeRepository.lastUpdatedFields,
-        containsPair('imageUrl', fakeImageUploadRepository.uploadResult),
-      );
-    });
-
-    test('creates a club with multiple ordered club photos', () async {
-      final fakeRepository = FakeOrganizersRepository()
-        ..generatedId = 'club-42';
-      final photos = [XFile('/tmp/club-a.jpg'), XFile('/tmp/club-b.jpg')];
-      final fakeImageUploadRepository = FakeImageUploadRepository();
-      final container = ProviderContainer(
-        overrides: [
-          organizersRepositoryProvider.overrideWith((ref) => fakeRepository),
-          imageUploadRepositoryProvider.overrideWith(
-            (ref) => fakeImageUploadRepository,
-          ),
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-        ],
-      );
-      addTearDown(container.dispose);
-      final uidSubscription = container.listen(
-        uidProvider,
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(uidSubscription.close);
-      await container.pump();
-
-      await container
-          .read(createOrganizerControllerProvider.notifier)
-          .submit(
-            name: 'Sunset Striders',
-            location: buildOrganizer().location,
-            area: 'Bandra',
-            description: 'Easy social club',
-            organizerPhotoInputs: [
-              for (final photo in photos) NewOrganizerPhotoInput(photo),
-            ],
-          );
-
-      expect(fakeImageUploadRepository.lastUploadOrganizerId, 'club-42');
-      expect(fakeImageUploadRepository.uploadedOrganizerPhotoPositions, [0, 1]);
-      expect(fakeImageUploadRepository.uploadedOrganizerPhotoImages, photos);
-      final fields = fakeRepository.lastUpdatedFields!;
-      expect(fields['imageUrl'], fakeImageUploadRepository.uploadResult);
-      final organizerPhotos = fields['organizerPhotos'] as List<Object?>;
-      expect(organizerPhotos, hasLength(2));
-      expect(
-        organizerPhotos.cast<Map<String, Object?>>().map(
-          (photo) => photo['position'],
-        ),
-        [0, 1],
+        containsPair('profileImageUrl', fakeImageUploadRepository.uploadResult),
       );
     });
 
     test(
-      'create cleanup removes uploads when media attachment fails',
+      'a logo that fails is removed and leaves the organizer created',
       () async {
         final fakeRepository = FakeOrganizersRepository()
           ..generatedId = 'club-42'
@@ -781,23 +712,23 @@ void main() {
         addTearDown(uidSubscription.close);
         await container.pump();
 
-        await expectLater(
-          container
-              .read(createOrganizerControllerProvider.notifier)
-              .submit(
-                name: 'Sunset Striders',
-                location: buildOrganizer().location,
-                area: 'Bandra',
-                description: 'Easy social club',
-                organizerPhotoInputs: [NewOrganizerPhotoInput(image)],
-              ),
-          throwsStateError,
-        );
+        final created = await container
+            .read(createOrganizerControllerProvider.notifier)
+            .submit(
+              name: 'Sunset Striders',
+              location: buildOrganizer().location,
+              area: 'Bandra',
+              description: 'Easy social club',
+              profileImage: image,
+            );
+
+        // The organizer exists, so the host is not asked to create it again.
+        expect(created, (organizerId: 'club-42', logoMissing: true));
 
         expect(uploads.deletedStoragePaths, hasLength(1));
         expect(
           uploads.deletedStoragePaths.single,
-          startsWith('organizers/club-42/media/'),
+          startsWith('organizers/club-42/logo/'),
         );
       },
     );

@@ -17,6 +17,7 @@ import {
   packageDirOf,
   packageNameOf,
   promotionProblems,
+  rootPackageProblems,
   renderBarrel,
   renderPolicy,
   renderPubspec,
@@ -27,8 +28,6 @@ import {
 
 const contextMapPath = "tool/architecture/context_map.json";
 const specPath = "docs/app_architecture.md";
-// The record of the seventeen contexts that moved out of lib/contexts/.
-export const promotionsDir = "tool/architecture/context_promotions/";
 export const policyPath = "tool/platform/check_app_package_graph.mjs";
 
 // The packages that depend on every context: the shared pages (they draw any
@@ -99,7 +98,9 @@ It does not commit.
 --verify checks every context package (or only <id>): nothing under
 lib/contexts/<id>/, no file names its old package: URI, the map and workspace
 name the package, and every reader in manualSourceRootReaders
-(tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.
+(tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/. Without
+--context it also keeps the root package empty: no file under lib/, and only
+its own tests import it.
 
 After --apply (docs/app_architecture.md, Adding a context):
   1. Move the context's place in the map and the table if it should sit
@@ -156,6 +157,7 @@ function bootstrap(root) {
 function runVerify({root, files, map, only}) {
   const ids = only != null ? [only] : map.contexts.map((context) => context.id);
   const problems = ids.flatMap((id) => promotionProblems({map, id, files, read: read(root)}));
+  if (only == null) problems.push(...rootPackageProblems({files, read: read(root)}));
   if (problems.length > 0) {
     console.error(`Context package check failed (${problems.length} problem(s)):`);
     for (const problem of problems) console.error(`- ${problem}`);

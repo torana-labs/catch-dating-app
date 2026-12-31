@@ -409,16 +409,6 @@ final class EventRehearsalAssistanceCommands {
       _repository.applyAssistance(change);
 }
 
-/// Typed mutation seam for bounded non-messaging rehearsal operations.
-final class EventRehearsalOperationCommands {
-  const EventRehearsalOperationCommands(this._repository);
-
-  final EventRehearsalRepository _repository;
-
-  Future<EventRehearsalBootstrap> apply(RehearsalOperationChange change) =>
-      _repository.applyOperation(change);
-}
-
 // keepalive: account-free: one stateless client (Firebase handles only) owns
 // the isolated rehearsal domain; it holds no per-account data.
 @Riverpod(keepAlive: true)

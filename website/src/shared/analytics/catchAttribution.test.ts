@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from "vitest";
-import {browserAttribution, catchAttributionKey, catchAttributionMaxAgeMs, safeBrowserAttribution} from "../../analytics/catchMeasurement";
+import {browserAttribution, catchAttributionKey, catchAttributionMaxAgeMs, safeBrowserAttribution} from "./catchMeasurement";
 const now = 1792486200000;
 const consent = {version: 7, analytics: true, marketing: true, updatedAt: "2026-10-20T00:00:00Z"};
 const base = {enabled: true, path: "/host/", search: "?gclid=SyntheticGoogle123&fbclid=SyntheticMeta123&email=secret@example.test",
@@ -41,7 +41,7 @@ describe("consented 30-day attribution", () => {
     browserAttribution({...base, consent: {...consent, analytics: false}});
     expect(localStorage.getItem(catchAttributionKey)).toBeNull();
   });
-  it("neither reads nor clears the context on private, organiser and token pages", () => {
+  it("neither reads nor clears the context on private, organizer and token pages", () => {
     browserAttribution(base);
     const stored = localStorage.getItem(catchAttributionKey);
     for (const path of ["/booking/private/", "/f/private/", "/organizers/example/", "/claim/private/", "/invite/private/", "/account/"]) {

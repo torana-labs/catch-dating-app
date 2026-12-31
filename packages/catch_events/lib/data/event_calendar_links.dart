@@ -1,6 +1,5 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -44,11 +43,6 @@ class EventCalendarController {
 
   Future<bool> addToCalendar(Event event) {
     return _addEvent(calendarEventPayloadForEvent(event));
-  }
-
-  /// Adds one of the guest's own events from its event card.
-  Future<bool> addCardToCalendar(GuestEventCard card) {
-    return _addEvent(calendarEventPayloadForCard(card));
   }
 }
 
@@ -115,23 +109,4 @@ String _calendarLocation(Event event) {
     return event.locationName;
   }
   return '${event.locationName}, $locationDetails';
-}
-
-/// The same calendar entry from a guest event card. A card without a valid
-/// end lasts an hour.
-CalendarEventPayload calendarEventPayloadForCard(GuestEventCard card) {
-  final notes = card.locationNotes?.trim();
-  return CalendarEventPayload(
-    title: card.title,
-    description: _calendarDetailsText(
-      description: card.description,
-      activity: card.activitySummaryLabel,
-      notes: card.locationNotes,
-    ),
-    location: notes == null || notes.isEmpty
-        ? card.locationName
-        : '${card.locationName}, $notes',
-    startTime: card.startTime,
-    endTime: card.endTime ?? card.startTime.add(const Duration(hours: 1)),
-  );
 }

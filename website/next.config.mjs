@@ -41,8 +41,8 @@ export default {
     }));
     config.plugins.push(new webpack.NormalModuleReplacementPlugin(/(?:^|\/)data(?:\.ts)?$/, resource => {
       if (path.resolve(resource.context, resource.request).replace(/\.ts$/, "") ===
-          path.join(root, "src/features/organizers/data")) {
-        resource.request = path.join(root, "src/features/organizers/emptyData.ts");
+          path.join(root, "src/features/organizers/model/data")) {
+        resource.request = path.join(root, "src/features/organizers/model/emptyData.ts");
       }
     }));
     // Shared browser configuration may receive import.meta.env as one object.

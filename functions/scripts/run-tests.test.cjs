@@ -113,16 +113,16 @@ test("empty and duplicate selections fail before execution", () => {
   }
 });
 
-test("canonical rules command runs the strict list, which selects readiness exactly once", () => {
+test("canonical rules command runs the strict list, which selects a STOP test exactly once", () => {
   const packageJson = JSON.parse(fs.readFileSync(
     path.resolve(__dirname, "../package.json"), "utf8"));
   assert.equal(packageJson.scripts["test:rules"],
     "npm run build && node scripts/run-tests.cjs --require-emulators");
   const {listedStrictTests} = require(runner);
-  const selected = "lib/catchMessaging/whatsappReadinessFirestore.emulator.test.js";
+  const selected = "lib/domain/messaging/catchMessaging/whatsappEndpointStops.emulator.test.js";
   function assertSelected(listed) {
     assert.equal(listed.filter(file => file === selected).length,
-      1, "readiness must run exactly once in the canonical strict rules lane");
+      1, "the STOP test must run exactly once in the canonical strict rules lane");
   }
   const listed = listedStrictTests();
   assertSelected(listed);
@@ -393,7 +393,7 @@ test("emulator inventory excludes comments, strings and offline environment cont
     "const data = {skip: !process.env.FIRESTORE_EMULATOR_HOST};",
   ]) assert.equal(emulatorGuardedTest(source), false, source);
   for (const name of ["emulatorFirestore", "emulatorFirestoreTransactionRetry"]) {
-    const file = path.resolve(__dirname, `../src/shared/testing/${name}.test.ts`);
+    const file = path.resolve(__dirname, `../src/platform/testing/${name}.test.ts`);
     assert.equal(emulatorGuardedTest(fs.readFileSync(file, "utf8"), file), false);
   }
 });

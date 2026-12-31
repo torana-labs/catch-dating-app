@@ -256,13 +256,21 @@ class _HostRehearsalPracticeScreenState
                   if (view == HostLiveView.now && expanded)
                     CatchScreenView<HostLiveView>.fixed(
                       value: view,
-                      label: hostLiveViewLabel(l10n, view),
+                      label: hostLiveViewLabel(
+                        l10n,
+                        view,
+                        outcome: state.live.outcome,
+                      ),
                       body: body,
                     )
                   else
                     CatchScreenView<HostLiveView>(
                       value: view,
-                      label: hostLiveViewLabel(l10n, view),
+                      label: hostLiveViewLabel(
+                        l10n,
+                        view,
+                        outcome: state.live.outcome,
+                      ),
                       body: view == HostLiveView.now
                           ? body
                           : HostRehearsalPracticeScoresSection(

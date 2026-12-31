@@ -1,5 +1,5 @@
 import type {MatchDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /** Stages the conversation a guest opens with one of an organizer's hosts. */
 export function stageOrganizerInquiry(

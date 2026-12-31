@@ -1,129 +1,9 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
-import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
-
-@widgetbook.UseCase(
-  name: 'Horizontal collection',
-  type: CatchSection,
-  path: '[Core catalog]/Sections',
-)
-Widget catchSectionHorizontalCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSection.horizontal',
-    catalogId: 'catch.section',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'embedded rail',
-        child: CatchSection.horizontal(
-          title: 'Recommended',
-          itemCount: 4,
-          height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => SizedBox(
-            width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: WidgetbookFrame(
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
-              ),
-            ),
-          ),
-          footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'full-bleed rail',
-        child: CatchSection.horizontal(
-          title: 'Recommended',
-          itemCount: 4,
-          fullBleed: true,
-          height: WidgetbookPreviewLayout.catalogRailHeight,
-          itemBuilder: (context, index) => SizedBox(
-            width: WidgetbookPreviewLayout.catalogCardWidth,
-            child: WidgetbookFrame(
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
-              ),
-            ),
-          ),
-          footer: CatchButton(label: 'More', onPressed: widgetbookNoop),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchSectionHeader,
-  path: '[Core catalog]/Sections',
-)
-Widget catchSectionHeaderCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSectionHeader',
-    catalogId: 'core.widgets.catch_section_header',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'plain / uppercase / trailing',
-        child: Column(
-          children: [
-            CatchSectionHeader(
-              title: 'Upcoming events',
-              trailing: CatchButton.text(
-                label: 'See all',
-                onPressed: widgetbookNoop,
-              ),
-            ),
-            const CatchSectionHeader(
-              title: 'Host checklist',
-              subtitle:
-                  'Keep setup copy visible without creating a local header.',
-            ),
-            const CatchSectionHeader(
-              title: 'metadata group',
-              uppercase: true,
-              heavy: true,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchCountText,
-  path: '[Core catalog]/Sections',
-)
-Widget catchDaySectionHeaderCountCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return WidgetbookCatalogFrame(
-    title: 'CatchCountText',
-    catalogId: 'core.widgets.catch_day_section_header.count',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'default / color override',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CatchCountText(count: 3),
-            const SizedBox(width: CatchSpacing.s6),
-            CatchCountText(count: 12, color: t.primary),
-          ],
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Catalog states',
@@ -139,6 +19,7 @@ Widget catchTimelineStepScopeCatalogStates(BuildContext context) {
         leading: marker,
         density: CatchIndexRowSize.compact,
         onTap: null,
+        end: const CatchRowEnd.none(),
       );
   return WidgetbookCatalogFrame(
     title: 'CatchTimelineStepScope',

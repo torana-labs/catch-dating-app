@@ -6,7 +6,7 @@ export type CatchLoadingIndicatorVariant = "circular" | "dots" | "inline";
 export interface CatchLoadingIndicatorProps {
   /** circular is the default; dots fills busy buttons; inline sits beside field content. */
   recipe?: CatchLoadingIndicatorVariant;
-  /** A CSS colour; circular defaults to the theme primary, the others to the current colour. */
+  /** A CSS color; circular defaults to the theme primary, the others to the current color. */
   color?: string;
   /** The circular stroke width in px. */
   strokeWidth?: number;

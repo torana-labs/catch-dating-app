@@ -17,6 +17,7 @@
     "contactId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "connectionId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "endpointHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "senderPhoneE164": {"type": ["string", "null"], "pattern": "^\\+[1-9][0-9]{7,14}$", "description": "The number an unknown sender writes from, so the host can see and answer it. Only on a conversation with no contact; null when their messages came before numbers were kept."},
     "eventIds": {"type": "array", "maxItems": 50, "uniqueItems": true, "items": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}},
     "lastMessageBody": {"type": "string", "minLength": 1, "maxLength": 4096},
     "lastMessageDirection": {"type": "string", "enum": ["inbound", "outbound"]},

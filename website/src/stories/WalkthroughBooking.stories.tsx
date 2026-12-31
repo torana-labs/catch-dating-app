@@ -3,12 +3,12 @@ import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import {signInCopy} from "../content/account";
-import {provideSignInClient} from "../features/account/signInClientContext";
+import {provideSignInClient} from "../features/account/model/signInClientContext";
 import walkthroughPage from "@content/playbook/pages/host/walkthrough.json";
 import type {PlaybookLeadForm} from "@content/playbook/playbookContract";
-import {walkthroughBookingNode} from "../features/walkthroughs/WalkthroughBooking";
-import {provideWalkthroughDeps, type WalkthroughDeps} from "../features/walkthroughs/walkthroughClientContext";
-import {WalkthroughManagePage} from "../features/walkthroughs/WalkthroughManagePage";
+import {walkthroughBookingNode} from "../features/walkthroughs/ui/WalkthroughBooking";
+import {provideWalkthroughDeps, type WalkthroughDeps} from "../features/walkthroughs/model/walkthroughClientContext";
+import {WalkthroughManagePage} from "../features/walkthroughs/ui/WalkthroughManagePage";
 import {PageShell} from "../shared/site";
 import {
   scriptedSignInClient,
@@ -55,7 +55,7 @@ async function details(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   await userEvent.click(canvas.getByRole("button", {name: copy.continue}));
   await userEvent.type(await canvas.findByRole("textbox", {name: /Your name/u}), "Asha Rivera");
-  await userEvent.type(canvas.getByRole("textbox", {name: /Organisation/u}), "Harbour Lane Studio");
+  await userEvent.type(canvas.getByRole("textbox", {name: /Organization/u}), "Harbour Lane Studio");
   await userEvent.type(canvas.getByRole("textbox", {name: /What you run/u}), "Pottery evenings");
 }
 

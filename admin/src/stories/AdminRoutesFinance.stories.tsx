@@ -22,6 +22,7 @@ const financeMonthController: FinanceMonthController = {
   data: sampleFinanceMonth({month: "2026-10"}),
   loadState: "ready",
   loadError: null,
+  retry: () => undefined,
   isSaving: false,
   isExporting: false,
   actionError: null,

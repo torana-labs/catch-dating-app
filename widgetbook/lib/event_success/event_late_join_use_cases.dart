@@ -116,46 +116,48 @@ class _PreviewState extends State<_Preview> {
             ),
             _Surface.rules || _Surface.destinations => SingleChildScrollView(
               child: CatchPageBody(
-                child: CatchSection.fieldRows(
-                  child: widget.surface == _Surface.destinations
-                      ? EventAssistanceLateJoinDestinationField(
-                          value: rules.destination,
-                          setup: setup,
-                          enabled: true,
-                          onChanged: (v) => setState(
-                            () => _rules = rules.copyWith(destination: v),
-                          ),
-                        )
-                      : EventAssistanceLateJoinRulesSection(
-                          rules: rules,
-                          setup: setup,
-                          serverTime: view.serverTime,
-                          enabled: true,
-                          onChanged: (v) => setState(() => _rules = v),
-                          onChooseCutoff: () async {
-                            final time = await showCatchTimePicker(
-                              context: context,
-                              initialTime: TimeOfDay.fromDateTime(
-                                event.endTime,
-                              ),
-                              copy: catchTimePickerCopy(context.l10n),
-                            );
-                            if (!mounted || time == null) return;
-                            setState(
-                              () => _rules = rules.copyWith(
-                                cutoff: LateJoinAtTime(
-                                  DateTime(
-                                    event.endTime.year,
-                                    event.endTime.month,
-                                    event.endTime.day,
-                                    time.hour,
-                                    time.minute,
-                                  ).millisecondsSinceEpoch,
+                child: CatchSection(
+                  children: [
+                    widget.surface == _Surface.destinations
+                        ? EventAssistanceLateJoinDestinationField(
+                            value: rules.destination,
+                            setup: setup,
+                            enabled: true,
+                            onChanged: (v) => setState(
+                              () => _rules = rules.copyWith(destination: v),
+                            ),
+                          )
+                        : EventAssistanceLateJoinRulesSection(
+                            rules: rules,
+                            setup: setup,
+                            serverTime: view.serverTime,
+                            enabled: true,
+                            onChanged: (v) => setState(() => _rules = v),
+                            onChooseCutoff: () async {
+                              final time = await showCatchTimePicker(
+                                context: context,
+                                initialTime: TimeOfDay.fromDateTime(
+                                  event.endTime,
                                 ),
-                              ),
-                            );
-                          },
-                        ),
+                                copy: catchTimePickerCopy(context.l10n),
+                              );
+                              if (!mounted || time == null) return;
+                              setState(
+                                () => _rules = rules.copyWith(
+                                  cutoff: LateJoinAtTime(
+                                    DateTime(
+                                      event.endTime.year,
+                                      event.endTime.month,
+                                      event.endTime.day,
+                                      time.hour,
+                                      time.minute,
+                                    ).millisecondsSinceEpoch,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                  ],
                 ),
               ),
             ),

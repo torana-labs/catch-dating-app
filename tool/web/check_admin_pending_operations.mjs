@@ -31,8 +31,7 @@ for (const relativePath of adminSourceFiles(fromRepo(adminSourceRoot))) {
 inspectCentralSources({
   appSource: read("admin/src/app/App.tsx"),
   pendingSource: read("admin/src/shared/pendingOperation.tsx"),
-  actionSource: read("admin/src/shared/ui/AdminPrimitives/actions.tsx"),
-  shellSource: read("admin/src/shared/ui/AdminPrimitives/shell.tsx"),
+  shellSource: read("admin/src/app/AdminShellFrame.tsx"),
   testSource: read("admin/src/shared/pendingOperation.test.tsx"),
   onViolation: (message) => violations.push(message),
 });
@@ -231,7 +230,6 @@ function adminSourceFiles(directory) {
 function inspectCentralSources({
   appSource,
   pendingSource,
-  actionSource,
   shellSource,
   testSource,
   onViolation,
@@ -242,9 +240,7 @@ function inspectCentralSources({
   const required = [
     [pendingSource, "if (activeOperation.current) return null", "admin/src/shared/pendingOperation.tsx: lease is not exclusive"],
     [pendingSource, "beforeunload", "admin/src/shared/pendingOperation.tsx: browser unload is not guarded"],
-    [actionSource, "useAdminOperationPending", "admin actions do not consume global pending state"],
-    [shellSource, "disabled={operationPending}", "AdminWorkspace does not freeze its fieldset"],
-    [shellSource, "blockPendingAnchorClick", "AdminWorkspace does not block route links"],
+    [shellSource, "if (!operationPending) void context.navigate(", "admin/src/app/AdminShellFrame.tsx: navigation is not held while an operation is pending"],
     [testSource, "rejects overlapping operations", "shared pending-operation proof is missing overlap coverage"],
     [testSource, "reviewed snapshot", "shared pending-operation proof is missing snapshot coverage"],
   ];
@@ -272,7 +268,7 @@ function hasMountedPendingProvider(source) {
           break;
         }
         // JSX in a prop, an unused variable, or a callback does not prove that
-        // the provider wraps the returned shell and its navigation/workspace.
+        // the provider wraps the returned shell and its navigation and screen.
         if (ts.isFunctionLike(parent) || ts.isJsxAttribute(parent) ||
             ts.isJsxSpreadAttribute(parent)) break;
         if (ts.isJsxElement(parent) &&
@@ -311,7 +307,7 @@ function parseArgs(argv) {
 }
 
 function runSelfTest() {
-  const shell = "<AdminShellFrame><AdminWorkspace /></AdminShellFrame>";
+  const shell = "<AdminShellFrame><MarketingOpsScreen /></AdminShellFrame>";
   const provider = (children = shell) =>
     `<AdminPendingOperationProvider>${children}</AdminPendingOperationProvider>`;
   const component = (jsx) => `function AdminRouteApp() { return (${jsx}); }`;
@@ -337,8 +333,7 @@ function runSelfTest() {
   ];
   const centralSources = {
     pendingSource: "if (activeOperation.current) return null; beforeunload",
-    actionSource: "useAdminOperationPending",
-    shellSource: "disabled={operationPending} blockPendingAnchorClick",
+    shellSource: "if (!operationPending) void context.navigate(path)",
     testSource: "rejects overlapping operations; reviewed snapshot",
   };
   for (const source of [...mountedFixtures, ...unmountedFixtures]) {

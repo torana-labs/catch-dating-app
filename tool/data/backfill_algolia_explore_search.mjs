@@ -184,10 +184,10 @@ async function algoliaFetch(config, requestPath, init) {
 
 function loadAlgoliaHelpers() {
   try {
-    return requireFromFunctions("./lib/search/algoliaExploreIndex.js");
+    return requireFromFunctions("./lib/domain/discovery/search/algoliaExploreIndex.js");
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/search/algoliaExploreIndex.js. " +
+      "Could not load functions/lib/domain/discovery/search/algoliaExploreIndex.js. " +
       "Run `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

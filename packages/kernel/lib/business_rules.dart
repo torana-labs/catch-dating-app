@@ -6,9 +6,8 @@ final class BusinessRules {
 
   static const eventDefaultDurationMinutes = 60;
   static const eventMinDurationMinutes = 30;
-  static const eventMaxDurationMinutes = 240;
+  static const eventMaxDurationMinutes = 4320;
   static const eventDurationStepMinutes = 15;
-  static const eventScheduleLockSlotMinutes = 1;
   static const eventEditDatePickerWindowDays = 365;
   static const eventEditDatePickerWindow = Duration(
     days: eventEditDatePickerWindowDays,

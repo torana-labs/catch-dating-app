@@ -84,7 +84,7 @@ final class HostEventPublishControllerProvider
 }
 
 String _$hostEventPublishControllerHash() =>
-    r'ac811ed8ecb42227c0796089f2da2fcb88d12297';
+    r'8012d11079828862679004d7b212be9757f88d2e';
 
 /// The publication screen, read through the event's setup view listener:
 /// its name, whether it is published and listed, whether it can be, its
@@ -155,7 +155,7 @@ final class HostEventPublishCommandsProvider
 }
 
 String _$hostEventPublishCommandsHash() =>
-    r'4bff5c5eab27eb751edd6b39a76fd578ac881711';
+    r'69854c958083f237c73cb167f77641ecdc61e99c';
 
 /// The commands the publication screen commits beyond publishing: who can
 /// find the event, its guest settings, and who can book. None invalidates a

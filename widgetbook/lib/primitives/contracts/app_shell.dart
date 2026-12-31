@@ -66,7 +66,7 @@ class _ScopeReadout extends StatelessWidget {
               variant: CatchTextVariant.labelCode,
             ),
             CatchText(
-              'inShell: ${CatchShellScope.inShellOf(context)}',
+              'inShell: ${CatchShellScope.maybeOf(context) != null}',
               variant: CatchTextVariant.labelCode,
             ),
           ],

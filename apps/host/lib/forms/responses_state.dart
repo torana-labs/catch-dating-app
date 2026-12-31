@@ -1,19 +1,17 @@
 import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where Responses is: reading the answers, or showing them.
 enum HostResponsesStatus { loading, content }
 
-/// One form's views: the answers, or each question's answers counted. The
-/// link names the view in its `section` query; editing the questions is the
-/// form builder's job, a header action away.
-enum HostResponsesView { responses, results }
-
-/// The view a link's `section` names; null when it names none.
-HostResponsesView? hostResponsesViewFromName(String? name) =>
-    HostResponsesView.values.where((view) => view.name == name).firstOrNull;
+/// One form's views: everyone waiting in the team's piles (an application
+/// form only), the answers, or each question's answers counted. The link
+/// names the view in its `section` query; editing the questions is the form
+/// builder's job, a header action away.
+enum HostResponsesView { sort, responses, results }
 
 /// The status filters, in board order: All, the review statuses, Offered
 /// (a live event offer, not a review status), then Withdrawn.
@@ -41,6 +39,7 @@ class HostResponsesQueue {
     required this.request,
     required this.entryId,
     required this.index,
+    this.sortTab,
   });
 
   /// The list request the answer was opened from.
@@ -49,6 +48,11 @@ class HostResponsesQueue {
 
   /// Where the answer sat when it was opened.
   final int index;
+
+  /// The pile of Sort the answer was opened from; null from the list. The
+  /// queue is then that pile, and the answer's page sorts instead of
+  /// answering.
+  final HostPileFilter? sortTab;
 
   /// The place of the answer [direction] steps away (-1 before, 1 after).
   /// When the answer has left the list, it steps from where it was.
@@ -72,7 +76,6 @@ class HostResponsesQueue {
 class HostResponsesState {
   const HostResponsesState({
     required this.status,
-    this.forForm = true,
     this.filter,
     this.counts = const <HostResponsesFilter, int>{},
     this.entries = const <HostFormInboxEntry>[],
@@ -81,6 +84,7 @@ class HostResponsesState {
     this.loadMoreError,
     this.results = const <HostFormQuestionAggregate>[],
     this.resultsPending = false,
+    this.resultsError,
     this.oldestFirst = false,
     this.canFilter = false,
     this.filterCount = 0,
@@ -89,10 +93,6 @@ class HostResponsesState {
   });
 
   final HostResponsesStatus status;
-
-  /// One form's answers; false lists every form's answers, each row naming
-  /// its form.
-  final bool forForm;
 
   /// The status filter; null hides the filter bar.
   final HostResponsesFilter? filter;
@@ -109,6 +109,9 @@ class HostResponsesState {
   /// Per-question results of the published version.
   final List<HostFormQuestionAggregate> results;
   final bool resultsPending;
+
+  /// Why the results could not be read.
+  final Object? resultsError;
 
   final bool oldestFirst;
 

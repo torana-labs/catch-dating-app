@@ -5,7 +5,7 @@ import type {ReactNode} from "react";
 import {AdminPendingOperationProvider} from
   "../../../shared/pendingOperation";
 import type {PrivacyApi, PrivacyCase, PrivacyPreview} from
-  "../api/salesPrivacyTypes";
+  "../model/salesPrivacyTypes";
 import {useSalesPrivacyController} from "./useSalesPrivacyController";
 
 const hash = "a".repeat(64);

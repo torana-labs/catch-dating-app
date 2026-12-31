@@ -78,7 +78,7 @@ function useSectionInView(ids: readonly string[]): string | undefined {
  * section named by its heading with paragraphs, a ticked list and a tip;
  * beside a 320px column, sticky on a wide page, holding the contents (links
  * to each section) and an aside slot. Without contents or an aside the text
- * is one centred 760px column. The article is named by its headline.
+ * is one centered 760px column. The article is named by its headline.
  */
 export function CatchArticleBody({title, level = 1, kicker, kickerTone, lead, meta, sections, tocLabel, aside, ...rest}: CatchArticleBodyProps) {
   const id = useId();

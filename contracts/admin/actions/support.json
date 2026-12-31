@@ -291,6 +291,60 @@
           "find": "$replyId"
         }
       }
+    },
+    {
+      "actionId": "messaging.stops.get",
+      "callable": "adminGetMessagingStops",
+      "workflowIds": [
+        "support"
+      ],
+      "guiPath": "/settings/messages",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "admin",
+        "adminOwner",
+        "support"
+      ],
+      "requestSchema": "contracts/callables/admin_get_messaging_stops_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_get_messaging_stops_response.schema.json",
+      "summary": "Read which message channels are stopped.",
+      "example": {},
+      "context": "messaging",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "See which message channels are stopped"
+      }
+    },
+    {
+      "actionId": "messaging.stops.update",
+      "callable": "adminUpdateMessagingStops",
+      "workflowIds": [
+        "support"
+      ],
+      "guiPath": "/settings/messages",
+      "kind": "mutation",
+      "risk": "critical",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "channels",
+      "requestSchema": "contracts/callables/admin_update_messaging_stops_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_get_messaging_stops_response.schema.json",
+      "summary": "Stop a message channel for everyone, or start it again.",
+      "example": {
+        "channels": [
+          "whatsapp"
+        ]
+      },
+      "context": "messaging",
+      "agent": {
+        "rule": "people",
+        "why": "Stopping or starting every message is a person's decision."
+      }
     }
   ]
 }

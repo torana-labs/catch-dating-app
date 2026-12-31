@@ -74,7 +74,7 @@ export function releaseCopy(sourceRoot) {
     continue: value(booking, "continue"),
     confirmAndBook: value(booking, "confirmAndBook"),
     doneNext: value(done, "next"),
-    details: {name: labels.name ?? value(booking, "name"), organisation: labels.orgName ?? value(booking, "organisation"),
+    details: {name: labels.name ?? value(booking, "name"), organization: labels.orgName ?? value(booking, "organization"),
       whatYouRun: labels.whatYouHost ?? value(booking, "whatYouRun")},
   };
 }
@@ -261,7 +261,7 @@ async function run({browser, baseUrl, copy, width, phase, evidence}) {
     await page.getByRole("button", {name: copy.continue, exact: true}).click();
     phase.at = "fill in the details";
     await page.getByRole("textbox", {name: copy.details.name}).fill("Asha Rivera");
-    await page.getByRole("textbox", {name: copy.details.organisation}).fill("Example Hosts Club");
+    await page.getByRole("textbox", {name: copy.details.organization}).fill("Example Hosts Club");
     await page.getByRole("textbox", {name: copy.details.whatYouRun}).fill("Run club");
     const book = page.getByRole("button", {name: copy.confirmAndBook});
     // From the keyboard first, so every engine gives the button focus (WebKit

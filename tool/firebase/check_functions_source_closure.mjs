@@ -12,7 +12,7 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts"];
 // Built from contracts by the Functions build, so no index or commit holds it.
 const BUILT_MODULES = new Set([functionsCatalogModule]);
 // The schema generator writes these; they aren't tracked either.
-const GENERATED_ROOT = "functions/src/shared/generated/";
+const GENERATED_ROOT = "functions/src/platform/generated/";
 
 export class FunctionsSourceClosureError extends Error {}
 

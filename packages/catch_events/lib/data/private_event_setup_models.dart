@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/schema_contracts/field_value_validation.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -62,32 +63,6 @@ class PrivateEventBasicsUpdateRequest {
   final String requestId;
   final int expectedSetupRevision;
   final PrivateEventBasics basics;
-
-  factory PrivateEventBasicsUpdateRequest.fromJson(Map<String, dynamic> json) {
-    final organizerId = json['organizerId'];
-    final eventId = json['eventId'];
-    final requestId = json['requestId'];
-    final expectedSetupRevision = json['expectedSetupRevision'];
-    final rawBasics = json['basics'];
-    if (organizerId is! String ||
-        eventId is! String ||
-        requestId is! String ||
-        expectedSetupRevision is! int ||
-        rawBasics is! Map) {
-      throw const FormatException('Invalid saved basics update');
-    }
-    final request = PrivateEventBasicsUpdateRequest(
-      organizerId: organizerId,
-      eventId: eventId,
-      requestId: requestId,
-      expectedSetupRevision: expectedSetupRevision,
-      basics: PrivateEventBasics.fromJson(Map<String, dynamic>.from(rawBasics)),
-    );
-    if (!request.isValid) {
-      throw const FormatException('Invalid saved basics update');
-    }
-    return request;
-  }
 
   bool get isValid =>
       organizerId.trim().isNotEmpty &&
@@ -351,8 +326,6 @@ class PrivateEventSettings {
   /// `followersFirst` or `askFirst`. Null while unpublished, when the choice
   /// is the event's booking preference.
   final String? publishedBookingMode;
-
-  bool get linkOnly => listing == 'link';
 
   factory PrivateEventSettings.fromView(Object? raw) {
     if (raw == null) return const PrivateEventSettings();
@@ -744,24 +717,15 @@ class PrivateEventBasicSummary {
 /// Journals keep timestamps as serialized maps; the setup view delivers
 /// Firestore timestamps, which [UploadedPhoto.fromJson] reads directly.
 UploadedPhoto privateEventPhotoFromJson(Map<String, dynamic> json) {
-  DateTime timestamp(Map<dynamic, dynamic> value) {
-    final seconds = value['_seconds'];
-    final nanos = value['_nanoseconds'];
-    if (seconds is! int || nanos is! int || nanos < 0 || nanos >= 1000000000) {
-      throw const FormatException('Invalid event photo timestamp');
-    }
-    return DateTime.fromMicrosecondsSinceEpoch(
-      seconds * 1000000 + nanos ~/ 1000,
-    );
-  }
-
   return UploadedPhoto.fromJson({
     ...json,
-    'createdAt': json['createdAt'] is Map
-        ? timestamp(json['createdAt'] as Map)
-        : json['createdAt'],
-    'updatedAt': json['updatedAt'] is Map
-        ? timestamp(json['updatedAt'] as Map)
-        : json['updatedAt'],
+    'createdAt': dateTimeFromFirestoreValue(
+      json['createdAt'],
+      field: 'createdAt',
+    ),
+    'updatedAt': dateTimeFromFirestoreValue(
+      json['updatedAt'],
+      field: 'updatedAt',
+    ),
   });
 }

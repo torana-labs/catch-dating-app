@@ -26,10 +26,6 @@ Widget catchMetaRowContractStates(BuildContext context) {
       'semantic-icon',
       'semantic-label',
       'truncated',
-      'entry',
-      'flow',
-      'group',
-      'strong',
       'rtl',
       'large-text',
     ],
@@ -63,36 +59,13 @@ Widget catchMetaRowContractStates(BuildContext context) {
               'A deliberately long venue description that demonstrates the single-line truncation contract in the review surface',
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'entry / strong',
-        child: CatchMetaRow.entry(
-          entry: CatchMetaEntry(label: '2.4 km'),
-          isStrong: true,
+      WidgetbookContractStateCard(
+        label: 'rtl',
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: CatchMetaRow(icon: CatchIcons.location, label: '2.4 km away'),
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'flow',
-        child: CatchMetaRow.flow(
-          entries: [
-            CatchMetaEntry(label: 'Tonight'),
-            CatchMetaEntry(label: 'Easy pace'),
-          ],
-        ),
-      ),
-      for (final direction in TextDirection.values)
-        WidgetbookContractStateCard(
-          label: 'group / ${direction.name}',
-          child: Directionality(
-            textDirection: direction,
-            child: const CatchMetaRow.group(
-              entries: [
-                CatchMetaEntry(label: 'Tonight'),
-                CatchMetaEntry(label: 'Easy pace'),
-              ],
-              trailing: CatchMetaEntry(label: '2.4 km'),
-            ),
-          ),
-        ),
     ],
   );
 }
@@ -117,31 +90,9 @@ Widget catchBadgeContractStates(BuildContext context) {
       'on-dark',
       'privacy',
       'truncated',
-      'readable-status',
-      'ticket-status',
       'optional-field',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'ticket-status / soft and strong',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.ticketStatus(label: 'Going', color: t.primary),
-            CatchBadge.ticketStatus(
-              label: 'Full',
-              color: t.primary,
-              emphasis: CatchBadgeEmphasis.strong,
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.compactBadgeWidth,
-              child: CatchBadge.ticketStatus(
-                label: 'A long ticket status for narrow spaces',
-                color: t.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'optional-field / default and error',
         child: WidgetbookContractWrap(
@@ -153,16 +104,6 @@ Widget catchBadgeContractStates(BuildContext context) {
               label: context.l10n.coreCatchFormFieldLabelTextOptional,
               hasError: true,
             ),
-          ],
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'readable-status',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.status(label: 'Regular', tone: CatchBadgeTone.affinity),
-            CatchBadge.status(label: 'New', tone: CatchBadgeTone.success),
-            CatchBadge.status(label: 'At risk', tone: CatchBadgeTone.warning),
           ],
         ),
       ),
@@ -180,7 +121,6 @@ Widget catchBadgeContractStates(BuildContext context) {
         child: const WidgetbookContractWrap(
           children: [
             CatchBadge.functional(label: 'Ready', tone: CatchBadgeTone.success),
-            CatchBadge.solidStatus(label: 'Owner'),
           ],
         ),
       ),
@@ -205,7 +145,7 @@ Widget catchBadgeContractStates(BuildContext context) {
         child: CatchBadge.live(label: 'Live now'),
       ),
       WidgetbookContractStateCard(
-        label: 'on-dark metadata / status',
+        label: 'on-dark metadata',
         child: CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.ink,
@@ -213,10 +153,7 @@ Widget catchBadgeContractStates(BuildContext context) {
           child: WidgetbookContractWrap(
             children: [
               CatchBadge.onDark(label: 'Starts in 2 hours'),
-              CatchBadge.onDarkStatus(
-                label: 'Preview only',
-                icon: CatchIcons.show,
-              ),
+              CatchBadge.onDark(label: 'Preview only', icon: CatchIcons.show),
             ],
           ),
         ),
@@ -272,18 +209,18 @@ Widget catchCountBadgeContractStates(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             CatchCountBadge.navigationIcon(
-              icon: Icons.explore_outlined,
+              icon: CatchIcons.explore,
               color: CatchTokens.of(context).ink,
             ),
             const SizedBox(width: CatchSpacing.s4),
             CatchCountBadge.navigationIcon(
-              icon: Icons.chat_bubble_outline,
+              icon: CatchIcons.chat,
               color: CatchTokens.of(context).ink,
               count: 7,
             ),
             const SizedBox(width: CatchSpacing.s4),
             CatchCountBadge.navigationIcon(
-              icon: Icons.chat_bubble_outline,
+              icon: CatchIcons.chat,
               color: CatchTokens.of(context).ink,
               count: 104,
             ),
@@ -297,9 +234,7 @@ Widget catchCountBadgeContractStates(BuildContext context) {
             for (final count in [1, 12, 118])
               CatchCountBadge.label(
                 count: count,
-                semanticsLabel: catchPersonRowCopy(
-                  context.l10n,
-                ).unreadCountLabel(count),
+                semanticsLabel: '$count unread chats',
               ),
           ],
         ),
@@ -349,65 +284,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchStatusRow,
-  path: '[Core primitives]/Status',
-)
-Widget catchInlineStatusContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchStatusRow',
-    contractId: 'catch.badge.inline_status',
-    states: const ['neutral', 'success', 'warning', 'danger', 'live', 'scaled'],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'semantic tones',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CatchStatusRow(label: 'Draft saved locally'),
-            gapH8,
-            CatchStatusRow(
-              label: 'Changes saved',
-              tone: CatchStatusRowTone.success,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Unsaved changes',
-              tone: CatchStatusRowTone.warning,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Connection lost',
-              tone: CatchStatusRowTone.danger,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Updating live',
-              tone: CatchStatusRowTone.live,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: '2x text / wrapped copy',
-        child: MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: const SizedBox(
-            width: WidgetbookPreviewLayout.scaledStatusWidth,
-            child: CatchStatusRow(
-              label: 'Unsaved changes with longer localized supporting copy',
-              tone: CatchStatusRowTone.warning,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
   type: CatchStatusIndicator,
   path: '[Core primitives]/Status',
 )
@@ -430,7 +306,7 @@ Widget catchStatusDotContractStates(BuildContext context) {
         label: 'spoken-status / localized new-match semantics',
         child: CatchStatusIndicator(
           size: CatchSpacing.s2,
-          semanticsLabel: catchPersonRowCopy(context.l10n).newMatchLabel,
+          semanticsLabel: 'New connection',
         ),
       ),
       WidgetbookContractStateCard(

@@ -1,0 +1,459 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/event_plan.schema.json",
+  "title": "Event plan definitions",
+  "definitions": {
+    "questionInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]{0,39}$",
+          "description": "A short name for the question, such as college. A rule names it to use the answer."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "What the guest reads. Left out, it is the key."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "singleChoice",
+            "multiChoice",
+            "shortText"
+          ],
+          "description": "Left out: singleChoice with options, shortText without."
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "description": "The choices, at least two."
+        },
+        "allowsOther": {
+          "type": "boolean",
+          "description": "Whether a guest can type an answer that isn't listed. Only for singleChoice."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "Left out: true."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "True when the answer is about the guest themself, such as gender, age, health or religion. Using it to form groups then needs its own yes on the form."
+        }
+      },
+      "description": "One question on the event's sign-up form."
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "kind",
+        "options",
+        "allowsOther",
+        "required",
+        "usedForGrouping",
+        "sensitive",
+        "fromPlan"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The form's question kind."
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "allowsOther": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "usedForGrouping": {
+          "type": "boolean",
+          "description": "Whether a rule reads the answer. The form then says so beside the question."
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Whether the guest has to say yes to this answer being used."
+        },
+        "fromPlan": {
+          "type": "boolean",
+          "description": "Whether event.plan's questions replaces it. The guest's name and what the host added in the form editor stay."
+        }
+      }
+    },
+    "eventDraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "localDate",
+        "localStartTime",
+        "timezone",
+        "durationMinutes",
+        "activity",
+        "description",
+        "venueName",
+        "placeChosen",
+        "capacity",
+        "price",
+        "cancellationPolicy",
+        "distanceKm",
+        "pace"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "localDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "localStartTime": {
+          "type": "string",
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "durationMinutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "$ref": "event_common.schema.json#/definitions/activityKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20000
+        },
+        "venueName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 240
+        },
+        "placeChosen": {
+          "type": "boolean",
+          "description": "Whether a person has picked the exact place, which publishing needs."
+        },
+        "capacity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amountMinor",
+                "currency"
+              ],
+              "properties": {
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancellationPolicy": {
+          "enum": [
+            "notApplicable",
+            "flexible",
+            "standard",
+            "strict",
+            null
+          ]
+        },
+        "distanceKm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "pace": {
+          "anyOf": [
+            {
+              "$ref": "event_common.schema.json#/definitions/paceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "runPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry",
+        "rules",
+        "progression",
+        "result",
+        "messages",
+        "messagesOn",
+        "guestPhotos",
+        "courts",
+        "questions",
+        "schedule"
+      ],
+      "properties": {
+        "entry": {
+          "$ref": "event_run_settings.schema.json#/definitions/entry"
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "event_run_settings.schema.json#/definitions/groupingRule"
+          }
+        },
+        "progression": {
+          "$ref": "event_run_settings.schema.json#/definitions/progression"
+        },
+        "result": {
+          "$ref": "event_run_settings.schema.json#/definitions/result"
+        },
+        "messages": {
+          "$ref": "event_run_settings.schema.json#/definitions/messages"
+        },
+        "messagesOn": {
+          "type": "boolean",
+          "description": "Whether event messages are switched on at all. While they are off, nothing is sent whatever the plan lists."
+        },
+        "guestPhotos": {
+          "$ref": "event_run_settings.schema.json#/definitions/guestPhotos"
+        },
+        "courts": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/question"
+          }
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entryCount",
+                "contestCount",
+                "startsAtMillis",
+                "endsAtMillis",
+                "spareMinutes",
+                "stages"
+              ],
+              "properties": {
+                "entryCount": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "contestCount": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "startsAtMillis": {
+                  "type": "integer"
+                },
+                "endsAtMillis": {
+                  "type": "integer"
+                },
+                "spareMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Event time the matches or turns leave free."
+                },
+                "stages": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "stage",
+                      "roundIndex",
+                      "contestCount",
+                      "startsAtMillis",
+                      "endsAtMillis"
+                    ],
+                    "properties": {
+                      "stage": {
+                        "type": "string",
+                        "enum": [
+                          "pool",
+                          "knockout",
+                          "turn"
+                        ]
+                      },
+                      "roundIndex": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "contestCount": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "startsAtMillis": {
+                        "type": "integer"
+                      },
+                      "endsAtMillis": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "The matches or stage turns if the event fills up."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "How the event runs, as saved or as it would be saved."
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "message",
+        "fixes"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,79}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "fixes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "input"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "input": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 4320
+                  },
+                  "courts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  },
+                  "progression": {
+                    "$ref": "event_run_settings.schema.json#/definitions/progression"
+                  },
+                  "rules": {
+                    "type": "array",
+                    "maxItems": 16,
+                    "items": {
+                      "$ref": "event_run_settings.schema.json#/definitions/groupingRule"
+                    }
+                  }
+                },
+                "description": "Send these event.plan fields to take the fix."
+              }
+            }
+          }
+        }
+      },
+      "description": "Why the plan can't be saved as it is, and changes that would make it work."
+    }
+  }
+}

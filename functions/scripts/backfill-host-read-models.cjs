@@ -3,41 +3,41 @@
 
 const admin = require("firebase-admin");
 const {backfillContactSummaries, activateContactSummaries} =
-  require("../lib/hostReadModels/contactBackfill");
+  require("../lib/surfaces/host/hostReadModels/contactBackfill");
 
 const {backfillSimpleSummaries, activateSimpleSummaries} =
-  require("../lib/hostReadModels/simpleStore");
+  require("../lib/surfaces/host/hostReadModels/simpleStore");
 
 const {backfillResponseSummaries, activateResponseSummaries,
   backfillResponseOfferSummaries} =
-  require("../lib/hostReadModels/responseStore");
+  require("../lib/surfaces/host/hostReadModels/responseStore");
 
 const {backfillOrganizerAttention} =
-  require("../lib/hostReadModels/attentionStore");
+  require("../lib/surfaces/host/hostReadModels/attentionStore");
 
 const {backfillEventSetupViews} =
-  require("../lib/hostReadModels/eventSetupViewStore");
+  require("../lib/surfaces/host/hostReadModels/eventSetupViewStore");
 
 const {backfillEventSetupDefaultView} =
-  require("../lib/hostReadModels/eventSetupDefaultViewStore");
+  require("../lib/surfaces/host/hostReadModels/eventSetupDefaultViewStore");
 
 const {backfillProviderConnectionView} =
-  require("../lib/hostReadModels/providerConnectionViewStore");
+  require("../lib/surfaces/host/hostReadModels/providerConnectionViewStore");
 
 const {backfillRosterInsights} =
-  require("../lib/hostReadModels/rosterInsightViewStore");
+  require("../lib/surfaces/host/hostReadModels/rosterInsightViewStore");
 
 const {backfillEventCaseViews} =
-  require("../lib/hostReadModels/eventCaseViewStore");
+  require("../lib/surfaces/host/hostReadModels/eventCaseViewStore");
 
 const {backfillEventDeliveryViews} =
-  require("../lib/hostReadModels/eventDeliveryViewStore");
+  require("../lib/surfaces/host/hostReadModels/eventDeliveryViewStore");
 
 const {backfillMovementViews, movementViewModels} =
-  require("../lib/hostReadModels/movementViewBackfill");
+  require("../lib/surfaces/host/hostReadModels/movementViewBackfill");
 
 const {backfillGuestViews, guestViewModels} =
-  require("../lib/hostReadModels/guestViewBackfill");
+  require("../lib/surfaces/host/hostReadModels/guestViewBackfill");
 
 // Read models every environment rebuilds under the clean-schema mandate:
 // the client reads them unconditionally, so they have no activation marker.

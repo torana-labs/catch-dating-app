@@ -25,27 +25,6 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
         ),
       );
 
-  Future<EventSuccessPlan> ensurePlanForEvent(Event event) =>
-      withBackendErrorContext(
-        () async {
-          final ref = _planRef(event.id);
-          final now = DateTime.now();
-          return _db.runTransaction((tx) async {
-            final snapshot = await tx.get(ref);
-            final existing = snapshot.data();
-            if (snapshot.exists && existing != null) return existing;
-            final plan = EventSuccessPlan.defaultForEvent(event, now: now);
-            tx.set(ref, plan);
-            return plan;
-          });
-        },
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'create live event guide',
-          resource: _plansPath,
-        ),
-      );
-
   /// Saves the plan's setup fields through `saveEventSuccessPlanSetup`,
   /// fenced on the plan's [expectedUpdatedAt]. The server refuses once the
   /// event has started or has guests, or the plan is locked, and when the
@@ -72,6 +51,35 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'save live event guide',
+      resource: _plansPath,
+    ),
+  );
+
+  /// Saves what the event tells its guests by itself and whether they can add
+  /// photos. Unlike [savePlan] this works after guests have booked.
+  Future<void> saveGuestOptions({
+    required String eventId,
+    required Set<EventRunMessage> messages,
+    required bool guestPhotos,
+  }) => withBackendErrorContext(
+    () async {
+      final functions = _functions;
+      if (functions == null) {
+        throw StateError('FirebaseFunctions is not configured.');
+      }
+      await functions
+          .httpsCallable('saveEventGuestOptions')
+          .call<Object?>(
+            SaveEventGuestOptionsCallableRequest(
+              eventId: eventId,
+              messages: EventRunMessage.toJson(messages),
+              guestPhotos: guestPhotos,
+            ).toJson(),
+          );
+    },
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'save what guests get',
       resource: _plansPath,
     ),
   );
@@ -325,6 +333,11 @@ Map<String, Object?> eventSuccessPlanSetupFields(EventSuccessPlan plan) => {
   'selectedModuleIds': plan.selectedModuleIds,
   'targetAttendeeCount': plan.targetAttendeeCount,
   'structureConfig': plan.structureConfig.toJson(),
+  'entry': (plan.entry ?? const EventEntrySettings.person()).toJson(),
+  'progression': ?plan.progression?.toJson(),
+  'result': ?plan.result?.toJson(),
+  'messages': EventRunMessage.toJson(plan.messages),
+  'guestPhotos': plan.guestPhotos,
   'hostGoal': plan.hostGoal,
   'wingmanRequestsEnabled': plan.wingmanRequestsEnabled,
   'contextualOpenersEnabled': plan.contextualOpenersEnabled,

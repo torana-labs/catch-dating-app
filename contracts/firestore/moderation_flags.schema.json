@@ -38,7 +38,8 @@
         "chat_message",
         "user_bio",
         "organizer_description",
-        "review_comment"
+        "review_comment",
+        "event_photo"
       ],
       "x-catch-ownership": "trigger-owned"
     },

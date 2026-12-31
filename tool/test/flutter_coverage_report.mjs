@@ -86,12 +86,12 @@ export function mergeCoverageShards(sources, expectedShards) {
 
 /**
  * Rewrites the relative `SF:` paths of an LCOV that `flutter test --coverage`
- * wrote in [packageDirectory] (`.` or `apps/<app>`) to repository paths. Flutter
+ * wrote in [packageDirectory] (`.`, `apps/<app>` or `packages/<package>`) to repository paths. Flutter
  * writes them relative to the package it ran in, so an app's own `lib/a.dart`
  * would otherwise read as the root package's.
  */
 export function rebaseLcov(source, packageDirectory) {
-  if (packageDirectory !== "." && !/^apps\/[^/]+$/u.test(packageDirectory)) {
+  if (packageDirectory !== "." && !/^(?:apps|packages)\/[^/]+$/u.test(packageDirectory)) {
     throw new Error(`Unsupported test package directory: ${packageDirectory}`);
   }
   return String(source).split(/\r?\n/u).map((line) => {

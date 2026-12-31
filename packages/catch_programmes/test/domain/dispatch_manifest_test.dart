@@ -1,0 +1,60 @@
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_programmes/domain/dispatch_manifest.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ProgramArrivalsRoster roster(String readiness) => ProgramArrivalsRoster(
+  programId: 'program',
+  accessExpiresAt: null,
+  pickupPointId: 'pickup',
+  generatedAt: DateTime.fromMillisecondsSinceEpoch(1800000000000),
+  vehicleClasses: const [],
+  rows: [
+    ArrivalsRosterRow.fromMap({
+      'legId': 'leg',
+      'guestId': 'guest',
+      'guestDisplayName': 'Guest',
+      'partyGuestIds': ['guest'],
+      'passengers': 1,
+      'luggageUnits': 1,
+      'flightStatus': 'landed',
+      'readiness': readiness,
+      'destinationLabel': 'Hotel',
+      'requiredCapabilities': <Object?>[],
+      'revision': 42,
+    }),
+  ],
+);
+
+void main() {
+  test('dispatch captures revisions from a ready saved roster', () {
+    expect(
+      captureDispatchLegRevisions(roster('ready'), [
+        'leg',
+      ]).map((fence) => fence.toJson()),
+      [
+        {'legId': 'leg', 'revision': 42},
+      ],
+    );
+  });
+  for (final state in ['expected', 'disrupted', 'dispatched', 'arrived']) {
+    test('dispatch cannot queue a $state passenger', () {
+      expect(
+        () => captureDispatchLegRevisions(roster(state), ['leg']),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+  }
+  test('missing and duplicate manifest legs cannot bypass revision checks', () {
+    for (final legs in [
+      <String>[],
+      ['missing'],
+      ['leg', 'leg'],
+    ]) {
+      expect(
+        () => captureDispatchLegRevisions(roster('ready'), legs),
+        throwsA(isA<ValidationException>()),
+      );
+    }
+  });
+}

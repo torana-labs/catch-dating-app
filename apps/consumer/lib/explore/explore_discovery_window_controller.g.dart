@@ -71,7 +71,7 @@ final class ExploreDiscoveryWindowProvider
 }
 
 String _$exploreDiscoveryWindowHash() =>
-    r'e5404f1d81b2f6da05941d974ed49bb38449dfd3';
+    r'c589a7e0995c5438f433f57a3d644cf2ba8b5f22';
 
 /// Cursor-accumulated internal + external discovery window for Explore.
 ///

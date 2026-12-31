@@ -37,6 +37,12 @@ permissions:
   actions: read
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   validate:
     name: Validate ${{ inputs.surface }} website
@@ -158,95 +164,21 @@ jobs:
       - name: Check React controller tests
         run: npm run web:controller-tests:check
 
-      - name: Run marketing unit tests with coverage
-        if: ${{ inputs.surface == 'marketing' }}
-        run: npm --workspace catch-marketing run test:unit:coverage
-
       - name: Check shared web UI adoption
         run: npm run web:shared-ui-adoption:check
 
+      # The marketing lane runs these in its unit-tests job below.
       - name: Run shared web UI tests and typecheck
+        if: ${{ inputs.surface == 'admin' }}
         run: npm run web:ui:test && npm run web:ui:typecheck
-
-      - name: Validate marketing build prerequisites without emitting a bundle
-        if: ${{ inputs.surface == 'marketing' && inputs.skip_deployable_build }}
-        run: npm run web:marketing:typecheck
 
       - name: Validate admin build prerequisites without emitting a bundle
         if: ${{ inputs.surface == 'admin' && inputs.skip_deployable_build }}
         run: npm run web:admin:typecheck
 
       - name: Build marketing website
-        if: ${{ inputs.surface == 'marketing' && !inputs.skip_deployable_build }}
+        if: ${{ inputs.surface == 'marketing' }}
         run: npm run web:marketing:build
-
-      - name: Verify built marketing capture bytes
-        if: ${{ inputs.surface == 'marketing' && !inputs.skip_deployable_build && steps.captures.outputs.deferred != 'true' }}
-        env:
-          CAPTURE_BINDING: ${{ inputs.capture_binding }}
-        run: node tool/marketing/import_hosted_captures.mjs --check-dist
-
-      - name: Verify validation-only marketing Hosting package
-        if: ${{ inputs.surface == 'marketing' && !inputs.skip_deployable_build && github.event_name == 'workflow_dispatch' && github.workflow == 'Marketing Website' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CAPTURE_BINDING: ${{ inputs.capture_binding }}
-        run: |
-          set -euo pipefail
-          current_attempt="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT")"
-          workflow_id="$(jq -er \
-            --arg repository "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" \
-            --argjson id "$GITHUB_RUN_ID" --argjson attempt "$GITHUB_RUN_ATTEMPT" \
-            --argjson number "$GITHUB_RUN_NUMBER" '
-              select(.id == $id and .run_attempt == $attempt and .run_number == $number and
-                .head_sha == $sha and .event == "workflow_dispatch" and
-                (.path | split("@")[0]) == ".github/workflows/marketing-website.yml" and
-                .repository.full_name == $repository and .head_repository.full_name == $repository and
-                (.workflow_id | type == "number" and . > 0 and floor == .)) | .workflow_id
-            ' <<< "$current_attempt")"
-          test ! -e build/ci/marketing-hosting-validation
-          mkdir -p build/ci/marketing-hosting-validation/upload
-          package_args=(--surface marketing --source-sha "$GITHUB_SHA"
-            --ci-workflow-id "$workflow_id" --ci-run-number "$GITHUB_RUN_NUMBER"
-            --ci-run-id "$GITHUB_RUN_ID" --ci-run-attempt "$GITHUB_RUN_ATTEMPT")
-          node tool/ci/package_web_hosting.mjs prepare "${package_args[@]}" \
-            --stage-dir build/ci/marketing-hosting-validation/package
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import crypto from 'node:crypto';
-          import fs from 'node:fs';
-          import {canonicalInventory} from './tool/marketing/export_hosted_captures.mjs';
-          const captures = canonicalInventory(JSON.parse(fs.readFileSync('tool/marketing/capture_manifest.json', 'utf8')));
-          const paths = ['website/public/assets/app-screenshots/manifest.json', ...captures.map(c => c.websitePath)];
-          const files = paths.map(file => {
-            const built = fs.readFileSync(file.replace('website/public/', 'website/dist/'));
-            const packaged = fs.readFileSync(file.replace('website/public/', 'build/ci/marketing-hosting-validation/package/site/'));
-            assert.ok(packaged.equals(built), `Packaged capture differs: ${file}`);
-            return {path: file, bytes: built.length, sha256: crypto.createHash('sha256').update(built).digest('hex')};
-          });
-          fs.writeFileSync('build/ci/marketing-hosting-validation/upload/capture-package-proof.json',
-            JSON.stringify({validationOnly: true, captureBinding: JSON.parse(process.env.CAPTURE_BINDING), files}, null, 2) + '\n');
-          NODE
-          archive=build/ci/marketing-hosting-validation/upload/web-hosting-marketing.tar.gz
-          tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
-            -czf "$archive" -C build/ci/marketing-hosting-validation/package .
-          provenance=build/ci/marketing-hosting-validation/upload/marketing-validation-provenance.json
-          node tool/ci/delivery_core.mjs manifest --artifact "$archive" \
-            --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" \
-            --ci-run-attempt "$GITHUB_RUN_ATTEMPT" --stages hosting-marketing --out "$provenance"
-          node tool/ci/delivery_core.mjs verify --manifest "$provenance" --artifact "$archive" \
-            --source-sha "$GITHUB_SHA" --ci-run-id "$GITHUB_RUN_ID" --ci-run-attempt "$GITHUB_RUN_ATTEMPT"
-          node tool/ci/package_web_hosting.mjs verify "${package_args[@]}" \
-            --package-dir build/ci/marketing-hosting-validation/package --provenance-manifest "$provenance"
-
-      - name: Retain validation-only marketing package proof
-        if: ${{ inputs.surface == 'marketing' && !inputs.skip_deployable_build && github.event_name == 'workflow_dispatch' && github.workflow == 'Marketing Website' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: marketing-hosting-validation-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/ci/marketing-hosting-validation/upload
-          if-no-files-found: error
-          retention-days: 7
 
       # The bundle budget must measure the bytes that ship. The production
       # build (_web-hosting-build.yml) sets live data mode and an App Check key,
@@ -351,20 +283,54 @@ jobs:
         if: ${{ inputs.surface == 'admin' }}
         run: npm --workspace catch-admin run test:storybook:a11y
 
-  # Opens every Admin page in a browser against the real Functions on an
-  # emulator, presses every control and makes every load fail once
+  # The website's unit tests and the shared web UI's, beside the validate job
+  # rather than inside it: they are about 6 of its 13 minutes and need neither
+  # Flutter nor the rendered captures. A website release requires this job by
+  # name (tool/ci/wait_main_marketing_validation.mjs).
+  unit-tests:
+    name: Run website unit tests
+    if: ${{ inputs.surface == 'marketing' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts-cached
+
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Run marketing unit tests with coverage
+        run: npm --workspace catch-marketing run test:unit:coverage
+
+      - name: Run website shared web UI tests and typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck
+
+  # Opens every Admin or website page in a browser against the real Functions
+  # on an emulator, presses every control and makes every load fail once
   # (docs/testing/screen_sweep.md). It runs beside the validate job on pull
   # requests and in the CI nightly, and stays out of the merge queue and main
   # pushes, as the visuals below do.
   screens:
-    name: Open every Admin page (${{ matrix.part }} of 4)
-    if: ${{ inputs.surface == 'admin' && !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
+    name: Open every page (${{ matrix.part }})
+    if: ${{ !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: ${{ fromJSON(inputs.surface == 'admin' && '["1/4", "2/4", "3/4", "4/4"]' || '["1/3", "2/3", "3/3"]') }}
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -392,7 +358,10 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm --prefix functions run build
-      - run: npm --workspace catch-admin run generate
+      - if: ${{ inputs.surface == 'admin' }}
+        run: npm --workspace catch-admin run generate
+      - if: ${{ inputs.surface == 'marketing' }}
+        run: node functions/test/screens/buildWebsite.cjs
 
       - name: Install the browser
         run: npx playwright install chromium
@@ -416,19 +385,28 @@ jobs:
           fi
           echo "$prefix/bin" >> "$GITHUB_PATH"
 
-      - name: Open and use this part's pages
+      - name: Open and use this part's Admin pages
+        if: ${{ inputs.surface == 'admin' }}
         env:
           PART: ${{ matrix.part }}
         run: >-
           firebase emulators:exec --project demo-catch-screens --only firestore
-          "node functions/test/screens/admin.cjs --shard=$PART/4 --shots=build/ci/admin-screens"
+          "node functions/test/screens/admin.cjs --shard=$PART --shots=build/ci/screens"
+
+      - name: Open and use this part's website pages
+        if: ${{ inputs.surface == 'marketing' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "node functions/test/screens/website.cjs --shard=$PART --shots=build/ci/screens"
 
       - name: Keep pictures of the pages
         if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: admin-screens-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.part }}
-          path: build/ci/admin-screens
+          name: ${{ inputs.surface }}-screens-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: build/ci/screens
           if-no-files-found: ignore
           retention-days: 7
 

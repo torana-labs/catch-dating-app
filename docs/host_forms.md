@@ -69,7 +69,7 @@ create the event first. Acceptance stays a separate review action; choosing an
 event never approves the application or creates an offer. After acceptance and
 CRM linkage, Offer an event becomes the primary continuation; Open person is
 secondary. Single-response and query-selection entry points use
-`HostResponseOfferScreen` and the same offer controller. The chooser always
+`HostOfferScreen` and the same offer controller. The chooser always
 provides Create event, including when other events exist. Saving a private draft
 returns it selected through Save & return to review; the helper copy makes clear
 that full event setup can wait. Cancellation preserves the originating page and
@@ -381,7 +381,8 @@ Provider transport tests use fixtures; they are not Razorpay test-mode receipts.
 
 The payment/profile/chat extension is in implementation. Merchant connections,
 payment recovery, submission finalization and webhook receipt processing live
-under `functions/src/payments/formPayments/`. Their presence alone does not
+under `functions/src/domain/forms/formPayments/` and
+`functions/src/domain/payments/formPayments/`. Their presence alone does not
 enable paid forms. The full release requires the following end-to-end behavior
 and checks:
 
@@ -808,27 +809,22 @@ than Firestore collection reads.
 
 ### Host management
 
-- `createOrganizerFormDraft`
+- `createOrganizerForm`
 - `updateOrganizerFormDraft`
-- `getOrganizerFormEditor`
 - `validateOrganizerFormDraft`
 - `publishOrganizerForm`
 - `setOrganizerFormLifecycle`
 - `duplicateOrganizerForm`
 - `deleteOrganizerFormDraft`
 - `createOrganizerFormShareLink`
-- `getOrganizerFormShareAssets`
 
-The Host app no longer calls the reads in this list (#2306). The editor reads
-`hostFormEditorViews/{formId}` (the summary, draft definition and validation
-issues `getOrganizerFormEditor` returned, kept by triggers on
-`organizerForms` and `organizerFormDrafts`), and opens a form it just created
-or saved once that view reaches the returned revision. Share links are built
+The editor reads `hostFormEditorViews/{formId}` (the summary, draft
+definition and validation issues, kept by triggers on `organizerForms` and
+`organizerFormDrafts`), and opens a form it just created or saved once that
+view reaches the returned revision. Share links and embed code are built
 on the device from the `hostFormSummaries` row (#2309). The template gallery
 is generated from `contracts/catalogs/organizer_form_templates.json`, the
-catalog `createOrganizerForm` materializes forms from, so the app no longer
-calls `listOrganizerFormTemplates`. The callables stay deployed for released
-Host builds until #2174 retires them.
+catalog `createOrganizerForm` materializes forms from.
 
 ### Respondent
 
@@ -844,15 +840,14 @@ Host builds until #2174 retires them.
 
 - `listOrganizerFormResponses`
 - `getOrganizerFormResponseDetail`
-- `getOrganizerFormAnalytics` (the Host app reads `hostFormAnalyticsViews`
-  and `hostFormSourceViews` instead; the privacy threshold is applied in
-  their trigger)
 - `requestOrganizerFormExport`
 - `createOrganizerFormAutomation`
 - `setOrganizerFormAutomationState`
-- `listOrganizerFormAutomationRuns`
 - `previewOrganizerFormConversion`
 - `convertOrganizerFormResponse`
+
+Automation rules and their runs are read from `hostFormAutomationRuleViews` and
+`hostFormAutomationRunViews`, not from a callable (#2174).
 
 All manager callables require organizer authority, App Check, rate limits,
 schema validation, optimistic revisions, and bounded reads. Public callables
@@ -886,7 +881,7 @@ or user availability.
 | Audience navigation and Host Forms UI | [Audience README](../apps/host/lib/people/audience/README.md), [router](../apps/host/lib/routing/host_router.dart), `apps/host/lib/forms/` | Audience-owned source implementation; route/state capture and release proof remain separate. |
 | Management, lifecycle, builder, validation, publication | [Functions inventory](../functions/README.md) management entries and `apps/host/lib/forms/` | Source seams are present for draft/editor/lifecycle operations; exact released-client coverage remains a gate. |
 | Public respondent and distribution | Functions respondent/distribution entries, website `/f/` route metadata, and the `/f/:publicFormId/` contract above | Source route and callable seams are present; mobile/desktop runtime, environment, abuse, and deployment proof remain open. |
-| Responses, analytics, exports, automations, and conversion | [Functions inventory](../functions/README.md) operations entries and `functions/src/organizers/organizerForm*.ts` | Source seams are present; aggregate/export/automation replay and downstream receipt proof remain open. |
+| Responses, analytics, exports, automations, and conversion | [Functions inventory](../functions/README.md) operations entries and `functions/src/domain/forms/organizerForm*.ts` | Source seams are present; aggregate/export/automation replay and downstream receipt proof remain open. |
 
 The product contract above remains authoritative for lifecycle, safety, consent,
 public respondent privacy, identity policy, uploads, analytics, automations, and

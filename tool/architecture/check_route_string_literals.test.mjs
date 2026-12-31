@@ -103,3 +103,11 @@ function writeFile(root, relativePath, source) {
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, source);
 }
+
+test("scanFile flags a back press that does not check there is a page under it", () => {
+  const scan = (source) => scanFile({relativePath: "apps/host/lib/a.dart", source});
+  assert.equal(scan("onPressed: () => context.pop(),")[0].rule, "uncheckedBack");
+  assert.deepEqual(scan("if (context.canPop()) {\n  context.pop();\n}"), []);
+  assert.deepEqual(scan("context.canPop() ? context.pop() : null;"), []);
+  assert.deepEqual(scan("context.pop(choice);"), []);
+});

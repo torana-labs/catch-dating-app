@@ -1,7 +1,6 @@
 import 'package:catch_events/data/private_event_setup_models.dart';
-import 'package:catch_events/data/private_event_setup_view.dart';
-import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_events/domain/event_series_publication.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -15,17 +14,10 @@ export 'read_models/host_event_summary_reads.dart' show HostEventDraftWindow;
 
 // firestore-index: hostEventSummaries (organizerId:ASCENDING, status:ASCENDING, startTimeMillis:ASCENDING, __name__:ASCENDING)
 class PrivateEventSetupRepository {
-  const PrivateEventSetupRepository(
-    this._functions, {
-    this.summaries,
-    this.views,
-  });
+  const PrivateEventSetupRepository(this._functions, {this.summaries});
 
   /// The unpublished inventory read model; listing needs it.
   final HostEventSummaryReads? summaries;
-
-  /// The manager listener on `hostEventSetupViews`; reads need it.
-  final HostEventSetupViewReads? views;
 
   final FirebaseFunctions _functions;
 
@@ -107,6 +99,34 @@ class PrivateEventSetupRepository {
     );
   }
 
+  /// The most dates of a series one call publishes.
+  static const seriesPublishLimit = 8;
+
+  /// Publishes drafts of a weekly series. Each takes what it lacks from the
+  /// series' published event; one that cannot be published never holds up
+  /// the rest. Sending the same dates again publishes only what is left.
+  Future<Map<String, EventSeriesDateOutcome>> publishSeries({
+    required String organizerId,
+    required String seriesId,
+    required List<String> eventIds,
+  }) => withBackendErrorContext(
+    () async {
+      final response = await _functions
+          .httpsCallable('publishEventSeries')
+          .call<Object?>({
+            'organizerId': organizerId,
+            'seriesId': seriesId,
+            'eventIds': eventIds,
+          });
+      return eventSeriesDateOutcomes(response.data);
+    },
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'publish event series',
+      resource: 'publishEventSeries',
+    ),
+  );
+
   Future<PrivateEventCreateReceipt> update(
     PrivateEventBasicsUpdateRequest request,
   ) {
@@ -131,30 +151,6 @@ class PrivateEventSetupRepository {
       ),
     );
   }
-
-  /// The event as the server last evaluated it for the setup steps, updated
-  /// while it is listened to.
-  Stream<PrivateEventSetupView> watch({
-    required String organizerId,
-    required String eventId,
-  }) {
-    final reads = views;
-    if (reads == null) {
-      throw StateError('Private event setup reads need the setup view.');
-    }
-    return reads.watch(organizerId: organizerId, eventId: eventId);
-  }
-
-  /// The first complete view that reflects [atLeastRevision]: a missing view
-  /// just after create is awaited, an invalid one is a typed error.
-  Future<PrivateEventBasicSummary> firstComplete({
-    required String organizerId,
-    required String eventId,
-    int atLeastRevision = 1,
-  }) => firstCompleteSetupView(
-    watch(organizerId: organizerId, eventId: eventId),
-    atLeastRevision: atLeastRevision,
-  );
 
   /// Manager inventory for basics-only private events that cannot be decoded
   /// through the public rich Event model or a device-local draft list: the

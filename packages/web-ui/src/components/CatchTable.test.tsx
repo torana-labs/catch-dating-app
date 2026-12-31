@@ -62,11 +62,33 @@ describe("CatchTable", () => {
   });
 
   it("folds into list rows on phones", () => {
-    render(<CatchViewport sizeClass="compact"><CatchTable columns={columns} label="Inbox" rows={rows} /></CatchViewport>);
+    render(<CatchViewport sizeClass="compact"><CatchTable columns={columns} label="Inbox" onRowPressed={() => undefined} rows={rows} /></CatchViewport>);
     expect(screen.queryByRole("table")).toBeNull();
     const list = screen.getByRole("list", {name: "Inbox"});
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getByText("Moonmoth")).toBeTruthy();
     expect(within(list).getByText("Weekly social nights")).toBeTruthy();
+  });
+
+  it("keeps the second of two columns on phones when the title has its own second line", () => {
+    render(<CatchViewport sizeClass="compact"><CatchTable label="Bookings" rows={[{id: "a", who: {title: "Kavya Rao", subtitle: "Sunday, 11:00"}, state: "To confirm"}]}
+      columns={[{key: "who", label: "Host", kind: "title"}, {key: "state", label: "State"}]} /></CatchViewport>);
+    const row = within(screen.getByRole("list", {name: "Bookings"})).getByRole("listitem");
+    expect(row.textContent).toContain("Sunday, 11:00");
+    expect(row.textContent).toContain("To confirm");
+  });
+
+  it("keeps every column on phones when no press opens the rest", () => {
+    const months = [{id: "a", month: {title: "June", subtitle: "12 organizers"}, first: "₹40k", second: "₹52k"}];
+    const read = [{key: "month", label: "Started in", kind: "title"}, {key: "first", label: "Month 1", kind: "number"}, {key: "second", label: "Month 2", kind: "number"}] as const;
+    const draw = (onRowPressed?: () => void) => render(<CatchViewport sizeClass="compact"><CatchTable columns={read} label="Sales" rows={months}
+      {...(onRowPressed ? {onRowPressed} : {})} /></CatchViewport>);
+    draw();
+    const table = screen.getByRole("table", {name: "Sales"});
+    expect(within(table).getByText("₹40k")).toBeTruthy();
+    expect(within(table).getByText("₹52k")).toBeTruthy();
+    cleanup();
+    draw(() => undefined);
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

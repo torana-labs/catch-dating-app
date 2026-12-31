@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {useState} from "react";
+import {renderToString} from "react-dom/server";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {CatchField} from "./CatchField";
 
@@ -261,6 +262,15 @@ describe("CatchField phone recipe", () => {
     fireEvent.change(screen.getByLabelText("Mobile number"), {target: {value: "98765 43210"}});
     expect(onChanged).toHaveBeenLastCalledWith("+91 98765 43210");
     expect((screen.getByLabelText("Mobile number") as HTMLInputElement).value).toBe("98765 43210");
+  });
+
+  it("draws the countries only while the list is open", () => {
+    // Closed, they would be 245 hidden rows whose names the server and the browser may spell differently.
+    expect(renderToString(<Phone />)).not.toContain("Afghanistan");
+    render(<Phone />);
+    expect(document.querySelectorAll("[role=option]")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", {name: /Country code/u}));
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(200);
   });
 
   it("moves the chip to a pasted number's country", () => {

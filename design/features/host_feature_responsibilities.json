@@ -19,7 +19,9 @@
         "hostAudienceScreen",
         "hostInboxScreen",
         "hostOrganizerPaymentsScreen",
-        "hostEventRehearsalStartScreen"
+        "hostEventRehearsalStartScreen",
+        "hostAddCustomerScreen",
+        "hostOrganizerScreen"
       ],
       "targetRoot": "apps/host/lib/today",
       "migrationStatus": "verticalSlice",
@@ -30,12 +32,14 @@
         "Listen to the server-evaluated attention rows and their evaluation schedule under manager rules, compute coverage from the generated policy catalog, and merge device-local attendance retry or conflict work.",
         "Order work by urgency, consequence, deadline, and stable identity without inferring mandatory tasks from missing optional data.",
         "Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.",
-        "Keep incomplete attention sources visible so the screen cannot claim a false all-clear."
+        "Keep incomplete attention sources visible so the screen cannot claim a false all-clear.",
+        "Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device.",
+        "List the event drafts this host left unfinished, on this phone and saved for the team, each opening where it stopped, except while an event is live."
       ],
       "doesNotOwn": [
         "The durable event inventory, history pagination, event creation internals, or event-management mutations.",
         "CRM segmentation, form authoring, messaging workflows, organizer settings, payout onboarding behavior, or rehearsal runtime internals.",
-        "A generic notification feed or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants."
+        "A generic notification feed, a setup step whose read is missing or failed, or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants."
       ],
       "currentRoots": [
         "apps/host/lib/today"
@@ -99,10 +103,12 @@
         }
       ],
       "testFiles": [
-        "apps/host/test/hosts/today/host_attention_item_test.dart",
-        "apps/host/test/hosts/today/host_today_controller_test.dart",
-        "apps/host/test/hosts/today/host_today_body_test.dart",
-        "apps/host/test/hosts/today/host_today_parts_test.dart"
+        "packages/catch_insights/test/domain/host_attention_item_test.dart",
+        "apps/host/test/today/host_today_controller_test.dart",
+        "apps/host/test/today/host_today_body_test.dart",
+        "apps/host/test/today/host_today_setup_controller_test.dart",
+        "apps/host/test/today/host_today_setup_screen_test.dart",
+        "packages/catch_insights/test/parts/host_today_parts_test.dart"
       ]
     },
     {
@@ -145,13 +151,13 @@
           "id": "events_route",
           "file": "apps/host/lib/events/events_screen.dart",
           "symbol": "HostEventsTabScreen",
-          "role": "Upcoming, Drafts and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event."
+          "role": "Upcoming and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New event and saved drafts), manage_event."
         },
         {
           "id": "workspace",
           "file": "apps/host/lib/events/events_body.dart",
           "symbol": "HostEventsBody",
-          "role": "One view of Events: Upcoming, Drafts or Past; the screen header switches them. Actions: retry_host_events, open_program."
+          "role": "One view of Events: Upcoming, with drafts and programs in it, or Past; the screen header switches them. Actions: retry_host_events, open_program."
         },
         {
           "id": "event_entry_flow",
@@ -167,7 +173,7 @@
         },
         {
           "id": "events_timeline",
-          "file": "apps/host/lib/events/presentation/host_events_timeline_controller.dart",
+          "file": "apps/host/lib/events/host_events_timeline_controller.dart",
           "symbol": "HostEventsTimelineController",
           "role": "Actions: load_more_schedule, load_more_history, retry_event_history."
         },
@@ -185,15 +191,13 @@
         },
         {
           "id": "program_create_provider",
-          "file": "apps/host/lib/programs/programs/presentation/program_create_controller.dart",
+          "file": "apps/host/lib/programs/program_create_controller.dart",
           "symbol": "ProgramCreate",
           "role": "Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences."
         }
       ],
       "additionalDataContracts": [
-        "contracts/callable_responses/organizer_program_list_response.schema.json",
         "contracts/callables/create_organizer_program_payload.schema.json",
-        "contracts/callables/list_organizer_programs_payload.schema.json",
         "contracts/firestore/organizers.schema.json",
         "contracts/firestore/events.schema.json",
         "contracts/firestore/organizer_team_memberships.schema.json",
@@ -205,7 +209,7 @@
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
         },
         {
-          "path": "packages/catch_programmes/lib/parts/host_events_program_tile.dart",
+          "path": "packages/catch_programmes/lib/parts/host_events_program_row.dart",
           "reason": "The programmes context's Program row, with its date range, function count and lifecycle, which the Events inventory draws."
         },
         {
@@ -213,14 +217,14 @@
           "reason": "The shell owns global destination navigation and organizer scope."
         },
         {
-          "path": "apps/host/lib/programs/programs",
+          "path": "apps/host/lib/programs",
           "reason": "The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point."
         }
       ],
       "testFiles": [
-        "apps/host/test/hosts/events/events_bodies_test.dart",
-        "apps/host/test/hosts/events/events_controllers_test.dart",
-        "apps/host/test/hosts/host_events_timeline_controller_test.dart",
+        "apps/host/test/events/events_bodies_test.dart",
+        "apps/host/test/events/events_controllers_test.dart",
+        "apps/host/test/events/host_events_timeline_controller_test.dart",
         "apps/host/test/programs/program_create_controller_test.dart",
         "apps/host/test/programs/program_create_provider_test.dart"
       ]
@@ -285,13 +289,13 @@
             "answer": "People provides organizer-scoped search, filters, sorting, and paginated contact browsing. A contact detail brings together identity, organizer tags and private notes, attendance and revenue context, and contact administration or duplicate review where available. Manual creation requires a name and at least one phone or email endpoint. Entering those details does not verify identity, create a Consumer profile, admit someone to an event, or grant marketing permission. Existing legacy name-only contacts can still be read. A contact is a relationship record; it is not the same thing as a verified account or a communication grant.",
             "sourcePaths": [
               "apps/host/lib/people/host_customers_controller.dart",
-              "functions/src/organizers/organizerContacts.ts",
+              "functions/src/domain/audience/organizerContacts.ts",
               "contracts/callables/create_organizer_contact_payload.schema.json",
-              "functions/src/shared/organizerContactOrigins.ts"
+              "functions/src/platform/contact/organizerContactOrigins.ts"
             ],
             "examples": [
               {
-                "path": "functions/src/organizers/organizerContacts.test.ts",
+                "path": "functions/src/domain/audience/organizerContacts.test.ts",
                 "testName": "manual contacts require at least one identity endpoint"
               }
             ]
@@ -309,18 +313,18 @@
             "sourcePaths": [
               "contracts/firestore/organizer_saved_audiences.schema.json",
               "apps/host/lib/people/saved_group_screen.dart",
-              "functions/src/organizers/organizerSavedAudiences.ts",
-              "functions/src/organizers/organizerSavedAudienceSources.ts",
-              "functions/src/organizers/organizerSavedAudienceMembership.ts",
-              "functions/src/organizers/eventRosterInsights.ts"
+              "functions/src/domain/audience/organizerSavedAudiences.ts",
+              "functions/src/domain/audience/organizerSavedAudienceSources.ts",
+              "functions/src/domain/audience/organizerSavedAudienceMembership.ts",
+              "functions/src/domain/audience/eventRosterInsights.ts"
             ],
             "examples": [
               {
-                "path": "functions/src/organizers/organizerSavedAudienceMembership.test.ts",
+                "path": "functions/src/domain/audience/organizerSavedAudienceMembership.test.ts",
                 "testName": "spend uses completion time, current refunds, currency and ownership"
               },
               {
-                "path": "functions/src/organizers/organizerSavedAudienceMembership.test.ts",
+                "path": "functions/src/domain/audience/organizerSavedAudienceMembership.test.ts",
                 "testName": "static lists follow merges, exclude deleted people and keep empty lists"
               }
             ]
@@ -335,14 +339,14 @@
             ],
             "answer": "A preview evaluates current source data on the server. It returns an exact result or an explicit failure when source coverage is incomplete or evaluation limits are exceeded. Stored preview counts describe the last evaluation and must not be presented as continuously live. Member-page cursors bind organizer, audience revision and membership; changed membership requires a refresh. Editing a definition clears its stored preview, and stale revisions or archived audiences can block later operations. A matching contact is not necessarily reachable: the reach summary comes from the shared communication plan.",
             "sourcePaths": [
-              "functions/src/organizers/organizerSavedAudiences.ts",
-              "functions/src/organizers/organizerSavedAudienceMembers.ts",
-              "functions/src/organizers/organizerAudienceCoverage.ts",
+              "functions/src/domain/audience/organizerSavedAudiences.ts",
+              "functions/src/domain/audience/organizerSavedAudienceMembers.ts",
+              "functions/src/domain/audience/organizerAudienceCoverage.ts",
               "apps/host/lib/people/saved_group_screen.dart"
             ],
             "examples": [
               {
-                "path": "functions/src/organizers/organizerSavedAudienceMembers.test.ts",
+                "path": "functions/src/domain/audience/organizerSavedAudienceMembers.test.ts",
                 "testName": "changed members, rule revision and foreign scope invalidate the cursor"
               }
             ]
@@ -359,13 +363,13 @@
             "answer": "Forms owns templates, drafts, the builder, publication, preview and sharing. Responses owns submitted-answer browsing and detail; application review is part of the same Audience intake boundary. Published form versions and response provenance preserve which questions someone answered. Analytics, exports and configured automation actions belong to the form workflow. A response, a contact conversion, and an application decision are separate records or actions. Ordinary form consent authorizes use of submitted answers for that form; it does not by itself grant marketing permission or event admission.",
             "sourcePaths": [
               "apps/host/lib/forms",
-              "functions/src/organizers/organizerForms.ts",
+              "functions/src/domain/forms/organizerForms.ts",
               "contracts/shared/organizer_form_common.schema.json",
               "contracts/shared/organizer_form_response_common.schema.json"
             ],
             "examples": [
               {
-                "path": "apps/host/test/hosts/forms/host_form_test.dart",
+                "path": "packages/catch_forms/test/domain/forms/host_form_test.dart",
                 "testName": "response pages preserve provenance, pagination, and conversions"
               }
             ]
@@ -381,20 +385,20 @@
             ],
             "answer": "Server callables enforce organizer authorization; selecting an organizer in the UI is not an authorization boundary. Saved-audience operations require an authenticated organizer manager. Participant-controlled communication permission, verified identity, and organizer suppression remain separate authorities. Audience hands a saved audience or eligible contact context to Inbox, which owns composition, sender setup and delivery. Membership alone does not grant permission to send. The People-to-Inbox segment shortcut requires a scoped eligible selection; a generic all-contacts view or live search is not a substitute for a saved audience.",
             "sourcePaths": [
-              "functions/src/organizers/organizerSavedAudiences.ts",
-              "functions/src/shared/contactPermissions.ts",
-              "apps/host/lib/people/host_customers_screen_state.dart",
+              "functions/src/domain/audience/organizerSavedAudiences.ts",
+              "functions/src/platform/contact/contactPermissions.ts",
+              "apps/host/lib/people/people_state.dart",
               "apps/host/lib/people/people_screen.dart",
               "tool/architecture/check_host_crm_boundaries.mjs"
             ],
             "examples": [
               {
-                "path": "functions/src/organizers/organizerSavedAudienceMembership.test.ts",
+                "path": "functions/src/domain/audience/organizerSavedAudienceMembership.test.ts",
                 "testName": "static lists reject foreign identities, cycles and mixed rules"
               },
               {
-                "path": "apps/host/test/hosts/host_customers_screen_state_test.dart",
-                "testName": "campaign bridge stays hidden for all customers and live search"
+                "path": "functions/src/platform/contact/contactPermissions.test.ts",
+                "testName": "a withdrawal is optedOut at every number"
               }
             ]
           }
@@ -469,8 +473,8 @@
         },
         {
           "id": "customers_directory",
-          "file": "apps/host/lib/people/host_customers_controller.dart",
-          "symbol": "HostCustomersDirectoryController",
+          "file": "apps/host/lib/people/people_controller.dart",
+          "symbol": "HostPeopleDirectory",
           "role": "Actions: load_more."
         },
         {
@@ -567,7 +571,6 @@
         "contracts/callables/export_organizer_contacts_payload.schema.json",
         "contracts/callables/get_organizer_contact_detail_payload.schema.json",
         "contracts/callables/list_organizer_contacts_payload.schema.json",
-        "contracts/callables/list_organizer_contact_merge_candidates_payload.schema.json",
         "contracts/callables/mutate_organizer_contact_payload.schema.json",
         "contracts/callables/create_organizer_contact_note_payload.schema.json",
         "contracts/callables/mutate_organizer_contact_note_payload.schema.json",
@@ -575,7 +578,6 @@
         "contracts/callables/review_organizer_contact_merge_candidate_payload.schema.json",
         "contracts/callables/merge_organizer_contacts_payload.schema.json",
         "contracts/callables/unmerge_organizer_contacts_payload.schema.json",
-        "contracts/callables/list_organizer_saved_audiences_payload.schema.json",
         "contracts/callables/upsert_organizer_saved_audience_payload.schema.json",
         "contracts/callables/preview_organizer_saved_audience_payload.schema.json",
         "contracts/callables/archive_organizer_saved_audience_payload.schema.json",
@@ -609,12 +611,12 @@
         }
       ],
       "testFiles": [
-        "apps/host/test/hosts/host_customers_screen_state_test.dart",
-        "apps/host/test/hosts/people/duplicates/duplicates_controller_test.dart",
-        "apps/host/test/hosts/people/duplicates/duplicates_body_test.dart",
-        "apps/host/test/hosts/people/duplicates/duplicates_flow_test.dart",
-        "apps/host/test/hosts/forms/forms_body_test.dart",
-        "apps/host/test/hosts/forms/form_payments_test.dart"
+        "apps/host/test/people/people_tags_and_filters_test.dart",
+        "apps/host/test/people/duplicates/duplicates_controller_test.dart",
+        "apps/host/test/people/duplicates/duplicates_body_test.dart",
+        "apps/host/test/people/duplicates/duplicates_flow_test.dart",
+        "apps/host/test/forms/forms_body_test.dart",
+        "apps/host/test/forms/form_payments_test.dart"
       ]
     },
     {
@@ -717,7 +719,6 @@
         "contracts/callables/send_event_broadcast_payload.schema.json",
         "contracts/callables/send_organizer_whatsapp_reply_payload.schema.json",
         "contracts/callables/upsert_organizer_campaign_payload.schema.json",
-        "contracts/callables/list_organizer_manual_send_tasks_payload.schema.json",
         "contracts/callables/open_organizer_manual_send_task_payload.schema.json",
         "contracts/callables/mark_organizer_manual_send_task_payload.schema.json",
         "contracts/callables/replan_organizer_manual_send_tasks_payload.schema.json",
@@ -747,10 +748,10 @@
         }
       ],
       "testFiles": [
-        "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
-        "apps/host/test/hosts/people/sends/sends_body_test.dart",
-        "apps/host/test/hosts/people/compose_request_id_test.dart",
-        "apps/host/test/hosts/people/conversation/conversation_people_test.dart"
+        "apps/host/test/people/messages_scope_test.dart",
+        "apps/host/test/people/sends/sends_body_test.dart",
+        "apps/host/test/people/compose_request_id_test.dart",
+        "apps/host/test/people/conversation/conversation_people_test.dart"
       ]
     },
     {
@@ -789,7 +790,7 @@
       ],
       "currentRoots": [
         "apps/host/lib/organizer",
-        "apps/host/lib/presentation/payments",
+        "apps/host/lib/organizer/payments",
         "apps/host/lib/insights"
       ],
       "additionalCodeOwners": [
@@ -806,10 +807,34 @@
           "role": "Actions: update_organizer, update_organizer_media."
         },
         {
+          "id": "page_notes",
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen",
+          "role": "Actions: pin_page_note, remove_page_note."
+        },
+        {
+          "id": "page_note",
+          "file": "apps/host/lib/organizer/page_note_screen.dart",
+          "symbol": "OrganizerPageNoteScreen",
+          "role": "Actions: add_page_note."
+        },
+        {
+          "id": "web_address",
+          "file": "apps/host/lib/organizer/web_address_screen.dart",
+          "symbol": "OrganizerWebAddressScreen",
+          "role": "Actions: add_web_address, check_web_address, remove_web_address, open_web_address, copy_web_address_record."
+        },
+        {
           "id": "settings",
           "file": "apps/host/lib/organizer/settings_screen.dart",
           "symbol": "OrganizerSettingsScreen",
-          "role": "Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out."
+          "role": "Actions: open_legal_link, request_account_deletion, sign_out."
+        },
+        {
+          "id": "profile_edit",
+          "file": "apps/host/lib/organizer/profile_edit_screen.dart",
+          "symbol": "HostProfileEditScreen",
+          "role": "Actions: save_host_profile."
         },
         {
           "id": "agents_screen",
@@ -870,18 +895,6 @@
           "file": "apps/host/lib/events/event_defaults_screen.dart",
           "symbol": "HostEventDefaultsScreen",
           "role": "Actions: save_event_defaults, retry_event_defaults_save."
-        },
-        {
-          "id": "event_defaults_details",
-          "file": "apps/host/lib/events/event_defaults_details_screen.dart",
-          "symbol": "HostEventDefaultsDetailsScreen",
-          "role": "Structural owner."
-        },
-        {
-          "id": "event_policy",
-          "file": "apps/host/lib/organizer/event_policy_screen.dart",
-          "symbol": "OrganizerEventPolicyScreen",
-          "role": "Actions: save_event_defaults."
         },
         {
           "id": "live_guide",
@@ -960,22 +973,23 @@
         }
       ],
       "testFiles": [
-        "apps/host/test/hosts/host_organizer_defaults_saver_test.dart",
-        "apps/host/test/hosts/host_organizer_identity_switcher_test.dart",
-        "apps/host/test/hosts/host_team_management_controller_test.dart",
-        "apps/host/test/hosts/organizer/team_screen_test.dart",
-        "test/payments/host_payment_account_test.dart",
-        "apps/host/test/hosts/insights/host_insights_body_test.dart",
-        "apps/host/test/hosts/insights/host_event_report_body_test.dart",
-        "apps/host/test/hosts/insights/host_insights_controller_test.dart",
-        "apps/host/test/hosts/organizer/organizer_screen_test.dart",
-        "apps/host/test/hosts/organizer/page_edit_test.dart",
-        "apps/host/test/hosts/organizer/settings_screen_test.dart",
-        "apps/host/test/hosts/organizer/team_settings_memberships_test.dart",
-        "apps/host/test/hosts/organizer/payments_body_test.dart",
-        "apps/host/test/hosts/events/event_defaults_details_test.dart",
-        "apps/host/test/hosts/events/event_defaults_retry_test.dart",
-        "apps/host/test/organizer/agents_screen_test.dart"
+        "apps/host/test/organizer/edit/host_organizer_defaults_saver_test.dart",
+        "apps/host/test/organizer/selection/host_organizer_identity_switcher_test.dart",
+        "apps/host/test/organizer/team/host_team_management_controller_test.dart",
+        "apps/host/test/organizer/team_screen_test.dart",
+        "packages/catch_payments/test/domain/host_payment_account_test.dart",
+        "apps/host/test/insights/host_insights_body_test.dart",
+        "apps/host/test/insights/host_event_report_body_test.dart",
+        "apps/host/test/insights/host_insights_controller_test.dart",
+        "apps/host/test/organizer/organizer_screen_test.dart",
+        "apps/host/test/organizer/page_edit_test.dart",
+        "apps/host/test/organizer/settings_screen_test.dart",
+        "apps/host/test/organizer/team_settings_memberships_test.dart",
+        "apps/host/test/organizer/payments_body_test.dart",
+        "apps/host/test/events/event_defaults_details_test.dart",
+        "apps/host/test/events/event_defaults_retry_test.dart",
+        "apps/host/test/organizer/agents_screen_test.dart",
+        "apps/host/test/organizer/web_address_screen_test.dart"
       ]
     }
   ]

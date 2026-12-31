@@ -120,7 +120,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
             ],
           ),
         ),
-        CatchSection.containedFieldRows(
+        CatchSection(
           children: [
             CatchField.toggle(
               copy: catchFieldCopy(l10n),
@@ -129,7 +129,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   .updateUserProfilePatchPrefsEventReminders,
               title: l10n.onboardingSetupCityRemindersTitle,
               body: l10n.onboardingSetupCityRemindersBody,
-              emphasis: CatchFieldEmphasis.title,
               value: state.ticketReminders,
               onChanged: enabled ? controller.setTicketReminders : null,
             ),
@@ -140,7 +139,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   .updateUserProfilePatchPrefsOrganizerUpdates,
               title: l10n.onboardingSetupCityFollowTitle,
               body: l10n.onboardingSetupCityFollowBody,
-              emphasis: CatchFieldEmphasis.title,
               value: state.followedOrganizerUpdates,
               onChanged: enabled
                   ? controller.setFollowedOrganizerUpdates

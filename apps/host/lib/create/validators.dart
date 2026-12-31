@@ -1,6 +1,5 @@
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Returns null if [value] is empty or null; otherwise validates that the
 /// trimmed value is a positive integer >= 1.
@@ -28,35 +27,6 @@ String? inviteCodeValidator(String? value, AppLocalizations l10n) {
   if (code.isEmpty) return l10n.sharedValidationRequired;
   if (code.length < 4) return l10n.sharedValidationInviteCodeMinimum;
   if (code.length > 64) return l10n.sharedValidationInviteCodeMaximum;
-  return null;
-}
-
-/// Validates an age range field (min/max). Returns null on empty or valid age.
-///
-/// [siblingController] holds the paired min or max value so that cross-field
-/// constraints can be checked (e.g. min <= max).
-String? validateAge(
-  String? value, {
-  required AppLocalizations l10n,
-  required TextEditingController siblingController,
-  required bool isMinimum,
-}) {
-  if (value == null || value.trim().isEmpty) return null;
-
-  final parsedValue = int.tryParse(value.trim());
-  if (parsedValue == null || parsedValue < 18 || parsedValue > 99) {
-    return l10n.sharedValidationAgeRange;
-  }
-
-  final siblingValue = int.tryParse(siblingController.text.trim());
-  if (siblingValue == null) return null;
-
-  if (isMinimum && parsedValue > siblingValue) {
-    return l10n.sharedValidationMinimumAtMostMaximum;
-  }
-  if (!isMinimum && parsedValue < siblingValue) {
-    return l10n.sharedValidationMaximumAtLeastMinimum;
-  }
   return null;
 }
 

@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_consumer_app/settings/host_analytics_consent_dialog.dart';
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
@@ -46,7 +44,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool get _operationPending =>
       _pendingExternalLink != null ||
       ref.read(SettingsController.savePreferenceMutation).isPending ||
-      ref.read(SettingsController.saveHostAnalyticsMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending ||
       ref.read(SettingsController.unblockUserMutation).isPending;
@@ -104,22 +101,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     } catch (_) {
       // listenToCatchMutationErrors owns user-facing error display.
-    }
-  }
-
-  Future<void> _chooseHostAnalytics() async {
-    if (_operationPending) return;
-    final granted = await showHostAnalyticsConsentDialog(context);
-    if (granted == null || !mounted || _operationPending) return;
-    try {
-      await SettingsController.saveHostAnalyticsMutation.run(
-        ref,
-        (tx) => tx
-            .get(settingsControllerProvider.notifier)
-            .saveHostAnalytics(granted),
-      );
-    } catch (_) {
-      // The mutation listener owns the localized failure message.
     }
   }
 
@@ -224,13 +205,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     final operationPending =
-        state.mutations.operationPending ||
-        _pendingExternalLink != null ||
-        ref.watch(SettingsController.saveHostAnalyticsMutation).isPending;
+        state.mutations.operationPending || _pendingExternalLink != null;
     final preferenceChangesBlocked =
         operationPending ||
         state.profile.status != SettingsProfileStatus.loaded;
-    final isHost = AppConfig.appRole.isHost;
 
     ref.listen(SettingsController.unblockUserMutation, (previous, current) {
       if (previous?.isPending == true && current.isSuccess) {
@@ -246,7 +224,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         SettingsController.savePreferenceMutation,
         SettingsController.requestAccountDeletionMutation,
         SettingsController.unblockUserMutation,
-        SettingsController.saveHostAnalyticsMutation,
       ],
     );
     VoidCallback? open(String routeName) =>
@@ -282,13 +259,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 preferenceChangesBlocked: preferenceChangesBlocked,
                 enabled: !operationPending,
                 onSave: _savePref,
-                hostAnalyticsValue: isHost
-                    ? (ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted
-                          ? l10n.hostAnalyticsPrivacyOn
-                          : l10n.hostAnalyticsPrivacyOff)
-                    : null,
-                onHostAnalytics: operationPending ? null : _chooseHostAnalytics,
-                onOpenFilters: isHost ? null : open(Routes.filtersScreen.name),
+                onOpenFilters: () =>
+                    context.pushNamed(Routes.filtersScreen.name),
                 onRetryBlocked: operationPending
                     ? null
                     : () => ref.invalidate(watchBlockedUsersProvider),
@@ -325,12 +297,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 showHelp: AppConfig.helpUrl != null,
                 showTerms: AppConfig.termsUrl != null,
                 showPrivacyPolicy: AppConfig.privacyPolicyUrl != null,
-                onSignOut: operationPending ? null : _signOut,
-                signingOut: state.mutations.signingOut,
                 onDeleteAccount: operationPending
                     ? null
                     : _confirmDeleteAccount,
                 deletingAccount: state.mutations.deletingAccount,
+              ),
+              // As on Host: signing out is a button, because it opens nothing.
+              CatchButton(
+                key: SettingsKeys.signOutButton,
+                label: l10n.safetySettingsScreenTitleLogOut,
+                variant: CatchButtonVariant.secondary,
+                foregroundColor: CatchTokens.of(context).danger,
+                fullWidth: true,
+                status: state.mutations.signingOut
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: operationPending ? null : _signOut,
               ),
               CatchText(
                 l10n.safetySettingsScreenTextVersionMade(version: version),
@@ -373,6 +355,7 @@ class SettingsAccountSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitleAccount,
       children: [
         if (profile.isError)
@@ -385,16 +368,14 @@ class SettingsAccountSection extends StatelessWidget {
           CatchIndexRow(
             title: l10n.safetySettingsScreenTitleAccountUnavailable,
             body: l10n.safetySettingsScreenMessageSignOutAndSign,
-            density: CatchIndexRowSize.regular,
-            chevron: true,
             onTap: onReviewForms,
+            end: const CatchRowEnd.opens(),
           ),
         CatchIndexRow(
           key: SettingsKeys.phoneRow,
           title: l10n.safetySettingsScreenTitlePhoneNumber,
-          value: profile.phoneNumber,
-          density: CatchIndexRowSize.regular,
           onTap: null,
+          end: CatchRowEnd.value(profile.phoneNumber),
         ),
         CatchIndexRow(
           key: SettingsKeys.launchAccessRow,
@@ -402,9 +383,8 @@ class SettingsAccountSection extends StatelessWidget {
               l10n.launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
           meta:
               l10n.launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
-          density: CatchIndexRowSize.regular,
-          chevron: true,
           onTap: onLaunchAccess,
+          end: const CatchRowEnd.opens(),
         ),
       ],
     );
@@ -418,7 +398,6 @@ class SettingsHelpSection extends StatelessWidget {
     required this.onHelp,
     required this.onTerms,
     required this.onPrivacyPolicy,
-    required this.onSignOut,
     required this.onDeleteAccount,
     this.showHelp = true,
     this.showTerms = true,
@@ -426,14 +405,12 @@ class SettingsHelpSection extends StatelessWidget {
     this.helpPending = false,
     this.termsPending = false,
     this.privacyPolicyPending = false,
-    this.signingOut = false,
     this.deletingAccount = false,
   });
 
   final VoidCallback? onHelp;
   final VoidCallback? onTerms;
   final VoidCallback? onPrivacyPolicy;
-  final VoidCallback? onSignOut;
   final VoidCallback? onDeleteAccount;
   final bool showHelp;
   final bool showTerms;
@@ -441,61 +418,42 @@ class SettingsHelpSection extends StatelessWidget {
   final bool helpPending;
   final bool termsPending;
   final bool privacyPolicyPending;
-  final bool signingOut;
   final bool deletingAccount;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final spinner = CatchLoadingIndicator.inline(
-      color: CatchTokens.of(context).ink2,
-    );
     return CatchSection(
+      container: CatchSectionVariant.menu,
       title: l10n.settingsHelpTitle,
       children: [
         if (showHelp)
           CatchIndexRow(
             key: SettingsKeys.helpSupportRow,
             title: l10n.safetySettingsScreenTitleHelpSupport,
-            density: CatchIndexRowSize.regular,
-            trailing: helpPending ? spinner : null,
-            chevron: !helpPending,
+            end: CatchRowEnd.opens(busy: helpPending),
             onTap: onHelp,
           ),
         if (showTerms)
           CatchIndexRow(
             key: SettingsKeys.termsRow,
             title: l10n.safetySettingsScreenTitleTerms,
-            density: CatchIndexRowSize.regular,
-            trailing: termsPending ? spinner : null,
-            chevron: !termsPending,
+            end: CatchRowEnd.opens(busy: termsPending),
             onTap: onTerms,
           ),
         if (showPrivacyPolicy)
           CatchIndexRow(
             key: SettingsKeys.privacyPolicyRow,
             title: l10n.safetySettingsScreenTitlePrivacyPolicy,
-            density: CatchIndexRowSize.regular,
-            trailing: privacyPolicyPending ? spinner : null,
-            chevron: !privacyPolicyPending,
+            end: CatchRowEnd.opens(busy: privacyPolicyPending),
             onTap: onPrivacyPolicy,
           ),
-        CatchIndexRow(
-          key: SettingsKeys.signOutRow,
-          icon: CatchIcons.signOut,
-          iconTone: CatchIndexRowTone.danger,
-          title: l10n.safetySettingsScreenTitleLogOut,
-          density: CatchIndexRowSize.regular,
-          trailing: signingOut ? spinner : null,
-          onTap: onSignOut,
-        ),
         CatchIndexRow(
           key: SettingsKeys.deleteAccountRow,
           icon: CatchIcons.delete,
           iconTone: CatchIndexRowTone.danger,
           title: l10n.safetySettingsScreenTitleDeleteAccount658588,
-          density: CatchIndexRowSize.regular,
-          trailing: deletingAccount ? spinner : null,
+          end: CatchRowEnd.opens(busy: deletingAccount),
           onTap: onDeleteAccount,
         ),
       ],

@@ -45,12 +45,6 @@ class EventMapItem extends EventMapPinItem {
   @override
   String get locationName => event.locationName;
 
-  EventTileData get tileData => EventTileData.fromEvent(
-    event: event,
-    status: status,
-    organizerName: organizerName,
-  );
-
   /// The format and day ("Pub quiz · Thu"), unless the map names its pins
   /// itself: an event's own map says where to meet.
   @override
@@ -58,7 +52,7 @@ class EventMapItem extends EventMapPinItem {
 
   @override
   String get markerSemanticLabel =>
-      '${event.title}, ${tileData.longDateLabel}, ${tileData.timeLabel}, ${tileData.meetingPoint}';
+      '${event.title}, ${event.longDateLabel}, ${EventFormatters.time(event.startTime)}, ${event.locationName}';
 }
 
 class ExternalEventMapItem extends EventMapPinItem {
@@ -104,7 +98,6 @@ class EventMapViewModel {
   final List<ExternalEventMapItem> externalPinnedItems;
 
   bool get isEmpty => effectivePinItems.isEmpty;
-  bool get hasPinnedEvents => effectivePinItems.isNotEmpty;
   List<EventMapItem> get effectiveItems => items.isEmpty && events.isNotEmpty
       ? [
           for (final event in events)
@@ -135,30 +128,6 @@ class EventMapViewModel {
   List<EventMapPinItem> get effectivePinItems =>
       List.unmodifiable([...effectivePinnedItems, ...externalPinnedItems]);
 
-  Event? selectedEvent(String? eventId) {
-    if (eventId == null) return null;
-    for (final event in events) {
-      if (event.id == eventId) return event;
-    }
-    return null;
-  }
-
-  EventMapItem? selectedItem(String? eventId) {
-    if (eventId == null) return null;
-    for (final item in effectiveItems) {
-      if (item.event.id == eventId) return item;
-    }
-    return null;
-  }
-
-  ExternalEventMapItem? selectedExternalItem(String? mapId) {
-    if (mapId == null) return null;
-    for (final item in externalPinnedItems) {
-      if (item.mapId == mapId) return item;
-    }
-    return null;
-  }
-
   LocationCoordinate? selectedCoordinate(String? mapId) {
     if (mapId == null) return null;
     for (final item in effectivePinItems) {
@@ -166,57 +135,6 @@ class EventMapViewModel {
     }
     return null;
   }
-}
-
-EventMapViewModel buildEventMapViewModel({
-  required List<Event> signedUpEvents,
-  List<Event> savedEvents = const <Event>[],
-  required List<Event> recommendedEvents,
-  Map<String, String> organizerNamesById = const <String, String>{},
-  DateTime? now,
-}) {
-  final effectiveNow = now ?? DateTime.now();
-  final eventsById = <String, Event>{};
-  final statusById = <String, EventTileStatus>{};
-
-  void addRun(Event event, EventTileStatus status) {
-    if (!isUpcomingMapRun(event, effectiveNow)) return;
-    eventsById[event.id] = event;
-    statusById[event.id] = status;
-  }
-
-  for (final event in recommendedEvents) {
-    addRun(event, EventTileStatus.recommended);
-  }
-  for (final event in savedEvents) {
-    addRun(event, EventTileStatus.saved);
-  }
-  for (final event in signedUpEvents) {
-    addRun(event, EventTileStatus.joined);
-  }
-
-  final events = eventsById.values.toList()
-    ..sort((a, b) => a.startTime.compareTo(b.startTime));
-  final items = [
-    for (final event in events)
-      if (hasEventMapPin(event))
-        EventMapItem(
-          event: event,
-          status: statusById[event.id]!,
-          organizerName: organizerNamesById[event.organizerId],
-        ),
-  ];
-  final pinnedItems = List<EventMapItem>.unmodifiable(items);
-  final pinnedEvents = pinnedItems
-      .map((item) => item.event)
-      .toList(growable: false);
-
-  return EventMapViewModel(
-    events: List.unmodifiable(events),
-    pinnedEvents: List.unmodifiable(pinnedEvents),
-    items: List.unmodifiable(items),
-    pinnedItems: List.unmodifiable(pinnedItems),
-  );
 }
 
 bool hasEventMapPin(Event event) =>
@@ -252,6 +170,3 @@ LocationCoordinate _externalEventCoordinate(ExternalEvent event) {
         'External map items require an exact starting point.',
       ));
 }
-
-bool isUpcomingMapRun(Event event, DateTime now) =>
-    !event.isCancelled && event.startTime.isAfter(now);

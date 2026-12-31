@@ -12,7 +12,12 @@ import 'package:catch_host_app/forms/host_response_review_detail.dart';
 import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
+import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
+import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -33,6 +38,9 @@ import 'package:go_router/go_router.dart';
 /// application review command when they are not in yet and opens the offer;
 /// Not now marks the application declined; Add to People runs the
 /// response's contact conversion; Message opens WhatsApp or email.
+///
+/// Opened from Sort, the dock holds the piles instead: choosing one keeps
+/// the note, tells nobody and opens the next person in the pile.
 class HostResponseScreen extends ConsumerStatefulWidget {
   const HostResponseScreen({
     super.key,
@@ -147,6 +155,14 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final response = detail?.response?.response;
     final primary = state.primary;
     final queue = widget.queue;
+    final sort = queue?.sortTab == null
+        ? null
+        : ref.watch(hostApplicationSortControllerProvider(queue!.request));
+    final sorting =
+        sort != null &&
+        application != null &&
+        detail!.canReview &&
+        _waiting.contains(application.reviewStatus);
     final neighbours = queue == null
         ? (previous: false, next: false)
         : _neighbours(queue);
@@ -155,7 +171,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: detail?.displayName ?? l10n.hostFormsResponseTitle,
-          kicker: response == null
+          kicker: sorting && queue!.sortTab == HostPileFilter.toSort
+              ? l10n.hostSortLeft(count: sort.count(HostPileFilter.toSort))
+              : response == null
               ? null
               : l10n.hostFormsResponseKicker(
                   form: response.formTitle,
@@ -190,7 +208,18 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           ),
         ),
         body: body,
-        dock: detail == null || primary == null
+        dock: sorting
+            ? CatchDock.custom(
+                child: HostPileChoiceRow(
+                  pile: sort.moves.containsKey(application.applicationId)
+                      ? sort.moves[application.applicationId]
+                      : application.pile,
+                  onMove: _stepping
+                      ? null
+                      : (pile) => _sort(queue!, application, pile),
+                ),
+              )
+            : detail == null || primary == null
             ? null
             : CatchDock(
                 primary: CatchDockAction(
@@ -223,12 +252,20 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   /// Whether the list has an answer before and after this one (or more to
   /// load after the last loaded one).
   ({bool previous, bool next}) _neighbours(HostResponsesQueue queue) {
-    final page = catchAsyncStateFromAsyncValue(
-      ref.watch(hostFormResponsesControllerProvider(queue.request)),
-    ).value;
-    final entries = page?.inboxEntries;
+    final page = queue.sortTab == null
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(hostFormResponsesControllerProvider(queue.request)),
+          ).value
+        : null;
+    final entries = switch (queue.sortTab) {
+      final tab? =>
+        ref
+            .watch(hostApplicationSortControllerProvider(queue.request))
+            .inTab(tab),
+      null => page?.inboxEntries,
+    };
     if (entries == null) return (previous: false, next: false);
-    final more = page!.canLoadMore;
+    final more = page?.canLoadMore ?? false;
     final next = queue.targetIndex(entries, 1);
     return (
       previous: queue.targetIndex(entries, -1, hasMore: more) >= 0,
@@ -240,6 +277,16 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   /// further pages (at most ten) when it is past the last loaded answer.
   Future<void> _step(HostResponsesQueue queue, int direction) async {
     if (_stepping) return;
+    if (queue.sortTab case final tab?) {
+      final entries = ref
+          .read(hostApplicationSortControllerProvider(queue.request))
+          .inTab(tab);
+      final target = queue.targetIndex(entries, direction, hasMore: false);
+      if (target >= 0 && target < entries.length) {
+        _openStep(queue, entries, target);
+      }
+      return;
+    }
     _stepping = true;
     try {
       final provider = hostFormResponsesControllerProvider(queue.request);
@@ -268,27 +315,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       if (!mounted || target < 0 || target >= page.inboxEntries.length) {
         return;
       }
-      final entry = page.inboxEntries[target];
-      final next = HostResponsesQueue(
-        request: queue.request,
-        entryId: entry.entryId,
-        index: target,
-      );
-      if (entry.application case final application?) {
-        context.pushReplacementNamed(
-          Routes.hostApplicationDetailScreen.name,
-          pathParameters: {'applicationId': application.applicationId},
-          queryParameters: {'organizerId': widget.organizerId},
-          extra: next,
-        );
-      } else if (entry.response case final response?) {
-        context.pushReplacementNamed(
-          Routes.hostFormResponseDetailScreen.name,
-          pathParameters: {'responseId': response.responseId},
-          queryParameters: {'organizerId': widget.organizerId},
-          extra: next,
-        );
-      }
+      _openStep(queue, page.inboxEntries, target);
     } on Object catch (error) {
       if (mounted) {
         showCatchNoticeError(
@@ -301,6 +328,83 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       _stepping = false;
     }
   }
+
+  /// Opens the answer at [target] in place of this one.
+  void _openStep(
+    HostResponsesQueue queue,
+    List<HostFormInboxEntry> entries,
+    int target,
+  ) {
+    final entry = entries[target];
+    final next = HostResponsesQueue(
+      request: queue.request,
+      entryId: entry.entryId,
+      index: target,
+      sortTab: queue.sortTab,
+    );
+    if (entry.application case final application?) {
+      context.pushReplacementNamed(
+        Routes.hostApplicationDetailScreen.name,
+        pathParameters: {'applicationId': application.applicationId},
+        queryParameters: {'organizerId': widget.organizerId},
+        extra: next,
+      );
+    } else if (entry.response case final response?) {
+      context.pushReplacementNamed(
+        Routes.hostFormResponseDetailScreen.name,
+        pathParameters: {'responseId': response.responseId},
+        queryParameters: {'organizerId': widget.organizerId},
+        extra: next,
+      );
+    }
+  }
+
+  /// Puts this person in [pile] with the note as it reads now, then opens
+  /// the next one in the pile they came from, or goes back when it is empty.
+  Future<void> _sort(
+    HostResponsesQueue queue,
+    HostApplicationDetail application,
+    HostApplicationPile pile,
+  ) async {
+    final note = _note.text.trim();
+    final changed = note != (application.reviewNote ?? '');
+    setState(() => _stepping = true);
+    final saved = moveHostApplications(
+      context,
+      request: queue.request,
+      piles: {application.applicationId: pile},
+      notes: {
+        if (changed)
+          application.applicationId: (
+            text: note,
+            expectedRevision: application.revision,
+          ),
+      },
+      name: application.applicantDisplayName,
+    );
+    // A typed note could be refused, so it waits; a plain move does not.
+    if (changed && !await saved || !mounted) {
+      if (mounted) setState(() => _stepping = false);
+      return;
+    }
+    setState(() => _stepping = false);
+    final left = ref
+        .read(hostApplicationSortControllerProvider(queue.request))
+        .inTab(queue.sortTab!);
+    final target = queue.targetIndex(left, 1, hasMore: false);
+    if (left.isEmpty) {
+      await Navigator.of(context).maybePop();
+    } else if (target < left.length) {
+      _openStep(queue, left, target);
+    } else {
+      _openStep(queue, left, left.length - 1);
+    }
+  }
+
+  static const _waiting = {
+    HostApplicationReviewStatus.submitted,
+    HostApplicationReviewStatus.inReview,
+  };
 
   HostResponseState _state(
     AppLocalizations l10n,
@@ -455,7 +559,16 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   ) async {
     switch (primary) {
       case HostResponsePrimary.continueOffer:
-        context.pop();
+        hostWorkspaceBack(
+          context,
+          fallback: context.namedLocation(
+            Routes.hostResponseOfferScreen.name,
+            pathParameters: {
+              'responseId': detail.response!.response.responseId,
+            },
+            queryParameters: {'organizerId': widget.organizerId},
+          ),
+        );
       case HostResponsePrimary.addToPeople:
         await _addToPeople(detail.response!);
       case HostResponsePrimary.offer:

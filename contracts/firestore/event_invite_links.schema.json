@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_invite_links.schema.json",
   "title": "EventInviteLinkDocument",
-  "description": "Opaque event invitation metadata stored at eventInviteLinks/{inviteLinkId}. The public bearer token is stored separately in a server-only secret document. Links carry no catch, match or chat counts: a link can stand for one person, so those counts would reveal an individual guest's dating activity to the organiser.",
+  "description": "Opaque event invitation metadata stored at eventInviteLinks/{inviteLinkId}, readable by the event's managers. The bearer token, whose link it is and the opens of a link sent to one person are in the server-only eventInviteLinkSecrets/{inviteLinkId}. Links carry no catch, match or chat counts: a link can stand for one person, so those counts would reveal an individual guest's dating activity to the organiser.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventInviteLinks",
@@ -81,18 +81,21 @@
       "type": ["string", "null"],
       "minLength": 1,
       "maxLength": 180,
+      "description": "Only on links made before this moved to eventInviteLinkSecrets. Never written now.",
       "x-catch-ownership": "callable-owned"
     },
     "ownerUid": {
       "type": ["string", "null"],
       "minLength": 1,
       "maxLength": 180,
+      "description": "Only on links made before this moved to eventInviteLinkSecrets. Never written now.",
       "x-catch-ownership": "callable-owned"
     },
     "intendedRecipientContactId": {
       "type": ["string", "null"],
       "minLength": 1,
       "maxLength": 180,
+      "description": "Only on links made before this moved to eventInviteLinkSecrets. Never written now.",
       "x-catch-ownership": "callable-owned"
     },
     "campaignId": {

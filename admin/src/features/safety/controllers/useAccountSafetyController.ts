@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -89,8 +90,7 @@ export function useAccountSafetyController({
       onNotice(notice);
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        failure);
+      onError(errorText(error, failure));
       return false;
     } finally {
       endOperation(operation);
@@ -99,15 +99,15 @@ export function useAccountSafetyController({
 
   const take = useCallback((payload: TakeAccountAction) => run(
     () => takeMutation.mutateAsync(payload),
-    "Account action taken.", "Unable to act on this account."),
+    "Account action taken.", "The action was not taken. Try again."),
   [run, takeMutation]);
   const lift = useCallback((actionId: string, note: string) => run(
     () => liftMutation.mutateAsync({actionId, note}),
-    "Account action lifted.", "Unable to lift this action."),
+    "Account action lifted.", "The action was not lifted. Try again."),
   [liftMutation, run]);
   const decide = useCallback((payload: AppealDecision) => run(
     () => decideMutation.mutateAsync(payload),
-    "Appeal decided.", "Unable to decide this appeal."),
+    "Appeal decided.", "The appeal was not decided. Try again."),
   [decideMutation, run]);
 
   return {
@@ -116,8 +116,7 @@ export function useAccountSafetyController({
     items,
     counts,
     selected,
-    loadState: query.isPending ? "loading" : query.isError ? "error" :
-      "ready",
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
     isMutating: takeMutation.isPending || liftMutation.isPending ||
       decideMutation.isPending,
     setView: useCallback((next: AccountActionView) => {

@@ -25,7 +25,10 @@ export function nestedForms(root: ParentNode): string[] {
   });
 }
 
-/** Watches `document` for a form inside a form, at any moment, until stopped. */
+/**
+ * Watches `document` for a form inside a form, at any moment, until stopped.
+ * @internal The test setups here and on the website call it.
+ */
 export function watchNestedForms(document: Document): {problems: () => string[]; stop: () => void} {
   flags[expectedKey] = false;
   const seen = new Set<string>();
@@ -44,12 +47,18 @@ export function watchNestedForms(document: Document): {problems: () => string[];
   };
 }
 
-/** For a test of the guard itself: the form it nests on purpose does not fail it. */
+/**
+ * For a test of the guard itself: the form it nests on purpose does not fail it.
+ * @internal The test setups here and on the website call it.
+ */
 export function expectNestedFormInThisTest(): void {
   flags[expectedKey] = true;
 }
 
-/** The failure for forms drawn inside forms. */
+/**
+ * The failure for forms drawn inside forms.
+ * @internal The test setups here and on the website call it.
+ */
 export function nestedFormsFailure(problems: readonly string[]): string {
   return `A form was drawn inside another form (${problems.join("; ")}). The browser stops the inner form's submit at the ` +
     "outer form, so its onSubmit never runs and the page reloads. Draw it outside the outer form: a sheet opened " +

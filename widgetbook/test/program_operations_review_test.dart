@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
+import 'package:catch_host_app/programs/program_operations_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -17,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
+    tags: 'golden',
     'review identifies saved work and dismisses only the selected change',
     (tester) async {
       tester.view.devicePixelRatio = 1;

@@ -168,14 +168,18 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
         wide="dropdown"
         width={width}
       >
-        <CatchFieldCountryList
-          countries={countries}
-          noMatchesLabel={copy.noMatches}
-          onPicked={pick}
-          pinned={props.countryCode}
-          searchLabel={copy.search}
-          selected={country}
-        />
+        {/* Only once open: the server and each browser name some countries differently, so a list drawn ahead of time
+            would not match and React would throw the page's version away. */}
+        {open ? (
+          <CatchFieldCountryList
+            countries={countries}
+            noMatchesLabel={copy.noMatches}
+            onPicked={pick}
+            pinned={props.countryCode}
+            searchLabel={copy.search}
+            selected={country}
+          />
+        ) : null}
       </CatchAdaptiveSheet>
     </span>
   );

@@ -5,7 +5,7 @@ import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {getSalesAccount, listSalesContacts,
   listSalesEvidence} from "./salesRepository";
-import type {IntelligenceApi} from "./salesIntelligenceTypes";
+import type {IntelligenceApi} from "../model/salesIntelligenceTypes";
 
 async function call<Request, Response>(name: string, payload: Request): Promise<Response> {
   if (dataMode() === "sample") {
@@ -33,6 +33,7 @@ export const salesIntelligenceApi: IntelligenceApi = {
   savePolicy: (input) => call("adminSaveSalesIntelligencePolicy", input),
   saveClause: (input) => call("adminSaveSalesIntelligenceClause", input),
   reviewClause: (input) => call("adminReviewSalesIntelligenceClause", input),
+  draftFacts: (sourceRequest) => call("adminBuildSalesOutreachInput", sourceRequest),
   generate: (input) => call("adminGenerateSalesOutreachDraft", input),
   copy: (input) => call("adminCopySalesOutreachDraft", input),
 };

@@ -1,4 +1,7 @@
-part of 'catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_navigation_viewport.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Measures only visible pane headers, then aligns their lower boundaries in
 /// the same layout pass. No fixed header height or post-frame state is needed.

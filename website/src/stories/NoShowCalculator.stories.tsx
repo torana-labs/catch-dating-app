@@ -4,7 +4,7 @@ import {CatchRoot} from "@catch/web-ui";
 import {applyBrand} from "@content/brand";
 import page from "@content/playbook/pages/resources/tools-no-show-calculator.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
-import {NoShowCalculator} from "../features/marketing/NoShowCalculator";
+import {NoShowCalculator} from "../features/marketing/ui/NoShowCalculator";
 
 const meta = {
   title: "Marketing Website/Tools/No-show calculator",

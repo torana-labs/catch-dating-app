@@ -4,6 +4,7 @@ import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -37,13 +38,18 @@ class HostResponseStatusCountReads {
   }) async {
     final directory = await _reader.readiness(organizerId);
     if (directory?['responseSummaryVersion'] != 1) return null;
-    final form = _firestore
-        .collection('hostResponseSummaries')
+    Query<Map<String, dynamic>> form(String path) => _firestore
+        .collection(path)
         .where('organizerId', isEqualTo: organizerId)
         .where('formId', isEqualTo: formId);
     Future<int> countWhere(String field, String value) async {
       final snapshot = await withBackendErrorContext(
-        () => form.where(field, isEqualTo: value).count().get(),
+        () => fetchFullOrReduced(
+          collection: 'hostResponseSummaries',
+          levels: const [ReducedLevel.namesOnly],
+          read: (path) =>
+              form(path).where(field, isEqualTo: value).count().get(),
+        ),
         context: const BackendErrorContext(
           service: BackendService.firestore,
           action: 'count Host responses',

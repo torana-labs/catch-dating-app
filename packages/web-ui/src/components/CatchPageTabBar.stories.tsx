@@ -30,6 +30,8 @@ export const Contract: Story = {
   render: () => (
     <div style={{display: "grid", gap: 16, maxWidth: 480}}>
       <Views label="Money views" />
+      <CatchPageTabBar label="Edit or preview" onChanged={() => undefined} options={[{value: "edit", label: "Edit"}, {value: "preview", label: "Preview"}]} selected="edit" />
+      <CatchPageTabBar label="Period" onChanged={() => undefined} options={["Day", "Week", "Month", "Year"].map((label) => ({value: label, label}))} selected="Week" />
       <Views fill label="Money views, filled" />
       <Views label="Money views, small" size="sm" />
       <div style={{width: 200}}><Views label="Money views, narrow" /></div>

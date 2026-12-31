@@ -93,7 +93,7 @@ class HostFormQuestion {
   final Map<String, Object?> _json;
 
   String get questionId => formDefinitionStringValue(_json['questionId']);
-  String get label => formDefinitionStringValue(_json['label']);
+  String get label => formDefinitionDraftText(_json['label']);
   String? get helpText => formDefinitionNullableString(_json['helpText']);
   HostFormQuestionKind get kind => formDefinitionEnumByName(
     HostFormQuestionKind.values,
@@ -113,6 +113,33 @@ class HostFormQuestion {
   bool get proposesEventProfile =>
       formDefinitionDeepStringMap(_json['answerAudience'])['mode'] ==
       'eventMembersWithConsent';
+
+  /// Whether an answer of this type and class can shape event groups. The
+  /// server refuses to publish any other question with [usedForGrouping].
+  bool get canUseForGrouping =>
+      const {
+        HostFormQuestionKind.singleChoice,
+        HostFormQuestionKind.multiChoice,
+        HostFormQuestionKind.number,
+      }.contains(kind) &&
+      privacyClass != HostFormPrivacyClass.contact;
+
+  /// The form tells guests beside the question that groups may use it.
+  bool get usedForGrouping => _json['usedForGrouping'] == true;
+
+  /// Whether the question can offer "Other". One that fills a field about the
+  /// person keeps to its options; the server refuses to publish it otherwise.
+  bool get canOfferOther =>
+      kind == HostFormQuestionKind.singleChoice && canonicalFieldId == null;
+
+  /// Guests can type an answer that is not one of the options.
+  bool get allowsOther => _json['allowsOther'] == true;
+
+  /// An answer about the person, such as gender or age, is used only after
+  /// the guest says yes to it by itself.
+  bool get groupingNeedsOwnYes =>
+      canonicalFieldId != null ||
+      privacyClass != HostFormPrivacyClass.organizerCustom;
 
   bool get canPrepareOrganizerCard =>
       kind != HostFormQuestionKind.acknowledgement &&
@@ -175,6 +202,12 @@ class HostFormQuestion {
           )
           .toList(growable: false);
 
+  /// The fewest choices a choice question can publish with.
+  static const int minOptions = 2;
+
+  /// Whether a choice can go and leave enough to publish.
+  bool get canRemoveOption => options.length > minOptions;
+
   Map<String, Object?> toJson() => formDefinitionDeepStringMap(_json);
 
   HostFormQuestion copyWith({
@@ -190,6 +223,8 @@ class HostFormQuestion {
     HostFormPresentation? hostPresentation,
     HostFormAnswerDestination? answerDestination,
     bool? eventProfileAudience,
+    bool? usedForGrouping,
+    bool? allowsOther,
     HostFormQuestionValidation? validation,
   }) {
     final next = toJson();
@@ -279,6 +314,18 @@ class HostFormQuestion {
         'eventProfileSlot': 'customRow',
       };
     }
+    // A change that makes the answer unusable takes the promise with it.
+    if (usedForGrouping == false ||
+        !HostFormQuestion.fromMap(next).canUseForGrouping) {
+      next.remove('usedForGrouping');
+    } else if (usedForGrouping == true) {
+      next['usedForGrouping'] = true;
+    }
+    if (allowsOther == false || !HostFormQuestion.fromMap(next).canOfferOther) {
+      next.remove('allowsOther');
+    } else if (allowsOther == true) {
+      next['allowsOther'] = true;
+    }
     return HostFormQuestion.fromMap(next);
   }
 
@@ -298,10 +345,18 @@ class HostFormQuestion {
     return HostFormQuestion.fromMap(next);
   }
 
+  /// Takes the choice at [index] out. A rule asking for more choices than
+  /// are left comes down with them, or nobody could answer.
   HostFormQuestion removeOption(int index) {
     final next = toJson();
     final options = formDefinitionJsonList(next['options'])..removeAt(index);
     next['options'] = options;
+    final fewest = validation.minSelections;
+    if (fewest != null && fewest > options.length) {
+      next['validation'] = validation
+          .copyWith(minSelections: options.length)
+          .toJson();
+    }
     return HostFormQuestion.fromMap(next);
   }
 }
@@ -390,19 +445,21 @@ class HostFormQuestionOption {
   HostFormQuestionOption._(Map<String, Object?> json)
     : _json = Map.unmodifiable(formDefinitionDeepStringMap(json));
 
+  /// The value answers are stored under is [optionId], never the ordinal: a
+  /// question that lost a choice would hand its value to the next one added.
   factory HostFormQuestionOption.create({
     required String optionId,
     required int ordinal,
   }) => HostFormQuestionOption._({
     'optionId': optionId,
     'label': 'Option $ordinal',
-    'value': 'option_$ordinal',
+    'value': optionId,
   });
 
   final Map<String, Object?> _json;
 
   String get optionId => formDefinitionStringValue(_json['optionId']);
-  String get label => formDefinitionStringValue(_json['label']);
+  String get label => formDefinitionDraftText(_json['label']);
   String get value => formDefinitionStringValue(_json['value']);
 
   Map<String, Object?> toJson() => formDefinitionDeepStringMap(_json);

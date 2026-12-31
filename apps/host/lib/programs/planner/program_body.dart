@@ -5,6 +5,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/domain/program_schedule_issues.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,6 +21,8 @@ class HostProgramBody extends StatelessWidget {
     required this.onAddFunction,
     required this.onWaiting,
     required this.onRetry,
+    this.onStarterSchedule,
+    this.daysToGo,
     this.messages,
     this.onMessages,
     this.onLiveBoard,
@@ -27,8 +31,15 @@ class HostProgramBody extends StatelessWidget {
   final HostProgramState state;
   final ValueChanged<OrganizerFunctionDetail> onOpenFunction;
   final VoidCallback? onAddFunction;
+
+  /// Offers a ready-made schedule while there are no functions; null leaves
+  /// it out.
+  final VoidCallback? onStarterSchedule;
   final VoidCallback onWaiting;
   final VoidCallback onRetry;
+
+  /// Days until the program starts, for its header.
+  final int? daysToGo;
 
   /// The planned messages, once read; the tile waits for them.
   final ProgramPlannedMessages? messages;
@@ -46,10 +57,11 @@ class HostProgramBody extends StatelessWidget {
     }
     final waiting = state.guests == null ? 0 : state.waitingHouseholds;
     final days = state.days;
+    final issues = programScheduleIssues(program, state.functions);
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        HostProgramSpotlightHeader(state: state),
+        HostProgramSpotlightHeader(state: state, daysToGo: daysToGo),
         if (waiting > 0)
           CatchSection(
             children: [
@@ -61,6 +73,21 @@ class HostProgramBody extends StatelessWidget {
                 end: const CatchRowEnd.opens(),
                 onTap: onWaiting,
               ),
+            ],
+          ),
+        if (issues.isNotEmpty && program.status != ProgramStatus.archived)
+          CatchSection(
+            key: const ValueKey<String>('host-programme-schedule-issues'),
+            title: l10n.hostProgramScheduleCheck,
+            children: [
+              for (final issue in issues)
+                CatchIndexRow(
+                  marker: CatchIndexRowTone.warning,
+                  title: hostProgramScheduleIssueTitle(l10n, issue),
+                  subtitle: hostProgramScheduleIssueNote(l10n, issue, program),
+                  end: const CatchRowEnd.opens(),
+                  onTap: () => onOpenFunction(issue.opens),
+                ),
             ],
           ),
         if (days.isEmpty)
@@ -87,6 +114,15 @@ class HostProgramBody extends StatelessWidget {
                   onTap: () => onOpenFunction(function),
                 ),
             ],
+          ),
+        if (days.isEmpty &&
+            onStarterSchedule != null &&
+            program.status != ProgramStatus.archived)
+          CatchButton(
+            key: const ValueKey<String>('host-programme-starter'),
+            label: l10n.hostProgramStarterTitle,
+            fullWidth: true,
+            onPressed: onStarterSchedule,
           ),
         CatchButton(
           key: const ValueKey<String>('host-programme-add-function'),
@@ -137,7 +173,7 @@ class HostProgramMessagesTile extends StatelessWidget {
         title: l10n.hostProgramMessagesTitle,
         action: onSeeAll == null
             ? null
-            : CatchSectionAction(
+            : CatchSectionAction.opens(
                 label: l10n.hostProgramSeeAll,
                 onPressed: onSeeAll!,
               ),
@@ -166,12 +202,20 @@ class HostProgramMessagesTile extends StatelessWidget {
   }
 }
 
-/// The program's spotlight: its dates and kind, its name and four
-/// numbers (guests, households, flying in, staff).
+/// The program's spotlight in the colour its planner picked: its dates and
+/// kind, its name, how soon it is and four numbers
+/// (guests, households, flying in, staff).
 class HostProgramSpotlightHeader extends StatelessWidget {
-  const HostProgramSpotlightHeader({super.key, required this.state});
+  const HostProgramSpotlightHeader({
+    super.key,
+    required this.state,
+    this.daysToGo,
+  });
 
   final HostProgramState state;
+
+  /// Days until the program starts; null or past shows nothing.
+  final int? daysToGo;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +223,7 @@ class HostProgramSpotlightHeader extends StatelessWidget {
     final program = state.program!;
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
-      color: CatchSurfaceColor.nightsOut,
+      color: programBrandSurface(program.branding.color),
       child: CatchStack(
         children: [
           CatchStack(
@@ -198,29 +242,35 @@ class HostProgramSpotlightHeader extends StatelessWidget {
             ],
           ),
           CatchText(program.title, variant: CatchTextVariant.displayLg),
+          if (daysToGo case final days? when days >= 0)
+            CatchText(
+              l10n.hostProgramDaysToGo(count: days),
+              variant: CatchTextVariant.bodySmall,
+            ),
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            minShare: 96,
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatGuests,
                 value: '${state.count('guests')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatHouseholds,
                 value: '${state.count('households')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatFlying,
                 value: '${state.count('inboundLegs')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatStaff,
                 value: '${state.count('activeStaff')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),
@@ -229,6 +279,38 @@ class HostProgramSpotlightHeader extends StatelessWidget {
     );
   }
 }
+
+String hostProgramScheduleIssueTitle(
+  AppLocalizations l10n,
+  ProgramScheduleIssue issue,
+) => switch (issue) {
+  ProgramScheduleOverlap(:final first, :final second) =>
+    l10n.hostProgramScheduleOverlap(first: first.name, second: second.name),
+  ProgramScheduleTight(:final first, :final second) =>
+    l10n.hostProgramScheduleTight(first: first.name, second: second.name),
+  ProgramScheduleOutside(:final function) => l10n.hostProgramScheduleOutside(
+    name: function.name,
+  ),
+};
+
+String hostProgramScheduleIssueNote(
+  AppLocalizations l10n,
+  ProgramScheduleIssue issue,
+  OrganizerProgramSettings program,
+) => switch (issue) {
+  ProgramScheduleOverlap(:final overlap) => l10n.hostProgramScheduleOverlapNote(
+    minutes: overlap.inMinutes,
+  ),
+  ProgramScheduleTight(:final first, :final second, :final gap) =>
+    l10n.hostProgramScheduleTightNote(
+      minutes: gap.inMinutes,
+      from: first.venueName,
+      to: second.venueName,
+    ),
+  ProgramScheduleOutside() => l10n.hostProgramScheduleOutsideNote(
+    dates: hostProgramDates(l10n, program),
+  ),
+};
 
 /// "12 to 14 December", or one day.
 String hostProgramDates(

@@ -30,6 +30,8 @@ class HostTodayPreferenceScope {
   int get hashCode => Object.hash(accountId, organizerId);
 }
 
+/// What a host answered about getting set up: nothing yet, a focus, or that
+/// they want no setup steps. Today reads and writes only the last.
 @immutable
 class HostTodayPreference {
   const HostTodayPreference.unanswered() : answered = false, focus = null;
@@ -41,6 +43,9 @@ class HostTodayPreference {
 
   final bool answered;
   final HostTodayFocus? focus;
+
+  /// The host wants no setup steps.
+  bool get skipped => answered && focus == null;
 
   @override
   bool operator ==(Object other) =>

@@ -1,5 +1,5 @@
 import 'package:catch_formats/domain/event_success_defaults.dart';
-import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
+import 'package:catch_formats/domain/event_success_playbooks/library.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/ui_captures/fixtures/demo_world.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
@@ -79,7 +79,8 @@ void main() {
       );
       final configurable = [
         for (final id in defaults.selectedModuleIds)
-          if (EventSuccessModuleCatalog.all
+          if (EventSuccessPlaybookLibrary.all
+              .expand((playbook) => playbook.modules)
               .firstWhere((module) => module.id == id)
               .hostConfigurable)
             id,

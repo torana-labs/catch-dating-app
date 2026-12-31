@@ -390,7 +390,7 @@ packages/catch_ui/lib/
 
 Riverpod-consuming adapters stay in the app package under
 `lib/platform/riverpod_ui/` (moved from `core/widgets`): `CatchAsyncBoundary`,
-`CatchAsyncBoundary.sliver`, `CatchLocalizedErrorBanner.mutation`,
+`CatchLocalizedErrorBanner.mutation`,
 `listenToCatchMutationErrors`, `mutation_error_util`, `CatchNotice`'s
 provider factory. They are thin translations onto `catch_ui` surfaces
 (`CatchAsyncState`, `CatchErrorState`), which is what they already are.
@@ -2152,10 +2152,9 @@ Deviations and remaining 7b work:
 
 Rename the remaining feature-naming failures
 in feature-sized slices using the alias redirects, lowering the ratchet in each
-slice until it reaches zero. The ratchet lives in
-`design/components/widget_naming_baseline.json`, checked by
-`node tool/design/generate_widget_catalog.mjs --check`; `--write` only removes
-fixed entries.
+slice until it reaches zero. It reached zero on 2026-12-25: the list is deleted
+and `node tool/design/generate_widget_catalog.mjs --check` refuses any new
+finding.
 
 Slice 1 (2026-10-18): auth, chats, clubs, dashboard, force update, image
 uploads, launch access, notifications, payments, reviews, safety and swipes;

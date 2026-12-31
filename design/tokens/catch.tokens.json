@@ -4926,12 +4926,6 @@
         "unit": "px"
       }
     },
-    "passProgress": {
-      "$value": {
-        "value": 2.6,
-        "unit": "px"
-      }
-    },
     "control": {
       "$description": "Control outlines.",
       "$value": {
@@ -4977,81 +4971,10 @@
   },
   "layout": {
     "$type": "dimension",
-    "activityMapPinRestingSize": {
-      "$value": {
-        "value": 26,
-        "unit": "px"
-      }
-    },
-    "activityMapPinSelectedSize": {
-      "$value": {
-        "value": 38,
-        "unit": "px"
-      }
-    },
-    "activityMapPinFlagMaxWidth": {
-      "$value": {
-        "value": 180,
-        "unit": "px"
-      }
-    },
-    "activityMapPinNativeCanvasPadding": {
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "activityMapPinShadowBlur": {
-      "$value": {
-        "value": 3,
-        "unit": "px"
-      }
-    },
-    "activityMapPinShadowDy": {
-      "$value": {
-        "value": 2,
-        "unit": "px"
-      }
-    },
     "guestTicketQrExtent": {
       "$description": "Side of the QR code on the guest ticket.",
       "$value": {
         "value": 104,
-        "unit": "px"
-      }
-    },
-    "recordAvatarExtent": {
-      "$type": "dimension",
-      "$value": {
-        "value": 40,
-        "unit": "px"
-      }
-    },
-    "recordLeadingGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 12,
-        "unit": "px"
-      }
-    },
-    "recordVerticalPadding": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
-        "unit": "px"
-      }
-    },
-    "recordTitleGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "recordBodyGap": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
         "unit": "px"
       }
     },
@@ -5230,13 +5153,6 @@
       "$description": "White over a format colour for nested chips and tracks.",
       "$value": 0.55
     },
-    "badgePigmentInk": {
-      "$description": "Theme ink weight over an arbitrary soft badge pigment; mirrored by Flutter alphaBlend and CSS color-mix for AA small labels.",
-      "$value": 0.75
-    },
-    "activityMapPinShadow": {
-      "$value": 0.3
-    },
     "guestTicketSpentCode": {
       "$description": "A used or refunded ticket's code fades to this.",
       "$value": 0.35
@@ -5308,24 +5224,9 @@
       "voice": {
         "$value": "Archivo"
       },
-      "head": {
-        "$value": "{font.family.voice}"
-      },
       "function": {
         "$description": "Every non-display role on the website: Inter, self-hosted, as the design canvas sets text (blueprint D26). Flutter keeps the platform's own families at runtime (CatchFonts.functionFamily).",
         "$value": "Inter"
-      },
-      "data": {
-        "$description": "Deprecated alias of font.family.function; IBM Plex Mono retires from UI labels (blueprint D22). P7 deletes it.",
-        "$extensions": {
-          "org.catch": {
-            "deprecated": true
-          }
-        },
-        "$value": "{font.family.function}"
-      },
-      "serif": {
-        "$value": "{font.family.voice}"
       },
       "sans": {
         "$value": "{font.family.function}"
@@ -7754,14 +7655,11 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.ios.typography.callout.size}"
+          "$value": "{platformReference.ios.typography.headline.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": {
-            "value": 20,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.headline.lineHeight}"
         },
         "weight": {
           "$type": "number",
@@ -7776,8 +7674,8 @@
         },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.callout",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "platformReference.ios.typography.headline",
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -7817,17 +7715,11 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": {
-            "value": 14,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.subhead.size}"
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": {
-            "value": 20,
-            "unit": "px"
-          }
+          "$value": "{platformReference.ios.typography.subhead.lineHeight}"
         },
         "weight": {
           "$type": "number",
@@ -7842,8 +7734,8 @@
         },
         "$extensions": {
           "org.catch": {
-            "reference": "platformReference.ios.typography.footnote",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "reference": "platformReference.ios.typography.subhead",
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -7964,7 +7856,10 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.bodyInput.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
@@ -7984,7 +7879,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "typography.role.bodyInput",
-            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8187,15 +8082,21 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.titleMedium.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.titleMedium.lineHeight}"
+          "$value": {
+            "value": 22,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
-          "$value": "{platformReference.android.typography.titleMedium.weight}"
+          "$value": 600
         },
         "tracking": {
           "$type": "dimension",
@@ -8207,7 +8108,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "platformReference.android.typography.titleMedium",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8241,11 +8142,17 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyMedium.size}"
+          "$value": {
+            "value": 15,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{platformReference.android.typography.bodyMedium.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8261,7 +8168,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "platformReference.android.typography.bodyMedium",
-            "decision": "Catch semantic choice: retain the reviewed size, leading and emphasis; zero tracking is deliberate. The reference is context, not an assertion of native equivalence."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8373,7 +8280,10 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.role.bodyInput.size}"
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
@@ -8393,7 +8303,7 @@
         "$extensions": {
           "org.catch": {
             "reference": "typography.role.bodyInput",
-            "decision": "Follows the D22 system role on every platform. The line height is the role's unitless value in px, because a platform line height is a dimension and cannot reference a ratio."
+            "decision": "Owner decision 29 Dec 2026, after comparing with Apple's Settings: a row's title and its value are 17, its second line is 15, on both platforms. Color, not size, shows what matters."
           }
         }
       },
@@ -8582,11 +8492,17 @@
       "name": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.name.size}"
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.name.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8618,11 +8534,17 @@
       "secondary": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.secondary.size}"
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.secondary.lineHeight}"
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8708,11 +8630,17 @@
       "fieldValue": {
         "size": {
           "$type": "dimension",
-          "$value": "{typography.ios.fieldValue.size}"
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
         },
         "lineHeight": {
           "$type": "dimension",
-          "$value": "{typography.ios.fieldValue.lineHeight}"
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
         },
         "weight": {
           "$type": "number",
@@ -8873,6 +8801,93 @@
             "unit": "px"
           }
         }
+      },
+      "androidRow": {
+        "$description": "A row title and a field value in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 400
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "androidSecond": {
+        "$description": "A second line and an end value in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.4286
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 400
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      },
+      "androidHeading": {
+        "$description": "A section heading and its link in Host on Android.",
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family.function}"
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "lineHeight": {
+          "$type": "number",
+          "$value": 1.4286
+        },
+        "weight": {
+          "$type": "number",
+          "$value": 500
+        },
+        "tracking": {
+          "$type": "dimension",
+          "$value": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
       }
     },
     "brand": {
@@ -9021,52 +9036,6 @@
         }
       },
       "kicker": {
-        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{typography.role.labelKicker.family}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.size}"
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.weight}"
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.tracking}"
-        }
-      },
-      "kickerLg": {
-        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{typography.role.labelKicker.family}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.size}"
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.weight}"
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.tracking}"
-        }
-      },
-      "fieldSectionKicker": {
         "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
         "family": {
           "$type": "fontFamily",
@@ -13657,14 +13626,8 @@
     "sticky": {
       "$value": 10
     },
-    "dropdown": {
-      "$value": 20
-    },
     "overlay": {
       "$value": 30
-    },
-    "modal": {
-      "$value": 40
     },
     "toast": {
       "$value": 50

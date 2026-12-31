@@ -1,25 +1,46 @@
-import 'package:catch_host_app/people/people_body.dart';
+import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Filter people: whom to show, one choice, and the saved groups, which open
-/// on their own page. A choice applies as it is tapped; Done only closes the
-/// sheet.
+/// Filter people: whom to show, one choice; the organizer's tags and the
+/// other things to narrow by, any number of them; the saved groups, which
+/// open on their own page, after a row that saves the filters in use as one
+/// more; and the people removed from the list. A choice applies as it is
+/// tapped; Done only closes the sheet.
 class HostPeopleFilterSheet extends StatelessWidget {
   const HostPeopleFilterSheet({
     super.key,
     required this.state,
     required this.onFilter,
+    required this.onMore,
+    required this.onTag,
+    required this.onReset,
+    required this.onSaveAsGroup,
     required this.onOpenGroup,
+    required this.onOpenRemoved,
     required this.onDone,
   });
 
   final HostPeopleState state;
   final ValueChanged<HostPeopleFilter> onFilter;
+
+  /// Turns one of the other segments on or off.
+  final ValueChanged<HostAudienceSegment> onMore;
+
+  /// Turns a tag on or off, by its id.
+  final ValueChanged<String> onTag;
+
+  /// Takes every filter off.
+  final VoidCallback onReset;
+
+  /// Names the filters in use and saves them as a group.
+  final VoidCallback onSaveAsGroup;
   final ValueChanged<HostPeopleGroup> onOpenGroup;
+  final VoidCallback onOpenRemoved;
   final VoidCallback onDone;
 
   @override
@@ -36,6 +57,15 @@ class HostPeopleFilterSheet extends StatelessWidget {
           );
     return CatchSheet.standard(
       title: l10n.hostMessagesFilter,
+      trailing: state.filtersOn == 0
+          ? null
+          : CatchButton(
+              key: const ValueKey<String>('host-people-filter-reset'),
+              label: l10n.hostFiltersResetAll,
+              variant: CatchButtonVariant.quiet,
+              size: CatchButtonSize.sm,
+              onPressed: onReset,
+            ),
       pinFooter: true,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-people-filter-done'),
@@ -65,10 +95,67 @@ class HostPeopleFilterSheet extends StatelessWidget {
                 ),
             ],
           ),
-          if (state.groups.isNotEmpty)
+          if (state.tags.isNotEmpty)
+            CatchSection(
+              kicker: l10n.hostPeopleFilterTags,
+              note: l10n.hostPeopleFilterTagsBody,
+              children: [
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
+                  children: [
+                    for (final tag in state.tags)
+                      CatchChip.choice(
+                        key: ValueKey<String>('host-people-tag-${tag.tagId}'),
+                        label: tag.label,
+                        selected: state.tagIds.contains(tag.tagId),
+                        mode: CatchChipMode.multiple,
+                        onPressed: () => onTag(tag.tagId),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          for (final MapEntry(key: group, value: segments)
+              in state.offered.entries)
+            CatchSection(
+              kicker: hostPeopleFilterGroupLabel(l10n, group),
+              children: [
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
+                  children: [
+                    for (final segment in segments)
+                      CatchChip.choice(
+                        key: ValueKey<String>(
+                          'host-people-more-${segment.name}',
+                        ),
+                        label: hostPeopleSegmentLabel(l10n, segment),
+                        count: state.moreCounts[segment],
+                        selected: state.more.contains(segment),
+                        mode: CatchChipMode.multiple,
+                        onPressed: () => onMore(segment),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          if (state.groups.isNotEmpty || state.filtersOn > 0)
             CatchSection(
               kicker: l10n.hostSavedAudiencesManage,
               children: [
+                if (state.filtersOn > 0)
+                  CatchMenuRow<Null>.sheet(
+                    key: const ValueKey<String>('host-people-save-group'),
+                    item: CatchMenuItem<Null>(
+                      value: null,
+                      label: l10n.hostPeopleSaveFilters,
+                      sublabel: hostPeopleFiltersLabel(l10n, state),
+                    ),
+                    onSelected: (_, _) => onSaveAsGroup(),
+                  ),
                 // The same sheet row as the choices above, so the two lists
                 // read as one menu; a group is an action, never checked.
                 for (final group in state.groups)
@@ -85,6 +172,18 @@ class HostPeopleFilterSheet extends StatelessWidget {
                   ),
               ],
             ),
+          CatchSection(
+            children: [
+              CatchMenuRow<Null>.sheet(
+                key: const ValueKey<String>('host-people-removed'),
+                item: CatchMenuItem<Null>(
+                  value: null,
+                  label: l10n.hostPeopleRemovedTitle,
+                ),
+                onSelected: (_, _) => onOpenRemoved(),
+              ),
+            ],
+          ),
         ],
       ),
     );

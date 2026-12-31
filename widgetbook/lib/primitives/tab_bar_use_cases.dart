@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -19,10 +20,15 @@ Widget tabBarIndicatorStates(BuildContext context) => WidgetbookCatalogFrame(
       ('Focused', CatchOpacity.tabBarFocusFill, true, false),
       ('Reduced motion focus', CatchOpacity.tabBarFocusFill, true, true),
     ]) ...[
-      CatchMetadataText(state.$1, color: CatchTokens.of(context).ink2),
+      CatchText(
+        state.$1,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
+      ),
       SizedBox(
         width: _tabsWidth(3),
-        height: CatchLayout.tabBarIndicatorExtent,
+        height: WidgetbookPreviewLayout.tabBarExtent,
         child: MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: state.$4),
           child: CatchTabBarIndicator(

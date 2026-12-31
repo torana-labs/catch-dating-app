@@ -70,7 +70,7 @@ test("Admin pending inputs select the registered scanner without a full Tools fa
     "admin/src/shared/query/queryKeys.ts",
   ];
   const expectedIds = [...productionManifest.ciImpact.mandatoryCheckIds, scanner.id,
-    "design:icon-family-usage", "web:react-ui-lint", "web:web-ui-legacy-imports"].sort();
+    "design:icon-family-usage", "firebase:feature-states", "web:react-ui-lint"].sort();
   const cases = [...inputs.map((file) => [file]), cat50Paths,
     [...cat50Paths, "tool/docs/check_doc_metadata.mjs"]];
   for (const changedPaths of cases) {
@@ -287,7 +287,7 @@ const consumedInputs = new Map([
 const operationsSource = productionManifest.tools.find((tool) => tool.id === "operations:cli")
   .impactPaths.find((pattern) => pattern.endsWith("/**"));
 consumedInputs.set(operationsSource.replace("**", "example.mjs"), ["operations:admin-action-catalog",
-  "operations:admin-cli", "operations:cli", "operations:workflow-manifest"]);
+  "operations:admin-cli", "operations:cli", "operations:workflow-manifest", "firebase:feature-states"]);
 
 test("formerly unmapped inputs select every check that reads them without full fanout", () => {
   const added = new Set([...consumedInputs.values()].flat());
@@ -1034,7 +1034,7 @@ test("a change no Tools-lane path owns runs the mandatory checks, not the full m
   // #1772 (a website footer) and #1777 ran all six Tools buckets this way.
   const changedPaths = [
     "website/src/shared/site/PublicSiteChrome.tsx",
-    "website/src/features/events/EventDetailPage.tsx",
+    "website/src/features/events/ui/EventDetailPage.tsx",
   ];
   const plan = planAffectedToolChecks({changedPaths, manifest: productionManifest,
     componentGraph: productionGraph});

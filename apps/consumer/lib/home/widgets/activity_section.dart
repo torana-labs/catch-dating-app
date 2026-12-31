@@ -176,11 +176,11 @@ class NotificationRow extends StatelessWidget {
       title: title,
       titleMaxLines: 2,
       body: body.isEmpty ? null : body,
-      value: time.isEmpty ? null : time,
       emphasis: unread
           ? CatchIndexRowEmphasis.unread
           : CatchIndexRowEmphasis.regular,
       onTap: onTap,
+      end: CatchRowEnd.value(time.isEmpty ? null : time),
     );
   }
 }

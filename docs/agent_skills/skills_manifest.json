@@ -93,7 +93,7 @@
       "success_evidence": "Website architecture, route contract, component registry, generated listings, static metadata, marketing docs, Storybook coverage, CI path filters, and website build/typecheck proof stay aligned.",
       "known_failure_modes": [
         "Public routes change without updating design/website/routes.json.",
-        "Static postbuild metadata and hydrated page metadata diverge.",
+        "Server-rendered and hydrated page metadata diverge.",
         "Generated organizer paths drift from the checked route family.",
         "Marketing CI builds after silently rewriting checked-in generated listings.",
         "Component review starts before route ownership and review states are stable.",
@@ -183,7 +183,7 @@
         "Admin feature UI exports reusable panels, cards, lists, badges, or sections instead of shared admin primitives or private feature helpers.",
         "Admin route/workspace entries, shared primitives, or feedback providers are exported or renamed without updating design/admin/components.json.",
         "Admin component preview-ready status is added without a matching Storybook export and parameters.catchComponent declaration.",
-        "Website route behavior changes without route-contract and postbuild proof.",
+        "Website route behavior changes without route-contract proof.",
         "Admin navigation grows hidden local route state instead of URL-addressable routes.",
         "Generated/static website data is migrated into TanStack Query without a remote boundary.",
         "Parallel subagents edit overlapping canonical docs, route/component registries, or generated files without parent integration."

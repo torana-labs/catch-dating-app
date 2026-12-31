@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   lint-and-test:
     name: Lint & test Functions
@@ -90,6 +96,15 @@ jobs:
           CATCH_UNIT_TEST_SELECTION: ${{ steps.selection.outcome == 'success' && format('{0}/build/ci/functions-test-selection.json', github.workspace) || '' }}
           CATCH_UNIT_TEST_JUNIT_PATH: ${{ inputs.mode == 'nightly' && format('{0}/build/ci/functions-unit-junit.xml', github.workspace) || '' }}
         run: npm --prefix functions test
+
+      # What the backend deploy does next with the build the tests made
+      # (_backend-deploy.yml), so code it could not package, such as an import
+      # functions/package.json does not declare, stops here and not at release.
+      - name: Package Functions as the deploy does
+        run: >-
+          node functions/scripts/build-deploy-codebases.cjs
+          --config-out build/firebase.deploy.json
+          --manifest-out build/functions-codebases.json
 
       # The tests built functions/lib. Main and its merge queue publish that
       # tested build under its input hash, so the backend deploy can ship it

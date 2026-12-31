@@ -137,7 +137,7 @@ control.
 | Headline | **Pick a night worth showing up for** |
 | Support | See the plan, host, price, and who it is for. |
 | Route | `eventDetailScreen` / `/organizers/:organizerId/events/:eventId` |
-| Source capture | Promote `event_detail_member_ticket` or `event_detail_member_spotlight` after visual review. |
+| Source capture | Promote `event_detail_photo` after visual review. |
 | Source status | Deterministic route captures exist; choose and register one marketing fixture. |
 | Required state | Bookable event detail with a strong hero, event plan, named organizer, price, spots remaining, and primary booking action. |
 | Fixture requirements | Same organizer and one of the events shown in C01; complete location summary, cancellation policy, itinerary, and attendee eligibility. |

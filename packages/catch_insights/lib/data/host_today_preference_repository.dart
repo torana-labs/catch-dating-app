@@ -83,6 +83,7 @@ class LocalHostTodayPreferenceRepository
   );
 }
 
+/// Whether a host wants Today's setup steps, kept on this device.
 @riverpod
 HostTodayPreferenceRepository hostTodayPreferenceRepository(Ref ref) =>
     LocalHostTodayPreferenceRepository();

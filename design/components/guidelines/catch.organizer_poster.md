@@ -1,6 +1,6 @@
 An organiser: logo, name, a line about them, and follow.
 
-**Registry:** `catch.organizer_poster` · Flutter and React: `CatchPoster` · In this system: `Catch.OrganiserCard`
+**Registry:** `catch.organizer_poster` · In this system: `Catch.OrganiserCard`
 
 ## When to use
 Use for "Hosted by" on event pages and in organiser lists.
@@ -18,9 +18,7 @@ Follow toggles.
 ## Flutter
 
 `catch.organizer_poster`:
-- `CatchPoster`
-`catch.club_cover`:
-- `OrganizerCover`
+- `CatchPosterImage`
 <!-- generated:flutter:end -->
 
 ## Replaces

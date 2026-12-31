@@ -1,6 +1,7 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/events/events_screen.dart';
@@ -250,7 +251,7 @@ void main() {
 
     await openHostTab(tester, 'Events');
     await pumpAppShellFrames(tester, frames: 20);
-    await tapCatchButton(tester, 'New');
+    await tapCatchButton(tester, 'New event');
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsOneWidget);
     await tester.enterText(
@@ -297,7 +298,7 @@ void main() {
     await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsNothing);
-    await tester.tap(find.text('Drafts'));
+    expect(find.text('Drafts'), findsOneWidget);
     await pumpAppShellFrames(tester, frames: 20);
     expect(find.text('Rooftop supper club'), findsWidgets);
     // Drafts come from the hostEventSummaries read model, never a callable.
@@ -309,6 +310,12 @@ void main() {
     await tester.tap(find.byKey(ValueKey('host-events-draft-$eventId')));
     await pumpAppShellFrames(tester, frames: 30);
 
+    // It opens on what is left: the test backend stores no format, so that
+    // is asked for again, and its row opens the basics.
+    expect(find.byType(CreateWhatsLeftScreen), findsOneWidget);
+    expect(find.text('Rooftop supper club'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('create-need-format')));
+    await pumpAppShellFrames(tester);
     expect(find.byType(CreateBasicsScreen), findsOneWidget);
     expect(find.text('Rooftop supper club'), findsWidgets);
     // The saved event comes from its setup view listener, not a callable.

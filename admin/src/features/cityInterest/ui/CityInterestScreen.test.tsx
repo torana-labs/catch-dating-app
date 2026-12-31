@@ -1,5 +1,5 @@
-import {cleanup, render, screen} from "@testing-library/react";
-import {afterEach, describe, expect, it} from "vitest";
+import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleCityInterest, type CityInterest} from "../api/cityInterestRepository";
 import type {CityInterestController} from "../controllers/useCityInterestController";
 import {CityInterestScreen} from "./CityInterestScreen";
@@ -7,7 +7,7 @@ import {CityInterestScreen} from "./CityInterestScreen";
 afterEach(cleanup);
 
 const controller = (data: CityInterest | null, loadState: CityInterestController["loadState"] = data ? "ready" : "loading"):
-  CityInterestController => ({data, loadState, loadError: null});
+  CityInterestController => ({data, loadState, loadError: null, retry: vi.fn()});
 
 describe("Interest by city", () => {
   it("lists each city with its people and 7- and 30-day change, busiest first", () => {
@@ -28,8 +28,12 @@ describe("Interest by city", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
-  it("shows a load failure", () => {
-    render(<CityInterestScreen controller={{data: null, loadState: "error", loadError: "Permission denied."}} />);
+  it("says it could not load, with the server's reason and a way to try again", () => {
+    const failed = {...controller(null, "error"), loadError: "Permission denied."};
+    render(<CityInterestScreen controller={failed} />);
+    expect(screen.getByText("Interest by city could not be loaded")).toBeTruthy();
     expect(screen.getByText("Permission denied.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+    expect(failed.retry).toHaveBeenCalled();
   });
 });

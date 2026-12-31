@@ -6,7 +6,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
-import 'package:catch_pages/reviews/review_response_sheet.dart';
 import 'package:catch_pages/reviews/write_review_controller.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -15,6 +14,7 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -128,40 +128,6 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('hosts can respond to event reviews', (tester) async {
-    final repository = _FakeReviewsRepository();
-    final review = buildReview(
-      id: 'event-1~runner-1',
-      reviewerName: 'Runner',
-      comment: 'Loved the route.',
-    );
-    final container = _reviewsContainer(repository);
-    addTearDown(container.dispose);
-
-    await _openSheet(
-      tester,
-      container: container,
-      open: (context) =>
-          showReviewResponseSheet(context: context, review: review),
-    );
-
-    await tester.tap(find.byKey(ReviewKeys.ownerResponseField));
-    await pumpFeatureUi(tester);
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(ReviewKeys.ownerResponseField),
-        matching: find.byType(TextField),
-      ),
-      '  Thanks for coming.  ',
-    );
-    await pumpFeatureUi(tester);
-    await tester.tap(find.byKey(ReviewKeys.submitOwnerResponseButton));
-    await pumpFeatureUi(tester);
-
-    expect(repository.responseReviewId, 'event-1~runner-1');
-    expect(repository.responseMessage, 'Thanks for coming.');
-  });
-
   testWidgets('review history prompts signed-out users', (tester) async {
     await _pumpReviewsHistory(tester, uid: null);
 
@@ -256,8 +222,7 @@ void main() {
       repository: repository,
       providerOverrides: [
         watchOwnEventCardsForEventsProvider.overrideWith(
-          (ref, query) =>
-              Stream.value({event.id: GuestEventCard.fromEvent(event)}),
+          (ref, query) => Stream.value({event.id: guestEventCardOf(event)}),
         ),
       ],
     );
@@ -392,8 +357,6 @@ class _FakeReviewsRepository extends Fake implements ReviewsRepository {
   Completer<void>? writeCompleter;
   Review? addedReview;
   String? deletedReviewId;
-  String? responseReviewId;
-  String? responseMessage;
 
   @override
   Stream<List<Review>> watchReviewsByUser(String reviewerUserId) =>
@@ -409,14 +372,5 @@ class _FakeReviewsRepository extends Fake implements ReviewsRepository {
   @override
   Future<void> deleteReview(String reviewId) async {
     deletedReviewId = reviewId;
-  }
-
-  @override
-  Future<void> setReviewResponse({
-    required String reviewId,
-    required String message,
-  }) async {
-    responseReviewId = reviewId;
-    responseMessage = message;
   }
 }

@@ -1,4 +1,4 @@
-import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
+import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -81,8 +81,6 @@ class HostProgramCreateBody extends StatelessWidget {
           dividers: CatchSectionPlacement.none,
           children: [
             CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
               gap: CatchStackGap.g8,
               children: [
                 for (final kind in kinds)
@@ -90,7 +88,7 @@ class HostProgramCreateBody extends StatelessWidget {
                     key: ValueKey<String>(
                       'host-programme-create-kind-${kind.name}',
                     ),
-                    variant: CatchChoiceTileVariant.tile,
+                    variant: CatchChoiceTileVariant.row,
                     contractExemption:
                         'Programme kind for createOrganizerProgram.',
                     title: switch (kind) {

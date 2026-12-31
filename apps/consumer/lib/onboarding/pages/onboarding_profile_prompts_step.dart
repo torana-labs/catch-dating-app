@@ -14,14 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingProfilePromptsBody extends ConsumerStatefulWidget {
-  const OnboardingProfilePromptsBody({
-    super.key,
-    required this.frame,
-    this.profileCompletionOnly = false,
-  });
+  const OnboardingProfilePromptsBody({super.key, required this.frame});
 
   final SetupStepFrame frame;
-  final bool profileCompletionOnly;
 
   @override
   ConsumerState<OnboardingProfilePromptsBody> createState() =>
@@ -179,8 +174,10 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
                 },
               ),
             if (state.hasCompleteError)
-              CatchSection.plain(
-                child: CatchBanner.error(message: state.completeErrorMessage!),
+              CatchSection(
+                children: [
+                  CatchBanner.error(message: state.completeErrorMessage!),
+                ],
               ),
           ],
         ),
@@ -211,8 +208,9 @@ class PromptField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection.containedFieldRows(
+    return CatchSection(
       key: ValueKey('onboarding-prompt-card-$index'),
+      container: CatchSectionVariant.tile,
       children: [
         CatchField<String>.choices(
           copy: catchFieldCopy(context.l10n),

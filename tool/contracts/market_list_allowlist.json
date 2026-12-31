@@ -11,7 +11,7 @@
       "kind": "fixture",
       "reason": "Sample organizer rows for the admin preview data source."
     },
-    "functions/src/demoOps/generated/suvbotDemoWorlds.ts": {
+    "functions/src/surfaces/ops/demoOps/generated/suvbotDemoWorlds.ts": {
       "cities": 6,
       "kind": "fixture",
       "reason": "Generated demo worlds; synthetic organizers per city."

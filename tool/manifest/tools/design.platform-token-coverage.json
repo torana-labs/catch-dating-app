@@ -10,8 +10,8 @@
     "tool/design_tokens.mjs",
     "tool/design_tokens/**",
     "tool/design/test/platform_token_coverage.test.mjs",
-    "test/core/catch_platform_tokens_test.dart",
-    "test/core/platform_typography_test.dart"
+    "packages/platform/test/catch_ui/components/catch_platform_tokens_test.dart",
+    "packages/platform/test/catch_ui/foundations/platform_typography_test.dart"
   ],
   "command": "node tool/design/check_platform_token_coverage.mjs",
   "surface": "local-read",

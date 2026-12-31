@@ -113,6 +113,7 @@ class HostCustomerNote {
   final DateTime updatedAt;
   final int revision;
 
+  /// Whether the note was changed after it was written.
   bool get wasEdited => updatedAt.isAfter(createdAt);
 }
 
@@ -237,6 +238,9 @@ class HostCustomerWhatsappPermission {
   final DateTime? decisionAt;
   final String? identityStrength;
   final Map<String, HostCustomerWhatsappPurposePermission> purposes;
+
+  /// Whether the guest agreed to WhatsApp for any purpose. A complete newer
+  /// yes for one purpose counts even after an older STOP to the sender.
   HostAudiencePermissionStatus get effectiveStatus =>
       purposes.values.any(
         (decision) =>
@@ -305,6 +309,7 @@ enum HostCustomerOriginSourceKind {
   hostForm,
 }
 
+/// Where a person came from: a form, an event or an import.
 class HostCustomerOrigin {
   const HostCustomerOrigin({
     required this.originId,

@@ -828,6 +828,15 @@ describe("firestore.rules", () => {
       }
     });
 
+    it("keeps news of a new event server-only", async () => {
+      const news = {organizerId: "organizer-1", authorUid: "host-1"};
+      await seed(["newEventNews", "event-1"], news);
+      const db = authedDb("host-1");
+      await assertFails(getDoc(doc(db, "newEventNews", "event-1")));
+      await assertFails(getDocs(collection(db, "newEventNews")));
+      await assertFails(setDoc(doc(db, "newEventNews", "event-2"), news));
+    });
+
     it("keeps event broadcast receipts and organizer summaries server-only", async () => {
       await seed(["eventBroadcasts", "broadcast-1"], {
         eventId: "event-1",
@@ -1095,7 +1104,6 @@ describe("firestore.rules", () => {
         ["organizerApplicationFormVersions", "version-1"],
         ["organizerApplications", "application-1"],
         ["organizerApplicationResponses", "response-1"],
-        ["organizerApplicationImportReceipts", "receipt-1"],
         ["participantIntakeProfiles", "profile-1"],
       ];
       for (const path of paths) {
@@ -1124,28 +1132,6 @@ describe("firestore.rules", () => {
         }
       }
     });
-
-    for (const name of ["catchWhatsappOperatorSetupOperations",
-      "catchWhatsappOperatorSetupAudits"]) {
-      it(`keeps ${name} permanently server-only`, async () => {
-        await seed([name, "synthetic-permanent-slot"], {
-          schemaVersion: 1, syntheticReceipt: true,
-        });
-        const clients = [authedDb("operator", {adminOwner: true}),
-          authedDb("support", {support: true}), authedDb("recipient"),
-          authedDb("host-1"), testEnv.unauthenticatedContext().firestore()];
-        for (const client of clients) {
-          const ref = doc(client, name, "synthetic-permanent-slot");
-          await assertFails(getDoc(ref));
-          await assertFails(getDocs(collection(client, name)));
-          await assertFails(setDoc(doc(client, name, "new-slot"),
-            {schemaVersion: 1, syntheticReceipt: true}));
-          await assertFails(setDoc(ref, {schemaVersion: 1, reset: true}));
-          await assertFails(updateDoc(ref, {reset: true}));
-          await assertFails(deleteDoc(ref));
-        }
-      });
-    }
 
     it("keeps Catch WhatsApp webhook receipts server-only", async () => {
       await seed(["catchWhatsappWebhookEvents", "receipt-1"], {

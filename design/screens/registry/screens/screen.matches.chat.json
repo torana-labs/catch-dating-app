@@ -247,7 +247,7 @@
       "status": "captured",
       "source": "ChatMessageList renders Messages unavailable error with retry callback.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -266,8 +266,8 @@
         "match_chat_context"
       ],
       "tests": [
-        "test/pages/chat/widgets/message_bubble_test.dart",
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/widgets/message_bubble_test.dart",
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Compare populated thread hierarchy against exported chat references.",
       "previewIds": [
@@ -280,7 +280,7 @@
       "status": "captured",
       "source": "Empty message stream renders Say hi copy grounded in profile and shared event context.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -296,7 +296,7 @@
       "status": "captured",
       "source": "The first line of ChatMessageList says how the two people know each other, with the event date; the top bar names the event.",
       "tests": [
-        "test/pages/chat/widgets/chat_event_context_copy_test.dart"
+        "packages/catch_pages/test/chat/widgets/chat_event_context_copy_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -312,7 +312,7 @@
       "status": "captured",
       "source": "The first line of ChatMessageList reads \"You met at an event\" while event context is missing or loading.",
       "tests": [
-        "test/pages/chat/widgets/chat_event_context_copy_test.dart"
+        "packages/catch_pages/test/chat/widgets/chat_event_context_copy_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -328,7 +328,7 @@
       "status": "tested",
       "source": "ChatScreen trims message text, runs ChatController.sendMessageMutation, clears only after success, and animates to bottom.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Route test now proves pending send spinner, disabled composer controls, duplicate-send guard, success clearing, and retained draft on failure. Continue only capture/reference variants.",
       "previewIds": [
@@ -341,7 +341,7 @@
       "status": "captured",
       "source": "Failed text send keeps composed text and surfaces shared snackbar feedback.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Capture registered; keep composer text-retention proof when chat sending is refactored.",
       "previewIds": [
@@ -357,7 +357,7 @@
       "status": "tested",
       "source": "ChatController.sendImage picks and uploads an image, then sends image message metadata.",
       "tests": [
-        "test/pages/chat/chat_controller_test.dart"
+        "packages/catch_pages/test/chat/chat_controller_test.dart"
       ],
       "nextAction": "Add composer image pending/cancel/success/failure UI states.",
       "previewIds": [
@@ -370,7 +370,7 @@
       "status": "tested",
       "source": "ChatController.sendImage deletes the uploaded image when the message write fails.",
       "tests": [
-        "test/pages/chat/chat_controller_test.dart"
+        "packages/catch_pages/test/chat/chat_controller_test.dart"
       ],
       "nextAction": "Keep image cleanup proof when image upload UI is refactored.",
       "previewIds": [
@@ -383,8 +383,8 @@
       "status": "tested",
       "source": "ChatReadMarkerController executes read-marker side effects from ChatReadMarkerState decisions when uid becomes available, incoming messages arrive, or the screen disposes.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart",
-        "test/chats/match_repository_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart",
+        "packages/catch_connections/test/data/match_repository_test.dart"
       ],
       "nextAction": "Closed by ChatReadMarkerState and ChatReadMarkerController coverage.",
       "previewIds": [
@@ -423,7 +423,7 @@
       "status": "captured",
       "source": "The chat's tool CatchTopBar opens the profile from its profile action and exposes share/report/block overflow actions without duplicating profile in menu.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -439,7 +439,7 @@
       "status": "captured",
       "source": "ChatShareCard renders anonymized activity-aware share card and ignores image-only messages.",
       "tests": [
-        "test/pages/chat/widgets/chat_share_card_test.dart"
+        "packages/catch_pages/test/chat/widgets/chat_share_card_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -455,7 +455,7 @@
       "status": "captured",
       "source": "ChatScreen routes report/block actions through typed safety effects, surfaces report failure feedback, and confirms block before executing.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Captures registered for report failure and block confirmation; keep success/failure feedback proof when safety actions move again.",
       "previewIds": [
@@ -472,7 +472,7 @@
       "status": "captured",
       "source": "Suvbot conversations replace the normal composer with SuvbotDock controls.",
       "tests": [
-        "test/pages/chat/chat_screen_test.dart"
+        "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -488,7 +488,7 @@
       "status": "captured",
       "source": "SuvbotController delegates action/text requests to SuvbotRepository and SuvbotDock handles pending/error/retry states.",
       "tests": [
-        "test/pages/chat/suvbot_controller_test.dart"
+        "packages/catch_pages/test/chat/suvbot_controller_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [

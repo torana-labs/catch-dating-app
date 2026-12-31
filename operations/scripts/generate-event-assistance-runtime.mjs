@@ -8,10 +8,9 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const checkOnly = process.argv.includes("--check");
 const policies = [
   ["lateJoinPolicy.ts", "late-join.mjs"],
-  ["messagingPolicy.ts", "messaging.mjs"],
 ];
 for (const [sourceName, outputName] of policies) {
-  const policySource = "functions/src/eventSuccess/operations/" + sourceName;
+  const policySource = "functions/src/domain/live/eventSuccess/operations/" + sourceName;
   const policyCode = fs.readFileSync(path.join(repoRoot, policySource), "utf8");
   const parsedPolicy = ts.createSourceFile(
     policySource, policyCode, ts.ScriptTarget.ES2022, true
@@ -19,10 +18,10 @@ for (const [sourceName, outputName] of policies) {
   for (const statement of parsedPolicy.statements) {
     if (ts.isImportDeclaration(statement) &&
         !statement.importClause?.isTypeOnly) {
-      throw new Error("Shared assistance policy must have no runtime imports.");
+      throw new Error(policySource + " is copied into operations, so it can't import code at run time.");
     }
     if (ts.isExportDeclaration(statement) && statement.moduleSpecifier) {
-      throw new Error("Shared assistance policy cannot re-export dependencies.");
+      throw new Error(policySource + " is copied into operations, so it can't re-export other files.");
     }
   }
   const policyModule = ts.transpileModule(policyCode, {

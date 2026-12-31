@@ -49,7 +49,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
         key: const ValueKey<String>('host_event_staff_access_field'),
         title: context.l10n.hostsEventStaffTitle,
         body: context.l10n.hostsEventStaffSubtitle,
-        icon: CatchIcons.adminPanelSettingsOutlined,
+        icon: CatchIcons.admin,
         contractExemption:
             'Disclosure and mutation surface for server-owned temporary event '
             'access; the field itself does not persist a scalar value.',
@@ -65,7 +65,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
               children: [
                 CatchButton(
                   label: context.l10n.hostsEventStaffAdd,
-                  leading: CatchIcon(CatchIcons.personAddAlt1Outlined),
+                  leading: CatchIcon(CatchIcons.addPerson),
                   variant: CatchButtonVariant.secondary,
                   onPressed: _mutationPending
                       ? null
@@ -73,7 +73,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                 ),
                 CatchButton(
                   label: context.l10n.hostsEventStaffCopyLink,
-                  leading: CatchIcon(CatchIcons.linkRounded),
+                  leading: CatchIcon(CatchIcons.link),
                   variant: CatchButtonVariant.quiet,
                   onPressed: () => unawaited(_copyLink()),
                 ),
@@ -93,52 +93,40 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                   if (list.members.isEmpty) {
                     return CatchEmptyState(
                       variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.groupsOutlined,
+                      icon: CatchIcons.people,
                       title: context.l10n.hostsEventStaffEmptyTitle,
                       message: context.l10n.hostsEventStaffEmptyMessage,
                     );
                   }
-                  return CatchSection.containedRows(
+                  return CatchSection(
                     children: [
                       for (final indexed in list.members.indexed)
-                        CatchField.read(
+                        CatchIndexRow(
                           key: ValueKey(indexed.$2.uid),
-                          content: CatchPersonLayout(
+                          leading: CatchAvatar.system(
+                            size: CatchAvatarSize.md,
                             name: indexed.$2.displayName,
-                            supportingText: context.l10n
-                                .hostsEventStaffPhoneEnding(
-                                  digits: indexed.$2.phoneLastFour,
-                                ),
-                            context: context.l10n.hostsEventStaffExpires(
-                              date: AppTimeFormatters.dateTime(
-                                indexed.$2.expiresAt,
-                              ),
-                            ),
-                            badges: [
-                              if (indexed.$2.status !=
-                                  HostEventStaffStatus.active)
-                                CatchRowBadge(
-                                  label: _statusLabel(
-                                    context,
-                                    indexed.$2.status,
-                                  ),
-                                  tone:
-                                      indexed.$2.status ==
-                                          HostEventStaffStatus.expired
-                                      ? CatchBadgeTone.warning
-                                      : CatchBadgeTone.neutral,
-                                ),
-                            ],
                           ),
-                          secondaryAction:
-                              indexed.$2.status == HostEventStaffStatus.active
-                              ? CatchFieldSecondaryAction.button(
+                          title: indexed.$2.displayName,
+                          titleMaxLines: 3,
+                          subtitle: context.l10n.hostsEventStaffPhoneEnding(
+                            digits: indexed.$2.phoneLastFour,
+                          ),
+                          meta: context.l10n.hostsEventStaffExpires(
+                            date: AppTimeFormatters.dateTime(
+                              indexed.$2.expiresAt,
+                            ),
+                          ),
+                          badge: _badge(context, indexed.$2),
+                          end: indexed.$2.status == HostEventStaffStatus.active
+                              ? CatchRowEnd.action(
                                   label: context.l10n.hostsEventStaffRevoke,
-                                  onActivate: _mutationPending
+                                  onPressed: _mutationPending
                                       ? null
                                       : () => unawaited(_revoke(indexed.$2)),
                                 )
-                              : null,
+                              : const CatchRowEnd.none(),
+                          onTap: null,
                         ),
                     ],
                   );
@@ -242,6 +230,21 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
       if (mounted) showCatchNoticeError(context, error);
     }
   }
+}
+
+/// Whether access is over, or that they came to give marks.
+CatchIndexRowBadge? _badge(BuildContext context, HostEventStaffMember member) {
+  if (member.status == HostEventStaffStatus.active) {
+    return member.isJudge
+        ? CatchIndexRowBadge(label: context.l10n.hostMatchesJudgeBadge)
+        : null;
+  }
+  return CatchIndexRowBadge(
+    label: _statusLabel(context, member.status),
+    tone: member.status == HostEventStaffStatus.expired
+        ? CatchBadgeTone.warning
+        : CatchBadgeTone.neutral,
+  );
 }
 
 String _statusLabel(BuildContext context, HostEventStaffStatus status) =>

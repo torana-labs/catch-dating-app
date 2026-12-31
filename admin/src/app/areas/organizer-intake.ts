@@ -9,7 +9,6 @@ export default defineArea({
   path: "/inbox",
   title: "Inbox",
   icon: "review",
-  frame: "redrawn",
   roles: opsAndOwner,
   navigation: {
     owner: {order: 20, section: "Work", pinned: true},

@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -44,11 +45,21 @@ class AppErrorDescriptor {
   final AppErrorSeverity severity;
 }
 
+final _explained = Expando<bool>('explained errors');
+
+/// Whether a screen has put this very failure into words.
+bool isExplained(Object error) => _explained[error] ?? false;
+
+/// The words for [error]. Every screen that explains a failure gets them here,
+/// which is how the app frame knows which failures nobody explained.
 AppErrorDescriptor appErrorDescriptor(
   Object error, {
   required AppLocalizations l10n,
   AppErrorContext context = AppErrorContext.generic,
 }) {
+  if (error is! String && error is! num && error is! bool && error is! Record) {
+    _explained[error] = true;
+  }
   final appException = appExceptionFor(error);
   return AppErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),
@@ -113,7 +124,16 @@ String _localizedExceptionMessage(
     return l10n.coreAppErrorMessageVisiblecopyPaymentWasCancelled;
   }
   if (exception is PaymentFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry;
+    return switch (exception.reason) {
+      PaymentFailureReason.notCompleted =>
+        l10n.coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry,
+      PaymentFailureReason.unconfirmed =>
+        l10n.coreAppErrorMessagePaymentUnconfirmed,
+      PaymentFailureReason.inProgress =>
+        l10n.coreAppErrorMessagePaymentInProgress,
+      PaymentFailureReason.cancellationClosed =>
+        l10n.coreAppErrorMessageCancellationClosed,
+    };
   }
   if (exception is PaymentVerificationFailedException) {
     return l10n.coreAppErrorMessageVisiblecopyPaymentCouldNotBe;
@@ -139,7 +159,9 @@ String _localizedExceptionMessage(
       _ => l10n.coreAppErrorMessageVisiblecopyThatImageCouldNot,
     };
   }
-  return switch (exception.code) {
+  // A code the app names has a sentence written for that exact case. Only a
+  // general code gives way to the reason the server gave.
+  final own = switch (exception.code) {
     'local-journal-quarantined' => l10n.coreSavedOperationsQuarantined,
     'local-journal-unavailable' => l10n.coreSavedOperationsUnavailable,
     'program-operation-needs-review' ||
@@ -159,13 +181,6 @@ String _localizedExceptionMessage(
     'timeout' => l10n.coreAppErrorMessageVisiblecopyTheRequestTimedOut,
     listenerNothingSavedCode => l10n.coreAppErrorMessageListenerNothingSaved,
     writeOutcomeUnknownCode => l10n.coreWriteOutcomeUnknown,
-    'too-many-requests' =>
-      l10n.coreAppErrorMessageVisiblecopyTooManyAttemptsPlease,
-    'permission-denied' ||
-    'unauthorized' => l10n.coreAppErrorMessageVisiblecopyYouDoNotHave,
-    'already-exists' => l10n.coreAppErrorMessageVisiblecopyThisAlreadyExists,
-    'aborted' => l10n.coreAppErrorMessageVisiblecopyTheOperationCouldNot,
-    'failed-precondition' => l10n.coreAppErrorMessageVisiblecopyThisDataIsStill,
     'operation-not-allowed' =>
       l10n.coreAppErrorMessageVisiblecopyThisSignInMethod,
     'user-disabled' => l10n.coreAppErrorMessageVisiblecopyThisAccountHasBeen,
@@ -203,8 +218,24 @@ String _localizedExceptionMessage(
       l10n.coreAppErrorMessageVisiblecopyProfileChangedWhileSaving,
     'validation-failed' =>
       l10n.coreAppErrorMessageVisiblecopyCheckTheHighlightedDetails,
-    _ => l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease,
+    _ => null,
   };
+  if (own != null) return own;
+  return refusalReason(exception) ??
+      switch (exception.code) {
+        'too-many-requests' =>
+          l10n.coreAppErrorMessageVisiblecopyTooManyAttemptsPlease,
+        'permission-denied' ||
+        'unauthorized' => l10n.coreAppErrorMessageVisiblecopyYouDoNotHave,
+        'already-exists' =>
+          l10n.coreAppErrorMessageVisiblecopyThisAlreadyExists,
+        'aborted' => l10n.coreAppErrorMessageVisiblecopyTheOperationCouldNot,
+        'failed-precondition' when isRefusal(exception) =>
+          l10n.coreAppErrorMessageCannotFinish,
+        'failed-precondition' =>
+          l10n.coreAppErrorMessageVisiblecopyThisDataIsStill,
+        _ => l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease,
+      };
 }
 
 String _titleFor(
@@ -213,6 +244,9 @@ String _titleFor(
   AppException? appException,
   AppErrorContext context,
 ) {
+  if (refusalReason(error) != null) {
+    return l10n.coreAppErrorMessageVisiblecopyActionUnavailable;
+  }
   if (_isNetworkError(error, appException)) {
     return l10n.coreAppErrorMessageVisiblecopyConnectionIssue;
   }
@@ -235,7 +269,16 @@ String _titleFor(
     return l10n.coreAppErrorMessageVisiblecopyPaymentVerificationFailed;
   }
   if (appException is PaymentFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyPaymentFailed;
+    return switch (appException.reason) {
+      PaymentFailureReason.notCompleted =>
+        l10n.coreAppErrorMessageVisiblecopyPaymentFailed,
+      PaymentFailureReason.unconfirmed =>
+        l10n.coreAppErrorMessagePaymentUnconfirmedTitle,
+      PaymentFailureReason.inProgress =>
+        l10n.coreAppErrorMessagePaymentInProgressTitle,
+      PaymentFailureReason.cancellationClosed =>
+        l10n.coreAppErrorMessageCancellationClosedTitle,
+    };
   }
   if (appException is PaidBookingUnsupportedException ||
       appException is PaidBookingUnavailableException) {
@@ -300,6 +343,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
 }
 
 IconData _iconFor(Object error, AppException? appException) {
+  if (refusalReason(error) != null) return CatchIcons.note;
   if (_isNetworkError(error, appException)) return CatchIcons.offline;
   if (_isAuthError(error, appException)) return CatchIcons.locked;
   if (_isPermissionError(error, appException)) return CatchIcons.block;
@@ -346,9 +390,14 @@ String _retryLabelFor(
   if (appException is StorageException) {
     return l10n.coreAppErrorMessageVisiblecopyTryUploadAgain;
   }
+  // Only a payment that took no money may be tried again.
+  if (appException is PaymentFailedException &&
+      appException.reason == PaymentFailureReason.notCompleted) {
+    return l10n.coreAppErrorMessageVisiblecopyTryPaymentAgain;
+  }
   if (appException is PaymentFailedException ||
       appException is PaymentVerificationFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyTryPaymentAgain;
+    return l10n.coreAppErrorMessagePaymentCheckAgain;
   }
   return switch (context) {
     AppErrorContext.chat => l10n.coreAppErrorMessageVisiblecopyReloadMessages,

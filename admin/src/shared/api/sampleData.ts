@@ -1,6 +1,5 @@
 import {brand} from "@catch/brand";
 import {
-  AdminActionExecutionRecord,
   AdminOrganizerDetails,
   AdminEventDetails,
   AdminExternalEventListRow,
@@ -11,63 +10,6 @@ import {
   UserAnalyticsRangePreset,
   UserAnalyticsResponse,
 } from "../types/adminTypes";
-
-export const sampleAdminActionExecutionRows: AdminActionExecutionRecord[] = [
-  {
-    schemaVersion: 1,
-    executionId: "44ee2154-f136-4ff0-b903-7284732bb197",
-    actionId: "events.list",
-    callable: "adminListEventDetails",
-    actorUid: "agent-release-audit",
-    actorRoles: ["admin"],
-    status: "succeeded",
-    requestHash: "a".repeat(64),
-    responseHash: "b".repeat(64),
-    target: null,
-    errorCode: null,
-    errorMessage: null,
-    cliVersion: "1.0.0",
-    startedAt: "2026-07-23T08:29:42.000Z",
-    finishedAt: "2026-07-23T08:29:43.000Z",
-    updatedAt: "2026-07-23T08:29:43.000Z",
-  },
-  {
-    schemaVersion: 1,
-    executionId: "d84258b1-a59e-4a03-9001-ab1cfd94f189",
-    actionId: "access.decide",
-    callable: "adminDecideAccessApplication",
-    actorUid: "agent-access-review",
-    actorRoles: ["support"],
-    status: "failed",
-    requestHash: "d".repeat(64),
-    responseHash: null,
-    target: "sample-applicant",
-    errorCode: "failed-precondition",
-    errorMessage: "Application state changed after review was prepared.",
-    cliVersion: "1.0.0",
-    startedAt: "2026-07-23T08:20:00.000Z",
-    finishedAt: "2026-07-23T08:20:01.000Z",
-    updatedAt: "2026-07-23T08:20:01.000Z",
-  },
-  {
-    schemaVersion: 1,
-    executionId: "c746501d-2e41-4551-9b55-1c885b045eef",
-    actionId: "events.update",
-    callable: "adminUpdateEventDetails",
-    actorUid: "agent-event-quality",
-    actorRoles: ["admin"],
-    status: "indeterminate",
-    requestHash: "e".repeat(64),
-    responseHash: null,
-    target: "mumbai-mixer-1",
-    errorCode: "ADMIN_CALLABLE_TIMEOUT",
-    errorMessage: "The callable result was lost; inspect the event before retry.",
-    cliVersion: "1.0.0",
-    startedAt: "2026-07-23T08:10:00.000Z",
-    finishedAt: "2026-07-23T08:10:30.000Z",
-    updatedAt: "2026-07-23T08:10:30.000Z",
-  },
-];
 
 const sampleMarketsBySlug: Record<
   string,
@@ -607,6 +549,12 @@ export const sampleOrganizerDetails: Record<string, AdminOrganizerDetails> =
           showUntil: null,
         },
       ],
+      publicNotes: [
+        {id: "note-lights", text: "Bring a light: the lake path is dark after seven.", pinned: true,
+          createdAt: "2026-10-20T06:30:00.000Z"},
+        {id: "note-coffee", text: "Coffee after Sunday's run is on the terrace.", pinned: false,
+          createdAt: "2026-10-24T06:30:00.000Z"},
+      ],
     }),
     sampleOrganizer({
       organizerId: "brindle",
@@ -992,6 +940,7 @@ function sampleOrganizer(config: {
   verificationStatus: AdminOrganizerDetails["provenance"]["verificationStatus"];
   formats: string[];
   ownerLinks?: AdminOrganizerDetails["ownerLinks"];
+  publicNotes?: AdminOrganizerDetails["publicNotes"];
 }): AdminOrganizerDetails {
   const market = sampleMarketsBySlug[config.citySlug] ?? {
     cityId: config.citySlug,
@@ -1057,6 +1006,7 @@ function sampleOrganizer(config: {
       formats: config.formats,
     },
     ownerLinks: config.ownerLinks ?? [],
+    publicNotes: config.publicNotes ?? [],
   };
 }
 

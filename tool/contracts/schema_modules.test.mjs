@@ -27,7 +27,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 test("modular Functions schemas match their canonical schema and catalog values", () => {
   const actual = {};
   for (const directory of ["schemas", "catalogs"]) {
-    const folder = path.join(root, "functions/src/shared/generated", directory);
+    const folder = path.join(root, "functions/src/platform/generated", directory);
     for (const filename of fs.readdirSync(folder)) {
       assert.ok(filename.endsWith(".ts"), `Unexpected generated file: ${filename}`);
       const source = ts.createSourceFile(filename, fs.readFileSync(path.join(folder, filename), "utf8"), ts.ScriptTarget.Latest, true);
@@ -80,7 +80,7 @@ test("the custom domain blocklist fails generation instead of widening the regis
 test("declared Functions runtime modules are imported by runtime code", () => {
   const declared = JSON.parse(fs.readFileSync(
     path.join(root, "contracts/functions/runtime_modules.json"), "utf8"));
-  const generated = path.join(root, "functions/src/shared/generated");
+  const generated = path.join(root, "functions/src/platform/generated");
   const moduleOf = new Map();
   for (const directory of ["validators", "schemas"]) {
     for (const file of fs.readdirSync(path.join(generated, directory))) {
@@ -94,7 +94,9 @@ test("declared Functions runtime modules are imported by runtime code", () => {
     if (!file.endsWith(".ts")) continue;
     const source = fs.readFileSync(path.join(generated, file), "utf8");
     for (const match of source.matchAll(/^export (?:interface|type) (\w+)\b/gm)) {
-      if (!moduleOf.has(`types:${match[1]}`)) {
+      // firestoreAdminTypes.ts exports a Timestamp version under the same name;
+      // only the type's own module counts as a use of the declared one.
+      if (file !== "firestoreAdminTypes.ts") {
         moduleOf.set(`types:${match[1]}`, path.join(generated, file));
       }
     }
@@ -143,7 +145,7 @@ function outputFixture(t) {
     ...dartDirectories.map((folder) => ({
       path: `${folder}/current.g.dart`, content: "const current = 1;\n",
     })),
-    {path: "functions/src/shared/generated/schemas/current.ts",
+    {path: "functions/src/platform/generated/schemas/current.ts",
       content: "export const current = 1;\n"},
   ];
   const write = (relativePath, content) => {
@@ -217,7 +219,7 @@ test("check still rejects missing and corrupt expected outputs without writes", 
 test("check retains orphan detection in all exclusive Functions directories", (t) => {
   const fixture = outputFixture(t);
   const orphans = ["schemas", "validators", "catalogs"].map((directory) =>
-    `functions/src/shared/generated/${directory}/obsolete.ts`);
+    `functions/src/platform/generated/${directory}/obsolete.ts`);
   for (const orphan of orphans) fixture.write(orphan, "export const obsolete = 1;\n");
   assert.deepEqual(fixture.check(), orphans.sort());
 });
@@ -228,7 +230,7 @@ test("check accepts outputs owned by other generators without writes", (t) => {
     "packages/platform/lib/schema_contracts/generated/domain_producer.g.dart",
     "packages/platform/lib/schema_contracts/generated/schemas_other/current.g.dart",
     "packages/l10n/lib/generated/structured_domain_copy.g.dart",
-    "functions/src/shared/generated/anotherProducer.ts",
+    "functions/src/platform/generated/anotherProducer.ts",
   ]) fixture.write(relativePath, "// independently generated\n");
   assert.deepEqual(fixture.check(), []);
 });
@@ -242,7 +244,7 @@ test("publication removes only owned stale outputs and restores expected content
     fixture.write(`${directory}/obsolete.g.dart`, "const obsolete = 1;\n");
     fixture.write(`${directory}/nested/obsolete.g.dart`, "const obsolete = 2;\n");
   }
-  fixture.write("functions/src/shared/generated/schemas/obsolete.ts", "// old\n");
+  fixture.write("functions/src/platform/generated/schemas/obsolete.ts", "// old\n");
   fixture.write(fixture.files[0].path, "// corrupt\n");
   fs.unlinkSync(path.join(fixture.directory, fixture.files[1].path));
   assert.deepEqual(publishSchemaOutputs({
@@ -256,16 +258,16 @@ test("publication removes only owned stale outputs and restores expected content
 
 test("the Functions prebuild manifest lists only this generator's Functions modules", () => {
   const manifest = JSON.parse(renderFunctionsGeneratedManifest([
-    {path: "functions/src/shared/generated/validators/b.ts"},
-    {path: "functions/src/shared/generated/schemaPaths.ts"},
+    {path: "functions/src/platform/generated/validators/b.ts"},
+    {path: "functions/src/platform/generated/schemaPaths.ts"},
     {path: FUNCTIONS_GENERATED_MANIFEST},
     {path: "admin/src/generated/contracts/a.ts"},
   ]));
   assert.deepEqual(manifest.modules, [
-    "src/shared/generated/schemaPaths.ts",
-    "src/shared/generated/validators/b.ts",
+    "src/platform/generated/schemaPaths.ts",
+    "src/platform/generated/validators/b.ts",
   ]);
-  assert.ok(FUNCTIONS_GENERATED_MANIFEST.startsWith("functions/src/shared/generated/"));
+  assert.ok(FUNCTIONS_GENERATED_MANIFEST.startsWith("functions/src/platform/generated/"));
 });
 
 test("field constraints keep only declared bindings and lookup prefixes", () => {
@@ -314,7 +316,7 @@ test("Functions runtime modules reject undeclared schema spec names", () => {
 
 test("check reports and publish removes retired outputs only when present", (t) => {
   const fixture = outputFixture(t);
-  const retired = "functions/src/shared/generated/schemaValidators.ts";
+  const retired = "functions/src/platform/generated/schemaValidators.ts";
   fixture.write(retired, "export {};\n");
   assert.deepEqual(publishSchemaOutputs({root: fixture.directory,
     files: fixture.files, checkOnly: true, retiredFiles: [retired]}), [retired]);

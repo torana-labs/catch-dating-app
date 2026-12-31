@@ -1,6 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
+import 'package:catch_host_app/programs/program_operations_controller.dart';
+import 'package:catch_host_app/programs/program_operations_notice.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_programmes/data/program_operations_outbox.dart';
@@ -223,8 +223,6 @@ final _trip = ProgramTripSummary(
 );
 
 final _inbound = ProgramHotelInbound(
-  nextTripCursor: null,
-  nextExpectedCursor: null,
   accessExpiresAt: _now.add(const Duration(hours: 8)),
   programId: _programId,
   hotelId: _hotelId,
@@ -244,7 +242,6 @@ final _inbound = ProgramHotelInbound(
 );
 
 final _trips = ProgramTripList(
-  nextCursor: null,
   accessExpiresAt: _now.add(const Duration(hours: 8)),
   programId: _programId,
   trips: [_trip],
@@ -278,18 +275,25 @@ final _stakeholderCounts = ProgramStakeholderCounts(
       legCount: 14,
     ),
   ],
+  foodNeeds: const [
+    (need: ProgramFoodNeed.jain, guests: 24),
+    (need: ProgramFoodNeed.nutAllergy, guests: 3),
+  ],
 );
 
 ProgramOperationsState _reviewOperationsState() => ProgramOperationsState(
   outbox: ProgramOperationOutboxSummary([
-    ProgramOperationOutboxEntry.legObservation(
-      programId: _programId,
-      legId: _roster.rows.first.legId,
-      action: 'markReady',
-      clientOperationId: 'review-preview',
-      createdAt: _now,
-      expectedRevision: 1,
-    ).copyWith(status: ProgramOperationOutboxStatus.needsReview),
+    ProgramOperationOutboxEntry.fromJson({
+      ...ProgramOperationOutboxEntry.legObservation(
+        programId: _programId,
+        legId: _roster.rows.first.legId,
+        action: 'markReady',
+        clientOperationId: 'review-preview',
+        createdAt: _now,
+        expectedRevision: 1,
+      ).toJson(),
+      'status': ProgramOperationOutboxStatus.needsReview.name,
+    }),
   ]),
 );
 

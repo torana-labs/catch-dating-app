@@ -5,6 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import '../support/gallery_title.dart';
 import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
@@ -103,17 +104,14 @@ class _MotionReviewScreen extends StatelessWidget {
         child: ListView(
           padding: CatchInsets.pageBody,
           children: [
-            Text(
-              'Approved field motion',
-              style: CatchTextStyles.headline(context),
-            ),
+            Text('Approved field motion', style: galleryTitleStyle(context)),
             gapH8,
             Text(
               'Owner-approved on 2026-07-19. Four moments only. Production '
               'reuses CatchMotion.base, '
               'CatchMotion.fast, CatchMotion.standardCurve, and '
               'CatchMotion.easeOutBackCurve; no tokens were added.',
-              style: CatchTextStyles.bodyLead(context, color: t.ink2),
+              style: CatchTextStyles.bodyInput(context, color: t.ink2),
             ),
             gapH20,
             _Comparison(
@@ -188,7 +186,7 @@ class _Comparison extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: CatchTextStyles.sectionTitle(context)),
+          Text(title, style: CatchTextStyles.cardTitle(context)),
           if (note case final note?) ...[
             gapH4,
             Text(note, style: CatchTextStyles.supporting(context)),

@@ -70,7 +70,7 @@ export function CatchStoreButton({badgeSrc, comingSoon, href, label, onClick, si
   if (!href && comingSoon) {
     return (
       <button className={`${styles.button} ${styles.comingSoon}`} data-size={size} data-state="coming-soon"
-        data-store={store} onClick={onClick} style={{width}} type="button">
+        data-store={store} onClick={onClick} style={{minWidth: width}} type="button">
         <span className={styles.kicker}>{comingSoon.kicker}</span>{" "}
         <span className={styles.store}>{comingSoon.store}</span>
       </button>

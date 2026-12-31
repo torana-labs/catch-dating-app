@@ -16,6 +16,7 @@ enum HostCustomerSendDeliveryStatus {
 
 enum HostCustomerSendKind { campaign, announcement }
 
+/// One message sent to a person, with its delivery status.
 class HostCustomerSend {
   const HostCustomerSend({
     this.kind = HostCustomerSendKind.campaign,

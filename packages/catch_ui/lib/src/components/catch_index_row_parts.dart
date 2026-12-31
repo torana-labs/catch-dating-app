@@ -81,25 +81,3 @@ class CatchIndexRowProgress {
   /// The meter's screen-reader label, such as "Booked".
   final String label;
 }
-
-/// The small button of a row that has not moved to `CatchRowEnd.action`.
-@immutable
-class CatchIndexRowAction {
-  const CatchIndexRowAction({
-    required this.label,
-    this.onPressed,
-    this.variant = CatchIndexRowActionVariant.secondary,
-  });
-
-  final String label;
-
-  /// Null disables the button.
-  final VoidCallback? onPressed;
-
-  /// Has no effect: every row action is the same quiet chip. It goes when the
-  /// last caller moves to `CatchRowEnd.action`.
-  final CatchIndexRowActionVariant variant;
-}
-
-/// Retiring with [CatchIndexRowAction.variant].
-enum CatchIndexRowActionVariant { secondary, primary }

@@ -53,6 +53,7 @@ test("buildOrganizerHostProfileRepairPlan finds stale host projections",
         path: "organizers/club-1",
         organizerId: "club-1",
         hostUserId: "host-1",
+        hostPermissions: null,
         current: {
           hostName: "Old Host",
           hostAvatarUrl: "https://example.com/old.jpg",
@@ -79,6 +80,7 @@ test("buildOrganizerHostProfileRepairPlan finds stale host projections",
         path: "organizers/club-3",
         organizerId: "club-3",
         hostUserId: "missing",
+        hostPermissions: null,
         current: {
           hostName: "Missing",
           hostAvatarUrl: null,
@@ -146,6 +148,7 @@ test("buildOrganizerHostProfileRepairPlan refreshes multi-host projections",
         path: "organizers/club-1",
         organizerId: "club-1",
         hostUserId: "owner-1",
+        hostPermissions: null,
         current: {
           hostName: "Stale Owner",
           hostAvatarUrl: null,
@@ -185,7 +188,7 @@ test("buildOrganizerHostProfileRepairPlan refreshes multi-host projections",
   }
 );
 
-test("a repair writes the organiser's access documents with its manager fields",
+test("a repair writes the organizer's access documents with its manager fields",
   async () => {
     const firestore = fakeFirestore({
       hostProfiles: {},
@@ -195,6 +198,7 @@ test("a repair writes the organiser's access documents with its manager fields",
       repairs: [{
         path: "organizers/club-1",
         organizerId: "club-1",
+        hostPermissions: {"cohost-1": ["door"]},
         expected: {ownerUserId: "host-1", hostUserIds: ["host-1", "cohost-1"]},
       }],
     });
@@ -204,6 +208,9 @@ test("a repair writes the organiser's access documents with its manager fields",
     assert.equal(
       firestore.data.accessGrants["organizer__club-1__cohost-1"].role,
       "manager");
+    assert.deepEqual(
+      firestore.data.accessGrants["organizer__club-1__cohost-1"].reach,
+      {organizerPermissions: ["door"]}, "a repair keeps what the owner chose");
   }
 );
 

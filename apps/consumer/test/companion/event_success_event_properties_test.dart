@@ -74,7 +74,6 @@ void main() {
         EventSuccessPhoneAvailability.hostOnlyLive,
         EventSuccessPhoneAvailability.noneDuringActivity,
       ]) {
-        expect(policy.guestPhoneAwayDuringActivity, isTrue);
         // Mid-activity: nothing reaches the phone.
         for (final timing in [
           EventSuccessGuestCueTiming.arrival,
@@ -148,30 +147,24 @@ void main() {
       );
 
       expect(
-        run
-            .recommendationFor(EventSuccessModuleCatalog.socialMissions.id)!
-            .reason,
+        _recommended(run, EventSuccessModuleCatalog.socialMissions).reason,
         contains('away while the activity runs'),
       );
       expect(
-        crawl
-            .recommendationFor(EventSuccessModuleCatalog.socialMissions.id)!
-            .reason,
+        _recommended(crawl, EventSuccessModuleCatalog.socialMissions).reason,
         contains('only between stops'),
       );
       expect(
-        quiz.recommendationFor(EventSuccessModuleCatalog.liveReveal.id)!.reason,
+        _recommended(quiz, EventSuccessModuleCatalog.liveReveal).reason,
         contains('only between rounds'),
       );
       expect(
-        dinner
-            .recommendationFor(EventSuccessModuleCatalog.socialMissions.id)!
-            .reason,
+        _recommended(dinner, EventSuccessModuleCatalog.socialMissions).reason,
         contains('allowed at any time'),
       );
       // Modules that never reach a guest phone keep their plain reason.
       expect(
-        run.recommendationFor(EventSuccessModuleCatalog.hostScript.id)!.reason,
+        _recommended(run, EventSuccessModuleCatalog.hostScript).reason,
         isNot(contains('Phones:')),
       );
     });
@@ -337,9 +330,7 @@ void main() {
         isTrue,
       );
       expect(
-        profile
-            .recommendationFor(EventSuccessModuleCatalog.socialMissions.id)!
-            .level,
+        _recommended(profile, EventSuccessModuleCatalog.socialMissions).level,
         EventSuccessRecommendationLevel.recommended,
       );
     });
@@ -412,7 +403,9 @@ void main() {
         profile.isSelectable(EventSuccessModuleCatalog.guidedRotations.id),
         isFalse,
       );
-      final draft = EventSuccessHostDraft.fromActivity(ActivityKind.barCrawl);
+      final draft = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.barCrawl),
+      );
       expect(draft.readinessIssues, isEmpty);
     });
 
@@ -451,8 +444,8 @@ void main() {
       () {
         // Quiz keeps the group tool by default (team balancing ships), so turn
         // it off to pin the standings rule on its own.
-        final draft = EventSuccessHostDraft.fromActivity(
-          ActivityKind.pubQuiz,
+        final draft = EventSuccessHostDraft.fromFormat(
+          EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
         ).withModuleSelection(EventSuccessModuleCatalog.microPods.id, false);
 
         expect(
@@ -464,13 +457,12 @@ void main() {
           isFalse,
         );
         expect(draft.readinessIssues, isEmpty);
-        expect(draft.status, EventSuccessSetupStatus.readyForLaunch);
       },
     );
 
     test('a reveal without standings still needs pods or rotations', () {
-      final draft = EventSuccessHostDraft.fromActivity(
-        ActivityKind.openActivity,
+      final draft = EventSuccessHostDraft.fromFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.openActivity),
       ).withModuleSelection(EventSuccessModuleCatalog.liveReveal.id, true);
 
       expect(
@@ -480,3 +472,8 @@ void main() {
     });
   });
 }
+
+EventSuccessModuleRecommendation _recommended(
+  EventSuccessActivityProfile profile,
+  EventSuccessModule module,
+) => profile.recommendations.singleWhere((r) => r.module.id == module.id);

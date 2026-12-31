@@ -4,7 +4,7 @@
       "id": "route_settings_intake",
       "kind": "route",
       "owner": "features/intake",
-      "source": "admin/src/features/intake/organizer/ui/IntakeSettingsWorkspace.tsx",
+      "source": "admin/src/features/intake/ui/IntakeSettingsWorkspace.tsx",
       "exportName": "IntakeSettingsWorkspace",
       "css": [],
       "preview": {
@@ -25,7 +25,7 @@
       "id": "route_settings_intake_live_controller",
       "kind": "route",
       "owner": "features/intake",
-      "source": "admin/src/features/intake/organizer/ui/IntakeSettingsRouteScreen.tsx",
+      "source": "admin/src/features/intake/ui/IntakeSettingsRouteScreen.tsx",
       "exportName": "IntakeSettingsRouteScreen",
       "css": [],
       "preview": {

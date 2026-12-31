@@ -9,6 +9,7 @@
   "description": "Repairs denormalized club host identity projections.",
   "checks": [
     "node --check tool/data/recompute_organizer_host_profiles.mjs",
+    "npm --prefix functions run build",
     "node --test tool/data/recompute_organizer_host_profiles.test.mjs"
   ],
   "impactPaths": [

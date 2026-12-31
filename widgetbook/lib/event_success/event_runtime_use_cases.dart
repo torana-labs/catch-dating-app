@@ -27,14 +27,14 @@ const _path = '[P1 product surfaces]/Event Success/Automatic guest updates';
 Widget assistanceRuntimeSheet(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
-  name: 'Explicit channels with progressive limits',
+  name: 'Senders as facts with progressive limits',
   type: EventAssistanceRuntimeSection,
   path: _path,
 )
 Widget assistanceRuntimeForm(BuildContext context) =>
     const _Preview(surface: _Surface.sheet);
 @widgetbook.UseCase(
-  name: 'Named sender order and fallback choices',
+  name: 'Senders the server uses, in its order',
   type: EventAssistanceRuntimeChannelsSection,
   path: _path,
 )
@@ -49,14 +49,16 @@ Widget assistanceRuntimeLimits(BuildContext context) =>
     const _Preview(surface: _Surface.limits);
 
 Future<RuntimePreviewRepository>? _fixture;
-Future<RuntimePreviewRepository> loadRuntimePreviewFixture() =>
-    _fixture ??= rootBundle
-        .loadString('../test/event_success/fixtures/runtime_senders.json')
-        .then(
-          (raw) => RuntimePreviewRepository(
-            (jsonDecode(raw) as Map).cast<String, Object?>(),
-          ),
-        );
+Future<RuntimePreviewRepository>
+loadRuntimePreviewFixture() => _fixture ??= rootBundle
+    .loadString(
+      '../packages/catch_test_support/lib/event_success/fixtures/runtime_senders.json',
+    )
+    .then(
+      (raw) => RuntimePreviewRepository(
+        (jsonDecode(raw) as Map).cast<String, Object?>(),
+      ),
+    );
 
 enum _Surface { sheet, channels, limits }
 
@@ -98,12 +100,8 @@ class _PreviewState extends State<_Preview> {
                   child: CatchPageBody(
                     child: widget.surface == _Surface.channels
                         ? EventAssistanceRuntimeChannelsSection(
-                            draft: draft,
+                            routes: view.runtime!.configuration!.routes,
                             choices: view.senderSetup!.choices,
-                            moreRoutes: const {},
-                            enabled: true,
-                            onChanged: (v) => setState(() => _draft = v),
-                            onMore: (_) {},
                           )
                         : EventAssistanceRuntimeLimitsSection(
                             draft: draft,

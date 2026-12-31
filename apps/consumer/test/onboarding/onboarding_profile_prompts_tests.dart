@@ -188,7 +188,6 @@ void _registerProfilePromptsPageTests() {
         container: container,
         child: OnboardingProfilePromptsBody(
           frame: _frame(OnboardingStep.prompts),
-          profileCompletionOnly: true,
         ),
       );
 

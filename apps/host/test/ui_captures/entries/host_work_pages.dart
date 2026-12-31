@@ -9,23 +9,31 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/host_roster_file_service.dart';
 import 'package:catch_audience/domain/host_roster_import.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_person_sheet.dart';
 import 'package:catch_host_app/programs/planner/program_attendance_screen.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_screen.dart';
 import 'package:catch_host_app/programs/planner/program_reports_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_share_screen.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_hotel_rooms_screen.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
+import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
+import 'package:catch_live/data/event_group_duty_repository.dart';
+import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_live/domain/event_group_duties.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
@@ -36,18 +44,22 @@ import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
-
+import 'package:catch_programmes/domain/phone_import_number.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
+import 'package:catch_test_support/event_success/event_group_duty_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/hosts/programs/planner_captures.dart';
-import '../../support/hosts/programs/planner_fixtures.dart';
-import '../../support/hosts/programs/staff_fixtures.dart';
+import '../../support/programs/planner_captures.dart';
+import '../../support/programs/planner_fixtures.dart';
+import '../../support/programs/staff_fixtures.dart';
 import '../shared/door_capture.dart';
 
 const _uid = 'pooja';
@@ -170,11 +182,12 @@ class _PickedContacts implements PhoneContactPicker {
                 value: '+91 98200 000${10 + index}',
                 label: 'Mobile',
               ),
-              if (index == 1)
-                const PhoneContactNumber(
-                  value: '+91 98200 00090',
-                  label: 'Home',
-                ),
+              if (index == 1) ...const [
+                PhoneContactNumber(value: '098200 00011', label: 'Office'),
+                PhoneContactNumber(value: '022 4000 0000', label: 'Home'),
+                PhoneContactNumber(value: '98200 00090', label: 'Mobile'),
+                PhoneContactNumber(value: '98200', label: 'Old'),
+              ],
             ],
           ),
       ]);
@@ -213,7 +226,10 @@ class _PhoneImport extends PhoneImportRouteController {
     if (_error case final error?) throw error;
     if (!_opens) return Completer<PhoneImportRouteSession>().future;
     final access = _access(ProgramStaffDuty.programCoordinator);
-    final review = PhoneImportController(picker: const _PickedContacts());
+    final review = PhoneImportController(
+      picker: const _PickedContacts(),
+      homeDialCode: indiaDialCode,
+    );
     final storage = MemoryCommandJournalStorage();
     final submission = PhoneImportSubmissionController(
       review: review,
@@ -251,6 +267,29 @@ List<Object> _phoneImport(_PhoneImport Function() controller) => [
   ..._staff(),
   phoneImportRouteControllerProvider.overrideWith(controller),
 ];
+
+/// Opens the contact with several numbers and ticks two of them.
+Future<void> _chooseNumbers(WidgetTester tester) async {
+  await _settleImport(tester);
+  await tester.ensureVisible(find.text('Asha Shah'));
+  await tester.tap(find.text('Asha Shah'));
+  await pumpFeatureUi(tester);
+  await _tickNumbers(tester);
+}
+
+/// Leaves them as they were for the next theme.
+Future<void> _closeNumbers(WidgetTester tester) async {
+  await _tickNumbers(tester);
+  Navigator.of(tester.element(find.byType(PhoneImportPersonSheet))).pop(false);
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _tickNumbers(WidgetTester tester) async {
+  for (final number in const ['98200 00090', '+91 98200 00011']) {
+    await tester.tap(find.byKey(ValueKey<String>('phone-import-tick-$number')));
+    await tester.pump();
+  }
+}
 
 Future<void> _settleImport(WidgetTester tester) async {
   await tester.runAsync(flushTestEventQueue);
@@ -295,8 +334,47 @@ List<Object> _fileImport({bool readable = true}) => [
   hostProgramImportCanDetachProvider(plannerProgramId).overrideWithValue(false),
 ];
 
+/// Two guests a later list described differently.
+final _differingGuests = [
+  for (final (id, name, fields) in [
+    (
+      'guest-1',
+      'Rohan Mehta',
+      {
+        ProgramGuestField.phoneE164: ['+919900001111', '+919900002222'],
+        ProgramGuestField.email: ['rohan@example.com', null],
+      },
+    ),
+    (
+      'guest-2',
+      'Asha Example',
+      {
+        ProgramGuestField.displayName: ['Asha Example', 'Asha E.'],
+      },
+    ),
+  ])
+    ProgramGuestDifference(
+      guestId: id,
+      displayName: name,
+      revision: 1,
+      fields: {
+        for (final MapEntry(:key, :value) in fields.entries)
+          key: [
+            for (final (index, option) in value.indexed)
+              ProgramGuestFieldOption(
+                assertionId: '$id-${key.name}-$index',
+                value: option,
+                fromList: index > 0,
+                observedAt: DateTime(2026, 10, 12 + index * 6),
+                current: index == 0,
+              ),
+          ],
+      },
+    ),
+];
+
 Future<void> _pickFile(WidgetTester tester) async {
-  await tester.tap(find.text('Pick a file'));
+  await tester.tap(find.byKey(const ValueKey('host-programme-import-file')));
   await pumpFeatureUi(tester);
 }
 
@@ -384,6 +462,13 @@ ProgramStakeholderCounts _stakeholderCounts({required bool any}) =>
             arrivedGuestCount: 40,
             legCount: 31,
           ),
+        ],
+      ],
+      foodNeeds: [
+        if (any) ...const [
+          (need: ProgramFoodNeed.jain, guests: 64),
+          (need: ProgramFoodNeed.vegan, guests: 18),
+          (need: ProgramFoodNeed.nutAllergy, guests: 7),
         ],
       ],
     );
@@ -487,6 +572,52 @@ HostEventOperatorAccess _operator({String status = 'active'}) =>
 List<Object> _workEvent(AsyncValue<HostEventOperatorAccess> access) => [
   ...doorCaptureOverrides(),
   hostEventOperatorAccessProvider(doorEvent.id).overrideWithValue(access),
+];
+
+/// The person who looks after two groups on a run, as staff read them.
+class _Groups extends Fake implements EventGroupDutyRepository {
+  @override
+  Future<EventGroupDuties> read(EventGroupDutyRead read) async => groupDuties(
+    groups: [
+      groupDutyWire(guests: const {'g1': 'Asha Menon', 'g2': 'Dev Patel'}),
+      groupDutyWire(
+        groupId: 'easy',
+        label: 'Easy pace',
+        duty: AssistanceGroupDuty.sweep,
+        guests: const {'g3': 'Rhea Kapoor'},
+      ),
+    ],
+  );
+}
+
+final _groupsNow = DateTime.fromMillisecondsSinceEpoch(departureNow);
+
+List<Object> _workGroups() => [
+  appClockProvider.overrideWithValue(AppClock.custom(() => _groupsNow)),
+  uidProvider.overrideWith((ref) => Stream.value(groupDutyStaff)),
+  hostEventOperatorAccessProvider('event-1').overrideWith(
+    (ref) async => throw const PermissionException('No door access.'),
+  ),
+  hostOwnEventStaffGrantProvider(
+    eventId: 'event-1',
+    uid: groupDutyStaff,
+  ).overrideWith(
+    (ref) => Stream.value(
+      HostOwnEventStaffGrant(
+        eventId: 'event-1',
+        organizerId: 'org-1',
+        uid: groupDutyStaff,
+        role: 'eventOperator',
+        status: 'active',
+        permissions: const {},
+        expiresAt: _groupsNow.add(const Duration(hours: 1)),
+        hasOperatorExpiry: true,
+        operatorExpiresAt: null,
+        groupDutiesExpireAt: _groupsNow.add(const Duration(hours: 1)),
+      ),
+    ),
+  ),
+  eventGroupDutyRepositoryProvider.overrideWithValue(_Groups()),
 ];
 
 final hostWorkPageCaptures = <ScreenCaptureEntry>[
@@ -600,6 +731,17 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const PhoneImportScreen(programId: staffProgramId),
   ),
   ScreenCaptureEntry(
+    id: 'host_work_phone_import_numbers',
+    routeIds: const <String>['hostWorkPhoneImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _phoneImport(() => _PhoneImport.review(picked: true)),
+    includeOverlays: true,
+    drive: _chooseNumbers,
+    cleanup: _closeNumbers,
+    builder: (context) => const PhoneImportScreen(programId: staffProgramId),
+  ),
+  ScreenCaptureEntry(
     id: 'host_work_phone_import_empty',
     routeIds: const <String>['hostWorkPhoneImportScreen'],
     device: CaptureDevice.claudePhone390,
@@ -647,6 +789,80 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _fileImport(),
     builder: (context) =>
         const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_typed',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _fileImport(),
+    drive: (tester) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('host-program-guest-names')),
+          matching: find.byType(EditableText),
+        ),
+        'Asha Mehra\nKabir Rao, +919876500001\nTara Rao, 98765 00002',
+      );
+      await pumpFeatureUi(tester);
+    },
+    builder: (context) =>
+        const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_guest_sheet',
+    routeIds: const <String>['hostProgramGuestsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramGuestSheet(
+      guest: plannerGuests.guests.first,
+      households: plannerGuests.households,
+      groups: plannerGuests.groups,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_household_sheet',
+    routeIds: const <String>['hostProgramGuestsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramHouseholdSheet(
+      guests: plannerGuests.guests,
+      households: plannerGuests.households,
+      household: plannerGuests.households.first,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_differences',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._staff(),
+      hostRosterFileServiceProvider.overrideWithValue(
+        const _GuestListFile(readable: true),
+      ),
+      hostProgramImportCanDetachProvider(
+        plannerProgramId,
+      ).overrideWithValue(true),
+      programGuestDifferencesProvider(plannerProgramId).overrideWithValue(
+        AsyncData(ProgramGuestDifferences(guests: _differingGuests)),
+      ),
+    ],
+    builder: (context) =>
+        const HostProgramImportScreen(programId: plannerProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_import_difference_sheet',
+    routeIds: const <String>['hostWorkImportScreen', 'hostProgramImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _staff(),
+    builder: (context) => HostProgramGuestDifferenceSheet(
+      guest: _differingGuests.first,
+      onSave: (_) {},
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_import_error',
@@ -793,6 +1009,14 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _workEvent(AsyncData(_operator())),
     builder: (context) => StaffEventScreen(eventId: doorEvent.id),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_work_event_groups',
+    routeIds: const <String>['hostWorkEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _workGroups(),
+    builder: (context) => const StaffEventScreen(eventId: 'event-1'),
   ),
   ScreenCaptureEntry(
     id: 'host_work_event_cancelled',

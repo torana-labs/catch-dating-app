@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_communication_repository.dart';
-import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
@@ -10,6 +9,8 @@ import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_host_app/people/sends/host_organizer_post_controller.dart';
+import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
+import 'package:catch_host_app/people/sends/new_message_body.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
@@ -22,7 +23,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -197,22 +197,22 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                           ),
                         ),
                       switch (flow) {
-                        HostSendsChoose() => HostSendsChooseBody(
+                        HostSendsChoose() => HostNewMessageBody(
                           state: state,
                           onConversation: () => _leave(organizer.id),
-                          onCampaign: () =>
+                          onGroup: () =>
                               setState(() => _flow = const HostSendsCompose()),
-                          onAnnouncement: () =>
-                              unawaited(_announce(organizer, state)),
-                          onFollowerUpdate: () => unawaited(
+                          onEvent: () => unawaited(_announce(organizer, state)),
+                          onFollowers: () => unawaited(
                             _followerUpdate(organizer, state.quota ?? 0),
                           ),
-                          onSettings: () => _openSettings(organizer.id),
+                          onSetUpWhatsapp: () => _openSettings(organizer.id),
                           // The list shows the handoffs itself.
                           queue: !_alone || state.activeTasks.isEmpty
                               ? null
                               : HostSendsQueueSection(
                                   state: state,
+                                  explained: false,
                                   replanning: _replanning,
                                   onOpenTask: (task) =>
                                       unawaited(_openTask(task)),
@@ -416,15 +416,12 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
     if (_busy || remainingQuota <= 0) return;
     final organizerId = organizer.id;
-    final whatsappAvailable = await _followerWhatsappAvailable(organizerId);
-    if (!mounted || organizerId != _organizerId) return;
     final posted = await showHostFollowerUpdateSheet(
       context: context,
       remainingQuota: remainingQuota,
       weeklyQuota: OrganizerPostsRepository.weeklyQuota,
       requestIdFactory: HostOrganizerPostController.generateRequestId,
-      whatsappAvailable: whatsappAvailable,
-      onSubmitPost: ({required requestId, required text, required whatsapp}) =>
+      onSubmitPost: ({required requestId, required text}) =>
           // The post controller owns the send; the sheet holds the pending flag
           // and the request id.
           ref
@@ -433,7 +430,6 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                 organizerId: organizerId,
                 requestId: requestId,
                 text: text,
-                whatsapp: whatsapp,
               )
               .then((response) => response.whatsapp?.queuedCount),
     );
@@ -441,51 +437,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     _sent();
   }
 
-  /// The WhatsApp switch needs an active number holding an approved
-  /// organizer_follower_update template with one body variable; the server
-  /// re-checks both. A setup read that fails leaves the switch off.
-  Future<bool> _followerWhatsappAvailable(String organizerId) async {
-    try {
-      final setup = await ref.read(
-        hostMessagingSetupProvider(organizerId).future,
-      );
-      return setup.connection?.isActive == true &&
-          setup.templates.any(
-            (template) =>
-                template.name == 'organizer_follower_update' &&
-                template.isApproved &&
-                !template.hasMediaHeader &&
-                template.variableNames.length == 1,
-          );
-    } on Object {
-      return false;
-    }
-  }
-
-  Future<void> _openTask(HostManualSendTask task) async {
-    await showCatchBottomSheet<bool>(
-      context: context,
-      builder: (_) => HostManualSendSheet(
-        task: task,
-        onOpenWhatsapp: _openWhatsapp,
-        onMark: (task, action) => ref
-            .read(hostAudienceControllerProvider)
-            .markManualSendTask(task, action),
-      ),
-    );
-  }
-
-  /// Checks the stored number again, opens WhatsApp with the prepared
-  /// message and records that it opened.
-  Future<HostManualSendTask> _openWhatsapp(
-    HostManualSendTask task, {
-    required bool Function() stillOpen,
-  }) => openHostManualSendHandoff(
+  Future<void> _openTask(HostManualSendTask task) => showHostManualSendSheet(
+    context,
     commands: ref.read(hostAudienceControllerProvider),
     links: ref.read(externalLinkControllerProvider),
     task: task,
-    stillOpen: stillOpen,
-    openFailedMessage: context.l10n.hostCustomersWhatsappOpenFailed,
   );
 
   Future<void> _replan(
@@ -535,26 +491,3 @@ String hostSendsFlowTitle(AppLocalizations l10n, HostSendsFlow flow) =>
         _ => l10n.hostSendsAnnouncementType,
       },
     };
-
-/// Checks [task]'s stored number again, opens WhatsApp with the prepared
-/// message and records that it opened. The callers pass [commands] and
-/// [links] read before any await, so a handoff that opens after its sheet
-/// or screen closed is still recorded. If the sheet closed while the number
-/// was checked ([stillOpen] false), nothing opens and the checked task comes
-/// back unchanged.
-Future<HostManualSendTask> openHostManualSendHandoff({
-  required HostAudienceController commands,
-  required ExternalLinkController links,
-  required HostManualSendTask task,
-  required bool Function() stillOpen,
-  required String openFailedMessage,
-}) async {
-  final validated = await commands.validateManualSendTaskLaunch(task);
-  if (!stillOpen()) return validated;
-  final opened = await links.openWhatsappHandoff(
-    phoneE164: validated.phoneE164,
-    message: validated.prefillText,
-  );
-  if (!opened) throw ExternalActionException(openFailedMessage);
-  return commands.recordManualHandoffOpened(validated);
-}

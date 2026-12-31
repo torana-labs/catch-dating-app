@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
+import 'package:catch_host_app/programs/program_create_controller.dart';
+import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,13 +30,15 @@ class HostProgramCreateScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final uid = ref.watch(uidProvider).value;
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final scope = uid == null
         ? null
         : (accountId: uid, organizerId: organizerId);
     final create = scope == null
         ? null
-        : ref.watch(programCreateProvider(scope));
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(programCreateProvider(scope)),
+          );
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: l10n.hostProgramCreateTitle,

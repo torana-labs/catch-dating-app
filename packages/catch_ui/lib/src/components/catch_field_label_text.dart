@@ -93,22 +93,12 @@ class CatchFieldLabelText extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
-      // At large text the qualifier drops under the name when the two do not
-      // fit side by side, so neither is cut.
-      final text = largeText
-          ? Wrap(children: [labelText, suffixText])
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Flexible(child: labelText),
-                Flexible(child: suffixText),
-              ],
-            );
+      // The qualifier drops under the name when the two do not fit side by
+      // side, so neither is cut.
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
-        child: text,
+        child: Wrap(children: [labelText, suffixText]),
       );
     }
 

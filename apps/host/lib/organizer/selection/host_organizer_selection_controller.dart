@@ -47,11 +47,6 @@ class HostOrganizerSelection extends _$HostOrganizerSelection {
     if (normalized.isEmpty || normalized == state) return;
     state = normalized;
   }
-
-  void clear() {
-    if (state == null) return;
-    state = null;
-  }
 }
 
 Organizer? resolveSelectedHostOrganizer(

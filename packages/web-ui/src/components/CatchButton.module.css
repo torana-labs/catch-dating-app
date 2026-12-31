@@ -2,7 +2,7 @@
  * Flutter CatchButton (catch_button.dart, CatchButtonTokens): a 10px rectangle
  * (radius-button, the owner's 14 Dec 2026 call amending D26) with the
  * canvas's 1.5px stroke; lg 48px with s5 sides, md 40px with s4, both with the control
- * role at 600, and sm 32px with s3 and the context role at 600; a label-colour overlay of
+ * role at 600, and sm 32px with s3 and the context role at 600; a label-color overlay of
  * 8% (filled) or 5% (outline and quiet) on hover and 14% on press; a 0.97 press
  * scale; a 2px ring 2px outside the button; 40% opacity when disabled. On a
  * phone every size keeps the 44px touch target. A surface that draws a
@@ -87,8 +87,8 @@
  * The system's ghost and accent, and its grounds (read from CatchRoot and
  * CatchSurface; outside them a button sits on the ground and nothing here
  * applies): ghost is outlined in the ink it sits on, at 30% ink on a format
- * colour; accent takes the event colour with the on-format ink; secondary
- * turns white with no outline on a tile or a format colour, and a faint fill
+ * color; accent takes the event color with the on-format ink; secondary
+ * turns white with no outline on a tile or a format color, and a faint fill
  * on the night tile.
  */
 .button[data-variant="ghost"] {
@@ -174,7 +174,7 @@
   height: 20px;
 }
 
-/* Hover and press tint in the label colour, so feedback reads on every fill. */
+/* Hover and press tint in the label color, so feedback reads on every fill. */
 @media (hover: hover) {
   .button:not(:disabled):not([aria-disabled="true"]):not([data-static]):hover::after { opacity: var(--catch-button-overlay); }
 }
@@ -224,13 +224,6 @@
 .dots > span:nth-child(2) { opacity: 0.6; }
 .dots > span:nth-child(3) { opacity: 0.8; }
 
-/* Selection: one bounded line with a tooltip for the full value. */
-.button[data-recipe="selection"] .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Command: an unboxed toolbar action with natural-height text. */
 .button[data-recipe="command"] {
   --catch-button-bg: transparent;
@@ -248,7 +241,7 @@
   height: 16px;
 }
 
-/* Text: an inline or dialog action in the tone's colour. */
+/* Text: an inline or dialog action in the tone's color. */
 /*
  * Text: a link or quiet action in running text, not a boxed button. No fill ever; the
  * label underlines on hover and dims while pressed, and a label that wraps

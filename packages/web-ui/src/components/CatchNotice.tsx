@@ -2,15 +2,20 @@
 
 import type {CSSProperties, ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
-import type {CatchPersonAvatarItem} from "./CatchAvatarRow";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
 
 /** Flutter `CatchNoticeTone`: status is the system's info tone; neutral the grey tile. */
+/** The person a notice is about: Flutter `CatchPersonAvatarItem`. */
+export interface CatchPersonAvatarItem {
+  imageUrl?: string;
+  initials?: string;
+  name: string;
+}
+
 export type CatchNoticeTone = "status" | "success" | "warning" | "danger" | "event" | "neutral";
 
 /** Flutter `CatchNoticeAction`: the quiet button under an inline notice's copy. */
@@ -28,7 +33,7 @@ export interface CatchNoticeData {
   /** Defaults to an info glyph. */
   icon?: ReactNode;
   person?: CatchPersonAvatarItem;
-  /** A CSS colour that replaces the tone's colour. */
+  /** A CSS color that replaces the tone's color. */
   accentColor?: string;
   tone?: CatchNoticeTone;
   actionLabel?: string;
@@ -90,7 +95,7 @@ const inlineGlyph: Record<CatchNoticeTone, CatchIconName> = {
 
 /**
  * Flutter `CatchNotice.inline`: the tone's tint behind a 20px glyph in its
- * deep colour, a title-row title and body-small copy, and a quiet small
+ * deep color, a title-row title and body-small copy, and a quiet small
  * action or a footer under the copy. Only a danger notice is a live region.
  */
 function CatchNoticeInline({action, body, footer, icon, title, tone = "status"}: CatchNoticeInlineProps) {
@@ -137,8 +142,8 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
         <span aria-hidden="true" className={`${styles.lead} ${styles.icon}`}>{notice.icon ?? infoGlyph}</span>
       )}
       <span className={styles.copy}>
-        <CatchLegacyText as="span" variant="titleS">{notice.title}</CatchLegacyText>
-        {notice.message ? <>{" "}<CatchLegacyText as="span" color="ink2" variant="supporting">{notice.message}</CatchLegacyText></> : null}
+        <CatchText tone="primary" variant="label-action">{notice.title}</CatchText>
+        {notice.message ? <>{" "}<CatchText tone="secondary" variant="body-small">{notice.message}</CatchText></> : null}
       </span>
     </>
   );

@@ -25,14 +25,15 @@ test("holders are the owner and every manager the fields name", () => {
   assert.equal(organizerAccessHolders(null).size, 0);
 });
 
-test("an organiser access document never expires and carries no reach", () => {
+test("an organiser access document never expires and says what it may do", () => {
   const document = organizerAccessGrant({organizerId: "club-1",
-    uid: "mgr-1", role: "manager", grantedBy: "owner-1", updatedAt});
+    uid: "mgr-1", role: "manager", permissions: ["door"],
+    grantedBy: "owner-1", updatedAt});
   assert.equal(document.scopeType, "organizer");
   assert.equal(document.organizerId, "club-1");
   assert.equal(document.status, "active");
   assert.equal(document.expiresAtMillis, null);
-  assert.deepEqual(document.reach, {});
+  assert.deepEqual(document.reach, {organizerPermissions: ["door"]});
   assert.equal(document.grantedBy, "owner-1");
 });
 

@@ -129,7 +129,9 @@ test("an app package's coverage keeps its own files apart from the root package'
   assert.deepEqual(buildCoverageReport(shard).features.map((row) => row.feature).sort(),
     ["core", "host/today", "platform"]);
   assert.throws(() => rebaseLcov("SF:../../../outside.dart\n", "apps/host"), /outside the repository/u);
-  assert.throws(() => rebaseLcov(root, "packages/catch_ui"), /Unsupported test package directory/u);
+  assert.match(rebaseLcov("SF:lib/errors/app_exception.dart\n", "packages/platform"),
+    /^SF:packages\/platform\/lib\/errors\/app_exception\.dart$/mu);
+  assert.throws(() => rebaseLcov(root, "widgetbook"), /Unsupported test package directory/u);
   assert.throws(() => combinePackageCoverage([]), /No package coverage/u);
 });
 

@@ -37,7 +37,7 @@ EventDraft createDraftWithPolicyDefaults(
   String currencyCode = createCurrency,
 }) {
   String major(int? minor) =>
-      CreateEventPolicyState.minorUnitsText(minor, currencyCode: currencyCode);
+      minorCurrencyAmountInputText(minor, currencyCode: currencyCode);
   final caps =
       defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
   final balanced =
@@ -73,10 +73,8 @@ EventDraft createDraftWithSavedPolicy(
   final limits = saved.constraints;
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
   final pairs = policy.admissionPolicy.crossPathsPairInventory;
-  String major(int? minor) => CreateEventPolicyState.minorUnitsText(
-    minor,
-    currencyCode: saved.currency,
-  );
+  String major(int? minor) =>
+      minorCurrencyAmountInputText(minor, currencyCode: saved.currency);
   final cancellation = policy.cancellationPolicy.id;
   return draft.copyWith(
     admissionPreset: policy.usesFixedCohortCaps
@@ -247,3 +245,34 @@ PrivateEventPreferenceIntents createTicketIntents(
   bookingMode: EventSetupValue.set(booking),
   waitlistEnabled: EventSetupValue.set(waitlist),
 );
+
+/// [intents] with [draft]'s ticket choices; null when the event already
+/// [resolved] them that way.
+PrivateEventPreferenceIntents? createTicketIntentsToSave(
+  PrivateEventPreferenceIntents intents, {
+  required Map<String, Object?> resolved,
+  required EventDraft draft,
+  required bool waitlist,
+  required bool approveEach,
+}) {
+  final asksFirst = createAsksFirst(draft, approveEach: approveEach);
+  final booking = asksFirst ? 'askFirst' : 'anyone';
+  final preset = createPreferencePreset(draft);
+  final bookingSaved =
+      resolved['bookingMode'] == booking ||
+      (!asksFirst && resolved['bookingMode'] == null);
+  final waitlistSaved =
+      resolved['waitlistEnabled'] == waitlist ||
+      (waitlist && resolved['waitlistEnabled'] == null);
+  if (intents.admissionPreset.value == preset &&
+      bookingSaved &&
+      waitlistSaved) {
+    return null;
+  }
+  return createTicketIntents(
+    intents,
+    preset: preset,
+    booking: booking,
+    waitlist: waitlist,
+  );
+}

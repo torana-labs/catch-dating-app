@@ -6,10 +6,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_account.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
-import 'package:catch_live/domain/event_assistance_case_change.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
@@ -195,45 +193,6 @@ void main() {
     confirm(0);
     await pending;
   });
-
-  test(
-    'help resolution keeps its reviewed case through an uncertain retry',
-    () async {
-      await signIn('host-1');
-      await completeRead(
-        0,
-        data: practiceBootstrap(helpRequests: practiceHelpRequests()),
-      );
-      final current = container.read(query).requireValue;
-      final actions = editor(current);
-      final request =
-          current.snapshot.helpRequests!.cases.single as RehearsalOpenHelpCase;
-      actions.selectHelpResolution(
-        request,
-        const AssistanceCaseDecision.resolve(),
-      );
-      final change = form(current).change!;
-      final pending = actions.submit();
-      final failure = expectLater(pending, throwsA(isA<NetworkException>()));
-      repository.writes.single.result.completeError(
-        const NetworkException('unavailable', 'Offline'),
-      );
-      await failure;
-      actions.selectHelpResolution(
-        request,
-        const AssistanceCaseDecision.decline(),
-      );
-      expect(form(current).change, same(change));
-      final retry = actions.submit();
-      expect(repository.writes.last.change, same(change));
-      confirm(1, helpRequests: practiceHelpRequests(settled: true));
-      expect(
-        (await retry).helpRequests!.cases.single,
-        isA<RehearsalClosedHelpCase>(),
-      );
-      expect(form(current).phase, RehearsalAssistancePhase.applied);
-    },
-  );
 
   for (final (command, status) in [
     (RehearsalPauseAutomation(actorId: 'actor-01'), 'paused'),

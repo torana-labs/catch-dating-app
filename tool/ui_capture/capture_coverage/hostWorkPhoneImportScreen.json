@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_work_phone_import",
+    "host_work_phone_import_numbers",
     "host_work_phone_import_empty",
     "host_work_phone_import_loading",
     "host_work_phone_import_error"

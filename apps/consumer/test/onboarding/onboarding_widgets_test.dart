@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
@@ -105,7 +106,7 @@ void main() {
       expect(empty.continueHint(_l10n), 'Add 2 more photos to continue.');
       expect(
         empty.supportingCopy(_l10n),
-        'A photo from an event helps people recognise you.',
+        'A photo from an event helps people recognize you.',
       );
 
       final pending = OnboardingPhotosState.from(
@@ -330,7 +331,7 @@ class _OnboardingUploadFailureSeederState
             .run(ref, (tx) async {
               await tx
                   .get(photoUploadControllerProvider.notifier)
-                  .pickAndUpload(0);
+                  .savePhoto(index: 0, imageBytes: Uint8List(1));
             })
             .catchError((_) {}),
       );

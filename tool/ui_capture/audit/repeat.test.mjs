@@ -59,7 +59,7 @@ test("one date in two formats, and a place beside its own row, are repeats", () 
 });
 
 test("rows of one list count once, and once more with a heading above them", () => {
-  const people = ["CatchSectionBody", ["CatchIndexRow", "Rohan Desai", "Mumbai · 31"], ["CatchIndexRow", "Tanvi Shetty", "Mumbai · 29"]];
+  const people = ["CatchListSection", ["CatchIndexRow", "Rohan Desai", "Mumbai · 31"], ["CatchIndexRow", "Tanvi Shetty", "Mumbai · 29"]];
   assert.deepEqual(repeats(people), []);
   assert.deepEqual(repeats(heading("Mumbai"), people), ["name Mumbai x2"]);
 });

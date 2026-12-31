@@ -12,7 +12,7 @@ import type {AdminManagePaymentIssuesCallableResponse} from
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {moneySampleNowMillis, sampleManageOrganizerBills,
-  sampleManagePaymentIssues} from "./moneySamples";
+  sampleManagePaymentIssues} from "../model/moneySamples";
 
 export type BillsMonth = AdminManageOrganizerBillsCallableResponse;
 export type Bill = BillsMonth["bills"][number];

@@ -53,7 +53,7 @@
   background: var(--catch-theme-nested);
 }
 
-/* On a format colour a nested tile is white at the on-colour opacity. */
+/* On a format color a nested tile is white at the on-color opacity. */
 .surface[data-block="tile"][data-nested][data-on="colour"] {
   --catch-surface-fill: var(--catch-accent);
   background: color-mix(in srgb, var(--catch-palette-white) calc(var(--catch-opacity-on-colour) * 100%), transparent);
@@ -97,7 +97,7 @@
  * section does. Its padding prop is vertical; horizontally it keeps the
  * canvas's page gutter (24px, 16px on phones) and holds its content to the
  * website's 1200px page width (--catch-website-content-max). A band with a
- * colour is a panel, below.
+ * color is a panel, below.
  */
 /*
  * A band is the `catch-page` container (proposal L1): the website parts inside
@@ -150,6 +150,37 @@
   padding-block: var(--catch-website-section-compact-pad-top) var(--catch-space-s2);
 }
 
+/* compact and page: a page's own body, with the same space between its parts. */
+.surface[data-block="band"][data-pad="compact"],
+.surface[data-block="band"][data-pad="page"] {
+  gap: var(--catch-space-s8);
+  padding-block: var(--catch-space-s8);
+}
+
+.surface[data-block="band"][data-pad="page"] { padding-bottom: var(--catch-space-s16); }
+
+@container catch-site (width < 600px) {
+  .surface[data-block="band"][data-pad="compact"],
+  .surface[data-block="band"][data-pad="page"] {
+    gap: var(--catch-space-s6);
+    padding-block: var(--catch-space-s6);
+  }
+
+  .surface[data-block="band"][data-pad="page"] { padding-bottom: var(--catch-space-s10); }
+}
+
+/* The organizer page's content width (website.profile.contentMax). */
+.surface[data-block="band"][data-band-width="profile"] {
+  padding-inline: max(
+    var(--catch-website-content-gutter),
+    calc((100% - var(--catch-website-profile-content-max)) / 2)
+  );
+}
+
+@container catch-site (width < 600px) {
+  .surface[data-block="band"][data-band-width="profile"] { padding-inline: var(--catch-website-content-compact-gutter); }
+}
+
 /* The canvas's tint panel is paper (.pg .tint), and its ink panel the ink ground (.pg .ink). */
 .surface[data-block="band"][data-band="tile"] {
   --catch-surface-fill: var(--catch-ground-paper-fill);
@@ -163,7 +194,7 @@
 }
 
 /*
- * indigo (L2), a web-only band colour: a colour ground whose accent is the
+ * indigo (L2), a web-only band color: a color ground whose accent is the
  * indigo ground, set on the band's ground wrapper so a parent format cannot
  * repaint it.
  */
@@ -195,7 +226,7 @@
   --catch-theme-ink2: var(--catch-color-dark-ink2);
 }
 
-/* sky (product pages v2, 17 Nov 2026), the second web-only band colour, drawn as indigo is. */
+/* sky (product pages v2, 17 Nov 2026), the second web-only band color, drawn as indigo is. */
 .surface[data-block="band"][data-band="sky"] {
   --catch-surface-fill: var(--catch-ground-sky-fill);
   background: var(--catch-ground-sky-fill);
@@ -231,7 +262,7 @@
 }
 
 /*
- * panel (D26, the canvas's .pg .panel): a band with a colour is an inset card,
+ * panel (D26, the canvas's .pg .panel): a band with a color is an inset card,
  * 16px under what is above it and 24px from the page's sides, with 36px
  * corners. Its content keeps the 1200px page width, with at least 72px at the
  * sides; its default rhythm is 88px above and below. On phones it is 8px from

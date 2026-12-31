@@ -78,28 +78,6 @@ Widget menuGeometryMatrix(BuildContext context) {
           ],
         ),
       ),
-      widgetbookGeometrySpecimen(
-        context,
-        label: 'Adaptive selection',
-        description:
-            'The same choice model opens as a compact sheet or an anchored wider-layout menu.',
-        child: CatchSelectionMenu<String>.control(
-          title: 'Sort customers',
-          subtitle: 'Choose how customers are ordered.',
-          tooltip: 'Sort customers',
-          value: 'last-seen',
-          items: const [
-            CatchSelectionMenuItem(value: 'last-seen', label: 'Last seen'),
-            CatchSelectionMenuItem(
-              value: 'most-attended',
-              label: 'Most attended',
-            ),
-            CatchSelectionMenuItem(value: 'name', label: 'Name'),
-          ],
-          labelBuilder: (item) => 'Sort: ${item.label}',
-          onSelected: widgetbookIgnoreString,
-        ),
-      ),
     ],
   );
 }

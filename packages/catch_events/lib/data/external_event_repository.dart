@@ -82,12 +82,6 @@ class ExternalEventRepository {
         ),
       );
 
-  Future<List<ExternalEvent>> fetchDiscoverableExternalEvents(
-    ExternalEventDiscoveryQuery query,
-  ) async {
-    return (await fetchDiscoverableExternalEventsPage(query)).items;
-  }
-
   Future<CursorPage<ExternalEvent, PageCursor<ExternalEvent>>>
   fetchDiscoverableExternalEventsPage(
     ExternalEventDiscoveryQuery query, {
@@ -169,14 +163,4 @@ bool _sameActivityKinds(List<ActivityKind> left, List<ActivityKind> right) {
 @riverpod
 ExternalEventRepository externalEventRepository(Ref ref) {
   return ExternalEventRepository(ref.watch(firebaseFirestoreProvider));
-}
-
-@riverpod
-Future<List<ExternalEvent>> discoverableExternalEvents(
-  Ref ref,
-  ExternalEventDiscoveryQuery query,
-) {
-  return ref
-      .watch(externalEventRepositoryProvider)
-      .fetchDiscoverableExternalEvents(query);
 }

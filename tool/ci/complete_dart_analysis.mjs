@@ -32,7 +32,7 @@ export const quietMilliseconds = 2000;
 const severityRank = {ERROR: 3, WARNING: 2, INFO: 1};
 
 export function parseArguments(argv) {
-  const options = {targets: [], fatalInfos: false, fatalWarnings: true, format: "default", timeoutSeconds: 900};
+  const options = {targets: [], fatalInfos: false, fatalWarnings: true, format: "default", timeoutSeconds: 900, filesOut: null};
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === "--fatal-infos") options.fatalInfos = true;
@@ -40,6 +40,7 @@ export function parseArguments(argv) {
     else if (argument === "--format" && argv[index + 1]) options.format = argv[++index];
     else if (argument.startsWith("--format=")) options.format = argument.slice("--format=".length);
     else if (argument === "--timeout-seconds" && /^\d+$/u.test(argv[index + 1] ?? "")) options.timeoutSeconds = Number(argv[++index]);
+    else if (argument === "--files-out" && argv[index + 1]) options.filesOut = argv[++index];
     else if (argument.startsWith("-")) throw new Error(`Unknown or incomplete argument: ${argument}`);
     else options.targets.push(argument);
   }
@@ -165,6 +166,15 @@ export class AnalysisLedger {
       .sort();
   }
 
+  /** Dart files analyzed to completion, relative to `cwd`. */
+  analyzedFiles(cwd) {
+    const incomplete = new Set(this.incompleteFiles());
+    return [...this.notifications.keys()]
+      .filter((file) => file.endsWith(".dart") && !incomplete.has(file))
+      .map((file) => path.relative(cwd, file).split(path.sep).join("/"))
+      .sort();
+  }
+
   complete() {
     return !this.analyzing && this.notifications.size > 0 && this.incompleteFiles().length === 0;
   }
@@ -279,6 +289,7 @@ if (process.argv[1] === scriptPath) {
   }
   analyzeCompletely({cwd, targets: options.targets, timeoutSeconds: options.timeoutSeconds}).then((ledger) => {
     const diagnostics = ledger.diagnostics();
+    if (options.filesOut) fs.writeFileSync(options.filesOut, `${JSON.stringify(ledger.analyzedFiles(cwd))}\n`);
     process.stdout.write(formatDiagnostics(diagnostics, {format: options.format, cwd}));
     process.exitCode = exitCodeFor(diagnostics, options);
   }, (error) => {

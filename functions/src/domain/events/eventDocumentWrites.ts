@@ -13,10 +13,10 @@
  */
 
 import type {EventDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 import type {EventOrganizerSummary} from
-  "../../shared/generated/eventOrganizerSummary";
-import type {EventOrigin} from "../../shared/generated/eventOrigin";
+  "../../platform/generated/eventOrganizerSummary";
+import type {EventOrigin} from "../../platform/generated/eventOrigin";
 import * as admin from "firebase-admin";
 import {eventCohortCountFields, eventCohortCountsRef} from
   "./eventCohortCounts";

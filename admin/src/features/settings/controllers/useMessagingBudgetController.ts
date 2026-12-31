@@ -1,3 +1,4 @@
+import {randomId} from "@catch/web-config/randomId";
 import {useMutation} from "@tanstack/react-query";
 import {useCallback, useRef, useState} from "react";
 import type {AdminApplyEventMessagingBudgetCallablePayload} from
@@ -10,6 +11,7 @@ import type {AdminReviewEventMessagingBudgetCallablePayload} from
   "../../../generated/contracts/adminReviewEventMessagingBudgetCallablePayload";
 import type {AdminReviewEventMessagingBudgetCallableResponse} from
   "../../../generated/contracts/adminReviewEventMessagingBudgetCallableResponse";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
@@ -133,7 +135,7 @@ export function useMessagingBudgetController({
       onNotice("Current messaging setup loaded. No authority was granted.");
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to review the messaging setup."));
+      onError(errorText(error, "The messaging setup could not be loaded. Try again."));
       return false;
     }
   }, [onError, onNotice, reviewMutation, scope]);
@@ -190,7 +192,7 @@ export function useMessagingBudgetController({
       onNotice("Finance decision recorded. It grants no spending authority.");
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to record the finance decision."));
+      onError(errorText(error, "The decision was not confirmed. Try again; the same decision is recorded once."));
       return false;
     } finally {
       endOperation(operation);
@@ -241,7 +243,7 @@ export function useMessagingBudgetController({
       onNotice("Approved ceilings staged in paused status. No worker was activated.");
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to stage the approved ceilings."));
+      onError(errorText(error, "Staging the ceilings was not confirmed. Try again; it is applied once."));
       return false;
     } finally {
       endOperation(operation);
@@ -359,16 +361,5 @@ function normalizedScope(
 }
 
 function createRequestId(prefix: string): string {
-  const entropy = globalThis.crypto?.randomUUID?.() ??
-    `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-  return `${prefix}-${entropy}`;
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim()) return error.message;
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
+  return `${prefix}-${randomId()}`;
 }

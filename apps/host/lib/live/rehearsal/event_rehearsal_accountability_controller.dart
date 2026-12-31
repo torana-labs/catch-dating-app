@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_rehearsal_accountability.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_accountability_controller.g.dart';
@@ -29,11 +28,6 @@ enum RehearsalAccountabilityPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalAccountabilityMutationKey = ({
-  RehearsalAccountabilityScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalAccountabilityEditorState {
   const RehearsalAccountabilityEditorState();
@@ -95,12 +89,6 @@ final class RehearsalAccountabilityForm
 @riverpod
 class EventRehearsalAccountabilityController
     extends _$EventRehearsalAccountabilityController {
-  static final resolveMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalAccountabilityMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-    RehearsalActionableAccountability visit,
-  ) => (scope: visit.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

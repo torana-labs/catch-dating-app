@@ -151,7 +151,7 @@
       "id": "repo.onboarding-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/pages/onboarding/onboarding_controller_test.dart",
+      "path": "packages/catch_pages/test/onboarding/onboarding_controller_test.dart",
       "notes": "Controller tests cover entry-step selection, draft resume, profile completion mode, saveProfile, and completion mutations."
     },
     {
@@ -391,7 +391,7 @@
       ],
       "tests": [
         "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured at phone and expanded widths, with validation and text scale 2.0."
     },
@@ -412,7 +412,7 @@
       ],
       "tests": [
         "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured empty and filled at phone and medium widths, with reduced motion."
     },
@@ -434,7 +434,7 @@
       ],
       "tests": [
         "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured empty and picked at every width, with text scale 2.0. Formats and free times live in the draft until a profile field exists."
     },
@@ -454,7 +454,7 @@
       ],
       "tests": [
         "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured with a live pick and a launching-soon pick, at phone and expanded widths."
     },
@@ -525,7 +525,7 @@
         "onboarding_saved_draft"
       ],
       "tests": [
-        "test/pages/onboarding/onboarding_controller_test.dart",
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart",
         "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Deterministic route capture covers a version-3 draft resuming at likes."
@@ -544,7 +544,7 @@
         "onboarding_save_profile_error"
       ],
       "tests": [
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Save pending and visible save failure captures are registered for the city step, where setup creates the account."
     },
@@ -562,7 +562,7 @@
         "onboarding_prompts_complete_error"
       ],
       "tests": [
-        "test/pages/onboarding/onboarding_controller_test.dart"
+        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Prompts completion pending and visible failure captures are registered; add success-exit route assertions only if redirect behavior changes."
     },

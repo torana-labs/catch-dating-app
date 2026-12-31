@@ -15,6 +15,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
@@ -56,6 +57,9 @@ class AppRouterRoot extends ConsumerWidget {
     final goRouter = ref.watch(routerProvider);
     final forceUpdate = ref.watch(forceUpdateRequiredProvider);
     final isOffline = ref.watch(isObviouslyOfflineProvider);
+    final isIncomplete = ref.watch(
+      unexplainedFailuresProvider.select((errors) => errors.isNotEmpty),
+    );
     ref.watch(profileLocationInitializerProvider);
 
     return MaterialApp.router(
@@ -92,6 +96,22 @@ class AppRouterRoot extends ConsumerWidget {
                       message: context.l10n.sharedOfflineBody,
                       icon: CatchIcons.offline,
                       color: CatchTokens.of(context).warning,
+                    )
+                  else if (isIncomplete)
+                    CatchBannerStatus(
+                      id: 'load.incomplete',
+                      label: context.l10n.sharedIncompleteTitle,
+                      message: context.l10n.sharedIncompleteBody,
+                      icon: CatchIcons.warning,
+                      color: CatchTokens.of(context).warning,
+                      actions: [
+                        CatchBannerAction(
+                          label: context.l10n.sharedActionTryAgain,
+                          onPressed: ref
+                              .read(unexplainedFailuresProvider.notifier)
+                              .retry,
+                        ),
+                      ],
                     ),
                 ],
                 child: child ?? const SizedBox.shrink(),

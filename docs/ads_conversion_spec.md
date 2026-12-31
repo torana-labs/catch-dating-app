@@ -6,15 +6,15 @@ status: active
 
 # Ads Conversion Spec
 
-Catch acquisition in the browser runs through `website/src/analytics.ts`, the
-consent and lifecycle owner, and `website/src/analytics/adTags.ts`, the only
+Catch acquisition in the browser runs through `website/src/shared/analytics/analytics.ts`, the
+consent and lifecycle owner, and `website/src/shared/analytics/adTags.ts`, the only
 code that loads or calls the first-party Google tag and Meta Pixel (see
 [First-party browser transport](#first-party-browser-transport)). Public page
 classes, consent versions and click-identifier capture live in
-`website/src/analytics/catchMeasurement.ts`. The older host-only contract in the
-same file (`createCatchMeasurementController`, with the synthetic adapters in
-`website/src/shared/analytics/catchProviders.ts`) still has no transport and
-sends nothing. Server delivery, customer lists, spend and policy changes are
+`website/src/shared/analytics/catchMeasurement.ts`. The older host-only contract in the
+same file (`createCatchMeasurementController`, tested with synthetic adapters
+in `website/src/shared/analytics/catchMeasurement.test.ts`) still has no
+transport and sends nothing. Server delivery, customer lists, spend and policy changes are
 off by default. This document is the contract each change to that state must
 follow; the `Status` column of the event map records what is wired today.
 
@@ -109,7 +109,7 @@ and form events would bypass the transport's page rules.
 
 ### First-party browser transport
 
-Built on 18 November 2026 in `website/src/analytics/adTags.ts`, which holds the
+Built on 18 November 2026 in `website/src/shared/analytics/adTags.ts`, which holds the
 four destination IDs above. `analytics.ts` calls it on every page lifecycle
 update and consent change; it is not injected into the host-only controller.
 
@@ -274,7 +274,7 @@ code first and no plus (`hashedPhone` and `hashedPhoneForMeta` in
 The only email a host conversion or customer list sends is the account's
 Firebase Auth email when Auth has verified it (an email-link check, or a
 Google or Apple sign-in): `verifiedAuthEmail` in
-`functions/src/acquisition/adMatching/verifiedEmail.ts`. `users.email` and
+`functions/src/domain/supply/acquisition/adMatching/verifiedEmail.ts`. `users.email` and
 `organizers.email` are typed and never checked, so they could name someone
 else; they are never uploaded and never used to attach a Meta lead, but they
 still count for opt-outs.
@@ -292,11 +292,11 @@ Requests already accepted by a provider cannot be retracted.
 Credentials are dedicated Catch identities held in Secret Manager; shared
 business identities are unsuitable.
 
-The queue lives in `functions/src/acquisition/adConversions/`: the
+The queue lives in `functions/src/domain/supply/acquisition/adConversions/`: the
 `onAdConversionGrowthFactsWritten` trigger enqueues host conversions into
 `adConversionDeliveries`, and the `sendAdConversions` worker sends them every
 five minutes. `AD_CONVERSIONS_MODE` controls both: `off` (the default, and the
-setting in dev) enqueues and sends nothing; `validate` sends Meta
+setting in dev) enqueues and sends nothing; production runs `live`; `validate` sends Meta
 test events, only when `AD_CONVERSIONS_META_TEST_EVENT_CODE` is set, and
 Google validate-only requests, and leaves records pending; `live` records real
 conversions. The Meta token is read at send time from the pinned version in
@@ -354,7 +354,7 @@ upload leaves it, within seven days at most. One list is built.
 
 ### Active hosts on Meta
 
-`syncMetaHostAudience` (`functions/src/acquisition/adAudiences/`) runs daily at
+`syncMetaHostAudience` (`functions/src/domain/supply/acquisition/adAudiences/`) runs daily at
 04:20 India time and maintains one customer-file custom audience, "Catch |
 Active hosts", in Catch's Meta ad account `3245368689001899` (subtype `CUSTOM`,
 `customer_file_source` `USER_PROVIDED_ONLY`). The job finds it by name and
@@ -548,10 +548,11 @@ excluding Sundays only. One business day means nine working hours from the
 accepted application receipt; outside-hours time is paused. For example, a
 Saturday 17:00 application is due Monday 17:00, and a Sunday application is due
 Monday 18:00. Public holidays are not silently excluded. The deterministic
-`hostResponseDueAt` helper calculates this deadline without using the server's
+`replyDeadline` rule calculates it for Admin's Inbox, which shows each waiting
+host lead's deadline and counts the overdue ones, without using the viewer's
 local timezone. An automatic operator email, delivery receipt or stage change
 does not establish a human response. Authoritative response capture and report
-integration remain pending; this helper alone enables no SLA reporting or sends.
+integration remain pending; the Inbox deadline starts no SLA reporting or sends.
 
 ## Outcome deduplication
 
@@ -621,7 +622,7 @@ An organiser who owns a page can save its own Meta Pixel ID and GA4
 measurement ID (`organizerTrackingSettings`, see the backend operation catalog
 entry "Organizer advertising settings"). **Publication is off.** The
 versioned publication policy record
-(`functions/src/analytics/organizerTrackingPublicationPolicy.ts`) decides it.
+(`functions/src/domain/insights/analytics/organizerTrackingPublicationPolicy.ts`) decides it.
 Version 1 cites the owner's 18 Nov 2026 decision on #2063 and admits only
 `publicationAllowed: false`. Every `enabled` field and the public projection
 read the record, and the public projection never returns IDs. Only a reviewed

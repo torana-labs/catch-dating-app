@@ -12,6 +12,12 @@ permissions:
   actions: read
   contents: read
 
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 jobs:
   promote:
     name: Promote the verified Next container
@@ -27,6 +33,8 @@ jobs:
       actions: read
       # Moves the deployed/prod-website tag after a verified promotion.
       contents: write
+      # Records the released commit, the release record (releaseRecord.mjs).
+      deployments: write
       id-token: write
       # Opens or comments on the issue when a release fails its post-deploy checks.
       issues: write
@@ -64,7 +72,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
       - name: Recheck current accepted source before authentication
         run: node website/scripts/next/promoteRelease.mjs recheck
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
@@ -91,7 +99,7 @@ jobs:
             --format=json > build/next-promote/preview-service.json
           PINNED_IMAGE="$pinned" node --input-type=module -e 'import fs from "node:fs"; import {assertPreviewRuntime} from "./website/scripts/next/promoteRelease.mjs"; assertPreviewRuntime(JSON.parse(fs.readFileSync("build/next-promote/preview-service.json")), process.env.RELEASE_SHA, process.env.PINNED_IMAGE);'
           printf '%s\n' "$pinned" > build/next-promote/image-digest.txt
-      - name: Require the protected organiser-review index to be ready
+      - name: Require the protected organizer-review index to be ready
         run: |
           node --input-type=module -e 'import {gcloudIndexList} from "./tool/firebase/wait_firestore_indexes_ready.mjs"; import {assertReviewIndexReady} from "./website/scripts/next/reviewIndexRelease.mjs"; assertReviewIndexReady(gcloudIndexList({projectId: "catch-dating-app-64e51"}));'
       - name: Preserve the current Hosting rollback version

@@ -27,9 +27,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 test("owned renderers require exact source, library, owner, method and return type", () => {
   const entry = {
-    file: "packages/catch_ui/lib/src/components/catch_field_layout.dart",
-    library: "packages/catch_ui/lib/src/components/catch_field.dart",
-    owner: "CatchPersonLayout", name: "_body", returnType: "Widget",
+    file: "packages/catch_ui/lib/src/components/catch_banner.dart",
+    library: "packages/catch_ui/lib/src/components/catch_banner.dart",
+    owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget",
   };
   assert.equal(isOwnedCompositionRenderer(entry), true);
   for (const key of Object.keys(entry)) {
@@ -37,25 +37,19 @@ test("owned renderers require exact source, library, owner, method and return ty
   }
   assert.equal(isOwnedCompositionRenderer({...entry, name: "status"}), false);
   for (const [file, name] of [
-    ["apps/host/lib/programs/programs/presentation/program_events_row.dart", "programEventsField"],
+    ["apps/host/lib/routing/host_router.dart", "hostFormScreenForUri"],
   ]) {
     const factory = {
-      file, library: file, owner: null, name, returnType: "CatchField",
+      file, library: file, owner: null, name, returnType: "Widget",
     };
     assert.equal(isOwnedCompositionRenderer(factory), true);
-    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "Widget"}), false);
+    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchField"}), false);
   }
 });
 
 test("composition renderer recognition stays bound to real owner methods", () => {
   const ui = "packages/catch_ui/lib/src/components/";
   const entries = [
-    {file: `${ui}catch_action_module.dart`, library: `${ui}catch_section.dart`,
-      owner: null, name: "_buildActionModule", returnType: "Widget"},
-    {file: `${ui}catch_action_module.dart`, library: `${ui}catch_section.dart`,
-      owner: null, name: "_buildSectionModule", returnType: "Widget"},
-    {file: `${ui}catch_collection_section.dart`, library: `${ui}catch_section.dart`,
-      owner: null, name: "_buildCollectionModule", returnType: "Widget"},
     {file: `${ui}catch_banner.dart`, library: `${ui}catch_banner.dart`,
       owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget"},
   ];

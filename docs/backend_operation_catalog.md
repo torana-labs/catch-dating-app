@@ -59,30 +59,40 @@ should be repairable from edge/source documents.
 ### Callable authorisation policy
 
 Every callable states who may call it (STR-10, #2532). Build it with
-`callable(spec)` or `callableWithLimits(limits, spec)` from
-`functions/src/platform/callables/callable.ts`. The spec's `policy` and `input`
-validator are required, and the policies are in `policies.ts`:
+`callable(spec)`, or a sibling that adds limits, secrets or a service account,
+from `functions/src/platform/callables/callable.ts`. The spec's `name` (the
+Function's own), `policy` and `input` validator are required. Policies are in
+`policies.ts`:
 
 | Policy | Admits |
 |---|---|
-| `signedIn` | Any signed-in account; the handler owns further checks. |
-| `adminRoles(roles)` | A Catch admin with one of the listed role claims. |
-| `organizerManager(select)` | An owner or manager of the organiser named in the payload. |
-| `publicCallable(reason)` | Anyone; the reason says why the endpoint is open. |
-| `customPolicy(name, …)` | A named check with no shared policy yet (inside a transaction, a guest secret, a signed link). |
+| `signedIn`, `signedInWithin(limit)` | Any signed-in account, for its own things or within a limit the handler sets. |
+| `withPhone(policy)` | The people that policy admits, once their phone number is confirmed with a code. |
+| `organizerManagers`, `organizerOwner` | An owner or manager of the organizer; the owner alone. |
+| `eventManagers`, `eventTeam` | Managers of the organizer that runs the event; also its staff with a duty that covers the action. |
+| `programManagers`, `programTeam`, `momentTeam` | The same for a program, and for either kind's scheduled messages. |
+| `eventGuests`, `eventGuestsAndTeam`, `eligibleGuests` | People in the event; with its team; people its rules let in. |
+| `recordOwner`, `eitherSide` | The person a record belongs to; either side of an invitation. |
+| `linkHolder(link)`, `demoGuests` | Whoever holds the secret link, signed in or not; the same, signed in. |
+| `adminRoles(roles)`, `adminOwner`, `salesTeam`, `salesManagers`, `salesPartners` | Staff with a listed role, or an approved partner. |
+| `rehearsalHost` | The manager running a practice event. |
+| `publicCallable(reason)` | Anyone; the reason says why it is open. |
+| `organizerManager(select)`, `customPolicy(name, …)` | Checks the policy makes itself from the validated payload. |
+| `confirmedPeople(who)` | One callable's own group. Give it a name in `policies.ts` when a second callable needs it. |
 
-The wrapper runs the policy's request check before validating the payload, then
-the payload check, then the handler. Rate limits stay literal `checkRateLimit`
-calls inside the handler.
+A spec takes one of two forms. With `handle`, the wrapper validates the payload
+and the policy decides who gets in, so the handler starts with an actor. With
+`handler`, the wrapper checks only what the request alone can answer (signed in,
+admin role), and the handler validates the payload and reads the records itself,
+once and often inside its transaction. Use `handler` when something else also
+calls the handler directly, such as an assistant's door, so that no caller can
+skip its checks. Rate limits stay literal `checkRateLimit` calls inside the
+handler.
 
-#### Phase: every callable uses callable()
-
-`audit:callable-policy` (a merge-queue gate) lists every callable still built
-with a raw `onCall` by export name, in `tool/audit/callable_policy_baseline.json`.
-A new raw callable fails, and so does a listed name that is converted or gone,
-so the list only shrinks. The phase ends when the list is empty. Callables are
-converted one context at a time: admin callables first, then organiser-manager,
-then signed-in guest, then public ones.
+`audit:callable-policy` (a merge-queue gate) refuses `onCall` anywhere else in
+`functions/src`, and `functions/test/callable-app-check.test.cjs` loads every
+deployed Function and matches each callable to its policy. The few callables
+still without one are named in the check, which goes stale when they change.
 
 ## Product commands
 
@@ -100,32 +110,33 @@ workspace, never a separate demo path. Every command:
   `effects` written or proposed, `next` commands and the `receiptId`;
 - writes nothing durable on preview; on apply it recomputes, refuses a
   `confirm` whose preview changed, and records its response in
-  `commandReceipts` (`functions/src/commands/envelope.ts`), so a retry with the
+  `commandReceipts` (`functions/src/platform/commands/envelope.ts`), so a retry with the
   same key replays and the same key with another request is refused;
 - declares an effect class. `messages-guests` and `moves-money` need a
   matching `confirm`.
 
-`functions/src/commands/catalog.test.ts` keeps the catalog, the schemas and the
+`functions/src/surfaces/website/commands/catalog.test.ts` keeps the catalog, the schemas and the
 Functions exports in step. The commands so far are `workspace.ensure`
 (`ensureTryItWorkspace`), `organizer.import-from-link`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
-`event.import-from-link` (`importEventFromLink`), `event.draft`
-(`draftEvent`), `message.event-update` (`prepareEventUpdate`),
+`event.import-from-link` (`importEventFromLink`), `event.plan`
+(`planEvent`), `event.approve-plan` (`approveEventPlan`), `message.event-update` (`prepareEventUpdate`),
+`groups.sort-answers` (`sortTypedAnswers`),
 `promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),
 `night.plan` (`planNight`) and `sales.import-past` (`importPastSales`), all below. The try-it link commands that read organizer and event pages share one
-reader, `functions/src/commands/linkRead.ts`, which reads through a Supply
+reader, `functions/src/surfaces/website/commands/linkRead.ts`, which reads through a Supply
 Intake request. Links read outside a Supply Intake request (`form.import-from-link`
-and the Luma claim check) use `functions/src/commands/pageRead.ts`: the try-it
+and the Luma claim check) use `functions/src/domain/supply/pageRead.ts`: the try-it
 read budgets (`spendTryItReadBudget`, which `linkRead.ts` also spends, each
 command under its own limiter names), the do-not-list check that fails closed
 (`registryLinkSuppression`, `linksSuppressed`) and the guarded page fetcher
 under a monthly allowance (`withPageSource`). No command opens
 `pageSourceFor` or checks the registry on its own. `guests.import-list` is the one guest importer: converters for each file
-format live in `functions/src/guestImport`, and every surface reviews and
+format live in `functions/src/domain/bookings/guestImport`, and every surface reviews and
 applies through the host roster intake session.
 
-The try-it AI fallback (`functions/src/commands/aiFallback`, #2062) is shared
+The try-it AI fallback (`functions/src/platform/commands/aiFallback`, #2062) is shared
 by every command that reads a link or file its own parser cannot. It ships off:
 `AI_FALLBACK_POLICY` needs the owner's decision id and the published privacy
 notice reference before it can be enabled, and `aiFallbackPolicies/current` can
@@ -137,12 +148,12 @@ counts-only `aiFallbackAudit` row. It calls Anthropic through the programme
 assistant's federation token source; no key is stored. A refusal
 (`ai_cap_reached`, `ai_daily_limit`, `ai_unreadable`) leaves the command on its
 non-AI answer. `guests.import-list` and `sales.import-past` send only headers
-and column shapes (`functions/src/guestImport/mappingFallback.ts`);
+and column shapes (`functions/src/domain/bookings/guestImport/mappingFallback.ts`);
 `form.import-from-link` sends the page text of a form its parser cannot read
-(`functions/src/formImport/aiForm.ts`); `organizer.import-from-link` and
+(`functions/src/domain/forms/formImport/aiForm.ts`); `organizer.import-from-link` and
 `event.import-from-link` send the text of the page snapshot Supply Intake
 already stored for the request, never a second fetch
-(`functions/src/commands/aiPage.ts`).
+(`functions/src/surfaces/website/commands/aiPage.ts`).
 
 [Command Layer Map](command_layer_map.md) shows which surface calls which
 command, the shared modules each command stands on, and the paths that still
@@ -226,7 +237,7 @@ public write.
 
 | Priority | Finding | Status |
 |---|---|---|
-| P0 | `tool/contracts/firestore_contract.json` was stale for `users/{uid}.firstName`, `lastName`, and `displayName`; the generated Functions type and Firestore rules already had the fields. | Fixed in this pass. |
+| P0 | The Firestore contract file, since split into `tool/contracts/firestore_contract/`, was stale for `users/{uid}.firstName`, `lastName`, and `displayName`; the generated Functions type and Firestore rules already had the fields. | Fixed in this pass. |
 | P0 | Account deletion anonymized `name` but did not clear retained `firstName`, `lastName`, or `displayName` on `users/{uid}`. | Fixed in this pass. |
 | P1 | `RATE_LIMITS` declared several callable limits that were not applied at the handlers: `verifyRazorpayPayment`, `cancelEventSignUp`, `joinEventWaitlist`, `blockUser`, `unblockUser`, and `requestAccountDeletion`. `updateUserProfile` also had no configured limit. | Fixed. All listed handlers now call `checkRateLimit`; `updateUserProfile` is 60/minute to allow brisk field-by-field editing without leaving profile writes unbounded. |
 | P2 | The machine-readable contract records operations by collection, but not the Dart initiator method for every operation. | This doc fills the human map; a later tooling pass can validate Dart initiators automatically. |
@@ -238,7 +249,7 @@ The app's event viewer reads no callable. The Consumer app composes a guest's
 booking state from its own listeners (`composeEventViewerState` in
 `packages/catch_bookings/lib/domain/event_viewer_composition.dart`), mirroring the
 booking commands' policy and membership rules, which
-`functions/src/events/eventBookingViewerParity.test.ts` keeps in step. It never
+`functions/src/domain/events/eventBookingViewerParity.test.ts` keeps in step. It never
 reserves inventory or grants approval; existing mutation owners revalidate each
 action. The `getEventViewerState` callable that served older builds is retired
 (`functions/retired-functions.json`).
@@ -250,7 +261,7 @@ for anyone else), the guest's own `guestEventStatuses/{eventId}_{uid}` row
 (booking, roster place, website or offer payment, application and offer
 invitation) and `guestBookingFacts/{uid}` (community membership). The browser
 decides the step in the order the retired `surface: guest` read used
-(`website/src/features/events/guestEventState.ts`) and closes the entry when
+(`website/src/features/events/model/guestEventState.ts`) and closes the entry when
 the event starts or an offer invitation expires. Every command still decides.
 
 ## Cloud Functions Inventory
@@ -262,7 +273,7 @@ is `docs/migrations/clubs_to_organizers.md`.
 
 Each top-level `functions/src/` area keeps its rows in its own file under
 [`backend_operation_catalog/functions/`](backend_operation_catalog/functions/),
-named after the area (`chats.md` for `functions/src/chats/`), so changes to
+named after the area (`chats.md` for `functions/src/domain/messaging/chats/`), so changes to
 different areas never touch the same file. Each file is a table with the
 columns Function, Type, Initiator, Writes and Notes. Add or edit a Function's
 row in its area's file, creating the file with that header if the area has
@@ -364,7 +375,7 @@ cached preview) or spends a provider call, so none is a listener candidate.
 **No current client (removed November 2026).** The Host app no longer holds
 client code for `getEventAssistanceGroupStaff` / `setEventAssistanceGroupStaff`,
 `getEventAssistanceParticipation` / `setEventAssistanceParticipation`,
-`getEventAttendanceReport` and `getEventAssistanceHostGuests`: no mounted
+`getEventAttendanceReport` (since retired) and `getEventAssistanceHostGuests`: no mounted
 screen reached their repositories, reviews or editors. The callables stay
 deployed for the Host screens that will adopt them (`docs/event_success.md`).
 
@@ -390,7 +401,7 @@ schema says what the client writes; the rules still decide whether it may.
 | `ChatController.sendImage` / `ChatRepository.sendImageMessage` | Storage `matches/{matchId}/images/*`, then `matches/{matchId}/messages/{id}` | Shared `ImageUploadRepository` picks/compresses/uploads the chat image; repository writes the image message. | Storage rules prove match participation from `user1Id`/`user2Id` with legacy `participantIds` fallback; message create rules prove active match participation before Firestore write. | Yes. Media picking/compression is centralized with profile/onboarding/event-club image upload policy. | `create_chat_message` |
 | `MatchRepository.resetUnread` | `matches/{matchId}.unreadCounts.{uid}` | Reset own unread count to zero. | Participant narrow update. | Yes. | `reset_match_unread_count` |
 | `ActivityNotificationRepository` mark read | `notifications/{uid}/items/{notificationId}` | Mark one of the user's notifications read. | Owner narrow `readAt` update. | Yes. | `mark_notification_read` |
-| `EventSuccessRepository.ensurePlanForEvent` | `eventSuccessPlans/{eventId}` | Create the default live event guide in a transaction that writes only when it is absent. | Host-only create in setup status with no live-control fields. | Yes. | `create_event_success_plan` |
+| Released Host builds (`EventSuccessRepository.ensurePlanForEvent`) | `eventSuccessPlans/{eventId}` | Create the default live event guide in a transaction that writes only when it is absent. | Host-only create in setup status with no live-control fields. | Yes. | `create_event_success_plan` |
 | Host builds released before #2195 (`EventSuccessRepository.savePlan`) | `eventSuccessPlans/{eventId}` | Revision-checked partial update of setup-owned plan fields before the event is live. Current builds call `saveEventSuccessPlanSetup` instead. | Host-only setup update; participant activity, event start, live status, or `frozenAt` freezes setup fields. | Only until the Host minimum version passes #2195; then deny the client update and delete the contract. | `update_event_success_plan` |
 | `EventSuccessRepository` feedback | `eventSuccessFeedback/{eventId_uid}` | A checked-in guest's post-event feedback. | Guest create/update with validated ratings after the event ends. | Yes. | `upsert_event_success_feedback` |
 | `EventSuccessRepository` preferences | `eventSuccessPreferences/{eventId_uid}` | A guest's live-module opt-outs. | Guest create/update with validated shape. | Yes. | `upsert_event_success_preference` |
@@ -401,7 +412,7 @@ schema says what the client writes; the rules still decide whether it may.
 Program guest/household upserts and manifest imports acquire exact immutable
 `workspaceFieldAssertions`; explicit coordinator conflict choices append
 `workspaceFieldDecisions`. Lists and message delivery resolve selected evidence
-through `workspaces/workspaceFieldAuthority`. Final delivery rechecks phone proof,
+through `domain/programmes/workspaces/workspaceFieldAuthority`. Final delivery rechecks phone proof,
 consent and household binding. Program retention owns erasure; imported phone/name
 acquisition proves no account identity, membership or attendance. Whole-program
 manifest preview/commit requires one program-wide guestRelations assignment;
@@ -444,12 +455,7 @@ per function and households replied, with no guest or household names.
 The household RSVP view and every web link read return the programme's
 optional `branding`; the RSVP view also says whether the programme
 collects guest IDs (`collectsGuestIds`, from the accommodation capability).
-`listOrganizerMoments` adds per-moment plans (anchor, sent count, next run,
-board state) and the programme's active WhatsApp sender (current Host builds
-read the moments and plans from `organizerMomentViews`, see the read paths
-below);
-`listOrganizerPrograms` rows add bounded guest, flying-in and replied
-counts; `updateOrganizerProgram` sets or clears optional `branding`.
+`updateOrganizerProgram` sets or clears optional `branding`.
 
 ## Programme read paths (#1339)
 
@@ -457,9 +463,8 @@ The owner approved moving the programme screens from read callables to
 Firestore listeners on 18 November 2026. Each read is decided on its own, in
 batches by screen area: the access view and rules helpers first, then the live
 board and door, arrivals, departures and hotel, guests and staff, and last
-WhatsApp, photos and the lists. Every old callable stays deployed for older
-builds and is listed as retire-later when its screen moves; the reads no
-current Host build calls were retired in Nov 2026 (listed below).
+WhatsApp, photos and the lists. The callables these reads replaced were retired
+in Nov 2026 and are listed below, except where a paragraph says one stays.
 
 `getProgramWorkAccess` moves to a listener on the caller's own
 `programAccessViews/{programId__uid}` document. A trigger keeps the view from
@@ -631,34 +636,22 @@ and name them from every function label of the programme (read under the same
 communications gate), and sign the cover and the albums' first photos and the
 photos shown in calls of at most 60.
 
-`listOrganizerPrograms` and `getOrganizerProgram` move to
-`organizerProgramViews`: the programme object, its creator, the function count
-and the function, pickup point and hotel setup lists, kept by triggers on the
-programme and those three collections. Rules admit exactly what
+`organizerProgramViews` holds the programme object, its creator, the function
+count, the function, pickup point and hotel setup lists, and the list's guest,
+flying-in and replied counts. Triggers on the programme and those collections
+keep it, and a nightly recount corrects the counts. Rules admit exactly what
 `requireProgramSetupAccess` admits: the creator (listing by `createdBy`), the
 organizer's current managers (listing by `organizerId`) and a live
 `programAdmin` duty (one programme by id); a deleted account reads nothing. A
 function's expected and checked-in counts are not in the view (they move with
-every check-in); the phone reads them from `programResourceViews`. The list is
-the organizer's programmes ordered on the phone by start. Both callables stay
-deployed for older builds, retire-later.
+every check-in); the phone reads them from `programResourceViews`. The planner
+home and the Events tab read their rows from this view
+(`OrganizerProgramViewsRepository`).
 
-**Read path decision (Nov 2026, #1339): server-trust.** The guest, flying-in and
-replied counts of a `listOrganizerPrograms` row, and the guest, household,
-inbound journey and active staff counts of `getOrganizerProgram`, stay on those
-callables. They are tallies over every guest, household and journey of the
-programme, which change with each RSVP, import and flight update; stored copies
-would need a counter that every one of those writes contends on, or a recount of
-thousands of documents per write. Current Host builds read the programme and
-the organiser's list (`OrganizerProgramViewsRepository`) from
-`organizerProgramViews` by `organizerId`; the programme's detail asks
-`getOrganizerProgram` for its counts alongside, and shows without them when that
-fails. The Events tab (`hostEventsPrograms`) paints its programme rows from
-`organizerProgramViews` first and lays the counts of the first
-`listOrganizerPrograms` page over them when that read returns; it falls back to
-the callable's rows when the views read fails. The planner home
-(`programmesOverview`) still reads whole rows from the first
-`listOrganizerPrograms` page and waits for it. The Inbox programme audience
+**Read path decision (Nov 2026, #1339): server-trust.** The guest, household,
+inbound journey and active staff counts of a programme's detail stay on
+`getOrganizerProgram`; the detail reads everything else from the view and shows
+without the counts when that call fails. The Inbox programme audience
 checks the programme's identity and title from its `organizerProgramViews`
 document before it asks for guest pages. Rules end these reads online. Offline
 the phone gates them on the account's access views (#2175): an organiser
@@ -670,51 +663,36 @@ a live `programAdmin` duty); the list shows only the rows whose programme's view
 is the creator's or an organiser manager's, read with one query on the
 account's own views naming its uid and the organiser.
 
-`getProgramHotelRooms` moves to `programHotelRoomViews/{programId}__{hotelId}`:
-one board per hotel, exactly the callable's reply without the caller's access
-expiry and the read time (the room blocks with their peak occupancy and rooms
+`programHotelRoomViews/{programId}__{hotelId}` holds one board per hotel (the room blocks with their peak occupancy and rooms
 left, every stay with the guest's display name and its revision, and the
 routed guests with no live stay with the block the allocation policy
 suggests), kept by triggers on stays, room blocks, the hotel, inbound
 journeys, guests' names and groups and the programme's time zone. The hotel
 desk covering the hotel (coordinators and the owner too) reads it by id; a
-board past the callable's complete-read caps is written as `overflow` with
-empty lists and the phone says so, as the callable refused it. The stay
+board past the complete-read caps is written as `overflow` with empty lists
+and the phone says so. The stay
 revision the phone sends to `upsertProgramStay` comes from the board, so a
 board that has not caught up with a write is refused by the fence and reloads
-live. The callable stays deployed for older builds, retire-later.
+live.
 
-`listMyHostAssignments` moves to `hostAssignmentViews/{uid}__{kind}_{scopeId}`:
-one row per programme staff grant, event staff grant and organiser team
-membership of an account, with the title, the organiser's name and the duties
-the callable listed, plus the facts its clock-dependent filtering used (status,
-the owner approval instant, the grant's expiry and each duty's own expiry;
+`hostAssignmentViews/{uid}__{kind}_{scopeId}` holds one row per programme staff grant, event staff grant and organiser team
+membership of an account, with the title, the organiser's name and the duties,
+plus the facts that depend on the clock (status, the owner approval instant, the grant's expiry and each duty's own expiry;
 duties already expired are left out). Only that account reads its rows (a query
 naming `uid`); the phone keeps the live ones at its clock, ends access at the
 grant's or soonest live duty's expiry, and lands an account with an active team
-membership in the manager shell, as the callable's shell entry did. The rows
-grant nothing: every destination re-checks its own authority. The callable
-stays deployed for older builds, retire-later.
+membership in the manager shell. The rows grant nothing: every destination
+re-checks its own authority.
 
-`listOrganizerMoments` splits in two. The moment rows and their plan summary
-move to `organizerMomentViews/{momentId}`: the moment exactly as the callable
-returned it and its sent count and next planned run (while armed) from
+`organizerMomentViews/{momentId}` holds a moment with its sent count and next planned run (while armed) from
 `organizerMomentRuns`, kept by triggers on moments and runs; the phone works out
 the board state that compares moments (which armed moment runs next).
 Programme rows are read by the owner and the communications duty (a query naming
 `scopeKind` and `programId`), event rows by the event organiser's current
 managers (a query naming `scopeKind` and `eventId`); organiser-scope automation
 moments have no row. The event Moments screen and the programme's planned
-messages read them through listeners. The callable stays deployed for older
-builds, retire-later for its moment rows.
-
-**Read path decision (Nov 2026, #1339): server-trust.** The
-`senderConnectionId` of `listOrganizerMoments` (the organiser's active WhatsApp
-sender that new planned messages send through) stays on that callable: it is
-resolved from `organizerSenderConnections`, which holds credential references
-and stays server-only, and no view of it exists. The planned message screen
-asks the callable for it alongside the listener, and saves only once it has
-answered.
+messages read them through listeners. The sender that new planned messages go
+out through comes from `programSenderViews`.
 
 **Retired programme reads (Nov 2026).** No Host build since 1.0.5 calls them,
 and they are listed in `functions/retired-functions.json`:
@@ -842,8 +820,8 @@ server-owned; clients write nothing.
   with its frozen commercial terms. `hostCollected` charges deduct nothing
   and transfer nothing; `platformSplit` charges are split with a payment-level
   Route transfer under a lease, and `reconcileHostMembershipCharges` retries
-  with read-before-resend recovery. `listHostMembershipChargesForStatement`
-  is the commission statement's membership source.
+  with read-before-resend recovery. `billSources.ts` reads the charges for the
+  organizer's bill.
 - Prepaid billing (a provider whose payments catalog recurring ability is
   `prepaid`; Khalti today, eSewa refused until it is built) takes each period
   as one `guestPayments` payment with `purpose: membership` and an `mp_` id,
@@ -857,10 +835,13 @@ server-owned; clients write nothing.
   `reconcileHostMembershipPrepaidPayments` schedule recovers payments due by
   `recoveryDueAtMillis` with one single-field range. These payments are not a
   checkout purpose: bills read their charge (NPR is fee-waived), and sales,
-  payment issues, organizer refunds and the Stripe ledger webhook skip them;
-  guest receipts read them by name, live mode only.
-- `processHostMembershipRenewals` (`hostMemberships/renewals.ts`, scheduled
-  from `messaging/hostMembershipRenewals/triggers.ts` because payments may
+  organizer refunds and the Stripe ledger webhook skip them; guest receipts
+  read them by name, live mode only. Admin's payment issues list the ones not
+  applied, not refunded or needing review. The provider returns the member to
+  `/membership/checkout`, which claims no result and sends them back to the
+  app.
+- `processHostMembershipRenewals` (`domain/payments/hostMemberships/renewals.ts`, scheduled
+  from `domain/messaging/hostMembershipRenewals/triggers.ts` because payments may
   not import messaging) is the daily prepaid renewal job. It runs at the top
   of every UTC hour and acts only for markets in their 10:00 local hour,
   taking the time zone from the membership's currency through the market
@@ -882,7 +863,7 @@ server-owned; clients write nothing.
 - `manageEventMembershipRules` (manager) owns `eventMembershipRules`, outside
   `eventPolicy`. `signUpForFreeEvent` and `managePublicEventCheckout`
   evaluate it through
-  `hostMemberships/entitlement.ts` after the policy quote; the free and public
+  `domain/payments/hostMemberships/entitlement.ts` after the policy quote; the free and public
   paid paths record `hostMembershipBenefitUses`, and `cancelEventSignUp`
   releases them.
 - `onHostMembershipBenefitUseWritten` keeps `savedInPaise` and
@@ -904,7 +885,7 @@ holds their WhatsApp dispatch evidence. Every document carries a `source`
 content hashes over the source's own context, so sources never collide. Each
 source keeps its own contract and parser, and the WhatsApp receipt router
 picks the owning store by `source`. Senders write dispatch evidence only
-through `functions/src/delivery/whatsappDispatches.ts`, which validates each
+through `functions/src/platform/delivery/whatsappDispatches.ts`, which validates each
 document against its source's contract inside the sender's transaction.
 Event-day assistance keeps its per-channel
 collections by owner decision (12 Nov 2026).
@@ -925,13 +906,13 @@ collections by owner decision (12 Nov 2026).
 | `organizerContacts`, `organizerContactNotes`, `organizerContactTagVocabularies`, `organizerContactIdentityLinks`, `organizerContactIdentityClaims`, `organizerContactMergeReviewDecisions`, `organizerContactEventEdges`, `organizerContactTraits` | Organizer audience, merge review, and invite-attribution projections plus manager-only CRM callables | Server-only; raw contact, organizer-authored memory, identity evidence, review decisions and traits never have direct client collection access. |
 | `organizerCampaigns`, `organizerCampaignRecipients`, `organizerBroadcastSummaries`, `organizerCampaignWebhookReceipts`, `organizerSenderConnections`, `organizerMessageTemplates`, `organizerWhatsappThreads`, `organizerWhatsappMessages`, `organizerWhatsappReplyOperations` | Organizer CRM, Sends history, campaign dispatcher, Meta setup/webhook operations, and Inbox WhatsApp facets | Server-only; clients use sanitized manager callables. Announcement summaries are body-free organizer-scoped projections; provider tokens stay in Secret Manager. Resolved-contact WhatsApp bodies and at-most-once reply reservations are retained only in TTL-bound stores and never enter analytics projections. |
 | `organizerProviderConnections`, `externalEventMappings`, `providerSyncRuns` | Provider setup, mapping and reconciliation callables | Server-only; safe connection health/capability projections are returned by callables, while credentials never enter client-readable documents. |
-| `organizerPublicPage/{organizerId}`, `eventPublicPage/{eventId}`, `publicPageBuilds/{organizerId}` | `functions/src/publicPages` rebuild triggers, schedules and backfill | Server-only. The website server reads one page document per organizer or event route with the Admin SDK; the build marker is private. |
-| `cityPlans/{citySlug}` | `functions/src/cityPlans` trigger and hourly rebuild | Server-only. The website server reads one city document per homepage, Explore or city page with the Admin SDK. |
-| `organizerDirectory/{citySlug}` | `functions/src/cityPlans`, in the same transaction as `cityPlans` | Server-only. The website server reads one document per open city for the claim search and the sitemap with the Admin SDK. |
+| `organizerPublicPage/{organizerId}`, `eventPublicPage/{eventId}`, `publicPageBuilds/{organizerId}` | `functions/src/surfaces/website/publicPages` rebuild triggers, schedules and backfill | Server-only. The website server reads one page document per organizer or event route with the Admin SDK; the build marker is private. |
+| `cityPlans/{citySlug}` | `functions/src/surfaces/website/cityPlans` trigger and hourly rebuild | Server-only. The website server reads one city document per homepage, Explore or city page with the Admin SDK. |
+| `organizerDirectory/{citySlug}` | `functions/src/surfaces/website/cityPlans`, in the same transaction as `cityPlans` | Server-only. The website server reads one document per open city for the claim search and the sitemap with the Admin SDK. |
 | `publicFoundingHostOffers/{marketId}` | `adminManageFoundingHostOffers` and the founding place grant | Public read (get and list): cap, places left, status, trial days and deadline only, for the website's founding-host strip. No organizer, owner or staff identity. Direct client writes denied. `foundingHostOffers`, `foundingHostPlaces` and `foundingHostOwnerPlaces` are server-only. |
 | `organizerAttentionItems/{attentionId}` | Host Today read-through attention reconciliation | Server-only evaluated projection. The policy catalog owns predicates; the row stores bounded provenance, urgency, destination, and resolution state. Managers receive sanitized callable results, and unsupported kinds remain explicit coverage gaps rather than inferred tasks. |
 | `organizerForms`, `organizerFormDrafts`, `organizerFormVersions`, `organizerFormResponseDrafts`, `organizerFormResponses`, `organizerFormShareLinks` | Generic Host Forms lifecycle, respondent runtime, and share callables | Server-only. Managers receive bounded projections, drafts use optimistic revisions, public identities grant no Firestore access, published versions and responses are immutable snapshots, and source tokens grant attribution only. |
-| `organizerApplicationForms`, `organizerApplicationFormVersions`, `organizerApplications`, `organizerApplicationResponses`, `organizerApplicationImportReceipts` | Organizer application import, listing, detail and review callables | Server-only. These hold imported (CSV/XLSX or connector) applications: the import publishes its form version, writes immutable response snapshots and an idempotency receipt. Applications converted from Generic Forms keep only the `organizerApplications` review row; their answers are read from `organizerFormResponses` and its version, with no copy. Managers receive bounded callable projections; provider metadata never grants authority. |
+| `organizerApplicationForms`, `organizerApplicationFormVersions`, `organizerApplications`, `organizerApplicationResponses` | Organizer application listing, detail and review callables | Server-only. These hold applications a retired spreadsheet import could write, with immutable response snapshots. Applications converted from Generic Forms keep only the `organizerApplications` review row; their answers are read from `organizerFormResponses` and its version, with no copy. Managers receive bounded callable projections; provider metadata never grants authority. |
 | `participantIntakeProfiles` | Generic Forms response and profile-claim callables | Server-only. Portable prefill stays private and separate from `users`. The retired participant application flow (`participantOrganizerDataGrants`, `organizerApplicationAssets`, `organizerApplicationSourceMappings`) had no client and no data; it was removed on 12 Nov 2026. |
 | `eventStaffPresence/{eventId}_{uid}` | `heartbeatEventStaffPresence` | Managers and active `viewRoster` staff of the event may read (listener by `eventId`); every direct write is denied. Rows are current only while `expiresAt` is in the future. |
 | `eventStaffGrants/{eventId_uid}` | Event staff grant/revoke and authority guards | Direct client access denied. Staff receive only the event-scoped sanitized callable projection allowed by their unexpired, unrevoked permissions. |
@@ -939,20 +920,25 @@ collections by owner decision (12 Nov 2026).
 | `eventPlanChanges/{sourceId}` | `updateEvent` and trusted operational-notice source reader | Server-only immutable revisions. Direct client reads and writes are denied; a source applies only to the latest event revision and a qualifying roster row that existed when it committed. |
 | `eventAttendees/{attendeeId}` accountability fields | `setEventSuccessAccountabilityResolution` and live completion | Authorized Hosts may read the operational roster, but every direct write remains denied. Resolution is valid only for the exact current check-in timestamp. |
 | `organizerEventSuccessLayouts/{organizerId_layoutId}` | Event Success layout callable | Organizer managers may get/list their reusable assets. Direct client writes are denied, and participants receive only the selected timestamp-free projection through a callable/runtime bootstrap. |
-| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Event Success rotation generator, override callable, and draft trigger | Event Host get/list only; direct client writes and participant reads are denied. |
+| `eventSuccessAssignmentDrafts/{eventId_moduleId_uid}` | Event Success group and rotation generators, override callables, and draft trigger | Event Host get/list only; direct client writes and participant reads are denied. |
 | `eventSuccessPresence/{eventId_uid}` | `heartbeatEventSuccessPresence` callable | Current organizer managers get or list an event's heartbeats; attendees cannot read them and every client write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | `resolveEventSuccessLateArrival` callable | Subject attendee and authorized Host may get the deterministic resolution. Lists and every direct client write are denied. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Event Success conversation graph callables | Only the subject attendee may get the deterministic document. Hosts, other attendees, collection queries, and every direct client write are denied; Hosts receive only the numeric scorecard projection. |
+| `eventEntries/{entryId}` | `manageEventEntry`, and `manageEventContests` when the draw is made | Whoever may see the guest list may read names. Every direct client write is denied. |
+| `eventContests/{eventId}` | `manageEventContests`, `reportEventContestResult` | Hosts and judges may get it; participants may get it once shown. Lists and every direct client write are denied. |
+| `eventContestMarks/{markId}` | `saveEventContestMark` | The judge who gave the mark and the event's hosts. Every direct client write is denied. |
+| `eventScreenLinks/{eventId}` | `manageEventScreenLink` | Server-only. Every direct client read and write is denied; `getEventScreen` checks the secret in the link. |
 | `eventSuccessUnitOutcomes/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Event Host get only. Lists, attendee reads, and every direct client write are denied. |
 | `eventSuccessStandings/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Authorized Host, active participant, or ready external runtime identity may get the event projection. Lists and every direct client write are denied. |
 | `eventInviteLinkSecrets`, `eventInviteTouches`, `eventShareIntents`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch and intent evidence use TTL; raw tokens and immutable attribution facts are never directly exposed. |
 | `organizerAudienceSummaries/{organizerId}` | Audience projection and CRM summary callable | Server-only. Summaries expose only authorized aggregate responses; the projection's redelivery receipts are `commandReceipts` entries. |
-| `organizerClaimRequests/{requestId}` / `scheduleLocks/{lockId}` | Organizer claim callables; event publication, schedule edit, booking and waitlist callables (organizer locks `organizer_{organizerId}_{slot}`, user locks `user_{uid}_{slot}`) | Server-only; direct client reads/writes denied. |
+| `organizerClaimRequests/{requestId}` | Organizer claim callables | Server-only; direct client reads/writes denied. |
 | `organizers/{organizerId}` writes | Organizer create/update/archive/delete, admin publishing, and projection triggers | Public read; direct client writes denied. |
 | `organizers/{organizerId}/posts/{postId}` | `createOrganizerPost` callable | Authenticated clients can read; direct writes denied. |
 | `organizerPostDeliveryOperations/{postId}` | `createOrganizerPost` callable and `dispatchPendingOrganizerFollowerUpdates` scheduler | Server-only lease, cursor, and aggregate receipt. Managers receive only sanitized counts through callable responses. |
+| `newEventNews/{eventId}` | `createEvent` callable and `dispatchPendingOrganizerFollowerUpdates` scheduler | Server-only: a new event some followers have yet to hear about, and when to try next. Deleted once nobody is waiting, or once the event starts, is canceled or is no longer public. |
 | `organizerPostDeliveryRecipients/{receiptId}` | `createOrganizerPost` callable and `dispatchPendingOrganizerFollowerUpdates` scheduler | Server-only post-scoped, de-identified per-recipient evidence retained for 90 days through Firestore TTL. The deterministic receipt id hashes the post and UID together; no raw recipient UID or cross-post recipient key is retained. |
-| Retired `clubs`, `organizerMemberships`, `organizerHostClaims`, `organizerScheduleLocks` and `userEventScheduleLocks` | None since 11 Nov 2026 | No code reads or writes them. Payout setup checks `organizerTeamMemberships` owner seats, follows live in `organizerFollows`, and locks in `scheduleLocks`. Existing documents stay in place until the 7 Nov 2026 data hold lifts. |
+| Retired `clubs`, `organizerMemberships`, `organizerHostClaims`, `organizerScheduleLocks`, `userEventScheduleLocks` and (Dec 2026) `scheduleLocks` | None | No code reads or writes them. Payout setup checks `organizerTeamMemberships` owner seats, follows live in `organizerFollows`, and overlaps are checked against events and bookings. Existing documents stay in place until the 7 Nov 2026 data hold lifts. |
 | `users/{uid}.deleted`, `deletedAt` | Account deletion callable | Direct client writes denied. |
 | `organizers/{organizerId}.followerCount` | Organizer follow callable plus recompute trigger | Direct client writes denied. |
 | `organizers/{organizerId}.rating`, `reviewCount`, `verifiedReviewCount` | review-stat trigger | Direct client writes denied. |
@@ -995,7 +981,7 @@ collections by owner decision (12 Nov 2026).
 | `moderationFlags/{id}` | Moderation triggers | Direct client writes denied. |
 | `deletedUsers/{uid}` | Account deletion callable | Direct client writes denied. |
 | `rateLimits/{key}` | Rate-limit helper | Direct client writes denied. |
-| `commandReceipts/{command}_{id}` | Idempotent callables and triggers (`functions/src/shared/commandReceipts.ts`) | Server only; TTL policy on `expiresAt`, approved by the owner on 18 Nov 2026 after the legal hold was narrowed. |
+| `commandReceipts/{command}_{id}` | Idempotent callables and triggers (`functions/src/platform/records/commandReceipts.ts`) | Server only; TTL policy on `expiresAt`, approved by the owner on 18 Nov 2026 after the legal hold was narrowed. |
 
 ## Notification Timeline
 
@@ -1014,7 +1000,7 @@ read by updating only `readAt`.
 | Event schedule/location change | `updateEvent` callable best-effort fan-out after the event update commits. | Yes, deterministic `eventUpdated_${eventId}` item for signed-up and waitlisted participants. | Yes when `prefsRunStatusUpdates != false` and token exists. | Implemented. |
 | Host event broadcast | `sendEventBroadcast` callable from the event-scoped Host Inbox. | Yes, deterministic `eventUpdated_${broadcastId}` item for the server-resolved Booked or Prospective audience. | At most once when `prefsRunStatusUpdates != false` and a Consumer token exists; retries report unknown rather than duplicating a send. | Live. Every Host release verifies the production callable before archiving. |
 | Event cancellation | `cancelEvent` callable best-effort fan-out after the event status update commits. | Yes, deterministic `eventCancelled_${eventId}` item for signed-up and waitlisted participants. | Yes when `prefsRunStatusUpdates != false` and token exists. | Implemented; exposed from Host Manage with confirmation and retained-history copy. |
-| New event posted by followed organizer | `createEvent` callable best-effort fan-out after the event commits | Yes, deterministic `organizerUpdate_${eventId}` item for active followers, excluding the host. | Two-tier: activity for followers; push only when the follow preference and user preference allow it. | Implemented. |
+| New event posted by followed organizer | `createEvent` callable after the event commits, then `dispatchPendingOrganizerFollowerUpdates` for followers it is night for | Yes, `organizerUpdate_${eventId}` once per event for active followers, excluding the host, later followers, deleted accounts, and blocked relationships. | Two-tier: activity for followers; push only when the follow preference and user preference allow it, at 8 am where they live if it was night. The event and each follower are read again first. | Implemented. |
 | New follower post by followed organizer | `createOrganizerPost` callable plus retryable `dispatchPendingOrganizerFollowerUpdates` scheduler | Yes, deterministic `organizerUpdate_${postId}` item for active followers, excluding the host, deleted accounts, and blocked relationships, with `postId` routing metadata. | Two-tier: durable Activity for followers; preference-gated at-most-once push with accepted, failed, or unknown receipt state. | Live source; deployment required for the new retry scheduler. |
 
 Every push reads `users/{uid}/pushInstallations`; nothing reads the retired
@@ -1031,7 +1017,7 @@ in the push data for foreground validation and rendering. A per-trigger receipt
 prevents repeated fan-out, but FCM remains best-effort, not guaranteed delivery.
 
 When adding a new durable Activity producer, write the timeline item through
-`functions/src/shared/notifications.ts`, keep IDs deterministic where the
+`functions/src/platform/push/notifications.ts`, keep IDs deterministic where the
 source event has a stable ID, add Functions tests for duplicate delivery, add a
 rules test if the client read/update contract changes, and extend the
 collection's file in `tool/contracts/firestore_contract/collections/`.
@@ -1039,7 +1025,7 @@ collection's file in `tool/contracts/firestore_contract/collections/`.
 Internal demo tooling marks source documents with `demoOps`, `demoOpsId`,
 `demoOpsCommand`, `seedPrefix`, and `synthetic`. Trigger-owned notification
 projections should copy those fields through
-`functions/src/shared/demoMetadata.ts` so cleanup and single-user reset commands
+`functions/src/platform/records/demoMetadata.ts` so cleanup and single-user reset commands
 can remove derived demo activity precisely.
 
 ### Travel-triggered staff activity
@@ -1086,7 +1072,7 @@ form scopes.
 Host automations, the form automation screen and the rule editor read rules
 and runs through listeners: `onHostFormAutomationRuleChanged` writes each rule's
 row (`hostFormAutomationRuleViews/{ruleId}`) exactly as
-`listOrganizerFormAutomationRuns` returns it, the webhook secret reduced to
+the retired `listOrganizerFormAutomationRuns` returned it, the webhook secret reduced to
 `webhookSecretConfigured`, and `onHostFormAutomationRunChanged` writes each run's
 row (`hostFormAutomationRunViews/{runId}`) with its rule's current name joined
 in; a rename or owner change reconciles that rule's run views in pages of 100.
@@ -1137,17 +1123,17 @@ server-only rule documents and are never returned by callable projections.
 
 ## Private host Sales operations
 
-`admin/sales/callables.ts` owns bounded account, contact, evidence, suggestion
+`domain/sales/callables.ts` owns bounded account, contact, evidence, suggestion
 review, task, opportunity, custom-field, inbound-intent and import operations.
 Commercial pilot/quote handlers execute inside the same current-authority and
 receipt transaction. Read projections are bounded and organizer scoped.
-`admin/salesIntelligence/callables.ts` owns private configurable score policy,
+`domain/sales/salesIntelligence/callables.ts` owns private configurable score policy,
 reviewed factors and approved outreach clauses; missing factors remain unknown.
 Draft review/copy recheck source material and suppression and grant no send
 permission. Production draft execution remains a separate runtime acceptance
 step.
 
-`admin/salesIntelligence/providerRuntime.ts` is a disabled internal writing
+`domain/sales/salesIntelligence/providerRuntime.ts` is a disabled internal writing
 preparation worker, with no callable or trigger export. It reuses current
 employee/assigned-staff or own participant drafting eligibility, requires
 separate trusted public-disclosure and exact stage/billing authorization ports,
@@ -1165,9 +1151,9 @@ client, employee, delegation and budget; there is no direct database credential
 handoff. Evidence suggestions enter an employee review queue. Connecting a
 particular assistant vendor is separate from deploying this endpoint. The same
 function serves the MCP door for all of Admin
-([owner doc](../functions/src/admin/agentDoor/README.md)).
+([owner doc](../functions/src/surfaces/admin/agentDoor/README.md)).
 
-`salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
+`domain/sales/salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
 steps, owner blueprint/invitation management and bounded expiration cleanup.
 Activation requires the private runtime capability record and a valid
 `SALES_DEMO_GRANT_KEY` secret. These source exports do not establish deployment
@@ -1183,7 +1169,7 @@ no direct browser access. These source APIs do not establish deployed activation
 
 ### Demo-to-Forms setup
 
-`getSalesDemoSetup` and `prepareSalesDemoFormDraft` in `salesDemo/callables.ts`
+`getSalesDemoSetup` and `prepareSalesDemoFormDraft` in `domain/sales/salesDemo/callables.ts`
 project a reviewed setup plan and explicitly prepare its draft. The completed
 session grant authenticates the invited contact; canonical organizer claim and
 Forms manager checks separately authorize product mutation. Preparation uses the
@@ -1219,7 +1205,7 @@ through a canonical-name lookup in Settings after a Sales companion is removed.
 
 ### Organizer advertising settings (local implementation)
 
-`getOrganizerTrackingSettings` and `setOrganizerTrackingSettings` use canonical
+`setOrganizerTrackingSettings` uses canonical
 organizer manager authority, strict generated contracts and bounded rates. The
 `organizerTrackingSettings` document stores validated Meta Pixel and GA4 IDs,
 revision and the last manager to save. Writes require a first-party organizer
@@ -1246,7 +1232,7 @@ published events classify the profile eligible for Catch's own tags
 (`classifyOrganizerProfile`). The page rebuild triggers already run on every input
 (organizer, event, imported event); the retired `readPublicOrganizerTrackingSettings`
 callable answered the same per page view. Publication is decided by the versioned, code-owned record in
-`functions/src/analytics/organizerTrackingPublicationPolicy.ts`. Version 1 cites
+`functions/src/domain/insights/analytics/organizerTrackingPublicationPolicy.ts`. Version 1 cites
 the owner's 18 Nov 2026 decision on #2063 (the technical checklist belongs to the
 command layer, the owner signs off policy) and keeps `publicationAllowed: false`;
 every `enabled` field and the public projection read it, and IDs are never
@@ -1278,243 +1264,21 @@ activity. These exports do not establish deployment or production enablement.
 The website owner view reads `hostOrganizerOwnerViews/{organizerId}` (see
 `docs/backend_operation_catalog/functions/hostReadModels.md`) and writes
 through `manageOrganizerOwnerPage` (preview, setLinks, setPhotoOrder,
-sendFollowerMessage). The command requires auth, App Check, generated payload
-validation and a per-user rate limit, and derives the role from the organiser
-document (owner, editor for managers and hosts; analyst reserved). The
+addNote, pinNote, removeNote, sendFollowerMessage). The command requires auth, App Check, generated payload
+validation and a per-user rate limit, and checks the caller against the organiser
+document: the owner may do everything, a host what the owner turned on
+(`x-page-capabilities` in `contracts/shared/organizer_permissions.schema.json`). The
 `getOrganizerOwnerView` read callable was retired in Nov 2026 (#2174). setLinks reuses the owner-link policy of
 `adminUpdateOrganizerDetails`; setPhotoOrder only permutes stored photos;
+the note actions keep up to five short notes in `organizers.publicNotes`,
+checking a new note's wording before it is stored (`organizerNotes.ts`), and
+staff take one off through `adminUpdateOrganizerDetails`;
 sendFollowerMessage reserves one of two monthly sends in a transaction, then
 calls `createOrganizerPost` (whose weekly quota still applies) and releases the
 slot if that fails. `rollupOrganizerInsightsDaily` runs at 03:30 IST and writes
 yesterday's UTC `organizerInsights`; `functions/scripts/backfill-organizer-insights.cjs`
 fills up to 30 days (dry run unless `--apply`).
 
-
-## Catch-owned controlled support reply (CAT16)
-
-`adminReviewCatchWhatsappInbound` reads one exact immutable inbound text receipt
-for the configured Catch sender and verified recipient. `adminSendCatchWhatsappReply`
-with `purpose=serviceSupport` (the trial; `purpose=supportConversation` is the
-Support reply described in the Support rows above) requires the reviewed text
-hash, explicit confirmation
-that the inbound requests support, and one bounded reply body. Both require the
-configured current support/adminOwner actor, valid session, App Check and shared
-rate limits. Neither reads organizer/workspace conversations or enrolls marketing.
-The review output is scoped text/hash/deadline; the send output is the saved
-operation ID, provider message ID, delivery status and replay flag.
-
-The canonical private documents are `catchWhatsappReplyOperations/{operationId}`,
-`catchWhatsappEndpointStops/{stopId}` and
-`catchWhatsappReplyReadiness/{readinessId}`. Direct SDK access is denied even to
-staff. Operation and STOP records have no TTL; raw webhook receipts keep their
-original 30-day expiry and immutable payload. Claims are permanent per sender
-and provider inbound ID; changed bodies and uncertain attempts cannot resend.
-Status projection never grants sending, retry, consent or billing authority.
-
-The reply runtime only reads readiness; there is no attestation API.
-A separately reviewed record must bind the exact sender, recipient UID/endpoint,
-configured evidence digest, complete historical STOP coverage through verified
-atomic ingress, current owner reviewer and an expiry no later than 24 hours
-after review. Historical coverage starts at epoch to assert the complete sender
-history, including its inception; there is no partial lookback shortcut. An
-empty retained-receipt query, expired receipts or a missing record cannot prove
-clearance. Readiness revocation, recipient deletion, sender-wide withdrawal and
-STOP are read again in the final send-claim transaction after credential loading.
-Future STOP commits block later claims; a claim already committed before STOP
-may have dispatched. Marketing-purpose withdrawal is not service permission.
-
-The disconnected readiness adapter consumes one protected
-`catchWhatsappReadinessApprovals/{approvalId}` review and writes the exact
-readiness mutation plus create-only `catchWhatsappReadinessAudits/{auditId}`
-in one Firestore transaction. It validates the actual project and default
-database, complete scope, pinned `catchWhatsappReadinessIngress/{ingressId}`
-evidence and current STOP, withdrawal, deletion and readiness records. These
-three collections deny all client reads/writes, have no TTL, and contain no
-message body, raw endpoint or credential. The internal protected publisher writes
-review approvals; the operator adapter also admits exact revoke approvals. No
-live approval producer or ingress writer is provided. An existing readiness cannot be renewed or reactivated; revocation
-requires the approved digest of its exact current record. Ingress state is checked
-during provisioning; the existing send path reads readiness, not this ingress
-record. Later ingress revocation must also revoke readiness or disable outbound
-gates: changing the ingress record alone is not a sending kill switch.
-
-The source uses bounded current Auth observations and Firestore transaction
-read sets for authority, consent and readiness. Auth observations do not make
-Firebase Auth and Firestore atomic: an out-of-band role, identity or session
-mutation can race the commit. Observed drift fails closed. Before live apply,
-the operator must review that concrete residual race and any unresolved partial
-outcome; this source does not require a new global Auth serialization platform.
-The adapter itself invokes the bounded offline
-`catch.whatsapp-history-archive/v1` verifier; this is a Catch normalization,
-not a native Meta export parser. The trusted immutable source loader must pin
-exact bytes and an independent authenticity/completeness audit. Empty history,
-unsupported or truncated records, and historical STOP fail closed. No live authenticated
-history producer is provided. Independent complete historical STOP provenance is also
-mandatory: archive validation, current receipt queries and evidence hashes do
-not establish missing historical truth. No live readiness write is authorized
-by the source implementation or its synthetic fixtures.
-
-The adapter disables SDK automatic retries and retries only definite ABORTED
-conflicts, at most three attempts, reloading all facts each time. Unknown commit
-outcomes propagate without an automatic retry; an approved review cannot be
-reused after consumption. Create-only audit records are immutable through this
-adapter, not against arbitrary privileged Admin SDK mutation. Outbound gates
-remain off by default; this milestone makes no provider call, credential change,
-backend deployment or activation. The 24-hour cutoff is a transport eligibility
-rule, not a verified pricing claim.
-
-
-`whatsappReadinessEvidence.ts` provides disconnected protected producer and
-read-only loader protocols. Preparation accepts an opaque review reference and
-requires independent authenticated-review, actual atomic-ingress audit and
-immutable archive/pin sources. It validates existing contracts, exact decision
-binding and historical session observations; unexpected fields and private
-backend errors are rejected without exposing their values. Dependency arguments,
-results and archive bytes are copied across awaits. The internal create-only
-Firestore publisher and protected archive loader are implemented in
-`whatsappReadinessFirestore.ts`. The operator setup adapter binds them to the
-reviewed fixed scope and journals their effects in the same transaction. There
-is no live authenticated producer or enabled readiness output. Hashes and
-synthetic tests prove neither source authenticity nor historical completeness.
-
-The review observation binds the verified token UID/project/auth_time and token
-expiry to the observed tokens-valid-after cutoff, enabled owner role, review
-time, exact decision digest and authenticated source provenance. Token expiry
-bounds the proposed approval expiry. The current-session check also observes
-the reviewer's revocation cutoff through the existing authority store. Neither
-historical nor current observation prevents an out-of-band revoke/regrant or
-delete/recreate race. The protected archive loader revalidates the exact approval
-and existing history verifier; the operator loader additionally pins an immutable
-storage generation, bytes and an independently authenticated completeness audit.
-Caller-supplied hashes or pins cannot establish those facts. Live authorized
-source configuration and independently audited history remain separate work.
-
-The scoped Auth mutation inventory and remaining external-administration gap are
-recorded in [Readiness authority mutation boundary](data_contracts.md#readiness-authority-mutation-boundary).
-Role projections, token observations and application deletion tombstones do not
-make Auth observations atomic with Firestore commits.
-
-### First Catch WhatsApp operator source boundary
-
-`whatsappOperatorSetup.ts`, `whatsappOperatorSetupFirestore.ts` and
-`whatsappOperatorSetupSources.ts` implement an internal protected first
-operator engine. The private CLI composes these merged helpers; none is exported
-from the Functions index or exposed by a callable or UI. The protected source binds one project, Google actor, recipient,
-sender, credential-version digest and reviewed source SHA. Request input contains
-only `planId`, `planSha256` and `replayKey`; identities, role claims, credential
-metadata and history evidence never become caller facts. Configuration and tests
-use synthetic identities. Planning is read-only and expires within 15 minutes.
-
-The permanent project slot in `catchWhatsappOperatorSetupOperations` and
-create-only phase receipts in `catchWhatsappOperatorSetupAudits` have no TTL or
-reset path. The runner preserves unrelated custom claims, rejects pre-existing
-owner/authority or actor assignment state, and journals Auth intent before the
-single claim replacement. The concrete writer also consumes a create-only Auth
-dispatch-intent receipt before calling Auth, so direct adapter replay cannot
-redispatch even when the first call throws before applying. Unknown effects
-require exact receipt reconciliation;
-there is no blind second claim dispatch. The Firestore seed writes the canonical
-denied authorities, admin assignment, admin audit and setup phase atomically.
-The seed's next-second cutoff requires a new sign-in before root activation;
-token refresh alone is insufficient. Root revision 2 has only reply/review;
-recipient receive activation reuses the existing prepare/finalize store.
-
-Recipient planning also admits the exact existing single-key claim shape
-`{admin: true}` for preservation. The reviewed plan binds that decision through
-the exact recipient UID, full `recipientClaimsSha256`, source SHA and plan digest;
-bootstrap apply rechecks the full fingerprint at each mutation admission. No recipient
-Auth claim is written or removed. Its pre-existing general Admin access remains;
-legacy `admin` supplies no Catch capability. Only separately approved
-endpoint-bound `receive` is granted. Recipient `adminOwner`, `support`, other
-privileged combinations or extra claims alongside `admin: true` remain rejected.
-Actor admission, no-existing-owner/authority/assignment checks and permanent
-receipts are unchanged.
-
-Read-only reconciliation checks the current full recipient fingerprint alongside
-account incarnation and endpoint. Observed claim drift requires reconciliation;
-the status read neither changes claims nor redispatches an effect.
-
-The concrete adapters include exact setup intent and pinned authority in the
-actual transaction read set. Receive, publication and readiness effects share a
-transaction with their setup phase receipt. Publication uses independent protected
-review, ingress and immutable archive evidence; the archive loader pins generation
-and byte digest and reuses the epoch-complete verifier. Revoke admits an exact
-protected review and works after STOP or recipient deletion without loading
-history or the recipient. Replays retain exact plan, scope, nonce and replay-key
-binding and cannot renew or broaden a grant.
-
-The CLI supplies a concrete, default-denied approval loader from an explicitly
-delegated OS-owner policy directory. Planning creates a private pending plan and
-stable replay request; it never creates reviewed authorization. Apply requires a
-separately written reviewed plan and exact `bootstrap-apply` approval binding the
-plan, full scope, source SHA, compiled execution digest, replay digest and expiry.
-Missing approval fails before SDK initialization. The policy is reread before
-mutation admission and after OAuth header waits immediately before Auth dispatch;
-the runtime retains one exact plan/request binding. Remote enablement is not
-approval. The execution digest pins
-the bounded complete `functions/lib` tree, package/lock metadata, CLI, runtime
-and readiness loader files. It catches changed approved bytes; it is not independent proof of
-compilation or protection against a hostile process with the same OS UID.
-
-The lazy runtime uses current project/default-tenant Admin Auth and default
-Firestore, existing protected Google lookup, a private signature/revocation-
-verified Google ID token, and exact Secret Manager version/IAM metadata. It never
-accesses a secret payload, changes IAM or contacts Meta. Emulator redirection is
-rejected in the default runtime. SDK reads/token verification are retained, but
-the guarded claim setter uses public authenticated project-bound REST with one
-HTTP attempt, redirect rejection and an abort deadline. The Admin SDK's default
-mutation retries are deliberately bypassed after unknown outcomes. Only an
-unambiguous unconditional direct accessor binding for the pinned runtime
-principal is established by this metadata adapter;
-unsupported inherited/group/conditional access remains unproven and is not a
-request for another grant. Auth claim replacement and Firestore commit remain
-separate services with the bounded observation race described above.
-
-The command `setup-catch-whatsapp-reply.cjs` supports offline `inspect-plan` and
-`fingerprint`, read-only `plan`/`reconcile`, and separately approved bootstrap
-`apply`. Its concrete readiness loader accepts fixed private files from separately
-authorized audit custody: actual deployed atomic-ingress audit, pinned epoch-to-
-cutover archive and independent source/retention/normalization/late-arrival audits.
-A delegated custodian admits their exact hashes and full operator scope. File
-permissions, structured audit bodies and digests do not authenticate an auditor;
-the custody delegation is an explicit live authorization prerequisite with no
-default. Source publication grants none of that authority.
-
-`readiness-plan` derives the review session from verified current Google Auth and
-current root/recipient authority, validates existing strict history evidence, and
-creates only private pending review and authentication receipts. Separate private
-`readiness-ingress`, `readiness-publish` and `readiness-apply` action approvals bind
-source, executable, original plan/scope/replay, review and audit hashes. The first
-successful binding is immutable for each invocation; a coherently changed policy
-or evidence bundle during an Auth wait cannot approve captured older effects.
-Stage approval cannot outlive the review, token or admitted evidence; it never
-renews the expired bootstrap plan or permanent project slot.
-
-Approved ingress admission is create-only and uses the actual audited cutover;
-conflicts and revocation are never overwritten. Publication reuses the merged
-transactional publisher and records the exact publication digest, including its
-actual authority-observation digest, as a private pre-write witness. That witness
-is not approval. `readiness-review` reads the committed publication and returns
-integrity evidence; an independent custodian must separately admit the exact
-publication before `readiness-apply` reuses existing provisioning. No command
-manufactures history, self-approves a review, renews readiness or sends a reply.
-
-Reconcile checks the permanent slot, complete canonical phase audit chain, Auth
-dispatch intent and authority effect hashes in a read-only transaction. At the
-ready phase it additionally proves the publication, independent audit, consumed
-approval and exact readiness record against current authority, ingress, STOP,
-preferences, deletion and expiry. `readinessVerified=true` reports only a current,
-unsuppressed, unexpired record. Expired plans and historical publication evidence
-remain inspectable without any effect retry. Bootstrap completion alone does not
-establish readiness, and readiness observation is not manual send approval.
-
-The preserved `inspect-plan --plan-file <receipt>` path remains offline and prints
-`liveApplyAvailable=false`: inspecting caller JSON never authorizes it. Runtime
-configuration, commands, global admin-role consequences and the existing
-production callable route are documented in
-[release operations](release_operations.md#protected-catch-whatsapp-operator-cli).
-Source tests and publication do not authorize live execution, grants, flags,
-provider calls, deployment or sending.
 
 ### Program Lodging Planner
 

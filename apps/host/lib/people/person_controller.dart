@@ -10,12 +10,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'person_controller.g.dart';
 
-/// One person from four listeners: the directory row (name, tags,
+/// One person from five listeners: the directory row (name, tags,
 /// revision), the contact detail read model (attendance, revenue, nights),
-/// the team's newest note and the organizer, whose market currency spend is
-/// shown in. A write reaches the page through them. An organizer read that
-/// fails does not fail the page: spend falls back to the catalog default
-/// currency.
+/// the team's notes, the calls it logged and the organizer, whose
+/// market currency spend is shown in. A write reaches the page through them.
+/// An organizer read that fails does not fail the page: spend falls back to
+/// the catalog default currency. Nor do the calls, which arrive after the
+/// page and say so when they cannot be read. Where they came from, their
+/// WhatsApp answers and their messages have no listener: the server reads
+/// them once each time the page opens, and they arrive after it too.
 @riverpod
 HostPersonState hostPersonController(
   Ref ref,
@@ -34,6 +37,12 @@ HostPersonState hostPersonController(
   final organizer = catchAsyncStateFromAsyncValue(
     ref.watch(watchOrganizerProvider(organizerId)),
   );
+  final calls = catchAsyncStateFromAsyncValue(
+    ref.watch(hostContactCallsProvider(organizerId, contactId)),
+  );
+  final record = catchAsyncStateFromAsyncValue(
+    ref.watch(hostContactRecordProvider(organizerId, contactId)),
+  );
   final row = summary.value;
   final view = facts.value;
   final latest = notes.value;
@@ -50,6 +59,15 @@ HostPersonState hostPersonController(
   }
   return HostPersonState(
     status: HostPersonStatus.ready,
+    calls: calls.value?.calls ?? const [],
+    callsFailed: calls.value == null && calls.hasError,
+    history: switch (record.value) {
+      final record? => HostPersonHistory.fromRecord(record),
+      null when record.hasError => const HostPersonHistory(
+        status: HostPersonHistoryStatus.error,
+      ),
+      null => const HostPersonHistory.loading(),
+    },
     marketCurrency: organizerMarketCurrency(
       organizer.hasData ? organizer.value : null,
     ),
@@ -133,6 +151,13 @@ class HostPersonReadActions {
     _ref
       ..invalidate(hostContactSummaryRowProvider(organizerId, contactId))
       ..invalidate(hostContactDetailFactsProvider(organizerId, contactId))
-      ..invalidate(hostContactNotesProvider(organizerId, contactId));
+      ..invalidate(hostContactNotesProvider(organizerId, contactId))
+      ..invalidate(hostContactCallsProvider(organizerId, contactId))
+      ..invalidate(hostContactRecordProvider(organizerId, contactId));
   }
+
+  /// Reads where they came from, their WhatsApp answers and their messages
+  /// again after a failure; the rest of the page stays.
+  void retryHostPersonHistory(String organizerId, String contactId) =>
+      _ref.invalidate(hostContactRecordProvider(organizerId, contactId));
 }

@@ -117,7 +117,7 @@ void main() {
             });
           }
 
-          await tap(find.text('Review messages'));
+          await tap(find.text('Message delivery'));
           expect(
             find.text(guest),
             practice ? findsOneWidget : findsNWidgets(2),

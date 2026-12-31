@@ -2476,6 +2476,113 @@
       }
     },
     {
+      "actionId": "sales.partners.marketing.preview",
+      "callable": "adminPreviewSalesPartnerMarketing",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/hosts",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_preview_sales_partner_marketing_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_preview_sales_partner_marketing_response.schema.json",
+      "summary": "Read the exact approved wording a partner would be allowed to use for one organizer, campaign and channel, with the revisions an approval must name.",
+      "example": {
+        "partnerUid": "example-partner",
+        "organizerId": "example-org",
+        "campaignId": "spring-launch",
+        "channel": "email",
+        "assetIds": [
+          "example-wording"
+        ]
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read the wording a partner would be allowed to use."
+      }
+    },
+    {
+      "actionId": "sales.partners.marketing.approve",
+      "callable": "adminApproveSalesPartnerMarketing",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/hosts",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "partnerUid",
+      "requestSchema": "contracts/callables/admin_approve_sales_partner_marketing_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_approve_sales_partner_marketing_response.schema.json",
+      "summary": "Let one partner use exact approved wording about one organizer, for one campaign and channel, until a date. It sends and publishes nothing.",
+      "example": {
+        "requestId": "example-wording-approve",
+        "partnerUid": "example-partner",
+        "organizerId": "example-org",
+        "campaignId": "spring-launch",
+        "channel": "email",
+        "assetIds": [
+          "example-wording"
+        ],
+        "expectedMembershipRevision": 1,
+        "expectedGrantRevision": 0,
+        "sourceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expiresAt": "2026-10-05T12:00:00.000Z",
+        "reason": "They introduced this host."
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare letting a partner use approved wording about a host.",
+        "before": "revision"
+      }
+    },
+    {
+      "actionId": "sales.partners.marketing.revoke",
+      "callable": "adminRevokeSalesPartnerMarketing",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/hosts",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "partnerUid",
+      "requestSchema": "contracts/callables/admin_revoke_sales_partner_marketing_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_revoke_sales_partner_marketing_response.schema.json",
+      "summary": "End one partner's permission to use approved wording about an organizer.",
+      "example": {
+        "requestId": "example-wording-revoke",
+        "partnerUid": "example-partner",
+        "grantId": "example-permission",
+        "expectedMembershipRevision": 2,
+        "expectedGrantRevision": 1,
+        "reason": "The campaign ended."
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare ending a partner's use of approved wording.",
+        "before": "revision"
+      }
+    },
+    {
       "actionId": "sales.privacy.batch.apply",
       "callable": "adminApplySalesPrivacyBatch",
       "workflowIds": [
@@ -3110,6 +3217,30 @@
       "agent": {
         "permission": "settings.read",
         "rule": "look"
+      }
+    },
+    {
+      "actionId": "agent-apps.list-feature-requests",
+      "callable": "adminListAgentFeatureRequests",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_agent_feature_requests_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_agent_feature_requests_response.schema.json",
+      "summary": "List what organizers asked their agents for that the agents' tools can't do, newest first.",
+      "example": {},
+      "controlPlane": true,
+      "context": "organizers",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "List what organizers' agents couldn't do"
       }
     },
     {

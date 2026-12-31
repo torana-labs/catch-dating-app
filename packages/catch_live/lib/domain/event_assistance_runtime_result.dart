@@ -72,12 +72,19 @@ final class AssistanceRuntimeResult {
     final expectedStatus = command is AssistanceRuntimeConfigure
         ? AssistanceRuntimeRecordStatus.enabled
         : AssistanceRuntimeRecordStatus.paused;
-    final configuration = command is AssistanceRuntimeConfigure
-        ? command.configuration
-        : before.runtime?.configuration;
+    // The senders are the server's own; the rest is what was asked for.
+    final (saved, expected) = switch (command) {
+      AssistanceRuntimeConfigure(:final configuration) => (
+        runtime.configuration?.toRequestJson(),
+        configuration.toRequestJson(),
+      ),
+      AssistanceRuntimePause() => (
+        runtime.configuration?.toJson(),
+        before.runtime?.configuration?.toJson(),
+      ),
+    };
     if (runtime.status != expectedStatus ||
-        jsonEncode(runtime.configuration?.toJson()) !=
-            jsonEncode(configuration?.toJson())) {
+        jsonEncode(saved) != jsonEncode(expected)) {
       _invalid();
     }
   }

@@ -5,7 +5,7 @@ workers, trusted backend services, CLIs, and admin read models. A persistence
 adapter must project these JSON values to its native timestamp and transaction
 types without changing their semantics.
 
-The Firestore adapter (`functions/src/operations/firestoreRepository.ts`)
+The Firestore adapter (`functions/src/platform/operations/firestoreRepository.ts`)
 stores runs, work items, action receipts and leases exactly in these shapes, in
 `operationRuns`, `operationWorkItems`, `operationActionReceipts` and
 `operationLeases`. Their entries in `tool/contracts/firestore_contract/collections/`

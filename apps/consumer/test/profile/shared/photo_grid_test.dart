@@ -39,7 +39,7 @@ void main() {
 
     expect(tappedSlots, isEmpty);
     expect(find.bySemanticsLabel('Photo 1 uploading'), findsOneWidget);
-    expect(find.text('PHOTO 01'), findsOneWidget);
+    expect(find.text('Photo 01'), findsOneWidget);
     expect(find.bySemanticsLabel('Photo slot 2 unavailable'), findsOneWidget);
   });
 
@@ -89,7 +89,7 @@ void main() {
     expect(deletedSlots, [1]);
     expect(find.bySemanticsLabel('Edit photo 1'), findsOneWidget);
     expect(find.byType(CatchGradedImage), findsNWidgets(2));
-    expect(find.text('MAIN'), findsOneWidget);
+    expect(find.text('Main'), findsOneWidget);
   });
 
   testWidgets('main label can be hidden for embedded photo grids', (
@@ -109,7 +109,7 @@ void main() {
     );
 
     expect(find.byType(CatchGradedImage), findsOneWidget);
-    expect(find.text('MAIN'), findsNothing);
+    expect(find.text('Main'), findsNothing);
   });
 
   testWidgets('embedded grid ignores ambient bottom safe-area padding', (

@@ -1,5 +1,5 @@
 import {expect, it} from "vitest";
-import {canonicalProductionRedirect, websiteRequestHostname} from "./surfaceHostPolicy";
+import {canonicalProductionRedirect, isOwnAddressRead, websiteRequestHostname} from "./surfaceHostPolicy";
 import {brand} from "@catch/brand";
 
 it(`sends the production Firebase hosts to ${brand.web.domain}, keeping the path and query`, () => {
@@ -32,4 +32,15 @@ it(`sends the retired domain to ${brand.web.domain}, except app link files, Auth
 it("keeps forwarded retired hosts so the redirect can see them", () => {
   const headers = new Headers({"host": "catch-website-next-abc123-el.a.run.app", "x-forwarded-host": "catchdates.com"}); // brand-literal-ok: retired domain
   expect(websiteRequestHostname(headers, "catch-website-next")).toBe("catchdates.com"); // brand-literal-ok: retired domain
+});
+
+it("lets the Worker for organizers' own addresses read their page and its files, and nothing else", () => {
+  const firebase = "catch-dating-app-64e51.web.app";
+  for (const path of ["/site/www.example-events.test", "/_next/static/a.js", "/assets/a.svg", "/fonts/a.woff2", "/favicon.ico"]) {
+    expect(isOwnAddressRead(firebase, path)).toBe(true);
+    expect(canonicalProductionRedirect(firebase, path, "", true)).toBeNull();
+    expect(isOwnAddressRead(brand.web.domain, path)).toBe(false);
+    expect(canonicalProductionRedirect("catchdates.com", path, "", true)).toBe(`${brand.web.origin}${path}`); // brand-literal-ok: retired domain kept only to redirect
+  }
+  for (const path of ["/", "/sites/", "/organizers/", "/account/"]) expect(isOwnAddressRead(firebase, path)).toBe(false);
 });

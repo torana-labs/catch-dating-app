@@ -9,7 +9,6 @@ import 'package:catch_live/domain/event_assistance_delivery_change.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_delivery_controller.g.dart';
@@ -21,11 +20,6 @@ enum AssistanceDeliveryPhase {
   refreshRequired,
   saved,
 }
-
-typedef AssistanceDeliveryMutationKey = ({
-  EventAssistanceDeliveryScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class AssistanceDeliveryEditorState {
   const AssistanceDeliveryEditorState();
@@ -83,11 +77,6 @@ final class AssistanceDeliveryForm extends AssistanceDeliveryEditorState {
 @riverpod
 class EventAssistanceDeliveryController
     extends _$EventAssistanceDeliveryController {
-  static final handoffMutation = Mutation<EventAssistanceDeliveryResult>();
-  static AssistanceDeliveryMutationKey mutationKey(
-    EventAssistanceDeliveryReview review,
-  ) => (scope: review.delivery.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceDeliveryResult>? _inFlight;

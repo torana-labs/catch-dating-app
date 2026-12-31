@@ -2,11 +2,11 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchPageBody, CatchRoot} from "@catch/web-ui";
 import {MemoryRouter} from "react-router";
 import {expect, within} from "storybook/test";
-import {HostListingPage} from "../features/organizers/HostListingPage";
-import {OwnerView} from "../features/organizers/owner/OwnerView";
-import type {OwnerViewData} from "../features/organizers/owner/ownerViewTypes";
-import {useOwnerViewController, type OwnerTab} from "../features/organizers/owner/useOwnerViewController";
-import {organizerPageView} from "../features/organizers/organizerPageView";
+import {HostListingPage} from "../features/organizers/ui/HostListingPage";
+import {OwnerView} from "../features/organizers/ui/owner/OwnerView";
+import type {OwnerViewData} from "../features/organizers/model/ownerViewTypes";
+import {useOwnerViewController, type OwnerTab} from "../features/organizers/controllers/useOwnerViewController";
+import {organizerPageView} from "../features/organizers/model/organizerPageView";
 import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {claimedOrganizerPage, organizerPageReadAt, organizerStoryListing} from "./fixtures/organizerPages";
 import {ownerViewFixture, ownerViewStoryBackends, ownerViewStoryReviews} from "./fixtures/ownerView";
@@ -35,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 const page = claimedOrganizerPage;
 const pageView = organizerPageView(page, organizerPageReadAt);
 
-/** The whole organiser page as its team (a uid) or a signed-out visitor (null) sees it. */
+/** The whole organizer page as its team (a uid) or a signed-out visitor (null) sees it. */
 function PageStory({uid, view}: {uid: string | null; view: OwnerViewData}) {
   return (
     <WebsiteQueryProvider>
@@ -56,7 +56,7 @@ function OpenBar({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
   );
 }
 
-/** The owner bar opened on one tab, in the page body the organiser page gives it. */
+/** The owner bar opened on one tab, in the page body the organizer page gives it. */
 function PanelStory({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
   return (
     <WebsiteQueryProvider>
@@ -71,9 +71,9 @@ function PanelStory({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
 
 const owner = ownerViewFixture("owner");
 const editor = ownerViewFixture("editor");
-const analyst = ownerViewFixture("analyst");
+const salesHost = ownerViewFixture("editor", {capabilities: ["insights", "openInHost"]});
 
-/** The organiser on their own page: the bar above the public page, closed. */
+/** The organizer on their own page: the bar above the public page, closed. */
 export const OwnerPagePhone: Story = {
   globals: phone,
   parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["owner-closed"]}},
@@ -195,11 +195,11 @@ export const EditorSettingsDesktop: Story = {
   render: () => <PanelStory tab="settings" view={editor} />,
 };
 
-/** An analyst reads insights and opens events in Host; nothing else. */
-export const AnalystInsightsPhone: Story = {
+/** A host who only sees sales reads insights and opens events in Host; nothing else. */
+export const SalesHostInsightsPhone: Story = {
   globals: phone,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["analyst-tabs"]}},
-  render: () => <PanelStory tab="insights" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["sales-host-tabs"]}},
+  render: () => <PanelStory tab="insights" view={salesHost} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("tab", {name: "Insights"})).toBeVisible();
@@ -207,14 +207,14 @@ export const AnalystInsightsPhone: Story = {
   },
 };
 
-export const AnalystInsightsDesktop: Story = {
+export const SalesHostInsightsDesktop: Story = {
   globals: desktop,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["analyst-tabs"]}},
-  render: () => <PanelStory tab="insights" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_view", states: ["sales-host-tabs"]}},
+  render: () => <PanelStory tab="insights" view={salesHost} />,
 };
 
-export const AnalystSettingsPhone: Story = {
+export const SalesHostSettingsPhone: Story = {
   globals: phone,
-  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_settings_panel", states: ["analyst-host-only"]}},
-  render: () => <PanelStory tab="settings" view={analyst} />,
+  parameters: {catchComponent: {routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], id: "owner_settings_panel", states: ["sales-host-only"]}},
+  render: () => <PanelStory tab="settings" view={salesHost} />,
 };

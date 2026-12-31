@@ -24,7 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// for a stale connection), which opens the provider's sign-in. Elsewhere it
 /// names the market's first provider and where to connect it. Finish and
 /// Skip for now both move to Done: payouts can be connected later from
-/// Payments and billing.
+/// Getting paid.
 class HostSetupPaymentsScreen extends ConsumerWidget {
   const HostSetupPaymentsScreen({
     super.key,
@@ -38,9 +38,13 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final providers = organizerProvidersForCurrency(
-      currencyCodeForCityName(ref.watch(hostSetupControllerProvider).cityId),
+    final currency = currencyCodeForCityName(
+      ref.watch(hostSetupControllerProvider).cityId,
     );
+    final providers = hostConnectableProviders(currency);
+    // A market whose providers the app cannot connect still names one.
+    final suggested =
+        providers.firstOrNull ?? organizerProvidersForCurrency(currency).first;
     final signIn = providers
         .where(
           (provider) =>
@@ -53,7 +57,7 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
         : catchAsyncStateFromAsyncValue(ref.watch(provider));
     final value = setup?.value;
     final status = setup == null
-        ? switch (hostPaymentConnectPath(providers.first)) {
+        ? switch (hostPaymentConnectPath(suggested)) {
             HostPaymentConnectPath.secretKey =>
               HostSetupPayoutStatus.connectLater,
             _ => HostSetupPayoutStatus.notInApp,
@@ -77,7 +81,7 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
         ),
         body: HostSetupPaymentsBody(
           status: status,
-          providerLabel: (signIn ?? providers.first).label,
+          providerLabel: (signIn ?? suggested).label,
           pending: value?.pending ?? false,
           error: error == null
               ? null

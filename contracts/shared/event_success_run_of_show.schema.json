@@ -19,7 +19,7 @@
       "properties": {
         "stepId": {"$ref": "#/definitions/planStepId"},
         "title": {"type": "string", "minLength": 1, "maxLength": 80},
-        "durationMinutes": {"type": "integer", "minimum": 1, "maximum": 240},
+        "durationMinutes": {"type": "integer", "minimum": 1, "maximum": 4320},
         "hostInstruction": {"type": "string", "maxLength": 300},
         "attendeeExperience": {"type": "string", "maxLength": 300},
         "stage": {"$ref": "#/definitions/planStepStage"},

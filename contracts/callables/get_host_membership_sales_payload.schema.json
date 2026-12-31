@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/get_host_membership_sales_payload.schema.json",
+  "title": "GetHostMembershipSalesCallablePayload",
+  "description": "Asks what an organizer's members paid in one India-time calendar month. Only the organizer's owner may ask.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "month"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "month": {"type": "string", "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"}
+  }
+}

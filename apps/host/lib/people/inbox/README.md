@@ -70,7 +70,6 @@ Typed handoffs:
 - `contracts/callable_responses/send_organizer_whatsapp_reply_response.schema.json`
 - `contracts/callables/complete_organizer_whatsapp_connection_payload.schema.json`
 - `contracts/callables/create_organizer_post_payload.schema.json`
-- `contracts/callables/list_organizer_manual_send_tasks_payload.schema.json`
 - `contracts/callables/mark_organizer_manual_send_task_payload.schema.json`
 - `contracts/callables/open_organizer_manual_send_task_payload.schema.json`
 - `contracts/callables/organizer_campaign_action_payload.schema.json`
@@ -96,10 +95,10 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/people/conversation/messages_scope_test.dart`
-- `apps/host/test/hosts/people/sends/sends_body_test.dart`
-- `apps/host/test/hosts/people/compose_request_id_test.dart`
-- `apps/host/test/hosts/people/conversation/conversation_people_test.dart`
+- `apps/host/test/people/messages_scope_test.dart`
+- `apps/host/test/people/sends/sends_body_test.dart`
+- `apps/host/test/people/compose_request_id_test.dart`
+- `apps/host/test/people/conversation/conversation_people_test.dart`
 
 ## Maintenance
 

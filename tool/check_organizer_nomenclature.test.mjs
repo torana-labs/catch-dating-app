@@ -7,7 +7,7 @@ import {checkOrganizerNomenclature} from "./check_organizer_nomenclature.mjs";
 
 test("organizer nomenclature gate rejects legacy authority and generic copy", () => {
   const root = fixtureRoot();
-  write(root, "website/src/firebase.ts", "requestClubClaim");
+  write(root, "website/src/shared/firebase/firebase.ts", "requestClubClaim");
   write(root, "website/src/legacyApi.ts", `
     collection(db, "clubs");
     httpsCallable(functions, "createPublicClubReview");
@@ -69,7 +69,7 @@ test("organizer nomenclature gate passes a canonical fixture", () => {
     ["packages/catch_organizers/lib/data/organizer_posts_repository.dart", ["createOrganizerPost"]],
     ["packages/catch_profiles/lib/data/image_upload_repository.dart", ["organizers/"]],
     ["packages/platform/lib/routing/route_contract.dart", ["/host/organizer"]],
-    ["website/src/firebase.ts", [
+    ["website/src/shared/firebase/firebase.ts", [
       "requestOrganizerClaim", "createPublicOrganizerReview",
     ]],
     ["admin/src/shared/api/adminApi.ts", [
@@ -167,7 +167,7 @@ test("organizer nomenclature gate rejects club in the warehouse except the colum
     "bq-host-clubs": "firebase/firestore-bigquery-export@0.3.2",
     "bq-host-organizers": "firebase/firestore-bigquery-export@0.3.2",
   }}));
-  write(root, "functions/src/analytics/writer.ts", [
+  write(root, "functions/src/domain/insights/analytics/writer.ts", [
     "export const row = {club_id: id, organizer_name: name};",
     "export const fixture = {organizerId: \"club-1\", name: \"Neemwood Run Club\"};",
   ].join("\n"));
@@ -180,7 +180,7 @@ test("organizer nomenclature gate rejects club in the warehouse except the colum
     "analytics/sql/marts/refresh.sql: clubs_raw_latest",
     "extensions/bq-host-clubs.env: bq-host-clubs.env",
     "firebase.json: bq-host-clubs",
-    "functions/src/analytics/writer.ts: club_id",
+    "functions/src/domain/insights/analytics/writer.ts: club_id",
     "tool/analytics/deploy.sh: club_id",
   ]);
 });

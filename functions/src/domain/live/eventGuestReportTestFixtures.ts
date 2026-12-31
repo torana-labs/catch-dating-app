@@ -1,7 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
-import {contractFixture} from "../../shared/contractFixtures";
+import {contractFixture} from "../../platform/testing/contractFixtures";
 import {FakeFirestore, FakeSnapshot, type FakeData} from
-  "../../shared/testing/fakeFirestore";
+  "../../platform/testing/fakeFirestore";
 import {EventAttendanceDispositionStore} from "./attendanceDispositionStore";
 
 // One valid event with a guest list, for the guest report's tests. The shared

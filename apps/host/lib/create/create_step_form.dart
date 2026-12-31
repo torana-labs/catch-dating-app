@@ -62,6 +62,11 @@ class CreateStepForm extends StatelessWidget {
         onDistance: handlers.onDistance,
         onPace: handlers.onPace,
         onAddPhoto: handlers.onAddPhoto,
+        onPhoto: handlers.onPhoto,
+        onRetryPhotos: handlers.onRetryPhotos,
+        onKindName: handlers.onKindName,
+        onRunStyle: handlers.onRunStyle,
+        onResult: handlers.onResult,
         onIncluded: handlers.onIncluded,
         onAccessibility: handlers.onAccessibility,
       ),
@@ -74,7 +79,11 @@ class CreateStepForm extends StatelessWidget {
         onPickDate: handlers.onPickDate,
         onStart: handlers.onStart,
         onEnd: handlers.onEnd,
+        onMultiDay: handlers.onMultiDay,
+        onEndDate: handlers.onEndDate,
         onPlace: handlers.onPlace,
+        onSavedPlaces: handlers.onSavedPlaces,
+        onSavePlace: handlers.onSavePlace,
         onDirections: handlers.onDirections,
         onRepeat: edit == null ? handlers.onRepeat : null,
         onPlaceName: edit?.onPlaceName,
@@ -104,6 +113,8 @@ class CreateStepForm extends StatelessWidget {
         onEdit: handlers.onEditStep,
         onAdd: handlers.onAddStep,
         onPlanVisible: edit == null ? handlers.onPlanVisible : null,
+        onNeed: edit == null ? handlers.onNeed : null,
+        onRetryPhotos: handlers.onRetryPhotos,
         trailing: [
           if (edit != null && facts != null)
             // The route plan of a moving event (a run, walk, ride or

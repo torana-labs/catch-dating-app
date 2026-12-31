@@ -265,20 +265,11 @@ Widget catchHeroImageContractStates(BuildContext context) {
 )
 Widget catchScrimContractStates(BuildContext context) {
   final t = CatchTokens.of(context);
-  final walking = ActivityPalette.of(context).forKind(ActivityKind.walking);
 
   return WidgetbookContractFrame(
     title: 'CatchMediaOverlay',
     contractId: 'catch.detail_media.scrim',
-    states: [
-      'detail-hero',
-      'photo-frame',
-      'hero-tint',
-      'map-chrome',
-      'bottom',
-      'full',
-      'none',
-    ],
+    states: const ['detail-hero', 'map-chrome'],
     children: [
       WidgetbookContractStateCard(
         label: 'detail hero',
@@ -292,34 +283,6 @@ Widget catchScrimContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'photo frame',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.narrowComponentWidth,
-          height: WidgetbookPreviewLayout.stateViewportHeight,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [walking.accent, CatchTokens.editorialBlack],
-              ),
-            ),
-            child: CatchMediaOverlay.photoFrame(),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'profile hero tint',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.narrowComponentWidth,
-          height: WidgetbookPreviewLayout.tallNarrowPanelHeight,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: t.ink),
-            child: CatchMediaOverlay.heroTint(base: t.ink),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'map chrome',
         child: SizedBox(
           width: WidgetbookPreviewLayout.narrowComponentWidth,
@@ -327,37 +290,6 @@ Widget catchScrimContractStates(BuildContext context) {
           child: DecoratedBox(
             decoration: BoxDecoration(color: t.map),
             child: CatchMediaOverlay.mapChrome(base: t.ground),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'scrim styles',
-        child: WidgetbookContractWrap(
-          children: [
-            SizedBox(
-              width: WidgetbookPreviewLayout.thumbnailWidth,
-              height: WidgetbookPreviewLayout.thumbnailHeight,
-              child: CatchMediaOverlay.thumbnail(
-                variant: CatchMediaOverlayVariant.bottom,
-              ),
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.thumbnailWidth,
-              height: WidgetbookPreviewLayout.thumbnailHeight,
-              child: CatchMediaOverlay.thumbnail(
-                variant: CatchMediaOverlayVariant.full,
-              ),
-            ),
-          ],
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'none',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.thumbnailWidth,
-          height: WidgetbookPreviewLayout.thumbnailHeight,
-          child: CatchMediaOverlay.thumbnail(
-            variant: CatchMediaOverlayVariant.none,
           ),
         ),
       ),

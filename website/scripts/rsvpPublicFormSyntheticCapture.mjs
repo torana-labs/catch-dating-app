@@ -17,7 +17,7 @@ import {createRequire} from "node:module";
 // services; neither mode proves live submission, TLS, payment or release.
 const runnerPath = fileURLToPath(import.meta.url);
 const repo = path.resolve(path.dirname(runnerPath), "../..");
-const snapshotPaths = ["package.json", "package-lock.json", "admin/package.json", "website", "packages", "functions/src/shared"];
+const snapshotPaths = ["package.json", "package-lock.json", "admin/package.json", "website", "packages", "functions/src/platform"];
 export const scenarioNames = Object.freeze([
   "audience-form-desktop", "purpose-review-desktop", "purpose-review-mobile",
   "payment-test-mobile", "embedded-purpose-mobile",
@@ -254,8 +254,8 @@ async function run(env = process.env) {
     const {createServer} = await import(pathToFileURL(require.resolve("vite")).href);
     const {chromium} = require("playwright");
     const website = path.join(snapshot, "website");
-    const pageSource = path.join(website, "src/features/forms/PublicFormPage.tsx");
-    const controllerSource = path.join(website, "src/features/forms/usePublicFormController.ts");
+    const pageSource = path.join(website, "src/features/forms/ui/PublicFormPage.tsx");
+    const controllerSource = path.join(website, "src/features/forms/controllers/usePublicFormController.ts");
     const fixtureRoot = path.join(snapshot, ".rsvp-capture");
     await mkdir(fixtureRoot);
     const mock = path.join(fixtureRoot, "controller.ts");
@@ -279,7 +279,7 @@ createRoot(document.getElementById("root")).render(<QueryClientProvider client={
       plugins: [{name: "rsvp-evidence-controller", enforce: "pre", resolveId(source, importer) {
         if (!domainMode && source === "./usePublicFormController" && importer === pageSource) return mock;
         if (domainMode && importer && source.startsWith(".") &&
-            [path.join(website, "src/firebase"), path.join(website, "src/firebase.ts")]
+            [path.join(website, "src/shared/firebase/firebase"), path.join(website, "src/shared/firebase/firebase.ts")]
               .includes(path.resolve(path.dirname(importer.split("?")[0]), source))) return mock;
       }}, {name: "rsvp-evidence-html", configureServer(vite) {
         vite.middlewares.use(async (req, res, next) => {
@@ -402,7 +402,7 @@ createRoot(document.getElementById("root")).render(<QueryClientProvider client={
     }
     await publishCaptures(staging, output, {
       kind: domainMode ? "synthetic-browser-integration" : "synthetic-browser-fixture", ...provenance,
-      sourcePath: "website/src/features/forms/PublicFormPage.tsx", sourcePaths: snapshotPaths,
+      sourcePath: "website/src/features/forms/ui/PublicFormPage.tsx", sourcePaths: snapshotPaths,
       runnerSha256: digest(readFileSync(runnerPath)), browser: browser.version(),
       fixture: domainMode ? "Immutable committed custom-host gate, router, page and controller; synthetic API transport only; no live DNS, TLS, provider, submission or release proof." : "Immutable committed React page and embed installer with mocked controller; no API, applicant, or payment provider. Visual evidence only, not end-to-end submission or release proof.",
       scenarios: completed,

@@ -45,8 +45,8 @@ void main() {
         theme: AppTheme.light,
         home: Center(
           child: SizedBox(
-            width: CatchLayout.appShellNavigationBadgeWidth,
-            height: CatchLayout.appShellNavigationBadgeHeight,
+            width: 38,
+            height: 30,
             child: CatchCountBadge(
               count: 3,
               offset: const Offset(-1, 2),
@@ -62,9 +62,7 @@ void main() {
 
     final badgeBox = find.byWidgetPredicate(
       (widget) =>
-          widget is SizedBox &&
-          widget.width == CatchLayout.appShellNavigationBadgeWidth &&
-          widget.height == CatchLayout.appShellNavigationBadgeHeight,
+          widget is SizedBox && widget.width == 38 && widget.height == 30,
     );
     final boxRect = tester.getRect(badgeBox);
     final labelRect = tester.getRect(find.text('3'));
@@ -139,30 +137,38 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light.copyWith(platform: TargetPlatform.iOS),
-        home: const MediaQuery(
-          data: MediaQueryData(
+        home: MediaQuery(
+          data: const MediaQueryData(
             size: Size(393, 852),
             padding: EdgeInsets.only(bottom: 34),
             viewPadding: EdgeInsets.only(bottom: 34),
             textScaler: TextScaler.linear(1.6),
           ),
           child: Scaffold(
-            body: SizedBox.expand(),
+            body: const SizedBox.expand(),
             bottomNavigationBar: CatchTabBar<int>(
               active: 1,
               items: [
                 CatchTabBarItem(
                   id: 0,
-                  icon: Icons.confirmation_num,
+                  icon: CatchIcons.ticket,
                   label: 'Events',
                 ),
-                CatchTabBarItem(id: 1, icon: Icons.people, label: 'Customers'),
+                CatchTabBarItem(
+                  id: 1,
+                  icon: CatchIcons.people,
+                  label: 'Customers',
+                ),
                 CatchTabBarItem(
                   id: 2,
-                  icon: Icons.chat_bubble,
+                  icon: CatchIcons.conversations,
                   label: 'Messaging',
                 ),
-                CatchTabBarItem(id: 3, icon: Icons.person, label: 'Organizer'),
+                CatchTabBarItem(
+                  id: 3,
+                  icon: CatchIcons.person,
+                  label: 'Organizer',
+                ),
               ],
             ),
           ),
@@ -247,25 +253,16 @@ void main() {
             items: [
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostEvents,
-                materialIcon: CatchIcons.ticket,
-                materialSelectedIcon: CatchIcons.ticket,
-                cupertinoIcon: CatchIcons.ticket,
-                cupertinoSelectedIcon: CatchIcons.ticket,
+                icon: CatchIcons.ticket,
               ),
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostInbox,
-                materialIcon: CatchIcons.chat,
-                materialSelectedIcon: CatchIcons.chat,
-                cupertinoIcon: CupertinoIcons.chat_bubble_2,
-                cupertinoSelectedIcon: CupertinoIcons.chat_bubble_2_fill,
+                icon: CatchIcons.chat,
                 showsUnreadBadge: true,
               ),
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostOrganizer,
-                materialIcon: CatchIcons.organizer,
-                materialSelectedIcon: CatchIcons.organizer,
-                cupertinoIcon: CatchIcons.organizer,
-                cupertinoSelectedIcon: CatchIcons.organizer,
+                icon: CatchIcons.organizer,
               ),
             ],
             onChanged: (index) => tappedIndex = index,

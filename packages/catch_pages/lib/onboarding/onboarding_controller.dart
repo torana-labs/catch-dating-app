@@ -65,13 +65,7 @@ abstract class OnboardingData with _$OnboardingData {
 /// or an explicit reset, and never outlives the signed-in period.
 @riverpod
 class OnboardingController extends _$OnboardingController {
-  static const welcomeStep = OnboardingStep.welcome;
-  static const youStep = OnboardingStep.you;
   static const aboutStep = OnboardingStep.about;
-  static const likesStep = OnboardingStep.likes;
-  static const cityStep = OnboardingStep.city;
-  static const photosStep = OnboardingStep.photos;
-  static const promptsStep = OnboardingStep.prompts;
 
   static final saveProfileMutation = Mutation<void>();
 
@@ -389,17 +383,20 @@ class OnboardingController extends _$OnboardingController {
     if (existingRequest != null) return existingRequest;
 
     _setOperationPending(true);
+    final analytics = ref.read(appAnalyticsProvider);
     late final Future<void> trackedRequest;
     trackedRequest =
         _saveProfile(
-          socialIdentityOnly: socialIdentityOnly,
-          eventRequirements: eventRequirements,
-        ).whenComplete(() {
-          if (identical(_saveProfileInFlight, trackedRequest)) {
-            _saveProfileInFlight = null;
-            _setOperationPending(false);
-          }
-        });
+              socialIdentityOnly: socialIdentityOnly,
+              eventRequirements: eventRequirements,
+            )
+            .then((_) => analytics.logEvent(AnalyticsEvents.profileCompleted))
+            .whenComplete(() {
+              if (identical(_saveProfileInFlight, trackedRequest)) {
+                _saveProfileInFlight = null;
+                _setOperationPending(false);
+              }
+            });
     _saveProfileInFlight = trackedRequest;
     return trackedRequest;
   }

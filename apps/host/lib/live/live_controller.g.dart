@@ -80,7 +80,7 @@ final class HostLiveControllerProvider
 }
 
 String _$hostLiveControllerHash() =>
-    r'f8c65a5d3910294acfa6c62b32472bcf62ba2060';
+    r'7734af4a6dffe78b43554163cd588c21ee91100e';
 
 /// The live console, composed from listeners only: the plan, the roster,
 /// presence and late arrivals, open help requests, deliveries waiting on the
@@ -111,13 +111,15 @@ final class HostLiveControllerFamily extends $Family
 }
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
-/// the checked-in guests (whose arrival groups are teams too).
+/// the checked-in guests (whose arrival groups are teams too). Where partners
+/// rotate, the court rotations say who is on each side.
 
 @ProviderFor(hostLiveScoresController)
 final hostLiveScoresControllerProvider = HostLiveScoresControllerFamily._();
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
-/// the checked-in guests (whose arrival groups are teams too).
+/// the checked-in guests (whose arrival groups are teams too). Where partners
+/// rotate, the court rotations say who is on each side.
 
 final class HostLiveScoresControllerProvider
     extends
@@ -128,7 +130,8 @@ final class HostLiveScoresControllerProvider
         >
     with $Provider<HostLiveScoresState> {
   /// The scores screen, composed from the plan, the scoreboard, the teams and
-  /// the checked-in guests (whose arrival groups are teams too).
+  /// the checked-in guests (whose arrival groups are teams too). Where partners
+  /// rotate, the court rotations say who is on each side.
   HostLiveScoresControllerProvider._({
     required HostLiveScoresControllerFamily super.from,
     required Event super.argument,
@@ -183,10 +186,11 @@ final class HostLiveScoresControllerProvider
 }
 
 String _$hostLiveScoresControllerHash() =>
-    r'82d8e18826dc4ed1c84067417505a83d41eb1c3c';
+    r'7e618a4ea1a2823c8c74c3c0f5b1161c2ebee3eb';
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
-/// the checked-in guests (whose arrival groups are teams too).
+/// the checked-in guests (whose arrival groups are teams too). Where partners
+/// rotate, the court rotations say who is on each side.
 
 final class HostLiveScoresControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostLiveScoresState, Event> {
@@ -200,7 +204,8 @@ final class HostLiveScoresControllerFamily extends $Family
       );
 
   /// The scores screen, composed from the plan, the scoreboard, the teams and
-  /// the checked-in guests (whose arrival groups are teams too).
+  /// the checked-in guests (whose arrival groups are teams too). Where partners
+  /// rotate, the court rotations say who is on each side.
 
   HostLiveScoresControllerProvider call(Event event) =>
       HostLiveScoresControllerProvider._(argument: event, from: this);

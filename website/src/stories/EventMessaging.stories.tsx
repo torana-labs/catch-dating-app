@@ -1,11 +1,11 @@
 import {brand} from "@content/brand";
-import {EventMessageWithdrawalCard} from "../features/eventMessaging/EventMessageWithdrawalPanel";
-import {EventAssistanceView} from "../features/eventAssistance/EventAssistancePage";
+import {EventMessageWithdrawalCard} from "../features/eventMessaging/ui/EventMessageWithdrawalPanel";
+import {EventAssistanceView} from "../features/eventAssistance/ui/EventAssistancePage";
 import {eventMessageWithdrawalCopy} from "../content/eventMessaging";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {EventSmsPreferenceCard} from "../features/eventMessaging/EventSmsPreferencePanel";
-import type {SmsPreferenceState, SmsPreferenceView} from "../features/eventMessaging/smsPreferenceModel";
+import {EventSmsPreferenceCard} from "../features/eventMessaging/ui/EventSmsPreferencePanel";
+import type {SmsPreferenceState, SmsPreferenceView} from "../features/eventMessaging/model/smsPreferenceModel";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName} from "./fixtures/demoWorld";
 

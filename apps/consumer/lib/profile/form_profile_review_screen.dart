@@ -115,8 +115,8 @@ class FormProfileReviewSkeleton extends StatelessWidget {
             CatchIndexRow(
               title: label,
               subtitle: label,
-              density: CatchIndexRowSize.regular,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
         ],
       ),
@@ -242,7 +242,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
               ],
             ),
             if (core.isNotEmpty)
-              CatchSection.fieldRows(
+              CatchSection(
                 title: l10n.formProfileCoreTitle,
                 children: [
                   for (final field in core) ...[
@@ -296,7 +296,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                   ],
                 ],
               ),
-            CatchSection.fieldRows(
+            CatchSection(
               title: l10n.formProfileBasicsTitle,
               children: [
                 CatchText(
@@ -319,7 +319,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
               ],
             ),
             if (card.isNotEmpty)
-              CatchSection.fieldRows(
+              CatchSection(
                 title: l10n.formProfileCardTitle,
                 children: [
                   CatchText(
@@ -345,7 +345,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                     ),
                 ],
               ),
-            CatchSection.fieldRows(
+            CatchSection(
               children: [
                 CatchText(
                   l10n.formProfileConfirmationBody,

@@ -57,9 +57,6 @@ class ChatConversationsList extends StatelessWidget {
             ),
             title: preview.displayName,
             subtitle: previewTextFor?.call(preview) ?? preview.previewText,
-            value:
-                timestampTextFor?.call(preview) ??
-                AppTimeFormatters.chatTimestamp(preview.timestamp, now: now),
             badge: preview.unreadCount > 0
                 ? CatchIndexRowBadge(
                     label: '${preview.unreadCount}',
@@ -76,9 +73,12 @@ class ChatConversationsList extends StatelessWidget {
                 ? '${preview.displayName}, '
                       '${l.coreCatchPersonRowLabelLabelUnreadChats(label: preview.unreadCount)}'
                 : null,
-            density: CatchIndexRowSize.regular,
             selected: preview.matchId == selectedMatchId,
             onTap: () => onThreadSelected(preview),
+            end: CatchRowEnd.value(
+              timestampTextFor?.call(preview) ??
+                  AppTimeFormatters.chatTimestamp(preview.timestamp, now: now),
+            ),
           ),
       ],
     );

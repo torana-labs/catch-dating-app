@@ -8,10 +8,13 @@ part of 'host_today_preference_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether a host wants Today's setup steps, kept on this device.
 
 @ProviderFor(hostTodayPreferenceRepository)
 final hostTodayPreferenceRepositoryProvider =
     HostTodayPreferenceRepositoryProvider._();
+
+/// Whether a host wants Today's setup steps, kept on this device.
 
 final class HostTodayPreferenceRepositoryProvider
     extends
@@ -21,6 +24,7 @@ final class HostTodayPreferenceRepositoryProvider
           HostTodayPreferenceRepository
         >
     with $Provider<HostTodayPreferenceRepository> {
+  /// Whether a host wants Today's setup steps, kept on this device.
   HostTodayPreferenceRepositoryProvider._()
     : super(
         from: null,

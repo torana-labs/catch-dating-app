@@ -30,7 +30,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: centred tabs with dots, a run of show and media; tabs at the start on paper; and the steps layout on ink. */
+/** Every state: centered tabs with dots, a run of show and media; tabs at the start on paper; and the steps layout on ink. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">

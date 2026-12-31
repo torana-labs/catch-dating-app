@@ -24,8 +24,6 @@
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.textBlock",
-      "CatchSkeleton.circle",
-      "CatchSkeleton.custom",
       "CatchSkeleton.content"
     ]
   },
@@ -42,8 +40,6 @@
         "box",
         "text",
         "text-block",
-        "circle",
-        "custom",
         "derived-content",
         "dark"
       ]
@@ -74,14 +70,12 @@
         "required": false,
         "default": "card",
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\" | \"circle\" | \"custom\"",
+        "tsType": "\"card\" | \"box\" | \"text\" | \"textBlock\"",
         "values": [
           "card",
           "box",
           "text",
-          "textBlock",
-          "circle",
-          "custom"
+          "textBlock"
         ]
       },
       {
@@ -104,15 +98,13 @@
       "box",
       "text",
       "text-block",
-      "circle",
-      "custom",
       "derived-content"
     ],
     "slots": [
       {
         "name": "child",
-        "kind": "custom-skeleton-child",
-        "notes": "Use only when the named shapes cannot match the eventual content shape."
+        "kind": "real-content",
+        "notes": "CatchSkeleton.content only: the loaded composition with representative placeholder data."
       }
     ],
     "tokens": [
@@ -129,8 +121,6 @@
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.textBlock",
-      "CatchSkeleton.circle",
-      "CatchSkeleton.custom",
       "CatchSkeleton.content"
     ],
     "goldens": [],
@@ -158,7 +148,7 @@
       "Prefer content-shaped skeletons when the eventual layout is known.",
       "Both explicit shapes and derived layouts use the same Skeletonizer effect, token colors, motion duration, static reduced-motion fallback, and loading semantics.",
       "Prefer CatchSkeleton.content for detail or form layouts whose loaded composition can be rendered with representative placeholder data.",
-      "Repeated content loads through CatchSection and its real Field layout; unresolved page structure uses CatchStateViewport.loading or sliverLoading."
+      "Repeated content loads through CatchSection and its real Field layout; unresolved page structure uses CatchStateViewport.loading."
     ]
   },
   "governance": {

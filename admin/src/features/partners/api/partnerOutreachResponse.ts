@@ -10,7 +10,7 @@ import copySchema from "../../../../../contracts/callable_responses/admin_sales_
 import artifactSchema from "../../../../../contracts/operations/outreach_drafting_draft.schema.json";
 import selectionSchema from "../../../../../contracts/operations/outreach_drafting_selection.schema.json";
 import type {PartnerPreparation, PartnerDraft, PartnerGeneration,
-  PartnerReview, PartnerCopy, PartnerManualSend} from "./partnerOutreachTypes";
+  PartnerReview, PartnerCopy, PartnerManualSend} from "../model/partnerOutreachTypes";
 import type {DraftJob} from "../../../shared/domain/salesOutreach";
 
 const ajv = new Ajv({allErrors: false, strict: false});

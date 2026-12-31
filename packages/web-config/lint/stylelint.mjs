@@ -11,10 +11,8 @@
  *   --catch-font-*;
  * - timing: --catch-motion-*; stacking: --catch-layer-*.
  *
- * Unitless 0, auto, inherit and percentages stay allowed. Each app records the
- * violations it already has in its stylelint-suppressions.json, and
- * check-stylelint-suppressions.mjs keeps that file from holding more than the
- * stylesheets still need, so the debt can only shrink.
+ * Unitless 0, auto, inherit and percentages stay allowed. Every violation
+ * fails: tool/web/check_react_ui.mjs refuses a stylelint-suppressions.json.
  */
 
 export const reportingOptions = {

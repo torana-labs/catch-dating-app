@@ -124,7 +124,7 @@ final class ProgramSenderViewStreamProvider
 }
 
 String _$programSenderViewStreamHash() =>
-    r'b15c906987d0816929c4f629ce4fa3ed459da0d6';
+    r'ba5e01b75922dcfd553dd5c8edc58931dd6fee77';
 
 /// The program's sender view, live.
 
@@ -213,7 +213,7 @@ final class ProgramAssistantSettingsStreamProvider
 }
 
 String _$programAssistantSettingsStreamHash() =>
-    r'953fd0df4ae8a06542c7ff8cb10050a33d4ef889';
+    r'214af3d7d5b0768ed4c99e40573d956f2de3a435';
 
 /// The assistant settings and the wedding's number, live.
 

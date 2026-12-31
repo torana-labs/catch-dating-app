@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The page scroll of a screen frame: [CatchScreen] and each view of a
 /// [CatchViewScreen] scroll their body through it, and nothing else creates
@@ -23,44 +23,57 @@ class CatchScreenBodyViewport extends StatelessWidget {
     super.key,
     required this.child,
     this.fill = false,
+    this.onRefresh,
   });
 
   final bool fill;
+
+  /// See `CatchScreen.onRefresh`.
+  final Future<void> Function()? onRefresh;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final onRefresh = this.onRefresh;
     final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
-    if (fill) {
-      return CustomScrollView(
-        primary: true,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
+    // A page shorter than the screen still takes the pull.
+    final physics = onRefresh == null
+        ? null
+        : const AlwaysScrollableScrollPhysics();
+    final scrolled = fill
+        ? CustomScrollView(
+            primary: true,
+            physics: physics,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: clearance),
+                  child: child,
+                ),
+              ),
+            ],
+          )
+        : LayoutBuilder(
+            builder: (context, viewport) => SingleChildScrollView(
+              primary: true,
+              physics: physics,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(bottom: clearance),
-              child: child,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: viewport.hasBoundedHeight
+                      ? math.max(0, viewport.maxHeight - clearance)
+                      : 0,
+                ),
+                child: child,
+              ),
             ),
-          ),
-        ],
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, viewport) => SingleChildScrollView(
-        primary: true,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(bottom: clearance),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: viewport.hasBoundedHeight
-                ? math.max(0, viewport.maxHeight - clearance)
-                : 0,
-          ),
-          child: child,
-        ),
-      ),
-    );
+          );
+    return onRefresh == null
+        ? scrolled
+        : RefreshIndicator.adaptive(onRefresh: onRefresh, child: scrolled);
   }
 }
 

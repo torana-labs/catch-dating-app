@@ -2,10 +2,10 @@ import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -82,7 +82,7 @@ void main() {
       );
       await _pumpBody(tester, viewModel: _viewModel(signedUp: [later]));
       expect(find.text('Next up'), findsOneWidget);
-      final card = GuestEventCard.fromEvent(later);
+      final card = guestEventCardOf(later);
       // Beyond the week the card carries the date as well as the time.
       expect(
         find.text('${card.longDateLabel} · ${card.timeRangeLabel}'),
@@ -439,7 +439,7 @@ void main() {
         actions: actions,
       );
 
-      expect(find.text('From organisers you follow'), findsOneWidget);
+      expect(find.text('From organizers you follow'), findsOneWidget);
       final openRow = find.byKey(
         const ValueKey<String>('dashboard-home-following-near'),
       );
@@ -453,14 +453,12 @@ void main() {
       expect(open.title, 'Rooftop sketch walk');
       expect(
         tester
-            .widget<CatchText>(
-              find.descendant(
-                of: openRow,
-                matching: find.widgetWithText(CatchText, '8 left'),
-              ),
+            .widget<Text>(
+              find.descendant(of: openRow, matching: find.text('8 left')),
             )
-            .tone,
-        CatchIndexRowTone.neutral.textTone,
+            .style
+            ?.color,
+        CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
       expect(open.meta, contains('Free'));
       expect(open.progress?.value, 4);
@@ -469,14 +467,12 @@ void main() {
       final full = tester.widget<CatchIndexRow>(fullRow);
       expect(
         tester
-            .widget<CatchText>(
-              find.descendant(
-                of: fullRow,
-                matching: find.widgetWithText(CatchText, 'Full'),
-              ),
+            .widget<Text>(
+              find.descendant(of: fullRow, matching: find.text('Full')),
             )
-            .tone,
-        CatchIndexRowTone.danger.textTone,
+            .style
+            ?.color,
+        CatchIndexRowTone.danger.textTone.color(CatchTokens.light),
       );
       expect(full.meta, isNot(contains('Free')));
 

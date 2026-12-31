@@ -1,7 +1,7 @@
 /*
  * Website v2 sticky aside (CAT-248). From 840px the aside sticks 20px below
  * the top of the viewport; it fills its column, so place it in a stretched
- * CatchSplit rail. Below 840px a CatchDock is fixed to the bottom
+ * CatchStack rail. Below 840px a CatchDock is fixed to the bottom
  * edge with the summary and a D20 medium open action, and the page keeps its
  * height clear at the end. Before the page width is measured the aside shows
  * in flow, so the content stays readable without script.

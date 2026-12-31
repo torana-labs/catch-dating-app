@@ -8,17 +8,6 @@ class MoneyAmount {
   MoneyAmount plus(MoneyAmount other) =>
       MoneyAmount.inPaise(math.max(0, inPaise + other.inPaise));
 
-  MoneyAmount percent(int percent) {
-    return MoneyAmount.inPaise((inPaise * percent / 100).round());
-  }
-
-  MoneyAmount clamp({MoneyAmount? max}) {
-    final maxValue = max?.inPaise;
-    return MoneyAmount.inPaise(
-      maxValue == null ? math.max(0, inPaise) : inPaise.clamp(0, maxValue),
-    );
-  }
-
   bool get isFree => inPaise == 0;
 
   @override
@@ -178,8 +167,6 @@ class EventPriceQuote {
   final MoneyAmount cohortAdjustment;
   final MoneyAmount demandAdjustment;
   final MoneyAmount finalAmount;
-
-  bool get isFree => finalAmount.isFree;
 }
 
 extension _EventPricingPolicyX on EventPricingPolicy {

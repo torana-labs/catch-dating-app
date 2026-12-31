@@ -3,7 +3,7 @@ import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import type {SalesHistoryApi} from "./salesHistoryTypes";
+import type {SalesHistoryApi} from "../model/salesHistoryTypes";
 
 async function call<Request, Response>(name: string,
   payload: Request): Promise<Response> {

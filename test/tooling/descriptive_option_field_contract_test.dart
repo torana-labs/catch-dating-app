@@ -62,9 +62,10 @@ void main() {
       ).allMatches(productionSource).length,
       // Ten selectors were migrated; the EventAdmissionPreset and
       // EventCancellationPolicyId ones left with the legacy host screens in
-      // #1598 (the type checks above still forbid their choices form).
-      greaterThanOrEqualTo(9),
-      reason: 'The approved migration covers nine live production selectors.',
+      // #1598 (the type checks above still forbid their choices form), and one
+      // became its own screen with the Organizer tab's event defaults.
+      greaterThanOrEqualTo(8),
+      reason: 'The approved migration covers eight live production selectors.',
     );
   });
 }

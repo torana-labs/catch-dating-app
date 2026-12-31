@@ -10,29 +10,29 @@ part of 'events_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 @ProviderFor(hostEventsPrograms)
 final hostEventsProgramsProvider = HostEventsProgramsFamily._();
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 final class HostEventsProgramsProvider
     extends
         $FunctionalProvider<
-          List<OrganizerProgramListRow>,
-          List<OrganizerProgramListRow>,
-          List<OrganizerProgramListRow>
+          List<OrganizerProgramListRow>?,
+          List<OrganizerProgramListRow>?,
+          List<OrganizerProgramListRow>?
         >
-    with $Provider<List<OrganizerProgramListRow>> {
+    with $Provider<List<OrganizerProgramListRow>?> {
   /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programs section out rather than failing
-  /// Events.
+  /// out; null until they are read, so a failed read never says there are none
+  /// and never fails Events.
   HostEventsProgramsProvider._({
     required HostEventsProgramsFamily super.from,
     required String super.argument,
@@ -56,21 +56,21 @@ final class HostEventsProgramsProvider
 
   @$internal
   @override
-  $ProviderElement<List<OrganizerProgramListRow>> $createElement(
+  $ProviderElement<List<OrganizerProgramListRow>?> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  List<OrganizerProgramListRow> create(Ref ref) {
+  List<OrganizerProgramListRow>? create(Ref ref) {
     final argument = this.argument as String;
     return hostEventsPrograms(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<OrganizerProgramListRow> value) {
+  Override overrideWithValue(List<OrganizerProgramListRow>? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<OrganizerProgramListRow>>(
+      providerOverride: $SyncValueProvider<List<OrganizerProgramListRow>?>(
         value,
       ),
     );
@@ -88,15 +88,15 @@ final class HostEventsProgramsProvider
 }
 
 String _$hostEventsProgramsHash() =>
-    r'6d9a2c37f428b3424e0c1eda0930e5e044206da2';
+    r'ae22305c35110202aa67e411841b57458ba318a5';
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 final class HostEventsProgramsFamily extends $Family
-    with $FunctionalFamilyOverride<List<OrganizerProgramListRow>, String> {
+    with $FunctionalFamilyOverride<List<OrganizerProgramListRow>?, String> {
   HostEventsProgramsFamily._()
     : super(
         retry: null,
@@ -108,8 +108,8 @@ final class HostEventsProgramsFamily extends $Family
 
   /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programs section out rather than failing
-  /// Events.
+  /// out; null until they are read, so a failed read never says there are none
+  /// and never fails Events.
 
   HostEventsProgramsProvider call(String organizerId) =>
       HostEventsProgramsProvider._(argument: organizerId, from: this);
@@ -194,7 +194,7 @@ final class HostEventsControllerProvider
 }
 
 String _$hostEventsControllerHash() =>
-    r'588e09bc3dce67dd43a99d6b46a7560c3f471ee6';
+    r'5cceb5c60a6c14f3de673f8542d75bfe953a990d';
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
@@ -226,12 +226,12 @@ final class HostEventsControllerFamily extends $Family
   String toString() => r'hostEventsControllerProvider';
 }
 
-/// The commands that start this screen's reads again.
+/// The commands that start this screen's reads again or read further.
 
 @ProviderFor(hostEventsReadActions)
 final hostEventsReadActionsProvider = HostEventsReadActionsProvider._();
 
-/// The commands that start this screen's reads again.
+/// The commands that start this screen's reads again or read further.
 
 final class HostEventsReadActionsProvider
     extends
@@ -241,7 +241,7 @@ final class HostEventsReadActionsProvider
           HostEventsReadActions
         >
     with $Provider<HostEventsReadActions> {
-  /// The commands that start this screen's reads again.
+  /// The commands that start this screen's reads again or read further.
   HostEventsReadActionsProvider._()
     : super(
         from: null,

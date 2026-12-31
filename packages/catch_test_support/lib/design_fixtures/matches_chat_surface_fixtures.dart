@@ -563,10 +563,6 @@ class MatchesChatFixtureSafetyRepository implements SafetyRepository {
       const Stream<List<BlockedUser>>.empty();
 
   @override
-  Future<Set<String>> fetchBlockedUserIds({required String uid}) async =>
-      const <String>{};
-
-  @override
   Future<void> blockUser({
     required String targetUserId,
     String source = 'profile',

@@ -13,8 +13,8 @@ import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_screen.dart';
 import 'package:catch_host_app/events/events_state.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/forms/form_automations_screen.dart';
@@ -58,36 +58,37 @@ import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
 import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
+import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../hosts/organizer/organizer_captures.dart';
-import '../../support/hosts/people/people_captures.dart';
-import '../../support/hosts/people/people_fixtures.dart';
-import '../../support/hosts/programs/planner_fixtures.dart';
-import '../../support/hosts/programs/staff_captures.dart';
-import '../../support/hosts/programs/staff_fixtures.dart';
+import '../../support/organizer/organizer_captures.dart';
+import '../../support/people/people_captures.dart';
+import '../../support/people/people_fixtures.dart';
+import '../../support/programs/planner_fixtures.dart';
+import '../../support/programs/staff_captures.dart';
+import '../../support/programs/staff_fixtures.dart';
 import '../shared/door_capture.dart';
 import '../shared/host_routed_shell_capture.dart';
 
@@ -98,17 +99,21 @@ final _failure = StateError('The read was refused');
 final _organizer = HostOperationsFixtures.primaryOrganizer;
 final _now = DateTime(2026, 10, 27, 16);
 
-List<Object> _signedIn() => [
+List<Object> _signedIn({List<OrganizerRefund> refunds = const []}) => [
   ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
   ...hostOperationsProviderOverrides(
+    refunds: refunds,
     hostedOrganizers: [_organizer],
     ownedOrganizers: [_organizer],
   ),
 ];
 
 /// Today with every read of its own answered as [state].
-List<Object> _today(HostTodayState state) => [
-  ..._signedIn(),
+List<Object> _today(
+  HostTodayState state, {
+  List<OrganizerRefund> refunds = const [],
+}) => [
+  ..._signedIn(refunds: refunds),
   hostTodayControllerProvider(
     HostTodayRequest(
       organizerId: _organizer.id,
@@ -208,6 +213,9 @@ List<Object> _automations(HostAutomationsState state) => [
     peopleOrganizer.id,
     DateTime(peopleNow.year, peopleNow.month),
   ).overrideWithValue(state),
+  hostEventMessagesProvider(
+    peopleOrganizer.id,
+  ).overrideWithValue(eventMessagesState),
 ];
 
 // ---- Forms and answers ----------------------------------------------------
@@ -356,6 +364,7 @@ _Live<T> _live<T>(T value) =>
     (value: value, snapshotAt: null, snapshotExpiresAt: null);
 
 List<Object> _work() => [
+  myProgramStaffInvitesProvider.overrideWithValue(const AsyncData([])),
   uidProvider.overrideWithValue(const AsyncData<String?>('pooja')),
   isObviouslyOfflineProvider.overrideWithValue(false),
   programOperationsStateProvider(
@@ -453,8 +462,6 @@ final _noInbound = ProgramHotelInbound(
   generatedAt: staffDayNow,
   trips: const [],
   expectedLegs: const [],
-  nextTripCursor: null,
-  nextExpectedCursor: null,
 );
 
 List<Object> _functionDoor(AsyncValue<_Live<ProgramDoorView>> value) => [
@@ -601,6 +608,29 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     builder: (context) => _todayScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'host_today_refunds',
+    routeIds: const <String>['hostTodayScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _today(
+      const HostTodayState(status: HostTodayStatus.empty),
+      refunds: [
+        for (final (index, amountMinor, days) in const [
+          (1, 120000, 4),
+          (2, 60000, 0),
+        ])
+          OrganizerRefund(
+            source: OrganizerRefundSource.publicEvent,
+            paymentId: 'pp_${'$index' * 32}',
+            amountMinor: amountMinor,
+            currency: 'INR',
+            dueSince: _now.subtract(Duration(days: days, hours: 2)),
+          ),
+      ],
+    ),
+    builder: (context) => _todayScreen(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_events_loading',
     routeIds: const <String>['hostEventsScreen'],
     device: CaptureDevice.claudePhone390,
@@ -636,11 +666,20 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     builder: (context) => hostPeopleFilterCapture(),
   ),
   ScreenCaptureEntry(
+    id: 'host_people_removed_sheet',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _peopleScope(),
+    builder: (context) => hostRemovedPeopleCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_people_loading',
     routeIds: const <String>['hostAudienceScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _people(const HostPeopleState.loading()),
+    providerOverrides: _people(
+      const HostPeopleState(status: HostPeopleStatus.loading),
+    ),
     builder: (context) => const HostPeopleScreen(),
   ),
   ScreenCaptureEntry(
@@ -767,7 +806,9 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostAudienceAutomationsScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _automations(const HostAutomationsState.loading()),
+    providerOverrides: _automations(
+      const HostAutomationsState(status: HostAutomationsStatus.loading),
+    ),
     builder: (context) =>
         HostAutomationsScreen(organizerId: peopleOrganizer.id, now: peopleNow),
   ),
@@ -1273,7 +1314,6 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
         programId: plannerProgramId,
         accessExpiresAt: null,
         trips: [],
-        nextCursor: null,
       ),
     ),
     builder: (context) =>

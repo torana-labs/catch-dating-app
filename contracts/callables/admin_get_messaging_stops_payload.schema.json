@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_get_messaging_stops_payload.schema.json",
+  "title": "AdminGetMessagingStopsCallablePayload",
+  "description": "Reads Settings → Messages: the channels staff have stopped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {},
+  "x-callable-aliases": [
+    "adminGetMessagingStops"
+  ]
+}

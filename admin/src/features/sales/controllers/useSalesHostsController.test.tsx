@@ -193,6 +193,14 @@ describe("useSalesHostsController", () => {
     expect(onError).toHaveBeenCalledWith("Account changed since review.");
   });
 
+  it("says when people could not be loaded, and when they are still loading", async () => {
+    const {wrapper} = createQueryHarness();
+    repository.listSalesContacts.mockRejectedValue(new Error("Offline"));
+    const {result} = renderHook(() => useSalesHostsController({ownerUid: null, selectedOrganizerId: "harbor", uid: "dev", onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    expect(result.current).toMatchObject({contactsLoading: true, contactsFailed: false});
+    await waitFor(() => expect(result.current).toMatchObject({contactsLoading: false, contactsFailed: true}));
+  });
+
   it("reads and saves private fields for the team, and doesn't ask for them for a sales associate", async () => {
     repository.setSalesCustomFieldValue.mockResolvedValue({});
     const {wrapper} = createQueryHarness();

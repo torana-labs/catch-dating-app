@@ -113,10 +113,22 @@ it("denies without choosing an assistant", async () => {
     requestId: "request-0000000000000001", decision: "deny"}));
 });
 
-it("an expired request says so", async () => {
-  repository.getAssistantConnection.mockRejectedValue(new Error("expired"));
+it("an expired request says so in the server's words", async () => {
+  repository.getAssistantConnection.mockRejectedValue(new Error("This connection request has expired or was already answered."));
   draw("request-0000000000000002");
-  expect(await screen.findByText("This connection request can't be answered")).toBeTruthy();
+  expect(await screen.findByText("This connection request could not be opened")).toBeTruthy();
+  expect(screen.getByText(/has expired or was already answered\./u)).toBeTruthy();
+});
+
+it("a dropped connection is not called expired, and can be tried again", async () => {
+  const request = await repository.getAssistantConnection();
+  repository.getAssistantConnection.mockRejectedValueOnce(Object.assign(new Error("internal"), {code: "functions/internal"}))
+    .mockResolvedValue(request);
+  draw("request-0000000000000001");
+  expect(await screen.findByText("This connection request could not be opened")).toBeTruthy();
+  expect(screen.queryByText(/expired|already answered/u)).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+  expect(await screen.findByText("Connect Example Assistant")).toBeTruthy();
 });
 
 it("gives Admin permissions by area, with nothing ticked at first", async () => {

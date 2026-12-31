@@ -22,7 +22,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
       'custom-padding',
       'page-insets',
       'form-step-insets',
-      'sliver-insets',
       'screen-lane',
       'screen-gutters',
     ],
@@ -97,22 +96,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
           height: WidgetbookPreviewLayout.insetPreviewHeight,
           child: CatchPageBody.formStep(
             child: WidgetbookContractBodySpec(label: 'Form step content'),
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'sliver-insets',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchPageBody.sliver(
-                child: SliverToBoxAdapter(
-                  child: WidgetbookContractBodySpec(
-                    label: 'Sliver page content',
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),

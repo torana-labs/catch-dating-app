@@ -1,6 +1,10 @@
+import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
+import 'package:catch_host_app/events/widgets/events_programs_section.dart';
 import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
@@ -10,7 +14,8 @@ import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_li
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_function_row.dart';
+import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -193,7 +198,7 @@ Widget hostProgramSpotlightHeaderUseCase(BuildContext context) =>
     CatchStack(children: [HostProgramSpotlightHeader(state: _programState)]);
 
 @widgetbook.UseCase(
-  name: 'All guests and no reply',
+  name: 'People, households and no reply',
   type: HostProgramGuestFilterTabBar,
   path: _programsPath,
 )
@@ -201,6 +206,8 @@ Widget hostProgramGuestFilterTabBarUseCase(BuildContext context) => CatchStack(
   children: [
     HostProgramGuestFilterTabBar(
       state: _programState,
+      layout: HostProgramGuestLayout.people,
+      onLayout: (_) {},
       filter: HostProgramGuestFilter.all,
       onFilter: (_) {},
     ),
@@ -294,7 +301,7 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
     HostEventGuestRow(
       name: 'Zoya Merchant',
       note: 'asked to join',
-      action: const CatchIndexRowAction(
+      end: const CatchRowEndAction(
         label: 'Let in',
         onPressed: widgetbookNoop,
       ),
@@ -303,26 +310,142 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
   ],
 );
 
+HostEventRosterInsight _labelled(
+  String attendeeId,
+  Set<HostRosterInsightSignal> labels, {
+  int nights = 5,
+}) => HostEventRosterInsight(
+  attendeeId: attendeeId,
+  contactId: null,
+  availability: HostRosterInsightAvailability.ready,
+  signals: labels,
+  priorAttendedEventCount: nights,
+  priorExpectedEventCount: nights,
+  priorNoShowCount: 0,
+  lastAttendedAt: null,
+  attendanceRate: null,
+  catchSpend: const [],
+);
+
 @widgetbook.UseCase(
-  name: 'A programme with its functions',
-  type: HostEventsProgramTile,
+  name: 'With labels',
+  type: HostEventGuestRow,
   path: _eventsPath,
 )
-Widget hostEventsProgramTileUseCase(BuildContext context) => CatchStack(
+Widget hostEventGuestLabelsUseCase(BuildContext context) => CatchStack(
   children: [
-    HostEventsProgramTile(
-      program: OrganizerProgramListRow(
-        programId: 'aditi-kabir',
-        title: 'Aditi and Kabir’s wedding',
-        kind: 'wedding',
-        status: 'active',
-        timezone: 'Asia/Kolkata',
-        revision: 4,
-        startsAt: DateTime(2026, 12, 12),
-        endsAt: DateTime(2026, 12, 14, 23),
-        functionCount: 5,
-      ),
+    HostEventGuestRow(
+      name: 'Rhea Kapoor',
+      insight: _labelled('rhea', {
+        HostRosterInsightSignal.member,
+        HostRosterInsightSignal.regular,
+        HostRosterInsightSignal.reliable,
+      }),
+    ),
+    HostEventGuestRow(
+      name: 'Dev Patel',
+      insight: _labelled('dev', {HostRosterInsightSignal.firstTime}, nights: 0),
+    ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Regulars on',
+  type: HostRosterLabelRail,
+  path: _eventsPath,
+)
+Widget hostRosterLabelFilterBarUseCase(BuildContext context) =>
+    HostRosterLabelRail(
+      insights: [
+        _labelled('rhea', {
+          HostRosterInsightSignal.member,
+          HostRosterInsightSignal.regular,
+        }),
+        _labelled('aanya', {HostRosterInsightSignal.regular}),
+        _labelled('dev', {HostRosterInsightSignal.firstTime}, nights: 0),
+        null,
+      ],
+      selected: HostRosterInsightFilter.regular,
+      onSelected: (_) {},
+    );
+
+@widgetbook.UseCase(
+  name: 'Two programs in their own colors',
+  type: HostEventsProgramRow,
+  path: _eventsPath,
+)
+Widget hostEventsProgramRowUseCase(BuildContext context) => CatchSection(
+  children: [
+    HostEventsProgramRow(program: _wedding, onTap: widgetbookNoop),
+    HostEventsProgramRow(program: _offsite, onTap: widgetbookNoop),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Functions on their own dates',
+  type: HostEventsFunctionRow,
+  path: _eventsPath,
+)
+Widget hostEventsFunctionRowUseCase(BuildContext context) => CatchSection(
+  children: [
+    HostEventsFunctionRow(
+      program: _wedding,
+      function: _sangeet,
+      onTap: widgetbookNoop,
+    ),
+    HostEventsFunctionRow(
+      program: _offsite,
+      function: _sangeet,
       onTap: widgetbookNoop,
     ),
   ],
+);
+
+@widgetbook.UseCase(
+  name: 'Programs with New program',
+  type: HostEventsProgramsSection,
+  path: _eventsPath,
+)
+Widget hostEventsProgramsSectionUseCase(BuildContext context) =>
+    HostEventsProgramsSection(
+      programs: [_wedding, _offsite],
+      onOpen: (_) {},
+      onNew: widgetbookNoop,
+    );
+
+final _sangeet = OrganizerFunctionDetail(
+  functionId: 'sangeet',
+  name: 'Sangeet',
+  startsAt: DateTime(2026, 12, 12, 19),
+  endsAt: DateTime(2026, 12, 13, 0, 30),
+  venueName: 'Lakeview Haveli',
+  status: ProgramFunctionStatus.scheduled,
+  invitationMode: 'allGuests',
+  checkInEnabled: true,
+  revision: 1,
+);
+
+final _wedding = OrganizerProgramListRow(
+  programId: 'aditi-kabir',
+  title: 'Aditi and Kabir’s wedding',
+  kind: 'wedding',
+  status: 'active',
+  timezone: 'Asia/Kolkata',
+  revision: 4,
+  startsAt: DateTime(2026, 12, 12),
+  endsAt: DateTime(2026, 12, 14, 23),
+  functionCount: 5,
+);
+
+final _offsite = OrganizerProgramListRow(
+  programId: 'harbor-offsite',
+  title: 'Harbor team offsite',
+  kind: 'offsite',
+  status: 'active',
+  timezone: 'Asia/Kolkata',
+  revision: 1,
+  startsAt: DateTime(2027, 1, 20),
+  endsAt: DateTime(2027, 1, 22),
+  functionCount: 3,
+  brandColor: ProgramBrandColor.mehendi,
 );

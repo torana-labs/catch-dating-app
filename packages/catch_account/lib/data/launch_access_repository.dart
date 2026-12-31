@@ -17,23 +17,6 @@ class LaunchAccessRepository {
   DocumentReference<Map<String, dynamic>> _applicationRef(String uid) =>
       _db.collection(collectionPath).doc(uid);
 
-  Future<LaunchAccessApplication?> fetchApplication({required String uid}) =>
-      withBackendErrorContext(
-        () async {
-          final snap = await _applicationRef(uid).get();
-          if (!snap.exists) return null;
-          return LaunchAccessApplication.fromJson({
-            ...snap.data()!,
-            'uid': snap.id,
-          });
-        },
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'fetch launch access application',
-          resource: collectionPath,
-        ),
-      );
-
   Stream<LaunchAccessApplication?> watchApplication({required String uid}) =>
       withBackendErrorStream(
         () => _applicationRef(uid).snapshots().map((snap) {

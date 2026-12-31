@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
+import {pathToFileURL} from "node:url";
 import {repoRoot} from "./lib/repo_paths.mjs";
 import {createRepositorySnapshot} from "./lib/repository_snapshot.mjs";
 import {loadToolsManifestFromSnapshot, toolsManifestAt} from "./lib/tools_manifest.mjs";
@@ -33,14 +34,25 @@ import {
   validateRemoteOpsEntrypoints,
 } from "./lib/tool_manifest_rules.mjs";
 
+// A flag nobody reads would otherwise start every check there is.
+const checkFlags = ["--category", "--manifest-only", "--marketing-checks-in-react", "--defer-visual-report"];
 const componentGraphPath = "tool/harness/component_graph.json";
 const remoteOpsManifestPath = "tool/remote_ops_manifest.json";
 let capturedRepositorySnapshot = null;
 
+// Finds the pinned tools on a machine that has others. Loaded only where it is:
+// this runner also serves checkouts of a few files, which run no Flutter.
+// Checks that need Flutter say so themselves when it isn't there.
+const pinnedToolchain = path.join(repoRoot, "tool/env/pinned_toolchain.mjs");
+if (fs.existsSync(pinnedToolchain)) {
+  (await import(pathToFileURL(pinnedToolchain).href)).usePinnedToolchain({replaceOnly: true});
+}
+
 const command = process.argv[2] ?? "help";
 const argv = process.argv.slice(3);
 
-if (command === "help" || command === "--help" || command === "-h") {
+if (command === "help" || command === "--help" || command === "-h" ||
+    (!["run", "exec"].includes(command) && argv.some((arg) => arg === "--help" || arg === "-h"))) {
   printHelp();
 } else if (command === "list") {
   listTools(argv);
@@ -667,6 +679,11 @@ function parseListArgs(args) {
 }
 
 function parseCheckArgs(args) {
+  const unknown = args.find((arg) => arg.startsWith("-") && !checkFlags.includes(arg));
+  if (unknown) {
+    console.error(`Unknown check option: ${unknown}. Options: ${checkFlags.join(", ")}.`);
+    process.exit(64);
+  }
   const categories = [...new Set(args.flatMap((arg, index) => arg === "--category" ?
     [valueAfter(args.slice(index), "--category")] : []))];
   const manifestOnly = args.includes("--manifest-only");

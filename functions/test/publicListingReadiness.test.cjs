@@ -5,11 +5,11 @@ const path = require("node:path");
 const test = require("node:test");
 const {pathToFileURL} = require("node:url");
 const {requestOrganizerClaimHandler, adminDecideOrganizerClaimHandler} =
-  require("../lib/organizers/organizerClaims");
+  require("../lib/domain/organizers/organizerClaims");
 const {prepareClaimSalesTransition} = require("../lib/domain/sales/claimTransition");
 const {createPublicOrganizerReviewHandler, createEventReviewHandler} =
-  require("../lib/reviews/mutateReview");
-const {enforceAppCheckForRuntime} = require("../lib/shared/callableOptions");
+  require("../lib/domain/reviews/mutateReview");
+const {enforceAppCheckForRuntime} = require("../lib/platform/callables/callableOptions");
 
 const root = path.resolve(__dirname, "../..");
 async function project(data) {
@@ -106,21 +106,24 @@ test("canonical projection -> authenticated claim -> pending review, with approv
 });
 
 test("enabled canonical review target -> moderated submission, without attendance verification", async () => {
-  const data = organizer(true);
+  const data = organizer();
   const h = harness(data);
   const listing = await project(data);
-  assert.equal(listing.capabilities.claimRequest.state, "disabled");
+  assert.equal(listing.capabilities.supply.reviewPolicy, "after_event_end");
   assert.equal(listing.capabilities.publicReviews.readState, "enabled");
-  assert.equal(listing.capabilities.publicReviews.writeState, "enabled");
   const payload = {organizerId: listing.id, rating: 4, reviewerName: "Synthetic reviewer",
     isAnonymous: false, comment: "A friendly synthetic event.", submittedFromPath: listing.path};
+  await assert.rejects(createPublicOrganizerReviewHandler(request(payload), h.deps),
+    {code: "failed-precondition", message: /has finished/u});
+  h.docs.set(`organizerPublicPage/${listing.id}`, {upcomingEvents: [],
+    pastMoments: [{event: {startTime: "2026-01-02T10:00:00Z", endTime: "2026-01-02T12:00:00Z"}}]});
   const published = await createPublicOrganizerReviewHandler(request(payload), h.deps);
   assert.equal(published.review.verificationStatus, "unverified");
   assert.equal(published.review.source, "publicListing");
   const held = await createPublicOrganizerReviewHandler(request({...payload,
     comment: "just kill yourself please"}), h.deps);
   assert.equal(held.review.moderationStatus, "pending");
-  // The page read model lists only published reviews (functions/src/publicPages/projections.test.ts).
+  // The page read model lists only published reviews (functions/src/surfaces/website/publicPages/projections.test.ts).
   assert.equal(published.review.moderationStatus, "published");
   await assert.rejects(createPublicOrganizerReviewHandler(request({...payload,
     submittedFromPath: "/organizers/other-host/"}), h.deps), {code: "invalid-argument"});
@@ -129,6 +132,19 @@ test("enabled canonical review target -> moderated submission, without attendanc
   await assert.rejects(createEventReviewHandler(request({organizerId: listing.id,
     eventId: "synthetic-event", rating: 5, comment: "Identity is not attendance."}), h.deps),
   {code: "failed-precondition"});
+});
+
+test("a claimed organizer takes reviews from guests only, finished events or not", async () => {
+  const data = organizer(true);
+  const h = harness(data);
+  const listing = await project(data);
+  assert.equal(listing.capabilities.claimRequest.state, "disabled");
+  h.docs.set(`organizerPublicPage/${listing.id}`, {upcomingEvents: [],
+    pastMoments: [{event: {startTime: "2026-01-02T10:00:00Z", endTime: null}}]});
+  await assert.rejects(createPublicOrganizerReviewHandler(request({organizerId: listing.id,
+    rating: 4, reviewerName: "Synthetic reviewer", isAnonymous: false,
+    comment: "A friendly synthetic event.", submittedFromPath: listing.path}), h.deps),
+  {code: "failed-precondition", message: /went to one of this organizer's events/u});
 });
 
 test("legacy clubs-only document cannot satisfy current canonical callables", async () => {

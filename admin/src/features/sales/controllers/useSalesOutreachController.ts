@@ -6,7 +6,7 @@ import {
   saveSalesOutreachTemplates, saveSalesQualificationPolicy, type SalesInHandOutreach,
   type SalesOutreachPolicy, type SalesOutreachTemplate, type SalesUnconfirmedOutreach,
 } from "../api/salesRepository";
-import {salesErrorMessage} from "./salesLabels";
+import {salesErrorMessage} from "../model/salesLabels";
 
 /** How many approved messages one press of "Send the next messages" leases. */
 const OUTREACH_BATCH = 5;

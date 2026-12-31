@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'health_activity_repository.g.dart';
 
+/// @feature health-activity
 class HealthActivityRepository {
   HealthActivityRepository(this._client, {ErrorLogger? errorLogger})
     : _errorLogger = errorLogger ?? ErrorLogger();
@@ -118,15 +119,6 @@ class HealthActivityRepository {
     return granted;
   }
 
-  @Deprecated('Use fetchWeeklyActivity.')
-  Future<WeeklyActivitySnapshot> fetchWeeklyRunningActivity({
-    DateTime? referenceDate,
-  }) => fetchWeeklyActivity(referenceDate: referenceDate);
-
-  @Deprecated('Use requestActivityReadPermission.')
-  Future<bool> requestRunningReadPermission() =>
-      requestActivityReadPermission();
-
   Future<void> installHealthConnect() => _client.installHealthConnect();
 
   Future<bool> _hasRequestedActivityPermission() async {
@@ -150,6 +142,7 @@ HealthActivityRepository healthActivityRepository(Ref ref) {
   );
 }
 
+/// @feature health-activity
 @Deprecated(
   'Home no longer renders weekly activity; retained for insights/compatibility.',
 )

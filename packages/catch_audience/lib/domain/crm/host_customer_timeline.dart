@@ -35,13 +35,6 @@ class HostCustomerTimelineCoverage {
   final HostCustomerTimelineCoverageValue sends;
   final HostCustomerTimelineCoverageValue replies;
   final HostCustomerTimelineCoverageValue outreach;
-
-  bool get isComplete =>
-      forms == HostCustomerTimelineCoverageValue.exact &&
-      events == HostCustomerTimelineCoverageValue.exact &&
-      sends == HostCustomerTimelineCoverageValue.exact &&
-      replies == HostCustomerTimelineCoverageValue.exact &&
-      outreach == HostCustomerTimelineCoverageValue.exact;
 }
 
 HostCustomerTimelineCoverageValue _timelineCoverageValue(
@@ -53,6 +46,7 @@ HostCustomerTimelineCoverageValue _timelineCoverageValue(
   '$key timeline coverage',
 );
 
+/// One thing that happened between a person and the organizer.
 sealed class HostCustomerTimelineEntry {
   const HostCustomerTimelineEntry({
     required this.timelineId,

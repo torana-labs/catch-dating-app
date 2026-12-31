@@ -3,6 +3,7 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:meta/meta.dart';
 
 @immutable
@@ -15,7 +16,7 @@ class HostFormDefinition {
 
   final Map<String, Object?> _json;
 
-  String get title => formDefinitionStringValue(_json['title']);
+  String get title => formDefinitionDraftText(_json['title']);
   String? get description => formDefinitionNullableString(_json['description']);
   HostFormPurpose get purpose => formDefinitionEnumByName(
     HostFormPurpose.values,
@@ -66,7 +67,7 @@ class HostFormDefinition {
                 HostFormSection.fromMap(formDefinitionDeepStringMap(item)),
           )
           .toList(growable: false);
-  String get completionTitle => formDefinitionStringValue(
+  String get completionTitle => formDefinitionDraftText(
     formDefinitionDeepStringMap(_json['completion'])['title'],
   );
   String? get completionMessage => formDefinitionNullableString(
@@ -107,13 +108,13 @@ class HostFormDefinition {
   String? get closedMessage => formDefinitionNullableString(
     formDefinitionDeepStringMap(_json['availability'])['closedMessage'],
   );
-  String get consentCopy => formDefinitionStringValue(
+  String get consentCopy => formDefinitionDraftText(
     formDefinitionDeepStringMap(_json['consent'])['consentCopy'],
   );
-  String get consentVersion => formDefinitionStringValue(
+  String get consentVersion => formDefinitionDraftText(
     formDefinitionDeepStringMap(_json['consent'])['consentVersion'],
   );
-  String get retentionCopy => formDefinitionStringValue(
+  String get retentionCopy => formDefinitionDraftText(
     formDefinitionDeepStringMap(_json['consent'])['retentionCopy'],
   );
   List<HostFormLogicRule> get logicRules => formDefinitionJsonList(
@@ -311,10 +312,10 @@ class HostFormDefinition {
         clearClosedMessage) {
       final availability = formDefinitionDeepStringMap(next['availability']);
       if (setOpensAt) {
-        availability['opensAt'] = formDefinitionWireDateTime(opensAt);
+        availability['opensAt'] = firestoreCallableJsonValue(opensAt);
       }
       if (setClosesAt) {
-        availability['closesAt'] = formDefinitionWireDateTime(closesAt);
+        availability['closesAt'] = firestoreCallableJsonValue(closesAt);
       }
       if (setResponseLimit) availability['responseLimit'] = responseLimit;
       if (closedMessage != null || clearClosedMessage) {

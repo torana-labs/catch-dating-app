@@ -165,6 +165,10 @@
     },
     "linkedAt": {"$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp"}
     ,
+    "requestPile": {
+      "description": "The team pile a pending request to join sits in: planned, not answered, and never shown to the guest. Absent or null when it is still to sort or already answered.",
+      "type": ["string", "null"], "enum": ["letIn", "maybe", "notNow", null]
+    },
     "inviteLinkId": {
       "type": ["string", "null"],
       "minLength": 1,

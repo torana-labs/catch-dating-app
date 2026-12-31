@@ -19,9 +19,9 @@ node tool/test/flutter_coverage_report.mjs \
   --output coverage/flutter-coverage-summary.md
 ```
 
-In an app package, run the same command from `apps/<app>`. Flutter writes
+In an app or a package, run the same command from its directory. Flutter writes
 that LCOV's paths relative to the package, so pass the package directory with
-`--package-lcov apps/<app> --output <file>` to combine it with others under
+`--package-lcov <directory> --output <file>` to combine it with others under
 repository paths before reporting. CI's test shards do this for every package
 group they run.
 
@@ -33,7 +33,7 @@ repository-wide completeness. Use the feature rows to choose focused additions;
 do not introduce an aggregate pass/fail threshold without reviewed product-risk
 evidence.
 
-New or split Flutter test specs stay at or below 1,200 lines. Existing oversized
+New or split Flutter test specs, in the root, an app or a package, stay at or below 1,200 lines. Existing oversized
 specs are recorded exactly and cannot grow:
 
 ```sh

@@ -15,10 +15,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
-import 'package:catch_events/domain/event_photo_recovery.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
-import 'package:catch_formats/domain/event_success_defaults.dart';
+import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -26,7 +25,6 @@ import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
-import 'package:catch_platform/persistence/command_journal_storage.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -362,14 +360,13 @@ Future<void> pumpEventsTestApp(
   Widget child, {
   Iterable overrides = const [],
   String? signedInUid = 'runner-1',
-  CommandJournalStorage? recoveryStorage,
   EventViewerState? viewerState,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         commandJournalStorageProvider.overrideWith((ref) {
-          final storage = recoveryStorage ?? MemoryCommandJournalStorage();
+          final storage = MemoryCommandJournalStorage();
           return () async => storage;
         }),
         if (signedInUid != null)
@@ -412,13 +409,8 @@ class _EventTestProviderPrimer extends ConsumerWidget {
 class FakeEventRepository extends Fake implements EventRepository {
   String generatedId = 'generated-event-id';
   String generatedBroadcastRequestId = 'generated-broadcast-request-id';
-  Event? createdEvent;
+
   int createEventCallCount = 0;
-  final mediaRequests =
-      <({Event event, String requestId, String expectedMediaHash})>[];
-  bool loseMediaAcknowledgement = false;
-  final _mediaWireHashes = <String, String>{};
-  final _mediaReceipts = <String, Map<Object?, Object?>>{};
   Future<void> Function()? duringCreate;
   Object? createError;
   Object? cancelError;
@@ -434,7 +426,7 @@ class FakeEventRepository extends Fake implements EventRepository {
   Object? acceptWaitlistOfferError;
   Object? declineWaitlistOfferError;
   Object? decideJoinRequestError;
-  Object? markAttendanceError;
+
   Object? selfCheckInError;
   String? cancelledEventId;
   String? hostCancelledEventId;
@@ -469,17 +461,23 @@ class FakeEventRepository extends Fake implements EventRepository {
   String? decidedJoinRequestEventId;
   String? decidedJoinRequestUserId;
   String? decidedJoinRequestDecision;
-  String? createdEventInviteCode;
+
+  /// Every move of requests between piles, a call at a time.
+  final List<Map<String, EventRequestPile?>> sortedRequests = [];
+
+  /// Every answer to requests, a call at a time.
+  final List<Map<String, EventRequestPile>> answeredRequests = [];
+
+  /// What becomes of a request; one that is not here goes through.
+  final Map<String, EventRequestAnswerOutcome> answerOutcomes = {};
+
   String? leftWaitlistEventId;
-  String? markedAttendanceEventId;
-  String? markedAttendanceUserId;
+
   String? selfCheckedInEventId;
   String? selfCheckedInVenueSessionToken;
   Event? fetchedEvent;
   Object? fetchEventError;
-  EventSuccessDefaults? createdEventSuccessDefaults;
-  ExternalEventOriginInput? createdExternalOrigin;
-  EventRuntimeWalkInPolicy? createdRuntimeWalkInPolicy;
+
   final Map<String, Event?> watchedEvents = {};
   final Map<String, List<Event>> organizerEvents = {};
   final Map<String, List<Event>> attendedEvents = {};
@@ -495,24 +493,14 @@ class FakeEventRepository extends Fake implements EventRepository {
   @override
   String generateBroadcastRequestId() => generatedBroadcastRequestId;
 
-  @override
-  Future<void> createEvent({
-    required Event event,
-    String? inviteCode,
-    EventSuccessDefaults? eventSuccessDefaults,
-    ExternalEventOriginInput? externalOrigin,
-    EventRuntimeWalkInPolicy? runtimeWalkInPolicy,
-  }) async {
+  /// Stands in for the save that puts an event on the server, for tests of
+  /// what follows it (its photos).
+  Future<void> createEvent({required Event event}) async {
     createEventCallCount++;
     if (createError != null) {
       throw createError!;
     }
-    createdEvent = event;
     await duringCreate?.call();
-    createdEventInviteCode = inviteCode;
-    createdEventSuccessDefaults = eventSuccessDefaults;
-    createdExternalOrigin = externalOrigin;
-    createdRuntimeWalkInPolicy = runtimeWalkInPolicy;
   }
 
   @override
@@ -562,79 +550,33 @@ class FakeEventRepository extends Fake implements EventRepository {
   }
 
   @override
+  Future<Map<String, EventRequestSortOutcome>> sortRequests({
+    required String eventId,
+    required Map<String, EventRequestPile?> piles,
+  }) async {
+    sortedRequests.add(piles);
+    return {for (final uid in piles.keys) uid: EventRequestSortOutcome.saved};
+  }
+
+  @override
+  Future<Map<String, EventRequestAnswerOutcome>> answerRequests({
+    required String eventId,
+    required Map<String, EventRequestPile> piles,
+  }) async {
+    answeredRequests.add(piles);
+    return {
+      for (final uid in piles.keys)
+        uid: answerOutcomes[uid] ?? EventRequestAnswerOutcome.sent,
+    };
+  }
+
+  @override
   Future<void> deleteEvent({required String eventId}) async {
     if (deleteEventError != null) {
       throw deleteEventError!;
     }
     deletedEventId = eventId;
   }
-
-  @override
-  Future<Map<Object?, Object?>> attachEventPhotos({
-    required Event event,
-    required String requestId,
-    required String expectedMediaHash,
-  }) async {
-    mediaRequests.add((
-      event: event,
-      requestId: requestId,
-      expectedMediaHash: expectedMediaHash,
-    ));
-    updateEventCallCount++;
-    if (updateEventError != null) throw updateEventError!;
-    await updateEventCompleter?.future;
-    final wireHash = eventPhotoRecoveryHash([
-      event.id,
-      expectedMediaHash,
-      [
-        for (final photo in event.eventPhotos)
-          [
-            photo.id,
-            photo.url,
-            photo.storagePath,
-            photo.position,
-            photo.createdAt.microsecondsSinceEpoch,
-            photo.updatedAt.microsecondsSinceEpoch,
-          ],
-      ],
-    ]);
-    if (_mediaReceipts[requestId] case final receipt?) {
-      if (_mediaWireHashes[requestId] != wireHash) {
-        throw const ValidationException(
-          'Immutable media payload changed',
-          code: 'aborted',
-        );
-      }
-      return receipt;
-    }
-    updatedEvent = event;
-    fetchedEvent = event;
-    final receipt = <Object?, Object?>{
-      'actorUid': mediaActorUid,
-      'organizerId': event.organizerId,
-      'eventId': event.id,
-      'requestId': requestId,
-      'payloadHash': eventPhotoRecoveryHash([
-        mediaActorUid,
-        event.organizerId,
-        event.id,
-        requestId,
-        expectedMediaHash,
-        [
-          for (final photo in event.eventPhotos)
-            [photo.id, photo.url, photo.storagePath, photo.position],
-        ],
-      ]),
-    };
-    _mediaWireHashes[requestId] = wireHash;
-    _mediaReceipts[requestId] = receipt;
-    if (loseMediaAcknowledgement && mediaRequests.length == 1) {
-      throw TimeoutException('media acknowledgement lost');
-    }
-    return receipt;
-  }
-
-  String mediaActorUid = 'runner-1';
 
   @override
   Future<void> updateEventDetails({
@@ -784,19 +726,6 @@ class FakeEventRepository extends Fake implements EventRepository {
   }
 
   @override
-  Future<bool> markAttendance({
-    required String eventId,
-    required String userId,
-  }) async {
-    if (markAttendanceError != null) {
-      throw markAttendanceError!;
-    }
-    markedAttendanceEventId = eventId;
-    markedAttendanceUserId = userId;
-    return true;
-  }
-
-  @override
   Future<void> selfCheckInAttendance({
     required String eventId,
     required String venueSessionToken,
@@ -814,14 +743,6 @@ class FakeEventParticipationRepository extends Fake
   final Map<String, List<EventParticipation>> eventParticipations = {};
   final Map<String, List<EventParticipation>> userParticipations = {};
   String? lastFetchedEventId;
-
-  @override
-  Future<List<EventParticipation>> fetchParticipationsForEvent({
-    required String eventId,
-  }) async {
-    lastFetchedEventId = eventId;
-    return eventParticipations[eventId] ?? const [];
-  }
 
   @override
   Stream<List<EventParticipation>> watchParticipationsForEvent({

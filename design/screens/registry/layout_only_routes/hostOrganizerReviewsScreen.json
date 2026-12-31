@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "hostOrganizerReviewsScreen"
+      ],
+      "file": "apps/host/lib/insights/host_reviews_screen.dart",
+      "symbol": "_HostReviewsScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Insights opens every review by name with the organizer in the link."
+}

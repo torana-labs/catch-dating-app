@@ -71,6 +71,12 @@ export function validateMobileCopyCatalog(value, options = {}) {
       errors.push(`${key}: placeholders must be an object when present.`);
     }
   }
+  for (const key of messageKeys) {
+    const placeholders = value[`@${key}`]?.placeholders ?? {};
+    for (const [counted, name] of fixedPluralCounts(value[key], placeholders)) {
+      errors.push(`${key}: "${counted}" reads wrong for one; use {${name}, plural, =1{…} other{…}}.`);
+    }
+  }
   for (const key of metadataKeys) {
     if (!Object.hasOwn(value, key)) errors.push(`@${key}: metadata has no message.`);
   }
@@ -89,6 +95,32 @@ export function validateMobileCopyCatalog(value, options = {}) {
     }
   }
   return errors;
+}
+
+/** Counts followed by a word that is always plural, as in "1 people". */
+export function fixedPluralCounts(message, placeholders = {}) {
+  if (typeof message !== "string") return [];
+  return [...withoutChoices(message).matchAll(/(?<!to )\{(\w+)\} ([a-z]+)\b/gu)]
+    .filter(([, name, word]) =>
+      (["int", "num"].includes(placeholders[name]?.type) || /(?:count|total|minutes|hours|days)$/iu.test(name)) &&
+      (word === "people" || /[^s]s$/u.test(word)) && !["is", "was", "has", "as", "its", "this"].includes(word))
+    .map(([counted, name]) => [counted, name]);
+}
+
+/** The message without its {name, plural|select, …} parts, which choose their own words. */
+function withoutChoices(message) {
+  let text = "";
+  for (let at = 0; at < message.length; at += 1) {
+    if (!/^\{\w+,/u.test(message.slice(at))) {
+      text += message[at];
+      continue;
+    }
+    for (let depth = 0; at < message.length; at += 1) {
+      if (message[at] === "{") depth += 1;
+      if (message[at] === "}" && (depth -= 1) === 0) break;
+    }
+  }
+  return text;
 }
 
 export function catalogRows(value) {

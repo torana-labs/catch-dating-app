@@ -45,8 +45,8 @@ test("source-derived widget classification passes its structural and semantic co
     widget.baseClass === "InheritedWidget",
   ));
   assert.ok(classification.widgets.some((widget) =>
-    widget.file === "packages/catch_ui/lib/src/primitives/catch_pager_focus_viewport.dart" &&
-    widget.name === "CatchPagerFocusViewport" &&
+    widget.file === "packages/catch_ui/lib/src/patterns/catch_workspace_header_layout.dart" &&
+    widget.name === "CatchWorkspaceHeaderLayout" &&
     widget.baseClass === "SingleChildRenderObjectWidget",
   ));
   assert.deepEqual(validate(classification), []);
@@ -80,7 +80,7 @@ test("new-root composition is covered by its route, and the library is not", () 
   assert.equal(status("TodayScreen", "apps/host/lib/today/today_screen.dart"), "route-covered");
   assert.equal(status("TodayBody", "apps/host/lib/today/today_body.dart"), "route-covered");
   assert.equal(status("TodayRow", "apps/host/lib/today/widgets/today_row.dart"), "route-covered");
-  assert.equal(status("WelcomeBody", "lib/pages/welcome/welcome_body.dart"), "route-covered");
+  assert.equal(status("WelcomeBody", "packages/catch_pages/lib/welcome/welcome_body.dart"), "route-covered");
   assert.equal(status("CatchMeter", "packages/catch_ui/lib/src/components/catch_meter.dart"), "uncataloged");
   assert.equal(status("ProfileBody", "lib/profile/presentation/profile_body.dart"), "uncataloged");
 });

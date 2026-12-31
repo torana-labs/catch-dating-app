@@ -237,11 +237,13 @@ class EventChatPageBody extends StatelessWidget {
                       : l.eventChatReplyingTo(name: reply.senderName ?? ''),
                   subtitle: reply?.text,
                   density: CatchIndexRowSize.compact,
-                  trailing: CatchIconAction.icon(
-                    icon: CatchIcons.close,
-                    tooltip: l.eventChatClearReply,
-                    variant: CatchIconActionVariant.plain,
-                    onPressed: () => onReply(null),
+                  end: CatchRowEnd.control(
+                    CatchIconAction.icon(
+                      icon: CatchIcons.close,
+                      tooltip: l.eventChatClearReply,
+                      variant: CatchIconActionVariant.plain,
+                      onPressed: () => onReply(null),
+                    ),
                   ),
                   onTap: null,
                 ),

@@ -103,7 +103,7 @@ class StaffHotelDeskBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffHotelOnTheWayTitle,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           empty: l10n.hostStaffHotelOnTheWayEmpty,
           action: state.moreCars
               ? CatchSectionAction(
@@ -125,8 +125,11 @@ class StaffHotelDeskBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostStaffHotelAtDeskTitle,
-          empty: l10n.hostStaffHotelAtDeskEmpty,
-          action: CatchSectionAction(
+          // Without the room board nobody knows who is waiting.
+          empty: state.checkedIn == null
+              ? null
+              : l10n.hostStaffHotelAtDeskEmpty,
+          action: CatchSectionAction.opens(
             label: l10n.hostStaffHotelRooms,
             onPressed: onRooms,
           ),

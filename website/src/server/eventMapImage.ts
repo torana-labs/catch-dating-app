@@ -93,7 +93,11 @@ export async function eventMapResponse(
   }
 }
 
-/** Tests only: forget drawn maps. */
+/**
+ * Forgets drawn maps.
+ *
+ * @internal a test starts with nothing drawn
+ */
 export function forgetEventMaps(): void {
   drawn.clear();
 }

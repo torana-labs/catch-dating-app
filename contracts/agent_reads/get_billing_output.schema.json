@@ -143,6 +143,32 @@
               }
             }
           },
+          "messageCharges": {
+            "description": "WhatsApp messages sent from the platform's number, at what WhatsApp charged; part of total. Null or absent when there are none.",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amountMinor",
+                  "currency"
+                ],
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "ticketSales": {
             "type": "object",
             "additionalProperties": false,

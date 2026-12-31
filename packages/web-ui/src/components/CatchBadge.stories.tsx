@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect} from "storybook/test";
 import {CatchBadge, catchWebBadgeTones, type CatchBadgeTone, type CatchWebBadgeTone} from "./CatchBadge";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
 
 const meta = {
@@ -28,37 +28,34 @@ function CheckGlyph() {
 
 function Badges() {
   return (
-    <CatchGap size="formField">
-      <CatchGap size="inline" direction="horizontal" wrap>
+    <CatchStack gap={16}>
+      <CatchStack gap={8} direction="row" wrap>
         {tones.map((tone) => <CatchBadge key={tone} tone={tone} label={tone} />)}
-      </CatchGap>
-      <CatchGap size="inline" direction="horizontal" wrap>
+      </CatchStack>
+      <CatchStack gap={8} direction="row" wrap>
         {tones.map((tone) => <CatchBadge key={tone} recipe="functional" tone={tone} label={tone} />)}
-      </CatchGap>
-      <CatchGap size="inline" direction="horizontal" wrap>
+      </CatchStack>
+      <CatchStack gap={8} direction="row" wrap>
         {tones.map((tone) => <CatchBadge key={tone} recipe="status" tone={tone} label={`${tone} status`} />)}
-      </CatchGap>
-      <CatchGap size="inline" direction="horizontal" wrap>
+      </CatchStack>
+      <CatchStack gap={8} direction="row" wrap>
         <CatchBadge size="md" label="Medium" icon={<CheckGlyph />} />
         <CatchBadge size="action" label="Action" />
         <CatchBadge recipe="solid" label="Solid" />
-        <CatchBadge recipe="solidStatus" label="Solid status" />
         <CatchBadge recipe="live" label="Live" />
         <CatchBadge recipe="privacy" label="Private" icon={<CheckGlyph />} />
-      </CatchGap>
-      <CatchGap size="inline" direction="horizontal" wrap>
-        <CatchBadge recipe="ticketStatus" color="rgb(214 92 52)" label="Going" />
-        <CatchBadge recipe="ticketStatus" emphasis="strong" label="Sold out" />
+      </CatchStack>
+      <CatchStack gap={8} direction="row" wrap>
         <CatchBadge recipe="optional" label="Optional" />
         <CatchBadge recipe="optional" hasError label="Optional" />
-      </CatchGap>
+      </CatchStack>
+      <div style={{maxWidth: 140}}><CatchBadge label="A label longer than its row" /></div>
       <div style={{background: "#16140f", padding: 12, borderRadius: 8}}>
-        <CatchGap size="inline" direction="horizontal" wrap>
+        <CatchStack gap={8} direction="row" wrap>
           <CatchBadge recipe="onDark" label="On dark" />
-          <CatchBadge recipe="onDarkStatus" label="On dark status" />
-        </CatchGap>
+        </CatchStack>
       </div>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -85,8 +82,8 @@ export const Contract: Story = {
   ),
 };
 
-// Canvas resolves browser colour syntax, including color-mix and translucent
-// pigments. Composite every ancestor: a transparent privacy badge must be
+// Canvas resolves browser color syntax, including color-mix and translucent
+// fills. Composite every ancestor: a transparent privacy badge must be
 // checked against its actual themed ground, never an assumed white surface.
 async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {
   const canvas = document.createElement("canvas");
@@ -114,10 +111,7 @@ async function checkContrast({canvasElement}: {canvasElement: HTMLElement}) {
   }
 }
 
-const activityPigments = ["social-run", "running", "walking", "pickleball", "padel", "tennis", "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz", "bar-crawl", "singles-mixer", "open-activity"];
-const edgePigments = ["#000000", "#ffffff", "#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#d65c3480", "transparent"];
-
-/** Every affected recipe on paper, surface, raised and page grounds. */
+/** Every recipe on paper, surface, raised and page grounds. */
 export const ContrastMatrix: Story = {
   parameters: {a11y: {test: "error"}},
   play: checkContrast,
@@ -127,10 +121,6 @@ export const ContrastMatrix: Story = {
         <div key={`${theme}-${ground}`} data-catch-theme={theme} style={{background: ground === "paper" ? "var(--catch-palette-paper)" : `var(--catch-theme-${ground})`}}>
           <CatchPageBody constrainToContentWidth>
             <Badges />
-            <CatchGap size="inline" direction="horizontal" wrap>
-              {[...activityPigments.map((name) => `var(--catch-activity-${name}-accent)`), ...edgePigments].map((pigment, index) =>
-                <CatchBadge key={pigment} recipe="ticketStatus" color={pigment} label={`Pigment ${index + 1}`} />)}
-            </CatchGap>
           </CatchPageBody>
         </div>))}
   </>,

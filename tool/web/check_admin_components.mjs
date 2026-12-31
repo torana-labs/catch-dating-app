@@ -49,9 +49,6 @@ if (args.summary || warnings.length > 0) {
     [
       `Admin component registry ok: ${registry.components.length} component contract(s).`,
       `Preview-ready components: ${registry.components.filter((component) => component.preview?.status === "ready").length}.`,
-      `Feature components awaiting their D18 move into @catch/web-ui: ${registry.components.filter((component) =>
-        component.kind === "feature-component" &&
-        normalizeRepoPath(component.source ?? "").startsWith("admin/src/shared/ui/")).length}.`,
       `Contract: ${path.relative(fromRepo("."), componentsPath)}`,
     ].join("\n"),
   );
@@ -238,8 +235,8 @@ function validateKindAgainstSource(component, label) {
   if (component.kind === "workspace" && !source.startsWith("admin/src/features/")) {
     errors.push(`${label}: workspace components must live under admin/src/features.`);
   }
-  if (component.kind === "shared-primitive" && !isDrawingHome(source)) {
-    errors.push(`${label}: shared-primitive components must live under ${libraryHome} (or await their D18 move from admin/src/shared/ui).`);
+  if (component.kind === "shared-primitive" && !source.startsWith(libraryHome)) {
+    errors.push(`${label}: shared-primitive components must live under ${libraryHome}.`);
   }
   if (component.kind === "feature-component") {
     errors.push(...featureComponentPlacementErrors(component, label));
@@ -249,18 +246,14 @@ function validateKindAgainstSource(component, label) {
   }
 }
 
-function isDrawingHome(source) {
-  return source.startsWith(libraryHome) || source.startsWith("admin/src/shared/ui/");
-}
-
 function featureComponentPlacementErrors(component, label) {
   const source = normalizeRepoPath(component.source ?? "");
   const owner = component.owner ?? "";
   if (!/^(?:features\/[a-z0-9-]+|app)$/u.test(owner)) {
     return [`${label}: feature-component owner must be features/<feature> or app, not ${owner}.`];
   }
-  if (isDrawingHome(source)) return [];
-  return [`${label}: feature-component owned by ${owner} must live under ${libraryHome} (or await its D18 move from admin/src/shared/ui); its feature keeps only the binding.`];
+  if (source.startsWith(libraryHome)) return [];
+  return [`${label}: feature-component owned by ${owner} must live under ${libraryHome}; its feature keeps only the binding.`];
 }
 
 function validateExportCoverage(components) {
@@ -334,12 +327,8 @@ function adminChromeErrors(source) {
     chromeErrors.push("admin shell brand must be the single product label brand.adminName.");
   }
 
-  const {headers, routeTitled, extras, legacyChrome} = adminHeaderContent(source);
-  if (headers !== 1 || !routeTitled) {
-    chromeErrors.push("admin shell must render the route-owned pageTitle as its single workspace header.");
-  }
-  if (extras || legacyChrome) {
-    chromeErrors.push("admin shell header must not add a kicker, note, secondary PageHeader, or old top bar.");
+  if (drawsPageHeader(source)) {
+    chromeErrors.push("admin shell must not draw a page header: every screen draws its own CatchWorkspaceHeader.");
   }
 
   const forbiddenLabels = ["Catch Ops", "sample console", "dev · sample"];
@@ -350,41 +339,19 @@ function adminChromeErrors(source) {
   return chromeErrors;
 }
 
-// The shell heads screens that are not yet redrawn with one CatchWorkspaceHeader whose title is
-// the route's own pageTitle; redrawn screens draw their own headers.
-function adminHeaderContent(source) {
+/** Every screen draws its own CatchWorkspaceHeader, so a header in the shell would be a second title. */
+function drawsPageHeader(source) {
   const unit = ts.createSourceFile("admin.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  let headers = 0;
-  let routeTitled = false;
-  let extras = false;
-  let legacyChrome = false;
+  let found = false;
   function inspect(node) {
-    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
-      const opening = ts.isJsxElement(node) ? node.openingElement : node;
-      const name = opening.tagName.getText(unit);
-      if (["AdminTopbar", "PageHeader", "AdminEyebrow"].includes(name)) legacyChrome = true;
-      if (name === "CatchWorkspaceHeader") {
-        headers += 1;
-        for (const attribute of opening.attributes.properties) {
-          if (!ts.isJsxAttribute(attribute)) {
-            extras = true;
-            continue;
-          }
-          const attributeName = attribute.name.getText(unit);
-          const value = attribute.initializer;
-          if (attributeName === "title") {
-            routeTitled = Boolean(value && ts.isJsxExpression(value) && value.expression &&
-              ts.isIdentifier(value.expression) && value.expression.text === "pageTitle");
-          } else if (["kicker", "note", "count"].includes(attributeName)) {
-            extras = true;
-          }
-        }
-      }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const name = node.tagName.getText(unit);
+      if (["CatchWorkspaceHeader", "CatchTopBar", "h1"].includes(name)) found = true;
     }
     ts.forEachChild(node, inspect);
   }
   inspect(unit);
-  return {headers, routeTitled, extras, legacyChrome};
+  return found;
 }
 
 function featureComponentExports() {
@@ -557,7 +524,7 @@ function printHelp() {
 Validates design/admin/components/ against admin feature route/workspace
 exports, shared UI primitive exports, shared feedback provider exports, and
 ready Storybook catchComponent coverage. It also enforces the restrained admin
-shell brand and single-title top-bar contract. Completed design-adoption history
+shell brand and that only screens draw page headers. Completed design-adoption history
 belongs to Git; actionable debt belongs to GitHub Issues.
 `);
 }
@@ -575,8 +542,8 @@ function PrivateCard() {
 `;
   assert.deepEqual([...exportedReactComponents(source)], ["AccessReviewScreen", "AdminMetricCard"]);
 
-  const relative = relativeToRepo(fromRepo("admin/src/shared/ui/AdminPrimitives/index.ts"));
-  assert.equal(relative, "admin/src/shared/ui/AdminPrimitives/index.ts");
+  const relative = relativeToRepo(fromRepo("admin/src/shared/feedback/AdminFeedbackContext.tsx"));
+  assert.equal(relative, "admin/src/shared/feedback/AdminFeedbackContext.tsx");
 
   const declarations = storyComponentDeclarations(`
 const metricStates = ["default", "attention"];
@@ -615,54 +582,39 @@ export const StatusBannerStory = {
   const featureComponent = (owner, source) => ({kind: "feature-component", owner, source});
   for (const [owner, source] of [
     ["features/marketing", "packages/web-ui/src/components/CatchMarketingStudioGrid.tsx"],
-    ["features/marketing", "admin/src/shared/ui/AdminPrimitives/marketing-library.tsx"],
     ["app", "packages/web-ui/src/components/CatchAdminShell.tsx"],
   ]) {
     assert.deepEqual(featureComponentPlacementErrors(featureComponent(owner, source), "probe"), []);
   }
   assert.deepEqual(
-    featureComponentPlacementErrors(featureComponent("shared/ui", "admin/src/shared/ui/AdminPrimitives/cards.tsx"), "probe"),
+    featureComponentPlacementErrors(featureComponent("shared/ui", "packages/web-ui/src/components/CatchAdminCards.tsx"), "probe"),
     ["probe: feature-component owner must be features/<feature> or app, not shared/ui."],
   );
-  // D18: a component that draws never lives in its feature, even the feature that owns it.
-  assert.deepEqual(
-    featureComponentPlacementErrors(featureComponent("features/marketing", "admin/src/features/marketing/ui/Grid.tsx"), "probe"),
-    ["probe: feature-component owned by features/marketing must live under packages/web-ui/src/components/ (or await its D18 move from admin/src/shared/ui); its feature keeps only the binding."],
+  // D18: a component that draws never lives in Admin, not even in the feature that owns it.
+  for (const source of ["admin/src/features/marketing/ui/Grid.tsx", "admin/src/shared/ui/Grid.tsx"]) assert.deepEqual(
+    featureComponentPlacementErrors(featureComponent("features/marketing", source), "probe"),
+    ["probe: feature-component owned by features/marketing must live under packages/web-ui/src/components/; its feature keeps only the binding."],
   );
 
-  const chrome = (header, extra = "") => `
-    import {CatchTabBar, CatchWorkspaceHeader} from "@catch/web-ui";
+  const headerError = "admin shell must not draw a page header: every screen draws its own CatchWorkspaceHeader.";
+  const chrome = (extra = "") => `
     const Chrome = () => <>
       <CatchTabBar header={{title: brand.adminName, note: "Sample data"}} items={[]} active="now" />
-      ${header}${extra}
+      ${extra}
     </>;
   `;
-  assert.deepEqual(adminChromeErrors(chrome("<CatchWorkspaceHeader title={pageTitle} />")), []);
-  for (const header of [
-    "<CatchWorkspaceHeader title={otherTitle} />",
-    '<CatchWorkspaceHeader title="Overview" />',
-    "<CatchWorkspaceHeader title={pageTitle} /><CatchWorkspaceHeader title={pageTitle} />",
-    "",
-  ]) assert.ok(adminChromeErrors(chrome(header)).includes(
-    "admin shell must render the route-owned pageTitle as its single workspace header.",
-  ));
+  assert.deepEqual(adminChromeErrors(chrome()), []);
+  assert.deepEqual(adminChromeErrors(chrome("<CatchNotice title={pageTitle} />")), []);
   for (const extra of [
-    '<CatchWorkspaceHeader title={pageTitle} kicker="Admin" />',
-    "<AdminTopbar><h1>{pageTitle}</h1></AdminTopbar>",
-    '<PageHeader title="Second" />',
-  ]) assert.ok(adminChromeErrors(chrome(extra.startsWith("<CatchWorkspaceHeader") ? extra : "<CatchWorkspaceHeader title={pageTitle} />", extra.startsWith("<CatchWorkspaceHeader") ? "" : extra))
-    .includes("admin shell header must not add a kicker, note, secondary PageHeader, or old top bar."));
-  assert.ok(adminChromeErrors('<CatchWorkspaceHeader title={pageTitle} />')
-    .includes("admin shell brand must be the single product label brand.adminName."));
-
+    "<CatchWorkspaceHeader title={pageTitle} />",
+    "<CatchTopBar title={pageTitle}>{actions}</CatchTopBar>",
+    "<div><h1>{pageTitle}</h1></div>",
+  ]) assert.deepEqual(adminChromeErrors(chrome(extra)), [headerError]);
   assert.deepEqual(adminChromeErrors(`
-    <AdminBrandTitle>Catch Ops</AdminBrandTitle>
-    <AdminTopbar><AdminEyebrow>Supply</AdminEyebrow><h1>Organizers</h1><p>Copy</p></AdminTopbar>
-    <span>dev · sample</span>
+    const Chrome = () => <><b>Catch Ops</b><h1>Organizers</h1><i>dev · sample</i></>;
   `), [
     "admin shell brand must be the single product label brand.adminName.",
-    "admin shell must render the route-owned pageTitle as its single workspace header.",
-    "admin shell header must not add a kicker, note, secondary PageHeader, or old top bar.",
+    headerError,
     "admin shell must not expose prototype label Catch Ops.",
     "admin shell must not expose prototype label dev · sample.",
   ]);

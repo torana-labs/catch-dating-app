@@ -70,6 +70,13 @@ Stream<EventSuccessStandings?> watchEventSuccessStandings(
   String eventId,
 ) => ref.watch(eventSuccessRepositoryProvider).watchStandingsForEvent(eventId);
 
+/// The board of a night that records who finished; hosts only.
+@riverpod
+Stream<EventSuccessStandings?> watchEventSuccessCompletion(
+  Ref ref,
+  String eventId,
+) => ref.watch(eventSuccessRepositoryProvider).watchCompletionForEvent(eventId);
+
 @riverpod
 Stream<List<EventSuccessLayout>> watchOrganizerEventSuccessLayouts(
   Ref ref,
@@ -94,12 +101,6 @@ Future<EventSuccessLayout?> eventSuccessSpatialLayout(
   Ref ref,
   String eventId,
 ) => ref.watch(eventSuccessRepositoryProvider).fetchSpatialLayout(eventId);
-
-@riverpod
-Stream<List<EventSuccessFeedback>> watchEventSuccessFeedback(
-  Ref ref,
-  String eventId,
-) => ref.watch(eventSuccessRepositoryProvider).watchFeedbackForEvent(eventId);
 
 @riverpod
 Stream<EventSuccessFeedback?> watchUserEventSuccessFeedback(
@@ -151,6 +152,14 @@ Stream<List<EventSuccessAssignmentDraft>> watchEventSuccessRotationDrafts(
 ) => ref
     .watch(eventSuccessRepositoryProvider)
     .watchRotationDraftsForEvent(eventId: eventId);
+
+@riverpod
+Stream<List<EventSuccessAssignmentDraft>> watchEventSuccessGroupDrafts(
+  Ref ref,
+  String eventId,
+) => ref
+    .watch(eventSuccessRepositoryProvider)
+    .watchDraftsForEvent(eventId: eventId);
 
 @riverpod
 Stream<EventSuccessPreference?> watchUserEventSuccessPreference(

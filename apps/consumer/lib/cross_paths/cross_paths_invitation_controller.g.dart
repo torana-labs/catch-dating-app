@@ -39,7 +39,7 @@ final class CrossPathsInvitationControllerProvider
 }
 
 String _$crossPathsInvitationControllerHash() =>
-    r'5acf5f817c598ea489d385cbaf5026ff5b82c42f';
+    r'530b3ec5bc8579b1bae5dbd29b226d42b7b4d646';
 
 abstract class _$CrossPathsInvitationController
     extends $AsyncNotifier<CrossPathsInvitationReceipt?> {

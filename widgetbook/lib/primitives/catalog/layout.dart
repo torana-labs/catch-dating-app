@@ -20,12 +20,10 @@ Widget catchDividerCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_divider',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'section / field section / field row',
+        label: 'section / field row',
         child: Column(
           children: [
             CatchDivider.section(),
-            SizedBox(height: CatchSpacing.s4),
-            CatchDivider.fieldSection(),
             SizedBox(height: CatchSpacing.s4),
             CatchDivider.fieldRow(),
           ],
@@ -79,36 +77,6 @@ Widget catchFormStepBodyCatalogStates(BuildContext context) {
             color: CatchTokens.of(context).raised,
             child: CatchPageBody.formStep(
               child: widgetbookCatalogTextData('Form step content'),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Sliver insets',
-  type: CatchPageBody,
-  path: '[Core catalog]/Layout',
-)
-Widget catchSliverPageBodyCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'Sliver insets',
-    catalogId: 'catch.screen_body',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'sliver-native insets',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.stateViewportHeight,
-          child: ColoredBox(
-            color: CatchTokens.of(context).raised,
-            child: CustomScrollView(
-              slivers: [
-                CatchPageBody.sliver(
-                  child: widgetbookCatalogSliverTextData('Sliver page content'),
-                ),
-              ],
             ),
           ),
         ),
@@ -246,34 +214,6 @@ Widget catchScrollTerminalGapCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchHeroViewport,
-  path: '[Core catalog]/Motion',
-)
-Widget catchTicketHeroCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchHeroViewport.ticket',
-    catalogId: 'core.motion.catch_ticket_hero',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'ticket hero wrapper',
-        child: CatchHeroViewport.ticket(
-          prefix: 'event',
-          id: 'widgetbook-ticket',
-          child: WidgetbookFrame(
-            child: CatchText(
-              'Ticket surface keeps the shared Hero tag and flight behavior.',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.primary,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchRevealViewport,
   path: '[Core catalog]/Motion',
 )
@@ -307,49 +247,6 @@ Widget catchMapRevealTransitionCatalogStates(BuildContext context) {
             ),
           ),
         ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchViewport,
-  path: '[Core catalog]/Layout',
-)
-Widget responsiveBuilderCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'Viewport layouts',
-    catalogId: 'catch.viewport',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'compact / medium / expanded',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.catalogSliverSpacerHeight,
-          child: CatchViewport(
-            compactBuilder: (_) => WidgetbookFrame(
-              child: CatchText(
-                'Compact layout',
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.primary,
-              ),
-            ),
-            mediumBuilder: (_) => WidgetbookFrame(
-              child: CatchText(
-                'Medium layout',
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.primary,
-              ),
-            ),
-            expandedBuilder: (_) => WidgetbookFrame(
-              child: CatchText(
-                'Expanded layout',
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.primary,
-              ),
-            ),
-          ),
-        ),
-      ),
     ],
   );
 }
@@ -393,47 +290,3 @@ Widget catchViewportBreakpointCatalogStates(BuildContext context) =>
           ),
       ],
     );
-
-@widgetbook.UseCase(
-  name: 'Local sliver geometry',
-  type: CatchViewport,
-  path: '[Core catalog]/Layout',
-)
-Widget catchViewportSliverCatalogStates(
-  BuildContext context,
-) => WidgetbookCatalogFrame(
-  title: 'Sliver geometry',
-  catalogId: 'catch.viewport',
-  children: [
-    for (final width in [320.0, 600.0, 840.0])
-      WidgetbookCatalogStateCard(
-        label: '${width.toInt()} px sliver cross-axis extent',
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: width,
-            height: WidgetbookPreviewLayout.sliverSweepHeight,
-            child: CustomScrollView(
-              slivers: [
-                CatchViewport.sliver(
-                  sliverBuilder:
-                      (
-                        BuildContext context,
-                        CatchViewportGeometry viewport,
-                      ) => SliverToBoxAdapter(
-                        child: WidgetbookFrame(
-                          child: CatchText(
-                            '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
-                            variant: CatchTextVariant.bodySmall,
-                            tone: CatchTextTone.primary,
-                          ),
-                        ),
-                      ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-  ],
-);

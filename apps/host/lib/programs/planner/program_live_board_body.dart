@@ -42,6 +42,9 @@ class HostProgramLiveBoardBody extends StatelessWidget {
     }
     final now = loaded.now;
     final open = loaded.open;
+    // The page is drawn in the program's colour.
+    final format =
+        CatchRootScope.maybeOf(context)?.format ?? CatchFormat.nightsOut;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -105,9 +108,9 @@ class HostProgramLiveBoardBody extends StatelessWidget {
                   ProgramLivePhase.done => const CatchMarker(
                     tone: CatchMarkerTone.muted,
                   ),
-                  ProgramLivePhase.now => const CatchMarker(
+                  ProgramLivePhase.now => CatchMarker(
                     tone: CatchMarkerTone.format,
-                    format: CatchFormat.nightsOut,
+                    format: format,
                     live: true,
                   ),
                   ProgramLivePhase.next || ProgramLivePhase.later =>
@@ -164,9 +167,11 @@ class HostProgramLiveSurface extends StatelessWidget {
     final expected = function.expectedCount ?? 0;
     final inHall = function.checkedInCount ?? 0;
     final live = function.phase == ProgramLivePhase.now;
+    final format =
+        CatchRootScope.maybeOf(context)?.format ?? CatchFormat.nightsOut;
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
-      color: CatchSurfaceColor.nightsOut,
+      color: CatchSurfaceColor.values.byName(format.name),
       child: CatchStack(
         children: [
           CatchStack(
@@ -190,7 +195,7 @@ class HostProgramLiveSurface extends StatelessWidget {
               if (live)
                 CatchBadge(
                   label: l10n.hostProgramLiveBadge,
-                  format: CatchFormat.nightsOut,
+                  format: format,
                   dot: true,
                 ),
             ],
@@ -212,17 +217,17 @@ class HostProgramLiveSurface extends StatelessWidget {
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveInHall,
                 value: '$inHall',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveExpected,
                 value: '$expected',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramLiveToCome,
                 value: '${(expected - inHall).clamp(0, expected)}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),

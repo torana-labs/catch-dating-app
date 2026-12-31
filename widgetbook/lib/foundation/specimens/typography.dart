@@ -37,34 +37,9 @@ class FoundationTypographyTokens extends StatelessWidget {
           child: _TypeStack(
             rows: [
               _TypeSpec(
-                'displayXxl · 72',
-                'Host it',
-                CatchTextStyles.displayXxl(context),
-              ),
-              _TypeSpec(
-                'displayXl · 60',
-                'Tonight',
-                CatchTextStyles.displayXl(context),
-              ),
-              _TypeSpec(
-                'displayL · 48',
-                'Host the room',
-                CatchTextStyles.displayL(context),
-              ),
-              _TypeSpec(
-                'displayM · 38',
-                'Sundowner 5K',
-                CatchTextStyles.displayM(context),
-              ),
-              _TypeSpec(
-                'displayS · 30',
-                'Fort Greene Run Club',
-                CatchTextStyles.displayS(context),
-              ),
-              _TypeSpec(
                 'displayXs · 24',
                 'Build a better guest list',
-                CatchTextStyles.displayXs(context),
+                CatchTextStyles.displaySm(context),
               ),
             ],
           ),
@@ -73,11 +48,6 @@ class FoundationTypographyTokens extends StatelessWidget {
           title: 'Platform app/body',
           child: _TypeStack(
             rows: [
-              _TypeSpec(
-                'headline',
-                'Tonight around Bandra',
-                CatchTextStyles.headline(context),
-              ),
               _TypeSpec(
                 'titleL',
                 'Professional profile',
@@ -93,12 +63,12 @@ class FoundationTypographyTokens extends StatelessWidget {
               _TypeSpec(
                 'sectionTitle',
                 'Profile',
-                CatchTextStyles.sectionTitle(context),
+                CatchTextStyles.cardTitle(context),
               ),
               _TypeSpec(
                 'bodyLead',
                 'Review requests before spots are confirmed.',
-                CatchTextStyles.bodyLead(context),
+                CatchTextStyles.bodyInput(context),
               ),
               _TypeSpec(
                 'bodyL',
@@ -137,24 +107,9 @@ class FoundationTypographyTokens extends StatelessWidget {
                 CatchTextStyles.buttonMd(context),
               ),
               _TypeSpec(
-                'buttonLg',
-                'Create event',
-                CatchTextStyles.buttonLg(context),
-              ),
-              _TypeSpec(
                 'avatarCount(12)',
                 '+4',
                 CatchTextStyles.avatarCount(context, size: 12),
-              ),
-              _TypeSpec(
-                'statCompact',
-                '24',
-                CatchTextStyles.statCompact(context),
-              ),
-              _TypeSpec(
-                'organizerMemberSeal',
-                '128',
-                CatchTextStyles.organizerMemberSeal(context),
               ),
             ],
           ),
@@ -165,24 +120,9 @@ class FoundationTypographyTokens extends StatelessWidget {
             rows: [
               _TypeSpec('kicker', 'HOST MODE', CatchTextStyles.kicker(context)),
               _TypeSpec(
-                'kickerLg',
-                "TONIGHT'S PICK",
-                CatchTextStyles.kickerLg(context),
-              ),
-              _TypeSpec(
                 'monoLabel',
                 '6 going - 2.4 km away',
                 CatchTextStyles.monoLabel(context),
-              ),
-              _TypeSpec(
-                'monoCapsLabel',
-                '8:30 PM - 24 SPOTS',
-                CatchTextStyles.monoCapsLabel(context),
-              ),
-              _TypeSpec(
-                'numericLarge',
-                '6/6',
-                CatchTextStyles.numericLarge(context),
               ),
               _TypeSpec(
                 'numericMeta',
@@ -195,11 +135,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 'badgeCaps',
                 'VERIFIED',
                 CatchTextStyles.badgeCaps(context),
-              ),
-              _TypeSpec(
-                'statDisplay',
-                '128',
-                CatchTextStyles.statDisplay(context),
               ),
               _TypeSpec(
                 'debugDetails',
@@ -223,15 +158,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 'transparentInput',
                 'Invisible input carrier',
                 CatchTextStyles.transparentInput(),
-              ),
-              _TypeSpec(
-                'iconRasterGlyph',
-                String.fromCharCode(CatchIcons.activityRunning.codePoint),
-                CatchTextStyles.iconRasterGlyph(
-                  icon: CatchIcons.activityRunning,
-                  size: 28,
-                  color: CatchTokens.of(context).ink,
-                ),
               ),
             ],
           ),

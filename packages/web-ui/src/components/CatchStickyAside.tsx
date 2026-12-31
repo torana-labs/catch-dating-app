@@ -24,7 +24,7 @@ export interface CatchStickyAsideProps {
 }
 
 /**
- * Website v2 sticky aside (CAT-248), inside a CatchBand. From 840px its
+ * Website v2 sticky aside (CAT-248), inside a CatchSurface band. From 840px its
  * content sticks beside the page as it scrolls. On a narrower page a docked bar holds a summary and an
  * open action, and the content opens in a bottom sheet. The content renders
  * once, in whichever place the page width calls for.

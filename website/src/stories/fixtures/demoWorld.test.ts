@@ -25,7 +25,7 @@ describe("demo world reader", () => {
     expect(viewerGuest(demoEventId).displayName).toBe("Ananya Kulkarni");
   });
 
-  it("builds the organiser listing and event detail records the guest pages read", () => {
+  it("builds the organizer listing and event detail records the guest pages read", () => {
     const listing = organizerListingAt("planning");
     expect(listing).toMatchObject({name: "Evening Club", city: "Mumbai", country: "India",
       host: {name: "Meher Bhatia"}, path: "/organizers/mumbai/evening-club/"});

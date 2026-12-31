@@ -164,13 +164,13 @@ The current contract layer covers:
 
 ## Known Drift Captured By This Slice
 
-- `functions/src/profiles/updateUserProfile.ts` and `firestore.rules` now use
+- `functions/src/domain/profiles/updateUserProfile.ts` and `firestore.rules` now use
   the contract height range of 120 to 220 cm.
-- `functions/src/profiles/updateUserProfile.ts` no longer accepts legacy
+- `functions/src/domain/profiles/updateUserProfile.ts` no longer accepts legacy
   `sexualOrientation`. The profile contract does not include it.
 - `firestore.rules` no longer allows new user-profile writes with legacy
   `sexualOrientation`.
-- `functions/src/shared/generated/firestoreAdminTypes.ts` is the Admin SDK
+- `functions/src/platform/generated/firestoreAdminTypes.ts` is the Admin SDK
   Timestamp projection, generated from JSON Schema by
   `tool/contracts/generate_schema_contracts.mjs`. Functions runtime code uses
   it when Admin SDK reads return live `FirebaseFirestore.Timestamp` values.
@@ -220,8 +220,8 @@ generator cannot emit patch helpers for arrays of embedded objects. Their
 `toJson()` output is validated against
 `contracts/patches/update_user_profile.schema.json` and
 `contracts/callables/update_organizer_payload.schema.json` by
-`test/core/update_user_profile_patch_test.dart` and
-`test/core/update_organizer_patch_test.dart`.
+`packages/catch_profiles/test/domain/update_user_profile_patch_test.dart` and
+`packages/catch_organizers/test/domain/update_organizer_patch_test.dart`.
 
 Use the typed constructors for known fields. The `raw(...)` constructors remain
 as temporary escape hatches for tests and genuinely dynamic migration/tooling

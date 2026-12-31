@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_runtime_editor.g.dart';
@@ -22,11 +21,6 @@ enum AssistanceRuntimeEditorPhase {
   refreshRequired,
   saved,
 }
-
-typedef AssistanceRuntimeMutationKey = ({
-  EventAssistanceRuntimeScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class AssistanceRuntimeEditorState {
   const AssistanceRuntimeEditorState();
@@ -65,7 +59,6 @@ final class AssistanceRuntimeForm extends AssistanceRuntimeEditorState {
   bool get canSelect =>
       phase == AssistanceRuntimeEditorPhase.choosing && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canEdit => canSelect;
   bool get canRetry => phase == AssistanceRuntimeEditorPhase.retryRequired;
   bool get canReload =>
       phase == AssistanceRuntimeEditorPhase.choosing ||
@@ -87,11 +80,6 @@ final class AssistanceRuntimeForm extends AssistanceRuntimeEditorState {
 /// One event owns one pending automation decision across page refresh and sheet closure.
 @riverpod
 class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor {
-  static final changeMutation = Mutation<AssistanceRuntimeResult>();
-  static AssistanceRuntimeMutationKey mutationKey(
-    AssistanceRuntimeSession review,
-  ) => (scope: review.view.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<AssistanceRuntimeResult>? _inFlight;

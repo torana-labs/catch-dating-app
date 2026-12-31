@@ -1096,7 +1096,7 @@ This plan retains only the product-level contract:
 
 Organizer owners and managers access contact PII through the existing
 `requireOrganizerManager` boundary in
-`functions/src/shared/organizerManagerAuthority.ts`; there is no separate
+`functions/src/platform/access/organizerManagerAuthority.ts`; there is no separate
 `audience.readPii` capability. The owning callables also enforce their operation
 requirements. Event staff never inherit cross-event CRM. Notes and
 manual tags are source/UI capabilities, not proof of deployment or user
@@ -1104,33 +1104,32 @@ availability.
 
 ### Customer record presentation
 
-Customer Details is an organizer-scoped record, with the person's name in the
-identity app bar and four peer views: Overview, Details, Notes, and History.
-Ordinary information uses full-width row sections with one shared readable
-gutter. Empty, loading and populated sections keep the same geometry; neither
-an empty state nor an individual fact creates a card.
+A person's page is an organizer-scoped record on one scrolling page, or the
+pane beside the People list on a wide window. Empty, loading and populated
+sections keep the same geometry.
 
-- Overview shows attendance once, including expected, cancelled, no-show and
-  imported counts, followed by currency-separated recorded spend, recent event
-  activity and a private-note preview. The existing attendance rate is attended
-  divided by expected noncancelled participation, including future events; it
-  is not a score of reliability. Missing spend is not zero lifetime spend.
-- Details owns contact methods and editing, channel availability and the
-  organizer's personal-WhatsApp pause, form responses, applications and their
-  dated permitted answers, then record sources. Responses load on entering
-  Details; an unloaded or failed history must never become an empty-submission
-  claim. Contact editability does not establish verified identity.
-- Notes owns organizer tags and author-stamped notes. Unavailable notes are
-  distinct from no notes. Editing these facts cannot alter participant consent.
-- History loads independently and filters dated event, form and recorded
-  messaging activity. A personal WhatsApp launch does not prove a send or reply.
-  Merge history retains its explicit, reversible action.
+- The page opens from listeners: who they are, Message, nights, spend and
+  missed nights, then the team's tags and notes, the calls it logged and the
+  nights themselves. The newest note shows first and Show older notes opens
+  the ones before it. Missing spend is not zero lifetime spend.
+- Messages, where they came from and the proof of their WhatsApp answers are
+  kept where the app may not read, so `getOrganizerContactDetail` returns them
+  once each time the page opens. They arrive after the page; a failure is said
+  once, with a retry, and leaves the rest of the page as it was.
+- Messages lists what the person and the team wrote and the updates and group
+  messages that included them, newest first. A message by hand reads as sent
+  only when a teammate marked it so; one nobody opened is left out. When part
+  of the history could not be read, the section says some may be missing.
+- WhatsApp permission shows each recorded answer with its form and date. No
+  answer reads "Not on record", never as a yes or a no, and an answer without
+  its proof says so. A pause by the team is a separate line: it does not
+  change what the person answered.
+- Merge history retains its explicit, reversible action. Editing notes or tags
+  cannot alter a person's permission.
 
-Messaging stays in the identity bar when a server-returned route is available;
-removal remains in the action menu. Profile attributes outside this DTO remain
+Removal remains in the action menu. Profile attributes outside this DTO remain
 private; submitted application answers are dated snapshots, not inferred
-current customer profile fields. These rules and behavior tests take precedence
-over old golden images; new captures provide visual review evidence.
+current customer profile fields.
 
 ### Contact identity and resolution
 
@@ -1618,10 +1617,10 @@ verifies/reconciles. UTM parameters alone are not a booking receipt.
 
 ### CRM and attribution API boundaries
 
-Clients receive purpose-built paginated callable/HTTP responses, not direct
-collection scans:
+Clients receive purpose-built paginated callable/HTTP responses or read models
+made for one screen, not scans of the source collections:
 
-- `listOrganizerContacts` with server filters, safe row projection and cursor;
+- the `hostContactSummaries` rows, read directly with filters and pages;
 - `getOrganizerContactDetail` with role- and field-level authorization;
 - `previewOrganizerSegment` with total/reachable/exclusion coverage;
 - `create/update/approve/cancelOrganizerCampaign` as idempotent operations;
@@ -1869,17 +1868,17 @@ hand:
 
 | Concern | Current owner seams | Expected implementation delta |
 | --- | --- | --- |
-| Host first run and routing | `apps/host/lib/routing/host_router.dart`, `apps/host/lib/events/presentation/host_events_screen.dart` | first-run intent route, resumable draft, private-event handoff |
-| Public organizer creation | `contracts/callables/create_organizer_payload.schema.json`, `functions/src/organizers/createOrganizer.ts`, Host organizer create controller | retain for explicit public identity; add separate private-workspace operation/lifecycle |
+| Host first run and routing | `apps/host/lib/routing/host_router.dart`, `apps/host/lib/events/events_screen.dart` | first-run intent route, resumable draft, private-event handoff |
+| Public organizer creation | `contracts/callables/create_organizer_payload.schema.json`, `functions/src/domain/organizers/createOrganizer.ts`, Host organizer create controller | retain for explicit public identity; add separate private-workspace operation/lifecycle |
 | Organizer authority | `contracts/firestore/organizers.schema.json`, `contracts/firestore/organizer_team_memberships.schema.json` | private lifecycle, fail-closed public capability, event-staff authority |
-| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/events/mutateEvent.ts`, `apps/host/lib/presentation/event_management/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
-| Operational roster | `contracts/firestore/event_attendees.schema.json`, `contracts/firestore/event_attendee_imports.schema.json`, `functions/src/events/eventAttendees.ts`, `functions/src/events/eventAttendeeProjection.ts`, `packages/catch_bookings/lib/data/event_attendee_repository.dart` | preview/version token, correction, conditional undo receipt, absolute offline attendance operations, one Host roster |
+| Event creation | `contracts/callables/create_event_payload.schema.json`, `contracts/firestore/events.schema.json`, `functions/src/domain/events/mutateEvent.ts`, `apps/host/lib/create/` | explicit title, provenance/capabilities, operations-only mutation branch with no public side effects |
+| Operational roster | `contracts/firestore/event_attendees.schema.json`, `contracts/firestore/event_attendee_imports.schema.json`, `functions/src/domain/bookings/eventAttendees.ts`, `functions/src/domain/bookings/eventAttendeeProjection.ts`, `packages/catch_bookings/lib/data/event_attendee_repository.dart` | preview/version token, correction, conditional undo receipt, absolute offline attendance operations, one Host roster |
 | Host event workspace | `apps/host/lib/events/event_route_screen.dart`, `apps/host/lib/events/host_event_route_destination.dart`, `apps/host/lib/events/`, `apps/host/lib/events/host_event_manage_controller.dart` | Prepare/Guests/Run/Follow up composition and lifecycle projection |
-| Event Success Host runtime | `apps/host/lib/live/`, `apps/host/lib/live/assistance/host_live/`, `packages/catch_live/lib/domain/`, `packages/catch_formats/lib/domain/`, `functions/src/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
-| Reviews and feedback | `apps/host/lib/insights/host_event_reviews_screen.dart`, `apps/host/lib/insights/host_event_report_screen.dart`, `functions/src/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
-| CRM contacts/segments | `apps/host/lib/people/`, `apps/host/lib/data/crm/`, `apps/host/lib/domain/crm/`, `functions/src/organizers/organizerContacts.ts`, `functions/src/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
-| Campaigns and WhatsApp | `functions/src/events/sendEventBroadcast.ts`, Operations platform, organizer communication-preference contract | campaign/recipient/sender/template contracts, organizer-owned WABA onboarding, dispatcher, webhook/status/STOP/reply/report surfaces |
-| Invitations/attribution | `functions/src/events/inviteLinks.ts`, `contracts/firestore/event_invite_links.schema.json`, Flutter event share card and Host invite-link UI | person/referrer link kinds, touch/share-intent/attribution receipts, bot filtering, external-provider reconciliation and CRM advocacy projection |
+| Event Success Host runtime | `apps/host/lib/live/`, `packages/catch_live/lib/domain/`, `packages/catch_formats/lib/domain/`, `functions/src/domain/live/eventSuccess/` | current-step Control Room, roster-agnostic rehearsal/runtime, optional reviewed manual-placement beat, recovery states |
+| Reviews and feedback | `apps/host/lib/insights/host_event_reviews_screen.dart`, `apps/host/lib/insights/host_event_report_screen.dart`, `functions/src/domain/reviews/mutateReview.ts`, Event Success feedback/scorecard contracts | guest authorization, private feedback, external-attendee review provenance |
+| CRM contacts/segments | `apps/host/lib/people/`, `packages/catch_audience/lib/data/crm/`, `packages/catch_audience/lib/domain/crm/`, `functions/src/domain/audience/organizerContacts.ts`, `functions/src/surfaces/host/hostReadModels/contactStore.ts` | person directory/detail, contact/event/trait projections, merge receipts, saved/fixed segments and privacy actions |
+| Campaigns and WhatsApp | `functions/src/domain/events/sendEventBroadcast.ts`, Operations platform, organizer communication-preference contract | campaign/recipient/sender/template contracts, organizer-owned WABA onboarding, dispatcher, webhook/status/STOP/reply/report surfaces |
+| Invitations/attribution | `functions/src/domain/events/inviteLinks.ts`, `contracts/firestore/event_invite_links.schema.json`, Flutter event share card and Host invite-link UI | person/referrer link kinds, touch/share-intent/attribution receipts, bot filtering, external-provider reconciliation and CRM advocacy projection |
 | External provider adapters | roster adapter/import contracts and event provenance | connector authority/secrets, backfill/webhooks or polling, provider-specific export presets, sync health, reconciliation and revocation |
 | Design contracts | `design/screens/catch.screens.json`, `tool/ui_capture/`, `widgetbook/` | register new states/actions, fix roster/Event Success fixtures, add captures/previews/tests before promotion |
 
@@ -2717,6 +2716,21 @@ visual, release, or runtime verification.
   organizer contact. Preserve the original response, source and review note.
   A unique existing contact is reused; conflicting matches require duplicate
   resolution. Retries cannot create duplicate contacts.
+- An application form opens on Sort: To sort, Maybe, In and Not now are piles
+  the whole team shares, with a running count by an answer the team picks.
+  Sorting tells nobody. Review and send answers the In and Not now piles, one
+  person at a time, and lists whoever it could not answer and why.
+- Requests to join an event use the same piles on Guests, Asked, counted against
+  the event's places. Waitlist can offer places to several chosen guests at once.
+- Changes to a published event stay on the Host's phone until they are published.
+  Guests see the old version meanwhile. The review shows each change beside what
+  guests see now, and who is messaged. Reopening puts the kept changes over the
+  event as it is then: what a teammate changed stays, and what a booking has
+  since locked is left out and named.
+- The weeks an event repeats are drafts for the whole team. Today lists them as
+  one row, and its sheet publishes the dates the Host leaves on. Each date takes
+  what it lacks from the first published one, keeps what was set on it, and says
+  why when it could not be published. Nobody is messaged.
 - Generic application forms use their exact submitted response authority.
   Legacy native applications continue to require their participant data grant.
   Withdrawn or inaccessible evidence cannot be approved or used for targeting.
@@ -2755,6 +2769,11 @@ visual, release, or runtime verification.
   conversion mutations. Application review retains its independent lifecycle,
   private note and explicit conversion review. Current form/event names come from
   one bounded organizer source lookup, with retry and category fallbacks.
+- The People filter sheet combines one choice of how often people come, the
+  organizer's tags and what else is known (showing up, bringing people,
+  membership, a recorded yes to WhatsApp). Choices about the same thing mean
+  either; different things must all hold. It offers only what somebody is in,
+  and saves the filters in use as a group, by the same rule.
 - Groups distinguish automatic rules from selected people. Directory filtering
   and sorting operate on the complete bounded set. Detail puts members before
   channel reach and labels the evaluation time. The editor summarizes unsaved
@@ -2834,7 +2853,7 @@ instead of copying phase checklists into this contract.
 - The visible workspace is Sends; the compatibility wire value is
   `workspace=campaigns`. Renaming that value is a route migration.
 - Merge review may show verified identity conflicts and proposed exact
-  phone/email pairs. `functions/src/organizers/organizerContactMergeReview.ts`
+  phone/email pairs. `functions/src/domain/audience/organizerContactMergeReview.ts`
   computes the evidence;
   a proposed endpoint never becomes verified because it matches another row.
   No name-only candidates or automatic merges are allowed. Durable
@@ -2872,5 +2891,5 @@ tests; retain execution history in Git and CI.
 | Past-event navigation | Decide the boundary between the Today overview and durable past-event inventory in Events. | Decide the history volume, retention/filter model, and when a dedicated past-events destination is warranted. |
 
 Event creation and optional Event Success setup must remain atomic. The owner
-is `functions/src/events/mutateEvent.ts`; its focused test
+is `functions/src/domain/events/mutateEvent.ts`; its focused test
 `createEventHandler creates event success plans atomically` protects that seam.

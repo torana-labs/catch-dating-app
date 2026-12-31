@@ -4,8 +4,8 @@ part of 'program_models.dart';
 /// class parses only the fields the scoped callable actually returns; the
 /// generated contracts remain the source of truth.
 
-/// One row of `listOrganizerPrograms` — includes the lifecycle fields the
-/// archive affordance needs (`revision` fences the mutation).
+/// One row of the organizer's program list, with the lifecycle fields the
+/// archive action needs (`revision` fences the mutation).
 class OrganizerProgramListRow {
   const OrganizerProgramListRow({
     required this.programId,
@@ -26,6 +26,8 @@ class OrganizerProgramListRow {
     this.archivedAt,
     this.anonymizeAt,
     this.anonymizedAt,
+    this.brandColor = ProgramBrandColor.rani,
+    this.functions = const <OrganizerFunctionDetail>[],
   });
 
   factory OrganizerProgramListRow.fromMap(Map<Object?, Object?> map) {
@@ -69,6 +71,12 @@ class OrganizerProgramListRow {
               (map['anonymizedAtMillis']! as num).toInt(),
             )
           : null,
+      brandColor: ProgramBranding.fromMap(map['branding']).color,
+      functions: [
+        if (map['functions'] case final List<Object?> functions)
+          for (final function in functions)
+            OrganizerFunctionDetail.fromMap(requiredMap(function, 'function')),
+      ],
     );
   }
 
@@ -98,47 +106,24 @@ class OrganizerProgramListRow {
   final DateTime? anonymizeAt;
   final DateTime? anonymizedAt;
 
+  /// The colour the planner picked; rani until they pick one.
+  final ProgramBrandColor brandColor;
+
+  /// The program's functions as its view lists them, cancelled ones too.
+  final List<OrganizerFunctionDetail> functions;
+
   bool get isArchived => status == 'archived';
 
+  /// Whether the program's last day is before [now]'s day.
+  bool isOver(DateTime now) =>
+      endsAt?.isBefore(DateTime(now.year, now.month, now.day)) ?? false;
+
+  /// Whether the program can still be restored at [now].
   bool canUnarchiveAt(DateTime now) =>
       canUnarchive &&
       isArchived &&
       anonymizedAt == null &&
       (anonymizeAt == null || anonymizeAt!.isAfter(now));
-}
-
-/// An authorized inventory response handed from creation to Events. The route
-/// rechecks account and organizer before rendering it; URL reopen reads the ID.
-class OrganizerProgramListAnchor {
-  const OrganizerProgramListAnchor({
-    required this.accountId,
-    required this.organizerId,
-    required this.row,
-  });
-  final String accountId;
-  final String organizerId;
-  final OrganizerProgramListRow row;
-}
-
-class OrganizerProgramInventoryPage {
-  const OrganizerProgramInventoryPage({
-    required this.programs,
-    this.nextCursor,
-  });
-
-  factory OrganizerProgramInventoryPage.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program inventory');
-    return OrganizerProgramInventoryPage(
-      programs: mapList(
-        map['programs'],
-        'programs',
-      ).map(OrganizerProgramListRow.fromMap).toList(growable: false),
-      nextCursor: map['nextCursor'] as String?,
-    );
-  }
-
-  final List<OrganizerProgramListRow> programs;
-  final String? nextCursor;
 }
 
 class OrganizerProgramSummary {
@@ -161,13 +146,6 @@ class OrganizerProgramSummary {
   final DateTime? archivedAt;
   final DateTime? anonymizeAt;
   final DateTime? anonymizedAt;
-
-  bool get isArchived => status == ProgramStatus.archived;
-
-  bool canUnarchiveAt(DateTime now) =>
-      isArchived &&
-      anonymizedAt == null &&
-      (anonymizeAt == null || anonymizeAt!.isAfter(now));
 }
 
 class OrganizerProgramSettings {
@@ -182,6 +160,7 @@ class OrganizerProgramSettings {
     required this.endsAt,
     required this.capabilities,
     required this.revision,
+    this.replyBy,
     this.transportSettings,
     this.branding = ProgramBranding.standard,
   });
@@ -194,12 +173,81 @@ class OrganizerProgramSettings {
   final ProgramStatus status;
   final DateTime startsAt;
   final DateTime endsAt;
+
+  /// When guests are asked to reply by; null when no date is set. Later
+  /// replies still count.
+  final DateTime? replyBy;
   final List<String> capabilities;
   final Map<String, Object?>? transportSettings;
   final int revision;
 
   /// How guest pages look; the standard look when none is stored.
   final ProgramBranding branding;
+}
+
+/// Where a function's venue is on the map.
+class ProgramVenuePin {
+  const ProgramVenuePin({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.address,
+    this.placeId,
+  });
+
+  /// Null when [value] is missing or isn't a pin.
+  static ProgramVenuePin? tryParse(Object? value) => switch (value) {
+    {
+      'name': final String name,
+      'latitude': final num latitude,
+      'longitude': final num longitude,
+    } =>
+      ProgramVenuePin(
+        name: name,
+        latitude: latitude.toDouble(),
+        longitude: longitude.toDouble(),
+        address: value['address'] as String?,
+        placeId: value['placeId'] as String?,
+      ),
+    _ => null,
+  };
+
+  final String name;
+  final double latitude;
+  final double longitude;
+  final String? address;
+  final String? placeId;
+
+  Map<String, Object?> toMap() => {
+    'name': name,
+    'latitude': latitude,
+    'longitude': longitude,
+    'address': ?address,
+    'placeId': ?placeId,
+  };
+}
+
+/// What a function's form edits besides its name, venue and times. Saving
+/// these replaces them all, so an empty one clears what was stored.
+class ProgramFunctionDetails {
+  const ProgramFunctionDetails({
+    this.venuePin,
+    this.dressCode,
+    this.instructions,
+    this.checkInEnabled = true,
+  });
+
+  final ProgramVenuePin? venuePin;
+  final String? dressCode;
+  final String? instructions;
+  final bool checkInEnabled;
+
+  Map<String, Object?> toMap() => {
+    'venueLocation': venuePin?.toMap(),
+    'dressCode': dressCode,
+    'instructions': instructions,
+    'checkInEnabled': checkInEnabled,
+  };
 }
 
 class OrganizerFunctionDetail {
@@ -213,6 +261,7 @@ class OrganizerFunctionDetail {
     required this.invitationMode,
     required this.checkInEnabled,
     required this.revision,
+    this.venuePin,
     this.dressCode,
     this.instructions,
     this.expectedCount,
@@ -231,6 +280,7 @@ class OrganizerFunctionDetail {
         ),
         invitationMode: requiredString(map, 'invitationMode'),
         checkInEnabled: map['checkInEnabled'] == true,
+        venuePin: ProgramVenuePin.tryParse(map['venueLocation']),
         dressCode: map['dressCode'] as String?,
         instructions: map['instructions'] as String?,
         expectedCount: map['expectedCount'] is num
@@ -250,6 +300,7 @@ class OrganizerFunctionDetail {
   final ProgramFunctionStatus status;
   final String invitationMode;
   final bool checkInEnabled;
+  final ProgramVenuePin? venuePin;
   final String? dressCode;
   final String? instructions;
   final int? expectedCount;
@@ -285,6 +336,7 @@ class OrganizerProgramDetail {
         ),
         startsAt: requiredDateTime(programMap, 'startsAtMillis'),
         endsAt: requiredDateTime(programMap, 'endsAtMillis'),
+        replyBy: nullableDateTime(programMap['rsvpDeadlineAtMillis']),
         capabilities: stringList(programMap['capabilities']),
         transportSettings:
             programMap['transportSettings'] as Map<String, Object?>?,
@@ -327,6 +379,7 @@ class ProgramGuestRow {
     this.householdId,
     this.contactId,
     this.phoneE164,
+    this.backupPhoneE164,
     this.email,
     this.externalReference,
   });
@@ -337,6 +390,7 @@ class ProgramGuestRow {
     householdId: map['householdId'] as String?,
     contactId: map['contactId'] as String?,
     phoneE164: map['phoneE164'] as String?,
+    backupPhoneE164: map['backupPhoneE164'] as String?,
     email: map['email'] as String?,
     externalReference: map['externalReference'] as String?,
     groupIds: map['groupIds'] == null ? const [] : stringList(map['groupIds']),
@@ -353,6 +407,9 @@ class ProgramGuestRow {
   /// attribute contact-linked threads to this program's guests.
   final String? contactId;
   final String? phoneE164;
+
+  /// A second number to try. Nothing is sent to it.
+  final String? backupPhoneE164;
   final String? email;
   final String? externalReference;
   final List<String> groupIds;
@@ -367,6 +424,7 @@ class ProgramHouseholdRow {
     required this.label,
     required this.memberGuestIds,
     required this.revision,
+    this.contactGuestId,
   });
 
   factory ProgramHouseholdRow.fromMap(Map<Object?, Object?> map) =>
@@ -374,12 +432,17 @@ class ProgramHouseholdRow {
         householdId: requiredString(map, 'householdId'),
         label: requiredString(map, 'label'),
         memberGuestIds: stringList(map['memberGuestIds']),
+        contactGuestId: map['contactGuestId'] as String?,
         revision: requiredInt(map, 'revision'),
       );
 
   final String householdId;
   final String label;
   final List<String> memberGuestIds;
+
+  /// The member the household's link goes to; null when the contact was
+  /// typed by name, or has not been read.
+  final String? contactGuestId;
   final int revision;
 }
 
@@ -453,10 +516,9 @@ class ProgramGuestGroupRow {
   final int revision;
 }
 
-/// One page of program guests plus the household/function/group joins
-/// needed to render the household×function RSVP grid, as the
-/// `listProgramGuests` callable returned it and the guest directory read
-/// model now does.
+/// A program's guests plus the household/function/group joins needed to
+/// render the household×function RSVP grid, from the guest directory read
+/// model.
 class ProgramGuestListPage {
   const ProgramGuestListPage({
     required this.programId,
@@ -464,49 +526,17 @@ class ProgramGuestListPage {
     required this.households,
     required this.functionGuests,
     required this.groups,
-    this.nextCursor,
   });
-
-  factory ProgramGuestListPage.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program guest list');
-    return ProgramGuestListPage(
-      programId: requiredString(map, 'programId'),
-      guests: mapList(
-        map['guests'],
-        'guests',
-      ).map(ProgramGuestRow.fromMap).toList(growable: false),
-      households: map['households'] == null
-          ? const []
-          : mapList(
-              map['households'],
-              'households',
-            ).map(ProgramHouseholdRow.fromMap).toList(growable: false),
-      functionGuests: map['functionGuests'] == null
-          ? const []
-          : mapList(
-              map['functionGuests'],
-              'functionGuests',
-            ).map(ProgramFunctionGuestRow.fromMap).toList(growable: false),
-      groups: map['groups'] == null
-          ? const []
-          : mapList(
-              map['groups'],
-              'groups',
-            ).map(ProgramGuestGroupRow.fromMap).toList(growable: false),
-      nextCursor: map['nextCursor'] as String?,
-    );
-  }
 
   /// The page from `programGuestDirectoryViews` rows (#2306): [guests] in
   /// the directory's name order, and the [households] and [groups] those
   /// guests name, as `listProgramGuests` returned them. Rows of another
-  /// program or kind are ignored; [nextCursor] says more guests follow.
+  /// program or kind are ignored.
   factory ProgramGuestListPage.fromDirectoryRows({
     required String programId,
     required List<Map<Object?, Object?>> guests,
     required List<Map<Object?, Object?>> households,
     required List<Map<Object?, Object?>> groups,
-    String? nextCursor,
   }) {
     final guestRows = [
       for (final row in guests)
@@ -549,7 +579,6 @@ class ProgramGuestListPage {
               'groupId': row['sourceId'],
             }),
       ],
-      nextCursor: nextCursor,
     );
   }
 
@@ -558,7 +587,6 @@ class ProgramGuestListPage {
   final List<ProgramHouseholdRow> households;
   final List<ProgramFunctionGuestRow> functionGuests;
   final List<ProgramGuestGroupRow> groups;
-  final String? nextCursor;
 }
 
 /// The [kind] object of one `programGuestDirectoryViews` row of [programId],
@@ -571,13 +599,6 @@ Map<Object?, Object?>? _directoryRow(
   if (row['programId'] != programId || row['kind'] != kind) return null;
   return requiredMap(row[kind], 'program guest directory $kind');
 }
-
-/// One `programGuestDirectoryViews` guest row as a [ProgramGuestRow].
-ProgramGuestRow programGuestRowFromDirectory(Map<Object?, Object?> row) =>
-    ProgramGuestRow.fromMap({
-      ...requiredMap(row['guest'], 'program guest directory guest'),
-      'guestId': requiredString(row, 'sourceId'),
-    });
 
 /// Field keys for the manifest import column mapper. Labels are resolved
 /// server-side; `groupLabels` accepts a comma/semicolon-separated list.

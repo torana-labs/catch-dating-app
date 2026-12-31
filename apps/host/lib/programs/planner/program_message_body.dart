@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -11,6 +12,12 @@ import 'package:flutter/widgets.dart';
 /// The lead times a function or flight message offers, in minutes.
 const hostProgramMessageOffsets = [-1440, -120, -30, 0];
 
+/// The lead times a message tied to [kind] offers, in minutes.
+List<int> hostProgramMessageOffsetsFor(ProgramMessageAnchorKind kind) =>
+    kind == ProgramMessageAnchorKind.deadline
+    ? programDeadlineMessageOffsets
+    : hostProgramMessageOffsets;
+
 /// A planned message (RbProgMessage): what it is tied to and when, who
 /// gets it and what it says, with the quiet-hours notice.
 class HostProgramMessageBody extends StatelessWidget {
@@ -19,6 +26,9 @@ class HostProgramMessageBody extends StatelessWidget {
     required this.draft,
     required this.functions,
     required this.flights,
+    this.flightsError,
+    this.onRetryFlights,
+    this.hasReplyBy = false,
     required this.hostName,
     required this.hasSender,
     required this.onChanged,
@@ -31,6 +41,13 @@ class HostProgramMessageBody extends StatelessWidget {
 
   /// Inbound legs a message can be tied to, as (legId, label).
   final List<(String, String)> flights;
+
+  /// Why the arrivals could not be read; [flights] is empty then.
+  final Object? flightsError;
+  final VoidCallback? onRetryFlights;
+
+  /// Whether the program has a reply-by date to tie a message to.
+  final bool hasReplyBy;
   final String hostName;
 
   /// Whether the organiser has an active WhatsApp sender.
@@ -42,6 +59,7 @@ class HostProgramMessageBody extends StatelessWidget {
   ProgramMessageDraft _with({
     ProgramMessageAnchorKind? anchorKind,
     String? anchorId,
+    String? audienceFunctionId,
     bool clearAnchor = false,
     int? offsetMinutes,
     ProgramMessageAudience? audience,
@@ -54,6 +72,9 @@ class HostProgramMessageBody extends StatelessWidget {
     audience: audience ?? draft.audience,
     template: template ?? draft.template,
     name: draft.name,
+    // The guests stay the same function's when the message is tied to
+    // something else.
+    audienceFunctionId: audienceFunctionId ?? draft.guestsFunctionId,
   );
 
   @override
@@ -80,26 +101,43 @@ class HostProgramMessageBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostProgramMessageWhen,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             CatchPageTabBar<ProgramMessageAnchorKind>.segmented(
               selected: draft.anchorKind,
               label: l10n.hostProgramMessageTiedToLabel,
-              onChanged: (kind) =>
-                  onChanged(_with(anchorKind: kind, clearAnchor: true)),
+              onChanged: (kind) => onChanged(
+                _with(
+                  anchorKind: kind,
+                  clearAnchor: true,
+                  // The lead times differ, so one that is not offered would
+                  // be saved without being shown.
+                  offsetMinutes:
+                      hostProgramMessageOffsetsFor(
+                        kind,
+                      ).contains(draft.offsetMinutes)
+                      ? null
+                      : hostProgramMessageOffsetsFor(kind).first,
+                ),
+              ),
               options: [
                 for (final kind in ProgramMessageAnchorKind.values)
-                  CatchOption(
-                    value: kind,
-                    label: switch (kind) {
-                      ProgramMessageAnchorKind.function =>
-                        l10n.hostProgramMessageTieFunction,
-                      ProgramMessageAnchorKind.flight =>
-                        l10n.hostProgramMessageTieFlight,
-                      ProgramMessageAnchorKind.date =>
-                        l10n.hostProgramMessageTieDate,
-                    },
-                  ),
+                  if (kind != ProgramMessageAnchorKind.deadline ||
+                      hasReplyBy ||
+                      draft.anchorKind == kind)
+                    CatchOption(
+                      value: kind,
+                      label: switch (kind) {
+                        ProgramMessageAnchorKind.function =>
+                          l10n.hostProgramMessageTieFunction,
+                        ProgramMessageAnchorKind.flight =>
+                          l10n.hostProgramMessageTieFlight,
+                        ProgramMessageAnchorKind.date =>
+                          l10n.hostProgramMessageTieDate,
+                        ProgramMessageAnchorKind.deadline =>
+                          l10n.hostProgramMessageTieDeadline,
+                      },
+                    ),
               ],
             ),
             if (tiedToFunction)
@@ -131,6 +169,15 @@ class HostProgramMessageBody extends StatelessWidget {
                     flights.firstWhere((flight) => flight.$1 == id).$2,
                 onChanged: (id) => onChanged(_with(anchorId: id)),
               ),
+            if (draft.anchorKind == ProgramMessageAnchorKind.flight)
+              if (flightsError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>(
+                    'host-programme-message-flights-error',
+                  ),
+                  onRetry: onRetryFlights,
+                ),
             if (draft.anchorKind == ProgramMessageAnchorKind.date)
               CatchIndexRow(
                 key: const ValueKey<String>('host-programme-message-date'),
@@ -150,7 +197,9 @@ class HostProgramMessageBody extends StatelessWidget {
                 gap: CatchStackGap.g8,
                 wrap: true,
                 children: [
-                  for (final offset in hostProgramMessageOffsets)
+                  for (final offset in hostProgramMessageOffsetsFor(
+                    draft.anchorKind,
+                  ))
                     CatchChip.choice(
                       key: ValueKey<String>(
                         'host-programme-message-offset-$offset',
@@ -166,27 +215,52 @@ class HostProgramMessageBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramMessageWho,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final audience in ProgramMessageAudience.values)
-              if (tiedToFunction ||
-                  audience == ProgramMessageAudience.everyone ||
-                  audience == ProgramMessageAudience.notReplied)
-                CatchChoiceTile(
-                  key: ValueKey<String>(
-                    'host-programme-message-who-${audience.name}',
-                  ),
-                  variant: CatchChoiceTileVariant.row,
-                  contractExemption: 'Planned message audience.',
-                  title: hostProgramMessageAudienceLabel(l10n, audience),
-                  selected: draft.audience == audience,
-                  onTap: () => onChanged(_with(audience: audience)),
+              CatchChoiceTile(
+                key: ValueKey<String>(
+                  'host-programme-message-who-${audience.name}',
                 ),
+                variant: CatchChoiceTileVariant.row,
+                contractExemption: 'Planned message audience.',
+                title: switch (audience) {
+                  ProgramMessageAudience.coming when !tiedToFunction =>
+                    l10n.hostProgramMessageWhoFunction,
+                  ProgramMessageAudience.comingOrMaybe when !tiedToFunction =>
+                    l10n.hostProgramMessageWhoFunctionMaybe,
+                  _ => hostProgramMessageAudienceLabel(l10n, audience),
+                },
+                selected: draft.audience == audience,
+                onTap: () => onChanged(_with(audience: audience)),
+              ),
+            if (!tiedToFunction && draft.goesToFunctionGuests)
+              CatchField.select(
+                key: const ValueKey<String>('host-programme-message-guests-of'),
+                copy: copy,
+                title: l10n.hostProgramMessageFunction,
+                contractExemption: 'A function of this programme.',
+                values: functionIds,
+                value: functionIds.contains(draft.guestsFunctionId)
+                    ? draft.guestsFunctionId
+                    : null,
+                itemLabelBuilder: (id) => functions
+                    .firstWhere((function) => function.functionId == id)
+                    .name,
+                onChanged: (id) => onChanged(_with(audienceFunctionId: id)),
+              ),
+            if (draft.leavesByHotel)
+              CatchNotice.inline(
+                key: const ValueKey<String>('host-programme-message-by-hotel'),
+                tone: CatchNoticeTone.neutral,
+                icon: CatchIcons.hotel,
+                body: l10n.hostProgramMessageCarsTiming,
+              ),
           ],
         ),
         CatchSection(
           title: l10n.hostProgramMessageWhat,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             CatchField.select(
               key: const ValueKey<String>('host-programme-message-template'),
@@ -202,7 +276,9 @@ class HostProgramMessageBody extends StatelessWidget {
             CatchChatBubble(
               text: hostProgramMessageTemplatePreview(l10n, draft.template),
               variant: CatchChatBubbleVariant.host,
-              format: CatchFormat.nightsOut,
+              format:
+                  CatchRootScope.maybeOf(context)?.format ??
+                  CatchFormat.nightsOut,
               author: CatchChatAuthor(name: hostName),
             ),
           ],
@@ -211,31 +287,14 @@ class HostProgramMessageBody extends StatelessWidget {
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.night,
           title: l10n.hostProgramMessageQuietTitle,
-          body: l10n.hostProgramMessageQuietBody,
+          body: draft.goesOutAtNight
+              ? l10n.hostProgramMessageCarsNight
+              : l10n.hostProgramMessageQuietBody,
         ),
       ],
     );
   }
 }
-
-String hostProgramMessageOffsetLabel(AppLocalizations l10n, int offset) =>
-    switch (offset) {
-      -1440 => l10n.hostProgramMessageDayBefore,
-      -120 => l10n.hostProgramMessageTwoHours,
-      -30 => l10n.hostProgramMessageHalfHour,
-      _ => l10n.hostProgramMessageWhenStarts,
-    };
-
-String hostProgramMessageTemplateLabel(
-  AppLocalizations l10n,
-  ProgramMessageTemplate template,
-) => switch (template) {
-  ProgramMessageTemplate.functionStarting =>
-    l10n.hostProgramMessageTemplateStarting,
-  ProgramMessageTemplate.getReady => l10n.hostProgramMessageTemplateReady,
-  ProgramMessageTemplate.transportReady => l10n.hostProgramMessageTemplateCar,
-  ProgramMessageTemplate.rsvpReminder => l10n.hostProgramMessageTemplateReply,
-};
 
 String hostProgramMessageTemplatePreview(
   AppLocalizations l10n,

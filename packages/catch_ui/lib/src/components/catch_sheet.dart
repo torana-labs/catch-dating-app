@@ -523,7 +523,13 @@ class CatchSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-              child,
+              // Taller than the screen, the middle scrolls between them.
+              Flexible(
+                child: SingleChildScrollView(
+                  key: const ValueKey('catch-sheet-scroll'),
+                  child: child,
+                ),
+              ),
               ?footer,
             ],
           ),

@@ -1,4 +1,4 @@
-import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../features/money/api/moneySamples";
+import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../features/money/model/moneySamples";
 import type {BillsController} from "../features/money/controllers/useBillsController";
 import type {MoneyIssuesController} from "../features/money/controllers/useMoneyIssuesController";
 import {MoneyScreen} from "../features/money/ui/MoneyScreen";
@@ -33,6 +33,7 @@ const moneyBillsController: BillsController = {
   data: moneyBills,
   loadState: "ready",
   loadError: null,
+  retry: () => undefined,
   filter: "all",
   search: "",
   rows: billsByOrganizer,
@@ -51,6 +52,7 @@ const moneyIssuesController: MoneyIssuesController = {
   data: moneyIssues,
   loadState: "ready",
   loadError: null,
+  retry: () => undefined,
   kind: "all",
   search: "",
   rows: moneyIssues.issues,

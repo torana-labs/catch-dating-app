@@ -125,6 +125,8 @@ const safetyController: SafetyTriageController = {
   decisionValidationIssue: null,
   filteredRows: safetyRows,
   generatedAt: overview.generatedAt,
+  detailError: null,
+  refreshDetail: noop,
   isDetailLoading: false,
   isLoading: false,
   loadFailed: false,
@@ -271,6 +273,7 @@ const accessController: AccessReviewController = {
 };
 
 const storySafetySettings: SafetySettingsController = {
+  refresh: noop,
   snapshot: {
     settings: {
       reasons: [
@@ -340,7 +343,7 @@ const storySheet = (open: boolean): SafetyActionSheetController => ({
       "can't send messages or post in group chats for 7 days.",
     notifyReporter: true, appealable: true,
     note: "Two harassing messages in the Padel mixer group."},
-  reasons: storySafetyReasons, error: null,
+  reasons: storySafetyReasons, reasonsState: "ready", retryReasons: noop, error: null,
   open: noop, close: noop, setKind: noop, setDuration: noop,
   setReason: noop, setMessage: noop, setNote: noop,
   setNotifyReporter: noop, setAppealable: noop, submit: async () => true,

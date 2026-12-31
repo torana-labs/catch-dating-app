@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
@@ -10,21 +11,24 @@ import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// WhatsApp Business settings for one organizer: the organizer's own Meta
-/// sender.
-///
-/// It reads the organizer scope and [hostMessagingSetupProvider], and runs
-/// the existing sender commands on [hostAudienceControllerProvider]: connect
-/// through Meta Embedded Signup (web only), sync templates, disconnect, and
-/// send the verification message that activates a new sender.
+/// The organizer's own WhatsApp number. It reads the organizer scope and
+/// [hostMessagingSetupProvider], and runs the sender commands on
+/// [hostAudienceControllerProvider]. On the web, Connect runs Meta's sign-up
+/// here; the phone apps open this same screen in the browser instead. The
+/// number is read again whenever the app comes back to the front, and for a
+/// minute after a test, because Meta reports what happened to the server.
 class OrganizerMessagingScreen extends ConsumerStatefulWidget {
   const OrganizerMessagingScreen({super.key, required this.organizerId});
 
@@ -37,12 +41,32 @@ class OrganizerMessagingScreen extends ConsumerStatefulWidget {
 
 class _OrganizerMessagingScreenState
     extends ConsumerState<OrganizerMessagingScreen> {
-  final _testPhone = TextEditingController();
-  bool _busy = false;
+  /// Where a host adds a card, and writes a message, for their number.
+  static final _managerHome = Uri.https(
+    'business.facebook.com',
+    '/wa/manage/home/',
+  );
+  static final _managerMessages = Uri.https(
+    'business.facebook.com',
+    '/wa/manage/message-templates/',
+  );
+
+  late final AppLifecycleListener _lifecycle;
+  OrganizerMessagingAction? _running;
+  bool _sendingTest = false;
+  Timer? _nextCheck;
+  int _checksLeft = hostWhatsappTestChecks;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
 
   @override
   void dispose() {
-    _testPhone.dispose();
+    _nextCheck?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -54,12 +78,24 @@ class _OrganizerMessagingScreenState
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final Widget body;
-    if (scope == null || organizer == null) {
+    if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
         error: read.error,
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
+      );
+    } else if (!member.has(OrganizerPermission.messages)) {
+      body = OrganizerLockedBody(
+        member: member,
+        permission: OrganizerPermission.messages,
       );
     } else {
       final setup = catchAsyncStateFromAsyncValue(
@@ -69,12 +105,17 @@ class _OrganizerMessagingScreenState
         setup: setup.value,
         error: setup.error,
         embeddedSignupSupported: hostWhatsappEmbeddedSignupSupported,
-        busy: _busy,
+        connectsInBrowser:
+            !hostWhatsappEmbeddedSignupSupported &&
+            AppConfig.hostWebAppUrl != null,
+        running: _running,
+        sendingTest: _sendingTest,
       );
+      if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
         state: state,
-        testPhone: _testPhone,
         onAction: (action) => unawaited(_act(organizer.id, state, action)),
+        onSendTest: (phone) => unawaited(_sendTest(organizer.id, state, phone)),
       );
     }
     return CatchRoot(
@@ -82,7 +123,7 @@ class _OrganizerMessagingScreenState
         key: const ValueKey<String>('host-organizer-messaging-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: l10n.hostSendsSettings,
+          title: l10n.hostWhatsappTitle,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
@@ -90,8 +131,17 @@ class _OrganizerMessagingScreenState
     );
   }
 
-  void _retrySetup(String organizerId) =>
-      ref.invalidate(hostMessagingSetupProvider(organizerId));
+  void _refresh() {
+    if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+  }
+
+  void _checkSoon() {
+    if (_checksLeft == 0 || (_nextCheck?.isActive ?? false)) return;
+    _nextCheck = Timer(hostWhatsappTestCheckEvery, () {
+      _checksLeft--;
+      _refresh();
+    });
+  }
 
   Future<void> _act(
     String organizerId,
@@ -100,69 +150,106 @@ class _OrganizerMessagingScreenState
   ) async {
     final setup = state.setup;
     final connection = state.connection;
+    final l10n = context.l10n;
+    // Read before anything waits: a sign-up that finishes after the screen
+    // closed still completes the connection.
+    final commands = ref.read(hostAudienceControllerProvider);
+    final links = ref.read(externalLinkControllerProvider);
+    Future<void> open(Uri url) async {
+      if (!await links.openExternal(url)) {
+        throw const ExternalActionException('The page could not open.');
+      }
+    }
+
     switch (action) {
-      case OrganizerMessagingAction.retry:
-        _retrySetup(organizerId);
+      case OrganizerMessagingAction.refresh:
+        _refresh();
       case OrganizerMessagingAction.connect:
         if (setup == null) return;
-        // Read before the signup: a signup that finishes after the screen
-        // closed still completes the connection.
-        final commands = ref.read(hostAudienceControllerProvider);
-        await _run(() async {
-          final result = await startHostWhatsappEmbeddedSignup(
-            setup.embeddedSignup,
-          );
-          await commands.completeWhatsappConnection(
-            organizerId: organizerId,
-            result: result,
-          );
+        final webApp = AppConfig.hostWebAppUrl;
+        await _run(action, () async {
+          if (state.embeddedSignupSupported) {
+            final result = await startHostWhatsappEmbeddedSignup(
+              setup.embeddedSignup,
+            );
+            await commands.completeWhatsappConnection(
+              organizerId: organizerId,
+              result: result,
+            );
+          } else if (webApp != null) {
+            await open(organizerMessagingBrowserUrl(webApp, organizerId));
+          }
         });
-      case OrganizerMessagingAction.syncTemplates:
-        if (connection == null) return;
+      case OrganizerMessagingAction.openManager:
         await _run(
-          () => ref
-              .read(hostAudienceControllerProvider)
-              .syncWhatsappTemplates(
-                organizerId: organizerId,
-                connectionId: connection.connectionId,
-              ),
+          action,
+          () => open(
+            state.stage == OrganizerMessagingStage.messageNeeded
+                ? _managerMessages
+                : _managerHome,
+          ),
         );
       case OrganizerMessagingAction.disconnect:
         if (connection == null) return;
-        await _run(
-          () => ref
-              .read(hostAudienceControllerProvider)
-              .disconnectWhatsapp(
-                organizerId: organizerId,
-                connectionId: connection.connectionId,
-              ),
+        final confirmed = await showCatchAdaptiveDialog<bool>(
+          context: context,
+          title: l10n.hostWhatsappDisconnectTitle,
+          message: l10n.hostWhatsappDisconnectBody,
+          actions: [
+            CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
+            CatchDialogAction(
+              label: l10n.hostOrganizerPaymentAccountDisconnect,
+              value: true,
+              isDestructive: true,
+            ),
+          ],
         );
-      case OrganizerMessagingAction.sendTest:
-        final template = setup?.approvedTemplates.firstOrNull;
-        if (connection == null || template == null) return;
-        await _run(() async {
-          await ref
-              .read(hostAudienceControllerProvider)
-              .sendWhatsappTest(
-                organizerId: organizerId,
-                connectionId: connection.connectionId,
-                templateId: template.templateId,
-                toE164: _testPhone.text.trim(),
-                templateVariables: organizerMessagingTestVariables(template),
-              );
-          if (mounted) {
-            showCatchNotice(context, context.l10n.hostsHostAudienceTestPending);
-          }
-        });
+        if (confirmed != true) return;
+        await _run(
+          action,
+          () => commands.disconnectWhatsapp(
+            organizerId: organizerId,
+            connectionId: connection.connectionId,
+          ),
+        );
     }
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  Future<void> _sendTest(
+    String organizerId,
+    OrganizerMessagingState state,
+    String phone,
+  ) async {
+    final connection = state.connection;
+    final template = state.testTemplate;
+    if (connection == null || template == null) return;
+    final commands = ref.read(hostAudienceControllerProvider);
+    await _run(null, () async {
+      await commands.sendWhatsappTest(
+        organizerId: organizerId,
+        connectionId: connection.connectionId,
+        templateId: template.templateId,
+        toE164: phone,
+        templateVariables: organizerMessagingTestVariables(template),
+      );
+      _checksLeft = hostWhatsappTestChecks;
+      if (mounted) showCatchNotice(context, context.l10n.hostWhatsappTestSent);
+    });
+  }
+
+  /// Runs one command at a time; without an [action] it is the test.
+  Future<void> _run(
+    OrganizerMessagingAction? action,
+    Future<void> Function() command,
+  ) async {
+    if (_running != null || _sendingTest || !mounted) return;
+    setState(() {
+      _running = action;
+      _sendingTest = action == null;
+    });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:action watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local busy flag and shows a failure notice.
-      await action();
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and shows a failure notice.
+      await command();
     } on Object catch (error) {
       if (mounted) {
         showCatchNoticeError(
@@ -172,20 +259,40 @@ class _OrganizerMessagingScreenState
         );
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _running = null;
+          _sendingTest = false;
+        });
+      }
     }
   }
 }
 
-/// The verification message's template values: a test invite token and the
-/// public site for invite variables, "Catch test" for the rest.
+/// This screen in the web Host app, whose routes follow the `#`.
+@visibleForTesting
+Uri organizerMessagingBrowserUrl(Uri webApp, String organizerId) =>
+    webApp.replace(
+      path: '/',
+      fragment: Routes.hostOrganizerMessagingScreen.path.replaceFirst(
+        ':organizerId',
+        Uri.encodeComponent(organizerId),
+      ),
+    );
+
+/// The verification message's template values: a test invite token, the
+/// public site for links, no money for amounts, and a named test for the
+/// rest, so nobody takes the message for a real receipt or request.
 Map<String, String> organizerMessagingTestVariables(
   HostWhatsappTemplate template,
 ) => {
   for (final variable in template.variableNames)
     variable: switch (variable) {
       'invite_token' => 'catch-test',
-      'invite_url' => AppConfig.publicSiteUrl.toString(),
+      'invite_url' ||
+      'pay_link' ||
+      'renew_link' => AppConfig.publicSiteUrl.toString(),
+      'amount' || 'refunded_total' => '0',
       _ => '${Brand.name} test',
     },
 };

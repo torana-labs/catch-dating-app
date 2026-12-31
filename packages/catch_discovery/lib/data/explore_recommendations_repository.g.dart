@@ -67,7 +67,7 @@ final class ExploreRecommendedEventsProvider
 }
 
 String _$exploreRecommendedEventsHash() =>
-    r'4497b9f912b73377c64d97e3c552a01c25fe45fe';
+    r'54f70d7098a8af379753694cab558f249db6e45c';
 
 final class ExploreRecommendedEventsFamily extends $Family
     with

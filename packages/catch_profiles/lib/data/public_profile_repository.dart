@@ -40,19 +40,6 @@ class PublicProfileRepository {
         ),
       );
 
-  Future<PublicProfile?> fetchPublicProfile({required String uid}) =>
-      withBackendErrorContext(
-        () async {
-          final doc = await _publicProfileRef(uid).get();
-          return doc.exists ? doc.data() : null;
-        },
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'fetch public profile',
-          resource: _collectionPath,
-        ),
-      );
-
   /// Fetches profiles by UID with document reads instead of a document-id query.
   ///
   /// Public profile rules depend on the profile document id and block/deletion

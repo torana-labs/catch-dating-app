@@ -21,8 +21,11 @@
       "title": "Keep Flutter test specs bounded while coverage remains honest evidence",
       "appliesTo": [
         "test/**/*_test.dart",
-        "test/**/*_tests.dart",
         "integration_test/**/*_test.dart",
+        "apps/*/test/**/*_test.dart",
+        "apps/*/test/**/*_tests.dart",
+        "packages/*/test/**/*_test.dart",
+        "packages/*/test/**/*_tests.dart",
         "tool/test/**",
         ".github/workflows/flutter-ci.yml"
       ],

@@ -35,7 +35,7 @@ describe("CatchStoreButton", () => {
     render(<CatchStoreButton badgeSrc={google} comingSoon={comingSoon} label="Get it on Google Play" onClick={click} size="m" store="googlePlay" />);
     const chip = screen.getByRole("button", {name: "Coming soon on Google Play"});
     expect(chip.dataset).toMatchObject({size: "m", state: "coming-soon", store: "googlePlay"});
-    expect(chip.style.width).toBe(`${Math.round(40 * catchStoreBadgeAspect.googlePlay)}px`);
+    expect(chip.style.minWidth).toBe(`${Math.round(40 * catchStoreBadgeAspect.googlePlay)}px`);
     expect(chip.textContent).toBe("Coming soon on Google Play");
     expect(chip.getAttribute("aria-label")).toBeNull();
     expect(screen.queryByRole("img")).toBeNull();

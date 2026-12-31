@@ -1,4 +1,4 @@
-import type {DeletionWriter} from "../../platform/deletionWriter";
+import type {DeletionWriter} from "../../platform/records/deletionWriter";
 
 /**
  * Queues the deletion of the account's profile records.

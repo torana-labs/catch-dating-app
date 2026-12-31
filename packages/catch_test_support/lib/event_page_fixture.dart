@@ -8,7 +8,7 @@ import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 
 /// A page record for [event], for tests and catalogs that already have it.
-/// The real one is built on the server; `test/organizers/event_page_test.dart`
+/// The real one is built on the server; `packages/catch_organizers/test/domain/event_page_test.dart`
 /// reads the contract's own.
 EventPage buildEventPage(
   Event event, {

@@ -1,7 +1,8 @@
 import {keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
-import {activityLoggedNotice} from "./salesLabels";
+import {activityLoggedNotice} from "../model/salesLabels";
 import {
   addSalesEvidence,
   getSalesAccount,
@@ -32,7 +33,7 @@ import type {
   SalesRecordActivityInput,
   SalesResearchStatus,
   SalesTask,
-} from "../api/salesTypes";
+} from "../model/salesTypes";
 
 export type HostTab = "overview" | "conversations" | "deals" | "notes" | "history";
 
@@ -139,7 +140,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       await queryClient.invalidateQueries({queryKey: ["sales"]});
       return true;
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      onError(errorText(error, "The change was not confirmed. Check this host, then try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -172,7 +173,8 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     hostFailed: host.isError && !host.data,
     retryHost: () => void host.refetch(),
     contacts: contacts.data?.pages.flatMap((page) => page.rows) ?? [],
-    contactsFailed: contacts.isError,
+    contactsLoading: contacts.isPending,
+    contactsFailed: contacts.isError && !contacts.data,
     /** Emails and phones this host's imports listed that are not on a contact yet. */
     importedRoutes: contacts.data?.pages[0]?.importedRoutes ?? [],
     retryContacts: () => void contacts.refetch(),
@@ -209,8 +211,8 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     savePerson: (contact: SalesContact, input: PersonInput) => run(() => savingPerson.mutateAsync({...input, organizerId,
       contactId: contact.contactId, requestId: crypto.randomUUID(), expectedRevision: contact.relationship.revision}), "Saved."),
     evidence: evidence.data?.pages.flatMap((page) => page.rows) ?? [],
-    evidenceLoading: evidence.isLoading,
-    evidenceFailed: evidence.isError,
+    evidenceLoading: evidence.isPending,
+    evidenceFailed: evidence.isError && !evidence.data,
     /** The labels the active qualification policy looks for on evidence. */
     evidenceSignals: evidence.data?.pages[0]?.signals ?? [],
     retryEvidence: () => void evidence.refetch(),
@@ -219,7 +221,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     addEvidence: (input: EvidenceInput) => run(() => addingEvidence.mutateAsync({...input, organizerId,
       requestId: crypto.randomUUID()}), "Evidence added."),
     suggestions: suggestions.data?.pages.flatMap((page) => page.rows) ?? [],
-    suggestionsFailed: suggestions.isError,
+    suggestionsFailed: suggestions.isError && !suggestions.data,
     retrySuggestions: () => void suggestions.refetch(),
     hasMoreSuggestions: suggestions.hasNextPage,
     moreSuggestions: () => void suggestions.fetchNextPage(),
@@ -235,7 +237,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
         decision === "merge" ? "Merged." : decision === "undo" ? "Merge undone. Both hosts are separate again." : "Kept as separate hosts."),
     privateFields: privateFields.data?.rows ?? [],
     privateFieldsLoading: privateFields.isLoading,
-    privateFieldsFailed: privateFields.isError,
+    privateFieldsFailed: privateFields.isError && !privateFields.data,
     retryPrivateFields: () => void privateFields.refetch(),
     /** Saves against the revision the person opened; a newer one comes back as an error to reload. */
     saveCustomValue: (fieldId: string, expectedRevision: number, value: string | number | boolean) => run(() => savingValue.mutateAsync({

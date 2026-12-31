@@ -4,12 +4,13 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/reduced_copies.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         CreateEventRosterHandoffCallableRequest,
         ImportEventAttendeesCallableRequest,
-        MarkEventAttendeeAttendanceCallableRequest,
         SetEventAttendeeAttendanceCallableRequest;
+import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -24,21 +25,61 @@ class EventAttendeeRepository {
   final FirebaseFirestore _db;
   final FirebaseFunctions _functions;
 
-  CollectionReference<EventAttendee> get _attendeesRef => _db
-      .collection(_collectionPath)
+  CollectionReference<EventAttendee> _attendees(String path) => _db
+      .collection(path)
       .withDocumentIdConverter<EventAttendee>(
         idField: 'id',
         fromJson: EventAttendee.fromJson,
         toJson: (attendee) => attendee.toJson(),
       );
 
-  Stream<List<EventAttendee>> watchForEvent(String eventId) =>
+  /// The event's guests, each with the name of the pair or team they came
+  /// with. A host without money or contact details reads the copies without
+  /// them.
+  Stream<List<EventAttendee>> watchForEvent(String eventId) => combineLatest(
+    _watchAttendees(eventId),
+    _watchEntryNames(eventId),
+    (attendees, names) => [
+      for (final attendee in attendees)
+        // A pair or team is stored by its id, which means nothing to a host.
+        _entryId.hasMatch(attendee.arrivalGroup ?? '')
+            ? attendee.copyWith(arrivalGroup: names[attendee.arrivalGroup])
+            : attendee,
+    ],
+  );
+
+  static final _entryId = RegExp(r'^[a-f0-9]{32}$');
+
+  /// Names by id. It starts empty and never fails, so the guest list at the
+  /// door waits for nothing.
+  Stream<Map<String, String>> _watchEntryNames(String eventId) async* {
+    yield const {};
+    yield* _db
+        .collection('eventEntries')
+        .where('eventId', isEqualTo: eventId)
+        .limit(ReadLimitPolicy.boundedWorkingSet)
+        .snapshots()
+        .map(
+          (snapshot) => {
+            for (final entry in snapshot.docs)
+              if (entry.data()['name'] case final String name) entry.id: name,
+          },
+        )
+        .handleError((Object _) {});
+  }
+
+  Stream<List<EventAttendee>> _watchAttendees(String eventId) =>
       withBackendErrorStream(
-        () => _attendeesRef
-            .where('eventId', isEqualTo: eventId)
-            .limit(ReadLimitPolicy.boundedWorkingSet)
-            .snapshots()
-            .map((snapshot) {
+        () =>
+            watchFullOrReduced(
+              collection: _collectionPath,
+              levels: ReducedLevel.values,
+              read: (path) => _attendees(path)
+                  .where('eventId', isEqualTo: eventId)
+                  .limit(ReadLimitPolicy.boundedWorkingSet)
+                  .snapshots(),
+              nothingSaved: (snapshot) => snapshot.nothingSaved,
+            ).map((snapshot) {
               final attendees = snapshot.docs
                   .map((document) => document.data())
                   .where(
@@ -108,33 +149,6 @@ class EventAttendeeRepository {
             ).toJson(),
           );
       return EventAttendeeAttendanceResult.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark operational attendee attendance',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Compatibility boundary for released clients. New Host code must use
-  /// [setAttendance] so retries never invert state.
-  @Deprecated('Use setAttendance with an absolute desired state.')
-  Future<bool> markAttendance({
-    required String eventId,
-    required String attendeeId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('markEventAttendeeAttendance')
-          .call<Object?>(
-            MarkEventAttendeeAttendanceCallableRequest(
-              eventId: eventId,
-              attendeeId: attendeeId,
-            ).toJson(),
-          );
-      final data = result.data;
-      if (data case {'attended': final bool attended}) return attended;
-      throw const FormatException('Invalid operational attendance response.');
     },
     context: const BackendErrorContext(
       service: BackendService.functions,

@@ -4,6 +4,7 @@ import 'package:catch_organizers/domain/claimable_organizer.dart';
 import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -145,16 +146,18 @@ class HostSetupController extends _$HostSetupController {
   }
 }
 
-/// The pages Catch found for the signed-in person's number. A failed read
-/// counts as nothing found: setup starts a new page, as it did before.
+/// The pages Catch found for the signed-in person's number. An account with
+/// no confirmed number has none. Any other failure is passed on, so setup can
+/// say the search did not run before someone makes a second page.
 @riverpod
 Future<ClaimableOrganizers> hostClaimableOrganizers(Ref ref) async {
   try {
     return await ref
         .watch(organizerClaimsRepositoryProvider)
         .findClaimableOrganizers();
-  } on Object {
-    return ClaimableOrganizers.none;
+  } on AppException catch (error) {
+    if (error.code == 'failed-precondition') return ClaimableOrganizers.none;
+    rethrow;
   }
 }
 

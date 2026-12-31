@@ -4,16 +4,21 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/events/series/review_series_dates.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
-import 'package:catch_host_app/organizer/host_profile_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
@@ -27,6 +32,8 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
+import 'package:catch_programmes/data/program_staff_invites_repository.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,8 +127,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [HostProfileController.saveProfileMutation],
-      errorContext: AppErrorContext.profile,
+      mutations: [HostTodaySetupController.hideMutation],
     );
     final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidValue.value;
@@ -145,6 +151,12 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       variant: CatchTopBarVariant.tabHome,
       title: l10n.hostNavigationToday,
     );
+
+    final invites =
+        catchAsyncStateFromAsyncValue(
+          ref.watch(myProgramStaffInvitesProvider),
+        ).value ??
+        const <ProgramStaffInvite>[];
 
     final Widget body;
     if (uidValue.hasError && uid == null) {
@@ -174,7 +186,9 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onOpenEvent: (_) {},
         onOpenAttention: (_) {},
         onOpenRequests: (_) {},
+        onOpenRefunds: () {},
         onOpenAgentApprovals: () {},
+        onOpenApplications: () {},
         onAction: (_) {},
         onViewEvents: () {},
         onOpenInsights: () {},
@@ -185,6 +199,8 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         child: CatchStack(
           gap: CatchStackGap.section,
           children: [
+            if (invites.isNotEmpty)
+              StaffInvitesSection(invites: invites, onJoin: _joinProgram),
             const HostWaitingClaimsSection(),
             CatchEmptyState(
               icon: CatchIcons.people,
@@ -213,13 +229,26 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       final session = catchAsyncStateFromAsyncValue(
         ref.watch(authenticatedSessionProvider),
       ).value;
-      final state = hostTodayWithAgentApprovals(
-        ref.watch(hostTodayControllerProvider(request)),
-        session == null
-            ? null
-            : catchAsyncStateFromAsyncValue(
-                ref.watch(agentApprovalsProvider(session)),
+      // Only the owner makes refunds, so only the owner is reminded.
+      final refunds = organizer.isOwnedBy(uid)
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(
+                organizerRefundsControllerProvider(
+                  organizer.id,
+                ).select((read) => read.whenData((state) => state.refunds)),
               ),
+            )
+          : null;
+      final state = hostTodayWithRefunds(
+        hostTodayWithAgentApprovals(
+          ref.watch(hostTodayControllerProvider(request)),
+          session == null
+              ? null
+              : catchAsyncStateFromAsyncValue(
+                  ref.watch(agentApprovalsProvider(session)),
+                ),
+        ),
+        refunds,
       );
       // A team member added without a host profile is asked for the name the
       // team sees; it is never taken from their guest profile.
@@ -256,9 +285,20 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   focus: focus,
                 ),
               ),
+              onOpenRefunds: () => context.pushNamed(
+                Routes.hostOrganizerSalesScreen.name,
+                queryParameters: {'organizerId': organizer.id},
+              ),
               onOpenAgentApprovals: () => context.goNamed(
                 Routes.hostOrganizerScreen.name,
                 queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
+              ),
+              onOpenApplications: () => context.pushNamed(
+                Routes.hostAudienceScreen.name,
+                queryParameters: {
+                  'organizerId': organizer.id,
+                  'view': 'responses',
+                },
               ),
               onAction: (action) => _act(organizer, state, action),
               onViewEvents: () => context.goNamed(Routes.hostEventsScreen.name),
@@ -272,7 +312,25 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
               onRetry: () => ref
                   .read(hostTodayReadActionsProvider)
                   .retryHostTodayReads(request),
-              onAddName: askName ? () => unawaited(_addName()) : null,
+              invites: invites,
+              onJoinInvite: _joinProgram,
+              onAddName: askName
+                  ? () => unawaited(
+                      openHostProfileEditor(context, hostProfile: null),
+                    )
+                  : null,
+              setupSteps: ref.watch(
+                hostTodaySetupProvider(organizer: organizer, accountId: uid),
+              ),
+              onSetupStep: (step) => _openSetupStep(organizer, step),
+              onHideSetup: () => unawaited(_hideSetup(organizer, uid)),
+              unfinished: ref.watch(
+                hostTodayUnfinishedProvider(
+                  organizer: organizer,
+                  day: DateTime(now.year, now.month, now.day),
+                ),
+              ),
+              onOpenUnfinished: (item) => _openUnfinished(organizer, item),
             );
     }
 
@@ -285,18 +343,46 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     );
   }
 
-  Future<void> _addName() async {
-    final draft = await showHostProfileSheet(
-      context: context,
-      hostProfile: null,
-    );
-    if (draft == null || !mounted) return;
+  /// The program's work page accepts the invite, then opens the job.
+  void _joinProgram(ProgramStaffInvite invite) => context.pushNamed(
+    Routes.hostWorkProgramScreen.name,
+    pathParameters: {'programId': invite.programId},
+    queryParameters: {'invite': invite.id},
+  );
+
+  void _openSetupStep(Organizer organizer, HostTodaySetupStep step) {
+    switch (step) {
+      case HostTodaySetupStep.people:
+        context.pushNamed(
+          Routes.hostAddCustomerScreen.name,
+          queryParameters: {'organizerId': organizer.id},
+        );
+      case HostTodaySetupStep.practice:
+        context.pushNamed(
+          Routes.hostEventRehearsalStartScreen.name,
+          pathParameters: {'organizerId': organizer.id},
+          queryParameters: const {'source': 'custom'},
+        );
+      case HostTodaySetupStep.page:
+        context.goNamed(
+          Routes.hostOrganizerScreen.name,
+          queryParameters: {'organizerId': organizer.id, 'tab': 'page'},
+        );
+    }
+  }
+
+  Future<void> _hideSetup(Organizer organizer, String uid) async {
     try {
-      await HostProfileController.saveProfileMutation.run(
+      await HostTodaySetupController.hideMutation.run(
         ref,
         (tx) => tx
-            .get(hostProfileControllerProvider.notifier)
-            .saveDraft(draft, hasProfile: false),
+            .get(hostTodaySetupControllerProvider.notifier)
+            .hide(
+              HostTodayPreferenceScope(
+                accountId: uid,
+                organizerId: organizer.id,
+              ),
+            ),
       );
     } on Object {
       // The mutation listener shows the error.
@@ -379,6 +465,55 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         return;
     }
   }
+
+  /// Opens a draft, or the contacts of a wedding, where it stopped.
+  void _openUnfinished(Organizer organizer, HostTodayUnfinished item) =>
+      switch (item) {
+        HostTodayPhoneContacts(:final pile) => context.pushNamed(
+          Routes.hostWorkPhoneImportScreen.name,
+          pathParameters: {'programId': pile.programId},
+        ),
+        HostTodayPhoneDraft(:final draft) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialDraft: draft,
+          ),
+        ),
+        HostTodayEventEdit(:final edit) => unawaited(
+          context.pushNamed(
+            Routes.hostAppEditEventScreen.name,
+            pathParameters: {
+              'organizerId': organizer.id,
+              'eventId': edit.eventId,
+            },
+          ),
+        ),
+        HostTodayWeeklyDates(:final seriesId, :final dates) => unawaited(
+          reviewHostSeriesDates(
+            context,
+            organizerId: organizer.id,
+            seriesId: seriesId,
+            dates: dates,
+          ),
+        ),
+        HostTodayEventDraft(:final item) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialSavedEventId: item.eventId,
+          ),
+        ),
+      };
+
+  void _openDraft(
+    Organizer organizer,
+    HostCreateEventRouteArguments arguments,
+  ) => context.pushNamed(
+    Routes.hostCreateEventScreen.name,
+    pathParameters: {'organizerId': organizer.id},
+    extra: arguments,
+  );
 
   void _openEvent(Organizer organizer, Event event) {
     final now = _now;

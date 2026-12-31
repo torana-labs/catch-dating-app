@@ -29,6 +29,8 @@ Options:
   --ids <ids>             Comma-separated capture ids to limit the run.
   --text-scale <scale>    Text scale for every render, e.g. 1.3. Default 1.0.
   --phones <sizes>        Phone sizes. Default 390x812,320x568 (first counts first).
+  --platform <platform>   Platform to draw as: ios (default) or android, whose lists
+                          Host sets in Android's own look.
   --no-full-page          Render one screen only, as the capture runner does.
   --max-height <points>   Full-page height cap. Default 10000.
   --pixel-ratio <ratio>   PNG pixel ratio. Default 1.
@@ -53,6 +55,7 @@ export function parseCli(argv) {
       ids: {type: "string"},
       "text-scale": {type: "string"},
       phones: {type: "string"},
+      platform: {type: "string"},
       "no-full-page": {type: "boolean"},
       "max-height": {type: "string"},
       "pixel-ratio": {type: "string"},
@@ -77,6 +80,8 @@ export function parseCli(argv) {
   };
   const phones = values.phones ?? "390x812,320x568";
   if (!/^\d+x\d+(,\d+x\d+)*$/u.test(phones)) throw new Error("--phones must look like 390x812,320x568.");
+  const platform = values.platform ?? "ios";
+  if (!["ios", "android"].includes(platform)) throw new Error("--platform must be ios or android.");
   const ids = values.ids ? values.ids.split(",").map(s => s.trim()).filter(Boolean) : null;
   return {
     help: Boolean(values.help),
@@ -84,6 +89,7 @@ export function parseCli(argv) {
     ids: ids && ids.length ? ids : null,
     textScale: number("text-scale", 1),
     phones,
+    platform,
     fullPage: !values["no-full-page"],
     maxHeight: number("max-height", 10000),
     pixelRatio: number("pixel-ratio", 1),
@@ -148,6 +154,7 @@ function renderRun(opts, runDir) {
       UI_AUDIT_OUT: runDir,
       UI_AUDIT_IDS: (opts.ids ?? []).join(","),
       UI_AUDIT_PHONE: opts.phones,
+      UI_AUDIT_PLATFORM: opts.platform,
       UI_AUDIT_WIDE_MIN: "600",
       UI_AUDIT_TEXT_SCALE: String(opts.textScale),
       UI_AUDIT_DPR: String(opts.pixelRatio),

@@ -351,7 +351,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart",
+        "packages/catch_pages/test/account/settings_controller_test.dart",
         "apps/consumer/test/settings/settings_account_state_test.dart"
       ],
       "nextAction": "Keep whole-surface exclusivity intact while comparing the disabled-toggle pending affordance during visual polish.",
@@ -397,7 +397,7 @@
       "id": "blocked_accounts_loading_error",
       "kind": "loading",
       "status": "captured",
-      "source": "Blocked accounts footer renders _BlockedAccountsSkeleton while loading and CatchLocalizedErrorState (inline/compact mode) with retry on failure.",
+      "source": "Blocked accounts footer renders a loading shape and CatchLocalizedErrorState (inline/compact mode) with retry on failure.",
       "captureIds": [
         "settings_blocked_loading",
         "settings_blocked_error"
@@ -450,7 +450,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart"
+        "packages/catch_pages/test/account/settings_controller_test.dart"
       ],
       "nextAction": "Compare unblock pending/error affordances during visual polish without weakening whole-surface exclusivity.",
       "previewIds": [
@@ -468,7 +468,7 @@
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/account/settings_controller_test.dart"
+        "packages/catch_pages/test/account/settings_controller_test.dart"
       ],
       "nextAction": "Add a dedicated confirm-dialog capture if destructive-dialog pixel parity becomes blocking.",
       "previewIds": [
@@ -480,14 +480,14 @@
       "id": "sign_out_action",
       "kind": "mutation",
       "status": "captured",
-      "source": "Log out row delegates to AuthSessionController.signOutMutation and shows a pending spinner; sign-out pending freezes every settings action and route exit, while AuthSessionController returns the active session future to duplicate callers.",
+      "source": "The Log out button delegates to AuthSessionController.signOutMutation and shows a pending spinner; sign-out pending freezes every settings action and route exit, while AuthSessionController returns the active session future to duplicate callers.",
       "captureIds": [
         "settings_sign_out_pending",
         "settings_sign_out_error"
       ],
       "tests": [
         "apps/consumer/test/settings/settings_screen_test.dart",
-        "test/pages/sign_in/auth_controller_test.dart"
+        "packages/catch_pages/test/sign_in/auth_controller_test.dart"
       ],
       "nextAction": "Compare sign-out pending/error affordances during visual polish without weakening whole-surface exclusivity.",
       "previewIds": [
@@ -719,7 +719,7 @@
           "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsHelpSection"
         },
-        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow",
+        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
         "targetOwner": "provider-free settings about and sign-out sections",
         "dependencies": [
           "catch.surface"

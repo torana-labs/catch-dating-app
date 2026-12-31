@@ -4,8 +4,10 @@ import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dar
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
+import 'package:catch_host_app/organizer/page_edit_preview.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_host_app/organizer/page_proof_sheet.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -23,6 +25,9 @@ import 'package:material_ui/material_ui.dart';
 /// existing organizer update; a new, moved or removed logo or photo is sent
 /// straight away through the existing media update. The organizer listener
 /// brings the result back.
+///
+/// A wide window shows the guest page beside it, with the draft's words on
+/// it; a phone opens the page from the bar instead.
 class OrganizerPageEditScreen extends ConsumerStatefulWidget {
   const OrganizerPageEditScreen({super.key, this.initialOrganizerId});
 
@@ -38,6 +43,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
   String? _draftFor;
   int _revision = 0;
   bool _mediaPending = false;
+  bool _logoPending = false;
 
   /// Photos picked but not yet on the page, by id: the latest input to send
   /// (already uploaded once it has been) and its upload state.
@@ -52,6 +58,13 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
+    final member = scope == null || organizer == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: scope.uid),
+            ),
+          );
     final saving = ref
         .watch(HostOrganizerEditController.updateOrganizerMutation)
         .isPending;
@@ -63,6 +76,12 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         HostOrganizerEditController.updateMediaMutation,
       ],
       errorContext: AppErrorContext.organizer,
+    );
+
+    ref.watch(
+      organizerPagePreviewRefreshProvider(
+        organizerId: widget.initialOrganizerId,
+      ),
     );
 
     final Widget body;
@@ -84,9 +103,12 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         organizer: organizer,
         draft: _draft!,
         revision: _revision,
-        isOwner: scope.isOwner,
+        isOwner: member!.isOwner,
+        can: member.can,
+        ownerName: member.ownerName,
         saving: saving,
         mediaPending: _mediaPending,
+        logoPending: _logoPending,
         pageLink: pageUri == null ? null : organizerPageLink(pageUri),
         uploads: [
           for (final MapEntry(:key, :value) in _uploads.entries)
@@ -110,57 +132,75 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         onFormat: (format) => setState(() => _draft = _draft!.toggle(format)),
         onListed: (listed) =>
             setState(() => _draft = _draft!.copyWith(listed: listed)),
-        onChangeLogo: () => unawaited(_changeLogo(organizer)),
+        onLogo: () => unawaited(_logoOptions(organizer)),
         onAddPhotos: () => unawaited(_addPhotos(organizer)),
         onPhoto: (index) => unawaited(_photoOptions(organizer, index)),
         onRetryUpload: (_) => unawaited(_sendUploads(organizer)),
         onDropUpload: (id) => unawaited(_dropUpload(id)),
-        onRemoveLogo: organizer.logoPhotoUrl == null
-            ? null
-            : () => unawaited(_removeLogo(organizer)),
       );
     }
 
-    final ready = state != null;
-    final dirty = state?.dirty ?? false;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-organizer-page-edit-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: l10n.hostOrganizerPageTitle,
-          kicker: state?.pageLink,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => _close(organizer),
+    final shown = state;
+    final dirty = shown?.dirty ?? false;
+    return HostNavigationWorkspace(
+      spec: HostEditorWorkspace(
+        editor: Builder(
+          builder: (context) => CatchRoot(
+            child: CatchScreen(
+              key: const ValueKey<String>('host-organizer-page-edit-screen'),
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: l10n.hostOrganizerPageEditTitle,
+                kicker: shown?.pageLink,
+                back: CatchTopBarBack(
+                  label: l10n.hostOrganizerBack,
+                  onPressed: () => _close(organizer),
+                ),
+                // Beside the editor the page is in view already.
+                action:
+                    organizer == null ||
+                        !(context
+                                .dependOnInheritedWidgetOfExactType<
+                                  CatchWorkspacePaneScope
+                                >()
+                                ?.isSinglePane ??
+                            true)
+                    ? null
+                    : CatchTopBarAction(
+                        label: l10n.hostOrganizerPagePreview,
+                        onPressed: () => context.pushNamed(
+                          Routes.hostOrganizerDetailScreen.name,
+                          pathParameters: {'organizerId': organizer.id},
+                          extra: organizer,
+                        ),
+                      ),
+              ),
+              body: body,
+              dock: shown == null
+                  ? null
+                  : CatchDock(
+                      primary: CatchDockAction(
+                        label: l10n.hostOrganizerPageSave,
+                        loading: saving,
+                        onPressed: dirty && shown.draft.valid && !saving
+                            ? () => unawaited(_save(shown))
+                            : null,
+                      ),
+                      secondary: CatchDockAction(
+                        label: l10n.hostOrganizerPageDiscard,
+                        onPressed: dirty && !saving ? _discard : null,
+                      ),
+                    ),
+            ),
           ),
-          action: organizer == null
-              ? null
-              : CatchTopBarAction(
-                  label: l10n.hostOrganizerPagePreview,
-                  onPressed: () => context.pushNamed(
-                    Routes.hostOrganizerDetailScreen.name,
-                    pathParameters: {'organizerId': organizer.id},
-                    extra: organizer,
-                  ),
-                ),
         ),
-        body: body,
-        dock: ready
-            ? CatchDock(
-                primary: CatchDockAction(
-                  label: l10n.hostOrganizerPageSave,
-                  loading: saving,
-                  onPressed: dirty && state.draft.valid && !saving
-                      ? () => unawaited(_save(state!))
-                      : null,
-                ),
-                secondary: CatchDockAction(
-                  label: l10n.hostOrganizerPageDiscard,
-                  onPressed: dirty && !saving ? _discard : null,
-                ),
-              )
-            : null,
+        showPreview: shown != null,
+        preview: shown == null
+            ? const SizedBox.shrink()
+            : OrganizerPageEditPreview(
+                organizer: shown.organizer,
+                draft: shown.draft,
+              ),
       ),
     );
   }
@@ -184,9 +224,19 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         tx,
       ) async {
         try {
-          await tx
-              .get(hostOrganizerEditControllerProvider)
-              .updateOrganizer(organizerId: state.organizer.id, patch: patch);
+          final actions = tx.get(hostOrganizerEditControllerProvider);
+          if (state.draft.savesWordsFirst(state.organizer)) {
+            await actions.updateOrganizer(
+              organizerId: state.organizer.id,
+              patch: state.draft
+                  .copyWith(listed: false)
+                  .patchFor(state.organizer, isOwner: state.isOwner),
+            );
+          }
+          await actions.updateOrganizer(
+            organizerId: state.organizer.id,
+            patch: patch,
+          );
         } on Object catch (error) {
           // The page needs one more step, which is not a failure to show.
           if (!isOrganizerProofNeeded(error)) rethrow;
@@ -213,20 +263,73 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     if ((proven ?? false) && mounted) await _save(state);
   }
 
+  /// What [pick] gives, or null once a pick that failed has been said, such as
+  /// photos not being allowed in the phone's settings.
+  Future<T?> _picked<T>(Future<T> pick) async {
+    try {
+      return await pick;
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
+      return null;
+    }
+  }
+
+  /// With no logo yet the picker opens at once; one that is there can be
+  /// changed or taken off.
+  Future<void> _logoOptions(Organizer organizer) async {
+    if (organizer.logoPhotoUrl == null) return _changeLogo(organizer);
+    final l10n = context.l10n;
+    final action = await showCatchBottomSheet<_LogoAction>(
+      context: context,
+      builder: (context) => CatchSheet.standard(
+        title: l10n.hostOrganizerPageLogo,
+        child: CatchStack(
+          gap: CatchStackGap.none,
+          children: [
+            for (final (action, label) in [
+              (_LogoAction.change, l10n.hostOrganizerPageChangeLogo),
+              (_LogoAction.remove, l10n.hostOrganizerPageRemoveLogo),
+            ])
+              CatchMenuRow<_LogoAction>.sheet(
+                key: ValueKey<String>('page-edit-logo-${action.name}'),
+                item: CatchMenuItem<_LogoAction>(
+                  value: action,
+                  label: label,
+                  danger: action == _LogoAction.remove,
+                ),
+                onSelected: (value, _) => Navigator.of(context).pop(value),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    switch (action) {
+      case _LogoAction.change:
+        await _changeLogo(organizer);
+      case _LogoAction.remove:
+        await _removeLogo(organizer);
+    }
+  }
+
   Future<void> _changeLogo(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
-    final logo = await actions.pickOrganizerLogo();
+    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.pickOrganizerLogo watch CAT156 -- Picking a logo opens the system picker through the organizer edit controller; the widget only hands the picked image to the media save. Move the flow into a generated owner in the CAT156 migration.
+    final logo = await _picked(actions.pickOrganizerLogo());
     if (logo == null || !mounted) return;
+    setState(() => _logoPending = true);
+    // provider-graph: ownership-widget-async:_PageEditScreenState._changeLogo:await:hostOrganizerEditControllerProvider.updateOrganizerMedia watch CAT156 -- The logo save runs through the organizer edit media mutation, which owns its pending and error; the widget keeps only the local flag that shows the logo is uploading. Move the flag into the mutation state in the CAT156 migration.
     await _runMedia(
       () => actions.updateOrganizerMedia(organizer: organizer, logo: logo),
     );
+    if (mounted) setState(() => _logoPending = false);
   }
 
   Future<void> _addPhotos(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
     // provider-graph: ownership-widget-async:_PageEditScreenState._addPhotos:await:hostOrganizerEditControllerProvider.pickOrganizerPhotos watch CAT156 -- Picking photos opens the system picker through the organizer edit controller; the widget only queues the picked images in its local upload list, which is per-photo progress feedback, not business data. Move the queue into a generated owner in the CAT156 migration.
-    final picked = await actions.pickOrganizerPhotos();
-    if (picked.isEmpty || !mounted) return;
+    final picked = await _picked(actions.pickOrganizerPhotos());
+    if (picked == null || picked.isEmpty || !mounted) return;
     setState(() {
       for (final photo in picked) {
         _uploads[photo.id] = (
@@ -274,7 +377,24 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
           ),
       keepFailures: true,
     );
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    if (result == null) {
+      // The page did not take the photos and what uploaded was let go, so
+      // each one says it failed and Retry sends it again from the start.
+      setState(() {
+        for (final MapEntry(key: id, value: upload) in {..._uploads}.entries) {
+          _uploads[id] = (
+            input: switch (upload.input) {
+              HostNewOrganizerPhotoInput(:final id, :final image) =>
+                HostNewOrganizerPhotoInput(id: id, image: image),
+              final other => other,
+            },
+            job: const ImageUploadJobState(stage: ImageUploadJobStage.failed),
+          );
+        }
+      });
+      return;
+    }
     final resolved = {
       for (final input
           in result.photoInputs ?? const <HostOrganizerMediaInput>[])
@@ -452,3 +572,6 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
 
 /// What a host picked for one photo.
 enum _PhotoAction { cover, earlier, later, remove }
+
+/// What a host picked for the logo.
+enum _LogoAction { change, remove }

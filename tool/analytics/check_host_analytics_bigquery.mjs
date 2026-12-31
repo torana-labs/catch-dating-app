@@ -79,8 +79,8 @@ const ddlEvents = readText("analytics/sql/ddl/host_analytics_events.sql");
 const ddlMart = readText("analytics/sql/ddl/mart_host_event_daily.sql");
 const refresh = readText("analytics/sql/marts/refresh_mart_host_event_daily.sql");
 const deploy = readText("tool/analytics/deploy_host_analytics_bigquery.sh");
-const bqSource = readText("functions/src/analytics/hostAnalyticsBigQuery.ts");
-const publicEvents = readText("functions/src/analytics/organizerAnalyticsEvents.ts");
+const bqSource = readText("functions/src/domain/insights/analytics/hostAnalyticsBigQuery.ts");
+const publicEvents = readText("functions/src/domain/insights/analytics/organizerAnalyticsEvents.ts");
 
 requireText(ddlEvents, "CREATE TABLE IF NOT EXISTS `%s.%s.host_analytics_events`");
 requireText(ddlEvents, "PARTITION BY event_date");

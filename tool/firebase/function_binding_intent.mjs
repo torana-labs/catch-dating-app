@@ -11,23 +11,23 @@ import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 let ts;
 const loadTypeScript = () => { ts ??= createFunctionsRequire()("typescript"); };
 const helperNames = new Map([
-  ["shared/callableOptions.ts", new Set(["appCheckCallableOptionsWithLimits",
+  ["platform/callables/callableOptions.ts", new Set(["appCheckCallableOptionsWithLimits",
     "appCheckCallableOptionsWithSecrets"])],
-  ["shared/organizerFormUploadIdentity.ts", new Set([
+  ["platform/media/organizerFormUploadIdentity.ts", new Set([
     "appCheckCallableOptionsForFormUpload", "appCheckCallableOptionsForFormReview"])],
-  // Takes secrets through to appCheckCallableOptionsWithSecrets; it is also
-  // an endpoint wrapper below, so its options resolve through its parameters.
-  ["platform/callables/callable.ts", new Set(["callableWithSecrets"])],
+  // These hand their limits and secrets to the helpers above and change
+  // neither; they are also endpoint wrappers below, so their options resolve
+  // through their parameters.
+  ["platform/callables/callable.ts", new Set(["callableWithLimits",
+    "callableWithSecrets", "callableAsWhatsappReader", "callableAsFormUploader",
+    "callableAsFormReviewer"])],
 ]);
 const endpointWrappers = new Map([
-  ["eventSuccess/operations/liveWorkTriggers.ts", new Set(["sourceTrigger"])],
-  ["admin/inbox/triggers.ts", new Set(["inboxTrigger"])],
-  ["admin/sales/callables.ts", new Set(["read", "write"])],
-  ["admin/salesIntelligence/callables.ts", new Set(["read", "write"])],
-  ["admin/salesPrivacy/callables.ts", new Set(["privacyCallable"])],
-  ["partners/callables.ts", new Set(["callable"])],
+  ["domain/live/eventSuccess/operations/liveWorkTriggers.ts", new Set(["sourceTrigger"])],
+  ["surfaces/admin/inbox/triggers.ts", new Set(["inboxTrigger"])],
   ["platform/callables/callable.ts", new Set(["callable", "callableWithLimits",
-    "callableWithSecrets"])],
+    "callableWithSecrets", "callableAsWhatsappReader",
+    "callableAsFormUploader", "callableAsFormReviewer"])],
   ["platform/dispatch/runtime.ts", new Set(["dispatchTrigger"])],
 ]);
 const factories = new Map([
@@ -251,7 +251,7 @@ export function collectFunctionBindingIntent({sourceRoot, environment, projectId
             // The entry point may star exactly its area entries
             // (functions/scripts/functionExports.cjs owns that grammar).
             const areaEntry = real === path.join(src, "index.ts") && !statement.exportClause &&
-              /^\.\/[a-z][A-Za-z0-9]*\/functions$/u.test(statement.moduleSpecifier?.text ?? "");
+              /^\.\/entries\/[a-z][A-Za-z0-9]*\/functions$/u.test(statement.moduleSpecifier?.text ?? "");
             if (!areaEntry && (!scanOnly || statement.exportClause ||
               !statement.moduleSpecifier?.text?.startsWith("."))) fail("a module a Function reaches uses export *; name its exports", statement);
             mod.stars.push(statement.moduleSpecifier.text);

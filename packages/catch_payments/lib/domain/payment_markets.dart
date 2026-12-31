@@ -2,7 +2,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 
 // Market gates from the catalogs, the Dart copy of the server's
-// functions/src/platform/paymentMarkets.ts. A check about where a provider
+// functions/src/platform/payments/paymentMarkets.ts. A check about where a provider
 // works asks here, never compares a country or currency to a fixed one: the
 // providers come from contracts/catalogs/payments.json (through the generated
 // payments_catalog.dart) and the currencies from
@@ -15,20 +15,6 @@ List<CatalogPaymentProvider> providersForCountry(String countryIsoCode) {
     for (final provider in CatalogPaymentProvider.values)
       if (provider.countries.contains(country)) provider,
   ];
-}
-
-/// Whether an organizer in [countryIsoCode] can connect [provider].
-bool offersProvider(String countryIsoCode, CatalogPaymentProvider provider) =>
-    providersForCountry(countryIsoCode).contains(provider);
-
-/// The currency the market in a country prices in, or null for a country
-/// with no market.
-String? currencyForCountry(String countryIsoCode) {
-  final country = countryIsoCode.trim().toUpperCase();
-  for (final market in defaultCityOptions) {
-    if (market.countryIsoCode == country) return market.currencyCode;
-  }
-  return null;
 }
 
 /// The countries with a market that price in a currency, in market catalog
@@ -89,13 +75,61 @@ CatalogPaymentProvider catchCollectedProviderForCurrency(String currency) =>
 bool usesLegacyCatchStripe(String currency) =>
     catchCollectedProviderForCurrency(currency) == legacyCatchCollectedProvider;
 
-/// The providers an organizer pricing in a currency collects through, in
-/// catalog order: the providers of the currency's market, or legacy Catch
-/// Stripe for a currency no market uses. Any one of them, set up, lets the
-/// organizer take payment; the first is the one to suggest.
-List<CatalogPaymentProvider> organizerProvidersForCurrency(String currency) {
+/// The providers an organizer pricing in a currency collects through: the
+/// providers of the currency's market, or legacy Catch Stripe for a currency
+/// no market uses. Any one of them, set up, lets the organizer take payment;
+/// the first is the one to suggest. They come best fit first for
+/// [organizerType], or in catalog order without one.
+List<CatalogPaymentProvider> organizerProvidersForCurrency(
+  String currency, {
+  String? organizerType,
+}) {
   final providers = providersForCurrency(currency);
-  return providers.isNotEmpty ? providers : [legacyCatchCollectedProvider];
+  if (providers.isEmpty) return [legacyCatchCollectedProvider];
+  return organizerType == null
+      ? providers
+      : rankProviders(providers, organizerType);
+}
+
+/// [providers], best fit first for what an [organizerType] usually charges
+/// for: most formats fully supported, then fewest unsupported, then the order
+/// given. A format's need is fully met by its first value, met with a
+/// fallback by a later one (members who pay each period, refunds made by
+/// hand), and unmet by none. A suggestion, never a restriction.
+List<CatalogPaymentProvider> rankProviders(
+  List<CatalogPaymentProvider> providers,
+  String organizerType,
+) {
+  final formats = catalogFormatsByOrganizerType[organizerType] ?? const [];
+  (int, int) fit(CatalogPaymentProvider provider) {
+    var full = 0;
+    var unsupported = 0;
+    for (final format in formats) {
+      final ranks = [
+        for (final MapEntry(key: ability, value: values)
+            in format.needs.entries)
+          values.indexOf(provider.abilities.needed(ability) ?? ''),
+      ];
+      if (ranks.contains(-1)) {
+        unsupported++;
+      } else if (ranks.every((rank) => rank == 0)) {
+        full++;
+      }
+    }
+    return (full, unsupported);
+  }
+
+  final ranked = [
+    for (final (order, provider) in providers.indexed)
+      (provider: provider, fit: fit(provider), order: order),
+  ];
+  ranked.sort((a, b) {
+    final full = b.fit.$1.compareTo(a.fit.$1);
+    if (full != 0) return full;
+    final unsupported = a.fit.$2.compareTo(b.fit.$2);
+    return unsupported != 0 ? unsupported : a.order.compareTo(b.order);
+  });
+  return [for (final item in ranked) item.provider];
 }
 
 /// The providers an organizer pricing in a currency can take guest payment
@@ -106,7 +140,7 @@ List<CatalogPaymentProvider> organizerProvidersForCurrency(String currency) {
 /// on a route it can prepare, so a provider listed here may have no route
 /// yet (eSewa, #2716). Mirrors the website's
 /// `organizerCheckoutProvidersForCurrency`
-/// (website/src/features/organizers/paymentMarkets.ts).
+/// (website/src/features/organizers/model/paymentMarkets.ts).
 List<CatalogPaymentProvider> organizerCheckoutProvidersForCurrency(
   String currency,
 ) => providersForCurrency(currency);

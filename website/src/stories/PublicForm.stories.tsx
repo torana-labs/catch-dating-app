@@ -2,7 +2,7 @@ import {brand} from "@content/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
 import {publicFormsCopy} from "../content/forms";
-import {PublicFormView} from "../features/forms/PublicFormPage";
+import {PublicFormView} from "../features/forms/ui/PublicFormPage";
 import {demoOrganizerName} from "./fixtures/demoWorld";
 
 // The public form, each stage of the RbWebForm board on the white ground at
@@ -31,7 +31,7 @@ const definition = {
   description: "Easy 5 km along the seafront at 6:30, chai after. Tell us a little so we can put you in the right pace group.",
   identityPolicy: "anonymous", logicRules: [], sections: [section], payment: null,
   appearance: {preset: "activity", activityKind: "run"},
-  consent: {consentCopy: "Share my answers with this organiser", retentionCopy: "Kept until you withdraw your response."},
+  consent: {consentCopy: "Share my answers with this organizer", retentionCopy: "Kept until you withdraw your response."},
 };
 const answers = {name: "Tara Menon", pace: "steady", note: "Coming back from a knee injury, so I’d like the 5 km loop for now."};
 const form = {
@@ -74,7 +74,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The questions: the organiser, the title and lead, the fields and the pace chips. */
+/** The questions: the organizer, the title and lead, the fields and the pace chips. */
 export const Questions: Story = {
   parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["questions"]}},
   play: async ({canvasElement}) => {

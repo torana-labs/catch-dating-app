@@ -4,13 +4,13 @@ import {
   CatchDialog,
   CatchDock,
   CatchEmptyState,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetaEntry,
   type CatchTableColumn,
@@ -39,7 +39,7 @@ import {
   waitingFor,
   waitingTone,
   type MoneyLabel,
-} from "../controllers/moneyLabels";
+} from "../model/moneyLabels";
 
 /** Money's three views: issues waiting on someone, issues closed, and the month's bills to organizers. */
 export type MoneyView = "issues" | "resolved" | "bills";
@@ -225,8 +225,9 @@ export function MoneyScreen({
 
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,
   onSelect: (issueId: string) => void) {
-  if (issues.loadState === "loading") return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading payment issues</CatchLegacyText>;
-  if (issues.loadState === "error") return <CatchLegacyText as="p" color="danger" variant="bodyM">{issues.loadError ?? "Payment issues could not load."}</CatchLegacyText>;
+  if (issues.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading payment issues</CatchText>;
+  if (issues.loadState === "error") return <CatchEmptyState title="Payment issues could not be loaded" message={issues.loadError ?? undefined}
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={issues.retry} />} />;
   if (issues.rows.length === 0) {
     return view === "issues" && issues.data?.counts.all === 0 ?
       <CatchEmptyState kind="done" message="Every payment, refund and bill is where it should be." title="No payment issues" /> :
@@ -255,8 +256,9 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
 }
 
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
-  if (bills.loadState === "loading") return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading bills</CatchLegacyText>;
-  if (bills.loadState === "error") return <CatchLegacyText as="p" color="danger" variant="bodyM">{bills.loadError ?? "Bills could not load."}</CatchLegacyText>;
+  if (bills.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
+  if (bills.loadState === "error") return <CatchEmptyState title="Bills could not be loaded" message={bills.loadError ?? undefined}
+    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={bills.retry} />} />;
   if (bills.data && bills.data.counts.all === 0) {
     return (
       <CatchEmptyState
@@ -320,6 +322,13 @@ const guidance: Record<MoneyIssue["kind"], string> = {
   bill: "Remind the organizer or mark the bill paid from Bills.",
 };
 
+/** What to do about an issue; a membership payment has no booking to confirm. */
+function issueGuidance(issue: MoneyIssue): string {
+  return issue.source === "membership" && issue.kind === "payment" ?
+    "Checking asks the payment provider again: it adds the period the member paid for, or starts their refund." :
+    guidance[issue.kind];
+}
+
 /** How each resolution reads in the issue's history. */
 const resolutionTitles: Record<NonNullable<MoneyIssue["resolution"]>["action"], string> = {
   confirmedBooking: "Booking confirmed",
@@ -377,11 +386,12 @@ function MoneyIssueInspector({
   const steps = [
     {title: `${issueKindLabels[issue.kind]} issue opened`, subtitle: issueSourceLabels[issue.source], meta: dayDate(issue.waitingSinceMillis), state: "done" as const},
     ...(issue.resolution ? [{
-      title: resolutionTitles[issue.resolution.action],
+      title: issue.source === "membership" && issue.resolution.action === "confirmedBooking" ?
+        "Membership updated" : resolutionTitles[issue.resolution.action],
       subtitle: issue.resolution.note ?? undefined,
       meta: dayDate(issue.resolution.resolvedAtMillis),
       state: "done" as const,
-    }] : [{title: "Waiting for you", subtitle: guidance[issue.kind], meta: "Now", state: "current" as const, tone: waitingTone(issue.waitingSinceMillis, nowMillis) === "warning" ? "warning" as const : "neutral" as const}]),
+    }] : [{title: "Waiting for you", subtitle: issueGuidance(issue), meta: "Now", state: "current" as const, tone: waitingTone(issue.waitingSinceMillis, nowMillis) === "warning" ? "warning" as const : "neutral" as const}]),
   ];
   const dock = resolved ? null : issue.kind === "bill" ? (
     <CatchDock
@@ -398,7 +408,7 @@ function MoneyIssueInspector({
       note={{label: "Note", placeholder: issue.canRecordRefund ? "What you did, or how the organizer refunded the guest" : "What you did", value: note,
         onChanged: setNote, required: !issue.canConfirmBooking && !issue.canSendRefund}}
       primary={issue.canConfirmBooking ?
-        {label: "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
+        {label: issue.source === "membership" ? "Check the payment" : "Confirm the booking", isLoading: isActing, onPressed: isActing ? null : () => void run(onConfirmBooking)} :
         issue.canSendRefund ?
           {label: "Send the refund", isLoading: isActing, onPressed: isActing ? null : () => void run(onSendRefund)} :
           {label: "Close", isLoading: isActing, onPressed: isActing || note.trim() === "" ? null : () => void run(onCloseIssue)}}
@@ -420,21 +430,21 @@ function MoneyIssueInspector({
         }}
         title={issue.title}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         {issue.kind === "bill" ? (
           <CatchButton label="Open the bill" onPressed={() => onOpenBill(issue.targetId)} size="sm" variant="secondary" />
         ) : null}
         <CatchSection timeline={steps} title="How it got here" />
-        {actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{actionError}</CatchLegacyText> : null}
-      </CatchGap>
+        {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}
+      </CatchStack>
       {dock}
     </>
   );
 }
 
 function Amount({minor, empty}: {minor: number; empty?: boolean}) {
-  return <CatchLegacyText as="span" variant="supportingStrong">{empty ? "—" : billAmount(minor)}</CatchLegacyText>;
+  return <CatchText as="span" variant="label-action">{empty ? "—" : billAmount(minor)}</CatchText>;
 }
 
 /** One bill: what it charges and why, the organizer's own costs, how it got here, and its decision bar. */
@@ -517,39 +527,47 @@ function MoneyBillInspector({
         }}
         title={bill.organizerName}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         <CatchSection note={bill.invoiceNumber ?? "No invoice number until sent"} title="The bill">
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`${sales.paymentCount} payments across ${sales.eventCount} ${sales.eventCount === 1 ? "event" : "events"}` +
               (sales.refundedMinor > 0 ? `, after ${billAmount(sales.refundedMinor)} refunded` : "")}
             title="Ticket sales"
             trailing={<Amount minor={netSales} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={commissionNotes}
             title={`Commission at ${percent(commission.rateBasisPoints)}`}
             trailing={<Amount minor={commission.amountMinor} />}
           />
           {credit ? (
             <CatchIndexRow
-              titleVariant="titleS"
+              titleVariant="label-action"
               subtitle={credit.subtitle}
               title={credit.title}
               trailing={<Amount empty={!bill.refundCredit?.appliedMinor} minor={-(bill.refundCredit?.appliedMinor ?? 0)} />}
             />
           ) : null}
+          {bill.messages ? (
+            <CatchIndexRow
+              titleVariant="label-action"
+              subtitle={`${bill.messages.count.toLocaleString("en-IN")} delivered from ${brand.name}'s number, at what WhatsApp charged. Outside the cap and the free month`}
+              title="WhatsApp messages"
+              trailing={<Amount minor={bill.messages.amountMinor} />}
+            />
+          ) : null}
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :
               gstRegistered ? `None: this bill was made before ${brand.name} registered` : `None: ${brand.name} is not GST-registered yet`}
             title="GST"
             trailing={<Amount empty={gst.amountMinor === 0} minor={gst.amountMinor} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={bill.status === "paid" ? `Paid ${bill.paidVia === "paymentLink" ? "by payment link" : "and marked by hand"}` :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Every sale fell in the free month" :
@@ -561,21 +579,21 @@ function MoneyBillInspector({
         </CatchSection>
         <CatchSection note="for their records" title="Their costs">
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by their payment provider from their account; ${brand.name} never sees this money`}
             title="Payment fees"
             trailing={<Amount minor={sales.providerFeeMinor} />}
           />
           <CatchIndexRow
-            titleVariant="titleS"
+            titleVariant="label-action"
             subtitle={`In ${billPeriod(bill)}; already off ticket sales`}
             title="Refunds"
             trailing={<Amount empty={sales.refundedMinor === 0} minor={sales.refundedMinor} />}
           />
         </CatchSection>
         <CatchSection timeline={billJourney(bill, nowMillis)} title="How it got here" />
-        {actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{actionError}</CatchLegacyText> : null}
-      </CatchGap>
+        {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}
+      </CatchStack>
       {dock}
       <CatchDialog
         cancel={{label: "Keep the bill", onPressed: () => setConfirmingWriteOff(false)}}

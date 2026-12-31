@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +18,6 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
     required this.detailBuilder,
     required this.unselected,
     this.onBack,
-    this.descendants = const [],
     this.recordId,
   });
   final Widget index;
@@ -27,7 +25,6 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
   final Widget Function(T) detailBuilder;
   final Widget unselected;
   final VoidCallback? onBack;
-  final List<HostWorkspaceRecord> descendants;
   final String Function(T)? recordId;
 
   @override
@@ -39,20 +36,15 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
           : (recordId?.call(selection!) ?? 'record'),
       child: selection == null ? unselected : detailBuilder(selection!),
     ),
-    if (selection != null)
-      for (final record in descendants)
-        CatchWorkspacePane(id: record.id, child: record.content),
   ];
   @override
-  String get _compactPaneId => selection == null
-      ? 'index'
-      : descendants.isEmpty
-      ? (recordId?.call(selection!) ?? 'record')
-      : descendants.last.id;
+  String get _compactPaneId =>
+      selection == null ? 'index' : (recordId?.call(selection!) ?? 'record');
   @override
   VoidCallback? get _onBack => selection == null ? null : onBack;
 }
 
+/// A form with a live preview of the page it edits beside it.
 final class HostEditorWorkspace extends HostWorkspaceSpec {
   const HostEditorWorkspace({
     required this.editor,
@@ -88,13 +80,6 @@ final class HostTaskWorkspace extends HostWorkspaceSpec {
   String get _compactPaneId => 'index';
   @override
   VoidCallback? get _onBack => null;
-}
-
-/// A descendant record contains no geometry or device-specific presentation.
-final class HostWorkspaceRecord {
-  const HostWorkspaceRecord({required this.id, required this.content});
-  final String id;
-  final Widget content;
 }
 
 /// Sole adapter from semantic workspaces and router ancestry to physical panes.
@@ -192,14 +177,23 @@ class HostWorkspaceRouteBody extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<HostWorkspaceContentScope>();
     if (content == null) return builder(context);
     if (HostWorkspaceRouteScope.isNavigatorRoot(context) &&
-        (content.activeId != id ||
-            !(ModalRoute.isCurrentOf(context) ?? true))) {
+        (content.activeId != id || !_isTopPage(context))) {
       return const SizedBox.shrink();
     }
     return KeyedSubtree(
       key: content.keys.putIfAbsent(id, () => GlobalKey(debugLabel: id)),
       child: HostWorkspaceRecordScope(id: id, child: builder(context)),
     );
+  }
+
+  /// Whether no other page of the router lies over this one. A screen a page
+  /// opens itself (a map picker, a preview) is not a page: this one stays
+  /// built under it, or everything typed here would be gone on return.
+  static bool _isTopPage(BuildContext context) {
+    // Both are listened to, so a page pushed or popped rebuilds this one.
+    final current = ModalRoute.isCurrentOf(context) ?? true;
+    final page = ModalRoute.settingsOf(context);
+    return current || page == Navigator.of(context).widget.pages.lastOrNull;
   }
 }
 
@@ -382,15 +376,6 @@ Uri hostWorkspaceIndexUri(Uri uri) => uri.replace(
       if (!const {'eventId', 'section', 'setting'}.contains(entry.key))
         entry.key: entry.value,
   },
-);
-
-void openHostOrganizerSetting(
-  BuildContext context,
-  Routes setting,
-  String organizerId,
-) => context.pushNamed(
-  setting.name,
-  queryParameters: {'organizerId': organizerId},
 );
 
 /// A route can be loaded directly, without a Navigator page for its parent.

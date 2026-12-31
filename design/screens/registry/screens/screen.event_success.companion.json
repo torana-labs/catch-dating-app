@@ -343,7 +343,7 @@
       "id": "event_not_found",
       "kind": "empty",
       "status": "captured",
-      "source": "Missing event data renders _CompanionMessage with Event not found copy inside stable companion chrome.",
+      "source": "Missing event data renders CompanionEmptyState with Event not found copy inside stable companion chrome.",
       "nextAction": "Route capture is registered; add explicit deleted-event behavior tests if product adds recovery actions.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"
@@ -398,7 +398,7 @@
       "id": "data_load_error",
       "kind": "error",
       "status": "captured",
-      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render _CompanionError through CatchLocalizedErrorState (inline/compact mode) with retry invalidation.",
+      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render CompanionErrorState through CatchLocalizedErrorState (inline/compact mode) with retry invalidation.",
       "nextAction": "Event, profile, participation, and plan failures are captured; add assignment, rotation, wingman, and candidate error captures if those branches diverge visually.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"
@@ -446,7 +446,7 @@
       "id": "self_check_in",
       "kind": "mutation",
       "status": "captured",
-      "source": "Self-check-in moment uses _SelfCheckInCard and EventBookingController.selfCheckInMutation when normal check-in is available.",
+      "source": "Self-check-in moment uses SelfCheckInCard and EventBookingController.selfCheckInMutation when normal check-in is available.",
       "nextAction": "Normal and pending self-check-in are captured; add QR scanner and failure variants if those states diverge visually.",
       "previewIds": [
         "EventSuccessCompanionScreen/Screen states"

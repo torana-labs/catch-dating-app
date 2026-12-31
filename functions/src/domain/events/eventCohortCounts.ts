@@ -11,8 +11,8 @@
  *
  * The event document held these maps until #2493. Each one moves here the
  * first time a counter write touches it (eventDocumentWrites removes the
- * event's copy in the same write), and tool/data/move_event_cohort_counts.mjs
- * moves the rest; until then a map missing here falls back to the event's.
+ * event's copy in the same write), and a one-off moved the rest on 26 Nov
+ * 2026; a map missing here still falls back to the event's.
  */
 
 export const EVENT_COHORT_COUNTS = "eventCohortCounts";
@@ -23,8 +23,6 @@ export const eventCohortCountFields = [
   "waitlistedCohortCounts",
   "crossPathsPairHeldCohortCounts",
 ] as const;
-
-export type EventCohortCountField = typeof eventCohortCountFields[number];
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;

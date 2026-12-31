@@ -27,7 +27,7 @@ This section records the 2026-10-22 audit against Guidelines 3.1.1, 3.1.3(c),
 
 **What was searched.** The Host native graph (`apps/host/ios/Podfile.lock`)
 has no StoreKit or `in_app_purchase`. The Host routes in
-`packages/catch_pages/lib/frame/routing/go_router.dart` and the Host-audience copy in
+`packages/catch_pages/lib/frame/routing/` and the Host-audience copy in
 `packages/l10n/lib/app_en.arb` contain no plan, subscription, trial, upgrade, price for
 Catch Host, or "pay Catch" call to action. The only plan-like UI is the weekly
 post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and
@@ -74,9 +74,8 @@ test asserts that. Bills, invoices, paying and choosing tools-only happen on
 the web, through the invoice link Catch emails to the owner. The push for a
 new bill says only "Catch bill issued" with the period and opens Payments. The
 dormant Route payout (KYC) card is hidden in the app. Source:
-`apps/host/lib/organizer/payments_body.dart`,
-`apps/host/lib/presentation/payments/host_organizer_bills_section.dart` and
-`apps/host/test/hosts/organizer/payments_body_test.dart`.
+`apps/host/lib/organizer/payments_body.dart` and
+`apps/host/test/organizer/payments_body_test.dart`.
 
 **Sales (Dec 2026).** Organizer → Payments → Sales shows the organizer's own
 money: what guests paid into the organizer's own provider account for website
@@ -85,8 +84,8 @@ the net, by month, with each payment's guest and provider payment id. Native
 bookings, which Catch collects, are left out. Sales shows nothing Catch
 charges: no commission, cap, bill amount or price. It is the owner's
 receivables, like a payout report, not a purchase. Source:
-`apps/host/lib/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
-and `apps/host/test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
+`apps/host/lib/organizer/sales_body.dart`, `functions/src/surfaces/host/hostReadModels/saleViewStore.ts`
+and `apps/host/test/organizer/sales_body_test.dart`, which asserts no Catch wording.
 
 ### External pages the Host app opens
 

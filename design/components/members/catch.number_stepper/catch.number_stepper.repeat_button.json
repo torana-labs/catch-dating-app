@@ -1,7 +1,7 @@
 {
   "id": "catch.number_stepper.repeat_button",
   "symbol": "CatchStepperRepeatButton",
-  "summary": "Stepper-owned platform-sized repeat target with a 32 px visual circle. Rendered target and pointer-exit bounds share hitExtent; layoutGap preserves visual spacing. Supports immediate pointer-down step, pointer-up and drag-exit cancellation, 400 ms delay, 110 ms repeats, and 55 ms repeats after tick 10.",
+  "summary": "Stepper-owned platform-sized repeat target with a 32 px visual circle. Rendered target and pointer-exit bounds share hitExtent; the circle sits on the outer edge of its target, so it lines up with the rows above and below. Supports immediate pointer-down step, pointer-up and drag-exit cancellation, 400 ms delay, 110 ms repeats, and 55 ms repeats after tick 10.",
   "states": [
     "enabled",
     "disabled",

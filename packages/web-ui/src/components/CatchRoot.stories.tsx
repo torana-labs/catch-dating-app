@@ -39,7 +39,7 @@ function Readout() {
 
 /**
  * catch.root on the web: day and night at each size class, the default auto
- * theme (it follows the colour scheme), and a format. Each root is given its
+ * theme (it follows the color scheme), and a format. Each root is given its
  * size, so the page-title role resizes with it.
  */
 export const Contract: Story = {

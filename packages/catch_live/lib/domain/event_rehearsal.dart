@@ -199,30 +199,6 @@ class EventRehearsalSetup {
     if (movementSimulation != null)
       'movementSimulation': movementSimulation!.toJson(),
   };
-
-  EventRehearsalSetup copyWith({
-    String? title,
-    String? locationName,
-    int? durationMinutes,
-    String? hostGoal,
-    String? attendeePrompt,
-    List<EventRehearsalModule>? modules,
-    EventFormatSnapshot? eventFormat,
-    EventSuccessDefaults? successDefaults,
-    RehearsalOutcomeKind? unitOutcome,
-    EventRehearsalMovementSimulation? movementSimulation,
-  }) => EventRehearsalSetup(
-    title: title ?? this.title,
-    locationName: locationName ?? this.locationName,
-    durationMinutes: durationMinutes ?? this.durationMinutes,
-    hostGoal: hostGoal ?? this.hostGoal,
-    attendeePrompt: attendeePrompt ?? this.attendeePrompt,
-    modules: modules ?? this.modules,
-    eventFormat: eventFormat ?? this.eventFormat,
-    successDefaults: successDefaults ?? this.successDefaults,
-    unitOutcome: unitOutcome ?? this.unitOutcome,
-    movementSimulation: movementSimulation ?? this.movementSimulation,
-  );
 }
 
 class EventRehearsalMovementSimulation {

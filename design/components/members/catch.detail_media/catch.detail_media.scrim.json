@@ -2,15 +2,10 @@
   "id": "catch.detail_media.scrim",
   "symbol": "CatchMediaOverlay",
   "file": "packages/catch_ui/lib/src/primitives/catch_media_overlay.dart",
-  "summary": "Pointer-transparent readability gradients for hero, photo-frame, map-chrome and thumbnail recipes; image loading and event data remain with their callers.",
+  "summary": "Pointer-transparent readability gradients for hero and map-chrome recipes; image loading and event data remain with their callers.",
   "states": [
     "detail-hero",
-    "photo-frame",
-    "hero-tint",
-    "map-chrome",
-    "bottom",
-    "full",
-    "none"
+    "map-chrome"
   ],
   "governance": {
     "conceptRole": "member",
@@ -26,6 +21,6 @@
     "comparedWith": [
       "catch.detail_media"
     ],
-    "reason": "Owns only gradient paint and pointer transparency over media. The parent composes images, fallback and hero layout; thumbnail and full-size media share this renderer through named recipes."
+    "reason": "Owns only gradient paint and pointer transparency over media. The parent composes images, fallback and hero layout; every media surface shares this renderer through named recipes."
   }
 }

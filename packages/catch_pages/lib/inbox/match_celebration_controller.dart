@@ -18,7 +18,6 @@ void showMatchCelebration(
       fullscreenDialog: true,
       builder: (routeContext) => Consumer(
         builder: (_, ref, _) => MatchCelebrationDialog(
-          match: match,
           otherUid: otherUid,
           onSendMessage: () {
             Navigator.of(routeContext).pop();

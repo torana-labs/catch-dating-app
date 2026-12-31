@@ -17,7 +17,6 @@ import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
@@ -291,9 +290,34 @@ class HostShellBackend {
         'meters': const {'flightDaysUsed': 0, 'waConversationsUsed': 0},
         'skuCatalog': const <String, Object?>{},
       },
+      // Web addresses are switched off, as they are for every organizer today.
+      'getOrganizerDomain' => {
+        'organizerId': organizerId,
+        'canManage': false,
+        'manageBlockedReason': 'featureDisabled',
+        'domain': null,
+      },
       // The event report's photos for checked-in guests: none shared yet.
       // No agent waits for an answer.
       'listAgentApprovals' => {'approvals': <Object?>[]},
+      // The Organizer tab counts agents and plans: none of either yet.
+      'listAgentConnections' => {
+        'organizers': [
+          {'organizerId': organizerId, 'agents': const <Object?>[]},
+        ],
+      },
+      'manageHostMembershipProgram' => {
+        'organizerId': organizerId,
+        'program': null,
+        'routeAccountReady': false,
+        'feeConfigured': false,
+      },
+      'manageHostMembershipPlans' => {'plans': const <Object?>[]},
+      // Today and Sales list refunds the host makes by hand: none waiting.
+      'manageOrganizerRefunds' => {
+        'refunds': const <Object?>[],
+        'confirmedStatus': null,
+      },
       'listEventHostPhotos' => {
         'eventId': eventId,
         'organizerName': null,
@@ -755,10 +779,6 @@ void expectHostSurfaceLoaded(
     ))
       (widget as CatchLocalizedErrorState).error,
     for (final widget in tester.widgetList(
-      find.byType(CatchLocalizedSliverErrorState),
-    ))
-      (widget as CatchLocalizedSliverErrorState).error,
-    for (final widget in tester.widgetList(
       find.byType(CatchLocalizedErrorScaffold),
     ))
       (widget as CatchLocalizedErrorScaffold).error,
@@ -772,11 +792,6 @@ void expectHostSurfaceLoaded(
     find.byType(CatchErrorState),
     findsNothing,
     reason: '$surface rendered a Catch error state.',
-  );
-  expect(
-    find.byType(CatchSliverErrorState),
-    findsNothing,
-    reason: '$surface rendered a Catch sliver error state.',
   );
   expect(
     backend.functions.unanswered,

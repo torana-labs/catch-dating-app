@@ -72,7 +72,7 @@ final class EventRehearsalSettingsControllerProvider
 }
 
 String _$eventRehearsalSettingsControllerHash() =>
-    r'c5e694d014715baab7e421e92d80fd77ad558c2f';
+    r'33853a02ba97a8c931e8f241881fb3b67deca0ba';
 
 /// One rehearsal owns one unresolved event rule or simulated runtime decision.
 /// Refresh, dismissal and a different selection cannot replace its frozen request.

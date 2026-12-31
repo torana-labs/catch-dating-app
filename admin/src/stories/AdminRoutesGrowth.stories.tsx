@@ -1,4 +1,4 @@
-import {sampleGrowth, sampleNominatorCredits} from "../features/growth/api/growthSamples";
+import {sampleGrowth, sampleNominatorCredits} from "../features/growth/model/growthSamples";
 import type {GrowthController} from "../features/growth/controllers/useGrowthController";
 import {GrowthScreen} from "../features/growth/ui/GrowthScreen";
 import type {Meta, StoryObj} from "@storybook/react-vite";
@@ -24,8 +24,11 @@ const growthStoryController: GrowthController = {
   range: "12m",
   data: growthSample,
   credits: growthCredits,
+  creditsFailed: false,
+  retryCredits: noop,
   loadState: "ready",
   loadError: null,
+  retry: noop,
   nominatorFilter: "all",
   bestFilter: "all",
   search: "",

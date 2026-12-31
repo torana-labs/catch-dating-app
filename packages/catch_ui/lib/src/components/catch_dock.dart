@@ -6,7 +6,6 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
-import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the dock sits. `auto` is a bar fixed to the bottom on compact and
@@ -52,25 +51,6 @@ class CatchDockAction {
   final Key? key;
 }
 
-/// The one-line note above a pane dock's actions ("Why? Only your team sees
-/// this").
-@immutable
-class CatchDockNote {
-  const CatchDockNote({
-    required this.label,
-    required this.controller,
-    this.placeholder,
-    this.onChanged,
-  });
-
-  final String label;
-  final String? placeholder;
-
-  /// Owned by the caller, so the note survives rebuilds.
-  final TextEditingController controller;
-  final ValueChanged<String>? onChanged;
-}
-
 /// The bottom action bar: one primary action, with a secondary action or a
 /// summary beside it, in the system's four placements.
 ///
@@ -80,8 +60,7 @@ class CatchDockNote {
 /// room for both on a line, the secondary takes its own line above. A
 /// summary (a price, a date, a count) comes first and lets the primary fill
 /// the rest. A card stacks the summary or secondary over the primary. A pane
-/// dock puts the note field above a row of what comes next (or the summary)
-/// and the actions: the refusing action as a quiet danger button, the
+/// dock is a row of what comes next (or the summary) and the actions: the refusing action as a quiet danger button, the
 /// secondary, then the primary. A [header] sits above the actions
 /// in every placement: an offline notice, upload progress; a [footer] sits
 /// below them: a footnote. Past a fifth of the screen height, at large text,
@@ -102,7 +81,6 @@ class CatchDock extends StatefulWidget {
     this.summary,
     this.placement = CatchDockPlacement.auto,
     this.danger,
-    this.note,
     this.next,
     this.header,
     this.footer,
@@ -121,7 +99,6 @@ class CatchDock extends StatefulWidget {
        secondary = null,
        summary = null,
        danger = null,
-       note = null,
        next = null;
 
   /// Null only in [CatchDock.custom].
@@ -135,9 +112,6 @@ class CatchDock extends StatefulWidget {
 
   /// `pane` only: the refusing action (Reject, Decline).
   final CatchDockAction? danger;
-
-  /// `pane` only: the note field above the actions.
-  final CatchDockNote? note;
 
   /// `pane` only: what happens after the decision ("Then: Harbor Social · 3
   /// left"), in place of the summary.
@@ -218,15 +192,8 @@ class _CatchDockState extends State<CatchDock> {
 
   @override
   Widget build(BuildContext context) {
-    final CatchDock(
-      :primary,
-      :secondary,
-      :summary,
-      :danger,
-      :note,
-      :next,
-      :child,
-    ) = widget;
+    final CatchDock(:primary, :secondary, :summary, :danger, :next, :child) =
+        widget;
     final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
@@ -305,15 +272,6 @@ class _CatchDockState extends State<CatchDock> {
             spacing: CatchSpacing.s3,
             children: [
               ?header,
-              if (note != null)
-                CatchTextInput(
-                  controller: note.controller,
-                  onChanged: note.onChanged,
-                  decoration: InputDecoration(
-                    labelText: note.label,
-                    hintText: note.placeholder,
-                  ),
-                ),
               if (primaryButton == null)
                 ?child
               else

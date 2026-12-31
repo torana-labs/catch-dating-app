@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/assistance/event_assistance_account.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -65,6 +66,7 @@ class EventAssistanceDeparture extends _$EventAssistanceDeparture {
   /// Restarts the listener only after it ended in an error; a healthy one
   /// already delivers every change.
   void reload() {
+    refreshGroupDuty(ref, scope);
     final account = ref
         .read(eventAssistanceDepartureAccountProvider)
         .asData
@@ -99,17 +101,19 @@ Stream<EventDepartureSession> eventAssistanceDepartureForAccount(
   requireDepartureAccount(ref, account);
   EventDepartureSession? latest;
   ref.onDispose(() => latest?._current = false);
-  return ref
-      .watch(eventAssistanceDepartureRepositoryProvider)
-      .watch(scope, actorUid: account.uid)
-      .map((view) {
-        requireDepartureAccount(ref, account);
-        if (view.scope != scope) {
-          throw const FormatException('Foreign departure review.');
-        }
-        latest?._current = false;
-        return latest = EventDepartureSession._(account: account, view: view);
-      });
+  final views = scope.asStaff
+      ? watchGroupDuty(ref, scope, account, (duty) => duty.progress)
+      : ref
+            .watch(eventAssistanceDepartureRepositoryProvider)
+            .watch(scope, actorUid: account.uid);
+  return views.map((view) {
+    requireDepartureAccount(ref, account);
+    if (view.scope != scope) {
+      throw const FormatException('Foreign departure review.');
+    }
+    latest?._current = false;
+    return latest = EventDepartureSession._(account: account, view: view);
+  });
 }
 
 // A listener error is shown with a retry; it is never retried silently.

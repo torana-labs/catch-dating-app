@@ -12,7 +12,7 @@ import {organizerFixture} from "./organizerFixture.mjs";
 import {rebuildPublicPages} from "./publicPagesEmulator.mjs";
 import {sharedCachePage} from "./deployedSmoke.mjs";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
-import {prepareStandalone} from "./prepareStandalone.mjs";
+import {loopbackServer, prepareStandalone} from "./prepareStandalone.mjs";
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8765") throw new Error("Isolated emulator required");
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -43,7 +43,7 @@ async function request(origin, route, status, options) {
   return {response, body};
 }
 async function start(port, configured = true, production = false) {
-  const env = {...process.env, HOSTNAME: "127.0.0.1", PORT: String(port),
+  const env = {...process.env, ...loopbackServer.env, PORT: String(port),
     CATCH_WEBSITE_STAGE: "preview", CATCH_PUBLIC_FIRESTORE_PROJECT: "demo-catch-nextjs"};
   if (!configured) delete env.CATCH_PUBLIC_FIRESTORE_PROJECT;
   if (production) {
@@ -52,7 +52,7 @@ async function start(port, configured = true, production = false) {
     env.CATCH_NEXT_PRODUCTION_BUILD_READY = "true"; // Cannot override the compiled build decision.
     delete env.FIRESTORE_EMULATOR_HOST;
   }
-  const server = spawn(process.execPath, ["server.js"], {cwd: path.join(temporary, "website"), env,
+  const server = spawn(process.execPath, [...loopbackServer.args, "server.js"], {cwd: path.join(temporary, "website"), env,
     stdio: ["ignore", "pipe", "pipe"]});
   processes.push(server);
   server.stdout.on("data", value => output.push(value.toString()));
@@ -144,7 +144,7 @@ try {
   await request(unapprovedProduction, "/host/", 503);
   const shell = await request(origins[0], "/rsvp/private-signed-sentinel/?token=private-query-sentinel", 200);
   assert(!shell.body.includes("private-signed-sentinel") && !shell.body.includes("private-query-sentinel"));
-  const assets = [...shell.body.matchAll(/(?:src|href)="(\/_legacy\/assets\/[^"?]+)"/g)].map(match => match[1]);
+  const assets = [...shell.body.matchAll(/(?:src|href)="(\/_next\/static\/[^"?]+)"/g)].map(match => match[1]);
   assert(assets.length > 0);
   for (const asset of assets) assert.equal((await fetch(origins[1] + asset)).status, 200);
   assert(!output.join("").includes(secret) && !output.join("").includes("private-signed-sentinel"));

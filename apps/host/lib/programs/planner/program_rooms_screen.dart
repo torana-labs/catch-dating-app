@@ -1,18 +1,23 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_controller.dart';
+import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_body.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_stay_actions_controller.dart';
+import 'package:catch_host_app/programs/planner/program_travel_commands.dart';
+import 'package:catch_host_app/programs/planner/program_web_link.dart';
+import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_planner_repository.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,13 +58,20 @@ class _HostProgramRoomsScreenState
     final state = ref.watch(
       hostProgramRoomsControllerProvider(widget.programId, _hotelId),
     );
-    final access = ref
-        .watch(programAccessStateProvider(widget.programId))
-        .value;
+    final access = catchAsyncStateFromAsyncValue(
+      ref.watch(programAccessStateProvider(widget.programId)),
+    ).value;
     final canPlanStays =
         access?.view?.hasFullReach(access.evaluatedAt) ?? false;
+    // Which guest groups a room block can be kept for.
+    final groups = canPlanStays
+        ? catchAsyncStateFromAsyncValue(
+                ref.watch(programGuestGroupListProvider(widget.programId)),
+              ).value ??
+              const <ProgramGuestGroupRow>[]
+        : const <ProgramGuestGroupRow>[];
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-rooms-screen'),
         body: HostProgramRoomsBody(
@@ -101,6 +113,43 @@ class _HostProgramRoomsScreenState
                   widget.programId,
                   HostProgramPage.lodging,
                 )
+              : null,
+          onEditBlock: canPlanStays
+              ? (block) {
+                  final hotelId = state.hotelId;
+                  final program = state.program.program;
+                  if (hotelId == null || program == null) return;
+                  unawaited(
+                    editHostProgramRoomBlock(
+                      context,
+                      programId: widget.programId,
+                      hotelId: hotelId,
+                      program: program,
+                      groups: groups,
+                      block: block,
+                    ),
+                  );
+                }
+              : null,
+          onShareHampers: canPlanStays
+              ? () {
+                  final hotel = state.hotels
+                      .where((hotel) => hotel.hotelId == state.hotelId)
+                      .firstOrNull;
+                  if (hotel == null) return;
+                  unawaited(
+                    shareHostProgramWebLink(
+                      context,
+                      programId: widget.programId,
+                      kind: ProgramWebLinkKind.hamperPorter,
+                      subjectId: hotel.hotelId,
+                      subject: context.l10n.hostProgramRoomsHampersSubject(
+                        hotel: hotel.name,
+                      ),
+                      failed: context.l10n.hostProgramLinkFailed,
+                    ),
+                  );
+                }
               : null,
           onHotelDetails: () => openHostProgramPage(
             context,

@@ -2,6 +2,7 @@ import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const PhotoUploadState _idleUploadState = PhotoUploadState();
@@ -18,10 +19,8 @@ void main() {
         profileState: asyncState,
         today: _today,
         uploadState: _idleUploadState,
-        uploadMutationPending: false,
-        saveMutationPending: false,
       );
-      expect(state.isReady, false);
+      expect(state.status, isNot(SelfProfileRouteStatus.ready));
       expect(state.user, isNull);
       expect(state.previewProfile, isNull);
     }
@@ -32,15 +31,12 @@ void main() {
       profileState: const CatchAsyncState.loading(),
       today: _today,
       uploadState: _idleUploadState,
-      uploadMutationPending: false,
-      saveMutationPending: false,
     );
 
     expect(state.status, SelfProfileRouteStatus.loading);
     expect(state.user, isNull);
     expect(state.previewProfile, isNull);
     expect(state.retryIntent, isNull);
-    expect(state.mutationMode, SelfProfileMutationMode.idle);
   });
 
   test('SelfProfileScreenState maps profile errors to retry intent', () {
@@ -50,8 +46,6 @@ void main() {
       profileState: CatchAsyncState.error(error),
       today: _today,
       uploadState: _idleUploadState,
-      uploadMutationPending: false,
-      saveMutationPending: false,
     );
 
     expect(state.status, SelfProfileRouteStatus.error);
@@ -66,8 +60,6 @@ void main() {
         profileState: const CatchAsyncState.data(null),
         today: _today,
         uploadState: _idleUploadState,
-        uploadMutationPending: false,
-        saveMutationPending: false,
       );
 
       expect(state.status, SelfProfileRouteStatus.unavailable);
@@ -76,52 +68,25 @@ void main() {
     },
   );
 
-  test('SelfProfileScreenState projects ready profile and mutation modes', () {
+  test('SelfProfileScreenState projects a ready profile and its uploads', () {
     final user = buildUser(
       name: 'Suvrat Garg',
       email: 'suvrat@example.com',
     ).copyWith(displayName: 'S.');
     final uploadError = StateError('upload failed');
-    final uploadState = PhotoUploadState.fromLegacy(
-      loadingIndices: {1},
-      uploadError: uploadError,
-    );
+    final uploadState = photosUploadingAt({1}, error: uploadError);
 
     final state = SelfProfileScreenState.fromAsync(
       profileState: CatchAsyncState.data(user),
       today: _today,
       uploadState: uploadState,
-      uploadMutationPending: true,
-      saveMutationPending: true,
     );
 
     expect(state.status, SelfProfileRouteStatus.ready);
-    expect(state.isReady, isTrue);
     expect(state.user, same(user));
     expect(state.previewProfile?.uid, user.uid);
     expect(state.previewProfile?.name, 'S.');
     expect(state.uploadState.uploadError, same(uploadError));
     expect(state.uploadState.loadingIndices, {1});
-    expect(state.mutationMode, SelfProfileMutationMode.uploadAndSavePending);
-    expect(state.isMutating, isTrue);
-    expect(state.isUploadMutating, isTrue);
-    expect(state.isSaveMutating, isTrue);
   });
-
-  test(
-    'SelfProfileMutationMode tracks upload and save flags independently',
-    () {
-      final uploadOnly = selfProfileMutationModeFromFlags(
-        uploadPending: true,
-        savePending: false,
-      );
-      final saveOnly = selfProfileMutationModeFromFlags(
-        uploadPending: false,
-        savePending: true,
-      );
-
-      expect(uploadOnly, SelfProfileMutationMode.uploadPending);
-      expect(saveOnly, SelfProfileMutationMode.savePending);
-    },
-  );
 }

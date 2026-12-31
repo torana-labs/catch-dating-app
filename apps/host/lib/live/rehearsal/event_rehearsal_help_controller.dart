@@ -11,7 +11,6 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_help_controller.g.dart';
@@ -32,11 +31,6 @@ enum RehearsalHelpEditorPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalHelpMutationKey = ({
-  RehearsalHelpScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalHelpEditorState {
   const RehearsalHelpEditorState();
@@ -76,7 +70,6 @@ final class RehearsalHelpForm extends RehearsalHelpEditorState {
   bool get canSelect =>
       phase == RehearsalHelpEditorPhase.choosing && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canEdit => canSelect;
   bool get canRetry => phase == RehearsalHelpEditorPhase.retryRequired;
   bool get canReload =>
       phase == RehearsalHelpEditorPhase.choosing ||
@@ -98,15 +91,6 @@ final class RehearsalHelpForm extends RehearsalHelpEditorState {
 /// One case owns one pending decision across page refresh and sheet closure.
 @riverpod
 class EventRehearsalHelpController extends _$EventRehearsalHelpController {
-  static final changeMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalHelpMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-    RehearsalOpenHelpCase request,
-  ) => (
-    scope: rehearsalHelpScope(review.snapshot, request),
-    account: review.account,
-  );
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

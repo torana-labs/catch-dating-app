@@ -110,7 +110,8 @@ final class HostTodayAttendanceOutboxFamily extends $Family
 /// (`hostEventRequestViews`) and the roster of the featured event are
 /// listeners, the thirty-day report is the cached host-reports read, and the
 /// local attendance outbox joins the attention queue. The screen adds what
-/// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+/// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+/// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
 /// invalidates a read after a write.
 
 @ProviderFor(hostTodayController)
@@ -121,7 +122,8 @@ final hostTodayControllerProvider = HostTodayControllerFamily._();
 /// (`hostEventRequestViews`) and the roster of the featured event are
 /// listeners, the thirty-day report is the cached host-reports read, and the
 /// local attendance outbox joins the attention queue. The screen adds what
-/// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+/// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+/// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
 /// invalidates a read after a write.
 
 final class HostTodayControllerProvider
@@ -132,7 +134,8 @@ final class HostTodayControllerProvider
   /// (`hostEventRequestViews`) and the roster of the featured event are
   /// listeners, the thirty-day report is the cached host-reports read, and the
   /// local attendance outbox joins the attention queue. The screen adds what
-  /// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+  /// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+  /// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
   /// invalidates a read after a write.
   HostTodayControllerProvider._({
     required HostTodayControllerFamily super.from,
@@ -186,14 +189,15 @@ final class HostTodayControllerProvider
 }
 
 String _$hostTodayControllerHash() =>
-    r'9ef7fc394db3e89e91eb08b3d363c5b267b2183f';
+    r'e285bb948e2c35f3bde69b11d48df90a3f936e6d';
 
 /// Today, composed from its read owners: the organizer's events, the
 /// attention queue, everyone waiting across the coming events
 /// (`hostEventRequestViews`) and the roster of the featured event are
 /// listeners, the thirty-day report is the cached host-reports read, and the
 /// local attendance outbox joins the attention queue. The screen adds what
-/// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+/// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+/// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
 /// invalidates a read after a write.
 
 final class HostTodayControllerFamily extends $Family
@@ -212,7 +216,8 @@ final class HostTodayControllerFamily extends $Family
   /// (`hostEventRequestViews`) and the roster of the featured event are
   /// listeners, the thirty-day report is the cached host-reports read, and the
   /// local attendance outbox joins the attention queue. The screen adds what
-  /// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+  /// the host's agents ask for ([hostTodayWithAgentApprovals]) and the refunds
+  /// its owner makes by hand ([hostTodayWithRefunds]). Nothing here
   /// invalidates a read after a write.
 
   HostTodayControllerProvider call(HostTodayRequest request) =>

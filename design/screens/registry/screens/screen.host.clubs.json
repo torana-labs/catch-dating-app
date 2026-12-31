@@ -93,8 +93,32 @@
         "symbol": "OrganizerPageEditScreen"
       },
       {
+        "file": "apps/host/lib/organizer/page_notes_screen.dart",
+        "symbol": "OrganizerPageNotesScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/page_note_screen.dart",
+        "symbol": "OrganizerPageNoteScreen"
+      },
+      {
         "file": "apps/host/lib/organizer/settings_screen.dart",
         "symbol": "OrganizerSettingsScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/profile_edit_screen.dart",
+        "symbol": "HostProfileEditScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/profile_preview_screen.dart",
+        "symbol": "HostProfilePreviewScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/sale_screen.dart",
+        "symbol": "HostSaleScreen"
+      },
+      {
+        "file": "apps/host/lib/organizer/memberships/host_membership_plan_screen.dart",
+        "symbol": "HostMembershipPlanScreen"
       },
       {
         "file": "apps/host/lib/organizer/team_screen.dart",
@@ -113,20 +137,12 @@
         "symbol": "OrganizerLiveGuideScreen"
       },
       {
-        "file": "apps/host/lib/organizer/event_policy_screen.dart",
-        "symbol": "OrganizerEventPolicyScreen"
-      },
-      {
-        "file": "apps/host/lib/organizer/audience_screen.dart",
-        "symbol": "OrganizerAudienceScreen"
+        "file": "apps/host/lib/insights/host_reviews_screen.dart",
+        "symbol": "HostReviewsScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_screen.dart",
         "symbol": "HostEventDefaultsScreen"
-      },
-      {
-        "file": "apps/host/lib/events/event_defaults_details_screen.dart",
-        "symbol": "HostEventDefaultsDetailsScreen"
       },
       {
         "file": "apps/host/lib/events/event_defaults_controller.dart",
@@ -174,14 +190,14 @@
       "id": "repo.host-clubs-tests",
       "kind": "repo",
       "status": "available",
-      "path": "apps/host/test/hosts/organizer/organizer_screen_test.dart",
+      "path": "apps/host/test/organizer/organizer_screen_test.dart",
       "notes": "Organiser tab tests cover the page, the last thirty days, the organizer switcher and the rows into the page editor, Settings, team, payments, memberships, audience, live guide and tracking; page_edit, settings_screen, team_settings_memberships, payments_body and event_policy tests cover each screen."
     },
     {
       "id": "repo.host-team-tests",
       "kind": "repo",
       "status": "available",
-      "path": "apps/host/test/hosts/organizer/team_screen_test.dart",
+      "path": "apps/host/test/organizer/team_screen_test.dart",
       "notes": "Team screen tests cover adding a host by phone, the confirmed remove and make-owner flows, cancel, and each change's notice."
     },
     {
@@ -900,6 +916,29 @@
         "migration": "Carries every field, photo and listing control of the old editor."
       },
       {
+        "id": "section.host.clubs_page_notes",
+        "name": "Notes",
+        "status": "implemented_local",
+        "layer": "screen-adapter",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen"
+        },
+        "currentOwner": "OrganizerPageNotesScreen",
+        "targetOwner": "OrganizerPageNotesScreen",
+        "dependencies": [
+          "catch.screen"
+        ],
+        "states": [
+          "empty",
+          "populated",
+          "full",
+          "locked"
+        ],
+        "migration": "The page's notes, moved out of the page editor to a row on the Organizer tab."
+      },
+      {
         "id": "section.host.clubs_settings",
         "name": "Settings",
         "status": "implemented_local",
@@ -991,7 +1030,7 @@
           "error",
           "unresolved_save"
         ],
-        "migration": "Every new event starts with these; the text and number defaults open HostEventDefaultsDetailsScreen and the policy opens OrganizerEventPolicyScreen."
+        "migration": "Every new event starts with these, on one page. How guests pay is on OrganizerPaymentsScreen."
       }
     ]
   },

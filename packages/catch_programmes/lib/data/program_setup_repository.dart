@@ -1,3 +1,4 @@
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -5,8 +6,12 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
+import 'package:catch_programmes/domain/program_calendar.dart';
+import 'package:catch_programmes/domain/program_departures_models.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_setup_repository.g.dart';
@@ -69,74 +74,48 @@ class ProgramSetupRepository {
     },
   );
 
-  Future<ProgramMutationResult> createProgram({
-    required String organizerId,
-    required String kind,
-    required String title,
-    required String timezone,
-    required DateTime startsAt,
-    required DateTime endsAt,
-    List<String> capabilities = const ['arrivalsTransport'],
-    Map<String, Object?>? transportSettings,
-  }) => _call(
-    name: 'createOrganizerProgram',
-    payload: CreateOrganizerProgramCallableRequest(
-      organizerId: organizerId,
-      kind: kind,
-      title: title,
-      timezone: timezone,
-      startsAtMillis: startsAt.millisecondsSinceEpoch,
-      endsAtMillis: endsAt.millisecondsSinceEpoch,
-      capabilities: capabilities,
-      transportSettings: transportSettings,
-    ).toJson(),
-    action: 'create the program',
-    parse: ProgramMutationResult.fromCallableData,
-  );
-
+  /// Changes what is given of the program's name, days, time zone, reply-by
+  /// date and transport settings. The days travel with the time zone they are
+  /// in; a [replyBy] with no day removes the date.
   Future<ProgramMutationResult> updateProgramSettings({
     required String programId,
     required int expectedRevision,
     String? title,
-    String? status,
+    ({DateTime first, DateTime last, String timezone})? days,
+    ({DateTime? day, String timezone})? replyBy,
     Map<String, Object?>? transportSettings,
   }) => _call(
     name: 'updateOrganizerProgram',
-    payload: UpdateOrganizerProgramCallableRequest(
-      programId: programId,
-      expectedRevision: expectedRevision,
-      title: title,
-      status: status,
-      transportSettings: transportSettings,
-    ).toJson(),
+    payload: {
+      ...UpdateOrganizerProgramCallableRequest(
+        programId: programId,
+        expectedRevision: expectedRevision,
+        title: title,
+        timezone: days?.timezone,
+        startsAtMillis: days == null
+            ? null
+            : programCalendarDateInstant(
+                days.first,
+                days.timezone,
+              ).millisecondsSinceEpoch,
+        endsAtMillis: days == null
+            ? null
+            : programLastDayEnd(
+                days.last,
+                days.timezone,
+              ).millisecondsSinceEpoch,
+        transportSettings: transportSettings,
+      ).toJson(),
+      if (replyBy != null)
+        'rsvpDeadlineAtMillis': switch (replyBy.day) {
+          final day? => programLastDayEnd(
+            day,
+            replyBy.timezone,
+          ).millisecondsSinceEpoch,
+          null => null,
+        },
+    },
     action: 'update the program',
-    parse: ProgramMutationResult.fromCallableData,
-  );
-
-  /// Grants are keyed by verified phone number; the callable resolves the
-  /// phone to a UID and writes one grant per staff member.
-  Future<ProgramMutationResult> grantStaff({
-    required String programId,
-    required String phoneNumber,
-    required List<ProgramDutyAssignment> duties,
-    required DateTime expiresAt,
-  }) => _call(
-    name: 'grantProgramStaff',
-    payload: GrantProgramStaffCallableRequest(
-      programId: programId,
-      phoneNumber: phoneNumber,
-      duties: duties
-          .map(
-            (duty) => {
-              'duty': duty.duty.name,
-              'pickupPointIds': duty.pickupPointIds.toList()..sort(),
-              'hotelIds': duty.hotelIds.toList()..sort(),
-            },
-          )
-          .toList(growable: false),
-      expiresAtMillis: expiresAt.millisecondsSinceEpoch,
-    ).toJson(),
-    action: 'grant program staff access',
     parse: ProgramMutationResult.fromCallableData,
   );
 
@@ -169,6 +148,7 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Cancels a staff invite nobody has accepted yet.
   Future<ProgramMutationResult> revokeStaffInvite({
     required String programId,
     required String inviteId,
@@ -243,6 +223,7 @@ class ProgramSetupRepository {
     },
   );
 
+  /// Without [details] the stored ones stay as they are.
   Future<ProgramMutationResult> upsertFunction({
     required String programId,
     required String name,
@@ -253,19 +234,24 @@ class ProgramSetupRepository {
     int? expectedRevision,
     String? venueNotes,
     String? status,
+    ProgramFunctionDetails? details,
   }) => _call(
     name: 'upsertProgramFunction',
-    payload: UpsertProgramFunctionCallableRequest(
-      programId: programId,
-      functionId: functionId,
-      expectedRevision: expectedRevision,
-      name: name,
-      startsAtMillis: startsAt.millisecondsSinceEpoch,
-      endsAtMillis: endsAt.millisecondsSinceEpoch,
-      venueName: venueName,
-      venueNotes: venueNotes,
-      status: status,
-    ).toJson(),
+    payload: {
+      ...UpsertProgramFunctionCallableRequest(
+        programId: programId,
+        functionId: functionId,
+        expectedRevision: expectedRevision,
+        name: name,
+        startsAtMillis: startsAt.millisecondsSinceEpoch,
+        endsAtMillis: endsAt.millisecondsSinceEpoch,
+        venueName: venueName,
+        venueNotes: venueNotes,
+        status: status,
+      ).toJson(),
+      // Kept as nulls, which clear what was stored.
+      ...?details?.toMap(),
+    },
     action: 'save the function',
     parse: ProgramMutationResult.fromCallableData,
   );
@@ -315,16 +301,17 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Adds or changes a household. [contactGuestId] names the member its
+  /// link goes to; leaving it out keeps an existing household's contact. A
+  /// member of another household moves here, and one left out of
+  /// [memberGuestIds] stays on the guest list with no household.
   Future<ProgramMutationResult> upsertHousehold({
     required String programId,
     required String label,
-    required String primaryContactName,
     required List<String> memberGuestIds,
+    String? contactGuestId,
     String? householdId,
     int? expectedRevision,
-    String? primaryPhoneE164,
-    String? primaryEmail,
-    String? deliveryPreference,
   }) => _call(
     name: 'upsertProgramHousehold',
     payload: UpsertProgramHouseholdCallableRequest(
@@ -332,11 +319,8 @@ class ProgramSetupRepository {
       householdId: householdId,
       expectedRevision: expectedRevision,
       label: label,
-      primaryContactName: primaryContactName,
-      primaryPhoneE164: primaryPhoneE164,
-      primaryEmail: primaryEmail,
+      primaryContactGuestId: contactGuestId,
       memberGuestIds: memberGuestIds,
-      deliveryPreference: deliveryPreference,
     ).toJson(),
     action: 'save the household',
     parse: ProgramMutationResult.fromCallableData,
@@ -398,12 +382,14 @@ class ProgramSetupRepository {
     required String mode,
     required String clientOperationId,
     required List<Map<String, Object?>> rows,
-  }) => _importManifestWithCallable(
-    callable: 'importProgramManifest',
-    programId: programId,
-    mode: mode,
-    clientOperationId: clientOperationId,
-    rows: rows,
+  }) => _importManifest(
+    'importProgramManifest',
+    ImportProgramManifestCallableRequest(
+      programId: programId,
+      mode: mode,
+      clientOperationId: clientOperationId,
+      rows: rows,
+    ),
   );
 
   /// The phone picker uses a separately gated server entry point. Both
@@ -413,58 +399,87 @@ class ProgramSetupRepository {
     required String mode,
     required String clientOperationId,
     required List<Map<String, Object?>> rows,
-  }) => _importManifestWithCallable(
-    callable: 'importWeddingPhoneContacts',
-    programId: programId,
-    mode: mode,
-    clientOperationId: clientOperationId,
-    rows: rows,
-  );
-
-  Future<ProgramManifestImportResult> _importManifestWithCallable({
-    required String callable,
-    required String programId,
-    required String mode,
-    required String clientOperationId,
-    required List<Map<String, Object?>> rows,
-  }) => _call(
-    name: callable,
-    payload: ImportProgramManifestCallableRequest(
+  }) => _importManifest(
+    'importWeddingPhoneContacts',
+    ImportProgramManifestCallableRequest(
       programId: programId,
       mode: mode,
       clientOperationId: clientOperationId,
       rows: rows,
-    ).toJson(),
-    action: mode == 'commit' ? 'import the manifest' : 'preview the import',
+    ),
+  );
+
+  Future<ProgramManifestImportResult> _importManifest(
+    String callable,
+    ImportProgramManifestCallableRequest request,
+  ) => _call(
+    name: callable,
+    payload: request.toJson(),
+    action: request.mode == 'commit'
+        ? 'import the manifest'
+        : 'preview the import',
     parse: ProgramManifestImportResult.fromCallableData,
   );
 
-  Future<ProgramMutationResult> upsertGuest({
+  /// Changes only the details of [guest] that differ; an emptied one is
+  /// cleared. It names no revision: every answer moves the guest's on, and one
+  /// given meanwhile must not refuse a new phone number.
+  Future<ProgramMutationResult> updateGuest({
     required String programId,
+    required ProgramGuestRow guest,
     required String displayName,
-    String? guestId,
-    int? expectedRevision,
-    String? householdId,
-    List<String>? groupIds,
-    String? phoneE164,
-    String? email,
-    String? externalReference,
-    String rsvpStatus = 'pending',
+    required String? phoneE164,
+    required String? backupPhoneE164,
+    required String? email,
+    required String? householdId,
+    required List<String> groupIds,
+  }) => _call(
+    name: 'upsertProgramGuest',
+    payload: {
+      'programId': programId,
+      'guestId': guest.guestId,
+      if (displayName != guest.displayName) 'displayName': displayName,
+      if (phoneE164 != guest.phoneE164) 'phoneE164': phoneE164,
+      if (backupPhoneE164 != guest.backupPhoneE164)
+        'backupPhoneE164': backupPhoneE164,
+      if (email != guest.email) 'email': email,
+      if (householdId != guest.householdId) 'householdId': householdId,
+      if (!setEquals(groupIds.toSet(), guest.groupIds.toSet()))
+        'groupIds': groupIds,
+    },
+    action: 'save the guest',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Guests a later guest list described differently.
+  Future<ProgramGuestDifferences> listGuestDifferences(String programId) =>
+      _call(
+        name: 'listProgramGuestDifferences',
+        payload: {'programId': programId},
+        action: 'list guests with different details',
+        parse: ProgramGuestDifferences.fromCallableData,
+      );
+
+  /// Saves which value is right for every detail of [guest] that differs.
+  /// They go together: saving a name alone would settle it without asking.
+  Future<ProgramMutationResult> settleGuestDifference({
+    required String programId,
+    required ProgramGuestDifference guest,
+    required Map<ProgramGuestField, ProgramGuestFieldOption> choices,
   }) => _call(
     name: 'upsertProgramGuest',
     payload: UpsertProgramGuestCallableRequest(
       programId: programId,
-      guestId: guestId,
-      expectedRevision: expectedRevision,
-      displayName: displayName,
-      householdId: householdId,
-      groupIds: groupIds,
-      phoneE164: phoneE164,
-      email: email,
-      externalReference: externalReference,
-      rsvpStatus: rsvpStatus,
+      guestId: guest.guestId,
+      expectedRevision: guest.revision,
+      displayName:
+          choices[ProgramGuestField.displayName]?.value ?? guest.displayName,
+      fieldChoices: {
+        for (final field in guest.fields.keys)
+          field.name: choices[field]!.assertionId,
+      },
     ).toJson(),
-    action: 'save the guest',
+    action: 'settle the guest details',
     parse: ProgramMutationResult.fromCallableData,
   );
 
@@ -503,6 +518,8 @@ class ProgramSetupRepository {
     String? hotelId,
     int? expectedRevision,
     String? address,
+    double? latitude,
+    double? longitude,
     String? receptionContact,
     String? notes,
     bool? active,
@@ -514,6 +531,8 @@ class ProgramSetupRepository {
       expectedRevision: expectedRevision,
       name: name,
       address: address ?? '',
+      latitude: latitude,
+      longitude: longitude,
       receptionContact: receptionContact,
       notes: notes,
       active: active,
@@ -547,12 +566,11 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Adds a guest's travel leg.
   Future<ProgramMutationResult> upsertTravelLeg({
     required String programId,
     required String guestId,
     required String kind,
-    String? legId,
-    int? expectedRevision,
     String? flightNumber,
     String? carrierCode,
     String? originIata,
@@ -570,8 +588,6 @@ class ProgramSetupRepository {
     name: 'upsertProgramTravelLeg',
     payload: UpsertProgramTravelLegCallableRequest(
       programId: programId,
-      legId: legId,
-      expectedRevision: expectedRevision,
       guestId: guestId,
       kind: kind,
       flightNumber: flightNumber,
@@ -589,6 +605,104 @@ class ProgramSetupRepository {
       dedicatedVehicle: dedicatedVehicle,
     ).toJson(),
     action: 'save the travel leg',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Changes the details of the inbound [journey] that differ from it, and no
+  /// others; an emptied flight, time or pickup point is cleared. The server
+  /// refuses it when the journey has changed since the planner opened it.
+  Future<ProgramMutationResult> updateArrival({
+    required String programId,
+    required ArrivalsRosterRow journey,
+    required String? flightNumber,
+    required DateTime? scheduledArrivalAt,
+    required bool international,
+    required String? pickupPointId,
+    required String? destinationHotelId,
+    required String? destinationLabel,
+    required int passengers,
+    required int luggageUnits,
+  }) => _call(
+    name: 'upsertProgramTravelLeg',
+    payload: {
+      'programId': programId,
+      'legId': journey.legId,
+      'expectedRevision': journey.revision,
+      'guestId': journey.guestId,
+      'kind': 'inbound',
+      if (flightNumber != journey.flightNumber) 'flightNumber': flightNumber,
+      if (scheduledArrivalAt != journey.scheduledArrivalAt)
+        'scheduledArrivalAtMillis': scheduledArrivalAt?.millisecondsSinceEpoch,
+      if (international != (journey.international ?? false))
+        'international': international,
+      if (pickupPointId != journey.pickupPointId)
+        'pickupPointId': pickupPointId,
+      if (destinationHotelId != journey.destinationHotelId ||
+          (destinationHotelId == null &&
+              destinationLabel != journey.destinationLabel)) ...{
+        'destinationHotelId': destinationHotelId,
+        'destinationLabel': destinationLabel,
+      },
+      'passengers': passengers,
+      'luggageUnits': luggageUnits,
+      'requiredCapabilities': [
+        for (final capability in journey.requiredCapabilities) capability.name,
+      ],
+      'dedicatedVehicle': journey.dedicatedVehicle,
+    },
+    action: 'save the travel leg',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Changes the details of the outbound [departure] that differ from it, and
+  /// no others, as [updateArrival] does.
+  Future<ProgramMutationResult> updateDeparture({
+    required String programId,
+    required ProgramDepartureRow departure,
+    required String? flightNumber,
+    required DateTime? flightAt,
+    required String? pickupPointId,
+    required String hotelId,
+    required int passengers,
+    required int luggageUnits,
+  }) => _call(
+    name: 'upsertProgramTravelLeg',
+    payload: {
+      'programId': programId,
+      'legId': departure.legId,
+      'expectedRevision': departure.revision,
+      'guestId': departure.guestId,
+      'kind': 'outbound',
+      if (flightNumber != departure.flightNumber) 'flightNumber': flightNumber,
+      if (flightAt != departure.flightAt)
+        'scheduledArrivalAtMillis': flightAt?.millisecondsSinceEpoch,
+      if (pickupPointId != departure.pickupPointId)
+        'pickupPointId': pickupPointId,
+      if (hotelId != departure.hotelId) 'destinationHotelId': hotelId,
+      'passengers': passengers,
+      'luggageUnits': luggageUnits,
+      'requiredCapabilities': [
+        for (final capability in departure.requiredCapabilities)
+          capability.name,
+      ],
+      'dedicatedVehicle': departure.dedicatedVehicle,
+    },
+    action: 'save the departure',
+    parse: ProgramMutationResult.fromCallableData,
+  );
+
+  /// Keeps the journeys [legIds] in one car.
+  Future<ProgramMutationResult> rideTogether({
+    required String programId,
+    required List<String> legIds,
+  }) => _call(
+    name: 'upsertProgramTravelParty',
+    payload: UpsertProgramTravelPartyCallableRequest(
+      programId: programId,
+      dedicatedVehicle: false,
+      legIds: legIds,
+    ).toJson(),
+    action: 'keep the guests in one car',
     parse: ProgramMutationResult.fromCallableData,
   );
 
@@ -646,8 +760,8 @@ Future<OrganizerProgramDetail> organizerProgramDetail(
   return organizerProgramDetailFromView(view, counts);
 }
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 @riverpod
@@ -671,3 +785,16 @@ Future<List<ProgramHouseholdRow>> programHouseholdList(
   Ref ref,
   String programId,
 ) => ref.watch(programSetupRepositoryProvider).listHouseholds(programId);
+
+/// The guests a later guest list described differently, read when the
+/// import page opens and again after a list is added or one is settled.
+@riverpod
+Future<ProgramGuestDifferences> programGuestDifferences(
+  Ref ref,
+  String programId,
+) {
+  ref.providesTags({ProgramGuestDifferencesTag(programId)});
+  return ref
+      .watch(programSetupRepositoryProvider)
+      .listGuestDifferences(programId);
+}

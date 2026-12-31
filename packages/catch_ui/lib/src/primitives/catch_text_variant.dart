@@ -42,10 +42,6 @@ enum CatchTextVariant {
   /// 48 on compact, 64 on medium, 96 on expanded.
   hero;
 
-  /// Whether the role changes size with the size class.
-  bool get isResponsive =>
-      this == pageTitle || this == sectionTitle || this == hero;
-
   /// The role's metrics at [sizeClass], from the generated type tokens.
   TextStyle metrics(CatchWindowSize sizeClass) => switch (this) {
     displayHero => GeneratedCatchTypeRoleTokens.displayHero,
@@ -56,13 +52,16 @@ enum CatchTextVariant {
     displaySm => GeneratedCatchTypeRoleTokens.displaySm,
     displayXs => GeneratedCatchTypeRoleTokens.displayXs,
     bodyLead => GeneratedCatchTypeRoleTokens.bodyLead,
-    bodyInput => GeneratedCatchTypeRoleTokens.bodyInput,
+    // A row's title, its value and its second line take the platform's own
+    // list sizes, 17 and 15 in the apps, so every list and form reads at two
+    // sizes.
+    bodyInput => CatchPlatformTokens.typography.fieldValue,
     body => GeneratedCatchTypeRoleTokens.body,
-    bodySmall => GeneratedCatchTypeRoleTokens.bodySmall,
+    bodySmall => CatchPlatformTokens.typography.secondary,
     bodyMeta => GeneratedCatchTypeRoleTokens.bodyMeta,
     bodyTopBarStatus => GeneratedCatchTypeRoleTokens.bodyTopBarStatus,
     titleBar => GeneratedCatchTypeRoleTokens.titleBar,
-    titleRow => GeneratedCatchTypeRoleTokens.titleRow,
+    titleRow => CatchPlatformTokens.typography.name,
     titleTopBar => GeneratedCatchTypeRoleTokens.titleTopBar,
     labelButton => GeneratedCatchTypeRoleTokens.labelButton,
     labelAction => GeneratedCatchTypeRoleTokens.labelAction,
@@ -114,16 +113,27 @@ enum CatchTextVariant {
   /// them.
   ///
   /// In [CatchRegister.quiet] (Host, and Admin on the web) the display roles
-  /// take the platform font at 600 in three steps that do not grow with the
-  /// size class: headings in the Host bar title style ([titleTopBar], 20),
-  /// 28 for page titles and numbers, 38 for the largest lines, with tabular
-  /// figures from 28 up. Every other role is the
-  /// same in both registers.
+  /// take the platform font at 600 in steps that do not grow with the size
+  /// class: section headings at the row title's size ([titleRow], 17), other
+  /// headings in the Host bar title style ([titleTopBar], 20), 28 for page
+  /// titles and numbers, 38 for the largest lines, with tabular figures from
+  /// 28 up. Every other role is the same in both registers, except in lists on
+  /// Android ([_androidListStyle]).
+  ///
+  /// [inList] is for the title of a list row. Android sets those lighter than
+  /// a title that stands alone, such as a ticket's or a notice's, which keeps
+  /// its weight in the guest app.
   TextStyle style(
     CatchWindowSize sizeClass, {
     CatchRegister register = CatchRegister.app,
+    bool inList = false,
   }) {
-    if (isDisplay && register == CatchRegister.quiet) return _quietStyle;
+    final quiet = register == CatchRegister.quiet;
+    if (quiet || inList || this == bodySmall) {
+      final android = _androidListStyle;
+      if (android != null) return android;
+    }
+    if (quiet && isDisplay) return _quietStyle;
     final role = metrics(sizeClass);
     if (isDisplay) {
       return CatchFonts.voice(
@@ -141,11 +151,33 @@ enum CatchTextVariant {
     );
   }
 
-  /// A display role in the quiet register. Headings take the bar title
-  /// style, so a section heading sits above a 16 row title the way the bar
-  /// title does; titles and numbers step to 28 and 38.
+  /// Lists on Android are set as Android does: a 16 regular title over
+  /// a 14 line, under a 14 medium heading. Null for every other role, and on
+  /// Apple platforms.
+  TextStyle? get _androidListStyle {
+    if (CatchPlatformTokens.usesAppleMetrics) return null;
+    final role = switch (this) {
+      sectionTitle => GeneratedCatchTypeQuietTokens.androidHeading,
+      titleRow || bodyInput => GeneratedCatchTypeQuietTokens.androidRow,
+      bodySmall => GeneratedCatchTypeQuietTokens.androidSecond,
+      _ => null,
+    };
+    return role == null
+        ? null
+        : CatchFonts.sans(
+            fontSize: role.fontSize!,
+            height: role.height!,
+            fontWeight: role.fontWeight!,
+            letterSpacing: role.letterSpacing!,
+          );
+  }
+
+  /// A display role in the quiet register. A section heading takes the row
+  /// title's size and other headings the bar title's; titles and numbers step
+  /// to 28 and 38.
   TextStyle get _quietStyle => switch (this) {
-    sectionTitle ||
+    // A heading is the size of the rows under it; its ink sets it apart.
+    sectionTitle => titleRow.style(CatchWindowSize.compact),
     displaySm ||
     displaySection ||
     displayXs => titleTopBar.style(CatchWindowSize.compact),

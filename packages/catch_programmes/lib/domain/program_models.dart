@@ -69,6 +69,9 @@ class ArrivalsRosterRow {
     required this.requiredCapabilities,
     required this.dedicatedVehicle,
     required this.revision,
+    this.pickupPointId,
+    this.scheduledArrivalAt,
+    this.international,
   });
 
   factory ArrivalsRosterRow.fromMap(Map<Object?, Object?> map) =>
@@ -105,6 +108,9 @@ class ArrivalsRosterRow {
         ).map(ProgramVehicleCapability.values.byName).toSet(),
         dedicatedVehicle: map['dedicatedVehicle'] == true,
         revision: requiredInt(map, 'revision'),
+        pickupPointId: map['pickupPointId'] as String?,
+        scheduledArrivalAt: nullableDateTime(map['scheduledArrivalAtMillis']),
+        international: map['international'] as bool?,
       );
 
   final String legId;
@@ -130,6 +136,14 @@ class ArrivalsRosterRow {
   final Set<ProgramVehicleCapability> requiredCapabilities;
   final bool dedicatedVehicle;
   final int revision;
+  final String? pickupPointId;
+
+  /// When they are due to land, as the guest or planner gave it. [curbAt]
+  /// is when they reach the curb.
+  final DateTime? scheduledArrivalAt;
+
+  /// Null when nobody has said.
+  final bool? international;
 
   /// The party label shown to staff: explicit label or lead guest name.
   String get partyTitle => partyLabel ?? guestDisplayName;
@@ -147,24 +161,6 @@ class ProgramArrivalsRoster {
     required this.rows,
     required this.vehicleClasses,
   });
-
-  factory ProgramArrivalsRoster.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'arrivals roster');
-    return ProgramArrivalsRoster(
-      programId: requiredString(map, 'programId'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      pickupPointId: map['pickupPointId'] as String?,
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      rows: mapList(
-        map['rows'],
-        'rows',
-      ).map(ArrivalsRosterRow.fromMap).toList(growable: false),
-      vehicleClasses: mapList(
-        map['vehicleClasses'],
-        'vehicleClasses',
-      ).map(ProgramVehicleClass.fromMap).toList(growable: false),
-    );
-  }
 
   final DateTime? accessExpiresAt;
   final String programId;
@@ -323,33 +319,6 @@ class ProgramTripSummary {
         revision: requiredInt(map, 'revision'),
       );
 
-  /// Hotel-inbound rows carry a slightly different shape (no vendorId/kind).
-  factory ProgramTripSummary.fromInboundMap(Map<Object?, Object?> map) =>
-      ProgramTripSummary(
-        tripId: requiredString(map, 'tripId'),
-        pickupPointId: '',
-        destinationHotelId: null,
-        destinationLabel: '',
-        vehicleClassId: requiredString(map, 'vehicleClassId'),
-        vehicleClassLabel: requiredNullableString(map, 'vehicleClassLabel'),
-        manifestSource: TransportManifestSource.values.byName(
-          requiredString(map, 'manifestSource'),
-        ),
-        plateDisplay: requiredString(map, 'plateDisplay'),
-        vendorId: null,
-        vendorName: map['vendorName'] as String?,
-        status: TransportTripStatus.values.byName(
-          requiredString(map, 'status'),
-        ),
-        passengerCount: requiredInt(map, 'passengerCount'),
-        departedAt: requiredDateTime(map, 'departedAtMillis'),
-        arrivedAt: null,
-        estimatedArriveAt: nullableDateTime(map['estimatedArriveAtMillis']),
-        voidReason: null,
-        guestNames: stringList(map['guestNames']),
-        revision: requiredInt(map, 'revision'),
-      );
-
   final String tripId;
   final String pickupPointId;
   final String? destinationHotelId;
@@ -375,89 +344,11 @@ class ProgramTripList {
     required this.programId,
     required this.accessExpiresAt,
     required this.trips,
-    required this.nextCursor,
   });
-
-  factory ProgramTripList.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program trips');
-    if (!map.containsKey('nextCursor')) {
-      throw const FormatException('Missing trip pagination cursor');
-    }
-    return ProgramTripList(
-      programId: requiredString(map, 'programId'),
-      nextCursor: map['nextCursor'] == null
-          ? null
-          : requiredString(map, 'nextCursor'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      trips: mapList(
-        map['trips'],
-        'trips',
-      ).map(ProgramTripSummary.fromTripMap).toList(growable: false),
-    );
-  }
 
   final DateTime? accessExpiresAt;
   final String programId;
   final List<ProgramTripSummary> trips;
-  final String? nextCursor;
-}
-
-/// One program attention alert — a deduplicated staffAttention moment send
-/// from the organizerMomentSends journal, already filtered server-side to the
-/// caller's duties.
-class ProgramStaffAttentionItem {
-  const ProgramStaffAttentionItem({
-    required this.itemId,
-    required this.runId,
-    required this.momentId,
-    required this.duty,
-    required this.severity,
-    required this.title,
-    required this.createdAt,
-  });
-
-  factory ProgramStaffAttentionItem.fromMap(Map<Object?, Object?> map) =>
-      ProgramStaffAttentionItem(
-        itemId: requiredString(map, 'itemId'),
-        runId: requiredString(map, 'runId'),
-        momentId: requiredString(map, 'momentId'),
-        duty: requiredString(map, 'duty'),
-        severity: requiredString(map, 'severity'),
-        title: requiredString(map, 'title'),
-        createdAt: requiredDateTime(map, 'createdAtMillis'),
-      );
-
-  final String itemId;
-  final String runId;
-  final String momentId;
-  final String duty;
-  final String severity;
-  final String title;
-  final DateTime createdAt;
-}
-
-class ProgramStaffAttention {
-  const ProgramStaffAttention({
-    required this.programId,
-    required this.items,
-    required this.truncated,
-  });
-
-  factory ProgramStaffAttention.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program staff attention');
-    return ProgramStaffAttention(
-      programId: requiredString(map, 'programId'),
-      truncated: map['truncated'] == true,
-      items: mapList(
-        map['items'],
-        'items',
-      ).map(ProgramStaffAttentionItem.fromMap).toList(growable: false),
-    );
-  }
-
-  final String programId;
-  final List<ProgramStaffAttentionItem> items;
-  final bool truncated;
 }
 
 class HotelExpectedLeg {
@@ -499,30 +390,7 @@ class ProgramHotelInbound {
     required this.generatedAt,
     required this.trips,
     required this.expectedLegs,
-    required this.nextTripCursor,
-    required this.nextExpectedCursor,
   });
-
-  factory ProgramHotelInbound.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'hotel inbound');
-    return ProgramHotelInbound(
-      nextTripCursor: requiredNullableString(map, 'nextTripCursor'),
-      nextExpectedCursor: requiredNullableString(map, 'nextExpectedCursor'),
-      programId: requiredString(map, 'programId'),
-      accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
-      hotelId: requiredString(map, 'hotelId'),
-      hotelName: requiredString(map, 'hotelName'),
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      trips: mapList(
-        map['trips'],
-        'trips',
-      ).map(ProgramTripSummary.fromInboundMap).toList(growable: false),
-      expectedLegs: mapList(
-        map['expectedLegs'],
-        'expectedLegs',
-      ).map(HotelExpectedLeg.fromMap).toList(growable: false),
-    );
-  }
 
   final DateTime? accessExpiresAt;
   final String programId;
@@ -531,8 +399,6 @@ class ProgramHotelInbound {
   final DateTime generatedAt;
   final List<ProgramTripSummary> trips;
   final List<HotelExpectedLeg> expectedLegs;
-  final String? nextTripCursor;
-  final String? nextExpectedCursor;
 }
 
 /// Guest-id exception sets for one function — the lists a
@@ -601,6 +467,12 @@ class ProgramHotelOccupancy {
   final int legCount;
 }
 
+/// A food need a guest can share with the caterer. The names are the server's.
+enum ProgramFoodNeed { vegetarian, jain, vegan, halal, glutenFree, nutAllergy }
+
+/// How many guests who are coming have one food need.
+typedef ProgramFoodNeedCount = ({ProgramFoodNeed need, int guests});
+
 class ProgramStakeholderCounts {
   const ProgramStakeholderCounts({
     required this.programId,
@@ -610,6 +482,7 @@ class ProgramStakeholderCounts {
     required this.householdCount,
     required this.functions,
     required this.hotels,
+    this.foodNeeds = const [],
   });
 
   factory ProgramStakeholderCounts.fromCallableData(Object? value) {
@@ -628,6 +501,12 @@ class ProgramStakeholderCounts {
         map['hotels'],
         'hotels',
       ).map(ProgramHotelOccupancy.fromMap).toList(growable: false),
+      foodNeeds: [
+        for (final row in mapList(map['foodNeeds'] ?? const [], 'foodNeeds'))
+          // A need this version doesn't know is left out, not an error.
+          if (ProgramFoodNeed.values.asNameMap()[row['need']] case final need?)
+            (need: need, guests: requiredInt(row, 'guestCount')),
+      ],
     );
   }
 
@@ -638,6 +517,9 @@ class ProgramStakeholderCounts {
   final int householdCount;
   final List<ProgramFunctionCounts> functions;
   final List<ProgramHotelOccupancy> hotels;
+
+  /// Most first. Empty when nobody has shared one, or from an older server.
+  final List<ProgramFoodNeedCount> foodNeeds;
 }
 
 class ProgramVendorOption {

@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, beforeAll, expect, it, vi} from "vitest";
-import type {SalesAccountDetail, SalesContact, SalesEvidence, SalesEvidenceProposal} from "../api/salesTypes";
+import type {SalesAccountDetail, SalesContact, SalesEvidence, SalesEvidenceProposal} from "../model/salesTypes";
 import {SalesHostsScreen, type SalesHostsModel} from "./SalesHostsScreen";
 
 afterEach(cleanup);
@@ -311,7 +311,7 @@ const listed = [{organizerId: "harbor", name: "Harbor", researchStatus: "qualifi
 it("tells loading, a failed read and an empty list apart", () => {
   const retry = vi.fn();
   const drawn = render(listFor({isLoading: true}));
-  expect(screen.getByText("Loading hosts…")).toBeTruthy();
+  expect(screen.getByRole("progressbar", {name: "Loading hosts"})).toBeTruthy();
   drawn.rerender(listFor({isFailed: true, retry}));
   expect(screen.queryByText("No hosts yet")).toBeNull();
   fireEvent.click(screen.getByRole("button", {name: "Try again"}));
@@ -335,7 +335,7 @@ it("says which part of a longer list is on screen, and that a search is still ru
 it("a host that can't be read says so instead of showing the list", () => {
   const retryHost = vi.fn();
   const drawn = render(screenFor(model({host: null, rows: listed})));
-  expect(screen.getByText("Loading this host…")).toBeTruthy();
+  expect(screen.getByRole("progressbar", {name: "Loading this host"})).toBeTruthy();
   drawn.rerender(screenFor(model({host: null, rows: listed, hostFailed: true, retryHost})));
   expect(screen.getByText("This host could not be loaded")).toBeTruthy();
   expect(screen.queryByText("Harbor")).toBeNull();
@@ -409,4 +409,54 @@ it("shows a suspected duplicate and the import's score to the team, not to a sal
   rerender(screenFor(model({host: suspected, canEditResearch: false})));
   expect(screen.queryByText("Same organizer?")).toBeNull();
   expect(screen.queryByText("Merge into another host")).toBeNull();
+});
+
+const sectionCount = (title: string) => screen.getByText(title).closest("section")!.querySelector("h2, h3")?.textContent;
+
+it("says people could not be loaded wherever one is chosen, never that nobody is there", () => {
+  const current = model({contactsFailed: true});
+  render(screenFor(current));
+  expect(screen.getByText("People could not be loaded")).toBeTruthy();
+  expect(sectionCount("People could not be loaded")).not.toMatch(/0/u);
+  // Add, on Evidence then on Next steps.
+  fireEvent.click(screen.getAllByRole("button", {name: "Add"})[1]!);
+  expect(screen.getByText("People could not be loaded.")).toBeTruthy();
+  expect(screen.queryByText(/Nobody (?:yet|here)/u)).toBeNull();
+  fireEvent.click(screen.getAllByRole("button", {name: "Try again"}).at(-1)!);
+  expect(current.retryContacts).toHaveBeenCalled();
+  cleanup();
+  render(screenFor(model({contactsFailed: true})));
+  fireEvent.click(screen.getAllByRole("button", {name: "Add"})[0]!);
+  expect(screen.getByText("People could not be loaded.")).toBeTruthy();
+});
+
+it("says people are loading, not that nobody is there", () => {
+  render(screenFor(model({contactsLoading: true})));
+  expect(screen.getByLabelText("Loading people")).toBeTruthy();
+  expect(screen.queryByText("Nobody yet")).toBeNull();
+});
+
+it("says evidence and the outreach rules that come with it could not be loaded", () => {
+  const person = {contactId: "c1", displayName: "Asha Menon", relationship: {revision: 1, role: "Founder", decisionInfluence: "unknown",
+    primary: false, contactabilityStatus: "draft_reviewed", endpoints: []}} as unknown as SalesContact;
+  const failed = {contacts: [person], evidenceFailed: true};
+  render(screenFor(model(failed)));
+  expect(sectionCount("Evidence could not be loaded")).not.toMatch(/0/u);
+  fireEvent.click(screen.getByRole("button", {name: "Review"}));
+  expect(screen.getByText("Evidence could not be loaded.")).toBeTruthy();
+  expect(screen.queryByText(/^Add evidence about them/u)).toBeNull();
+  cleanup();
+  render(screenFor(model(failed)));
+  fireEvent.click(screen.getAllByRole("button", {name: "Add"})[0]!);
+  expect(screen.getByText("Outreach rules could not be loaded.")).toBeTruthy();
+  cleanup();
+  render(screenFor(model(failed)));
+  fireEvent.click(screen.getByText("Runs quiz nights"));
+  expect(screen.getByText("Outreach rules could not be loaded.")).toBeTruthy();
+});
+
+it("doesn't count 0 suggestions when they could not be loaded", () => {
+  render(screenFor(model({suggestions: [], suggestionsFailed: true})));
+  expect(screen.getByText("Suggestions could not be loaded")).toBeTruthy();
+  expect(sectionCount("Suggestions could not be loaded")).not.toMatch(/0/u);
 });

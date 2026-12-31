@@ -23,35 +23,6 @@ class HostOfferEventTarget {
     required this.setupRevision,
   });
 
-  factory HostOfferEventTarget.fromMap(Object? raw) {
-    if (raw is! Map) throw const FormatException('Invalid offer event.');
-    final map = raw.cast<Object?, Object?>();
-    final eventId = map['eventId'];
-    final name = map['name'];
-    final start = map['startTimeMillis'];
-    final timezone = map['timezone'];
-    final publication = map['publicationState'];
-    final revision = map['setupRevision'];
-    if (eventId is! String ||
-        eventId.isEmpty ||
-        name != null && name is! String ||
-        start is! int ||
-        start <= 0 ||
-        timezone != null && timezone is! String ||
-        publication != 'private' && publication != 'published' ||
-        revision != null && (revision is! int || revision < 1)) {
-      throw const FormatException('Invalid offer event.');
-    }
-    return HostOfferEventTarget(
-      eventId: eventId,
-      name: name as String?,
-      startTime: DateTime.fromMillisecondsSinceEpoch(start),
-      timezone: timezone as String?,
-      publicationState: publication as String,
-      setupRevision: revision as int?,
-    );
-  }
-
   final String eventId;
   final String? name;
   final DateTime startTime;
@@ -62,26 +33,6 @@ class HostOfferEventTarget {
 
 class HostOfferEventTargetPage {
   const HostOfferEventTargetPage(this.events, this.nextCursor);
-
-  factory HostOfferEventTargetPage.fromCallableData(Object? raw) {
-    if (raw is! Map ||
-        raw['events'] is! List ||
-        raw['nextCursor'] != null && raw['nextCursor'] is! String) {
-      throw const FormatException('Invalid offer event page.');
-    }
-    final events = raw['events']! as List;
-    if (events.length > 50) {
-      throw const FormatException('Offer event page is oversized.');
-    }
-    final parsed = events.map(HostOfferEventTarget.fromMap).toList();
-    if (parsed.map((event) => event.eventId).toSet().length != parsed.length) {
-      throw const FormatException('Offer event page repeats an event.');
-    }
-    return HostOfferEventTargetPage(
-      List.unmodifiable(parsed),
-      raw['nextCursor'] as String?,
-    );
-  }
 
   final List<HostOfferEventTarget> events;
   final String? nextCursor;

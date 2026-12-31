@@ -48,11 +48,11 @@ class EventRehearsalChoiceTile extends StatelessWidget {
                 ],
               ),
             ),
-            CatchIcon(switch (expanded) {
-              null => CatchIcons.forward,
-              true => CatchIcons.collapse,
-              false => CatchIcons.expand,
-            }),
+            switch (expanded) {
+              null => const CatchDisclosureIcon(),
+              true => CatchIcon(CatchIcons.collapse),
+              false => CatchIcon(CatchIcons.expand),
+            },
           ],
         ),
       ),

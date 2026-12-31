@@ -23,6 +23,16 @@ class StillWorkingWrites extends _$StillWorkingWrites {
   }
 }
 
+final _failedWrites = Expando<bool>();
+
+/// Whether [error] came from a write the app made. Its screen shows it, so
+/// the same error reaching the app's last handler is not a crash.
+bool isFailedWrite(Object error) =>
+    error is! String &&
+    error is! num &&
+    error is! bool &&
+    _failedWrites[error] == true;
+
 /// Watches every mutation (the app's writes) and counts the ones still
 /// pending after [writeStillWorkingAfter] in [stillWorkingWritesProvider].
 ///
@@ -65,7 +75,12 @@ final class PendingWriteObserver extends ProviderObserver {
     Mutation<Object?> mutation,
     Object error,
     StackTrace stackTrace,
-  ) => _settle(context.container, mutation);
+  ) {
+    if (error is! String && error is! num && error is! bool) {
+      _failedWrites[error] = true;
+    }
+    _settle(context.container, mutation);
+  }
 
   @override
   void mutationReset(

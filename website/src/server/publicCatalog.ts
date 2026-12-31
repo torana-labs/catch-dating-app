@@ -5,7 +5,7 @@ import {getFirestore} from "firebase-admin/firestore";
 import {cache} from "react";
 import {websiteCities} from "../content/markets";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
-import {organizerPageRecord} from "../features/organizers/organizerPage";
+import {organizerPageRecord} from "../features/organizers/model/organizerPage";
 import {withinReadDeadline, type PublicReader} from "./repositories/publicReader";
 import {
   eventPageListing,
@@ -18,13 +18,13 @@ import {
   organizerPageListings,
 } from "./repositories/publicPageRepository";
 import {organizerPath, publicDocumentId} from "./publicReadPolicy";
-import type {HostListing} from "../features/organizers/types";
-import type {EventPageData} from "../features/events/eventPageModel";
+import type {HostListing} from "../features/organizers/model/types";
+import type {EventPageData} from "../features/events/model/eventPageModel";
 import {eventMapLink, eventMapsAvailable} from "./eventMapLink";
 
 /**
  * The public website reads only the public page read models Functions build
- * (functions/src/publicPages, functions/src/cityPlans): organizerPublicPage,
+ * (functions/src/surfaces/website/publicPages, functions/src/surfaces/website/cityPlans): organizerPublicPage,
  * eventPublicPage, cityPlans and organizerDirectory. It never reads organizers, events, externalEvents or reviews,
  * so publication and suppression are decided once, on the server that
  * builds the pages.
@@ -97,7 +97,7 @@ export interface PublicOrganizerDetail {
 
 /**
  * One organizer page from its read model: one document holds the page the
- * organiser route renders, with the listing its routing and metadata read.
+ * organizer route renders, with the listing its routing and metadata read.
  * A page without a read model is withheld or unknown, and renders as not found.
  */
 export async function assembleOrganizerDetailCatalog(
@@ -107,7 +107,10 @@ export async function assembleOrganizerDetailCatalog(
     const read = await findOrganizerPage(db, pathname);
     if (!read) return null;
     const listings = organizerPageListings(read.page, readAt);
-    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt)},
+    // Search engines are sent to the organizer's own address while it is live.
+    const {customDomain} = read.page;
+    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt),
+      ...(customDomain ? {ownOrigin: customDomain.origin} : {})},
       route: {listing: listings[0], isLegacyPath: read.isLegacyPath}};
   })());
 }

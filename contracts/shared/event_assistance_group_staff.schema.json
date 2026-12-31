@@ -68,9 +68,23 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
         },
         "phoneNumber": {
+          "description": "The person's phone number, or null for someone already on this event's staff.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uid": {
+          "description": "Who to review when phoneNumber is null.",
           "type": "string",
-          "minLength": 8,
-          "maxLength": 32
+          "minLength": 1,
+          "maxLength": 180
         }
       }
     },
@@ -98,9 +112,17 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
         },
         "phoneNumber": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 32
+          "description": "The person's phone number, or null for someone already on this event's staff.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "expectedUid": {
           "type": "string",

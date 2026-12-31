@@ -333,6 +333,8 @@ enum AssistanceRuntimeIssue {
 
 /// The last recorded evaluation. No variant asserts current delivery or a
 /// functioning scheduler; callers must retain its separate observation time.
+///
+/// @internal Waiting for the owner: should hosts see why automatic help stopped for a guest?
 sealed class AssistanceLiveObservation {
   const AssistanceLiveObservation();
 

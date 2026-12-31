@@ -18,7 +18,7 @@ const fixture = (t) => {
   write("package-lock.json", "{\"lockfileVersion\":3}\n");
   write("tsconfig.json", "{\"compilerOptions\":{\"outDir\":\"lib\"}}\n");
   write("src/index.ts", "export const a = 1;\n");
-  write("src/shared/generated/schemaPaths.ts", "export const paths = [];\n");
+  write("src/platform/generated/schemaPaths.ts", "export const paths = [];\n");
   write("lib/index.js", "exports.a = 1;\n");
   write("node_modules/typescript/package.json", "{\"version\":\"6.0.3\"}\n");
   return {root, write};
@@ -32,7 +32,7 @@ test("the inputs are the package files, the tsconfigs and every source file, gen
   write("README.md", "not an input\n");
   write("scripts/run-tests.cjs", "not an input\n");
   assert.deepEqual(buildInputs(root), ["package-lock.json", "package.json", "src/index.ts",
-    "src/shared/generated/schemaPaths.ts", "tsconfig.build.json", "tsconfig.json"]);
+    "src/platform/generated/schemaPaths.ts", "tsconfig.build.json", "tsconfig.json"]);
 });
 
 test("the hash is stable and moves with every input, the Node version and the TypeScript version", (t) => {
@@ -48,7 +48,7 @@ test("the hash is stable and moves with every input, the Node version and the Ty
   assert.notEqual(hashOf(root, {nodeVersion: "26"}), base);
   assert.notEqual(hashOf(root, {typescriptVersion: "6.0.4"}), base);
   for (const [file, text] of [["src/index.ts", "export const a = 2;\n"],
-    ["src/shared/generated/schemaPaths.ts", "export const paths = [1];\n"], ["src/new.ts", "x\n"],
+    ["src/platform/generated/schemaPaths.ts", "export const paths = [1];\n"], ["src/new.ts", "x\n"],
     ["package-lock.json", "{\"lockfileVersion\":3,\"x\":1}\n"], ["package.json", "{}\n"], ["tsconfig.json", "{}\n"]]) {
     const before = fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file)) : null;
     write(file, text);

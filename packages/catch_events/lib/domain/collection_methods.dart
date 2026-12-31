@@ -152,6 +152,14 @@ class OrganizerCollectionMethods {
         cashEnabled: cashEnabled,
       );
 
+  /// A copy with the local transfer replaced; the other methods stay as read.
+  OrganizerCollectionMethods withLocalTransfer(LocalTransferMethod transfer) =>
+      OrganizerCollectionMethods(
+        paymentLink: paymentLink,
+        localTransfer: transfer,
+        cashEnabled: cashEnabled,
+      );
+
   Map<String, Object?> toJson() => {
     'paymentLink': paymentLink.toJson(),
     'localTransfer': localTransfer.toJson(),

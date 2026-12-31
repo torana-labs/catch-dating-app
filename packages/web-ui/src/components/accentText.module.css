@@ -1,0 +1,28 @@
+/*
+ * A label colored with a palette accent: the accent's deep shade under a light
+ * theme and the accent itself under a dark one, so it clears AA on white,
+ * paper and ink. CatchText's tones carry meaning (success, danger); this is
+ * for a color that only names a plan's format.
+ */
+.accent.accent[data-accent] { color: var(--catch-accent-text); }
+
+.accent[data-accent="coral"] { --catch-accent-text: var(--catch-palette-coral-deep); }
+.accent[data-accent="pink"] { --catch-accent-text: var(--catch-palette-pink-deep); }
+.accent[data-accent="yellow"] { --catch-accent-text: var(--catch-palette-yellow-deep); }
+.accent[data-accent="mint"] { --catch-accent-text: var(--catch-palette-mint-deep); }
+.accent[data-accent="indigo"] { --catch-accent-text: var(--catch-palette-indigo-deep); }
+.accent[data-accent="magenta"] { --catch-accent-text: var(--catch-palette-magenta-deep); }
+
+:where([data-catch-theme="dark"]) .accent[data-accent="coral"] { --catch-accent-text: var(--catch-palette-coral); }
+:where([data-catch-theme="dark"]) .accent[data-accent="pink"] { --catch-accent-text: var(--catch-palette-pink); }
+:where([data-catch-theme="dark"]) .accent[data-accent="yellow"] { --catch-accent-text: var(--catch-palette-yellow); }
+:where([data-catch-theme="dark"]) .accent[data-accent="mint"] { --catch-accent-text: var(--catch-palette-mint); }
+:where([data-catch-theme="dark"]) .accent[data-accent="indigo"] { --catch-accent-text: var(--catch-palette-indigo); }
+:where([data-catch-theme="dark"]) .accent[data-accent="magenta"] { --catch-accent-text: var(--catch-palette-magenta); }
+
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="coral"] { --catch-accent-text: var(--catch-palette-coral-deep); }
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="pink"] { --catch-accent-text: var(--catch-palette-pink-deep); }
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="yellow"] { --catch-accent-text: var(--catch-palette-yellow-deep); }
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="mint"] { --catch-accent-text: var(--catch-palette-mint-deep); }
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="indigo"] { --catch-accent-text: var(--catch-palette-indigo-deep); }
+:where([data-catch-theme="dark"] [data-catch-theme="light"]) .accent[data-accent="magenta"] { --catch-accent-text: var(--catch-palette-magenta-deep); }

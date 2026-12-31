@@ -11,7 +11,7 @@ class PhoneImportSavedReviewSection extends StatelessWidget {
   final PhoneImportBatch batch;
 
   @override
-  Widget build(BuildContext context) => CatchSection.containedFieldRows(
+  Widget build(BuildContext context) => CatchSection(
     title: context.l10n.phoneImportConfirmedGuests,
     children: [
       for (final row in batch.rows)

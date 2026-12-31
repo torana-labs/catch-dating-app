@@ -55,7 +55,7 @@ export function useAdminSession(mode: DataMode) {
       void resolveClaims(null);
     });
     return () => {
-      ++epoch.current;
+      epoch.current += 1;
       unsubscribe();
     };
   }, [mode, resolveClaims]);

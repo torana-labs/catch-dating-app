@@ -3,7 +3,7 @@ import type {ListingRequestHTTPResponse} from "../contracts/generated/listingReq
 
 /**
  * The listing request client: /listings/request/ posts one structured
- * request to /api/listing-request (functions/src/takedownRequests/intake.ts).
+ * request to /api/listing-request (functions/src/domain/supply/takedownRequests/intake.ts).
  * It follows the website lead client: a request id per submission, kept
  * while the answers stay the same so a retry is the same request, and the
  * site's App Check token on every send. It owns no copy: each failure names
@@ -50,7 +50,7 @@ export function listingRequestId(random: () => string = () => globalThis.crypto.
 }
 
 async function siteAppCheckToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteAppCheckToken();
+  return (await import("../firebase/firebase")).getWebsiteAppCheckToken();
 }
 
 export interface ListingRequestSubmissionOptions {

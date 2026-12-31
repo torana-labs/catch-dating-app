@@ -35,6 +35,13 @@ final class AnalyticsEventCall {
 final class RecordingAnalyticsReporter implements AnalyticsReporter {
   final events = <AnalyticsEventCall>[];
 
+  /// The names logged, in order.
+  List<String> get names => [for (final call in events) call.name];
+
+  /// Analytics for a guest's app that record here.
+  AppAnalytics get guestAnalytics =>
+      AppAnalytics(reporter: this, shouldCollect: true, hostRole: false);
+
   @override
   Future<void> setCollectionEnabled(bool enabled) async {}
 

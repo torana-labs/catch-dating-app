@@ -1,8 +1,12 @@
 import 'package:catch_audience/domain/host_roster_import.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_difference_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_programmes/domain/program_guest_difference.dart';
+import 'package:catch_programmes/domain/program_guest_lines.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// The fields the board maps, in board order; the rest stay on Skip it
@@ -38,9 +42,56 @@ class HostProgramImportDetach {
   final VoidCallback onCancel;
 }
 
-/// Adding the guest list in board order: the file with Change, how many
-/// guests and households the check found, what each column is, and the
-/// rows that need a look.
+/// Guests typed or pasted one per line, and what each line reads as.
+@immutable
+class HostProgramTypedGuests {
+  const HostProgramTypedGuests({
+    required this.controller,
+    required this.lines,
+    required this.onChanged,
+    this.serverIssues = const [],
+    this.enabled = true,
+  });
+
+  final TextEditingController controller;
+  final List<ProgramGuestLine> lines;
+  final ValueChanged<String> onChanged;
+
+  /// Lines the server would not add.
+  final List<ProgramGuestLine> serverIssues;
+
+  /// False while the guests are being added.
+  final bool enabled;
+
+  bool get hasIssues =>
+      serverIssues.isNotEmpty || lines.any((line) => line.issue != null);
+
+  /// Every line can be added.
+  bool get ready => lines.isNotEmpty && !hasIssues;
+}
+
+/// Choosing guests from the phone, offered beside the file. Either
+/// [onChoose] opens the contacts, or [failure] says why access could not be
+/// read and [onRetry] reads it again.
+@immutable
+class HostProgramContactsEntry {
+  const HostProgramContactsEntry.open(VoidCallback this.onChoose)
+    : failure = null,
+      onRetry = null;
+  const HostProgramContactsEntry.failed(
+    String this.failure, {
+    required VoidCallback this.onRetry,
+  }) : onChoose = null;
+
+  final VoidCallback? onChoose;
+  final String? failure;
+  final VoidCallback? onRetry;
+}
+
+/// Adding guests in one place: type or paste names, choose phone contacts,
+/// or pick a file. Once one is under way the others step aside. A file shows
+/// how many guests and households the check found, what each column is, and
+/// the rows that need a look.
 class HostProgramImportBody extends StatelessWidget {
   const HostProgramImportBody({
     super.key,
@@ -53,6 +104,10 @@ class HostProgramImportBody extends StatelessWidget {
     this.committed,
     this.error,
     this.detach,
+    this.differences,
+    this.onSettle,
+    this.typed,
+    this.contacts,
   });
 
   /// Null until a file is picked.
@@ -74,6 +129,17 @@ class HostProgramImportBody extends StatelessWidget {
   /// Null when the viewer lacks the coordinator duty.
   final HostProgramImportDetach? detach;
 
+  /// Guests an earlier list described differently; null while they load or
+  /// when the viewer cannot settle them.
+  final ProgramGuestDifferences? differences;
+  final ValueChanged<ProgramGuestDifference>? onSettle;
+
+  /// Null hides typing names.
+  final HostProgramTypedGuests? typed;
+
+  /// Null when this viewer cannot choose phone contacts for this program.
+  final HostProgramContactsEntry? contacts;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -83,6 +149,19 @@ class HostProgramImportBody extends StatelessWidget {
     final committed = this.committed;
     final detach = this.detach;
     final serverIssues = preview?.rowErrors ?? const [];
+    final differences = this.differences;
+    final settle = onSettle;
+    final typed = table == null && committed == null ? this.typed : null;
+    final typing = typed?.controller.text.trim().isNotEmpty ?? false;
+    final typedIssues = [
+      if (typed != null) ...[
+        for (final line in typed.lines)
+          if (line.issue != null) line,
+        ...typed.serverIssues,
+      ],
+    ];
+    // Typed guests leave no file to show once they are added.
+    final showFile = table != null || (committed == null && !typing);
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
@@ -102,25 +181,119 @@ class HostProgramImportBody extends StatelessWidget {
               updated: committed.guestsUpdated,
             ),
           ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-import-file'),
-              icon: CatchIcons.document,
-              title: table?.fileName ?? l10n.hostProgramImportNoFile,
-              subtitle: table == null
-                  ? l10n.hostProgramImportFileHelp
-                  : l10n.hostProgramImportRows(count: table.rows.length),
-              end: CatchRowEnd.action(
-                label: table == null
-                    ? l10n.hostProgramImportPick
-                    : l10n.hostProgramImportChange,
-                onPressed: committed == null ? onPick : null,
+        if (typed != null)
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchField.input(
+                key: const ValueKey<String>('host-program-guest-names'),
+                copy: copy,
+                title: l10n.hostProgramAddGuestsNames,
+                helperText: l10n.hostProgramAddGuestsNamesHelp,
+                contractExemption:
+                    'Guests typed one per line; each becomes a manifest row.',
+                controller: typed.controller,
+                states: {if (!typed.enabled) WidgetState.disabled},
+                minLines: 4,
+                maxLines: 12,
+                keyboardType: TextInputType.multiline,
+                textCapitalization: TextCapitalization.words,
+                onChanged: typed.onChanged,
               ),
-              onTap: null,
+            ],
+          ),
+        if (typedIssues.isNotEmpty)
+          CatchSection(
+            title: l10n.hostProgramImportIssues(count: typedIssues.length),
+            children: [
+              for (final line in typedIssues.take(20))
+                CatchIndexRow(
+                  key: ValueKey<String>('host-program-line-${line.number}'),
+                  marker: CatchIndexRowTone.warning,
+                  title: l10n.hostProgramAddGuestsLine(line: line.number),
+                  subtitle: programGuestLineIssueText(l10n, line),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+            ],
+          ),
+        if (showFile)
+          CatchSection(
+            title: typed == null ? null : l10n.hostProgramAddGuestsOther,
+            children: [
+              if (table == null)
+                switch (contacts) {
+                  HostProgramContactsEntry(:final onChoose?) => CatchIndexRow(
+                    key: const ValueKey<String>('program-guests-phone-import'),
+                    icon: CatchIcons.phone,
+                    title: l10n.hostProgramAddGuestsContacts,
+                    onTap: onChoose,
+                    end: const CatchRowEnd.opens(),
+                  ),
+                  HostProgramContactsEntry(:final failure?, :final onRetry) =>
+                    CatchIndexRow(
+                      icon: CatchIcons.phone,
+                      title: l10n.hostProgramAddGuestsContacts,
+                      subtitle: failure,
+                      onTap: null,
+                      end: CatchRowEnd.action(
+                        key: const ValueKey<String>(
+                          'program-guests-phone-import-retry',
+                        ),
+                        label: l10n.sharedActionTryAgain,
+                        onPressed: onRetry,
+                      ),
+                    ),
+                  _ => null,
+                },
+              CatchIndexRow(
+                key: const ValueKey<String>('host-programme-import-file'),
+                icon: CatchIcons.document,
+                title: table?.fileName ?? l10n.hostProgramAddGuestsFile,
+                subtitle: table == null
+                    ? l10n.hostProgramImportFileHelp
+                    : l10n.hostProgramImportRows(count: table.rows.length),
+                end: table == null
+                    ? const CatchRowEnd.opens()
+                    : CatchRowEnd.action(
+                        label: l10n.hostProgramImportChange,
+                        onPressed: committed == null ? onPick : null,
+                      ),
+                onTap: table == null ? onPick : null,
+              ),
+            ].nonNulls.toList(),
+          ),
+        // Before a file is picked and once it is added: while columns are
+        // being matched, the rows of this file come first.
+        if (differences != null &&
+            settle != null &&
+            differences.guests.isNotEmpty &&
+            !typing &&
+            (table == null || committed != null))
+          CatchSection(
+            title: l10n.hostProgramImportDifferences(
+              count: differences.guests.length,
             ),
-          ],
-        ),
+            note: differences.truncated
+                ? l10n.hostProgramImportDifferencesMore
+                : l10n.hostProgramImportDifferencesNote,
+            children: [
+              for (final guest in differences.guests)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-import-difference-${guest.guestId}',
+                  ),
+                  marker: CatchIndexRowTone.warning,
+                  title: guest.displayName,
+                  subtitle: [
+                    for (final field in guest.fields.keys)
+                      programGuestFieldLabel(l10n, field),
+                  ].join(' · '),
+                  onTap: () => settle(guest),
+                  end: const CatchRowEnd.opens(),
+                ),
+            ],
+          ),
         if (preview != null)
           CatchText(
             l10n.hostProgramImportFound(
@@ -218,6 +391,7 @@ class HostProgramImportBody extends StatelessWidget {
                       body: l10n.hostProgramImportDetachBody,
                       footer: CatchStack(
                         direction: CatchStackDirection.row,
+                        wrap: true,
                         gap: CatchStackGap.g8,
                         children: [
                           CatchButton(
@@ -251,6 +425,27 @@ class HostProgramImportBody extends StatelessWidget {
     );
   }
 }
+
+/// What to change on a typed line, in words. A line with no issue of its own
+/// is one the server matched to somebody already on the list.
+String programGuestLineIssueText(
+  AppLocalizations l10n,
+  ProgramGuestLine line,
+) => switch (line.issue) {
+  ProgramGuestLineIssue.noName => l10n.hostProgramAddGuestsNoName,
+  ProgramGuestLineIssue.phoneCountryCode =>
+    l10n.hostProgramAddGuestsCountryCode(phone: line.detail ?? ''),
+  ProgramGuestLineIssue.unreadPart => l10n.hostProgramAddGuestsUnread(
+    text: line.detail ?? '',
+  ),
+  ProgramGuestLineIssue.nameTooLong => l10n.hostProgramAddGuestsLongName,
+  ProgramGuestLineIssue.repeated => l10n.hostProgramAddGuestsRepeated(
+    name: line.name,
+  ),
+  ProgramGuestLineIssue.tooMany => l10n.hostProgramAddGuestsTooMany,
+  ProgramGuestLineIssue.alreadyListed ||
+  null => l10n.hostProgramAddGuestsListed(name: line.name),
+};
 
 String programImportFieldLabel(
   AppLocalizations l10n,

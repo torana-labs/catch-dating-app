@@ -123,10 +123,6 @@ void main() {
               as RehearsalResolveAccountability;
       expect(command.snapshot, same(visit));
       expect(command.disposition, AssistanceVisitDisposition.returned);
-      expect(
-        EventRehearsalAccountabilityController.mutationKey(current, visit),
-        (scope: visit.scope, account: current.account),
-      );
       confirm(0);
       final result = await pending;
       await container.pump();
@@ -399,12 +395,6 @@ void main() {
       container.listen(otherProvider, (_, _) {});
       final secondEditor = container.read(otherProvider.notifier)
         ..open(current, second);
-      expect(
-        EventRehearsalAccountabilityController.mutationKey(current, first),
-        isNot(
-          EventRehearsalAccountabilityController.mutationKey(current, second),
-        ),
-      );
       final one = firstEditor.resolve(AssistanceVisitDisposition.returned);
       expect(form(second.scope).phase, RehearsalAccountabilityPhase.ready);
       final two = secondEditor.resolve(AssistanceVisitDisposition.departed);

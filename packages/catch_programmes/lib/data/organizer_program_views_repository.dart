@@ -18,10 +18,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'organizer_program_views_repository.g.dart';
 
 /// The planner's program read through listeners (#1339): one program's
-/// setup view and the organiser's program list from
-/// `organizerProgramViews`, instead of the settings, schedule and setup lists
-/// of `getOrganizerProgram` and the rows of `listOrganizerPrograms`. A list
-/// row carries the guest, replied and flying-in counts the server keeps on
+/// setup view and the organizer's program list, both from
+/// `organizerProgramViews`. A list row carries the guest, replied and flying-in counts the server keeps on
 /// the view (#2306); the detail's rollup counts stay on `getOrganizerProgram`.
 ///
 /// Rules admit the program's creator, the organiser's current managers and a
@@ -122,15 +120,7 @@ class OrganizerProgramViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: _context,
     );
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 
   // firestore-index: organizerProgramViews(organizerId:ASCENDING, startsAtMillis:DESCENDING, __name__:DESCENDING)
@@ -196,35 +186,29 @@ OrganizerProgramViewsRepository organizerProgramViewsRepository(Ref ref) =>
 Stream<Map<Object?, Object?>> organizerProgramViewStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the program'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the program',
+  (uid) => ref
       .watch(organizerProgramViewsRepositoryProvider)
-      .watchProgram(programId, uid);
-}
+      .watchProgram(programId, uid),
+);
 
 /// The organiser's programs as lifecycle summaries, live.
 @riverpod
 Stream<List<OrganizerProgramSummary>> organizerProgramSummariesStream(
   Ref ref,
   String organizerId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view your programs'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view your programs',
+  (uid) => ref
       .watch(organizerProgramViewsRepositoryProvider)
       .watchPrograms(organizerId, uid)
       .map(
         (rows) => [
           for (final row in rows) organizerProgramSummaryFromView(row),
         ],
-      );
-}
+      ),
+);
 
 /// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.

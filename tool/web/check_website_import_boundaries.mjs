@@ -11,7 +11,7 @@ const repoRoot = path.resolve(
 );
 const websiteSrcRoot = path.join(repoRoot, "website/src");
 const websiteContentRoot = path.join(websiteSrcRoot, "content");
-const functionsGeneratedRoot = path.join(repoRoot, "functions/src/shared/generated");
+const functionsGeneratedRoot = path.join(repoRoot, "functions/src/platform/generated");
 const allowedSourceExtensions = new Set([".ts", ".tsx"]);
 const args = parseArgs(process.argv.slice(2));
 
@@ -29,7 +29,10 @@ const allowedFeatureImports = new Map([
   ["events", new Set(["account", "marketing", "organizers", "reviews", "eventMessaging"])],
   // Verified event text preferences are shared by registration and guest runtime.
   ["eventAssistance", new Set(["eventMessaging"])],
-  ["eventRuntime", new Set(["eventMessaging"])],
+  // The guest's live page shows their matches or stage turn in place.
+  ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
+  // A judge signs in with the one shared sign-in sheet.
+  ["eventMatches", new Set(["account"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one
   // sign-in sheet), cities, column choice and store badges.
   ["guestImportTryIt", new Set(["account", "marketing", "tryIt"])],
@@ -47,6 +50,8 @@ const allowedFeatureImports = new Map([
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
+  // The organizer page on the organizer's own address draws the same sections.
+  ["ownDomain", new Set(["organizers"])],
   // Reports' export upload shares the try-it tools' phone step (the one
   // sign-in sheet), cities, dates, column choice and store badges, and the
   // numbers report's amount parser.
@@ -69,24 +74,24 @@ const allowedFeatureImports = new Map([
 ]);
 
 /**
- * The website's Firebase service modules: firebase.ts (the callers' entry,
- * which re-exports the per-domain modules), the per-domain modules directly
- * under services/firebase/ (runtime.ts holds the shared runtime and the
+ * The website's Firebase service modules, all in shared/firebase/: firebase.ts
+ * (the callers' entry, which re-exports the per-domain modules), the
+ * per-domain modules (runtime.ts holds the shared runtime and the
  * callable invoke), and the read-model, account-linking and config modules.
  * Only they load the browser Firebase SDK, and only the per-domain modules
  * import the generated callable types, so every callable gets the shared App
  * Check deadline, the "configured" checks and typed payloads.
  */
 const firebaseServiceFiles = new Set([
-  "firebase.ts",
-  "firebaseClaimAccountLinking.ts",
-  "firebaseConfig.ts",
-  "firebaseReadModels.ts",
+  "shared/firebase/firebase.ts",
+  "shared/firebase/firebaseClaimAccountLinking.ts",
+  "shared/firebase/firebaseConfig.ts",
+  "shared/firebase/firebaseReadModels.ts",
 ]);
-const firebaseServiceDirectory = "services/firebase/";
+const firebaseServiceDirectory = "shared/firebase/";
 
 function firebaseDomainModule(relativePath) {
-  return relativePath.startsWith(firebaseServiceDirectory) &&
+  return relativePath.startsWith(firebaseServiceDirectory) && !firebaseServiceFiles.has(relativePath) &&
     !relativePath.slice(firebaseServiceDirectory.length).includes("/") && !/\.test\./.test(relativePath);
 }
 
@@ -134,17 +139,9 @@ function layerFor(relativePath) {
   if (parts[0] === "features") return {name: "feature", feature: parts[1] ?? ""};
   if (parts[0] === "generated") return {name: "generated"};
   if (relativePath.startsWith("shared/contracts/generated/")) return {name: "contract"};
+  if (relativePath.startsWith("shared/analytics/") || firebaseServiceFile(relativePath)) return {name: "service"};
   if (parts[0] === "shared") return {name: "shared"};
   if (parts[0] === "stories") return {name: "story"};
-  if (
-    relativePath === "analytics.ts" || relativePath.startsWith("analytics/") ||
-    firebaseServiceFile(relativePath)
-  ) {
-    return {name: "service"};
-  }
-  if (relativePath === "App.tsx" || relativePath === "main.tsx") {
-    return {name: "entry"};
-  }
   return {name: "root"};
 }
 
@@ -189,6 +186,9 @@ function privilegedImport(specifier, sourceRelativePath, sourceLayer, source) {
 function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   if (layerFor(sourceRelativePath).name === "next-entry" &&
       isInside(path.join(repoRoot, "website/app"), targetAbsolutePath)) return true;
+  // The guest page plays the reveal art the apps bundle: one copy for both.
+  if (sourceRelativePath === "features/eventRuntime/model/eventRuntimeMotion.ts" &&
+      isInside(path.join(repoRoot, "assets/motion/event_success"), targetAbsolutePath)) return true;
   // The app-capture records are bundled at build time from the one manifest
   // tool/marketing/sync_website_media.mjs writes beside the images.
   if (sourceRelativePath === "app/marketingCaptures.ts" &&
@@ -202,11 +202,19 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   ].some(target => targetAbsolutePath === path.join(repoRoot, target))) return true;
   // The private page test drives the Next proxy itself, which sits beside
   // website/src, to pin that receipts, offers and invitations stay unstored.
-  if (sourceRelativePath === "server/privateShellCache.test.ts" &&
+  if (sourceRelativePath === "server/privatePageCache.test.ts" &&
     targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
+  // So does the own-address test, which pins its 404, 503 and cache answers.
+  if (sourceRelativePath === "server/ownDomainPage.test.ts" &&
+    targetAbsolutePath === path.join(repoRoot, "website/proxy")) return true;
+  // The route test asks the live site about every page in the register,
+  // including its sitemap, which Next keeps in website/app.
+  if (sourceRelativePath === "server/routeContract.test.ts" && [
+    "design/website/routes.json", "website/app/sitemap.xml/route",
+  ].some(target => targetAbsolutePath === path.join(repoRoot, target))) return true;
   // Explore's headline test checks every state's lead against the release
   // smoke's accepted leads, which run only after deploy.
-  if (sourceRelativePath === "features/home/sections/exploreSmokeContract.test.ts" &&
+  if (sourceRelativePath === "features/home/ui/sections/exploreSmokeContract.test.ts" &&
     targetAbsolutePath === path.join(repoRoot, "website/scripts/next/deployedSmoke.mjs")) return true;
   // The public page read models are Functions documents; their reader
   // validates them with the generated validators and types.
@@ -214,18 +222,18 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
     targetAbsolutePath === path.join(repoRoot, "tool/contracts/generated/schema_contract_validators.mjs")) return true;
   // The agent pages' stories and test list every scope and tool there is, so
   // one added to the catalog without its words fails here. Neither ships.
-  if (["stories/AgentAccess.stories.tsx", "features/agents/agentsModel.test.ts"].includes(sourceRelativePath) &&
+  if (["stories/AgentAccess.stories.tsx", "features/agents/model/agentsModel.test.ts"].includes(sourceRelativePath) &&
     targetAbsolutePath === path.join(repoRoot, "contracts/commands/catalog.json")) return true;
   return (
-    sourceRelativePath === "features/organizers/types.ts" ||
-    sourceRelativePath === "features/hostBilling/contracts.ts" ||
+    sourceRelativePath === "features/organizers/model/types.ts" ||
+    sourceRelativePath === "features/hostBilling/model/contracts.ts" ||
     firebaseDomainModule(sourceRelativePath) ||
     sourceRelativePath === "server/repositories/publicPageRepository.ts"
   ) && isInside(functionsGeneratedRoot, targetAbsolutePath);
 }
 
 function isAllowedGeneratedImport(sourceRelativePath) {
-  return sourceRelativePath === "features/organizers/data.ts";
+  return sourceRelativePath === "features/organizers/model/data.ts";
 }
 
 function allowedCrossFeatureImport(sourceLayer, targetLayer) {
@@ -237,8 +245,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
     return "browser layers must not import server modules; shared DTO types belong outside server";
   }
   if (sourceLayer.name === "server") {
-    if (["entry", "service", "generated", "story", "root"].includes(targetLayer.name)) {
-      return "server readers must not import browser services, entries or build-time data";
+    if (["service", "generated", "story", "root"].includes(targetLayer.name)) {
+      return "server readers must not import browser services or build-time data";
     }
     return null;
   }
@@ -258,8 +266,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "shared") {
-    if (targetLayer.name === "app" || targetLayer.name === "entry" || targetLayer.name === "feature") {
-      return "shared modules must not import app, entry, or feature modules";
+    if (targetLayer.name === "app" || targetLayer.name === "feature") {
+      return "shared modules must not import app or feature modules";
     }
     if (targetLayer.name === "generated") {
       return "shared modules must not import generated website projections directly";
@@ -276,14 +284,11 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "feature") {
-    // Explore reuses the canonical public event model so discovery and detail agree.
-    if (sourceRelativePath === "features/home/exploreDiscovery.ts" &&
-        targetRelativePath === "features/events/eventDetailModel.ts") return null;
-    if (targetLayer.name === "app" || targetLayer.name === "entry" || targetLayer.name === "root") {
-      return "feature modules must not import app-shell, entry, or uncategorized root modules";
+    if (targetLayer.name === "app" || targetLayer.name === "root") {
+      return "feature modules must not import app-shell or uncategorized root modules";
     }
     if (targetLayer.name === "generated" && !isAllowedGeneratedImport(sourceRelativePath)) {
-      return "generated organizer projections must be read through features/organizers/data.ts";
+      return "generated organizer projections must be read through features/organizers/model/data.ts";
     }
     if (
       targetLayer.name === "feature" &&
@@ -296,8 +301,8 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
   }
 
   if (sourceLayer.name === "app") {
-    if (targetLayer.name === "entry" || targetLayer.name === "root") {
-      return "app-shell modules must not import entry or uncategorized root modules";
+    if (targetLayer.name === "root") {
+      return "app-shell modules must not import uncategorized root modules";
     }
     return null;
   }
@@ -313,8 +318,6 @@ function violationFor(sourceRelativePath, sourceLayer, targetLayer, targetRelati
     }
     return null;
   }
-
-  if (sourceLayer.name === "entry") return null;
 
   if (sourceLayer.name === "root") {
     if (targetLayer.name !== "service") {
@@ -471,18 +474,17 @@ function runSelfTest() {
   assert.equal(webUiDeepImport("@catch/web-ui/artwork", {".": {}, "./artwork": {}}), false);
   assert.equal(webUiDeepImport("@catch/web-ui/src/components/CatchText", {".": {}, "./artwork": {}}), true);
   // Analytics services may share pure contracts, never UI or feature state.
-  assert.deepEqual(layerFor("analytics/adContext.ts"), {name: "service"});
+  assert.deepEqual(layerFor("shared/analytics/adContext.ts"), {name: "service"});
   assert.deepEqual(layerFor("shared/contracts/generated/managePublicEventCheckoutCallablePayload.ts"), {name: "contract"});
-  assert.equal(violationFor("analytics/adContext.ts", {name: "service"}, {name: "contract"}), null);
-  assert.equal(violationFor("analytics/adContext.ts", {name: "service"}, {name: "service"}), null);
+  assert.equal(violationFor("shared/analytics/adContext.ts", {name: "service"}, {name: "contract"}), null);
+  assert.equal(violationFor("shared/analytics/adContext.ts", {name: "service"}, {name: "service"}), null);
   for (const layer of ["app", "feature", "shared", "content"]) {
-    assert.match(violationFor("analytics/adContext.ts", {name: "service"}, {name: layer}), /must stay independent/);
+    assert.match(violationFor("shared/analytics/adContext.ts", {name: "service"}, {name: layer}), /must stay independent/);
   }
   for (const layer of ["app", "feature", "shared", "content", "service", "server"]) {
     assert.ok(violationFor("shared/contracts/generated/test.ts", {name: "contract"}, {name: layer}));
   }
-  assert.equal(violationFor("features/home/exploreDiscovery.ts", {name: "feature", feature: "home"}, {name: "feature", feature: "events"}, "features/events/eventDetailModel.ts"), null);
-  assert.match(violationFor("features/home/exploreDiscovery.ts", {name: "feature", feature: "home"}, {name: "feature", feature: "events"}, "features/events/GuestEventEntry.tsx"), /without a scanner allowlist/);
+  assert.match(violationFor("features/home/model/exploreModel.ts", {name: "feature", feature: "home"}, {name: "feature", feature: "events"}, "features/events/ui/GuestEventEntry.tsx"), /without a scanner allowlist/);
   const imports = importSpecifiers(`
     // export * from "ignored-comment";
     const example = 'import("ignored-string")';
@@ -508,18 +510,22 @@ function runSelfTest() {
     assert.deepEqual(layerFor(file), {name: "service"});
     assert.equal(browserFirebaseImport("firebase/functions", file), false);
   }
-  assert.equal(browserFirebaseImport("firebase/functions", "services/firebase/runtime.ts"), false);
-  assert.equal(browserFirebaseImport("firebase/app", "services/firebase/nested/deep.ts"), true);
-  assert.deepEqual(layerFor("services/firebase/forms.ts"), {name: "service"});
-  assert.equal(allowedExternalImport("services/firebase/forms.ts",
-    path.join(repoRoot, "functions/src/shared/generated/getPublicOrganizerFormCallablePayload.ts")), true);
-  assert.equal(allowedExternalImport("firebase.ts",
-    path.join(repoRoot, "functions/src/shared/generated/getPublicOrganizerFormCallablePayload.ts")), false);
-  assert.equal(browserFirebaseImport("firebase/functions", "features/organizers/owner/ownerViewBackends.ts"), true);
-  assert.equal(browserFirebaseImport("firebase", "features/account/useAccount.ts"), true);
+  assert.equal(browserFirebaseImport("firebase/functions", "shared/firebase/runtime.ts"), false);
+  assert.equal(browserFirebaseImport("firebase/app", "shared/firebase/nested/deep.ts"), true);
+  assert.deepEqual(layerFor("shared/firebase/forms.ts"), {name: "service"});
+  assert.equal(allowedExternalImport("shared/firebase/forms.ts",
+    path.join(repoRoot, "functions/src/platform/generated/getPublicOrganizerFormCallablePayload.ts")), true);
+  assert.equal(allowedExternalImport("shared/firebase/firebase.ts",
+    path.join(repoRoot, "functions/src/platform/generated/getPublicOrganizerFormCallablePayload.ts")), false);
+  assert.equal(browserFirebaseImport("firebase/functions", "features/organizers/model/ownerViewBackends.ts"), true);
+  assert.equal(browserFirebaseImport("firebase", "features/account/controllers/useAccount.ts"), true);
   assert.equal(browserFirebaseImport("firebase/auth", "shared/auth/claimAccountLinking.test.ts"), false);
   assert.equal(browserFirebaseImport("firebase-admin/firestore", "server/repositories/organizerRepository.ts"), false);
 
+  assert.equal(allowedExternalImport("features/eventRuntime/model/eventRuntimeMotion.ts",
+    path.join(repoRoot, "assets/motion/event_success/pulse.json")), true);
+  assert.equal(allowedExternalImport("features/eventRuntime/ui/EventRuntimePage.tsx",
+    path.join(repoRoot, "assets/motion/event_success/pulse.json")), false);
   assert.deepEqual(layerFor("server/publicCatalog.ts"), {name: "server"});
   assert.deepEqual(layerFor("../app/page.tsx"), {name: "next-entry"});
   for (const layer of ["app", "feature", "shared", "content", "service", "story"]) {
@@ -533,18 +539,21 @@ function runSelfTest() {
   assert.equal(allowedExternalImport("app/leak.ts",
     path.join(repoRoot, "website/scripts/next/organizerProjection.mjs")), false);
   assert.equal(allowedExternalImport("server/repositories/publicPageRepository.ts",
-    path.join(repoRoot, "functions/src/shared/generated/organizerPublicPageDocument.ts")), true);
+    path.join(repoRoot, "functions/src/platform/generated/organizerPublicPageDocument.ts")), true);
   assert.equal(allowedExternalImport("server/repositories/publicPageRepository.ts",
-    path.join(repoRoot, "functions/src/publicPages/pageModel.ts")), false);
-  assert.equal(allowedExternalImport("features/hostBilling/contracts.ts",
-    path.join(repoRoot, "functions/src/shared/generated/listOrganizerBillsCallableResponse.ts")), true);
-  assert.equal(allowedExternalImport("features/hostBilling/hostBillingModel.ts",
-    path.join(repoRoot, "functions/src/shared/generated/listOrganizerBillsCallableResponse.ts")), false);
+    path.join(repoRoot, "functions/src/surfaces/website/publicPages/pageModel.ts")), false);
+  assert.equal(allowedExternalImport("features/hostBilling/model/contracts.ts",
+    path.join(repoRoot, "functions/src/platform/generated/listOrganizerBillsCallableResponse.ts")), true);
+  assert.equal(allowedExternalImport("features/hostBilling/model/hostBillingModel.ts",
+    path.join(repoRoot, "functions/src/platform/generated/listOrganizerBillsCallableResponse.ts")), false);
   assert.equal(allowedExternalImport("server/repositories/organizerRepository.ts",
-    path.join(repoRoot, "functions/src/shared/generated/organizerPublicPageDocument.ts")), false);
+    path.join(repoRoot, "functions/src/platform/generated/organizerPublicPageDocument.ts")), false);
+  const siteMap = path.join(repoRoot, "website/app/sitemap.xml/route");
+  assert.equal(allowedExternalImport("server/routeContract.test.ts", siteMap), true);
+  assert.equal(allowedExternalImport("server/publicRoute.ts", siteMap), false);
   const commandCatalog = path.join(repoRoot, "contracts/commands/catalog.json");
-  assert.equal(allowedExternalImport("features/agents/agentsModel.test.ts", commandCatalog), true);
-  assert.equal(allowedExternalImport("features/agents/agentsModel.ts", commandCatalog), false);
+  assert.equal(allowedExternalImport("features/agents/model/agentsModel.test.ts", commandCatalog), true);
+  assert.equal(allowedExternalImport("features/agents/model/agentsModel.ts", commandCatalog), false);
   assert.equal(allowedExternalImport("stories/fixtures/demoWorld.ts",
     path.join(repoRoot, "tool/demo/demo_seed/scenarios/host-marketing-india.json")), true);
   assert.equal(allowedExternalImport("stories/EventOffer.stories.tsx",
@@ -564,7 +573,7 @@ function runSelfTest() {
   );
   assert.equal(
     violationFor(
-      "features/home/HomePage.tsx",
+      "features/home/ui/HomePage.tsx",
       {name: "feature", feature: "home"},
       {name: "content"}
     ),

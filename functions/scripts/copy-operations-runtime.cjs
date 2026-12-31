@@ -1,5 +1,5 @@
 'use strict';
-/* eslint-disable @typescript-eslint/no-require-imports, max-len */
+/* eslint-disable @typescript-eslint/no-require-imports */
 
 // Copies the Operations runtime that Functions loads at run time into
 // functions/lib, preserving repository-relative paths so module-relative

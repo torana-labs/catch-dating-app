@@ -6,9 +6,9 @@ import {
   CatchDock,
   CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
-  CatchLegacyText,
+  CatchText,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -40,7 +40,7 @@ import type {
   ListingEventReview,
   ListingReview,
 } from "../api/inboxRepository";
-import {claimApprovalIssue, claimChecks} from "../controllers/claimEvidence";
+import {claimApprovalIssue, claimChecks} from "../model/claimEvidence";
 import {
   emptyListingEventForm,
   eventCheckReasons,
@@ -49,9 +49,10 @@ import {
   listingEventPublishRequest,
   needsMapLocation,
   type ListingEventPublishForm,
-} from "../controllers/listingEventPublish";
+} from "../model/listingEventPublish";
 import {inboxTypeLabels, type InboxController} from "../controllers/useInboxController";
-import {inboxScopeLabels, inboxTypeLabel, queueNote, waitingLabel, waitingTone} from "../controllers/inboxLabels";
+import {inboxScopeLabels, inboxTypeLabel, itemTone, queueNote, waitingLabel} from "../model/inboxLabels";
+import {replyDeadline} from "../model/replyDeadline";
 
 interface Row {
   key: string;
@@ -88,7 +89,7 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
       item: {title: item.title, ...(item.subtitle ? {subtitle: item.subtitle} : {})},
       type: {label: inboxTypeLabel[item.type], tone: "neutral"},
       state: {text: item.state.label, ...(toneOf(item.state.tone) ? {tone: toneOf(item.state.tone)} : {})},
-      waiting: {text: waitingLabel(item.waitingSince), ...(waitingTone(item.waitingSince) ? {tone: waitingTone(item.waitingSince)} : {})},
+      waiting: {text: waitingLabel(item.waitingSince), ...(itemTone(item) ? {tone: itemTone(item)} : {})},
     })), [controller.items, search]);
   const scopes = (Object.keys(inboxScopeLabels) as Array<keyof typeof inboxScopeLabels>).map((value) => ({
     value, label: inboxScopeLabels[value],
@@ -117,15 +118,20 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
           {controller.hasNextPage ? <CatchButton label="Older" variant="secondary" size="sm" onPressed={controller.nextPage} /> : null}
         </>}
       />
-      <CatchTable
-        columns={columns}
-        rows={rows}
-        label="Inbox"
-        rowKey="key"
-        selectedKey={selectedItemId}
-        onRowPressed={(row) => onSelect(row.key)}
-        density="compact"
-      />
+      {controller.listState === "error" ? (
+        <CatchEmptyState title="The inbox could not be loaded"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryList} />} />
+      ) : controller.listState === "loading" ? <CatchText as="p" tone="secondary" variant="body-small">Loading the inbox</CatchText> : (
+        <CatchTable
+          columns={columns}
+          rows={rows}
+          label="Inbox"
+          rowKey="key"
+          selectedKey={selectedItemId}
+          onRowPressed={(row) => onSelect(row.key)}
+          density="compact"
+        />
+      )}
     </>
   );
 }
@@ -136,7 +142,8 @@ const dayMs = 86_400_000;
 const cityLabel = (slug: string) => slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
 function facts(item: InboxItem): CatchMetaEntry[] {
-  const tone = waitingTone(item.waitingSince);
+  const tone = itemTone(item);
+  const deadline = replyDeadline(item);
   const entries: CatchMetaEntry[] = [
     {label: "Type", value: inboxTypeLabel[item.type]},
     {label: "Waiting", value: waitingLabel(item.waitingSince), ...(tone ? {tone} : {})},
@@ -146,6 +153,7 @@ function facts(item: InboxItem): CatchMetaEntry[] {
       ...(item.state.tone === "success" || item.state.tone === "warning" || item.state.tone === "danger" ? {tone: item.state.tone} : {})},
     {label: "Assigned to", value: item.assigneeUid ?? "Nobody yet"},
   ];
+  if (deadline) entries.push({label: deadline.overdue ? "Reply was due" : "Reply by", value: deadline.text, ...(tone ? {tone} : {})});
   if (item.subtitle) entries.push({label: item.type === "stuck" ? "What went wrong" : "About", value: item.subtitle, wide: true,
     ...(item.type === "stuck" ? {tone: "danger" as const} : {})});
   if (item.recommendation) {
@@ -172,13 +180,13 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
   return (
     <>
       {evidence.proofUrls.length ? (
-        <CatchGap size="inline" direction="horizontal">
+        <CatchStack gap={8} direction="row">
           {evidence.proofUrls.map((url) => <CatchButton key={url} href={url} newTab label={url.replace(/^https?:\/\/(?:www\.)?/u, "").replace(/\/$/u, "")}
             onPressed={() => undefined} size="sm" variant="secondary" />)}
-        </CatchGap>
+        </CatchStack>
       ) : null}
       <CatchSection title="Checks" dividers="none">
-        {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="bodyM" subtitle={check.detail}
+        {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="body-small" subtitle={check.detail}
           trailing={<CatchBadge recipe="status" tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
       </CatchSection>
     </>
@@ -211,14 +219,16 @@ function timeline(item: InboxItem, journey: readonly JourneyStep[]): CatchSectio
  * WhatsApp and closed with what was said; once their 24-hour window has closed, a
  * host lead or enquiry can be sent the approved follow-up template. A host enquiry is linked to its host,
  * or closed with why it is junk, a test or not a fit; it comes back the same
- * way. Every type can be picked up or snoozed for a day.
+ * way. A booked walkthrough is confirmed or cancelled here, as on the Walkthroughs
+ * page. Every type can be picked up or snoozed for a day.
  */
-function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
+function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleWalkthroughs}: {
   controller: InboxScreenModel;
   detail: InboxItemDetail;
   uid: string | null;
   onClose: () => void;
   canFillIn: boolean;
+  canSettleWalkthroughs: boolean;
 }) {
   const {item, journey, canWork, canDecideClaim} = detail;
   const [note, setNote] = useState("");
@@ -245,7 +255,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
     dock = <CatchDock recipe="pane" primary={{label: "Back in the inbox", isLoading: busy, onPressed: () => void controller.updateItem({
       itemId: item.itemId, action: "reopen", assigneeUid: null, snoozedUntil: null, note: null}, "It's back in the inbox.")}} />;
   } else if (canWork) {
-    const next = controller.nextItem ? `Then ${controller.nextItem.title}` : "Then the inbox is clear";
+    const next = controller.nextItem ? `Then ${controller.nextItem.title}` :
+      controller.totals ? "Then the inbox is clear" : "Then back to the inbox";
     if (item.type === "claim" && canDecideClaim) {
       dock = <CatchDock recipe="pane"
         primary={{label: "Approve claim", isLoading: busy, onPressed: evidence && !approvalIssue && noteText ? () => void controller.decideClaim({
@@ -273,6 +284,16 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
         secondary={{label: "Snooze a day", onPressed: snooze}}
         note={{label: "Note for the record", placeholder: "Why", value: note, onChanged: setNote, required: true}}
         next={next} />;
+    } else if (item.sourceKind === "walkthroughBooking") {
+      const settle = (action: "confirm" | "cancel") => () => void controller.settleWalkthrough({bookingId: item.sourceId, action,
+        ...(noteText ? {note: noteText} : {})}, item.title);
+      dock = canSettleWalkthroughs ? <CatchDock recipe="pane"
+        primary={{label: "I confirmed it", isLoading: busy, onPressed: settle("confirm")}}
+        danger={{label: "Cancel it", onPressed: noteText ? settle("cancel") : null}}
+        secondary={holdIt}
+        note={{label: "Note for the record", placeholder: "Why. Required to cancel.", value: note, onChanged: setNote}}
+        next={`Confirm on WhatsApp first · ${next.toLowerCase()}`} /> :
+        <CatchDock recipe="pane" primary={holdIt} next="Only an admin or the owner can confirm or cancel a walkthrough" />;
     } else if (item.type === "enquiry") {
       const chosen = controller.hostMatches.find((match) => match.organizerId === hostId) ?? null;
       picker = <CatchSection title="Which host is it?" dividers="none">
@@ -280,6 +301,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
           inputHint="Quayside Supper Club" />
         {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
           subtitle={match.city ?? undefined} selected={match.organizerId === hostId} onTap={() => setHostId(match.organizerId)} />)}
+        {controller.hostSearchFailed ? <CatchEmptyState title="Organizers could not be searched"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryHostSearch} />} /> : null}
       </CatchSection>;
       dock = <CatchDock recipe="pane"
         primary={{label: chosen ? `Link to ${chosen.name}` : "Pick the host first", isLoading: busy,
@@ -339,26 +362,28 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
       />
       <CatchMetaRow entries={evidence ? [...facts(item).filter((entry) => entry.label !== "About"), ...claimFacts(evidence)] : facts(item)} columns={2} />
       {evidence ? <ClaimChecks evidence={evidence} /> : null}
-      {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Try again before deciding." /> : null}
+      {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Read it before deciding."
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryClaimEvidence} />} /> : null}
       {picker}
       {item.type === "takedown" ? (
         <Fragment key={item.sourceId}>{controller.takedownPanel?.({requestId: item.sourceId, onChanged: controller.refreshItem ?? noReport}) ?? null}</Fragment>
       ) : null}
       <CatchSection title="How it got here" timeline={timeline(item, journey)} dividers="none" />
       {canWork && item.sourceKind === "salesInboundIntent" && (item.type === "lead" || item.type === "enquiry") ? (
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           <CatchSection title="WhatsApp follow-up" dividers="none">
-            <CatchIndexRow titleVariant="bodyM" titleMaxLines={4}
+            <CatchIndexRow titleVariant="body-small" titleMaxLines={4}
               title={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`}
               subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} size="sm" variant="secondary"
               onPressed={busy ? null : () => void controller.sendFollowUp(item.sourceId)} />
-          </CatchGap>
-        </CatchGap>
+          </CatchStack>
+        </CatchStack>
       ) : null}
-      {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened" message="It may have been decided already. Try again." /> : null}
+      {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened"
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.listingReviewFailed ? controller.retryListingReview : controller.retryEventReview} />} /> : null}
       {dock}
       {controller.listingReview && controller.listingReview.review.requestId === item.sourceId ? (
         <ListingApprovalSheet key={item.sourceId} controller={controller} requestId={item.sourceId} review={controller.listingReview.review}
@@ -401,15 +426,15 @@ const programmaticChecklistItems: Array<[keyof Checklist, string]> = [
 /** One checkbox per format a listing Catch sources may carry; nightlife is never offered. */
 function formatChoices(label: string, formats: ReadonlySet<ListingFormat>, onChanged: (next: ReadonlySet<ListingFormat>) => void) {
   return <>
-    <CatchLegacyText as="span" variant="fieldLabel" color="ink2">{label}</CatchLegacyText>
-    <CatchGap size="inline" direction="horizontal" wrap>
+    <CatchText as="span" variant="label-action" tone="secondary">{label}</CatchText>
+    <CatchStack gap={8} direction="row" wrap>
       {listingFormats.map((format) => <CatchCheckboxInput key={format} label={listingFormatLabel(format)} value={formats.has(format)}
         onChanged={(on) => {
           const next = new Set(formats);
           if (on) next.add(format); else next.delete(format);
           onChanged(next);
         }} />)}
-    </CatchGap>
+    </CatchStack>
   </>;
 }
 const cohortPattern = /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/u;
@@ -431,20 +456,20 @@ function strongDuplicates(review: ListingReview) {
 function DuplicateCheck({review}: {review: ListingReview}) {
   const check = review.duplicateCheck;
   if (!check) {
-    return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="bodyM" />;
+    return <CatchIndexRow title="Not compared with listed organizers" subtitle="Search Organizers before approving." titleVariant="body-small" />;
   }
   const scope = `${check.organizersCompared} published organizer${check.organizersCompared === 1 ? "" : "s"}` +
     (check.citySlug ? ` in ${check.citySlug}` : " across every city");
   const truncated = check.truncated ? " Only the first ones were compared, so search Organizers too." : "";
   if (!review.listing.gaps.includes(possibleDuplicateGap) || check.candidates.length === 0) {
-    return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="bodyM" />;
+    return <CatchIndexRow title="No likely duplicate" subtitle={`Compared with ${scope}: none looks like the same organizer.${truncated}`} titleVariant="body-small" />;
   }
   return (
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
-      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="bodyM"
+      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="body-small"
         subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
         trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
-      {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="bodyM"
+      {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="body-small"
         title={candidate.name ?? candidate.organizerId}
         href={`/organizers/${encodeURIComponent(candidate.organizerId)}`}
         subtitle={`${bandLabels[candidate.band] ?? candidate.band} · score ${candidate.score.toFixed(2)} · ${candidate.rationale}`} />)}
@@ -499,7 +524,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
           ...(programmatic && cohort ? {cohortId: cohort, salesRecords: openSales} : {}),
           ...(duplicates.length ? {distinctFrom: {organizerIds: duplicates.map((candidate) => candidate.organizerId),
             reason: distinctReason.trim()}} : {})}, requestId) : null} /> : undefined}>
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             ...(review.listing.description ? [{label: "About", value: review.listing.description, wide: true}] : []),
@@ -510,11 +535,11 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
             ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open market or wait.`,
               tone: "warning" as const, wide: true}] : []),
           ]} />
-          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="bodyM" subtitle={link.url} href={link.url} />)}
+          {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="body-small" subtitle={link.url} href={link.url} />)}
         </CatchSection>
         <DuplicateCheck review={review} />
         {canApprove ? (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             <CatchField recipe="input" title="Organizer name" maxLength={120} value={name} onChanged={setName} />
             <CatchField recipe="input" title="Public page slug" maxLength={64} value={publicSlug}
               onChanged={(value) => setPublicSlug(value.trim().toLowerCase())} />
@@ -546,9 +571,9 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
               onChanged={(value) => setChecklist((current) => ({...current, [key]: value}))} />)}
             <CatchField recipe="input" title="Review note" maxLines={3} maxLength={500} value={note} onChanged={setNote}
               helperText="What you checked, in at least ten characters." />
-          </CatchGap>
+          </CatchStack>
         ) : <CatchEmptyState title="Approving needs an ops or owner role" />}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -576,14 +601,14 @@ function FillInSheet({controller, item, onClose}: {
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Fill in ${item.title}`} subtitle="Inbox"
       footer={<CatchButton label={controller.isFillingIn ? "Saving" : "Build a new listing"}
         onPressed={ready && !controller.isFillingIn ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="input" title="Organizer name" maxLength={160} value={name} onChanged={setName} />
         <CatchField recipe="input" title="City" maxLength={80} value={city} onChanged={setCity} />
         {formatChoices(`What do they run? (at least one, at most ${maxListingFormats})`, formats, setFormats)}
         <CatchField recipe="input" title="Links, one per line" maxLines={4} value={links} onChanged={setLinks}
           helperText={badLink ? `Links start with https://. Check "${badLink}".` : `Optional. Leave out any page ${brand.name} could not read.`} />
         <CatchField recipe="input" title="What should the reviewer know?" maxLines={3} maxLength={2000} value={notes} onChanged={setNotes} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -609,7 +634,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
       footer={blocked ? undefined : <CatchButton label={controller.isPublishingEvent ? "Publishing" : "Publish on the organizer's page"}
         onPressed={request && !controller.isPublishingEvent ? () => void controller.publishEvent(request, title) : null} />}>
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             {label: "When", value: eventWhen(event.startAt)},
@@ -617,19 +642,19 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
             {label: "Where", value: [event.venue, event.address].filter(Boolean).join(", ") || "Not stated"},
             {label: "Price", value: event.priceLabel ?? "Not stated"},
           ]} />
-          <CatchIndexRow title={`Open on ${eventPlatformLabel(event.platform)}`} titleVariant="bodyM" subtitle={event.sourceUrl} href={event.sourceUrl} />
-          <CatchIndexRow title={`Open ${organizer.name ?? "the organizer"}`} titleVariant="bodyM"
+          <CatchIndexRow title={`Open on ${eventPlatformLabel(event.platform)}`} titleVariant="body-small" subtitle={event.sourceUrl} href={event.sourceUrl} />
+          <CatchIndexRow title={`Open ${organizer.name ?? "the organizer"}`} titleVariant="body-small"
             href={`/organizers/${encodeURIComponent(organizer.organizerId)}`} />
         </CatchSection>
         {reasons.length ? (
           <CatchSection title={blocked ? "Why it cannot publish" : "Left for you to check"} dividers="none">
-            {reasons.map((reason) => <CatchIndexRow key={reason} title={reason} titleVariant="bodyM" />)}
+            {reasons.map((reason) => <CatchIndexRow key={reason} title={reason} titleVariant="body-small" />)}
           </CatchSection>
         ) : null}
         {blocked ? null : (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             {needsMapLocation(event) ? (
-              <CatchGap size="related">
+              <CatchStack gap={12}>
                 <CatchCheckboxInput label="It has no fixed place, like an online event" value={form.noFixedPlace}
                   onChanged={(noFixedPlace) => change({noFixedPlace})} />
                 {form.noFixedPlace ? null : (
@@ -641,7 +666,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
                   <CatchField recipe="input" title="Venue" maxLength={240} value={form.venueName}
                     onChanged={(venueName) => change({venueName})} helperText="The place name guests will look for." />
                 )}
-              </CatchGap>
+              </CatchStack>
             ) : null}
             {listingEventChecklistItems.map(([key, label]) => <CatchCheckboxInput key={key} label={label} value={form.checklist[key]}
               onChanged={(value) => change({checklist: {...form.checklist, [key]: value}})} />)}
@@ -649,9 +674,9 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
               onChanged={(value) => change({note: value})}
               helperText={reasons.length ? "What you checked, in at least ten characters. It covers each check above." :
                 "What you checked, in at least ten characters."} />
-          </CatchGap>
+          </CatchStack>
         )}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -663,6 +688,8 @@ export type InboxScreenModel = Omit<InboxController, "detail" | "page" | "refres
   takedownPanel?: (input: {requestId: string; onChanged: () => void}) => ReactNode;
   detail: InboxItemDetail | null;
   detailError: boolean;
+  /** The server's own reason, when it gave one. */
+  detailErrorText: string | null;
 };
 
 /**
@@ -670,13 +697,15 @@ export type InboxScreenModel = Omit<InboxController, "detail" | "page" | "refres
  * selected item open beside it (the queue pattern). On a narrow screen the
  * item replaces the list and Back returns to it.
  */
-export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn}: {
+export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn, canSettleWalkthroughs}: {
   model: InboxScreenModel;
   selectedItemId: string | null;
   onSelect: (itemId: string | null) => void;
   uid: string | null;
   /** Filling in starts a new nomination, which the owner and Sales can do and ops cannot. */
   canFillIn: boolean;
+  /** Confirming or cancelling a walkthrough, which support cannot do. */
+  canSettleWalkthroughs: boolean;
 }) {
   const detail = model.detail;
   return (
@@ -686,9 +715,11 @@ export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn}: {
       main={<InboxQueue controller={model} selectedItemId={selectedItemId} onSelect={onSelect} />}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick an item" message="What it is, how it got here and the decision open here." /> :
         detail && detail.item.itemId === selectedItemId ?
-        <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn} /> :
+        <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
+          canSettleWalkthroughs={canSettleWalkthroughs} /> :
         model.detailError ?
-          <CatchEmptyState title="This item could not be opened" message="It may have been decided already. Pick another." /> :
+          <CatchEmptyState title="This item could not be opened" message={model.detailErrorText ?? undefined}
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
           null}
     />
   );

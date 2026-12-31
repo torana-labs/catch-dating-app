@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> settingsSample(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/settings_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/settings_reviews.json',
               ).readAsStringSync(),
             )
             as Map)[name]

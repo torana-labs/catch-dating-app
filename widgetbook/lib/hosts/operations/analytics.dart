@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_screen.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -6,7 +7,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../../preview_layout_contracts.dart';
 import '../../support/page_preview.dart';
 import 'preview.dart';
 
@@ -31,18 +31,13 @@ Widget _hostAnalyticsExactCatalog(BuildContext context, String focus) {
 
 Widget _hostAnalyticsPreviewFor(String focus) {
   return switch (focus) {
-    'CatchBarIndicator' => const SizedBox(
-      height: WidgetbookPreviewLayout.smallPreviewExtent,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(child: CatchBarIndicator(value: 18, maxValue: 42)),
-          gapW8,
-          Expanded(child: CatchBarIndicator(value: 32, maxValue: 42)),
-          gapW8,
-          Expanded(child: CatchBarIndicator(value: 42, maxValue: 42)),
-        ],
-      ),
+    'CatchBarIndicator' => const CatchBarIndicator.chart(
+      label: 'Bookings by week',
+      bars: [
+        CatchBarIndicatorBar(label: '27 Oct', value: 18),
+        CatchBarIndicatorBar(label: '3 Nov', value: 32),
+        CatchBarIndicatorBar(label: '10 Nov', value: 42, partial: true),
+      ],
     ),
     _ => Text('No exact preview registered for $focus.'),
   };
@@ -64,6 +59,18 @@ Widget hostStrictCatchBarIndicatorCatalogStates(BuildContext context) =>
 Widget hostTrackingSettingsSectionState(BuildContext context) =>
     WidgetbookHostComponentFrame(
       child: HostTrackingSettingsSection(
+        organizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    );
+
+@widgetbook.UseCase(
+  name: 'Hidden until tracking works',
+  type: HostTrackingSettingsScreen,
+  path: '[P1 product surfaces]/Host operations/Analytics',
+)
+Widget hostTrackingSettingsScreenState(BuildContext context) =>
+    WidgetbookHostDeviceFrame(
+      child: HostTrackingSettingsScreen(
         organizerId: HostOperationsFixtures.primaryOrganizer.id,
       ),
     );

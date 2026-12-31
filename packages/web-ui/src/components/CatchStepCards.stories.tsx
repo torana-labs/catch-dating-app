@@ -15,7 +15,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Step cards on a colour panel with the first step current (the host landing's start band), and every card filled on the ink panel. */
+/** Step cards on a color panel with the first step current (the host landing's start band), and every card filled on the ink panel. */
 export const Contract: Story = {
   parameters: {catchComponent: {id: "shared_catch_step_cards", routeIds: ["host", "home"], states: ["current", "night"]}},
   render: (args) => (

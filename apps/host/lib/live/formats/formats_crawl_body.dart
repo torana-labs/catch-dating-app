@@ -189,7 +189,7 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 key: ValueKey<String>('formats-missing-${person.name}'),
                 name: person.name,
                 subtitle: person.group,
-                action: CatchIndexRowAction(
+                end: CatchRowEnd.action(
                   label: l10n.hostFormatsMessage,
                   onPressed: onMessage,
                 ),

@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState, type ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {catchFormats, catchSurfaceBlocks, type CatchSurfaceColor} from "./catchCoreVocabulary";
-import {useGround} from "./CatchGroundProvider";
+import {useCatch} from "./catchRootContext";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {type CatchWebBandColor, CatchSurface} from "./CatchSurface";
@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 
 /** Names the ground the content sits on, so each state shows what its block tells its children. */
 function Ground({title}: {title: string}) {
-  const ground = useGround();
+  const {ground} = useCatch();
   return (
     <CatchStack gap={2}>
       <CatchText variant="title-row">{title}</CatchText>
@@ -56,7 +56,7 @@ function PressableSurface() {
 
 /**
  * catch.surface on the web: the five blocks, a tile in a tile, a tile in a
- * spotlight of each format, floating on night, a band in each colour, and a
+ * spotlight of each format, floating on night, a band in each color, and a
  * pressable block.
  */
 export const Contract: Story = {
@@ -109,6 +109,17 @@ export const Contract: Story = {
           </CatchStack>
         </State>
       </CatchStack>
+    </CatchRoot>
+  ),
+};
+
+/** A page's own body in a band: the short band, the long page and the organizer page's narrower column. */
+export const PageBands: Story = {
+  render: () => (
+    <CatchRoot theme="day">
+      <CatchSurface block="band" color="courts" padding="compact"><Ground title="Compact" /><Ground title="Its parts keep this gap" /></CatchSurface>
+      <CatchSurface block="band" padding="page"><Ground title="Page" /><Ground title="Its parts keep this gap" /></CatchSurface>
+      <CatchSurface bandWidth="profile" block="band" color="tile" padding="page"><Ground title="Page, profile width" /></CatchSurface>
     </CatchRoot>
   ),
 };

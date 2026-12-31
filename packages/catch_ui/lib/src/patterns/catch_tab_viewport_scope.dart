@@ -16,12 +16,6 @@ class CatchTabViewportScope extends InheritedWidget {
   final double bottomOverlayInset;
   final CatchTabViewportScopePlacement bottomBarPlacement;
 
-  static int? maybeIndexOf(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>()
-        ?.index;
-  }
-
   /// How much of the page's bottom edge a floating bar covers, the device
   /// inset included: the one clearance for overlays (menus, centred states,
   /// field reveal) that sit over the page rather than end its scroll.

@@ -3,7 +3,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import type {ReactNode} from "react";
 import {afterEach, expect, it, vi} from "vitest";
 import type {FitQueueApi, FitQueuePage} from
-  "../api/salesFitQueueTypes";
+  "../model/salesFitQueueTypes";
 import {useSalesFitQueueController} from "./useSalesFitQueueController";
 
 afterEach(cleanup);

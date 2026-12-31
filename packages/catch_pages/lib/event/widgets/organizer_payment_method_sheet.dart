@@ -1,7 +1,6 @@
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_payment_method.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,9 +42,10 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
         variant: CatchTextVariant.bodyMeta,
         tone: CatchTextTone.secondary,
       ),
-      child: CatchSection.containedFieldGroups(
-        groups: [
-          CatchSectionFieldGroup(
+      child: CatchSectionList(
+        emptyStateOmitted: true,
+        children: [
+          CatchSection(
             title: l10n.paymentMethodSheetUpiHeading,
             children: [
               for (final (value, title, icon) in [
@@ -70,16 +70,16 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
                   CatchIcons.qrCode,
                 ),
               ])
-                CatchField.action(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
+                  icon: icon,
                   title: title,
                   titleMaxLines: 2,
-                  icon: icon,
+                  end: const CatchRowEnd.opens(),
                   onTap: () => Navigator.of(context).pop(value),
                 ),
             ],
           ),
-          CatchSectionFieldGroup(
+          CatchSection(
             title: l10n.paymentMethodSheetOtherHeading,
             children: [
               for (final (value, title, icon) in [
@@ -94,11 +94,11 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
                   CatchIcons.wallet,
                 ),
               ])
-                CatchField.action(
-                  copy: catchFieldCopy(l10n),
+                CatchIndexRow(
+                  icon: icon,
                   title: title,
                   titleMaxLines: 2,
-                  icon: icon,
+                  end: const CatchRowEnd.opens(),
                   onTap: () => Navigator.of(context).pop(value),
                 ),
             ],

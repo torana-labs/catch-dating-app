@@ -5,7 +5,7 @@
   "typescriptInterface": "AgentOAuthGrantDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
-  "owner": "functions/src/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
+  "owner": "functions/src/surfaces/website/commands/agentDoor/door.ts, the organizer door's settings for the agent-door OAuth server in functions/src/platform/agentAccess/oauth.ts",
   "writerContext": "website",
   "read": "server only; no client reads it",
   "write": "server only",
@@ -27,19 +27,19 @@
       "decideAgentConnection",
       "listAgentConnections",
       "disconnectAgent",
-      "functions/src/commands/agentDoor/door.ts",
-      "functions/src/commands/agentDoor/mcp.ts",
+      "functions/src/surfaces/website/commands/agentDoor/door.ts",
+      "functions/src/surfaces/website/commands/agentDoor/mcp.ts",
       "functions/src/platform/agentAccess/oauth.ts",
-      "functions/src/commands/agentDoor/connections.ts",
+      "functions/src/surfaces/website/commands/agentDoor/connections.ts",
       "listAgentActivity",
       "listAgentApprovals",
       "decideAgentApproval",
       "dispatchOrganizers",
-      "functions/src/commands/agentDoor/revocation.ts",
-      "functions/src/commands/agentDoor/approvals.ts",
+      "functions/src/surfaces/website/commands/agentDoor/revocation.ts",
+      "functions/src/surfaces/website/commands/agentDoor/approvals.ts",
       "updateAgentConnection",
       "adminListAgentApps",
-      "functions/src/commands/agentDoor/staffApps.ts"
+      "functions/src/surfaces/admin/agentDoor/staffApps.ts"
     ]
   }
 }

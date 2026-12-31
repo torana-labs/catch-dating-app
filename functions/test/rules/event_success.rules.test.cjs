@@ -1048,6 +1048,31 @@ describe("firestore.rules", () => {
       }));
     });
 
+    it("shows a draft of tables or teams to hosts, not guests", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(["eventSuccessAssignmentDrafts", "event-1_micro_pods_runner-1"],
+        {
+          eventId: "event-1",
+          organizerId: "club-1",
+          uid: "runner-1",
+          moduleId: "micro_pods",
+          roundIndex: 0,
+          baseAssignmentRevision: 0,
+          assignment: eventSuccessAssignment({moduleId: "micro_pods"}),
+          createdAt: Timestamp.fromDate(new Date("2026-05-02T01:00:00.000Z")),
+          updatedAt: Timestamp.fromDate(new Date("2026-05-02T01:00:00.000Z")),
+        });
+      const draftRef = (uid) => doc(
+        authedDb(uid),
+        "eventSuccessAssignmentDrafts",
+        "event-1_micro_pods_runner-1",
+      );
+      await assertSucceeds(getDoc(draftRef("host-1")));
+      await assertFails(getDoc(draftRef("runner-1")));
+      await assertFails(setDoc(draftRef("host-1"), {eventId: "event-1"}));
+    });
+
     it("keeps event matching answer decisions callable-only", async () => {
       await seed(["eventAssignmentFeatureConsents", "consent-1"], {
         eventId: "event-1",
@@ -1065,6 +1090,101 @@ describe("firestore.rules", () => {
       }
       await assertFails(getDocs(collection(authedDb("runner-1"),
         "eventAssignmentFeatureConsents")));
+    });
+
+    it("keeps sorted typed answers server-only", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      await seed(["eventTypedAnswerSortings", "event-1"], {
+        eventId: "event-1",
+        organizerId: "club-1",
+        sortings: [],
+      });
+      for (const uid of ["runner-1", "host-1", "other-1"]) {
+        const ref = doc(authedDb(uid), "eventTypedAnswerSortings", "event-1");
+        await assertFails(getDoc(ref));
+        await assertFails(setDoc(ref, {sortings: []}));
+        await assertFails(deleteDoc(ref));
+      }
+      await assertFails(getDocs(collection(authedDb("host-1"),
+        "eventTypedAnswerSortings")));
+    });
+
+    it("shows pair and team names to whoever may see the guest list", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      await seed(["eventEntries", "one"], {
+        eventId: "event-1", organizerId: "club-1", name: "Juniper",
+        captainUid: "runner-1",
+      });
+      const ofEvent = (uid) => query(collection(authedDb(uid), "eventEntries"),
+        where("eventId", "==", "event-1"));
+      await assertSucceeds(getDocs(ofEvent("host-1")));
+      for (const uid of ["runner-1", "other-1"]) {
+        await assertFails(getDocs(ofEvent(uid)));
+        await assertFails(getDoc(doc(authedDb(uid), "eventEntries", "one")));
+      }
+      await assertFails(getDocs(collection(authedDb("host-1"), "eventEntries")));
+      for (const uid of ["runner-1", "host-1", "other-1"]) {
+        const ref = doc(authedDb(uid), "eventEntries", "one");
+        await assertFails(setDoc(ref, {eventId: "event-1"}));
+        await assertFails(deleteDoc(ref));
+      }
+    });
+
+    it("shows matches to guests once shown, and a mark only to its judge and the hosts", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      await seed(["accessGrants", "event__event-1__judge-1"], {
+        scopeType: "event", scopeId: "event-1", uid: "judge-1",
+        organizerId: "club-1", status: "active", activeFromMillis: 0,
+        expiresAtMillis: Date.now() + 3600000,
+        reach: {permissions: {scoreContests: Date.now() + 3600000}, groupDuties: {}},
+      });
+      const board = (uid) => getDoc(doc(authedDb(uid), "eventContests", "event-1"));
+      for (const uid of ["host-1", "judge-1", "runner-1"]) await assertSucceeds(board(uid));
+      const draft = {eventId: "event-1", organizerId: "club-1", shownAt: null};
+      await seed(["eventContests", "event-1"], draft);
+      for (const uid of ["host-1", "judge-1"]) await assertSucceeds(board(uid));
+      for (const uid of ["runner-1", "other-1"]) await assertFails(board(uid));
+      await seed(["eventContests", "event-1"], {...draft, shownAt: Timestamp.now()});
+      await assertSucceeds(board("runner-1"));
+      await assertFails(board("other-1"));
+
+      await seed(["eventContestMarks", "one"], {
+        eventId: "event-1", organizerId: "club-1", scorerUid: "judge-1",
+      });
+      const mark = (uid) => getDoc(doc(authedDb(uid), "eventContestMarks", "one"));
+      for (const uid of ["host-1", "judge-1"]) await assertSucceeds(mark(uid));
+      for (const uid of ["runner-1", "judge-2"]) await assertFails(mark(uid));
+      await assertSucceeds(getDocs(query(collection(authedDb("host-1"), "eventContestMarks"),
+        where("eventId", "==", "event-1"))));
+
+      await seed(["eventScreenLinks", "event-1"], {eventId: "event-1"});
+      for (const uid of ["host-1", "runner-1"]) {
+        await assertFails(getDoc(doc(authedDb(uid), "eventScreenLinks", "event-1")));
+      }
+      for (const name of ["eventContests", "eventContestMarks"]) {
+        const id = name === "eventContests" ? "event-1" : "one";
+        for (const uid of ["runner-1", "host-1", "judge-1", "other-1"]) {
+          const ref = doc(authedDb(uid), name, id);
+          await assertFails(setDoc(ref, {eventId: "event-1"}));
+          await assertFails(deleteDoc(ref));
+        }
+        await assertFails(getDocs(collection(authedDb("runner-1"), name)));
+      }
     });
 
     it("keeps presence manager-only and scopes late-arrival outcomes", async () => {

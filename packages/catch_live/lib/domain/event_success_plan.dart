@@ -2,10 +2,9 @@ import 'dart:math' as math;
 
 import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
-import 'package:catch_live/domain/event_success_assignment.dart';
-import 'package:catch_live/domain/event_success_preference.dart';
-import 'package:catch_live/domain/event_success_wingman_request.dart';
+import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
+import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'event_success_plan.freezed.dart';
@@ -29,6 +28,22 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     required int targetAttendeeCount,
     @Default(EventSuccessStructureConfig.legacyDefault())
     EventSuccessStructureConfig structureConfig,
+
+    /// Who one sign-up is for; null on plans that predate it, where everyone
+    /// comes alone.
+    EventEntrySettings? entry,
+
+    /// How the event moves on and what it records; null on plans that run the
+    /// way their format does.
+    EventProgression? progression,
+    EventResultSettings? result,
+
+    /// What the event tells its guests by itself, and whether guests who
+    /// checked in can add photos. Both can change after guests have booked.
+    @JsonKey(fromJson: EventRunMessage.fromJson, toJson: EventRunMessage.toJson)
+    @Default(<EventRunMessage>{})
+    Set<EventRunMessage> messages,
+    @Default(false) bool guestPhotos,
     required String hostGoal,
     @Default(true) bool wingmanRequestsEnabled,
     @Default(true) bool contextualOpenersEnabled,
@@ -90,33 +105,6 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     );
   }
 
-  /// Builds an event's plan from the format settings chosen for it, sized to
-  /// the event's capacity.
-  factory EventSuccessPlan.fromDefaults(
-    EventSuccessDefaults defaults,
-    Event event, {
-    required DateTime now,
-  }) {
-    final targetAttendeeCount = math.max(1, event.capacityLimit);
-    final normalized = defaults.normalizedForFormat(
-      event.eventFormat,
-      targetAttendeeCount: targetAttendeeCount,
-    );
-    final attendeePrompt = normalized.attendeePrompt?.trim();
-    return EventSuccessPlan.fromDraft(
-      id: event.id,
-      eventId: event.id,
-      organizerId: event.organizerId,
-      layoutId: normalized.layoutId,
-      draft: normalized.toDraft(targetAttendeeCount: targetAttendeeCount),
-      createdAt: now,
-      updatedAt: now,
-      attendeePrompt: attendeePrompt == null || attendeePrompt.isEmpty
-          ? null
-          : attendeePrompt,
-    );
-  }
-
   factory EventSuccessPlan.fromDraft({
     required String id,
     required String eventId,
@@ -143,6 +131,9 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
       selectedModuleIds: _stableModuleIds(selectedModuleIds),
       targetAttendeeCount: draft.targetAttendeeCount,
       structureConfig: draft.structureConfig,
+      entry: draft.entry,
+      progression: draft.progression,
+      result: draft.result,
       hostGoal: _persistedHostGoal(draft),
       // Legacy flags intentionally use their hardcoded `true` defaults.
       compatibilityAffectsRanking: draft.compatibilityAffectsRanking,
@@ -173,17 +164,35 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     compatibilityAffectsRanking: compatibilityAffectsRanking,
     questionnaireConfig: questionnaireConfig,
     conversationGraphConsentMode: conversationGraphConsentMode,
+    signUpTogether:
+        (entry?.kind ?? EventEntryKind.person) != EventEntryKind.person,
+    progression: progression,
+    result: result,
   );
 
-  List<EventSuccessModule> get selectedModules => playbook.modules
-      .where((module) => effectiveSelectedModuleIds.contains(module.id))
-      .toList(growable: false);
+  /// This plan run the way [draft] says: how the event moves on, what it
+  /// records, who signs up together and the groups that follow from them.
+  /// Messages that way can't send are turned off.
+  EventSuccessPlan runningAs(
+    EventSuccessHostDraft draft,
+    EventSuccessActivityProfile profile,
+  ) => copyWith(
+    selectedModuleIds:
+        const SetEquality<String>().equals(
+          draft.selectedModuleIds,
+          hostDraft.selectedModuleIds,
+        )
+        ? selectedModuleIds
+        : _stableModuleIds(draft.selectedModuleIds),
+    structureConfig: draft.structureConfig,
+    entry: draft.entry == hostDraft.entry ? entry : draft.entry,
+    progression: draft.progression,
+    result: draft.result,
+    messages: messages.intersection(draft.messagesFor(profile)),
+  );
 
   bool hasModule(String moduleId) =>
       effectiveSelectedModuleIds.contains(moduleId);
-
-  bool get liveRevealConfigured =>
-      hasModule(EventSuccessModuleCatalog.liveReveal.id);
 
   /// Reveal end time derived from the server-anchored [revealStartedAt] plus
   /// the persisted countdown duration. Keeping this derived — rather than a
@@ -238,51 +247,6 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
   bool isRoundRevealed(int roundIndex, DateTime now) =>
       roundIndex <= revealedThroughRoundIndex(now);
 
-  int? nextRevealRoundIndex({required int roundCount, required DateTime now}) {
-    if (roundCount <= 0) return null;
-    final nextIndex = revealedThroughRoundIndex(now) + 1;
-    if (nextIndex >= roundCount) return null;
-    return math.max(0, nextIndex);
-  }
-
-  bool allRevealRoundsShown({required int roundCount, required DateTime now}) =>
-      roundCount > 0 &&
-      nextRevealRoundIndex(roundCount: roundCount, now: now) == null;
-
-  EventSuccessPlan copyWithDraft(
-    EventSuccessHostDraft draft, {
-    required DateTime updatedAt,
-  }) {
-    final selectedModuleIds = draft.playbook.effectiveModuleSelection(
-      draft.selectedModuleIds,
-    );
-    return copyWith(
-      playbookId: draft.playbook.id,
-      selectedModuleIds: _stableModuleIds(selectedModuleIds),
-      targetAttendeeCount: draft.targetAttendeeCount,
-      structureConfig: draft.structureConfig,
-      hostGoal: _persistedHostGoal(draft),
-      wingmanRequestsEnabled: true,
-      contextualOpenersEnabled: true,
-      compatibilityAffectsRanking: draft.compatibilityAffectsRanking,
-      questionnaireConfig: draft.questionnaireConfig.normalized(),
-      conversationGraphConsentMode: draft.conversationGraphConsentMode,
-      updatedAt: updatedAt,
-    );
-  }
-
-  EventSuccessLivePlan livePlan({
-    required int bookedCount,
-    required int checkedInCount,
-  }) {
-    return EventSuccessLivePlan.fromDraft(
-      hostDraft,
-      activeStepIndex: activeStepIndex,
-      bookedCount: bookedCount,
-      checkedInCount: checkedInCount,
-    );
-  }
-
   String attendeePromptFor(Event event) {
     final configured = attendeePrompt?.trim();
     if (configured != null && configured.isNotEmpty) return configured;
@@ -290,42 +254,6 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
       event.eventFormat,
       targetAttendeeCount: targetAttendeeCount,
     ).defaultAttendeePrompt;
-  }
-
-  EventSuccessBrief buildBriefFromScorecard({
-    required Event event,
-    required EventSuccessScorecard scorecard,
-    List<EventSuccessAssignment>? assignments,
-    List<EventSuccessAssignment>? rotationAssignments,
-    List<EventSuccessPreference>? preferences,
-    List<EventSuccessWingmanRequest>? wingmanRequests,
-  }) {
-    final assignedUids = assignments == null && rotationAssignments == null
-        ? null
-        : _assignmentParticipantUids([
-            ...?assignments,
-            ...?rotationAssignments,
-          ]);
-    final optedOutUids = preferences
-        ?.where(
-          (preference) =>
-              preference.microPodsOptedOut ||
-              preference.guidedRotationsOptedOut,
-        )
-        .map((preference) => preference.uid)
-        .toSet();
-    return const EventSuccessCoach().analyze(
-      playbook: playbook,
-      scorecard: scorecard.copyWith(
-        bookedCount: event.signedUpCount,
-        checkedInCount: event.attendedCount,
-        assignmentParticipantCount: assignedUids?.length,
-        assignmentOptOutCount: optedOutUids?.length,
-        wingmanRequestCount: wingmanRequests
-            ?.where((request) => request.isActive)
-            .length,
-      ),
-    );
   }
 }
 
@@ -336,17 +264,6 @@ String _persistedHostGoal(EventSuccessHostDraft draft) {
     draft.playbook,
     targetAttendeeCount: draft.targetAttendeeCount,
   ).hostGoal;
-}
-
-Set<String> _assignmentParticipantUids(
-  Iterable<EventSuccessAssignment> assignments,
-) {
-  final uids = <String>{};
-  for (final assignment in assignments) {
-    uids.add(assignment.uid);
-    uids.addAll(assignment.allPeerUids);
-  }
-  return uids;
 }
 
 /// A crawl stop the host changed on the night through

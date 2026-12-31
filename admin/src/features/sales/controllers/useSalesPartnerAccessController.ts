@@ -1,5 +1,6 @@
 import {useLayoutEffect, useRef, useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {salesPartnerAccessApi, type PartnerRevokeInput, type SalesPartnerAccessApi} from "../api/salesPartnerAccess";
@@ -16,7 +17,7 @@ function rejection(code: string, failure: unknown): string {
     return "Only an admin or the owner can revoke partner access. Sign in again if your role just changed.";
   }
   if (code === "resource-exhausted") return "Too many changes in a minute. Wait a minute, then revoke again.";
-  return failure instanceof Error ? failure.message : "The revoke was refused. Check what it shows now.";
+  return errorText(failure, "The revoke was refused. Check what it shows now.");
 }
 
 /**

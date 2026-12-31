@@ -25,8 +25,17 @@ class HostProgramRoomsBody extends StatelessWidget {
     required this.onOpenGuest,
     required this.onRetry,
     this.onPlanStays,
+    this.onEditBlock,
+    this.onShareHampers,
     this.busy = false,
   });
+
+  /// Adds rooms held at the hotel (null) or changes a block; null hides both
+  /// (the account cannot change rooms).
+  final ValueChanged<ProgramRoomBlock?>? onEditBlock;
+
+  /// Sends the porters their welcome hamper list; null hides it.
+  final VoidCallback? onShareHampers;
 
   /// Opens the stay planner; null hides it (the account cannot plan stays).
   final VoidCallback? onPlanStays;
@@ -90,21 +99,19 @@ class HostProgramRoomsBody extends StatelessWidget {
               CatchStack(
                 direction: CatchStackDirection.row,
                 equal: true,
+                minShare: 96,
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsHeld,
                     value: '${state.held}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsPlacedStat,
                     value: '${state.placed}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsWaiting,
                     value: '${state.waiting.length}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                 ],
               ),
@@ -119,6 +126,37 @@ class HostProgramRoomsBody extends StatelessWidget {
                       CatchOption<String>(
                         value: option.hotelId,
                         label: option.name,
+                      ),
+                  ],
+                ),
+              // Here rather than beside the rooms, which a phone shows only
+              // once a waiting guest is picked.
+              if (onEditBlock case final edit?)
+                CatchSection(
+                  title: l10n.hostProgramRoomsHeld,
+                  action: CatchSectionAction(
+                    label: l10n.hostProgramAdd,
+                    onPressed: () => edit(null),
+                  ),
+                  empty: l10n.hostProgramRoomsNoBlocks,
+                  children: [
+                    for (final block in state.blocks)
+                      CatchIndexRow(
+                        key: ValueKey<String>(
+                          'host-program-rooms-edit-${block.roomBlockId}',
+                        ),
+                        title: block.label,
+                        subtitle: l10n.hostProgramRoomsBlockNote(
+                          placed: block.assignedCount,
+                          total: block.totalRooms,
+                        ),
+                        // Without its revision a save would be refused.
+                        end: block.revision == null
+                            ? const CatchRowEnd.none()
+                            : const CatchRowEnd.opens(),
+                        onTap: block.revision == null
+                            ? null
+                            : () => edit(block),
                       ),
                   ],
                 ),
@@ -149,19 +187,32 @@ class HostProgramRoomsBody extends StatelessWidget {
                 body: l10n.hostProgramRoomsHowTo,
               ),
             ],
-            if (onPlanStays case final plan?)
+            if (onPlanStays != null || onShareHampers != null)
               CatchSection(
                 children: [
-                  CatchIndexRow(
-                    key: const ValueKey<String>(
-                      'host-programme-rooms-stay-planner',
+                  if (hotel != null)
+                    if (onShareHampers case final share?)
+                      CatchIndexRow(
+                        key: const ValueKey<String>(
+                          'host-program-rooms-hampers',
+                        ),
+                        icon: CatchIcons.share,
+                        title: l10n.hostProgramRoomsHampers,
+                        subtitle: l10n.hostProgramRoomsHampersBody,
+                        end: const CatchRowEnd.opens(),
+                        onTap: share,
+                      ),
+                  if (onPlanStays case final plan?)
+                    CatchIndexRow(
+                      key: const ValueKey<String>(
+                        'host-programme-rooms-stay-planner',
+                      ),
+                      icon: CatchIcons.hotel,
+                      title: l10n.hostProgramLodgingTitle,
+                      subtitle: l10n.hostProgramLodgingSubtitle,
+                      end: const CatchRowEnd.opens(),
+                      onTap: plan,
                     ),
-                    icon: CatchIcons.hotel,
-                    title: l10n.hostProgramLodgingTitle,
-                    subtitle: l10n.hostProgramLodgingSubtitle,
-                    end: const CatchRowEnd.opens(),
-                    onTap: plan,
-                  ),
                 ],
               ),
           ],
@@ -180,6 +231,7 @@ class HostProgramRoomsBody extends StatelessWidget {
                 onPlace: onPlace,
                 onSuggestAll: onSuggestAll,
                 onOpenGuest: onOpenGuest,
+                onEditBlock: onEditBlock,
               ),
       ),
     );
@@ -200,9 +252,11 @@ class _HostProgramRoomsDetail extends StatelessWidget {
     required this.onPlace,
     required this.onSuggestAll,
     required this.onOpenGuest,
+    required this.onEditBlock,
   });
 
   final ValueChanged<String> onOpenGuest;
+  final ValueChanged<ProgramRoomBlock?>? onEditBlock;
 
   final HostProgramRoomsState state;
   final ProgramHotel hotel;
@@ -259,6 +313,14 @@ class _HostProgramRoomsDetail extends StatelessWidget {
           CatchEmptyState(
             icon: CatchIcons.hotel,
             title: l10n.hostProgramRoomsNoBlocks,
+            actions: [
+              if (onEditBlock case final edit?)
+                CatchButton(
+                  key: const ValueKey<String>('host-program-rooms-first'),
+                  label: l10n.hostProgramRoomBlockNew,
+                  onPressed: () => edit(null),
+                ),
+            ],
           ),
         for (final block in state.blocks)
           _HostProgramRoomBlock(
@@ -337,9 +399,7 @@ class _HostProgramRoomBlock extends StatelessWidget {
     ];
     final rows = <Widget>[
       for (var start = 0; start < tiles.length; start += _perRow)
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        CatchStack.gridLine(
           gap: CatchStackGap.g8,
           children: [
             for (var index = start; index < start + _perRow; index++)

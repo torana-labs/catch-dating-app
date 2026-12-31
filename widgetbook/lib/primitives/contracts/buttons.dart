@@ -31,7 +31,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'large-text',
       'reduced-motion',
       'command',
-      'selection',
       'floating-label',
       'floating-label-with-icon',
       'floating-label-with-value',
@@ -71,21 +70,10 @@ Widget catchButtonContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'selection',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.selectionLabelTruncationWidth,
-          child: CatchButton.selection(
-            label: 'Thiruvananthapuram',
-            leading: Icon(CatchIcons.locationOnOutlined),
-            onPressed: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'command',
         child: CatchButton.command(
           label: 'Sort: Last seen',
-          trailing: Icon(CatchIcons.expandMoreRounded),
+          trailing: Icon(CatchIcons.expand),
           onPressed: () {},
         ),
       ),
@@ -154,7 +142,7 @@ Widget catchButtonContractStates(BuildContext context) {
         label: 'with-icon',
         child: CatchButton(
           label: 'Add to calendar',
-          leading: Icon(CatchIcons.calendarAdd),
+          leading: Icon(CatchIcons.addToCalendar),
           onPressed: widgetbookNoop,
         ),
       ),
@@ -197,7 +185,7 @@ Widget catchButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'floating-label-with-icon',
         child: CatchButton.floating(
-          icon: CatchIcons.tuneRounded,
+          icon: CatchIcons.filters,
           label: 'Filters',
           onPressed: widgetbookNoop,
         ),
@@ -214,7 +202,7 @@ Widget catchButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'floating-with-count',
         child: CatchButton.floating(
-          icon: CatchIcons.tuneRounded,
+          icon: CatchIcons.filters,
           label: 'Filters',
           count: 3,
           onPressed: widgetbookNoop,
@@ -225,7 +213,7 @@ Widget catchButtonContractStates(BuildContext context) {
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
         child: CatchButton.floating(
-          icon: CatchIcons.tuneRounded,
+          icon: CatchIcons.filters,
           label: 'Keyboard focus target',
           onPressed: widgetbookNoop,
         ),
@@ -233,7 +221,7 @@ Widget catchButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'floating-semantic-label',
         child: CatchButton.floating(
-          icon: CatchIcons.listRounded,
+          icon: CatchIcons.list,
           label: 'List',
           semanticsLabel: 'Show list view',
           onPressed: widgetbookNoop,
@@ -244,7 +232,7 @@ Widget catchButtonContractStates(BuildContext context) {
         child: SizedBox(
           width: WidgetbookPreviewLayout.compactControlWidth,
           child: CatchButton.floating(
-            icon: CatchIcons.tuneRounded,
+            icon: CatchIcons.filters,
             label: 'Very specific active filters',
             count: 12,
             onPressed: widgetbookNoop,
@@ -281,7 +269,7 @@ Widget catchButtonLabelContractStates(BuildContext context) {
             CatchButtonContentRow(
               label: 'Add to calendar',
               color: t.ink,
-              leading: Icon(CatchIcons.calendarAdd),
+              leading: Icon(CatchIcons.addToCalendar),
               textStyle: textStyle,
             ),
           ],
@@ -294,7 +282,7 @@ Widget catchButtonLabelContractStates(BuildContext context) {
           child: CatchButtonContentRow(
             label: 'Very long call to action label',
             color: t.primary,
-            leading: Icon(CatchIcons.sparkle),
+            leading: Icon(CatchIcons.spark),
             fullWidth: true,
             textStyle: textStyle,
           ),
@@ -367,7 +355,7 @@ Widget catchIconButtonContractStates(BuildContext context) {
           children: [
             for (final emphasis in CatchIconActionEmphasis.values)
               CatchIconAction.icon(
-                icon: CatchIcons.savedOutlined,
+                icon: CatchIcons.bookmark,
                 tooltip: 'Save',
                 active: true,
                 emphasis: emphasis,
@@ -385,11 +373,11 @@ Widget catchIconButtonContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
             CatchIconAction.icon(
-              icon: CatchIcons.notificationsOutlined,
+              icon: CatchIcons.notifications,
               onPressed: widgetbookNoop,
             ),
             CatchIconAction.icon(
-              icon: CatchIcons.moreHorizRounded,
+              icon: CatchIcons.more,
               onPressed: widgetbookNoop,
             ),
           ],
@@ -398,7 +386,7 @@ Widget catchIconButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'active',
         child: CatchIconAction.icon(
-          icon: CatchIcons.checkCircle,
+          icon: CatchIcons.success,
           active: true,
           accent: t.like,
           onPressed: widgetbookNoop,
@@ -435,7 +423,7 @@ Widget catchIconButtonContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'plain',
         child: CatchIconAction.icon(
-          icon: CatchIcons.tuneRounded,
+          icon: CatchIcons.filters,
           variant: CatchIconActionVariant.plain,
           onPressed: widgetbookNoop,
         ),
@@ -445,19 +433,19 @@ Widget catchIconButtonContractStates(BuildContext context) {
         child: WidgetbookContractWrap(
           children: [
             CatchIconAction.counted(
-              icon: CatchIcons.notificationsNoneRounded,
+              icon: CatchIcons.notifications,
               count: 0,
               tooltip: 'Notifications',
               onPressed: widgetbookNoop,
             ),
             CatchIconAction.counted(
-              icon: CatchIcons.notificationsRounded,
+              icon: CatchIcons.notifications,
               count: 3,
               tooltip: 'Notifications, 3 unread',
               onPressed: widgetbookNoop,
             ),
             CatchIconAction.counted(
-              icon: CatchIcons.notificationsRounded,
+              icon: CatchIcons.notifications,
               count: 124,
               tooltip: 'Notifications, 124 unread',
               onPressed: widgetbookNoop,
@@ -527,7 +515,7 @@ Widget catchChoiceButtonContractStates(BuildContext context) {
           option: CatchOption(
             value: 'room',
             label: 'Room',
-            icon: CatchIcons.gridViewRounded,
+            icon: CatchIcons.grid,
           ),
           selected: true,
           selectedRule: t.ink,
@@ -557,8 +545,6 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
       'focused',
       'preview',
       'retained-selection',
-      'rail-compact',
-      'rail-expanded',
     ],
     children: [
       for (final status in [
@@ -578,21 +564,6 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
             ),
           ),
         ),
-      for (final expanded in [false, true])
-        WidgetbookContractStateCard(
-          label: expanded ? 'rail-expanded' : 'rail-compact',
-          child: SizedBox(
-            width: expanded
-                ? WidgetbookPreviewLayout.fullWidthButtonWidth
-                : WidgetbookPreviewLayout.compactItemWidth,
-            child: CatchNavigationButton<String>.rail(
-              item: widgetbookContractTabItems[2],
-              selected: true,
-              expanded: expanded,
-              onTap: widgetbookNoop,
-            ),
-          ),
-        ),
       WidgetbookContractStateCard(
         label: 'button states',
         child: Row(
@@ -600,27 +571,33 @@ Widget catchNavigationButtonContractStates(BuildContext context) {
           children: [
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[0],
-                selected: true,
+                status: CatchNavigationButtonStatus.selected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[1],
-                selected: false,
+                status: CatchNavigationButtonStatus.unselected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),
             SizedBox(
               width: WidgetbookPreviewLayout.compactItemWidth,
-              child: CatchNavigationButton<String>(
+              height: CatchLayout.tabBarExtent,
+              child: CatchNavigationButton<String>.sharedIndicator(
                 item: widgetbookContractTabItems[2],
-                selected: true,
+                status: CatchNavigationButtonStatus.selected,
+                showSelectedLabel: true,
                 onTap: widgetbookNoop,
               ),
             ),

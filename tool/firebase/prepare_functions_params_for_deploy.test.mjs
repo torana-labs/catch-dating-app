@@ -45,13 +45,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
-    'CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY="false"',
-    'CATCH_WHATSAPP_REPLY_ACTOR_UID=" "',
-    'CATCH_WHATSAPP_REPLY_RECIPIENT_UID=" "',
-    'CATCH_WHATSAPP_REPLY_RECIPIENT_E164=" "',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
-    'CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
     'CATCH_WHATSAPP_PHONE_NUMBER_ID=" "',
     'CATCH_INSTAGRAM_CLAIMS_ENABLED="false"',
@@ -87,8 +82,14 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
+    'CUSTOM_DOMAINS_ENABLED="false"',
+    'CUSTOM_DOMAINS_CNAME_TARGET=" "',
+    'CUSTOM_DOMAINS_ZONE_ID=" "',
+    'CUSTOM_DOMAINS_TOKEN_VERSION=" "',
     "",
   ].join("\n"));
   assert.equal(fs.statSync(result.outputPath).mode & 0o777, 0o600);
@@ -123,13 +124,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
-    'CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY="false"',
-    'CATCH_WHATSAPP_REPLY_ACTOR_UID=" "',
-    'CATCH_WHATSAPP_REPLY_RECIPIENT_UID=" "',
-    'CATCH_WHATSAPP_REPLY_RECIPIENT_E164=" "',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
-    'CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
     'CATCH_WHATSAPP_PHONE_NUMBER_ID=" "',
     'CATCH_INSTAGRAM_CLAIMS_ENABLED="false"',
@@ -165,8 +161,14 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
+    'CUSTOM_DOMAINS_ENABLED="false"',
+    'CUSTOM_DOMAINS_CNAME_TARGET=" "',
+    'CUSTOM_DOMAINS_ZONE_ID=" "',
+    'CUSTOM_DOMAINS_TOKEN_VERSION=" "',
     "",
   ].join("\n"));
 });
@@ -444,12 +446,11 @@ test("Catch receipt consumers materialize false independently of ingress", () =>
   }
 });
 
-test("Catch consumers reject enablement without atomic ingress and malformed overrides", () => {
+test("Catch consumers reject enablement without a receiver and malformed overrides", () => {
   for (const value of ["true", " TRUE ", "1", "yes", "false\nINJECTED=true"]) {
     const functionsDir = fixture();
     const output = path.join(functionsDir, ".env.catchdates-dev");
-    const environment = {...publicIds, CATCH_WHATSAPP_WABA_ID: "123",
-      CATCH_WHATSAPP_PHONE_NUMBER_ID: "456",
+    const environment = {...publicIds,
       CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: value};
     const generate = () => prepareFunctionsParamsForDeploy({
       functionsDir, projectId: "catchdates-dev", environment,
@@ -467,14 +468,10 @@ const catchSender = {
   CATCH_WHATSAPP_WABA_ID: "123",
   CATCH_WHATSAPP_PHONE_NUMBER_ID: "456",
 };
-const catchReplyScope = {
-  CATCH_WHATSAPP_REPLY_ACTOR_UID: "support_actor",
-  CATCH_WHATSAPP_REPLY_RECIPIENT_UID: "trial_recipient",
-  CATCH_WHATSAPP_REPLY_RECIPIENT_E164: "+919876543210",
+const catchReplySender = {
   CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
     "projects/catchdates-dev/secrets/CATCH_WHATSAPP_ACCESS_TOKEN/versions/12",
   CATCH_WHATSAPP_REPLY_GRAPH_VERSION: "v24.0",
-  CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256: "a".repeat(64),
 };
 
 function rejectsCatchConfig(patch, pattern = /Catch|CATCH_WHATSAPP/) {
@@ -491,18 +488,17 @@ function rejectsCatchConfig(patch, pattern = /Catch|CATCH_WHATSAPP/) {
   assert.equal(fs.readFileSync(output, "utf8"), "previous-file-must-survive\n");
 }
 
-test("complete Catch scope can be staged while ingress gates stay off", () => {
+test("a reply sender can be staged while the gates stay off", () => {
   const functionsDir = fixture();
   const result = prepareFunctionsParamsForDeploy({
     functionsDir, projectId: "catchdates-dev",
-    environment: {...publicIds, ...catchSender, ...catchReplyScope},
+    environment: {...publicIds, ...catchSender, ...catchReplySender},
   });
   const contents = fs.readFileSync(result.outputPath, "utf8");
-  for (const [name, value] of Object.entries(catchReplyScope)) {
+  for (const [name, value] of Object.entries(catchReplySender)) {
     assert.ok(contents.includes(`${name}=${JSON.stringify(value)}\n`));
   }
-  for (const name of ["RECEIPT_CONSUMERS_ENABLED", "REPLIES_ENABLED",
-    "ATOMIC_STOP_INGRESS_READY"]) {
+  for (const name of ["RECEIPT_CONSUMERS_ENABLED", "REPLIES_ENABLED"]) {
     assert.ok(contents.includes(`CATCH_WHATSAPP_${name}="false"\n`));
   }
   // Configured account ids alone make the receiver live.
@@ -516,7 +512,7 @@ test("unconfigured Catch account ids keep the receiver inert", () => {
   });
   const contents = fs.readFileSync(result.outputPath, "utf8");
   assert.ok(contents.includes('CATCH_WHATSAPP_WEBHOOK_ENABLED="false"\n'));
-  rejectsCatchConfig({CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true"},
+  rejectsCatchConfig({CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true"},
     /configured webhook account ids/);
 });
 
@@ -627,13 +623,12 @@ test("clearing Catch configuration removes every previous activation and scope v
   const generate = (environment) => prepareFunctionsParamsForDeploy({
     functionsDir, projectId: "catchdates-dev", environment: {...publicIds, ...environment},
   });
-  generate({...catchSender, ...catchReplyScope,
-    CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
+  generate({...catchSender, ...catchReplySender,
     CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
     CATCH_WHATSAPP_REPLIES_ENABLED: "true"});
   const result = generate(Object.fromEntries([
-    ...Object.keys(catchSender), ...Object.keys(catchReplyScope),
-    "CATCH_WHATSAPP_WEBHOOK_ENABLED", "CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY",
+    ...Object.keys(catchSender), ...Object.keys(catchReplySender),
+    "CATCH_WHATSAPP_WEBHOOK_ENABLED",
     "CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED", "CATCH_WHATSAPP_REPLIES_ENABLED",
   ].map((name) => [name, ""])));
   const contents = fs.readFileSync(result.outputPath, "utf8");
@@ -645,16 +640,14 @@ test("clearing Catch configuration removes every previous activation and scope v
 });
 
 test("Catch gate combinations fail closed without coupling organizer or other channels", () => {
-  const names = ["ATOMIC_STOP_INGRESS_READY", "RECEIPT_CONSUMERS_ENABLED",
-    "REPLIES_ENABLED"];
-  for (let bits = 0; bits < 8; bits++) {
+  const names = ["RECEIPT_CONSUMERS_ENABLED", "REPLIES_ENABLED"];
+  for (let bits = 0; bits < 4; bits++) {
     const on = names.map((_, index) => Boolean(bits & (1 << index)));
     const gates = Object.fromEntries(names.map((name, index) =>
       [`CATCH_WHATSAPP_${name}`, String(on[index])]));
-    const environment = {...catchSender, ...catchReplyScope, ...gates};
-    // Valid progression on a configured receiver: atomic ingress, consumers,
-    // replies.
-    if (!new Set([0, 1, 3, 7]).has(bits)) {
+    const environment = {...catchSender, ...catchReplySender, ...gates};
+    // Valid progression on a configured receiver: consumers, then replies.
+    if (bits === 2) {
       rejectsCatchConfig(environment);
       continue;
     }
@@ -676,40 +669,31 @@ test("Catch gate combinations fail closed without coupling organizer or other ch
   }
 });
 
-test("atomic ingress and consumers can precede recipient readiness without replies", () => {
+test("consumers can run before replies are on", () => {
   const result = prepareFunctionsParamsForDeploy({
     functionsDir: fixture(), projectId: "catchdates-dev",
     environment: {...publicIds, ...catchSender,
-      CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
       CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true"},
   });
   const contents = fs.readFileSync(result.outputPath, "utf8");
   assert.match(contents, /^CATCH_WHATSAPP_REPLIES_ENABLED="false"$/m);
-  assert.match(contents, /^CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256=" "$/m);
 });
 
-test("partial Catch reply scope and unpaired sender ids never overwrite config", () => {
-  for (const name of Object.keys(catchReplyScope)) {
-    rejectsCatchConfig({...catchSender, [name]: catchReplyScope[name]});
-    rejectsCatchConfig({...catchSender, ...catchReplyScope, [name]: " "});
+test("a partial reply sender and unpaired sender ids never overwrite config", () => {
+  for (const name of Object.keys(catchReplySender)) {
+    rejectsCatchConfig({...catchSender, [name]: catchReplySender[name]});
+    rejectsCatchConfig({...catchSender, ...catchReplySender, [name]: " "});
   }
-  rejectsCatchConfig({...catchReplyScope});
-  rejectsCatchConfig({...catchReplyScope, CATCH_WHATSAPP_WABA_ID: "123"});
+  rejectsCatchConfig({...catchReplySender});
+  rejectsCatchConfig({...catchReplySender, CATCH_WHATSAPP_WABA_ID: "123"});
   rejectsCatchConfig({CATCH_WHATSAPP_PHONE_NUMBER_ID: "456"});
-  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
-    CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
+  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
     CATCH_WHATSAPP_REPLIES_ENABLED: "true"});
 });
 
 test("support replies need only the sender credential and Graph version", () => {
-  const sender = {
-    CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION,
-    CATCH_WHATSAPP_REPLY_GRAPH_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_GRAPH_VERSION,
-  };
-  const gates = {CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
-    CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
+  const sender = catchReplySender;
+  const gates = {CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
     CATCH_WHATSAPP_REPLIES_ENABLED: "true"};
   const result = prepareFunctionsParamsForDeploy({
     functionsDir: fixture(), projectId: "catchdates-dev",
@@ -720,14 +704,6 @@ test("support replies need only the sender credential and Graph version", () => 
   for (const [name, value] of Object.entries(sender)) {
     assert.ok(contents.includes(`${name}=${JSON.stringify(value)}\n`));
   }
-  assert.match(contents, /^CATCH_WHATSAPP_REPLY_RECIPIENT_E164=" "$/m);
-  // A trial field without the rest of the trial scope still fails closed.
-  for (const name of ["CATCH_WHATSAPP_REPLY_ACTOR_UID",
-    "CATCH_WHATSAPP_REPLY_RECIPIENT_UID", "CATCH_WHATSAPP_REPLY_RECIPIENT_E164",
-    "CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256"]) {
-    rejectsCatchConfig({...catchSender, ...sender, ...gates,
-      [name]: catchReplyScope[name]});
-  }
   // Replies on without the sender pair fail closed.
   for (const name of Object.keys(sender)) {
     rejectsCatchConfig({...catchSender, ...sender, ...gates, [name]: " "});
@@ -735,14 +711,8 @@ test("support replies need only the sender credential and Graph version", () => 
 });
 
 test("the automatic host app link stays off by default and needs replies", () => {
-  const sender = {
-    CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION,
-    CATCH_WHATSAPP_REPLY_GRAPH_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_GRAPH_VERSION,
-  };
-  const gates = {CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
-    CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
+  const sender = catchReplySender;
+  const gates = {CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
     CATCH_WHATSAPP_REPLIES_ENABLED: "true"};
   const generate = (environment) => fs.readFileSync(prepareFunctionsParamsForDeploy({
     functionsDir: fixture(), projectId: "catchdates-dev",
@@ -758,14 +728,8 @@ test("the automatic host app link stays off by default and needs replies", () =>
 });
 
 test("the automatic welcome and walkthrough messages stay off by default and need replies", () => {
-  const sender = {
-    CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION,
-    CATCH_WHATSAPP_REPLY_GRAPH_VERSION:
-      catchReplyScope.CATCH_WHATSAPP_REPLY_GRAPH_VERSION,
-  };
-  const gates = {CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY: "true",
-    CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
+  const sender = catchReplySender;
+  const gates = {CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED: "true",
     CATCH_WHATSAPP_REPLIES_ENABLED: "true"};
   const generate = (environment) => fs.readFileSync(prepareFunctionsParamsForDeploy({
     functionsDir: fixture(), projectId: "catchdates-dev",
@@ -787,34 +751,27 @@ test("the automatic welcome and walkthrough messages stay off by default and nee
   rejectsCatchConfig({...catchSender, ...sender, ...gates, CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: "yes"});
 });
 
-test("malformed Catch scope rejects unsafe identities endpoints digests and versions", () => {
-  const credential = catchReplyScope.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION;
+test("malformed reply senders reject foreign credentials and versions", () => {
+  const credential = catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION;
   const invalid = {
-    CATCH_WHATSAPP_REPLY_ACTOR_UID: ["bad/uid", "x".repeat(129), "a\nb"],
-    CATCH_WHATSAPP_REPLY_RECIPIENT_UID: ["bad uid", "x".repeat(129)],
-    CATCH_WHATSAPP_REPLY_RECIPIENT_E164: ["919876543210", "+01234567",
-      "+123456", "+" + "1".repeat(16), "+919876543210\nx=y"],
     CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION: [
       credential.replace("catchdates-dev", "catch-dating-app-64e51"),
       credential.replace("CATCH_WHATSAPP_ACCESS_TOKEN", "ORGANIZER_WHATSAPP_ACCESS_TOKENS"),
       ...["latest", "0", "01", "-1", "12/extra"].map((value) =>
         credential.replace("/12", `/${value}`)), "token-value", `${credential}\nx=y`],
     CATCH_WHATSAPP_REPLY_GRAPH_VERSION: ["latest", "v0.0", "v24", "v24.0/path"],
-    CATCH_WHATSAPP_REPLY_EVIDENCE_SHA256: ["A".repeat(64), "a".repeat(63),
-      "g".repeat(64), "a".repeat(64) + "\nx=y"],
   };
   for (const [name, values] of Object.entries(invalid)) {
     for (const value of values) {
-      rejectsCatchConfig({...catchSender, ...catchReplyScope, [name]: value});
+      rejectsCatchConfig({...catchSender, ...catchReplySender, [name]: value});
     }
   }
 });
 
 test("Catch gates reject non-booleans even with complete valid scope", () => {
-  for (const name of ["RECEIPT_CONSUMERS_ENABLED", "REPLIES_ENABLED",
-    "ATOMIC_STOP_INGRESS_READY"]) {
+  for (const name of ["RECEIPT_CONSUMERS_ENABLED", "REPLIES_ENABLED"]) {
     for (const value of ["1", "yes", "false\nINJECTED=true"]) {
-      rejectsCatchConfig({...catchSender, ...catchReplyScope,
+      rejectsCatchConfig({...catchSender, ...catchReplySender,
         [`CATCH_WHATSAPP_${name}`]: value}, /must be true or false/);
     }
   }
@@ -1010,8 +967,39 @@ test("bridge message lanes are switches; WhatsApp needs the platform replies", (
   assert.throws(() => materialize({
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED: "true"}),
   /HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+  for (const name of ["EVENT_RUN_UPDATES_ENABLED",
+    "EVENT_RUN_UPDATE_EMAIL_ENABLED"]) {
+    assert.match(materialize({[name]: "true"}),
+      new RegExp(`^${name}="true"$`, "mu"));
+  }
   assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
     /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);
   assert.throws(() => materialize({PAYMENT_REQUEST_WHATSAPP_ENABLED: "true"}),
     /PAYMENT_REQUEST_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+});
+
+test("organizers' web addresses need the zone, its host and a pinned token", () => {
+  const materialize = (config) => {
+    const functionsDir = fixture();
+    prepareFunctionsParamsForDeploy({functionsDir, projectId: "catchdates-dev",
+      environment: {...publicIds, ...config}});
+    return fs.readFileSync(path.join(functionsDir, ".env.catchdates-dev"), "utf8");
+  };
+  const ready = {
+    CUSTOM_DOMAINS_ENABLED: "true",
+    CUSTOM_DOMAINS_CNAME_TARGET: "addresses.neutral.example",
+    CUSTOM_DOMAINS_ZONE_ID: "0123456789abcdef0123456789abcdef",
+    CUSTOM_DOMAINS_TOKEN_VERSION:
+      "projects/catchdates-dev/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/1",
+  };
+  assert.match(materialize(ready), /^CUSTOM_DOMAINS_ENABLED="true"$/m);
+  for (const missing of Object.keys(ready).slice(1)) {
+    assert.throws(() => materialize({...ready, [missing]: ""}),
+      /CUSTOM_DOMAINS_ENABLED requires/);
+  }
+  assert.throws(() => materialize({...ready, CUSTOM_DOMAINS_TOKEN_VERSION:
+    "projects/other/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/1"}),
+  /must pin CATCH_CUSTOM_DOMAINS_TOKEN/);
+  assert.throws(() => materialize({CUSTOM_DOMAINS_CNAME_TARGET: "https://x"}),
+    /must be a lowercase hostname/);
 });

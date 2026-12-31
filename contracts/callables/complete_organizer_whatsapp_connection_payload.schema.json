@@ -6,12 +6,12 @@
   "x-callable-aliases": ["completeOrganizerWhatsappConnection"],
   "type": "object",
   "additionalProperties": false,
-  "required": ["organizerId", "authorizationCode", "wabaId", "phoneNumberId"],
+  "required": ["organizerId", "authorizationCode", "wabaId"],
   "properties": {
     "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "authorizationCode": {"type": "string", "minLength": 20, "maxLength": 2048},
     "wabaId": {"type": "string", "pattern": "^[0-9]{5,40}$"},
-    "phoneNumberId": {"type": "string", "pattern": "^[0-9]{5,40}$"},
+    "phoneNumberId": {"type": ["string", "null"], "pattern": "^[0-9]{5,40}$", "description": "Absent for a number already in the WhatsApp Business app: Meta returns only its account, and the server looks the number up."},
     "businessId": {"type": ["string", "null"], "pattern": "^[0-9]{5,40}$"}
   }
 }

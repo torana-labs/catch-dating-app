@@ -5,7 +5,7 @@ import {
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   useCatchPane,
   type CatchTableColumn,
@@ -21,7 +21,7 @@ import {
   type SystemHealthSource,
   type SystemHealthSourceId,
   type SystemSignal,
-} from "../controllers/systemHealth";
+} from "../model/systemHealth";
 
 const columns: CatchTableColumn<SystemActivityRow>[] = [
   {key: "who", label: "Who", kind: "title", width: "200px"},
@@ -37,7 +37,6 @@ const filterLabels: Array<[SystemActivityFilter, string]> = [
   ["problems", "Problems"],
 ];
 
-const healthColor = {success: "positiveText", warning: "attentionText", danger: "danger"} as const;
 const sourceWord = {success: "Fresh", warning: "Check", danger: "Failed"} as const;
 const signalWord = {success: "Fine", warning: "Check", danger: "Blocked"} as const;
 const metaTone = {success: "success", warning: "warning", danger: "danger"} as const;
@@ -59,14 +58,14 @@ function ActivityReceipt({onClose, row}: {onClose: () => void; row: SystemActivi
         title={row.what}
       />
       {row.record.status === "indeterminate" ? (
-        <CatchLegacyText as="p" color="attentionText" variant="bodyS">
+        <CatchText as="p" tone="warning" variant="body-meta">
           The result was lost, so this may or may not have happened. Check the record before trying again.
-        </CatchLegacyText>
+        </CatchText>
       ) : null}
       <CatchMetaRow entries={receiptFacts(row.record)} />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">
+      <CatchText as="p" tone="secondary" variant="body-meta">
         Requests and responses are never stored here, only their hashes.
-      </CatchLegacyText>
+      </CatchText>
     </>
   );
 }
@@ -97,9 +96,9 @@ function SignalDetail({canOpenPath, onClose, onOpenPath, signal}: {
         {label: "Runbook", value: signal.runbook, wide: true},
       ]} />
       {path ? <CatchButton label="Open where it's handled" onPressed={() => onOpenPath(path)} size="sm" variant="secondary" /> : null}
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">
+      <CatchText as="p" tone="secondary" variant="body-meta">
         This only reads. Nothing here acknowledges a signal or changes a record.
-      </CatchLegacyText>
+      </CatchText>
     </>
   );
 }
@@ -118,7 +117,7 @@ function SignalRows({onSignalSelected, signals, title}: {
           onTap={() => onSignalSelected(signal.id)}
           subtitle={`${signal.source} · ${signal.owner}`}
           title={signal.label}
-          trailing={<CatchLegacyText as="span" color={healthColor[signal.tone]} variant="supportingStrong">{signalWord[signal.tone]}</CatchLegacyText>}
+          trailing={<CatchText as="span" tone={signal.tone} variant="label-action">{signalWord[signal.tone]}</CatchText>}
         />
       ))}
     </CatchSection>
@@ -182,13 +181,14 @@ export function SystemScreen({
         actions={(
           <>
             <HealthAction onPressed={() => setHealthOpen(true)} when="narrow" />
+            <CatchButton label="What is on" onPressed={() => onOpenPath("/system/features")} size="sm" variant="secondary" />
             <CatchButton label="Refresh" onPressed={onRefresh} size="sm" variant="secondary" />
           </>
         )}
         filters={{
           chips: filterLabels.map(([value, label]) => ({
             label,
-            count: value === "everyone" ? undefined : counts[value],
+            count: value === "everyone" || (counts.everyone === 0 && (isActivityLoading || activityError)) ? undefined : counts[value],
             selected: filter === value,
             onPressed: () => onFilterChanged(value),
           })),
@@ -197,9 +197,9 @@ export function SystemScreen({
         note={counts.everyone > 0 ? `${counts.everyone} loaded` : undefined}
         title="Activity"
       />
-      {activityError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{activityError}</CatchLegacyText> : null}
+      {activityError ? <CatchText as="p" tone="danger" variant="body-meta">{activityError}</CatchText> : null}
       {isActivityLoading ? (
-        <CatchLegacyText as="p" color="ink2" variant="bodyS">Loading activity</CatchLegacyText>
+        <CatchText as="p" tone="secondary" variant="body-meta">Loading activity</CatchText>
       ) : rows.length > 0 ? (
         <CatchTable
           columns={columns}
@@ -210,9 +210,9 @@ export function SystemScreen({
           selectedKey={selected?.key ?? null}
         />
       ) : activityError ? null : (
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+        <CatchText as="p" tone="secondary" variant="body-small">
           {filter === "problems" ? "No action failed or needs checking." : "No activity matches."}
-        </CatchLegacyText>
+        </CatchText>
       )}
       {hasMore ? (
         <CatchButton
@@ -237,7 +237,7 @@ export function SystemScreen({
             trailing={source.failed ? (
               <CatchButton label="Try again" onPressed={() => onRetrySource(source.id)} size="sm" variant="secondary" />
             ) : (
-              <CatchLegacyText as="span" color={healthColor[source.tone]} variant="supportingStrong">{sourceWord[source.tone]}</CatchLegacyText>
+              <CatchText as="span" tone={source.tone} variant="label-action">{sourceWord[source.tone]}</CatchText>
             )}
           />
         ))}

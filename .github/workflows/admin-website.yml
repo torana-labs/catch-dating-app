@@ -35,6 +35,9 @@ on:
       - "tool/env/check_web_hosting_env.mjs"
       - "tool/firebase/check_client_callable_dependencies.mjs"
       - "tool/lib/firebase_project.mjs"
+      # Lists Admin shows (sharedLists in check_import_boundaries.mjs).
+      - "tool/firebase/feature_states.json"
+      - "website/public/assets/app-screenshots/manifest.json"
       - "tool/firebase_with_env.sh"
       - "tool/design/check_component_lexicon.mjs"
       - "tool/web/check_shared_web_ui_adoption.mjs"
@@ -79,6 +82,12 @@ on:
 permissions:
   actions: read
   contents: read
+
+env:
+  # A git download that crawls for a minute stops, so checkout can retry it
+  # (docs/release_operations.md, "Stalled checkouts").
+  GIT_HTTP_LOW_SPEED_LIMIT: "1000000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
 
 jobs:
   queue-validation:

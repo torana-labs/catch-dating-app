@@ -33,8 +33,10 @@ void main() {
               ActivityKind.socialRun,
             ).toJson(),
             'successDefaults':
-                EventSuccessDefaults.recommendedForActivity(
-                      ActivityKind.socialRun,
+                EventSuccessDefaults.recommendedForFormat(
+                      EventFormatSnapshot.fromActivityKind(
+                        ActivityKind.socialRun,
+                      ),
                       targetAttendeeCount: 8,
                     )
                     .copyWith(

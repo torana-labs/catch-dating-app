@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import type {
   AdminGetSafetyTriageDetailsResponse,
   AdminOverviewResponse,
@@ -116,7 +117,7 @@ export function useSafetyTriageController({
   const refresh = useCallback(async () => {
     const result = await queueQuery.refetch();
     if (result.error) {
-      onError(messageFromError(result.error, "Unable to load safety queues."));
+      onError(errorText(result.error, "Reports and flags could not be loaded. Try again."));
       return false;
     }
     onError(null);
@@ -125,9 +126,9 @@ export function useSafetyTriageController({
 
   useEffect(() => {
     if (!selectedTargetPath && queueQuery.isError) {
-      onError(messageFromError(
+      onError(errorText(
         queueQuery.error,
-        "Unable to load safety queues."
+        "Reports and flags could not be loaded. Try again."
       ));
       return;
     }
@@ -136,9 +137,9 @@ export function useSafetyTriageController({
 
   useEffect(() => {
     if (!detailQuery.isError) return;
-    onError(messageFromError(
+    onError(errorText(
       detailQuery.error,
-      "Unable to load safety detail."
+      "This case could not be loaded. Try again."
     ));
   }, [detailQuery.error, detailQuery.isError, onError]);
 
@@ -233,7 +234,7 @@ export function useSafetyTriageController({
       );
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to assign safety item."));
+      onError(errorText(error, "The case was not assigned. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -291,7 +292,7 @@ export function useSafetyTriageController({
       );
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to decide safety item."));
+      onError(errorText(error, "The decision was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -323,7 +324,12 @@ export function useSafetyTriageController({
     isDetailLoading: selectedTargetPath ?
       detailQuery.isPending || detailQuery.isFetching :
       false,
-    loadFailed: queueQuery.isError,
+    detailError: !detailQuery.isError || detailGone(detailQuery.error) ? null :
+      errorText(detailQuery.error, "Check your connection."),
+    refreshDetail: () => {
+      void detailQuery.refetch();
+    },
+    loadFailed: queueQuery.isError && !queueQuery.data,
     isLoading: !selectedTargetPath &&
       (queueQuery.isPending || queueQuery.isFetching),
     metrics,
@@ -466,12 +472,9 @@ function filterSafetyRows(
   });
 }
 
-function messageFromError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
+/** The server answered that the case is gone, which trying again won't change. */
+function detailGone(error: unknown): boolean {
+  return (error as {code?: unknown} | null)?.code === "functions/not-found";
 }
 
 function nullableText(value: string): string | null {

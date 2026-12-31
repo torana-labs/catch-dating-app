@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SCHEMA_SUFFIX = ".schema.json";
-const TYPE_OUTPUT_DIRECTORY = "functions/src/shared/generated";
+const TYPE_OUTPUT_DIRECTORY = "functions/src/platform/generated";
 
 const upperFirst = (value) => `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
 const lowerFirst = (value) => `${value.charAt(0).toLowerCase()}${value.slice(1)}`;

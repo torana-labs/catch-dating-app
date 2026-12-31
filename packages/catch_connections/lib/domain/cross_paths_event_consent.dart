@@ -31,6 +31,7 @@ final class CrossPathsEventConsent {
   final String source;
 }
 
+/// @feature cross-paths
 String crossPathsEventConsentId({
   required String eventId,
   required String uid,

@@ -6,9 +6,7 @@
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerDemoReviewWorkspace.tsx",
       "exportName": "PartnerDemoReviewWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -26,9 +24,7 @@
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerOutreachWorkspace.tsx",
       "exportName": "PartnerOutreachWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -43,14 +39,30 @@
       "notes": "Own accepted assignment current sources, exact reviewed wording and actor-attested manual sending; no employee capability or provider delivery authority."
     },
     {
+      "id": "workspace_partner_wording",
+      "kind": "workspace",
+      "owner": "features/partners",
+      "source": "admin/src/features/partners/ui/PartnerWordingWorkspace.tsx",
+      "exportName": "PartnerWordingWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "closed",
+          "open",
+          "ended",
+          "failed"
+        ]
+      },
+      "notes": "The approved wording a partner may use, by campaign: one CatchIndexRow each, opened to read and copy the exact words."
+    },
+    {
       "id": "workspace_partner_sales",
       "kind": "workspace",
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerWorkspaceScreen.tsx",
       "exportName": "PartnerWorkspaceScreen",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [

@@ -70,47 +70,47 @@ These are schema declarations, not independent proof of runtime limits.
 **What can a host do with People?**
 
 - Source: [apps/host/lib/people/host_customers_controller.dart](../host_customers_controller.dart)
-- Source: [functions/src/organizers/organizerContacts.ts](../../../../../functions/src/organizers/organizerContacts.ts)
+- Source: [functions/src/domain/audience/organizerContacts.ts](../../../../../functions/src/domain/audience/organizerContacts.ts)
 - Source: [contracts/callables/create_organizer_contact_payload.schema.json](../../../../../contracts/callables/create_organizer_contact_payload.schema.json)
-- Source: [functions/src/shared/organizerContactOrigins.ts](../../../../../functions/src/shared/organizerContactOrigins.ts)
-- Example: [functions/src/organizers/organizerContacts.test.ts](../../../../../functions/src/organizers/organizerContacts.test.ts) — manual contacts require at least one identity endpoint
+- Source: [functions/src/platform/contact/organizerContactOrigins.ts](../../../../../functions/src/platform/contact/organizerContactOrigins.ts)
+- Example: [functions/src/domain/audience/organizerContacts.test.ts](../../../../../functions/src/domain/audience/organizerContacts.test.ts) — manual contacts require at least one identity endpoint
 
 **How is saved-audience membership decided?**
 
 - Source: [contracts/firestore/organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json)
 - Source: [apps/host/lib/people/saved_group_screen.dart](../saved_group_screen.dart)
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceSources.ts](../../../../../functions/src/organizers/organizerSavedAudienceSources.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceMembership.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.ts)
-- Source: [functions/src/organizers/eventRosterInsights.ts](../../../../../functions/src/organizers/eventRosterInsights.ts)
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — spend uses completion time, current refunds, currency and ownership
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists follow merges, exclude deleted people and keep empty lists
+- Source: [functions/src/domain/audience/organizerSavedAudiences.ts](../../../../../functions/src/domain/audience/organizerSavedAudiences.ts)
+- Source: [functions/src/domain/audience/organizerSavedAudienceSources.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceSources.ts)
+- Source: [functions/src/domain/audience/organizerSavedAudienceMembership.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.ts)
+- Source: [functions/src/domain/audience/eventRosterInsights.ts](../../../../../functions/src/domain/audience/eventRosterInsights.ts)
+- Example: [functions/src/domain/audience/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.test.ts) — spend uses completion time, current refunds, currency and ownership
+- Example: [functions/src/domain/audience/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.test.ts) — static lists follow merges, exclude deleted people and keep empty lists
 
 **Are audience counts and member lists live?**
 
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceMembers.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.ts)
-- Source: [functions/src/organizers/organizerAudienceCoverage.ts](../../../../../functions/src/organizers/organizerAudienceCoverage.ts)
+- Source: [functions/src/domain/audience/organizerSavedAudiences.ts](../../../../../functions/src/domain/audience/organizerSavedAudiences.ts)
+- Source: [functions/src/domain/audience/organizerSavedAudienceMembers.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembers.ts)
+- Source: [functions/src/domain/audience/organizerAudienceCoverage.ts](../../../../../functions/src/domain/audience/organizerAudienceCoverage.ts)
 - Source: [apps/host/lib/people/saved_group_screen.dart](../saved_group_screen.dart)
-- Example: [functions/src/organizers/organizerSavedAudienceMembers.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.test.ts) — changed members, rule revision and foreign scope invalidate the cursor
+- Example: [functions/src/domain/audience/organizerSavedAudienceMembers.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembers.test.ts) — changed members, rule revision and foreign scope invalidate the cursor
 
 **How do Forms, Responses and applications fit together?**
 
 - Source: [apps/host/lib/forms](../../forms)
-- Source: [functions/src/organizers/organizerForms.ts](../../../../../functions/src/organizers/organizerForms.ts)
+- Source: [functions/src/domain/forms/organizerForms.ts](../../../../../functions/src/domain/forms/organizerForms.ts)
 - Source: [contracts/shared/organizer_form_common.schema.json](../../../../../contracts/shared/organizer_form_common.schema.json)
 - Source: [contracts/shared/organizer_form_response_common.schema.json](../../../../../contracts/shared/organizer_form_response_common.schema.json)
-- Example: [apps/host/test/hosts/forms/host_form_test.dart](../../../test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
+- Example: [packages/catch_forms/test/domain/forms/host_form_test.dart](../../../../../packages/catch_forms/test/domain/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
 
 **Who enforces access, and where does messaging happen?**
 
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/shared/contactPermissions.ts](../../../../../functions/src/shared/contactPermissions.ts)
-- Source: [apps/host/lib/people/host_customers_screen_state.dart](../host_customers_screen_state.dart)
+- Source: [functions/src/domain/audience/organizerSavedAudiences.ts](../../../../../functions/src/domain/audience/organizerSavedAudiences.ts)
+- Source: [functions/src/platform/contact/contactPermissions.ts](../../../../../functions/src/platform/contact/contactPermissions.ts)
+- Source: [apps/host/lib/people/people_state.dart](../people_state.dart)
 - Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
-- Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
+- Example: [functions/src/domain/audience/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/domain/audience/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
+- Example: [functions/src/platform/contact/contactPermissions.test.ts](../../../../../functions/src/platform/contact/contactPermissions.test.ts) — a withdrawal is optedOut at every number
 
 </details>
 
@@ -173,7 +173,7 @@ Typed handoffs:
 | `HostPeopleScreen` | `apps/host/lib/people/people_screen.dart` | Actions: switch_customers_view, open_saved_audience_create, retry_directory, switch_organizer, search_customers, open_customer_filters, filter_customers, sort_customers, message_filtered_customers, review_whatsapp_sender_setup, open_customer, review_duplicate_customers. |
 | `HostSavedGroupScreen` | `apps/host/lib/people/saved_group_screen.dart` | Actions: search_saved_audiences, open_saved_audience_detail. |
 | `HostAddPersonScreen` | `apps/host/lib/people/add_person_screen.dart` | Structural owner. |
-| `HostCustomersDirectoryController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: load_more. |
+| `HostPeopleDirectory` | `apps/host/lib/people/people_controller.dart` | Actions: load_more. |
 | `HostCustomersController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: export_customers, create_customer, manage_customer, start_conversation. |
 | `HostPersonScreen` | `apps/host/lib/people/person_screen.dart` | Actions: open_customer_event, undo_customer_merge, retry_customer_detail, open_personal_whatsapp_handoff. |
 | `HostPeopleDuplicatesScreen` | `apps/host/lib/people/duplicates/duplicates_screen.dart` | Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
@@ -213,9 +213,7 @@ Typed handoffs:
 - `contracts/callables/create_organizer_contact_payload.schema.json`
 - `contracts/callables/export_organizer_contacts_payload.schema.json`
 - `contracts/callables/get_organizer_contact_detail_payload.schema.json`
-- `contracts/callables/list_organizer_contact_merge_candidates_payload.schema.json`
 - `contracts/callables/list_organizer_contacts_payload.schema.json`
-- `contracts/callables/list_organizer_saved_audiences_payload.schema.json`
 - `contracts/callables/merge_organizer_contacts_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_note_payload.schema.json`
 - `contracts/callables/mutate_organizer_contact_payload.schema.json`
@@ -246,12 +244,12 @@ Typed handoffs:
 
 ## Focused tests
 
-- `apps/host/test/hosts/host_customers_screen_state_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_controller_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_body_test.dart`
-- `apps/host/test/hosts/people/duplicates/duplicates_flow_test.dart`
-- `apps/host/test/hosts/forms/forms_body_test.dart`
-- `apps/host/test/hosts/forms/form_payments_test.dart`
+- `apps/host/test/people/people_tags_and_filters_test.dart`
+- `apps/host/test/people/duplicates/duplicates_controller_test.dart`
+- `apps/host/test/people/duplicates/duplicates_body_test.dart`
+- `apps/host/test/people/duplicates/duplicates_flow_test.dart`
+- `apps/host/test/forms/forms_body_test.dart`
+- `apps/host/test/forms/form_payments_test.dart`
 
 ## Maintenance
 

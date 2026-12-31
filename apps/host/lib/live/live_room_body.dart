@@ -32,21 +32,19 @@ class HostLiveRoomBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            minShare: 96,
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomSeated,
                 value: numbers.format(seated),
-                mode: CatchMetricTileMode.plain,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomComing,
                 value: numbers.format(coming < 0 ? 0 : coming),
-                mode: CatchMetricTileMode.plain,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostLiveRoomWaiting,
                 value: numbers.format(waiting),
-                mode: CatchMetricTileMode.plain,
               ),
             ],
           ),

@@ -22,12 +22,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// coordinators read every alert, flights included.
 /// Take it, Done and Reopen run `resolveProgramAlert`.
 class StaffAlertsScreen extends ConsumerStatefulWidget {
-  const StaffAlertsScreen({super.key, required this.programId, this.now});
+  const StaffAlertsScreen({super.key, required this.programId});
 
   final String programId;
-
-  /// Replaces the wall clock in tests and captures.
-  final DateTime Function()? now;
 
   @override
   ConsumerState<StaffAlertsScreen> createState() => _StaffAlertsScreenState();
@@ -89,7 +86,6 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
             _ => StaffAlertsStatus.loading,
           },
           board: board.value?.value,
-          now: widget.now?.call() ?? DateTime.now(),
           filter: _filter,
           busyAlertId: _busy,
           onFilter: (value) => setState(() => _filter = value),

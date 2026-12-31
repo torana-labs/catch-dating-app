@@ -1,9 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {referenceScreenUrl} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
 import {CatchDeviceFrame} from "./CatchDeviceFrame";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 
 const meta = {
@@ -36,32 +35,32 @@ export const Kinds: Story = {
   },
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Device frames on white" pb="compact" pt="compact">
-        <CatchGap crossAxisAlignment="start" direction="horizontal" size="section" wrap>
+      <CatchSurface aria-label="Device frames on white" as="section" block="band" padding="compact">
+        <CatchStack align="start" direction="row" gap={28} wrap>
           <div style={{width: 240}}>
-            <CatchDeviceFrame kind="phone" tilt="left">{screenImage("An organiser's page", phoneScreen)}</CatchDeviceFrame>
+            <CatchDeviceFrame kind="phone" tilt="left">{screenImage("An organizer's page", phoneScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="android">{screenImage("An event page", androidScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 420}}>
-            <CatchDeviceFrame kind="tablet" tilt="right">{screenImage("An organiser's own page", tabletScreen)}</CatchDeviceFrame>
+            <CatchDeviceFrame kind="tablet" tilt="right">{screenImage("An organizer's own page", tabletScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="tablet" orientation="portrait">{screenImage("An event page, held upright", portraitScreen)}</CatchDeviceFrame>
           </div>
-        </CatchGap>
-      </CatchBand>
-      <CatchBand aria-label="Device frames on ink" ground="ink" pb="compact" pt="compact">
-        <CatchGap crossAxisAlignment="start" direction="horizontal" size="section" wrap>
+        </CatchStack>
+      </CatchSurface>
+      <CatchSurface aria-label="Device frames on ink" as="section" block="band" color="ink" padding="compact">
+        <CatchStack align="start" direction="row" gap={28} wrap>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="android">{screenImage("An event page on ink", androidScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 96}}>
             <CatchDeviceFrame kind="phone">{screenImage("A small phone", phoneScreen)}</CatchDeviceFrame>
           </div>
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -73,7 +72,7 @@ export const Browser: Story = {
     <StoryPage>
       <CatchSurface aria-label="Browser on a wide band" block="band" color="tile">
         <div style={{maxWidth: 720}}>
-          <CatchDeviceFrame address="example.com/w/shah-mehta" kind="browser">{screenImage("An organiser's own page on a desktop", tabletScreen)}</CatchDeviceFrame>
+          <CatchDeviceFrame address="example.com/w/shah-mehta" kind="browser">{screenImage("An organizer's own page on a desktop", tabletScreen)}</CatchDeviceFrame>
         </div>
       </CatchSurface>
       <div style={{width: 390}}>
@@ -92,7 +91,7 @@ export const Bleed: Story = {
     <StoryPage>
       <CatchSurface aria-label="A device bleeding off the band" block="band" color="run">
         <div style={{margin: "0 auto", width: 280}}>
-          <CatchDeviceFrame bleed kind="phone" tilt="right">{screenImage("An organiser's page", phoneScreen)}</CatchDeviceFrame>
+          <CatchDeviceFrame bleed kind="phone" tilt="right">{screenImage("An organizer's page", phoneScreen)}</CatchDeviceFrame>
         </div>
       </CatchSurface>
       <CatchSurface aria-label="The next band" block="band"><span>The next band starts here.</span></CatchSurface>

@@ -30,14 +30,18 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: CatchSpacing.s3,
             children: [
-              CatchIndexRow(title: 'Dinner', onTap: () {}),
+              CatchIndexRow(
+                title: 'Dinner',
+                onTap: () {},
+                end: const CatchRowEnd.opens(),
+              ),
               CatchIndexRow(
                 title: '2 people want in',
                 subtitle: 'Ishaan and Zoya asked to join tonight',
                 marker: CatchIndexRowTone.warning,
-                action: CatchIndexRowAction(label: 'Review', onPressed: () {}),
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
+                end: CatchRowEnd.action(label: 'Review', onPressed: () {}),
               ),
               CatchIndexRow(
                 title: 'Send the arrival message',
@@ -45,11 +49,11 @@ void main() {
                 marker: CatchIndexRowTone.success,
                 density: CatchIndexRowSize.compact,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
               CatchIndexRow(
                 title: 'Salt Air Social Run',
                 meta: '6:30 AM · 32 of 40 booked',
-                status: '8 left',
                 progress: const CatchIndexRowProgress(
                   value: 32,
                   max: 40,
@@ -62,12 +66,11 @@ void main() {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: () {},
+                end: const CatchRowEnd.value('8 left'),
               ),
               CatchIndexRow(
                 title: 'Long Table Supper',
                 meta: '8:00 PM · 14 of 14 booked',
-                status: 'Full',
-                statusTone: CatchIndexRowTone.success,
                 progress: const CatchIndexRowProgress(
                   value: 14,
                   max: 14,
@@ -76,6 +79,10 @@ void main() {
                 date: const CatchIndexRowDate(day: 'Wed', date: '4'),
                 density: CatchIndexRowSize.regular,
                 onTap: () {},
+                end: const CatchRowEnd.value(
+                  'Full',
+                  tone: CatchIndexRowTone.success,
+                ),
               ),
             ],
           ),

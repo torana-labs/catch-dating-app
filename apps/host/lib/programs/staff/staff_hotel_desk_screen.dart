@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_host_app/programs/programs/presentation/program_stay_actions_controller.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_trip_actions_controller.dart';
+import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
+import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_body.dart';
 import 'package:catch_host_app/programs/staff/staff_hotel_desk_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';

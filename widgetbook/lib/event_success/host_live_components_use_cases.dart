@@ -1,4 +1,4 @@
-import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
+import 'package:catch_host_app/live/assistance/event_success_compatibility_section.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +18,7 @@ Widget previewSpatialAttendeeRow(BuildContext context) =>
       children: [
         EventSuccessAttendeeSpatialRow(
           assignment: EventSuccessCompanionFixtures.microPodAssignment,
+          unitLabel: 'Table 1',
           profile: null,
           selected: true,
           pending: false,

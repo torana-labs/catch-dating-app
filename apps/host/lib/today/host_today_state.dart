@@ -74,11 +74,30 @@ class HostTodayAgentApprovals {
   final int count;
 }
 
+/// The refunds the organizer's owner still makes by hand.
+@immutable
+class HostTodayRefunds {
+  const HostTodayRefunds({
+    required this.count,
+    required this.amounts,
+    required this.dueSince,
+  });
+
+  final int count;
+
+  /// The total in each currency, in minor units, by currency code.
+  final Map<String, int> amounts;
+
+  /// When the oldest became due.
+  final DateTime dueSince;
+}
+
 /// The open attention items, most urgent first, and everyone waiting across
 /// the organizer's coming events.
 @immutable
 class HostTodayNeedsYou {
   const HostTodayNeedsYou({
+    this.refunds,
     this.agentApprovals,
     this.items = const <HostAttentionItem>[],
     this.requests = const <HostRequest>[],
@@ -88,6 +107,10 @@ class HostTodayNeedsYou {
     this.checking = false,
     this.failed = false,
   });
+
+  /// Null when no guest waits for a refund the reader makes by hand. A
+  /// guest's money comes before everything else.
+  final HostTodayRefunds? refunds;
 
   /// Null when no agent waits for an answer. They run out after a day, so
   /// they come before [items].
@@ -116,11 +139,28 @@ class HostTodayNeedsYou {
   /// The attention queue or the requests could not be read.
   final bool failed;
 
-  /// This work with [approvals] first; [checking] while they are being read.
+  /// This work with [refunds] on top; [checking] while they are being read.
+  HostTodayNeedsYou withRefunds(
+    HostTodayRefunds? refunds, {
+    required bool checking,
+  }) => HostTodayNeedsYou(
+    refunds: refunds,
+    agentApprovals: agentApprovals,
+    items: items,
+    requests: requests,
+    requestGroups: requestGroups,
+    requestsComplete: requestsComplete,
+    dueBeforeDoors: dueBeforeDoors,
+    checking: this.checking || checking,
+    failed: failed,
+  );
+
+  /// This work with [approvals] added; [checking] while they are being read.
   HostTodayNeedsYou withAgentApprovals(
     HostTodayAgentApprovals? approvals, {
     required bool checking,
   }) => HostTodayNeedsYou(
+    refunds: refunds,
     agentApprovals: approvals,
     items: items,
     requests: requests,
@@ -130,6 +170,12 @@ class HostTodayNeedsYou {
     checking: this.checking || checking,
     failed: failed,
   );
+
+  /// Everyone waiting for a decision on an application, in the list's order.
+  List<HostAttentionItem> get applications => [
+    for (final item in items)
+      if (item.kind == HostAttentionKind.applicationReview) item,
+  ];
 
   /// Where [item] opens the requests queue: a join request or waitlist item
   /// whose event has someone of that kind waiting. Null for any other item,
@@ -208,13 +254,10 @@ class HostTodayState {
   final Object? error;
   final StackTrace? stackTrace;
 
-  HostTodayState withAgentApprovals(
-    HostTodayAgentApprovals? approvals, {
-    required bool checking,
-  }) => HostTodayState(
+  HostTodayState withNeedsYou(HostTodayNeedsYou needsYou) => HostTodayState(
     status: status,
     tonight: tonight,
-    needsYou: needsYou.withAgentApprovals(approvals, checking: checking),
+    needsYou: needsYou,
     thisWeek: thisWeek,
     lastThirtyDays: lastThirtyDays,
     statsPending: statsPending,

@@ -330,9 +330,8 @@ aggregate percentage threshold and calls out that uninstrumented files do not
 appear in LCOV.
 
 `tool/test/check_flutter_test_size.mjs` keeps new and split Flutter test specs
-at or below 1,200 lines. The exact reviewed legacy debt lives in
-`tool/test/flutter_test_size_baseline.json`; growth and stale reductions both
-fail so every improvement is ratcheted. Git owns the current test filenames;
+at or below 1,200 lines. A longer one says why in a `// size-exemption:`
+comment near its top, and none may pass 2,500. Git owns the current test filenames;
 focused test runners and coverage output derive their input from source when
 needed instead of maintaining a tracked cross-surface inventory.
 The CI shard and coverage selectors fail when they resolve zero test files;
@@ -367,9 +366,14 @@ by the producer identities documented in
 `node tool/ci/check_flutter_workspace_analysis.mjs` is the one fail-closed
 repository analyzer command. It discovers every non-ignored `pubspec.yaml`,
 resolves the root Dart workspace once plus each standalone nested package, then
-analyzes root, Consumer, Host, Widgetbook, lint/plugin, icon-package, example,
-and tooling packages sequentially with info diagnostics fatal. Root analysis
-uses the deterministic `dart analyze --format machine` Catch-plugin path.
+analyzes every package with info diagnostics fatal, a few runs at a time.
+
+The root run covers every workspace member that uses the root options and that
+those options do not exclude: both apps and most of `packages/`. Those packages
+are not analyzed again on their own. The rest, which are Catch UI, its tokens
+and lints, Widgetbook and the widget-dedupe tool, each get their own run. The
+root run lists the files it analyzed, and the gate fails if a tracked Dart file
+it covers is missing from that list, so a package cannot drop out unnoticed.
 The token package uses `dart analyze lib --fatal-infos`: a seeded unresolved
 symbol proved that directory-wide `flutter analyze` can report success while
 skipping this root-excluded workspace package.
@@ -389,7 +393,7 @@ fail before the output can authorize a successful gate.
 
 The old UI/design shell scanners and their compatibility wrapper names are
 retired. Matching policy lives in `packages/catch_ui_lints`; CI collects one
-repository-root `dart analyze --format machine` census and
+repository-root census through `tool/ci/complete_dart_analysis.mjs` and
 `tool/check_catch_ui_lint_drift.sh` projects focused reports or enforces the
 complete zero-diagnostic invariant. In this workspace,
 `flutter analyze` and `dart analyze lib` do not load the Catch plugin; never
@@ -633,7 +637,7 @@ uncompressed size, archive entries, and compiled app-binary hashes. The policy
 rejects fixture/demo assets, role-forbidden native plugins, size regressions,
 and byte-identical Consumer/Host products. Its compressed-archive and expanded
 payload budgets are deliberately separate, calibrated to signed integration
-artifacts, and limited to 20% headroom. Neither number is an App Store Connect
+artifacts, and limited to 25% headroom. Neither number is an App Store Connect
 or Play processed download/install estimate; store-displayed sizes must be
 recorded as separate release evidence.
 
@@ -985,7 +989,7 @@ text-fit check cover the whole page; the report marks where the first screen
 ends. The Node side scores each measurement against
 `tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
 `audit_rules.schema.json` validates: no threshold lives in code. The `repeat`
-check (`lib/repeat.mjs`) reports a name, date or place shown more than once on
+check (`tool/ui_capture/audit/lib/repeat.mjs`) reports a name, date or place shown more than once on
 a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. Output
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
@@ -1035,7 +1039,7 @@ node tool/marketing/export_app_screenshots.mjs --update-design-json
 
 Public marketing website routes are tracked in `design/website/routes.json` and
 validated against the React route shell, `website/src/content/meta.json`, its
-runtime validator, postbuild static output, and generated organizer listings.
+runtime validator, and generated organizer listings.
 
 ```sh
 node tool/marketing/check_website_routes.mjs --check
@@ -1052,12 +1056,9 @@ Organizer listing generation produces two explicit projections: deployable
 
 The shared ESLint UI preset replaces the old raw-control and class-name scans.
 Run `node tool/run.mjs check web:react-ui-lint` for both apps. Production
-markup and JSX drawing props have app-local bulk suppressions; the checker
-rejects new debt, stale counts and growth above accepted `origin/main`.
-Table/image families wait for styled library components under D17. Do not add
-inline allow markers. After resolving debt, prune with
-`npm exec --workspace website -- eslint 'src/**/*.{js,jsx,ts,tsx}' --prune-suppressions`
-(or `--workspace admin`). Initial counts are seeded once; they only shrink.
+markup and JSX drawing props are refused, and so are inline disables and
+suppression files. Table/image families wait for styled library components
+under D17.
 
 The React website/admin surfaces share scanners for route ownership, UI
 primitive ownership, governed component families, and server-state ownership.
@@ -1087,12 +1088,11 @@ into `build/` when a temporary artifact is useful.
 `web:shared-ui-adoption` reconciles the cross-surface decision tracker with
 website/admin runtime exports and `@catch/web-ui`. Adopted entries must be used
 through both surface adapters. The same gate also preserves the shared focus,
-accessible table/field/button contracts, and package CI path coverage, and it
-caps consolidation debt: only growth fails, so a PR that reduces debt passes
-with no baseline edit. Page CSS caps come from the merge base, so a merged
-reduction lowers them by itself. Identity allowances in
-`tool/web/react_consolidation_baseline.json` are ceilings; the check prints how
-many are fixed, and `--update-consolidation-baseline` drops those when convenient.
+accessible table/field/button contracts, and package CI path coverage. It also
+refuses, by name, a T1 contract without a drawn React component, a headless
+control, an unanswered Widgetbook state, a wrapper around a library component, a
+shared component only one feature renders, and any stylesheet beside a page
+(`tool/web/lib/react_consolidation_rule.mjs`). There is no list of allowed ones.
 
 `web:react-controller-test-targets` requires a unit test that imports each
 feature controller and mutation hook, normally beside it, without turning
@@ -1236,15 +1236,39 @@ and refuses stale/unavailable remote evidence. Its local claims are disposable; 
 branches and commits remain authoritative.
 
 Bootstrap requires an explicit target and fails before installing if omitted.
-A newly created worktree contains tracked files only. Install the selected
-locked dependency family before its checks; omit bootstrap for dependency-free
-checks:
+A newly created worktree contains tracked files only. `check_setup.mjs` says
+what is missing (pinned tools, packages that match the lock files, generated
+files), and with `--fix` it bootstraps only those families. Omit both for
+dependency-free checks:
 
 ```sh
+node tool/env/check_setup.mjs --fix --only root,functions   # or flutter, or no --only for all
 bash tool/git/bootstrap_worktree.sh --target root
 bash tool/git/bootstrap_worktree.sh --target functions
 bash tool/git/bootstrap_worktree.sh --target flutter
 # Explicit --target all only when all three families are required.
+```
+
+Project commands (`tool/run.mjs`, the commit hook, bootstrap and the local PR
+gates) find the Flutter and Java that `tool/ci/toolchain.env` pins, even when
+another version is the machine's default. A command you type goes through two
+small launchers, installed once per machine:
+
+```sh
+node tool/env/check_setup.mjs --launchers
+```
+
+After that a bare `flutter` or `dart` opens the version the nearest
+`tool/ci/toolchain.env` pins, in every checkout and worktree, and the machine's
+default anywhere else. If the pinned version isn't installed the command stops
+and says so. The launchers live in `flutter-launcher` beside the SDKs, linked
+from `~/.local/bin`, which has to come before any other Flutter on PATH; the
+command says when it doesn't, and `check_setup.mjs` says what a bare command
+would open. On a machine without them, for your own shell or one command:
+
+```sh
+eval "$(node tool/env/pinned_toolchain.mjs --shell)"
+node tool/env/pinned_toolchain.mjs flutter test
 ```
 
 Bootstrap installs with whatever `node` is on PATH. Cloud agent images can ship
@@ -1262,7 +1286,9 @@ formats staged Dart, and runs only the triggered committed-output freshness
 checks. It never runs the analyzer or a broad test lane, and it refuses to
 re-stage partially staged Dart files.
 
-The same setting installs `post-merge`, `post-checkout` and `post-rewrite`.
+The same setting installs `commit-msg`, which refuses a message with a bare
+`@name`; check a pull request's text the same way with
+`node tool/ci/pr_text_guard.mjs --text body.md`. It also installs `post-merge`, `post-checkout` and `post-rewrite`.
 They rewrite the untracked catch_ui export list
 (`node tool/design/generate_catch_ui_barrel.mjs`) after every pull, checkout
 and rebase, and never fail the git command. A clone without the hooks runs that
@@ -1518,23 +1544,6 @@ guard `apply-flag`).
 - **Check afterwards:** re-run without `--apply`; every campaign should show
   `keep`.
 
-### Storage media path hygiene
-
-`node tool/data/hygiene_media_paths.mjs --env <dev|prod> [--apply [--allow-prod]] [--json]`
-(`data:hygiene-media-paths`, guard `apply-and-prod-flag`, surface
-`remote-destructive`).
-
-- **What it does:** audits club and event media still stored under the
-  retired `clubs/{organizerId}/…` paths, against the canonical
-  `users/{uid}/hostedMedia/{fileName}`. `--env` repeats; `--all` audits dev
-  and prod.
-- **Apply:** `--apply` copies each referenced legacy object to its canonical
-  path, updates the documents that point at it and then deletes the retired
-  legacy objects. Production also needs `--allow-prod`.
-- **Before applying in production:** run the dry run for prod, save its
-  `--json` output with the change record, and apply to dev first.
-  The delete step cannot be undone from this tool.
-
 ### Firestore projection repairs
 
 These four recompute a denormalised projection from its source documents.
@@ -1611,12 +1620,12 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 - **Order:** deploy the warehouse, then the Functions that read it, then run
   the status check. Both need `bq` and `firebase` signed in to the project.
 
-### Organiser listings projection
+### Organizer listings projection
 
 `npm --workspace catch-marketing run generate:organizer-listings`
 (`marketing:generate-organizer-listings`, surface `remote-read`).
 
-- **What it does:** projects approved organiser intake and seed organiser
+- **What it does:** projects approved organizer intake and seed organizer
   records into `website/src/generated/hostListings.json`, a committed file.
   Demo listings stay out of production; `generate:organizer-listings:demo`
   writes the separate Storybook projection.
@@ -1635,10 +1644,10 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 (`analytics:listing-program-report`, surface `remote-read`).
 
 - **What it does:** counts, per `organizers.listingProgram.cohortId` and for
-  all cohorts together, the organisers live, suspended and removed; claim
-  requests by status; takedown requests by type for the cohort's organisers;
+  all cohorts together, the organizers live, suspended and removed; claim
+  requests by status; takedown requests by type for the cohort's organizers;
   requested and staff corrections; removals (remove-and-don't-list requests,
-  one per organiser) in the last 7 and 30 days; and the indexed format pages
+  one per organizer) in the last 7 and 30 days; and the indexed format pages
   in the cohort's cities. It also prints re-listing attempts blocked by active
   `listingSuppressions` cases and indexed format pages per city.
 - **Pause thresholds (owner decision 8, 19 Nov 2026):** any legal notice (an
@@ -1677,7 +1686,7 @@ dependency-cruiser graph of `functions/src` and `functions/test`, plus index and
 fixture files a test names as a string path. A contract change selects only the
 tests that read that file (`tool/lib/contract_reads.mjs`: a whole-file path, a
 join of literal segments, or `contractFixture("name")` / `contractFile("dir/x.json")`
-from `functions/src/shared/contractFixtures.ts`), tests whose sources read
+from `functions/src/platform/testing/contractFixtures.ts`), tests whose sources read
 contracts dynamically, and importers of the generated modules whose schema `$id`
 names it; rules, `firebase.json`,
 Functions package, TypeScript config and script changes keep the full list.
@@ -1724,7 +1733,7 @@ reporting savings.
 
 ## Generated Contract Outputs
 
-The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/shared/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
+The schema contract outputs are generated, not tracked: `packages/platform/lib/schema_contracts/generated`, `packages/catch_*/lib/data/generated`, `functions/src/platform/generated` (except `brand.ts` and `notificationCopyEn.ts`), `admin/src/generated/contracts`, `tool/contracts/generated` and `website/src/shared/contracts/generated`. Bootstrapping a worktree generates them. Run `npm run generate:contracts` after a pull that touches `contracts/**` or the generator, and the IDE analyzer needs the Dart tree present. The pre-commit hook regenerates them when you stage an input.
 
 Three more outputs are generated on demand, not tracked. Every workspace `flutter pub get` writes the Flutter localizations (`packages/l10n/lib/generated/app_localizations*.dart`) from `app_en.arb`; `node packages/l10n/generate.mjs` does the same alone. Run `flutter pub get` after a pull that removes them. The checks that read the route inventory and the widget inventory derive both from live source; `node tool/ui_capture/check_route_inventory.mjs --update` and `node tool/design/generate_widget_catalog.mjs --write` write copies to `build/generated/` for reading.
 

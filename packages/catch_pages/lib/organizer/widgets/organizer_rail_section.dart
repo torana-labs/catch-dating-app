@@ -133,7 +133,6 @@ class OrganizerLinksSection extends StatelessWidget {
               title: link.label,
               titleMaxLines: 2,
               subtitle: link.subtitle ?? link.address,
-              density: CatchIndexRowSize.regular,
               end: openLink == null
                   ? const CatchRowEnd.none()
                   : const CatchRowEnd.opens(),
@@ -154,7 +153,6 @@ class OrganizerLinksSection extends StatelessWidget {
                 OrganizerContactActionKind.email => l10n.organizerPageEmail,
               },
               subtitle: action.label,
-              density: CatchIndexRowSize.regular,
               end: openAction == null
                   ? const CatchRowEnd.none()
                   : const CatchRowEnd.opens(),

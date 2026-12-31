@@ -118,7 +118,7 @@ void main() {
       expect(plan.monthlyPriceInPaise, 49900);
       expect(plan.annualPriceInPaise, 499900);
       expect(plan.intervals, HostMembershipInterval.values);
-      expect(plan.eventDiscount?.includesEvents, isTrue);
+      expect(plan.eventDiscount?.percentOff, 100);
       expect(plan.hasEarlyAccess, isTrue);
       expect(plan.hasMembersOnlyAccess, isFalse);
       expect(plan.perks, ['Free coffee after the run']);
@@ -197,7 +197,8 @@ void main() {
       expect(state.rows.first.savedInPaise, 70000);
       expect(state.rows.last.savedInPaise, 1000);
       expect(state.savedTotals, [(currency: 'INR', amountInPaise: 71000)]);
-      expect(state.currentMemberships, hasLength(1));
+      expect(state.rows.first.membership.isCurrent, isTrue);
+      expect(state.rows.last.membership.isCurrent, isFalse);
     });
   });
 
@@ -211,38 +212,26 @@ void main() {
         'membershipId': testMembershipId,
         'membershipStatus': 'trialing',
       });
-      expect(checkout.isComplete, isTrue);
       expect(checkout.membershipStatus, HostMembershipStatus.trialing);
       expect(
         () => HostMembershipCheckout.fromResponse({'state': 'open'}),
         throwsFormatException,
       );
     });
+  });
 
-    test('event membership facts require the exact key set', () {
-      final facts = EventHostMembershipFacts.fromMap({
-        'member': null,
-        'listPriceInPaise': 50000,
-        'memberPriceApplied': false,
-        'memberPriceBlockedReason': null,
-        'savingsInPaise': 0,
-        'membersOnly': false,
-        'generalSaleOpensAtMillis': null,
-        'offer': {
-          'planId': testPlanId,
-          'planName': 'Sunday Runners',
-          'interval': 'monthly',
-          'planPriceInPaise': 49900,
-          'memberPriceInPaise': 0,
-          'savingsInPaise': 50000,
-          'unlocksAccess': false,
-        },
-      });
-      expect(facts.offer?.makesEventFree, isTrue);
-      expect(
-        () => EventHostMembershipFacts.fromMap({'member': null}),
-        throwsFormatException,
-      );
-    });
+  test('an offer makes the event free only when booking is already open', () {
+    HostMembershipEventOffer offer({required bool unlocksAccess}) =>
+        HostMembershipEventOffer(
+          planId: testPlanId,
+          planName: 'Sunday Runners',
+          interval: HostMembershipInterval.monthly,
+          planPriceInPaise: 49900,
+          memberPriceInPaise: 0,
+          savingsInPaise: 50000,
+          unlocksAccess: unlocksAccess,
+        );
+    expect(offer(unlocksAccess: false).makesEventFree, isTrue);
+    expect(offer(unlocksAccess: true).makesEventFree, isFalse);
   });
 }

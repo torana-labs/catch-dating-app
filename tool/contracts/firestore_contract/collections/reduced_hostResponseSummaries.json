@@ -1,0 +1,20 @@
+{
+  "id": "reduced_hostResponseSummaries",
+  "path": "hostReducedCopies/{level}/hostResponseSummaries/{summaryId}",
+  "schemaContract": "contracts/firestore/host_response_summaries.schema.json",
+  "rulesMatch": "/hostReducedCopies/{level}/hostResponseSummaries/{summaryId}",
+  "typescriptInterface": "HostResponseSummaryDocument",
+  "rulesTestFile": "functions/test/rules/host_permissions.rules.test.cjs",
+  "owner": "Host read model projector (reducedCopies)",
+  "writerContext": "host",
+  "read": "an answer without who to reach: hosts the owner has not given the full record",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Rules allow or refuse a whole document and cannot hide a field, so a host without contact details or ticket sales needs a document that never held them. The copies share one parent, hostReducedCopies, and the record's own shape and indexes.",
+    "readers": [
+      "packages/catch_forms/lib/data/read_models/host_response_summary_reads.dart",
+      "packages/catch_forms/lib/data/read_models/host_form_new_response_count.dart",
+      "packages/catch_forms/lib/data/read_models/host_response_status_counts.dart"
+    ]
+  }
+}

@@ -140,10 +140,8 @@ Widget _keyboardFocusTreatmentSample(
         emptyStateOmitted: true,
         padding: CatchInsets.pageBody,
         children: [
-          CatchSection.fieldRows(
+          CatchSection(
             title: 'Notifications',
-            first: true,
-            interaction: CatchDividedFieldInteractionScopeMode.fullBleed,
             children: [
               CatchField.nav(
                 copy: catchFieldCopy(context.l10n),
@@ -201,23 +199,6 @@ class _MixedSectionInteractionComparisonState
               label: 'Default · viewport full-bleed band',
               description:
                   'The page paints one tint-only band from the left compact viewport edge to the right while both adjacent rules yield to it.',
-              treatment: _MixedDividedTreatment.fullWidthBand,
-              containedOpen: _containedOpen,
-              dividedOpen: _dividedOpen,
-              hostSelection: _hostSelection,
-              timingSelection: _timingSelection,
-              onContainedOpenChanged: _setContainedOpen,
-              onDividedOpenChanged: _setDividedOpen,
-              onHostSelectionChanged: _setHostSelection,
-              onTimingSelectionChanged: _setTimingSelection,
-            ),
-            _mixedSectionPageSample(
-              context,
-              width: comparisonWidth,
-              label: 'Alternative · rounded tile',
-              description:
-                  'The field paints its complete rounded tint, outline, and active shadow while reclaiming only its divider bleed.',
-              treatment: _MixedDividedTreatment.roundedTile,
               containedOpen: _containedOpen,
               dividedOpen: _dividedOpen,
               hostSelection: _hostSelection,
@@ -254,14 +235,11 @@ class _MixedSectionInteractionComparisonState
   }
 }
 
-enum _MixedDividedTreatment { fullWidthBand, roundedTile }
-
 Widget _mixedSectionPageSample(
   BuildContext context, {
   required double width,
   required String label,
   required String description,
-  required _MixedDividedTreatment treatment,
   required bool containedOpen,
   required bool dividedOpen,
   required Set<String> hostSelection,
@@ -293,7 +271,6 @@ Widget _mixedSectionPageSample(
           ),
           _mixedDividedSection(
             context,
-            treatment: treatment,
             open: dividedOpen,
             selected: timingSelection,
             onOpenChanged: onDividedOpenChanged,
@@ -312,9 +289,8 @@ Widget _mixedContainedSection(
   required ValueChanged<bool> onOpenChanged,
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
-  return CatchSection.containedFieldRows(
+  return CatchSection(
     title: 'Event settings',
-    headerPlacement: CatchSectionHeaderPlacement.inside,
     children: [
       CatchField<String>.choices(
         copy: catchFieldCopy(context.l10n),
@@ -342,13 +318,11 @@ Widget _mixedContainedSection(
 
 Widget _mixedDividedSection(
   BuildContext context, {
-  required _MixedDividedTreatment treatment,
   required bool open,
   required Set<String> selected,
   required ValueChanged<bool> onOpenChanged,
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
-  final fullWidthBand = treatment == _MixedDividedTreatment.fullWidthBand;
   final timingField = CatchField<String>.choices(
     copy: catchFieldCopy(context.l10n),
     title: 'Reminder timing',
@@ -369,12 +343,8 @@ Widget _mixedDividedSection(
     icon: CatchIcons.notifications,
     onTap: widgetbookNoop,
   );
-  return CatchSection.fieldRows(
+  return CatchSection(
     title: 'Notifications',
-    first: true,
-    interaction: fullWidthBand
-        ? CatchDividedFieldInteractionScopeMode.fullBleed
-        : CatchDividedFieldInteractionScopeMode.roundedTile,
     children: [timingField, deliveryField],
   );
 }
@@ -498,9 +468,8 @@ Widget _responsiveGeometryShell(
 
 Widget _responsiveEventSettingsSection(BuildContext context) {
   var selected = const {'Catch Hosts'};
-  return CatchSection.containedFieldRows(
+  return CatchSection(
     title: 'Event settings',
-    headerPlacement: CatchSectionHeaderPlacement.inside,
     children: [
       StatefulBuilder(
         builder: (context, setState) => CatchField<String>.choices(
@@ -525,9 +494,8 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
 }
 
 Widget _responsiveNotificationSection(BuildContext context) {
-  return CatchSection.fieldRows(
+  return CatchSection(
     title: 'Notifications',
-    first: true,
     children: [
       CatchField.toggle(
         copy: catchFieldCopy(context.l10n),
@@ -549,7 +517,7 @@ Widget _responsiveNotificationSection(BuildContext context) {
 }
 
 Widget _responsivePrivacySection(BuildContext context) {
-  return CatchSection.containedFieldRows(
+  return CatchSection(
     title: 'Guest visibility',
     children: [
       CatchField.toggle(

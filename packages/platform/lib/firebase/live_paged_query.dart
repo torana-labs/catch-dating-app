@@ -61,7 +61,9 @@ class LivePagedQuery<T, R> implements LivePager<R> {
   @override
   Stream<LivePages<R>> get pages => _controller.stream;
 
-  /// How many page listeners are open, for tests.
+  /// How many page listeners are open.
+  ///
+  /// @internal Tests count them to see that pages close.
   int get openPageCount => _pages.length;
 
   @override
@@ -125,7 +127,10 @@ class LivePagedQuery<T, R> implements LivePager<R> {
           () => query.snapshots(),
           context: errorContext,
         ).listen(
-          (snapshot) => _onSnapshot(page, snapshot.docs),
+          (snapshot) {
+            page.fromCache = snapshot.metadata.isFromCache;
+            _onSnapshot(page, snapshot.docs);
+          },
           onError: (Object error, StackTrace stackTrace) =>
               _onError(page, error, stackTrace),
         );
@@ -222,6 +227,7 @@ class LivePagedQuery<T, R> implements LivePager<R> {
         loadingMore: loadingMore,
         nextPageError: nextPageError,
         nextPageStackTrace: nextPageStackTrace,
+        nothingSaved: items.isEmpty && first.fromCache,
       ),
     );
   }
@@ -244,6 +250,25 @@ class LivePagedQuery<T, R> implements LivePager<R> {
   }
 }
 
+/// Every row [pager] can show, live and whole: each next page opens as soon as
+/// the one before it arrives, and nothing is sent until the last one is in. A
+/// page that fails fails the list, since a list cut short looks complete.
+Stream<List<T>> watchWholeList<T>(LivePager<T> pager) => pager.pages
+    .where((pages) {
+      if (pages.nextPageError != null || !pages.hasMore) return true;
+      if (!pages.loadingMore) pager.loadMore();
+      return false;
+    })
+    .map((pages) {
+      if (pages.nextPageError case final error?) {
+        Error.throwWithStackTrace(
+          error,
+          pages.nextPageStackTrace ?? StackTrace.current,
+        );
+      }
+      return pages.items;
+    });
+
 class _LivePage<T, R> {
   _LivePage(this.start);
 
@@ -255,6 +280,9 @@ class _LivePage<T, R> {
 
   /// Whether the listener is bounded by [anchor] instead of a limit.
   bool bounded = false;
+
+  /// Whether the device answered this page from what it had saved.
+  bool fromCache = false;
 
   List<QueryDocumentSnapshot<T>>? docs;
   List<R>? rows;

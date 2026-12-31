@@ -136,9 +136,15 @@ Future<void> _tapCommitAction(WidgetTester tester, String label) async {
   await tester.pump();
 }
 
-List<CatchField> _openExplicitSaveFields(WidgetTester tester) => tester
-    .widgetList<CatchField>(find.byType(CatchField))
-    .where((field) => field.usesExplicitSave && field.open == true)
+List<Element> _openExplicitSaveFields(WidgetTester tester) => find
+    .ancestor(
+      of: find.byType(CatchFieldCommitButton),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CatchField && widget.open == true,
+      ),
+    )
+    .evaluate()
+    .toSet()
     .toList(growable: false);
 
 Finder _field(String title) => find.byWidgetPredicate(

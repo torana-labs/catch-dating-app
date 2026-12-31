@@ -144,6 +144,15 @@ describe("CatchSurface", () => {
     expect(catchSurfaceChildGround("band", "indigo", "ground")).toEqual({childGround: "colour", theme: "day", nested: false});
   });
 
+  it("holds a page's own body in a band: its rhythm and the organizer page's width", () => {
+    render(<CatchSurface as="main" bandWidth="profile" block="band" padding="page"><Probe id="body" /></CatchSurface>);
+    expect(surfaceOf("body").tagName).toBe("MAIN");
+    expect(surfaceOf("body").dataset).toMatchObject({bandWidth: "profile", pad: "page"});
+    cleanup();
+    render(<CatchSurface bandWidth="profile"><Probe id="tile" /></CatchSurface>);
+    expect(surfaceOf("tile").hasAttribute("data-band-width")).toBe(false);
+  });
+
   it("ignores indigo on a block that is not a band", () => {
     expect(catchSurfaceChildGround("spotlight", "indigo", "ground")).toEqual(catchSurfaceChildGround("spotlight", undefined, "ground"));
   });

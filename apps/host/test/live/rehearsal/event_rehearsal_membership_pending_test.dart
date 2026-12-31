@@ -287,10 +287,6 @@ void main() {
       final replacement = h.row(fresh);
       expect(replacement.scope, isNot(old.scope));
       expect(
-        EventRehearsalMembershipController.mutationKey(fresh, replacement),
-        isNot(EventRehearsalMembershipController.mutationKey(current, old)),
-      );
-      expect(
         () => actions.open(fresh, replacement),
         throwsA(isA<ValidationException>()),
       );

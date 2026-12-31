@@ -139,7 +139,7 @@
         "offsetMinutes": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 1440
+          "maximum": 4320
         },
         "durationMinutes": {
           "type": ["integer", "null"],

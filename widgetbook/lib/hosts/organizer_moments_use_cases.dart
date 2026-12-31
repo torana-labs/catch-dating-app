@@ -1,6 +1,6 @@
 import 'package:catch_events/domain/organizer_moment.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
-import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';

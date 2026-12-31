@@ -81,7 +81,7 @@ final class EventViewerState {
 
   bool get allowed => restriction == null;
   bool get hasAdmission => admission != EventViewerAdmission.none;
-  bool get canBook => allowed && route != EventViewerRoute.catchWaitlistOffer;
+
   bool get canAcceptOffer =>
       allowed && route == EventViewerRoute.catchWaitlistOffer;
 }

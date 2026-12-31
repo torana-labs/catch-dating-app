@@ -51,6 +51,11 @@ export function installStaleChunkRecovery(
   });
 }
 
+/**
+ * Forgets that a reload is under way.
+ *
+ * @internal a test starts with no reload pending
+ */
 export function resetStaleChunkRecoveryForTests(): void {
   reloadPending = false;
 }

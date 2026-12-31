@@ -22,15 +22,6 @@ enum EventSuccessGuestCueTiming {
 /// interrupt the guest. It never blocks something the guest opens themselves,
 /// such as self check-in.
 extension EventSuccessPhoneAvailabilityPolicy on EventSuccessPhoneAvailability {
-  /// Whether guests keep their phones away while the core activity runs.
-  bool get guestPhoneAwayDuringActivity => switch (this) {
-    EventSuccessPhoneAvailability.arrivalAndPostEventOnly ||
-    EventSuccessPhoneAvailability.hostOnlyLive ||
-    EventSuccessPhoneAvailability.noneDuringActivity => true,
-    EventSuccessPhoneAvailability.continuous ||
-    EventSuccessPhoneAvailability.plannedPauses => false,
-  };
-
   /// Whether a guest cue with [timing] may reach the guest's phone.
   ///
   /// [activityUnderway] is true while the core activity runs: the active run

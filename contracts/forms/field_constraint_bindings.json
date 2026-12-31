@@ -15,8 +15,11 @@
       "wantsToHost",
       "whyCatch"
     ],
-    "addOrganizerHostCallablePayload": [
+    "addOrganizerManagerCallablePayload": [
       "phoneNumber"
+    ],
+    "balanceOrganizerApplicationsCallablePayload": [
+      "balance.goals.items.people"
     ],
     "commitEventOffersCallablePayload": [
       "eventId"
@@ -70,7 +73,6 @@
       "area",
       "description",
       "hostDefaults.eventPolicy.admissionPreset",
-      "hostDefaults.eventPolicy.cancellationPolicyId",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -97,9 +99,6 @@
       "enabled",
       "name",
       "trigger"
-    ],
-    "createOrganizerFormCallablePayload": [
-      "templateId"
     ],
     "createOrganizerPostCallablePayload": [
       "text"
@@ -215,6 +214,10 @@
       "plan.prices.annual.amountPaise",
       "plan.prices.monthly.amountPaise",
       "plan.trialDays"
+    ],
+    "manageOrganizerOwnerPageCallablePayload": [
+      "pinned",
+      "text"
     ],
     "mobileFormState": [
       "authOtpCode",
@@ -334,6 +337,9 @@
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
     ],
+    "requestOrganizerDomainCallablePayload": [
+      "hostname"
+    ],
     "resolveEventAssistanceCaseCallablePayload": [
       "command.payload.owner"
     ],
@@ -356,6 +362,9 @@
       "command.configuration.options.deliveryPolicy.maxAttempts",
       "command.configuration.options.deliveryPolicy.maxAttemptsPerRoute",
       "command.configuration.options.deliveryPolicy.minimumRetrySeconds"
+    ],
+    "setOrganizerHostPermissionsCallablePayload": [
+      "agentPermissions"
     ],
     "setOrganizerTrackingSettingsCallablePayload": [
       "enabled",
@@ -435,8 +444,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.paceMaxSecsPerKm",
-      "activityPreferences.running.paceMinSecsPerKm",
       "activityPreferences.running.preferredDistances",
       "children",
       "city",
@@ -465,7 +472,6 @@
       "prefsOrganizerUpdates",
       "prefsRunStatusUpdates",
       "prefsShowInCrossPaths",
-      "prefsShowOnMap",
       "prefsWeeklyDigest",
       "relationshipGoal",
       "religion",
@@ -512,13 +518,20 @@
       "name",
       "sense"
     ],
+    "upsertProgramFunctionCallablePayload": [
+      "checkInEnabled",
+      "dressCode",
+      "instructions"
+    ],
     "upsertProgramGuestCallablePayload": [
       "displayName",
-      "email",
-      "phoneE164"
+      "email"
     ],
     "upsertProgramGuestGroupCallablePayload": [
       "dimension",
+      "label"
+    ],
+    "upsertProgramHouseholdCallablePayload": [
       "label"
     ],
     "upsertProgramStayCallablePayload": [

@@ -2,24 +2,36 @@ import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
+import 'package:catch_host_app/organizer/sales_state.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
+import 'package:catch_host_app/today/host_today_setup_section.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
+import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_insights/parts/host_applications_row.dart';
 import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Today in board order: tonight's poster and its actions, Needs you, This
-/// week and Last 30 days in one column; on expanded windows a feed with the
-/// poster, actions and week on the left and Needs you and the stats on the
-/// right.
+/// Today in board order: tonight's poster and its actions, Needs you, what a
+/// new host has left to set up, This week and Last 30 days in one column; on
+/// expanded windows a feed with the poster, actions and week on the left and
+/// Needs you, the setup and the stats on the right. Program staff invites
+/// waiting for this person lead Needs you, after the drafts the host left
+/// unfinished.
 ///
-/// Needs you is one list: what the host's own agents ask them to approve, the
+/// Needs you is one list: the refunds the owner makes by hand, what the
+/// host's own agents ask them to approve, the
 /// attention items, then the coming events
 /// whose join requests or waitlist no item covers yet. A join request or
-/// waitlist row with someone waiting opens the requests queue there.
+/// waitlist row with someone waiting opens the requests queue there. Two or
+/// more applications are one row that opens the list of them.
 class HostTodayBody extends StatelessWidget {
   const HostTodayBody({
     super.key,
@@ -28,12 +40,21 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenAttention,
     required this.onOpenRequests,
+    required this.onOpenRefunds,
     required this.onOpenAgentApprovals,
+    required this.onOpenApplications,
     required this.onAction,
     required this.onViewEvents,
     required this.onOpenInsights,
     required this.onRetry,
     this.onAddName,
+    this.invites = const [],
+    this.onJoinInvite,
+    this.setupSteps = const <HostTodaySetupStep>[],
+    this.onSetupStep,
+    this.onHideSetup,
+    this.unfinished = const <HostTodayUnfinished>[],
+    this.onOpenUnfinished,
   });
 
   final HostTodayState state;
@@ -46,8 +67,14 @@ class HostTodayBody extends StatelessWidget {
   /// Opens the requests queue on the first person waiting there.
   final ValueChanged<HostTodayRequestFocus> onOpenRequests;
 
+  /// Opens Sales, where the refunds are marked done.
+  final VoidCallback onOpenRefunds;
+
   /// Opens Connected agents, where the requests are read and answered.
   final VoidCallback onOpenAgentApprovals;
+
+  /// Opens everyone waiting on an application.
+  final VoidCallback onOpenApplications;
   final ValueChanged<HostTodayAction> onAction;
   final VoidCallback onViewEvents;
   final VoidCallback onOpenInsights;
@@ -58,6 +85,37 @@ class HostTodayBody extends StatelessWidget {
   /// Set while the account has no host profile: Needs you then leads with a
   /// row asking for the name the team sees, which this opens.
   final VoidCallback? onAddName;
+
+  /// Program staff invites waiting for the signed-in person.
+  final List<ProgramStaffInvite> invites;
+  final ValueChanged<ProgramStaffInvite>? onJoinInvite;
+
+  /// What is left to set up. Shown with both callbacks set, and never while
+  /// an event is live.
+  final List<HostTodaySetupStep> setupSteps;
+  final ValueChanged<HostTodaySetupStep>? onSetupStep;
+  final VoidCallback? onHideSetup;
+
+  /// Drafts to carry on with. Shown with the callback set, and never while an
+  /// event is live.
+  final List<HostTodayUnfinished> unfinished;
+  final ValueChanged<HostTodayUnfinished>? onOpenUnfinished;
+
+  /// "₹1,800 to send back. The first has waited 4 days."
+  String _refundsLine(BuildContext context, HostTodayRefunds refunds) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final amount = [
+      for (final MapEntry(key: currency, value: minor)
+          in refunds.amounts.entries)
+        hostSalesMoney(locale, currency, minor),
+    ].join(' + ');
+    final waited = now.difference(refunds.dueSince).inDays;
+    final days = waited < 0 ? 0 : waited;
+    return refunds.count == 1
+        ? l10n.hostTodayRefundBody(amount: amount, days: days)
+        : l10n.hostTodayRefundsBody(amount: amount, days: days);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,10 +160,13 @@ class HostTodayBody extends StatelessWidget {
       ],
     );
     final needsYou = state.needsYou;
+    final applications = needsYou.applications;
     final needsYouSection = CatchSection(
       title: l10n.hostTodayNeedsYouTitle,
       note: needsYou.checking
           ? l10n.hostTodayNeedsYouChecking
+          : needsYou.failed
+          ? l10n.hostTodayNeedsYouFailed
           : needsYou.dueBeforeDoors > 0
           ? l10n.hostTodayNeedsYouBeforeDoors(count: needsYou.dueBeforeDoors)
           : null,
@@ -129,6 +190,16 @@ class HostTodayBody extends StatelessWidget {
             end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
+        if (needsYou.refunds case final refunds?)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-today-refunds'),
+            title: l10n.hostTodayRefundsTitle(count: refunds.count),
+            subtitle: _refundsLine(context, refunds),
+            onTap: onOpenRefunds,
+            marker: CatchIndexRowTone.warning,
+            end: const CatchRowEnd.opens(),
+            density: CatchIndexRowSize.roomy,
+          ),
         if (needsYou.agentApprovals case final approvals?)
           CatchIndexRow(
             key: const ValueKey<String>('host-today-agent-approvals'),
@@ -145,14 +216,21 @@ class HostTodayBody extends StatelessWidget {
             density: CatchIndexRowSize.roomy,
           ),
         for (final item in needsYou.items)
-          HostAttentionRow(
-            key: ValueKey<String>('host-today-attention-${item.id}'),
-            item: item,
-            onOpen: switch (needsYou.requestFocusOf(item)) {
-              final focus? => () => onOpenRequests(focus),
-              null => () => onOpenAttention(item),
-            },
-          ),
+          if (applications.length < 2 || !applications.contains(item))
+            HostAttentionRow(
+              key: ValueKey<String>('host-today-attention-${item.id}'),
+              item: item,
+              onOpen: switch (needsYou.requestFocusOf(item)) {
+                final focus? => () => onOpenRequests(focus),
+                null => () => onOpenAttention(item),
+              },
+            )
+          else if (item == applications.first)
+            HostApplicationsRow(
+              key: const ValueKey<String>('host-today-applications'),
+              items: applications,
+              onOpen: onOpenApplications,
+            ),
         // Waiting people no item covers, in the attention row's shape and
         // copy.
         for (final group in needsYou.requestGroups)
@@ -187,9 +265,24 @@ class HostTodayBody extends StatelessWidget {
           ),
       ],
     );
+    final setupSection = switch ((onSetupStep, onHideSetup)) {
+      (final open?, final hide?)
+          when setupSteps.isNotEmpty && !(tonight?.isLive ?? false) =>
+        HostTodaySetupSection(steps: setupSteps, onOpen: open, onHide: hide),
+      _ => null,
+    };
+    final unfinishedSection = switch (onOpenUnfinished) {
+      final open? when unfinished.isNotEmpty && !(tonight?.isLive ?? false) =>
+        HostTodayUnfinishedSection(
+          items: unfinished,
+          onOpen: open,
+          onViewAll: onViewEvents,
+        ),
+      _ => null,
+    };
     final weekSection = CatchSection(
       title: l10n.hostTodayThisWeekTitle,
-      action: CatchSectionAction(
+      action: CatchSectionAction.opens(
         label: l10n.hostTodayAllEvents,
         onPressed: onViewEvents,
       ),
@@ -205,7 +298,7 @@ class HostTodayBody extends StatelessWidget {
     );
     final statsSection = CatchSection(
       title: l10n.hostTodayLastThirtyDaysTitle,
-      action: CatchSectionAction(
+      action: CatchSectionAction.opens(
         label: l10n.hostTodayInsights,
         onPressed: onOpenInsights,
       ),
@@ -226,6 +319,13 @@ class HostTodayBody extends StatelessWidget {
       ],
     );
 
+    final invitesSection = invites.isEmpty
+        ? null
+        : StaffInvitesSection(
+            invites: invites,
+            onJoin: (invite) => onJoinInvite?.call(invite),
+          );
+
     if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
       return CatchPageBody(
         child: CatchPaneLayout(
@@ -237,7 +337,13 @@ class HostTodayBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [needsYouSection, statsSection],
+              children: [
+                ?unfinishedSection,
+                ?invitesSection,
+                needsYouSection,
+                ?setupSection,
+                statsSection,
+              ],
             ),
           ],
         ),
@@ -249,7 +355,10 @@ class HostTodayBody extends StatelessWidget {
         children: [
           ?poster,
           actions,
+          ?unfinishedSection,
+          ?invitesSection,
           needsYouSection,
+          ?setupSection,
           weekSection,
           statsSection,
         ],

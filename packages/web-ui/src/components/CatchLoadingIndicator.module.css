@@ -2,7 +2,7 @@
  * Flutter CatchLoadingIndicator. Circular: Material's 36px indeterminate
  * indicator with a 2px stroke in the theme primary, its arc growing and
  * shrinking as it turns. Dots: three 6px dots 4px apart at 40%, 60% and 80%
- * of the colour, with no motion. Inline: the loader-circle glyph at 16px, one
+ * of the color, with no motion. Inline: the loader-circle glyph at 16px, one
  * turn per --catch-motion-spinner-period (800ms). Reduced motion holds every
  * recipe still.
  */

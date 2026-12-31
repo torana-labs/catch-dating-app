@@ -1,9 +1,9 @@
 import {useId, type ReactNode} from "react";
 import {CatchRating} from "./CatchRating";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchReviewItem.module.css";
 
-/** The organiser's reply, shown under the review as "<author> <verb> <text>". */
+/** The organizer's reply, shown under the review as "<author> <verb> <text>". */
 export interface CatchReviewReply {
   author: string;
   text: string;
@@ -12,7 +12,7 @@ export interface CatchReviewReply {
 }
 
 /**
- * `row` is the organiser page's list entry, divided by hairlines, with an
+ * `row` is the organizer page's list entry, divided by hairlines, with an
  * avatar and an optional reply. `card` is the event page's compact card on
  * paper, with the meta line last.
  */
@@ -57,8 +57,8 @@ export function CatchReviewItem({
 }: CatchReviewItemProps) {
   const nameId = useId();
   const stars = <CatchRating label={ratingLabel} size={variant === "card" ? "m" : "s"} value={rating} />;
-  const metaLine = meta ? <CatchLegacyText as="span" color="ink2" variant="bodyS">{meta}</CatchLegacyText> : null;
-  const reviewer = <CatchLegacyText as={nameElement} id={nameId} variant="sectionTitle">{name}</CatchLegacyText>;
+  const metaLine = meta ? <CatchText tone="secondary" variant="body-meta">{meta}</CatchText> : null;
+  const reviewer = <CatchText as={nameElement} id={nameId} tone="primary" variant="title-row">{name}</CatchText>;
   return (
     <article aria-labelledby={nameId} className={styles.review} data-variant={variant}>
       {variant === "card" ? (
@@ -84,7 +84,7 @@ export function CatchReviewItem({
           </div>
         </div>
       )}
-      <CatchLegacyText variant="bodyL">{body}</CatchLegacyText>
+      <CatchText as="p" tone="primary" variant="body-input">{body}</CatchText>
       {reply ? (
         <p className={styles.reply}>
           <strong>{reply.author}</strong>

@@ -4,7 +4,6 @@ import {useId, type ReactNode} from "react";
 import {catchGroundIsNight, type CatchFormat} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchText} from "./CatchText";
 import styles from "./CatchChoiceTile.module.css";
 
@@ -33,7 +32,7 @@ export interface CatchChoiceTileProps {
   onTap?: (() => void) | null;
   /** Without a variant the tile keeps its leading radio; a variant draws the system card. */
   variant?: CatchChoiceTileVariant;
-  /** A selected system card fills with this format colour instead of an ink outline. */
+  /** A selected system card fills with this format color instead of an ink outline. */
   format?: CatchFormat;
   /** A leading glyph for a row or tile, or the add card's glyph (add by default). */
   icon?: ReactNode;
@@ -55,10 +54,10 @@ export interface CatchChoiceTileProps {
  * the system ChoiceCard. An add card is a plain button with no checked state.
  */
 export function CatchChoiceTile(props: CatchChoiceTileProps) {
-  return props.variant === undefined ? <LegacyTile {...props} /> : <SystemCard {...props} variant={props.variant} />;
+  return props.variant === undefined ? <DefaultTile {...props} /> : <SystemCard {...props} variant={props.variant} />;
 }
 
-function LegacyTile({title, subtitle, selected = false, onTap}: CatchChoiceTileProps) {
+function DefaultTile({title, subtitle, selected = false, onTap}: CatchChoiceTileProps) {
   const id = useId();
   return <button type="button" className={styles.tile} role="radio" aria-checked={selected}
     aria-labelledby={`${id}-title`} aria-describedby={subtitle ? `${id}-subtitle` : undefined}
@@ -67,8 +66,8 @@ function LegacyTile({title, subtitle, selected = false, onTap}: CatchChoiceTileP
       <circle cx="12" cy="12" r="9" />{selected ? <path d="m7 12 3 3 7-7" /> : null}
     </svg>
     <span className={styles.copy}>
-      <CatchLegacyText as="span" id={`${id}-title`} variant="titleS" color="ink">{title}</CatchLegacyText>
-      {subtitle ? <CatchLegacyText as="span" id={`${id}-subtitle`} variant="supporting">{subtitle}</CatchLegacyText> : null}
+      <CatchText id={`${id}-title`} variant="label-action" tone="primary">{title}</CatchText>
+      {subtitle ? <CatchText id={`${id}-subtitle`} tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
     </span>
   </button>;
 }

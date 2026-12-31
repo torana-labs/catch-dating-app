@@ -3,13 +3,13 @@ import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryTile} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
-import {CatchSplit} from "./CatchSplit";
+import {CatchRoot} from "./CatchRoot";
+import {CatchStack} from "./CatchStack";
 import {CatchStepper} from "./CatchStepper";
 import {CatchStickyAside} from "./CatchStickyAside";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchStickyAside",
@@ -27,48 +27,41 @@ const noop = () => undefined;
 function BookingCard() {
   const [places, setPlaces] = useState(1);
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="p" variant="displayS">₹299</CatchLegacyText>
-      <CatchLegacyText as="p" variant="supportingStrong">Sun 23 Nov · 5:45 to 8:30 AM</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">13 of 40 spots left</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="p" tone="primary" variant="display-section">₹299</CatchText>
+      <CatchText as="p" tone="primary" variant="label-action">Sun 23 Nov · 5:45 to 8:30 AM</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-meta">13 of 40 spots left</CatchText>
       <CatchStepper decreaseSemanticLabel="One fewer place" increaseSemanticLabel="One more place" max={4} min={1}
         onChanged={setPlaces} value={places} />
       <CatchButton fullWidth label={`Book ${places} ${places === 1 ? "place" : "places"} · ₹${299 * places}`} onPressed={noop} />
-      <CatchLegacyText as="p" color="ink2" variant="bodyS">Free cancellation up to 24 hours before.</CatchLegacyText>
-    </CatchGap>
+      <CatchText as="p" tone="secondary" variant="body-meta">Free cancellation up to 24 hours before.</CatchText>
+    </CatchStack>
   );
 }
 
 function Summary() {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="span" variant="sectionTitle">₹299</CatchLegacyText>
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">13 spots left</CatchLegacyText>
-    </CatchGap>
+    <CatchStack gap={12}>
+      <CatchText tone="primary" variant="title-row">₹299</CatchText>
+      <CatchText tone="secondary" variant="body-meta">13 spots left</CatchText>
+    </CatchStack>
   );
 }
 
 function EventPage() {
   return (
-    <CatchBand aria-label="Event" pb="compact" pt="compact">
-      <CatchSplit
-        align="stretch"
-        end={
-          <CatchStickyAside closeLabel="Close" dock={<Summary />} label="Booking" openLabel="Book" sheetTitle="Book your place">
-            <BookingCard />
-          </CatchStickyAside>
-        }
-        ratio="narrowRail"
-        railSide="end"
-        start={
-          <CatchGap size="section">
-            {["The plan for the morning", "Where", "Good to know", "What people say", "More from Driftwood Bay Runners"].map((title) => (
-              <StoryTile body="Section content scrolls past while the booking card stays in view." key={title} minHeight={320} title={title} />
-            ))}
-          </CatchGap>
-        }
-      />
-    </CatchBand>
+    <CatchSurface aria-label="Event" as="section" block="band" padding="compact">
+      <CatchStack align="stretch" collapseBelow="expanded" direction="row" gap={48} railWidth="narrow">
+        <CatchStack gap={28}>
+          {["The plan for the morning", "Where", "Good to know", "What people say", "More from Driftwood Bay Runners"].map((title) => (
+            <StoryTile body="Section content scrolls past while the booking card stays in view." key={title} minHeight={320} title={title} />
+          ))}
+        </CatchStack>
+        <CatchStickyAside closeLabel="Close" dock={<Summary />} label="Booking" openLabel="Book" sheetTitle="Book your place">
+          <BookingCard />
+        </CatchStickyAside>
+      </CatchStack>
+    </CatchSurface>
   );
 }
 
@@ -80,7 +73,7 @@ function EventPage() {
 export const EventBooking: Story = {
   parameters: {catchComponent: {id: "shared_sticky_aside", routeIds: storyRoutes, states: ["sticky", "docked", "sheet-open", "phone-size"]}},
   // No StoryPage: its frame contains fixed elements, and the docked bar belongs to the viewport.
-  render: () => <EventPage />,
+  render: () => <CatchRoot theme="day"><EventPage /></CatchRoot>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     const open = canvas.queryByRole("button", {name: "Book"});

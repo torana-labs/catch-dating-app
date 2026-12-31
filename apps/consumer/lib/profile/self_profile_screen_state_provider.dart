@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/profile/profile_edit_controller.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -12,15 +11,11 @@ part 'self_profile_screen_state_provider.g.dart';
 SelfProfileScreenState selfProfileScreenState(Ref ref) {
   final profileAsync = ref.watch(watchUserProfileProvider);
   final uploadState = ref.watch(photoUploadControllerProvider);
-  final uploadMutation = ref.watch(PhotoUploadController.uploadPhotoMutation);
-  final saveMutation = ref.watch(ProfileEditController.saveFieldsMutation);
 
   return SelfProfileScreenState.fromAsync(
     profileState: _catchAsyncState(profileAsync),
     today: DateTime.now(),
     uploadState: uploadState,
-    uploadMutationPending: uploadMutation.isPending,
-    saveMutationPending: saveMutation.isPending,
   );
 }
 

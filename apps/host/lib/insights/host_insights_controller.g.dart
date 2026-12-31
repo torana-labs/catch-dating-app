@@ -84,7 +84,7 @@ final class HostInsightsControllerProvider
 }
 
 String _$hostInsightsControllerHash() =>
-    r'ac8feaa3c2f9dc93bea69f04688ae012a9ea0aa1';
+    r'8fbd29898a6ff6e75ac288788dfb77b5475636a0';
 
 /// The organizer's report for one period through the cached host-reports
 /// read ([hostAnalyticsProvider], tagged `hostReports`): the stats, bookings
@@ -110,6 +110,114 @@ final class HostInsightsControllerFamily extends $Family
 
   @override
   String toString() => r'hostInsightsControllerProvider';
+}
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+@ProviderFor(hostInsightsAllTime)
+final hostInsightsAllTimeProvider = HostInsightsAllTimeFamily._();
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+final class HostInsightsAllTimeProvider
+    extends
+        $FunctionalProvider<
+          HostInsightsAllTime?,
+          HostInsightsAllTime?,
+          HostInsightsAllTime?
+        >
+    with $Provider<HostInsightsAllTime?> {
+  /// The all-time numbers under the report; null until the organizer is read.
+  /// Followers and the rating come with the organizer, the hosted events are
+  /// counted once, and the guests who came back are read only for someone who
+  /// may see the guests.
+  HostInsightsAllTimeProvider._({
+    required HostInsightsAllTimeFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostInsightsAllTimeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostInsightsAllTimeHash();
+
+  @override
+  String toString() {
+    return r'hostInsightsAllTimeProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<HostInsightsAllTime?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostInsightsAllTime? create(Ref ref) {
+    final argument = this.argument as String;
+    return hostInsightsAllTime(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostInsightsAllTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostInsightsAllTime?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostInsightsAllTimeProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostInsightsAllTimeHash() =>
+    r'26d36a1e83b0b66bda19fbd2cce0949730940ec6';
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+final class HostInsightsAllTimeFamily extends $Family
+    with $FunctionalFamilyOverride<HostInsightsAllTime?, String> {
+  HostInsightsAllTimeFamily._()
+    : super(
+        retry: null,
+        name: r'hostInsightsAllTimeProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The all-time numbers under the report; null until the organizer is read.
+  /// Followers and the rating come with the organizer, the hosted events are
+  /// counted once, and the guests who came back are read only for someone who
+  /// may see the guests.
+
+  HostInsightsAllTimeProvider call(String organizerId) =>
+      HostInsightsAllTimeProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostInsightsAllTimeProvider';
 }
 
 /// The commands Insights and the event report run on their reads.
@@ -253,7 +361,7 @@ final class HostEventReportControllerProvider
 }
 
 String _$hostEventReportControllerHash() =>
-    r'0c6cf4786fb4d27230ec094e315c4705d2b45892';
+    r'7c8b7912816c345b17890d70a3875f347b2569e4';
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),

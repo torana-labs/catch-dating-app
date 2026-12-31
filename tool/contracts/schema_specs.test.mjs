@@ -60,13 +60,13 @@ test("helper schemas, fixtures and listed files are not specs", () => {
 test("exceptions supply what a schema file cannot say", () => {
   const [spec] = discover({"http/join.schema.json": {title: "free text, not a type name"}}, {exceptions: {
     names: {"http/join.schema.json": "JoinHTTPRequest"},
-    typeOutputs: {JoinHTTPRequest: "functions/src/shared/generated/joinHttpRequest.ts"},
+    typeOutputs: {JoinHTTPRequest: "functions/src/platform/generated/joinHttpRequest.ts"},
     additionalTypeOutputDirectories: {"website/generated": ["JoinHTTPRequest"]},
   }});
   assert.deepEqual(spec, {
     name: "JoinHTTPRequest",
     source: "http/join.schema.json",
-    typeOutput: "functions/src/shared/generated/joinHttpRequest.ts",
+    typeOutput: "functions/src/platform/generated/joinHttpRequest.ts",
     additionalTypeOutputs: ["website/generated/joinHttpRequest.ts"],
   });
 });

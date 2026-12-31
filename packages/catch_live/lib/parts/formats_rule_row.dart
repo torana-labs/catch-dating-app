@@ -39,7 +39,8 @@ String formatsRuleModeLabel(BuildContext context, String mode) {
 
 /// One grouping rule as a row: the question, where it comes from, how it
 /// is used and how much, and how many guests agreed to their answer being
-/// used. The row draws nothing of its own.
+/// used, with any typed answers left to sort. The row draws nothing of its
+/// own.
 class FormatsRuleRow extends StatelessWidget {
   const FormatsRuleRow({
     super.key,
@@ -66,6 +67,12 @@ class FormatsRuleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final coverage = this.coverage;
+    final agreed = coverage == null
+        ? null
+        : l10n.hostFormatsRuleAgreed(
+            agreed: coverage.grantedCount,
+            total: rosterCount,
+          );
     return CatchIndexRow(
       title: question,
       subtitle: l10n.hostFormatsRuleLine(
@@ -76,16 +83,18 @@ class FormatsRuleRow extends StatelessWidget {
           formatsRuleStrength(rule.weight),
         ),
       ),
-      meta: coverage == null
-          ? null
-          : l10n.hostFormatsRuleAgreed(
-              agreed: coverage.grantedCount,
-              total: rosterCount,
+      meta: agreed == null || coverage!.unsortedGuestCount == 0
+          ? agreed
+          : l10n.hostFormatsRuleMeta(
+              agreed: agreed,
+              sort: l10n.hostFormatsRuleToSort(
+                count: coverage.unsortedGuestCount,
+              ),
             ),
       icon: CatchIcons.forms,
       onTap: onTap,
       density: CatchIndexRowSize.roomy,
-      chevron: onTap != null,
+      end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
     );
   }
 }

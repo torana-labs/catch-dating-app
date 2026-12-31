@@ -90,6 +90,20 @@ void main() {
       expect(accumulated.isExhaustive, isTrue);
       expect(internalRepository.startAfterCalls, [null, internalCursor]);
       expect(externalRepository.calls, 1);
+
+      // A refresh reads both pages again, so the list keeps its length.
+      container.invalidate(provider);
+      final refreshed = await container.read(provider.future);
+      expect(refreshed.internalEvents.map((event) => event.id), [
+        'event-1',
+        'event-2',
+      ]);
+      expect(internalRepository.startAfterCalls, [
+        null,
+        internalCursor,
+        null,
+        internalCursor,
+      ]);
     },
   );
 

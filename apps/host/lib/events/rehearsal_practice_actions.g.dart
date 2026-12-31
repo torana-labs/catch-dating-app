@@ -72,7 +72,7 @@ final class HostRehearsalPracticeBusyProvider
 }
 
 String _$hostRehearsalPracticeBusyHash() =>
-    r'3ca53e396c6269f2555f8d16c5e0e5f50dc00c39';
+    r'9b688fd91fd0cf5f7cd760c8c45306007587051e';
 
 /// A practice command is on its way.
 

@@ -9,6 +9,7 @@ import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/domain/program_inbox_views.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -30,8 +31,7 @@ typedef _Rows = List<Map<Object?, Object?>>;
 class ProgramInboxViewsRepository {
   const ProgramInboxViewsRepository(this._firestore, this._access, this._clock);
 
-  static const threadPageSize = 50;
-  static const maxThreads = 500;
+  static const threadPageSize = 200;
   static const messagePageSize = 50;
   static const cannedPageSize = 50;
   static const maxCannedReplies = 100;
@@ -84,9 +84,9 @@ class ProgramInboxViewsRepository {
     return _allPages(
       _newestThreads(rows),
       pageSize: threadPageSize,
-      maxRows: maxThreads,
+      maxRows: programGuestRowLimit,
       context: _threadsContext,
-    ).map((pages) => pages.rows);
+    );
   }
 
   // firestore-index: programWhatsappThreadViews(programId:ASCENDING, lastMessageAtMillis:DESCENDING, __name__:DESCENDING)
@@ -103,22 +103,17 @@ class ProgramInboxViewsRepository {
     String threadId,
     String uid,
   ) {
-    final source =
-        _gated<({Map<Object?, Object?> thread, _Rows messages, bool more})>(
-          programId,
-          uid,
-          () => combineLatest(
-            _threadRow(programId, threadId),
-            _messages(programId, threadId),
-            (thread, messages) => (
-              thread: thread,
-              messages: messages.rows,
-              more: messages.hasMore,
-            ),
-          ),
-        );
+    final source = _gated<({Map<Object?, Object?> thread, _Rows messages})>(
+      programId,
+      uid,
+      () => combineLatest(
+        _threadRow(programId, threadId),
+        _messages(programId, threadId),
+        (thread, messages) => (thread: thread, messages: messages),
+      ),
+    );
     return clockedListener<
-          ({Map<Object?, Object?> thread, _Rows messages, bool more}),
+          ({Map<Object?, Object?> thread, _Rows messages}),
           ({ProgramWhatsappThread value, DateTime? next})
         >(
           source,
@@ -128,7 +123,6 @@ class ProgramInboxViewsRepository {
               programId: programId,
               threadRow: raw.thread,
               messageRows: raw.messages,
-              moreMessages: raw.more,
               now: now,
             );
             final closes = value.summary.serviceWindowExpiresAt;
@@ -158,10 +152,8 @@ class ProgramInboxViewsRepository {
       );
 
   // firestore-index: programWhatsappMessages(programId:ASCENDING, threadId:ASCENDING, createdAtMillis:DESCENDING)
-  Stream<({_Rows rows, bool hasMore})> _messages(
-    String programId,
-    String threadId,
-  ) => _allPages(
+  /// One row past the window, which says older messages are left out.
+  Stream<_Rows> _messages(String programId, String threadId) => _allPages(
     _firestore
         .collection('programWhatsappMessages')
         .where('programId', isEqualTo: programId)
@@ -169,7 +161,7 @@ class ProgramInboxViewsRepository {
         .orderBy('createdAtMillis', descending: true)
         .orderBy(FieldPath.documentId, descending: true),
     pageSize: messagePageSize,
-    maxRows: programWhatsappThreadMessageWindow,
+    maxRows: programWhatsappThreadMessageWindow + 1,
     context: _threadContext,
   );
 
@@ -185,7 +177,7 @@ class ProgramInboxViewsRepository {
       pageSize: cannedPageSize,
       maxRows: maxCannedReplies,
       context: _cannedContext,
-    ).map((pages) => programCannedRepliesFromViews(pages.rows)),
+    ).map(programCannedRepliesFromViews),
   );
 
   Query<Map<String, dynamic>> _cannedReplies(String programId) => _firestore
@@ -193,9 +185,8 @@ class ProgramInboxViewsRepository {
       .where('programId', isEqualTo: programId)
       .orderBy(FieldPath.documentId);
 
-  /// Every row of [query], a page at a time (each page its own listener),
-  /// with whether the cap cut the list short.
-  Stream<({_Rows rows, bool hasMore})> _allPages(
+  /// Every row of [query], a page at a time (each page its own listener).
+  Stream<_Rows> _allPages(
     Query<Map<String, dynamic>> query, {
     required int pageSize,
     required int maxRows,
@@ -208,18 +199,7 @@ class ProgramInboxViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: context,
     );
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return (
-        rows: pages.items,
-        hasMore: pages.hasMore && pages.items.length >= maxRows,
-      );
-    });
+    return watchWholeList(pager);
   }
 }
 
@@ -233,20 +213,17 @@ ProgramInboxViewsRepository programInboxViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-String _signedInUid(Ref ref, String action) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) throw SignInRequiredException(action);
-  return uid;
-}
-
 /// Every thread row of the program, live.
 @riverpod
 Stream<List<Map<Object?, Object?>>> programWhatsappThreadRowsStream(
   Ref ref,
   String programId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchThreadRows(programId, _signedInUid(ref, 'view the guest messages'));
+) => ref.watchSignedIn(
+  'view the guest messages',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchThreadRows(programId, uid),
+);
 
 /// One conversation, live.
 @riverpod
@@ -254,19 +231,21 @@ Stream<ProgramWhatsappThread> programWhatsappThreadStream(
   Ref ref,
   String programId,
   String threadId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchThread(
-      programId,
-      threadId,
-      _signedInUid(ref, 'view the conversation'),
-    );
+) => ref.watchSignedIn(
+  'view the conversation',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchThread(programId, threadId, uid),
+);
 
 /// The program's saved replies, live.
 @riverpod
 Stream<List<ProgramCannedReply>> programCannedRepliesStream(
   Ref ref,
   String programId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchCannedReplies(programId, _signedInUid(ref, 'view the saved replies'));
+) => ref.watchSignedIn(
+  'view the saved replies',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchCannedReplies(programId, uid),
+);

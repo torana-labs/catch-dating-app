@@ -17,9 +17,9 @@ this text is adapted to it.
 Redesigned screens read through Firestore listeners by default, and the read
 models they need are built first (#1488). Cloud Functions stay for commands
 and for eight reads that cannot move: `previewEventOfferPreferences`,
-`createEventVenueSession`, `listOrganizerLumaEvents`, `manageHostRosterIntake`,
-`getEventInviteLinkToken`, `getEventAssistanceDepartureRoster`,
-`getEventAssistanceRuntimeConfig` and `getHostAnalytics`.
+`createEventVenueSession`, `listOrganizerLumaEvents`, `getEventInviteLinkToken`,
+`getEventAssistanceDepartureRoster`, `getEventAssistanceRuntimeConfig`,
+`getEventGroupDuties` and `getHostAnalytics`.
 
 Decision S (2 November) settles what the cache serves: the timed policies,
 `ref.callableRead` and tags serve those eight callables and the one-shot gets
@@ -32,7 +32,10 @@ updates.
 Of the eight, a command (create, manage, preview, token issue) stays a plain
 callable and declares what its write makes stale; a read goes through
 `ref.callableRead` with its freshness-table policy. `getHostAnalytics`
-(`hostReports`) is on the contract. The departure roster review, the runtime
+(`hostReports`) and
+`getEventGroupDuties` (`liveOperations`) are on the contract. The second stays
+a function because staff hold no read rule on group, guest or visit documents:
+the server answers with only the groups that person looks after. The departure roster review, the runtime
 sender pages and the Luma event list are still called imperatively from their
 flows: the first two are steps inside a reviewed command, checked against the
 listener snapshot they were read from, and the third is keyed by an API key
@@ -228,7 +231,7 @@ Every migrated read owner passes the six tests in
 outliving `retain`; a new session never observing the previous session's
 value; a write tag refetching only the matching keys. Apply it with a
 `CacheHarnessSubject` that routes the read owner's backend to the harness's
-counting fake, as `test/platform/cache/cache_lifetime_test.dart` does.
+counting fake, as `packages/catch_account/test/data/cache_lifetime_test.dart` does.
 
 ## Enforcement
 
@@ -306,4 +309,4 @@ with no list.
 | Still working, unknown write outcome | `packages/platform/lib/riverpod_ui/pending_write_observer.dart`, `packages/platform/lib/errors/write_outcome.dart` |
 | Listener first-value deadline | `packages/platform/lib/firebase/listener_first_value.dart` |
 | Time to content | `packages/platform/lib/cache/screen_time_to_content.dart` |
-| Tests and harness | `test/platform/cache/` |
+| Tests and harness | `packages/platform/test/cache/` |

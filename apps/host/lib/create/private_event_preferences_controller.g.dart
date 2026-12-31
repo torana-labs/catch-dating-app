@@ -59,7 +59,7 @@ final class PrivateEventPreferencesDependenciesProvider
 }
 
 String _$privateEventPreferencesDependenciesHash() =>
-    r'785f23a05e18283d21955e47bdd9ecf0683d1171';
+    r'99976c0908b4afbeedbd1d594c1055086f1bb8c1';
 
 @ProviderFor(PrivateEventPreferencesController)
 final privateEventPreferencesControllerProvider =

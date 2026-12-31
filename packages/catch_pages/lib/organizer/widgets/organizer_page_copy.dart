@@ -8,7 +8,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 // How the organizer page words and colors the page record, as the website's
-// page view does (website/src/features/organizers/organizerPageView.ts). The
+// page view does (website/src/features/organizers/model/organizerPageView.ts). The
 // facts themselves come from the record.
 
 /// The format the page takes its color from: what the organizer mostly runs.

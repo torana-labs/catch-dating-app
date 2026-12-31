@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_formats/domain/event_run_settings.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_plan_body.dart';
@@ -8,10 +11,12 @@ import 'package:catch_host_app/events/event_plan_controller.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/event_plan_step_controller.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/widgets/event_guest_options_section.dart';
 import 'package:catch_host_app/events/widgets/event_plan_step_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_success_readiness_field.dart';
 import 'package:catch_host_app/live/assistance/event_success_room_setup_section.dart';
-import 'package:catch_host_app/live/assistance/host_setup/event_success_readiness_field.dart';
-import 'package:catch_host_app/live/assistance/host_setup/event_success_target_attendees_field.dart';
+import 'package:catch_host_app/live/assistance/event_success_target_attendees_field.dart';
+import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -52,6 +57,9 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   int? _target;
   String? _layoutId;
 
+  /// How the event runs, as changed here and not yet saved.
+  EventSuccessHostDraft? _run;
+
   /// The step in the editor sheet, and whether it is new; null when the
   /// sheet is down.
   ({EventSuccessPlanStep step, bool isNew, int index})? _editing;
@@ -73,6 +81,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
       ref,
       mutations: [
         HostEventCommands.savePlanMutation,
+        HostEventCommands.guestOptionsMutation,
         HostEventPlanCommands.saveStepMutation,
         EventSuccessController.upsertLayoutMutation,
       ],
@@ -81,6 +90,11 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     final editing = _editing;
     final options = {...state.options, ..._changed};
     final plan = state.plan;
+    final profile = state.profile;
+    final run = _run ?? plan?.hostDraft;
+    final savingGuests = ref
+        .watch(HostEventCommands.guestOptionsMutation)
+        .isPending;
     final target = _target ?? state.targetAttendees;
     final layoutId = _layoutId ?? state.layoutId;
     final dirty =
@@ -88,7 +102,8 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           (entry) => state.options[entry.key] != entry.value,
         ) ||
         (_target != null && _target != state.targetAttendees) ||
-        (_layoutId != null && _layoutId != state.layoutId);
+        (_layoutId != null && _layoutId != state.layoutId) ||
+        (_run != null && _planToSave(plan, profile) != plan);
     final organizerId = state.organizerId;
     final layouts =
         organizerId == null || state.unitKind == EventSuccessUnitKind.wholeGroup
@@ -101,6 +116,27 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     // set for and, when guests sit at tables or in teams, the room layout,
     // all as the old event screen's setup drew them.
     final setup = <Widget>[
+      if (plan != null && profile != null && run != null) ...[
+        HostEventGuestOptionsSection(
+          offered: eventRunMessagesOffered
+              ? plan.hostDraft.messagesFor(profile)
+              : const {},
+          messages: plan.messages,
+          guestPhotos: plan.guestPhotos,
+          onChanged: savingGuests
+              ? null
+              : (messages, {required guestPhotos}) => unawaited(
+                  _saveGuestOptions(messages, guestPhotos: guestPhotos),
+                ),
+        ),
+        if (state.editable || run.hasContests)
+          EventRunSettingsEditor(
+            draft: run,
+            formatOutcome: profile.unitOutcome,
+            enabled: state.editable,
+            onChanged: (change) => setState(() => _run = change(run)),
+          ),
+      ],
       if (plan != null &&
           (state.readinessIssues.isNotEmpty ||
               (target != null &&
@@ -109,7 +145,6 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
         CatchSection(
           key: const ValueKey<String>('host-event-plan-setup'),
           title: l10n.eventSuccessEventSuccessSetupBodyTitleBeforeTheEvent,
-          dividers: CatchSectionPlacement.none,
           children: [
             if (state.readinessIssues.isNotEmpty)
               EventSuccessReadinessField(issues: state.readinessIssues),
@@ -225,6 +260,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
                             _changed.clear();
                             _target = null;
                             _layoutId = null;
+                            _run = null;
                           })
                         : null,
                   ),
@@ -285,8 +321,40 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     showCatchNotice(context, saved);
   }
 
+  /// The saved plan run the way the host has it now.
+  EventSuccessPlan? _planToSave(
+    EventSuccessPlan? plan,
+    EventSuccessActivityProfile? profile,
+  ) {
+    final run = _run;
+    return run == null || profile == null
+        ? plan
+        : plan?.runningAs(run, profile);
+  }
+
+  Future<void> _saveGuestOptions(
+    Set<EventRunMessage> messages, {
+    required bool guestPhotos,
+  }) async {
+    try {
+      await HostEventCommands.guestOptionsMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostEventCommandsProvider.notifier)
+            .saveGuestOptions(
+              eventId: widget.request.eventId,
+              messages: messages,
+              guestPhotos: guestPhotos,
+            ),
+      );
+    } on Object {
+      // The mutation's error shows as a notice.
+    }
+  }
+
   Future<void> _save(Map<HostEventPlanOption, bool> options) async {
-    final plan = ref.read(hostEventPlanControllerProvider(widget.request)).plan;
+    final state = ref.read(hostEventPlanControllerProvider(widget.request));
+    final plan = _planToSave(state.plan, state.profile);
     if (plan == null) return;
     final saved = context.l10n.hostEventsPlanSaved;
     try {
@@ -311,6 +379,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
       _changed.clear();
       _target = null;
       _layoutId = null;
+      _run = null;
     });
     showCatchNotice(context, saved);
   }

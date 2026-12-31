@@ -442,6 +442,84 @@ final class WatchEventsForOrganizerFamily extends $Family
   String toString() => r'watchEventsForOrganizerProvider';
 }
 
+/// How many events the organizer has hosted, counted when a screen opens.
+
+@ProviderFor(hostedEventCount)
+final hostedEventCountProvider = HostedEventCountFamily._();
+
+/// How many events the organizer has hosted, counted when a screen opens.
+
+final class HostedEventCountProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
+    with $FutureModifier<int>, $FutureProvider<int> {
+  /// How many events the organizer has hosted, counted when a screen opens.
+  HostedEventCountProvider._({
+    required HostedEventCountFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostedEventCountProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostedEventCountHash();
+
+  @override
+  String toString() {
+    return r'hostedEventCountProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int> create(Ref ref) {
+    final argument = this.argument as String;
+    return hostedEventCount(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostedEventCountProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostedEventCountHash() => r'f864fa6b4143fa16ecbf4d05a545ee5d0a9f923e';
+
+/// How many events the organizer has hosted, counted when a screen opens.
+
+final class HostedEventCountFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int>, String> {
+  HostedEventCountFamily._()
+    : super(
+        retry: null,
+        name: r'hostedEventCountProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// How many events the organizer has hosted, counted when a screen opens.
+
+  HostedEventCountProvider call(String organizerId) =>
+      HostedEventCountProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostedEventCountProvider';
+}
+
 /// The organizer's live and coming events, as a Firestore listener: it
 /// declares no cache tags or lifetime, and writes never invalidate it.
 
@@ -614,92 +692,4 @@ final class EventVenueSessionFamily extends $Family
 
   @override
   String toString() => r'eventVenueSessionProvider';
-}
-
-/// Returns upcoming events from clubs the user follows.
-
-@ProviderFor(recommendedEvents)
-final recommendedEventsProvider = RecommendedEventsFamily._();
-
-/// Returns upcoming events from clubs the user follows.
-
-final class RecommendedEventsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<Event>>,
-          List<Event>,
-          FutureOr<List<Event>>
-        >
-    with $FutureModifier<List<Event>>, $FutureProvider<List<Event>> {
-  /// Returns upcoming events from clubs the user follows.
-  RecommendedEventsProvider._({
-    required RecommendedEventsFamily super.from,
-    required RecommendedEventsQuery super.argument,
-  }) : super(
-         retry: null,
-         name: r'recommendedEventsProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$recommendedEventsHash();
-
-  @override
-  String toString() {
-    return r'recommendedEventsProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $FutureProviderElement<List<Event>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<List<Event>> create(Ref ref) {
-    final argument = this.argument as RecommendedEventsQuery;
-    return recommendedEvents(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is RecommendedEventsProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$recommendedEventsHash() => r'6921697995784cf88ddb76c73d27f04f778ad2b7';
-
-/// Returns upcoming events from clubs the user follows.
-
-final class RecommendedEventsFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          FutureOr<List<Event>>,
-          RecommendedEventsQuery
-        > {
-  RecommendedEventsFamily._()
-    : super(
-        retry: null,
-        name: r'recommendedEventsProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Returns upcoming events from clubs the user follows.
-
-  RecommendedEventsProvider call(RecommendedEventsQuery query) =>
-      RecommendedEventsProvider._(argument: query, from: this);
-
-  @override
-  String toString() => r'recommendedEventsProvider';
 }

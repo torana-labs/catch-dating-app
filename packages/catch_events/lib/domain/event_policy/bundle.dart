@@ -188,7 +188,6 @@ class EventPolicyBundle {
     );
   }
 
-  int get capacityLimit => admissionPolicy.capacityLimit;
   int get basePriceInPaise => pricingPolicy.basePrice.inPaise;
 
   bool get usesBalancedRatio =>
@@ -202,8 +201,6 @@ class EventPolicyBundle {
       admissionPolicy.inviteRequired;
 
   bool get usesDemandPricing => pricingPolicy.hasDemandPricing;
-
-  bool get hasCancellationPolicy => cancellationPolicy.isApplicable;
 
   bool get usesCrossPathsPairInventory =>
       admissionPolicy.crossPathsPairInventory.isEnabled;

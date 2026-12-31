@@ -16,6 +16,6 @@
     "dispatchProgramTravelLegs"
   ],
   "migrationNotes": [
-    "Readiness counts of inbound journeys. The program-live-board-views copy-forward migration creates views for sources that predate the triggers and leaves views the triggers wrote alone."
+    "Readiness counts of inbound journeys. A finished one-off (program-live-board-views) created views for sources that predate the triggers and left views the triggers wrote alone."
   ]
 }

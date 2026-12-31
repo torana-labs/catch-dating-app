@@ -11,7 +11,7 @@ import type {AdminManageNominatorCreditsCallableResponse} from
   "../../../generated/contracts/adminManageNominatorCreditsCallableResponse";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
-import {sampleGrowth, sampleNominatorCredits} from "./growthSamples";
+import {sampleGrowth, sampleNominatorCredits} from "../model/growthSamples";
 
 export type Growth = AdminGetGrowthCallableResponse;
 export type GrowthRange = Growth["range"];

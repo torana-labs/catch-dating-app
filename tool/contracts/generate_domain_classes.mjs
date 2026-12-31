@@ -21,7 +21,7 @@
 // class intentionally omits, and MatchDocument requires participantIds which the
 // Match class does not carry. Emitting the full schema would change the public
 // API and the wire shape (toJson keys), which the conservatism rules forbid and
-// which test/core/domain_fixture_parity_test.dart guards against.
+// which test/architecture/domain_fixture_parity_test.dart guards against.
 //
 // So each generated class is described by an explicit projection spec: an ordered
 // list of fields, each tracking a schema property by name. The generator:
@@ -131,7 +131,6 @@ const SPECS = [
   "schema": "shared/event_common.schema.json",
   "pointer": "/definitions/eventItineraryItem",
   "output": "packages/catch_events/lib/domain/event_itinerary.dart",
-  "extensionFile": "packages/catch_events/lib/domain/event_itinerary_extensions.dart",
   "imports": [
     "import 'package:catch_events/domain/event_meeting_location.dart';"
   ],
@@ -268,7 +267,7 @@ const SPECS = [
   "classes": [
     {
       "name": "Event",
-      "requiredPointer": "/allOf/0/else/required",
+      "requiredPointer": "/allOf/1/then/required",
       "fields": [
         {
           "name": "id",

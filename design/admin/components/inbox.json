@@ -18,7 +18,7 @@
           "journey"
         ]
       },
-      "notes": "The Intake inbox: listings, imported events, claims, enquiries, launch access and stuck intake in one oldest-first queue with real totals per scope and type, on CatchWorkspaceHeader and CatchTable, with the selected item beside it on CatchPaneLayout queue: facts on CatchMetaRow, How it got here on the CatchSection timeline, and the decision on CatchDock pane. Ops recommend claims; the owner decides them."
+      "notes": "The Intake inbox: listings, imported events, claims, enquiries, launch access and stuck intake in one oldest-first queue with real totals per scope and type, on CatchWorkspaceHeader and CatchTable, with the selected item beside it on CatchPaneLayout queue: facts on CatchMetaRow, How it got here on the CatchSection timeline, and the decision on CatchDock pane. Ops recommend claims; the owner decides them. A booked walkthrough is confirmed or cancelled in the dock, and a lead shows when its reply is due."
     },
     {
       "id": "route_inbox_live_controller",

@@ -1,4 +1,4 @@
-import {cleanup, render, screen, within} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchCardGrid} from "./CatchCardGrid";
 
@@ -68,7 +68,7 @@ describe("CatchCardGrid", () => {
     expect(screen.getByRole("link", {name: "Notify me"}).dataset.variant).toBe("secondary");
   });
 
-  it("draws person, story, review and organiser cards", () => {
+  it("draws person, story, review and organizer cards", () => {
     const {rerender} = render(<CatchCardGrid items={[{id: "p", name: "Sample person", role: "Sample role"}]} kind="person" title="People" />);
     expect(screen.getByRole("heading", {level: 3, name: "Sample person"})).toBeTruthy();
     rerender(<CatchCardGrid items={[{id: "s", title: "Sample story", href: "/s"}]} kind="story" title="Stories" />);
@@ -77,12 +77,12 @@ describe("CatchCardGrid", () => {
     expect(screen.getByText("A sample review.")).toBeTruthy();
     rerender(
       <CatchCardGrid
-        items={[{id: "o", name: "Sample organiser", subtitle: "Sample runs", monogramGround: "coral", next: "Next: sample", footnote: "Sample footnote"}]}
+        items={[{id: "o", name: "Sample organizer", subtitle: "Sample runs", monogramGround: "coral", next: "Next: sample", footnote: "Sample footnote"}]}
         kind="org"
-        title="Organisers"
+        title="Organizers"
       />,
     );
-    expect(screen.getByText("Sample organiser")).toBeTruthy();
+    expect(screen.getByText("Sample organizer")).toBeTruthy();
   });
 
   it("uses h2 card titles under a level-1 headline", () => {
@@ -137,15 +137,24 @@ describe("CatchCardGrid", () => {
 
   it("adds titled chip rows after the chips, each list named by its title, with a dot only where a chip names one", () => {
     render(
-      <CatchCardGrid chipGroups={[{title: "By organisation", chips: [{label: "Venues", href: "/host/venues/"}]}, {title: "Empty row", chips: []}]}
+      <CatchCardGrid chipGroups={[{title: "By organization", chips: [{label: "Venues", href: "/host/venues/"}]}, {title: "Empty row", chips: []}]}
         chips={[{label: "Studios", href: "/host/studios/", dot: "indigo"}]}
         items={[{id: "run", title: "Run clubs", body: "Pace groups.", more: "For run clubs", href: "/host/run-clubs/", ground: "coral", format: "run"}]}
         kind="format" layout="rail" title="Find your page" />,
     );
-    const row = screen.getByRole("list", {name: "By organisation"});
+    const row = screen.getByRole("list", {name: "By organization"});
     expect(within(row).getByRole("link", {name: "Venues"}).getAttribute("href")).toBe("/host/venues/");
     expect(within(row).getByRole("link", {name: "Venues"}).querySelector("[data-ground]")).toBeNull();
     expect(screen.getByRole("link", {name: "Studios"}).querySelector("[data-ground='indigo']")).toBeTruthy();
     expect(screen.queryByText("Empty row")).toBeNull();
+  });
+
+  it("draws a format's artwork when its photo fails to load", () => {
+    const {container} = render(<CatchCardGrid
+      items={[{id: "run", title: "Running", body: "Pace groups.", more: "For runners", href: "/host/running/", ground: "coral", format: "run", photoUrl: "/run.jpg"}]}
+      kind="format" label="Formats" />);
+    fireEvent.error(container.querySelector('img[src="/run.jpg"]')!);
+    expect(container.querySelector('img[src="/run.jpg"]')).toBeNull();
+    expect(container.querySelector("svg, img")).toBeTruthy();
   });
 });

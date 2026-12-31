@@ -7,7 +7,7 @@ import {trackSiteCtaClick} from "./siteTracking";
 
 vi.mock("./siteTracking", () => ({slugForTracking: (value: string) => value, trackSiteCtaClick: vi.fn()}));
 afterEach(() => {cleanup(); vi.mocked(trackSiteCtaClick).mockReset();});
-// The main bar only opens pages: What's on (plans and organisers as tabs), Safety and For hosts.
+// The main bar only opens pages: What's on (plans and organizers as tabs), Safety and For hosts.
 const globalLabels = ["What’s on", "Safety", "For hosts"];
 const destinations = ["/explore/", "/safety/", "/host/"];
 // The For hosts menu's columns and pages, in reading order (the canvas's KitHeader menu).
@@ -121,10 +121,10 @@ describe("canonical public chrome", () => {
     const panel = document.getElementById(forHosts.getAttribute("aria-controls")!)!;
     // The canvas's columns, each list named by its title.
     expect(within(panel).getAllByRole("list").map((list) => document.getElementById(list.getAttribute("aria-labelledby")!)?.textContent))
-      .toEqual(["Product", "By format", "By organisation", "Programs", "Where you are"]);
+      .toEqual(["Product", "By format", "By organization", "Programs", "Where you are"]);
     const hrefs = within(panel).getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(hrefs).toEqual(forHostsColumns.flatMap((section) => section.links.map((link) => link.href)));
-    // Every product page and every organiser type page is one press away.
+    // Every product page and every organizer type page is one press away.
     for (const page of [...productPages, ...hostTypePages]) expect(hrefs, page).toContain(page);
     expect(within(within(panel).getByRole("list", {name: "Product"})).getAllByRole("link")[0].getAttribute("href")).toBe("/host/");
     for (const page of ["/weddings/", "/programmes/", "/host/first-event/", "/host/switch/", "/host/demo/", "/claim/", "/host/walkthrough/"]) {
@@ -323,5 +323,19 @@ describe("canonical public chrome", () => {
     const nav = within(screen.getByRole("navigation", {name: "Footer"}));
     expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Own column"]);
     expect(nav.getByRole("button", {name: publicSiteCopy.privacyChoices})).toBeTruthy();
+  });
+
+  it("marks the page the visitor is on, in the bar and in a dropdown", () => {
+    window.history.replaceState({}, "", "/safety/?from=footer");
+    render(<PublicSiteHeader />);
+    const current = () => screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page")
+      .map((link) => link.getAttribute("href"));
+    expect(current()).toEqual(["/safety/"]);
+    cleanup();
+    window.history.replaceState({}, "", "/host/venues/");
+    render(<PublicSiteHeader variant="host" />);
+    fireEvent.click(screen.getByRole("button", {name: "For hosts"}));
+    expect(current()).toEqual(["/host/venues/"]);
+    window.history.replaceState({}, "", "/");
   });
 });

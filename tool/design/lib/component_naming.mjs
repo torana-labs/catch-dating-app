@@ -49,7 +49,7 @@ export function isAppSharedWidgetSource(file) {
 }
 
 const newRootCompositionFile =
-  /^(?:apps\/[^/]+\/lib|lib\/pages|packages\/catch_pages\/lib)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
+  /^(?:apps\/[^/]+\/lib|packages\/catch_pages\/lib)\/(?:.+\/widgets\/.+|(?:.+\/)?[^/]+_(?:screen|body|state))\.dart$/u;
 
 /**
  * Screens, bodies, states and screen-local `widgets/` under the D24 roots. They
@@ -107,6 +107,9 @@ export function roleNounRedirectAdvice(name, redirects) {
 export function reservedPrefixAllowed(file) {
   return file.startsWith("packages/catch_ui/") || file.startsWith("packages/catch_tokens/") ||
     file.startsWith("packages/platform/lib/riverpod_ui/") ||
+    // The plain value CatchAsyncBoundary draws. It sits outside riverpod_ui so
+    // screen state can hold a read without importing widgets.
+    file === "packages/platform/lib/catch_async_state.dart" ||
     // App bootstrap files carry the product name, as the grammar exempts them.
     /^lib\/[^/]+\.dart$/u.test(file) || /^apps\/(?:consumer|host)\/lib\/[^/]+\.dart$/u.test(file);
 }
@@ -284,6 +287,11 @@ export function sharedWidgetNamingProblems({components, declarations}) {
     }
   }
 
+  // A part alone in its role has no peer there; it names its nearest part.
+  function sharesRole(entry) {
+    return entries.some((other) => other.id !== entry.id && other.roleNoun === entry.roleNoun);
+  }
+
   function validateComparison(entry) {
     const {comparedWith, reason} = entry.naming;
     if (!Array.isArray(comparedWith) || comparedWith.length === 0 ||
@@ -295,7 +303,7 @@ export function sharedWidgetNamingProblems({components, declarations}) {
       const other = byId.get(id);
       if (!other || other.id === entry.id) {
         problems.push(`${entry.id}: comparison must name another existing contract: ${id}`);
-      } else if (other.roleNoun !== entry.roleNoun &&
+      } else if (other.roleNoun !== entry.roleNoun && sharesRole(entry) &&
         other.id !== entry.governance?.parentConceptId) {
         problems.push(`${entry.id}: comparison ${id} must share its role or own its parent concept`);
       }

@@ -1,40 +1,8 @@
 import {brand} from "./brand.ts";
 
 export const eventDetailCopy = {
-  menu: {
-    dialogLabel: "Event navigation", openLabel: "Menu", closeLabel: "Close",
-    kicker: brand.name, hint: "Find your people. Make a plan.", navLabel: "Event links",
-  },
-  invitation: {
-    about: "About this event", itinerary: "The plan", coverAlt: "Event artwork for {title}",
-    offset: (minutes: number) => minutes === 0 ? "Start" : `+${minutes} min`,
-  },
-  nav: {
-    help: "Help",
-    organizers: "Organizers",
-    host: "Host an event",
-    organizerAction: "View organizer",
-  },
   hero: {
-    catchEyebrow: `${brand.name} event`,
-    externalEyebrow: "Source-backed event · {source}",
-    catchSupply: `Created and managed in ${brand.name}`,
-    externalSupply: "Published by {source}",
-    byOrganizer: "Hosted by {organizer}",
-    catchActionHeading: "Your event access",
     guestAction: "Check event access",
-    webPaidHeading: "Your event registration",
-    closedHeading: "Registration closed",
-    webActionHeading: "Register here with your phone",
-    webActionBody:
-      "No app or Consumer profile is required. Verify your number, add your name, and the organizer will see you on the event roster.",
-    webWaitlistHeading: "Join the waitlist with your phone",
-    webWaitlistBody:
-      "The confirmed roster is full. Verify your number to join the event-scoped waitlist without an app or Consumer profile.",
-    externalActionHeading: "Registration stays with {source}",
-    externalActionBody:
-      `${brand.name} does not sell, reserve, or waitlist places for this event. Confirm the latest details before you go.`,
-    officialSourceAction: "Open official source",
     webRegistration: {
       nameLabel: "Your name",
       namePlaceholder: "Name for the event roster",
@@ -45,8 +13,6 @@ export const eventDetailCopy = {
       sendCodeAction: "Send OTP",
       registerAction: "Register",
       confirmAction: "Verify and register",
-      sendingCodeAction: "Sending OTP...",
-      registeringAction: "Registering...",
       codeSent: "OTP sent. Enter the code from your phone.",
       success: "You are registered. The organizer now has you on the event roster.",
       alreadyRegistered: "You were already registered. Your roster place is confirmed.",
@@ -65,88 +31,15 @@ export const eventDetailCopy = {
       eventUnavailable: "Registration changed while you were signing up. Refresh the event page for the latest availability.",
       genericError: "Something went wrong. Please try again.",
     },
-    viewDetailsAction: "View event details",
-    organizerAction: "View organizer profile",
-    claimAction: "Claim this organizer listing",
-    hostedByLabel: "Hosted by",
-    planLabel: "The plan",
-    facts: {
-      when: "When",
-      where: "Where",
-      format: "Format",
-    },
-    organizerMetrics: {
-      rating: "Rating",
-      reviews: "Organizer reviews",
-      members: "Members",
-    },
   },
-  details: {
-    eyebrow: "Event details",
-    title: "Plan with the published information",
-    body:
-      "Event pages show the latest approved listing data. Missing details are labelled instead of inferred.",
-    schedule: "Schedule",
-    timezone: "Time zone",
-    location: "Location",
-    locationDisclosure: "Location notes",
-    price: "Price",
-    registration: "Registration",
-    requirements: "Requirements",
-    accessibility: "Accessibility",
-    freshness: "Source freshness",
-    timezoneMissing: "Not provided by the organizer",
-    locationCatchFallback:
-      `Additional meeting instructions may be shown in the ${brand.name} app after booking.`,
-    locationExternalFallback:
-      "Confirm the final meeting point on the official source before attending.",
-    requirementsMissing: "No requirements were provided in this listing.",
-    accessibilityMissing: "Accessibility information was not provided in this listing.",
-    freshnessTemplate: "Listing sources last reviewed {date}",
-    catchRegistrationOpen: `{count} spots shown; booking is available in the ${brand.name} app.`,
-    catchRegistrationFull: `Shown as full; check the ${brand.name} app for waitlist updates.`,
-    webRegistrationOpen: "{count} spots shown; phone OTP registration is available here.",
-    webRegistrationWaitlist: "The confirmed roster is full; phone OTP waitlist registration is available here.",
-    registrationClosed: "Registration is closed for this event.",
-    externalRegistration: "Check current availability on the official source.",
-  },
-  provenance: {
-    eyebrow: "Listing provenance",
-    title: "Know who supplied the event",
-    catchBody:
-      `This event was created in ${brand.name}. Organizer verification is shown separately so an app-created event is not mistaken for an owner-verified organizer.`,
-    externalBody:
-      `This event was collected from an approved public source. ${brand.name} keeps it read-only and sends registration back to that source.`,
-    sourceLabel: "Event source",
-    organizerLabel: "Organizer status",
-    reviewedLabel: "Last reviewed",
-  },
-  reviews: {
-    eyebrow: "Event reviews",
-    title: "Reviews tied to this event",
-    body:
-      "Only published reviews carrying this event ID appear here. Organizer-level reviews stay on the organizer profile.",
-    laneBody: "These reviews are linked to attendance at this specific event.",
-    laneTitle: "Verified attendee reviews",
-    emptyTitle: "No event-specific reviews yet",
-    emptyBody:
-      `The organizer may still have reviews on its profile, but ${brand.name} does not attribute them to this event without an event ID.`,
-    unavailableTitle: "Event reviews are not available yet",
-    unavailableBody:
-      `${brand.name} will show event-specific reviews here after the organizer review target is verified. No organizer-level review is attributed to this event.`,
-  },
-  footerBody:
-    "Find your people. Make a plan.",
 } as const;
 
 export const publicCheckoutCopy = {
   eventAccess: "Prepare for your event",
-  registrationClosed: "Registration closed",
   previousBookingLink: "Check the previous payment",
   bookingLink: "Open your booking page",
   bookingTitle: "Your event booking",
   bookingBody: "Check your place, payment or refund using your verified phone number.",
-  bookingBrand: brand.name,
   closedRecovery: "New registration is closed. Verify your phone to manage an existing paid booking.",
   noBookingTitle: "No paid booking found",
   startAgain: "Review a new booking",
@@ -168,8 +61,8 @@ export const publicCheckoutCopy = {
 } as const;
 
 export const guestEventCopy = {
-  close: "Close", details: "View your status", signIn: "Sign in to continue",
-  register: "Reserve a place", book: "Book now", updates: "Manage application updates",
+  close: "Close", details: "View your status",
+  register: "Reserve a place", book: "Book now",
   ready: "Continue to see your next step. No app download needed.",
   registrationReady: "Review your details to reserve a place.",
   bookingReady: "Review the current price and terms before paying.",
@@ -179,6 +72,8 @@ export const guestEventCopy = {
   continue: "Continue with phone", verify: "Verify phone", refresh: "Refresh status",
   invalidPhone: "Enter your phone with its country code.",
   invalidCode: "Check your verification code and try again.",
+  verificationExpired: "That code expired. Go back to your number to get a new one.",
+  tooManyRequests: "Too many attempts. Wait a few minutes, then try again.",
   verificationFailed: "Phone verification could not start. Check your number and current account, then try again.",
   unavailable: "Your event status is unavailable. Refresh before continuing.",
   apply: "Apply to attend", offer: "Review your offer", payment: "Manage booking and payment",
@@ -199,6 +94,41 @@ export const guestEventCopy = {
   },
 };
 
+/** Pairs and teams a booked guest can start, join from a link, or leave. */
+export const eventEntryCopy = {
+  title: {pair: "Your partner", team: "Your team"},
+  invitedFirst: "You've been invited to join someone. Book your place first, then join them here.",
+  loading: "Opening your invitation…",
+  unavailable: "Your invitation couldn't be opened. Your booking isn't affected.",
+  retry: "Try again",
+  alone: {
+    pair: "Coming alone? There's nothing to do. You'll get a partner when pairs are made.",
+    team: "Coming alone? There's nothing to do. You'll get a team when teams are made.",
+  },
+  name: {pair: "Pair name (optional)", team: "Team name (optional)"},
+  nameHint: "The organizer and anyone you invite can see it.",
+  start: {pair: "Start a pair", team: "Start a team"},
+  join: (name: string) => `Join ${name}`,
+  invitedTo: (name: string, places: number) =>
+    `You're invited to join ${name}. There's room for ${places} more.`,
+  full: (name: string) => `${name} is full.`,
+  gone: {
+    pair: "The pair you were invited to isn't taking new people.",
+    team: "The team you were invited to isn't taking new people.",
+  },
+  placesLeft: (places: number) =>
+    `Room for ${places} more. Anyone you invite books their own place.`,
+  invite: "Share invite link",
+  shareTitle: (name: string) => `Join ${name}`,
+  copied: "Invite link copied.",
+  copyFailed: (url: string) => `Copy this link to invite people: ${url}`,
+  leave: (name: string) => `Leave ${name}`,
+  closed: {
+    pair: "Pairs can't change anymore. The organizer will tell you who you're with.",
+    team: "Teams can't change anymore. The organizer will tell you which one you're in.",
+  },
+  failed: "That didn't work. Check your connection and try again.",
+};
 
 export const approvalNotificationCopy = {
   title: "Application updates (optional)",
@@ -218,11 +148,9 @@ export const approvalNotificationCopy = {
 /**
  * The event page (CAT-252). Imported events carry only title, time, place,
  * price and description, so every other section has a quiet absence.
- * Refund windows match functions/src/events/eventPolicy.ts.
+ * Refund windows match functions/src/domain/events/eventPolicy.ts.
  */
 export const eventPageCopy = {
-  /** Replaces the old default title of a mixer, as the read model does (CAT-247). */
-  hostedEvent: "Hosted event",
   share: "Share",
   shareCopied: "Link copied",
   shareFailed: "Couldn’t copy the link. Copy it from the address bar.",

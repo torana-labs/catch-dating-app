@@ -22,7 +22,6 @@ import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_live/data/event_success_repository.dart';
@@ -64,6 +63,7 @@ import 'package:catch_test_support/empty_event_chat_repository.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -516,9 +516,6 @@ AppShellTestOverrides appShellTestOverrides({
               reviews: organizerReviews[organizer.id] ?? const [],
             ),
           ),
-        ),
-        watchReviewsForOrganizerProvider(organizer.id).overrideWithValue(
-          AsyncData<List<Review>>(organizerReviews[organizer.id] ?? const []),
         ),
         if (uid != null)
           watchOrganizerFollowProvider(organizer.id, uid).overrideWith(

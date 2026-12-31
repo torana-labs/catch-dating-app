@@ -756,7 +756,7 @@
     {
       "id": "guest-follow-host",
       "audience": "guest",
-      "surface": "An organiser's page in the Outmore app",
+      "surface": "An organizer's page in the Outmore app",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host.png",
       "width": 804,
@@ -769,7 +769,7 @@
     {
       "id": "guest-follow-host-followers",
       "audience": "guest",
-      "surface": "An organiser's page in the Outmore app, cut out",
+      "surface": "An organizer's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-followers.png",
       "width": 398,
@@ -789,7 +789,7 @@
     {
       "id": "guest-follow-host-follow",
       "audience": "guest",
-      "surface": "An organiser's page in the Outmore app, cut out",
+      "surface": "An organizer's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-follow.png",
       "width": 664,
@@ -1013,7 +1013,7 @@
     {
       "id": "host-people",
       "audience": "host",
-      "surface": "The organiser's people in Outmore Host",
+      "surface": "The organizer's people in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-people.png",
       "width": 804,
@@ -1026,7 +1026,7 @@
     {
       "id": "host-people-regular",
       "audience": "host",
-      "surface": "The organiser's people in Outmore Host, cut out",
+      "surface": "The organizer's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-regular.png",
       "width": 780,
@@ -1046,7 +1046,7 @@
     {
       "id": "host-people-drifting",
       "audience": "host",
-      "surface": "The organiser's people in Outmore Host, cut out",
+      "surface": "The organizer's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-drifting.png",
       "width": 780,
@@ -1138,7 +1138,7 @@
     {
       "id": "host-team",
       "audience": "host",
-      "surface": "The organiser's team in Outmore Host",
+      "surface": "The organizer's team in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-team.png",
       "width": 804,
@@ -1151,12 +1151,12 @@
     {
       "id": "host-payments",
       "audience": "host",
-      "surface": "Payments and the Outmore bill in Outmore Host",
+      "surface": "Getting paid in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-payments.png",
       "width": 804,
       "height": 1748,
-      "alt": "Payments and billing in Outmore Host: guests pay the organiser's own Razorpay account, this month's Outmore bill and past bills",
+      "alt": "Getting paid in Outmore Host: guests pay the organizer's own Razorpay account, with a UPI ID and a payment link beside it",
       "caption": "Ticket money goes to you; Outmore sends one bill a month.",
       "walkthroughStep": "Payments",
       "pages": [
@@ -1166,7 +1166,7 @@
     {
       "id": "host-insights",
       "audience": "host",
-      "surface": "Insights for an organiser in Outmore Host",
+      "surface": "Insights for an organizer in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-insights.png",
       "width": 804,

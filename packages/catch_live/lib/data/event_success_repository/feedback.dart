@@ -1,20 +1,6 @@
 part of '../event_success_repository.dart';
 
 mixin _EventSuccessFeedbackRepository on _EventSuccessRepositoryCore {
-  Stream<List<EventSuccessFeedback>> watchFeedbackForEvent(String eventId) =>
-      withBackendErrorStream(
-        () => _feedbackRef
-            .where('eventId', isEqualTo: eventId)
-            .limit(ReadLimitPolicy.boundedWorkingSet)
-            .snapshots()
-            .map((snap) => snap.docs.map((doc) => doc.data()).toList()),
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'load event feedback',
-          resource: _feedbackPath,
-        ),
-      );
-
   Stream<EventSuccessFeedback?> watchFeedbackForUser({
     required String eventId,
     required String uid,

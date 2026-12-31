@@ -20,6 +20,8 @@
         "host",
         "event_runtime",
         "event_rehearsal",
+        "event_judging",
+        "event_screen",
         "event_assistance",
         "event_offer",
         "event_invite",
@@ -60,6 +62,12 @@
         "event_rehearsal": {
           "$ref": "#/$defs/staticMeta"
         },
+        "event_judging": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "event_screen": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "event_assistance": {
           "$ref": "#/$defs/staticMeta"
         },
@@ -94,6 +102,12 @@
           "$ref": "#/$defs/staticMeta"
         },
         "app_memberships": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "membership_checkout": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "link_unavailable": {
           "$ref": "#/$defs/staticMeta"
         },
         "public_form": {

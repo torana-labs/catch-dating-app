@@ -1,5 +1,5 @@
-import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_host_app/insights/host_event_coach_section.dart';
+import 'package:catch_test_support/event_success_samples.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -15,9 +15,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 Widget hostEventCoachSectionUseCase(BuildContext context) => CatchRoot(
   child: CatchScreen(
     body: CatchPageBody(
-      child: HostEventCoachSection(
-        brief: EventSuccessFeatureSamples.postEventBrief,
-      ),
+      child: HostEventCoachSection(brief: samplePostEventBrief),
     ),
   ),
 );

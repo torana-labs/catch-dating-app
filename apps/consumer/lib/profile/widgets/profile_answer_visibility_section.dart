@@ -83,7 +83,7 @@ class _ProfileAnswerVisibilitySectionState
           ),
         ];
     final copy = catchFieldCopy(l10n);
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.safetySettingsScreenTitleProfileAnswers,
       children: [
         for (final (id, contract, title, preference, shown) in answers)

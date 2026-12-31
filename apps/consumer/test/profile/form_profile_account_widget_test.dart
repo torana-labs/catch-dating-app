@@ -23,15 +23,6 @@ class _Forms extends FormProfilesController {
     page: FormProfilePage(
       items: [
         FormProfileSummary(
-          organizerId: 'org',
-          responseId: 'rsvp',
-          formTitle: 'Meet the community',
-          organizerName: 'RSVP Demo',
-          submittedAt: DateTime(2026, 9, 23, 10),
-          claimedAt: null,
-          cardFieldCount: 2,
-        ),
-        FormProfileSummary(
           organizerId: 'coffee-org',
           responseId: 'coffee',
           formTitle: 'Coffee & conversation',
@@ -39,6 +30,15 @@ class _Forms extends FormProfilesController {
           submittedAt: DateTime(2026, 9, 22, 10),
           claimedAt: DateTime(2026, 9, 22, 11),
           cardFieldCount: 1,
+        ),
+        FormProfileSummary(
+          organizerId: 'org',
+          responseId: 'rsvp',
+          formTitle: 'Meet the community',
+          organizerName: 'RSVP Demo',
+          submittedAt: DateTime(2026, 9, 23, 10),
+          claimedAt: null,
+          cardFieldCount: 2,
         ),
       ],
       nextCursor: null,
@@ -65,7 +65,6 @@ void main() {
                   const SelfProfileScreenState(
                     status: SelfProfileRouteStatus.unavailable,
                     uploadState: PhotoUploadState(),
-                    mutationMode: SelfProfileMutationMode.idle,
                   ),
                 ),
                 formProfilesControllerProvider.overrideWith(_Forms.new),
@@ -92,6 +91,11 @@ void main() {
           await pumpFeatureUi(tester);
           expect(find.textContaining('RSVP Demo'), findsWidgets);
           expect(find.textContaining('Coffee Club Demo'), findsOneWidget);
+          // Newest answer first, whatever order the page came in.
+          expect(
+            tester.getTopLeft(find.text('Meet the community')).dy,
+            lessThan(tester.getTopLeft(find.text('Coffee & conversation')).dy),
+          );
           expect(find.byType(CatchErrorState), findsNothing);
           expect(tester.takeException(), isNull);
           for (final paragraph in tester.renderObjectList<RenderParagraph>(

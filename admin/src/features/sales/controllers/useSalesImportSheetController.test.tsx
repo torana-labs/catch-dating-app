@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import type {ReactNode} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import type {SalesImportPacket, SalesImportPreview, SalesImportResult} from "../api/salesTypes";
+import type {SalesImportPacket, SalesImportPreview, SalesImportResult} from "../model/salesTypes";
 import {useSalesImportSheetController} from "./useSalesImportSheetController";
 
 const repository = vi.hoisted(() => ({previewSalesImport: vi.fn(), forecastSalesImport: vi.fn()}));

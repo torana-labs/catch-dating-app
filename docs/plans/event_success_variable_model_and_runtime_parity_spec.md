@@ -54,25 +54,25 @@ Findings from a 2026-08-13 read of the tree. Do not re-derive these.
    `EventSuccessRecommendationLevel` (including `unsupported`).
    [event_success_structure.dart](../../packages/catch_formats/lib/domain/event_success_structure.dart)
    declares `EventSuccessUnitKind`, `EventSuccessRotationRepeatStrategy`, and
-   `EventSuccessActivityAssignmentAttribute` with distinct `balanceLabel`
-   (spread) and `clusterLabel` (cluster) semantics.
+   `EventSuccessActivityAssignmentAttribute`; the live group editor words
+   spreading and clustering.
 
 2. **Declared algorithms exceed implemented algorithms.**
    `EventSuccessAssignmentAlgorithm` declares six values (`none`, `pacePods`,
    `socialPods`, `pairRotations`, `teamBalancer`, `tableSeating`). The backend
    implements two — micro-pods and pair rotations
-   ([generateEventSuccessPods.ts](../../functions/src/eventSuccess/generateEventSuccessPods.ts),
-   [generateEventSuccessRotations.ts](../../functions/src/eventSuccess/generateEventSuccessRotations.ts)).
+   ([generateEventSuccessPods.ts](../../functions/src/domain/live/eventSuccess/generateEventSuccessPods.ts),
+   [generateEventSuccessRotations.ts](../../functions/src/domain/live/eventSuccess/generateEventSuccessRotations.ts)).
    `teamBalancer` and `tableSeating` silently resolve to an implemented
    neighbour. This is the single largest gap in per-format utility.
 
 3. **The optimizer is inert for non-dating events.**
-   [compatibilityPolicy.ts](../../functions/src/eventSuccess/compatibilityPolicy.ts)
+   [compatibilityPolicy.ts](../../functions/src/domain/live/eventSuccess/compatibilityPolicy.ts)
    sets `MUTUAL_INTEREST_SCORE = 100`, `ONE_WAY_INTEREST_SCORE = 15`,
    `SOCIAL_FALLBACK_SCORE = 1`, questionnaire boost 10/25. Without
    gender-interest data every pair scores the social constant, so the 2,192-line
    optimizer in
-   [assignmentOptimizer.ts](../../functions/src/eventSuccess/assignmentOptimizer.ts)
+   [assignmentOptimizer.ts](../../functions/src/domain/live/eventSuccess/assignmentOptimizer.ts)
    degenerates to fairness ordering and repeat avoidance.
 
 4. **The theatrical layer is Flutter-only.** The kinetic work (animated
@@ -159,9 +159,8 @@ accidental behavior where the social constant collapses scoring to fairness
 ordering alone.
 
 `balance` and `spread` read `EventSuccessActivityAssignmentAttribute`
-(`paceBand`, `skillBand`, `roleBand`) and reuse the existing `balanceLabel` /
-`clusterLabel` semantics for host-facing copy. Do not introduce new attribute
-enums.
+(`paceBand`, `skillBand`, `roleBand`) and reuse the live group editor's words
+for host-facing copy. Do not introduce new attribute enums.
 
 ## A.4 New variable — `resourceCapacity`
 
@@ -284,7 +283,7 @@ for the format.
 | `unitKind` | pods | teams | tables | pairs |
 | `topology` | set | set | adjacency | **sequence** |
 | `durationShape` | segments | **rounds** | **courses** | **rounds** |
-| `unitOutcome` | completion | **score** | none | **rank** |
+| `unitOutcome` | completion | **score** | none | **score** (per player) |
 | `resourceCapacity` | null | null | tables × seats | **courts** |
 | `accountability` | **sweep** | none | none | none |
 | `matchingObjective` | affinity (pace) | spread | affinity | balance |
@@ -401,7 +400,7 @@ Promote `EventSuccessMomentPresentation`
 ([event_success_companion_screen_state.dart:698](../../apps/consumer/lib/companion/event_success_companion_screen_state.dart))
 from a Dart-only presentation class into a generated contract under
 `contracts/catalogs/`, emitted to both `lib/platform/schema_contracts/generated/`
-and `functions/src/shared/generated/`, and consumed by the web runtime through
+and `functions/src/platform/generated/`, and consumed by the web runtime through
 the existing generated-types pipeline.
 
 The contract owns, per moment kind:
@@ -738,7 +737,7 @@ docs are updated. Update this table in the same commit as the tranche.
 - [x] T15 Pre-event moment and escalating disclosure
 
 **T1 — `matchingObjective` and the `coverage` default.** `effort: high`
-Owner: `functions/src/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `packages/catch_formats/lib/domain/event_success_activity_profile/`.
+Owner: `functions/src/domain/live/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `packages/catch_formats/lib/domain/event_success_activity_profile/`.
 Add the enum per A.3, leave `compatibilityPolicy` semantics untouched per A.2,
 implement `coverage` as the default objective, and prove a meaningful assignment
 with zero profile and zero questionnaire data. The objectives must compose with
@@ -753,13 +752,13 @@ roster import. Adapter golden fixtures must cover group tickets. Safety
 keep-apart edges must be proven to win over host-declared constraints.
 
 **T3 — Exclusion ledger.** `effort: high`
-Owner: `functions/src/eventSuccess/assignmentConstraints.ts`, `assignmentOptimizer.ts`, host control room.
+Owner: `functions/src/domain/live/eventSuccess/assignmentConstraints.ts`, `assignmentOptimizer.ts`, host control room.
 Constraint plus live host alert per D.1. This changes objective *ordering*
 inside the optimizer, not just its inputs. Tests: assert maximum-exclusion-time
 is minimized ahead of score; assert the alert fires at threshold.
 
 **T4 — Live control robustness.** `effort: high`
-Owner: control room, `functions/src/eventSuccess/`.
+Owner: control room, `functions/src/domain/live/eventSuccess/`.
 C.2 confirm guard, C.3 pre-generation, and process-death recovery. Sequenced
 before T5 because the map introduces a second live writer. Tests: restart
 mid-round resumes the correct beat; publish is idempotent.
@@ -791,23 +790,23 @@ correctness, court-count constraint, sit-out fairness bound,
 odd-attendee-count byes.
 
 **T7 — `unitOutcome` and live standings.** `effort: standard`
-Owner: `contracts/`, `functions/src/eventSuccess/`, reveal ceremony payload.
+Owner: `contracts/`, `functions/src/domain/live/eventSuccess/`, reveal ceremony payload.
 Per A.5 and D.5. Reuse the existing ceremony; a second ceremony implementation
 fails review.
 
 **T8 — Presence and late arrivals.** `effort: high`
-Owner: runtime session, `functions/src/eventSuccess/`.
+Owner: runtime session, `functions/src/domain/live/eventSuccess/`.
 C.1 and C.5. The "never mutate a published round" invariant is the hard part.
 Tests: a `likelyDeparted` attendee is excluded from the next generated round;
 late insertion does not mutate a published round.
 
 **T9 — Signed venue session replaces GPS.** `effort: high`
-Owner: `functions/src/eventSuccess/firstHelloCheckIn.ts`, check-in callables, host QR surface.
+Owner: `functions/src/domain/live/eventSuccess/firstHelloCheckIn.ts`, check-in callables, host QR surface.
 C.4. Security-sensitive. Tests: printable QR grants no attendance; expired
 session rejected; replay rejected.
 
 **T10 — Conversation graph.** `effort: standard`
-Owner: `website/src/features/eventRuntime/`, `functions/src/eventSuccess/`, `contracts/firestore/`.
+Owner: `website/src/features/eventRuntime/`, `functions/src/domain/live/eventSuccess/`, `contracts/firestore/`.
 Per D.3, including the privacy boundary. Tests: attendee-private read rules;
 host-aggregate projection contains no name-to-name edges.
 

@@ -52,7 +52,7 @@ class _EventRehearsalSimulatorBodyState
     final faultEnabled = canChooseFault && !widget.isLoading;
     return Column(
       children: [
-        CatchSection.fieldRows(
+        CatchSection(
           title: context.l10n.hostEventRehearsalSimulationTitle,
           children: [
             CatchField.control(
@@ -61,7 +61,7 @@ class _EventRehearsalSimulatorBodyState
               body: canSimulate
                   ? context.l10n.hostEventRehearsalSimulationBody
                   : context.l10n.hostEventRehearsalSimulationUnavailable,
-              icon: CatchIcons.scienceOutlined,
+              icon: CatchIcons.labs,
               contractExemption:
                   'Synthetic behaviors are callable-owned rehearsal commands.',
               disclosureMode: CatchFieldMode.localExpanded,
@@ -134,7 +134,7 @@ class _EventRehearsalSimulatorBodyState
                     child: CatchField.action(
                       copy: catchFieldCopy(context.l10n),
                       title: context.l10n.hostEventRehearsalApplyIssue,
-                      icon: CatchIcons.playArrowRounded,
+                      icon: CatchIcons.play,
                       onTap: canEdit && selectedActorId != null
                           ? () => widget.onBehavior(selectedActorId, _behavior)
                           : null,
@@ -146,15 +146,15 @@ class _EventRehearsalSimulatorBodyState
           ],
         ),
         if (widget.rehearsal.canUseInternalFaults) ...[
-          gapH20,
-          CatchSection.fieldRows(
+          const SizedBox(height: CatchGaps.section),
+          CatchSection(
             title: context.l10n.hostEventRehearsalQaFaultsTitle,
             children: [
               CatchField.control(
                 copy: catchFieldCopy(context.l10n),
                 title: context.l10n.hostEventRehearsalQaFaultsTitle,
                 body: context.l10n.hostEventRehearsalQaFaultsBody,
-                icon: CatchIcons.scienceOutlined,
+                icon: CatchIcons.labs,
                 contractExemption:
                     'Internal-only fault state is callable-owned and isolated.',
                 child: CatchMenu<EventRehearsalFault>.anchored(
@@ -199,7 +199,7 @@ class EventRehearsalRosterSection extends StatelessWidget {
   final EventRehearsalBootstrap rehearsal;
 
   @override
-  Widget build(BuildContext context) => CatchSection.fieldRows(
+  Widget build(BuildContext context) => CatchSection(
     title: context.l10n.hostEventRehearsalRosterTitle,
     children: [
       CatchField.read(
@@ -213,7 +213,7 @@ class EventRehearsalRosterSection extends StatelessWidget {
           context.l10n,
           rehearsal.session.scenario,
         ),
-        icon: CatchIcons.groupsOutlined,
+        icon: CatchIcons.people,
       ),
       for (final actor in rehearsal.actors)
         CatchFieldLanes.single(
@@ -251,56 +251,61 @@ class EventRehearsalRecapSection extends StatelessWidget {
   final VoidCallback onExport;
 
   @override
-  Widget build(BuildContext context) => CatchSection.fieldRows(
-    title: context.l10n.hostEventRehearsalRecapTitle,
+  Widget build(BuildContext context) => CatchStack(
+    gap: CatchStackGap.section,
     children: [
-      CatchField.control(
-        copy: catchFieldCopy(context.l10n),
+      CatchSection(
         title: context.l10n.hostEventRehearsalRecapTitle,
-        body: context.l10n.hostEventRehearsalRecapBody(
-          actions: rehearsal.session.actionCount,
-          seed: rehearsal.session.seed,
-          revision: rehearsal.session.runtimeRevision,
-        ),
-        icon: CatchIcons.factCheckOutlined,
-        contractExemption:
-            'Recap and deterministic reproduction are rehearsal projections.',
-        disclosureMode:
-            rehearsal.session.status == EventRehearsalStatus.complete
-            ? CatchFieldMode.localExpanded
-            : CatchFieldMode.localCollapsed,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
+        children: [
+          CatchField.control(
+            copy: catchFieldCopy(context.l10n),
+            title: context.l10n.hostEventRehearsalRecapTitle,
+            body: context.l10n.hostEventRehearsalRecapBody(
+              actions: rehearsal.session.actionCount,
+              seed: rehearsal.session.seed,
+              revision: rehearsal.session.runtimeRevision,
+            ),
+            icon: CatchIcons.review,
+            contractExemption:
+                'Recap and deterministic reproduction are rehearsal projections.',
+            disclosureMode:
+                rehearsal.session.status == EventRehearsalStatus.complete
+                ? CatchFieldMode.localExpanded
+                : CatchFieldMode.localCollapsed,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalReset,
-                  size: CatchButtonSize.md,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading ? null : onReset,
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalFork,
-                  size: CatchButtonSize.md,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: isLoading ? null : onFork,
-                ),
-                CatchButton(
-                  label: context.l10n.hostEventRehearsalExport,
-                  size: CatchButtonSize.md,
-                  variant: CatchButtonVariant.quiet,
-                  onPressed: isLoading ? null : onExport,
+                Wrap(
+                  spacing: CatchSpacing.s2,
+                  runSpacing: CatchSpacing.s2,
+                  children: [
+                    CatchButton(
+                      label: context.l10n.hostEventRehearsalReset,
+                      size: CatchButtonSize.md,
+                      variant: CatchButtonVariant.secondary,
+                      onPressed: isLoading ? null : onReset,
+                    ),
+                    CatchButton(
+                      label: context.l10n.hostEventRehearsalFork,
+                      size: CatchButtonSize.md,
+                      variant: CatchButtonVariant.secondary,
+                      onPressed: isLoading ? null : onFork,
+                    ),
+                    CatchButton(
+                      label: context.l10n.hostEventRehearsalExport,
+                      size: CatchButtonSize.md,
+                      variant: CatchButtonVariant.quiet,
+                      onPressed: isLoading ? null : onExport,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       if (rehearsal.actions.isNotEmpty)
-        CatchSection.fieldRows(
+        CatchSection(
           title: context.l10n.hostEventRehearsalRecentActions,
           children: [
             for (final action in rehearsal.actions.reversed.take(8))

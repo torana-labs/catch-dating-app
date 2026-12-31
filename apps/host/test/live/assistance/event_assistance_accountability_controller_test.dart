@@ -156,10 +156,6 @@ void main() {
         repository.writes.single.change.disposition,
         AssistanceVisitDisposition.returned,
       );
-      expect(EventAssistanceAccountabilityController.mutationKey(session), (
-        guest: accountabilityScope.guest,
-        account: session.account,
-      ));
       confirm(0);
       final result = await pending;
       await container.pump();

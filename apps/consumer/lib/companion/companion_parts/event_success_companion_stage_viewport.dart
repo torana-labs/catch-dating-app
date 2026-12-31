@@ -17,6 +17,7 @@ class CompanionStageScaffold extends StatelessWidget {
     required this.momentKind,
     required this.referenceNow,
     required this.content,
+    required this.showHero,
   });
 
   final Event event;
@@ -30,6 +31,9 @@ class CompanionStageScaffold extends StatelessWidget {
   final EventSuccessAttendeeMomentKind momentKind;
   final DateTime referenceNow;
   final Widget content;
+
+  /// False once the guest's matches say what comes next themselves.
+  final bool showHero;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,6 @@ class CompanionStageScaffold extends StatelessWidget {
                 lane: CatchPageBodySize.reading,
                 child: CompanionMomentViewport._(
                   event: event,
-                  plan: plan,
                   presentation: presentation,
                   stageTheme: stageTheme,
                   attended: attended,
@@ -71,6 +74,7 @@ class CompanionStageScaffold extends StatelessWidget {
                   momentKey: momentKey,
                   momentKind: momentKind,
                   content: content,
+                  showHero: showHero,
                 ),
               ),
             ),
@@ -86,7 +90,6 @@ class CompanionStageScaffold extends StatelessWidget {
 class CompanionMomentViewport extends StatelessWidget {
   const CompanionMomentViewport._({
     required this.event,
-    required this.plan,
     required this.presentation,
     required this._stageTheme,
     required this.attended,
@@ -95,10 +98,10 @@ class CompanionMomentViewport extends StatelessWidget {
     required this.momentKey,
     required this.momentKind,
     required this.content,
+    required this.showHero,
   });
 
   final Event event;
-  final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
   final bool attended;
@@ -107,6 +110,9 @@ class CompanionMomentViewport extends StatelessWidget {
   final String momentKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final Widget content;
+
+  /// False once the guest's matches say what comes next themselves.
+  final bool showHero;
 
   /// The arrival count means something only while the room is still
   /// gathering. During the live event the room is known and the count would
@@ -144,16 +150,16 @@ class CompanionMomentViewport extends StatelessWidget {
         child: CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            CompanionHeroSection._(
-              event: event,
-              plan: plan,
-              presentation: presentation,
-              stageTheme: _stageTheme,
-              attended: attended,
-              showSelfCheckIn: showSelfCheckIn,
-              eventEnded: eventEnded,
-              showArrivalCount: _showArrivalCount,
-            ),
+            if (showHero)
+              CompanionHeroSection._(
+                event: event,
+                presentation: presentation,
+                stageTheme: _stageTheme,
+                attended: attended,
+                showSelfCheckIn: showSelfCheckIn,
+                eventEnded: eventEnded,
+                showArrivalCount: _showArrivalCount,
+              ),
             content,
           ],
         ),
@@ -167,7 +173,6 @@ class CompanionMomentViewport extends StatelessWidget {
 class CompanionHeroSection extends StatelessWidget {
   const CompanionHeroSection._({
     required this.event,
-    required this.plan,
     required this.presentation,
     required this._stageTheme,
     required this.attended,
@@ -177,7 +182,6 @@ class CompanionHeroSection extends StatelessWidget {
   });
 
   final Event event;
-  final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
   final bool attended;

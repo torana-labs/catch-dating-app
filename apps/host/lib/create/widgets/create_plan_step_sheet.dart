@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_content_validation.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -146,7 +147,7 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
                     .createEventCallablePayloadItineraryItemsOffsetMinutes,
                 value: _step.offsetMinutes,
                 min: 0,
-                max: 24 * 60,
+                max: BusinessRules.eventMaxDurationMinutes,
                 step: 5,
                 decreaseSemanticLabel: context.l10n.hostCreateShorter,
                 increaseSemanticLabel: context.l10n.hostCreateLonger,

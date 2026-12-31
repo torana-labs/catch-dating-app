@@ -107,13 +107,13 @@ void main() {
         practiceGuestLabel: 'Practice guest',
         latePracticeGuestLabel: 'Late guest',
       );
-      final plan = EventSuccessRuntime(
+      final steps = EventSuccessRuntime(
         plan: projection.plan,
         event: projection.event,
         now: practiceVisitSnapshot().session.virtualNow,
-      ).livePlan(bookedCount: 2, checkedInCount: 2)!;
+      ).runOfShowSteps;
       (wire['session']! as Map<String, Object?>)['activeStepIndex'] =
-          plan.steps.length - 1;
+          steps.length - 1;
       final repository = _Repository(
         EventRehearsalBootstrap.fromCallableData(wire),
       );
@@ -154,7 +154,7 @@ void main() {
       final fixture =
           jsonDecode(
                 repoFile(
-                  'test/event_rehearsal/fixtures/staff_reviews.json',
+                  'packages/catch_test_support/lib/event_rehearsal/fixtures/staff_reviews.json',
                 ).readAsStringSync(),
               )
               as Map;
@@ -212,7 +212,7 @@ void main() {
     final fixture =
         jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/staff_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/staff_reviews.json',
               ).readAsStringSync(),
             )
             as Map;

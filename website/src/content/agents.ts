@@ -22,10 +22,11 @@ export const agentConnectCopy = {
     host: "You're on the team",
   },
   scopes: "What it can do",
-  ownerOnly: "Only the organizer's owner can let an agent see its sales, plan and bills.",
-  nothingToAllow: "This agent asks only for that, so there is nothing you can allow here.",
-  actsAsYou: "It acts as you and can do only what you can.",
+  notYours: "This agent also asked for things you or your agents can't do for this organizer, so you can't allow them.",
+  nothingToAllow: "You can't allow anything this agent asked for. The organizer's owner decides what you and your agents can do.",
+  actsAsYou: "It acts as you and can never do more than you can.",
   providerTerms: "What it reads is stored and used under its provider's terms. Check its data settings.",
+  missingFeatures: `If you ask for something ${brand.name} can't do yet, it can send us your request. We remove phone numbers and emails.`,
   allow: "Allow",
   cancel: "Cancel",
   decideFailed: "Your answer didn't go through. Try again.",
@@ -73,9 +74,10 @@ export const connectedAgentsCopy = {
     title: "Waiting for your approval",
     askedBy: "{agent} asked on {date}. Approve by {deadline}.",
     approve: "Approve and send",
+    review: "Review the plan",
     decline: "Decline",
     changed: "Something changed since your agent asked. Nothing was sent. Check the new version below.",
-    declined: "Declined. Nothing was sent.",
+    declined: "Declined. Nothing was sent or published.",
     gone: "This request isn't waiting any more. It was answered, it expired or its agent was disconnected.",
     phoneNeeded: "Sign in with your phone number to approve this.",
     failed: "We couldn't confirm that. Try again. Your guests won't get it twice.",
@@ -155,10 +157,14 @@ export const agentNameFallbacks = {
 
 /** What an agent did, by the command catalog's id (contracts/commands/catalog.json). */
 export const agentActionLabels: Readonly<Record<string, string>> = {
+  "event.plan": "Planned an event",
+  "event.approve-plan": "Asked to approve an event plan",
+  // Entries from before event.plan.
   "event.draft": "Drafted an event",
   "promotion.create-kit": "Made tracked links",
   "guests.import-list": "Added a guest list",
   "message.event-update": "Wrote a message to guests",
+  "groups.sort-answers": "Suggested how to sort typed answers",
   "approvals.status": "Checked its requests",
   "events.list": "Listed your events",
   "events.get": "Read an event",
@@ -169,8 +175,10 @@ export const agentActionLabels: Readonly<Record<string, string>> = {
   "forms.list": "Listed your forms",
   "forms.responses": "Read form answers",
   "forms.export": "Exported form answers to a file",
+  "groups.answers": "Read typed answers to sort",
   "money.summary": "Read your sales",
   "billing.get": "Read your plan and bills",
+  "feature.request": `Told ${brand.name} about something missing`,
 };
 
 export const agentOutcomeLabels = {

@@ -124,9 +124,8 @@
   "naming": {
     "useCase": "Countdown",
     "comparedWith": [
-      "catch.loading_indicator",
-      "catch.event_card.clock_mark"
+      "catch.loading_indicator"
     ],
-    "reason": "Counts seconds to a reveal and calls back at zero. CatchLoadingIndicator spins for work of unknown length; CatchClockIndicator draws a time of day as clock hands."
+    "reason": "Counts seconds to a reveal and calls back at zero. CatchLoadingIndicator spins for work of unknown length."
   }
 }

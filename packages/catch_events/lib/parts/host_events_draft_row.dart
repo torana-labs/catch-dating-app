@@ -28,9 +28,7 @@ class HostEventsDraftRow extends StatelessWidget {
       meta: item.detailsConfigured
           ? l10n.hostEventsDraftReady(time: EventFormatters.time(start))
           : l10n.hostEventsDraftDetails(time: EventFormatters.time(start)),
-      status: l10n.hostEventsDraftStatus,
-      chevron: true,
-      density: CatchIndexRowSize.regular,
+      end: CatchRowEnd.value(l10n.hostEventsDraftStatus),
     );
   }
 }

@@ -7,7 +7,7 @@ import type {AdminUpdateDiscoverySettingsCallablePayload} from
  * Sample-mode stand-in for Settings → Discovery. It holds state in memory so
  * a sample walkthrough sees the rules it just saved, the way the live screen
  * does. The defaults match the ones the Functions read model falls back to:
- * only organisers on Catch appear anywhere.
+ * only organizers on Catch appear anywhere.
  */
 
 type Rules = AdminGetDiscoverySettingsCallableResponse["defaults"];
@@ -37,7 +37,11 @@ const seedSettings = (): Settings => ({
 
 let settings = seedSettings();
 
-/** Restores the seed state between tests and stories. */
+/**
+ * Restores the seed state.
+ *
+ * @internal each test starts from the seed
+ */
 export function resetSampleDiscovery(): void {
   settings = seedSettings();
 }

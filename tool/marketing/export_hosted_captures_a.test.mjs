@@ -544,20 +544,6 @@ sys.stdout.buffer.write(output.getvalue())`, f.options.outputDir], {maxBuffer: 6
   assert.equal(cliRefused.status, 1);
   assert.match(cliRefused.stderr, /digest differs/);
   fs.writeFileSync(cachePath, packed.stdout);
-  for (const file of receipt.files.filter(file => file.path.startsWith("website/public/"))) {
-    f.write(file.path.replace("website/public/", "website/dist/"), files.get(file.path));
-  }
-  assert.equal(consumer.verifyBuiltCaptureBytes({binding}).verifiedFiles, 13);
-  for (const file of ["website/src/generated/hostListings.json", "website/src/generated/hostListings.demo.json"]) {
-    f.write(file, '{"generated":"read-only live listing projection"}\n');
-    assert.throws(() => consumer.importCaptureArchive({bytes: packed.stdout, binding}), /authored source differs/);
-    assert.equal(consumer.verifyBuiltCaptureBytes({binding}).verifiedFiles, 13);
-  }
-  f.write("website/src/generated/other.ts", "export const changed = true;\n");
-  assert.throws(() => consumer.verifyBuiltCaptureBytes({binding}), /authored source differs/);
-  f.git("restore", "--", "website/src/generated/other.ts");
-  f.write(receipt.captures[0].websitePath.replace("website/public/", "website/dist/"), "different build bytes");
-  assert.throws(() => consumer.verifyBuiltCaptureBytes({binding}), /Built website capture differs/);
 });
 
 

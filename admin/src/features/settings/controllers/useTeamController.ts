@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
 import {useAdminPendingOperationGuard} from
   "../../../shared/pendingOperation";
@@ -12,7 +13,7 @@ import {
   loadAdminUserRoles,
   saveAdminUserRoles,
 } from "../api/teamRepository";
-import {jobOf, rolesForJob, type TeamJob} from "./teamJobs";
+import {jobOf, rolesForJob, type TeamJob} from "../model/teamJobs";
 
 export interface TeamController {
   members: AdminRoleAssignmentRow[];
@@ -22,6 +23,7 @@ export interface TeamController {
   note: string;
   loadState: "loading" | "error" | "ready";
   personFailed: boolean;
+  retry?: () => void;
   isSaving: boolean;
   validationIssue: string | null;
   setJob: (job: TeamJob) => void;
@@ -101,8 +103,7 @@ export function useTeamController({
       onNotice("Role change saved.");
       return true;
     } catch (error) {
-      onError(error instanceof Error && error.message ? error.message :
-        "Unable to save admin role changes.");
+      onError(errorText(error, "The role change was not saved. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -116,9 +117,9 @@ export function useTeamController({
     selectedUid,
     job,
     note,
-    personFailed: person.isError,
-    loadState: list.isPending ? "loading" : list.isError ? "error" :
-      "ready",
+    personFailed: person.isError && !person.data,
+    loadState: list.data ? "ready" : list.isError ? "error" : "loading",
+    retry: () => void list.refetch(),
     isSaving: saveMutation.isPending,
     validationIssue,
     setJob: useCallback((next: TeamJob) => {

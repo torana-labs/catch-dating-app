@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {moneyNowMillis} from "../controllers/moneyLabels";
+import {moneyNowMillis} from "../model/moneyLabels";
 import {useBillsController} from "../controllers/useBillsController";
 import {useMoneyIssuesController} from "../controllers/useMoneyIssuesController";
 import {MoneyScreen, type MoneyView} from "./MoneyScreen";
@@ -8,6 +8,7 @@ export type {MoneyView} from "./MoneyScreen";
 
 const outcomeNotices = {
   admitted: "Booking confirmed. The guest gets their ticket.",
+  applied: "Membership updated. The member has the period they paid for.",
   stillWaiting: "The payment provider hasn't settled this yet, so it stays open.",
   refunding: "There was no room left, so their refund has started.",
   refunded: "Refunded. The issue is closed.",

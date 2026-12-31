@@ -19,7 +19,7 @@ Future<Map<String, Object?>> loadDeparturePreviewFixtures() =>
 Future<Map<String, Object?>> _load() async =>
     (jsonDecode(
               await rootBundle.loadString(
-                '../test/event_rehearsal/fixtures/movement_reviews.json',
+                '../packages/catch_test_support/lib/event_rehearsal/fixtures/movement_reviews.json',
               ),
             )
             as Map)

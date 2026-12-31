@@ -2,6 +2,7 @@ import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_events/data/external_event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';
+import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -72,21 +73,64 @@ class ExploreDiscoveryWindowState {
 /// page; loading more mutates only that exact query window.
 @riverpod
 class ExploreDiscoveryWindow extends _$ExploreDiscoveryWindow {
+  /// How many pages are shown. A refresh reads as many again, so a list a
+  /// guest scrolled down keeps its length and their place in it.
+  int _pages = 1;
+
   @override
   Future<ExploreDiscoveryWindowState> build(
     ExploreDiscoveryWindowRequest request,
   ) async {
-    final internalFuture = ref
-        .watch(eventDiscoveryRepositoryProvider)
-        .fetchDiscoverableEventsPage(request.internalQuery);
-    final externalFuture = ref
-        .watch(externalEventRepositoryProvider)
-        .fetchDiscoverableExternalEventsPage(request.externalQuery);
+    ref.retain(CachePolicies.discovery);
+    final internal = ref.watch(eventDiscoveryRepositoryProvider);
+    final external = ref.watch(externalEventRepositoryProvider);
+    final pages = _pages;
+    var window = await _nextPage(internal, external, null);
+    for (var page = 1; page < pages && window.hasMore; page++) {
+      window = await _nextPage(internal, external, window);
+    }
+    return window;
+  }
+
+  /// [shown] with the next page of each source that has one, or the first
+  /// page of both.
+  Future<ExploreDiscoveryWindowState> _nextPage(
+    EventDiscoveryRepository internal,
+    ExternalEventRepository external,
+    ExploreDiscoveryWindowState? shown,
+  ) async {
     final (internalPage, externalPage) = await (
-      internalFuture,
-      externalFuture,
+      shown?.hasMoreInternal ?? true
+          ? internal.fetchDiscoverableEventsPage(
+              request.internalQuery,
+              startAfter: shown?.internalCursor,
+            )
+          : Future.value(CursorPage.empty<Event, PageCursor<Event>>()),
+      shown?.hasMoreExternal ?? true
+          ? external.fetchDiscoverableExternalEventsPage(
+              request.externalQuery,
+              startAfter: shown?.externalCursor,
+            )
+          : Future.value(
+              CursorPage.empty<ExternalEvent, PageCursor<ExternalEvent>>(),
+            ),
     ).wait;
-    return _fromPages(internalPage, externalPage);
+    return ExploreDiscoveryWindowState(
+      internalEvents: _mergeById(
+        shown?.internalEvents ?? const [],
+        internalPage.items,
+        idOf: (event) => event.id,
+      ),
+      externalEvents: _mergeById(
+        shown?.externalEvents ?? const [],
+        externalPage.items,
+        idOf: (event) => event.id,
+      ),
+      internalCursor: internalPage.nextCursor,
+      externalCursor: externalPage.nextCursor,
+      hasMoreInternal: internalPage.hasMore,
+      hasMoreExternal: externalPage.hasMore,
+    );
   }
 
   Future<void> loadNext() async {
@@ -95,66 +139,18 @@ class ExploreDiscoveryWindow extends _$ExploreDiscoveryWindow {
 
     state = AsyncData(current.copyWith(isLoadingMore: true));
     try {
-      final internalFuture = current.hasMoreInternal
-          ? ref
-                .read(eventDiscoveryRepositoryProvider)
-                .fetchDiscoverableEventsPage(
-                  request.internalQuery,
-                  startAfter: current.internalCursor,
-                )
-          : Future.value(CursorPage.empty<Event, PageCursor<Event>>());
-      final externalFuture = current.hasMoreExternal
-          ? ref
-                .read(externalEventRepositoryProvider)
-                .fetchDiscoverableExternalEventsPage(
-                  request.externalQuery,
-                  startAfter: current.externalCursor,
-                )
-          : Future.value(
-              CursorPage.empty<ExternalEvent, PageCursor<ExternalEvent>>(),
-            );
-      final (internalPage, externalPage) = await (
-        internalFuture,
-        externalFuture,
-      ).wait;
-
-      state = AsyncData(
-        ExploreDiscoveryWindowState(
-          internalEvents: _mergeById(
-            current.internalEvents,
-            internalPage.items,
-            idOf: (event) => event.id,
-          ),
-          externalEvents: _mergeById(
-            current.externalEvents,
-            externalPage.items,
-            idOf: (event) => event.id,
-          ),
-          internalCursor: internalPage.nextCursor,
-          externalCursor: externalPage.nextCursor,
-          hasMoreInternal: internalPage.hasMore,
-          hasMoreExternal: externalPage.hasMore,
-        ),
+      final next = await _nextPage(
+        ref.read(eventDiscoveryRepositoryProvider),
+        ref.read(externalEventRepositoryProvider),
+        current,
       );
+      _pages++;
+      state = AsyncData(next);
     } catch (_) {
       state = AsyncData(current.copyWith(isLoadingMore: false));
       rethrow;
     }
   }
-}
-
-ExploreDiscoveryWindowState _fromPages(
-  CursorPage<Event, PageCursor<Event>> internalPage,
-  CursorPage<ExternalEvent, PageCursor<ExternalEvent>> externalPage,
-) {
-  return ExploreDiscoveryWindowState(
-    internalEvents: internalPage.items,
-    externalEvents: externalPage.items,
-    internalCursor: internalPage.nextCursor,
-    externalCursor: externalPage.nextCursor,
-    hasMoreInternal: internalPage.hasMore,
-    hasMoreExternal: externalPage.hasMore,
-  );
 }
 
 List<T> _mergeById<T>(

@@ -53,7 +53,7 @@ export interface CatchTabSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   level?: 1 | 2;
   kicker?: string;
   kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A colour ground takes its secondary ink. */
+  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** Defaults to tabs. */

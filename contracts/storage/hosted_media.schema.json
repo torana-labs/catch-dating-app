@@ -12,7 +12,7 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "users",
   "x-storage-known-consumers": [
-    "functions/src/moderation/moderatePhoto.ts"
+    "functions/src/domain/safety/moderation/moderatePhoto.ts"
   ],
   "properties": {
     "uid": {

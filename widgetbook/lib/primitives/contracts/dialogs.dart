@@ -199,7 +199,7 @@ class _CatchAdaptivePickerHarnessState
                 ],
               ),
               const SizedBox(height: CatchSpacing.s4),
-              CatchSection.contained(
+              CatchSection(
                 children: [
                   CatchField.read(
                     copy: catchFieldCopy(context.l10n),

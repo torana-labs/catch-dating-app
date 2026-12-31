@@ -1,5 +1,7 @@
+import {randomId} from "@catch/web-config/randomId";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import type {
   AdminExternalEventListRow,
   AdminListExternalEventDetailsPayload,
@@ -11,7 +13,7 @@ import {
 } from "../api/eventPublishingRepository";
 import {
   externalEventNeedsReview,
-} from "./eventPublishingHelpers";
+} from "../model/eventPublishingHelpers";
 import {
   isLaunchMarketSlug,
   launchMarketSlugs,
@@ -116,9 +118,9 @@ export function useEventPublishingController({
   useEffect(() => {
     if (selectedExternalEventId || externalListQuery.isFetching) return;
     if (externalListQuery.error) {
-      onError(messageFromError(
+      onError(errorText(
         externalListQuery.error,
-        "Unable to load external event supply."
+        "Outside events could not be loaded. Try again."
       ));
     } else if (externalListQuery.isSuccess) {
       onError(null);
@@ -134,9 +136,9 @@ export function useEventPublishingController({
   useEffect(() => {
     if (!selectedExternalEventId || externalDetailQuery.isFetching) return;
     if (externalDetailQuery.error) {
-      onError(messageFromError(
+      onError(errorText(
         externalDetailQuery.error,
-        "Unable to load external event detail."
+        "This outside event could not be loaded. Try again."
       ));
     } else if (externalDetailQuery.isSuccess) {
       onError(null);
@@ -206,7 +208,7 @@ export function useEventPublishingController({
       onNotice(`Removed ${result.targetPath} from external discovery.`);
       return true;
     } catch (error) {
-      onError(messageFromError(error, "Unable to remove external event."));
+      onError(errorText(error, "The event was not taken down. Try again."));
       return false;
     } finally {
       endOperation(operation);
@@ -371,19 +373,9 @@ function snapshotTimeMillis(generatedAt?: string | null): number {
   return Number.NaN;
 }
 
-function messageFromError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
-}
-
 function externalEventOperationKey(prefix: string): string {
-  const entropy = globalThis.crypto?.randomUUID?.() ??
-    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   const boundedPrefix = prefix
     .replace(/[^A-Za-z0-9:_-]/g, "-")
     .slice(0, 80);
-  return `${boundedPrefix}:${entropy}`;
+  return `${boundedPrefix}:${randomId()}`;
 }

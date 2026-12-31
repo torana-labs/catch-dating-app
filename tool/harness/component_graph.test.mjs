@@ -52,8 +52,7 @@ function adminPendingInputs() {
     "admin/src/app/App.tsx",
     "admin/src/shared/pendingOperation.tsx",
     "admin/src/shared/pendingOperation.test.tsx",
-    "admin/src/shared/ui/AdminPrimitives/actions.tsx",
-    "admin/src/shared/ui/AdminPrimitives/shell.tsx",
+    "admin/src/app/AdminShellFrame.tsx",
   ]);
   // The scanner finds every Admin writer by reading admin/src, and the Admin
   // lane runs it on each Admin change; only the shared lease files route Tools.
@@ -175,12 +174,12 @@ test("shared screenshot runner validates every React caller with only its requir
 
 const organizerAuthorityEmulatorPaths = [
   "functions/package.json",
-  "functions/src/shared/organizerHosts.ts",
-  "functions/src/shared/organizerHosts.test.ts",
-  "functions/src/organizers/manageOrganizerTeam.ts",
-  "functions/src/profiles/syncPublicProfile.ts",
-  "functions/src/profiles/syncPublicProfile.test.ts",
-  "functions/src/profiles/syncPublicProfile.emulator.test.ts",
+  "functions/src/platform/access/organizerHosts.ts",
+  "functions/src/platform/access/organizerHosts.test.ts",
+  "functions/src/domain/organizers/manageOrganizerTeam.ts",
+  "functions/src/domain/profiles/syncPublicProfile.ts",
+  "functions/src/domain/profiles/syncPublicProfile.test.ts",
+  "functions/src/domain/profiles/syncPublicProfile.emulator.test.ts",
 ];
 
 function assertOrganizerAuthorityEmulatorSelection(sourceGraph) {
@@ -224,7 +223,7 @@ test("organizer authority routing preserves unrelated and mixed source lanes", (
     entry.id !== "backend.organizer-authority");
   for (const mode of graph.modes) {
     for (const changedPaths of [
-      ["functions/src/events/cancelEventSignUp.ts"],
+      ["functions/src/domain/bookings/cancelEventSignUp.ts"],
       ["firestore.rules"],
       ["admin/src/App.tsx"],
       ["apps/host/lib/main.dart"],
@@ -247,7 +246,7 @@ test("organizer authority routing preserves unrelated and mixed source lanes", (
 
 test("rules emulator command executes the organizer authority regression", () => {
   const listed = strictEmulatorTests();
-  const compiledTest = "lib/profiles/syncPublicProfile.emulator.test.js";
+  const compiledTest = "lib/domain/profiles/syncPublicProfile.emulator.test.js";
   const assertIncluded = (tests) => {
     assert.equal(tests.filter((part) => part === compiledTest).length,
       1, "test:rules must run the organizer authority emulator regression exactly once");
@@ -256,7 +255,7 @@ test("rules emulator command executes the organizer authority regression", () =>
   assert.throws(() => assertIncluded(listed.filter((part) => part !== compiledTest)),
     /must run the organizer authority emulator regression/u);
   assert.ok(fs.existsSync(new URL(
-    "../../functions/src/profiles/syncPublicProfile.emulator.test.ts", import.meta.url)));
+    "../../functions/src/domain/profiles/syncPublicProfile.emulator.test.ts", import.meta.url)));
   const workflow = fs.readFileSync(
     new URL("../../.github/workflows/firestore-rules-ci.yml", import.meta.url), "utf8");
   assert.match(workflow,
@@ -379,7 +378,7 @@ test("Hosting promotion controls select only their React callers and affected To
       assert.equal(tools.repositoryView, "full");
     }
     const combined = planAffected({changedPaths: [file, "apps/host/lib/main.dart",
-      "functions/src/payments/razorpay.ts"], graph, mode: "main"});
+      "functions/src/domain/payments/razorpay.ts"], graph, mode: "main"});
     assert.deepEqual(combined.operations.buildTargets, ["host-android", "host-ios"]);
     assert.deepEqual(deriveAppRoles(combined), ["host"]);
   }
@@ -390,7 +389,7 @@ test("Hosting promotion control routing preserves mixed Host and Functions owner
     "tool/ci/web_hosting_freshness.mjs", "tool/ci/web_hosting_workflow.test.mjs"];
   for (const control of controls) {
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
-      for (const companion of ["apps/host/lib/main.dart", "functions/src/payments/razorpay.ts"]) {
+      for (const companion of ["apps/host/lib/main.dart", "functions/src/domain/payments/razorpay.ts"]) {
         const own = plan(companion, mode);
         const result = planAffected({changedPaths: [control, companion], graph, mode});
         assert.equal(result.complete, true);
@@ -479,7 +478,7 @@ test("native build controls validate their callers with Node-only toolchain setu
 test("native cache ownership retains both callers when mixed with one app role", () => {
   const result = planAffected({changedPaths: [
     ".github/actions/cache-cocoapods/action.yml",
-    "apps/host/ios/Runner/Info.plist", "functions/src/payments/razorpay.ts",
+    "apps/host/ios/Runner/Info.plist", "functions/src/domain/payments/razorpay.ts",
   ], graph, mode: "main"});
   assert.deepEqual(deriveAppRoles(result), ["consumer", "host"]);
   assert.ok(result.operations.ciTargets.includes("functions"));
@@ -493,7 +492,7 @@ test("native cache ownership retains both callers when mixed with one app role",
 test("React workflow routing preserves mixed native and backend ownership", () => {
   const result = planAffected({changedPaths: [
     ".github/workflows/react-surface-validation.yml",
-    "functions/src/payments/razorpay.ts", "apps/host/ios/Runner/Info.plist",
+    "functions/src/domain/payments/razorpay.ts", "apps/host/ios/Runner/Info.plist",
   ], graph, mode: "main"});
   for (const target of ["admin", "capture_freshness", "marketing", "functions", "flutter_build_ios"]) {
     assert.ok(result.operations.ciTargets.includes(target), target);
@@ -944,10 +943,10 @@ test("generated Flutter bindings validate Flutter without expanding upstream", (
 
 const formConversionEmulatorPaths = [
   "functions/package.json",
-  "functions/src/organizers/organizerFormConversions.ts",
-  "functions/src/organizers/organizerFormConversions.emulator.test.ts",
-  "functions/src/events/eventAttendees.ts",
-  "functions/src/events/eventAttendees.emulator.test.ts",
+  "functions/src/domain/forms/organizerFormConversions.ts",
+  "functions/src/domain/forms/organizerFormConversions.emulator.test.ts",
+  "functions/src/domain/bookings/eventAttendees.ts",
+  "functions/src/domain/bookings/eventAttendees.emulator.test.ts",
 ];
 
 test("form conversion authority selects emulator validation in every CI mode", () => {
@@ -976,7 +975,7 @@ test("the website's host fee figures also run the Functions parity test", () => 
 });
 
 test("backend integration conservatively covers runtime and mixed lanes", () => {
-  assert.deepEqual(plan("functions/src/events/cancelEventSignUp.ts")
+  assert.deepEqual(plan("functions/src/domain/bookings/cancelEventSignUp.ts")
     .operations.ciTargets, ["contracts", "firestore_rules", "functions"]);
   const mixed = planAffected({graph, mode: "pr", changedPaths: [
     formConversionEmulatorPaths[1], "admin/src/App.tsx",
@@ -988,8 +987,8 @@ test("backend integration conservatively covers runtime and mixed lanes", () => 
 
 test("rules command executes both form conversion and attendee regressions", () => {
   const listed = strictEmulatorTests();
-  for (const compiled of ["lib/organizers/organizerFormConversions.emulator.test.js",
-    "lib/events/eventAttendees.emulator.test.js"]) {
+  for (const compiled of ["lib/domain/forms/organizerFormConversions.emulator.test.js",
+    "lib/domain/bookings/eventAttendees.emulator.test.js"]) {
     assert.equal(listed.filter((part) => part === compiled).length,
       1, `${compiled} must run exactly once in test:rules`);
   }
@@ -1100,7 +1099,7 @@ test("generator scripts and generated outputs select their declared freshness ch
   assert.deepEqual(nativeCatalog.operations.codegenIds, ["copy.native"]);
 
   const generatedNotification = plan(
-    "functions/src/shared/generated/notificationCopyEn.ts",
+    "functions/src/platform/generated/notificationCopyEn.ts",
   );
   assert.ok(generatedNotification.operations.codegenIds.includes("copy.notification"));
 });
@@ -1389,7 +1388,7 @@ test("capture validation keeps unrelated tooling narrow and mixed Functions auth
   }
   for (const mode of ["pr", "merge_group", "main", "nightly"]) {
     const result = planAffected({graph, mode, changedPaths: [
-      "lib/auth/presentation/phone_step.dart", "functions/src/payments/razorpay.ts"]});
+      "lib/auth/presentation/phone_step.dart", "functions/src/domain/payments/razorpay.ts"]});
     assert.ok(result.operations.ciTargets.includes("functions"));
     // App render inputs produce captures in the merge queue only.
     assert.equal(result.operations.ciTargets.includes("capture_freshness"), mode === "merge_group", mode);
@@ -1402,18 +1401,18 @@ test("capture validation keeps unrelated tooling narrow and mixed Functions auth
 test("minimum safety obligations cover source, tests, lockfiles and generated outputs", () => {
   const fixtures = [
     {paths: ["functions/test/rules/users.rules.test.cjs"], required: ["functions", "firestore_rules"]},
-    {paths: ["functions/src/chats/eventChatAccess.ts"], required: ["functions", "firestore_rules"]},
-    {paths: ["functions/src/chats/eventChatAccess.emulator.test.ts"], required: ["functions", "firestore_rules"]},
+    {paths: ["functions/src/domain/messaging/chats/eventChatAccess.ts"], required: ["functions", "firestore_rules"]},
+    {paths: ["functions/src/domain/messaging/chats/eventChatAccess.emulator.test.ts"], required: ["functions", "firestore_rules"]},
     {paths: ["functions/package-lock.json"], required: ["functions", "firestore_rules", "contracts"]},
     {paths: ["lib/routing/host_router.dart"], required: ["flutter", "visual_integration"]},
     {paths: ["lib/events/presentation/event_detail_cta.dart"], required: ["flutter", "visual_integration"]},
     {paths: ["lib/core/theme/app_theme.dart"], required: ["flutter", "visual_integration"]},
     {paths: ["packages/platform/lib/schema_contracts/generated/field_constraints.g.dart"], required: ["contracts", "flutter"]},
-    {paths: ["functions/src/shared/generated/schemaRegistry.ts"], required: ["contracts", "functions", "firestore_rules"]},
+    {paths: ["functions/src/platform/generated/schemaRegistry.ts"], required: ["contracts", "functions", "firestore_rules"]},
     {paths: ["website/src/shared/contracts/generated/withdrawEventAssistanceSmsCallablePayload.ts"], required: ["contracts", "marketing"]},
     // Renames retain both sides; additions/deletions use the same path obligation.
     {paths: ["functions/src/chats/old.ts", "functions/src/chats/new.ts"], required: ["functions", "firestore_rules"]},
-    {paths: ["docs/feature.md", "functions/src/chats/eventChatAccess.ts"], required: ["docs", "functions", "firestore_rules"]},
+    {paths: ["docs/feature.md", "functions/src/domain/messaging/chats/eventChatAccess.ts"], required: ["docs", "functions", "firestore_rules"]},
   ];
   for (const fixture of fixtures) {
     for (const mode of ["pr", "merge_group", "main", "nightly"]) {
@@ -1527,8 +1526,6 @@ test("deploy and maintenance workflows ci.yml never calls select their own tests
     ".github/workflows/_brand-config-publish.yml": ["ci:brand-config-publish-workflow"],
     ".github/workflows/city-config-publish.yml": ["ci:city-config-publish-workflow"],
     ".github/workflows/_city-config-publish.yml": ["ci:city-config-publish-workflow"],
-    ".github/workflows/city-interest-backfill.yml": ["ci:city-interest-backfill-workflow"],
-    ".github/workflows/deck-era-purge.yml": ["ci:deck-era-purge-workflow"],
     ".github/workflows/organizer-takedown.yml": ["ci:organizer-takedown-workflow"],
     ".github/workflows/listing-cohort-withdraw.yml": ["ci:listing-cohort-withdraw-workflow"],
     ".github/workflows/branch-prune.yml": ["git:branch-hygiene"],

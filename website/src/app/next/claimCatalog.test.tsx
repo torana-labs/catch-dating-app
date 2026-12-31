@@ -2,12 +2,12 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {expect, it, vi} from "vitest";
-import {publicEventListingsContext} from "../../features/organizers/usePublicEventListingsController";
-import type {DirectoryOrganizer} from "../../features/organizers/types";
-import {useClaimFlowController} from "../../features/claims/useClaimFlowController";
+import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
+import type {DirectoryOrganizer} from "../../features/organizers/model/types";
+import {useClaimFlowController} from "../../features/claims/controllers/useClaimFlowController";
 import {directoryOrganizerOf} from "../../stories/fixtures/directoryOrganizers";
 import {hostListings} from "../../stories/fixtures/hostListings";
-vi.mock("../../analytics", () => ({trackMarketingEvent: vi.fn(), trackCatchAcquisitionEvent: vi.fn()}));
+vi.mock("../../shared/analytics/analytics", () => ({trackMarketingEvent: vi.fn(), trackCatchAcquisitionEvent: vi.fn()}));
 
 /** The claim search over a directory the test can replace, as the live refresh does. */
 function claimOver(selected: DirectoryOrganizer, urlState: "pendingClaim" | null) {
@@ -15,7 +15,7 @@ function claimOver(selected: DirectoryOrganizer, urlState: "pendingClaim" | null
   const client = new QueryClient();
   function Wrapper({children}: PropsWithChildren) {
     return <QueryClientProvider client={client}>
-      <publicEventListingsContext.Provider value={{listings: [], phase: "ready", directory}}>{children}</publicEventListingsContext.Provider>
+      <publicEventListingsContext.Provider value={{listings: [], directory}}>{children}</publicEventListingsContext.Provider>
     </QueryClientProvider>;
   }
   const hook = renderHook(() => useClaimFlowController({listing: selected,

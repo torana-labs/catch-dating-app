@@ -7,7 +7,6 @@ import {
   catchPhoneDialCode,
   catchPhoneDisplay,
   catchPhoneE164,
-  catchPhoneSupportsCountry,
 } from "./catchPhone";
 
 describe("catchPhoneCheck", () => {
@@ -51,8 +50,6 @@ describe("catchPhone helpers", () => {
   it("writes a stored number for reading and names dialling codes", () => {
     expect(catchPhoneDisplay("+919876543210")).toBe("+91 98765 43210");
     expect(catchPhoneDialCode("IN")).toBe("+91");
-    expect(catchPhoneSupportsCountry("IN")).toBe(true);
-    expect(catchPhoneSupportsCountry("XX")).toBe(false);
   });
 
   it("lists every country by name with its dialling code", () => {

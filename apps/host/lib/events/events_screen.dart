@@ -2,14 +2,19 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_controller.dart';
+import 'package:catch_host_app/events/events_menu.dart';
 import 'package:catch_host_app/events/events_state.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -25,12 +30,12 @@ import 'package:material_ui/material_ui.dart';
 /// The Host app's Events tab: every coming event, the drafts still being
 /// set up and the events that are over, for the selected organizer.
 ///
-/// It is one [CatchViewScreen]: Upcoming, Drafts and Past switch in place
-/// under one header, and the view lives in the link (`?view=`). It resolves
+/// It is one [CatchViewScreen]: Upcoming and Past switch in place under
+/// one header, and the view lives in the link (`?view=`). It resolves
 /// who is signed in and which organizer is selected, watches
 /// [hostEventsControllerProvider] and turns the body's callbacks into
 /// navigation: an event opens its workspace, a draft opens creation where it
-/// stopped, New opens creation. Drafts and past events are read again when
+/// stopped, New event opens creation. Drafts and past events are read again when
 /// either returns.
 class HostEventsTabScreen extends ConsumerStatefulWidget {
   const HostEventsTabScreen({
@@ -78,6 +83,15 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 ? widget.initialOrganizerId
                 : null,
           );
+
+    final member = organizer == null || uid == null
+        ? null
+        : ref.watch(
+            organizerMemberProvider(
+              OrganizerTabRequest(organizer: organizer, uid: uid),
+            ),
+          );
+    final canChange = member?.has(OrganizerPermission.events) ?? false;
 
     // Until the events can be read each view shows where it stands, under
     // the same header and switcher.
@@ -144,7 +158,8 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
           button: switch (CatchShellScope.maybeOf(
             context,
           )?.navigationPlacement) {
-            null || CatchTabBarPlacement.bottom => CatchTopBarButton(
+            null ||
+            CatchTabBarPlacement.bottom when canChange => CatchTopBarButton(
               label: l10n.hostEventsNew,
               onPressed: organizer == null
                   ? null
@@ -152,6 +167,14 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
             ),
             _ => null,
           },
+          actions: [
+            if (organizer != null && member?.pending == false)
+              HostEventsMenu(
+                key: const ValueKey<String>('host-events-menu'),
+                organizerId: organizer.id,
+                canChangeEvents: canChange,
+              ),
+          ],
         ),
         views: [
           for (final view in HostEventsView.values)
@@ -159,10 +182,9 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
               value: view,
               label: switch (view) {
                 HostEventsView.upcoming => l10n.hostEventsTabUpcoming,
-                HostEventsView.drafts => l10n.hostEventsTabDrafts,
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
-              count: ready ? state.countFor(view) : null,
+              count: ready ? state.countFor(view, now) : null,
               body:
                   pending ??
                   HostEventsBody(
@@ -181,22 +203,41 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                         );
                       }
                     },
+                    onOpenPhoneDraft: (draft) {
+                      if (organizer != null) {
+                        unawaited(_create(organizer, draft: draft));
+                      }
+                    },
                     onOpenProgram: (program) => context.pushNamed(
                       Routes.hostProgramWorkspaceScreen.name,
                       pathParameters: {'programId': program.programId},
                     ),
-                    onNewProgram: () {
-                      if (organizer == null) return;
-                      context.pushNamed(
-                        Routes.hostCreateProgramScreen.name,
-                        pathParameters: {'organizerId': organizer.id},
-                      );
-                    },
+                    onOpenFunction: (entry) => openHostProgramPage(
+                      context,
+                      entry.program.programId,
+                      HostProgramPage.function,
+                      id: entry.function.functionId,
+                    ),
+                    onNewProgram: organizer == null || !canChange
+                        ? null
+                        : () => context.pushNamed(
+                            Routes.hostCreateProgramScreen.name,
+                            pathParameters: {'organizerId': organizer.id},
+                          ),
                     onRetry: () {
                       if (request != null) {
                         ref
                             .read(hostEventsReadActionsProvider)
                             .retryHostEventsReads(request);
+                      }
+                    },
+                    onLoadMorePast: () {
+                      if (request != null) {
+                        unawaited(
+                          ref
+                              .read(hostEventsReadActionsProvider)
+                              .loadMorePastEvents(request),
+                        );
                       }
                     },
                   ),
@@ -230,13 +271,18 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
     _refreshHistoryWhenShown();
   }
 
-  Future<void> _create(Organizer organizer, {String? savedEventId}) async {
+  Future<void> _create(
+    Organizer organizer, {
+    String? savedEventId,
+    EventDraft? draft,
+  }) async {
     await context.pushNamed<void>(
       Routes.hostCreateEventScreen.name,
       pathParameters: {'organizerId': organizer.id},
       extra: HostCreateEventRouteArguments(
         initialOrganizer: organizer,
         initialSavedEventId: savedEventId,
+        initialDraft: draft,
       ),
     );
     _refreshHistoryWhenShown();

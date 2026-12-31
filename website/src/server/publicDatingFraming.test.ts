@@ -7,9 +7,9 @@ import type {PublicCollection, PublicReader} from "./repositories/publicReader";
 import {findEventPage, findOrganizerPage} from "./repositories/publicPageRepository";
 
 /**
- * CAT-247: Catch is not a dating product, so no public organiser, event or
+ * CAT-247: Catch is not a dating product, so no public organizer, event or
  * city read lets the dating framing leave the server. Functions build the
- * page read models without it (functions/src/publicPages/projections.test.ts);
+ * page read models without it (functions/src/surfaces/website/publicPages/projections.test.ts);
  * the reader also refuses a read model that carries it.
  */
 type Row = Record<string, unknown>;

@@ -15,7 +15,7 @@ Widget catchSkeletonContentCatalogState(BuildContext context) {
       child: CatchSectionList.inset(
         emptyStateOmitted: true,
         children: [
-          CatchSection.containedFieldRows(
+          CatchSection(
             title: 'Customer details',
             children: [
               CatchField.read(
@@ -35,12 +35,14 @@ Widget catchSkeletonContentCatalogState(BuildContext context) {
               ),
             ],
           ),
-          CatchSection.plain(
+          CatchSection(
             title: 'Attendance',
-            child: Text(
-              'Two events attended out of three expected.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            children: [
+              Text(
+                'Two events attended out of three expected.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
           ),
         ],
       ),

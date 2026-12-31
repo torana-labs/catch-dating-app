@@ -2,7 +2,7 @@ import {CatchTopBar} from "@catch/web-ui";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleEventDetails} from "../../../shared/api/sampleData";
-import {formFromEventProfile} from "../controllers/eventPublishingHelpers";
+import {formFromEventProfile} from "../model/eventPublishingHelpers";
 import type {EventPageEditorController} from "../controllers/useEventPageEditorController";
 import {eventPageEditorPanels} from "./EventPageEditor";
 
@@ -11,6 +11,8 @@ const event = sampleEventDetails["mumbai-padel-mixer-1"]!;
 function editor(overrides: Partial<EventPageEditorController> = {}): EventPageEditorController {
   return {
     event,
+    loadFailed: false,
+    retry: vi.fn(),
     form: formFromEventProfile(event),
     update: vi.fn(),
     diffRows: [],
@@ -79,5 +81,18 @@ describe("EventPageEditor", () => {
     fireEvent.change(screen.getByRole("textbox", {name: /Note for the team/u}), {target: {value: "Real pilot"}});
     fireEvent.click(confirm);
     expect(review.savePilotReview).toHaveBeenCalledWith(true, "Real pilot");
+  });
+
+  it("says the event did not load, in the form and in Pilots", () => {
+    const failed = editor({event: null, form: null, loadFailed: true});
+    render(<>
+      <eventPageEditorPanels.EventPageEditorForm editor={failed} />
+      <eventPageEditorPanels.EventPilotReviewSection editor={failed} />
+    </>);
+    expect(screen.getByText("This event could not be loaded")).toBeTruthy();
+    expect(screen.getByText("The pilot review could not be loaded")).toBeTruthy();
+    expect(screen.queryByText("Loading the event")).toBeNull();
+    screen.getAllByRole("button", {name: "Try again"}).forEach((button) => fireEvent.click(button));
+    expect(failed.retry).toHaveBeenCalledTimes(2);
   });
 });

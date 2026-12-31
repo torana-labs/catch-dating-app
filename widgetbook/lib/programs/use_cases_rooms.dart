@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/programs/presentation/program_hotel_rooms_screen.dart';
+import 'package:catch_host_app/programs/program_hotel_rooms_screen.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:catch_programmes/data/program_room_views_repository.dart';

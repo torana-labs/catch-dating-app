@@ -15,29 +15,6 @@ abstract final class CatchFonts {
   // -- Families (tunable — change here to re-skin the entire app) -------------
 
   static const String voiceFamily = GeneratedCatchFontFamilyTokens.voice;
-  static const String headFamily = GeneratedCatchFontFamilyTokens.head;
-  static const String functionDesignTokenFamily =
-      GeneratedCatchFontFamilyTokens.function;
-
-  /// The retired data family. It stays bundled for image exports, and the Catch
-  /// UI lint still rejects it as a raw family.
-  static const String monoFamily = 'IBM Plex Mono';
-
-  /// Flutter's concrete platform font families for the function/body role.
-  ///
-  /// The DTCG token remains `system-ui` because it is platform-neutral design
-  /// language. Runtime Flutter styles need concrete family names so native
-  /// builds, Widgetbook, lints, and the design context pack are auditable.
-  static const Set<String> platformFunctionFamilies = <String>{
-    'Roboto',
-    'CupertinoSystemText',
-    'CupertinoSystemDisplay',
-    '.AppleSystemUIFont',
-    'Segoe UI',
-  };
-
-  static String get functionFamily =>
-      functionFamilyForPlatform(defaultTargetPlatform);
 
   @visibleForTesting
   static String functionFamilyForPlatform(
@@ -94,23 +71,6 @@ abstract final class CatchFonts {
       ],
     );
   }
-
-  /// Archivo head treatment for event titles, console titles, hints, and
-  /// person/host names. Same single [archivoWidth] as [voice]; the head role
-  /// differs only in default weight.
-  static TextStyle head({
-    required double fontSize,
-    required double height,
-    Color? color,
-    FontWeight fontWeight = FontWeight.w700,
-    double letterSpacing = 0,
-  }) => voice(
-    fontSize: fontSize,
-    height: height,
-    color: color,
-    fontWeight: fontWeight,
-    letterSpacing: letterSpacing,
-  );
 
   /// Platform system font (function). Resolves to Flutter's concrete platform
   /// family names: SF via CupertinoSystem* on iOS, Roboto on Android/Fuchsia/

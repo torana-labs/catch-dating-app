@@ -14,6 +14,7 @@ import {
   conceptTopologyProblems,
   isPlannedWithoutDart,
   roleNounRedirectProblems,
+  staleDartRoles,
 } from "./component_concepts.mjs";
 import {declaredSystemNames, systemBlockProblems, systemTypesPath} from "./lib/system_components.mjs";
 
@@ -46,6 +47,7 @@ failures.push(...systemBlockProblems({
 }));
 failures.push(...roleNounRedirectProblems(registry.roleNounRedirects));
 failures.push(...checkHostSectionComposition(repoRoot));
+failures.push(...staleDartRoles(registry.components ?? [], dartNames()));
 
 if (failures.length > 0) {
   console.error("Component contract check failed:");
@@ -57,6 +59,14 @@ const metrics = conceptMetrics(registry.components);
 console.log(
   `Component contract check passed (${metrics.contractCount} contracts, ${metrics.conceptCount} concepts, ${metrics.memberCount} members, ${metrics.unclassifiedCount} unclassified).`,
 );
+
+/** Every name in the packages' and apps' own Dart. */
+function dartNames() {
+  const roots = ["packages", "apps"].flatMap((root) => fs.readdirSync(fromRepo(root)).map((name) => fromRepo(root, name, "lib")));
+  return new Set(roots.filter((root) => fs.existsSync(root)).flatMap((root) => fs.readdirSync(root, {recursive: true})
+    .filter((file) => file.endsWith(".dart"))
+    .flatMap((file) => fs.readFileSync(path.join(root, file), "utf8").match(/\w+/gu) ?? [])));
+}
 
 function readJson(file) {
   try {

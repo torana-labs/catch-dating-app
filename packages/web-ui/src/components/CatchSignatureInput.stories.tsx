@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchSignatureInput} from "./CatchSignatureInput";
 import {CatchStack} from "./CatchStack";
 
@@ -25,12 +25,12 @@ const storyRoutes = ["public_form"];
 export const States: Story = {
   parameters: {catchComponent: {id: "shared_signature_input", routeIds: storyRoutes, states: ["empty", "saved", "uploading"]}},
   render: (args) => (
-    <CatchBand aria-label="Signature" pb="compact" pt="compact">
+    <CatchSurface aria-label="Signature" as="section" block="band" padding="compact">
       <CatchStack gap={32}>
         <CatchSignatureInput {...args} />
         <CatchSignatureInput {...args} saveLabel="Replace signature" status="Signature saved" />
         <CatchSignatureInput {...args} disabled status="Uploading" />
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   ),
 };

@@ -1,9 +1,9 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import {crossPathsEventPlanId} from "../../crossPaths/identifiers";
+import {crossPathsEventPlanId} from "./crossPaths/identifiers";
 import {
   activityNotificationId,
   setActivityNotificationInTransaction,
-} from "../../shared/notifications";
+} from "../../platform/push/notifications";
 import type {PreparePairPlan} from "../bookings/pairPlan";
 
 /**

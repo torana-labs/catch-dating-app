@@ -18,7 +18,6 @@ A radio group: arrow keys move, pressed scale 0.94, the tint fills in 120 ms.
 ## Flutter
 
 `catch.rating`:
-- `CatchRating`
 - `CatchRating.input`
 <!-- generated:flutter:end -->
 

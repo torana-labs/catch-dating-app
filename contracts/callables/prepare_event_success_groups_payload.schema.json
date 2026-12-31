@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/prepare_event_success_groups_payload.schema.json",
+  "title": "PrepareEventSuccessGroupsCallablePayload",
+  "description": "Makes an event's tables, teams or pods. With expectedRevision they are saved as a host-only draft to publish; without it, as older Host apps send, guests see them at once.",
+  "x-callable-aliases": ["generateEventSuccessPods"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    }
+  }
+}

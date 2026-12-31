@@ -38,7 +38,7 @@ flowchart LR
     WE[workspace.ensure]
     OI[organizer.import-from-link]
     EI[event.import-from-link]
-    ED[event.draft]
+    ED[event.plan]
     FI[form.import-from-link]
     GI[guests.import-list]
     SI[sales.import-past]
@@ -87,24 +87,27 @@ flowchart LR
 ## Live callers by command
 
 The catalog lists `website`, `catch_host` and `cli` for every command except
-`event.draft` and `message.event-update`, which only connected agents call; the table records who calls
-each one on main.
+three. Connected agents and the website call `event.plan`; only connected
+agents call `message.event-update` and `groups.sort-answers`. The table records
+who calls each one on main.
 
 | Command | Callable | Website try-it | Catch Host | `catch` CLI |
 |---|---|---|---|---|
 | `workspace.ensure` | `ensureTryItWorkspace` | yes | no (calls `createOrganizer`, which shares `stageOwnedOrganizerCreate`) | yes |
 | `organizer.import-from-link` | `importOrganizerFromLink` | yes | no | yes |
 | `event.import-from-link` | `importEventFromLink` | yes | no | yes |
-| `event.draft` | `draftEvent` | no; agents only, and a person finishes on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`) | no |
+| `event.plan` | `planEvent` | yes; a person changes any part of the plan on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`, and the plan and form services) | no |
+| `event.approve-plan` | `approveEventPlan` | yes; a person approves what `event.plan` saved | no (publishes through `setEventPublication`'s and `publishOrganizerForm`'s handlers) | no |
 | `message.event-update` | `prepareEventUpdate` | no; agents only preview it, and a person approves it on `/host/agents/` | no (sends through `sendEventBroadcast`, which Catch Host calls) | no |
+| `groups.sort-answers` | `sortTypedAnswers` | no; agents only preview it, and a person approves it on `/host/agents/` | no (saves through `configureEventAssignmentFeatures`, which Catch Host calls) | no |
 | `form.import-from-link` | `importFormFromLink` | owner preview only, until the staging check passes | no | yes |
-| `guests.import-list` | `importGuestList` | yes | preview only; revise and apply still go through `manageHostRosterIntake` | yes |
+| `guests.import-list` | `importGuestList` | yes | yes | yes |
 | `sales.import-past` | `importPastSales` | yes | no | yes |
 | `promotion.create-kit` | `createPromotionKit` | yes | no (calls `createEventInviteLink`, which shares `inviteLinks`) | yes |
 | `night.plan` | `planNight` | yes | no (calls `saveEventSuccessPlanSetup`, which shares `planSetup`) | yes |
 
 Organizers' connected agents (surface `agent`, #3132) reach the catalog through
-the MCP door in `functions/src/commands/agentDoor`. Its tool list is generated
+the MCP door in `functions/src/surfaces/website/commands/agentDoor`. Its tool list is generated
 from the catalog and offers only the commands and `reads` whose `scope` the
 agent's grant holds. `reads` lists what an agent may look up. A read is not a
 command: it changes nothing and has no envelope. The same rule holds for it:
@@ -120,14 +123,14 @@ calls a command yet.
 
 | Concern | The one module | Notes |
 |---|---|---|
-| Envelope, replay, receipts | `functions/src/commands/envelope.ts` on `shared/commandReceipts.ts` | Apply reuses the preview's idempotency key. |
-| Try-it workspace and expiry | `commands/workspace.ts`, `workspaceExpiry.ts`, `workspaceDisposal.ts` | 30 days after the last command, unless the owner has signed in to Catch Host. |
-| Link reads through Supply Intake | `commands/linkRead.ts` | Organizer and event imports. |
-| Link reads outside Supply Intake | `commands/pageRead.ts` | Form import, Luma claim check; budgets also spent by `linkRead.ts`. |
-| Do-not-list | `listingSuppressions/registry.ts` | Checked before any read. |
-| AI reads | `commands/aiFallback` (runner, ledger, policy) | Callers: `aiPage.ts`, `formImport/aiForm.ts`, `guestImport/mappingFallback.ts`. Off until switched on. |
-| Guest rows | `guestImport/*` + `events/hostRosterIntakeCore` | Every guest file goes through one review session. |
-| Event drafts | `events/progressiveSetup/service.ts` | Same path the Host app uses. |
+| Envelope, replay, receipts | `functions/src/platform/commands/envelope.ts` on `platform/records/commandReceipts.ts` | Apply reuses the preview's idempotency key. |
+| Try-it workspace and expiry | `surfaces/website/commands/workspace.ts`, `workspaceExpiry.ts`, `workspaceDisposal.ts` | 30 days after the last command, unless the owner has signed in to Catch Host. |
+| Link reads through Supply Intake | `surfaces/website/commands/linkRead.ts` | Organizer and event imports. |
+| Link reads outside Supply Intake | `domain/supply/pageRead.ts` | Form import, Luma claim check; budgets also spent by `linkRead.ts`. |
+| Do-not-list | `platform/listingSuppressions/registry.ts` | Checked before any read. |
+| AI reads | `commands/aiFallback` (runner, ledger, policy) | Callers: `aiPage.ts`, `domain/forms/formImport/aiForm.ts`, `domain/bookings/guestImport/mappingFallback.ts`. Off until switched on. |
+| Guest rows | `domain/bookings/guestImport/*` + `domain/bookings/hostRosterIntakeCore` | Every guest file goes through one review session. |
+| Event drafts | `domain/events/progressiveSetup/service.ts` | Same path the Host app uses. |
 | Unclaimed-organizer match | `organizers/phoneLeads` (`findClaimableOrganizers`) | The only phone-to-organizer read; claims still go through `requestOrganizerClaim`. Catch Host setup step one calls both through `OrganizerClaimsRepository`. Off until switched on (`shadow_profiles.md`). |
 
 ## Known duplicates
@@ -137,11 +140,11 @@ stays until no supported app build calls it.
 
 | What is done twice | Where | Plan | Status |
 |---|---|---|---|
-| Catch Host guest import split across two callables | `packages/catch_audience/lib/data/host_roster_intake_repository.dart`, `functions/src/events/hostRosterIntakeApply.ts` | App revise and apply move onto `guests.import-list`; the old callable stays for older builds | Done in #2249; the old callable stays until older builds fall below the support floor |
+| Catch Host guest import split across two callables | `packages/catch_audience/lib/data/host_roster_intake_repository.dart`, `functions/src/domain/bookings/hostRosterIntakeApply.ts` | App revise and apply move onto `guests.import-list`; the old callable stays for older builds | Done in #2249; the old callable stays until older builds fall below the support floor |
 | Older app builds write `eventSuccessPlans` directly | `firestore.rules` (`match /eventSuccessPlans`) repeats `planSetup` checks | Close client create and update once older builds fall below the support floor | Needs support floor |
-| Two Anthropic clients, four spend ledgers | `programs/assistant/provider.ts` and `budget.ts`; `aiFallbackUsage`; sales provider grants; `supplyIntakeUsage` | Move the assistant onto the operations provider with federation tokens; one reserve-then-settle ledger shape | Open |
+| Two Anthropic clients, four spend ledgers | `domain/programmes/assistant/provider.ts` and `budget.ts`; `aiFallbackUsage`; sales provider grants; `supplyIntakeUsage` | Move the assistant onto the operations provider with federation tokens; one reserve-then-settle ledger shape | Open |
 | Host fee figures typed twice | `website/src/content/pricing.ts` vs `commercialTerms` used by `sales.import-past` | Generate the website figures from commercial terms, or check they match | Open |
-| Structure defaults computed twice | `packages/catch_formats/lib/domain/event_success_structure.dart` and `functions/src/eventSuccess/nightPlan.ts` | App asks `night.plan` for a preview | Open |
+| Structure defaults computed twice | `packages/catch_formats/lib/domain/event_success_structure.dart` and `functions/src/domain/live/eventSuccess/nightPlan.ts` | App asks `night.plan` for a preview | Open |
 | Guest rows without review | `importEventAttendees` still accepts file-format rows | Restrict to manual adds; files go through `guests.import-list` | Open |
 | Client-less application import | `previewOrganizerApplicationImport`, `importOrganizerApplications` (own CSV mapping) | Delete, or route through the guest-import core | Deleted in #2243; importing past responses is rebuilt on native forms (#2062) |
 

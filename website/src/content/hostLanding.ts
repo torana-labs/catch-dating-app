@@ -11,13 +11,9 @@ import {inMarket as activeMarket} from "./markets/in.ts";
 import {hostFeeExample, hostLandingFeeExamples, hostPricingFacts, hostPricingLines} from "./pricing.ts";
 import {hostWalkthroughHref, whatsappChatCopy} from "./site.ts";
 
-/** An event property each night moment relies on, named on its badge. */
-export type HostNightProperty = "phones" | "groups" | "rhythm" | "tracks" | "ends";
-
-/** One moment of a followed evening: when, the property it relies on, the screen and the words. */
+/** One moment of a followed evening: when, the screen and the words. */
 export interface HostNightMoment {
   time: string;
-  property: HostNightProperty;
   title: string;
   /** The capture slot the phone shows. */
   slot: string;
@@ -40,10 +36,6 @@ export interface HostNightFormat {
   /** The tile's link, naming that page. */
   pageLink: string;
   event: string;
-  where: string;
-  lead: string;
-  /** Each property phrased as a fact about this event, the badge on the focused moment. */
-  badges: Record<HostNightProperty, string>;
   moments: readonly HostNightMoment[];
 }
 
@@ -73,7 +65,7 @@ export const hostLandingCopy = {
     start: startTrial,
     /** A person on WhatsApp, one tap from the headline (leak 7). */
     talk: "Talk to us on WhatsApp",
-    /** Organisations ask for a walkthrough on its request page. */
+    /** Organizations ask for a walkthrough on its request page. */
     /** The line under the hero: who the walkthrough is for, then the link. */
     walkthroughLead: "Running a venue, studio or company?",
     // A non-breaking hyphen keeps "15‑minute" on one line.
@@ -84,10 +76,9 @@ export const hostLandingCopy = {
     kicker: "Find your page",
     title: "Built for whatever you bring people together for.",
     body: "Every kind of host gets a page written for their nights, with stories, pricing and questions from people like them.",
-    label: "Event formats",
     /**
-     * More formats after the five cards, and the organisations, each to its
-     * own page (the board's chips under "By format" and "By organisation").
+     * More formats after the five cards, and the organizations, each to its
+     * own page (the board's chips under "By format" and "By organization").
      */
     chips: [
       {label: "Yoga, spin and fitness studios", href: "/host/studios/", dot: "indigo"},
@@ -95,8 +86,8 @@ export const hostLandingCopy = {
       {label: "Book clubs, language exchanges, open mics", href: "/host/communities/", dot: "pink"},
       {label: "Cycling, treks and weekend trips", href: "/host/outdoors/", dot: "mint"},
     ] satisfies readonly {label: string; href: string; dot: "indigo" | "yellow" | "pink" | "mint"}[],
-    organisationsTitle: "By organisation",
-    organisations: [
+    organizationsTitle: "By organization",
+    organizations: [
       {label: "Cafés, bars and breweries", href: "/host/venues/"},
       {label: "Courts, turfs and clubhouses", href: "/host/facilities/"},
       {label: "Companies, co-living and co-working", href: "/host/teams/"},
@@ -132,8 +123,6 @@ export const hostLandingCopy = {
     storyLabel: "{event}, moment by moment",
     pickerLabel: "Event type",
     pickerLead: "Show me a",
-    timelineLabel: "Moments in the evening",
-    position: "{index} of {total}",
   },
   /** Why hosts switch: the three things only we do, then the full comparison on /pricing/. */
   switch: {
@@ -150,17 +139,15 @@ export const hostLandingCopy = {
   },
   pricing: {
     kicker: "Pricing",
-    rate: facts.rate,
     title: hostPricingLines.rateTitleFree,
-    body: hostPricingLines.body,
     /** What the one plan includes, as the band's label pills. */
     included: ["Your page", "Bookings and waitlists", "Payments", "Check-in", "Live tools for the night", "Guest records", "Messages", "Reports"],
     start: startTrial,
     /** Every included feature, the worked examples and the pricing questions live on /pricing/. */
     full: "See full pricing",
     fullHref: "/pricing/",
-    /** The band's foot: organisations and busy hosts talk to a person about their setup. */
-    organisations: "Running several nights a week, or buying for a company or venue?",
+    /** The band's foot: organizations and busy hosts talk to a person about their setup. */
+    organizations: "Running several nights a week, or buying for a company or venue?",
     talk: "Talk to us about your setup",
     talkMessage: `Hi ${brand.name}, I run several nights a week (or buy for a venue or company) and I'd like to talk about my setup.`,
     examples: hostLandingFeeExamples.map(hostFeeExample),
@@ -235,71 +222,61 @@ export const hostNightFormats: readonly HostNightFormat[] = [
   {
     format: "run", accent: "coral", title: "Run clubs", tileTitle: "Run and walk clubs", tile: "Pace pods, a first hello, free runs stay free.", photo: "/assets/events/social-run-music-hero-960.jpg",
     page: "/host/run-clubs/", pageLink: "For run clubs",
-    event: "Sunday Social Run", where: "Driftwood Bay Runners · Carter Road, Bandra",
-    lead: `People are moving, so phones stay in pockets. ${brand.name} does its work before the start and after the finish.`,
-    badges: {phones: "Phones away while running", groups: "Grouped by pace", rhythm: "One route, start to finish", tracks: "Counts who’s back", ends: "Ends with the finish sweep"},
+    event: "Sunday Social Run",
     moments: [
-      {time: "Thursday", property: "groups", title: "Pace groups, set before Sunday", slot: "host-formats-pods", body: `Runners give their pace before the run. ${brand.name} builds pods at a similar pace, and you can move anyone before the run.`},
-      {time: "6:20 AM", property: "phones", title: "Check in, then pocket the phone", slot: "host-door-in", body: `Runners check in at the meeting point and see their pod once. While the run is on, ${brand.name} sends them nothing.`},
-      {time: "6:30 AM", property: "groups", title: "A first hello at the start line", slot: "host-formats-mix", body: "Each pod gets one question to answer together before they set off, so the first kilometre already has a conversation in it."},
-      {time: "7:15 AM", property: "tracks", title: "Nobody left on the road", slot: "host-live-console", body: "At the finish, you or your sweep mark each runner back. Anyone not marked stays on your list until you close the run."},
-      {time: "Sunday evening", property: "ends", title: "The next run, already easier", slot: "host-post-event-report", body: `Finishers get the photos and, on the ${brand.name} app, a feedback prompt. Your report shows who came for the first time and who came back.`},
+      {time: "Thursday", title: "Pace groups, set before Sunday", slot: "host-formats-pods", body: `Runners give their pace before the run. ${brand.name} builds pods at a similar pace, and you can move anyone before the run.`},
+      {time: "6:20 AM", title: "Check in, then pocket the phone", slot: "host-door-in", body: `Runners check in at the meeting point and see their pod once. While the run is on, ${brand.name} sends them nothing.`},
+      {time: "6:30 AM", title: "A first hello at the start line", slot: "host-formats-mix", body: "Each pod gets one question to answer together before they set off, so the first kilometer already has a conversation in it."},
+      {time: "7:15 AM", title: "Nobody left on the road", slot: "host-live-console", body: "At the finish, you or your sweep mark each runner back. Anyone not marked stays on your list until you close the run."},
+      {time: "Sunday evening", title: "The next run, already easier", slot: "host-post-event-report", body: `Finishers get the photos and, on the ${brand.name} app, a feedback prompt. Your report shows who came for the first time and who came back.`},
     ],
   },
   {
     format: "courts", accent: "mint", title: "Pickleball", tileTitle: "Racket sports", tile: "Pickleball, padel, tennis and badminton, rotated by level.",
     page: "/host/racket-sports/", pageLink: "For racket sports",
-    event: "Pickleball Social", where: "Dink and Drink · Andheri West · 40 players, 3 courts",
-    lead: `Forty players, three courts. Phones come out between games, and ${brand.name} makes sure everyone gets their share of court time.`,
-    badges: {phones: "Phones out between games", groups: "Doubles on three courts", rhythm: "15-minute rounds", tracks: "Counts court time", ends: "Ends with standings"},
+    event: "Pickleball Social",
     moments: [
-      {time: "Friday", property: "groups", title: "Levels in, courts planned", slot: "host-formats-courts-setup", body: `Players give their level before the session. ${brand.name} plans the rounds on your courts so everyone gets about the same time on court.`},
-      {time: "4:45 PM", property: "phones", title: "Check in, then play", slot: "host-formats-rules", body: "Players check in at the door. Anyone arriving late joins the next round."},
-      {time: "5:00 PM", property: "groups", title: "A new partner every round", slot: "host-formats-courts", body: "Between games, phones show the next court and partner. Nobody plays with the same partner twice until the rotation runs out."},
-      {time: "5:40 PM", property: "tracks", title: "Court time, counted", slot: "host-live-needs", body: "You see every player’s minutes on court and on the bench. Anyone sitting out is pointed to the common area to mix."},
-      {time: "That evening", property: "ends", title: "Standings, when you’re ready", slot: "host-post-event-report", body: "Record each round’s results, and reveal the final standings at the end."},
+      {time: "Friday", title: "Levels in, courts planned", slot: "host-formats-courts-setup", body: `Players give their level before the session. ${brand.name} plans the rounds on your courts so everyone gets about the same time on court.`},
+      {time: "4:45 PM", title: "Check in, then play", slot: "host-formats-rules", body: "Players check in at the door. Anyone arriving late joins the next round."},
+      {time: "5:00 PM", title: "A new partner every round", slot: "host-formats-courts", body: "Between games, phones show the next court and partner. Nobody plays with the same partner twice until the rotation runs out."},
+      {time: "5:40 PM", title: "Court time, counted", slot: "host-live-needs", body: "You see every player’s minutes on court and on the bench. Anyone sitting out is pointed to the common area to mix."},
+      {time: "That evening", title: "Standings, when you’re ready", slot: "host-post-event-report", body: "Record each round’s results, and reveal the final standings at the end."},
     ],
   },
   {
     format: "dinner", accent: "pink", title: "Dinners", tileTitle: "Supper clubs", tile: "Applications, seating and payment before the table is set.", photo: "/assets/marketing/home-dinner.jpg",
     page: "/host/supper-clubs/", pageLink: "For supper clubs",
-    event: "Long Table Supper", where: "Khar Table · Khar West",
-    lead: `Phones are within reach all evening, and the point is to leave them there. ${brand.name} sets the table, then gets out of the way.`,
-    badges: {phones: "Phones barely needed", groups: "Tables of six", rhythm: "Three courses", tracks: "Knows who sits where", ends: "Ends with feedback"},
+    event: "Long Table Supper",
     moments: [
-      {time: "Tuesday", property: "groups", title: "Tables planned from who’s coming", slot: "host-formats-rules", body: `${brand.name} suggests tables from your guest list, keeping friends who booked together side by side, and you adjust with a tap.`},
-      {time: "8:00 PM", property: "phones", title: "One look at the phone, then dinner", slot: "host-door-in", body: "Guests check in and see their seat once. After that, nothing at dinner needs a phone."},
-      {time: "8:20 PM", property: "tracks", title: "The whole room at a glance", slot: "host-live-console", body: "The seating map shows who’s where. Seat a late arrival or move someone with a tap, and table sizes and anyone you’ve kept apart still hold."},
-      {time: "9:10 PM", property: "rhythm", title: "A new seat for dessert", slot: "host-formats-mix", body: `Between courses, ${brand.name} can re-seat the room so everyone meets a few more people. Conversation cards are there if you want them.`},
-      {time: "Next morning", property: "ends", title: "Hear how it went", slot: "host-post-event-report", body: `Guests on the ${brand.name} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom.`},
+      {time: "Tuesday", title: "Tables planned from who’s coming", slot: "host-formats-rules", body: `${brand.name} suggests tables from your guest list, keeping friends who booked together side by side, and you adjust with a tap.`},
+      {time: "8:00 PM", title: "One look at the phone, then dinner", slot: "host-door-in", body: "Guests check in and see their seat once. After that, nothing at dinner needs a phone."},
+      {time: "8:20 PM", title: "The whole room at a glance", slot: "host-live-console", body: "The seating map shows who’s where. Seat a late arrival or move someone with a tap, and table sizes and anyone you’ve kept apart still hold."},
+      {time: "9:10 PM", title: "A new seat for dessert", slot: "host-formats-mix", body: `Between courses, ${brand.name} can re-seat the room so everyone meets a few more people. Conversation cards are there if you want them.`},
+      {time: "Next morning", title: "Hear how it went", slot: "host-post-event-report", body: `Guests on the ${brand.name} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom.`},
     ],
   },
   {
     format: "games", accent: "yellow", title: "Games and quizzes", tileTitle: "Quiz and game nights", tile: "Teams, rounds and live scores that fill Tuesday.",
     page: "/host/quiz-nights/", pageLink: "For quiz nights",
-    event: "Tuesday Trivia Night", where: "Lantern Lane Social · Harbour Room, Bandra West",
-    lead: `Heads are down during rounds and up between them. ${brand.name} only speaks in the gaps, and keeps the scores.`,
-    badges: {phones: "Phones out between rounds", groups: "Balanced teams of five", rhythm: "Six rounds", tracks: "Scores hidden till the end", ends: "Ends with the reveal"},
+    event: "Tuesday Trivia Night",
     moments: [
-      {time: "7:00 PM", property: "groups", title: "Fair teams before the first question", slot: "host-formats-rules", body: `${brand.name} builds teams of five from who’s coming: friends who booked together stay together, and people on their own are spread across teams.`},
-      {time: "7:30 PM", property: "phones", title: "A team for everyone at the door", slot: "host-door-arriving", body: "Guests check in and see their team and table on their phone."},
-      {time: "8:40 PM", property: "rhythm", title: "Mix the teams between rounds", slot: "host-formats-mix", body: "If you want, people move to new tables between rounds so everyone meets someone new. Guests hear about it only at the change."},
-      {time: "9:00 PM", property: "tracks", title: "Scores in, standings hidden", slot: "host-live-scores", body: "You enter each round’s scores. The standings stay hidden until you reveal them, so the last round still matters."},
-      {time: "9:40 PM", property: "ends", title: "The reveal", slot: "host-live-needs", body: "Start a countdown, and the final standings appear on every guest’s phone at once."},
+      {time: "7:00 PM", title: "Fair teams before the first question", slot: "host-formats-rules", body: `${brand.name} builds teams of five from who’s coming: friends who booked together stay together, and people on their own are spread across teams.`},
+      {time: "7:30 PM", title: "A team for everyone at the door", slot: "host-door-arriving", body: "Guests check in and see their team and table on their phone."},
+      {time: "8:40 PM", title: "Mix the teams between rounds", slot: "host-formats-mix", body: "If you want, people move to new tables between rounds so everyone meets someone new. Guests hear about it only at the change."},
+      {time: "9:00 PM", title: "Scores in, standings hidden", slot: "host-live-scores", body: "You enter each round’s scores. The standings stay hidden until you reveal them, so the last round still matters."},
+      {time: "9:40 PM", title: "The reveal", slot: "host-live-needs", body: "Start a countdown, and the final standings appear on every guest’s phone at once."},
     ],
   },
   {
     format: "nightsOut", accent: "magenta", title: "Pub crawls", tileTitle: "Nights out", tile: "Crawls and socials, with a link for every promoter.",
     page: "/host/nightlife/", pageLink: "For nightlife",
-    event: "Friday Bandra Pub Crawl", where: "Night Shift Socials · four stops in Bandra",
-    lead: `The night moves, so the plan has to travel with it. Phones come out between stops, and ${brand.name} keeps count of everyone along the way.`,
-    badges: {phones: "Phones out between stops", groups: "One group, with a lead and a sweep", rhythm: "Four stops", tracks: "Counts who left each stop", ends: "Ends with everyone accounted for"},
+    event: "Friday Bandra Pub Crawl",
     moments: [
-      {time: "Thursday", property: "rhythm", title: "Plan the route", slot: "host-formats-crawl", body: "Set the stops, and give your helpers a lead or sweep role for the night."},
-      {time: "7:30 PM", property: "groups", title: "A first hello at the first bar", slot: "host-door-arriving", body: "Guests check in and get one icebreaker to do with someone in the group, so people are mixing before the first move."},
-      {time: "8:42 PM", property: "phones", title: "Move between venues", slot: "host-formats-crawl-move", body: "When the group leaves a stop, your lead confirms who left and where you’re heading next."},
-      {time: "10:30 PM", property: "tracks", title: "Late arrivals find the group", slot: "host-formats-crawl-move", body: "Someone arriving late is pointed to the stop you’ve confirmed you’re at, not the first one."},
-      {time: "11:15 PM", property: "ends", title: "The end-of-night sweep", slot: "host-live-needs", body: "At the last stop, mark everyone accounted for. Anyone not marked stays on your list before you close the night."},
+      {time: "Thursday", title: "Plan the route", slot: "host-formats-crawl", body: "Set the stops, and give your helpers a lead or sweep role for the night."},
+      {time: "7:30 PM", title: "A first hello at the first bar", slot: "host-door-arriving", body: "Guests check in and get one icebreaker to do with someone in the group, so people are mixing before the first move."},
+      {time: "8:42 PM", title: "Move between venues", slot: "host-formats-crawl-move", body: "When the group leaves a stop, your lead confirms who left and where you’re heading next."},
+      {time: "10:30 PM", title: "Late arrivals find the group", slot: "host-formats-crawl-move", body: "Someone arriving late is pointed to the stop you’ve confirmed you’re at, not the first one."},
+      {time: "11:15 PM", title: "The end-of-night sweep", slot: "host-live-needs", body: "At the last stop, mark everyone accounted for. Anyone not marked stays on your list before you close the night."},
     ],
   },
 ];

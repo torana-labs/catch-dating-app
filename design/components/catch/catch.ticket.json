@@ -2,25 +2,26 @@
   "id": "catch.ticket",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+    "reason": "A valid ticket, one without its code yet, used, refunded and night render in the generated Widgetbook contract; catch_ticket_test pins the code, the fade and the badge."
   },
   "name": "CatchTicket",
   "status": "active",
   "kind": "composite",
   "tier": "T2",
   "aliases": [
-    "TicketCard",
-    "TicketShape",
+    "EntryTicket",
+    "GuestPass",
     "PerforatedCard",
-    "TicketFrame"
+    "TicketCard",
+    "TicketFrame",
+    "TicketShape"
   ],
-  "summary": "Ticket material: a hero recipe for a bounded, collapsing surface and a width-driven card recipe that owns the notched outline, elevation, tap surface, activity-card media ratio, perforation and body inset.",
+  "summary": "The guest's own ticket: the event in its format colour, its facts, a perforation and the QR code to show at the door beside the guest and the code text. A used or refunded ticket fades its code and carries a badge.",
   "dart": {
     "symbol": "CatchTicket",
     "file": "packages/catch_ui/lib/src/components/catch_ticket.dart",
     "constructors": [
-      "CatchTicket.hero",
-      "CatchTicket.card"
+      "CatchTicket"
     ]
   },
   "design": {
@@ -42,66 +43,138 @@
   "contract": {
     "props": [
       {
-        "name": "mediaBuilder",
-        "type": "callback",
+        "name": "title",
+        "type": "string",
         "required": true,
-        "dartType": "CatchTicketSectionBuilder",
-        "tsType": "(compact: boolean) => ReactNode"
-      },
-      {
-        "name": "bodyBuilder",
-        "type": "callback",
-        "required": true,
-        "dartType": "CatchTicketSectionBuilder",
-        "tsType": "(compact: boolean) => ReactNode"
-      },
-      {
-        "name": "lineColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
+        "dartType": "String",
         "tsType": "string"
       },
       {
-        "name": "onTap",
-        "type": "callback",
+        "name": "format",
+        "type": "enum",
+        "required": true,
+        "dartType": "CatchFormat",
+        "tsType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ]
+      },
+      {
+        "name": "facts",
+        "type": "list",
+        "required": true,
+        "dartType": "List<CatchTicketFact>",
+        "tsType": "readonly CatchTicketFact[]",
+        "notes": "Label and value pairs, usually When, Where and Places."
+      },
+      {
+        "name": "organiser",
+        "type": "string",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void",
-        "notes": "Card recipe only."
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "formatLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The code the guest reads out. Without one the ticket ends at its facts."
+      },
+      {
+        "name": "codeValue",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "What the QR encodes for the door's scanner; the code itself when absent."
+      },
+      {
+        "name": "guest",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "codeHint",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string"
+      },
+      {
+        "name": "codeLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "What a screen reader calls the QR code."
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "default": "valid",
+        "dartType": "CatchTicketStatus",
+        "tsType": "CatchTicketStatus",
+        "values": [
+          "valid",
+          "used",
+          "refunded"
+        ]
+      },
+      {
+        "name": "statusLabel",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The badge for a used or refunded ticket."
       }
     ],
     "states": [
-      "compact",
-      "expanded",
-      "large-text",
-      "card"
+      "valid",
+      "no-code",
+      "used",
+      "refunded",
+      "night"
     ],
-    "slots": [
-      "mediaBuilder",
-      "bodyBuilder"
-    ],
+    "slots": [],
     "tokens": [
-      "space.s2",
-      "space.s3",
       "space.s4",
-      "space.s5",
-      "theme.light.color.line2"
+      "layout.guestTicketQrExtent",
+      "opacity.guestTicketSpentCode",
+      "theme.light.color.ink",
+      "theme.light.color.surface",
+      "theme.dark.color.ink",
+      "theme.dark.color.surface"
     ],
     "dartRoles": [
-      "CatchTicketSectionBuilder",
+      "CatchTicketFact",
+      "CatchTicketStatus",
       "CatchTicketDivider",
-      "CatchTicketShapeClipper",
-      "CatchTicketPerforationPainter",
-      "CatchLayout",
-      "CatchInsets.pageBody"
+      "CatchSurface",
+      "CatchBadge"
     ],
     "goldens": [],
     "members": [],
     "accessibility": {
       "largeText": {
         "minimumScale": 2,
-        "policy": "Preserve the existing fitted-body layout at text scale 2.0; the caller owns concise content and semantics for both compact and expanded slots."
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
       },
       "reducedMotion": {
         "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
@@ -115,20 +188,20 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Ticket geometry is independent of event, organizer or booking models; callers own their visual and body content.",
-      "The hero recipe supplies the same compact flag to both builders and retains the existing media-height clamp and fitted body. It owns CatchTicketDivider; lineColor defaults to the theme line color.",
-      "Use the notched outline and perforated divider as shape material inside feature-owned cards."
+      "Use it where the guest shows their place: the ticket screen after booking and the guest's own ticket.",
+      "Pass every string from the app's copy; the ticket owns only its drawing.",
+      "Flutter names it CatchTicket and the web CatchTicket; both draw the same ticket from the same facts."
     ]
   },
   "governance": {
     "role": "composition",
     "canonicalFamily": "catch.ticket",
     "publicApi": true,
-    "stateOwnership": "slot-state-only",
+    "stateOwnership": "none",
     "asyncOwnership": "none",
-    "layoutOwnership": "slot-layout",
-    "actionOwnership": "callbacks-only",
-    "allowedDependencyLevel": "primitives-and-slots",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
     "conceptId": "catch.ticket"
@@ -137,24 +210,6 @@
   "roleNoun": "Ticket",
   "naming": {
     "useCase": ""
-  },
-  "react": {
-    "symbol": "CatchTicket",
-    "file": "packages/web-ui/src/components/CatchTicket.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchTicket.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "valid",
-        "no-code",
-        "used",
-        "refunded",
-        "night"
-      ]
-    },
-    "notes": "The system Ticket: the format-coloured head, three facts, a perforation and a real QR code (CatchQrCode) beside the guest and the code. Door copy and status labels are props with English defaults."
   },
   "system": {
     "name": "Ticket",

@@ -57,6 +57,12 @@ class HostPaymentAccountRepository {
     );
   }
 
+  /// Opens a payout account from the organizer's business and bank details.
+  /// Parked: organizers connect their own account instead. A screen for it
+  /// belongs under the account card in Payments, shown only while the payment
+  /// routing policy collects through Catch (`collection.throughCatch`).
+  ///
+  /// @feature payout-onboarding
   Future<void> createRazorpayAccount({
     required String organizerId,
     required RazorpayHostOnboardingDetails details,

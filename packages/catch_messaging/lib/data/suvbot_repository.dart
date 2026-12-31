@@ -13,7 +13,7 @@ part 'suvbot_repository.g.dart';
 
 /// Typed response for `listSuvbotDemoActions`.
 ///
-/// Validated by `test/core/callable_dto_contracts_test.dart` against
+/// Validated by `test/architecture/callable_dto_contracts_test.dart` against
 /// `contracts/callable_responses/list_suvbot_demo_actions_response.schema.json`.
 final class ListSuvbotDemoActionsCallableResponse {
   const ListSuvbotDemoActionsCallableResponse({required this.actions});

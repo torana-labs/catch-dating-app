@@ -107,7 +107,7 @@ Failure modes to avoid:
 - Adding raw `<button>`, `<a>`, `<input>`, `<select>`, or `<textarea>` in a
   feature file.
 - Rendering a governed component family directly instead of using the shared primitive enforced by `tool/web/check_react_component_governance.mjs`. The scanner is a known-family blocklist; if a new repeated shell family appears, add it to the scanner rather than documenting it only in prose.
-- Recreating or importing `website/src/components/site.tsx` instead of importing
+- Recreating or importing the retired `website/src/components/site.tsx` instead of importing
   neutral site chrome from `shared/site`, governed visual primitives from
   `shared/ui/primitives`, or domain adapters from their owning feature folder.
 - Passing governed route-shell class names into a generic primitive from a
@@ -118,8 +118,7 @@ Failure modes to avoid:
   feedback providers without updating `design/admin/components/`.
 - Marking an admin component preview-ready without a matching Storybook export
   and `parameters.catchComponent` declaration.
-- Moving website route behavior without updating the route contract and
-  postbuild proof.
+- Moving website route behavior without updating the route contract.
 - Migrating generated/static data into TanStack Query just to match a pattern.
 - Leaving admin navigation as hidden local state after adding route-like
   behavior.

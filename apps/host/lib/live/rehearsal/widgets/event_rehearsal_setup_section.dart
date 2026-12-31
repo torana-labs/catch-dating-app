@@ -74,7 +74,7 @@ class _EventRehearsalSetupSectionState
   @override
   Widget build(BuildContext context) {
     final editable = widget.session.canEditSetup;
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: context.l10n.hostEventRehearsalSetupTitle,
       children: [
         CatchField.control(

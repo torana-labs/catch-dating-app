@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   actOnBill,
@@ -18,7 +19,9 @@ export interface BillsController {
   month: string | null;
   data: BillsMonth | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   filter: BillFilter;
   search: string;
   rows: Bill[];
@@ -95,12 +98,13 @@ export function useBillsController({month = null, selectedBillId = null,
   });
   return {
     month, data: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" : "ready",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     filter, search, rows, selected,
     isActing: action.isPending || generation.isPending,
-    actionError: (action.error ?? generation.error) instanceof Error ?
-      ((action.error ?? generation.error) as Error).message : null,
+    actionError: action.error ? errorText(action.error, "The bill was not changed. Try again.") :
+      generation.error ? errorText(generation.error, "The bills were not made. Try again.") : null,
     setFilter, setSearch,
     select: (billId) => {
       setLocalSelection(billId);

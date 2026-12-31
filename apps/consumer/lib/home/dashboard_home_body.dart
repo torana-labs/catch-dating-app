@@ -213,8 +213,8 @@ class DashboardHomeBody extends StatelessWidget {
                       hours: _hoursLeft(window.windowClosesAt, now),
                     ),
                     titleMaxLines: 2,
-                    chevron: true,
                     onTap: () => actions.onStayInTouch(window.event),
+                    end: const CatchRowEnd.opens(),
                   ),
                 if (review != null)
                   CatchIndexRow(
@@ -228,8 +228,8 @@ class DashboardHomeBody extends StatelessWidget {
                     ),
                     subtitle: l10n.dashboardHomeReviewBody,
                     titleMaxLines: 2,
-                    chevron: true,
                     onTap: () => actions.onReview(review),
+                    end: const CatchRowEnd.opens(),
                   ),
               ],
             ),
@@ -254,6 +254,7 @@ class DashboardHomeBody extends StatelessWidget {
                     ?organizerNames[event.organizerId],
                   ].join(' · '),
                   onTap: () => actions.onOpenBooking(event),
+                  end: const CatchRowEnd.opens(),
                 ),
             ],
           );
@@ -362,6 +363,7 @@ class DashboardHomeBody extends StatelessWidget {
                       meta: l10n.dashboardHomeLaterThisWeek,
                       date: const CatchIndexRowDate(day: '', date: ''),
                       onTap: null,
+                      end: const CatchRowEnd.none(),
                     ),
                   )
               else
@@ -376,20 +378,22 @@ class DashboardHomeBody extends StatelessWidget {
                       ?event.organizerSummary?.name,
                       _price(l10n, event),
                     ].join(' · '),
-                    status: event.isFull
-                        ? l10n.dashboardHomeFull
-                        : l10n.dashboardHomePlacesLeft(
-                            count: event.spotsRemaining,
-                          ),
-                    statusTone: event.isFull
-                        ? CatchIndexRowTone.danger
-                        : CatchIndexRowTone.neutral,
                     progress: CatchIndexRowProgress(
                       value: event.signedUpCount,
                       max: event.capacityLimit > 0 ? event.capacityLimit : 1,
                       label: l10n.dashboardHomeBooked,
                     ),
                     onTap: () => actions.onOpenEvent(event),
+                    end: CatchRowEnd.value(
+                      event.isFull
+                          ? l10n.dashboardHomeFull
+                          : l10n.dashboardHomePlacesLeft(
+                              count: event.spotsRemaining,
+                            ),
+                      tone: event.isFull
+                          ? CatchIndexRowTone.danger
+                          : CatchIndexRowTone.neutral,
+                    ),
                   ),
             ],
           )
@@ -484,6 +488,7 @@ class DashboardHomeSkeleton extends StatelessWidget {
       meta: l10n.dashboardHomeYourPlans,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
     return CatchPageBody(
       child: CatchSkeleton.content(

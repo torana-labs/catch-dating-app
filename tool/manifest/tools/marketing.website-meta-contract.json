@@ -5,7 +5,7 @@
   "command": "node --test tool/marketing/website_meta_contract.test.mjs",
   "surface": "local-read",
   "status": "internal",
-  "description": "Validates the shared static website metadata content used by client and postbuild readers.",
+  "description": "Validates the shared static website metadata content the site reads.",
   "checks": [
     "node --check tool/marketing/website_meta_contract.mjs",
     "node --check website/src/content/metaContract.ts",

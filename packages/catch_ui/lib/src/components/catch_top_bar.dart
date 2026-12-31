@@ -11,7 +11,7 @@ import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
-import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:catch_ui/src/primitives/catch_wordmark.dart';
@@ -191,7 +191,8 @@ class CatchTopBar extends StatelessWidget {
   final CatchTopBarButton? button;
 
   /// Toolbar glyphs and menus, before the text actions. A labelled action goes
-  /// in [button] or [action].
+  /// in [button] or [action], and a fact about the screen in [status]: the
+  /// bar counts each of these as one glyph when it makes room for the title.
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -210,6 +211,10 @@ class CatchTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      !actions.any((action) => action is CatchBadge),
+      'A badge in a top bar takes the room its title needs: use `status`.',
+    );
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);
@@ -451,6 +456,7 @@ class CatchTopBar extends StatelessWidget {
                     title,
                     variant: CatchTextVariant.titleTopBar,
                     maxLines: titleWraps ? 2 : 1,
+                    fitWords: titleWraps,
                   )
                 : CatchWordmark(
                     label: title,
@@ -555,8 +561,12 @@ class CatchTopBar extends StatelessWidget {
       );
     }
 
+    // Every way with the title, then the narrowest without it.
     final rows = [
-      for (final trailing in trailingRows)
+      for (final (trailing, titled) in [
+        for (final trailing in trailingRows) (trailing, true),
+        (trailingRows.last, false),
+      ])
         ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: wide
@@ -573,7 +583,9 @@ class CatchTopBar extends StatelessWidget {
                 child: AnimatedOpacity(
                   opacity: overMedia ? 0 : 1,
                   duration: CatchMotion.quick,
-                  child: ExcludeSemantics(excluding: overMedia, child: titles),
+                  child: titled
+                      ? ExcludeSemantics(excluding: overMedia, child: titles)
+                      : const SizedBox.shrink(),
                 ),
               ),
               if (trailing.isNotEmpty) ...[
@@ -588,27 +600,50 @@ class CatchTopBar extends StatelessWidget {
           ),
         ),
     ];
+    double extentOf(
+      ({CatchTopBarButton? glyph, List<CatchTopBarButton> labels, bool wrap})
+      fit,
+      double titleWidth,
+    ) => CatchTopBarTokens.compactRowExtent(
+      title: titleWidth,
+      leading: leading != null,
+      glyphs: actions.length + (fit.glyph == null ? 0 : 1),
+      others: [
+        if (live != null) CatchBadge.liveWidthOf(context, live),
+        for (final text in fit.labels) labelWidth(text.label, wrap: fit.wrap),
+      ],
+    );
     // The first way that leaves the title whole, else the narrowest.
-    final row = title == null || rows.length == 1
-        ? rows.single
+    final row = title == null || trailingRows.length == 1
+        ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
               final titleWidth = textWidth(title, CatchTextVariant.titleTopBar);
               final fitting = fits.indexWhere(
-                (fit) =>
-                    CatchTopBarTokens.compactRowExtent(
-                      title: titleWidth,
-                      leading: leading != null,
-                      glyphs: actions.length + (fit.glyph == null ? 0 : 1),
-                      others: [
-                        if (live != null) CatchBadge.liveWidthOf(context, live),
-                        for (final text in fit.labels)
-                          labelWidth(text.label, wrap: fit.wrap),
-                      ],
-                    ) <=
-                    constraints.maxWidth,
+                (fit) => extentOf(fit, titleWidth) <= constraints.maxWidth,
               );
-              return fitting < 0 ? rows.last : rows[fitting];
+              if (fitting >= 0) return rows[fitting];
+              // At large text the actions can leave no room for even one word
+              // of the title, which then takes a line of its own under them.
+              final word = title
+                  .split(' ')
+                  .map((word) => textWidth(word, CatchTextVariant.titleTopBar))
+                  .reduce(math.max);
+              if (!titleWraps ||
+                  extentOf(fits.last, word) <= constraints.maxWidth) {
+                return rows[trailingRows.length - 1];
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  rows.last,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(start: leadingInset),
+                    child: titles,
+                  ),
+                ],
+              );
             },
           );
     // A phone step bar draws its segmented meter under the row, read as its

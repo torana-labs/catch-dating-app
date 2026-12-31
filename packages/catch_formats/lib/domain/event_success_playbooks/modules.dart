@@ -292,38 +292,4 @@ abstract final class EventSuccessModuleCatalog {
       'Treat safety as a launch prerequisite for live event features.',
     ],
   );
-
-  static const all = <EventSuccessModule>[
-    crowdBalance,
-    checkIn,
-    firstHelloCheckIn,
-    hostScript,
-    microPods,
-    socialMissions,
-    guidedRotations,
-    liveReveal,
-    compatibilityQuestionnaire,
-    wingmanRequests,
-    contextualOpeners,
-    decomposedFeedback,
-    hostAnalytics,
-    safetyControls,
-  ];
-
-  static Map<EventSuccessProductLayer, List<EventSuccessModule>>
-  get allByProductLayer {
-    final grouped = <EventSuccessProductLayer, List<EventSuccessModule>>{};
-    for (final layer in EventSuccessProductLayer.values) {
-      final modules = all
-          .where((module) => module.productLayer == layer)
-          .toList(growable: false);
-      if (modules.isNotEmpty) grouped[layer] = modules;
-    }
-    return grouped;
-  }
-
-  static EventSuccessModule byId(String id) => all.firstWhere(
-    (module) => module.id == id,
-    orElse: () => throw ArgumentError.value(id, 'id', 'Unknown module id'),
-  );
 }

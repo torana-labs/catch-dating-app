@@ -182,8 +182,8 @@ surface.** Tiers only decide when the React implementation has to exist.
 | `T3` Native-only | Flutter only | Mobile chrome, native maps, Riverpod adapters. A web need is a registry review that promotes the entry to T2, never a local port. |
 | `T4` Surface-specific | One surface | That surface's own responsibility, built from T0–T2 parts and never imported by another surface. It is drawn in the framework's library (D18): a Flutter T4 is a `catch.components.json` entry, a React T4 a surface-registry entry whose source is under `packages/web-ui/src/components/`. Promote it when a second surface needs it. |
 
-`CatchIconTile` and `CatchControlSurface` are T1 but internal: they are matched
-through the T1 components that render them and are not exported to apps.
+`CatchIconTile` is T1 but internal: it is matched through the T1 components that
+render it, and only the design canvas draws it directly.
 
 `node tool/design/check_component_contracts.mjs` rejects a missing tier, a
 `react` record on a T3 or T4 entry, a styled `react` record whose symbol differs
@@ -312,11 +312,8 @@ check holds each entry to one owner and rejects one that `aliases` could hold.
 differently (Panel, Content, View, ...) to the role nouns to use. Naming
 failures quote the redirect instead of only rejecting the name.
 
-`widget_naming_baseline.json` is the decrease-only ratchet for feature-naming
-and reserved-prefix debt, checked by
-`node tool/design/generate_widget_catalog.mjs --check`. A new finding fails; a
-fixed finding that is still listed also fails until
-`node tool/design/generate_widget_catalog.mjs --write` removes it.
+`node tool/design/generate_widget_catalog.mjs --check` refuses any feature name
+or `Catch` prefix that breaks the grammar. There is no list of exceptions.
 
 ## Files
 
@@ -327,7 +324,6 @@ fixed finding that is still listed also fails until
 | `../../build/generated/component_matrix.md` | Not committed: every system component, what each framework exports today, and what is left to align, port or absorb. `node tool/design/component_matrix.mjs` writes it on demand; `--check` builds it, which fails when a system-table name has no record. |
 | `guidelines/<registry-id>.md` | Per-component usage guidance, with a generated Flutter section. |
 | `system/index.d.ts` | Committed copy of the design source's component types, written by `import_ds_props.mjs`. |
-| `widget_naming_baseline.json` | Decrease-only ratchet of existing naming debt. |
 | `../../tool/design/generated/enforcement_expectations.json` | Generated code ownership and anti-vacuity expectations for repository gates. |
 
 ## Workflow
@@ -374,7 +370,7 @@ files:
 |---|---|
 | `packages/catch_ui/lib/src/components/<name>.dart` (or `primitives/`, `patterns/`) | `tool/scaffold.mjs` |
 | `widgetbook/lib/primitives/contracts/<case>.dart` | `tool/scaffold.mjs` |
-| `test/core/<name>_test.dart` | `tool/scaffold.mjs` |
+| `packages/catch_ui/test/components/<name>_test.dart` | `tool/scaffold.mjs` |
 | `design/components/catch/<id>.json`, and `members/<id>/<member-id>.json` for each member | `tool/scaffold.mjs`, then by hand |
 | `test/goldens/baseline/widgetbook/corpus/<stem>[@2.0].<light\|dark>.png` | the golden update run for the case |
 

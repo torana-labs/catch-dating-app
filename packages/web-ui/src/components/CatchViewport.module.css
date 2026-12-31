@@ -36,6 +36,11 @@
   grid-template-areas: "nav top" "nav body" "nav dock";
 }
 
+/* Notices sit above the bottom bar: its 52px items, padding and hairline. */
+.viewport:has(> .navigation > [data-layout="bottom"]) {
+  --catch-notice-bottom: calc(env(safe-area-inset-bottom) + 52px + var(--catch-space-s2) + var(--catch-space-s1) + var(--catch-stroke-hairline) + var(--catch-space-s3));
+}
+
 .navigation { grid-area: nav; display: flex; min-height: 0; }
 .navigation > * { flex: 1 1 auto; }
 .top { grid-area: top; min-width: 0; }

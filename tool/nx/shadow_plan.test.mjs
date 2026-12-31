@@ -133,7 +133,7 @@ const explanationFixtures = [
       "tool/ci/flutter_package_scope.test.mjs"]},
   {rule: "planner-tests-not-build-input", commit: "af1b528b", lane: "flutter_build_android", side: "planner",
     sources: [source("app.ui", "flutter_build_android")],
-    changedFiles: ["TESTS.md", "packages/catch_ui/test/core/catch_badge_contrast_test.dart"]},
+    changedFiles: ["TESTS.md", "packages/catch_ui/test/components/catch_badge_contrast_test.dart"]},
   {rule: "planner-app-design-coarse", commit: "70cc7f1c", lane: "visual_integration", side: "planner",
     sources: [source("app.design", "visual_integration")],
     changedFiles: ["design/screens/catch.screens.json", "functions/test/rules/clubs.rules.test.cjs"]},
@@ -175,7 +175,7 @@ const explanationFixtures = [
     sources: [source("backend.firestore-indexes", "contracts")], changedFiles: ["firestore.indexes.json"]},
   {rule: "planner-contract-propagation", commit: "197b8574e", lane: "operations", side: "planner",
     sources: [source("operations.contract-consumer", "operations", "affected")],
-    changedFiles: ["contracts/http/join_waitlist_request.schema.json", "functions/src/waitlist/joinWaitlist.ts"]},
+    changedFiles: ["contracts/http/join_waitlist_request.schema.json", "functions/src/domain/sales/waitlist/joinWaitlist.ts"]},
   {rule: "planner-contract-propagation", commit: "197b8574e", lane: "admin", side: "planner",
     sources: [source("contracts.source", "admin"), source("web.admin", "admin", "affected")],
     changedFiles: ["contracts/http/join_waitlist_request.schema.json", "website/src/content/site.ts"]},
@@ -197,7 +197,7 @@ const explanationFixtures = [
     nxTasks: ["lane-admin-design:lane", "catch_ui:analyze"],
     changedFiles: ["packages/catch_ui/lib/src/components/catch_avatar_initials_surface.dart"]},
   {rule: "lane-tools-coarse", commit: "4c927168", lane: "tools", side: "nx", nxTasks: ["lane-tools:lane"],
-    changedFiles: ["functions/src/shared/testing/fakeFirestore.ts"]},
+    changedFiles: ["functions/src/platform/testing/fakeFirestore.ts"]},
   {rule: "brand-guard-in-functions", commit: "29479d8a", lane: "functions", side: "nx",
     nxTasks: ["functions:test", "@catch/brand:check"], changedFiles: ["packages/brand/literal_allowlist.json"]},
 ];
@@ -313,14 +313,15 @@ registerHooks({resolve(specifier, context, next) {
 // #1767: app render inputs select capture production in the merge queue only.
 test("an app render input selects capture freshness in the merge queue, not on a pull request", () => {
   for (const file of ["lib/app.dart", "test/app_test.dart", "packages/catch_ui/lib/catch_ui.dart",
-    "packages/catch_pages/lib/event/event_screen.dart",
+    "packages/catch_pages/lib/event/event_screen.dart", "packages/catch_events/test/data/event_repository_test.dart",
     "packages/catch_test_support/lib/repo_file.dart", "pubspec.lock"]) {
     const select = (mode) => compare({plannerLanes: [], nxTasks: [], changedFiles: [file], mode}).nxLanes;
     assert.ok(select("merge_group").includes("capture_freshness"), `${file} merge_group`);
     assert.ok(!select("pr").includes("capture_freshness"), `${file} pr`);
   }
   for (const file of ["packages/catch_pages/lib/README.md", "apps/consumer/ios/Runner/Info.plist", "apps/host/pubspec.yaml",
-    "packages/l10n/l10n.yaml", "packages/catch_ui_lints/lib/main.dart", "functions/src/index.ts"]) {
+    "packages/l10n/l10n.yaml", "packages/catch_ui_lints/lib/main.dart", "packages/catch_ui_lints/test/rule_test.dart",
+    "packages/catch_events/lib/data/event_repository.dart", "functions/src/index.ts"]) {
     const queue = compare({plannerLanes: [], nxTasks: [], changedFiles: [file], mode: "merge_group"}).nxLanes;
     assert.ok(!queue.includes("capture_freshness"), `${file} must not select captures`);
   }

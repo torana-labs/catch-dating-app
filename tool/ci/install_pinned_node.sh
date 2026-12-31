@@ -84,11 +84,13 @@ release="${archive%.tar.xz}"
 
 if [[ ! -x "$install_root/$release/bin/node" ]]; then
   curl -fsSL --retry 3 -o "$work_dir/$archive" "$dist_url/$archive"
-  if command -v sha256sum >/dev/null; then
-    (cd "$work_dir" && sha256sum -c --status <<<"$checksum_line")
+  # Compared here: macOS and Linux check a checksum file with different flags.
+  if command -v shasum >/dev/null; then
+    digest="$(shasum -a 256 "$work_dir/$archive")"
   else
-    (cd "$work_dir" && shasum -a 256 -c --status <<<"$checksum_line")
-  fi || {
+    digest="$(sha256sum "$work_dir/$archive")"
+  fi
+  [[ "${digest%% *}" == "${checksum_line%% *}" ]] || {
     echo "Checksum mismatch for $archive from $dist_url; nothing was installed." >&2
     exit 1
   }

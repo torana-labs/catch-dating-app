@@ -57,11 +57,6 @@ export interface AdminArea {
   /** The navigation label, where it differs from the title. */
   label: string;
   icon: CatchIconName;
-  /**
-   * redrawn: the screen draws its own headers in the quiet register. legacy: a screen not yet
-   * redrawn keeps the old workspace frame under a plain header; legacy-fill also fills the height.
-   */
-  frame: "redrawn" | "legacy" | "legacy-fill";
   /** Who may open the area, by role claim. The sign-in entry reads this without loading any screen. */
   roles: readonly AdminRoleClaim[];
   /**

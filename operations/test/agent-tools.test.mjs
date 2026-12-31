@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {loadCommandCatalog} from "../src/command-client/command-catalog.mjs";
-import {agentToolsSource, writeAgentTools} from "../scripts/generate-agent-tools.mjs";
+import {agentToolsSource, permissionMapSource, writeAgentTools} from "../scripts/generate-agent-tools.mjs";
 
 // The organizer agent door's tool list is generated from the catalog: only
 // commands that list the agent surface. Each names an event, or leaves the
@@ -32,13 +32,22 @@ test("the agent tool list holds exactly the catalog's agent commands, and never 
     }
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
-  assert.equal(tools.find((tool) => tool.commandId === "event.draft")?.target, "organizer");
+  const plan = tools.find((tool) => tool.commandId === "event.plan");
+  assert.equal(plan?.target, "organizer");
+  assert.deepEqual(plan?.approval,
+    {commandId: "event.approve-plan", callable: "approveEventPlan", effect: "publishes"});
   assert.deepEqual(exported(source, "AGENT_READ_TOOLS").map((tool) => [tool.readId, tool.scope]),
     catalog.reads.filter((read) => read.surfaces.includes("agent")).map((read) => [read.readId, read.scope]));
   assert.deepEqual(exported(source, "AGENT_SCOPES").map((scope) => scope.id), Object.keys(catalog.scopes));
 });
 
+test("every agent scope says what a member needs, from the one permissions document", async () => {
+  const {scopes} = await loadCommandCatalog();
+  const match = (await permissionMapSource()).match(/AGENT_SCOPE_NEEDS: [^=]+= (\{[\s\S]*?\n\});/u);
+  assert.deepEqual(Object.keys(JSON.parse(match[1])).sort(), Object.keys(scopes).sort());
+});
+
 test("the committed tool list is current", async () => {
   assert.deepEqual(await writeAgentTools({check: true}),
-    {ok: true, path: "functions/src/shared/generated/agentCommandTools.ts"});
+    {ok: true, path: "functions/src/platform/generated/agentCommandTools.ts"});
 });

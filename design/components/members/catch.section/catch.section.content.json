@@ -1,10 +1,11 @@
 {
   "id": "catch.section.content",
-  "symbol": "CatchContentSection",
-  "file": "packages/catch_ui/lib/src/components/catch_content_section.dart",
-  "summary": "Internal non-row content inset and section header renderer.",
+  "symbol": "CatchSectionContentLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_section_content_layout.dart",
+  "summary": "Sets a section's content one step under its heading: a row brings its own space, anything else gets a gap.",
   "states": [
-    "default"
+    "rows",
+    "box"
   ],
   "governance": {
     "conceptRole": "member",
@@ -14,12 +15,12 @@
     "decisionRef": "contract-family:catch.section"
   },
   "level": "L3",
-  "roleNoun": "Section",
+  "roleNoun": "Layout",
   "naming": {
-    "useCase": "Content",
+    "useCase": "SectionContent",
     "comparedWith": [
       "catch.section"
     ],
-    "reason": "Internal non-row content inset and section header renderer."
+    "reason": "Only CatchListSection builds it, so every heading sits as close to what it names."
   }
 }

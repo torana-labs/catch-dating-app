@@ -3,15 +3,19 @@ import 'package:catch_audience/data/crm/host_crm_callable.dart';
 import 'package:catch_audience/data/crm/host_roster_insight_reads.dart';
 import 'package:catch_audience/data/read_models/host_contact_detail_reads.dart';
 import 'package:catch_audience/data/read_models/host_contact_summary_reads.dart';
+import 'package:catch_audience/domain/audience_tags.dart';
 import 'package:catch_audience/domain/crm/crm_response_fields.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_audience/domain/crm/host_removed_person.dart';
 import 'package:catch_kernel/read_model_family.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -21,7 +25,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:catch_audience/data/read_models/host_contact_detail_reads.dart'
-    show HostContactNotes, HostContactSummaryRow;
+    show HostContactCalls, HostContactNotes, HostContactSummaryRow;
 export 'package:catch_audience/data/read_models/host_contact_summary_reads.dart'
     show HostContactDirectory;
 
@@ -92,27 +96,6 @@ class HostContactsRepository {
     return reads.watch(eventId);
   }
 
-  /// One page of [query] from the directory read model. A query the read
-  /// model cannot serve (see [HostContactSummaryReads.supports]) is an
-  /// [ArgumentError]: no Function evaluates directory queries any more.
-  Future<HostAudiencePage> listContacts(
-    String organizerId, {
-    HostAudienceQuery query = const HostAudienceQuery(),
-    int limit = ReadLimitPolicy.directoryPage,
-  }) => summaries.list(organizerId, query: query, limit: limit);
-
-  Future<({int count, HostAudienceMatchCountCoverage coverage})> countContacts(
-    String organizerId, {
-    HostAudienceQuery query = const HostAudienceQuery(),
-  }) async {
-    final count = await summaries.count(organizerId, query);
-    if (count != null) {
-      return (count: count, coverage: HostAudienceMatchCountCoverage.exact);
-    }
-    final page = await listContacts(organizerId, query: query, limit: 1);
-    return (count: page.matchCount, coverage: page.matchCountCoverage);
-  }
-
   /// One person's directory row, while it is listened to.
   Stream<HostContactSummaryRow> watchContactSummary(
     String organizerId,
@@ -137,6 +120,54 @@ class HostContactsRepository {
     String organizerId,
     String contactId,
   ) => _detail.watchNotes(organizerId, contactId);
+
+  /// The newest calls logged with one person, while listened to.
+  Stream<HostContactCalls> watchContactCalls(
+    String organizerId,
+    String contactId,
+  ) => _detail.watchCalls(organizerId, contactId);
+
+  /// The people removed from People. Their records hold evidence the app may
+  /// not read, so the server lists them.
+  Future<HostRemovedPeople> removedContacts(String organizerId) => callHostCrm(
+    _functions,
+    name: 'listRemovedOrganizerContacts',
+    payload: {'organizerId': organizerId},
+    action: 'list removed people',
+    parse: HostRemovedPeople.fromCallableData,
+  );
+
+  /// The group and automatic messages one person was sent. The person is a
+  /// contact, an app account, or both.
+  Future<HostContactMessages> contactMessages(
+    String organizerId, {
+    String? contactId,
+    String? linkedUid,
+  }) => callHostCrm(
+    _functions,
+    name: 'listOrganizerContactMessages',
+    payload: {
+      'organizerId': organizerId,
+      'contactId': ?contactId,
+      'linkedUid': ?linkedUid,
+    },
+    action: 'list group messages sent to a person',
+    parse: HostContactMessages.fromCallableData,
+  );
+
+  /// The whole record of one person, history included. The page's facts have
+  /// listeners; where they came from, the proof of their WhatsApp answers and
+  /// their messages are kept where the app may not read, so the server does.
+  Future<HostAudienceContactDetail> contactRecord(
+    String organizerId,
+    String contactId,
+  ) => callHostCrm(
+    _functions,
+    name: 'getOrganizerContactDetail',
+    payload: {'organizerId': organizerId, 'contactId': contactId},
+    action: 'read a person’s history',
+    parse: HostAudienceContactDetail.fromCallableData,
+  );
 
   Future<HostCreatedCustomer> createContact({
     required String organizerId,
@@ -438,15 +469,6 @@ Stream<HostEventRosterInsights> hostEventRosterInsights(
 ) =>
     ref.watch(hostContactsRepositoryProvider).watchEventRosterInsights(eventId);
 
-@riverpod
-Future<HostAudiencePage> hostAudience(
-  Ref ref,
-  String organizerId,
-  HostAudienceQuery query,
-) => ref
-    .watch(hostContactsRepositoryProvider)
-    .listContacts(organizerId, query: query);
-
 /// One person's directory row: name, endpoints, tags and revision. It is a
 /// Firestore listener: writes never invalidate it, the server's projector
 /// delivers them.
@@ -470,7 +492,7 @@ Stream<HostContactDetailFacts> hostContactDetailFacts(
     .watch(hostContactsRepositoryProvider)
     .watchContactFacts(organizerId, contactId);
 
-/// The team's newest note on one person, as a listener.
+/// The team's newest notes on one person, as a listener.
 @riverpod
 Stream<HostContactNotes> hostContactNotes(
   Ref ref,
@@ -479,3 +501,43 @@ Stream<HostContactNotes> hostContactNotes(
 ) => ref
     .watch(hostContactsRepositoryProvider)
     .watchContactNotes(organizerId, contactId);
+
+/// The newest calls logged with one person, as a listener.
+@riverpod
+Stream<HostContactCalls> hostContactCalls(
+  Ref ref,
+  String organizerId,
+  String contactId,
+) => ref
+    .watch(hostContactsRepositoryProvider)
+    .watchContactCalls(organizerId, contactId);
+
+/// One person's whole record with its history, read each time their page
+/// opens.
+@riverpod
+Future<HostAudienceContactDetail> hostContactRecord(
+  Ref ref,
+  String organizerId,
+  String contactId,
+) => ref
+    .watch(hostContactsRepositoryProvider)
+    .contactRecord(organizerId, contactId);
+
+/// The people removed from People, read when their list opens.
+@riverpod
+Future<HostRemovedPeople> hostRemovedPeople(Ref ref, String organizerId) {
+  ref.providesTags({AudienceTags.removedPeople(organizerId)});
+  return ref.watch(hostContactsRepositoryProvider).removedContacts(organizerId);
+}
+
+/// What one person was sent with others or automatically, read when their
+/// conversation opens.
+@riverpod
+Future<HostContactMessages> hostContactMessages(
+  Ref ref,
+  String organizerId, {
+  String? contactId,
+  String? linkedUid,
+}) => ref
+    .watch(hostContactsRepositoryProvider)
+    .contactMessages(organizerId, contactId: contactId, linkedUid: linkedUid);

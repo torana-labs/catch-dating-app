@@ -51,7 +51,7 @@ test("fails when Meta's configuration does not load, after a retry", async () =>
 test("observability runs the Meta alert after the live check, whatever that found, and promotion never runs it", () => {
   const read = name => fs.readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), "utf8");
   const observability = read("website-production-observability.yml");
-  for (const file of ["website/scripts/next/metaTrafficCheck.mjs", "website/src/analytics/adTags.ts", "packages/brand/brand.json"]) {
+  for (const file of ["website/scripts/next/metaTrafficCheck.mjs", "website/src/shared/analytics/adTags.ts", "packages/brand/brand.json"]) {
     assert.ok(observability.includes(`            ${file}\n`), `the sparse checkout includes ${file}`);
   }
   const step = observability.slice(observability.indexOf("Check Meta lets the pixel run"));

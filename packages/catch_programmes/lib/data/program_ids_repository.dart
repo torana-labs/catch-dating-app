@@ -47,9 +47,9 @@ Future<ProgramIdTracker> programIdTracker(
   Ref ref,
   String programId,
   String? hotelId,
-) {
-  _watchWorkAccount(ref);
-  return ref
+) => ref.readSignedIn(
+  'view program work',
+  (_) => ref
       .read(programWorkRepositoryProvider)
-      .listIdTracker(programId: programId, hotelId: hotelId);
-}
+      .listIdTracker(programId: programId, hotelId: hotelId),
+);

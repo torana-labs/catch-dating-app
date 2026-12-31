@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -10,7 +11,7 @@ enum HostConversationPresentation { screen, pane }
 
 /// One person's conversation, Catch and WhatsApp together: what it is
 /// about, the transcript with each message's channel, the notes on what
-/// the transcript covers, older Catch messages, the reply routes and the
+/// the transcript covers, older Catch messages, where a reply goes and the
 /// composer. A program scope shows only why no conversation can be
 /// shown there.
 class HostConversationBody extends StatelessWidget {
@@ -20,31 +21,29 @@ class HostConversationBody extends StatelessWidget {
     required this.composer,
     required this.scroll,
     required this.onBack,
-    required this.onSelectRoute,
     required this.onSend,
     required this.onSendPhoto,
     required this.onLoadOlder,
     required this.onRetry,
     this.presentation = HostConversationPresentation.screen,
-    this.selectedRoute,
+    this.replyRoute,
     this.sending = HostConversationSending.idle,
     this.trailing,
   });
 
   final HostConversationState state;
 
-  /// The draft for the selected route.
+  /// The draft reply.
   final TextEditingController composer;
 
   /// The transcript, newest at the bottom; read markers follow it.
   final CatchMessageListController scroll;
   final HostConversationPresentation presentation;
 
-  /// The route key a reply goes to; null until one is chosen.
-  final String? selectedRoute;
+  /// Where a reply goes; null while no route can take one.
+  final HostConversationRoute? replyRoute;
   final HostConversationSending sending;
   final VoidCallback onBack;
-  final ValueChanged<HostConversationRoute> onSelectRoute;
   final ValueChanged<String> onSend;
   final VoidCallback onSendPhoto;
   final ValueChanged<String> onLoadOlder;
@@ -90,9 +89,8 @@ class HostConversationBody extends StatelessWidget {
         state: state,
         composer: composer,
         scroll: scroll,
-        selectedRoute: selectedRoute,
+        replyRoute: replyRoute,
         sending: sending,
-        onSelectRoute: onSelectRoute,
         onSend: onSend,
         onSendPhoto: onSendPhoto,
         onLoadOlder: onLoadOlder,
@@ -143,7 +141,7 @@ String hostConversationChannelLabel(
   HostConversationChannel.whatsapp => l10n.hostInboxWhatsappReplyChannel,
 };
 
-/// A route's chip: the channel, and the date when there are two of it.
+/// A route's name: the channel, and the date when there are two of it.
 String hostConversationRouteLabel(
   BuildContext context,
   HostConversationRoute route,
@@ -156,17 +154,16 @@ String hostConversationRouteLabel(
 }
 
 /// The ready conversation: the transcript (newest at the bottom, with the
-/// coverage notes and older-message buttons above the oldest message), the
-/// reply routes and the composer.
+/// coverage notes and older-message buttons above the oldest message), where
+/// a reply goes and the composer.
 class HostConversationThreadSection extends StatelessWidget {
   const HostConversationThreadSection({
     super.key,
     required this.state,
     required this.composer,
     required this.scroll,
-    required this.selectedRoute,
+    required this.replyRoute,
     required this.sending,
-    required this.onSelectRoute,
     required this.onSend,
     required this.onSendPhoto,
     required this.onLoadOlder,
@@ -176,9 +173,8 @@ class HostConversationThreadSection extends StatelessWidget {
   final HostConversationState state;
   final TextEditingController composer;
   final CatchMessageListController scroll;
-  final String? selectedRoute;
+  final HostConversationRoute? replyRoute;
   final HostConversationSending sending;
-  final ValueChanged<HostConversationRoute> onSelectRoute;
   final ValueChanged<String> onSend;
   final VoidCallback onSendPhoto;
   final ValueChanged<String> onLoadOlder;
@@ -188,8 +184,7 @@ class HostConversationThreadSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final messages = state.messages;
-    final route = state.route(selectedRoute);
-    final canSend = route != null && route.available;
+    final route = replyRoute;
     final busy = sending != HostConversationSending.idle;
     final notes = CatchStack(
       key: const ValueKey<String>('host-conversation-notes'),
@@ -249,68 +244,62 @@ class HostConversationThreadSection extends StatelessWidget {
             messages: messages,
             header: notes,
             itemBuilder: (context, message, older, newer) =>
-                HostConversationMessageBubble(
-                  key: ValueKey<String>(message.id),
-                  message: message,
-                  name: state.person?.displayName ?? '',
-                  photoUrl: state.person?.photoUrl,
-                  continued:
-                      older != null &&
-                      older.mine == message.mine &&
-                      older.channel == message.channel,
-                ),
+                message.received != null
+                ? HostReceivedMessageBubble(
+                    key: ValueKey<String>(message.id),
+                    message: message.received!,
+                  )
+                : HostConversationMessageBubble(
+                    key: ValueKey<String>(message.id),
+                    message: message,
+                    name: state.person?.displayName ?? '',
+                    photoUrl: state.person?.photoUrl,
+                    continued:
+                        older != null &&
+                        older.received == null &&
+                        older.mine == message.mine &&
+                        older.channel == message.channel,
+                  ),
           ),
         ),
         CatchPageBody(
           padding: CatchInsets.pageHorizontal,
-          child: CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.hostInboxReplyVia,
-                variant: CatchTextVariant.labelAction,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g6,
-                wrap: true,
-                children: [
-                  for (final option in state.routes)
-                    CatchChip.choice(
-                      key: ValueKey<String>(
-                        'host-conversation-route-${option.key}',
-                      ),
-                      label: hostConversationRouteLabel(context, option),
-                      size: CatchChipSize.sm,
-                      selected: option.key == selectedRoute,
-                      mode: CatchChipMode.single,
-                      onPressed: busy ? null : () => onSelectRoute(option),
-                    ),
-                ],
-              ),
-              if (!canSend)
-                CatchText(
-                  route == null
-                      ? l10n.hostInboxChooseReplyRoute
-                      : l10n.hostInboxRouteUnavailable,
+          child: route == null
+              ? CatchText(
+                  l10n.hostInboxRouteUnavailable,
                   variant: CatchTextVariant.bodyMeta,
                   tone: CatchTextTone.secondary,
+                )
+              : CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g6,
+                  wrap: true,
+                  children: [
+                    CatchText(
+                      l10n.hostInboxReplyVia,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    CatchText(
+                      hostConversationRouteLabel(context, route),
+                      key: const ValueKey<String>('host-conversation-route'),
+                      variant: CatchTextVariant.bodyMeta,
+                    ),
+                  ],
                 ),
-            ],
-          ),
         ),
         CatchComposerInput(
           key: const ValueKey<String>('host-conversation-composer'),
           controller: composer,
           placeholder: l10n.chatsChatInputBarPlaceholderMessage,
           sendLabel: l10n.chatsChatInputBarMessageSendMessage,
-          onSend: canSend && !busy ? onSend : null,
-          leading: route?.channel == HostConversationChannel.catchApp
+          onSend: route != null && !busy ? onSend : null,
+          leading: state.photoRoute != null
               ? CatchIconAction(
                   key: const ValueKey<String>('host-conversation-photo'),
                   tooltip: l10n.chatsChatInputBarMessageSendAnImage,
                   variant: CatchIconActionVariant.plain,
-                  onPressed: canSend && !busy ? onSendPhoto : null,
+                  onPressed: busy ? null : onSendPhoto,
                   child: sending == HostConversationSending.photo
                       ? const CatchLoadingIndicator()
                       : CatchIcon(CatchIcons.addPhoto),
@@ -370,4 +359,80 @@ class HostConversationMessageBubble extends StatelessWidget {
       footer: imageUrl == null ? null : CatchNetworkImage(imageUrl, aspect: 1),
     );
   }
+}
+
+/// A message this guest was sent that nobody typed into their conversation:
+/// one sent to a group, or one a rule sent. An outline with a line above
+/// saying which, or a plain line when its words were not kept.
+class HostReceivedMessageBubble extends StatelessWidget {
+  const HostReceivedMessageBubble({super.key, required this.message});
+
+  final HostContactMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final sentAs = hostReceivedMessageLabel(l10n, message);
+    final time = [
+      hostConversationChannelLabel(l10n, switch (message.channel) {
+        HostContactMessageChannel.app => HostConversationChannel.catchApp,
+        HostContactMessageChannel.whatsapp => HostConversationChannel.whatsapp,
+      }),
+      AppTimeFormatters.time(message.sentAt),
+    ].join(' · ');
+    final problem = switch (message.delivery) {
+      HostContactMessageDelivery.sent => null,
+      HostContactMessageDelivery.failed => l10n.hostMessagesNotDelivered,
+      HostContactMessageDelivery.unconfirmed =>
+        l10n.hostMessagesDeliveryUnconfirmed,
+    };
+    final text = message.text;
+    if (text == null) {
+      return CatchChatBubble(
+        text: '$sentAs\n${[time, ?problem].join(' · ')}',
+        variant: CatchChatBubbleVariant.system,
+      );
+    }
+    return CatchChatBubble(
+      text: text,
+      variant: CatchChatBubbleVariant.mine,
+      outlined: true,
+      label: sentAs,
+      time: time,
+      footer: problem == null
+          ? null
+          : CatchText(
+              problem,
+              variant: CatchTextVariant.bodyMeta,
+              tone: message.delivery == HostContactMessageDelivery.failed
+                  ? CatchTextTone.danger
+                  : CatchTextTone.secondary,
+              align: TextAlign.end,
+            ),
+    );
+  }
+}
+
+/// Who a received message went to, or the rule that sent it: "Supper · Sent
+/// to all 28 guests", "January list · Sent to 40 people", "Automatic · Day
+/// before".
+String hostReceivedMessageLabel(
+  AppLocalizations l10n,
+  HostContactMessage message,
+) {
+  final count = message.recipientCount;
+  final sentTo = switch (message.kind) {
+    HostContactMessageKind.automatic => l10n.hostMessagesAutomatic(
+      rule: message.name ?? '',
+    ),
+    HostContactMessageKind.followerUpdate => l10n.hostMessagesSentToFollowers,
+    HostContactMessageKind.eventUpdate =>
+      count == null ? null : l10n.hostMessagesSentToAll(count: count),
+    HostContactMessageKind.campaign =>
+      count == null ? null : l10n.hostMessagesGroupSentTo(count: count),
+  };
+  return [
+    if (message.kind != HostContactMessageKind.automatic) ?message.name,
+    ?sentTo,
+  ].join(' · ');
 }

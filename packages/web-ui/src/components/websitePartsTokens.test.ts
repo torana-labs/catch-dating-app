@@ -5,17 +5,17 @@ import {describe, expect, it} from "vitest";
 import {websiteGrounds} from "./palette";
 
 // The Website v2 parts (CAT-249) draw only with generated tokens. These tests
-// read the stylesheets so a literal colour or a misspelt token cannot ship.
+// read the stylesheets so a literal color or a misspelt token cannot ship.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const parts = [
-  "CatchDateTile", "CatchLinkTile", "CatchQrCode", "CatchRatingSummary", "CatchReviewItem", "CatchStarInput",
+  "CatchDateTile", "CatchQrCode", "CatchReviewItem", "CatchStarInput",
   "CatchRating", "CatchStoreButton",
   // The homepage parts (CAT-260).
-  "CatchDeviceFrame", "CatchFormatTile", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
-  "CatchSiteFooter", "CatchSiteHeader",
-  // The event and organiser page parts (proposals WebEventVideo, WebOrgNote).
+  "CatchDeviceFrame", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
+  "CatchSiteFooter",
+  // The event and organizer page parts (proposals WebEventVideo, WebOrgNote).
   "CatchVideoEmbed", "CatchNoteCard",
   // The playbook section parts.
   "CatchBandHeader", "CatchFeatureTile",
@@ -35,12 +35,11 @@ const declared = (css: string) => new Set([...css.matchAll(/(--catch-[\w-]+)\s*:
 const known = new Set([
   ...declared(tokens),
   ...Object.values(sheets).flatMap((css) => [...declared(css)]),
-  // Set inline: CatchRatingSummary for each bar, CatchQrCode for its module count,
+  // Set inline: CatchQrCode for its module count,
   // CatchDeviceFrame for the geometry it computes from each kind's spec,
-  // CatchBanner for each status band's colour, CatchNavMenu for a sectioned
+  // CatchBanner for each status band's color, CatchNavMenu for a sectioned
 // panel's column count, CatchSiteFooter for the link column width it measures,
 // CatchText for a display-giant figure's length.
-  "--catch-rating-share",
   "--catch-qr-modules",
   "--catch-device-aspect",
   "--catch-device-radius",
@@ -88,7 +87,7 @@ describe("Website v2 part tokens", () => {
   it("draws grounds in one module that covers every palette ground", () => {
     const styled = [...sheets.grounds.matchAll(/\.ground\[data-ground="(\w+)"\]/g)].map((match) => match[1]);
     expect(styled).toEqual([...websiteGrounds]);
-    for (const name of ["CatchDateTile", "CatchLinkTile"]) {
+    for (const name of ["CatchDateTile"]) {
       expect(sheets[name]).toContain('composes: ground from "./grounds.module.css"');
       expect(sheets[name]).not.toMatch(/--catch-ground-\w+-(fill|ink)/);
     }

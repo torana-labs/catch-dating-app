@@ -24,24 +24,10 @@ void main() {
             children: [
               const CatchDivider.section(),
               const CatchDivider.fieldRow(),
-              const CatchDivider.fieldSection(),
               CatchDivider.section(
                 indent: 16,
                 endIndent: 24,
                 color: CatchTokens.of(context).primary,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  const CatchDivider.vertical(),
-                  CatchDivider.vertical(color: CatchTokens.of(context).primary),
-                ],
-              ),
-              const CatchMetricSection(
-                items: [
-                  CatchMetricValue(value: '12', label: 'Guests'),
-                  CatchMetricValue(value: '3', label: 'Events'),
-                ],
               ),
               const CatchTicketDivider(),
               CatchTicketDivider(

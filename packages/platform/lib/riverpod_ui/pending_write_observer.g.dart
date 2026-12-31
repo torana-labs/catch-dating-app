@@ -10,19 +10,19 @@ part of 'pending_write_observer.dart';
 // ignore_for_file: type=lint, type=warning
 /// How many writes have run longer than [writeStillWorkingAfter]. The notice
 /// overlay says "Still working" while it is above zero.
-// keepalive: app-wide UI state, like the notice queue it feeds.
+// keepalive: account-free: app-wide UI state, like the notice queue it feeds.
 
 @ProviderFor(StillWorkingWrites)
 final stillWorkingWritesProvider = StillWorkingWritesProvider._();
 
 /// How many writes have run longer than [writeStillWorkingAfter]. The notice
 /// overlay says "Still working" while it is above zero.
-// keepalive: app-wide UI state, like the notice queue it feeds.
+// keepalive: account-free: app-wide UI state, like the notice queue it feeds.
 final class StillWorkingWritesProvider
     extends $NotifierProvider<StillWorkingWrites, int> {
   /// How many writes have run longer than [writeStillWorkingAfter]. The notice
   /// overlay says "Still working" while it is above zero.
-  // keepalive: app-wide UI state, like the notice queue it feeds.
+  // keepalive: account-free: app-wide UI state, like the notice queue it feeds.
   StillWorkingWritesProvider._()
     : super(
         from: null,
@@ -55,7 +55,7 @@ String _$stillWorkingWritesHash() =>
 
 /// How many writes have run longer than [writeStillWorkingAfter]. The notice
 /// overlay says "Still working" while it is above zero.
-// keepalive: app-wide UI state, like the notice queue it feeds.
+// keepalive: account-free: app-wide UI state, like the notice queue it feeds.
 
 abstract class _$StillWorkingWrites extends $Notifier<int> {
   int build();

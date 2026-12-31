@@ -34,39 +34,12 @@
       }
     },
     {
-      "actionId": "catch.whatsapp.inbound.review",
-      "callable": "adminReviewCatchWhatsappInbound",
-      "workflowIds": [
-        "overview"
-      ],
-      "guiPath": "/overview",
-      "kind": "read",
-      "risk": "sensitive-read",
-      "roles": [
-        "support",
-        "adminOwner"
-      ],
-      "requestSchema": "contracts/callables/admin_review_catch_whatsapp_inbound_payload.schema.json",
-      "responseSchema": "contracts/callable_responses/admin_review_catch_whatsapp_inbound_response.schema.json",
-      "summary": "Review one exact inbound support request in the default-disabled DEV-only panel.",
-      "example": {
-        "purpose": "serviceSupport",
-        "inboundEventId": "cwhe_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "controlPlane": true,
-      "context": "messaging",
-      "agent": {
-        "rule": "people",
-        "why": "A test panel that is off in production."
-      }
-    },
-    {
       "actionId": "catch.whatsapp.inbound.send",
       "callable": "adminSendCatchWhatsappReply",
       "workflowIds": [
-        "overview"
+        "support"
       ],
-      "guiPath": "/overview",
+      "guiPath": "/support",
       "kind": "mutation",
       "risk": "critical",
       "roles": [
@@ -77,17 +50,17 @@
       ],
       "requestSchema": "contracts/callables/admin_send_catch_whatsapp_reply_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_send_catch_whatsapp_reply_response.schema.json",
-      "summary": "Send a WhatsApp message from the platform's number: a Support conversation reply inside the 24-hour window (support roles; idempotent on clientRequestId, never after STOP), the approved host_lead_follow_up template to a host lead from the Inbox (admin, owner and support; only when the person has not written in 24 hours and no follow-up went to the number in 7 days; idempotent on clientRequestId, never after STOP), or the controlled trial reply to one reviewed inbound message (support and owner, exact configured actor). Off unless CATCH_WHATSAPP_REPLIES_ENABLED; uncertain attempts remain consumed.",
+      "summary": "Send a WhatsApp message from the platform's number: a Support conversation reply inside the 24-hour window (support roles; idempotent on clientRequestId, never after STOP), or the approved host_lead_follow_up template to a host lead from the Inbox (admin, owner and support; only when the person has not written in 24 hours and no follow-up went to the number in 7 days; idempotent on clientRequestId, never after STOP). Off unless CATCH_WHATSAPP_REPLIES_ENABLED; an uncertain send is never retried.",
       "example": {
-        "purpose": "serviceSupport",
-        "inboundEventId": "cwhe_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "reviewedInboundTextHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        "confirmSupportRequest": true,
-        "body": "Synthetic support reply for offline schema validation."
+        "purpose": "supportConversation",
+        "conversationId": "whatsapp-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "clientRequestId": "example-0001",
+        "body": "Synthetic support reply for offline schema validation.",
+        "savedReplyId": null
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "inboundEventId",
+      "targetField": "conversationId",
       "context": "messaging",
       "agent": {
         "by": "purpose",
@@ -107,10 +80,6 @@
           "hostLeadFollowUp": {
             "rule": "people",
             "why": "Sent from the lead in the Admin inbox, by the person following up."
-          },
-          "serviceSupport": {
-            "rule": "people",
-            "why": "A test panel that is off in production."
           }
         }
       }

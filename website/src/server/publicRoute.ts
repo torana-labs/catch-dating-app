@@ -2,15 +2,16 @@ import {productionIndexing} from "./publicEnvironment";
 import {cache} from "react";
 import {readRouteCatalog} from "./publicCatalog";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
+import {organizerCanonicalUrl} from "../features/ownDomain/model/mainSite";
 import {cityForPath, pageMeta, pageMetaForCity, pageMetaForListingRequestsPath, pageMetaForWeddingsPath, pageMetaForListing, pageMetaForEvent, pageMetaForPlaybook, type PageKey} from "../app/pageMeta";
-import {loadPlaybookPage, resolvePlaybookPage} from "../features/playbook/playbookPages";
-import {matchDiscoveryRoute} from "../features/discovery/discoveryModel";
-import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/discoveryRoute";
+import {loadPlaybookPage, resolvePlaybookPage} from "../features/playbook/model/playbookPages";
+import {matchDiscoveryRoute} from "../features/discovery/model/discoveryModel";
+import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/model/discoveryRoute";
 import {readHomeCatalog} from "./homeCatalog";
-import {getHostListingRouteForPath} from "../features/organizers/routing";
+import {getHostListingRouteForPath} from "../features/organizers/model/routing";
 import {previewCardFor, previewCardImage} from "./previewCards";
 import {generatedPreviewCardFor, generatedPreviewCardImage} from "./generatedPreviewCards";
-import {buildPublicEventDetailRecords, getEventDetailForPath} from "../features/events/eventDetailModel";
+import {buildPublicEventDetailRecords, getEventDetailForPath} from "../features/events/model/eventDetailModel";
 import type {Metadata} from "next";
 import {brand} from "@catch/brand";
 
@@ -25,7 +26,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   const event = getEventDetailForPath(pathname, buildPublicEventDetailRecords(catalog.listings, catalog.readAt));
   const routes: Record<string, PageKey> = {"/": "home", "/explore": "visitor_discovery", "/cities": "cities", "/host": "host",
     "/weddings": "weddings", "/weddings/apply": "weddings", "/organizers": "organizers", "/privacy": "privacy", "/terms": "terms", "/help": "help",
-    "/delete-account": "account_deletion", "/app/memberships": "app_memberships", "/refunds": "refunds", "/contact": "contact", "/claim": "claim",
+    "/delete-account": "account_deletion", "/app/memberships": "app_memberships", "/membership/checkout": "membership_checkout", "/link-unavailable": "link_unavailable", "/refunds": "refunds", "/contact": "contact", "/claim": "claim",
     "/listings/request": "listing_requests", "/listings/policy": "listing_requests", "/listings/notice-and-takedown": "listing_requests"};
   const city = cityForPath(key);
   // A city-by-format or new-to-the-city page reads its city here, before the playbook pages: whether
@@ -48,13 +49,13 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
     playbook ? pageMetaForPlaybook(playbook.page, playbook.canonicalPath) :
     city ? pageMetaForCity(city) :
     pageMetaForWeddingsPath(pathname) ?? pageMetaForListingRequestsPath(pathname) ?? pageMeta[page as keyof typeof pageMeta];
-  // Organiser and event pages draw their own card from the record they render.
+  // Organizer and event pages draw their own card from the record they render.
   const generated = generatedPreviewCardFor({listingRoute, event});
   const ogImage = playbook?.page.meta.ogImage;
   const image = generated ? generatedPreviewCardImage(generated) :
     ogImage ? {url: `${brand.web.origin}${ogImage}`, alt: playbook?.page.meta.title} : previewCardImage(previewCardFor(meta.canonicalPath));
   const metadata: Metadata = {title: meta.title, description: meta.description,
-    alternates: {canonical: `${brand.web.origin}${meta.canonicalPath}`},
+    alternates: {canonical: listingRoute ? organizerCanonicalUrl(meta.canonicalPath, catalog.ownOrigin) : `${brand.web.origin}${meta.canonicalPath}`},
     // A cancelled event keeps its page for people with the link, but leaves search.
     robots: productionIndexing() && !catalog.eventPage?.cancelled ? meta.robots ?? "index, follow" : "noindex, follow", openGraph: {title: meta.title, description: meta.description,
       url: `${brand.web.origin}${meta.canonicalPath}`, type: "website", images: [image]},

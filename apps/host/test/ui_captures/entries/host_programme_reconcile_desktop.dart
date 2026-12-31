@@ -4,7 +4,7 @@
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../support/hosts/programs/planner_captures.dart';
+import '../../support/programs/planner_captures.dart';
 
 final hostProgramReconcileDesktopCapture = ScreenCaptureEntry(
   id: 'host_programme_reconcile_desktop',

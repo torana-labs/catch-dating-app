@@ -1,9 +1,16 @@
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchSection, CatchSheet, CatchLegacyText,
+  CatchButton,
+  CatchEmptyState,
+  CatchField,
+  CatchStack,
+  CatchIndexRow,
+  CatchSection,
+  CatchSheet,
+  CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../api/salesTypes";
-import {selectChoices} from "../controllers/salesLabels";
+import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../model/salesTypes";
+import {selectChoices} from "../model/salesLabels";
 
 export interface SalesHostDetailsModel {
   privateFields: SalesCustomFieldDefinition[];
@@ -37,24 +44,24 @@ function ChangeValueSheet({field, host, model, onClose}: {
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={field.label} subtitle={host.organizerSummary.name}
       footer={<CatchButton label="Save" fullWidth onPressed={ready ? () => void save() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {field.type === "enum" ? <CatchField recipe="select" title={field.label} value={text} onChanged={(value) => setText(value ?? "")}
           {...helper} {...selectChoices([{value: "", label: "Choose"}, ...(field.enumOptions ?? []).map((option) => ({value: option, label: option}))])} /> :
           field.type === "boolean" ? <CatchField recipe="select" title={field.label} value={text} onChanged={(value) => setText(value ?? "")}
             {...helper} {...selectChoices([{value: "", label: "Unknown"}, {value: "true", label: "Yes"}, {value: "false", label: "No"}])} /> :
             <CatchField recipe="input" title={field.label} value={text} onChanged={setText} {...helper}
               keyboardType={field.type === "number" ? "decimal" : field.type === "date" ? "date" : "text"} />}
-        {!validNumber && text.trim() ? <CatchLegacyText as="p" variant="supporting" role="alert">Enter a valid number.</CatchLegacyText> : null}
+        {!validNumber && text.trim() ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Enter a valid number.</CatchText> : null}
         {changedElsewhere ? <>
-          <CatchLegacyText as="p" variant="supporting" role="alert">
+          <CatchText tone="secondary" as="p" variant="body-small" role="alert">
             Someone else changed this. It's now: {valueLabel(current?.value)}.
-          </CatchLegacyText>
+          </CatchText>
           <CatchButton label="Use the latest value" variant="secondary" size="sm" onPressed={() => {
             setText(String(current?.value ?? ""));
             setRevision(current?.revision ?? 0);
           }} />
         </> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -63,12 +70,12 @@ function ChangeValueSheet({field, host, model, onClose}: {
 export function SalesHostDetailsWorkspace({host, model}: {host: SalesAccountDetail; model: SalesHostDetailsModel}) {
   const [changing, setChanging] = useState<SalesCustomFieldDefinition | null>(null);
   return (
-    <CatchSection title="Private details" count={model.privateFields.length} dividers="none"
+    <CatchSection title="Private details" {...(model.privateFieldsFailed || model.privateFieldsLoading ? {} : {count: model.privateFields.length})} dividers="none"
       empty={model.privateFieldsFailed ? <CatchEmptyState title="Private details could not be loaded"
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryPrivateFields} />} /> :
         model.privateFieldsLoading ? <CatchEmptyState title="Loading private details…" /> :
           <CatchEmptyState title="No private fields yet" message="Add them in Settings, under Sales." />}>
-      {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="bodyM"
+      {model.privateFields.map((field) => <CatchIndexRow key={field.fieldId} title={field.label} titleVariant="body-small"
         subtitle={valueLabel(host.customValues?.find((item) => item.fieldId === field.fieldId)?.value)}
         trailing={<CatchButton label="Change" variant="secondary" size="sm" onPressed={() => setChanging(field)} />} />)}
       {changing ? <ChangeValueSheet field={changing} host={host} model={model} onClose={() => setChanging(null)} /> : null}

@@ -3,11 +3,11 @@ import {brand} from "@catch/brand";
 import type {EventDirectoryController} from "../features/events/controllers/useEventDirectoryController";
 import {initialEventDirectoryFilters} from "../features/events/controllers/useEventDirectoryController";
 import {EventDirectoryScreen, OrganizerEventsWorkspace} from "../features/events/ui/EventDirectoryScreen";
-import {formFromEventProfile} from "../features/events/controllers/eventPublishingHelpers";
+import {formFromEventProfile} from "../features/events/model/eventPublishingHelpers";
 import type {EventPageEditorController} from "../features/events/controllers/useEventPageEditorController";
 import {eventPageEditorPanels} from "../features/events/ui/EventPageEditor";
 import {EventPageScreen} from "../features/events/ui/EventPageScreen";
-import {emptyPublishChecklist, formFromOrganizerProfile} from "../features/organizers/controllers/organizerPublishingHelpers";
+import {emptyPublishChecklist, formFromOrganizerProfile} from "../features/organizers/model/organizerPublishingHelpers";
 import type {OrganizerPageEditorController} from "../features/organizers/controllers/useOrganizerPageEditorController";
 import {organizerPageEditorPanels} from "../features/organizers/ui/OrganizerPageEditor";
 import type {AdminOrganizerDetails} from "../shared/types/adminTypes";
@@ -17,7 +17,7 @@ import {
   organizerMoneySummary,
   type OrganizerBillsController,
 } from "../features/money/controllers/useOrganizerBillsController";
-import {moneySampleNowMillis, sampleManageOrganizerBills} from "../features/money/api/moneySamples";
+import {moneySampleNowMillis, sampleManageOrganizerBills} from "../features/money/model/moneySamples";
 import type {OrganizerDirectoryController} from "../features/organizers/controllers/useOrganizerDirectoryController";
 import {initialOrganizerDirectoryFilters} from "../features/organizers/controllers/useOrganizerDirectoryController";
 import {OrganizerDirectoryScreen} from "../features/organizers/ui/OrganizerDirectoryScreen";
@@ -58,7 +58,7 @@ function organizerBills(): OrganizerBillsController {
     organizerId: "mumbai-padel-social", billId: null, expectedRevision: null, note: null});
   return {bills, summary: organizerMoneySummary(bills),
     latest: bills[0] ? organizerMonthBreakdown(bills[0]) : null, trial, billingPlan, billReview,
-    loadState: "ready", loadError: null, isActing: false, actionError: null, setHold: async () => true};
+    loadState: "ready", loadError: null, retry: () => undefined, isActing: false, actionError: null, setHold: async () => true};
 }
 
 const organizerLinks: OrganizerPageLinks = {
@@ -205,6 +205,8 @@ function sampleEventEditor(overrides: Partial<EventPageEditorController> = {}): 
   const event = sampleEventDetails["mumbai-padel-mixer-1"]!;
   return {
     event,
+    loadFailed: false,
+    retry: noop,
     form: {...formFromEventProfile(event), description: "Teams of up to six and five rounds."},
     update: noop,
     diffRows: [{field: "Description", before: event.description, after: "Teams of up to six and five rounds."}],

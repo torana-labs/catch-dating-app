@@ -9,7 +9,6 @@ export default defineArea({
   path: "/sales/deals",
   title: "Deals",
   icon: "partner",
-  frame: "redrawn",
   roles: ["admin", "adminOwner", "salesStaff"],
   navigation: {
     sales: {order: 30, section: "Sales"},

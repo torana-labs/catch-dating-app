@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/program_family_view_response.schema.json",
   "title": "ProgramFamilyViewCallableResponse",
-  "description": "The family's view-only page through a family link: the programme's title, dates and branding, headcounts, who is coming to each function, heads per function for the caterer and how many households have still to reply. Counts and function names only: no guest or household names, phone numbers, rooms or notes leave the server.",
+  "description": "The family's view-only page through a family link: the programme's title, dates and branding, headcounts, who is coming to each function, heads per function and food needs for the caterer, and how many households have still to reply. Counts and function names only: no guest or household names, phone numbers, rooms or notes leave the server.",
   "type": "object",
   "additionalProperties": false,
   "x-callable-aliases": [
@@ -133,6 +133,50 @@
             "maximum": 100000,
             "description": "Heads coming, party sizes included: the caterer's number."
           }
+        }
+      }
+    },
+    "foodNeeds": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "How many guests coming to at least one function have each food need, most first. Needs nobody has are left out.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "need",
+          "guestCount"
+        ],
+        "properties": {
+          "need": {
+            "$ref": "../shared/program_common.schema.json#/definitions/programFoodNeed"
+          },
+          "guestCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        }
+      }
+    },
+    "rooms": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hotel rooms held for the program and how many are given to guests. Totals only: never which hotel, room or guest. Absent when no rooms are held.",
+      "required": [
+        "held",
+        "assigned"
+      ],
+      "properties": {
+        "held": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "assigned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
         }
       }
     },

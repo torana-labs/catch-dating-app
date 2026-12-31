@@ -31,17 +31,16 @@ Files inspected:
 - `admin/src/app/App.tsx`
 - `admin/src/App.tsx`
 - `admin/src/main.tsx`
-- `admin/src/styles.css`
+- `packages/web-config/styles/catch-admin.css`
 - `admin/src/shared/api/adminApi.ts`
 - `admin/src/shared/api/firebase.ts`
 - `admin/src/shared/api/sampleData.ts`
 - `admin/src/shared/types/adminTypes.ts`
-- `admin/src/shared/contracts/intakeApprovalContracts.ts`
-- `admin/src/shared/ui/AdminPrimitives/`
+- `packages/web-ui/src/` (every drawn component)
 - `admin/src/features/marketing/api/marketingRepository.ts`
 - `admin/src/features/marketing/controllers/useMarketingOpsController.ts`
 - `admin/src/shared/api/sampleOperationalData.ts`
-- `admin/src/features/marketing/renderers/marketingFeatureDropRenderer.ts`
+- `admin/src/features/marketing/model/marketingFeatureDropRenderer.ts`
 - `admin/src/features/marketing/ui/MarketingOpsScreen.tsx`
 - `admin/src/shared/controllers/marketingReviewDecisionHelpers.ts`
 - `admin/src/features/safety/api/safetyTriageRepository.ts`
@@ -57,7 +56,7 @@ Files inspected:
 - `admin/src/features/money/ui/MoneyScreen.tsx`
 - `admin/src/features/events/api/eventPublishingRepository.ts`
 - `admin/src/features/events/controllers/useEventPublishingController.ts`
-- `admin/src/features/events/controllers/eventPublishingHelpers.ts`
+- `admin/src/features/events/model/eventPublishingHelpers.ts`
 - `admin/src/features/events/ui/EventPublishingScreen.tsx`
 - `admin/src/features/safety/api/accessReviewRepository.ts`
 - `admin/src/features/safety/controllers/useAccessReviewController.ts`
@@ -67,11 +66,11 @@ Files inspected:
 - `admin/src/features/people/ui/PeopleScreen.tsx`
 - `admin/src/features/system/api/systemRepository.ts`
 - `admin/src/features/system/controllers/useSystemController.ts`
-- `admin/src/features/system/controllers/systemHealth.ts`
+- `admin/src/features/system/model/systemHealth.ts`
 - `admin/src/features/system/ui/SystemScreen.tsx`
 - `admin/src/stories/AdminRoutes<Feature>.stories.tsx`
 - `design/admin/components/`
-- `functions/src/admin/**` and `functions/src/clubs/organizerClaims.ts` for API
+- `functions/src/surfaces/admin/**` and `functions/src/domain/organizers/organizerClaims.ts` for API
   ownership context
 - the admin and analytics dashboard spec, now
   [in catch-knowledge](https://github.com/torana-labs/catch-knowledge/blob/main/plans/admin-analytics-dashboard.md)
@@ -179,7 +178,7 @@ Current implementation:
   phone entry without a Google action, phone submission must normalize E.164
   input, and the adapter must retain the Firebase phone OTP integration.
 - Backend authorization is enforced by callable functions, not by the React
-  shell. `functions/src/platform/adminAuth.ts` accepts these custom claims:
+  shell. `functions/src/platform/access/adminAuth.ts` accepts these custom claims:
   `admin`, `adminOwner`, `safetyReviewer`, `support`, `salesStaff`. The
   retired `finance` and `analyticsViewer` claims grant nothing.
 - `adminOwner` users can open Admin roles to review the bounded assignment
@@ -655,10 +654,10 @@ Current adherence:
 - Money (`features/money`, Admin redesign PR 10a) replaces the read-only
   Finance issue workspace:
   - Payment issues arrive as a queue from `adminManagePaymentIssues`: payments
-    not admitted, refunds pending, payments needing review, failed app
-    bookings and overdue bills.
-  - "Confirm the booking" runs the payment processor's reconcile. Every action
-    is audited.
+    not admitted, prepaid membership payments not applied, refunds pending,
+    payments needing review, failed app bookings and overdue bills.
+  - "Confirm the booking", or "Check the payment" for a membership, runs the
+    payment processor's reconcile. Every action is audited.
   - The month's bills to organizers are sent, reminded, marked paid or written
     off through `adminManageOrganizerBills`.
 - Finance (`features/finance`, PR 14) shows the month line by line from
@@ -903,51 +902,34 @@ State management decision:
 
 ## Base Component Catalogue
 
-Shared primitive ownership now covers shell/account/navigation, buttons and
-links, search and segmented controls, directory/detail stacks, filters and
-toolbars, metrics and trends, cards/tags/status, tables and alerts, fields and
-editor sections, sticky decision footers, secondary disclosure, and specialized
-Intake/Marketing composition. `admin/src/shared/ui/AdminPrimitives/index.ts` is
-the canonical export inventory.
+Every component Admin draws comes from `@catch/web-ui`; its contracts live in
+`design/components/catch/`. Admin has no component layer and no stylesheet of
+its own: `admin/src/shared/ui/` holds behavior helpers only, and the base text
+settings are `packages/web-config/styles/catch-admin.css`.
 
-- The global top bar owns the only route title. `PageHeader` is reserved for
-  nested record/detail context and must not repeat a top-level route title.
-- Overview owner digests and route-only queue actions compose shared panel,
-  state-row, queue-row, and button primitives.
-- Former raw families such as `table-wrap`, `marketing-ops-header`,
-  `intake-workspace-header`, marketing/intake cards, badges, search-candidate
-  cards, and quality rows are now implemented inside shared primitive owners.
-  Their CSS class names are implementation details, not feature-level migration
-  debt.
+- `CatchWorkspaceHeader` owns the only title of a page; nested content uses
+  `CatchSection` titles and must not repeat it.
 
-No named primitive migration remains from the previous list. Add a new
-primitive only when repeated code demonstrates a missing shared contract, then
-update component governance, registry coverage, and scanner enforcement in the
-same change.
+Add a component to `@catch/web-ui` only when repeated code shows a missing
+shared contract, with its registry record and story in the same change.
 
 Component rule:
 
-New admin UI should not add raw `button`, `article`, `header`, badge, table, or
-field markup when an admin primitive exists. If the needed primitive does not
-exist, add the visual shell to the appropriate `AdminPrimitives/` family first, then build the
-feature screen through composition. Use a focused shared admin component file
-only for non-primitive behavior, and document why the shell does not belong in
-the central primitive owner.
+ESLint refuses raw text and control elements, `className` and `style` in Admin.
+If the needed component does not exist, add it to `@catch/web-ui` first, then
+build the screen by composition.
 Admin feature UI files may export route or workspace entry components such as
 `*Screen` and `*Workspace`; reusable panels, cards, lists, badges, and sections
-should live in shared admin UI or stay private. This is enforced by
+should live in `@catch/web-ui` or stay private. This is enforced by
 `node tool/run.mjs check web:admin-feature-exports`.
-Admin route/workspace entries, shared admin primitives, and admin feedback
-providers are registered in `design/admin/components/`. Update that
-registry before exporting or renaming admin screens, workspaces, primitives, or
-providers, then run `node tool/run.mjs check web:admin-components`.
+Admin route/workspace entries and admin feedback providers are registered in `design/admin/components/`. Update that
+registry before exporting or renaming admin screens, workspaces or providers, then run `node tool/run.mjs check web:admin-components`.
 Admin preview coverage lives in Storybook under `admin/src/stories`. Registry
 entries may use `preview.status: "ready"` only when the story export declares a
 matching `parameters.catchComponent.id` and state list; verify with
 `node tool/run.mjs check web:admin-components` and
 `node tool/run.mjs check web:admin-storybook`.
-Current ready coverage includes shared admin primitives, the Overview route
-preview, and Access, Admin Roles, Data Quality, Events, Event Intake, Finance,
+Current ready coverage includes the entry pages, the Overview route preview, and Access, Admin Roles, Data Quality, Events, Event Intake, Finance,
 Growth, Intake, Marketing Ops, Organizer Intake, Organizer Publishing, Safety,
 plus Users route/workspace previews.
 Route stories should use explicit fixture props or controller seams instead of

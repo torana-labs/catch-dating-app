@@ -55,4 +55,4 @@ final class SelfProfileScreenStateProvider
 }
 
 String _$selfProfileScreenStateHash() =>
-    r'c5ce73a1a658f83c93c46e31e2334e5f16c7661a';
+    r'3ef0d81fa680c5195b749a10a6d6058db43de2bf';

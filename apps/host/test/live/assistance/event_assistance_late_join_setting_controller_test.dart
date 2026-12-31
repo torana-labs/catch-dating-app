@@ -164,7 +164,7 @@ void main() {
       );
       container.listen(editor, (_, _) {});
       final notifier = container.read(editor.notifier)..open(review);
-      expect((container.read(editor) as LateJoinSettingForm).decision, isNull);
+      expect((container.read(editor) as LateJoinSettingForm).change, isNull);
       await expectLater(notifier.submit(), throwsA(isA<ValidationException>()));
       expect(repository.writes, isEmpty);
       notifier.select(LateJoinConfigured(review.view.suggested!));

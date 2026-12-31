@@ -5,17 +5,15 @@ import type {CatchIconName} from "../icons/catchIconRoles";
 import type {CatchFormat} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import styles from "./CatchChip.module.css";
 
 const activities = ["social-run", "running", "walking", "pickleball", "padel", "tennis",
   "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz",
   "bar-crawl", "singles-mixer", "open-activity"] as const;
-type ActivityAccent = typeof activities[number];
+/** An activity named by its token; raw deep and soft colors are native-only. */
+export type CatchChipAccent = typeof activities[number];
 export type CatchChipMode = "single" | "multiple";
-export type CatchChipEmphasis = "soft" | "solid";
-/** Pigments derive from the named activity token; raw deep/soft colours are native-only. */
-export interface CatchChipData {label: string; icon: ReactNode; accent: ActivityAccent}
 interface LabelProps {label: string; leading?: ReactNode; semanticsLabel?: string}
 /** filter and choice toggle; input can be removed; link goes somewhere; tag is passive. */
 export const catchChipKinds = ["filter", "choice", "input", "link", "tag"] as const;
@@ -31,13 +29,13 @@ export interface CatchChipSystemProps {
   kind?: CatchChipKind;
   selected?: boolean;
   size?: CatchChipSize;
-  /** A coloured dot before the label: an event format. */
+  /** A colored dot before the label: an event format. */
   dot?: CatchFormat;
   leadingIcon?: CatchIconName;
   /** A leading avatar or other element. */
   leading?: ReactNode;
   count?: number;
-  /** When selected, fill with the dot's format colour instead of ink. */
+  /** When selected, fill with the dot's format color instead of ink. */
   colourWhenSelected?: boolean;
   /** Null disables the chip. */
   onPressed?: (() => void) | null;
@@ -52,11 +50,9 @@ export type CatchChipProps =
   | CatchChipSystemProps
   | (LabelProps & {recipe: "tag"})
   | (LabelProps & {recipe: "selectable"; selected: boolean; onChanged: (selected: boolean) => void;
-      enabled?: boolean; accent?: ActivityAccent})
+      enabled?: boolean; accent?: CatchChipAccent})
   | (Omit<LabelProps, "leading"> & {recipe: "choice"; selected: boolean; mode: CatchChipMode;
-      onPressed: (() => void) | null; accent?: ActivityAccent})
-  | {recipe: "activity"; data: CatchChipData; emphasis?: CatchChipEmphasis; label?: string;
-      onTap?: () => void; enabled?: boolean; semanticsLabel?: string}
+      onPressed: (() => void) | null; accent?: CatchChipAccent})
   | (LabelProps & {recipe: "removable"; onRemove: () => void; enabled?: boolean});
 
 const check = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>;
@@ -64,16 +60,12 @@ const close = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><pat
 // CAT-242 chip-contrast-deep-fill: every current deep pigment passes white
 // label contrast in both themes; chipParity.test.ts enforces all 16 families.
 
-function pigments(accent: ActivityAccent | undefined): CSSProperties | undefined {
+function pigments(accent: CatchChipAccent | undefined): CSSProperties | undefined {
   if (accent === undefined) return undefined;
   if (!(activities as readonly string[]).includes(accent)) throw new TypeError("CatchChip accent must name an activity token");
   const token = `--catch-activity-${accent}`;
   return {
-    "--catch-chip-activity-accent": `var(${token}-accent)`,
-    "--catch-chip-activity-accent-dark": `var(${token}-accent-dark)`,
     "--catch-chip-activity-deep": `var(${token}-deep)`,
-    "--catch-chip-activity-soft": `var(${token}-soft)`,
-    "--catch-chip-activity-soft-dark": `var(${token}-soft-dark)`,
     "--catch-chip-activity-ink": "#FFFFFF",
   } as CSSProperties;
 }
@@ -81,9 +73,9 @@ function pigments(accent: ActivityAccent | undefined): CSSProperties | undefined
 /**
  * catch.chip. Without a recipe, the system Chip: small round labels you tap
  * (filters, choices, removable inputs, links) that turn white on a tile and
- * fill with ink, or with the dot's format colour, when chosen. With a recipe,
- * Flutter's five constructors, with selection and domain callbacks owned by
- * the caller.
+ * fill with ink, or with the dot's format color, when chosen. With a recipe,
+ * Flutter's tag, selectable, choice and removable constructors, with selection
+ * and domain callbacks owned by the caller.
  */
 export function CatchChip(props: CatchChipProps) {
   if (props.recipe === undefined) return <SystemChip {...props} />;
@@ -143,35 +135,32 @@ function SystemChip({label, kind = "filter", selected, size = "md", dot, leading
 }
 
 function RecipeChip(props: Exclude<CatchChipProps, CatchChipSystemProps>) {
-  const activity = props.recipe === "activity" ? props.data : undefined;
-  const label = props.recipe === "activity" ? props.label ?? props.data.label : props.label;
+  const {label} = props;
   const selected = (props.recipe === "selectable" || props.recipe === "choice") && props.selected;
   const enabled = props.recipe === "choice" ? props.onPressed != null : "enabled" in props ? props.enabled !== false : true;
-  const accent = activity?.accent ?? ("accent" in props ? props.accent : undefined);
-  const control = props.recipe !== "tag" && (props.recipe !== "activity" || props.onTap !== undefined);
+  const accent = "accent" in props ? props.accent : undefined;
+  const control = props.recipe !== "tag";
   let action: (() => void) | undefined;
   switch (props.recipe) {
     case "selectable": action = () => props.onChanged(!props.selected); break;
     case "choice": action = props.onPressed ?? undefined; break;
-    case "activity": action = props.onTap; break;
     case "removable": action = props.onRemove; break;
     case "tag": break;
   }
   const checkedChoice = props.recipe === "choice";
   const leading = props.recipe === "choice"
     ? props.mode === "multiple" && selected ? check : undefined
-    : activity?.icon ?? ("leading" in props ? props.leading : undefined);
+    : "leading" in props ? props.leading : undefined;
   const attributes = {
     className: `${styles.chip}${control ? ` ${styles.control}` : ""}`,
     "data-recipe": props.recipe,
     "data-selected": selected || undefined,
     "data-disabled": control && !enabled || undefined,
-    "data-emphasis": props.recipe === "activity" ? props.emphasis ?? "soft" : undefined,
     style: pigments(accent),
   };
   const contents = <span className={styles.surface}>
     {leading ? <span className={styles.icon} data-check={checkedChoice || undefined} aria-hidden="true">{leading}</span> : null}
-    <CatchLegacyText as="span" variant={activity ? "bodyLead" : "titleS"} color="inherit">{label}</CatchLegacyText>
+    <CatchText variant="label-action">{label}</CatchText>
     {props.recipe === "removable" ? <span className={styles.icon} aria-hidden="true">{close}</span> : null}
   </span>;
   const semanticLabel = props.semanticsLabel ?? (props.recipe === "removable" ? `Delete: ${label}` : label);

@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/conversation/conversation_controller.dart'
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
-import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_host_app/people/group_thread_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
@@ -23,6 +22,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -276,9 +276,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             .read(hostMessagesReadActionsProvider)
             .retryHostMessagesReads(organizerId);
         if (_scope?.programId case final programId?) {
-          ref.invalidate(
-            hostInboxProgramAudiencePagesProvider(organizerId, programId),
-          );
+          ref.invalidate(organizerProgramViewStreamProvider(programId));
         }
       },
     );

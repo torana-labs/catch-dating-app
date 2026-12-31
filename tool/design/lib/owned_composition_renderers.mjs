@@ -4,43 +4,19 @@
 // independently enforce construction ownership and the closed Field protocol.
 const ui = "packages/catch_ui/lib/src/";
 const field = `${ui}components/catch_field.dart`;
-const section = `${ui}components/catch_section.dart`;
 const declarations = [];
 function declare(file, library, owner, names, returns) {
   for (const name of names) for (const returnType of returns) {
     declarations.push({file, library, owner, name, returnType});
   }
 }
-for (const owner of ["CatchFieldLayout", "CatchRecordLayout", "CatchPersonLayout", "CatchConversationLayout"]) {
-  declare(`${ui}components/catch_field_layout.dart`, field, owner,
-    ["_leading", "_body"], ["Widget", "Widget?"]);
-}
-for (const owner of ["CatchFieldSecondaryAction", "_CatchFieldMenuAction",
-  "_CatchFieldCommandAction", "_CatchFieldButtonAction", "_CatchFieldActionGroup",
-  "_CatchFieldSelectionAction"]) {
-  declare(`${ui}components/catch_field_secondary_action.dart`, field, owner,
-    ["_build"], ["Widget"]);
-}
 declare(`${ui}components/catch_field_adapters.dart`, field, null,
   ["_catchFieldChoices", "_catchFieldOptionCards", "_catchFieldStepper", "_catchFieldSelect"], ["CatchField<T>"]);
 declare(`${ui}components/catch_field_render.dart`, field, null, ["_renderField"], ["Widget"]);
-declare(`${ui}components/catch_section_render.dart`, section, null, ["_renderSection"], ["Widget"]);
-declare(`${ui}components/catch_row_section.dart`, `${ui}components/catch_row_section.dart`,
-  "_CatchRowSectionState", ["_header", "_row"], ["Widget", "Widget?"]);
-// These fragments are private to an existing cataloged owner. The Section
-// factory fixes the action recipe; Banner fixes body feedback. They expose
-// no independently callable component or feature-level rendering API.
-declare(`${ui}components/catch_action_module.dart`, section, null,
-  ["_buildActionModule", "_buildSectionModule"], ["Widget"]);
-declare(`${ui}components/catch_collection_section.dart`, section, null,
-  ["_buildCollectionModule"], ["Widget"]);
+// Private to a cataloged owner: Banner fixes its body feedback and exposes no
+// independently callable component or feature-level rendering API.
 declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`,
   "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
-// Typed factories return the canonical component itself, preventing an outer
-// GestureDetector, inset, or alternate interaction shell around their result.
-declare("apps/host/lib/programs/programs/presentation/program_events_row.dart",
-  "apps/host/lib/programs/programs/presentation/program_events_row.dart", null,
-  ["programEventsField"], ["CatchField"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's
 // screens by its view), add no UI of their own, and sit beside the GoRoutes

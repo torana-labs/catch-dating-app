@@ -12,6 +12,7 @@ class AgentConnection {
     required this.scopeTitles,
     required this.connectedAt,
     required this.lastActiveAt,
+    this.memberUid,
   });
 
   final String id;
@@ -22,6 +23,9 @@ class AgentConnection {
   /// Who connected it; null when their name is not known, such as after they
   /// left the team.
   final String? memberName;
+
+  /// The account that connected it; null from a server that doesn't say.
+  final String? memberUid;
 
   /// The signed-in member connected it.
   final bool mine;
@@ -70,6 +74,10 @@ AgentConnection _agent(Object? data) {
       id: id,
       agentName: agentShownName(agentName),
       memberName: memberName == null ? null : agentShownName(memberName),
+      memberUid: switch (data) {
+        {'memberUid': final String uid} when uid.isNotEmpty => uid,
+        _ => null,
+      },
       mine: mine,
       scopeTitles: [
         for (final scope in scopes)

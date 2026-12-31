@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/organizer_permissions.schema.json",
+  "title": "OrganizerPermissionDefinitions",
+  "description": "The one document that says what an organizer's owner can let someone do. operations/scripts/generate-agent-tools.mjs writes the server's copy (functions/src/platform/generated/organizerPermissionMap.ts); requireOrganizerAccess, the accessGrants documents security rules read, and what an agent may be allowed all come from that. Add a permission or change what an agent scope needs here and nowhere else.",
+  "type": "object",
+  "x-permission-brings": {
+    "contacts": [
+      "guests"
+    ],
+    "messages": [
+      "guests"
+    ]
+  },
+  "x-before-permissions": [
+    "events",
+    "door",
+    "page",
+    "guests",
+    "messages"
+  ],
+  "x-agent-scopes": {
+    "drafts:write": [
+      "events"
+    ],
+    "events:read": [
+      "events",
+      "door"
+    ],
+    "attendance:read": [
+      "door"
+    ],
+    "people:read": [
+      "guests"
+    ],
+    "people.contacts:read": [
+      "contacts"
+    ],
+    "forms:read": [
+      "guests"
+    ],
+    "money:read": [
+      "sales"
+    ],
+    "messages:write": [
+      "messages"
+    ],
+    "billing:read": "owner"
+  },
+  "x-page-capabilities": {
+    "insights": [
+      "events",
+      "sales"
+    ],
+    "links": [
+      "page"
+    ],
+    "about": [
+      "page"
+    ],
+    "photos": [
+      "page"
+    ],
+    "reviews": [
+      "page"
+    ],
+    "messageFollowers": [
+      "messages"
+    ],
+    "settings": "owner",
+    "openInHost": "member"
+  },
+  "$comment": "x-permission-brings: turning one on also turns these on. x-before-permissions: what hosts keep on an organizer whose owner has not chosen yet. x-agent-scopes: what a team member must hold, any one of the list, to let an agent use a scope of contracts/commands/catalog.json; \"owner\" is the owner alone. x-page-capabilities: the same for each part of the organizer's own view of its website page; \"member\" is anyone on the team. An agent never holds more than the member it works for.",
+  "definitions": {
+    "permissions": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "description": "What the organizer's owner lets one host do. Nothing is on until the owner turns it on. contacts and messages also turn on guests.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "events",
+          "door",
+          "page",
+          "guests",
+          "contacts",
+          "messages",
+          "sales",
+          "money"
+        ]
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ import type {
   SalesImportHost, SalesImportResult,
   SalesImportCompensationResult,
   SalesSetContactabilityInput, SalesEvidenceProposal, SalesReviewEvidenceProposalInput, SalesImportedRoute,
-  SalesPolicySignal} from "./salesTypes";
+  SalesPolicySignal} from "../model/salesTypes";
 
 type MutationReceipt = {requestId: string; revision: number};
 

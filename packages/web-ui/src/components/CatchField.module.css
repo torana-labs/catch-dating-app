@@ -183,8 +183,8 @@
   position: absolute;
   top: 50%;
   right: 0;
-  width: var(--catch-space-s4);
-  height: var(--catch-space-s4);
+  width: 16px;
+  height: 16px;
   transform: translateY(-50%);
   fill: none;
   stroke: var(--catch-theme-ink2);

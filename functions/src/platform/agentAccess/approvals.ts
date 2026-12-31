@@ -3,6 +3,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {canonical} from "./canonical";
 import {OAuthError, type OAuthDeps, type OAuthDoor} from "./oauth";
+import {randomId} from "../records/randomId";
 
 // Pending approvals, shared by every agent door (README.md, Approvals). An
 // agent may prepare something it can't do itself. Only the person it acts
@@ -37,6 +38,8 @@ export interface ApprovalDoor {
   /** What the agent that asked may still do; nothing once it is cut off. */
   permissionsHeld(deps: OAuthDeps, connectionId: string):
     Promise<ReadonlySet<string>>;
+  /** The event whose whole plan a request would approve, if it is one. */
+  eventOf?(request: Data): string | undefined;
   /** Logs the answer beside the agent's calls (activity.ts). */
   record(deps: OAuthDeps, request: Data, outcome: "approved" | "declined"):
     Promise<void>;
@@ -58,6 +61,8 @@ export interface ApprovalView {
   status: ApprovalStatus;
   previewHash: string;
   summary: ApprovalSummary;
+  /** The event whose whole plan this would approve; the organizer door's. */
+  eventId?: string;
   requestedAt: string;
   approveBy: string;
 }
@@ -71,13 +76,15 @@ function statusOf(data: Data, now: Date): ApprovalStatus {
     "expired" : stored;
 }
 
-export function viewOf(data: Data, now: Date): ApprovalView {
+export function viewOf(data: Data, now: Date, door?: ApprovalDoor):
+  ApprovalView {
+  const eventId = door?.eventOf?.(data);
   return {approvalId: String(data.approvalId),
     organizerId: data.organizerId as string | null,
     agentName: String(data.agentName),
     commandId: String(data.commandId), status: statusOf(data, now),
     previewHash: String(data.previewHash),
-    summary: data.summary as ApprovalSummary,
+    summary: data.summary as ApprovalSummary, ...(eventId ? {eventId} : {}),
     requestedAt: new Date(millis(data.createdAt)).toISOString(),
     approveBy: new Date(millis(data.approveBy)).toISOString()};
 }
@@ -112,7 +119,7 @@ export const isWaiting = (data: Data | undefined, now: Date): data is Data =>
 
 /**
  * Stores a request a person makes themself, whose approval is one
- * transaction (admin/agentDoor/connect.ts). Asking again replaces it.
+ * transaction (surfaces/admin/agentDoor/connect.ts). Asking again replaces it.
  */
 export function storeApproval(tx: FirebaseFirestore.Transaction,
   deps: OAuthDeps, door: OAuthDoor, approvalId: string,
@@ -215,6 +222,32 @@ export async function waitingApprovals(deps: OAuthDeps, door: ApprovalDoor,
     .sort((a, b) => millis(b.createdAt) - millis(a.createdAt));
 }
 
+/**
+ * Answers this person's waiting requests for something they just did
+ * themselves on our own page, so none is left asking for it.
+ */
+export async function answerWaiting(deps: OAuthDeps, door: ApprovalDoor,
+  uid: string, matches: (request: Data) => boolean): Promise<void> {
+  const now = deps.now();
+  /* firestore-index: agentApprovals (
+    memberUid:ASCENDING, status:ASCENDING, approveBy:ASCENDING) */
+  const waiting = await collection(deps).where("memberUid", "==", uid)
+    .where("status", "==", "pending")
+    .where("approveBy", ">", Timestamp.fromDate(now))
+    .orderBy("approveBy").limit(WAITING_SCAN).get();
+  for (const {ref} of waiting.docs.filter((doc) => matches(doc.data()))) {
+    const answered = await deps.db.runTransaction(async (tx) => {
+      const data = (await tx.get(ref)).data();
+      // An answer given meanwhile stands.
+      if (!data || statusOf(data, now) !== "pending") return null;
+      tx.update(ref, {status: "approved",
+        decidedAt: Timestamp.fromDate(now)});
+      return data;
+    });
+    if (answered) await door.record(deps, answered, "approved");
+  }
+}
+
 export type DecisionResult =
   {status: "approved" | "declined"; approval: ApprovalView} |
   /** Something changed since the preview: here is the new one to review. */
@@ -267,7 +300,7 @@ export async function decideApproval(deps: OAuthDeps, door: ApprovalDoor,
     if (!held.has(door.permissionOf(String(seen.commandId))) ||
         !(await run.mayApprove(seen))) throw gone();
   }
-  const attemptId = randomBytes(12).toString("base64url");
+  const attemptId = randomId(12);
   const claimed = await deps.db.runTransaction(async (tx) => {
     const data = (await tx.get(ref)).data();
     if (!data) throw gone();
@@ -299,11 +332,11 @@ export async function decideApproval(deps: OAuthDeps, door: ApprovalDoor,
   });
   if (claimed.status === "declined") {
     await door.record(deps, claimed, "declined");
-    return {status: "declined", approval: viewOf(claimed, now)};
+    return {status: "declined", approval: viewOf(claimed, now, door)};
   }
   // The agent refreshed the request after this person opened it.
   if (claimed.previewHash !== input.previewHash) {
-    return {status: "changed", approval: viewOf(claimed, now)};
+    return {status: "changed", approval: viewOf(claimed, now, door)};
   }
   // Ends this attempt, unless a later one took over.
   const endAttempt = (patch: Data) => deps.db.runTransaction(async (tx) => {
@@ -338,7 +371,7 @@ export async function decideApproval(deps: OAuthDeps, door: ApprovalDoor,
       const patch = {previewHash: fresh.previewHash, summary: fresh.summary};
       await reopen(patch);
       return {status: "changed", approval: viewOf({...claimed, ...patch,
-        status: "pending", approveBy: seen.approveBy}, now)};
+        status: "pending", approveBy: seen.approveBy}, now, door)};
     }
     // A refusal proves nothing was sent only on the first attempt. Later it
     // may come before the command looks at what an earlier attempt sent.

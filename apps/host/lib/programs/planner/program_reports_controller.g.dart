@@ -80,7 +80,7 @@ final class HostProgramAttendanceControllerProvider
 }
 
 String _$hostProgramAttendanceControllerHash() =>
-    r'3316bc686ab8479b2a406cf1850abaaaaf025449';
+    r'e7a20721609ab51f48f6cac375b148667bc195bc';
 
 /// Attendance: the program (for names) and `getProgramAttendanceReport`.
 
@@ -183,7 +183,7 @@ final class HostProgramTripsControllerProvider
 }
 
 String _$hostProgramTripsControllerHash() =>
-    r'92d2130c87b19028c7f3fde61c6f42a437c4e23e';
+    r'06f993ed3a7f0236c46bd2f6e8faa918fceb6bdc';
 
 /// The trip ledger: the program and the live trips.
 
@@ -283,7 +283,7 @@ final class HostProgramShareControllerProvider
 }
 
 String _$hostProgramShareControllerHash() =>
-    r'ca30a992e37bf007670c4d20f321b107bd819a44';
+    r'ded418e4563ecb7c32391024dfbee8f253f98ecb';
 
 /// The counts-only share view: the work access (title, dates and
 /// function names, which a family viewer may read) and

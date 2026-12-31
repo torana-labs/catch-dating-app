@@ -8,6 +8,7 @@ import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
@@ -123,7 +124,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     // a wide window, stacked otherwise.
     final people = CatchSection(
       key: const ValueKey<String>('explore-people'),
-      dividers: CatchSectionPlacement.none,
+      dividers: CatchSectionPlacement.spaced,
       columns: expanded ? 2 : null,
       children: [
         for (final person in state.people)
@@ -272,7 +273,7 @@ class _ExploreBodyState extends State<ExploreBody> {
           CatchSkeleton.content(
             child: CatchSection(
               title: CatchSkeleton.sampleDateText,
-              dividers: CatchSectionPlacement.none,
+              dividers: CatchSectionPlacement.spaced,
               columns: 2,
               children: [
                 for (final format in [CatchFormat.games, CatchFormat.run])
@@ -371,7 +372,7 @@ class _ExploreBodyState extends State<ExploreBody> {
               CatchSection(
                 key: ValueKey<String>('explore-section-${section.kind.name}'),
                 title: _sectionTitle(l10n, section.kind, windowTitle),
-                dividers: CatchSectionPlacement.none,
+                dividers: CatchSectionPlacement.spaced,
                 empty: section.kind == ExploreSectionKind.tonight
                     ? (state.format == null
                           ? l10n.exploreTonightEmpty
@@ -450,21 +451,22 @@ class _ExploreBodyState extends State<ExploreBody> {
                           name: entry.organizer.name,
                           imageUrl: entry.organizer.logoPhotoUrl,
                         ),
-                        action: switch (entry.follow) {
-                          ExploreOrganizerMembershipActionState.hidden => null,
+                        onTap: () => body.onOpenOrganizer(entry),
+                        end: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden =>
+                            const CatchRowEnd.opens(),
                           ExploreOrganizerMembershipActionState.signInGate ||
                           ExploreOrganizerMembershipActionState.follow =>
-                            CatchIndexRowAction(
+                            CatchRowEnd.action(
                               label: l10n.exploreFollow,
                               onPressed: () => body.onFollow(entry),
                             ),
                           ExploreOrganizerMembershipActionState.following =>
-                            CatchIndexRowAction(
+                            CatchRowEnd.action(
                               label: l10n.exploreFollowing,
                               onPressed: () => body.onFollow(entry),
                             ),
                         },
-                        onTap: () => body.onOpenOrganizer(entry),
                       ),
                   ],
                 ),
@@ -697,6 +699,7 @@ String _joined(Iterable<String?> parts) => parts
 List<String> _organizerTags(Organizer organizer) {
   final places = {
     organizer.location.trim().toLowerCase(),
+    cityLabel(organizer.location.trim()).toLowerCase(),
     organizer.area.trim().toLowerCase(),
   };
   return organizer.tags

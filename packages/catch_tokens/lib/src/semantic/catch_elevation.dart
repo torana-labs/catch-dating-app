@@ -9,13 +9,6 @@ import 'package:material_ui/material_ui.dart';
 abstract final class CatchElevation {
   static const List<BoxShadow> none = <BoxShadow>[];
 
-  /// Shared physical-shadow color for Material/PhysicalShape surfaces.
-  static const Color physicalShadow = Color.fromRGBO(26, 20, 16, 0.18);
-
-  /// Flutter physical elevation for clipped ticket shapes that cannot use
-  /// regular [BoxShadow] lists.
-  static const double physicalTicket = 4.0;
-
   /// Physical lift for circular floating controls over media.
   static const double physicalControl = 3.0;
 
@@ -36,12 +29,6 @@ abstract final class CatchElevation {
       offset: Offset(0, 1),
     ),
   ];
-
-  /// Physical lift for the primary pass control over media.
-  static const double physicalPassControl = 5.0;
-
-  /// Material menu elevation.
-  static const double menu = 8.0;
 
   /// Floating block: popovers, the booking card, pinned bars.
   static List<BoxShadow> float(Brightness brightness) =>
@@ -83,14 +70,6 @@ abstract final class CatchElevation {
       ? GeneratedCatchThemeElevationTokens.darkFieldActive
       : GeneratedCatchThemeElevationTokens.lightFieldActive;
 
-  static List<BoxShadow> segmentedSelected(CatchTokens t) => <BoxShadow>[
-    BoxShadow(
-      color: t.ink.withValues(alpha: CatchOpacity.controlOverlayPressed),
-      blurRadius: CatchSpacing.micro14,
-      offset: const Offset(CatchSpacing.s0, CatchSpacing.micro3),
-    ),
-  ];
-
   /// The soft drop under a map pin's label.
   static final List<BoxShadow> mapPin = <BoxShadow>[
     BoxShadow(
@@ -105,13 +84,5 @@ abstract final class CatchElevation {
   /// A hard ring of [color] drawn [width] outside a shape, with no blur.
   static List<BoxShadow> ring(Color color, double width) => <BoxShadow>[
     BoxShadow(color: color, spreadRadius: width),
-  ];
-
-  static List<BoxShadow> glow(
-    Color color, {
-    required double blurRadius,
-    double spreadRadius = CatchSpacing.micro2,
-  }) => <BoxShadow>[
-    BoxShadow(color: color, blurRadius: blurRadius, spreadRadius: spreadRadius),
   ];
 }

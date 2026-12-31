@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/organizer_program_views.schema.json",
   "title": "OrganizerProgramViewDocument",
-  "description": "Server-maintained setup view of one programme, at organizerProgramViews/{programId}: the programme object getOrganizerProgram returned (kind, title, zone, dates, status, capabilities, transport settings, branding, retention dates, revision), the creator, the count of functions listOrganizerPrograms returned and the setup lists of functions, pickup points and hotels exactly as getOrganizerProgram returned them, except a function's live expected and checked-in counts (those change with every check-in; the phone reads them from programResourceViews). Written by triggers on organizerPrograms, programFunctions, programPickupPoints and programHotels; the list counts by triggers on programGuests and programTravelLegs and a nightly recount. Readable by the organizer's current managers (get and list by organizer), the creator (get and list by creator), and an account whose live programAdmin duty reaches the programme (get), exactly the people requireProgramSetupAccess admits. It also carries the planner list's counts (guestCount, repliedGuestCount, flyingInCount), which listOrganizerPrograms used to return; the phone derives the replied share from them. They are absent until the view's first recount. Household, journey detail and staff counts are not here: they stay on getOrganizerProgram. Never the programme's sender connection, entitlement or request hash, and never identity, permission or mutation authority.",
+  "description": "Server-maintained setup view of one programme, at organizerProgramViews/{programId}: the programme object getOrganizerProgram returned (kind, title, zone, dates, status, capabilities, transport settings, branding, retention dates, revision), the creator, the count of functions listOrganizerPrograms returned and the setup lists of functions, pickup points and hotels exactly as getOrganizerProgram returned them, except a function's live expected and checked-in counts (those change with every check-in; the phone reads them from programResourceViews). Written by triggers on organizerPrograms, program events, programPickupPoints and programHotels; the list counts by triggers on programGuests and programTravelLegs and a nightly recount. Readable by the organizer's current managers (get and list by organizer), the creator (get and list by creator), and an account whose live programAdmin duty reaches the programme (get), exactly the people requireProgramSetupAccess admits. It also carries the planner list's counts (guestCount, repliedGuestCount, flyingInCount), which listOrganizerPrograms used to return; the phone derives the replied share from them. They are absent until the view's first recount. Household, journey detail and staff counts are not here: they stay on getOrganizerProgram. Never the programme's sender connection, entitlement or request hash, and never identity, permission or mutation authority.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "organizerProgramViews",
@@ -68,6 +68,14 @@
     "endsAtMillis": {
       "type": "integer",
       "minimum": 0
+    },
+    "rsvpDeadlineAtMillis": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "When households are asked to reply by; null or absent when the planner set none."
     },
     "capabilities": {
       "type": "array",
@@ -164,6 +172,17 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 180
+          },
+          "venueLocation": {
+            "anyOf": [
+              {
+                "$ref": "../shared/event_common.schema.json#/definitions/eventMeetingLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The venue's map pin, when the planner set one."
           },
           "status": {
             "type": "string",
@@ -290,6 +309,22 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -180,
+            "maximum": 180
           },
           "receptionContact": {
             "type": [

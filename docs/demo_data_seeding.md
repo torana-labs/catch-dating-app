@@ -46,7 +46,7 @@ For one tester, starting a world writes:
   an opener message.
 
 Suvbot validates every write against its Firestore contract before anything
-reaches Firestore (`functions/src/demoOps/suvbotDocValidation.ts`). Synthetic
+reaches Firestore (`functions/src/surfaces/ops/demoOps/suvbotDocValidation.ts`). Synthetic
 users have no Firebase Auth accounts.
 
 ## Sales-Grade Synthetic Supply
@@ -111,7 +111,7 @@ The supported commands are:
 
 | Command | Purpose |
 |---|---|
-| `suvbot-actions` | Print the backend-owned Suvbot action catalog from `functions/src/demoOps/suvbot.ts`. |
+| `suvbot-actions` | Print the backend-owned Suvbot action catalog from `functions/src/surfaces/ops/demoOps/suvbot.ts`. |
 | `suvbot` | Run one Suvbot action for a user from the CLI through the compiled Functions implementation. |
 | `match-phones` | Resolve two real phone numbers and create a deterministic match without starter messages by default. |
 | `warm-user` | Prepare one real account with saved events, event edges, notifications, payments, synthetic matches, and starter messages. |
@@ -192,7 +192,7 @@ node tool/demo/demo_ops.mjs suvbot \
 ```
 
 The `suvbot` command builds `functions/` and imports
-`functions/lib/demoOps/suvbot.js` before running. Add
+`functions/lib/surfaces/ops/demoOps/suvbot.js` before running. Add
 `--skip-functions-build` only when you already built Functions and want to
 reuse the existing compiled output.
 
@@ -377,7 +377,6 @@ The reset command deletes only demo-owned relationship/activity docs connected
 to that user:
 
 - `eventBookings` by `uid`;
-- `scheduleLocks` by `uid`;
 - `savedEvents` by `uid`;
 - `payments` by `userId`;
 - `profileDecisions/{uid}/outgoing/*` and incoming demo profile decisions;
@@ -855,7 +854,7 @@ Architecture signals to watch:
   the matching/bookings/notifications operation into a callable that both app
   and tooling can invoke.
 - Match/message triggers now copy demo metadata through
-  `functions/src/shared/demoMetadata.ts` so notification projections remain
+  `functions/src/platform/records/demoMetadata.ts` so notification projections remain
   cleanup-safe.
 - If resetting one user's state requires broad collection scans, add stronger
   ownership indexes or per-operation manifests before beta data volume grows.

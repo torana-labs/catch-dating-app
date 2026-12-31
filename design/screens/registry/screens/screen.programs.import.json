@@ -24,7 +24,7 @@
     "role": "compact",
     "expression": "CatchTopBar",
     "owner": "PhoneImportScreen and PhoneImportReviewScreen",
-    "reason": "A tool top bar with back over the phone import review; the demo review has no back (RbHostAudienceEdit)."
+    "reason": "A tool top bar with back, the wedding above the title and Pick at its end; the preview has no back (RbHostAudienceEdit)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -39,7 +39,7 @@
     "primary": "programWorkspaceActions",
     "files": [
       {
-        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {
@@ -53,7 +53,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {
@@ -61,7 +61,7 @@
         "symbol": "PhoneImportSubmissionController"
       }
     ],
-    "notes": "ProgramWorkspaceController owns manifest file imports. The phone route controller resolves fresh scoped wedding access and planner; PhoneImportSubmissionController binds preview, explicit consent, persisted confirmed command and identical retries through the canonical importer."
+    "notes": "ProgramWorkspaceController owns manifest file imports. The phone route controller resolves fresh scoped wedding access and planner; PhoneImportPileKeeper keeps the pile on this phone, out of its backups; PhoneImportSubmissionController checks, saves and sends a lot at a time through the canonical importer, and sends an unanswered lot again only when asked."
   },
   "designRefs": [
     {
@@ -104,7 +104,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ProgramImportScreen composes file mapping and import results. PhoneImportScreen resolves fresh wedding access; PhoneImportReviewScreen composes selected guest review, explicit international phone confirmation, family side and household fields, explicit sharing, saved command recovery and actual import outcomes on one CatchScreen.",
+    "currentLayout": "ProgramImportScreen composes file mapping and import results. PhoneImportScreen resolves fresh wedding access; PhoneImportReviewScreen is a pile the host works through: progress, people ready, with a number to choose and needing a fix, one sheet for a person's details, and a dock that adds everyone ready. People leave the pile as they are added; a lot without an answer waits for the host to check it again.",
     "targetLayout": "Both import variants use importProgramManifest. Phone preview and commit preserve an unchanged operation ID and ordered content for identical retry; selected contact review uses the canonical CRM authority.",
     "sections": [
       {
@@ -114,7 +114,10 @@
         "layer": "screen-adapter",
         "claudeComponents": [
           "PhoneImportReviewScreen",
-          "PhoneImportGuestSection",
+          "PhoneImportProgressSection",
+          "PhoneImportPeopleSection",
+          "PhoneImportPersonRow",
+          "PhoneImportPersonSheet",
           "PhoneImportSavedReviewSection"
         ],
         "flutter": {
@@ -132,15 +135,15 @@
         "states": [
           "access_loading",
           "access_error",
+          "empty",
           "review",
-          "ready",
-          "retry",
-          "completed"
+          "adding",
+          "unanswered",
+          "all_added"
         ],
         "migration": "Apply the phone source only after reviewed CRM authority and receipt semantics are integrated; shared owner regenerates route, l10n and Widgetbook inventories.",
         "previewIds": [
-          "PhoneImportReviewScreen/Local demo · empty and selected guests",
-          "hostPhoneImportGuestStates",
+          "PhoneImportReviewScreen/Working through picked contacts",
           "PhoneImportSavedReviewSection/Saved review · synthetic read-only rows",
           "PhoneImportScreen/Workspace route · access unavailable"
         ]

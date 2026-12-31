@@ -78,7 +78,7 @@ class HostMembershipPlansList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.membershipsPlansSectionTitle,
       children: [
         for (final plan in plans)

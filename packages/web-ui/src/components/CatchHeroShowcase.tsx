@@ -1,16 +1,17 @@
 import type {ReactNode} from "react";
-import {CatchLegacyText, type CatchTextAccent} from "./CatchLegacyText";
-import type {Ground} from "./palette";
+import {CatchText} from "./CatchText";
+import accents from "./accentText.module.css";
+import type {Ground, PaletteAccent} from "./palette";
 import styles from "./CatchHeroShowcase.module.css";
 
 export interface CatchHeroShowcaseSticker {
-  /** The coloured line, such as "Run club · Fri 6:30 AM". */
+  /** The colored line, such as "Run club · Fri 6:30 AM". */
   label: string;
   /** The plan's name. */
   title: string;
   ground: Ground;
-  /** Colours the label with this accent's deep shade (or the accent on ink). */
-  labelAccent?: CatchTextAccent;
+  /** Colors the label with this accent's deep shade (or the accent on ink). */
+  labelAccent?: PaletteAccent;
 }
 
 export interface CatchHeroShowcaseProps {
@@ -42,8 +43,8 @@ export function CatchHeroShowcase({device, ground, stickers = []}: CatchHeroShow
             data-slot={index}
             key={`${sticker.label}-${sticker.title}`}
           >
-            <CatchLegacyText as="span" color={sticker.labelAccent} variant="statusLabel">{sticker.label}</CatchLegacyText>
-            <CatchLegacyText as="span" variant="titleS">{sticker.title}</CatchLegacyText>
+            <CatchText className={sticker.labelAccent ? accents.accent : undefined} data-accent={sticker.labelAccent} tone="secondary" variant="label-badge">{sticker.label}</CatchText>
+            <CatchText tone="primary" variant="label-action">{sticker.title}</CatchText>
           </span>
         ))}
       </div>

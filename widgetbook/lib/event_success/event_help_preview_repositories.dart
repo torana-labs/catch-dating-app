@@ -13,13 +13,15 @@ import 'package:flutter/services.dart';
 import 'event_assistance_preview_repositories.dart' show previewUnconfirmed;
 
 Future<List<Map<String, Object?>>>? _cache;
-Future<List<Map<String, Object?>>> loadHelpPreviewFixtures() =>
-    _cache ??= Future.wait([
-      for (final feature in ['event_success', 'event_rehearsal'])
-        rootBundle
-            .loadString('../test/$feature/fixtures/help_queue.json')
-            .then((raw) => (jsonDecode(raw) as Map).cast<String, Object?>()),
-    ]);
+Future<List<Map<String, Object?>>>
+loadHelpPreviewFixtures() => _cache ??= Future.wait([
+  for (final feature in ['event_success', 'event_rehearsal'])
+    rootBundle
+        .loadString(
+          '../packages/catch_test_support/lib/$feature/fixtures/help_queue.json',
+        )
+        .then((raw) => (jsonDecode(raw) as Map).cast<String, Object?>()),
+]);
 
 class HelpPreviewLiveRepository implements EventAssistanceCasesRepository {
   HelpPreviewLiveRepository(this.fixtures);

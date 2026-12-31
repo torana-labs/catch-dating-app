@@ -123,22 +123,6 @@ abstract final class CatchBrandReelScript {
     CatchBrandReelBeat(CatchBrandReelPlacement.top),
   ];
 
-  /// The phrases in the order the seam spells them.
-  static List<String> get phrases {
-    var t = 0;
-    var b = 0;
-    final out = ['${top[t].slug} ${bottom[b].slug}'];
-    for (final beat in beats) {
-      if (beat.line == CatchBrandReelPlacement.top) {
-        t += 1;
-      } else {
-        b += 1;
-      }
-      out.add('${top[t].slug} ${bottom[b].slug}');
-    }
-    return out;
-  }
-
   /// Space between neighbouring words on a strip.
   static const double stripGap = 560;
 
@@ -276,13 +260,6 @@ abstract final class CatchBrandReelTimeline {
 
   /// The reel from first movement to the last word fading, in milliseconds.
   static int get durationMs => _plan.end;
-
-  /// When each phrase starts to sit on the seam, in milliseconds.
-  static List<int> get phraseStartsMs => List.unmodifiable(_plan.starts);
-
-  /// Where the bottom strip starts: its first word under the top line's
-  /// word, left-aligned with it, as the stack is drawn.
-  static double get bottomStart => _plan.bottomStart;
 
   static CatchBrandReelFrame frameAt(double ms) {
     final plan = _plan;

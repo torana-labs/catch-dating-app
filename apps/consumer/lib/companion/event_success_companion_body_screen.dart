@@ -32,7 +32,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.isSavingGuidedRotationsOptOut = false,
     this.wingmanActionState = const WingmanRequestActionState(),
     this.feedbackActionState = const EventSuccessFeedbackActionState(),
-    this.onSaveCompatibilityAnswers,
+    required this.onSaveCompatibilityAnswers,
     this.onStartArrivalMission,
     this.onCompleteArrivalMission,
     this.onSkipArrivalMission,
@@ -74,7 +74,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final bool isSavingGuidedRotationsOptOut;
   final WingmanRequestActionState wingmanActionState;
   final EventSuccessFeedbackActionState feedbackActionState;
-  final Future<void> Function(List<String> answerIds)?
+  final Future<void> Function(List<String> answerIds)
   onSaveCompatibilityAnswers;
   final Future<void> Function()? onStartArrivalMission;
   final Future<void> Function(
@@ -234,9 +234,7 @@ class _EventSuccessCompanionScreenState
           plan: plan,
           response: widget.compatibilityResponse,
           actionState: compatibilityActionState,
-          onSaveAnswers:
-              widget.onSaveCompatibilityAnswers ??
-              _noopSaveCompatibilityAnswers,
+          onSaveAnswers: widget.onSaveCompatibilityAnswers,
         ),
         momentKey: screenState.transitionKey(
           context
@@ -326,7 +324,6 @@ class _EventSuccessCompanionScreenState
       final assignment = widget.microPodsOptedOut ? null : widget.assignment;
       addMomentContent(
         MicroPodCard(
-          event: event,
           assignment: assignment,
           peerProfiles: widget.assignmentPeerProfiles,
           peersLoading: widget.assignmentPeersLoading,
@@ -359,7 +356,6 @@ class _EventSuccessCompanionScreenState
           : widget.rotationAssignment;
       addMomentContent(
         RotationScheduleCard(
-          event: event,
           assignment: assignment,
           peerProfiles: widget.rotationPeerProfiles,
           peersLoading: widget.rotationPeersLoading,
@@ -393,7 +389,6 @@ class _EventSuccessCompanionScreenState
           screenState.revealKind == EventSuccessRevealAssignmentKind.rotations;
       addMomentContent(
         EventSuccessAttendeeRevealSurface(
-          event: event,
           plan: plan,
           kind: screenState.revealKind!,
           assignment: isStandings
@@ -453,7 +448,6 @@ class _EventSuccessCompanionScreenState
     if (attendeeMoment.showWingmanRequest) {
       addMomentContent(
         WingmanRequestSection(
-          event: event,
           candidates: screenState.wingmanCandidates,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
@@ -483,7 +477,33 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (!attendeeMoment.hasVisibleModule) {
+    // The guest's matches or stage turn, for an event that runs on them. They
+    // take the spotlight's place once check-in is behind the guest.
+    final matches = switch (plan.progression?.kind) {
+      final kind? when kind.hasContests => CompanionMatchesLiveSection(
+        eventId: event.id,
+        turns: !kind.hasMatches,
+        now: referenceNow,
+        color: _companionSpotlightColor(event),
+      ),
+      _ => null,
+    };
+    final matchesLead = matches != null && attendeeMoment.leavesRoomForMatches;
+    if (matches != null) {
+      if (matchesLead) {
+        momentContents.insert(0, matches);
+      } else {
+        momentContents.add(matches);
+      }
+    }
+    // Photos the guests here add, for the ones who checked in.
+    final photos = plan.guestPhotos && screenState.attended
+        ? EventPhotosLiveSection(eventId: event.id)
+        : null;
+    if (photos != null) momentContents.add(photos);
+    if (!attendeeMoment.hasVisibleModule &&
+        matches == null &&
+        photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(
@@ -503,6 +523,8 @@ class _EventSuccessCompanionScreenState
         eventEnded: screenState.eventEnded,
         selfCheckInActionState: selfCheckInActionState,
         onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
+        matches: matches,
+        photos: photos,
       );
     }
 
@@ -511,6 +533,7 @@ class _EventSuccessCompanionScreenState
       plan: plan,
       presentation: momentPresentation,
       stageTheme: stageTheme,
+      showHero: !matchesLead,
       attended: screenState.attended,
       showSelfCheckIn: attendeeMoment.showSelfCheckIn,
       eventEnded: screenState.eventEnded,
@@ -553,3 +576,9 @@ class _EventSuccessCompanionScreenState
     });
   }
 }
+
+Future<void> _noopFuture() async {}
+Future<void> _noopVenueCheckIn(String _) async {}
+void _noopIncludeChange(bool include) {}
+Future<void> _noopSaveWingmanRequest(PublicProfile target, String note) async {}
+Future<void> _noopSubmitFeedback(EventSuccessFeedback feedback) async {}

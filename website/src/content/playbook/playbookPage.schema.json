@@ -445,6 +445,17 @@
                     },
                     "link": {
                       "$ref": "#/$defs/tileLink"
+                    },
+                    "status": {
+                      "enum": [
+                        "built",
+                        "partly",
+                        "new",
+                        "tryIt"
+                      ]
+                    },
+                    "statusNote": {
+                      "$ref": "#/$defs/copy"
                     }
                   }
                 },
@@ -1297,7 +1308,7 @@
                     ],
                     "properties": {
                       "kind": {
-                        "const": "organisers"
+                        "const": "organizers"
                       },
                       "format": {
                         "type": "string",

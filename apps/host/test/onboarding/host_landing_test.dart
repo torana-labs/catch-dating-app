@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/onboarding/in_memory_host_organizer_memory.dart';
+
 const _none = HostWorkAssignments(
   assignments: [],
   shellEntry: HostWorkShellEntry.none,

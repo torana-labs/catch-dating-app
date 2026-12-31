@@ -10,8 +10,10 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_section.dart'
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_room_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_setup_section.dart';
@@ -20,6 +22,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -31,7 +35,7 @@ import 'package:material_ui/material_ui.dart';
 /// Practice tools, on the night theme: what a rehearsal adds to the
 /// rebuilt console, the way Night tools adds to a real night. The
 /// rehearsal's run and virtual clock, made-up guests' behaviour and
-/// faults, the help, delivery and sweep queues, settings, late joiner
+/// faults, the seats, the help, delivery and sweep queues, settings, late joiner
 /// directions and automatic updates, groups and
 /// checkpoints, staff and the role to practise as, the guest phone link,
 /// setup, the roster and the recap. Each section is the rehearsal's own,
@@ -49,7 +53,8 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final rehearsal = ref.watch(eventRehearsalProvider(sessionId)).value;
+    final read = ref.watch(eventRehearsalProvider(sessionId));
+    final rehearsal = catchAsyncStateFromAsyncValue(read).value;
     final staff = rehearsal?.staffReview;
     final role = staff == null
         ? null
@@ -83,7 +88,7 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
           title: l10n.hostEventsRehearsalPracticeTools,
         ),
         body: rehearsal == null
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.section,
@@ -129,6 +134,11 @@ List<Widget> hostRehearsalPracticeTools(
           actions.behave(session, actorId, behavior),
       onFault: (fault) => actions.fault(session, fault),
     ),
+    // Only a manager moves seats on the night.
+    if (role == null && rehearsalHasRoom(rehearsal))
+      EventRehearsalRoomSection(rehearsal: rehearsal),
+    // Guest list checks, missing details and group changes are the host's.
+    if (role == null) EventRehearsalStepsSection(rehearsal: rehearsal),
     EventRehearsalHelpSection(sessionId: session.id, practiceOperatorId: role),
     EventRehearsalDeliverySection(
       sessionId: session.id,

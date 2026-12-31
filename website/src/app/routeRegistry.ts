@@ -11,6 +11,8 @@ export type MarketingRouteId =
   | "agent_connect"
   | "walkthrough_manage"
   | "app_memberships"
+  | "membership_checkout"
+  | "link_unavailable"
   | "weddings"
   | "weddings_apply"
   | "organizer_search"
@@ -22,6 +24,8 @@ export type MarketingRouteId =
   | "account"
   | "event_booking"
   | "event_rehearsal"
+  | "event_judging"
+  | "event_screen"
   | "event_invite"
   | "household_rsvp"
   | "programme_itinerary"
@@ -62,6 +66,8 @@ export const marketingRouteDefinitions = [
   {id: "agent_connect", path: "/agents/connect/"},
   {id: "walkthrough_manage", path: "/start/walkthrough/manage/"},
   {id: "app_memberships", path: "/app/memberships"},
+  {id: "membership_checkout", path: "/membership/checkout"},
+  {id: "link_unavailable", path: "/link-unavailable/"},
   {id: "weddings", path: "/weddings/"},
   {id: "weddings_apply", path: "/weddings/apply/"},
 
@@ -74,6 +80,8 @@ export const marketingRouteDefinitions = [
   {id: "event_booking", path: "/booking/:eventId"},
   {id: "event_assistance", path: "/event-update/:linkId"},
   {id: "event_rehearsal", path: "/rehearse/:publicRehearsalId"},
+  {id: "event_judging", path: "/judge/:eventId"},
+  {id: "event_screen", path: "/screen/:eventId/:token"},
   {id: "event_invite", path: "/invite/:inviteToken"},
   {id: "household_rsvp", path: "/rsvp/:householdToken"},
   {id: "programme_itinerary", path: "/itinerary/:householdToken"},
@@ -105,7 +113,3 @@ export const marketingRoutePaths = marketingRouteDefinitions.reduce(
   }),
   {} as Record<MarketingRouteId, string>
 );
-
-export function isOrganizerSearchPath(pathname: string) {
-  return pathname === "/organizers" || pathname === "/organizers/";
-}

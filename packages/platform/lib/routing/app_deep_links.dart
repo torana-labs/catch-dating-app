@@ -43,28 +43,32 @@ class AppDeepLinks {
     );
   }
 
+  /// The link that invites people to one pair or team at an event. The
+  /// website reads the same address (`eventEntryLink.ts`).
+  static Uri eventTeam({required String eventId, required String entryId}) =>
+      _websitePage(['events', eventId], queryParameters: {teamParam: entryId});
+
+  static const teamParam = 'team';
+
+  /// Where a judge signs in to give marks. The event's staff list says who
+  /// may, so the address holds no secret.
+  static Uri eventJudge(String eventId) => _websitePage(['judge', eventId]);
+
+  /// The page for a TV or projector. [token] is the secret that opens it.
+  static Uri eventScreen({required String eventId, required String token}) =>
+      _websitePage(['screen', eventId, token]);
+
   static Uri hostOperatorEvent(String eventId) => _httpsRoute(
     Routes.hostOperatorEventScreen.path,
     pathParameters: {'eventId': eventId},
   );
-
-  /// The scoped workspace a program staff member lands on from a grant
-  /// notification or coordinator share link. An inviteId turns the link into
-  /// a single-use claim bound to the recipient's verified phone.
-  static Uri hostWorkProgram(String programId, {String? inviteId}) =>
-      _httpsRoute(
-        Routes.hostWorkProgramScreen.path,
-        pathParameters: {'programId': programId},
-        queryParameters: inviteId == null
-            ? null
-            : <String, String>{'invite': inviteId},
-      );
 
   static String inAppEventPath({
     required String organizerId,
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
+    String? entryId,
     AppRole? appRole,
   }) {
     final role = appRole ?? AppConfig.appRole;
@@ -76,6 +80,7 @@ class AppDeepLinks {
       queryParameters: _eventQuery(
         inviteCode: inviteCode,
         inviteLinkId: inviteLinkId,
+        entryId: entryId,
       ),
     ).toString();
   }
@@ -142,7 +147,11 @@ List<String> _pathSegments(
   return pathSegments;
 }
 
-Map<String, String>? _eventQuery({String? inviteCode, String? inviteLinkId}) {
+Map<String, String>? _eventQuery({
+  String? inviteCode,
+  String? inviteLinkId,
+  String? entryId,
+}) {
   final normalizedInviteCode = inviteCode?.trim();
   final normalizedInviteLinkId = inviteLinkId?.trim();
   final query = <String, String>{
@@ -150,6 +159,7 @@ Map<String, String>? _eventQuery({String? inviteCode, String? inviteLinkId}) {
       'invite': normalizedInviteCode,
     if (normalizedInviteLinkId != null && normalizedInviteLinkId.isNotEmpty)
       'il': normalizedInviteLinkId,
+    AppDeepLinks.teamParam: ?entryId,
   };
   return query.isEmpty ? null : query;
 }

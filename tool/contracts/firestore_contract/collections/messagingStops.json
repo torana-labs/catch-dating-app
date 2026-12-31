@@ -1,0 +1,20 @@
+{
+  "id": "messagingStops",
+  "path": "messagingStops/{stopId}",
+  "rulesMatch": "/messagingStops/{stopId}",
+  "typescriptInterface": "MessagingStopsDocument",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "Admin messaging stop callables",
+  "writerContext": "messaging",
+  "read": "server only",
+  "write": "server only",
+  "dartModel": null,
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Every send on every channel reads this one document at most ten seconds old, and one that cannot be read stops everything. In safetySettings or discoverySettings an unrelated edit or a bad field there would stop every message, and the per-organizer messaging settings cannot stop messages for everyone.",
+    "readers": [
+      "adminGetMessagingStops",
+      "adminUpdateMessagingStops",
+      "functions/src/platform/messaging/stop.ts"
+    ]
+  }
+}

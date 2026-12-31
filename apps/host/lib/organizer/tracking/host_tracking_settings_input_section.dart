@@ -71,30 +71,31 @@ class _HostTrackingSettingsInputSectionState
         key: const ValueKey('host-tracking-settings-editor'),
         emptyStateOmitted: true,
         children: [
-          CatchSection.content(
-            title: l10n.hostsTrackingSettingsTitle,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  l10n.hostsTrackingSettingsPolicyBlocked,
-                  key: const ValueKey('host-tracking-policy-blocked'),
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                if (!widget.current.canEdit) ...[
-                  gapH12,
+          CatchSection(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   CatchText(
-                    l10n.hostsTrackingSettingsUnclaimed,
-                    key: const ValueKey('host-tracking-unclaimed'),
+                    l10n.hostsTrackingSettingsPolicyBlocked,
+                    key: const ValueKey('host-tracking-policy-blocked'),
                     variant: CatchTextVariant.bodySmall,
                     tone: CatchTextTone.secondary,
                   ),
+                  if (!widget.current.canEdit) ...[
+                    gapH12,
+                    CatchText(
+                      l10n.hostsTrackingSettingsUnclaimed,
+                      key: const ValueKey('host-tracking-unclaimed'),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+            ],
           ),
-          CatchSection.rows(
+          CatchSection(
             children: [
               CatchField.input(
                 key: const ValueKey('host-tracking-meta-id'),
@@ -130,60 +131,63 @@ class _HostTrackingSettingsInputSectionState
               ),
             ],
           ),
-          CatchSection.content(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  l10n.hostsTrackingSettingsPrivacy,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                if (widget.error != null) ...[
-                  gapH12,
-                  CatchLocalizedErrorBanner(
-                    widget.error!,
-                    context: AppErrorContext.organizer,
-                  ),
-                  gapH6,
+          CatchSection(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   CatchText(
-                    l10n.hostsTrackingSettingsReloadForConflict,
+                    l10n.hostsTrackingSettingsPrivacy,
                     variant: CatchTextVariant.bodySmall,
                     tone: CatchTextTone.secondary,
                   ),
-                ],
-                gapH12,
-                Wrap(
-                  spacing: CatchSpacing.s3,
-                  runSpacing: CatchSpacing.s3,
-                  children: [
-                    CatchButton(
-                      key: const ValueKey('host-tracking-save'),
-                      label: l10n.hostsTrackingSettingsSaveDisabled,
-                      onPressed: readOnly
-                          ? null
-                          : () {
-                              if (!_formKey.currentState!.validate()) return;
-                              widget.onSave(
-                                metaPixelId: _meta.text.trim().isEmpty
-                                    ? null
-                                    : _meta.text.trim(),
-                                googleMeasurementId: _google.text.trim().isEmpty
-                                    ? null
-                                    : _google.text.trim(),
-                                enabled: false,
-                              );
-                            },
+                  if (widget.error != null) ...[
+                    gapH12,
+                    CatchLocalizedErrorBanner(
+                      widget.error!,
+                      context: AppErrorContext.organizer,
                     ),
-                    CatchButton(
-                      label: l10n.hostsTrackingSettingsReload,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: widget.pending ? null : widget.onReload,
+                    gapH6,
+                    CatchText(
+                      l10n.hostsTrackingSettingsReloadForConflict,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
                     ),
                   ],
-                ),
-              ],
-            ),
+                  gapH12,
+                  Wrap(
+                    spacing: CatchSpacing.s3,
+                    runSpacing: CatchSpacing.s3,
+                    children: [
+                      CatchButton(
+                        key: const ValueKey('host-tracking-save'),
+                        label: l10n.hostsTrackingSettingsSaveDisabled,
+                        onPressed: readOnly
+                            ? null
+                            : () {
+                                if (!_formKey.currentState!.validate()) return;
+                                widget.onSave(
+                                  metaPixelId: _meta.text.trim().isEmpty
+                                      ? null
+                                      : _meta.text.trim(),
+                                  googleMeasurementId:
+                                      _google.text.trim().isEmpty
+                                      ? null
+                                      : _google.text.trim(),
+                                  enabled: false,
+                                );
+                              },
+                      ),
+                      CatchButton(
+                        label: l10n.hostsTrackingSettingsReload,
+                        variant: CatchButtonVariant.secondary,
+                        onPressed: widget.pending ? null : widget.onReload,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),

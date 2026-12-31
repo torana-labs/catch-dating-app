@@ -5,6 +5,7 @@ import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +26,7 @@ void main() {
       l10n: _l10n,
       user: user,
       today: _today,
-      uploadState: PhotoUploadState.fromLegacy(loadingIndices: {2}),
+      uploadState: photosUploadingAt({2}),
     );
 
     expect(

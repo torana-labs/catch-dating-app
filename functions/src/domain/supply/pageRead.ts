@@ -1,11 +1,11 @@
 /* eslint-disable max-len */
 import {logger} from "firebase-functions";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import type {checkRateLimit as defaultCheckRateLimit} from "../../shared/rateLimit";
-import {clientAddress, limiterKey} from "../../platform/requestLimits";
-import {blockedIntakePatch, checkListingSuppression, suppressionModule} from "../../listingSuppressions/registry";
-import {packagedIntake, type IntakePageSource} from "../../operations/supplyIntake/runtime";
-import {pageSourceFor, type PageAllowance} from "../../operations/supplyIntake/worker";
+import type {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
+import {clientAddress, limiterKey} from "../../platform/callables/requestLimits";
+import {blockedIntakePatch, checkListingSuppression, suppressionModule} from "../../platform/listingSuppressions/registry";
+import {packagedIntake, type IntakePageSource} from "./supplyIntake/runtime";
+import {pageSourceFor, type PageAllowance} from "./supplyIntake/worker";
 
 // The pieces every read of a public page shares, wherever it starts (#2058):
 //
@@ -55,7 +55,7 @@ export type LinkSuppressionCheck = (urls: string[]) => Promise<"clear" | "suppre
 /** The registry check for links read outside a Supply Intake request. */
 export function registryLinkSuppression(deps: {db: () => FirebaseFirestore.Firestore; now: () => Date}): LinkSuppressionCheck {
   return async (urls) => {
-    const keys = (await suppressionModule()).suppressionKeysForIntakeRequest({seed: {name: null, urls, notes: null}});
+    const keys = (await suppressionModule()).suppressionKeysForIntakeCheck({seed: {name: null, urls, notes: null}});
     const db = deps.db();
     return db.runTransaction(async (tx) => {
       const check = await checkListingSuppression(tx, db, keys);

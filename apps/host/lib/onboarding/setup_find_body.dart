@@ -1,7 +1,9 @@
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +21,8 @@ class HostSetupFindBody extends StatelessWidget {
     required this.onNameChanged,
     required this.onCityChanged,
     required this.onAreaChanged,
+    this.searchError,
+    this.onRetrySearch,
   });
 
   final HostSetupState state;
@@ -29,6 +33,10 @@ class HostSetupFindBody extends StatelessWidget {
   final ValueChanged<String> onCityChanged;
   final ValueChanged<String> onAreaChanged;
 
+  /// Why the search for this person's page failed; they can still start one.
+  final Object? searchError;
+  final VoidCallback? onRetrySearch;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -37,6 +45,13 @@ class HostSetupFindBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostOnboardingStartLead, tone: CatchTextTone.secondary),
+        if (searchError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('host-setup-search-error'),
+            context: AppErrorContext.organizer,
+            onRetry: onRetrySearch,
+          ),
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('host-setup-name'),

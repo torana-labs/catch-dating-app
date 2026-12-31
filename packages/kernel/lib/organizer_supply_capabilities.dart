@@ -3,16 +3,6 @@ enum OrganizerSupplyCapabilityMode { denied, unclaimedReadOnly, claimedManaged }
 enum OrganizerReviewPolicy { unavailable, afterEventEnd, attendedEventOnly }
 
 class OrganizerSupplyCapabilities {
-  const OrganizerSupplyCapabilities({
-    required this.mode,
-    required this.bookable,
-    required this.paymentsEnabled,
-    required this.waitlistEnabled,
-    required this.hostContactEnabled,
-    required this.claimable,
-    required this.reviewPolicy,
-  });
-
   const OrganizerSupplyCapabilities.denied()
     : mode = OrganizerSupplyCapabilityMode.denied,
       bookable = false,
@@ -70,11 +60,6 @@ class OrganizerSupplyCapabilities {
   final bool hostContactEnabled;
   final bool claimable;
   final OrganizerReviewPolicy reviewPolicy;
-
-  bool reviewableAt({required DateTime eventEnd, required DateTime now}) {
-    return reviewPolicy == OrganizerReviewPolicy.afterEventEnd &&
-        !eventEnd.isAfter(now);
-  }
 
   @override
   bool operator ==(Object other) {

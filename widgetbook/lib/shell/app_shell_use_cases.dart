@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';
+import '../support/gallery_title.dart';
 import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
@@ -109,11 +110,15 @@ Widget appShellNavigationRailButtonState(BuildContext context) {
   return _ShellCatalog(
     title: 'CatchNavigationButton',
     contractId: 'catch.tab_bar.button',
-    child: CatchNavigationButton<int>.rail(
-      item: _hostNavigationPreviewItems.first,
-      selected: true,
-      expanded: true,
-      onTap: () {},
+    child: SizedBox(
+      width: WidgetbookPreviewLayout.compactItemWidth,
+      height: CatchLayout.tabBarExtent,
+      child: CatchNavigationButton<int>.sharedIndicator(
+        item: _hostNavigationPreviewItems.first,
+        status: CatchNavigationButtonStatus.selected,
+        showSelectedLabel: true,
+        onTap: () {},
+      ),
     ),
   );
 }
@@ -284,7 +289,7 @@ class _ShellCatalog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: CatchTextStyles.headline(context)),
+                Text(title, style: galleryTitleStyle(context)),
                 gapH4,
                 Text(
                   contractId,

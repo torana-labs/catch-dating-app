@@ -197,6 +197,26 @@
         "formResponse"
       ]
     },
+    "programFoodNeed": {
+      "type": "string",
+      "enum": [
+        "vegetarian",
+        "jain",
+        "vegan",
+        "halal",
+        "glutenFree",
+        "nutAllergy"
+      ]
+    },
+    "programFoodNeeds": {
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/programFoodNeed"
+      },
+      "description": "What one guest needs from the caterer. Empty means they told us nothing special; anything else goes in their note."
+    },
     "programRsvpStatus": {
       "type": "string",
       "enum": [

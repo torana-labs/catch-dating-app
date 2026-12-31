@@ -256,6 +256,55 @@
     },
     "sendAuthority": {
       "const": false
+    },
+    "permissions": {
+      "description": "The signed-in partner's current wording permissions.",
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grantId",
+          "revision",
+          "organizerId",
+          "campaignId",
+          "channel",
+          "expiresAt"
+        ],
+        "properties": {
+          "grantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organizerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "campaignId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "enum": [
+              "email",
+              "whatsapp",
+              "other"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 import {beginSalesDemoPhoneVerification, signInForClaim,
-  signOutClaimUser, watchSalesDemoAuthState} from "../../firebase";
+  signOutClaimUser, watchSalesDemoAuthState} from "../firebase/firebase";
 
 export interface SalesDemoViewer {
   uid: string;

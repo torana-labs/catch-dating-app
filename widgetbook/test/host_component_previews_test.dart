@@ -13,9 +13,6 @@ void main() {
   final cases = <(WidgetBuilder, Type, int)>[
     (hostGuestIntakeSettingsFieldStates, HostGuestIntakeSettingsField, 4),
     (hostGuestIntakeFieldState, HostGuestIntakeSettingsField, 1),
-    (hostOperationalRosterSectionState, HostRuntimeClaimList, 1),
-    (hostOperationalRosterSectionState, HostRosterInsightRail, 1),
-    (hostRosterInsightRailStates, HostRosterInsightRail, 2),
     (hostRuntimeClaimListState, HostRuntimeClaimList, 1),
     (hostEventLiveLocationFieldStates, CatchField, 1),
   ];

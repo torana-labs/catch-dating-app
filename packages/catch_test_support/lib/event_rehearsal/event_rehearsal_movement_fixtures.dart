@@ -13,7 +13,7 @@ import 'package:catch_test_support/repo_file.dart';
 Map<String, Object?> movementSample(String name) =>
     (jsonDecode(
               repoFile(
-                'test/event_rehearsal/fixtures/movement_reviews.json',
+                'packages/catch_test_support/lib/event_rehearsal/fixtures/movement_reviews.json',
               ).readAsStringSync(),
             )
             as Map<String, Object?>)[name]

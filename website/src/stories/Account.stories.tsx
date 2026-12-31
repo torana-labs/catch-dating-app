@@ -2,17 +2,17 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {accountPageCopy, signInCopy} from "../content/account";
 import {interpolateContent as fill} from "@content/interpolate";
-import {AccountPageView, type AccountPageViewProps} from "../features/account/AccountPage";
-import {renderAccountForm} from "../features/account/accountForm";
-import type {WebsiteAccountController} from "../features/account/useWebsiteAccountController";
-import {SignInSheetView} from "../features/account/SignInSheet";
-import {SiteAccountMenu} from "../features/account/SiteAccountMenu";
-import type {SiteAccountMenuController} from "../features/account/useSiteAccountMenuController";
+import {AccountPageView, type AccountPageViewProps} from "../features/account/ui/AccountPage";
+import {renderAccountForm} from "../features/account/ui/accountForm";
+import type {WebsiteAccountController} from "../features/account/controllers/useWebsiteAccountController";
+import {SignInSheetView} from "../features/account/ui/SignInSheet";
+import {SiteAccountMenu} from "../features/account/ui/SiteAccountMenu";
+import type {SiteAccountMenuController} from "../features/account/controllers/useSiteAccountMenuController";
 import {SiteAccountActionProvider} from "../shared/site";
 import {CatchButton, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
-import type {SignInSheetController, SignInStage} from "../features/account/useSignInSheetController";
-import type {AccountTab} from "../features/account/accountPageModel";
-import type {AccountView} from "../features/account/useWebsiteAccountController";
+import type {SignInSheetController, SignInStage} from "../features/account/controllers/useSignInSheetController";
+import type {AccountTab} from "../features/account/model/accountPageModel";
+import type {AccountView} from "../features/account/controllers/useWebsiteAccountController";
 
 // The signed-in guest's /account/ and the one sign-in sheet. No board exists
 // for these pages: they are drawn from the system and reviewed as captures at

@@ -21,6 +21,7 @@ class HostProgramAssistantBody extends StatelessWidget {
     required this.onChange,
     required this.onRetry,
     required this.onTry,
+    required this.onSavedReplies,
     this.preview,
     this.previewing = false,
     this.busy = false,
@@ -31,6 +32,9 @@ class HostProgramAssistantBody extends StatelessWidget {
 
   /// Asks the assistant a guest's question without sending anything.
   final ValueChanged<String> onTry;
+
+  /// Opens the replies the team keeps for guests.
+  final VoidCallback onSavedReplies;
 
   /// The last "Try it" result, if any.
   final ProgramAssistantPreview? preview;
@@ -110,7 +114,6 @@ class HostProgramAssistantBody extends StatelessWidget {
       children: [
         CatchSection(
           title: l10n.hostProgramInboxAssistantNumber,
-          dividers: CatchSectionPlacement.none,
           children: [
             CatchIndexRow(
               key: const ValueKey<String>('host-programme-assistant-number'),
@@ -142,6 +145,18 @@ class HostProgramAssistantBody extends StatelessWidget {
                   : l10n.hostProgramInboxAssistantNumberNote,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
+        CatchSection(
+          children: [
+            CatchIndexRow(
+              key: const ValueKey<String>('host-programme-assistant-saved'),
+              icon: CatchIcons.edit,
+              title: l10n.hostProgramSavedReplies,
+              subtitle: l10n.hostProgramSavedRepliesRowNote,
+              end: const CatchRowEnd.opens(),
+              onTap: onSavedReplies,
             ),
           ],
         ),
@@ -234,7 +249,6 @@ class HostProgramAssistantBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramInboxEverythingElse,
           empty: l10n.hostProgramInboxNoStaff,
-          dividers: CatchSectionPlacement.none,
           children: [
             for (final member in settings.staff)
               CatchIndexRow(

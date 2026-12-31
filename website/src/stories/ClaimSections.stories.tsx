@@ -6,17 +6,18 @@ import {
   ClaimHeroSection,
   ClaimSearchSection,
   ClaimUrlStateSection,
-} from "../features/claims/sections/ClaimPageSections";
-import type {ClaimFlowController} from "../features/claims/useClaimFlowController";
-import {InstantClaimPanel} from "../features/claims/sections/InstantClaimSection";
-import type {InstantClaimController} from "../features/claims/useInstantClaimController";
+} from "../features/claims/ui/sections/ClaimPageSections";
+import type {ClaimFlowController} from "../features/claims/controllers/useClaimFlowController";
+import {InstantClaimPanel} from "../features/claims/ui/sections/InstantClaimSection";
+import type {InstantClaimController} from "../features/claims/controllers/useInstantClaimController";
 import {directoryOrganizerOf} from "./fixtures/directoryOrganizers";
 import {hostListings} from "./fixtures/hostListings";
-import {isUnclaimedListing, isVerifiedListing} from "../features/organizers/selectors";
-import type {DirectoryOrganizer, HostListing} from "../features/organizers/types";
+import {organizerPolicyForListing} from "../features/organizers/model/organizerPolicy";
+import type {DirectoryOrganizer, HostListing} from "../features/organizers/model/types";
 
-const claimableListing = directoryOrganizerOf(hostListings.find(isUnclaimedListing) ?? requireListing("moonmoth"));
-const claimedListing = directoryOrganizerOf(hostListings.find(isVerifiedListing) ?? requireListing("club-sales-sunday-table"), "owned");
+const claimableListing = directoryOrganizerOf(hostListings.find((listing) => organizerPolicyForListing(listing).claimState === "unclaimed") ?? requireListing("moonmoth"));
+const claimedListing = directoryOrganizerOf(hostListings.find((listing) =>
+  ["firstParty", "ownerVerified"].includes(organizerPolicyForListing(listing).trustState)) ?? requireListing("club-sales-sunday-table"), "owned");
 
 /** The boards' frames: the phone boards at 390 and the desktop board at 1280. */
 const viewports = {

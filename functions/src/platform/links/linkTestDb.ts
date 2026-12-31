@@ -56,6 +56,19 @@ class Tx {
     if (this.db.docs.has(ref.path)) throw new Error(`Exists: ${ref.path}`);
     this.writes.push(() => this.db.docs.set(ref.path, value));
   }
+  /** A merge, with increments applied to the stored value. */
+  set(ref: Ref, patch: Doc, options: {merge: true}) {
+    if (!options.merge) throw new Error("Only merges are supported");
+    this.writes.push(() => {
+      const before = this.db.docs.get(ref.path) ?? {};
+      this.db.docs.set(ref.path, {...before, ...Object.fromEntries(
+        Object.entries(patch).map(([key, value]) => {
+          const by = (value as {operand?: unknown} | null)?.operand;
+          return [key, typeof by === "number" ?
+            Number(before[key] ?? 0) + by : value];
+        }))});
+    });
+  }
   update(ref: Ref, patch: Doc) {
     this.writes.push(() => this.db.docs.set(ref.path,
       {...this.db.docs.get(ref.path), ...patch}));

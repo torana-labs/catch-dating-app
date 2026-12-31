@@ -73,33 +73,66 @@ class ProgramPlannerRepository {
         ),
       );
 
-  /// Saves [draft] as a draft moment (or revises [momentId]) and returns
-  /// the moment id. With [approve], it is armed under the caller's
+  /// The id to save one new message under. Every try to save it uses the same
+  /// one, so a try that half worked is finished, not repeated.
+  String newMessageId() => _firestore.collection('organizerMoments').doc().id;
+
+  /// Saves [draft] as the draft moment [momentId], new or revised, and
+  /// returns that id. With [approve], it is armed under the caller's
   /// approval, so it is scheduled.
   Future<String> saveMessage({
     required String programId,
     required String senderConnectionId,
     required ProgramMessageDraft draft,
-    String? momentId,
+    required String momentId,
     bool approve = false,
+  }) => _saveMoment(
+    UpsertOrganizerMomentCallableRequest(
+      scope: _scope(programId),
+      momentId: momentId,
+      name: draft.name,
+      initiation: draft.initiationJson(),
+      sense: 'audience',
+      audience: draft.audienceJson(),
+      action: {
+        'kind': 'sendTemplate',
+        'connectionId': senderConnectionId,
+        'templateId': draft.template.key,
+        'variables': <String, String>{},
+      },
+      anchor: draft.anchorJson(),
+    ),
+    approve: approve,
+  );
+
+  /// Saves [alert] as the moment [momentId], turned on or off. A revised
+  /// moment goes back to a draft, so saving without [turnOn] turns it off.
+  Future<String> saveAlert({
+    required String programId,
+    required String momentId,
+    required String name,
+    required ProgramStaffAlert alert,
+    required bool turnOn,
+  }) => _saveMoment(
+    UpsertOrganizerMomentCallableRequest(
+      scope: _scope(programId),
+      momentId: momentId,
+      name: name,
+      initiation: alert.initiation,
+      sense: 'audience',
+      audience: alert.audience,
+      action: alert.actionJson(),
+    ),
+    approve: turnOn,
+  );
+
+  Future<String> _saveMoment(
+    UpsertOrganizerMomentCallableRequest request, {
+    required bool approve,
   }) async {
     final saved = await _call(
       name: 'upsertOrganizerMoment',
-      payload: UpsertOrganizerMomentCallableRequest(
-        scope: _scope(programId),
-        momentId: momentId,
-        name: draft.name,
-        initiation: draft.initiationJson(),
-        sense: 'audience',
-        audience: draft.audienceJson(),
-        action: {
-          'kind': 'sendTemplate',
-          'connectionId': senderConnectionId,
-          'templateId': draft.template.key,
-          'variables': <String, String>{},
-        },
-        anchor: draft.anchorJson(),
-      ).toJson(),
+      payload: request.toJson(),
       action: 'save the planned message',
       parse: _momentId,
     );
@@ -107,7 +140,7 @@ class ProgramPlannerRepository {
     return _call(
       name: 'armOrganizerMoment',
       payload: OrganizerMomentActionCallableRequest(
-        scope: _scope(programId),
+        scope: request.scope,
         momentId: saved,
       ).toJson(),
       action: 'schedule the planned message',
@@ -212,15 +245,11 @@ ProgramPlannerRepository programPlannerRepository(Ref ref) =>
 Stream<ProgramPlannedMessages> programPlannedMessages(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    throw const SignInRequiredException('view the planned messages');
-  }
-  return ref
-      .watch(programPlannerRepositoryProvider)
-      .watchMessages(programId, uid);
-}
+) => ref.watchSignedIn(
+  'view the planned messages',
+  (uid) =>
+      ref.watch(programPlannerRepositoryProvider).watchMessages(programId, uid),
+);
 
 /// The WhatsApp sender new planned messages send through, or null: the
 /// organiser's first active sender, as `listOrganizerMoments` offered it.

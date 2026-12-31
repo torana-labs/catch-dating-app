@@ -50,7 +50,6 @@ class OrganizerAgentActivityBody extends StatelessWidget {
                   when.format(entry.at.toLocal()),
                   if (entry.people > 0) people(entry.people),
                 ].join(' · '),
-                density: CatchIndexRowSize.regular,
                 onTap: null,
                 end: switch (entry.outcome) {
                   null => const CatchRowEnd.none(),
@@ -81,7 +80,7 @@ class OrganizerAgentActivityBody extends StatelessWidget {
 /// "Used a tool".
 String organizerAgentActionLabel(AppLocalizations l10n, String action) =>
     switch (action) {
-      'event.draft' => l10n.hostOrganizerAgentsDidEventDraft,
+      'event.plan' || 'event.draft' => l10n.hostOrganizerAgentsDidEventDraft,
       'promotion.create-kit' => l10n.hostOrganizerAgentsDidPromotionKit,
       'guests.import-list' => l10n.hostOrganizerAgentsDidGuestImport,
       'message.event-update' => l10n.hostOrganizerAgentsDidEventUpdate,
@@ -97,6 +96,8 @@ String organizerAgentActionLabel(AppLocalizations l10n, String action) =>
       'forms.export' => l10n.hostOrganizerAgentsDidFormsExport,
       'money.summary' => l10n.hostOrganizerAgentsDidMoney,
       'billing.get' => l10n.hostOrganizerAgentsDidBilling,
+      'groups.answers' => l10n.hostOrganizerAgentsDidGroupsAnswers,
+      'groups.sort-answers' => l10n.hostOrganizerAgentsDidGroupsSort,
       _ => l10n.hostOrganizerAgentsDidOther,
     };
 

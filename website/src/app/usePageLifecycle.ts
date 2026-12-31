@@ -3,7 +3,7 @@ import {
   initializeMarketingAnalytics,
   startPageEngagementTracking,
   trackPageView,
-} from "../analytics";
+} from "../shared/analytics/analytics";
 import type {PageKey, PageMeta} from "./pageMeta";
 import {brand} from "@catch/brand";
 

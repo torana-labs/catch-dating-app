@@ -41,15 +41,68 @@
         "disabled",
         "described",
         "segmented",
-        "long-copy"
+        "long-copy",
+        "described-disabled",
+        "label-free"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "single-select",
+            "selected",
+            "wrapped"
+          ],
+          "drawnBy": "single"
+        },
+        {
+          "states": [
+            "multi-select"
+          ],
+          "drawnBy": "multiple"
+        },
+        {
+          "states": [
+            "described-selected",
+            "described-unselected"
+          ],
+          "drawnBy": "described"
+        },
+        {
+          "states": [
+            "segmented-label",
+            "segmented-mono",
+            "segmented-operational",
+            "segmented-selected",
+            "segmented-disabled",
+            "segmented-accented",
+            "segmented-trailing",
+            "segmented-summary"
+          ],
+          "drawnBy": "segmented"
+        },
+        {
+          "states": [
+            "segmented-overflow"
+          ],
+          "story": "LongCopy"
+        },
+        {
+          "states": [
+            "allow-empty-selection",
+            "retain-final-selection",
+            "form-validation"
+          ],
+          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing, keeping the last choice and checking a form before it is sent."
+        },
+        {
+          "states": [
+            "semantic-keys"
+          ],
+          "reason": "Flutter's widget keys for tests; the web finds a choice by its role and name."
+        }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. ToggleGroupControl, ToggleButtonControl and SelectControl are its headless parts, which the admin segmented-control adapter renders, with the native select on narrow screens.",
-    "additionalSymbols": [
-      "SelectControl",
-      "ToggleButtonControl",
-      "ToggleGroupControl"
-    ]
+    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks."
   },
   "design": {
     "figma": {
@@ -280,7 +333,7 @@
     "notes": [
       "Input owns typed selection and optional form validation; Chip and ChoiceTile own their individual target renderers. Field owns disclosure, commit bars and asynchronous saves.",
       "The stable catch.chip.field ID is retained while the independently configured group moves from chip anatomy to the choice concept primary. Names are derived from the reviewed responsibility, not the historical ID.",
-      "Use as the canonical inline single-select scope and mode row when a fixed set of terse lifecycle, audience, granularity, or workspace choices remains legible in the viewport. Use CatchSelectionMenu.control when it does not.",
+      "Use as the canonical inline single-select scope and mode row when a fixed set of terse lifecycle, audience, granularity, or workspace choices remains legible in the viewport. Use a selection sheet when it does not.",
       "The group measures full scaled labels before allocation and scrolls automatically if they would be compressed. Operational choices are equal-width while they fit and intrinsic-width when scrolling; icons yield to labels at large text scale. Reduced motion makes item and selected-indicator transitions immediate.",
       "Segmented input retains selected/disabled semantics, nullable initial selection, contract filtering, summary wrapping, automatic overflow reveal, reduced motion, and fractional pager underline geometry. It shares the checked recipes' selection algorithm, with no automatic field-close notification. PageTabBar owns only its scaled placement and controller binding."
     ]

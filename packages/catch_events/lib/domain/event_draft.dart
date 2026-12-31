@@ -49,6 +49,8 @@ abstract class EventDraft with _$EventDraft {
     String? activityKind,
     String? customActivityLabel,
     String? interactionModel,
+    // What an event of the host's own kind records; null follows how it runs.
+    @JsonKey(includeIfNull: false) String? unitOutcome,
     String? paceName,
     Map<String, dynamic>? routePlan,
     @JsonKey(includeIfNull: false) bool? routePlanEnabled,
@@ -80,6 +82,14 @@ abstract class EventDraft with _$EventDraft {
     @Default(false) bool crossPathsPairInventoryEnabled,
     String? crossPathsPairCapacity,
     @Default(EventSuccessDefaults()) EventSuccessDefaults eventSuccessDefaults,
+    // Where the host left off. The steps named here hold changes the event on
+    // the server does not have yet.
+    @Default([]) List<String> unsentSteps,
+    @JsonKey(includeIfNull: false) bool? policyEdited,
+    @JsonKey(includeIfNull: false) bool? waitlistEnabled,
+    @JsonKey(includeIfNull: false) bool? approveEach,
+    @JsonKey(includeIfNull: false) bool? planVisible,
+    @JsonKey(includeIfNull: false) bool? repeatWeekly,
   }) = _EventDraft;
 
   factory EventDraft.fromJson(Map<String, dynamic> json) =>
@@ -95,6 +105,10 @@ abstract class EventDraft with _$EventDraft {
 }
 
 extension EventDraftX on EventDraft {
+  /// No event exists for it yet: until the create command answers, the draft
+  /// is on this phone and nowhere else.
+  bool get onlyOnPhone => eventCreateReceiptEventId == null;
+
   bool get isEmpty =>
       name == null &&
       eventCityId == null &&
@@ -119,6 +133,7 @@ extension EventDraftX on EventDraft {
       (activityKind == null || activityKind == 'socialRun') &&
       customActivityLabel == null &&
       interactionModel == null &&
+      unitOutcome == null &&
       paceName == null &&
       _routePlanIsDefault &&
       itinerary.isEmpty &&
@@ -157,36 +172,4 @@ extension EventDraftX on EventDraft {
     return RouteEventPlan.tryFromJson(routePlan) ==
         RouteEventPlan.defaultForActivity(activity);
   }
-
-  String get summary {
-    final parts = <String>[];
-    if (name != null) parts.add(name!);
-    if (distance != null) {
-      var distPart = '${distance!}km';
-      if (paceName != null) distPart += ' $paceName';
-      parts.add(distPart);
-    } else if (customActivityLabel != null) {
-      parts.add(customActivityLabel!);
-    } else if (activityKind != null && activityKind != 'socialRun') {
-      parts.add(_activityLabel(activityKind!));
-    } else if (paceName != null) {
-      parts.add(paceName!);
-    }
-    if (meetingPoint != null) parts.add(meetingPoint!);
-    if (selectedDateMillis != null) {
-      final d = DateTime.fromMillisecondsSinceEpoch(selectedDateMillis!);
-      parts.add('${d.day}/${d.month}');
-    }
-    if (parts.isEmpty) return 'Empty draft';
-    return parts.join(' · ');
-  }
-}
-
-String _activityLabel(String name) {
-  return ActivityKind.values
-      .firstWhere(
-        (activityKind) => activityKind.name == name,
-        orElse: () => ActivityKind.openActivity,
-      )
-      .label;
 }

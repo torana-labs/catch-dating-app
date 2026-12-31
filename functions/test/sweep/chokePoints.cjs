@@ -10,16 +10,10 @@
 
 const net = require("node:net");
 const path = require("node:path");
+const {OutsideWorldError, aboutToAnswer, answers, noteOutside} = require("./outsideCalls.cjs");
 const {PEOPLE, PHONES} = require("./world.cjs");
 
 const LOCAL = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
-
-class OutsideWorldError extends Error {
-  constructor(host) {
-    super(`The sweep does not let calls leave this machine (${host}).`);
-    this.code = "SWEEP_OUTSIDE_WORLD";
-  }
-}
 
 function install(seen) {
   const connect = net.Socket.prototype.connect;
@@ -28,7 +22,7 @@ function install(seen) {
     const host = typeof first === "object" ? first?.host ?? (first?.path ? "localhost" : "localhost") :
       typeof args[1] === "string" ? args[1] : "localhost";
     if (LOCAL.has(host)) return connect.apply(this, args);
-    seen.outside.push(host);
+    noteOutside(host);
     process.nextTick(() => this.destroy(new OutsideWorldError(host)));
     return this;
   };
@@ -36,7 +30,11 @@ function install(seen) {
   globalThis.fetch = async (input, init) => {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
-    seen.outside.push(hostname);
+    if (answers.has(hostname)) aboutToAnswer(hostname);
+    if (answers.has(hostname)) return Response.json(await answers.get(hostname)({url: String(input.url ?? input), body: JSON.parse(init?.body ?? "null")}));
+    noteOutside(hostname);
+    // Set while the sweep asks the other question: what if they answer, and say no?
+    if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
     throw new OutsideWorldError(hostname);
   };
 
@@ -45,8 +43,10 @@ function install(seen) {
   const {SecretManagerServiceClient} = require("@google-cloud/secret-manager");
   for (const name of Object.getOwnPropertyNames(SecretManagerServiceClient.prototype)) {
     if (!/^(?:access|add|create|delete|destroy|disable|enable|get|list|update)[A-Z]?.*Secret/u.test(name) || /Async$|Stream$/u.test(name)) continue;
-    SecretManagerServiceClient.prototype[name] = async () => {
-      seen.outside.push("secretmanager.googleapis.com");
+    SecretManagerServiceClient.prototype[name] = async (request) => {
+      if (answers.has("secretmanager.googleapis.com")) aboutToAnswer("secretmanager.googleapis.com");
+      if (answers.has("secretmanager.googleapis.com")) return await answers.get("secretmanager.googleapis.com")({call: name, request});
+      noteOutside("secretmanager.googleapis.com");
       throw new OutsideWorldError("secretmanager.googleapis.com");
     };
   }
@@ -83,7 +83,10 @@ function install(seen) {
   };
 
   const {getAuth} = require("firebase-admin/auth");
+  // An account made during a call exists from then on, and may do nothing.
+  const made = new Map();
   const record = (uid) => {
+    if (made.has(uid)) return made.get(uid);
     const role = Object.keys(PEOPLE).find((name) => PEOPLE[name] === uid);
     if (!role) throw Object.assign(new Error("No account has this id."), {code: "auth/user-not-found"});
     return {uid, phoneNumber: PHONES[role], email: `${role}@example.com`, emailVerified: true, disabled: false,
@@ -106,7 +109,11 @@ function install(seen) {
       return {users, notFound: ids.filter((id) => id.uid && !users.some((user) => user.uid === id.uid))};
     },
     listUsers: async () => ({users: Object.values(PEOPLE).map(record)}),
-    createUser: async ({uid}) => ({uid: uid ?? "new-account-sweep-000001"}),
+    createUser: async ({uid = "new-account-sweep-000001", ...rest}) => {
+      const account = {emailVerified: false, disabled: false, customClaims: {}, providerData: [], metadata: {}, ...rest, uid};
+      made.set(uid, account);
+      return account;
+    },
     createCustomToken: async () => "sample-custom-token",
     verifyIdToken: async () => { throw Object.assign(new Error("Not a token."), {code: "auth/argument-error"}); },
   };
@@ -120,7 +127,7 @@ function install(seen) {
   const messaging = Object.getPrototypeOf(getMessaging());
   for (const name of ["send", "sendEach", "sendEachForMulticast"]) {
     messaging[name] = async (message) => {
-      seen.outside.push("fcm");
+      noteOutside("fcm");
       const count = Array.isArray(message) ? message.length : message.tokens?.length ?? 1;
       return name === "send" ? "sample-message" : {successCount: count, failureCount: 0,
         responses: Array.from({length: count}, () => ({success: true, messageId: "sample-message"}))};
@@ -130,7 +137,7 @@ function install(seen) {
 
 /** Notes the contract behind each payload check. Call before Functions load. */
 function watchPayloadChecks(seen, libRoot) {
-  const runtime = require(`${libRoot}/shared/generated/schemaValidationRuntime.js`);
+  const runtime = require(`${libRoot}/platform/generated/schemaValidationRuntime.js`);
   const lazy = runtime.lazyValidator;
   runtime.lazyValidator = (schema) => {
     const validate = lazy(schema);
@@ -172,7 +179,7 @@ function watchPayloadChecks(seen, libRoot) {
  * on that one counter take seconds and say nothing about the Function itself.
  */
 function watchRateLimits(seen, libRoot) {
-  const limits = require(`${libRoot}/shared/rateLimit.js`);
+  const limits = require(`${libRoot}/platform/callables/rateLimit.js`);
   const check = limits.checkRateLimit;
   limits.checkRateLimit = async (...args) => seen.skipRateLimit ? undefined : await check(...args);
 }

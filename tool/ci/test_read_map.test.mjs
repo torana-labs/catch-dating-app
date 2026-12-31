@@ -56,10 +56,13 @@ test("root and app test files that read files are traced, sorted and sharded rou
     "test/r_test.dart": "import 'package:catch_test_support/repo_file.dart';",
     "apps/host/test/h_test.dart": "import 'package:catch_test_support/repo_file.dart';",
     "apps/host/integration_test/j_test.dart": "import 'dart:io';",
+    "packages/platform/test/p_test.dart": "import 'dart:io';",
+    "packages/catch_ui/test/u_test.dart": "import 'dart:io';",
     "packages/p/test/d_test.dart": "import 'dart:io';"};
   const tests = fileReadingTests(Object.keys(sources), (file) => sources[file]);
-  assert.deepEqual(tests, ["apps/host/test/h_test.dart", "test/a_test.dart", "test/b_test.dart", "test/r_test.dart"]);
-  assert.deepEqual(tests.map(packageOf), ["apps/host", ".", ".", "."]);
+  assert.deepEqual(tests, ["apps/host/test/h_test.dart", "packages/p/test/d_test.dart", "packages/platform/test/p_test.dart",
+    "test/a_test.dart", "test/b_test.dart", "test/r_test.dart"]);
+  assert.deepEqual(tests.map(packageOf), ["apps/host", "packages/p", "packages/platform", ".", ".", "."]);
   const five = ["1", "2", "3", "4", "5"];
   assert.deepEqual([0, 1, 2].map((index) => shardOf(five, index, 3)), [["1", "4"], ["2", "5"], ["3"]]);
   assert.throws(() => shardOf(five, 3, 3), /shard/u);

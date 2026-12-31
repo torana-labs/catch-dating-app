@@ -3,8 +3,11 @@ import {resolveAdminRoute} from "../adminRoutes";
 import type {AdminAreaRender} from "../adminAreaKit";
 
 const SystemRouteScreen = lazy(() => import("../../features/system/ui/SystemRouteScreen").then((m) => ({default: m.SystemRouteScreen})));
+const FeatureStatesScreen = lazy(() => import("../../features/system/ui/FeatureStatesScreen").then((m) => ({default: m.FeatureStatesScreen})));
 
-const render: AdminAreaRender = ({adminRoles, canOpen, isSessionReady, mode, navigate}) => (
+const render: AdminAreaRender = ({adminRoles, canOpen, isSessionReady, mode, navigate, route}) => route.systemPage === "features" ? (
+  <FeatureStatesScreen onBack={() => navigate("/system")} />
+) : (
   <SystemRouteScreen
     canOpenPath={(path) => {
       const {nav} = resolveAdminRoute(path);

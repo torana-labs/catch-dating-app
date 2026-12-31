@@ -33,7 +33,6 @@ export function SupportRouteScreen({
       detailOpen={conversationId !== null}
       inbox={inbox}
       nowMs={Date.now()}
-      onOpenTrial={() => onNavigate("/support/trial")}
       onSelect={(id) => onNavigate(`/support/${encodeURIComponent(id)}`)}
       userUid={userUid}
     />

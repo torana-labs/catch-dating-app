@@ -64,7 +64,7 @@ class _EventAssistanceCheckpointRosterSectionState
             tone: CatchTextTone.secondary,
           ),
         if (matches.isNotEmpty)
-          CatchSection.containedRows(
+          CatchSection(
             children: [
               for (final member in matches.skip(page * 12).take(12))
                 CatchField.action(
@@ -85,8 +85,8 @@ class _EventAssistanceCheckpointRosterSectionState
                       : const {},
                   leading: CatchIcon(
                     widget.selectedIds.contains(member.attendeeId)
-                        ? CatchIcons.checkCircle
-                        : CatchIcons.circle,
+                        ? CatchIcons.success
+                        : CatchIcons.unselected,
                   ),
                   leadingExtent: CatchSpacing.s10,
                   onTap:

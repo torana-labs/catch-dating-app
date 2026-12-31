@@ -1,3 +1,4 @@
+import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -81,6 +82,7 @@ Future<ExploreSearchResult?> exploreServerSearch(
   required String query,
   required String cityName,
 }) async {
+  ref.retain(CachePolicies.discovery);
   final normalizedQuery = query.trim();
   if (normalizedQuery.length < 2) return null;
   return ref

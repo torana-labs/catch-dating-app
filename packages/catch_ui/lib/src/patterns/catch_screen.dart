@@ -100,10 +100,6 @@ class CatchScreenScope extends InheritedWidget {
   static bool scrolledOf(BuildContext context) =>
       maybeOf(context)?.scrolled ?? false;
 
-  /// False outside a screen.
-  static bool contentBelowOf(BuildContext context) =>
-      maybeOf(context)?.contentBelow ?? false;
-
   @override
   bool updateShouldNotify(CatchScreenScope oldWidget) => data != oldWidget.data;
 }
@@ -159,6 +155,7 @@ class CatchScreen extends StatefulWidget {
     this.floatingAction,
     this.overlay,
     this.fill = false,
+    this.onRefresh,
   }) : _fixed = false,
        _fullBleed = false;
 
@@ -173,6 +170,7 @@ class CatchScreen extends StatefulWidget {
     this.overlay,
   }) : _fixed = true,
        fill = false,
+       onRefresh = null,
        _fullBleed = false;
 
   /// A screen drawn edge to edge with no top bar, no dock and no status
@@ -184,6 +182,7 @@ class CatchScreen extends StatefulWidget {
       floatingAction = null,
       _fixed = true,
       fill = false,
+      onRefresh = null,
       _fullBleed = true;
 
   final CatchTopBar? topBar;
@@ -199,6 +198,11 @@ class CatchScreen extends StatefulWidget {
   /// Lays the scrolled body out at least as tall as the page, so a column in
   /// it can share the height with Expanded and Spacer.
   final bool fill;
+
+  /// Pulling the page down past its start calls this and holds a spinner until
+  /// it completes. For a page whose data is fetched once rather than listened
+  /// to; null takes no pull.
+  final Future<void> Function()? onRefresh;
 
   final bool _fixed;
   final bool _fullBleed;
@@ -296,7 +300,11 @@ class _CatchScreenState extends State<CatchScreen> {
     final fullBleed = widget._fullBleed;
     final Widget scrolled = widget._fixed
         ? widget.body
-        : CatchScreenBodyViewport(fill: widget.fill, child: widget.body);
+        : CatchScreenBodyViewport(
+            fill: widget.fill,
+            onRefresh: widget.onRefresh,
+            child: widget.body,
+          );
     final overBody =
         dock != null && dock.placementOf(context) == CatchDockPlacement.bar;
     // The shell's bar steps aside one frame after this page reports its dock,

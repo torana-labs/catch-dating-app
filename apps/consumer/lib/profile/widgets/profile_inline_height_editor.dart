@@ -16,7 +16,6 @@ class ProfileInlineHeightEditor extends StatefulWidget {
     super.key,
     required this.icon,
     required this.label,
-    required this.value,
     required this.currentValue,
     required this.isExpanded,
     required this.onTap,
@@ -25,12 +24,10 @@ class ProfileInlineHeightEditor extends StatefulWidget {
     required this.patchForValue,
     required this.savePatch,
     this.contract = CatchContractConstraints.updateUserProfilePatchHeight,
-    this.isAddAffordance = false,
   });
 
   final IconData icon;
   final String label;
-  final String value;
   final int? currentValue;
   final bool isExpanded;
   final VoidCallback onTap;
@@ -39,7 +36,6 @@ class ProfileInlineHeightEditor extends StatefulWidget {
   final UpdateUserProfilePatch Function(int? value) patchForValue;
   final CatchContractFieldConstraints contract;
   final Future<bool> Function(UpdateUserProfilePatch patch) savePatch;
-  final bool isAddAffordance;
 
   @override
   State<ProfileInlineHeightEditor> createState() =>

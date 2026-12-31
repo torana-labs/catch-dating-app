@@ -46,19 +46,26 @@ final _agents = [
   ),
 ];
 
-AgentApproval _approval({bool started = false}) => AgentApproval(
-  id: 'approval-update',
-  organizerId: 'organizer-example',
-  agentName: 'Example Agent',
-  headline: 'Update to 38 guests of Harbor Night Run',
-  lines: const [
-    'We start at 7:15 pm instead of 7:00 pm. Meet at the pier steps.',
-  ],
-  previewHash: 'preview-example',
-  askedAt: DateTime(2026, 12, 22, 14, 30),
-  approveBy: DateTime(2026, 12, 23, 14, 30),
-  started: started,
-);
+AgentApproval _approval({bool started = false, String? eventId}) =>
+    AgentApproval(
+      id: 'approval-update',
+      organizerId: 'organizer-example',
+      agentName: 'Example Agent',
+      headline: eventId == null
+          ? 'Update to 38 guests of Harbor Night Run'
+          : 'Publish Harbor Lane Doubles',
+      lines: [
+        if (eventId == null)
+          'We start at 7:15 pm instead of 7:00 pm. Meet at the pier steps.'
+        else
+          'Pools of 4, then a knockout. 32 places.',
+      ],
+      previewHash: 'preview-example',
+      askedAt: DateTime(2026, 12, 22, 14, 30),
+      approveBy: DateTime(2026, 12, 23, 14, 30),
+      started: started,
+      eventId: eventId,
+    );
 
 Widget _screen(Widget body) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
@@ -71,25 +78,31 @@ Widget _body(OrganizerAgentsState state) => _screen(
     state: state,
     address: Brand.webUri('/mcp').toString(),
     onDecide: (_, _) {},
+    onReviewPlan: (_) {},
     onRetryApprovals: () {},
     onActivity: (_) {},
     onDisconnect: (_) {},
+    onChangeAccess: (_) {},
     onCopyAddress: () {},
   ),
 );
 
-Widget _card({bool started = false, AgentApprovalDecision? answering}) =>
-    _screen(
-      CatchPageBody.screen(
-        children: [
-          OrganizerAgentApprovalCard(
-            approval: _approval(started: started),
-            answering: answering,
-            onDecide: answering == null ? (_) {} : null,
-          ),
-        ],
+Widget _card({
+  bool started = false,
+  String? eventId,
+  AgentApprovalDecision? answering,
+}) => _screen(
+  CatchPageBody.screen(
+    children: [
+      OrganizerAgentApprovalCard(
+        approval: _approval(started: started, eventId: eventId),
+        answering: answering,
+        onDecide: answering == null ? (_) {} : null,
+        onReviewPlan: (_) {},
       ),
-    );
+    ],
+  ),
+);
 
 @widgetbook.UseCase(name: 'Agents', type: OrganizerAgentsBody, path: _path)
 Widget organizerAgentsList(BuildContext context) =>
@@ -200,3 +213,11 @@ Widget organizerAgentActivity(BuildContext context) => _screen(
     onMore: () {},
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'A whole plan, read on its page',
+  type: OrganizerAgentApprovalCard,
+  path: _path,
+)
+Widget organizerAgentApprovalPlan(BuildContext context) =>
+    _card(eventId: 'event-example');

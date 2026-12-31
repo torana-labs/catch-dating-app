@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/add_event_host_photo_payload.schema.json",
   "title": "AddEventHostPhotoCallablePayload",
-  "description": "Shares one photo the caller staged at events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png} with the event's checked-in guests. Organizer owners and managers, once the event has started. Replays for a photo already shared return it unchanged.",
+  "description": "Shares one photo the caller staged at events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}, or a guest staged at events/{eventId}/guestPhotoUploads/{uid}/{photoId}/original.{jpg|jpeg|png}, with the event's checked-in guests. Organizer owners and managers, and checked-in guests when the host allows it, once the event has started. A guest's photo is checked automatically first. Replays for a photo already shared return it unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": [

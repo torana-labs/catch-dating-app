@@ -44,9 +44,7 @@
       "owner": "features/events",
       "source": "admin/src/features/events/ui/EventPublishingScreen.tsx",
       "exportName": "EventPublishingScreen",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "ready",
         "story": "admin/src/stories/AdminRoutesEvents.stories.tsx",
@@ -74,128 +72,12 @@
       "notes": "Lazy live route wrapper owns the Events directory and event page controllers; the old External inventory address opens the directory filtered to imported events."
     },
     {
-      "id": "shared_admin_event_supply_detail",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "admin/src/shared/ui/AdminPrimitives/metrics.tsx",
-      "exportName": "AdminEventSupplyDetail",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminOperationsPrimitives.stories.tsx",
-        "exportName": "AdminEventSupplyDetailStory",
-        "states": [
-          "aside"
-        ]
-      },
-      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench."
-    },
-    {
-      "id": "shared_admin_event_supply_empty_state",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "admin/src/shared/ui/AdminPrimitives/workbench.tsx",
-      "exportName": "AdminEventSupplyEmptyState",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminOperationsPrimitives.stories.tsx",
-        "exportName": "AdminEventSupplyEmptyStateStory",
-        "states": [
-          "empty"
-        ]
-      },
-      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench."
-    },
-    {
-      "id": "shared_admin_event_supply_links",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "admin/src/shared/ui/AdminPrimitives/metrics.tsx",
-      "exportName": "AdminEventSupplyLinks",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminOperationsPrimitives.stories.tsx",
-        "exportName": "AdminEventSupplyLinksStory",
-        "states": [
-          "actions"
-        ]
-      },
-      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench."
-    },
-    {
-      "id": "shared_admin_event_supply_review_grid",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "admin/src/shared/ui/AdminPrimitives/metrics.tsx",
-      "exportName": "AdminEventSupplyReviewGrid",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminOperationsPrimitives.stories.tsx",
-        "exportName": "AdminEventSupplyReviewGridStory",
-        "states": [
-          "table-and-detail"
-        ]
-      },
-      "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench."
-    },
-    {
-      "id": "shared_admin_intake_source_list",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "packages/web-ui/src/components/CatchAdminIntakeSourceList.tsx",
-      "exportName": "CatchAdminIntakeSourceList",
-      "css": [
-        "packages/web-ui/src/components/CatchAdminIntakeSourceList.module.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminIntakePrimitives.stories.tsx",
-        "exportName": "AdminIntakeSourceListStory",
-        "states": [
-          "sources"
-        ]
-      },
-      "notes": "Admin T4 under D18: @catch/web-ui draws it and only features/events renders it. admin/src/features/events/ui/eventPublishingSupplyPanels.tsx binds the external event's source rows."
-    },
-    {
-      "id": "shared_admin_search_candidate_header",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "packages/web-ui/src/components/CatchAdminSearchCandidateHeader.tsx",
-      "exportName": "CatchAdminSearchCandidateHeader",
-      "css": [
-        "packages/web-ui/src/components/CatchAdminSearchCandidateHeader.module.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminIntakePrimitives.stories.tsx",
-        "exportName": "AdminSearchCandidateHeaderStory",
-        "states": [
-          "title-status"
-        ]
-      },
-      "notes": "Admin T4 under D18: @catch/web-ui draws it and only features/events renders it. admin/src/features/events/ui/eventPublishingSupplyPanels.tsx binds the external event's title and review status."
-    },
-    {
       "id": "workspace_event_publishing",
       "kind": "workspace",
       "owner": "features/events",
       "source": "admin/src/features/events/ui/EventPublishingScreen.tsx",
       "exportName": "EventPublishingWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "ready",
         "story": "admin/src/stories/AdminRoutesEvents.stories.tsx",

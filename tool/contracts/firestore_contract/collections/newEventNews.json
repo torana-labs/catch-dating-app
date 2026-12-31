@@ -1,0 +1,21 @@
+{
+  "id": "newEventNews",
+  "path": "newEventNews/{eventId}",
+  "rulesMatch": "/newEventNews/{eventId}",
+  "typescriptInterface": "NewEventNewsDocument",
+  "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
+  "owner": "createEvent callable and dispatchPendingOrganizerFollowerUpdates scheduler",
+  "writerContext": "messaging",
+  "read": "server only",
+  "write": "server only",
+  "exportedFunctions": [
+    "createEvent",
+    "dispatchPendingOrganizerFollowerUpdates"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "organizerPostDeliveryOperations records a post a host wrote: it needs the post, its request and the weekly post allowance, and every row appears in the host's list of sent updates. The event itself is read by guests' apps, and each write to it starts other work.",
+    "readers": [
+      "functions/src/domain/messaging/newEventNews.ts"
+    ]
+  }
+}

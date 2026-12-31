@@ -8,6 +8,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
     required this.selected,
     required this.pending,
     required this.canDrag,
+    required this.unitLabel,
     required this.onSelect,
   });
   final EventSuccessAssignment assignment;
@@ -15,39 +16,35 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
   final bool selected;
   final bool pending;
   final bool canDrag;
+
+  /// The name on the map of where they are placed; null when nowhere.
+  final String? unitLabel;
   final Future<void> Function(EventSuccessAssignment assignment) onSelect;
   @override
   Widget build(BuildContext context) {
-    final row = CatchSection.containedRows(
-      children: [
-        CatchField.navigate(
-          onActivate: () => unawaited(onSelect(assignment)),
-          states: {
-            if (pending) WidgetState.disabled,
-            if (selected) WidgetState.selected,
-          },
-          content: CatchPersonLayout(
-            name: profile?.name ?? assignment.displayTitle,
-            imageUrl: profile?.primaryPhotoThumbnailUrl,
-            supportingText: assignment.layoutUnitId,
-            badges: [
-              if (!(assignment.layoutUnitId == null))
-                CatchRowBadge(
-                  label:
-                      assignment.confirmedLayoutUnitId ==
-                          assignment.layoutUnitId
-                      ? context.l10n.eventSuccessRoomMapConfirmed
-                      : context.l10n.eventSuccessRoomMapAssigned,
-                  tone:
-                      assignment.confirmedLayoutUnitId ==
-                          assignment.layoutUnitId
-                      ? CatchBadgeTone.success
-                      : CatchBadgeTone.brand,
-                ),
-            ],
-          ),
-        ),
-      ],
+    final placed = assignment.layoutUnitId != null;
+    final confirmed =
+        assignment.confirmedLayoutUnitId == assignment.layoutUnitId;
+    final name = profile?.name ?? assignment.displayTitle;
+    final row = CatchIndexRow(
+      leading: CatchAvatar.system(
+        size: CatchAvatarSize.md,
+        name: name,
+        imageUrl: profile?.primaryPhotoThumbnailUrl,
+      ),
+      title: name,
+      subtitle: unitLabel,
+      badge: placed
+          ? CatchIndexRowBadge(
+              label: confirmed
+                  ? context.l10n.eventSuccessRoomMapConfirmed
+                  : context.l10n.eventSuccessRoomMapAssigned,
+              tone: confirmed ? CatchBadgeTone.success : CatchBadgeTone.brand,
+            )
+          : null,
+      selected: selected,
+      end: const CatchRowEnd.opens(),
+      onTap: pending ? null : () => unawaited(onSelect(assignment)),
     );
     return CatchDragSurface<String>(
       data: assignment.uid,

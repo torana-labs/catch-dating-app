@@ -1,12 +1,13 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_host_app/people/parts/people_person_row.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The kicker over the list and the people the filter holds, with the
-/// loading, error and empty states and Show more at the end. Shared by the
+/// The people the search and filters hold, under a line that counts them and
+/// names the filters in use, with the loading, error and empty states and Show more at the end. Shared by the
 /// phone list and the list pane beside a person.
 class HostPeopleList extends StatelessWidget {
   const HostPeopleList({
@@ -31,6 +32,10 @@ class HostPeopleList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final heading = [
+      kicker,
+      if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),
+    ].join(' · ');
     final Widget content = switch (state.status) {
       HostPeopleStatus.loading => const CatchLoadingIndicator(),
       HostPeopleStatus.error => CatchErrorState(
@@ -40,10 +45,19 @@ class HostPeopleList extends StatelessWidget {
         onRetry: onRetry,
         mode: CatchErrorStateMode.inline,
       ),
+      // Filters matched on the rows as they arrive may need several pages
+      // before the first match.
+      HostPeopleStatus.ready when state.people.isEmpty && state.loadingMore =>
+        const CatchLoadingIndicator(),
       HostPeopleStatus.ready => CatchSection(
-        empty: state.search.trim().isEmpty
-            ? l10n.hostPeopleEmpty
-            : l10n.hostPeopleEmptySearch,
+        kicker: heading,
+        empty: state.canLoadMore && state.filtersOn > 0
+            ? l10n.hostPeopleEmptySoFar
+            : state.search.trim().isNotEmpty
+            ? l10n.hostPeopleEmptySearch
+            : state.filtersOn > 0
+            ? l10n.hostPeopleEmptyFilters
+            : l10n.hostPeopleEmpty,
         children: [
           for (final contact in state.people)
             PeoplePersonRow(
@@ -58,13 +72,14 @@ class HostPeopleList extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g4,
       children: [
-        CatchText(
-          kicker,
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
-        ),
         content,
-        if (state.canLoadMore)
+        if (state.canLoadMore && state.loadMoreError != null)
+          CatchText(
+            l10n.hostPeopleMoreError,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.danger,
+          ),
+        if (state.canLoadMore && !(state.people.isEmpty && state.loadingMore))
           CatchButton(
             label: l10n.hostPeopleShowMore,
             variant: CatchButtonVariant.quiet,

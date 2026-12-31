@@ -16,6 +16,10 @@
     "getSalesPartnerWorkspace",
     "registerSalesPartner",
     "adminAssignSalesPartner",
-    "adminRevokeSalesPartnerAccess"
+    "adminRevokeSalesPartnerAccess",
+    "getSalesPartnerMarketingAssets",
+    "adminPreviewSalesPartnerMarketing",
+    "adminApproveSalesPartnerMarketing",
+    "adminRevokeSalesPartnerMarketing"
   ]
 }

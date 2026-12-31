@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {PublicPaidRegistrationView} from "../features/events/PublicPaidEventRegistration";
-import type {usePublicCheckoutController} from "../features/events/usePublicCheckoutController";
+import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventRegistration";
+import type {usePublicCheckoutController} from "../features/events/controllers/usePublicCheckoutController";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
 const meta = {title: "Marketing Website/Public paid registration"} satisfies Meta;

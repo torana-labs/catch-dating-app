@@ -1,29 +1,29 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import {operationContentHash as hash} from "../../operations/durableActions";
+import {operationContentHash as hash} from "../../platform/operations/durableActions";
 import type {EventAttendanceDispositionDocument as Record} from
-  "../../shared/generated/eventAttendanceDispositionDocument";
+  "../../platform/generated/eventAttendanceDispositionDocument";
 import type {EventAttendanceDispositionCallableResponse as Response} from
-  "../../shared/generated/eventAttendanceDispositionCallableResponse";
+  "../../platform/generated/eventAttendanceDispositionCallableResponse";
 import type {GetEventAttendanceDispositionCallablePayload as Scope} from
-  "../../shared/generated/getEventAttendanceDispositionCallablePayload";
+  "../../platform/generated/getEventAttendanceDispositionCallablePayload";
 import {validateGetEventAttendanceDispositionCallablePayload} from
-  "../../shared/generated/validators/getEventAttendanceDispositionInput";
+  "../../platform/generated/validators/getEventAttendanceDispositionInput";
 import {validateRecordEventNoShowCallablePayload} from
-  "../../shared/generated/validators/recordEventNoShowInput";
+  "../../platform/generated/validators/recordEventNoShowInput";
 import {validateEventAttendanceDispositionDocument} from
-  "../../shared/generated/validators/eventAttendanceDispositionDocument";
+  "../../platform/generated/validators/eventAttendanceDispositionDocument";
 import {validateEventAttendanceDispositionReceiptDocument} from
-  "../../shared/generated/validators/eventAttendanceDispositionReceiptDocument";
+  "../../platform/generated/validators/eventAttendanceDispositionReceiptDocument";
 import {validateEventAttendanceDispositionCallableResponse} from
-  "../../shared/generated/validators/eventAttendanceDispositionOutput";
+  "../../platform/generated/validators/eventAttendanceDispositionOutput";
 import {runAssistanceTransaction as transact} from
-  "../../platform/transactionCallback";
+  "../../platform/records/transactionCallback";
 import {assertCommandContext, assertCommandRole} from
-  "../../eventSuccess/operations/commands";
+  "./eventSuccess/operations/commands";
 import {guestCollections, guestIdentity} from
-  "../../eventSuccess/operations/guestRecords";
-import {invalidSource} from "../../eventSuccess/operations/groupProgressSource";
+  "./eventSuccess/operations/guestRecords";
+import {invalidSource} from "./eventSuccess/operations/groupProgressSource";
 import {attendanceBinding, DispositionSource, dispositionConflict as conflict,
   dispositionIdentity, dispositionReceiptIdentity, dispositionView,
   requireDispositionDecision, sourceIdentity} from
@@ -31,7 +31,7 @@ import {attendanceBinding, DispositionSource, dispositionConflict as conflict,
 
 import {attendanceEventAuthority, attendanceDispositionStateFromSnapshots,
   dispositionCollections} from "./attendanceDispositionReader";
-export {dispositionCollections} from "./attendanceDispositionReader";
+
 
 /** Closeout annotations; check-in remains with the attendance owner. */
 export class EventAttendanceDispositionStore {

@@ -4,7 +4,6 @@ import {CatchButton} from "./CatchButton";
 import type {CatchButtonStatus, CatchButtonVariant} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
 import {CatchIconAction} from "./CatchIconAction";
-import {CatchLegacyIcon} from "./CatchLegacyIcon";
 import {CatchMenu} from "./CatchMenu";
 import {CatchWordmark} from "./CatchWordmark";
 import {useCatchViewport} from "./catchViewportContext";
@@ -24,6 +23,8 @@ export interface CatchTopBarAction {
   menu?: ReactNode;
   /** site: in the phone menu, a divider above this entry, such as the first page of a dropdown's column. */
   startsSection?: boolean;
+  /** site: marks the link as the page the visitor is on. */
+  current?: boolean;
 }
 
 /** site: the header's contact link, such as WhatsApp: a mark with a short label the phone drops. */
@@ -128,7 +129,7 @@ export interface CatchTopBarProps {
 }
 
 function BarIconButton({action, icon}: {action: CatchTopBarAction; icon: "back" | "close"}) {
-  const content = <CatchLegacyIcon icon={icon} size="control" />;
+  const content = <CatchIcon name={icon} size={20} />;
   return action.href
     ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed ?? undefined}>{content}</a>
     : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed ?? undefined} type="button">{content}</button>;
@@ -145,7 +146,7 @@ function TextAction({action}: {action: CatchTopBarAction}) {
 function SiteLink({action}: {action: CatchTopBarAction}) {
   const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
+    ? <a aria-current={action.current ? "page" : undefined} className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
     : <button className={styles.siteLink} onClick={onPressed} type="button">{action.label}</button>;
 }
 

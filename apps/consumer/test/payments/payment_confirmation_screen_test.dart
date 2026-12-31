@@ -129,26 +129,26 @@ void main() {
         organizer: organizer,
       );
 
-      expect(find.byKey(PaymentConfirmationKeys.addToCalendar), findsOneWidget);
+      expect(find.byKey(EventTicketScreenKeys.addToCalendar), findsOneWidget);
       expect(find.text('Add to calendar'), findsOneWidget);
-      expect(find.byKey(PaymentConfirmationKeys.directions), findsOneWidget);
+      expect(find.byKey(EventTicketScreenKeys.directions), findsOneWidget);
       expect(find.text('Get directions'), findsOneWidget);
-      expect(find.byKey(PaymentConfirmationKeys.inviteFriend), findsOneWidget);
+      expect(find.byKey(EventTicketScreenKeys.inviteFriend), findsOneWidget);
       expect(find.text('Invite friend'), findsOneWidget);
 
       expect(find.byKey(EventTicketScreenKeys.headsUp), findsOneWidget);
       expect(find.text('Heads up'), findsOneWidget);
       expect(find.textContaining('Bring a water bottle'), findsOneWidget);
 
-      expect(find.byKey(PaymentConfirmationKeys.referralShare), findsOneWidget);
+      expect(find.byKey(EventTicketScreenKeys.referral), findsOneWidget);
       expect(
         find.text('Bring someone you actually want there'),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byKey(PaymentConfirmationKeys.referralShare),
-          matching: find.byKey(PaymentConfirmationKeys.inviteFriend),
+          of: find.byKey(EventTicketScreenKeys.referral),
+          matching: find.byKey(EventTicketScreenKeys.inviteFriend),
         ),
         findsOneWidget,
       );
@@ -257,8 +257,8 @@ void main() {
 
       // The referral prompt's own action is the invite.
       final referralInvite = find.descendant(
-        of: find.byKey(PaymentConfirmationKeys.referralShare),
-        matching: find.byKey(PaymentConfirmationKeys.inviteFriend),
+        of: find.byKey(EventTicketScreenKeys.referral),
+        matching: find.byKey(EventTicketScreenKeys.inviteFriend),
       );
       await tester.ensureVisible(referralInvite);
       await pumpFeatureUi(tester);

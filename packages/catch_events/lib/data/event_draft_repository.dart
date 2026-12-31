@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/account.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -9,13 +11,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'event_draft_repository.g.dart';
 
+/// Event drafts on this phone, kept for each organizer and signed-in host.
 class EventDraftRepository {
   EventDraftRepository(this._errorLogger);
 
-  static const _maxDrafts = 5;
-  static const _maxStaleDays = 7;
+  static const maxDrafts = 20;
+  static const maxStaleDays = 90;
 
   final ErrorLogger _errorLogger;
+  final _changes = StreamController<String>.broadcast();
+
+  void dispose() => unawaited(_changes.close());
+
+  /// The drafts now and again after each save or delete made through this
+  /// repository, newest first.
+  Stream<List<EventDraft>> watchDrafts({
+    required String organizerId,
+    required String userId,
+  }) {
+    final key = _key(organizerId, userId);
+    Future<List<EventDraft>> read() =>
+        loadDrafts(organizerId: organizerId, userId: userId);
+    late final StreamController<List<EventDraft>> drafts;
+    StreamSubscription<List<EventDraft>>? changes;
+    drafts = StreamController<List<EventDraft>>(
+      onListen: () {
+        // Listening before the first read, so a save made during it counts.
+        changes = _changes.stream
+            .where((changed) => changed == key)
+            .asyncMap((_) => read())
+            .listen(drafts.add, onError: drafts.addError);
+        unawaited(
+          read().then<void>(
+            (first) {
+              if (!drafts.isClosed) drafts.add(first);
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              if (!drafts.isClosed) drafts.addError(error, stackTrace);
+            },
+          ),
+        );
+      },
+      onCancel: () async {
+        await changes?.cancel();
+        await drafts.close();
+      },
+    );
+    return drafts.stream;
+  }
 
   SharedPreferences? _prefsInstance;
 
@@ -38,7 +81,7 @@ class EventDraftRepository {
     try {
       final allDrafts = EventDraft.listFromJson(jsonString);
       final staleThreshold = DateTime.now().subtract(
-        const Duration(days: _maxStaleDays),
+        const Duration(days: maxStaleDays),
       );
       final fresh = allDrafts
           .where((d) => d.savedAt.isAfter(staleThreshold))
@@ -84,7 +127,7 @@ class EventDraftRepository {
       drafts[existingIndex] = draft;
     } else {
       drafts.add(draft);
-      while (drafts.length > _maxDrafts) {
+      while (drafts.length > maxDrafts) {
         final oldest = minBy<EventDraft, DateTime>(drafts, (d) => d.savedAt);
         if (oldest != null) drafts.remove(oldest);
       }
@@ -94,6 +137,11 @@ class EventDraftRepository {
       _key(draft.organizerId, userId),
       EventDraft.listToJson(drafts),
     );
+    _changed(draft.organizerId, userId);
+  }
+
+  void _changed(String organizerId, String userId) {
+    if (!_changes.isClosed) _changes.add(_key(organizerId, userId));
   }
 
   Future<void> deleteDraft({
@@ -113,14 +161,7 @@ class EventDraftRepository {
       drafts: drafts,
       prefs: prefs,
     );
-  }
-
-  Future<void> deleteAllDrafts({
-    required String organizerId,
-    required String userId,
-  }) async {
-    final prefs = await _prefs;
-    await prefs.remove(_key(organizerId, userId));
+    _changed(organizerId, userId);
   }
 
   Future<void> _writeDrafts({
@@ -141,16 +182,22 @@ class EventDraftRepository {
 }
 
 @riverpod
-EventDraftRepository eventDraftRepository(Ref ref) =>
-    EventDraftRepository(ref.watch(errorLoggerProvider));
+EventDraftRepository eventDraftRepository(Ref ref) {
+  final repository = EventDraftRepository(ref.watch(errorLoggerProvider));
+  ref.onDispose(repository.dispose);
+  return repository;
+}
 
+/// The signed-in host's drafts for one organizer, newest first, live: a draft
+/// saved or finished in Create shows on the lists behind it.
 @riverpod
-Future<List<EventDraft>> organizerEventDrafts(
+Stream<List<EventDraft>> organizerEventDrafts(
   Ref ref, {
   required String organizerId,
-}) async {
-  final uid = requireSignedInUid(ref, action: 'load drafts');
-  return ref
-      .read(eventDraftRepositoryProvider)
-      .loadDrafts(organizerId: organizerId, userId: uid);
+}) {
+  final drafts = ref.watch(eventDraftRepositoryProvider);
+  return ref.watchSignedIn(
+    'load drafts',
+    (uid) => drafts.watchDrafts(organizerId: organizerId, userId: uid),
+  );
 }

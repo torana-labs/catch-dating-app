@@ -131,7 +131,7 @@ class HostFormPaymentConnection {
 }
 
 /// Where one provider's connection stands as payout setup presents it,
-/// whichever provider it is. Payments and billing keeps one per provider
+/// whichever provider it is. Getting paid keeps one per provider
 /// the organizer's market offers, each read from that provider's
 /// `organizerPaymentConnections` documents. Events, forms and memberships
 /// all collect through the one ready account.
@@ -301,10 +301,7 @@ class HostFormPaymentCollection {
   bool get throughOrganizer => route == HostFormCollectionRoute.razorpayOAuth;
 
   /// Paid into the organizer's own merchant account at a provider they
-  /// connected with a key (Khalti in Nepal). Payments and billing owns that
+  /// connected with a key (Khalti in Nepal). Getting paid owns that
   /// connection, so a fee names no account of its own.
   bool get throughOwnMerchant => route == HostFormCollectionRoute.nepalDirect;
-
-  /// The server picks the account, so the fee sheet offers no choice.
-  bool get fixedAccount => throughCatch || throughOwnMerchant;
 }

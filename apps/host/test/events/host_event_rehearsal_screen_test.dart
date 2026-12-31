@@ -188,7 +188,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('VIRTUAL EVENT'), findsOneWidget);
+    expect(find.text('Virtual event'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Next moment'), findsOneWidget);
     expect(find.text('+15 min'), findsOneWidget);
@@ -365,10 +365,14 @@ EventRehearsalBootstrap _bootstrap({
 
 EventRehearsalBootstrap _scoreBootstrap() {
   final base = _bootstrap();
-  final setup = base.session.setup.copyWith(
-    modules: [EventRehearsalModule.pods, EventRehearsalModule.reveal],
-    unitOutcome: RehearsalOutcomeKind.score,
-  );
+  final setup = EventRehearsalSetup.fromMap({
+    ...base.session.setup.toJson(),
+    'moduleIds': [
+      EventRehearsalModule.pods.name,
+      EventRehearsalModule.reveal.name,
+    ],
+    'unitOutcome': RehearsalOutcomeKind.score.name,
+  });
   return EventRehearsalBootstrap(
     session: EventRehearsalSession(
       id: base.session.id,

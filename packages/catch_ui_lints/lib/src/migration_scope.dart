@@ -62,7 +62,7 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/chats/',
   r'apps/consumer/lib/catches/filters_',
   r'apps/consumer/lib/catches/event_(?:recap|host_photo)',
-  r'apps/consumer/lib/catches/shared/profile_surface/',
+  r'packages/catch_pages/lib/profile/profile_surface/',
   r'apps/consumer/lib/profile/form_profiles_screen\.dart',
   r'apps/consumer/lib/profile/form_profile_review_screen\.dart',
   // Explore's browse state and filters.
@@ -73,9 +73,7 @@ const _newRootPatterns = <String>[
   // overrides and assistance sections live mode composes.
   r'apps/consumer/lib/companion/reveal/',
   r'apps/host/lib/live/assistance/assignments/',
-  r'apps/host/lib/live/assistance/host_setup/',
-  r'apps/host/lib/live/assistance/host_components/',
-  r'apps/host/lib/live/assistance/host_live/',
+  r'apps/host/lib/live/assistance/event_success_(?:compatibility|outcome_units|readiness|target_attendees)_',
   // The reveal cinematic (event_success_reveal_cinematic_overlay.dart)
   // keeps its recorded drawing debt (CAT-227) until the library has a
   // cinematic component, so it stays off this list.

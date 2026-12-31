@@ -5,6 +5,8 @@ import 'package:catch_platform/persistence/command_journal_storage.dart';
 
 /// Explicit test/Widgetbook dependency. Production never falls back to this
 /// store when a durable database is unavailable.
+///
+/// @internal The journal tests and the gallery write to.
 class MemoryCommandJournalStorage implements CommandJournalStorage {
   final _values = <String, String>{};
   final _lock = AsyncKeyedLock();

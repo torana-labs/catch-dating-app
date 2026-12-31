@@ -1,4 +1,4 @@
-import type {DeletionWriter} from "../../platform/deletionWriter";
+import type {DeletionWriter} from "../../platform/records/deletionWriter";
 
 /**
  * Queues the deletion of the account's Host profile.
@@ -41,6 +41,11 @@ export async function removeOrganizerHostIdentity(
         hostProfiles: (data.hostProfiles ?? []).filter(
           (profile: {uid: string}) => profile.uid !== uid),
       };
+      for (const field of ["hostPermissions", "hostAgentPermissions"]) {
+        if (!data[field] || !Object.hasOwn(data[field], uid)) continue;
+        patch[field] = Object.fromEntries(Object.entries(data[field])
+          .filter(([id]) => id !== uid));
+      }
       if (data.ownerUserId === uid) patch.ownerUserId = null;
       if (data.hostUserId === uid) {
         patch.hostUserId = null;

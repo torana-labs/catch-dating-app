@@ -13,6 +13,7 @@ import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -341,4 +342,4 @@ Future<void> _pumpCalendar(
   await tester.pump();
 }
 
-String _title(Event event) => GuestEventCard.fromEvent(event).title;
+String _title(Event event) => guestEventCardOf(event).title;

@@ -1,8 +1,9 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
-import 'package:catch_host_app/people/people_body.dart';
+import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
@@ -30,8 +31,11 @@ class HostPeopleDesktopBody extends StatelessWidget {
     required this.onLoadMore,
     required this.onRetry,
     required this.onRetryPerson,
+    required this.onRetryPersonHistory,
     this.messaging = false,
     this.undoing = false,
+    this.personMenu,
+    this.onEditNote,
     this.onUndoMerge,
     this.duplicates,
     this.onOpenDuplicates,
@@ -52,10 +56,19 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
   final VoidCallback onRetryPerson;
+
+  /// Reads the selected person's messages and sources again.
+  final VoidCallback onRetryPersonHistory;
   final bool messaging;
 
   /// A merge into the selected person is being undone.
   final bool undoing;
+
+  /// The selected person's other actions, beside Message.
+  final Widget? personMenu;
+
+  /// Change the selected person's note.
+  final ValueChanged<HostCustomerNote>? onEditNote;
 
   /// Undo one merge into the selected person.
   final ValueChanged<HostActiveContactMerge>? onUndoMerge;
@@ -82,10 +95,13 @@ class HostPeopleDesktopBody extends StatelessWidget {
               contractExemption: 'Local People directory search query.',
               placeholder: total == null
                   ? l10n.hostPeopleSearchPlain
-                  : l10n.hostPeopleSearch(count: numbers.format(total)),
+                  : l10n.hostPeopleSearch(
+                      total: total,
+                      count: numbers.format(total),
+                    ),
               semanticLabel: l10n.hostPeopleSearchLabel,
               onChanged: onSearch,
-              filterCount: state.filter == HostPeopleFilter.everyone ? 0 : 1,
+              filterCount: state.filtersOn,
               onFilter: onFilters,
             ),
             if ((duplicates, onOpenDuplicates) case (
@@ -95,11 +111,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
               PeopleDuplicatesRow(summary: summary, onTap: open),
             HostPeopleList(
               state: state,
-              kicker: state.search.trim().isEmpty
-                  ? l10n.hostPeopleKickerPlain(
-                      filter: hostPeopleFilterLabel(l10n, state.filter),
-                    )
-                  : hostPeopleKicker(l10n, numbers, state),
+              kicker: hostPeopleKicker(l10n, numbers, state),
               selectedContactId: selectedContactId,
               onOpenPerson: onSelectPerson,
               onLoadMore: onLoadMore,
@@ -123,10 +135,13 @@ class HostPeopleDesktopBody extends StatelessWidget {
                 pane: true,
                 messaging: messaging,
                 undoing: undoing,
+                menu: personMenu,
+                onEditNote: onEditNote,
                 onUndoMerge: onUndoMerge,
                 onMessage: onMessagePerson,
                 onAddTag: onAddTag,
                 onRetry: onRetryPerson,
+                onRetryHistory: onRetryPersonHistory,
               ),
       ),
     );

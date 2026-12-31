@@ -57,30 +57,6 @@ class CompanionStageTransitionViewport extends StatelessWidget {
   }
 }
 
-/// A pressable stage block: the system surface with its own press
-/// feedback, for a target that is not a chip or a button.
-class CompanionBouncySurface extends StatelessWidget {
-  const CompanionBouncySurface({
-    super.key,
-    required this.child,
-    required this.onTap,
-    this.semanticLabel,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final String? semanticLabel;
-
-  @override
-  Widget build(BuildContext context) => CatchSurface(
-    block: CatchSurfaceBlock.plain,
-    padding: CatchSurfacePadding.none,
-    onPress: onTap,
-    semanticLabel: semanticLabel,
-    child: child,
-  );
-}
-
 /// One answer on the stage: a single-choice chip.
 class CompanionBouncyChip extends StatelessWidget {
   const CompanionBouncyChip({

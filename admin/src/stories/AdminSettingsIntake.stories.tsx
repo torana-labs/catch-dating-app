@@ -1,7 +1,7 @@
 import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchPaneLayout} from "@catch/web-ui";
-import {IntakeSettingsWorkspace} from "../features/intake/organizer/ui/IntakeSettingsWorkspace";
+import {IntakeSettingsWorkspace} from "../features/intake/ui/IntakeSettingsWorkspace";
 
 const meta = {
   title: "Admin Dashboard/Settings · Intake",

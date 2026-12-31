@@ -240,6 +240,3 @@ export const communicationRoutes = {
 
 export const organizerWhatsappCampaignRoute =
   communicationRoutes.organizerWhatsappCampaign;
-
-export const organizerFollowerWhatsappRoute =
-  communicationRoutes.organizerFollowerWhatsapp;

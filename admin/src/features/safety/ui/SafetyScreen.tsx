@@ -1,11 +1,12 @@
 import {
   CatchButton,
+  CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchPaneLayout,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
 } from "@catch/web-ui";
@@ -26,8 +27,8 @@ import {
   type SafetyCaseKind,
   type SafetyCaseRow,
   type SafetyTone,
-} from "../controllers/safetyCases";
-import {canTakeStep, type SafetyJob} from "../controllers/safetyActionSheet";
+} from "../model/safetyCases";
+import {canTakeStep, type SafetyJob} from "../model/safetyActionSheet";
 import type {AccountKindFilter, AccountSafetyController} from
   "../controllers/useAccountSafetyController";
 import type {SafetyActionSheetController} from
@@ -37,12 +38,6 @@ import type {SafetyTriageController} from
 import {SafetyActionSheetWorkspace} from "./SafetyActionSheetWorkspace";
 
 export type SafetyView = "open" | "actions" | "appeals";
-
-const toneColor: Record<SafetyTone, "danger" | "attentionText" |
-  "positiveText" | "ink2"> = {
-  danger: "danger", warning: "attentionText", success: "positiveText",
-  secondary: "ink2",
-};
 
 const caseColumns: CatchTableColumn<SafetyCaseRow>[] = [
   {key: "case", label: "Case", kind: "title"},
@@ -74,19 +69,19 @@ function Fact({label, value, tone}: {label: string; value: string;
   return (
     <CatchIndexRow
       title={label}
-      titleVariant="supporting"
-      trailing={<CatchLegacyText as="span" color={tone ? toneColor[tone] : "ink"}
-        variant="supportingStrong">{value}</CatchLegacyText>}
+      titleVariant="body-small"
+      trailing={<CatchText as="span" tone={tone ?? "primary"}
+        variant="label-action">{value}</CatchText>}
     />
   );
 }
 
 function Block({title, children}: {title: string; children: ReactNode}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="h2" variant="sectionTitle">{title}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">{title}</CatchText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -128,13 +123,24 @@ export function SafetyScreen({
   const cases = safetyCaseRows(triage.rows, access.rows, nowMs);
   const counts = safetyCaseCounts(cases);
   const shown = filterSafetyCases(cases, caseKind, triage.query);
+  // The queue has two sources; a count that one of them is missing from is left out.
+  const missing = [
+    {title: "Reports and flags could not be loaded", source: triage},
+    {title: "Launch access applications could not be loaded", source: access},
+  ].filter(({source}) => source.generatedAt === null);
+  const failed = missing.filter(({source}) => source.loadFailed);
+  const countOf = (kind: SafetyCaseKind | "all") => missing.some(({source}) =>
+    kind === "all" || (source === access) === (kind === "access")) ? undefined :
+    counts[kind];
+  const actionsCount = actions.loadState === "ready" ? actions.counts.all :
+    undefined;
   const views = {
     items: [
-      {value: "open", label: "Open cases", count: counts.all},
+      {value: "open", label: "Open cases", count: countOf("all")},
       {value: "actions", label: "Account actions",
-        count: view === "actions" ? actions.counts.all : undefined},
+        count: view === "actions" ? actionsCount : undefined},
       {value: "appeals", label: "Appeals",
-        count: view === "appeals" ? actions.counts.all : undefined},
+        count: view === "appeals" ? actionsCount : undefined},
     ],
     value: view,
     onChanged: (value: string) => onViewChanged(value as SafetyView),
@@ -143,10 +149,10 @@ export function SafetyScreen({
   const casesPane = (
     <>
       <CatchWorkspaceHeader
-        count={counts.all}
+        count={countOf("all")}
         filters={{
           chips: caseChips.map((chip) => ({label: chip.label,
-            count: counts[chip.kind], selected: caseKind === chip.kind,
+            count: countOf(chip.kind), selected: caseKind === chip.kind,
             onPressed: () => onCaseKind(chip.kind)})),
           search: {placeholder: "Search cases", value: triage.query,
             onChanged: triage.setQuery},
@@ -156,12 +162,16 @@ export function SafetyScreen({
         title="Safety"
         views={views}
       />
-      {shown.length === 0 ? (
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
-          {triage.isLoading || access.isLoading ? "Loading cases" :
-            triage.loadFailed || access.loadFailed ?
-              "Safety cases couldn't be loaded." : "Nothing is waiting."}
-        </CatchLegacyText>
+      {failed.map(({title, source}) => (
+        <CatchIndexRow action={{label: "Try again",
+          onPressed: () => void source.refresh()}} key={title} title={title} />
+      ))}
+      {shown.length === 0 ? failed.length === 2 ? null : (
+        <CatchText as="p" tone="secondary" variant="body-small">
+          {missing.length > failed.length ? "Loading cases" :
+            failed.length > 0 ? "Nothing else is waiting." :
+              "Nothing is waiting."}
+        </CatchText>
       ) : (
         <CatchTable
           columns={caseColumns}
@@ -179,21 +189,27 @@ export function SafetyScreen({
   const actionsPane = (
     <>
       <CatchWorkspaceHeader
-        count={actions.counts.all}
+        count={actionsCount}
         filters={{chips: actionChips.map((chip) => ({label: chip.label,
-          count: actions.counts[chip.kind],
+          count: actions.loadState === "ready" ? actions.counts[chip.kind] :
+            undefined,
           selected: actions.kind === chip.kind,
           onPressed: () => actions.setKind(chip.kind)}))}}
         title="Safety"
         views={views}
       />
-      {actionRows.length === 0 ? (
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+      {actions.loadState === "error" ? (
+        <CatchEmptyState
+          actions={<CatchButton label="Try again" onPressed={actions.refresh}
+            size="sm" variant="secondary" />}
+          title={`${view === "appeals" ? "Appeals" : "Account actions"} could not be loaded`}
+        />
+      ) : actionRows.length === 0 ? (
+        <CatchText as="p" tone="secondary" variant="body-small">
           {actions.loadState === "loading" ? "Loading account actions" :
-            actions.loadState === "error" ? "Account actions couldn't be loaded." :
             view === "appeals" ? "No appeals are waiting." :
               "No account actions are in force."}
-        </CatchLegacyText>
+        </CatchText>
       ) : (
         <CatchTable
           columns={actionColumns}
@@ -252,10 +268,19 @@ function CaseDetail({
     return (
       <>
         <CatchWorkspaceHeader kicker="Safety" title="Case" />
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
-          {triage.isDetailLoading ? "Loading the case" :
-            "This case is no longer available."}
-        </CatchLegacyText>
+        {triage.detailError && !triage.isDetailLoading ? (
+          <CatchEmptyState
+            actions={<CatchButton label="Try again"
+              onPressed={triage.refreshDetail} size="sm" variant="secondary" />}
+            message={triage.detailError}
+            title="This case could not be loaded"
+          />
+        ) : (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            {triage.isDetailLoading ? "Loading the case" :
+              "This case is no longer available."}
+          </CatchText>
+        )}
       </>
     );
   }
@@ -269,7 +294,7 @@ function CaseDetail({
         note={position}
         title={displayAdminQueueTitle(item.title)}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Block title="The case">
           <Fact label="Due" tone={item.sla.state === "overdue" ||
             item.sla.state === "due_soon" ? "danger" : undefined}
@@ -296,9 +321,9 @@ function CaseDetail({
                 subtitle={entry.sourcePath ?? undefined}
                 title={entry.sensitive ? `${entry.label} (sensitive)` :
                   entry.label}
-                titleVariant="supporting"
-                trailing={<CatchLegacyText as="span" variant="supporting">
-                  {entry.value}</CatchLegacyText>}
+                titleVariant="body-small"
+                trailing={<CatchText tone="secondary" as="span" variant="body-small">
+                  {entry.value}</CatchText>}
               />
             ))}
           </Block>
@@ -314,7 +339,7 @@ function CaseDetail({
             title="What you decided and why"
             value={triage.decisionForm.note}
           />
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton
               label={triage.decisionInFlight === "review" ? "Saving" :
                 "Resolve"}
@@ -338,20 +363,20 @@ function CaseDetail({
                 variant="danger"
               />
             ) : null}
-          </CatchGap>
+          </CatchStack>
           {triage.decisionValidationIssue && triage.decisionForm.note ? (
-            <CatchLegacyText as="p" color="danger" variant="bodyS">
+            <CatchText as="p" tone="danger" variant="body-meta">
               {triage.decisionValidationIssue}
-            </CatchLegacyText>
+            </CatchText>
           ) : null}
           {job === "ops" ? (
-            <CatchLegacyText as="p" color="ink2" variant="bodyS">
+            <CatchText as="p" tone="secondary" variant="body-meta">
               You can warn or restrict. Suspending or banning is the
               owner&apos;s call.
-            </CatchLegacyText>
+            </CatchText>
           ) : null}
         </Block>
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }
@@ -359,12 +384,33 @@ function CaseDetail({
 function AccessDetail({access}: {access: AccessReviewController}) {
   const details = access.selectedDetails;
   const row = access.selected;
-  if (!row) return null;
+  const failedDetail = access.detailError && !access.isDetailLoading ? (
+    <CatchEmptyState
+      actions={<CatchButton label="Try again"
+        onPressed={() => void access.refreshDetail()} size="sm"
+        variant="secondary" />}
+      message={access.detailError}
+      title="This application could not be loaded"
+    />
+  ) : null;
+  if (!row) {
+    return (
+      <>
+        <CatchWorkspaceHeader kicker="Safety · launch access"
+          title="Application" />
+        {failedDetail ?? (
+          <CatchText as="p" tone="secondary" variant="body-small">
+            Loading the application
+          </CatchText>
+        )}
+      </>
+    );
+  }
   const busy = access.decisionInFlight !== null;
   return (
     <>
       <CatchWorkspaceHeader kicker="Safety · launch access" title={row.title} />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Block title="The application">
           {details ? (
             <>
@@ -379,14 +425,13 @@ function AccessDetail({access}: {access: AccessReviewController}) {
                 <Fact label="Instagram" value={`@${details.instagramHandle.replace(/^@+/u, "")}`} />
               ) : null}
               {details.whyCatch ? (
-                <CatchLegacyText as="p" variant="bodyM">{details.whyCatch}</CatchLegacyText>
+                <CatchText as="p" variant="body-small">{details.whyCatch}</CatchText>
               ) : null}
             </>
-          ) : (
-            <CatchLegacyText as="p" color="ink2" variant="bodyM">
-              {access.isDetailLoading ? "Loading the application" :
-                access.detailError ?? row.detail}
-            </CatchLegacyText>
+          ) : failedDetail ?? (
+            <CatchText as="p" tone="secondary" variant="body-small">
+              {access.isDetailLoading ? "Loading the application" : row.detail}
+            </CatchText>
           )}
         </Block>
         <Block title="Decide">
@@ -406,7 +451,7 @@ function AccessDetail({access}: {access: AccessReviewController}) {
             title="Cohort"
             value={access.form.cohortId}
           />
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton
               label={access.decisionInFlight === "approve" ? "Saving" :
                 "Let them in"}
@@ -420,14 +465,14 @@ function AccessDetail({access}: {access: AccessReviewController}) {
               size="sm"
               variant="secondary"
             />
-          </CatchGap>
+          </CatchStack>
           {access.validationIssue && access.form.note ? (
-            <CatchLegacyText as="p" color="danger" variant="bodyS">
+            <CatchText as="p" tone="danger" variant="body-meta">
               {access.validationIssue}
-            </CatchLegacyText>
+            </CatchText>
           ) : null}
         </Block>
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }
@@ -465,18 +510,18 @@ function ActionDetail({
   return (
     <>
       <CatchWorkspaceHeader kicker="Account actions" title={name} />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Block title={actionName(action.kind)}>
           {accountActionFacts(action).map((fact) => (
             <Fact key={fact.label} {...fact} />
           ))}
         </Block>
         <Block title="What they were told">
-          <CatchLegacyText as="p" variant="bodyM">{action.messageToUser}</CatchLegacyText>
+          <CatchText as="p" variant="body-small">{action.messageToUser}</CatchText>
         </Block>
         {action.appeal ? (
           <Block title="Their appeal">
-            <CatchLegacyText as="p" variant="bodyM">{action.appeal.text}</CatchLegacyText>
+            <CatchText as="p" variant="body-small">{action.appeal.text}</CatchText>
           </Block>
         ) : null}
         {appealOpen && action.canReviewAppeal ? (
@@ -488,7 +533,7 @@ function ActionDetail({
             <CatchField maxLength={1000} maxLines={2}
               onChanged={setNote} recipe="input"
               title="Note for the team" value={note} />
-            <CatchGap direction="horizontal" size="related" wrap>
+            <CatchStack direction="row" gap={12} wrap>
               <CatchButton label="Keep it"
                 onPressed={ready && !busy ? () => decide("keep") : null}
                 size="sm" />
@@ -500,15 +545,15 @@ function ActionDetail({
               <CatchButton label="Lift it"
                 onPressed={ready && !busy ? () => decide("lift") : null}
                 size="sm" variant="danger" />
-            </CatchGap>
-            <CatchLegacyText as="p" color="ink2" variant="bodyS">
+            </CatchStack>
+            <CatchText as="p" tone="secondary" variant="body-meta">
               {name} hears the outcome. The reporters are not told.
-            </CatchLegacyText>
+            </CatchText>
           </Block>
         ) : appealOpen ? (
-          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+          <CatchText as="p" tone="secondary" variant="body-meta">
             You decided this, so someone else reviews the appeal.
-          </CatchLegacyText>
+          </CatchText>
         ) : action.status === "active" && canTakeStep(job, action.kind) ? (
           <Block title="Lift early">
             <CatchField maxLength={1000} maxLines={2}
@@ -520,7 +565,7 @@ function ActionDetail({
               size="sm" variant="secondary" />
           </Block>
         ) : null}
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }

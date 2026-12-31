@@ -1,5 +1,8 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which guests the door shows: still to come, in, waiting, or asking.
@@ -53,6 +56,27 @@ class DoorAccess {
   final DateTime? until;
 }
 
+/// Where a guest at the door sends a transfer: the organizer's own address
+/// on one method, as saved in Event defaults.
+@immutable
+class DoorPayee {
+  const DoorPayee({
+    required this.rail,
+    required this.payee,
+    required this.payeeName,
+    required this.note,
+  });
+
+  final CatalogTransferRail rail;
+  final String payee;
+
+  /// The organizer's name, which the guest's app shows beside [payee].
+  final String payeeName;
+
+  /// What the payment is for, such as the event's name.
+  final String note;
+}
+
 /// Everything the door body shows, as plain values.
 @immutable
 class DoorState {
@@ -62,9 +86,11 @@ class DoorState {
     this.guests = const <HostDoorGuest>[],
     this.filter = DoorFilter.arriving,
     this.query = '',
+    this.label = HostRosterInsightFilter.all,
     this.needsReview = 0,
     this.scannedAttendeeId,
     this.team = const <String>[],
+    this.requests = const CatchAsyncState.data(null),
     this.error,
     this.stackTrace,
   });
@@ -83,6 +109,9 @@ class DoorState {
   /// The search over the loaded guests.
   final String query;
 
+  /// The one label the list is narrowed to.
+  final HostRosterInsightFilter label;
+
   /// Attendance changes on this phone the server refused; the host looks
   /// at them before they are dropped.
   final int needsReview;
@@ -93,13 +122,30 @@ class DoorState {
   /// The names of the other managers and staff on the door now, from the
   /// presence listener.
   final List<String> team;
+
+  /// The read of who is waiting and who asked to join. Until it answers, or
+  /// when it fails, those two lists say so instead of looking empty.
+  final CatchAsyncState<void> requests;
+
+  /// Whether [filter] shows guests that come from [requests].
+  bool get filtersRequests =>
+      filter == DoorFilter.waitlist || filter == DoorFilter.asked;
   final Object? error;
   final StackTrace? stackTrace;
 
-  /// The guests under [filter] that match [query].
+  /// The guests under [filter], whatever the search and label.
+  Iterable<HostDoorGuest> get listed =>
+      guests.where((guest) => guest.status == filter.guestStatus);
+
+  /// The guests under [filter] that match [query], or [label] while nothing
+  /// is typed. A search looks past the label: somebody at the door must
+  /// never seem missing because of a filter left on.
   List<HostDoorGuest> get shown => [
-    for (final guest in guests)
-      if (guest.status == filter.guestStatus && guest.matches(query)) guest,
+    for (final guest in listed)
+      if (query.trim().isEmpty
+          ? hostRosterInsightMatches(label, guest.insight)
+          : guest.matches(query))
+        guest,
   ];
 
   /// How many guests are under [filter], whatever the search.
@@ -116,17 +162,4 @@ class DoorState {
 
   /// Everyone booked for tonight: in or still to come.
   int get expected => checkedIn + countOf(DoorFilter.arriving);
-
-  DoorState copyWith({DoorFilter? filter, String? query}) => DoorState(
-    status: status,
-    event: event,
-    guests: guests,
-    filter: filter ?? this.filter,
-    query: query ?? this.query,
-    needsReview: needsReview,
-    scannedAttendeeId: scannedAttendeeId,
-    team: team,
-    error: error,
-    stackTrace: stackTrace,
-  );
 }

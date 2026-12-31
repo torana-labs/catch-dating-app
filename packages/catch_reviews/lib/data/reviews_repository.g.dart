@@ -56,83 +56,6 @@ final class ReviewsRepositoryProvider
 
 String _$reviewsRepositoryHash() => r'52bee368d4158266dbf1c124ad53707143c1958b';
 
-@ProviderFor(watchReviewsForOrganizer)
-final watchReviewsForOrganizerProvider = WatchReviewsForOrganizerFamily._();
-
-final class WatchReviewsForOrganizerProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<List<Review>>,
-          List<Review>,
-          Stream<List<Review>>
-        >
-    with $FutureModifier<List<Review>>, $StreamProvider<List<Review>> {
-  WatchReviewsForOrganizerProvider._({
-    required WatchReviewsForOrganizerFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'watchReviewsForOrganizerProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$watchReviewsForOrganizerHash();
-
-  @override
-  String toString() {
-    return r'watchReviewsForOrganizerProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<List<Review>> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
-
-  @override
-  Stream<List<Review>> create(Ref ref) {
-    final argument = this.argument as String;
-    return watchReviewsForOrganizer(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is WatchReviewsForOrganizerProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$watchReviewsForOrganizerHash() =>
-    r'e04b376ae6913744b25c937c8a65e233651960b5';
-
-final class WatchReviewsForOrganizerFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<Review>>, String> {
-  WatchReviewsForOrganizerFamily._()
-    : super(
-        retry: null,
-        name: r'watchReviewsForOrganizerProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  WatchReviewsForOrganizerProvider call(String organizerId) =>
-      WatchReviewsForOrganizerProvider._(argument: organizerId, from: this);
-
-  @override
-  String toString() => r'watchReviewsForOrganizerProvider';
-}
-
 /// The event's published reviews plus the signed-in viewer's own review of
 /// it, so an author whose review is pending or rejected still finds it on
 /// the event page and edits it instead of trying to write a second one.
@@ -200,7 +123,7 @@ final class WatchReviewsForEventProvider
 }
 
 String _$watchReviewsForEventHash() =>
-    r'a3cac7fc8c4a771d63023a4c4a5e53df30081b50';
+    r'621030f2f57d49f5efa1e5acabc664bcd9dc016c';
 
 /// The event's published reviews plus the signed-in viewer's own review of
 /// it, so an author whose review is pending or rejected still finds it on
@@ -304,51 +227,61 @@ final class WatchReviewsByUserFamily extends $Family
   String toString() => r'watchReviewsByUserProvider';
 }
 
-@ProviderFor(watchUserReviewForEvent)
-final watchUserReviewForEventProvider = WatchUserReviewForEventFamily._();
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
 
-final class WatchUserReviewForEventProvider
-    extends $FunctionalProvider<AsyncValue<Review?>, Review?, Stream<Review?>>
-    with $FutureModifier<Review?>, $StreamProvider<Review?> {
-  WatchUserReviewForEventProvider._({
-    required WatchUserReviewForEventFamily super.from,
-    required ({String eventId, String reviewerUserId}) super.argument,
+@ProviderFor(watchReviewsForOrganizer)
+final watchReviewsForOrganizerProvider = WatchReviewsForOrganizerFamily._();
+
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+
+final class WatchReviewsForOrganizerProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Review>>,
+          List<Review>,
+          Stream<List<Review>>
+        >
+    with $FutureModifier<List<Review>>, $StreamProvider<List<Review>> {
+  /// The organizer's newest published reviews, up to
+  /// [ReadLimitPolicy.historyPage] of them.
+  WatchReviewsForOrganizerProvider._({
+    required WatchReviewsForOrganizerFamily super.from,
+    required String super.argument,
   }) : super(
          retry: null,
-         name: r'watchUserReviewForEventProvider',
+         name: r'watchReviewsForOrganizerProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$watchUserReviewForEventHash();
+  String debugGetCreateSourceHash() => _$watchReviewsForOrganizerHash();
 
   @override
   String toString() {
-    return r'watchUserReviewForEventProvider'
+    return r'watchReviewsForOrganizerProvider'
         ''
-        '$argument';
+        '($argument)';
   }
 
   @$internal
   @override
-  $StreamProviderElement<Review?> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+  $StreamProviderElement<List<Review>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<Review?> create(Ref ref) {
-    final argument = this.argument as ({String eventId, String reviewerUserId});
-    return watchUserReviewForEvent(
-      ref,
-      eventId: argument.eventId,
-      reviewerUserId: argument.reviewerUserId,
-    );
+  Stream<List<Review>> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchReviewsForOrganizer(ref, argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is WatchUserReviewForEventProvider &&
+    return other is WatchReviewsForOrganizerProvider &&
         other.argument == argument;
   }
 
@@ -358,32 +291,98 @@ final class WatchUserReviewForEventProvider
   }
 }
 
-String _$watchUserReviewForEventHash() =>
-    r'5c191a076a8dabba67458a9a2ed9caa37cde4384';
+String _$watchReviewsForOrganizerHash() =>
+    r'e04b376ae6913744b25c937c8a65e233651960b5';
 
-final class WatchUserReviewForEventFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          Stream<Review?>,
-          ({String eventId, String reviewerUserId})
-        > {
-  WatchUserReviewForEventFamily._()
+/// The organizer's newest published reviews, up to
+/// [ReadLimitPolicy.historyPage] of them.
+
+final class WatchReviewsForOrganizerFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Review>>, String> {
+  WatchReviewsForOrganizerFamily._()
     : super(
         retry: null,
-        name: r'watchUserReviewForEventProvider',
+        name: r'watchReviewsForOrganizerProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  WatchUserReviewForEventProvider call({
-    required String eventId,
-    required String reviewerUserId,
-  }) => WatchUserReviewForEventProvider._(
-    argument: (eventId: eventId, reviewerUserId: reviewerUserId),
-    from: this,
-  );
+  /// The organizer's newest published reviews, up to
+  /// [ReadLimitPolicy.historyPage] of them.
+
+  WatchReviewsForOrganizerProvider call(String organizerId) =>
+      WatchReviewsForOrganizerProvider._(argument: organizerId, from: this);
 
   @override
-  String toString() => r'watchUserReviewForEventProvider';
+  String toString() => r'watchReviewsForOrganizerProvider';
+}
+
+@ProviderFor(watchReview)
+final watchReviewProvider = WatchReviewFamily._();
+
+final class WatchReviewProvider
+    extends $FunctionalProvider<AsyncValue<Review?>, Review?, Stream<Review?>>
+    with $FutureModifier<Review?>, $StreamProvider<Review?> {
+  WatchReviewProvider._({
+    required WatchReviewFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchReviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchReviewHash();
+
+  @override
+  String toString() {
+    return r'watchReviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Review?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Review?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchReview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchReviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchReviewHash() => r'd18798b983eeb66d2b5b7c836c26d60e06f2d60a';
+
+final class WatchReviewFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Review?>, String> {
+  WatchReviewFamily._()
+    : super(
+        retry: null,
+        name: r'watchReviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchReviewProvider call(String reviewId) =>
+      WatchReviewProvider._(argument: reviewId, from: this);
+
+  @override
+  String toString() => r'watchReviewProvider';
 }

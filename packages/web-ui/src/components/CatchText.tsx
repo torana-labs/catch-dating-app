@@ -5,7 +5,7 @@ import {catchTextRoleFor, type CatchTextTone, type CatchTextVariant} from "./cat
 import {useCatch} from "./catchRootContext";
 import styles from "./CatchText.module.css";
 
-export type CatchTextAs = "h1" | "h2" | "h3" | "p" | "span" | "label" | "div" | "strong";
+export type CatchTextAs = "h1" | "h2" | "h3" | "h4" | "p" | "span" | "label" | "div" | "strong";
 
 /**
  * Website-only roles beyond the shared 25 variants (which are pinned to the
@@ -78,7 +78,7 @@ function withTrailing(children: ReactNode, trailing: ReactNode): ReactNode {
 /**
  * catch.text: every piece of text, in a role. The role carries size, line
  * height, weight, tracking and family; the responsive roles resolve through
- * the size class. Colour comes from what the text sits on unless a tone is
+ * the size class. Color comes from what the text sits on unless a tone is
  * given.
  */
 export function CatchText({

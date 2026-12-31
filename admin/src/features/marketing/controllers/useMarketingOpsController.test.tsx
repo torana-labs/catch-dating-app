@@ -114,6 +114,29 @@ describe("useMarketingOpsController", () => {
     expect(result.current.selectedDraft?.caption).toBe(draft.caption);
   });
 
+  it("saves the edits with the review, so nothing is left unsaved", async () => {
+    const initialBridge = bridge();
+    const draft = initialBridge.contentDrafts[0]!;
+    mocks.loadMarketingOpsBridge.mockResolvedValue({bridge: initialBridge});
+    const onNotice = vi.fn();
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useMarketingOpsController({
+      activeTab: "draft", selectedDraftId: draft.id, onError: vi.fn(), onNotice,
+    }), {wrapper});
+    await waitFor(() => expect(result.current.selectedDraft?.id).toBe(draft.id));
+    act(() => result.current.updateDraft(draft.id, {caption: "Kept caption"}));
+    await act(async () => {
+      await result.current.targetDecision({
+        targetType: "content_draft", targetId: draft.id, decision: "hold",
+        edits: result.current.selectedDraft as unknown as Record<string, unknown>, defaultNote: "Hold",
+      });
+    });
+    await waitFor(() => expect(result.current.hasUnsavedChanges).toBe(false));
+    expect(result.current.savedBridge?.contentDrafts[0]?.caption).toBe("Kept caption");
+    expect(result.current.selectedDraft?.caption).toBe("Kept caption");
+    expect(onNotice).toHaveBeenLastCalledWith("Review recorded, with your edits.");
+  });
+
   it("does not substitute another draft for an unavailable deep link", async () => {
     const {wrapper} = createQueryHarness();
     const {result} = renderHook(() => useMarketingOpsController({

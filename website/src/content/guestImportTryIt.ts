@@ -51,7 +51,6 @@ export const guestImportTryItCopy = {
     column: "{header} ({shape})",
     untitled: "Column {number}",
     shapes: {
-      empty: "empty",
       "phone-like": "phone numbers",
       "email-like": "emails",
       "date-like": "dates",
@@ -142,7 +141,7 @@ export const guestImportTryItCopy = {
     skipped: "Rows skipped",
     lead: "Guests aren’t messaged. Rename or date the draft event, and see your guest list, in the app.",
   },
-  /** A file or a save the command refused, by its reason (functions/src/commands/importGuestList.ts). */
+  /** A file or a save the command refused, by its reason (functions/src/surfaces/website/commands/importGuestList.ts). */
   refusals: {
     roster_file_too_large: "This file is over 5 MB. Save only the columns you need, or split it.",
     roster_unsupported_file: "Choose a CSV or Excel (.xlsx) file.",

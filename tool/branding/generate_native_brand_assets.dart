@@ -313,7 +313,7 @@ image.Image _decode(String path) {
 }
 
 /// The adaptive launcher icon Android 8 and later draw: [foreground] over a
-/// [background] colour, in whatever shape the launcher cuts, with the same
+/// [background] color, in whatever shape the launcher cuts, with the same
 /// foreground as the monochrome layer Android 13's themed icons tint.
 void _writeAdaptiveIcon(
   String sourceSet,
@@ -461,7 +461,7 @@ void _writeHostLaunchBackground(_NativeBrandTokens tokens) {
 }
 
 /// Host's Android launch ground, night in both themes: the stretched
-/// background drawables and the Android 12 splash colour.
+/// background drawables and the Android 12 splash color.
 void _writeHostAndroidLaunchBackground(_NativeBrandTokens tokens) {
   const res = '$_hostProjectRoot/android/app/src/main/res';
   for (final directory in const [
@@ -955,7 +955,7 @@ class _NativeBrandTokens {
     return color.toUpperCase();
   }
 
-  /// Follows a `{group.token}` reference to the colour it names.
+  /// Follows a `{group.token}` reference to the color it names.
   Map<String, dynamic> _resolve(Object? value) {
     if (value is Map<String, dynamic>) return value;
     final reference = RegExp(r'^\{(.+)\}$').firstMatch(value! as String)![1]!;

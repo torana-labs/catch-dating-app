@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_text_fit_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
@@ -22,6 +23,7 @@ class CatchText extends StatelessWidget {
     this.align,
     this.maxLines,
     this.numeric = false,
+    this.fitWords = false,
     this.semanticsLabel,
     this.trailing,
   }) : assert(maxLines == null || maxLines > 0),
@@ -29,6 +31,30 @@ class CatchText extends StatelessWidget {
          trailing == null || semanticsLabel == null,
          'The trailing icon is read with the text; label the icon instead.',
        );
+
+  /// How wide [text] is on one line in [variant].
+  static double lineWidth(
+    BuildContext context,
+    String text,
+    CatchTextVariant variant,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(
+          variant.style(
+            CatchRootScope.sizeClassOf(context),
+            register: CatchRootScope.registerOf(context),
+          ),
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
 
   final String data;
   final CatchTextVariant variant;
@@ -40,6 +66,11 @@ class CatchText extends StatelessWidget {
 
   /// Tabular figures, for scores, prices and times that change.
   final bool numeric;
+
+  /// For a column that cannot get wider, such as a table's or a bar title's:
+  /// at large text sizes the type shrinks until the longest word fits, where
+  /// it would otherwise be cut in two. The display roles always do.
+  final bool fitWords;
   final String? semanticsLabel;
 
   /// An icon that says something about the text, such as a verified seal. It
@@ -49,11 +80,17 @@ class CatchText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final register = CatchRootScope.registerOf(context);
+    // In the quiet register a heading is as large as the rows under it, so the
+    // secondary ink is what sets it apart.
+    final tone =
+        this.tone == CatchTextTone.inherit &&
+            variant == CatchTextVariant.sectionTitle &&
+            register == CatchRegister.quiet
+        ? CatchTextTone.secondary
+        : this.tone;
     var style = variant
-        .style(
-          CatchRootScope.sizeClassOf(context),
-          register: CatchRootScope.registerOf(context),
-        )
+        .style(CatchRootScope.sizeClassOf(context), register: register)
         .copyWith(color: tone.color(CatchTokens.of(context)));
     if (numeric) {
       style = style.copyWith(
@@ -81,7 +118,8 @@ class CatchText extends StatelessWidget {
         overflow: maxLines == null ? null : TextOverflow.ellipsis,
       );
     }
-    return Text(
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = Text(
       data,
       style: style,
       textAlign: align,
@@ -89,5 +127,11 @@ class CatchText extends StatelessWidget {
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
       semanticsLabel: semanticsLabel,
     );
+    final size = style.fontSize;
+    return size != null &&
+            (fitWords || variant.isDisplay) &&
+            scaler.scale(size) > size
+        ? CatchTextFitLayout(textScaler: scaler, fontSize: size, child: text)
+        : text;
   }
 }

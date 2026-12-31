@@ -230,11 +230,15 @@ const affectedIndexCheckoutClosure = [
 const fastGateCheckoutClosure = [
   "/.github/actions/load-toolchain/action.yml",
   "/tool/ci/toolchain.env",
-  "/tool/lib/repo_paths.mjs",
+  "/tool/architecture/context_map.json",
+  "/tool/lib/",
   "/tool/test/check_flutter_test_size.mjs",
   "/tool/test/flutter_test_size_baseline.json",
   "/test/",
   "/integration_test/",
+  "/apps/*/test/",
+  "/apps/*/integration_test/",
+  "/packages/*/test/",
 ];
 
 /** One top-level job of a workflow, up to the next job. */
@@ -501,7 +505,7 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
   const environment = {
     ...process.env, TEST_PLAN_RESULT: "success", GATES_RESULT: "success",
     APP_PACKAGES_RESULT: "success", COVERAGE_RESULT: "success", TESTS_RESULT: "success",
-    JOURNEYS_RESULT: "skipped",
+    JOURNEYS_RESULT: "skipped", SCREENS_RESULT: "skipped",
   };
   for (const variable of ["TEST_PLAN_RESULT", "GATES_RESULT", "APP_PACKAGES_RESULT", "TESTS_RESULT"]) {
     for (const [result, expected] of [["success", 0], ["failure", 1], ["skipped", 1], ["cancelled", 1]]) {
@@ -511,20 +515,25 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
       assert.equal(check.status, expected, `${variable}=${result}: ${check.stderr}`);
     }
   }
-  // Pull requests must pass the app-shell journeys; queue groups and main run
-  // them in the visual lane, so the skipped job is fine there.
-  assert.match(namedStep(flutter, "Check Flutter CI results"),
-    /JOURNEYS_RESULT: \$\{\{ needs\['pr-headless-journeys'\]\.result \}\}/u);
-  for (const [event, result, expected] of [
-    ["pull_request", "success", 0], ["pull_request", "skipped", 1], ["pull_request", "failure", 1],
-    ["pull_request", "cancelled", 1], ["merge_group", "skipped", 0], ["push", "skipped", 0],
-    ["merge_group", "failure", 1],
+  // Pull requests must pass the app-shell journeys, and every app screen;
+  // queue groups and main skip both here.
+  for (const [variable, job, other] of [
+    ["JOURNEYS_RESULT", "pr-headless-journeys", "SCREENS_RESULT"],
+    ["SCREENS_RESULT", "app-screens", "JOURNEYS_RESULT"],
   ]) {
-    const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
-      env: {...environment, EVENT_NAME: event, JOURNEYS_RESULT: result},
-      encoding: "utf8",
-    });
-    assert.equal(check.status, expected, `${event} journeys=${result}: ${check.stderr}`);
+    assert.ok(namedStep(flutter, "Check Flutter CI results")
+      .includes(`${variable}: \${{ needs['${job}'].result }}`), job);
+    for (const [event, result, expected] of [
+      ["pull_request", "success", 0], ["pull_request", "skipped", 1], ["pull_request", "failure", 1],
+      ["pull_request", "cancelled", 1], ["merge_group", "skipped", 0], ["push", "skipped", 0],
+      ["merge_group", "failure", 1],
+    ]) {
+      const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
+        env: {...environment, EVENT_NAME: event, [other]: "success", [variable]: result},
+        encoding: "utf8",
+      });
+      assert.equal(check.status, expected, `${event} ${job}=${result}: ${check.stderr}`);
+    }
   }
 });
 
@@ -541,8 +550,8 @@ test("pull requests run the app-shell journeys the queue-only visual lane also r
 test("Catch UI package source and test changes select the owning Flutter lane", () => {
   for (const changedPath of [
     "packages/catch_ui/lib/src/foundations/catch_theme.dart",
-    "packages/catch_ui/test/foundations_test.dart",
-    "packages/catch_ui/test/field_section_contract_test.dart",
+    "packages/catch_ui/test/foundations/foundations_test.dart",
+    "packages/catch_ui/test/components/field_section_contract_test.dart",
     "packages/catch_ui/test/forms/new_contract_test.dart",
   ]) {
     for (const mode of ["pr", "merge_group", "nightly"]) {
@@ -583,7 +592,7 @@ test("Flutter new-widget gate consumes the planner's exact reachable base", () =
 
 test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources", () => {
   const flutter = workflow("flutter-ci.yml");
-  const gate = namedStep(flutter, "Composed AsyncValue reads may only shrink");
+  const gate = namedStep(flutter, "No raw AsyncValue reads while composing a screen");
   assert.match(
     gate,
     /dart run tool\/architecture\/check_async_value_reads\.dart --check/u,
@@ -593,7 +602,6 @@ test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources",
   const tool = toolsManifest.tools.find(({id}) => id === "audit:async-value-reads");
   assert.ok(tool, "missing audit:async-value-reads manifest entry");
   for (const authority of [
-    "tool/architecture/async_value_reads_baseline.json",
     "test/tool/async_value_reads_test.dart",
     "apps/host/lib/**",
     "apps/consumer/lib/**",
@@ -1199,7 +1207,7 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   }
   assert.match(react, /update_visual_baselines:[\s\S]*?default: false/u);
   assert.match(namedStep(react, "Build marketing website"),
-    /if: \$\{\{ inputs.surface == 'marketing' && !inputs.skip_deployable_build \}\}/u);
+    /if: \$\{\{ inputs.surface == 'marketing' \}\}/u);
   assert.match(namedStep(react, "Build marketing Storybook"),
     /if: \$\{\{ inputs.surface == 'marketing' && \(github\.event_name != 'pull_request' \|\| inputs\.update_visual_baselines\) \}\}/u);
   // The admin visual report runs only in the CI nightly and reports pixel
@@ -1306,8 +1314,8 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   const rootScripts = repositorySnapshot.readJson("package.json", {required: true}).scripts;
   assert.equal(rootScripts["web:marketing:build"], "npm --workspace catch-marketing run build");
   const scripts = repositorySnapshot.readJson("website/package.json", {required: true}).scripts;
-  assert.equal(scripts.build, "npm run typecheck && vite build && node scripts/postbuild.mjs && npm run build:next");
-  assert.equal(scripts["build:next"], "node scripts/next/buildPrivateShell.mjs && next build --webpack");
+  assert.equal(scripts.build, "npm run typecheck && npm run build:next");
+  assert.equal(scripts["build:next"], "next build --webpack");
   assert.ok(scripts.pretypecheck.includes("npm run test:next-policy"));
   assert.match(scripts.pretypecheck, /npm run check:organizer-listings && npm run check:routes && npm run check:components/u);
   assert.equal(scripts["test:visual"], "node ../tool/web/check_storybook_visuals.mjs --surface website --check && node ../tool/web/check_storybook_visuals.mjs --surface webui --check");
@@ -1315,11 +1323,7 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   const registered = toolsManifest.tools.find((tool) => tool.id === "web:storybook-visuals");
   assert.ok(registered.checks.includes("npm --workspace catch-marketing run build:storybook && node tool/web/check_storybook_visuals.mjs --surface website --report"));
   const siteBuild = toolsManifest.tools.find((tool) => tool.id === "marketing:website-build");
-  for (const command of [
-    "node --test website/scripts/checkOrganizerBuildOutputs.test.mjs",
-    "node --test website/scripts/postbuild.test.mjs",
-    "npm --prefix website run build",
-  ]) assert.ok(siteBuild.checks.includes(command), command);
+  assert.deepEqual(siteBuild.checks, ["npm --prefix website run build"]);
   const storybookBuild = toolsManifest.tools.find((tool) => tool.id === "marketing:website-storybook");
   assert.deepEqual(storybookBuild.checks, [
     "npm --workspace catch-marketing run check:storybook-config",
@@ -1853,7 +1857,7 @@ test("backend integration runs strict execution inside both emulators with a bou
   assert.ok(listed.includes("test/rules/organizers.rules.test.cjs"));
   // Rules specs are one file per collection so shards balance and selection can narrow.
   assert.equal(listed.includes("test/firestore.rules.test.cjs"), false);
-  assert.ok(listed.includes("lib/chats/eventChatAccess.emulator.test.js"));
+  assert.ok(listed.includes("lib/domain/messaging/chats/eventChatAccess.emulator.test.js"));
 });
 
 test("only pull requests narrow the strict emulator list", () => {
@@ -1933,7 +1937,7 @@ test("canonical native captures reach consumers before dependency setup and buil
   }
   // Tools checks no image provenance; the release path below keeps it blocking.
   assert.doesNotMatch(workflow("tools-ci.yml"), /import_hosted_captures|marketing-captures\.yml|CAPTURE_BINDING/u);
-  for (const file of ["react-surface-validation.yml", "_web-hosting-build.yml"]) {
+  for (const file of ["react-surface-validation.yml"]) {
     const source = workflow(file);
     const marker = "      - name: Import verified exact-source marketing captures";
     const parts = source.split(marker).slice(1);
@@ -1943,11 +1947,6 @@ test("canonical native captures reach consumers before dependency setup and buil
       assert.match(part.split(/\n      - /u)[0], /CAPTURE_BINDING:/u);
       assert.doesNotMatch(part.split(/\n      - /u)[0], /continue-on-error|\|\| true/u);
     }
-  }
-  for (const file of ["react-surface-validation.yml", "_web-hosting-build.yml"]) {
-    const source = workflow(file);
-    assert.match(source, /run: node tool\/marketing\/import_hosted_captures.mjs --check-dist/u);
-    if (file === "_web-hosting-build.yml") assert.ok(source.indexOf("--check-dist") < source.indexOf("node tool/ci/package_web_hosting.mjs prepare"));
   }
 });
 
@@ -2262,9 +2261,8 @@ test("the merge queue skips the capture render, and marketing builds without it 
   const decide = steps.find((entry) => entry.name === "Decide whether the capture render was deferred");
   assert.ok(decide?.run, "missing the capture deferral step");
   assert.equal(decide.if, "${{ inputs.surface == 'marketing' && github.event_name == 'merge_group' }}");
-  for (const name of ["Import verified exact-source marketing captures", "Verify built marketing capture bytes"]) {
-    assert.match(steps.find((entry) => entry.name === name).if, /&& steps\.captures\.outputs\.deferred != 'true' \}\}$/u, name);
-  }
+  assert.match(steps.find((entry) => entry.name === "Import verified exact-source marketing captures").if,
+    /&& steps\.captures\.outputs\.deferred != 'true' \}\}$/u);
   assert.ok(react.indexOf("name: Decide whether the capture render was deferred") <
     react.indexOf("name: Import verified exact-source marketing captures"));
 

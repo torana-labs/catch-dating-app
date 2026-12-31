@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -20,6 +21,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
     required this.onDraft,
     required this.onRules,
     required this.onRetry,
+    this.ruleResults = const [],
   });
 
   final HostFormatsCourtsSetupState state;
@@ -29,6 +31,9 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
   final ValueChanged<HostFormatsCourtsDraft> onDraft;
   final VoidCallback onRules;
   final VoidCallback onRetry;
+
+  /// How each grouping rule turned out in the round just made.
+  final List<String> ruleResults;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +152,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsAimTitle,
-          dividers: CatchSectionPlacement.none,
+          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final aim in HostFormatsCourtsAim.values)
               CatchChoiceTile(
@@ -175,7 +180,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostFormatsUseAnswers,
-          action: CatchSectionAction(
+          action: CatchSectionAction.opens(
             label: l10n.hostFormatsAllRules,
             onPressed: onRules,
           ),
@@ -191,6 +196,8 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
             ),
           ],
         ),
+        if (ruleResults.isNotEmpty)
+          HostFormatsRuleResultsSection(results: ruleResults),
         CatchSurface(
           child: CatchStack(
             children: [

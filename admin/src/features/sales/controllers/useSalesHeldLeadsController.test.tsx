@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import type {SalesHeldLead} from "../api/salesTypes";
+import type {SalesHeldLead} from "../model/salesTypes";
 import {heldLeadDetails, heldLeadTitle} from "./useSalesHeldLeadsController";
 
 const lead = (over: Partial<SalesHeldLead>): SalesHeldLead => ({importId: "import-1", rowId: "012", sourceId: "october-list",
@@ -8,7 +8,7 @@ const lead = (over: Partial<SalesHeldLead>): SalesHeldLead => ({importId: "impor
 
 describe("held lead details", () => {
   it("reads what the row already says from its own columns", () => {
-    const row = lead({cells: [{column: "Organiser", value: "Lantern Walks "}, {column: "city", value: "Mumbai"},
+    const row = lead({cells: [{column: "Organizer", value: "Lantern Walks "}, {column: "city", value: "Mumbai"},
       {column: "contact_phone", value: "98765 43210"}, {column: "fit_score", value: "5"}]});
     expect(heldLeadDetails(row)).toEqual({name: "Lantern Walks", city: "Mumbai", phone: "98765 43210", instagram: "", website: "", email: ""});
     expect(heldLeadTitle(row)).toBe("Lantern Walks");

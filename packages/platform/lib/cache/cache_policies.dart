@@ -22,6 +22,9 @@ import 'package:catch_platform/cache/cache_policy.dart';
 /// (nothing on screen) or a background refetch (data on screen) may take
 /// before it fails with a timeout. A class the table gives no deadline takes
 /// [defaultFirstLoad] and [defaultRefresh].
+///
+/// @public the owner's approved table: a class with no reader yet keeps its
+/// answer here for the first read that needs it.
 abstract final class CachePolicies {
   /// The first-load deadline of a read class with none of its own, and of a
   /// screen that is not a cached read, such as a listener or a composition.

@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/host_profile_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/account/settings_controller.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Carries the account checks the old organiser screen account menu had:
+// deleting the account with confirmation. A host with no organizer reaches
+// this screen from the Organizer tab.
+
+/// Records what the fake controller was asked to do. The notifier itself keeps
+/// no public fields, so its whole public API stays on `state`.
+class _DeletionCalls {
+  int requests = 0;
+  final completion = Completer<void>();
+}
+
+class _DeletionController extends SettingsController {
+  _DeletionController(this._calls);
+
+  final _DeletionCalls _calls;
+
+  @override
+  Future<void> requestAccountDeletion() {
+    _calls.requests++;
+    return _calls.completion.future;
+  }
+}
+
+Future<void> _pump(
+  WidgetTester tester, {
+  SettingsController? controller,
+}) async {
+  tester.view.physicalSize = const Size(390, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const OrganizerSettingsScreen()),
+      GoRoute(
+        path: Routes.startScreen.path,
+        builder: (_, _) => const Text('Signed out after deletion'),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('host-1')),
+        hostOperableOrganizersProvider(
+          'host-1',
+        ).overrideWithValue(const AsyncData(<Organizer>[])),
+        watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+        watchHostProfileProvider(
+          'host-1',
+        ).overrideWith((ref) => Stream.value(null)),
+        if (controller != null)
+          settingsControllerProvider.overrideWith(() => controller),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: (_, child) => CatchNoticeOverlay(child: child!),
+      ),
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _openDeletion(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('settings-row-delete')));
+  await pumpFeatureUi(tester);
+}
+
+void main() {
+  testWidgets('a host with no organizer can cancel account deletion', (
+    tester,
+  ) async {
+    final calls = _DeletionCalls();
+    await _pump(tester, controller: _DeletionController(calls));
+    await _openDeletion(tester);
+    expect(find.textContaining('Shared business records'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(calls.requests, 0);
+  });
+
+  testWidgets('deletion needs confirmation, then signs out to the start', (
+    tester,
+  ) async {
+    final calls = _DeletionCalls();
+    await _pump(tester, controller: _DeletionController(calls));
+    await _openDeletion(tester);
+    expect(calls.requests, 0);
+    await tester.tap(find.text('Delete'));
+    await pumpFeatureUi(tester);
+    expect(calls.requests, 1);
+    calls.completion.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Signed out after deletion'), findsOneWidget);
+  });
+
+  testWidgets('a failed deletion keeps the account screen', (tester) async {
+    final calls = _DeletionCalls();
+    await _pump(tester, controller: _DeletionController(calls));
+    await _openDeletion(tester);
+    await tester.tap(find.text('Delete'));
+    await pumpFeatureUi(tester);
+    calls.completion.completeError(StateError('Deletion unavailable'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Signed out after deletion'), findsNothing);
+    expect(find.byKey(const ValueKey('settings-row-delete')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}

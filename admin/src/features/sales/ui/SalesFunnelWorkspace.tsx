@@ -1,10 +1,10 @@
 import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchSection, CatchStack, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
-import {lifecycleLabels, stageLabel} from "../controllers/salesLabels";
+import {lifecycleLabels, stageLabel} from "../model/salesLabels";
 import {useSalesFunnelController} from "../controllers/useSalesFunnelController";
 import type {SalesOutreachReport} from "../api/salesFunnelRepository";
-import {MIN_SENDS_FOR_RATE, replyRate, salesChannelLabels, salesCopySlotLabels, salesRecipientLabels} from "../controllers/salesReplyRates";
+import {MIN_SENDS_FOR_RATE, replyRate, salesChannelLabels, salesCopySlotLabels, salesRecipientLabels} from "../model/salesReplyRates";
 
 interface StageRow {
   key: string;
@@ -48,7 +48,7 @@ function SalesFunnelWorkspace({actorUid}: {actorUid: string}) {
         <CatchText as="p" tone="secondary" variant="body-small">All active Sales hosts at one snapshot, including hosts on an outreach hold.
           Archived and privacy-restricted hosts are excluded.</CatchText>
         {report.isPending ? <CatchText as="p" tone="secondary" variant="body-small">Loading company totals…</CatchText> : null}
-        {report.isError ? <CatchEmptyState title="Company totals could not be verified" message="No partial totals are shown."
+        {report.isError ? <CatchEmptyState title="Company totals couldn't be loaded" message="Check your connection and try again."
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void report.refetch()} />} /> : null}
         {value ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{value.activeHosts} hosts · {value.opportunities} opportunities across {value.hostsWithOpportunities} hosts.

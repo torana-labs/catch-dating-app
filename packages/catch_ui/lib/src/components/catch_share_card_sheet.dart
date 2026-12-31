@@ -55,7 +55,9 @@ class CatchShareCardSheet extends StatelessWidget {
               child: ConstrainedBox(
                 key: cardPreviewKey,
                 constraints: BoxConstraints(maxWidth: maxWidth),
-                child: media,
+                // The card is a picture other people get, so it looks the same
+                // whatever text size this phone uses.
+                child: MediaQuery.withNoTextScaling(child: media),
               ),
             ),
             gapH12,

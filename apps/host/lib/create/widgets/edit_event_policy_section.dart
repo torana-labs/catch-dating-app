@@ -68,7 +68,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       // Guests have booked: what the policy is, and that it is locked.
       final event = edit.event;
       final policy = event.effectiveEventPolicy;
-      return CatchSection.fieldRows(
+      return CatchSection(
         key: const ValueKey<String>('edit-policy-locked'),
         title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
         children: [
@@ -136,7 +136,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       currencyCode: currency,
     );
     final cancellation = editCancellationPolicy(draft);
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
       footer: CatchText(
         l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
@@ -206,7 +206,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
               children: [
                 CatchText(
                   l10n.hostsEditHostedEventScreenTitleCohortCaps,
-                  variant: CatchTextVariant.labelAction,
+                  variant: CatchTextVariant.titleRow,
                 ),
                 CatchText(
                   l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,
@@ -224,45 +224,42 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
               ],
             ),
           ),
-          if (cohortCaps)
-            CatchSection.containedFieldRows(
-              children: [
-                CatchField.input(
-                  copy: copy,
-                  key: CreateEventFormKeys.maxMen,
-                  title: l10n.hostsEditHostedEventScreenTitleMaxStraightMen,
-                  contract: CatchContractConstraints
-                      .updateEventCallablePayloadFieldsConstraintsMaxMen,
-                  labelMode: CatchFieldLabelTextMode.optional,
-                  initialValue: draft.maxMen ?? '',
-                  icon: CatchIcons.male,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: digits,
-                  states: disabled,
-                  onChanged: handlers.onMaxMen,
-                  errorText: problems.contains(CreateProblem.cohortCaps)
-                      ? positiveOptionalValidator(draft.maxMen, l10n)
-                      : null,
-                ),
-                CatchField.input(
-                  copy: copy,
-                  key: CreateEventFormKeys.maxWomen,
-                  title: l10n.hostsEditHostedEventScreenTitleMaxStraightWomen,
-                  contract: CatchContractConstraints
-                      .updateEventCallablePayloadFieldsConstraintsMaxWomen,
-                  labelMode: CatchFieldLabelTextMode.optional,
-                  initialValue: draft.maxWomen ?? '',
-                  icon: CatchIcons.female,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: digits,
-                  states: disabled,
-                  onChanged: handlers.onMaxWomen,
-                  errorText: problems.contains(CreateProblem.cohortCaps)
-                      ? positiveOptionalValidator(draft.maxWomen, l10n)
-                      : null,
-                ),
-              ],
+          if (cohortCaps) ...[
+            CatchField.input(
+              copy: copy,
+              key: CreateEventFormKeys.maxMen,
+              title: l10n.hostsEditHostedEventScreenTitleMaxStraightMen,
+              contract: CatchContractConstraints
+                  .updateEventCallablePayloadFieldsConstraintsMaxMen,
+              labelMode: CatchFieldLabelTextMode.optional,
+              initialValue: draft.maxMen ?? '',
+              icon: CatchIcons.male,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              states: disabled,
+              onChanged: handlers.onMaxMen,
+              errorText: problems.contains(CreateProblem.cohortCaps)
+                  ? positiveOptionalValidator(draft.maxMen, l10n)
+                  : null,
             ),
+            CatchField.input(
+              copy: copy,
+              key: CreateEventFormKeys.maxWomen,
+              title: l10n.hostsEditHostedEventScreenTitleMaxStraightWomen,
+              contract: CatchContractConstraints
+                  .updateEventCallablePayloadFieldsConstraintsMaxWomen,
+              labelMode: CatchFieldLabelTextMode.optional,
+              initialValue: draft.maxWomen ?? '',
+              icon: CatchIcons.female,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              states: disabled,
+              onChanged: handlers.onMaxWomen,
+              errorText: problems.contains(CreateProblem.cohortCaps)
+                  ? positiveOptionalValidator(draft.maxWomen, l10n)
+                  : null,
+            ),
+          ],
         ],
         if (preset.requiresReview)
           CatchField.read(
@@ -283,52 +280,46 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             value: draft.dynamicPricingEnabled,
             onChanged: frozen ? null : handlers.onDemandPricing,
           ),
-          if (draft.dynamicPricingEnabled)
-            CatchSection.containedFieldRows(
-              children: [
-                CatchField.input(
-                  copy: copy,
-                  key: CreateEventFormKeys.dynamicPricingStep,
-                  title: l10n.hostsEditHostedEventScreenTitleStepCurrencycode(
-                    currencyCode: currency,
-                  ),
-                  contract: CatchContractConstraints
-                      .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsStepAdjustmentInPaise,
-                  initialValue: draft.dynamicPricingStep ?? '',
-                  placeholder: '250',
-                  icon: CatchIcons.trend,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: digits,
-                  states: disabled,
-                  onChanged: handlers.onDemandStep,
-                  errorText: problems.contains(CreateProblem.demandPricing)
-                      ? positiveRequiredValidator(
-                          draft.dynamicPricingStep,
-                          l10n,
-                        )
-                      : null,
-                ),
-                CatchField.input(
-                  copy: copy,
-                  key: CreateEventFormKeys.dynamicPricingMax,
-                  title: l10n.hostsEditHostedEventScreenTitleMaxCurrencycode(
-                    currencyCode: currency,
-                  ),
-                  contract: CatchContractConstraints
-                      .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsMaxAdjustmentInPaise,
-                  initialValue: draft.dynamicPricingMax ?? '',
-                  placeholder: '1500',
-                  icon: CatchIcons.pricing,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: digits,
-                  states: disabled,
-                  onChanged: handlers.onDemandMax,
-                  errorText: problems.contains(CreateProblem.demandPricing)
-                      ? positiveRequiredValidator(draft.dynamicPricingMax, l10n)
-                      : null,
-                ),
-              ],
+          if (draft.dynamicPricingEnabled) ...[
+            CatchField.input(
+              copy: copy,
+              key: CreateEventFormKeys.dynamicPricingStep,
+              title: l10n.hostsEditHostedEventScreenTitleStepCurrencycode(
+                currencyCode: currency,
+              ),
+              contract: CatchContractConstraints
+                  .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsStepAdjustmentInPaise,
+              initialValue: draft.dynamicPricingStep ?? '',
+              placeholder: '250',
+              icon: CatchIcons.trend,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              states: disabled,
+              onChanged: handlers.onDemandStep,
+              errorText: problems.contains(CreateProblem.demandPricing)
+                  ? positiveRequiredValidator(draft.dynamicPricingStep, l10n)
+                  : null,
             ),
+            CatchField.input(
+              copy: copy,
+              key: CreateEventFormKeys.dynamicPricingMax,
+              title: l10n.hostsEditHostedEventScreenTitleMaxCurrencycode(
+                currencyCode: currency,
+              ),
+              contract: CatchContractConstraints
+                  .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsMaxAdjustmentInPaise,
+              initialValue: draft.dynamicPricingMax ?? '',
+              placeholder: '1500',
+              icon: CatchIcons.pricing,
+              keyboardType: TextInputType.number,
+              inputFormatters: digits,
+              states: disabled,
+              onChanged: handlers.onDemandMax,
+              errorText: problems.contains(CreateProblem.demandPricing)
+                  ? positiveRequiredValidator(draft.dynamicPricingMax, l10n)
+                  : null,
+            ),
+          ],
         ],
         EventAgeRangeField(
           key: CreateEventFormKeys.minAge,

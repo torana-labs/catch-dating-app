@@ -1,7 +1,6 @@
-/* eslint-disable max-len */
-import type {OrganizerDocument} from "../../shared/generated/firestoreAdminTypes";
-import {newSalesAccount} from "../../admin/sales/account";
-import type {SalesActivity, SalesOpportunity, SalesTask} from "../../admin/sales/types";
+import type {OrganizerDocument} from "../../platform/generated/firestoreAdminTypes";
+import {newSalesAccount} from "./account";
+import type {SalesActivity, SalesOpportunity, SalesTask} from "./types";
 
 type SalesOrigin = "admin_nomination" | "sales_inbound_intent" | "message_nomination" | "discovery_run" | "none";
 

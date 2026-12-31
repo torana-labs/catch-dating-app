@@ -27,4 +27,4 @@ Fades in over 240 ms; a failed picture keeps the placeholder colour.
 <!-- generated:flutter:end -->
 
 ## Replaces
-club_cover, hero images and YouTube embeds.
+Hero images and YouTube embeds.

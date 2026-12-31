@@ -1,16 +1,12 @@
-import {CatchField} from "@catch/web-ui";
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {CatchButton, CatchField, CatchForm} from "@catch/web-ui";
+import {cleanup, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {useState} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 
 import {
-  AdminButton,
-  AdminLinkButton,
-  AdminWorkspace,
-} from "./ui/AdminPrimitives";
-import {
   AdminPendingOperationProvider,
+  useAdminOperationPending,
   useAdminPendingOperationGuard,
 } from "./pendingOperation";
 
@@ -27,16 +23,15 @@ function deferred() {
 function PendingOperationHarness({
   pending,
   onConflictingStart,
-  onLink,
   onSubmit,
 }: {
   pending: Promise<void>;
   onConflictingStart: (started: boolean) => void;
-  onLink: () => void;
   onSubmit: (payload: {note: string}) => void;
 }) {
   const primaryOperation = useAdminPendingOperationGuard();
   const conflictingOperation = useAdminPendingOperationGuard();
+  const operationPending = useAdminOperationPending();
   const [note, setNote] = useState("reviewed snapshot");
 
   const submit = async () => {
@@ -53,39 +48,33 @@ function PendingOperationHarness({
 
   return (
     <>
-      <AdminButton
-        onClick={() => {
+      <CatchButton
+        label="Start conflicting operation"
+        onPressed={() => {
           const token = conflictingOperation.beginOperation();
           onConflictingStart(Boolean(token));
           if (token) conflictingOperation.endOperation(token);
         }}
-      >
-        Start conflicting operation
-      </AdminButton>
-      <AdminWorkspace>
+      />
+      <CatchForm pending={operationPending}>
         <CatchField recipe="input" title="Review note" onChanged={setNote} value={note} />
-        <AdminButton onClick={() => void submit()}>Submit snapshot</AdminButton>
-        <AdminLinkButton href="/other" onClick={onLink}>
-          Leave workspace
-        </AdminLinkButton>
-      </AdminWorkspace>
+        <CatchButton label="Submit snapshot" onPressed={() => void submit()} />
+      </CatchForm>
     </>
   );
 }
 
 describe("AdminPendingOperationProvider", () => {
-  it("freezes the visible workspace and rejects overlapping operations", async () => {
+  it("freezes the open form and rejects overlapping operations", async () => {
     const user = userEvent.setup();
     const request = deferred();
     const onConflictingStart = vi.fn();
-    const onLink = vi.fn();
     const onSubmit = vi.fn();
 
     render(
       <AdminPendingOperationProvider>
         <PendingOperationHarness
           onConflictingStart={onConflictingStart}
-          onLink={onLink}
           onSubmit={onSubmit}
           pending={request.promise}
         />
@@ -94,31 +83,23 @@ describe("AdminPendingOperationProvider", () => {
 
     await user.click(screen.getByRole("button", {name: "Submit snapshot"}));
 
-    const workspace = screen.getByRole("main");
     const note = screen.getByRole("textbox", {name: "Review note"});
-    const link = screen.getByRole("link", {name: "Leave workspace"});
-    await waitFor(() => expect(workspace.getAttribute("aria-busy")).toBe("true"));
-
-    expect(note.matches(":disabled")).toBe(true);
-    expect(link.getAttribute("aria-disabled")).toBe("true");
-    expect(link.getAttribute("tabindex")).toBe("-1");
+    await waitFor(() => expect(note.matches(":disabled")).toBe(true));
+    expect(screen.getByRole("button", {name: "Submit snapshot"}).matches(":disabled")).toBe(true);
 
     await user.click(
       screen.getByRole("button", {name: "Start conflicting operation"})
     );
-    fireEvent.click(link);
     await user.type(note, "changed after submit");
     const unload = new Event("beforeunload", {cancelable: true});
     window.dispatchEvent(unload);
 
     expect(onConflictingStart).toHaveBeenCalledWith(false);
-    expect(onLink).not.toHaveBeenCalled();
     expect(onSubmit).toHaveBeenCalledWith({note: "reviewed snapshot"});
     expect(note.getAttribute("value")).toBe("reviewed snapshot");
     expect(unload.defaultPrevented).toBe(true);
 
     request.resolve();
-    await waitFor(() => expect(workspace.getAttribute("aria-busy")).toBeNull());
-    expect(note.matches(":disabled")).toBe(false);
+    await waitFor(() => expect(note.matches(":disabled")).toBe(false));
   });
 });

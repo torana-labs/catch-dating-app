@@ -12,7 +12,7 @@ export interface CatchConsentNoteProps {
 /**
  * A form's consent line (issue #2144): one short secondary sentence with the
  * policy link inline at its end, rather than a button beside it. The link
- * takes the line's colour and an underline, so it reads on any ground.
+ * takes the line's color and an underline, so it reads on any ground.
  */
 export function CatchConsentNote({text, linkLabel, href}: CatchConsentNoteProps) {
   return (

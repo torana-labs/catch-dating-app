@@ -12,19 +12,29 @@ import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_needs_screen.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
+import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_room_map_controller.dart';
 import 'package:catch_host_app/live/live_room_screen.dart';
 import 'package:catch_host_app/live/live_scores_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/live_step_controller.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
+import 'package:catch_host_app/live/matches/matches_actions.dart';
+import 'package:catch_host_app/live/matches/matches_body.dart';
+import 'package:catch_host_app/live/matches/matches_controller.dart';
+import 'package:catch_host_app/live/matches/matches_standings_body.dart';
+import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/actions/event_contest_scores.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
+import 'package:catch_live/actions/formats_plan_actions.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -76,6 +86,9 @@ class HostLiveScreen extends ConsumerStatefulWidget {
 class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   DateTime? _clockNow;
   Timer? _tick;
+
+  /// When the matches were last known to be fresh.
+  DateTime? _boardAsOf;
 
   /// The view shown when the console is not on a router, as in previews.
   late HostLiveView _localView = widget.initialView;
@@ -136,6 +149,9 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
         EventSuccessController.completePlanMutation,
         EventSuccessController.resolveLateArrivalMutation,
         HostLiveStepCommands.pauseMutation,
+        HostMatchesCommands.manageMutation,
+        HostFormatsCommands.saveCourtsMutation,
+        EventContestScores.sendMutation,
       ],
       errorContext: AppErrorContext.event,
     );
@@ -176,35 +192,41 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                   key: const ValueKey<String>('host-live-format'),
                   icon: CatchIcons.grid,
                   tooltip: hostLiveFormatViewLabel(l10n, format),
-                  onPressed: actions.openFormatBoard,
+                  onPressed: () => actions.openFormatBoard(format),
                 ),
             ],
           );
           final alerts = ref.watch(
             hostLiveNightAlertsProvider(event, hostLiveAlertMinute(_now)),
           );
-          final now = HostLiveBody(
-            state: state,
-            now: _now,
-            changingStep: changingStep,
-            onNext: () => actions.setStep(state, state.activeIndex + 1),
-            onBack: () => actions.setStep(state, state.activeIndex - 1),
-            onPause: () => actions.pause(state, resume: false),
-            onResume: () => actions.pause(state, resume: true),
-            onFinish: () => actions.finish(state),
-            onOpenNeed: (need) => actions.openNeed(state, need),
-            onAllNeeds: actions.openNeeds,
-            onTools: () => openHostLiveTools(context, event),
-            onEnterScores: () => _select(HostLiveView.scores),
-            onMessage: actions.messageEveryone,
-            onRetry: () => ref
-                .read(hostLiveReadActionsProvider)
-                .retry(
-                  event,
-                  error: state.needsError ?? alerts.error ?? state.error,
-                ),
-            alerts: alerts,
-          );
+          void retry() => ref
+              .read(hostLiveReadActionsProvider)
+              .retry(
+                event,
+                error: state.needsError ?? alerts.error ?? state.error,
+              );
+          final matches = state.contests
+              ? _matches(context, state, actions, alerts, retry)
+              : null;
+          final now =
+              matches?.body ??
+              HostLiveBody(
+                state: state,
+                now: _now,
+                changingStep: changingStep,
+                onNext: () => actions.setStep(state, state.activeIndex + 1),
+                onBack: () => actions.setStep(state, state.activeIndex - 1),
+                onPause: () => actions.pause(state, resume: false),
+                onResume: () => actions.pause(state, resume: true),
+                onFinish: () => actions.finish(state),
+                onOpenNeed: (need) => actions.openNeed(state, need),
+                onAllNeeds: actions.openNeeds,
+                onTools: () => openHostLiveTools(context, event),
+                onEnterScores: () => _select(HostLiveView.scores),
+                onMessage: actions.messageEveryone,
+                onRetry: retry,
+                alerts: alerts,
+              );
           final views = hostLiveViews(state, expanded: expanded, seats: seats);
           if (views.length < 2) {
             const key = ValueKey<String>('host-live-screen');
@@ -225,15 +247,32 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 if (view == HostLiveView.now && expanded)
                   CatchScreenView<HostLiveView>.fixed(
                     value: view,
-                    label: hostLiveViewLabel(l10n, view),
+                    label: hostLiveViewLabel(
+                      l10n,
+                      view,
+                      outcome: state.outcome,
+                      contests: state.contests,
+                    ),
                     body: now,
+                    dock: matches?.dock,
                   )
                 else
                   CatchScreenView<HostLiveView>(
                     value: view,
-                    label: hostLiveViewLabel(l10n, view),
+                    label: hostLiveViewLabel(
+                      l10n,
+                      view,
+                      outcome: state.outcome,
+                      contests: state.contests,
+                    ),
+                    dock: view == HostLiveView.now ? matches?.dock : null,
                     body: switch (view) {
                       HostLiveView.now => now,
+                      HostLiveView.scores when matches != null =>
+                        HostMatchesStandingsBody(
+                          state: matches.state,
+                          onRetry: matches.onRetry,
+                        ),
                       HostLiveView.scores => HostLiveScoresSection(
                         event: event,
                       ),
@@ -245,6 +284,99 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
         },
       ),
     );
+  }
+
+  /// The board of an event on matches or stage turns, with its dock. It
+  /// takes the place of the run of show; help, late arrivals and messages
+  /// stay in Needs you now.
+  ({HostMatchesState state, Widget body, CatchDock? dock, VoidCallback onRetry})
+  _matches(
+    BuildContext context,
+    HostLiveState state,
+    HostLiveActions actions,
+    HostLiveNightAlerts alerts,
+    VoidCallback retryNeeds,
+  ) {
+    final event = widget.event;
+    final matches = ref.watch(hostMatchesControllerProvider(event));
+    final busy =
+        ref.watch(HostMatchesCommands.manageMutation).isPending ||
+        ref.watch(HostFormatsCommands.saveCourtsMutation).isPending ||
+        ref.watch(EventSuccessController.completePlanMutation).isPending;
+    final online = !ref.watch(isObviouslyOfflineProvider);
+    if (online && matches.board != null) _boardAsOf = _now;
+    final live = HostMatchesLiveActions(
+      context: context,
+      ref: ref,
+      event: event,
+      state: matches,
+      now: _now,
+      onTeams: () => actions.openFormatBoard(HostLiveFormatView.mix),
+    );
+    final board = live.board;
+    final step = state.status == HostLiveStatus.running
+        ? live.nextStep(
+            busy: busy,
+            onFinish: () => unawaited(_finish(context, state, actions)),
+          )
+        : null;
+    return (
+      state: matches,
+      onRetry: board.onRetry,
+      dock: step == null
+          ? null
+          : CatchDock(
+              header: switch (step.caption) {
+                final caption? => CatchText(
+                  caption,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                null => null,
+              },
+              primary: step.primary,
+              secondary: step.secondary,
+            ),
+      body: HostMatchesBody(
+        state: matches,
+        now: _now,
+        startsAt: event.startTime,
+        endsAt: event.endTime,
+        actions: board,
+        busy: busy,
+        online: online,
+        asOf: _boardAsOf,
+        needs: (rows) => HostLiveNeedsSection(
+          state: state,
+          now: _now,
+          alerts: alerts,
+          leading: rows,
+          onOpenNeed: (need) => actions.openNeed(state, need),
+          onAllNeeds: actions.openNeeds,
+          onRetry: retryNeeds,
+        ),
+        footer: HostLiveNightSection(
+          onMessage: actions.messageEveryone,
+          onTools: () => openHostLiveTools(context, event),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _finish(
+    BuildContext context,
+    HostLiveState state,
+    HostLiveActions actions,
+  ) async {
+    final l10n = context.l10n;
+    final sure = await showCatchConfirmDialog(
+      context: context,
+      copy: catchDialogCopy(l10n),
+      title: l10n.hostMatchesFinishTitle,
+      message: l10n.hostMatchesFinishBody,
+      confirmLabel: l10n.hostMatchesFinishEvent,
+    );
+    if ((sure ?? false) && mounted) actions.finish(state);
   }
 
   HostLiveView _view(BuildContext context) =>
@@ -401,10 +533,8 @@ class HostLiveActions {
   }
 
   /// Opens the format's own board (courts, team mixing, the crawl's stops
-  /// or pods) over the console; nothing for a format without one.
-  void openFormatBoard() {
-    final format = hostLiveFormatView(event);
-    if (format == null) return;
+  /// or pods) over the console.
+  void openFormatBoard(HostLiveFormatView format) {
     switch (format) {
       case HostLiveFormatView.courts:
         _push(

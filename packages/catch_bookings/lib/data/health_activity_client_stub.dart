@@ -1,6 +1,7 @@
 import 'package:catch_bookings/data/health_activity_client.dart';
 import 'package:catch_bookings/domain/runner_activity.dart';
 
+/// @feature health-activity
 HealthActivityClient createHealthActivityClient() {
   return const UnsupportedHealthActivityClient();
 }

@@ -70,6 +70,8 @@ class CreateEventPrefill {
         activityKind: event.activityKind.name,
         customActivityLabel: event.eventFormat.customActivityLabel,
         interactionModel: event.eventFormat.interactionModel.name,
+        unitOutcome:
+            event.eventFormat.eventSuccessPrimitives['unitOutcome'] as String?,
         paceName: event.pace.name,
         routePlan: event.eventFormat.routePlan?.toJson(),
         meetingPoint: event.locationName,

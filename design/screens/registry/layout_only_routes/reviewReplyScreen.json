@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "reviewReplyScreen"
+      ],
+      "file": "packages/catch_pages/lib/reviews/review_reply_screen.dart",
+      "symbol": "_ReviewReplyScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "A review opens its reply by name with the review in the link."
+}

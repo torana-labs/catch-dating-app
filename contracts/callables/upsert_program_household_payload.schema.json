@@ -8,7 +8,6 @@
   "required": [
     "programId",
     "label",
-    "primaryContactName",
     "memberGuestIds"
   ],
   "properties": {
@@ -35,7 +34,17 @@
     "primaryContactName": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 140
+      "maxLength": 140,
+      "description": "The contact by name, for someone who is not one of the members. A new household needs this or primaryContactGuestId; leaving both out keeps an existing household's contact."
+    },
+    "primaryContactGuestId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The member the household's link goes to. Must be one of memberGuestIds; their name, phone and email become the household's contact, and primaryContactName is ignored."
     },
     "primaryPhoneE164": {
       "type": [

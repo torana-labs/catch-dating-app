@@ -1,4 +1,5 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where offering a place is.
@@ -114,16 +115,32 @@ class HostOfferAdmission {
 
 /// The open offer.
 @immutable
+class HostOfferRequestView {
+  const HostOfferRequestView({
+    required this.request,
+    this.sending = false,
+    this.failed = false,
+  });
+
+  final HostOfferPaymentRequest request;
+  final bool sending;
+  final bool failed;
+}
+
+/// An offer already made, as the offer screen shows it.
+@immutable
 class HostOfferSelected {
   const HostOfferSelected({
     required this.name,
     required this.status,
     required this.expiresAt,
+    this.signedInAt,
     this.message,
     this.blocked = false,
     this.copied = false,
     this.openFailed = false,
     this.canOpenWhatsapp = false,
+    this.paymentRequest,
     this.manual,
     this.admission,
   });
@@ -131,6 +148,9 @@ class HostOfferSelected {
   final String? name;
   final HostOfferStatus status;
   final DateTime expiresAt;
+
+  /// When the guest signed in to the offer; null until they do.
+  final DateTime? signedInAt;
 
   /// The WhatsApp message, once it is prepared.
   final String? message;
@@ -140,6 +160,10 @@ class HostOfferSelected {
   final bool copied;
   final bool openFailed;
   final bool canOpenWhatsapp;
+
+  /// Asking for the money on the host's behalf; null where the platform
+  /// cannot send it for this offer.
+  final HostOfferRequestView? paymentRequest;
   final HostOfferManual? manual;
   final HostOfferAdmission? admission;
 }

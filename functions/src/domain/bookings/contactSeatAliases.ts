@@ -1,7 +1,7 @@
 import {seatIdentityAliasId, seatIdentityValueHash} from
-  "../../events/seatIdentityAuthority";
+  "./seatIdentityAuthority";
 import type {EventAttendeeDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 /**
  * Bookings-owned writes to a guest's seat aliases for the contexts that

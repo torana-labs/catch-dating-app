@@ -8,7 +8,7 @@ import {
  * The website lead client: the short forms on the marketing pages (send me
  * the guide, book a walkthrough, refer a host, new plans in my city, text
  * me the app link and so on) post a typed lead to /api/join-waitlist. See "Website Leads" in
- * docs/data_contracts.md and functions/src/waitlist/websiteLead.ts.
+ * docs/data_contracts.md and functions/src/domain/sales/waitlist/websiteLead.ts.
  *
  * This module owns no copy: each outcome names its state, and the caller
  * supplies the words for it from the content layer.
@@ -135,12 +135,12 @@ export function websiteLeadRequest(form: WebsiteLeadForm, phone: string, request
 
 /** The site's App Check token, loaded with Firebase only when a lead is sent. */
 async function siteAppCheckToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteAppCheckToken();
+  return (await import("../firebase/firebase")).getWebsiteAppCheckToken();
 }
 
 /** The signed-in account's ID token, loaded with Firebase Auth only when a referral is sent. */
 async function siteReferrerIdToken(): Promise<string | null> {
-  return (await import("../../firebase")).getWebsiteReferrerIdToken();
+  return (await import("../firebase/firebase")).getWebsiteReferrerIdToken();
 }
 
 export interface WebsiteLeadSubmissionOptions {

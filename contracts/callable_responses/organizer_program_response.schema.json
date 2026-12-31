@@ -64,6 +64,13 @@
      "type": "integer",
      "minimum": 0
     },
+    "rsvpDeadlineAtMillis": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
     "capabilities": {
      "type": "array",
      "items": {
@@ -188,6 +195,17 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 180
+     },
+     "venueLocation": {
+      "anyOf": [
+       {
+        "$ref": "../shared/event_common.schema.json#/definitions/eventMeetingLocation"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The venue's map pin, when the planner set one."
      },
      "status": {
       "type": "string",
@@ -328,6 +346,22 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 300
+     },
+     "latitude": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+     },
+     "longitude": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": -180,
+      "maximum": 180
      },
      "receptionContact": {
       "type": [

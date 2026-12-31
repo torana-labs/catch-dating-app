@@ -1,8 +1,8 @@
 "use client";
 import type {PlaybookPageDocument} from "../../content/playbook/playbookContract";
-import {PlaybookPage} from "../../features/playbook/PlaybookPage";
-import {playbookStructuredData} from "../../features/playbook/playbookStructuredData";
-import {MarketingConsentBanner} from "../../features/marketing/MarketingConsentBanner";
+import {PlaybookPage} from "../../features/playbook/ui/PlaybookPage";
+import {playbookStructuredData} from "../../features/playbook/model/playbookStructuredData";
+import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConsentBanner";
 import {publicJsonLd} from "../../shared/next/publicJsonLd";
 import {PageShell} from "../../shared/site";
 import {useLocation} from "react-router";

@@ -332,7 +332,7 @@
       "Host uses CatchSheet.standard or CatchSheet.filter with natural-height content; the shell owns the viewport cap, keyboard obstruction, clipping and terminal safe region.",
       "Use flat first field groups and sheet choice rows; editors use a full-width footer action. Legacy geometry controls remain only on the default constructor.",
       "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
-      "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups use CatchSection.fieldRows without color overrides, matching the muted ruled headings of action groups.",
+      "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups are a CatchSection whose child is the chip Wrap.",
       "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme.",
       "A contained sheet over a map sets overMap: things floating over a map use the surface color, so at night the sheet's edge reads against the map."
     ]

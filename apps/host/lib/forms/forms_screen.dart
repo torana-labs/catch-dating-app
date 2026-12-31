@@ -4,6 +4,7 @@ import 'package:catch_forms/data/read_models/host_form_new_response_count.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/forms/forms_body.dart';
+import 'package:catch_host_app/forms/forms_filter_sheet.dart';
 import 'package:catch_host_app/forms/forms_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -12,6 +13,8 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +24,8 @@ import 'package:go_router/go_router.dart';
 /// The People screen resolves the signed-in manager and the organizer and
 /// draws this view under its header and switcher. It reads the forms
 /// directory once per account (a new account never sees the last one's
-/// rows) and turns the body's callbacks into navigation.
+/// rows), narrowed to the search and filters it keeps, and turns the body's
+/// callbacks into navigation.
 class HostFormsDirectoryBody extends ConsumerStatefulWidget {
   const HostFormsDirectoryBody({
     super.key,
@@ -39,6 +43,28 @@ class HostFormsDirectoryBody extends ConsumerStatefulWidget {
 
 class _HostFormsDirectoryBodyState
     extends ConsumerState<HostFormsDirectoryBody> {
+  String _search = '';
+
+  /// [_search] once typing pauses: each new search opens its own listener.
+  String _query = '';
+  Timer? _typing;
+  HostFormPurpose? _purpose;
+  HostFormLifecycleStatus? _status;
+
+  @override
+  void dispose() {
+    _typing?.cancel();
+    super.dispose();
+  }
+
+  void _onSearch(String value) {
+    setState(() => _search = value);
+    _typing?.cancel();
+    _typing = Timer(CatchMotion.searchDebounce, () {
+      if (mounted) setState(() => _query = _search.trim());
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final uid = widget.uid;
@@ -46,7 +72,12 @@ class _HostFormsDirectoryBodyState
     final request = HostFormListRequest(
       organizerId: organizer.id,
       accountUid: uid,
-      statuses: HostFormLifecycleStatus.values.toSet(),
+      statuses: switch (_status) {
+        final status? => {status},
+        null => HostFormLifecycleStatus.values.toSet(),
+      },
+      purposes: {?_purpose},
+      query: _query.isEmpty ? null : _query,
     );
     final scope = (uid: uid, accountGeneration: 0, request: request);
     final directory = _directory(scope);
@@ -65,9 +96,16 @@ class _HostFormsDirectoryBodyState
     }
     return HostFormsBody(
       state: value == null
-          ? const HostFormsState.loading()
+          ? HostFormsState.loading(
+              search: _search,
+              purpose: _purpose,
+              formStatus: _status,
+            )
           : HostFormsState(
               status: HostFormsStatus.content,
+              search: _search,
+              purpose: _purpose,
+              formStatus: _status,
               forms: value.forms,
               newResponseCounts: {
                 for (final form in value.forms)
@@ -86,6 +124,8 @@ class _HostFormsDirectoryBodyState
               loadingMore: value.loadingMore,
               loadMoreError: value.loadMoreError,
             ),
+      onSearch: _onSearch,
+      onFilters: () => unawaited(_openFilters()),
       onOpenForm: (form) => _openForm(context, form),
       onCreate: () => openHostNewForm(context, organizer.id),
       onLoadMore: () => unawaited(
@@ -95,6 +135,28 @@ class _HostFormsDirectoryBodyState
       ),
     );
   }
+
+  /// A tapped choice shows at once in the sheet and in the list behind it.
+  Future<void> _openFilters() => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        void apply(VoidCallback change) {
+          if (!mounted) return;
+          setState(change);
+          setSheetState(() {});
+        }
+
+        return HostFormsFilterSheet(
+          purpose: _purpose,
+          status: _status,
+          onPurpose: (purpose) => apply(() => _purpose = purpose),
+          onStatus: (status) => apply(() => _status = status),
+          onDone: () => Navigator.of(sheetContext).pop(),
+        );
+      },
+    ),
+  );
 
   /// The forms directory once the account gate has refreshed it for this
   /// manager; the directory controller then owns paging.

@@ -1,21 +1,30 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_section.dart';
+import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_screen_state.dart';
+import 'package:catch_host_app/events/requests/guest_picks_controller.dart';
+import 'package:catch_host_app/events/requests/request_answer_controller.dart';
+import 'package:catch_host_app/events/requests/request_feedback.dart';
+import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -65,8 +74,10 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       eventId: eventId,
     );
     final state = ref.watch(hostEventWorkspaceControllerProvider(request));
-    final uid = ref.watch(uidProvider).value;
-    final organizer = ref.watch(watchOrganizerProvider(organizerId)).value;
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+    final organizer = catchAsyncStateFromAsyncValue(
+      ref.watch(watchOrganizerProvider(organizerId)),
+    ).value;
     final cancelling = ref
         .watch(HostEventBookingController.hostCancelEventMutation)
         .isPending;
@@ -82,6 +93,17 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       ],
       errorContext: AppErrorContext.event,
     );
+    final edits = catchAsyncStateFromAsyncValue(
+      ref.watch(organizerEventEditsProvider(organizerId: organizerId)),
+    );
+    final picksProvider = hostEventGuestPicksControllerProvider(eventId);
+    final picks = ref.watch(picksProvider);
+    // The guests are read here only once a list that has a dock is open.
+    final guests =
+        picks.list == HostEventGuestList.asked || picks.picked != null
+        ? ref.watch(hostEventGuestsControllerProvider(request))
+        : null;
+    final answer = ref.watch(hostEventRequestAnswerControllerProvider(eventId));
     final event = state.event;
     final clock = now ?? DateTime.now();
     final denied =
@@ -155,6 +177,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                     state: state,
                     now: clock,
                     cancelling: cancelling || deleting,
+                    unpublished: edits.value?[eventId]?.changed.length ?? 0,
                     onAction: actions.act,
                     onRetry: () => ref
                         .read(hostEventWorkspaceReadActionsProvider)
@@ -167,6 +190,98 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             body: denied
                 ? deniedBody
                 : HostEventGuestsSection(request: request),
+            dock: switch (picks) {
+              _ when denied || guests == null => null,
+              HostEventGuestPicks(
+                list: HostEventGuestList.asked,
+                picked: final picked?,
+              ) =>
+                CatchDock.custom(
+                  header: CatchText(
+                    picked.isEmpty
+                        ? l10n.hostSortPickPrompt
+                        : l10n.hostSortMovePicked(count: picked.length),
+                    tone: CatchTextTone.secondary,
+                  ),
+                  child: HostPileChoiceRow(
+                    pile: picks.pile.pile,
+                    onMove: picked.isEmpty
+                        ? null
+                        : (pile) {
+                            ref.read(picksProvider.notifier).pick(null);
+                            unawaited(
+                              moveHostEventRequests(
+                                context,
+                                request: request,
+                                piles: {for (final uid in picked) uid: pile},
+                              ),
+                            );
+                          },
+                  ),
+                ),
+              HostEventGuestPicks(list: HostEventGuestList.asked) =>
+                !answer.started && guests.toSend == 0
+                    ? null
+                    : CatchDock(
+                        header: CatchText(
+                          answer.sending
+                              ? l10n.hostAnswerProgress(
+                                  count: answer.outcomes.length,
+                                  total: answer.people.length,
+                                )
+                              : l10n.hostAnswerReady(
+                                  letIn: guests
+                                      .askedIn(HostPileFilter.letIn)
+                                      .length,
+                                  notNow: guests
+                                      .askedIn(HostPileFilter.notNow)
+                                      .length,
+                                ),
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
+                        primary: CatchDockAction(
+                          key: const ValueKey<String>('host-sort-review'),
+                          label: l10n.hostAnswerTitle,
+                          onPressed: () => unawaited(
+                            reviewHostEventRequests(context, request: request),
+                          ),
+                        ),
+                      ),
+              HostEventGuestPicks(:final picked) => CatchDock(
+                header: CatchText(
+                  picked == null || picked.isEmpty
+                      ? l10n.hostGuestsPickOffer
+                      : guests.placesLeft == null
+                      ? l10n.hostGuestsOfferHears
+                      : l10n.hostGuestsPlacesLeft(count: guests.placesLeft!),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('host-guests-offer-picked'),
+                  label: l10n.hostGuestsOfferPicked(count: picked?.length ?? 0),
+                  onPressed:
+                      picked == null ||
+                          picked.isEmpty ||
+                          picked.length > (guests.placesLeft ?? picked.length)
+                      ? null
+                      : () {
+                          ref.read(picksProvider.notifier).pick(null);
+                          unawaited(
+                            offerHostEventPlaces(
+                              context,
+                              eventId: request.eventId,
+                              uids: [
+                                for (final guest in guests.offerable)
+                                  if (picked.contains(guest.uid)) guest.uid!,
+                              ],
+                            ),
+                          );
+                        },
+                ),
+              ),
+            },
           ),
         ],
       ),

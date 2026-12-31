@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_toggle_input.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
+import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchFieldTrailingRow extends StatelessWidget {
@@ -30,7 +31,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
         return IconTheme(
           data: IconThemeData(color: resolvedColor, size: CatchIconSize.md),
           child: DefaultTextStyle.merge(
-            style: CatchTextStyles.bodyLead(context, color: resolvedColor),
+            style: CatchTextStyles.bodyInput(context, color: resolvedColor),
             child: child,
           ),
         );
@@ -61,7 +62,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
         fallback = IconTheme(
           data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
           child: DefaultTextStyle.merge(
-            style: CatchTextStyles.bodyLead(context, color: t.ink3),
+            style: CatchTextStyles.bodyInput(context, color: t.ink3),
             child: child,
           ),
         );
@@ -128,11 +129,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
   }) => CatchFieldTrailingRow._(
     key: key,
     topPadding: topPadding,
-    builder: (context) => Icon(
-      CatchIcons.disclosure,
-      size: CatchFieldTokens.disclosureGlyphExtent,
-      color: color ?? CatchTokens.of(context).ink3,
-    ),
+    builder: (context) => CatchDisclosureIcon(color: color),
   );
 
   factory CatchFieldTrailingRow.rotatingChevron({

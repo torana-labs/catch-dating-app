@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the generated dispatch registry for each source collection
-// (issue #2451): functions/src/<area>/dispatch/<source>.generated.ts imports
+// (issue #2451): functions/src/entries/<area>/dispatch/<source>.generated.ts imports
 // every defineProjections set that names the source and passes them to
 // dispatchTrigger, the one trigger for that collection. The registry is the
 // one module the Functions context check lets import any context
@@ -14,7 +14,7 @@ import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 
 export const sourcesConfigPath = "functions/dispatch-sources.json";
 export const runtimePath = "functions/src/platform/dispatch/runtime.ts";
-export const registryPattern = /^functions\/src\/([^/]+)\/dispatch\/([^/]+)\.generated\.ts$/u;
+export const registryPattern = /^functions\/src\/entries\/([^/]+)\/dispatch\/([^/]+)\.generated\.ts$/u;
 const sourceRoot = "functions/src/";
 const camelName = /^[a-z][A-Za-z0-9]{0,63}$/u;
 const areaName = /^[A-Za-z][A-Za-z0-9]*$/u;
@@ -28,7 +28,7 @@ const isCliEntrypoint =
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 export const registryPath = (area, source) =>
-  `functions/src/${area}/dispatch/${source}.generated.ts`;
+  `functions/src/entries/${area}/dispatch/${source}.generated.ts`;
 export const dispatcherName = (source) =>
   `dispatch${source[0].toUpperCase()}${source.slice(1)}`;
 
@@ -161,7 +161,7 @@ export function planDispatchRegistries({config, files}) {
     const registrations = bySource.get(source.id) ?? [];
     if (registrations.length === 0) continue;
     outputs.set(registryPath(source.area, source.id), renderRegistry(source, registrations));
-    const entry = `functions/src/${source.area}/functions.ts`;
+    const entry = `functions/src/entries/${source.area}/functions.ts`;
     if (!areaReExports(files.get(entry), source)) {
       errors.push(`${entry} must re-export ${dispatcherName(source.id)} from ` +
         `"./dispatch/${source.id}.generated", or the dispatcher never deploys.`);
@@ -207,7 +207,7 @@ function printHelp() {
   node tool/architecture/generate_dispatch_registries.mjs          write the registries
   node tool/architecture/generate_dispatch_registries.mjs --check  fail when one is stale
 
-Writes functions/src/<area>/dispatch/<source>.generated.ts for each source in
+Writes functions/src/entries/<area>/dispatch/<source>.generated.ts for each source in
 ${sourcesConfigPath} that has at least one set registered with
 export const <name> = defineProjections("<source>", [...]) in functions/src.
 --check also fails on a registration for an unlisted source, a malformed

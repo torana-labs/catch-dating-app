@@ -381,7 +381,9 @@ export function validateEnvironmentReadinessManifest(
     }
   }
 
-  const readerPaths = new Set();
+  // One file may read two pinned references of the same secret, each its own
+  // parameter; anything else sharing a file is a copied entry.
+  const readerPaths = new Map();
   for (const reader of manifest.directReaders ?? []) {
     const label = reader?.id ?? "<direct reader>";
     if (ids.has(label)) errors.push(`${label}: duplicate id.`);
@@ -409,8 +411,12 @@ export function validateEnvironmentReadinessManifest(
       }
     }
     for (const source of reader.sourcePaths) {
-      if (readerPaths.has(source)) errors.push(`${label}: duplicate reader source.`);
-      readerPaths.add(source);
+      const earlier = readerPaths.get(source) ?? [];
+      if (earlier.some((other) => other.kind !== "parameter" || reader.binding.kind !== "parameter" ||
+          other.secret !== reader.binding.secret || other.parameter === reader.binding.parameter)) {
+        errors.push(`${label}: duplicate reader source.`);
+      }
+      readerPaths.set(source, [...earlier, reader.binding]);
       if (!source.startsWith("functions/src/") || source.includes("..") ||
           sourcePathExists && !sourcePathExists(source)) errors.push(`${label}: invalid reader source.`);
     }
@@ -419,7 +425,7 @@ export function validateEnvironmentReadinessManifest(
     for (const source of directReaderPaths) {
       if (!readerPaths.has(source)) errors.push(`Direct secret reader is missing from manifest: ${source}.`);
     }
-    for (const source of readerPaths) {
+    for (const source of readerPaths.keys()) {
       if (!directReaderPaths.has(source)) errors.push(`Manifest direct reader is not found in source: ${source}.`);
     }
   }

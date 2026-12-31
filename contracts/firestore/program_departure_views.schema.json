@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/program_departure_views.schema.json",
   "title": "ProgramDepartureViewDocument",
-  "description": "Server-maintained departures desk row of one outbound journey from a hotel: exactly the row getProgramDeparturesRoster returned (guest name, party, flight, leave-by time, the guest's room and desk state). The desk counts are computed on the phone from the rows and its clock. Written by triggers on programTravelLegs, programStays, programGuests and programTravelParties. Readable by accounts whose hotel desk duty covers the hotel, and the programme owner. Never a phone number or other contact field, and never identity, permission or mutation authority.",
+  "description": "Server-maintained departures desk row of one outbound journey from a hotel: the row getProgramDeparturesRoster returned (guest name, party, flight, leave-by time, the guest's room and desk state) plus the stored car details a planner's edit must keep. Rows written before those were added lack them. The desk counts are computed on the phone from the rows and its clock. Written by triggers on programTravelLegs, programStays, programGuests and programTravelParties. Readable by accounts whose hotel desk duty covers the hotel, and the programme owner. Never a phone number or other contact field, and never identity, permission or mutation authority.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "programDepartureViews",
@@ -92,6 +92,29 @@
         "left",
         "carNotNeeded"
       ]
+    },
+    "partyId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The car party the journey rides with; its route is fixed while it does."
+    },
+    "pickupPointId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The program's pickup point the car goes to; null when the guest needs no car."
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "../shared/program_common.schema.json#/definitions/vehicleCapability"
+      }
+    },
+    "dedicatedVehicle": {
+      "type": "boolean"
     },
     "revision": {
       "type": "integer",

@@ -1,8 +1,7 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {CatchChip, type CatchChipData} from "./CatchChip";
+import {CatchChip} from "./CatchChip";
 import {CatchSurface} from "./CatchSurface";
-const data: CatchChipData = {label: "Pickleball", icon: <svg aria-hidden="true" />, accent: "pickleball"};
 afterEach(cleanup);
 describe("CatchChip constructor semantics", () => {
   it("keeps tags passive and keeps their visible label", () => {
@@ -42,21 +41,14 @@ describe("CatchChip constructor semantics", () => {
     fireEvent.click(screen.getByRole("button", {name: "Delete: Rooftop"}));
     expect(remove).toHaveBeenCalledOnce(); expect(submit).not.toHaveBeenCalled();
   });
-  it("does not activate disabled selectable, removal or activity actions", () => {
+  it("does not activate disabled selectable or removal actions", () => {
     const action = vi.fn();
     render(<><CatchChip recipe="selectable" label="Choice" selected={false} enabled={false} onChanged={action} />
-      <CatchChip recipe="removable" label="Place" enabled={false} onRemove={action} />
-      <CatchChip recipe="activity" data={data} enabled={false} onTap={action} /></>);
+      <CatchChip recipe="removable" label="Place" enabled={false} onRemove={action} /></>);
     for (const button of screen.getAllByRole("button")) {
       expect((button as HTMLButtonElement).disabled).toBe(true); fireEvent.click(button);
     }
     expect(action).not.toHaveBeenCalled();
-  });
-  it("keeps activity identity passive until a callback exists and accepts a label override", () => {
-    const {rerender} = render(<CatchChip recipe="activity" data={data} label="Saturday pickleball" />);
-    expect(screen.getByText("Saturday pickleball")).toBeDefined(); expect(screen.queryByRole("button")).toBeNull();
-    const tap = vi.fn(); rerender(<CatchChip recipe="activity" data={data} onTap={tap} />);
-    fireEvent.click(screen.getByRole("button", {name: "Pickleball"})); expect(tap).toHaveBeenCalledOnce();
   });
   it("uses resolved semantic copy without dropping visible text", () => {
     render(<CatchChip recipe="removable" label="Rooftop" semanticsLabel="Remove rooftop preference" onRemove={() => {}} />);
@@ -64,12 +56,12 @@ describe("CatchChip constructor semantics", () => {
     expect(screen.getByText("Rooftop")).toBeDefined();
   });
   it("exposes a passive semantic override as alternative text", () => {
-    render(<CatchChip recipe="tag" label="5 km" semanticsLabel="Five kilometres" />);
-    expect(screen.getByText("Five kilometres")).toBeDefined();
+    render(<CatchChip recipe="tag" label="5 km" semanticsLabel="Five kilometers" />);
+    expect(screen.getByText("Five kilometers")).toBeDefined();
     expect(screen.getByText("5 km").closest('[aria-hidden="true"]')).not.toBeNull();
   });
   it("rejects raw CSS strings in the named activity slot", () => {
-    expect(() => CatchChip({recipe: "activity", data: {...data, accent: "#ff0000" as never}})).toThrow("activity token");
+    expect(() => CatchChip({recipe: "selectable", label: "Dinner", selected: true, onChanged: () => {}, accent: "#ff0000" as never})).toThrow("activity token");
   });
 });
 

@@ -1,3 +1,4 @@
+import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/events/rehearsal_practice_state.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
@@ -9,6 +10,8 @@ import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_membership.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'rehearsal_practice_controller.g.dart';
@@ -22,11 +25,13 @@ HostRehearsalPracticeState hostRehearsalPracticeController(
   Ref ref,
   String sessionId,
 ) {
-  final value = ref.watch(eventRehearsalProvider(sessionId));
+  final value = catchAsyncStateFromAsyncValue(
+    ref.watch(eventRehearsalProvider(sessionId)),
+  );
   final rehearsal = value.value;
   if (rehearsal == null) {
     return switch (value) {
-      AsyncValue(:final error?) => HostRehearsalPracticeState(
+      CatchAsyncState(:final error?) => HostRehearsalPracticeState(
         status: HostRehearsalPracticeStatus.error,
         error: error,
       ),
@@ -83,7 +88,9 @@ HostRehearsalPracticeState hostRehearsalPracticeState(
       boards: false,
     ),
     scores: hostLiveScoresState(
-      event: event,
+      outcome: EventSuccessActivityProfile.forFormat(
+        event.eventFormat,
+      ).unitOutcome,
       plan: plan,
       standings: projection.standings,
       assignments: projection.assignments,

@@ -3,7 +3,7 @@ import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {dataMode} from "../../../shared/api/dataMode";
-import type {SalesLifecycleStage} from "./salesTypes";
+import type {SalesLifecycleStage} from "../model/salesTypes";
 export interface SalesFunnelReport {
   schemaVersion: 1; asOf: string; since: string;
   coverage: "complete_bounded_snapshot";

@@ -1,5 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   exportLedger,
@@ -14,7 +15,9 @@ export interface FinanceMonthController {
   month: string;
   data: FinanceMonth | null;
   loadState: "loading" | "error" | "ready";
+  /** The server's own reason, when it gave one. */
   loadError: string | null;
+  retry: () => void;
   isSaving: boolean;
   isExporting: boolean;
   actionError: string | null;
@@ -45,13 +48,14 @@ export function useFinanceMonthController({initialMonth}: {
   });
   // lease-exempt: builds a CSV from the month's records and writes nothing.
   const ledger = useMutation({mutationFn: () => exportLedger(month)});
-  const error = save.error ?? ledger.error;
   return {
     month, data: query.data ?? null,
-    loadState: query.isPending ? "loading" : query.isError ? "error" : "ready",
-    loadError: query.error instanceof Error ? query.error.message : null,
+    loadState: query.data ? "ready" : query.isError ? "error" : "loading",
+    loadError: query.error ? errorText(query.error, "") || null : null,
+    retry: () => void query.refetch(),
     isSaving: save.isPending, isExporting: ledger.isPending,
-    actionError: error instanceof Error ? error.message : null,
+    actionError: save.error ? errorText(save.error, "The cost was not saved. Try again.") :
+      ledger.error ? errorText(ledger.error, "The export was not made. Try again.") : null,
     setMonth,
     saveCost: async (category, rupees, note) => {
       if (rupees !== null && (!Number.isFinite(rupees) || rupees < 0)) {

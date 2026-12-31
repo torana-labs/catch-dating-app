@@ -7,8 +7,6 @@ import 'dart:async';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +19,6 @@ part 'catch_field_control.dart';
 part 'catch_field_edit.dart';
 part 'catch_field_input.dart';
 part 'catch_field_input_configuration.dart';
-part 'catch_field_layout.dart';
 part 'catch_field_properties.dart';
 part 'catch_field_render.dart';
 part 'catch_field_row_modes.dart';
@@ -46,8 +43,7 @@ final class CatchField<T> extends StatefulWidget
   static const pressOverlayKey = ValueKey<String>('catch-field-press-overlay');
 
   const CatchField.read({
-    CatchFieldCopy? copy,
-    CatchFieldLayout? content,
+    required CatchFieldCopy copy,
     Key? key,
     CatchFieldSecondaryAction? secondaryAction,
     Set<WidgetState> states = const <WidgetState>{},
@@ -88,7 +84,6 @@ final class CatchField<T> extends StatefulWidget
          placeholder: placeholder,
          valid: valid,
          status: status,
-         layout: content,
        );
 
   /// A natural-height title plus supporting-copy row.
@@ -143,40 +138,6 @@ final class CatchField<T> extends StatefulWidget
          navigation: onTap != null,
        );
 
-  /// An ordinary destination row with a passive, typed content layout.
-  const CatchField.navigate({
-    Key? key,
-    required CatchFieldLayout content,
-    required VoidCallback onActivate,
-    CatchFieldSecondaryAction? secondaryAction,
-    Set<WidgetState> states = const {},
-  }) : this._row(
-         copy: null,
-         key: key,
-         secondaryAction: secondaryAction,
-         states: states,
-         onTap: onActivate,
-         layout: content,
-         navigation: true,
-       );
-
-  /// Inert row with the same layout and disclosure geometry as a live Field.
-  ///
-  /// Use through a loading Section, which applies the skeleton effect while
-  /// retaining the real row gutter, divider, and interaction-plane geometry.
-  @internal
-  const CatchField.loading({
-    Key? key,
-    required CatchFieldLayout content,
-    bool navigable = true,
-  }) : this._row(
-         copy: null,
-         key: key,
-         showChevron: navigable,
-         navigation: navigable,
-         layout: content,
-       );
-
   const CatchField.nav({
     required CatchFieldCopy copy,
     Key? key,
@@ -223,33 +184,6 @@ final class CatchField<T> extends StatefulWidget
          errorText: errorText,
          valid: valid,
          status: status,
-         navigation: true,
-       );
-
-  /// A reorderable record with a full-width title and supporting metadata.
-  ///
-  /// The caller owns drag behavior through [leading]. The field owns the
-  /// left-handle lane, naturally wrapping title and metadata, press semantics, and
-  /// trailing disclosure affordance.
-  const CatchField.sortable({
-    required CatchFieldCopy copy,
-    Key? key,
-    required String title,
-    required String metadata,
-    required Widget leading,
-    required VoidCallback? onTap,
-    bool showChevron = true,
-  }) : this._row(
-         copy: copy,
-         key: key,
-         title: title,
-         leading: leading,
-         onTap: onTap,
-         showChevron: showChevron,
-         inlineMetadata: metadata,
-         emphasis: CatchFieldEmphasis.title,
-         leadingExtent: CatchSpacing.s11,
-         bodyMaxLines: 1,
          navigation: true,
        );
 
@@ -312,9 +246,9 @@ final class CatchField<T> extends StatefulWidget
     String? contractExemption,
     required bool value,
     required ValueChanged<bool>? onChanged,
-    int titleMaxLines = 1,
-    int bodyMaxLines = 2,
-    this.emphasis = CatchFieldEmphasis.body,
+    int titleMaxLines = 2,
+    int bodyMaxLines = 3,
+    this.emphasis = CatchFieldEmphasis.title,
     this.tone = CatchFieldTone.normal,
     this.icon,
     this.iconColor,
@@ -695,62 +629,6 @@ final class CatchField<T> extends StatefulWidget
     errorText: errorText,
   );
 
-  /// A disclosure holding one CatchSliderInput: [valueLabelBuilder] writes
-  /// the value in the collapsed row and over the track ("4 rounds").
-  factory CatchField.slider({
-    required CatchFieldCopy copy,
-    Key? key,
-    required String title,
-    CatchContractFieldConstraints? contract,
-    required double value,
-    required ValueChanged<double>? onChanged,
-    ValueChanged<double>? onChangeEnd,
-    double min = 0,
-    double max = 100,
-    int? divisions,
-    String Function(double value)? valueLabelBuilder,
-    SemanticFormatterCallback? semanticValueBuilder,
-    CatchFieldMode disclosureMode = CatchFieldMode.localCollapsed,
-    ValueChanged<bool>? onOpenChanged,
-    VoidCallback? onCancel,
-    VoidCallback? onSubmit,
-    CatchFieldStatus status = CatchFieldStatus.idle,
-    Set<WidgetState> states = const <WidgetState>{},
-    IconData? icon,
-    Color? iconColor,
-    CatchFieldTone tone = CatchFieldTone.normal,
-    String? error,
-    String? errorText,
-  }) => CatchField<T>.control(
-    copy: copy,
-    key: key,
-    title: title,
-    contract: contract,
-    body: valueLabelBuilder?.call(value),
-    disclosureMode: disclosureMode,
-    onOpenChanged: onOpenChanged,
-    onCancel: onCancel,
-    onSubmit: onSubmit,
-    status: status,
-    states: states,
-    icon: icon,
-    iconColor: iconColor,
-    tone: tone,
-    error: error,
-    errorText: errorText,
-    child: CatchSliderInput(
-      value: value,
-      onChanged: status == CatchFieldStatus.saving ? null : onChanged,
-      onChangeEnd: onChangeEnd,
-      min: min,
-      max: max,
-      divisions: divisions,
-      label: title,
-      valueLabelBuilder: valueLabelBuilder,
-      semanticValueBuilder: semanticValueBuilder,
-    ),
-  );
-
   /// An explicit-save row with a stable label/value lane and animated content.
   /// This primitive owns edit affordances, focus, typography, and actions.
   /// Content and commit actions animate below the row.
@@ -863,7 +741,7 @@ final class CatchField<T> extends StatefulWidget
 
   // One const initialization path keeps row modes on the same slot defaults.
   const CatchField._row({
-    required CatchFieldCopy? copy,
+    required CatchFieldCopy copy,
     super.key,
     this.title,
     this.body,
@@ -876,12 +754,10 @@ final class CatchField<T> extends StatefulWidget
     this.leading,
     this.leadingExtent,
     this.status = CatchFieldStatus.idle,
-    CatchFieldLayout? layout,
     CatchFieldSecondaryAction? secondaryAction,
     int titleMaxLines = 1,
     int bodyMaxLines = 2,
     bool contentRow = false,
-    String? inlineMetadata,
     String? valueText,
     int valueMaxLines = 1,
     bool? showChevron,
@@ -893,22 +769,7 @@ final class CatchField<T> extends StatefulWidget
     VoidCallback? onTap,
     bool add = false,
     bool navigation = false,
-  }) : assert(copy != null || layout != null),
-       assert(status == CatchFieldStatus.idle || copy != null),
-       assert(
-         layout == null ||
-             (title == null &&
-                 body == null &&
-                 actions == null &&
-                 icon == null &&
-                 iconColor == null &&
-                 leading == null &&
-                 leadingExtent == null &&
-                 valueText == null &&
-                 placeholder == null),
-         'Typed Field content owns all passive slots; do not mix legacy slots.',
-       ),
-       assert(
+  }) : assert(
          !contentRow ||
              labelMode == CatchFieldLabelTextMode.visible ||
              labelMode == CatchFieldLabelTextMode.optional,
@@ -933,12 +794,10 @@ final class CatchField<T> extends StatefulWidget
        meta = null,
        trailing = null,
        _config = (
-         layout: layout,
          secondaryAction: secondaryAction,
          titleMaxLines: titleMaxLines,
          bodyMaxLines: bodyMaxLines,
          contentRow: contentRow,
-         inlineMetadata: inlineMetadata,
          valueText: valueText,
          valueMaxLines: valueMaxLines,
          showChevron: showChevron,
@@ -1037,8 +896,6 @@ final class CatchField<T> extends StatefulWidget
     helperTone: helperTone,
   );
 
-  static const double compactControlHeight =
-      CatchControlMetrics.compactMinHeight;
   static const double mdControlHeight = CatchControlMetrics.mdMinHeight;
 
   /// Canonical at-rest copy for an empty editable row.

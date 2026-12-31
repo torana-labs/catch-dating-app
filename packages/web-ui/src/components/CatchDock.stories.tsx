@@ -2,12 +2,11 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAvatar} from "./CatchAvatar";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchDock} from "./CatchDock";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchStack} from "./CatchStack";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchDock",
@@ -22,16 +21,16 @@ const noop = () => undefined;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText tone="secondary" variant="body-meta">{label}</CatchText>
       <div style={{border: "var(--catch-stroke-hairline) dashed var(--catch-theme-line2)"}}>{children}</div>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function States() {
   return (
-    <CatchGrid columns={2} compactColumns={1}>
+    <CatchStack columns={2}>
       <State label="android-anchored (the web's chrome)"><CatchDock label="Book 1 place · ₹299" onPressed={noop} recipe="primary" /></State>
       <State label="leading-content">
         <CatchDock label="Message the host" leading={<CatchAvatar name="Kabir Mehta" size={40} />} onPressed={noop} recipe="primary" />
@@ -65,15 +64,15 @@ function States() {
       <State label="custom">
         <CatchDock>
           <div style={{alignItems: "center", display: "flex", justifyContent: "space-between"}}>
-            <CatchLegacyText as="span" variant="sectionTitle">₹299</CatchLegacyText>
+            <CatchText tone="primary" variant="title-row">₹299</CatchText>
             <CatchButton label="Book" onPressed={noop} size="md" />
           </div>
         </CatchDock>
       </State>
-      <State label="custom-no-safe-area"><CatchDock includeSafeArea={false}><CatchLegacyText as="span" variant="bodyM">Tools</CatchLegacyText></CatchDock></State>
+      <State label="custom-no-safe-area"><CatchDock includeSafeArea={false}><CatchText tone="primary" variant="body-small">Tools</CatchText></CatchDock></State>
       <State label="embedded (primaryContent)"><CatchDock label="Continue" onPressed={noop} recipe="primaryContent" /></State>
       <State label="page action"><CatchDock label="Save changes" onPressed={noop} recipe="pageAction" /></State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -86,8 +85,8 @@ export const Contract: Story = {
   args: meta.args,
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

@@ -1,4 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_row_end_layout.dart';
+import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +70,31 @@ class CatchFieldRow extends StatelessWidget {
             final trailingMaxWidth = rowConstraints.hasBoundedWidth
                 ? rowConstraints.maxWidth / 2
                 : double.infinity;
+            final trailing = this.trailing;
+            // At large text a trailing part that would take a quarter of the row drops
+            // under the body, as it does in a list row.
+            if (trailing != null &&
+                rowConstraints.hasBoundedWidth &&
+                MediaQuery.textScalerOf(context).scale(1) >= 1.6) {
+              return CatchRowEndLayout(
+                padding: 0,
+                leadGap: leadingGap,
+                endGap: trailingGap,
+                stackGap: CatchSpacing.s1,
+                footerGap: 0,
+                endShare: 0.25,
+                leadAlign: crossAxisAlignment,
+                endAlign: crossAxisAlignment,
+                leading: leading == null
+                    ? null
+                    : Padding(
+                        padding: EdgeInsets.only(top: leadingTopPadding),
+                        child: leading,
+                      ),
+                body: CatchRowTextLayout(child: body),
+                trailing: trailing,
+              );
+            }
             return Row(
               crossAxisAlignment: crossAxisAlignment,
               children: [
@@ -78,7 +105,7 @@ class CatchFieldRow extends StatelessWidget {
                   ),
                   SizedBox(width: leadingGap),
                 ],
-                Expanded(child: body),
+                Expanded(child: CatchRowTextLayout(child: body)),
                 if (trailing != null) ...[
                   SizedBox(width: trailingGap),
                   ConstrainedBox(

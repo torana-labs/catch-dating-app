@@ -111,16 +111,18 @@ class HostFormatsCourtsBody extends StatelessWidget {
               on: sitter.minutesOn,
               off: sitter.minutesOff,
             ),
-            status: expanded
-                ? null
+            end: expanded
+                ? const CatchRowEnd.none()
                 : switch (sitter.next) {
-                    HostFormatsSitOutNext.plays => l10n.hostFormatsPlaysNext,
-                    HostFormatsSitOutNext.outAgain => l10n.hostFormatsOutAgain,
+                    HostFormatsSitOutNext.plays => CatchRowEnd.value(
+                      l10n.hostFormatsPlaysNext,
+                      tone: CatchIndexRowTone.success,
+                    ),
+                    HostFormatsSitOutNext.outAgain => CatchRowEnd.value(
+                      l10n.hostFormatsOutAgain,
+                      tone: CatchIndexRowTone.warning,
+                    ),
                   },
-            statusTone: switch (sitter.next) {
-              HostFormatsSitOutNext.plays => CatchIndexRowTone.success,
-              HostFormatsSitOutNext.outAgain => CatchIndexRowTone.warning,
-            },
           ),
       ],
     );
@@ -292,23 +294,22 @@ class HostFormatsCourtsBody extends StatelessWidget {
               CatchStack(
                 direction: CatchStackDirection.row,
                 equal: true,
+                // The longest label takes four lines in a narrower tile.
+                minShare: 104,
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatNewPartners,
                     value: '${state.newPartners}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatRepeats,
                     value: '${state.repeatPartners}',
-                    mode: CatchMetricTileMode.plain,
                   ),
                   CatchMetricTile.stat(
                     label: l10n.hostFormatsStatCourtTimeApart,
                     value: l10n.hostFormatsMinutesShort(
                       minutes: state.courtTimeApartMinutes,
                     ),
-                    mode: CatchMetricTileMode.plain,
                   ),
                 ],
               ),

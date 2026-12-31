@@ -25,8 +25,8 @@ const requiredMarkers = [
   ["packages/catch_organizers/lib/data/organizers_repository.dart", "startOrganizerConversation"],
   ["packages/catch_profiles/lib/data/image_upload_repository.dart", "organizers/"],
   ["packages/platform/lib/routing/route_contract.dart", "/host/organizer"],
-  ["website/src/firebase.ts", "requestOrganizerClaim"],
-  ["website/src/firebase.ts", "createPublicOrganizerReview"],
+  ["website/src/shared/firebase/firebase.ts", "requestOrganizerClaim"],
+  ["website/src/shared/firebase/firebase.ts", "createPublicOrganizerReview"],
   ["admin/src/shared/api/adminApi.ts", "adminGetOrganizerDetails"],
   ["admin/src/shared/api/adminApi.ts", "adminListOrganizerDetails"],
   ["admin/src/shared/api/adminApi.ts", "adminUpdateOrganizerDetails"],
@@ -194,7 +194,7 @@ function checkWireNames(root, findings) {
 // columns its Functions writers and readers name. The organizer column
 // migration names the columns it renames, and nothing else may.
 const warehouseRoots = ["analytics/", "tool/analytics/", "contracts/bigquery/", "extensions/"];
-const warehouseColumnRoots = ["functions/src/analytics/"];
+const warehouseColumnRoots = ["functions/src/domain/insights/analytics/"];
 const warehouseMigration = /RENAME COLUMN club_(id|name) TO organizer_\1/gu;
 const clubWord = /[\w-]*club[\w-]*/giu;
 const snakeClubWord = /\b[a-z0-9]*(?:club_|_club)[a-z0-9_]*\b/gu;

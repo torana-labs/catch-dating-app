@@ -1,0 +1,26 @@
+{
+  "id": "catch.section.surface",
+  "symbol": "CatchSectionSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_section_surface.dart",
+  "summary": "The filled box a section's rows sit in: the whole list on iPhone, one row of it on Android.",
+  "states": [
+    "list",
+    "row"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "Section",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Only the section and a list row on its own build it, so every box has the same fill, corners and inset."
+  }
+}

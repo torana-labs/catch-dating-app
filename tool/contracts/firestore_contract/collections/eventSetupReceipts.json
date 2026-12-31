@@ -15,6 +15,7 @@
   "exportedFunctions": [
     "createPrivateEventSeries",
     "createPrivateEventSetup",
+    "publishEventSeries",
     "updatePrivateEventBasics",
     "updatePrivateEventDetails",
     "updatePrivateEventPreferences"

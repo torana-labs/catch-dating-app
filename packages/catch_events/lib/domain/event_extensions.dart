@@ -1,10 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_constraints.dart';
-import 'package:catch_events/domain/event_eligibility.dart';
 import 'package:catch_events/domain/event_policy.dart';
-import 'package:catch_events/domain/event_service.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
@@ -12,7 +9,6 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/profiles.dart';
 
 extension EventX on Event {
-  double get distanceMiles => distanceKm * 0.621371;
   ActivityKind get activityKind => eventFormat.activityKind;
   int get signedUpCount => bookedCount ?? 0;
   int get attendedCount => checkedInCount ?? 0;
@@ -53,16 +49,8 @@ extension EventX on Event {
   /// Has not started, so a guest can still book it.
   bool isUpcomingAt(DateTime now) => !isCancelled && startTime.isAfter(now);
 
-  /// Belongs under "Coming up": it is still ahead or on now. The website's
-  /// pages move an event to the past when it ends, not when it starts.
-  bool isComingUpAt(DateTime now) => !isCancelled && !endTime.isBefore(now);
-  bool get hasRequirements => constraints.hasRequirements;
   bool get hasExactStartingPoint =>
       effectiveStartingPointLat != null && effectiveStartingPointLng != null;
-  String? get primaryPhotoUrl {
-    if (eventPhotos.isNotEmpty) return eventPhotos.first.url;
-    return photoUrl;
-  }
 
   EventMeetingLocation? get effectiveMeetingLocation =>
       meetingLocation ??
@@ -112,55 +100,11 @@ extension EventX on Event {
         .inPaise;
   }
 
-  /// Returns fresh-viewer eligibility of [user] for this event.
-  ///
-  /// User-specific roster state lives in `eventBookings`, so callers that
-  /// know the viewer's participation edge should prefer a view-model seam that
-  /// combines the event and participation before rendering action state.
-  @Deprecated('Use EventService.eligibilityFor instead')
-  EventEligibility eligibilityFor(
-    UserProfile user, {
-    required DateTime now,
-    bool hasValidInvite = false,
-  }) {
-    return EventService.eligibilityFor(
-      this,
-      user,
-      now: now,
-      hasValidInvite: hasValidInvite,
-    );
-  }
-
-  /// Returns the fresh-viewer booking status for [user].
-  ///
-  /// Signed-up, waitlisted, and attended statuses require a `EventParticipation`
-  /// edge and are intentionally resolved outside this model.
-  EventSignUpStatus statusFor(
-    UserProfile user, {
-    required DateTime now,
-    bool hasValidInvite = false,
-  }) {
-    return switch (EventService.eligibilityFor(
-      this,
-      user,
-      now: now,
-      hasValidInvite: hasValidInvite,
-    )) {
-      EventPast() => EventSignUpStatus.past,
-      EventFull() => EventSignUpStatus.full,
-      Eligible() => EventSignUpStatus.eligible,
-      _ => EventSignUpStatus.ineligible,
-    };
-  }
-
   String get title => eventDisplayTitle(
     name: name,
     startTime: startTime,
     eventFormat: eventFormat,
   );
-
-  String get legacyDerivedTitle =>
-      eventLegacyDerivedTitle(startTime: startTime, eventFormat: eventFormat);
 }
 
 /// An event's title: its authored name, else one derived from when it starts

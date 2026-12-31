@@ -1109,8 +1109,6 @@ function buildCandidates() {
       "Review the event visual primitives as one set: event cards, ticket card, thumbnail/media treatment, graded image, hero backdrop, map pin, and viewport frame.",
     recommended: "catch.event_visuals / catch.event_card / catch.media",
     previewNames: [
-      "EventCard",
-      "EventThumbnail",
       "CatchGradedImage",
       "CatchHeroImage",
       "ActivityMapPin",
@@ -1158,7 +1156,6 @@ function buildCandidates() {
     "CatchPersonRow",
     "CatchSheet",
     "CatchStepper",
-    "CatchKickerText",
     "CatchSearchField",
     "CatchSurface",
     "CatchTopBar",
@@ -1373,18 +1370,6 @@ function buildCandidates() {
     tags: ["menu"],
   });
   add({
-    id: "section-label-vs-kicker",
-    title: "SectionLabel vs Kicker",
-    bucket: "unify",
-    reason:
-      "Both are small mono section/eyebrow labels. Decide whether SectionLabel is an icon/accent variant of Kicker or a distinct section-label primitive.",
-    recommended: "catch.kicker",
-    left: findFirst(byName, "CatchKickerText"),
-    right: findFirst(byName, "CatchSectionHeaderTitle"),
-    priority: "P1",
-    tags: ["typography", "sections"],
-  });
-  add({
     id: "section-header-vs-section",
     title: "SectionHeader vs Section",
     bucket: "unify",
@@ -1509,8 +1494,6 @@ function buildCandidates() {
       recommended: "catch.kicker",
       tags: ["typography", "sections"],
       names: [
-        "CatchKickerText",
-        "CatchMetadataText",
         "CatchSectionHeaderTitle",
         "HostSectionLabel",
         "StageSectionHeader",
@@ -1527,7 +1510,6 @@ function buildCandidates() {
       tags: ["forms", "wizard"],
       names: [
         "CatchPageBody",
-        "CatchStepHeader",
         "CatchStepFlowHeader",
         "CreateEventStepHeader",
         "OrganizerBasicsStep",
@@ -1583,7 +1565,6 @@ function buildCandidates() {
       names: [
         "CatchErrorState",
         "CatchErrorState",
-        "CatchSliverErrorState",
         "CatchFrameworkErrorState",
         "CatchErrorScaffold",
         "CatchBanner",
@@ -1656,7 +1637,6 @@ function buildCandidates() {
       recommended: "catch.metric_grid",
       tags: ["metrics", "analytics"],
       names: [
-        "CatchMetricSection",
         "EventStatsGrid",
         "HostAnalyticsMetricGrid",
         "HostOrganizerMetricGrid",
@@ -1743,7 +1723,6 @@ function buildCandidates() {
       names: [
         "CatchField",
         "ProfileDirectTextEntryField",
-        "ProfileInlineRangeEditor",
         "ProfileInlineHeightEditor",
         "StructureNumberField",
       ],
@@ -1787,7 +1766,6 @@ function buildCandidates() {
       tags: ["sections", "lists"],
       names: [
         "CatchSectionList",
-        "CatchSectionList.sliver",
         "EventDetailOverviewSection",
         "EventDetailSocialSection",
         "OrganizerReviewsSection",
@@ -1840,7 +1818,6 @@ function buildCandidates() {
         "EventCompactRow",
         "EventAgendaTile",
         "EventFocusRail",
-        "EventCard",
         "AttendedEventTile",
       ],
     },
@@ -1900,7 +1877,7 @@ function buildCandidates() {
       recommended: "catch.section",
       tags: ["rail", "layout"],
       names: [
-        "CatchHorizontalScrollView",
+        "CatchRail",
         "CatchSection",
         "DashboardOrganizersRail",
         "EventFocusRail",

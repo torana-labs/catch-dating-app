@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {MarketingConsentBanner} from "../features/marketing/MarketingConsentBanner";
+import {MarketingConsentBanner} from "../features/marketing/ui/MarketingConsentBanner";
 
 const meta = {
   title: "Marketing Website/Shared/Adapters",

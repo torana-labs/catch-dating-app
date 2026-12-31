@@ -23,7 +23,13 @@ CatchRowBand catchIndexRowBand(
 }) {
   if (CatchFieldGeometryScope.maybeInteractionShapeOf(context) ==
       CatchFieldGeometryScopeVariant.sectionClipped) {
-    return (outsets: EdgeInsets.zero, radius: BorderRadius.zero);
+    // The section's box clips it, so the band runs to the box's own sides.
+    return (
+      outsets:
+          CatchFieldGeometryScope.explicitInteractionOutsetsOf(context) ??
+          EdgeInsets.zero,
+      radius: BorderRadius.zero,
+    );
   }
   final outsets =
       CatchFieldGeometryScope.explicitInteractionOutsetsOf(context) ??
@@ -48,7 +54,11 @@ double catchIndexRowTitleWidth(
       text: title,
       style:
           style ??
-          CatchTextVariant.titleRow.style(CatchRootScope.sizeClassOf(context)),
+          CatchTextVariant.titleRow.style(
+            CatchRootScope.sizeClassOf(context),
+            register: CatchRootScope.registerOf(context),
+            inList: true,
+          ),
     ),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),

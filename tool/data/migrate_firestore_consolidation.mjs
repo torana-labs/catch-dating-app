@@ -42,7 +42,7 @@ export async function main(argv = process.argv.slice(2)) {
   });
   assertProdWriteAllowed({
     env: args.env, projectId, apply: args.apply,
-    allowProd: args.allowProd, confirmProd: false,
+    allowProd: args.allowProd,
     action: "copy migration documents into",
   });
   if (args.apply && (!args.confirmMigration || !args.backupFile)) {

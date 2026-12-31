@@ -332,13 +332,13 @@ class ActivityScreenBody extends StatelessWidget {
                       final createdAt? => dates.format(createdAt),
                       null => null,
                     },
-                    action: notice.canAppeal && appeal != null
-                        ? CatchIndexRowAction(
+                    onTap: null,
+                    end: notice.canAppeal && appeal != null
+                        ? CatchRowEnd.action(
                             label: l10n.dashboardActivityAppeal,
                             onPressed: () => appeal(notice),
                           )
-                        : null,
-                    onTap: null,
+                        : const CatchRowEnd.none(),
                   ),
               ],
             ),

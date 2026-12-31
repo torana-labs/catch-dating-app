@@ -21,7 +21,7 @@
     "eventDurationMinutes": {
       "type": "integer",
       "minimum": 30,
-      "maximum": 240,
+      "maximum": 4320,
       "multipleOf": 15,
       "description": "Create/edit event duration. Save adapters derive endTimeMillis from this value and startTimeMillis."
     },

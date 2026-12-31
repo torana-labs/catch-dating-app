@@ -165,18 +165,6 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   }
 }
 
-bool _sameAnswers(List<String>? a, List<String>? b) {
-  final normalizedA =
-      EventSuccessCompatibilityQuestionnaire.normalizedAnswerIds(a ?? const []);
-  final normalizedB =
-      EventSuccessCompatibilityQuestionnaire.normalizedAnswerIds(b ?? const []);
-  if (normalizedA.length != normalizedB.length) return false;
-  for (var i = 0; i < normalizedA.length; i++) {
-    if (normalizedA[i] != normalizedB[i]) return false;
-  }
-  return true;
-}
-
 bool _isStrongRotationSignal(String compatibility) =>
     compatibility == 'mutual_interest' ||
     compatibility == 'questionnaire_match';

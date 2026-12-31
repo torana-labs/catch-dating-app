@@ -4,8 +4,6 @@ import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAccordion, type CatchAccordionItem} from "./CatchAccordion";
-import {CatchBand} from "./CatchBand";
-import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -26,7 +24,7 @@ const storyRoutes = ["home", "host"];
 const questions: CatchAccordionItem[] = [
   {answer: "No. You can browse and book on the website. The app adds reminders, your plans and check-in.", id: "app", question: "Do I need the app?"},
   {answer: "Yes. About a third of people come on their own, and hosts plan for it with a first hello and small groups.", id: "alone", question: "Can I come on my own?"},
-  {answer: "Run clubs, supper clubs, quiz nights and other local organisers. Each page shows who hosts and what people say.", id: "hosts", question: "Who runs these events?"},
+  {answer: "Run clubs, supper clubs, quiz nights and other local organizers. Each page shows who hosts and what people say.", id: "hosts", question: "Who runs these events?"},
   {answer: "Browsing is free. Some events are free and some are ticketed; the price is on the event before you book.", id: "free", question: `Is ${brand.name} free?`},
   {answer: "Your name stays private until you're booked, and only the people at that event can see it.", id: "privacy", question: "Who can see what I share?"},
   {answer: "Pick your city and leave your number. We'll text you when the first events go live there.", id: "city", question: `What if ${brand.name} isn't in my city yet?`},
@@ -37,18 +35,18 @@ export const States: Story = {
   parameters: {catchComponent: {id: "shared_accordion", routeIds: storyRoutes, states: ["closed", "open", "exclusive", "multiple", "on-ink"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Exclusive" pb="compact" pt="compact">
+      <CatchSurface aria-label="Exclusive" as="section" block="band" padding="compact">
         <CatchAccordion defaultOpen={["alone"]} items={questions} name="faq-exclusive" />
-      </CatchBand>
-      <CatchBand aria-label="Several open" pb="compact" pt="compact">
+      </CatchSurface>
+      <CatchSurface aria-label="Several open" as="section" block="band" padding="compact">
         <CatchAccordion defaultOpen={["app", "free"]} exclusive={false} items={questions.slice(0, 4)} />
-      </CatchBand>
-      <CatchBand aria-label="On ink" ground="ink" pb="compact" pt="compact">
+      </CatchSurface>
+      <CatchSurface aria-label="On ink" as="section" block="band" color="ink" padding="compact">
         <CatchAccordion
-          items={[{answer: <CatchLegacyText as="p" color="ink2" variant="bodyL">Answers can carry links and lists.</CatchLegacyText>, id: "rich", question: "Can an answer hold more than text?"}]}
+          items={[{answer: <CatchText as="p" tone="secondary" variant="body-input">Answers can carry links and lists.</CatchText>, id: "rich", question: "Can an answer hold more than text?"}]}
           name="faq-ink"
         />
-      </CatchBand>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

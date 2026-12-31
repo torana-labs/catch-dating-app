@@ -17,7 +17,7 @@
           "decision-bar"
         ]
       },
-      "notes": "Money: payment issues (open and resolved) and the month's bills to organizers, each a CatchTable queue on CatchPaneLayout queue with an inspector (CatchMetaRow facts, CatchSection statement rows and timeline) and the CatchDock pane decision bar. It replaces the Finance issues workspace. Backed by the sample bills and issues in admin/src/features/money/api/moneySamples.ts."
+      "notes": "Money: payment issues (open and resolved) and the month's bills to organizers, each a CatchTable queue on CatchPaneLayout queue with an inspector (CatchMetaRow facts, CatchSection statement rows and timeline) and the CatchDock pane decision bar. It replaces the Finance issues workspace. Backed by the sample bills and issues in admin/src/features/money/model/moneySamples.ts."
     },
     {
       "id": "route_money_live_controller",

@@ -1,12 +1,14 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useEffect, useMemo, useState} from "react";
+import {errorText} from "../../../shared/errors/errorText";
 import {
   createMarketingContentDraft,
   loadMarketingOpsBridge,
   recordMarketingReviewDecision,
 } from "../api/marketingRepository";
+import {appScreenshotLibrary} from "../model/marketingAppScreenshotLibrary";
 import {
-  applyLocalDecision,
+  applyDecision,
   checklistForDecision,
   type DecisionHandler,
 } from "../../../shared/controllers/marketingReviewDecisionHelpers";
@@ -29,6 +31,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 
 export type MarketingStudioTab =
   | "posts"
+  | "week"
   | "new"
   | "events"
   | "media"
@@ -80,10 +83,6 @@ export function useMarketingOpsController({
     useState<Record<string, MarketingContentDraft>>({});
   const [recommendationItemEdits, setRecommendationItemEdits] =
     useState<Record<string, Partial<MarketingRecommendationItem>>>({});
-  const [decisionApplications, setDecisionApplications] = useState<Array<{
-    response: AdminRecordMarketingReviewDecisionResponse;
-    note: string;
-  }>>([]);
   const [localDecisions, setLocalDecisions] =
     useState<Record<string, AdminRecordMarketingReviewDecisionResponse>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -110,15 +109,12 @@ export function useMarketingOpsController({
 
   const bridge = useMemo(() => {
     if (!savedBridge) return null;
-    let next = decisionApplications.reduce(
-      (current, item) => applyLocalDecision(current, item.response, item.note),
-      savedBridge
-    );
-    next = {
-      ...next,
-      contentDrafts: next.contentDrafts.map((draft) =>
+    return {
+      ...savedBridge,
+      appFeatureMedia: savedBridge.appFeatureMedia ?? appScreenshotLibrary,
+      contentDrafts: savedBridge.contentDrafts.map((draft) =>
         draftWorkingCopies[draft.id] ?? draft),
-      recommendationSets: next.recommendationSets.map((set) => ({
+      recommendationSets: savedBridge.recommendationSets.map((set) => ({
         ...set,
         items: set.items.map((item) => ({
           ...item,
@@ -126,8 +122,7 @@ export function useMarketingOpsController({
         })),
       })),
     };
-    return next;
-  }, [decisionApplications, draftWorkingCopies, recommendationItemEdits, savedBridge]);
+  }, [draftWorkingCopies, recommendationItemEdits, savedBridge]);
 
   const hasUnsavedChanges = Object.keys(draftWorkingCopies).length > 0 ||
     Object.keys(recommendationItemEdits).length > 0;
@@ -144,7 +139,7 @@ export function useMarketingOpsController({
   const loadBridge = useCallback(async () => {
     const result = await bridgeQuery.refetch();
     if (result.error) {
-      onError(messageFromError(result.error, "Unable to load the marketing dashboard."));
+      onError(errorText(result.error, "Marketing could not be loaded. Try again."));
       return false;
     }
     onError(null);
@@ -153,7 +148,7 @@ export function useMarketingOpsController({
 
   useEffect(() => {
     if (bridgeQuery.isError) {
-      onError(messageFromError(bridgeQuery.error, "Unable to load the marketing dashboard."));
+      onError(errorText(bridgeQuery.error, "Marketing could not be loaded. Try again."));
       return;
     }
     if (bridgeQuery.isSuccess) onError(null);
@@ -203,22 +198,28 @@ export function useMarketingOpsController({
     try {
       const response = await decisionMutation.mutateAsync(payload);
       setLocalDecisions((current) => ({...current, [key]: response}));
-      setDecisionApplications((current) => [...current, {response, note}]);
-      onNotice(
-        `Review receipt recorded at ${response.decisionPath}. Unsaved dashboard edits remain session-only.`
-      );
+      queryClient.setQueryData<AdminGetMarketingOpsDashboardResponse>(bridgeQueryKey, (current) =>
+        current && {bridge: applyDecision(current.bridge, response, note, edits)});
+      if (edits) {
+        // The edits went with the review, so they are saved now.
+        setDraftWorkingCopies((current) => without(current, (id) => id === targetId));
+        setRecommendationItemEdits((current) => without(current, (id) => id.endsWith(`:${targetId}`)));
+      }
+      onNotice(edits ? "Review recorded, with your edits." : "Review recorded.");
     } catch (error) {
-      onError(messageFromError(error, "Unable to record the marketing review decision."));
+      onError(errorText(error, "The decision was not saved. Try again."));
     } finally {
       endOperation(operation);
     }
   }, [
     beginOperation,
+    bridgeQueryKey,
     decisionMutation,
     endOperation,
     notes,
     onError,
     onNotice,
+    queryClient,
     rightsConfirmations,
     savedBridge,
   ]);
@@ -266,13 +267,14 @@ export function useMarketingOpsController({
     setNotes((current) => ({...current, [key]: value}));
   }, []);
 
-  const createDraft = useCallback(async (draftType: MarketingContentDraftType) => {
+  const createDraft = useCallback(async (draftType: MarketingContentDraftType, setId?: string) => {
     if (!savedBridge) return;
-    const recommendationSet = savedBridge.recommendationSets.find((set) => set.items.length > 0) ??
+    const recommendationSet = savedBridge.recommendationSets.find((set) => set.id === setId) ??
+      savedBridge.recommendationSets.find((set) => set.items.length > 0) ??
       savedBridge.recommendationSets[0] ?? null;
     const payload: AdminCreateMarketingContentDraftPayload = {
       draftType,
-      cityId: savedBridge.city.id,
+      cityId: recommendationSet?.cityId ?? savedBridge.city.id,
       weekStart: savedBridge.weekStart,
       sourceRecommendationSetId: draftType === "event_highlights" ? recommendationSet?.id ?? null : null,
     };
@@ -292,9 +294,9 @@ export function useMarketingOpsController({
         return next;
       });
       onDraftOpen?.(response.draft.id, "source");
-      onNotice(`Created ${draftTypeLabel(draftType).toLowerCase()} draft ${response.draft.id}.`);
+      onNotice(`${draftTypeLabel(draftType)} post created. Check the words, then record a review to keep them.`);
     } catch (error) {
-      onError(messageFromError(error, "Unable to create marketing draft."));
+      onError(errorText(error, "The draft was not created. Try again."));
     } finally {
       endOperation(operation);
     }
@@ -323,9 +325,8 @@ export function useMarketingOpsController({
   return {
     activeTab,
     bridge,
-    bridgeError: bridgeQuery.error ? messageFromError(bridgeQuery.error, "Marketing dashboard unavailable") : null,
+    bridgeError: bridgeQuery.error ? errorText(bridgeQuery.error, "Marketing could not be loaded. Try again.") : null,
     bridgeGeneratedAt: savedBridge?.generatedAt ?? null,
-    bridgeIsStale: isStale(savedBridge?.generatedAt ?? null),
     composerStep: composerStepIndex,
     createDraft,
     discardSelectedDraftEdits: () => {
@@ -378,22 +379,14 @@ export function serializedEditLength(edits?: Record<string, unknown>): number {
   }
 }
 
-function isStale(value: string | null): boolean {
-  if (!value) return false;
-  const time = Date.parse(value);
-  return Number.isFinite(time) && Date.now() - time > 7 * 86400000;
+function without<Value>(
+  records: Record<string, Value>, drop: (id: string) => boolean
+): Record<string, Value> {
+  return Object.fromEntries(Object.entries(records).filter(([id]) => !drop(id)));
 }
 
 function draftTypeLabel(draftType: MarketingContentDraftType): string {
   return draftType === "feature_explainer" ? "Feature explainer" : "Event highlights";
-}
-
-function messageFromError(error: unknown, fallback: string): string {
-  if (error && typeof error === "object" && "message" in error) {
-    const message = (error as {message?: unknown}).message;
-    if (typeof message === "string" && message.trim()) return message;
-  }
-  return fallback;
 }
 
 export type MarketingOpsController = ReturnType<typeof useMarketingOpsController>;

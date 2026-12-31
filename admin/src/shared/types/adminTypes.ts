@@ -614,6 +614,16 @@ export interface AdminOrganizerDetails {
   };
   /** Organizer page links in display order, expired ones included. */
   ownerLinks: AdminOrganizerOwnerLink[];
+  /** Notes on the page, as it orders them. Missing from an older backend. */
+  publicNotes?: AdminOrganizerNote[];
+}
+
+/** contracts/shared/public_page_common.schema.json organizerNoteView. */
+export interface AdminOrganizerNote {
+  id: string;
+  text: string;
+  pinned: boolean;
+  createdAt: string;
 }
 
 /** contracts/shared/public_page_common.schema.json ownerLinkIcon. */
@@ -731,6 +741,8 @@ export interface AdminUpdateOrganizerDetailsPayload {
     };
     /** Replaces every organizer page link; an empty list removes them. */
     ownerLinks?: AdminOrganizerOwnerLink[];
+    /** Takes these notes off the page. */
+    removeNoteIds?: string[];
   };
   reviewNote?: string | null;
 }
@@ -1173,8 +1185,9 @@ export interface MarketingEventCandidate {
   sourceLabel: string;
   reviewState: MarketingOpsReviewState;
   requiresVerification: boolean;
-  explicitSinglesEvent: boolean;
-  whySinglesFriendly: string;
+  /** Kept by Event intake only; Marketing never reads them. */
+  explicitSinglesEvent?: boolean;
+  whySinglesFriendly?: string;
   publicDescription: string;
   scores: Record<string, number>;
   sourceCoverage: {
@@ -1234,7 +1247,7 @@ export interface MarketingRecommendationSet {
   cityId: string;
   weekStart: string;
   weekEnd: string;
-  tone: "singles-friendly" | "singles-social" | string;
+  tone: string;
   title: string;
   status: string;
   reviewState: MarketingOpsReviewState;

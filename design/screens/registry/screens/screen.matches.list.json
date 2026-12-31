@@ -79,7 +79,7 @@
         "symbol": "MatchRepository"
       }
     ],
-    "notes": "The route uses ChatsListViewModel for match aggregation/search. ChatsListScreenState and ChatsListDisplayState live in chats_list_screen_state.dart and own search affordance, loading/error/content/empty mapping, visible row derivation, and empty-state selection before ChatsList renders sections. The route is Consumer-only; Host uses the Messages screen. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsSearchHeaderController owns search-open close policy, while ChatsListScreen passes chatSearchQueryProvider value and callback into the header."
+    "notes": "The route uses ChatsListViewModel for match aggregation/search. ChatsListScreenState and ChatsListDisplayState live in chats_list_screen_state.dart and own search affordance, loading/error/content/empty mapping, visible row derivation, and empty-state selection before ChatsListScreen renders sections. The route is Consumer-only; Host uses the Messages screen. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsListScreen passes the chatSearchQueryProvider value and callback into its CatchSearchField."
   },
   "designRefs": [
     {
@@ -159,7 +159,7 @@
       "id": "uid_or_matches_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "chatsListViewModelProvider returns AsyncLoading until uid and matches are available; ChatsListDisplayState maps it to ChatsListLoading before ChatsList renders CatchSkeletonList.",
+      "source": "chatsListViewModelProvider returns AsyncLoading until uid and matches are available; ChatsListDisplayState maps it to ChatsListLoading before ChatsListScreen renders its CatchSkeleton rows.",
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
         "ChatsListScreen/Consumer route states"
@@ -172,7 +172,7 @@
       "id": "matches_error",
       "kind": "error",
       "status": "captured",
-      "source": "ChatsListDisplayState maps match stream failures to ChatsListError before ChatsList renders CatchLocalizedSliverErrorState with AppErrorContext.chat and retry invalidation.",
+      "source": "ChatsListDisplayState maps match stream failures to ChatsListError before ChatsListScreen renders CatchLocalizedErrorState with AppErrorContext.chat and retry invalidation.",
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
         "ChatsListScreen/Consumer route states"
@@ -191,7 +191,7 @@
       ],
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/core/catch_person_row_test.dart"
+        "packages/catch_ui/test/components/catch_index_row_unread_test.dart"
       ],
       "nextAction": "Compare row hierarchy and timestamp/unread treatment against exported design references.",
       "previewIds": [
@@ -202,11 +202,11 @@
       "id": "new_matches",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatsListViewModel separates newMatches, while current ChatsListBody merges new and active rows into one list with row-level new treatment.",
+      "source": "ChatsListViewModel separates newMatches, while ChatConversationsList merges new and active rows into one list with row-level new treatment.",
       "tests": [
-        "test/core/catch_person_row_test.dart"
+        "packages/catch_ui/test/components/catch_index_row_unread_test.dart"
       ],
-      "nextAction": "Closed. No ChatNewMatchesRail symbol exists in the codebase; new matches intentionally render inside the shared ChatConversationsList with CatchPersonRow fresh treatment until product designs a separate rail.",
+      "nextAction": "Closed. New matches intentionally render inside the shared ChatConversationsList with CatchPersonRow fresh treatment until product designs a separate rail.",
       "previewIds": [
         "ChatsListScreen/Consumer route states"
       ],
@@ -218,7 +218,7 @@
       "id": "search_open",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatsSliverHeader expands the pinned CatchBrowseHeader search field and writes chatSearchQueryProvider.",
+      "source": "ChatsListScreen shows a CatchSearchField that writes chatSearchQueryProvider.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
@@ -269,7 +269,7 @@
       "source": "collapseMatchesByOtherUser keeps one latest row per person and merges unread/event context.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/chats/match_repository_test.dart"
+        "packages/catch_connections/test/data/match_repository_test.dart"
       ],
       "nextAction": "Keep aggregation in the view model and add fixture coverage for duplicate matches if row grouping changes.",
       "previewIds": [
@@ -286,7 +286,7 @@
       "source": "CatchPersonRow shows row-level unread treatment and hides unread count for own latest message.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart",
-        "test/core/catch_person_row_test.dart"
+        "packages/catch_ui/test/components/catch_index_row_unread_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -363,7 +363,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ChatsListScreen owns the events/messages scope, reads ChatsListViewModel and chatSearchQueryProvider, builds ChatsListScreenState, then passes header data, search value/callback, and ChatsListDisplayState into sliver header plus ChatsList. ChatsList renders loading/error/empty/body branches from display state and delegates new-match celebration target selection/effect execution to ChatsListCelebrationController. ChatsSearchHeaderController owns search-open close policy.",
+    "currentLayout": "ChatsListScreen owns the events/messages scope, reads ChatsListViewModel and chatSearchQueryProvider, builds ChatsListScreenState, then renders the top bar, the search field and the loading/error/empty/content branches of ChatsListDisplayState. It delegates new-match celebration target selection/effect execution to ChatsListCelebrationController.",
     "targetLayout": "Matches List search/filter, row-list, empty/error, and celebration behavior is adapter/controller-owned for the current contract. Continue only reference/capture parity unless future product policy adds a new interaction seam.",
     "sections": [
       {
@@ -420,7 +420,7 @@
           "search_empty",
           "populated"
         ],
-        "migration": "ChatsListDisplayState now owns loading/error/content/empty mapping, visible row derivation, search-empty/default empty selection, and display-error retry intents before ChatsList renders provider-free body sections. ChatsListCelebrationController owns new-match celebration target selection and effect execution.",
+        "migration": "ChatsListDisplayState now owns loading/error/content/empty mapping, visible row derivation, search-empty/default empty selection, and display-error retry intents before ChatsListScreen renders provider-free body sections. ChatsListCelebrationController owns new-match celebration target selection and effect execution.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -499,7 +499,7 @@
           "file": "packages/catch_pages/lib/inbox/widgets/chats_empty_state.dart",
           "symbol": "ChatsEmptyState"
         },
-        "currentOwner": "ChatsList",
+        "currentOwner": "ChatsListScreen",
         "targetOwner": "provider-free chats empty section",
         "dependencies": [
           "catch.surface"
@@ -525,7 +525,7 @@
           "file": "packages/catch_pages/lib/inbox/match_celebration_dialog.dart",
           "symbol": "MatchCelebrationDialog"
         },
-        "currentOwner": "ChatsList",
+        "currentOwner": "ChatsListScreen",
         "targetOwner": "registered match celebration compound if the visual language is reused",
         "dependencies": [
           "catch.button",
@@ -536,7 +536,7 @@
           "multiple_new_matches",
           "reduced_motion"
         ],
-        "migration": "Move dialog trigger out of ChatsList body and into the route/controller side-effect layer.",
+        "migration": "Move the dialog trigger out of ChatsListScreen and into the route/controller side-effect layer.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]

@@ -22,7 +22,7 @@ import {
   salesOwnerShortName,
   termsLabel,
   upcomingLabel,
-} from "./organizerRecordLabels";
+} from "../model/organizerRecordLabels";
 
 describe("useOrganizerDirectoryController", () => {
   it("shows real totals and narrows by chips", async () => {
@@ -47,6 +47,30 @@ describe("useOrganizerDirectoryController", () => {
     act(() => result.current.toggleCity("in-mh-mumbai"));
     act(() => result.current.toggleMine());
     await waitFor(() => expect(result.current.total).toBe(2));
+  });
+
+  it("keeps what is on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useOrganizerDirectoryController(), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
+  });
+
+  it("keeps an organizer on screen when a refresh fails", async () => {
+    const {client, wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useOrganizerOverviewController("moonmoth", {onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    await waitFor(() => expect(result.current.loadState).toBe("ready"));
+    await act(async () => {
+      await Promise.allSettled(client.getQueryCache().getAll().map((query) =>
+        query.fetch({...query.options, queryFn: () => Promise.reject(new Error("The connection dropped."))})));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(result.current.loadState).toBe("ready");
   });
 });
 

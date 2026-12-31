@@ -24,6 +24,7 @@ bool hostRehearsalPracticeBusy(Ref ref, String sessionId) =>
     ref.watch(EventRehearsalController.setupMutation).isPending ||
     ref.watch(EventRehearsalController.controlMutation).isPending ||
     ref.watch(EventRehearsalController.behaviorMutation).isPending ||
+    ref.watch(EventRehearsalController.spatialMutation).isPending ||
     ref.watch(EventRehearsalController.resetMutation).isPending ||
     ref.watch(EventRehearsalController.forkMutation).isPending ||
     ref.watch(EventRehearsalController.guestLinkMutation).isPending ||

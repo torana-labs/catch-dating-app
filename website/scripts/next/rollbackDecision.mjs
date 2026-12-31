@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {LIVE_RELEASE_TAG} from "./previewRelease.mjs";
+import {releasedCommit} from "./releaseRecord.mjs";
 import {readLiveHosting} from "./hostingState.mjs";
 import {checkLiveOrigin} from "./liveOriginCheck.mjs";
 import {canonicalRepository} from "../../../tool/lib/canonical_repository.mjs";
@@ -32,7 +32,7 @@ export const ISSUE_TITLE = "Website release failed its post-deploy checks";
 /**
  * Hosting forwards the visitor's host to the runtime, and the runtime serves
  * public pages only for Catch hosts (`websiteRequestHostname`, proxy.ts). A
- * bare run.app request gets the private shell and a 404 for /api/. The checks
+ * bare run.app request gets the custom-domain page and a 404 for /api/. The checks
  * send the host form Hosting uses for a production preview channel: the
  * runtime serves it like the public site, without the canonical redirect that
  * the production Firebase hosts get.
@@ -75,8 +75,8 @@ export function taggedRevision(serviceJson, tag) {
  * - the target is exactly this promotion's snapshot, and live now serves this
  *   promotion's candidate, so nothing else changed live meanwhile;
  * - the target's revision still exists and serves the commit the
- *   deployed/prod-website tag names. Promotion moves that tag only after its
- *   live checks pass, so a release that failed them is never a target.
+ *   release record names (releaseRecord.mjs). Promotion writes that record only
+ *   after its live checks pass, so a release that failed them is never a target.
  * @returns {{action: "none"|"report"|"rollback", reason: string, detail?: string}}
  */
 export function decideRollback({checksFailed, alreadyAttempted = false, switchEnabled, snapshotVersion,
@@ -93,11 +93,11 @@ export function decideRollback({checksFailed, alreadyAttempted = false, switchEn
   if (snapshotVersion === candidateVersion) return {action: "report", reason: "target_is_failed_release",
     detail: "The preserved version is the release that just failed."};
   if (!verifiedSha) return {action: "report", reason: "no_verified_release",
-    detail: `No ${LIVE_RELEASE_TAG} tag names a release that passed its live checks.`};
+    detail: "No release record names a release that passed its live checks."};
   if (!target?.url) return {action: "report", reason: "target_revision_missing",
     detail: target?.error ?? "The preserved version's runtime revision is no longer tagged."};
   if (target.servedSha !== verifiedSha) return {action: "report", reason: "target_not_verified",
-    detail: `The preserved revision serves ${target.servedSha ?? "no release"}, not ${LIVE_RELEASE_TAG} (${verifiedSha}).`};
+    detail: `The preserved revision serves ${target.servedSha ?? "no release"}, not the last recorded release (${verifiedSha}).`};
   if (!switchEnabled) return {action: "report", reason: "switch_off",
     detail: `WEBSITE_AUTO_ROLLBACK is off; it would have rolled back to ${verifiedSha}.`};
   return {action: "rollback", reason: "checks_failed"};
@@ -196,13 +196,6 @@ const output = (values) => {
 };
 const versionOf = (name) => name?.startsWith(`${site}/versions/`) ? name.slice(`${site}/versions/`.length) : null;
 
-/** The commit deployed/prod-website names: the last release that passed its live checks. */
-function verifiedRelease(repository) {
-  const tags = github(`repos/${repository}/git/matching-refs/tags/${LIVE_RELEASE_TAG}`)
-    .filter((ref) => ref.ref === `refs/tags/${LIVE_RELEASE_TAG}`);
-  return tags.length === 1 && tags[0].object?.type === "commit" ? tags[0].object.sha : null;
-}
-
 async function pages(expectedSha, versionFile) {
   const version = JSON.parse(fs.readFileSync(versionFile, "utf8")).version;
   const revision = taggedRevision(describeService(), pinnedRuntimeTag(version));
@@ -219,7 +212,7 @@ async function decide() {
   const live = await readLiveHosting();
   const facts = {checksFailed: true, alreadyAttempted: fs.existsSync(decisionFile), switchEnabled: switchState.enabled,
     snapshotVersion: versionOf(snapshot?.version?.name), candidateVersion: candidate?.version ?? null,
-    liveVersion: versionOf(live.version.name), verifiedSha: verifiedRelease(canonicalRepository(process.env)), target: null};
+    liveVersion: versionOf(live.version.name), verifiedSha: releasedCommit(canonicalRepository(process.env), github), target: null};
   if (snapshot?.version) {
     try {
       const revision = taggedRevision(describeService(), pinnedRuntimeTag(snapshot.version));

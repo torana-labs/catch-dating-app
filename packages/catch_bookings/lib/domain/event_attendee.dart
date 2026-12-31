@@ -50,6 +50,11 @@ abstract class EventAttendee with _$EventAttendee {
     String? phoneE164,
     String? email,
     String? externalReference,
+
+    /// Where the team has put their request to join; null while it is still
+    /// to sort, once it is answered, or in a pile this build does not know.
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    EventRequestPile? requestPile,
     String? arrivalGroup,
     String? ticketType,
 
@@ -91,7 +96,6 @@ abstract class EventAttendee with _$EventAttendee {
       _$EventAttendeeFromJson(json);
 
   bool get isCheckedIn => status == EventAttendeeStatus.checkedIn;
-  bool get hasEventIdentity => linkedUid != null;
 
   EventSuccessAccountabilityResolution? get currentAccountabilityResolution {
     final checkIn = checkedInAt;

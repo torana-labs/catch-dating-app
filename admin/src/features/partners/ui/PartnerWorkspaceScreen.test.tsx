@@ -22,3 +22,10 @@ it("withdraws previously loaded private lead content after access denial", async
   expect(screen.queryByText("Private next step")).toBeNull();
   expect(screen.queryByText("Submit for review")).toBeNull();
 });
+
+it("says the workspace could not be loaded in words, not as a bare code", async () => {
+  api.readPartnerWorkspace.mockRejectedValue(Object.assign(new Error("internal"), {code: "functions/internal"}));
+  render(<PartnerWorkspaceScreen actorUid="partner" isCurrentSession={() => true} onSignOut={() => {}} />, createQueryHarness());
+  expect(await screen.findByText("Your workspace could not be loaded. Refresh partner access to try again.")).toBeTruthy();
+  expect(screen.queryByText("internal")).toBeNull();
+});

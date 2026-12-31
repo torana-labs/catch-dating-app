@@ -9,7 +9,6 @@ export default defineArea({
   path: "/more",
   title: "More",
   icon: "more",
-  frame: "redrawn",
   roles: adminRoleClaimKeys,
   routes: [
     route("/more/*", "more"),

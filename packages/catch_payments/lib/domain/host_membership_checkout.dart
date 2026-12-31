@@ -47,7 +47,4 @@ class HostMembershipCheckout {
   final DateTime expiresAt;
   final String? membershipId;
   final HostMembershipStatus? membershipStatus;
-
-  bool get isComplete =>
-      state == HostMembershipCheckoutState.authorized && membershipId != null;
 }

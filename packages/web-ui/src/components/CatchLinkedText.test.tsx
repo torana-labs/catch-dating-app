@@ -12,6 +12,7 @@ describe("CatchLinkedText", () => {
     expect(paragraph.textContent).toBe("Prefer a person? WhatsApp us or book a walkthrough.");
     const chat = screen.getByRole("link", {name: "WhatsApp us"});
     expect(chat.getAttribute("target")).toBe("_blank");
+    expect(document.getElementById(chat.getAttribute("aria-describedby")!)!.textContent).toBe("Opens in a new tab");
     expect(screen.getByRole("link", {name: "book a walkthrough"}).querySelector("svg")).not.toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });

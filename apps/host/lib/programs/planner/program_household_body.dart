@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 
 /// One household in board order: its side, groups, size and whether it
 /// has replied, the person to call, each member's answer for each
-/// function (tap a member to change their answers), and Send their link
-/// again.
+/// function (tap a member to change them), Send their link again and Edit
+/// household.
 class HostProgramHouseholdBody extends StatelessWidget {
   const HostProgramHouseholdBody({
     super.key,
@@ -20,6 +20,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
     required this.onSendLink,
     required this.onRetry,
     this.onEditMember,
+    this.onEdit,
     this.sending = false,
   });
 
@@ -35,19 +36,17 @@ class HostProgramHouseholdBody extends StatelessWidget {
   /// changed (an archived program).
   final ValueChanged<ProgramGuestRow>? onEditMember;
 
+  /// Opens the household to change it; null hides it.
+  final VoidCallback? onEdit;
+
   /// The RSVP link is being made.
   final bool sending;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status != HostProgramStatus.ready || state.guests == null) {
-      return HostProgramStateBody(
-        status: state.status == HostProgramStatus.ready
-            ? HostProgramStatus.loading
-            : state.status,
-        onRetry: onRetry,
-      );
+    if (state.guestsStatus != HostProgramStatus.ready) {
+      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
     }
     final household = state.household(householdId);
     if (household == null) {
@@ -59,9 +58,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
       );
     }
     final functions = state.functions;
-    final contact = household.members
-        .where((member) => member.phoneE164 != null)
-        .firstOrNull;
+    final contact = household.contact;
     return CatchPageBody.screen(
       children: [
         CatchStack(
@@ -113,9 +110,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
                   'host-programme-member-${member.guestId}',
                 ),
                 title: member.displayName,
-                footer: CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
+                footer: CatchStack.gridLine(
                   gap: CatchStackGap.g4,
                   children: [
                     for (final function in functions)
@@ -141,6 +136,14 @@ class HostProgramHouseholdBody extends StatelessWidget {
           status: sending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: sending ? null : onSendLink,
         ),
+        if (onEdit != null)
+          CatchButton(
+            key: const ValueKey<String>('host-program-household-edit'),
+            label: l10n.hostProgramHouseholdEdit,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onEdit,
+          ),
       ],
     );
   }

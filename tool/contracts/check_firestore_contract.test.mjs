@@ -45,7 +45,7 @@ function fixture(t, source, name = "publicName", consumer = "dart", coverage = "
     collectionsPredatingNewCollectionRule: {collections: ["items"]}, collections: [collection],
   });
   write("firestore.rules", "match /items/{id} {}");
-  write("functions/src/shared/generated/firestoreAdminTypes.ts", "");
+  write("functions/src/platform/generated/firestoreAdminTypes.ts", "");
   // Neither the entrypoint nor its references may execute during discovery.
   write("functions/src/index.ts", `throw new Error('ENTRYPOINT_EXECUTED');\n${source}`);
   write("functions/src/handler.ts", "throw new Error('HANDLER_EXECUTED');");
@@ -428,4 +428,16 @@ test("the grandfather list only shrinks against origin/main", t => {
   const result = check(root);
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /notes is not on origin\/main's list, and the list only shrinks/u);
+});
+
+test("a collection the backend still uses cannot be recorded as owned by nobody", t => {
+  const root = fixture(t, "export {publicName} from './handler';");
+  const contract = loadFirestoreContract({root});
+  contract.collections[0].owner = "none since the callable retired";
+  writeFirestoreContract(root, contract);
+  accepted(check(root));
+  fs.writeFileSync(path.join(root, "functions/src/store.ts"), 'const collection = "items";');
+  const result = check(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /items: owner says none, but functions\/src\/store\.ts still uses this collection/);
 });

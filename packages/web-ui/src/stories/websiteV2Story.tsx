@@ -1,6 +1,7 @@
 import type {CSSProperties, ReactNode} from "react";
-import {CatchGap} from "../components/CatchGap";
-import {CatchLegacyText} from "../components/CatchLegacyText";
+import {CatchRoot} from "../components/CatchRoot";
+import {CatchStack} from "../components/CatchStack";
+import {CatchText} from "../components/CatchText";
 import type {Ground} from "../components/palette";
 import {PageFrame} from "./referenceScreens";
 
@@ -38,50 +39,10 @@ export function StoryTile({
 }) {
   return (
     <div data-catch-theme={ground === "ink" ? "dark" : "light"} style={{...groundStyle(ground), minHeight}}>
-      {kicker ? <CatchLegacyText as="span" color="inherit" variant="supportingStrong">{kicker}</CatchLegacyText> : null}
-      <CatchLegacyText as="h3" color="inherit" variant="displayXs">{title}</CatchLegacyText>
-      {body ? <CatchLegacyText as="p" color="inherit" variant="bodyM">{body}</CatchLegacyText> : null}
+      {kicker ? <CatchText variant="label-action">{kicker}</CatchText> : null}
+      <CatchText as="h3" variant="display-sm">{title}</CatchText>
+      {body ? <CatchText as="p" variant="body-small">{body}</CatchText> : null}
     </div>
-  );
-}
-
-/** A section opening: eyebrow, display headline and lead. */
-export function StoryHeading({eyebrow, lead, title}: {eyebrow?: string; lead?: string; title: string}) {
-  return (
-    <CatchGap size="related">
-      {eyebrow ? <CatchLegacyText as="span" variant="supportingStrong">{eyebrow}</CatchLegacyText> : null}
-      <CatchLegacyText as="h2" variant="displayL">{title}</CatchLegacyText>
-      {lead ? <CatchLegacyText as="p" color="ink2" variant="bodyL">{lead}</CatchLegacyText> : null}
-    </CatchGap>
-  );
-}
-
-/** A photo filling its cell at the given aspect ratio. */
-export function StoryPhoto({alt, aspectRatio = "4 / 3", src}: {alt: string; aspectRatio?: string; src: string}) {
-  return (
-    <img
-      alt={alt}
-      src={src}
-      style={{aspectRatio, borderRadius: "var(--catch-radius-lg)", display: "block", objectFit: "cover", width: "100%"}}
-    />
-  );
-}
-
-/** An app capture in a plain device outline. */
-export function StoryPhone({alt, src}: {alt: string; src: string}) {
-  return (
-    <span
-      style={{
-        background: "var(--catch-palette-night-surface)",
-        borderRadius: "var(--catch-space-s9)",
-        boxShadow: "var(--catch-elevation-overlay)",
-        display: "block",
-        overflow: "hidden",
-        padding: "var(--catch-space-micro10)",
-      }}
-    >
-      <img alt={alt} src={src} style={{borderRadius: "var(--catch-space-s7)", display: "block", width: "100%"}} />
-    </span>
   );
 }
 
@@ -169,7 +130,7 @@ export function StoryCta({label, primary = false}: {label: string; primary?: boo
 
 /**
  * A drawn street map with a route, standing in for the static map a page's
- * map provider would return. Its colours are a generic map style, not v2
+ * map provider would return. Its colors are a generic map style, not v2
  * tokens: the provider owns them.
  */
 export const storyMapImage = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300">
@@ -202,5 +163,5 @@ export function StoryGlyph({name}: {name: keyof typeof glyphs}) {
 
 /** Full-width story canvas: a page frame that fills the story viewport. */
 export function StoryPage({children}: {children: ReactNode}) {
-  return <PageFrame width="fill">{children}</PageFrame>;
+  return <CatchRoot theme="day"><PageFrame width="fill">{children}</PageFrame></CatchRoot>;
 }

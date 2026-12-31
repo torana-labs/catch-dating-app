@@ -1,5 +1,4 @@
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The guest's saves, split the way Saved shows them: the next one to come,
 /// the rest still to come, and the ones that have gone by.
@@ -41,7 +40,6 @@ class SavedEventsListState {
   final List<GuestEventCard> past;
   final DateTime now;
 
-  DateTime get today => DateUtils.dateOnly(now);
   bool get isEmpty => upcoming.isEmpty && past.isEmpty;
 
   /// The soonest save still to come, shown first and large.

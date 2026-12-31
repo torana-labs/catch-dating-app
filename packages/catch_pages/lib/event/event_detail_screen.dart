@@ -20,14 +20,15 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_entry_surface.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_fallback.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
-import 'package:catch_pages/reviews/review_response_sheet.dart'
-    show showReviewResponseSheet;
+import 'package:catch_pages/reviews/review_reply_screen.dart'
+    show openReviewReply;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -53,6 +54,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -74,7 +76,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.initialEvent,
     this.inviteCode,
     this.inviteLinkId,
-    this.presentationMode = EventDetailPresentationMode.standard,
+    this.invitedTo,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -85,7 +87,9 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   final Event? initialEvent;
   final String? inviteCode;
   final String? inviteLinkId;
-  final EventDetailPresentationMode presentationMode;
+
+  /// The pair or team a link invited the guest to.
+  final String? invitedTo;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -99,6 +103,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         _EventDetailScreenActions,
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
+  String? _viewedEventId;
 
   @override
   void initState() {
@@ -264,16 +269,22 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           : EventDetailDock(
               event: event,
               userProfile: guest,
-              organizerId: widget.organizerId,
               participation: participation,
               organizerCapabilities: capabilities,
               isSaved: vm.isSaved,
               isHosted: vm.isHost,
-              isOrganizerMember: vm.isOrganizerMember,
               inviteCode: widget.inviteCode,
               inviteLinkId: widget.inviteLinkId,
               now: now,
               price: price,
+            );
+      final booked = eventDetailHoldsPlace(participation);
+      final entry = guest == null || (!booked && widget.invitedTo == null)
+          ? null
+          : EventEntrySurface(
+              event: event,
+              booked: booked,
+              invitedTo: widget.invitedTo,
             );
       final hasBar = _showsEventDetailBottomNavigation(
         event: event,
@@ -345,6 +356,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             : null,
       );
 
+      _logEventViewed(event);
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
       listenToCatchMutationErrors(
         context,
@@ -403,6 +415,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => false,
         },
         checkInOpen: checkInOpen,
+        entry: entry,
         onAddToCalendar: onAddToCalendar,
         onManage: booking == null
             ? null
@@ -454,8 +467,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               )
             : null,
         onRespondToReview: socialState.reviews.canRespond
-            ? (Review review) =>
-                  showReviewResponseSheet(context: context, review: review)
+            ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
         onMessageHost:
             hostState.canMessage && hostUid != null && hostOrganizerId != null
@@ -562,9 +574,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   }) {
     final chat = ref.watch(eventChatAccessProvider(booking.event.id));
     final standing = booking.participation?.status;
-    final hasPlace =
-        standing == EventParticipationStatus.signedUp ||
-        standing == EventParticipationStatus.attended;
+    final hasPlace = eventDetailHoldsPlace(booking.participation);
     return EventPageYourBooking(
       companion: companion,
       invite: invite,
@@ -605,13 +615,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       return EventBookingDock(
         label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
         price: price,
-        onPressed: () => _openEventSignIn(
-          context,
-          organizerId: widget.organizerId,
-          eventId: event.id,
-          inviteCode: widget.inviteCode,
-          inviteLinkId: widget.inviteLinkId,
-        ),
+        onPressed: () => _openEventSignIn(context, from: _ownLocation),
       ).content;
     }
     if (booking == null ||
@@ -626,8 +630,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
-          organizerId: widget.organizerId,
-          eventId: event.id,
+          from: _ownLocation,
         ),
       ).content;
     }
@@ -635,31 +638,48 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   }
 
   void _listenToBookingOutcomes(Event event) {
-    ref.listen(EventBookingController.bookMutation, (prev, next) {
-      final attribution = widget.attribution;
-      final fromCrossPaths =
-          attribution?.source == EventDetailAttributionSource.crossPaths;
-      if (fromCrossPaths && prev?.isPending != true && next.isPending) {
+    void listen(Mutation<bool> mutation, {VoidCallback? onStarted}) {
+      ref.listen(mutation, (prev, next) {
+        if (prev?.isPending != true && next.isPending) {
+          _logEventStep(AnalyticsEvents.eventBookingStarted, event);
+          onStarted?.call();
+        }
+        if (prev?.isPending != true) return;
+        if (next.hasError) {
+          _logEventStep(AnalyticsEvents.eventBookingFailed, event);
+        }
+        // A guest who closed the payment step has no place to confirm.
+        if (next case MutationSuccess(value: true)) {
+          _logEventStep(AnalyticsEvents.eventBooked, event);
+          final attribution = _crossPathsAttribution;
+          if (attribution != null) {
+            _logCrossPathsBooking(
+              AnalyticsEvents.crossPathsBookingCompleted,
+              event,
+              attribution,
+            );
+          }
+          showCatchNotice(
+            context,
+            context.l10n.eventsEventDetailScreenVisiblecopyBookingConfirmed,
+          );
+        }
+      });
+    }
+
+    listen(
+      EventBookingController.bookMutation,
+      onStarted: () {
+        final attribution = _crossPathsAttribution;
+        if (attribution == null) return;
         _logCrossPathsBooking(
           AnalyticsEvents.crossPathsBookingStarted,
           event,
-          attribution!,
+          attribution,
         );
-      }
-      if (prev?.isPending == true && next.isSuccess) {
-        if (fromCrossPaths) {
-          _logCrossPathsBooking(
-            AnalyticsEvents.crossPathsBookingCompleted,
-            event,
-            attribution!,
-          );
-        }
-        showCatchNotice(
-          context,
-          context.l10n.eventsEventDetailScreenVisiblecopyBookingConfirmed,
-        );
-      }
-    });
+      },
+    );
+    listen(EventBookingController.acceptWaitlistOfferMutation);
     ref.listen(EventBookingController.cancelMutation, (prev, next) {
       if (prev?.isPending == true && next.isSuccess) {
         showCatchNotice(
@@ -668,6 +688,36 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
       }
     });
+  }
+
+  EventDetailAttribution? get _crossPathsAttribution =>
+      switch (widget.attribution) {
+        final attribution?
+            when attribution.source ==
+                EventDetailAttributionSource.crossPaths =>
+          attribution,
+        _ => null,
+      };
+
+  void _logEventStep(String name, Event event) {
+    // A host looking at their own page is not a guest finding an event.
+    if (AppConfig.appRole.isHost) return;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.activityKind: event.activityKind.name,
+          },
+        );
+  }
+
+  /// Once for each event this page shows, however often it rebuilds.
+  void _logEventViewed(Event event) {
+    if (_viewedEventId == event.id) return;
+    _viewedEventId = event.id;
+    _logEventStep(AnalyticsEvents.eventViewed, event);
   }
 
   void _logCrossPathsBooking(

@@ -1,4 +1,7 @@
+import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
+import 'package:catch_ui/src/components/catch_chip.dart';
+import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_stepper.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
@@ -16,8 +19,9 @@ sealed class CatchRowEnd {
   /// Nothing: the row is not tappable.
   const factory CatchRowEnd.none() = CatchRowEndNone;
 
-  /// Tapping the row opens something. Always a chevron, never a button.
-  const factory CatchRowEnd.opens() = CatchRowEndOpens;
+  /// Tapping the row opens something. Always a chevron, never a button. While
+  /// it opens, [busy] turns the chevron into a spinner.
+  const factory CatchRowEnd.opens({bool busy}) = CatchRowEndOpens;
 
   /// A short value: a count, an amount, a time. A chevron follows it when the
   /// row also opens. A null or empty [text] leaves the chevron alone.
@@ -41,8 +45,14 @@ sealed class CatchRowEnd {
     String? semanticLabel,
   }) = CatchRowEndAction;
 
-  /// A switch, checkbox or stepper.
-  const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
+  /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
+  /// the cross that clears it.
+  factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
+
+  /// Small chips that answer the row in place: came or didn't, required or
+  /// not. They sit beside the text, or together on the line under it.
+  const factory CatchRowEnd.choice(List<CatchChip> chips) =
+      CatchRowEndControl.chips;
 }
 
 final class CatchRowEndNone extends CatchRowEnd {
@@ -50,7 +60,9 @@ final class CatchRowEndNone extends CatchRowEnd {
 }
 
 final class CatchRowEndOpens extends CatchRowEnd {
-  const CatchRowEndOpens();
+  const CatchRowEndOpens({this.busy = false});
+
+  final bool busy;
 }
 
 final class CatchRowEndValue extends CatchRowEnd {
@@ -103,13 +115,18 @@ final class CatchRowEndAction extends CatchRowEnd {
 }
 
 final class CatchRowEndControl extends CatchRowEnd {
-  const CatchRowEndControl(this.control)
+  CatchRowEndControl(Widget control)
     : assert(
         control is CatchToggleInput ||
             control is CatchCheckboxInput ||
-            control is CatchStepper,
-        "A row's control is a kit switch, checkbox or stepper.",
-      );
+            control is CatchStepper ||
+            control is CatchActionMenu ||
+            control is CatchIconAction,
+        "A row's control is a kit switch, checkbox, stepper, menu or icon.",
+      ),
+      controls = [control];
 
-  final Widget control;
+  const CatchRowEndControl.chips(List<CatchChip> chips) : controls = chips;
+
+  final List<Widget> controls;
 }

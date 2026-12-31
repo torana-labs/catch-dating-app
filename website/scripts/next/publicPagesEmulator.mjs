@@ -8,7 +8,7 @@ const rebuildCities = `
   const {initializeApp} = require("firebase-admin/app");
   const {getFirestore} = require("firebase-admin/firestore");
   initializeApp({projectId: process.argv[1]});
-  require("./lib/cityPlans/rebuild.js").rebuildCities(getFirestore()).then(({failed}) => {
+  require("./lib/surfaces/website/cityPlans/rebuild.js").rebuildCities(getFirestore()).then(({failed}) => {
     if (failed.length) throw new Error("City rebuild failed: " + failed.join(", "));
   });`;
 

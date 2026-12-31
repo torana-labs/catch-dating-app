@@ -8,10 +8,17 @@ part of 'event_check_in_location_service.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// @feature location-check-in
+// keepalive: account-free: check-in location service is a shared platform
+// facade for event arrival actions.
 
 @ProviderFor(eventCheckInLocationService)
 final eventCheckInLocationServiceProvider =
     EventCheckInLocationServiceProvider._();
+
+/// @feature location-check-in
+// keepalive: account-free: check-in location service is a shared platform
+// facade for event arrival actions.
 
 final class EventCheckInLocationServiceProvider
     extends
@@ -21,6 +28,9 @@ final class EventCheckInLocationServiceProvider
           EventCheckInLocationService
         >
     with $Provider<EventCheckInLocationService> {
+  /// @feature location-check-in
+  // keepalive: account-free: check-in location service is a shared platform
+  // facade for event arrival actions.
   EventCheckInLocationServiceProvider._()
     : super(
         from: null,

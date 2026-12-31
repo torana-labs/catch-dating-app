@@ -76,7 +76,12 @@ class WidgetbookContractFrame extends StatelessWidget {
     return ColoredBox(
       color: t.bg,
       child: SingleChildScrollView(
-        padding: CatchInsets.pageBodyRelaxed,
+        padding: const EdgeInsets.fromLTRB(
+          CatchSpacing.screenPx,
+          CatchSpacing.screenPt,
+          CatchSpacing.screenPx,
+          CatchSpacing.s8,
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _maxWidth),
@@ -85,7 +90,7 @@ class WidgetbookContractFrame extends StatelessWidget {
               children: [
                 CatchBadge.functional(label: contractId),
                 const SizedBox(height: CatchSpacing.s3),
-                Text(title, style: CatchTextStyles.displayXs(context)),
+                Text(title, style: CatchTextStyles.displaySm(context)),
                 const SizedBox(height: CatchSpacing.s3),
                 WidgetbookContractWrap(
                   crossAxisAlignment: _stateAlignment,

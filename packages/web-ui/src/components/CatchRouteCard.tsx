@@ -1,9 +1,10 @@
 "use client";
 
-import type {HTMLAttributes, ReactNode} from "react";
+import {useId, type HTMLAttributes, type ReactNode} from "react";
 import type {CatchBandAction} from "./catchBandParts";
 import {CatchButton} from "./CatchButton";
 import {CatchGroundProvider} from "./CatchGroundProvider";
+import {newTabNote} from "./newTabNote";
 import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 import styles from "./CatchRouteCard.module.css";
@@ -41,6 +42,7 @@ export interface CatchRouteCardProps extends Omit<HTMLAttributes<HTMLDivElement>
  * is its children's ground, so an ink card takes the night inks and button.
  */
 export function CatchRouteCard({title, level = 3, kicker, body, media, action, kind = "link", ground = "paper", ...rest}: CatchRouteCardProps) {
+  const newTabNoteId = useId();
   return (
     <div {...rest} className={styles.card} data-catch-theme={ground === "ink" ? "dark" : "light"} data-ground={ground} data-kind={kind}>
       <CatchGroundProvider ground={ground === "ink" ? "night" : "ground"}>
@@ -53,9 +55,10 @@ export function CatchRouteCard({title, level = 3, kicker, body, media, action, k
             {kind === "button" ? (
               <CatchButton href={action.href} label={action.label} newTab={action.newTab} onPressed={action.onPressed} variant={action.variant ?? "primary"} />
             ) : (
-              <a className={styles.link} href={action.href} onClick={action.onPressed ?? undefined}
+              <a aria-describedby={action.newTab ? newTabNoteId : undefined} className={styles.link} href={action.href} onClick={action.onPressed ?? undefined}
                 rel={action.newTab ? "noopener noreferrer" : undefined} target={action.newTab ? "_blank" : undefined}>
                 <CatchText as="span" variant="label-action">{action.label}</CatchText>
+                {action.newTab ? <span hidden id={newTabNoteId}>{newTabNote}</span> : null}
               </a>
             )}
           </span>

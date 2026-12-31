@@ -31,10 +31,10 @@ export function brandHosts(record = JSON.parse(read("packages/brand/brand.json")
 }
 
 /** The site's own Meta pixel, read from its one definition in the tag controller. */
-export function sitePixelId(source = read("website/src/analytics/adTags.ts")) {
+export function sitePixelId(source = read("website/src/shared/analytics/adTags.ts")) {
   const destinations = source.match(/^(?:export )?const catchAdDestinations\b[\s\S]*?^\}\);/mu)?.[0] ?? "";
   const ids = [...destinations.matchAll(/^\s*metaPixel:\s*"(\d{6,20})",?\s*$/gmu)].map(match => match[1]);
-  assert.equal(ids.length, 1, "catchAdDestinations in website/src/analytics/adTags.ts names exactly one metaPixel");
+  assert.equal(ids.length, 1, "catchAdDestinations in website/src/shared/analytics/adTags.ts names exactly one metaPixel");
   return ids[0];
 }
 

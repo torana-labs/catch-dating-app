@@ -42,9 +42,6 @@
     "symbol": "CatchSurface",
     "file": "packages/web-ui/src/components/CatchSurface.tsx",
     "api": "styled",
-    "additionalSymbols": [
-      "CatchLegacySurface"
-    ],
     "storybook": {
       "status": "ready",
       "story": "packages/web-ui/src/components/CatchSurface.stories.tsx",
@@ -58,7 +55,7 @@
         "pressable"
       ]
     },
-    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. CatchLegacySurface is the pre-redesign tone and emphasis surface, kept @deprecated for legacy callers until P7."
+    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column."
   },
   "design": {
     "figma": {
@@ -257,10 +254,6 @@
       "reason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts."
     },
     {
-      "entry": "website:shared_band",
-      "reason": "A full-width section of a web page, which CatchSurface does not draw today. The redesign folds it into Surface block band when its first redesigned consumer lands."
-    },
-    {
       "entry": "website:shared_card_grid",
       "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
     },
@@ -298,7 +291,7 @@
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.analytics_metric); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_pricing_section",

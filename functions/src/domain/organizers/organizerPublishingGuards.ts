@@ -1,6 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {PublicRouteReservationDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../../platform/generated/firestoreAdminTypes";
 
 const organizerPathPattern =
   /^\/organizers\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/$/;
@@ -13,12 +13,9 @@ interface OrganizerPathParts {
 export type OrganizerRouteReservationStatus =
   "missing" | "reserved" | "conflict";
 
-type OrganizerRouteReservationSource =
-  "createOrganizer" |
-  "hostPublishOrganizer" |
-  "adminCreateOrganizerDraftFromCandidate" |
-  "adminApproveOrganizerListing" |
-  "adminUpdateOrganizerDetails" | "adminSetOrganizerIndexStatus";
+type OrganizerRouteReservationSource = Exclude<
+  PublicRouteReservationDocument["lastVerifiedSource"],
+  "clubsToOrganizersMigration" | null | undefined>;
 
 interface ReserveOrganizerCanonicalRouteOptions {
   organizerId: string;
@@ -169,7 +166,8 @@ export async function reserveOrganizerCanonicalRoute(
       )) {
     throw new HttpsError(
       "already-exists",
-      `Organizer canonical route is already reserved by ${existing.targetPath}.`
+      "Another page already uses this web address. Choose a different one.",
+      {heldBy: existing.targetPath}
     );
   }
 

@@ -12,12 +12,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {build, failures} = require("./contractValues.cjs");
-const {PEOPLE, applyFacts, bind, contractsAt, recordContracts} = require("./world.cjs");
+const {PEOPLE, applyFacts, bind, contractsAt} = require("./world.cjs");
 
 const DAY = 86400000;
 const copy = (value) => value === undefined ? undefined : structuredClone(value);
 const pointer = (keys) => keys.join("/");
-const at = (value, keys) => keys.reduce((node, key) => node?.[key], value);
 
 /** Saved values stay true next month: a time is kept as days from now. */
 function plainTime(value, now) {
@@ -233,7 +232,7 @@ function* nextSteps(state, answer, context) {
  * @return {Promise<{found: object|null, broken: object[], closest: string}>}
  */
 async function explore(call, name, context, {budget = 300}) {
-  const {contracts, now} = context;
+  const {contracts} = context;
   const seen = new Set();
   const tried = new Set();
   const broken = new Map();

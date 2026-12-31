@@ -2,7 +2,7 @@ import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {parsePartnerOutreachResponse} from "./partnerOutreachResponse";
 import type {PartnerOutreachApi, PartnerPreparation, PartnerDraft, PartnerReview,
-  PartnerCopy, PartnerManualSend} from "./partnerOutreachTypes";
+  PartnerCopy, PartnerManualSend} from "../model/partnerOutreachTypes";
 import type {DraftJob} from "../../../shared/domain/salesOutreach";
 async function call<T>(kind: Parameters<typeof parsePartnerOutreachResponse>[0], name: string, payload: unknown,
   matches: (value: T) => boolean = () => true): Promise<T> {

@@ -26,4 +26,9 @@ describe("CatchHeroImage", () => {
     expect(container.querySelector("img")!.getAttribute("alt")).toBe("");
     expect((container.firstElementChild as HTMLElement).dataset.framed).toBe("true");
   });
+
+  it("waits to load a photo below the first screen when asked", () => {
+    const {container} = render(<><CatchHeroImage imageUrl="/a.jpg" /><CatchHeroImage imageUrl="/b.jpg" lazy /></>);
+    expect([...container.querySelectorAll("img")].map((image) => image.getAttribute("loading"))).toEqual([null, "lazy"]);
+  });
 });

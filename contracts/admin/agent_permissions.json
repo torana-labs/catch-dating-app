@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "What a staff member can let their agent do in Admin (functions/src/admin/agentDoor/README.md). Each action in actions/*.json names one of these permissions and a rule: look answers at once; do saves a private staff record at once; ask waits for a person to approve the exact change in Admin; people is never offered to an agent, and says why. A permission never widens a role: every call checks the action's roles against the staff member's roles at that moment. sensitive starts unticked. roles, when given, narrows who may grant the permission further than the actions do.",
+  "description": "What a staff member can let their agent do in Admin (functions/src/surfaces/admin/agentDoor/README.md). Each action in actions/*.json names one of these permissions and a rule: look answers at once; do saves a private staff record at once; ask waits for a person to approve the exact change in Admin; people is never offered to an agent, and says why. A permission never widens a role: every call checks the action's roles against the staff member's roles at that moment. sensitive starts unticked. roles, when given, narrows who may grant the permission further than the actions do.",
   "areas": [
     {"id": "sales", "title": "Sales", "permissions": [
       {"id": "sales.nominate", "title": "Nominate organizers", "description": "Suggest an organizer for a listing, follow your own nominations, and check a listed organizer for new events.", "sensitive": false},

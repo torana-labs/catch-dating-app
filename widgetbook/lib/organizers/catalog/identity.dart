@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/page_preview.dart';
-import 'fixtures.dart';
 
 @widgetbook.UseCase(
   name: 'Tag wrap states',
@@ -16,10 +15,10 @@ Widget organizerTagWrapStates(BuildContext context) {
     title: 'OrganizerTagList',
     catalogId: 'atom.club.tag_wrap',
     children: [
-      WidgetbookPageStateCard(
+      const WidgetbookPageStateCard(
         label: 'brand tags',
         child: OrganizerTagList(
-          tags: visibleOrganizerTags(widgetbookOrganizerOrganizer, limit: 4),
+          tags: ['running', 'coffee', 'new members', 'sunrise'],
         ),
       ),
       const WidgetbookPageStateCard(
@@ -27,34 +26,6 @@ Widget organizerTagWrapStates(BuildContext context) {
         child: OrganizerTagList(
           tags: ['coffee', 'first timers'],
           tone: CatchBadgeTone.neutral,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Host identity states',
-  type: OrganizerHostIdentityRow,
-  path: '[Club Discovery]/Atoms',
-)
-Widget organizerHostIdentityLineStates(BuildContext context) {
-  return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerHostIdentityRow',
-    catalogId: 'atom.club.host_identity_line',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'with trailing',
-        child: OrganizerHostIdentityRow(
-          hostName: widgetbookOrganizerOrganizer.displayHostName,
-          hostAvatarUrl: widgetbookOrganizerOrganizer.hostAvatarUrl,
-          trailing: const CatchBadge(label: 'Owner'),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'fallback avatar',
-        child: OrganizerHostIdentityRow(
-          hostName: widgetbookOrganizerMinimalOrganizer.displayHostName,
         ),
       ),
     ],

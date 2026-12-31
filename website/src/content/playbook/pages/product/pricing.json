@@ -161,7 +161,7 @@
     },
     {
       "type": "custom",
-      "id": "organisations",
+      "id": "organizations",
       "ground": "white",
       "component": "pricingOrganisations",
       "kicker": "Venues, companies and programs",

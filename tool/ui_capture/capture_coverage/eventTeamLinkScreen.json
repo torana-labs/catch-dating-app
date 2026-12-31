@@ -1,0 +1,6 @@
+{
+  "routeId": "eventTeamLinkScreen",
+  "status": "excluded",
+  "priority": "P3",
+  "reason": "Link coordinator: it reads the event an invite names, then opens the event's page. It draws only the shared loading and not-found states."
+}

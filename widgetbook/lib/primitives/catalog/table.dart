@@ -20,7 +20,7 @@ Widget catchTableRowCatalogStates(BuildContext context) {
         label: 'rows inside a table',
         child: CatchTable(
           columns: widgetbookTableColumns,
-          children: widgetbookTableRows(context),
+          children: widgetbookTableRows(),
         ),
       ),
     ],

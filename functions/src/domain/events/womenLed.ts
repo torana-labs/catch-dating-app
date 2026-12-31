@@ -2,8 +2,8 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
   OrganizerDocument,
-} from "../../shared/generated/firestoreAdminTypes";
-import {BRAND} from "../../shared/generated/brand";
+} from "../../platform/generated/firestoreAdminTypes";
+import {BRAND} from "../../platform/generated/brand";
 
 /**
  * Women-led plans (owner decision, 16 Nov 2026).

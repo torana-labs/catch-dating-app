@@ -8,7 +8,7 @@ import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/organizer/agent_activity_body.dart';
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
-import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -18,8 +18,10 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/agent_activity.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
+import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -31,8 +33,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import '../support/hosts/organizer/organizer_fixtures.dart';
+import '../support/organizer/organizer_fixtures.dart';
 
 final _now = DateTime(2026, 12, 22, 15);
 
@@ -49,6 +52,7 @@ final _teammate = AgentConnection(
   id: 'teammate',
   agentName: 'Example Planner',
   memberName: 'Dev Patel',
+  memberUid: organizerHostUid,
   mine: false,
   scopeTitles: const ['See your events'],
   connectedAt: DateTime(2026, 11, 30),
@@ -140,6 +144,7 @@ AgentApproval _request({
   List<String> lines = const ['Doors open at 7 now.', 'See you there!'],
   String hash = 'hash-1',
   bool started = false,
+  String? eventId,
 }) => AgentApproval(
   id: id,
   organizerId: 'lantern-lane',
@@ -150,6 +155,7 @@ AgentApproval _request({
   askedAt: DateTime(2026, 12, 22, 14),
   approveBy: DateTime(2026, 12, 23, 14),
   started: started,
+  eventId: eventId,
 );
 
 Finder _approve([String id = 'ap_1']) =>
@@ -170,9 +176,12 @@ Future<ProviderContainer> _pump(
   _Agents agents, {
   String tab = 'agents',
   List<String?>? copied,
+  List<Uri>? opened,
   Size size = const Size(390, 1600),
   double textScale = 1,
   Object? sessionError,
+  String uid = organizerOwnerUid,
+  OrganizerAccess access = const OrganizerAccess(),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -188,6 +197,12 @@ Future<ProviderContainer> _pump(
         name: Routes.hostOrganizerScreen.name,
         builder: (_, state) => hostOrganizerScreenForUri(state.uri),
       ),
+      GoRoute(
+        path: Routes.hostOrganizerHostAgentsScreen.path,
+        name: Routes.hostOrganizerHostAgentsScreen.name,
+        builder: (_, state) =>
+            Text('Agents of ${state.pathParameters['hostId']}'),
+      ),
     ],
   );
   addTearDown(router.dispose);
@@ -195,14 +210,15 @@ Future<ProviderContainer> _pump(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        uidProvider.overrideWith((ref) => Stream.value(organizerOwnerUid)),
+        uidProvider.overrideWith((ref) => Stream.value(uid)),
+        watchOrganizerAccessProvider(
+          'lantern-lane',
+        ).overrideWithValue(AsyncData(access)),
         hostOperableOrganizersProvider(
-          organizerOwnerUid,
+          uid,
         ).overrideWithValue(AsyncData([lanternLane()])),
         watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
-        watchHostProfileProvider(
-          organizerOwnerUid,
-        ).overrideWith((ref) => Stream.value(null)),
+        watchHostProfileProvider(uid).overrideWith((ref) => Stream.value(null)),
         appPackageInfoProvider.overrideWith(
           (ref) => Future.error(StateError('no package info in tests')),
         ),
@@ -210,6 +226,16 @@ Future<ProviderContainer> _pump(
         if (sessionError != null)
           authenticatedSessionProvider.overrideWithValue(
             AsyncError(sessionError, StackTrace.empty),
+          ),
+        if (opened != null)
+          externalLinkControllerProvider.overrideWithValue(
+            ExternalLinkController((
+              uri, {
+              mode = LaunchMode.platformDefault,
+            }) async {
+              opened.add(uri);
+              return true;
+            }),
           ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
         clipboardSetterProvider.overrideWithValue(
@@ -253,6 +279,64 @@ void main() {
     );
     expect(find.text('Last active on Oct 2, 2026'), findsOneWidget);
     expect(find.text('Disconnect'), findsNWidgets(3));
+  });
+
+  OrganizerAccess limited(List<String> agents) => OrganizerAccess(
+    hosts: const {
+      organizerHostUid: ['events', 'door'],
+    },
+    agentLimits: {organizerHostUid: agents},
+  );
+
+  testWidgets('the owner sees whose agents are off and changes them', (
+    tester,
+  ) async {
+    await _pump(tester, _Agents([_mine, _teammate]), access: limited([]));
+    expect(find.text('Off. You turned off Dev’s agents'), findsOneWidget);
+    expect(find.text('See your events'), findsNothing);
+    expect(find.text('Change access'), findsOneWidget);
+    await tester.tap(find.text('Change access'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Agents of $organizerHostUid'), findsOneWidget);
+  });
+
+  testWidgets('a host is told the owner limits or stopped their agents', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Agents([_mine]),
+      uid: organizerHostUid,
+      access: limited(['events']),
+    );
+    expect(find.text('Meher limits your agents'), findsOneWidget);
+    expect(find.text('Change access'), findsNothing);
+    expect(
+      find.text('See your events · Create private drafts'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a host whose agents are off sees that on each one', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Agents([_mine]),
+      uid: organizerHostUid,
+      access: limited([]),
+    );
+    expect(find.text('Meher turned off your agents'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('See your events · Create private drafts'), findsNothing);
+  });
+
+  testWidgets('a host with agents off is not given the address', (
+    tester,
+  ) async {
+    await _pump(tester, _Agents(), uid: organizerHostUid, access: limited([]));
+    expect(find.text('Agents are off for you'), findsOneWidget);
+    expect(find.text('${Brand.webOrigin}/mcp'), findsNothing);
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
@@ -388,22 +472,12 @@ void main() {
     );
   });
 
-  testWidgets('Settings opens the agents of its organizer, and back returns', (
-    tester,
-  ) async {
-    final agents = _Agents([_mine]);
-    await _pump(tester, agents, tab: 'settings');
-    expect(find.byType(OrganizerSettingsScreen), findsOneWidget);
-    expect(agents.reads, isEmpty);
-
-    await tester.tap(find.byKey(const ValueKey('settings-row-agents')));
-    await pumpFeatureUi(tester);
-    expect(find.byType(OrganizerAgentsScreen), findsOneWidget);
-    expect(agents.reads, ['lantern-lane']);
-
+  testWidgets('Back goes to the Organizer tab', (tester) async {
+    await _pump(tester, _Agents([_mine]));
     await tester.tap(find.byIcon(CatchIcons.back));
     await pumpFeatureUi(tester);
-    expect(find.byType(OrganizerSettingsScreen), findsOneWidget);
+    expect(find.byType(OrganizerAgentsScreen), findsNothing);
+    expect(find.byType(OrganizerScreen), findsOneWidget);
   });
 
   group('requests from the member\'s agents', () {
@@ -430,6 +504,21 @@ void main() {
           tester.getTopLeft(find.text('Connected by you on Dec 12, 2026')).dy,
         ),
       );
+      expect(agents.decisions, isEmpty);
+    });
+
+    testWidgets('a whole event plan is reviewed on its page, never approved '
+        'here', (tester) async {
+      final opened = <Uri>[];
+      final agents = _Agents([_mine])
+        ..waiting.add(_request(eventId: 'event-one'));
+      await _pump(tester, agents, opened: opened);
+      expect(_approve(), findsNothing);
+      expect(_decline(), findsOneWidget);
+      await tester.tap(find.text('Review the plan'));
+      await tester.pump();
+      expect(opened.single.path, '/host/events/review/');
+      expect(opened.single.queryParameters, {'eventId': 'event-one'});
       expect(agents.decisions, isEmpty);
     });
 

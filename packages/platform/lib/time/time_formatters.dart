@@ -57,9 +57,5 @@ abstract final class AppTimeFormatters {
     return monthDay(dateTime);
   }
 
-  static String clockTime({required int hour, required int minute}) {
-    return time(DateTime(2000, 1, 1, hour, minute));
-  }
-
   static String dateTime(DateTime dateTime) => _dateTime.format(dateTime);
 }

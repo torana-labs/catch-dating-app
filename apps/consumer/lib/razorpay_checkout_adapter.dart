@@ -32,6 +32,7 @@ final class RazorpayNativeCheckoutCoordinator {
       throw const PaymentFailedException(
         'A previous checkout is still open or its result is unknown. '
         'Please check its status before trying again.',
+        reason: PaymentFailureReason.inProgress,
       );
     }
     return _active = _NativeCheckoutLease();

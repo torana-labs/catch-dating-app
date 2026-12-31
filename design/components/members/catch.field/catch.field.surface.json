@@ -26,9 +26,8 @@
     "useCase": "Field",
     "comparedWith": [
       "catch.field",
-      "catch.surface",
-      "catch.section.focus_surface"
+      "catch.surface"
     ],
-    "reason": "Field owns editing, pointer and save behavior. This member paints its resolved row states and the outer focus ring of its small controls. General Surface owns box paint and taps; SectionSurface owns the entire group perimeter and clip. These scopes do not replace individual field-state painting."
+    "reason": "Field owns editing, pointer and save behavior. This member paints its resolved row states and the outer focus ring of its small controls. General Surface owns box paint and taps. These scopes do not replace individual field-state painting."
   }
 }

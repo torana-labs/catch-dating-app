@@ -1,11 +1,10 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchProfileHeader, type CatchProfileHeaderProps} from "./CatchProfileHeader";
-import {CatchSplit} from "./CatchSplit";
 
 const meta = {
   title: "Web UI/CatchProfileHeader",
@@ -20,10 +19,10 @@ type Story = StoryObj<typeof meta>;
 const storyRoutes = ["organizer_listing_canonical"];
 
 const actions = (
-  <CatchGrid columns={2} compactColumns={2} gap="inline">
+  <CatchStack columns={2} compactColumns={2} gap={8}>
     <CatchButton fullWidth label="Follow" onPressed={() => undefined} />
     <CatchButton fullWidth label="Share" onPressed={() => undefined} variant="secondary" />
-  </CatchGrid>
+  </CatchStack>
 );
 
 const claimed: CatchProfileHeaderProps = {
@@ -36,13 +35,13 @@ const claimed: CatchProfileHeaderProps = {
   monogramGround: "coral",
   name: "Lantern Lane Runners",
   stats: [{label: "followers", value: "2,140"}, {label: "★ · 186 reviews", value: "4.8"}, {label: "events hosted", value: "64"}],
-  verifiedLabel: "Claimed by the organiser",
+  verifiedLabel: "Claimed by the organizer",
 };
 
 const generated: CatchProfileHeaderProps = {
   actions,
   headline: "Run club in Colaba hosting weekly social runs and monthly sunset runs.",
-  meta: "Colaba, Mumbai · summarised from Luma and Instagram",
+  meta: "Colaba, Mumbai · summarized from Luma and Instagram",
   monogram: "HL",
   name: "Harbour Line Run Club",
   stats: [{label: "waiting for the next event", value: "38"}, {label: "★ · 2 reviews", value: "4.5"}],
@@ -52,19 +51,22 @@ const generated: CatchProfileHeaderProps = {
 const heroStats = [{label: "from 120 reviews", value: "4.8"}, {label: "followers", value: "2,140"}, {label: "events hosted", value: "12"}];
 
 const inRail = (props: CatchProfileHeaderProps) => (
-  <CatchSplit end={null} ratio="wideRail" start={<CatchProfileHeader {...props} />} />
+  <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide">
+    <CatchProfileHeader {...props} />
+    <div />
+  </CatchStack>
 );
 
-/** A claimed organiser: cover photo, seal, stats and the follow and share actions. */
+/** A claimed organizer: cover photo, seal, stats and the follow and share actions. */
 export const Claimed: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["claimed", "cover-photo", "verified-seal", "actions"]}},
-  render: () => <StoryPage><CatchBand aria-label="Claimed" pb="compact" pt="compact">{inRail(claimed)}</CatchBand></StoryPage>,
+  render: () => <StoryPage><CatchSurface aria-label="Claimed" as="section" block="band" padding="compact">{inRail(claimed)}</CatchSurface></StoryPage>,
 };
 
 /** A page built from public pages: a ground cover, a white monogram and the not-claimed tag. */
 export const Generated: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["generated", "ground-cover", "tag"]}},
-  render: () => <StoryPage><CatchBand aria-label="Generated" pb="compact" pt="compact">{inRail(generated)}</CatchBand></StoryPage>,
+  render: () => <StoryPage><CatchSurface aria-label="Generated" as="section" block="band" padding="compact">{inRail(generated)}</CatchSurface></StoryPage>,
 };
 
 /**
@@ -76,17 +78,17 @@ export const Hero: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["hero", "claimed", "cover-photo", "verified-seal", "actions"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Hero" pb="compact" pt="compact">
+      <CatchSurface aria-label="Hero" as="section" block="band" padding="compact">
         <CatchProfileHeader {...claimed} kicker="Run club · Bandra West, Mumbai" layout="hero" meta={undefined} stats={heroStats} verifiedLabel="Verified organizer" />
-      </CatchBand>
-      <CatchBand aria-label="Hero, no photo" pb="compact" pt="compact">
+      </CatchSurface>
+      <CatchSurface aria-label="Hero, no photo" as="section" block="band" padding="compact">
         <CatchProfileHeader {...generated} kicker="Run club · Colaba, Mumbai" layout="hero" meta={undefined} nameElement="h2" stats={heroStats.slice(1, 2)} />
-      </CatchBand>
+      </CatchSurface>
     </StoryPage>
   ),
 };
 
-/** The organiser page's header, for a guest and before a claim. */
+/** The organizer page's header, for a guest and before a claim. */
 export const Reference: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["board-reference"]}},
   render: () => (
