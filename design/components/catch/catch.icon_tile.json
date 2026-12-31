@@ -64,13 +64,6 @@
         "tsType": "string"
       },
       {
-        "name": "borderColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "size",
         "type": "number",
         "required": false,
@@ -90,7 +83,7 @@
         "name": "radius",
         "type": "number",
         "required": false,
-        "default": "CatchRadius.md",
+        "default": "CatchRadius.sm",
         "dartType": "double",
         "tsType": "number"
       },
@@ -123,16 +116,12 @@
     "slots": [],
     "tokens": [
       "radius.sm",
-      "radius.md",
-      "theme.light.color.raised",
-      "theme.light.color.line",
       "theme.light.color.primary",
       "theme.light.color.primarySoft"
     ],
     "dartRoles": [
       "CatchIconSize.md",
       "CatchRadius.sm",
-      "CatchRadius.md",
       "CatchIconTileVariant"
     ],
     "goldens": [

@@ -18,15 +18,12 @@
   flex: none;
   width: var(--catch-icon-tile-box);
   height: var(--catch-icon-tile-box);
-  border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
-  border-radius: var(--catch-radius-md);
-  background: var(--catch-theme-raised);
+  border-radius: var(--catch-radius-sm);
+  background: var(--catch-theme-primary-soft);
 }
 .root[data-variant="bubble"] .material,
 .root[data-variant="error"] .material {
-  border: 0;
   border-radius: var(--catch-radius-pill);
-  background: var(--catch-theme-primary-soft);
 }
 .glyph {
   display: inline-flex;
