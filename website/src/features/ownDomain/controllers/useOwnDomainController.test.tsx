@@ -20,7 +20,7 @@ afterEach(() => {Reflect.deleteProperty(navigator, "clipboard");});
 it("follows and reviews on the main site, where sign-in works", () => {
   const {leave, result} = open();
   result.current.follow.press();
-  expect(leave).toHaveBeenLastCalledWith(mainPage);
+  expect(leave).toHaveBeenLastCalledWith(`${mainPage}#follow`);
   result.current.review?.toggle();
   expect(leave).toHaveBeenLastCalledWith(`${mainPage}#reviews`);
   expect(result.current.review?.open).toBe(false);

@@ -18,7 +18,8 @@ Use one apex domain with separate subdomains for distinct web products:
 | `admin.joinoutmore.com` | Internal admin and analytics console | `admin/` | `admin` |
 | No custom domain yet: `catchdates-host.web.app` | Host app on Flutter web ([Host Web Product](#host-web-product)) | `apps/host/build/web` | `host` |
 
-`web` in `packages/brand/brand.json` owns these addresses.
+`web` in `packages/brand/brand.json` owns these addresses. `catchdates.com`, the
+domain before the rebrand, redirects to `joinoutmore.com`.
 
 Keep the Flutter web app separate from the public website. The Flutter web app is
 the consumer app surface and should continue sharing mobile app code. The

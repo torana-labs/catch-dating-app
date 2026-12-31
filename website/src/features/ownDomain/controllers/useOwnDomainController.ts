@@ -1,7 +1,7 @@
 import {useMemo, useState} from "react";
 import type {OrganizerPageController} from "../../organizers/controllers/useOrganizerPageController";
 import type {OrganizerPageRecord} from "../../organizers/model/organizerPage";
-import {organizerPageView} from "../../organizers/model/organizerPageView";
+import {followHash, organizerPageView} from "../../organizers/model/organizerPageView";
 import {mainSiteHref} from "../model/mainSite";
 import {ownDomainView} from "../model/ownDomainView";
 
@@ -36,7 +36,7 @@ export function useOwnDomainController({open = openHref, origin, page, readAt}: 
   return {
     role: "guest",
     view,
-    follow: {following: false, byPhone: true, pending: false, press: () => open(main), error: "", account: null, phone: null},
+    follow: {following: false, byPhone: true, pending: false, press: () => open(`${main}${followHash}`), error: "", account: null, phone: null},
     share: {
       open: shareOpen,
       toggle: () => {setShareOpen((shown) => !shown); setCopyState("idle");},
