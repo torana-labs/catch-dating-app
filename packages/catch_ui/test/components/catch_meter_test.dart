@@ -40,7 +40,7 @@ void main() {
   testWidgets('a stack meter can count its shares, or leave the legend out', (
     tester,
   ) async {
-    Widget meter(CatchMeterLegend legend) => MaterialApp(
+    Widget meter(CatchMeterMode legend) => MaterialApp(
       home: CatchRoot(
         child: CatchMeter(
           value: 9,
@@ -54,9 +54,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpWidget(meter(CatchMeterLegend.count));
+    await tester.pumpWidget(meter(CatchMeterMode.count));
     expect(find.text('Already in · 6'), findsOneWidget);
-    await tester.pumpWidget(meter(CatchMeterLegend.none));
+    await tester.pumpWidget(meter(CatchMeterMode.none));
     expect(find.text('Already in · 6'), findsNothing);
     // The shares are still read aloud.
     expect(

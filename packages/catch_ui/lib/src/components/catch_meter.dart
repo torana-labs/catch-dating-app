@@ -26,7 +26,7 @@ enum CatchMeterColor { ink, format, success, warning, danger }
 
 /// What a stack's legend says beside each share: its percentage of the whole
 /// or its own count. none draws no legend, for bars that share one.
-enum CatchMeterLegend { percent, count, none }
+enum CatchMeterMode { percent, count, none }
 
 /// One share of a [CatchMeterVariant.stack] meter.
 @immutable
@@ -85,7 +85,7 @@ class CatchMeter extends StatelessWidget {
     this.showLabel = false,
     this.limit,
     this.parts = const <CatchMeterPart>[],
-    this.legend = CatchMeterLegend.percent,
+    this.legend = CatchMeterMode.percent,
   }) : assert(max > 0),
        assert(
          variant != CatchMeterVariant.stack ||
@@ -110,7 +110,7 @@ class CatchMeter extends StatelessWidget {
   final List<CatchMeterPart> parts;
 
   /// Stack only: what the legend says of each share.
-  final CatchMeterLegend legend;
+  final CatchMeterMode legend;
 
   /// The stack's own thickness, wider than a progress track.
   static const double stackExtent = CatchSpacing.s3;
@@ -169,8 +169,8 @@ class CatchMeter extends StatelessWidget {
           _ => part.format!.accent,
         };
         String share(CatchMeterPart part) => switch (legend) {
-          CatchMeterLegend.percent => '${percent(part)}%',
-          CatchMeterLegend.count || CatchMeterLegend.none => '${part.value}',
+          CatchMeterMode.percent => '${percent(part)}%',
+          CatchMeterMode.count || CatchMeterMode.none => '${part.value}',
         };
         semanticValue = [
           for (final part in parts) '${part.label} ${share(part)}',
@@ -199,7 +199,7 @@ class CatchMeter extends StatelessWidget {
                 ),
               ),
             ),
-            if (legend != CatchMeterLegend.none)
+            if (legend != CatchMeterMode.none)
               Wrap(
                 spacing: CatchSpacing.s4,
                 runSpacing: CatchSpacing.micro6,

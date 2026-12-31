@@ -62,7 +62,7 @@ class HostBalanceSection extends StatelessWidget {
                   label: l10n.hostSortPiles,
                   count: everyone,
                   of: places,
-                  legend: CatchMeterLegend.count,
+                  legend: CatchMeterMode.count,
                 ),
               ],
             ),
