@@ -213,6 +213,11 @@ void main() {
       ),
     );
     expect(find.text('Women-led'), findsOneWidget);
+    expect(
+      tester.getSize(find.widgetWithText(CatchBadge, 'Women-led')).width,
+      lessThan(150),
+      reason: 'the badge fits its words',
+    );
 
     final events = [
       for (final event in _events()) pageEventOf(event, womenLed: true),
