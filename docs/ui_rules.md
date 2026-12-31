@@ -34,7 +34,7 @@ checked by eye.
 
 | | On a finished screen | Rule | Check |
 |---|---|---|---|
-| 1 | Every role has one look: one heading style, one row style per list, one switch size. | R4, R6, R7 | By eye |
+| 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | By eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
 | 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | By eye |
 | 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap` and `edge`; edges inside a box by eye |
@@ -285,6 +285,8 @@ audit fit findings on row second lines; the row kinds by eye.
   the bar's "…" menu.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
+- **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
+  and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
   `body-meta`.

@@ -26,7 +26,6 @@
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },
   "outline": {"minBorderWidth": 1, "ancestorDepth": 3},
-  "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",
