@@ -2507,7 +2507,7 @@ What is left, in order:
    code, reload, and open a draft and Getting paid. Then open
    `https://hosts.joinoutmore.com/#/host/organizers/payments` directly.
 6. Set `hostWebAppOrigin` in `website/src/content/hostWebApp.ts` to
-   `https://hosts.joinoutmore.com` and release the website. Setting it back to
+   `https://hosts.${brand.web.domain}` (importing `brand`) and release the website. Setting it back to
    null hides every link again.
 
 `Deploy backend` never deploys Hosting or forwards Vite variables. The

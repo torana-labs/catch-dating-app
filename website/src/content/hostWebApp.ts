@@ -2,7 +2,7 @@
  * Where hosts open the Host app in a browser. This is the one setting for
  * "Open in your browser", the "Sign in" link for existing hosts and every
  * link from Your organizer into the Host app: while it is null, none of them
- * shows. Set it to "https://hosts.joinoutmore.com" once that address is
+ * shows. Set it to `https://hosts.${brand.web.domain}` once that address is
  * attached and a phone code signs in there
  * (docs/release_operations.md, "Switch on the Host app in a browser").
  */
