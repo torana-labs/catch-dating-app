@@ -27758,6 +27758,8 @@
   "@hostSeriesUnavailable": {"description": "Why a date of a weekly event was not published.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostSeriesFailed": "It did not go through.",
   "@hostSeriesFailed": {"description": "Why a date of a weekly event was not published.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
+  "hostDraftBack": "Your changes from last time are back. They are not saved yet.",
+  "@hostDraftBack": {"description": "Said when a form opens with what the host typed last time and did not save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.drafts"},
   "hostTodayUnfinishedTitle": "Pick up where you left off",
   "@hostTodayUnfinishedTitle": {"description": "Today section title over the event drafts the host has not finished.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayUnfinishedAll": "All {count}",

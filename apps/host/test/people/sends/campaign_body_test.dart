@@ -8,92 +8,138 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/sends/campaign_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/kept_drafts.dart';
 
 void main() {
   testWidgets('initial audience id selects the Customers-owned audience', (
     tester,
   ) async {
-    const organizerId = 'organizer-1';
-    final organizer = buildOrganizer(id: organizerId);
-    final audience = _audience(organizerId);
+    await _pumpCampaign(tester);
+    expect(find.text('Lapsed customers · 12 people at last preview'), findsOne);
+  });
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          hostAllSavedAudienceSummariesProvider(organizerId).overrideWithValue(
-            AsyncData(
-              HostSavedAudienceSummaryPage(
-                audiences: [_summaryOf(audience)],
-                nextCursor: null,
-              ),
+  testWidgets('what was typed comes back until the campaign is saved', (
+    tester,
+  ) async {
+    final phone = MemoryCommandJournalStorage();
+    final fields = find.byType(EditableText);
+    List<String> typed() => [
+      for (final field in tester.widgetList<EditableText>(fields))
+        field.controller.text,
+    ];
+    await _pumpCampaign(tester, variables: ['theme'], phone: phone);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-campaign-name')),
+        matching: fields,
+      ),
+      'Spring evenings',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.widgetWithText(CatchFieldLanes, 'theme'),
+        matching: fields,
+      ),
+      'Board games',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpFeatureUi(tester);
+
+    await _pumpCampaign(tester, variables: ['theme'], phone: phone);
+    expect(typed(), containsAll(['Spring evenings', 'Board games']));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}
+
+Future<void> _pumpCampaign(
+  WidgetTester tester, {
+  List<String> variables = const [],
+  MemoryCommandJournalStorage? phone,
+}) async {
+  const organizerId = 'organizer-1';
+  final organizer = buildOrganizer(id: organizerId);
+  final audience = _audience(organizerId);
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        if (phone != null) ...keptDraftOverrides(phone),
+        hostAllSavedAudienceSummariesProvider(organizerId).overrideWithValue(
+          AsyncData(
+            HostSavedAudienceSummaryPage(
+              audiences: [_summaryOf(audience)],
+              nextCursor: null,
             ),
           ),
-          hostMessagingSetupProvider(organizerId).overrideWithValue(
-            const AsyncData(
-              HostMessagingSetup(
-                organizerId: organizerId,
-                providerConfigured: true,
-                embeddedSignup: HostWhatsappEmbeddedSignupConfig(
-                  appId: 'app-id',
-                  configId: 'config-id',
-                  graphVersion: 'v24.0',
-                ),
-                connection: HostWhatsappConnection(
-                  connectionId: 'connection-1',
-                  status: 'active',
-                  displayPhoneNumber: '+91 98765 43210',
-                  verifiedName: 'Catch Social',
-                  qualityRating: 'GREEN',
-                  messagingLimitTier: 'TIER_1K',
-                  templateSyncStatus: 'ready',
-                  webhookStatus: 'healthy',
-                  testStatus: 'verified',
-                  revision: 1,
-                ),
-                templates: [
-                  HostWhatsappTemplate(
-                    templateId: 'template-1',
-                    name: 'organizer_update',
-                    language: 'en_US',
-                    category: 'MARKETING',
-                    status: 'APPROVED',
-                    variableNames: [],
-                    hasMediaHeader: false,
-                    buttonKinds: [],
-                  ),
-                ],
+        ),
+        hostMessagingSetupProvider(organizerId).overrideWithValue(
+          AsyncData(
+            HostMessagingSetup(
+              organizerId: organizerId,
+              providerConfigured: true,
+              embeddedSignup: HostWhatsappEmbeddedSignupConfig(
+                appId: 'app-id',
+                configId: 'config-id',
+                graphVersion: 'v24.0',
               ),
+              connection: HostWhatsappConnection(
+                connectionId: 'connection-1',
+                status: 'active',
+                displayPhoneNumber: '+91 98765 43210',
+                verifiedName: 'Catch Social',
+                qualityRating: 'GREEN',
+                messagingLimitTier: 'TIER_1K',
+                templateSyncStatus: 'ready',
+                webhookStatus: 'healthy',
+                testStatus: 'verified',
+                revision: 1,
+              ),
+              templates: [
+                HostWhatsappTemplate(
+                  templateId: 'template-1',
+                  name: 'organizer_update',
+                  language: 'en_US',
+                  category: 'MARKETING',
+                  status: 'APPROVED',
+                  variableNames: variables,
+                  hasMediaHeader: false,
+                  buttonKinds: [],
+                ),
+              ],
             ),
           ),
-          watchEventsForOrganizerProvider(
-            organizerId,
-          ).overrideWith((ref) => Stream.value(const <Event>[])),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: HostCampaignScreen(
-                organizer: organizer,
-                initialSavedAudienceId: audience.audienceId,
-              ),
+        ),
+        watchEventsForOrganizerProvider(
+          organizerId,
+        ).overrideWith((ref) => Stream.value(const <Event>[])),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: HostCampaignScreen(
+              organizer: organizer,
+              initialSavedAudienceId: audience.audienceId,
             ),
           ),
         ),
       ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text('Lapsed customers · 12 people at last preview'), findsOne);
-  });
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
 }
 
 HostSavedAudienceSummary _summaryOf(HostSavedAudience audience) =>
