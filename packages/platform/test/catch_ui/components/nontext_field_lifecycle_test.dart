@@ -134,7 +134,8 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: 'Route destinations use CatchField.nav or navigate; action is non-navigation.',
+      reason:
+          'Route destinations use CatchField.nav or navigate; action is non-navigation.',
     );
   });
   testWidgets('choice cancels drafts on ordinary row switching', (t) async {

@@ -364,8 +364,9 @@ void main() {
       final editableNode = tester.getSemantics(find.byType(TextField));
       expect(editableNode.flagsCollection.isTextField, isTrue);
       final label = mode == CatchFieldLabelTextMode.hiddenOptional
-          ? catchFieldCopy(AppLocalizationsEn()).label
-                .optionalSemantics('Message')
+          ? catchFieldCopy(
+              AppLocalizationsEn(),
+            ).label.optionalSemantics('Message')
           : 'Message';
       expect(editableNode.label, label);
       expect(find.text('Message'), findsNothing);

@@ -9,8 +9,9 @@ import 'package:material_ui/material_ui.dart';
 /// the Flutter values, including CatchTextStyles, whose voice and mono roles
 /// still carry their own literals.
 void main() {
-  final css = repoFile('packages/web-config/generated/catch-tokens.css')
-      .readAsStringSync();
+  final css = repoFile(
+    'packages/web-config/generated/catch-tokens.css',
+  ).readAsStringSync();
 
   String value(String name) {
     final match = RegExp(
