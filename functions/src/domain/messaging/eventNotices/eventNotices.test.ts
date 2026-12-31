@@ -318,7 +318,9 @@ test("every WhatsApp template gets exactly the words it asks for", () => {
     assert.deepEqual(Object.keys(whatsapp!.variables).sort(),
       [...snapshot.variableNames].sort(), kind);
     const said = text(whatsapp!.variables);
-    assert.doesNotMatch(said, /undefined|\n/u);
+    assert.doesNotMatch(said, /undefined/u);
+    // Nothing may touch the end of a link, or a tap opens the wrong page.
+    assert.doesNotMatch(said, /https:\S+[.,](?:\s|$)/u);
     assert.match(said, /Lantern Supper/u);
     assert.match(said, /Reply STOP/u);
   }

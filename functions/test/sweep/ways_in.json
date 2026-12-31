@@ -63,6 +63,7 @@
 "adminListExternalEventDetails": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListInboxItems": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"cursor":null}}]},
 "adminListMyNominations": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"cursor":null}}]},
+"adminListNotifySignups": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListOrganizerDetails": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListOrganizerDirectory": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListSalesAccounts": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},

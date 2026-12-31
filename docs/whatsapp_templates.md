@@ -57,7 +57,9 @@ yes (`whatsappBeforeAnswer` in `messageTypes.ts`).
 - Header, footer and buttons: none
 
 ```text
-Hi {{1}}, you're booked. Your place at {{2}} is confirmed: {{3}} at {{4}}. See your event: {{5}}. Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
+Hi {{1}}, you're booked. Your place at {{2}} is confirmed: {{3}} at {{4}}. See your event: {{5}}
+
+Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
 ```
 
 | Variable | What it is | Sample |
@@ -76,7 +78,9 @@ Hi {{1}}, you're booked. Your place at {{2}} is confirmed: {{3}} at {{4}}. See y
 - Header, footer and buttons: none
 
 ```text
-Hi {{1}}, the details of {{2}} have changed. It is now on {{3}} at {{4}}. See your event: {{5}}. Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
+Hi {{1}}, the details of {{2}} have changed. It is now on {{3}} at {{4}}. See your event: {{5}}
+
+Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
 ```
 
 | Variable | What it is | Sample |
@@ -113,7 +117,9 @@ Hi {{1}}, {{2}} on {{3}} at {{4}} has been cancelled. Outmore sends this for {{5
 - Header, footer and buttons: none
 
 ```text
-Hi {{1}}, {{2}} starts soon: {{3}} at {{4}}. See your event: {{5}}. Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
+Hi {{1}}, {{2}} starts soon: {{3}} at {{4}}. See your event: {{5}}
+
+Outmore sends this for {{6}}. Reply STOP to stop WhatsApp messages from Outmore.
 ```
 
 | Variable | What it is | Sample |
@@ -132,7 +138,9 @@ Hi {{1}}, {{2}} starts soon: {{3}} at {{4}}. See your event: {{5}}. Outmore send
 - Header, footer and buttons: none
 
 ```text
-Outmore is now open in {{1}}. You asked us to message you the day we opened. See what's on: {{2}}. This is the only message we'll send about it. Reply STOP to stop WhatsApp messages from Outmore.
+Outmore is now open in {{1}}. You asked us to message you the day we opened. See what's on: {{2}}
+
+This is the only message we'll send about it. Reply STOP to stop WhatsApp messages from Outmore.
 ```
 
 | Variable | What it is | Sample |

@@ -7315,6 +7315,23 @@ The app notices always run. `EVENT_NOTICE_EMAIL_ENABLED`,
 `EVENT_NOTICE_WHATSAPP_ENABLED` and `EVENT_REMINDER_WHATSAPP_ENABLED` turn the
 rest on; `docs/whatsapp_templates.md` says what each needs.
 
+## City Opening Messages
+
+A `launchWaitlist` notice whose person asked to hear when we open in a city
+gains `opening` when the owner approves that city's message in Admin
+(`adminManageNotifySignups`, `functions/src/domain/sales/notifySignups/`). The
+approval names the number of people and the hash of the words and the people
+that were shown, and is refused when either has changed. Each person's notice
+and their `deliveryMessages` row are written in one transaction, and the
+message is named by the city and the number, so someone who asked twice, or
+spelt the city two ways, is told once. The row holds no number.
+
+It goes to people whose own notice asked for it on WhatsApp, never to someone
+who said STOP to our number or turned our WhatsApp off in their account, and
+waits for morning at night. App-launch sign-ups are listed and exported but not
+messaged. It is off until `CITY_OPENING_WHATSAPP_ENABLED` and Meta's approval
+of `city_open` (`docs/whatsapp_templates.md`).
+
 ## Payment Requests
 
 `sendEventOfferPaymentRequest` asks a guest to pay for an open event offer on

@@ -131,7 +131,7 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       text: (variables) => `Hi ${variables.first_name}, you're booked. ` +
         `Your place at ${variables.event_name} is confirmed: ` +
         `${variables.event_time} at ${variables.event_place}. See your ` +
-        `event: ${variables.event_link}. ` +
+        `event: ${variables.event_link}\n\n` +
         `${BRAND.name} sends this for ${variables.organizer_name}. ` +
         `${stopLine}`,
     },
@@ -144,7 +144,7 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       text: (variables) => `Hi ${variables.first_name}, the details of ` +
         `${variables.event_name} have changed. It is now on ` +
         `${variables.event_time} at ${variables.event_place}. See your ` +
-        `event: ${variables.event_link}. ${BRAND.name} sends this for ` +
+        `event: ${variables.event_link}\n\n${BRAND.name} sends this for ` +
         `${variables.organizer_name}. ${stopLine}`,
     },
     event_cancelled: {
@@ -168,7 +168,7 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       text: (variables) => `Hi ${variables.first_name}, ` +
         `${variables.event_name} starts soon: ${variables.event_time} at ` +
         `${variables.event_place}. See your event: ` +
-        `${variables.event_link}. ${BRAND.name} sends this for ` +
+        `${variables.event_link}\n\n${BRAND.name} sends this for ` +
         `${variables.organizer_name}. ${stopLine}`,
     },
     // To people who asked to hear when we open in their city, once
@@ -181,7 +181,7 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       subject: "We're open in your city",
       text: (variables) => `${BRAND.name} is now open in ` +
         `${variables.city}. You asked us to message you the day we opened. ` +
-        `See what's on: ${variables.city_link}. This is the only message ` +
+        `See what's on: ${variables.city_link}\n\nThis is the only message ` +
         `we'll send about it. ${stopLine}`,
     },
     host_app_link: {
