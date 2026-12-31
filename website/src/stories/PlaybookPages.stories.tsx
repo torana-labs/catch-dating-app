@@ -248,7 +248,7 @@ export const ProductHowItWorks390: Story = {
   render: () => <PlaybookAt page={howItWorksPage} width={390} />,
 };
 
-/** The ProductYourPage board's live bands: the page, the owner's numbers, what's on it and claiming. */
+/** The ProductYourPage board's live bands: the page, what's on it, claiming and the owner's numbers. */
 export const ProductYourPage: Story = {
   name: "/product/your-page/ · 1280",
   parameters: {
@@ -431,7 +431,7 @@ export const NoShowCalculatorPage390: Story = {
   render: () => <PlaybookAt page={calculatorPage} width={390} />,
 };
 
-/** The PlaybookLinkTool board: the hero, the event tool in its try band, what it does and the closing band with the Host app's badges. */
+/** The PlaybookLinkTool board: the event tool in the opening band, what to paste, the steps, what it does, questions and the closing band with the Host app's badges. */
 export const EventPageFromLinkPage: Story = {
   name: "/tools/event-page-from-link/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["tools_event_page_from_link"], states: ["event-page-from-link"]}},

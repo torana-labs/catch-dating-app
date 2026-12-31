@@ -27,10 +27,9 @@ type PlaybookCardSourceKind = PlaybookSectionOf<"cards">["source"]["kind"];
  * Options inside bound sections that no kit component draws yet:
  * - splitMediaFirst: the media column before the copy (CatchSplitSection always puts media second);
  * - splitGroupLinks: more than one link in a split's group (CatchSplitSectionGroup takes one);
- * - tileKicker: a label above a tile's title (CatchFeatureTile has none);
  * - cardsFilters: filter chips over a cards band (the cities source takes no filter).
  */
-export type PendingPlaybookFeature = "splitMediaFirst" | "splitGroupLinks" | "tileKicker" | "cardsFilters";
+export type PendingPlaybookFeature = "splitMediaFirst" | "splitGroupLinks" | "cardsFilters";
 
 /** The pending section types, features, card sources (`cards:<kind>`) and custom components (`custom:<key>`) a page uses; empty when the page renders. */
 export function pendingPlaybookBindings(page: PlaybookPageDocument): string[] {
@@ -40,7 +39,6 @@ export function pendingPlaybookBindings(page: PlaybookPageDocument): string[] {
     if (pendingTypes.includes(section.type)) pending.add(section.type);
     if (section.type === "split" && section.mediaFirst) pending.add("splitMediaFirst" satisfies PendingPlaybookFeature);
     if (section.type === "split" && section.groups?.some((group) => (group.links?.length ?? 0) > 1)) pending.add("splitGroupLinks" satisfies PendingPlaybookFeature);
-    if (section.type === "tiles" && section.items.some((item) => item.kicker)) pending.add("tileKicker" satisfies PendingPlaybookFeature);
     if (section.type === "cards") {
       const readySources: readonly string[] = readyPlaybookCardSources;
       if (!readySources.includes(section.source.kind)) pending.add(`cards:${section.source.kind}`);

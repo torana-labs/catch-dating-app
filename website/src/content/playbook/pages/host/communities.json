@@ -150,7 +150,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "community_setup_guide", "requestKind": "guide", "format": "communities", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-communities"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

@@ -86,6 +86,12 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   media?: ReactNode;
   /** The media runs to the band's bottom edge (the kit's flush). Needs media. */
   flush?: boolean;
+  /**
+   * Below 840px the media comes straight after the lead, before the ticks and
+   * the rest of the copy: for a page whose form is what people come for. Keep
+   * actions out of the copy then, so focus still follows what is seen.
+   */
+  mediaAfterLead?: boolean;
   /** Defaults to center; a flush band always lines its columns up at the end. */
   align?: CatchSplitSectionAlign;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -118,6 +124,7 @@ export function CatchSplitSection({
   actions,
   media,
   flush = false,
+  mediaAfterLead = false,
   align = "center",
   ground,
   ...rest
@@ -130,10 +137,12 @@ export function CatchSplitSection({
   const stepList = !hasSteps ? null : timeline ? <CatchStepList steps={steps} /> : (
     <CatchStepCards headingLevel={level === 1 ? 2 : 3} on={ground === "ink" ? "night" : ground == null || ground === "white" || ground === "paper" ? "day" : "colour"} steps={steps} />
   );
+  // A tile never takes its band's own color: paper on a white or plain band, white on every other.
+  const checkGround = ground == null || ground === "white" ? "paper" : "white";
   const checkList = hasChecks ? (
     <ul className={styles.checks}>
       {checks.map((check, index) => (
-        <li className={styles.check} data-catch-theme="light" data-ground="white" key={`${index}:${check.title}`}>
+        <li className={styles.check} data-catch-theme="light" data-ground={checkGround} key={`${index}:${check.title}`}>
           <CatchMarker kind="check" size={12} tone="success" />
           <span className={styles.checkCopy}>
             <CatchText variant="title-row">{check.title}</CatchText>
@@ -224,7 +233,7 @@ export function CatchSplitSection({
       {end != null ? (
         <CatchStack
           align={isFlush ? "end" : align}
-          className={isFlush ? styles.flush : undefined}
+          className={isFlush ? styles.flush : mediaAfterLead && media != null ? styles.mediaAfterLead : undefined}
           collapseBelow="expanded"
           direction="row"
           equal

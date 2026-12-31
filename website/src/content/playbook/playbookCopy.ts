@@ -41,6 +41,7 @@ export const playbookCopy = {
     required: {
       name: "Enter your name.",
       whatYouHost: "Say what you host.",
+      currentQuestions: "Add what you ask guests now.",
       orgName: "Enter the name.",
       area: "Enter the area and city.",
       capacity: "Say how many people fit.",

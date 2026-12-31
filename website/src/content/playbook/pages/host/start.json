@@ -39,6 +39,18 @@
         {
           "key": "foundingTitle",
           "text": "Start your {days} days free."
+        },
+        {
+          "key": "termsFee",
+          "text": "Then {rate} of ticket sales, never more than {cap} a month"
+        },
+        {
+          "key": "termsFree",
+          "text": "Free events stay free"
+        },
+        {
+          "key": "termsGuests",
+          "text": "Guests book in their browser"
         }
       ]
     },

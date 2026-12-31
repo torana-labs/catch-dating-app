@@ -3,7 +3,7 @@
  * 32px (sm) high with a 3px inset. The chosen view is an ink pill with
  * surface text; filled bars slide one pill across equal items over 240ms.
  * Counts sit beside labels at two-thirds strength. A bar that does not fit
- * scrolls, snapping to views, and fades its far edge.
+ * scrolls, snapping to views, and fades its far edge, unless it wraps.
  */
 .bar {
   position: relative;
@@ -70,6 +70,32 @@
 .item[aria-selected="true"]:not([data-sliding]) { background: var(--catch-theme-ink); }
 .item:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: 2px; }
 .count { font-variant-numeric: tabular-nums; opacity: 0.66; }
+
+/*
+ * wrap: on a phone the views break into lines of pills, 6px apart, each on
+ * its own track now that one track cannot hold them.
+ */
+@container catch-site (width < 600px) {
+  .bar[data-wrap] {
+    flex-wrap: wrap;
+    gap: var(--catch-space-micro6);
+    width: auto;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    mask-image: none;
+  }
+
+  .bar[data-wrap] .item {
+    height: 40px;
+    background: var(--catch-theme-bg);
+  }
+
+  .bar[data-wrap][data-size="sm"] .item { height: 32px; }
+  .bar[data-wrap] .item[aria-selected="true"] { background: var(--catch-theme-ink); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pill { transition: none; }

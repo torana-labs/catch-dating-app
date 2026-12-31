@@ -7793,7 +7793,6 @@
       "source": "website/src/features/marketing/ui/LastEventReport.tsx",
       "exportName": "LastEventReport",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
         "packages/web-ui/src/components/CatchMetricTile.module.css"
       ],
@@ -7807,7 +7806,30 @@
           "invalid"
         ]
       },
-      "notes": "The numbers-only path of the Reports try-it tool on /product/reports-and-payouts/ (the playbook page's lastEventReport custom section, owner decision #2062 C7 option c): the host's last event (tickets sold, ticket price, how many came) and their current tool's fee as a percentage and/or an amount per ticket, then the event's ticket sales, show-up rate, the Catch fee on it (hostFeeQuote in website/src/content/pricing.ts, with the fee calculator's trial, cap and gateway lines), the fee the host entered and the difference. Every figure is worked out in the page from the host's inputs and the fee model (lastEventReportModel.ts); no sign-in, no request, nothing stored. Came more than sold, negatives and numbers past each field's maximum are refused. Its words come from the section's labels. The export upload (sales.import-past) is the page's hidden try band. It owns its state (useLastEventReport)."
+      "notes": "The numbers-only path of the Reports try-it tool on /product/reports-and-payouts/ (the second way through its try band, LeadAlternative; owner decision #2062 C7 option c): the host's last event (tickets sold, ticket price, how many came) and their current tool's fee as a percentage and/or an amount per ticket, then the event's ticket sales, show-up rate, the Catch fee on it (hostFeeQuote in website/src/content/pricing.ts, with the fee calculator's trial, cap and gateway lines), the fee the host entered and the difference. Every figure is worked out in the page from the host's inputs and the fee model (lastEventReportModel.ts); no sign-in, no request, nothing stored. Came more than sold, negatives and numbers past each field's maximum are refused. Its words come from the alternative's labels. The dark report shows once the numbers make one. The export upload (sales.import-past) is the first way. It owns its state (useLastEventReport)."
+    },
+    {
+      "id": "lead_alternative",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_reports"
+      ],
+      "owner": "features/playbook",
+      "source": "website/src/features/playbook/ui/LeadAlternative.tsx",
+      "exportName": "LeadAlternative",
+      "css": [
+        "packages/web-ui/src/components/CatchPageTabBar.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/LastEventReport.stories.tsx",
+        "exportName": "SecondWay",
+        "states": [
+          "form",
+          "alternative"
+        ]
+      },
+      "notes": "A split band's lead form and its second way to do the same thing (the playbook contract's split alternative) behind a switch: Reports' export upload and Enter three numbers. Both stay mounted, so switching loses nothing."
     },
     {
       "id": "app_launch_notice",
@@ -7828,10 +7850,11 @@
         "story": "website/src/stories/AppLaunchNotice.stories.tsx",
         "exportName": "AppLaunchNoticeForm",
         "states": [
-          "form"
+          "form",
+          "new-plans"
         ]
       },
-      "notes": "/app/'s Get notified band (the playbook page's appLaunchNotice custom section, PlaybookStart board's app state): a WhatsApp number and a city picker for one WhatsApp message the day the guest app is on the stores, and new plans in that city only if ticked. It sends the homepage app band's request through the same controller (features/marketing/useAppNoticeController: joinWaitlist with whatsapp.launchNotice and notice appLaunch) with the homepage's consent line and version (app-launch-whatsapp-v1)."
+      "notes": "/app/'s Get notified band (the playbook page's appLaunchNotice custom section, PlaybookStart board's app state): a WhatsApp number and a city picker for one WhatsApp message the day the guest app is on the stores, and new plans in that city only if ticked. It sends the homepage app band's request through the same controller (features/marketing/useAppNoticeController: joinWaitlist with whatsapp.launchNotice and notice appLaunch) with the homepage's consent line and version (app-launch-whatsapp-v1). With new plans ticked it asks what they would go to; chips picked follow as a city_alerts lead under the same consent."
     },
     {
       "id": "shared_consent_note",

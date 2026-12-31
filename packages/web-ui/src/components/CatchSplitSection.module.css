@@ -197,3 +197,12 @@
   .flush { padding-top: var(--catch-space-s10); }
   .flush .text { padding-bottom: var(--catch-space-s2); }
 }
+
+/* mediaAfterLead: stacked, the header, then the media, then the rest of the copy, one gap apart. */
+@container catch-page (width < 840px) {
+  .mediaAfterLead.mediaAfterLead[data-gap] { gap: var(--catch-space-s6); }
+  .mediaAfterLead > .text,
+  .mediaAfterLead > .text > .copy { display: contents; }
+  .mediaAfterLead > .end { order: 1; }
+  .mediaAfterLead > .text > .copy > :not(:first-child) { order: 2; }
+}

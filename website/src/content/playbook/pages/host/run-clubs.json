@@ -155,7 +155,7 @@
         "submitLabel": "Send me the guide"
       },
       "storeBadges": "host",
-      "media": {"kind": "capture", "slot": "host-create-run-clubs"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

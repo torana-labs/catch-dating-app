@@ -69,7 +69,7 @@
       ]
     },
     {
-      "type": "cta",
+      "type": "split",
       "id": "get",
       "ground": "paper",
       "kicker": "Get a personal demo",
@@ -89,7 +89,12 @@
         "submitLabel": "Get my demo link",
         "fields": [
           {"name": "name", "label": "Your name"},
-          {"name": "whatYouHost", "label": "What you host", "placeholder": "A monthly supper club for 24"}
+          {"name": "whatYouHost", "label": "What you host", "placeholder": "A monthly supper club for 24"},
+          {
+            "name": "currentQuestions",
+            "label": "What you ask guests now (optional)",
+            "placeholder": "Paste your questions or a link to your form"
+          }
         ],
         "note": "We’ll message you on WhatsApp when your demo is ready."
       }
@@ -121,7 +126,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"},
         {"label": "See full pricing", "to": {"route": "pricing"}, "emphasis": "secondary"}
       ],
-      "media": {"kind": "capture", "slot": "host-create-first-event"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

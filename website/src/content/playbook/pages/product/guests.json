@@ -51,7 +51,11 @@
           "emphasis": "secondary"
         }
       ],
-      "media": {"kind": "capture", "slot": "host-people"}
+      "media": {"kind": "capture", "slot": "host-people"},
+      "fragments": [
+        "host-people-regular",
+        "host-people-drifting"
+      ]
     },
     {
       "type": "split",
@@ -278,7 +282,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

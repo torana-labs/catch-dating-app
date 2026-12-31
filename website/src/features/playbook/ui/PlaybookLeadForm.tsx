@@ -2,7 +2,7 @@ import {CatchButton, CatchConsentNote, CatchField, CatchForm, CatchGroundCard, C
 import type {ReactNode} from "react";
 import {playbookCopy} from "../../../content/playbook/playbookCopy";
 import type {PlaybookLeadForm as PlaybookLeadFormContent} from "../../../content/playbook/playbookContract";
-import {playbookSendableLeadKind, type PlaybookLeadField, type PlaybookSendableLeadKind} from "../model/playbookLeadModel";
+import {playbookLeadFieldOptional, playbookLeadQuestionsMax, playbookSendableLeadKind, type PlaybookLeadField, type PlaybookSendableLeadKind} from "../model/playbookLeadModel";
 import {usePlaybookLeadFormController} from "../controllers/usePlaybookLeadFormController";
 import type {PlaybookLeadFormProps} from "../controllers/usePlaybookPageController";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -48,9 +48,11 @@ function PlaybookLeadForm({form, kind, leadIn}: {form: PlaybookLeadFormContent; 
     <CatchStack gap={12}>
       {fields.map((field) => {
         const name = field.name as PlaybookLeadField;
+        // Pasted questions get room for several lines.
+        const lines = name === "currentQuestions" ? {maxLines: 4, minLines: 3, maxLength: playbookLeadQuestionsMax} : {};
         return (
           <CatchField autoComplete={name === "name" ? "name" : "off"} errorText={lead.problem(name)} inputHint={field.placeholder} inputMode={inputMode}
-            key={name} labelMode="visible" onChanged={lead.set(name)} recipe="input" required title={field.label} value={lead.answers[name] ?? ""} />
+            key={name} labelMode="visible" onChanged={lead.set(name)} recipe="input" required={!playbookLeadFieldOptional(name)} {...lines} title={field.label} value={lead.answers[name] ?? ""} />
         );
       })}
       {phone}

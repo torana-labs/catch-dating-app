@@ -87,4 +87,11 @@ describe("CatchCtaSection", () => {
     expect(screen.getByRole("form", {name: "Notify"})).toBeTruthy();
     expect(screen.getByText("Sunday run")).toBeTruthy();
   });
+
+  it("ticks its lines under the lead, before the badges", () => {
+    render(<CatchCtaSection lead="A lead." ticks={["First term", "Second term"]} title="Headline" />);
+    const list = screen.getByRole("list");
+    expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["First term", "Second term"]);
+    expect(screen.getByText("A lead.").compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

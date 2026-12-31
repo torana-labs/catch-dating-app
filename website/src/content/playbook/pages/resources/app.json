@@ -56,6 +56,42 @@
         {
           "key": "city",
           "text": "Your city"
+        },
+        {
+          "key": "interests",
+          "text": "What would you go to? (optional)"
+        },
+        {
+          "key": "runs",
+          "text": "Runs"
+        },
+        {
+          "key": "courts",
+          "text": "Courts"
+        },
+        {
+          "key": "dinners",
+          "text": "Dinners"
+        },
+        {
+          "key": "quizzes",
+          "text": "Quizzes"
+        },
+        {
+          "key": "nightsOut",
+          "text": "Nights out"
+        },
+        {
+          "key": "fitness",
+          "text": "Fitness"
+        },
+        {
+          "key": "workshops",
+          "text": "Workshops"
+        },
+        {
+          "key": "books",
+          "text": "Book clubs"
         }
       ]
     }

@@ -38,6 +38,16 @@
   justify-content: center;
 }
 
+/* With an accent the media sits on a panel in that color, which changes with the tab. */
+.mediaPanel {
+  composes: ground from "./grounds.module.css";
+
+  padding: var(--catch-space-s10) var(--catch-space-s6);
+  border-radius: var(--catch-radius-xl);
+}
+
+.centred.centred { text-align: center; }
+
 .steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);

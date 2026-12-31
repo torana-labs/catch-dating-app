@@ -54,8 +54,7 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
 
 /**
  * The site components a `custom` section may name: the no-show calculator,
- * the guest app's launch notice (/app/), the try-it tools and the numbers-only
- * report on Reports and payouts. The /pricing/ bands whose
+ * the guest app's launch notice (/app/) and the try-it tools. The /pricing/ bands whose
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
  * examples, the cap, what the plan includes, every city's founding places and
@@ -64,7 +63,7 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * nights because they run a practice session.
  */
 export const playbookCustomComponents = [
-  "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
+  "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice",
   "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "hostTrialStart", "founderNote", "demoNights",
 ] as const;
 
@@ -201,7 +200,7 @@ export const playbookLeadInputs = ["tel", "url", "text", "file"] as const;
 /** What a lead form asks for: its request kind and extra fields, as the website enquiry intake takes them. */
 export const playbookLeadRequestKinds = ["guide", "walkthrough", "demo", "venue", "story", "referral", "org_contact", "city_alerts", "app_link", "tool"] as const;
 export const playbookLeadFieldNames = [
-  "name", "preferredTime", "whatYouHost", "area", "capacity", "nights", "orgType", "orgName", "hostName", "hostLink", "relationship",
+  "name", "preferredTime", "whatYouHost", "currentQuestions", "area", "capacity", "nights", "orgType", "orgName", "hostName", "hostLink", "relationship",
 ] as const;
 
 /**
@@ -233,6 +232,11 @@ const sectionStatus = {status: featureStatus, statusNote: copy()};
 /** A band's own heading: the headline, with an optional kicker and lead. `pageTitle: true` makes the headline the page's h1. */
 const band = {title: copy()};
 const bandOptional = {kicker: copy(), lead: copy()};
+
+/** A custom component's words, by key. */
+const customLabels = list(obj({key: str("^[a-z][A-Za-z0-9]*$"), text: copy()}), 1, 40);
+/** The components that can stand beside a lead form as the second way to do the same thing. */
+export const playbookLeadAlternatives = ["lastEventReport"] as const;
 
 const sectionSpec = {
   t: "union",
@@ -276,6 +280,13 @@ const sectionSpec = {
       /** The second column: media, or a lead form in its place (never both). */
       media,
       leadForm,
+      /**
+       * A second way to do what the lead form does, such as three numbers in
+       * place of an export: a custom component behind a switch over the form.
+       * `formLabel` names the form in that switch and `label` the second way;
+       * `labels` carries the component's words by key.
+       */
+      alternative: obj({component: oneOfValues(playbookLeadAlternatives), formLabel: copy(), label: copy()}, {lead: copy(), labels: customLabels}),
       pageTitle: bool(),
       body: copy(),
       ticks: list(copy(), 1, 8),
@@ -357,7 +368,7 @@ const sectionSpec = {
       tips: list(copy(), 1, 6),
       list: list(obj({time: copy(), title: copy()}, {body: copy()}), 1, 8),
       media,
-    }), 2, 8)}, {...sectionStatus, ...bandOptional, layout: oneOfValues(["tabs", "steps"] as const), align: oneOfValues(["start", "center"] as const), defaultItem: range(0, 7)}),
+    }), 2, 8)}, {...sectionStatus, ...bandOptional, layout: oneOfValues(["tabs", "columns", "steps"] as const), align: oneOfValues(["start", "center"] as const), defaultItem: range(0, 7)}),
     /**
      * A comparison: the compared columns, an optional corner label over the
      * row labels, and per row one cell per column, each with text, a yes/no
@@ -395,7 +406,7 @@ const sectionSpec = {
       title: copy(),
       /** The title is the page's h1, as /pricing/'s fee band is. */
       pageTitle: bool(),
-      labels: list(obj({key: str("^[a-z][A-Za-z0-9]*$"), text: copy()}), 1, 40),
+      labels: customLabels,
     }),
   },
 } as const satisfies UnionSpec;

@@ -166,4 +166,12 @@ describe("CatchCardGrid", () => {
     expect(container.querySelector('img[src="/run.jpg"]')).toBeNull();
     expect(container.querySelector("svg, img")).toBeTruthy();
   });
+
+  it("keeps small cards two in a row when asked", () => {
+    const items = [{id: "a", title: "First city", status: "Open"}];
+    const {rerender} = render(<CatchCardGrid items={items} kind="city" title="Cities" />);
+    expect(screen.getByRole("list").hasAttribute("data-compact-columns")).toBe(false);
+    rerender(<CatchCardGrid compactColumns={2} items={items} kind="city" title="Cities" />);
+    expect(screen.getByRole("list").getAttribute("data-compact-columns")).toBe("2");
+  });
 });

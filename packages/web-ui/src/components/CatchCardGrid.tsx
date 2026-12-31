@@ -162,6 +162,12 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   footer?: ReactNode;
   /** Defaults to 3. */
   columns?: CatchCardGridColumns;
+  /**
+   * How few columns a grid steps down to: 2 is for small cards, such as a
+   * long list of cities, at least 9rem each. Defaults to 1. Entry tiles and
+   * rails keep their own steps.
+   */
+  compactColumns?: 1 | 2;
   /** Defaults to grid. */
   layout?: CatchCardGridLayout;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -275,7 +281,7 @@ function cards(props: CatchCardGridItems, heading: "h2" | "h3"): {id: string; no
 export function CatchCardGrid(props: CatchCardGridProps) {
   const {
     title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, last, empty, actions, moreLink, chips, chipGroups, footer,
-    columns = 3, layout = "grid", ground, kind, items, ...rest
+    columns = 3, compactColumns = 1, layout = "grid", ground, kind, items, ...rest
   } = props;
   const titleId = `${useId()}-title`;
   const heading = title ? (level === 1 ? "h2" : "h3") : "h2";
@@ -294,7 +300,7 @@ export function CatchCardGrid(props: CatchCardGridProps) {
       {filters != null ? <div className={styles.filters} data-align={align}>{filters}</div> : null}
       {list.length > 0 ? (
         <div className={styles.frame}>
-          <ul className={styles.grid} data-columns={columns} data-kind={kind} data-layout={layout}>
+          <ul className={styles.grid} data-columns={columns} data-compact-columns={compactColumns === 2 ? 2 : undefined} data-kind={kind} data-layout={layout}>
             {list.map((card) => <li className={styles.cell} key={card.id}>{card.node}</li>)}
             {last ? <li className={styles.cell}>{last}</li> : null}
           </ul>

@@ -18,6 +18,8 @@ export interface HostTrialStartProps {
   readonly lead?: string;
   /** The kicker and headline while a city has founding places: templates with {city} and {days}. */
   readonly founding: {readonly kicker?: string; readonly title?: string};
+  /** What the free days turn into, as ticked lines under the lead. */
+  readonly terms?: readonly string[];
   /** This band's own address, which the QR code opens on the phone. */
   readonly pageHref: string;
   /** Where the Host app opens in a browser (content/hostWebApp.ts); null hides it. A story shows it on. */
@@ -40,7 +42,7 @@ function BrowserApp({href}: {href: string}) {
  * right under it; wide pages the QR code in their place, then "Text me the
  * link". Signing up in the browser is beside them, or under them on a phone.
  */
-export function HostTrialStart({id, ground, kicker, title, lead, founding, pageHref, webAppOrigin = hostWebAppOrigin}: HostTrialStartProps) {
+export function HostTrialStart({id, ground, kicker, title, lead, founding, terms, pageHref, webAppOrigin = hostWebAppOrigin}: HostTrialStartProps) {
   const {city} = useFoundingPlaces();
   const stores = useStoreBadges("host_start_page", "host");
   const browser = hostWebAppHref("/", webAppOrigin);
@@ -55,6 +57,7 @@ export function HostTrialStart({id, ground, kicker, title, lead, founding, pageH
       level={1}
       stores={stores}
       storesWide={<AppDownloadQr app="host" value={`${brand.web.origin}${pageHref}`} />}
+      ticks={terms}
       title={city && founding.title ? fill(founding.title, {days: city.trialDays}) : title}
     />
   );
