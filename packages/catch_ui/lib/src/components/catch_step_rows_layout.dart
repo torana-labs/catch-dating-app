@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -173,6 +174,14 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         ],
       );
     }
+    bool lineOver(int index) =>
+        line != null &&
+        index > 0 &&
+        index < count &&
+        !_drawsEdge(rows[index - 1]) &&
+        !_drawsEdge(rows[index]);
+    final lineUnderLast =
+        widget.dividers == CatchSectionPlacement.all && count == rows.length;
     return CatchRowLinesLayout(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -182,15 +191,23 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
             : 0,
         children: [
           for (var index = 0; index < count; index++) ...[
-            if (index > 0 &&
-                !_drawsEdge(rows[index - 1]) &&
-                !_drawsEdge(rows[index]))
-              ?line,
-            rows[index],
+            if (lineOver(index)) ?line,
+            if (line == null)
+              rows[index]
+            else
+              // A row brings its own room; a bar or a map would touch the line.
+              CatchSectionSurfaceLayout(
+                key: rows[index].key == null
+                    ? null
+                    : ValueKey<Key>(rows[index].key!),
+                above: lineOver(index),
+                below:
+                    lineOver(index + 1) ||
+                    lineUnderLast && index == rows.length - 1,
+                child: rows[index],
+              ),
           ],
-          if (widget.dividers == CatchSectionPlacement.all &&
-              count == rows.length)
-            ?line,
+          if (lineUnderLast) ?line,
         ],
       ),
     );

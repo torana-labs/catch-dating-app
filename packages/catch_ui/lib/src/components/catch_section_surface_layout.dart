@@ -8,16 +8,49 @@ import 'package:flutter/widgets.dart';
 ///
 /// A row brings its own clear space, so it meets the box's edge. A paragraph,
 /// a chip or a map brings none and gets [CatchSpacing.s4], as at the sides.
+/// [above] and [below] name the sides that need it: beside a line, a bar gets
+/// the same room it gets beside the box's edge.
 class CatchSectionSurfaceLayout extends SingleChildRenderObjectWidget {
-  const CatchSectionSurfaceLayout({super.key, required Widget super.child});
+  const CatchSectionSurfaceLayout({
+    super.key,
+    this.above = true,
+    this.below = true,
+    required Widget super.child,
+  });
+
+  final bool above;
+  final bool below;
 
   @override
   RenderCatchSectionSurface createRenderObject(BuildContext context) =>
-      RenderCatchSectionSurface();
+      RenderCatchSectionSurface(above: above, below: below);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderCatchSectionSurface renderObject,
+  ) => renderObject
+    ..above = above
+    ..below = below;
 }
 
 class RenderCatchSectionSurface extends RenderShiftedBox {
-  RenderCatchSectionSurface() : super(null);
+  RenderCatchSectionSurface({required this._above, required this._below})
+    : super(null);
+
+  bool _above;
+  set above(bool value) {
+    if (_above == value) return;
+    _above = value;
+    markNeedsLayout();
+  }
+
+  bool _below;
+  set below(bool value) {
+    if (_below == value) return;
+    _below = value;
+    markNeedsLayout();
+  }
 
   @override
   void performLayout() {
@@ -41,8 +74,8 @@ class RenderCatchSectionSurface extends RenderShiftedBox {
                   .localToGlobal(Offset(0, last.textHeight), ancestor: child)
                   .dy;
     const own = CatchSpacing.micro10;
-    final top = above >= own ? 0.0 : CatchSpacing.s4;
-    final bottom = below >= own ? 0.0 : CatchSpacing.s4;
+    final top = !_above || above >= own ? 0.0 : CatchSpacing.s4;
+    final bottom = !_below || below >= own ? 0.0 : CatchSpacing.s4;
     (child.parentData! as BoxParentData).offset = Offset(0, top);
     size = constraints.constrain(
       Size(child.size.width, child.size.height + top + bottom),
