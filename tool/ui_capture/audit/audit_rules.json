@@ -3,9 +3,13 @@
   "comment": "The design rulebook owns every value in this file. The UI audit (tool/ui_capture/audit/run.mjs) reads its thresholds and piece lists only from here, so change a rule here, not in code. Seeded from the design review prototype's score.py and rank.py.",
   "version": 1,
   "pieces": {
-    "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface"],
-    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl"],
-    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface"]
+    "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField"],
+    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
+    "floatingWhen": [
+      {"piece": "CatchSurface", "option": "block", "is": "floating"},
+      {"piece": "CatchIconAction", "option": "variant", "is": "float"}
+    ]
   },
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
@@ -24,7 +28,12 @@
     "chip": {"piece": "CatchChip", "allowed": [38], "minWidth": 24, "minHeight": 20},
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },
-  "outline": {"minBorderWidth": 1, "ancestorDepth": 3},
+  "outline": {
+    "comment": "drawn lists pieces whose line is the drawing itself, or cuts them out of what is behind them.",
+    "minBorderWidth": 1,
+    "ancestorDepth": 3,
+    "drawn": ["CatchMarker", "CatchAvatar", "CatchMapMarker", "CatchCountBadge", "CatchTimelineList", "CatchBarIndicator", "CatchDistanceOverlay"]
+  },
   "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
   "primary": {
     "piece": "CatchButton",

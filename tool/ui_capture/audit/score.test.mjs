@@ -143,6 +143,31 @@ test("outlines on non-controls and shadows on non-floating pieces are found", ()
   assert.equal(c.shadow, 1, "the dock floats");
 });
 
+test("a surface or icon action that floats casts a shadow, and one that does not is found", () => {
+  const cast = (n, more) => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n, p: 1, r: [20, 330, 350, 60], ...more}, {i: 4, n: "CatchPaintSurface", p: 3, r: [20, 330, 350, 60]});
+    m.boxes.push({o: 4, r: [20, 330, 350, 60], k: "bg", c: "ffffffff", rad: 24, bw: 0, bs: 0, bc: "", sh: 1});
+    return scoreMeasurement(m, rules).findings.shadow.map(x => x.piece);
+  };
+  assert.deepEqual(cast("CatchSurface", {block: "floating"}), []);
+  assert.deepEqual(cast("CatchSurface", {block: "tile"}), ["CatchSurface"], "named by the piece, not by what paints it");
+  assert.deepEqual(cast("CatchIconAction", {variant: "float"}), []);
+  assert.deepEqual(cast("CatchFloatingAction", {}), []);
+  assert.deepEqual(cast("CatchPolaroid", {}), ["CatchPolaroid"]);
+});
+
+test("a line that is the drawing itself is not an outline", () => {
+  const lined = n => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n, p: 1, r: [36, 330, 40, 40]});
+    m.boxes.push({o: 3, r: [36, 330, 40, 40], k: "bg", c: "ffffffff", rad: -1, bw: 2, bs: 4, bc: "ff141114", sh: 0});
+    return count(m).outline;
+  };
+  for (const n of ["CatchAvatar", "CatchMarker", "CatchTimelineList", "CatchDistanceOverlay", "CatchSelectionField"]) assert.equal(lined(n), 0, n);
+  for (const n of ["CatchBadge", "CatchIconTile", "CatchPhotoGridTile"]) assert.equal(lined(n), 1, n);
+});
+
 test("primary buttons: two in one block, and two on the first screen", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchButton", p: 1, r: [20, 200, 350, 48], variant: "primary", label: "Also"});

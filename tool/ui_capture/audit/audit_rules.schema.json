@@ -13,11 +13,24 @@
     "pieces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ownerSkipSuffixes", "controls", "floating"],
+      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen"],
       "properties": {
         "ownerSkipSuffixes": {"$ref": "#/$defs/names"},
         "controls": {"$ref": "#/$defs/names"},
-        "floating": {"$ref": "#/$defs/names"}
+        "floating": {"$ref": "#/$defs/names"},
+        "floatingWhen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["piece", "option", "is"],
+            "properties": {
+              "piece": {"type": "string", "minLength": 1},
+              "option": {"type": "string", "minLength": 1},
+              "is": {"type": "string", "minLength": 1}
+            }
+          }
+        }
       }
     },
     "text": {
@@ -55,8 +68,10 @@
     "outline": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minBorderWidth", "ancestorDepth"],
+      "required": ["comment", "minBorderWidth", "ancestorDepth", "drawn"],
       "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "drawn": {"$ref": "#/$defs/names"},
         "minBorderWidth": {"type": "number", "minimum": 0},
         "ancestorDepth": {"type": "integer", "minimum": 1}
       }
