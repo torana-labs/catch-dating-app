@@ -470,8 +470,9 @@ class CatchTopBar extends StatelessWidget {
       }
     }
     final identity = this.identity;
-    if (floating && titleText != null) {
-      Widget held = Padding(
+    final titleFloats = floating && titleText != null;
+    if (titleFloats) {
+      titles = Padding(
         padding: EdgeInsetsDirectional.only(
           start: identity == null
               ? CatchTopBarTokens.floatingPadding
@@ -496,7 +497,34 @@ class CatchTopBar extends StatelessWidget {
                 ],
               ),
       );
-      held = _pressed(identity, held);
+    }
+    if (identity case CatchTopBarIdentity(:final onPressed?, :final label?)) {
+      titles = MergeSemantics(
+        child: Semantics(
+          button: true,
+          hint: label,
+          child: Tooltip(
+            message: label,
+            excludeFromSemantics: true,
+            child: CatchPressSurface(
+              onTap: onPressed,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(CatchTopBarTokens.floatingRadius),
+                ),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: CatchTopBarTokens.floatingExtent,
+                ),
+                child: Center(widthFactor: 1, heightFactor: 1, child: titles),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    if (titleFloats) {
       titles = Align(
         alignment: AlignmentDirectional.centerStart,
         heightFactor: 1,
@@ -504,12 +532,10 @@ class CatchTopBar extends StatelessWidget {
           collapse: settled ? null : scope.collapse,
           child: CatchTopBarRevealTransition(
             collapse: scope.collapse,
-            child: held,
+            child: titles,
           ),
         ),
       );
-    } else if (identity?.onPressed != null) {
-      titles = _pressed(identity, titles);
     }
 
     // Every way with the title, then the narrowest without it.
@@ -680,7 +706,30 @@ class CatchTopBar extends StatelessWidget {
           leadingDistribution: wide ? TextLeadingDistribution.even : null,
         ),
         child: floating
-            ? _floatingOver(context, scope, bar, hero: hero)
+            // The pieces over a page that fades out under them. They take the
+            // taps meant for what they cover, but for a hero, which stays in
+            // reach.
+            ? MetaData(
+                behavior: hero
+                    ? HitTestBehavior.deferToChild
+                    : HitTestBehavior.opaque,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CatchTopBarFadeSurface(
+                        collapse: scope.collapse,
+                        overHero: hero,
+                        // A view switcher stands on solid ground: only the
+                        // edge fades.
+                        overlap: navigation == null
+                            ? CatchTopBarTokens.fadeOverlap
+                            : CatchTopBarTokens.navigationPaddingBottom,
+                      ),
+                    ),
+                    bar,
+                  ],
+                ),
+              )
             : collapse != null
             // The bar takes its own taps, never the page's under it.
             ? MetaData(
@@ -711,63 +760,6 @@ class CatchTopBar extends StatelessWidget {
                   child: bar,
                 ),
               ),
-      ),
-    );
-  }
-
-  /// The pieces over a page that fades out under them. They take the taps
-  /// meant for what they cover, but for a hero, which stays in reach.
-  Widget _floatingOver(
-    BuildContext context,
-    CatchScreenTitle scope,
-    Widget bar, {
-    required bool hero,
-  }) => MetaData(
-    behavior: hero ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
-    child: Stack(
-      children: [
-        Positioned.fill(
-          child: CatchTopBarFadeSurface(
-            collapse: scope.collapse,
-            overHero: hero,
-            // A view switcher stands on solid ground: only the edge fades.
-            overlap: navigation == null
-                ? CatchTopBarTokens.fadeOverlap
-                : CatchTopBarTokens.navigationPaddingBottom,
-          ),
-        ),
-        bar,
-      ],
-    ),
-  );
-
-  /// [titles] as the button [identity] asks for, or as they are.
-  static Widget _pressed(CatchTopBarIdentity? identity, Widget titles) {
-    final onPressed = identity?.onPressed;
-    if (onPressed == null) return titles;
-    final label = identity!.label!;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        hint: label,
-        child: Tooltip(
-          message: label,
-          excludeFromSemantics: true,
-          child: CatchPressSurface(
-            onTap: onPressed,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(
-                Radius.circular(CatchTopBarTokens.floatingRadius),
-              ),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: CatchTopBarTokens.floatingExtent,
-              ),
-              child: Center(widthFactor: 1, heightFactor: 1, child: titles),
-            ),
-          ),
-        ),
       ),
     );
   }

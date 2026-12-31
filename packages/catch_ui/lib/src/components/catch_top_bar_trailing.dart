@@ -186,19 +186,48 @@ class CatchTopBarTrailing {
     final glyph = fit.glyph;
     final quiet = this.quiet;
     final main = glyph == null ? button : null;
+    // Their labels: the quiet one bare in the capsule, the main one solid.
+    final [quietPill, mainPill] = [
+      for (final (text, solid) in [(quiet, false), (main, true)])
+        text == null
+            ? null
+            : ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: fit.wrap
+                      ? CatchTopBarTokens.pillExtent(
+                          _labelTextWidth(text.label, wrap: true),
+                        )
+                      : double.infinity,
+                ),
+                child: CatchButton.text(
+                  key: text.key,
+                  label: text.label,
+                  onPressed: text.onPressed,
+                  status: text.status,
+                  foregroundColor: solid ? _tokens.primaryInk : _tokens.ink,
+                  backgroundColor: solid ? _tokens.primary : null,
+                  disabledForegroundColor: solid ? _tokens.ink2 : null,
+                  disabledBackgroundColor: solid ? _tokens.track : null,
+                  shape: const StadiumBorder(),
+                  textStyle: _labelStyle,
+                  minimumSize: Size.square(_pieceExtent),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: CatchTopBarTokens.floatingPadding,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+    ];
     return [
       ...leadItems,
-      if (actions.isNotEmpty || quiet != null)
+      if (actions.isNotEmpty || quietPill != null)
         CatchTopBarCapsuleSurface(
           extent: _pieceExtent,
           child: CatchTopBarScope(
             tone: CatchTopBarTone.glass,
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                ...actions,
-                if (quiet != null) _pill(quiet, wrap: fit.wrap, solid: false),
-              ],
+              children: [...actions, ?quietPill],
             ),
           ),
         ),
@@ -219,40 +248,9 @@ class CatchTopBarTrailing {
             color: glyph.onPressed == null ? _tokens.ink2 : _tokens.primaryInk,
           ),
         ),
-      if (main != null) _pill(main, wrap: fit.wrap, solid: true),
+      ?mainPill,
     ];
   }
-
-  Widget _pill(
-    CatchTopBarButton text, {
-    required bool wrap,
-    required bool solid,
-  }) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxWidth: wrap
-          ? CatchTopBarTokens.pillExtent(
-              _labelTextWidth(text.label, wrap: true),
-            )
-          : double.infinity,
-    ),
-    child: CatchButton.text(
-      key: text.key,
-      label: text.label,
-      onPressed: text.onPressed,
-      status: text.status,
-      foregroundColor: solid ? _tokens.primaryInk : _tokens.ink,
-      backgroundColor: solid ? _tokens.primary : null,
-      disabledForegroundColor: solid ? _tokens.ink2 : null,
-      disabledBackgroundColor: solid ? _tokens.track : null,
-      shape: const StadiumBorder(),
-      textStyle: _labelStyle,
-      minimumSize: Size.square(_pieceExtent),
-      padding: const EdgeInsets.symmetric(
-        horizontal: CatchTopBarTokens.floatingPadding,
-      ),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    ),
-  );
 
   // Bare glyphs, then ink labels.
   List<Widget> _bareItems(CatchTopBarFit fit) {

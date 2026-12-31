@@ -28,57 +28,58 @@ class CatchTopBarCapsuleSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final collapse = this.collapse;
+    final tokens = CatchTokens.of(context);
+    final solid = MediaQuery.highContrastOf(context);
+    final radius = BorderRadius.circular(CatchTopBarTokens.floatingRadius);
     return Stack(
       children: [
         Positioned.fill(
-          child: collapse == null
-              ? _surface(context, 1)
-              : ListenableBuilder(
-                  listenable: collapse,
-                  builder: (context, _) => _surface(context, collapse.capsule),
+          child: ListenableBuilder(
+            listenable: collapse ?? kAlwaysCompleteAnimation,
+            builder: (context, _) {
+              final shown = collapse?.capsule ?? 1.0;
+              if (shown == 0) return const SizedBox.expand();
+              final sigma = CatchTopBarTokens.glassBlurSigma * shown;
+              final fill = DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.raised.withValues(
+                    alpha: (solid ? 1 : CatchTopBarTokens.glassFill) * shown,
+                  ),
+                  border: Border.all(
+                    color: tokens.line.withValues(alpha: tokens.line.a * shown),
+                  ),
+                  borderRadius: radius,
                 ),
+                child: const SizedBox.expand(),
+              );
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  // Only outside the capsule, or it would darken what shows
+                  // through.
+                  boxShadow: CatchElevation.glass(shown: shown),
+                ),
+                child: solid
+                    ? fill
+                    : ClipRRect(
+                        borderRadius: radius,
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: sigma,
+                            sigmaY: sigma,
+                          ),
+                          child: fill,
+                        ),
+                      ),
+              );
+            },
+          ),
         ),
         ConstrainedBox(
           constraints: BoxConstraints(minWidth: extent, minHeight: extent),
           child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ],
-    );
-  }
-
-  Widget _surface(BuildContext context, double shown) {
-    if (shown == 0) return const SizedBox.expand();
-    final tokens = CatchTokens.of(context);
-    final solid = MediaQuery.highContrastOf(context);
-    final radius = BorderRadius.circular(CatchTopBarTokens.floatingRadius);
-    final fill = DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.raised.withValues(
-          alpha: (solid ? 1 : CatchTopBarTokens.glassFill) * shown,
-        ),
-        border: Border.all(
-          color: tokens.line.withValues(alpha: tokens.line.a * shown),
-        ),
-        borderRadius: radius,
-      ),
-      child: const SizedBox.expand(),
-    );
-    final sigma = CatchTopBarTokens.glassBlurSigma * shown;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        // Only outside the capsule, or it would darken what shows through.
-        boxShadow: CatchElevation.glass(shown: shown),
-      ),
-      child: solid
-          ? fill
-          : ClipRRect(
-              borderRadius: radius,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: fill,
-              ),
-            ),
     );
   }
 }
