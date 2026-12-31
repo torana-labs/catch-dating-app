@@ -57,6 +57,10 @@ CreatePolicyHandlers _policy([List<Object>? calls]) => CreatePolicyHandlers(
   onDemandPricing: (_) {},
   onDemandStep: (_) {},
   onDemandMax: (_) {},
+  onEarlyBird: (value) => calls?.add('earlyBird:$value'),
+  onEarlyBirdStep: (value) => calls?.add('step:$value'),
+  onEarlyBirdPlaces: (value) => calls?.add('places:$value'),
+  onEarlyBirdMax: (value) => calls?.add('max:$value'),
   onAgeRange: (_, _) {},
   onCancellationPolicy: (_) {},
 );
@@ -640,6 +644,121 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(CreateEventFormKeys.dynamicPricingMax), findsOneWidget);
+    });
+
+    group('early-bird pricing', () {
+      final on = _trivia.copyWith(
+        price: '500',
+        fillPricingEnabled: true,
+        fillPricingStep: '50',
+        fillPricingPlaces: '10',
+        fillPricingMax: '150',
+      );
+
+      testWidgets('is offered on a paid event and off to begin with', (
+        tester,
+      ) async {
+        final calls = <Object>[];
+        await _pump(tester, body(_state(draft: _trivia), calls: calls));
+        expect(find.text('Early-bird pricing'), findsOneWidget);
+        expect(find.byKey(CreateEventFormKeys.earlyBirdStep), findsNothing);
+        await tester.tap(find.byKey(CreateEventFormKeys.earlyBirdToggle));
+        expect(calls, ['earlyBird:true']);
+
+        await _pump(tester, body(_state(draft: on.copyWith(price: '0'))));
+        expect(find.text('Early-bird pricing'), findsNothing);
+      });
+
+      testWidgets("works out one example from the host's own numbers", (
+        tester,
+      ) async {
+        final calls = <Object>[];
+        await _pump(tester, body(_state(draft: on), calls: calls));
+        expect(
+          find.text(
+            'Starts at ₹500. After 10 places it is ₹550. '
+            'The last place is ₹600.',
+          ),
+          findsOneWidget,
+        );
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(CreateEventFormKeys.earlyBirdMax),
+            matching: find.byType(EditableText),
+          ),
+          '100',
+        );
+        expect(calls, ['max:100']);
+
+        await _pump(
+          tester,
+          body(_state(draft: on)),
+          size: const Size(320, 4000),
+          textScale: 1.3,
+        );
+        expect(tester.takeException(), isNull);
+
+        await _pump(tester, body(_state(draft: on.copyWith(capacity: '10'))));
+        expect(
+          find.text(
+            'With 10 places in all, the price never goes up. '
+            'Choose fewer places each time.',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('demand pricing keeps it off and says why', (tester) async {
+        await _pump(
+          tester,
+          body(
+            _state(
+              draft: _trivia.copyWith(
+                admissionPreset: EventAdmissionPreset.balancedSingles.name,
+                dynamicPricingEnabled: true,
+                dynamicPricingStep: '250',
+                dynamicPricingMax: '1500',
+              ),
+            ),
+          ),
+        );
+        expect(find.text(l10n.hostEarlyBirdBlocked), findsOneWidget);
+        expect(
+          tester
+              .widget<CatchToggleInput>(
+                find.byKey(CreateEventFormKeys.earlyBirdToggle),
+              )
+              .onChanged,
+          isNull,
+        );
+
+        // The other way round, demand pricing waits for early-bird pricing.
+        await _pump(
+          tester,
+          body(
+            _state(
+              draft: on.copyWith(
+                admissionPreset: EventAdmissionPreset.balancedSingles.name,
+              ),
+            ),
+          ),
+        );
+        await _openTerms(tester);
+        expect(find.text(l10n.hostEarlyBirdBlocksDemand), findsOneWidget);
+      });
+
+      testWidgets('a most under one step says what to set', (tester) async {
+        await _pump(
+          tester,
+          body(
+            _state(
+              draft: on.copyWith(fillPricingMax: '20'),
+              problems: {CreateProblem.earlyBird},
+            ),
+          ),
+        );
+        expect(find.text('Set ₹50 or more'), findsOneWidget);
+      });
     });
 
     testWidgets('the waitlist and approval switches report their change', (

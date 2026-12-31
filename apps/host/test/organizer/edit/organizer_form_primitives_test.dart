@@ -127,6 +127,71 @@ void main() {
     expect(formKey.currentState!.validate(), isTrue);
   });
 
+  testWidgets('early-bird defaults open three amounts and refuse a low most', (
+    tester,
+  ) async {
+    var defaults = const OrganizerHostDefaults();
+    Finder field(String title) => find.byWidgetPredicate(
+      (widget) => widget is CatchField && widget.title == title,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: _PolicyDefaults(
+              formKey: GlobalKey<FormState>(),
+              defaults: defaults,
+              currencyCode: 'INR',
+              onChanged: (value) => setState(() => defaults = value),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(field('Goes up by'), findsNothing);
+    await tester.ensureVisible(field('Early-bird pricing'));
+    await tester.tap(field('Early-bird pricing'));
+    await tester.pump(CatchFieldTokens.standard);
+    expect(defaults.eventPolicy.fillPricing?.placesPerStep, 10);
+    expect(
+      find.text(
+        'Each time 10 places fill, the price goes up by ₹100, '
+        'and by at most ₹300 in all.',
+      ),
+      findsOneWidget,
+    );
+
+    final most = field('Goes up by at most');
+    Future<void> setMost(String text) async {
+      await tester.enterText(
+        find.descendant(of: most, matching: find.byType(EditableText)),
+        text,
+      );
+      await tester.ensureVisible(find.text('Done'));
+      await tester.tap(find.text('Done'));
+      await tester.pump(CatchFieldTokens.standard);
+    }
+
+    await tester.ensureVisible(most);
+    await tester.tap(most);
+    await tester.pump();
+    await tester.pump(CatchFieldTokens.reveal);
+    await setMost('50');
+    expect(find.text('Set ₹100 or more'), findsOneWidget);
+    expect(defaults.eventPolicy.fillPricing?.maxIncrease.inPaise, 30000);
+    await setMost('200');
+    expect(defaults.eventPolicy.fillPricing?.maxIncrease.inPaise, 20000);
+    await tester.pump();
+    await tester.pump(CatchFieldTokens.reveal);
+
+    await tester.ensureVisible(field('Early-bird pricing'));
+    await tester.tap(field('Early-bird pricing'));
+    await tester.pump(CatchFieldTokens.standard);
+    expect(defaults.eventPolicy.fillPricing, isNull);
+  });
+
   testWidgets('club defaults rebuild pricing rows from disclosed choices', (
     tester,
   ) async {

@@ -106,6 +106,9 @@ enum CreateProblem {
   /// Demand pricing's step or maximum is missing.
   demandPricing,
 
+  /// Early-bird pricing's amounts are missing, or its most is under one step.
+  earlyBird,
+
   /// Guests cannot see the organizer's page yet. Nothing here can set that.
   organizer,
 
@@ -121,7 +124,8 @@ enum CreateProblem {
     capacity ||
     inviteCode ||
     cohortCaps ||
-    demandPricing => CreateStep.tickets,
+    demandPricing ||
+    earlyBird => CreateStep.tickets,
     organizer || review => null,
   };
 }

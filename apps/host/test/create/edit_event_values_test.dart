@@ -318,6 +318,77 @@ void main() {
     expect(reread.dynamicPricingMax, '1500');
   });
 
+  test('early-bird pricing survives an edit and starts from the price', () {
+    final start = DateTime(2026, 5, 22, 7);
+    final event = buildEvent(
+      startTime: start,
+      endTime: start.add(const Duration(hours: 1)),
+      startingPointLat: 19.076,
+      startingPointLng: 72.8777,
+      capacityLimit: 30,
+      priceInPaise: 50000,
+      eventPolicy: EventPolicyBundle.openEvent(
+        capacityLimit: 30,
+        basePriceInPaise: 50000,
+      ),
+    );
+    final off = editDraftFromEvent(event, savedAt: start);
+    expect(off.fillPricingEnabled, isFalse);
+    final on = editDraftWithEarlyBird(off, true);
+    expect(
+      (on.fillPricingStep, on.fillPricingPlaces, on.fillPricingMax),
+      ('50', '8', '150'),
+      reason: 'a tenth of the price, a quarter of the places, three times',
+    );
+
+    Event saved(EventDraft draft) => EditEventSaveRequest.fromDraft(
+      event: event,
+      draft: draft,
+      scheduleLocked: false,
+      policyLocked: false,
+    ).nextEvent;
+    final fill = saved(on).eventPolicy!.pricingPolicy.fillPricing!;
+    expect(fill.step.inPaise, 5000);
+    expect(fill.placesPerStep, 8);
+    expect(fill.maxIncrease.inPaise, 15000);
+    final reread = editDraftFromEvent(saved(on), savedAt: start);
+    expect(reread.fillPricingEnabled, isTrue);
+    expect(reread.fillPricingStep, '50');
+    expect(reread.fillPricingPlaces, '8');
+    expect(reread.fillPricingMax, '150');
+
+    // An approval event keeps it; a free one and one switched off do not.
+    expect(
+      saved(
+        on.copyWith(admissionPreset: EventAdmissionPreset.requestToJoin.name),
+      ).eventPolicy!.usesFillPricing,
+      isTrue,
+    );
+    expect(
+      saved(on.copyWith(price: '0')).eventPolicy!.usesFillPricing,
+      isFalse,
+    );
+    expect(
+      saved(editDraftWithEarlyBird(on, false)).eventPolicy!.usesFillPricing,
+      isFalse,
+    );
+
+    // One rule moves a price: turning either on turns the other off.
+    final demand = editDraftWithDemandPricing(on, true);
+    expect(demand.fillPricingEnabled, isFalse);
+    expect(editDraftWithEarlyBird(demand, true).dynamicPricingEnabled, isFalse);
+
+    expect(editPolicyProblems(on), isEmpty);
+    for (final wrong in [
+      on.copyWith(fillPricingStep: ''),
+      on.copyWith(fillPricingPlaces: '0'),
+      on.copyWith(fillPricingMax: '49'),
+    ]) {
+      expect(editPolicyProblems(wrong), {CreateProblem.earlyBird});
+      expect(editPolicyProblems(wrong.copyWith(price: '0')), isEmpty);
+    }
+  });
+
   test('a draft becomes the policy its admission preset names', () {
     ({EventPolicyBundle eventPolicy, EventConstraints constraints}) terms(
       EventDraft Function(EventDraft draft) change, {

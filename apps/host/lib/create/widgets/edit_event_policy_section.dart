@@ -8,6 +8,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
+import 'package:catch_host_app/create/widgets/early_bird_pricing.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -99,6 +100,20 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                   ),
             icon: CatchIcons.payment,
           ),
+          if (policy.pricingPolicy.fillPricing case final earlyBird?)
+            CatchField.read(
+              copy: copy,
+              title: l10n.hostEarlyBirdTitle,
+              body: earlyBirdExample(
+                l10n,
+                earlyBird,
+                priceInPaise: event.priceInPaise,
+                places: event.capacityLimit,
+                currencyCode: event.currency,
+              ),
+              bodyMaxLines: 3,
+              icon: CatchIcons.trend,
+            ),
           CatchField.read(
             copy: copy,
             title: l10n.hostsEditHostedEventScreenLabelAdmission,
@@ -136,6 +151,11 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       currencyCode: currency,
     );
     final cancellation = editCancellationPolicy(draft);
+    final earlyBird =
+        draft.fillPricingEnabled &&
+        !draft.dynamicPricingEnabled &&
+        price != null &&
+        price > 0;
     return CatchSection(
       title: l10n.hostsEditHostedEventScreenLabelEventPolicy,
       footer: CatchText(
@@ -276,9 +296,12 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             title: l10n.hostsEditHostedEventScreenTitleDemandPricing,
             contract: CatchContractConstraints
                 .mobileFormStateEventDynamicPricingEnabled,
-            body: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
+            // One rule moves a price at a time.
+            body: earlyBird
+                ? l10n.hostEarlyBirdBlocksDemand
+                : l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
             value: draft.dynamicPricingEnabled,
-            onChanged: frozen ? null : handlers.onDemandPricing,
+            onChanged: frozen || earlyBird ? null : handlers.onDemandPricing,
           ),
           if (draft.dynamicPricingEnabled) ...[
             CatchField.input(

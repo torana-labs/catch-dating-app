@@ -30,6 +30,9 @@ mixin CreatePolicyFields {
   void setDemandPricing(bool on) =>
       editPolicy((draft) => editDraftWithDemandPricing(draft, on));
 
+  void setEarlyBird(bool on) =>
+      editPolicy((draft) => editDraftWithEarlyBird(draft, on));
+
   void setAgeRange(int minAge, int maxAge) =>
       editPolicy((draft) => editDraftWithAgeRange(draft, minAge, maxAge));
 
@@ -50,6 +53,13 @@ mixin CreatePolicyFields {
         editPolicy((draft) => draft.copyWith(dynamicPricingStep: value)),
     onDemandMax: (value) =>
         editPolicy((draft) => draft.copyWith(dynamicPricingMax: value)),
+    onEarlyBird: setEarlyBird,
+    onEarlyBirdStep: (value) =>
+        editPolicy((draft) => draft.copyWith(fillPricingStep: value)),
+    onEarlyBirdPlaces: (value) =>
+        editPolicy((draft) => draft.copyWith(fillPricingPlaces: '$value')),
+    onEarlyBirdMax: (value) =>
+        editPolicy((draft) => draft.copyWith(fillPricingMax: value)),
     onAgeRange: setAgeRange,
     onCancellationPolicy: setCancellationPolicy,
   );

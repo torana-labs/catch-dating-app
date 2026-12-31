@@ -31,4 +31,10 @@ abstract final class CreateEventFormKeys {
   static const dynamicPricingMax = ValueKey(
     'create-event-dynamic-pricing-max-field',
   );
+  static const earlyBirdToggle = ValueKey('create-event-early-bird-toggle');
+  static const earlyBirdStep = ValueKey('create-event-early-bird-step-field');
+  static const earlyBirdPlaces = ValueKey(
+    'create-event-early-bird-places-field',
+  );
+  static const earlyBirdMax = ValueKey('create-event-early-bird-max-field');
 }

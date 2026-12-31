@@ -53,6 +53,10 @@ CreatePolicyHandlers _policy() => CreatePolicyHandlers(
   onDemandPricing: (_) {},
   onDemandStep: (_) {},
   onDemandMax: (_) {},
+  onEarlyBird: (_) {},
+  onEarlyBirdStep: (_) {},
+  onEarlyBirdPlaces: (_) {},
+  onEarlyBirdMax: (_) {},
   onAgeRange: (_, _) {},
   onCancellationPolicy: (_) {},
 );

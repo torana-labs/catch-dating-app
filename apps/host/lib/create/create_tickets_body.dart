@@ -7,6 +7,7 @@ import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_optional_section.dart';
+import 'package:catch_host_app/create/widgets/early_bird_pricing.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -27,7 +28,8 @@ const _elsewhereAdmissions = {
 };
 
 /// Step three: where tickets are sold and the price beside the places, which
-/// is all an event needs. Who can come and on what terms (the admission
+/// is all an event needs. A paid event can turn on early-bird pricing under
+/// them. Who can come and on what terms (the admission
 /// format with its invite code, cohort caps or demand pricing, the age range,
 /// a paid event's cancellation policy, the waitlist and approval) is one row
 /// that says how it stands until the host opens it. How payouts work closes
@@ -159,6 +161,12 @@ class CreateTicketsBody extends StatelessWidget {
                 ),
               ],
             ),
+          if (!edit.policyLocked && EarlyBirdPricing.offered(state))
+            EarlyBirdPricing(
+              state: state,
+              handlers: policy,
+              currencySymbol: symbol,
+            ),
           EditEventPolicySection(state: state, handlers: policy),
           ...trailing,
         ],
@@ -258,6 +266,12 @@ class CreateTicketsBody extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        if (!elsewhere && EarlyBirdPricing.offered(state))
+          EarlyBirdPricing(
+            state: state,
+            handlers: policy,
+            currencySymbol: symbol,
           ),
         // Selling elsewhere keeps the two simple choices, saved as the
         // event's admission preference.

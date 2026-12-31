@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_draft.dart';
@@ -10,6 +12,8 @@ import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_tickets_body.dart'
+    show createDefaultPlaces;
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -92,6 +96,7 @@ RouteEventPlan? editRoutePlanOf(EventDraft draft) =>
 EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
   final policy = event.effectiveEventPolicy;
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
+  final earlyBird = policy.pricingPolicy.fillPricing;
   final location = event.effectiveMeetingLocation;
   final preset = editAdmissionPresetForPolicy(policy);
   final start = event.startTime;
@@ -141,6 +146,20 @@ EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
       demand?.maxAdjustment.inPaise,
       currencyCode: event.currency,
     ),
+    fillPricingEnabled: earlyBird != null,
+    fillPricingStep: earlyBird == null
+        ? null
+        : minorCurrencyAmountInputText(
+            earlyBird.step.inPaise,
+            currencyCode: event.currency,
+          ),
+    fillPricingPlaces: earlyBird?.placesPerStep.toString(),
+    fillPricingMax: earlyBird == null
+        ? null
+        : minorCurrencyAmountInputText(
+            earlyBird.maxIncrease.inPaise,
+            currencyCode: event.currency,
+          ),
     cancellationPolicy: policy.cancellationPolicy.id.name,
   );
 }
@@ -203,6 +222,7 @@ class EditEventSaveRequest {
       maxWomenText: draft.maxWomen ?? '',
       dynamicPricingStepText: draft.dynamicPricingStep ?? '',
       dynamicPricingMaxText: draft.dynamicPricingMax ?? '',
+      earlyBird: editEarlyBird(draft, currencyCode: event.currency),
       cancellationPolicyId: editCancellationPolicy(draft),
       inviteCodeText: draft.inviteCode ?? '',
     );
@@ -239,6 +259,7 @@ class EditEventSaveRequest {
     required String maxWomenText,
     required String dynamicPricingStepText,
     required String dynamicPricingMaxText,
+    EventFillPricing? earlyBird,
     required EventCancellationPolicyId cancellationPolicyId,
     required String inviteCodeText,
   }) {
@@ -275,6 +296,7 @@ class EditEventSaveRequest {
             maxWomenText: maxWomenText,
             dynamicPricingStepText: dynamicPricingStepText,
             dynamicPricingMaxText: dynamicPricingMaxText,
+            earlyBird: earlyBird,
             cancellationPolicyId: cancellationPolicyId,
             inviteCodeText: inviteCodeText,
             currencyCode: event.currency,
@@ -365,8 +387,8 @@ Set<CreateProblem> editEventProblems({
 }
 
 /// What a draft's admission fields still need: an invite-only event's code
-/// of 4 to 64 characters, cohort caps above zero and demand pricing's step
-/// and maximum. [savedInviteCode] lets the code stay empty when the event
+/// of 4 to 64 characters, cohort caps above zero, and the amounts of demand
+/// and early-bird pricing. [savedInviteCode] lets the code stay empty when the event
 /// may already have one the backend keeps.
 Set<CreateProblem> editPolicyProblems(
   EventDraft draft, {
@@ -387,6 +409,10 @@ Set<CreateProblem> editPolicyProblems(
         (!_positive(draft.dynamicPricingStep) ||
             !_positive(draft.dynamicPricingMax)))
       CreateProblem.demandPricing,
+    if (draft.fillPricingEnabled &&
+        (double.tryParse((draft.price ?? '').trim()) ?? 0) > 0 &&
+        editEarlyBird(draft, currencyCode: defaultCurrencyCode) == null)
+      CreateProblem.earlyBird,
   };
 }
 
@@ -422,7 +448,60 @@ EventDraft editDraftWithDemandPricing(EventDraft draft, bool on) =>
       dynamicPricingMax: on && (draft.dynamicPricingMax ?? '').isEmpty
           ? '1500'
           : draft.dynamicPricingMax,
+      // One rule moves a price.
+      fillPricingEnabled: !on && draft.fillPricingEnabled,
     );
+
+/// Early-bird pricing starts from amounts worked out from the price and the
+/// places when its fields are empty: a tenth of the price, each quarter of
+/// the places, three times at most.
+EventDraft editDraftWithEarlyBird(EventDraft draft, bool on) {
+  bool empty(String? value) => (value ?? '').trim().isEmpty;
+  final price = double.tryParse((draft.price ?? '').trim()) ?? 0;
+  final places =
+      int.tryParse((draft.capacity ?? '').trim()) ?? createDefaultPlaces;
+  final step = math.max(1, (price / 10).round());
+  return draft.copyWith(
+    fillPricingEnabled: on,
+    fillPricingStep: on && empty(draft.fillPricingStep)
+        ? '$step'
+        : draft.fillPricingStep,
+    fillPricingPlaces: on && empty(draft.fillPricingPlaces)
+        ? '${math.max(1, (places / 4).ceil())}'
+        : draft.fillPricingPlaces,
+    fillPricingMax: on && empty(draft.fillPricingMax)
+        ? '${step * 3}'
+        : draft.fillPricingMax,
+    // One rule moves a price.
+    dynamicPricingEnabled: !on && draft.dynamicPricingEnabled,
+  );
+}
+
+/// The early-bird pricing a draft describes; null when it is off or an amount
+/// is missing, or when the most it can go up is under one step.
+EventFillPricing? editEarlyBird(
+  EventDraft draft, {
+  required String currencyCode,
+}) {
+  if (!draft.fillPricingEnabled) return null;
+  final step = _minorUnits(
+    draft.fillPricingStep ?? '',
+    currencyCode: currencyCode,
+  );
+  final max = _minorUnits(
+    draft.fillPricingMax ?? '',
+    currencyCode: currencyCode,
+  );
+  final places = int.tryParse((draft.fillPricingPlaces ?? '').trim()) ?? 0;
+  if (step == null || step <= 0 || max == null || max < step || places <= 0) {
+    return null;
+  }
+  return EventFillPricing(
+    step: MoneyAmount.inPaise(step),
+    maxIncrease: MoneyAmount.inPaise(max),
+    placesPerStep: places,
+  );
+}
 
 /// Places kept for a guest and the person they ask along. Two are kept when
 /// the field is empty; no form asks for this yet.
@@ -459,6 +538,7 @@ editPolicyTermsFor({
   required String maxWomenText,
   required String dynamicPricingStepText,
   required String dynamicPricingMaxText,
+  required EventFillPricing? earlyBird,
   required EventCancellationPolicyId cancellationPolicyId,
   required String inviteCodeText,
   required String currencyCode,
@@ -484,6 +564,7 @@ editPolicyTermsFor({
       dynamicPricingMaxText,
       currencyCode: currencyCode,
     ),
+    fillPricing: earlyBird,
     cancellationPolicyId: cancellationPolicyId,
   );
   return (
@@ -518,6 +599,7 @@ editPolicyTermsOfDraft(
   maxWomenText: draft.maxWomen ?? '',
   dynamicPricingStepText: draft.dynamicPricingStep ?? '',
   dynamicPricingMaxText: draft.dynamicPricingMax ?? '',
+  earlyBird: editEarlyBird(draft, currencyCode: currencyCode),
   cancellationPolicyId: cancellationPolicyId,
   inviteCodeText: draft.inviteCode ?? '',
   currencyCode: currencyCode,
@@ -580,9 +662,11 @@ EventPolicyBundle _eventPolicyForDefaults({
           basePriceInPaise: basePriceInPaise,
           inviteCodeHint: inviteCodeHint,
         );
-  return policy.withCrossPathsPairInventory(
-    reservedPairCapacity: crossPathsPairCapacity.clamp(0, capacityLimit),
-  );
+  return policy
+      .withFillPricing(defaults.fillPricing)
+      .withCrossPathsPairInventory(
+        reservedPairCapacity: crossPathsPairCapacity.clamp(0, capacityLimit),
+      );
 }
 
 String? _inviteCodeHint(String value) {

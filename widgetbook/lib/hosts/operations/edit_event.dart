@@ -667,6 +667,10 @@ const _policyHandlers = CreatePolicyHandlers(
   onDemandPricing: _ignore,
   onDemandStep: _ignore,
   onDemandMax: _ignore,
+  onEarlyBird: _ignore,
+  onEarlyBirdStep: _ignore,
+  onEarlyBirdPlaces: _ignore,
+  onEarlyBirdMax: _ignore,
   onAgeRange: _ignore,
   onCancellationPolicy: _ignore,
 );

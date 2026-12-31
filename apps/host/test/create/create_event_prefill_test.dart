@@ -92,6 +92,34 @@ void main() {
     );
   });
 
+  test('repeating an early-bird event keeps its pricing', () {
+    final event = buildEvent(
+      capacityLimit: 40,
+      priceInPaise: 50000,
+      eventPolicy:
+          EventPolicyBundle.openEvent(
+            capacityLimit: 40,
+            basePriceInPaise: 50000,
+          ).withFillPricing(
+            const EventFillPricing(
+              step: MoneyAmount.inPaise(10000),
+              maxIncrease: MoneyAmount.inPaise(30000),
+              placesPerStep: 10,
+            ),
+          ),
+    );
+    expect(CreateEventPrefill.canRepeat(event), isTrue);
+    final values = CreateEventPrefill.repeat(
+      event: event,
+      createdAt: DateTime(2026),
+    ).values;
+    expect(values.price, '500');
+    expect(values.fillPricingEnabled, isTrue);
+    expect(values.fillPricingStep, '100');
+    expect(values.fillPricingPlaces, '10');
+    expect(values.fillPricingMax, '300');
+  });
+
   test('members-only source is not exposed as repeatable', () {
     final event = buildEvent(
       eventPolicy: EventPolicyBundle(

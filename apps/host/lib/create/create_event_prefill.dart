@@ -31,6 +31,7 @@ class CreateEventPrefill {
     final policy = event.effectiveEventPolicy;
     final admission = policy.admissionPolicy;
     final demandRule = policy.pricingPolicy.demandPricingRules.firstOrNull;
+    final earlyBird = policy.pricingPolicy.fillPricing;
     final location = event.effectiveMeetingLocation;
     final durationMinutes = event.endTime
         .difference(event.startTime)
@@ -115,6 +116,20 @@ class CreateEventPrefill {
                 demandRule.maxAdjustment.inPaise,
                 currencyCode: event.currency,
               ),
+        fillPricingEnabled: earlyBird != null,
+        fillPricingStep: earlyBird == null
+            ? null
+            : minorCurrencyAmountInputText(
+                earlyBird.step.inPaise,
+                currencyCode: event.currency,
+              ),
+        fillPricingPlaces: earlyBird?.placesPerStep.toString(),
+        fillPricingMax: earlyBird == null
+            ? null
+            : minorCurrencyAmountInputText(
+                earlyBird.maxIncrease.inPaise,
+                currencyCode: event.currency,
+              ),
         cancellationPolicy: policy.cancellationPolicy.id.name,
         crossPathsPairInventoryEnabled:
             admission.crossPathsPairInventory.isEnabled,
@@ -183,7 +198,9 @@ class CreateEventPrefill {
 
     return const DeepCollectionEquality().equals(
       _repeatComparablePolicyJson(policy),
-      _repeatComparablePolicyJson(expected),
+      _repeatComparablePolicyJson(
+        expected.withFillPricing(policy.pricingPolicy.fillPricing),
+      ),
     );
   }
 }

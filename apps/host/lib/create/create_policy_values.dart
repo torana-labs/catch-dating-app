@@ -29,8 +29,8 @@ String createCurrencyOf(CreateFlowState state) =>
     state.edit?.currencyCode ?? organizerMarketCurrency(state.organizer);
 
 /// A fresh draft filled from the organizer's event policy defaults: the
-/// admission format, the age range, cohort caps, demand pricing and the
-/// cancellation policy of a paid event, its amounts in [currencyCode].
+/// admission format, the age range, cohort caps, demand and early-bird pricing
+/// and the cancellation policy of a paid event, its amounts in [currencyCode].
 EventDraft createDraftWithPolicyDefaults(
   EventDraft draft,
   EventPolicyDefaults defaults, {
@@ -42,6 +42,9 @@ EventDraft createDraftWithPolicyDefaults(
       defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
   final balanced =
       defaults.admissionPreset == EventAdmissionDefaultPreset.balancedSingles;
+  final fill = balanced && defaults.dynamicPricingEnabled
+      ? null
+      : defaults.fillPricing;
   return draft.copyWith(
     admissionPreset: defaults.admissionPreset.name,
     minAge: defaults.minAge == 0 ? '' : '${defaults.minAge}',
@@ -55,6 +58,10 @@ EventDraft createDraftWithPolicyDefaults(
     dynamicPricingMax: balanced
         ? major(defaults.dynamicPricingMaxInPaise)
         : null,
+    fillPricingEnabled: fill != null,
+    fillPricingStep: fill == null ? null : major(fill.step.inPaise),
+    fillPricingPlaces: fill?.placesPerStep.toString(),
+    fillPricingMax: fill == null ? null : major(fill.maxIncrease.inPaise),
     cancellationPolicy: defaults.cancellationPolicyId.isApplicable
         ? defaults.cancellationPolicyId.name
         : null,
@@ -62,8 +69,8 @@ EventDraft createDraftWithPolicyDefaults(
 }
 
 /// The draft with a saved private event's admission fields: format, ages,
-/// cohort caps, demand pricing, cancellation and cross-paths places, read
-/// as an edit reads them. Resuming setup loads them first, so a policy
+/// cohort caps, demand and early-bird pricing, cancellation and cross-paths
+/// places, read as an edit reads them. Resuming setup loads them first, so a policy
 /// rebuilt after the host changes one field keeps the others.
 EventDraft createDraftWithSavedPolicy(
   EventDraft draft,
@@ -72,6 +79,7 @@ EventDraft createDraftWithSavedPolicy(
   final policy = saved.eventPolicy;
   final limits = saved.constraints;
   final demand = policy.pricingPolicy.demandPricingRules.firstOrNull;
+  final fill = policy.pricingPolicy.fillPricing;
   final pairs = policy.admissionPolicy.crossPathsPairInventory;
   String major(int? minor) =>
       minorCurrencyAmountInputText(minor, currencyCode: saved.currency);
@@ -91,6 +99,15 @@ EventDraft createDraftWithSavedPolicy(
     dynamicPricingMax: demand == null
         ? draft.dynamicPricingMax
         : major(demand.maxAdjustment.inPaise),
+    fillPricingEnabled: fill != null,
+    fillPricingStep: fill == null
+        ? draft.fillPricingStep
+        : major(fill.step.inPaise),
+    fillPricingPlaces:
+        fill?.placesPerStep.toString() ?? draft.fillPricingPlaces,
+    fillPricingMax: fill == null
+        ? draft.fillPricingMax
+        : major(fill.maxIncrease.inPaise),
     cancellationPolicy: cancellation.isApplicable
         ? cancellation.name
         : draft.cancellationPolicy,

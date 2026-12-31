@@ -515,6 +515,34 @@ void main() {
       expect(draft.dynamicPricingMax, '1500');
     });
 
+    test('early-bird defaults fill in, and wait for a price to send', () async {
+      const fill = EventFillPricing(
+        step: MoneyAmount.inPaise(10000),
+        maxIncrease: MoneyAmount.inPaise(30000),
+        placesPerStep: 10,
+      );
+      final flow = args(
+        hostDefaults: const OrganizerHostDefaults(
+          eventPolicy: EventPolicyDefaults(fillPricing: fill),
+        ),
+      );
+      final draft = state(flow).draft;
+      expect(draft.fillPricingEnabled, isTrue);
+      expect(draft.fillPricingStep, '100');
+      expect(draft.fillPricingPlaces, '10');
+      expect(draft.fillPricingMax, '300');
+
+      EventPolicyBundle sent(String price) => EventPolicyBundle.fromJson(
+        createAdmissionTerms(
+          draft.copyWith(price: price, capacity: '40'),
+          refundPolicy: 'standard',
+          includePolicy: true,
+        ).eventPolicy!,
+      );
+      expect(sent('499').pricingPolicy.fillPricing, fill);
+      expect(sent('0').usesFillPricing, isFalse);
+    });
+
     test('a saved event is not refilled from the defaults', () {
       final flow = args(
         savedEventId: 'event-1',

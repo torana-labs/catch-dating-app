@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
+import 'package:catch_host_app/organizer/edit/organizer_early_bird_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -36,8 +37,8 @@ class OrganizerPolicyDefaultsCard extends StatefulWidget {
   final ValueChanged<ActivityKind>? onActivityChanged;
   final bool advancedOnly;
 
-  /// Whether this account may change prices; without it demand pricing is
-  /// left out.
+  /// Whether this account may change prices; without it demand and early-bird
+  /// pricing are left out.
   final bool canPrice;
 
   @override
@@ -181,6 +182,8 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         : defaults.admissionPreset;
     final cohortCapsEnabled =
         defaults.admissionPreset == EventAdmissionDefaultPreset.fixedCohortCaps;
+    final earlyBird =
+        defaults.fillPricing != null && !defaults.dynamicPricingEnabled;
     final visibleAdmissionPresets = EventAdmissionDefaultPreset.values
         .where(
           (preset) => preset != EventAdmissionDefaultPreset.fixedCohortCaps,
@@ -336,21 +339,27 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 context.l10n.hostsOrganizerHostDefaultsStepTitleDemandPricing,
             contract: CatchContractConstraints
                 .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingEnabled,
-            body: context
-                .l10n
-                .hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls,
+            body: earlyBird
+                ? context.l10n.hostEarlyBirdBlocksDemand
+                : context
+                      .l10n
+                      .hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls,
             value: defaults.dynamicPricingEnabled,
-            onChanged: (value) => _emit(
-              (current) => current.copyWith(
-                dynamicPricingEnabled: value,
-                dynamicPricingStepInPaise: value
-                    ? current.dynamicPricingStepInPaise ?? 25000
-                    : null,
-                dynamicPricingMaxInPaise: value
-                    ? current.dynamicPricingMaxInPaise ?? 150000
-                    : null,
-              ),
-            ),
+            // One rule moves a price at a time; early-bird pricing's switch
+            // is turned off first, below.
+            onChanged: earlyBird
+                ? null
+                : (value) => _emit(
+                    (current) => current.copyWith(
+                      dynamicPricingEnabled: value,
+                      dynamicPricingStepInPaise: value
+                          ? current.dynamicPricingStepInPaise ?? 25000
+                          : null,
+                      dynamicPricingMaxInPaise: value
+                          ? current.dynamicPricingMaxInPaise ?? 150000
+                          : null,
+                    ),
+                  ),
           ),
           if (defaults.dynamicPricingEnabled) ...[
             Row(
@@ -438,6 +447,17 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             ),
           ],
         ],
+        if (widget.canPrice)
+          OrganizerEarlyBirdDefaults(
+            fillPricing: defaults.fillPricing,
+            currencyCode: widget.currencyCode,
+            blocked:
+                selectedAdmissionPreset ==
+                    EventAdmissionDefaultPreset.balancedSingles &&
+                defaults.dynamicPricingEnabled,
+            onChanged: (fillPricing) =>
+                _emit((current) => current.copyWith(fillPricing: fillPricing)),
+          ),
         if (!widget.advancedOnly) ...[
           EventAgeRangeField(
             minAgeController: _minAgeController,
