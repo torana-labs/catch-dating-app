@@ -2693,7 +2693,8 @@ List<Object> _hostChatProviderOverrides({
   final effectiveMatch = match ?? _hostInquiryMatch;
   final id = matchId ?? effectiveMatch.id;
   final hasMatch = matchId == null || match != null;
-  final effectiveMessages = messages ?? _hostInquiryMessages;
+  final effectiveMessages =
+      messages ?? (hasMatch ? _hostInquiryMessages : const <ChatMessage>[]);
   final matchRepository = MatchesChatFixtureMatchRepository(
     matches: [if (hasMatch) effectiveMatch],
     matchById: {id: hasMatch ? effectiveMatch : null},
@@ -3124,7 +3125,10 @@ List<Object> _matchChatProviderOverrides({
       match ?? MatchesChatSurfaceFixtures.activeConversationMatch();
   final id = matchId ?? effectiveMatch.id;
   final effectiveMessages =
-      messages ?? MatchesChatSurfaceFixtures.conversationMessages;
+      messages ??
+      (matchId == null || match != null
+          ? MatchesChatSurfaceFixtures.conversationMessages
+          : const <ChatMessage>[]);
   final matchRepository = MatchesChatFixtureMatchRepository(
     matches: [if (matchId == null || match != null) effectiveMatch],
     matchById: {id: matchId == null || match != null ? effectiveMatch : null},
@@ -8838,10 +8842,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         (ref) => Stream.value(captureEventGroups),
       ),
       matchRepositoryProvider.overrideWithValue(_matchesListMatchRepository),
-      for (final profile in _matchesListProfiles)
-        watchPublicProfileProvider(
-          profile.uid,
-        ).overrideWith((ref) => Stream.value(profile)),
+      // The list reads everyone's name in one read, not one each.
+      publicProfilesByIdsProvider(
+        PublicProfilesQuery([
+          for (final profile in _matchesListProfiles) profile.uid,
+        ]),
+      ).overrideWithValue(
+        AsyncData({
+          for (final profile in _matchesListProfiles) profile.uid: profile,
+        }),
+      ),
     ],
     builder: (context) => const ChatsListScreen(),
   ),
