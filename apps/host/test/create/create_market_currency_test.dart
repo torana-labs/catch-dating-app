@@ -7,12 +7,12 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A new event is priced in its organizer's market currency, and a saved
@@ -42,7 +42,7 @@ CreateFlowState _state(String city, {CreateEditFacts? edit}) => CreateFlowState(
 );
 
 String _symbol(String currency) =>
-    NumberFormat.simpleCurrency(locale: 'en', name: currency).currencySymbol;
+    currencyDefinitionForCode(currency).symbol.trim();
 
 CreatePolicyHandlers _policy() => CreatePolicyHandlers(
   onAdmission: (_) {},
