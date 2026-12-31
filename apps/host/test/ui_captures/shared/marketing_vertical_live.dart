@@ -1,7 +1,7 @@
 // Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 //
-// The live console on the landscape tablet, mid-event, for each kind of host
+// The live console on a phone, mid-event, for each kind of host
 // the website's vertical pages speak to. Each night is its own event with its
 // own format, so the console's plan, colour and room come from that format.
 
@@ -53,6 +53,7 @@ class MarketingVerticalNight {
     this.lateName,
     this.plan = const <MarketingPlanStep>[],
     this.activeStep = 0,
+    this.guestLine,
   });
 
   final String id;
@@ -80,6 +81,9 @@ class MarketingVerticalNight {
   /// The step of [plan] the night is on.
   final int activeStep;
 
+  /// What guests' phones say during that step; null repeats the instruction.
+  final String? guestLine;
+
   Event get event => buildEvent(
     id: id,
     organizerId: HostOperationsFixtures.primaryOrganizer.id,
@@ -101,7 +105,9 @@ class MarketingVerticalNight {
             stage: step.stage,
             title: step.title,
             hostInstruction: step.instruction,
-            attendeeExperience: step.instruction,
+            attendeeExperience: index == activeStep
+                ? guestLine ?? step.instruction
+                : step.instruction,
             durationMinutes: step.minutes,
           ),
       ];
@@ -265,6 +271,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Phones away. Questions open after the credits.',
   ),
   'communities': MarketingVerticalNight(
     id: 'marketing-live-communities',
@@ -311,6 +318,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Talk about the question on your card with your table.',
   ),
   'creators': MarketingVerticalNight(
     id: 'marketing-live-creators',
@@ -355,10 +363,11 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Draw for an hour. No talent needed.',
   ),
   'facilities': MarketingVerticalNight(
     id: 'marketing-live-facilities',
-    name: 'Thursday Pickleball Social',
+    name: 'Pickleball Social',
     kind: ActivityKind.pickleball,
     format: CatchFormat.courts,
     doors: DateTime(2026, 10, 22, 19),
@@ -371,7 +380,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
   ),
   'outdoors': MarketingVerticalNight(
     id: 'marketing-live-outdoors',
-    name: 'Sunday Sunrise Trek',
+    name: 'Sunrise Trek',
     kind: ActivityKind.walking,
     format: CatchFormat.run,
     doors: DateTime(2026, 10, 25, 5, 30),
@@ -419,10 +428,11 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Stay with your group. The next stop is the ridge.',
   ),
   'racket-sports': MarketingVerticalNight(
     id: 'marketing-live-racket',
-    name: 'Friday Padel Mixer',
+    name: 'Padel Mixer',
     kind: ActivityKind.padel,
     format: CatchFormat.courts,
     doors: DateTime(2026, 10, 23, 19, 30),
@@ -435,7 +445,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
   ),
   'run-clubs': MarketingVerticalNight(
     id: 'marketing-live-run',
-    name: 'Sunday 6 AM Social Run',
+    name: 'Social Run at 6',
     kind: ActivityKind.socialRun,
     format: CatchFormat.run,
     doors: DateTime(2026, 10, 25, 6),
@@ -493,6 +503,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Go at your own pace; every pose has an easier version.',
   ),
   'supper-clubs': MarketingVerticalNight(
     id: 'marketing-live-supper',
@@ -538,10 +549,11 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'Nothing to do on your phone. Dessert brings a new seat.',
   ),
   'teams': MarketingVerticalNight(
     id: 'marketing-live-teams',
-    name: 'Friday Team Social',
+    name: 'Team Social',
     kind: ActivityKind.openActivity,
     format: CatchFormat.nightsOut,
     doors: DateTime(2026, 10, 23, 18),
@@ -584,50 +596,7 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
-  ),
-  'venues': MarketingVerticalNight(
-    id: 'marketing-live-venues',
-    name: 'Thursday Open Mic',
-    kind: ActivityKind.openActivity,
-    format: CatchFormat.nightsOut,
-    doors: DateTime(2026, 10, 22, 20),
-    places: 60,
-    booked: 60,
-    checkedIn: 51,
-    helpName: 'Rohan',
-    plan: [
-      (
-        title: 'Doors and sign-up sheet',
-        instruction: 'Take names for the eight slots as people arrive.',
-        minutes: 30,
-        stage: _arrival,
-      ),
-      (
-        title: 'Host warm-up',
-        instruction: 'Explain the five-minute slots and the house rules.',
-        minutes: 10,
-        stage: _opening,
-      ),
-      (
-        title: 'First half',
-        instruction: "Call each act two names ahead so they're ready.",
-        minutes: 50,
-        stage: _activity,
-      ),
-      (
-        title: 'Interval',
-        instruction: "Bar's open; tell the second-half acts their order.",
-        minutes: 15,
-        stage: _mixing,
-      ),
-      (
-        title: 'Second half',
-        instruction: 'Keep slots to five minutes so everyone gets on.',
-        minutes: 50,
-        stage: _closing,
-      ),
-    ],
-    activeStep: 2,
+    guestLine: 'Play with your group and watch the board.',
   ),
   'workshops': MarketingVerticalNight(
     id: 'marketing-live-workshops',
@@ -673,5 +642,6 @@ final marketingVerticalNights = <String, MarketingVerticalNight>{
       ),
     ],
     activeStep: 2,
+    guestLine: 'You’re at the wheel. Ask for a hand any time.',
   ),
 };

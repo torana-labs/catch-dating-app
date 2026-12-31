@@ -2,6 +2,7 @@
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
@@ -28,6 +29,7 @@ final class EventSuccessCompanionFixtures {
 
   static final now = DateTime(2026, 6, 22, 8);
   static final socialStart = DateTime(2026, 6, 22, 9);
+  static final quizStart = DateTime(2026, 6, 23, 19, 30);
   static final racketStart = DateTime(2026, 6, 22, 18);
 
   static final viewer = UtilitySurfaceFixtures.viewer.copyWith(
@@ -97,6 +99,62 @@ final class EventSuccessCompanionFixtures {
     distanceKm: 0,
     bookedCount: 16,
     checkedInCount: 12,
+  );
+
+  /// Tuesday's quiz, for the guest who has just been given a team.
+  static final quizEvent = _event(
+    id: 'design-event-success-quiz',
+    start: quizStart,
+    end: quizStart.add(const Duration(hours: 2, minutes: 30)),
+    meetingPoint: 'Harbour Room, Bandra West',
+    description: 'Four rounds in teams, with a new mix at half-time.',
+    activityKind: ActivityKind.pubQuiz,
+    distanceKm: 0,
+    bookedCount: 20,
+    checkedInCount: 16,
+  ).copyWith(name: 'Tuesday Trivia Night');
+
+  /// The host's own first step shows each guest their team as they check in,
+  /// with no countdown reveal before it.
+  static final quizPlan = () {
+    final plan = EventSuccessPlan.defaultForEvent(quizEvent, now: now);
+    return plan.copyWith(
+      selectedModuleIds: plan.selectedModuleIds
+          .where((id) => id != EventSuccessModuleCatalog.liveReveal.id)
+          .toList(growable: false),
+      stepOverrides: [
+        EventSuccessPlanStep(
+          stepId: 'meet-your-team',
+          title: 'Meet your team',
+          durationMinutes: 15,
+          attendeeExperience: 'Find your table and say hello.',
+          stage: EventSuccessStage.arrival,
+          moduleIds: [
+            EventSuccessModuleCatalog.checkIn.id,
+            EventSuccessModuleCatalog.microPods.id,
+          ],
+        ),
+      ],
+    );
+  }();
+
+  static final quizTeamAssignment = EventSuccessAssignment(
+    id: eventSuccessAssignmentId(
+      eventId: quizEvent.id,
+      moduleId: EventSuccessModuleCatalog.microPods.id,
+      uid: viewerUid,
+    ),
+    eventId: quizEvent.id,
+    organizerId: quizEvent.organizerId,
+    uid: viewerUid,
+    moduleId: EventSuccessModuleCatalog.microPods.id,
+    label: 'Table 4 · Harbour Lights',
+    displayTitle: 'Table 4 · Harbour Lights',
+    displaySubtitle: '5 people on this team.',
+    peerUids: const [peerUid, secondPeerUid, thirdPeerUid, fourthPeerUid],
+    source: 'fixture',
+    createdAt: now,
+    updatedAt: now,
   );
 
   static final basePlan = EventSuccessPlan.defaultForEvent(

@@ -34,8 +34,7 @@
         "label": "Running chapters in several cities? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-people-regular", "host-people-drifting"],
-      "media": {"kind": "capture", "slot": "host-people"}
+      "media": {"kind": "capture", "slot": "host-events-community"}
     },
     {
       "type": "tiles",
@@ -83,7 +82,7 @@
         {"time": "The meetup", "title": "Everyone checked in", "body": "They scan in at the door. You see who’s new and say hello properly."},
         {"time": "Next morning", "title": "Thank them, and set the next one", "body": "Photos and a thank-you go out, guests can leave a review on your page, and your report shows who keeps coming back."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-communities"}
+      "media": {"kind": "capture", "slot": "host-live-phone-communities"}
     },
     {
       "type": "checklist",

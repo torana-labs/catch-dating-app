@@ -77,258 +77,6 @@
       ]
     },
     {
-      "id": "host-live-tablet-colleges",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a college film screening",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletColleges",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-colleges.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-colleges.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-colleges.png",
-      "alt": "Outmore Host on a tablet during a college film screening, the run of show beside the room. Freshers' Film Screening: 271 in of 300 places",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-communities",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a book club meetup",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletCommunities",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-communities.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-communities.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-communities.png",
-      "alt": "Outmore Host on a tablet during a book club meetup, the run of show beside the room. Monthly Book Club: 19 in at four tables",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-creators",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a creator's meetup",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletCreators",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-creators.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-creators.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-creators.png",
-      "alt": "Outmore Host on a tablet during a creator's meetup, the run of show beside the room. Sketch and Coffee Meetup: 36 in of 40",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-facilities",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a pickleball social",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletFacilities",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-facilities.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-facilities.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-facilities.png",
-      "alt": "Outmore Host on a tablet during a pickleball social, the run of show beside the room. Thursday Pickleball Social: 29 in across eight courts",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-outdoors",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a sunrise trek",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletOutdoors",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-outdoors.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-outdoors.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-outdoors.png",
-      "alt": "Outmore Host on a tablet during a sunrise trek, the run of show beside the room. Sunday Sunrise Trek: 26 walkers in three pace groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-racket-sports",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a padel mixer",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletRacketSports",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-racket-sports.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-racket-sports.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-racket-sports.png",
-      "alt": "Outmore Host on a tablet during a padel mixer, the run of show beside the room. Friday Padel Mixer: 16 players on four courts",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-run-clubs",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a Sunday social run",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletRunClubs",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-run-clubs.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-run-clubs.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-run-clubs.png",
-      "alt": "Outmore Host on a tablet during a Sunday social run, the run of show beside the room. Sunday 6 AM Social Run: 48 runners in three pace groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-studios",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a sunrise yoga class",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletStudios",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-studios.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-studios.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-studios.png",
-      "alt": "Outmore Host on a tablet during a sunrise yoga class, the run of show beside the room. Saturday Sunrise Yoga: 18 in of 20 mats",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-supper-clubs",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a supper club dinner",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletSupperClubs",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-supper-clubs.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-supper-clubs.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-supper-clubs.png",
-      "alt": "Outmore Host on a tablet during a supper club dinner, the run of show beside the room. Supper for Twelve: everyone seated at two tables",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-teams",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a team social",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletTeams",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-teams.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-teams.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-teams.png",
-      "alt": "Outmore Host on a tablet during a team social, the run of show beside the room. Friday Team Social: 64 colleagues in mixed groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-venues",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during an open mic night",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletVenues",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-venues.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-venues.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-venues.png",
-      "alt": "Outmore Host on a tablet during an open mic night, the run of show beside the room. Thursday Open Mic: 51 in of 60",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-workshops",
-      "kind": "app-capture",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a pottery workshop",
-      "status": "active",
-      "device": "generic-tablet",
-      "fixtureKey": "hostMarketingIndia.host.liveTabletWorkshops",
-      "scenario": {
-        "world": "host-marketing-india",
-        "event": "event-host-trivia-store-demo",
-        "moment": "live"
-      },
-      "sourcePath": "artifacts/marketing/app-screenshots/host-live-tablet-workshops.png",
-      "websitePath": "website/public/assets/app-screenshots/host-live-tablet-workshops.png",
-      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-workshops.png",
-      "alt": "Outmore Host on a tablet during a pottery workshop, the run of show beside the room. Pottery Basics Workshop: 11 at six wheels",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
       "id": "guest-explore",
       "kind": "app-capture",
       "audience": "guest",
@@ -370,9 +118,7 @@
       "alt": "Outmore Host's live console during the night, with who's here and what's next",
       "caption": "The live console: who's here and what's next.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report",
@@ -393,9 +139,7 @@
       "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
       "caption": "After the night: who came, who was new and what they said.",
       "walkthroughStep": "Follow up",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report-more",
@@ -504,9 +248,7 @@
       "alt": "Outmore Host's door screen listing the guests who are in, each with the time they arrived",
       "caption": "Everyone who's in, with the time they arrived.",
       "walkthroughStep": "Check in",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-door-arriving",
@@ -594,9 +336,7 @@
       "alt": "Outmore Host's live console showing who needs attention right now",
       "caption": "What needs you right now, in one list.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules",
@@ -617,9 +357,7 @@
       "alt": "Outmore Host's rules for a format: table sizes, levels and who to keep apart",
       "caption": "Set the rules once; Outmore plans around them.",
       "walkthroughStep": "Plan",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules-consent",
@@ -977,7 +715,6 @@
       "caption": "Checked in: the small group you’ll meet first.",
       "walkthroughStep": "Show up",
       "pages": [
-        "/",
         "/mumbai/run-clubs/"
       ]
     },
@@ -1169,8 +906,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-colleges.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-colleges.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-colleges.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Freshers' Film Screening as a film screening",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Freshers’ Film Screening, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1190,8 +927,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-communities.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-communities.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-communities.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Monthly Book Club as a book club meetup",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Monthly Book Club, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1211,8 +948,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-nightlife.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-nightlife.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-nightlife.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Bandra Pub Crawl as a bar crawl",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Bandra Pub Crawl, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1232,8 +969,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-racket-sports.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-racket-sports.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-racket-sports.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Pickleball Mixer as pickleball",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Pickleball Mixer, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1253,8 +990,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-run-clubs.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-run-clubs.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-run-clubs.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Sunday 6 AM Social Run as a social run",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Sunday 6 AM Social Run, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1274,8 +1011,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-studios.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-studios.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-studios.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Saturday Sunrise Yoga as yoga",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Saturday Sunrise Yoga, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1295,8 +1032,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-supper-clubs.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-supper-clubs.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-supper-clubs.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Supper for Twelve as a supper",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Supper for Twelve, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1316,8 +1053,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-teams.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-teams.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-teams.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Team Social as a team social",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Team Social, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1337,8 +1074,8 @@
       "sourcePath": "artifacts/marketing/app-screenshots/host-create-venues.png",
       "websitePath": "website/public/assets/app-screenshots/host-create-venues.png",
       "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-venues.png",
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Thursday Open Mic as an open mic",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Thursday Open Mic, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -1628,7 +1365,9 @@
       "alt": "A guest's event companion in the Outmore app: a first-arrival mission to find one person, with a question to ask them",
       "caption": "A first hello, with a mission.",
       "walkthroughStep": "First hello",
-      "pages": []
+      "pages": [
+        "/host/"
+      ]
     },
     {
       "id": "host-staff-arrivals",
@@ -1993,6 +1732,859 @@
       "walkthroughStep": "Travel",
       "pages": [
         "/weddings/"
+      ]
+    },
+    {
+      "id": "host-live-phone-colleges",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a society film screening",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneColleges",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-colleges.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-colleges.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-colleges.png",
+      "alt": "Outmore Host mid-screening. Freshers’ Film Screening: the film is on, 271 people are in the room of 300 places, and one guest asked for help",
+      "caption": "Mid-film: how many are in, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-communities",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a book club",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneCommunities",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-communities.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-communities.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-communities.png",
+      "alt": "Outmore Host during Monthly Book Club: table talk is on, 19 people at 4 tables, and Naina, who arrived late, needs a place",
+      "caption": "Table talk: how long is left, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-creators",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a creator’s meetup",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneCreators",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-creators.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-creators.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-creators.png",
+      "alt": "Outmore Host during Sketch and Coffee Meetup: the sketch session is on, with 36 people in the room of 40 places",
+      "caption": "The sketch session: how long is left, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-facilities",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a pickleball social",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneFacilities",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-facilities.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-facilities.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-facilities.png",
+      "alt": "Outmore Host during Pickleball Social: partner rounds are on, 29 players on 8 courts, and Arjun, who arrived late, needs a place",
+      "caption": "Partner rounds: who’s here, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-live-phone-outdoors",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a sunrise trek",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneOutdoors",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-outdoors.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-outdoors.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-outdoors.png",
+      "alt": "Outmore Host during Sunrise Trek: the climb to the ridge is on, 26 people in 3 groups, and Meera asked for help",
+      "caption": "On the climb: how long to the top, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-racket-sports",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a padel mixer",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneRacketSports",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-racket-sports.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-racket-sports.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-racket-sports.png",
+      "alt": "Outmore Host during Padel Mixer: partner rounds are on, 16 of 16 players on 4 courts, and Kunal asked for help",
+      "caption": "Partner rounds: who’s here, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-run-clubs",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a Sunday run",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneRunClubs",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-run-clubs.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-run-clubs.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-run-clubs.png",
+      "alt": "Outmore Host during a 6 AM social run: runners are out in pace pods, 48 people in 3 pods, and Sameer, who arrived late, needs a pod",
+      "caption": "Out in pace pods: who’s here, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-studios",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a yoga class",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneStudios",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-studios.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-studios.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-studios.png",
+      "alt": "Outmore Host during Saturday Sunrise Yoga: slow flow is on, with 18 of 20 people in the room",
+      "caption": "Slow flow: how long is left, who’s here and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-supper-clubs",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a supper club dinner",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneSupperClubs",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-supper-clubs.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-supper-clubs.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-supper-clubs.png",
+      "alt": "Outmore Host during Supper for Twelve: mains are on, all 12 guests are in, and the next step is Swap seats for dessert",
+      "caption": "Mains are on, and the next step is a new seat for dessert.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-live-phone-teams",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a team social",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneTeams",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-teams.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-teams.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-teams.png",
+      "alt": "Outmore Host during Team Social: team games are on, 64 colleagues in 11 groups, and the next step is new groups for round two",
+      "caption": "Team games are on, and new groups come next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-workshops",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a pottery workshop",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneWorkshops",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-workshops.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-workshops.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-workshops.png",
+      "alt": "Outmore Host during Pottery Basics Workshop: Throw your first pot is on, 11 of 12 people at 6 wheels, and Ishita asked for help",
+      "caption": "At the wheel: how long is left, who needs a hand and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-quiz",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a quiz night",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.livePhoneQuiz",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-live-phone-quiz.png",
+      "websitePath": "website/public/assets/app-screenshots/host-live-phone-quiz.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-phone-quiz.png",
+      "alt": "Outmore Host during Tuesday Trivia Night: quiz rounds are on, 26 people in the room, and Aanya asked for help",
+      "caption": "Quiz rounds: how long is left, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-seating-supper",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host room view during a supper club dinner",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.seatingSupper",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-seating-supper.png",
+      "websitePath": "website/public/assets/app-screenshots/host-seating-supper.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-seating-supper.png",
+      "alt": "The room at Supper for Twelve in Outmore Host: 12 seated at two tables of six, with who sits where",
+      "caption": "Who’s seated, at which table, and a tap to move someone.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-groups-back-trek",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host groups on the way back from a trek",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.groupsBackTrek",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-groups-back-trek.png",
+      "websitePath": "website/public/assets/app-screenshots/host-groups-back-trek.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-groups-back-trek.png",
+      "alt": "Sunday Sunrise Trek in Outmore Host: 24 of 26 back, two groups all back, and two people of the Summit group still out",
+      "caption": "Each group counted back, and a list of who’s still out.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-groups-back-run",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host pace pods on the way back from a run",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.groupsBackRun",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-groups-back-run.png",
+      "websitePath": "website/public/assets/app-screenshots/host-groups-back-run.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-groups-back-run.png",
+      "alt": "A social run in Outmore Host: 29 of 32 runners back, each pace pod counted, and three runners still out",
+      "caption": "Each pod counted back, and a list of who’s still out.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-crawl-sweep",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host end-of-night sweep for a pub crawl",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.crawlSweep",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-crawl-sweep.png",
+      "websitePath": "website/public/assets/app-screenshots/host-crawl-sweep.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-crawl-sweep.png",
+      "alt": "The return sweep for Friday Bandra Pub Crawl in Outmore Host: 8 of 10 home, two still out",
+      "caption": "Mark everyone home before you close the night.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-mix-teams",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host mixing groups at a team social",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.mixTeams",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-mix-teams.png",
+      "websitePath": "website/public/assets/app-screenshots/host-mix-teams.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-mix-teams.png",
+      "alt": "Friday Team Social in Outmore Host, about to mix: 24 colleagues in four new groups of six",
+      "caption": "New groups, ready to show on everyone’s phone.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-rules-supper",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a supper",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.rulesSupper",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-rules-supper.png",
+      "websitePath": "website/public/assets/app-screenshots/host-rules-supper.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-rules-supper.png",
+      "alt": "Grouping for Long Table Supper in Outmore Host: first-timers spread evenly and people with different interests seated together",
+      "caption": "The booking answers that shape the tables.",
+      "walkthroughStep": "Plan",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-rules-quiz",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a quiz",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.rulesQuiz",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-rules-quiz.png",
+      "websitePath": "website/public/assets/app-screenshots/host-rules-quiz.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-rules-quiz.png",
+      "alt": "Grouping for Tuesday Trivia Night in Outmore Host: each round’s experts and the first-timers spread evenly across teams",
+      "caption": "The booking answers that shape the teams.",
+      "walkthroughStep": "Plan",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-rules-teams",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a team social",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.rulesTeams",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-rules-teams.png",
+      "websitePath": "website/public/assets/app-screenshots/host-rules-teams.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-rules-teams.png",
+      "alt": "Grouping for Friday Team Social in Outmore Host: people from the same team are mixed apart, and new joiners are spread evenly",
+      "caption": "Two answers, and the groups mix teams and new joiners.",
+      "walkthroughStep": "Plan",
+      "pages": []
+    },
+    {
+      "id": "host-door-workshop",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host door, a full workshop",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.doorWorkshop",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-door-workshop.png",
+      "websitePath": "website/public/assets/app-screenshots/host-door-workshop.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-workshop.png",
+      "alt": "The door of Pottery Basics Workshop in Outmore Host: 7 of 12 in, 4 on the waitlist, and first-timers marked New",
+      "caption": "Twelve booked, four waiting, and who’s new.",
+      "walkthroughStep": "Check in",
+      "pages": []
+    },
+    {
+      "id": "host-door-run",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host door, a Sunday run",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.doorRun",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-door-run.png",
+      "websitePath": "website/public/assets/app-screenshots/host-door-run.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-run.png",
+      "alt": "The door of Sunday Social Run in Outmore Host: 24 of 32 runners in, with the time each arrived",
+      "caption": "Every runner who’s in, with the time they arrived.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-door-supper",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host door, a supper club dinner",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.doorSupper",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-door-supper.png",
+      "websitePath": "website/public/assets/app-screenshots/host-door-supper.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-supper.png",
+      "alt": "The door of Long Table Supper in Outmore Host: 9 of 14 guests in, 5 still to come, and first-timers marked New",
+      "caption": "Who’s in, who’s still to come and who’s new.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-door-crawl",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host door, a pub crawl",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.doorCrawl",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-door-crawl.png",
+      "websitePath": "website/public/assets/app-screenshots/host-door-crawl.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-crawl.png",
+      "alt": "The door of Friday Bandra Pub Crawl in Outmore Host: 18 of 24 in at the first bar, and first-timers marked New",
+      "caption": "Who’s at the first bar, and who’s still to come.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-response-workshop",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a workshop",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.responseWorkshop",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-response-workshop.png",
+      "websitePath": "website/public/assets/app-screenshots/host-response-workshop.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-response-workshop.png",
+      "alt": "Ishita Rao’s answers for a pottery workshop in Outmore Host: whether they have thrown on a wheel, which hand they use, what they want to make, and allergies",
+      "caption": "Your questions, answered before they arrive.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-response-trek",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a trek",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.responseTrek",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-response-trek.png",
+      "websitePath": "website/public/assets/app-screenshots/host-response-trek.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-response-trek.png",
+      "alt": "Kabir Rao’s answers for a sunrise trek in Outmore Host: fitness, experience, medical needs and a signed waiver",
+      "caption": "Fitness, medical needs and the signed waiver, together.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-response-committee",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a society",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.responseCommittee",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-response-committee.png",
+      "websitePath": "website/public/assets/app-screenshots/host-response-committee.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-response-committee.png",
+      "alt": "Diya Bose’s application for a society’s core team in Outmore Host: the team, the year, something they organized and hours a week",
+      "caption": "Read the answers, add a note for your core team, and decide.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-responses-committee",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "A society’s recruitment form responses in Outmore Host",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.responsesCommittee",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-responses-committee.png",
+      "websitePath": "website/public/assets/app-screenshots/host-responses-committee.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-responses-committee.png",
+      "alt": "Core team recruitment in Outmore Host: 186 responses, the newest applicants with the team they want and their year",
+      "caption": "Every application in one list, sorted by where each person is.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-application-supper",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "A supper club application in Outmore Host",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostAudience.applications.supper",
+      "sourcePath": "artifacts/marketing/app-screenshots/host-application-supper.png",
+      "websitePath": "website/public/assets/app-screenshots/host-application-supper.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-application-supper.png",
+      "alt": "Anika Rao’s application for Supper for Twelve in Outmore Host: what they eat, who they’re coming with, a team-only note and Offer a place",
+      "caption": "Read what each guest told you, then offer a place.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-create-outdoors",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a trekking group",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.createOutdoors",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-create-outdoors.png",
+      "websitePath": "website/public/assets/app-screenshots/host-create-outdoors.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-outdoors.png",
+      "alt": "An event draft in Outmore Host: Sunday Sunrise Trek, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-workshops",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a workshop",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.createWorkshops",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-create-workshops.png",
+      "websitePath": "website/public/assets/app-screenshots/host-create-workshops.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-workshops.png",
+      "alt": "An event draft in Outmore Host: Pottery Basics Workshop, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-creators",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a creator",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.createCreators",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-create-creators.png",
+      "websitePath": "website/public/assets/app-screenshots/host-create-creators.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-creators.png",
+      "alt": "An event draft in Outmore Host: Sketch and Coffee Meetup, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-brands",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a brand",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.createBrands",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-create-brands.png",
+      "websitePath": "website/public/assets/app-screenshots/host-create-brands.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-brands.png",
+      "alt": "An event draft in Outmore Host: Sunday Sneaker Run, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-offsite-arrivals",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host arrivals list for a company offsite",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.offsiteArrivals",
+      "sourcePath": "artifacts/marketing/app-screenshots/host-offsite-arrivals.png",
+      "websitePath": "website/public/assets/app-screenshots/host-offsite-arrivals.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-offsite-arrivals.png",
+      "alt": "Arrivals at Goa airport in Outmore Host during a company offsite: 11 people at the curb and the next teams landing, with their flights",
+      "caption": "Which team has landed, and who’s next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-offsite-hotel-desk",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host hotel desk for a company offsite",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.offsiteHotelDesk",
+      "sourcePath": "artifacts/marketing/app-screenshots/host-offsite-hotel-desk.png",
+      "websitePath": "website/public/assets/app-screenshots/host-offsite-hotel-desk.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-offsite-hotel-desk.png",
+      "alt": "The hotel desk during a company offsite in Outmore Host: two cars on the way, who is in each and their rooms",
+      "caption": "Every car on its way, who’s in it, and their rooms.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-events-community",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "A book club’s coming events in Outmore Host",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.eventsCommunity",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "planning"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-events-community.png",
+      "websitePath": "website/public/assets/app-screenshots/host-events-community.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-events-community.png",
+      "alt": "Events in Outmore Host for a book club: three coming meetups, with the places filled on each",
+      "caption": "Your coming meetups, and how full each one is.",
+      "walkthroughStep": "Plan",
+      "pages": []
+    },
+    {
+      "id": "host-report-run",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host report after Sunday Social Run",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.reportRun",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "followUp"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-report-run.png",
+      "websitePath": "website/public/assets/app-screenshots/host-report-run.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-report-run.png",
+      "alt": "The report after Sunday Social Run in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-report-courts",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host report after Pickleball Social",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.reportCourts",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "followUp"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-report-courts.png",
+      "websitePath": "website/public/assets/app-screenshots/host-report-courts.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-report-courts.png",
+      "alt": "The report after Pickleball Social in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-report-supper",
+      "kind": "app-capture",
+      "audience": "host",
+      "surface": "Outmore Host report after Long Table Supper",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.host.reportSupper",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "followUp"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/host-report-supper.png",
+      "websitePath": "website/public/assets/app-screenshots/host-report-supper.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-report-supper.png",
+      "alt": "The report after Long Table Supper in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "guest-checked-in-quiz",
+      "kind": "app-capture",
+      "audience": "guest",
+      "surface": "Guest companion after check-in at a quiz",
+      "status": "active",
+      "device": "generic-phone",
+      "fixtureKey": "hostMarketingIndia.guest.checkedInQuiz",
+      "scenario": {
+        "world": "host-marketing-india",
+        "event": "event-host-trivia-store-demo",
+        "moment": "live"
+      },
+      "sourcePath": "artifacts/marketing/app-screenshots/guest-checked-in-quiz.png",
+      "websitePath": "website/public/assets/app-screenshots/guest-checked-in-quiz.png",
+      "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-checked-in-quiz.png",
+      "alt": "Tuesday Trivia Night in the Outmore app after check-in: Table 4, Harbour Lights, and the four other people on the team",
+      "caption": "Checked in: your table, your team and who’s on it.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/"
       ]
     }
   ]
