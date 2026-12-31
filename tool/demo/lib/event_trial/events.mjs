@@ -333,6 +333,7 @@ async function admit(t, {organizerId, eventId, responses}) {
       const {contactId, responseId} = batch[index];
       const guest = {organizerId, eventId, contactId, responseId, offerId};
       const seen = await t.call("previewOrganizerFormAdmission", host, guest);
+      check(seen.canCommit, `one of them can't be added: ${seen.blocker?.message}`);
       await t.call("commitOrganizerFormAdmission", host, {...guest, expectedOfferRevision: seen.expectedOfferRevision,
         expectedOfferGeneration: seen.expectedOfferGeneration, expectedLedgerRevision: seen.expectedLedgerRevision, requestId: newId("admit")});
     }
