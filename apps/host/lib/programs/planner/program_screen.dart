@@ -343,7 +343,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
               CatchScreenView(
                 value: HostProgramView.team,
                 label: l10n.hostProgramViewTeam,
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   key: const ValueKey<String>('host-programme-team-invite'),
                   label: l10n.hostProgramTeamInviteShort,
                   icon: CatchIcons.addPerson,

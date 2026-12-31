@@ -1984,7 +1984,6 @@ function buildCandidates() {
         "ExploreFilterSheet",
         "FiltersBody",
         "HostRosterFilterHeader",
-        "MapOverlayTopBar",
       ],
     },
     {
@@ -2052,7 +2051,6 @@ function buildCandidates() {
         "EventMapLoadingBody",
         "ExploreMapScreen",
         "EventLocationMapScreen",
-        "MapOverlayTopBar",
       ],
     },
     {

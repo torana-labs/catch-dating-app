@@ -644,13 +644,13 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `CatchDock` with `placement: bar`; callers do not estimate action or
   safe-area heights.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
-  sizes; callers do not compose parallel header rows. A quiet text action
-  goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
-  sized by the bar for the window, or drawn as a labelled icon on a compact
-  row when its label does not fit beside the title, or whenever it asks for
-  `CatchTopBarButtonMode.icon`), and icon actions and
-  menus in `actions`,
-  with the one overflow menu last. A `CatchViewScreen` view puts its button in
+  look; callers do not compose parallel header rows. Every control is 48 tall
+  in the same bordered capsule, never filled: one icon is a circle, and icons
+  share a capsule with the label after them. The main labelled action goes in
+  `button` and a second one in `action` (both `CatchTopBarAction`; the main one
+  becomes its icon on a compact row when its label does not fit beside the
+  title, or whenever it asks for `CatchTopBarActionMode.icon`), and icon actions
+  and menus in `actions`, with the one overflow menu last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express

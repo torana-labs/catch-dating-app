@@ -47,60 +47,58 @@ class CatchTopBarIdentity {
   final VoidCallback? onPressed;
 }
 
-/// The one text action at the end of a top bar: "Reset", "Preview", "Save".
+/// A labelled action of a top bar, such as "New event", "Preview" or "Save
+/// changes". The bar draws every one the same way; the screen picks only what
+/// it says, its status and how it shows on a compact row.
 @immutable
 class CatchTopBarAction {
-  const CatchTopBarAction({required this.label, this.onPressed});
-
-  final String label;
-
-  /// Null disables the action.
-  final VoidCallback? onPressed;
-}
-
-/// The one main action of a top bar, such as "New event" or "Save changes".
-/// On a phone's tab and pushed pages it is the bar's one solid button; anywhere
-/// else it is plain ink text. The screen picks only its label, status and how
-/// it shows on a compact row.
-@immutable
-class CatchTopBarButton {
-  const CatchTopBarButton({
+  const CatchTopBarAction({
     this.key,
     required this.label,
+    this.semanticsLabel,
     this.onPressed,
     this.icon,
     this.status = CatchButtonStatus.idle,
-    this.compact = CatchTopBarButtonMode.button,
+    this.compact = CatchTopBarActionMode.label,
+    this.picks = false,
   }) : assert(
-         compact != CatchTopBarButtonMode.icon || icon != null,
-         'A button that always shows as a glyph on a compact row needs one.',
+         compact != CatchTopBarActionMode.icon || icon != null,
+         'An action that always shows as an icon on a compact row needs one.',
        );
 
   final Key? key;
   final String label;
 
-  /// Null disables the button.
+  /// What a screen reader says where the label alone is not enough, such as
+  /// "City, Indore" for "Indore".
+  final String? semanticsLabel;
+
+  /// Null disables the action.
   final VoidCallback? onPressed;
 
-  /// The glyph a compact row draws in place of the label, never beside it:
-  /// always in [CatchTopBarButtonMode.icon], otherwise only when the label
+  /// The icon a compact row draws in place of the label, never beside it:
+  /// always in [CatchTopBarActionMode.icon], otherwise only when the label
   /// and the bar's title do not both fit. Without one the label stays and may
   /// take a second line.
   final IconData? icon;
   final CatchButtonStatus status;
 
-  /// How the bar shows the button on a compact row. A bar whose title would
-  /// be cut asks for [CatchTopBarButtonMode.icon]; the label becomes the
+  /// How the bar shows the action on a compact row. A bar whose title would
+  /// be cut asks for [CatchTopBarActionMode.icon]; the label becomes the
   /// icon's tooltip and screen-reader label.
-  final CatchTopBarButtonMode compact;
+  final CatchTopBarActionMode compact;
+
+  /// Whether the label is the current choice and a tap offers the others, such
+  /// as a city: a chevron follows it.
+  final bool picks;
 }
 
-/// How a [CatchTopBarButton] shows on a compact top bar row.
-enum CatchTopBarButtonMode {
-  /// The label, as text, while it fits beside the title.
-  button,
+/// How a [CatchTopBarAction] shows on a compact top bar row.
+enum CatchTopBarActionMode {
+  /// The label, while it fits beside the title.
+  label,
 
-  /// The bar's toolbar glyph, with the label as its tooltip and semantics.
+  /// The icon, with the label as its tooltip and semantics.
   icon,
 }
 

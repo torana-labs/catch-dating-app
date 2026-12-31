@@ -237,6 +237,7 @@ class CatchButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
     this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
+    this.semanticsLabel,
   }) : _text = true,
        _command = false,
        _row = false,
@@ -248,7 +249,6 @@ class CatchButton extends StatefulWidget {
        mode = CatchButtonMode.rounded,
        fullWidth = false,
        isInteractive = true,
-       semanticsLabel = null,
        accentColor = null,
        borderColor = null;
 
@@ -348,6 +348,7 @@ class _CatchButtonState extends State<CatchButton> {
           widget.textStyle ?? CatchTextStyles.titleS(context);
       final labelText = Text(
         widget.label,
+        semanticsLabel: widget.semanticsLabel,
         // A label held to its parent's end wraps toward that edge.
         textAlign: widget.alignment == AlignmentDirectional.centerEnd
             ? TextAlign.end

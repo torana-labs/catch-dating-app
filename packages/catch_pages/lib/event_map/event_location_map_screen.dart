@@ -5,7 +5,6 @@ import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_body_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
-import 'package:catch_pages/event_map/widgets/map_overlay_top_bar.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -198,7 +197,13 @@ class ChromelessMapScaffold extends StatelessWidget {
       body: Stack(
         children: [
           Positioned.fill(child: safeArea ? SafeArea(child: child) : child),
-          const MapOverlayTopBar(),
+          const Align(
+            alignment: Alignment.topCenter,
+            child: CatchTopBar(
+              variant: CatchTopBarVariant.subject,
+              back: CatchTopBarBack(),
+            ),
+          ),
         ],
       ),
     );

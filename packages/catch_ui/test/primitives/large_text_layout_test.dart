@@ -371,7 +371,7 @@ void main() {
         variant: CatchTopBarVariant.tool,
         back: const CatchTopBarBack(),
         action: CatchTopBarAction(label: 'Preview', onPressed: () {}),
-        button: CatchTopBarButton(label: 'Publish', onPressed: () {}),
+        button: CatchTopBarAction(label: 'Publish', onPressed: () {}),
       ),
       width: 320,
     );

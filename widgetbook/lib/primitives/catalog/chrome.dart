@@ -117,7 +117,7 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
   path: '[Core catalog]/Navigation',
 )
 Widget catchTopBarButtonCatalogStates(BuildContext context) {
-  Widget bar(CatchTopBarButton button) => CatchTopBar(
+  Widget bar(CatchTopBarAction button) => CatchTopBar(
     variant: CatchTopBarVariant.tool,
     title: 'Lakeview Haveli',
     back: const CatchTopBarBack(close: true, onPressed: widgetbookNoop),
@@ -130,11 +130,11 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
       ),
     ],
   );
-  final next = CatchTopBarButton(label: 'Next', onPressed: widgetbookNoop);
-  final departures = CatchTopBarButton(
+  final next = CatchTopBarAction(label: 'Next', onPressed: widgetbookNoop);
+  final departures = CatchTopBarAction(
     label: 'Departures',
     icon: CatchIcons.directions,
-    compact: CatchTopBarButtonMode.icon,
+    compact: CatchTopBarActionMode.icon,
     onPressed: widgetbookNoop,
   );
   return WidgetbookCatalogFrame(
@@ -142,7 +142,7 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'compact phone / text action',
+        label: 'compact phone / label',
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
       ),
       WidgetbookCatalogStateCard(
@@ -150,8 +150,48 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
         child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
       ),
       WidgetbookCatalogStateCard(
-        label: 'medium window / text action',
+        label: 'medium window / label',
         child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'the current choice, with others behind it',
+        child: CatchRoot(
+          size: CatchWindowSize.compact,
+          child: bar(
+            const CatchTopBarAction(
+              label: 'Indore',
+              semanticsLabel: 'City, Indore',
+              picks: true,
+              onPressed: widgetbookNoop,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Catalog states',
+  type: CatchTopBarBackAction,
+  path: '[Core catalog]/Navigation',
+)
+Widget catchTopBarBackActionCatalogStates(BuildContext context) {
+  return const WidgetbookCatalogFrame(
+    title: 'CatchTopBarBackAction',
+    catalogId: 'core.widgets.catch_top_bar_back_action',
+    children: [
+      WidgetbookCatalogStateCard(
+        label: 'back',
+        child: CatchTopBarBackAction(
+          CatchTopBarBack(onPressed: widgetbookNoop),
+        ),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'close',
+        child: CatchTopBarBackAction(
+          CatchTopBarBack(close: true, onPressed: widgetbookNoop),
+        ),
       ),
     ],
   );
@@ -186,18 +226,8 @@ Widget catchTopBarScopeCatalogStates(BuildContext context) {
         child: actions(),
       ),
       WidgetbookCatalogStateCard(
-        label: 'solid / bare glyphs',
-        child: CatchTopBarScope(tone: CatchTopBarTone.solid, child: actions()),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'media / translucent circles',
-        child: ColoredBox(
-          color: CatchTokens.of(context).tile,
-          child: CatchTopBarScope(
-            tone: CatchTopBarTone.media,
-            child: actions(),
-          ),
-        ),
+        label: "inside a bar / bare glyphs for the bar's capsule",
+        child: CatchTopBarScope(child: actions()),
       ),
     ],
   );

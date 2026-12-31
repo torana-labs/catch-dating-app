@@ -109,8 +109,6 @@ void main() {
           onOffer: (_) {},
           onOfferAll: () => offeredAll++,
           onGuest: (guest) => opened.add(guest.id),
-          onMessageAll: () {},
-          onDownload: () {},
           onRetry: () {},
         ),
       );
@@ -136,8 +134,6 @@ void main() {
           onLetIn: (_) {},
           onOffer: (_) {},
           onOfferAll: () {},
-          onMessageAll: () {},
-          onDownload: () {},
           onRetry: () {},
         ),
       );

@@ -128,7 +128,7 @@ class _HostProgramBrandingScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
           kicker: program?.title,
           title: l10n.hostProgramBrandingTitle,
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             key: const ValueKey<String>('host-programme-branding-save'),
             label: l10n.hostProgramSave,
             status: _saving

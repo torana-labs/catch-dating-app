@@ -5336,16 +5336,20 @@ The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.
 Action measurement includes accessible wrappers and native text-button targets.
 
-A top bar has three action slots, in this order. `action` is the one quiet
-text action (`CatchTopBarAction`). `button` is the one labelled button
-(`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
-compact windows and small on the wide 56 px row, and the screen picks only its
-label, icon and status. On a phone's tab and pushed pages it is the bar's one
-solid control, and the other actions share a capsule before it. A compact row measures its title and labels: when they
-do not both fit, a button with an `icon` is drawn as an icon action whose
-tooltip and screen-reader label are the button's label, and a label without one
-takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on
-every compact row. No screen reads the window size to swap it. `actions` holds icon actions and menus
+A top bar has three action slots, in this order: `actions` for icons and
+menus, `action` for a second label and `button` for the main one. Both labels
+are a `CatchTopBarAction`, and the bar draws every control the same way: 48
+tall in one bordered capsule (`CatchTopBarTokens.controlExtent`), on every bar
+and window, never filled. The icons share a capsule with the first label; a
+second label has its own. The screen picks only a label, an icon and a status,
+and a size or color it gives an icon changes nothing. The one solid button of a
+page is its dock's. A compact row measures its title and labels: when they do
+not both fit, a button with an `icon` is drawn as that icon, whose tooltip and
+screen-reader label are the button's label, and a label without one takes a
+second line. `compact: CatchTopBarActionMode.icon` asks for the icon on every
+compact row. A full-screen map uses the same bar (`subject`); only a row that
+takes the bar's place, such as a search field over a map, builds its own back,
+with `CatchTopBarBackAction`. No screen reads the window size to swap it. `actions` holds icon actions and menus
 (`CatchIconAction`, `CatchActionMenu`), so the one overflow menu stays last. A
 bar and a pane's header each hold one: more commands are a section of it, and a
 second menu fails in debug builds. The `catch_more_icon_uses_action_menu` lint

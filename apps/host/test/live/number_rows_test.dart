@@ -48,8 +48,6 @@ final Map<String, (int, Widget Function())> _screens = {
       onOffer: (_) {},
       onOfferAll: () {},
       onGuest: (_) {},
-      onMessageAll: () {},
-      onDownload: () {},
       onRetry: () {},
     ),
   ),

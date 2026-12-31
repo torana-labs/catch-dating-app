@@ -7,12 +7,14 @@ import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/events/series/review_series_dates.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/profile_edit_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
@@ -26,6 +28,7 @@ import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -149,9 +152,24 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           );
     // A tab's own bar is the tab: no greeting, date or organizer, which the
     // Organizer tab's icon carries.
+    final canCreate =
+        organizer != null &&
+        uid != null &&
+        ref
+            .watch(
+              organizerMemberProvider(
+                OrganizerTabRequest(organizer: organizer, uid: uid),
+              ),
+            )
+            .has(OrganizerPermission.events);
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tabHome,
       title: l10n.hostNavigationToday,
+      button: hostTabNewEvent(
+        context,
+        canCreate: canCreate,
+        onPressed: organizer == null ? null : () => _createEvent(organizer),
+      ),
     );
 
     final invites =
@@ -439,15 +457,15 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           ref.watch(hostOperableOrganizersProvider(uid)),
         );
 
+  void _createEvent(Organizer organizer) => context.pushNamed(
+    Routes.hostCreateEventScreen.name,
+    pathParameters: {'organizerId': organizer.id},
+    extra: HostCreateEventRouteArguments(initialOrganizer: organizer),
+  );
+
   void _act(Organizer organizer, HostTodayState state, HostTodayAction action) {
     final event = state.tonight?.event;
     switch (action) {
-      case HostTodayAction.newEvent:
-        context.pushNamed(
-          Routes.hostCreateEventScreen.name,
-          pathParameters: {'organizerId': organizer.id},
-          extra: HostCreateEventRouteArguments(initialOrganizer: organizer),
-        );
       case HostTodayAction.openDoor when event != null:
         context.pushNamed(
           Routes.hostEventRosterScreen.name,

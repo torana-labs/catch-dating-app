@@ -55,8 +55,6 @@ void main() {
         onList: (_) {},
         onLetIn: (_) {},
         onOffer: (_) {},
-        onMessageAll: () {},
-        onDownload: () {},
         onRetry: () => retried++,
       ),
     );

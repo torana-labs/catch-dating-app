@@ -77,7 +77,7 @@ class EventHeroImage extends StatelessWidget {
             SizedBox(
               height:
                   MediaQuery.paddingOf(context).top +
-                  CatchTopBarTokens.compactRowMinHeight,
+                  CatchTopBarTokens.controlExtent,
             ),
             heading,
           ],

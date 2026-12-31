@@ -1233,7 +1233,7 @@ Widget slot() => CatchTopBar(
   variant: CatchTopBarVariant.tool,
   title: 'Events',
   action: CatchTopBarAction(label: 'Done', onPressed: () {}),
-  button: CatchTopBarButton(label: 'New event', onPressed: () {}),
+  button: CatchTopBarAction(label: 'New event', onPressed: () {}),
   actions: [
     CatchIconAction.toolbar(
       icon: CatchIcons.filters,
@@ -1263,7 +1263,7 @@ Widget view() => CatchViewScreen<String>(
     CatchScreenView(
       value: 'forms',
       label: 'Forms',
-      button: CatchTopBarButton(label: 'New form', onPressed: () {}),
+      button: CatchTopBarAction(label: 'New form', onPressed: () {}),
       body: const SizedBox(),
     ),
   ],

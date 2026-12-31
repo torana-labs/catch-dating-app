@@ -57,7 +57,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
             kicker: weddingName,
             title: l10n.phoneImportTitle,
             back: live == null ? null : const CatchTopBarBack(),
-            button: CatchTopBarButton(
+            button: CatchTopBarAction(
               key: const ValueKey<String>('phone-import-pick'),
               label: l10n.phoneImportPick,
               icon: CatchIcons.add,

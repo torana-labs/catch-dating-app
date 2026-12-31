@@ -158,7 +158,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               member == null || member.has(OrganizerPermission.messages);
           final peopleButton = organizerId == null || !contacts
               ? null
-              : CatchTopBarButton(
+              : CatchTopBarAction(
                   key: const ValueKey<String>('host-people-add'),
                   label: l10n.hostPeopleAddPerson,
                   onPressed: () => unawaited(_add(organizerId)),
@@ -195,7 +195,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               );
           final messagesButton = organizerId == null || !messages
               ? null
-              : CatchTopBarButton(
+              : CatchTopBarAction(
                   key: const ValueKey<String>('host-messages-compose'),
                   label: l10n.hostInboxNewMessage,
                   icon: CatchIcons.add,
@@ -274,7 +274,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 label: l10n.hostPeopleViewForms,
                 button: organizerId == null
                     ? null
-                    : CatchTopBarButton(
+                    : CatchTopBarAction(
                         key: const ValueKey<String>('host-forms-create'),
                         label: l10n.hostFormsNewForm,
                         onPressed: () => openHostNewForm(context, organizerId),

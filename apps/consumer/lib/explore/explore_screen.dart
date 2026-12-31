@@ -220,7 +220,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   : null,
               // No Map button when no event on screen has a place on the map.
               button: expanded && canOpenMap
-                  ? CatchTopBarButton(
+                  ? CatchTopBarAction(
                       key: const ValueKey<String>('explore-map'),
                       label: l10n.exploreMap,
                       icon: CatchIcons.map,
@@ -236,8 +236,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     tooltip: filterButton.filterButtonSemanticLabel,
                     onPressed: _openFilters,
                   ),
-                ExploreCityButton(state: cityPicker, onSelected: selectCity),
               ],
+              action: CatchTopBarAction(
+                key: const ValueKey<String>('explore-city-button'),
+                label: cityPicker.selectedCity.label,
+                semanticsLabel: l10n.exploreCityButtonSemantics(
+                  city: cityPicker.selectedCity.label,
+                ),
+                picks: true,
+                onPressed: cityPicker.enabled
+                    ? () => showExploreCityPickerSheet(
+                        context: context,
+                        state: cityPicker,
+                        onSelected: selectCity,
+                      )
+                    : null,
+              ),
             ),
             body: body,
             onRefresh: _pullToRefresh,

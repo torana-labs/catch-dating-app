@@ -22,7 +22,6 @@ import 'package:catch_pages/event_map/event_map_view_model.dart'
         ExternalEventMapItem,
         hasEventMapPin,
         hasExternalEventMapPin;
-import 'package:catch_pages/event_map/widgets/map_overlay_top_bar.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -324,12 +323,25 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             ],
           );
 
-    const listKey = ValueKey<String>('explore-map-list');
     final wide =
         CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) ==
         CatchWindowSize.expanded;
+    final topBar = CatchTopBar(
+      variant: wide ? CatchTopBarVariant.tool : CatchTopBarVariant.subject,
+      title: title,
+      back: CatchTopBarBack(label: l10n.exploreMapBack, onPressed: backToList),
+      button: CatchTopBarAction(
+        key: const ValueKey<String>('explore-map-list'),
+        icon: CatchIcons.list,
+        // Borrowed from Host's stay planner until Explore has its own key:
+        // another task holds the strings file.
+        label: l10n.hostProgramLodgingList,
+        semanticsLabel: l10n.exploreMapShowList,
+        onPressed: backToList,
+      ),
+    );
     final chromePadding = EdgeInsets.only(
-      top: MapOverlayTopBar.coveredExtentOf(context),
+      top: CatchTopBar.floatingExtentOf(context),
       bottom: CatchTabViewportScope.scrollTerminalClearanceOf(
         context,
         extra: CatchSpacing.s4,
@@ -365,24 +377,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
           )
         : Stack(
             children: [
-              MapOverlayTopBar(
-                title: title,
-                backLabel: l10n.exploreMapBack,
-                onBack: backToList,
-                trailing: CatchTooltip(
-                  message: l10n.exploreMapShowList,
-                  mode: CatchTooltipMode.silent,
-                  child: CatchButton.floating(
-                    key: listKey,
-                    icon: CatchIcons.list,
-                    // Borrowed from Host's stay planner until Explore has its
-                    // own key: another task holds the strings file.
-                    label: l10n.hostProgramLodgingList,
-                    semanticsLabel: l10n.exploreMapShowList,
-                    onPressed: backToList,
-                  ),
-                ),
-              ),
+              Align(alignment: Alignment.topCenter, child: topBar),
               // Never taller than the space under the top controls: a card with
               // large text scrolls inside it.
               Positioned(
@@ -493,22 +488,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         body: wide
             ? Column(
                 children: [
-                  CatchTopBar(
-                    variant: CatchTopBarVariant.tool,
-                    title: title,
-                    back: CatchTopBarBack(
-                      label: l10n.exploreMapBack,
-                      onPressed: backToList,
-                    ),
-                    actions: [
-                      CatchIconAction.toolbar(
-                        key: listKey,
-                        icon: CatchIcons.list,
-                        tooltip: l10n.exploreMapShowList,
-                        onPressed: backToList,
-                      ),
-                    ],
-                  ),
+                  topBar,
                   Expanded(child: body),
                 ],
               )
