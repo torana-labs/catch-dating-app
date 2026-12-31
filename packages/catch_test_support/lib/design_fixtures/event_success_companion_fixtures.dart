@@ -1,6 +1,7 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
