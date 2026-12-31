@@ -54,7 +54,12 @@ export const eventPageLayout = {
   Record<string, Record<string, readonly EventPageSection[]>>;
 
 export const eventPageHeadings = {
-  "welcome": "You won’t be sitting alone.",
+  "welcome": {
+    "seated": "You won’t be sitting alone.",
+    "running": "You won’t be running alone.",
+    "playing": "You won’t be playing alone.",
+    "other": "You won’t be on your own."
+  },
   "plan": {
     "morning": "The plan for the morning",
     "afternoon": "The plan for the afternoon",
@@ -97,8 +102,8 @@ export const organizerPageLayout = {
       "links"
     ],
     "main": [
-      "notes",
       "moreDates",
+      "notes",
       "photos",
       "reviews",
       "about",

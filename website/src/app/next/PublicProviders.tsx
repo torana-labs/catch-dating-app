@@ -1,11 +1,13 @@
 "use client";
-import {useEffect, useMemo, useState, type ReactNode} from "react";
+import {startTransition, useEffect, useMemo, useState, type ReactNode} from "react";
 import {Router, createPath, type To} from "react-router";
 import {WebsiteQueryProvider} from "../../shared/query/queryClient";
+import {SitePictures} from "../../shared/media/SitePictures";
 import {PendingRequestProvider} from "../../shared/pendingRequest";
 import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
 import {eventPageContext} from "../../features/events/model/eventPageContext";
-import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
+import {SiteAccountProvider} from "../../features/account/ui/SiteAccountProvider";
+import {NextPageHints} from "./NextPageHints";
 import type {PublicCatalog} from "./publicCatalogTypes";
 import {PUBLIC_PAGE_CACHE_SECONDS} from "./publicPageCache";
 
@@ -15,8 +17,12 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
   const [location, setLocation] = useState({pathname, search: initialSearch, hash: ""});
   const [current, setCurrent] = useState<PublicCatalog | null>(catalog);
   useEffect(() => {
-    const changed = () => setLocation({pathname: window.location.pathname,
-      search: window.location.search, hash: window.location.hash});
+    // A transition, here and for the live catalog: an urgent update would make React drop the
+    // server's HTML of a part whose code is still loading, such as a phone field.
+    const changed = () => {
+      const {pathname, search, hash} = window.location;
+      startTransition(() => setLocation({pathname, search, hash}));
+    };
     changed();
     window.addEventListener("popstate", changed);
     window.addEventListener("hashchange", changed);
@@ -35,7 +41,7 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
       const remaining = Math.max(0, 30_000 - (Date.now() - value.readAt));
       if (!remaining) {setCurrent(null); return;}
       clearTimeout(expiry); expiresAt = Date.now() + remaining;
-      setCurrent(value); expiry = window.setTimeout(() => setCurrent(null), remaining);
+      startTransition(() => setCurrent(value)); expiry = window.setTimeout(() => setCurrent(null), remaining);
     }
     async function refresh() {
       if (Date.now() >= expiresAt) setCurrent(null);
@@ -53,7 +59,7 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
       } catch { if (active) setCurrent(null); }
       finally { clearTimeout(deadline); controller.signal.removeEventListener("abort", abort); pending = false; }
     }
-    setCurrent(catalog);
+    startTransition(() => setCurrent(catalog));
     void refresh();
     const timer = window.setInterval(() => {void refresh();}, 25_000);
     const focus = () => {void refresh();};
@@ -78,11 +84,12 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
       push: (to: To) => navigate(to), replace: (to: To) => navigate(to, true)};
   }, []);
   return <Router location={location} navigator={navigator}>
+    <NextPageHints />
     <WebsiteQueryProvider><PendingRequestProvider>
       <publicEventListingsContext.Provider value={{listings: current?.listings ?? [], readAt: current?.readAt,
         organizerPage: current?.organizerPage ?? null, directory: current?.directory ?? []}}>
         <eventPageContext.Provider value={current?.eventPage ? {page: current.eventPage, mapImageUrl: current.eventMap} : null}>
-          <SiteAccountProvider>{children}</SiteAccountProvider>
+          <SitePictures><SiteAccountProvider>{children}</SiteAccountProvider></SitePictures>
         </eventPageContext.Provider>
       </publicEventListingsContext.Provider>
     </PendingRequestProvider></WebsiteQueryProvider>

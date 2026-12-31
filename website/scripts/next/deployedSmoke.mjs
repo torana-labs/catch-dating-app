@@ -37,6 +37,7 @@ export function sharedCacheSeconds(cache) {
 // in its window with liveNoPlansBody (#1969); release run 44257407492 failed a
 // healthy quiet /explore/ on the live lead alone.
 export const exploreLeads = Object.freeze([explorePageCopy.lead, explorePageCopy.soonLead.split("{liveCity}")[0],
+  explorePageCopy.soonLeadNoHosts.split("{liveCity}")[0],
   explorePageCopy.soonLeadAlone, explorePageCopy.quiet.lead, explorePageCopy.liveNoPlansBody]);
 export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch} = {}) {
   assert.ok(base === brand.web.origin ||

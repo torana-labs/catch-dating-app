@@ -11,7 +11,7 @@ export function EventUpdateEmailPanel({eventId, uid, email}: {eventId: string; u
   return (
     <CatchSection dividers="none" title={copy.title}>
       {panel.verified ? <CatchText role="status" tone="secondary" variant="body">{copy.done(panel.verified)}</CatchText> : (
-        <CatchForm noValidate onSubmit={(event) => {
+        <CatchForm data-fields="boxed" noValidate onSubmit={(event) => {
           event.preventDefault();
           if (panel.email.trim()) panel.send();
         }} pending={panel.pending}>

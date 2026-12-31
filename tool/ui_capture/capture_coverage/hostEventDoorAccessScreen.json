@@ -8,7 +8,8 @@
     "host_event_door_access_staff",
     "host_event_door_access_staff_empty",
     "host_event_door_access_staff_loading",
-    "host_event_door_access_staff_error"
+    "host_event_door_access_staff_error",
+    "host_door_staff_phone"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its empty, error and loading states."
 }

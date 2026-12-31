@@ -360,6 +360,7 @@
                   "{workspaceRoot}/firebase/*/host/**/*",
                   "{workspaceRoot}/packages/web-ui/**/*",
                   "{workspaceRoot}/packages/web-config/**/*",
+                  "{workspaceRoot}/packages/web-data/**/*",
                   "{workspaceRoot}/packages/brand/**/*",
                   "{workspaceRoot}/packages/command-client/**/*",
                   "{workspaceRoot}/operations/**/*",

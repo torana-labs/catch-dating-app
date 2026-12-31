@@ -33,6 +33,7 @@ const SAMPLE_IDS = {
   safetyActionId: [idFor("actionId")],
   salesDraftId: [idFor("draftId")],
   salesOrganizerId: [idFor("organizerId")],
+  salesLeadId: [idFor("itemId")],
   salesTaskId: [idFor("taskId")],
   settingsPage: ["assistants", "intake"],
   supportConversationId: [idFor("conversationId")],

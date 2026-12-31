@@ -4,7 +4,7 @@
   "route": "host_demo",
   "meta": {
     "title": "Try a demo night | {{brand.stores.hostAppName}}",
-    "description": "A private demo built around your event: your application questions, sample guests and the door on the night. Nothing is published, messaged or charged.",
+    "description": "Run a sample quiz, run or supper right now, with sample guests and your own phone as one of them. Nothing is published, messaged or charged.",
     "socialDescription": "Run a night on {{brand.name}} before you run one for real.",
     "noindex": false
   },
@@ -20,9 +20,9 @@
       "ground": "indigo",
       "kicker": "Try a demo night",
       "title": "Run a night on {{brand.name}} before you run one for real.",
-      "lead": "Tell us about your event and we’ll set up a private demo built around it: your application questions, sample guests, and the door on the night. Nothing is published, messaged or charged.",
+      "lead": "Pick a quiz, a run or a supper and start it now, with sample guests. Your phone joins as one of them. Nothing is published, messaged or charged.",
       "actions": [
-        {"label": "Get your demo link", "to": {"anchor": "get"}, "emphasis": "primary"},
+        {"label": "Start a demo night", "to": {"anchor": "now"}, "emphasis": "primary"},
         {
           "label": "Talk to us on WhatsApp",
           "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I’d like to try a demo night."},
@@ -32,10 +32,32 @@
       "media": {"kind": "capture", "slot": "host-demo-practice"}
     },
     {
+      "type": "custom",
+      "id": "now",
+      "ground": "paper",
+      "component": "demoNights",
+      "kicker": "Start now",
+      "title": "Pick a night and run it.",
+      "lead": "Each one starts with sample guests already on the list. You move the night along, and anyone who scans the code joins as a guest."
+    },
+    {
+      "type": "split",
+      "id": "your-night",
+      "ground": "ink",
+      "kicker": "Bigger organizer? Get a personal demo",
+      "title": "Not a generic tour. Your questions, your format.",
+      "lead": "Send us your current form or tell us what you ask guests. We set up the demo with your questions, and after you’ve tried it, we can turn it into a draft form in your own account, ready to publish.",
+      "ticks": [
+        "Your questions, set up for you",
+        "Sample guests only; no real names, numbers or payments",
+        "Afterwards, a draft of your form in {{brand.stores.hostAppName}}"
+      ]
+    },
+    {
       "type": "tiles",
       "id": "what-youll-do",
       "ground": "white",
-      "kicker": "What you’ll do",
+      "kicker": "What you’ll do in a personal demo",
       "title": "Four things, in about ten minutes.",
       "align": "center",
       "columns": 4,
@@ -48,22 +70,9 @@
     },
     {
       "type": "split",
-      "id": "your-night",
-      "ground": "ink",
-      "kicker": "Built around your night",
-      "title": "Not a generic tour. Your questions, your format.",
-      "lead": "Send us your current form or tell us what you ask guests. We set up the demo with your questions, and after you’ve tried it, we can turn it into a draft form in your own account, ready to publish.",
-      "ticks": [
-        "Your questions, set up for you",
-        "Sample guests only; no real names, numbers or payments",
-        "Afterwards, a draft of your form in {{brand.stores.hostAppName}}"
-      ]
-    },
-    {
-      "type": "cta",
       "id": "get",
       "ground": "paper",
-      "kicker": "Get your demo link",
+      "kicker": "Get a personal demo",
       "title": "Tell us about your night.",
       "lead": "We’ll set up your demo and send the link on WhatsApp.",
       "actions": [
@@ -80,7 +89,12 @@
         "submitLabel": "Get my demo link",
         "fields": [
           {"name": "name", "label": "Your name"},
-          {"name": "whatYouHost", "label": "What you host", "placeholder": "A monthly supper club for 24"}
+          {"name": "whatYouHost", "label": "What you host", "placeholder": "A monthly supper club for 24"},
+          {
+            "name": "currentQuestions",
+            "label": "What you ask guests now (optional)",
+            "placeholder": "Paste your questions or a link to your form"
+          }
         ],
         "note": "We’ll message you on WhatsApp when your demo is ready."
       }
@@ -93,11 +107,12 @@
       "title": "About the demo.",
       "items": [
         {"question": "Is the demo free?", "answer": "Yes. It’s a practice run with sample guests. Nothing is charged, published or sent."},
-        {"question": "Why can’t I open a demo straight away?", "answer": "Each demo is set up around your own event and questions. We’ll message you on WhatsApp when yours is ready."},
-        {"question": "Who can open my link?", "answer": "Only you. It opens with the phone number or email you gave us."},
-        {"question": "Can I use what I set up?", "answer": "Yes. Afterwards we can turn your demo into a draft form in your own {{brand.name}} account, ready for you to publish."},
+        {"question": "Can I start a demo straight away?", "answer": "Yes. Pick a quiz, a run or a supper on this page and it starts with sample guests. The first time, we ask for your phone number so the demo is yours. It deletes itself after 24 hours."},
+        {"question": "What is a personal demo?", "answer": "One we set up around your own event and questions, for bigger organizers and teams. Tell us about your night and we’ll message you on WhatsApp when it’s ready."},
+        {"question": "Who can open my personal demo link?", "answer": "Only you. It opens with the phone number or email you gave us."},
+        {"question": "Can I use what I set up?", "answer": "Yes. After a personal demo we can turn it into a draft form in your own {{brand.name}} account, ready for you to publish."},
         {"question": "Can I just start instead?", "answer": "Of course. Start the free trial and make your first event; the demo is there if you’d like to practise first."},
-        {"question": "How long does the link last?", "answer": "You can open it up to three times before it expires."}
+        {"question": "How long does the personal demo link last?", "answer": "You can open it up to three times before it expires."}
       ]
     },
     {
@@ -111,7 +126,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"},
         {"label": "See full pricing", "to": {"route": "pricing"}, "emphasis": "secondary"}
       ],
-      "media": {"kind": "capture", "slot": "host-create-first-event"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import {describe, expect, it} from "vitest";
-import {websiteCities} from "@content/markets";
 import {tryItCopy} from "@content/tryIt";
 import {
   playbookTryItTool,

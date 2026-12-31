@@ -57,6 +57,8 @@
       "project": ["src/**/*.{ts,tsx}!", "*.{ts,mjs,js}", ".storybook/**/*.{ts,tsx}", "scripts/**/*.mjs",
         "!src/**/*.{test,stories}.*!", "!src/stories/**!", "!src/testing/**!"]
     },
+    // Subpath exports only; the generator writes src/generated.
+    "packages/web-data": {"project": ["src/**/*.ts!", "!src/**/*.test.ts!"]},
     "packages/web-config": {"entry": ["*.{ts,js,mjs}!", "lint/*.{ts,js,mjs,cjs}!"]},
     // Its generator and literal check run as commands (package.json, meta:brand-literals).
     "packages/brand": {"entry": ["{generate,check_brand_literals}.mjs!"]},

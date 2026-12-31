@@ -1,5 +1,5 @@
 import {beforeEach, expect, test, vi} from "vitest";
-import {initializeMarketingAnalytics, setMarketingConsent, createMarketingEventId, shouldShowMarketingConsentBanner, trackAcceptedMarketingLead,
+import {initializeMarketingAnalytics, leadAttribution, setMarketingConsent, createMarketingEventId, shouldShowMarketingConsentBanner, trackAcceptedMarketingLead,
   getMarketingConsent, trackClientErrorSignal, trackMarketingEvent, trackPageView, trackWebsiteLeadFormEvent, waitlistAnalyticsPayload} from "./analytics";
 import {currentCheckoutAdContext} from "./adContext";
 import {catchAttributionKey} from "./catchMeasurement";
@@ -212,6 +212,27 @@ test.each(["/claim", "/claim/"])("approved labels survive host to actual CTA %s"
   expect(payload.analytics.pagePath).toBe("/claim/");
   expect(payload.analytics.pageTitle).toBe(brand.name);
   expect(JSON.stringify(payload)).not.toMatch(/private|secret|grant|organizerId/u);
+});
+
+test.each([
+  ["/", "/"], ["/weddings/apply/", "/weddings/apply/"], ["/run-clubs", "/run-clubs/"],
+  ["/organizers/mumbai/driftwood-bay-runners/", "/organizers/"], ["/join/secret-token", "/join/"], ["/demo/secret-token", "/demo/"],
+])("a lead from %s names its page as %s", (path, page) => {
+  window.history.replaceState(null, "", `${path}?ref=private`);
+  expect(waitlistAnalyticsPayload("test", "host").analytics.pagePath).toBe(page);
+});
+
+test("a lead carries its campaign only while the visitor allows analytics", () => {
+  window.history.replaceState(null, "", "/run-clubs/?utm_source=google&utm_medium=cpc&utm_term=words");
+  initializeMarketingAnalytics();
+  expect(leadAttribution()).toBeUndefined();
+  const consent = setMarketingConsent("analytics");
+  window.history.replaceState(null, "", "/start/walkthrough/");
+  initializeMarketingAnalytics();
+  const touch = {capturedAt: expect.any(String), landingPath: "/run-clubs/", values: {utm_source: "google", utm_medium: "cpc"}};
+  expect(leadAttribution()).toEqual({consentedAt: consent.updatedAt, firstTouch: touch, lastTouch: touch});
+  setMarketingConsent("essential");
+  expect(leadAttribution()).toBeUndefined();
 });
 
 test("lead success requires submission-time permission with no mid-request accept/revoke replay", () => {

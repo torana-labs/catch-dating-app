@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/send_try_it_drafts_link_response.schema.json",
+  "title": "SendTryItDraftsLinkCallableResponse",
+  "description": "What came of asking for the Your drafts link on WhatsApp.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "sent",
+        "already_sent",
+        "stopped",
+        "unavailable",
+        "failed"
+      ],
+      "description": "already_sent: this link went out since the drafts last changed. stopped: the number replied STOP. unavailable: the message is switched off or has no sender here. failed: WhatsApp refused it or did not confirm it."
+    }
+  }
+}

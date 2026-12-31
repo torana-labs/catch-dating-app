@@ -77,7 +77,7 @@ describe("host billing model", () => {
 
   it("decides the plan actions", () => {
     const prices = {toolsOnlyFeeMinor: 500_000, commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000,
-      cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800};
+      cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800, taxTreatment: "exclusive"};
     const ticketing = parsePlanView({plan: {plan: "ticketing", status: "none"}, revision: 0, prices});
     expect(planActions(ticketing, start)).toEqual({canBuy: true, canPay: false, canCancel: false});
     const pending = parsePlanView({plan: {plan: "toolsOnly", status: "pendingPayment"}, revision: 1,
@@ -91,6 +91,9 @@ describe("host billing model", () => {
     expect(planActions(ending, start)).toEqual({canBuy: false, canPay: false, canCancel: false});
     // After a cancelled plan ends, tools-only can be bought again.
     expect(planActions(ending, start + 2 * day).canBuy).toBe(true);
+    // A server from before taxTreatment billed GST on top.
+    const {taxTreatment: _, ...older} = prices;
+    expect(parsePlanView({plan: {}, revision: 0, prices: older}).prices?.taxTreatment).toBe("exclusive");
     // Without prices (terms unset) nothing can be bought.
     expect(planActions(parsePlanView({plan: {}, revision: 0, prices: null}), start).canBuy).toBe(false);
   });

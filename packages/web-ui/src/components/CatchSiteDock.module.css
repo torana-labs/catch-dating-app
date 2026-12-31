@@ -28,6 +28,15 @@
   box-shadow: var(--catch-website-shadow-dock);
 }
 
+.dock[data-concealed] {
+  visibility: hidden;
+}
+
+/* The consent banner docks to the same edge (CatchConsentBanner marks the page while it is open). */
+:global(html[data-catch-consent-open]) .dock {
+  display: none;
+}
+
 .action {
   display: inline-flex;
   flex: 1 1 auto;

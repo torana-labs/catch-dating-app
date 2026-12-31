@@ -10,9 +10,12 @@ import {BRAND} from "../../../platform/generated/brand";
 // parameters. The text is what the Support thread shows for the send;
 // WhatsApp itself renders the approved wording.
 
-export type CatchTemplateName = "event_payment_request" |
+export type CatchTemplateName = "city_open" | "event_booking_confirmed" |
+  "event_cancelled" | "event_details_changed" | "event_payment_request" |
+  "event_starts_soon" |
   "guest_payment_receipt" |
-  "guest_refund_receipt" | "host_app_link" | "host_lead_follow_up" |
+  "guest_refund_receipt" | "host_app_link" | "host_drafts_link" |
+  "host_drafts_reminder" | "host_lead_follow_up" |
   "host_lead_welcome" | "host_membership_renewal_reminder" |
   "host_walkthrough_booked";
 
@@ -45,6 +48,9 @@ function snapshot(name: CatchTemplateName,
     parameterFormat: "POSITIONAL",
   };
 }
+
+/** How to stop our WhatsApp messages; an inbound STOP is honored for good. */
+const stopLine = `Reply STOP to stop WhatsApp messages from ${BRAND.name}.`;
 
 const hostApp = BRAND.stores.hostAppName;
 
@@ -112,6 +118,73 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
         `${variables.pay_link}. ${BRAND.name} sends this request on their ` +
         "behalf.",
     },
+    // News of a guest's own event, for guests the app can't reach
+    // (functions/src/domain/messaging/eventNotices). Off until Meta approves
+    // them and EVENT_NOTICE_WHATSAPP_ENABLED (or, for the reminder,
+    // EVENT_REMINDER_WHATSAPP_ENABLED) is on. docs/whatsapp_templates.md
+    // holds what to submit.
+    event_booking_confirmed: {
+      name: "event_booking_confirmed",
+      snapshot: snapshot("event_booking_confirmed", "UTILITY",
+        ["first_name", "event_name", "event_time", "event_place",
+          "event_link", "organizer_name"], [], []),
+      subject: "Booking confirmed",
+      text: (variables) => `Hi ${variables.first_name}, you're booked. ` +
+        `Your place at ${variables.event_name} is confirmed: ` +
+        `${variables.event_time} at ${variables.event_place}. See your ` +
+        `event: ${variables.event_link}\n\n` +
+        `${BRAND.name} sends this for ${variables.organizer_name}. ` +
+        `${stopLine}`,
+    },
+    event_details_changed: {
+      name: "event_details_changed",
+      snapshot: snapshot("event_details_changed", "UTILITY",
+        ["first_name", "event_name", "event_time", "event_place",
+          "event_link", "organizer_name"], [], []),
+      subject: "Event details changed",
+      text: (variables) => `Hi ${variables.first_name}, the details of ` +
+        `${variables.event_name} have changed. It is now on ` +
+        `${variables.event_time} at ${variables.event_place}. See your ` +
+        `event: ${variables.event_link}\n\n${BRAND.name} sends this for ` +
+        `${variables.organizer_name}. ${stopLine}`,
+    },
+    event_cancelled: {
+      name: "event_cancelled",
+      snapshot: snapshot("event_cancelled", "UTILITY",
+        ["first_name", "event_name", "event_time", "event_place",
+          "organizer_name"], [], []),
+      subject: "Event cancelled",
+      text: (variables) => `Hi ${variables.first_name}, ` +
+        `${variables.event_name} on ${variables.event_time} at ` +
+        `${variables.event_place} has been cancelled. ${BRAND.name} sends ` +
+        `this for ${variables.organizer_name}. For questions about the ` +
+        `event, contact them directly. ${stopLine}`,
+    },
+    event_starts_soon: {
+      name: "event_starts_soon",
+      snapshot: snapshot("event_starts_soon", "UTILITY",
+        ["first_name", "event_name", "event_time", "event_place",
+          "event_link", "organizer_name"], [], []),
+      subject: "Event reminder",
+      text: (variables) => `Hi ${variables.first_name}, ` +
+        `${variables.event_name} starts soon: ${variables.event_time} at ` +
+        `${variables.event_place}. See your event: ` +
+        `${variables.event_link}\n\n${BRAND.name} sends this for ` +
+        `${variables.organizer_name}. ${stopLine}`,
+    },
+    // To people who asked to hear when we open in their city, once
+    // (functions/src/domain/sales/cityOpenings). Off until Meta approves it
+    // and CITY_OPENING_WHATSAPP_ENABLED is on.
+    city_open: {
+      name: "city_open",
+      snapshot: snapshot("city_open", "MARKETING",
+        ["city", "city_link"], [], []),
+      subject: "We're open in your city",
+      text: (variables) => `${BRAND.name} is now open in ` +
+        `${variables.city}. You asked us to message you the day we opened. ` +
+        `See what's on: ${variables.city_link}\n\nThis is the only message ` +
+        `we'll send about it. ${stopLine}`,
+    },
     host_app_link: {
       name: "host_app_link",
       snapshot: snapshot("host_app_link", "UTILITY", [], ["URL", "URL"],
@@ -120,6 +193,31 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       text: () => `Here's the ${hostApp} link you asked for. Tap below to ` +
         "download it, then reply here if you'd like help setting up your " +
         "first event. [Buttons: iPhone, Android]",
+    },
+    // The link to the drafts a host made with the website's try-it tools, and
+    // the one reminder before they are deleted (functions/src/surfaces/website/
+    // commands/tryItDraftsWhatsapp.ts). Off until Meta approves them and
+    // CATCH_WHATSAPP_DRAFTS_LINK_ENABLED and
+    // CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED are on.
+    host_drafts_link: {
+      name: "host_drafts_link",
+      snapshot: snapshot("host_drafts_link", "UTILITY", ["organizer_name"],
+        ["URL"], ["Open my drafts"]),
+      subject: "Drafts link",
+      text: (variables) => "Here's the link to your private drafts for " +
+        `${variables.organizer_name}. Open it on any phone or computer and ` +
+        "confirm this number with a code. Nobody else can see them until " +
+        "you publish. [Button: Open my drafts]",
+    },
+    host_drafts_reminder: {
+      name: "host_drafts_reminder",
+      snapshot: snapshot("host_drafts_reminder", "UTILITY",
+        ["organizer_name", "keep_until"], ["URL"], ["Open my drafts"]),
+      subject: "Drafts reminder",
+      text: (variables) => "We're keeping your private drafts for " +
+        `${variables.organizer_name} until ${variables.keep_until}, then ` +
+        "they're deleted. To keep them, open your drafts below, or sign in " +
+        `to ${hostApp} with this number. [Button: Open my drafts]`,
     },
     host_lead_follow_up: {
       name: "host_lead_follow_up",

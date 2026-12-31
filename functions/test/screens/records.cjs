@@ -45,6 +45,7 @@ const NAMED = {
   hostEventGroupProgressViews: ({eventId, organizerId}) => LIVE.progress(eventId, organizerId),
   hostEventAccountabilityViews: ({eventId, attendeeId}) => `${eventId}_${attendeeId}`,
   salesContactRelationships: ({relationshipId}) => relationshipId,
+  testRecords: ({recordId}) => recordId,
   // Everyone else's place in the chat is their own; the guest has joined.
   hostMemberships: (plain, id) => `hm_${createHash("sha256").update(id).digest("hex")}`,
   eventChatMemberships: ({eventId, uid, status}) => status === "joined" &&
@@ -115,6 +116,11 @@ const FACTS = {
       recommendation: null, dismissal: null, listingEvent: null};
   },
   externalEvents: () => ({canonicalHostId: world.idFor("organizerId")}),
+  // A marked number is a whole one, here nobody's, and each mark's id is made of what it marks.
+  testRecords: (now, {kind, value}) => {
+    const marked = kind === "phone" ? "+919800000099" : value;
+    return {value: marked, recordId: require("../../lib/platform/records/testRecords.js").testRecordId(kind, marked)};
+  },
   crossPathsInvitations: () => ({senderUid: world.PEOPLE.owner, recipientUid: world.PEOPLE.guest,
     participantIds: [world.PEOPLE.owner, world.PEOPLE.guest], pairHoldId: world.idFor("holdId"), invalidationReason: null}),
   crossPathsPairHolds: () => ({requesterUid: world.PEOPLE.owner, attendeeUid: world.PEOPLE.guest,

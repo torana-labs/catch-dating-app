@@ -1,14 +1,14 @@
+import type {TryItAction, TryItCommandClient, TryItProblem} from "../../../shared/api/tryItCommands";
 import {
-  createTryItAction,
-  type TryItAction,
-  type TryItCall,
-  type TryItCommandClient,
-  type TryItCommandId,
-  type TryItInput,
-  type TryItProblem,
-  type TryItResponse,
-} from "../../../shared/api/tryItCommands";
-import type {TryItCaller} from "../../../shared/firebase/firebase";
+  createTryItFrame,
+  emptyTryItFrameState,
+  type TryItAccountProblem,
+  type TryItFrameFlow,
+  type TryItFrameStage,
+  type TryItFrameState,
+  type TryItStep,
+  type TryItSummary,
+} from "../../tryIt/model/tryItFrame";
 import {
   emptyGuestMapping,
   guestFileProblem,
@@ -28,15 +28,14 @@ import {
 
 /**
  * The guest-list try-it tool's flow (guests.import-list, website surface),
- * as a plain state machine the hook (./useGuestImportController) renders.
- * It follows the try-it protocol of features/tryIt/model/tryItFlow.ts:
+ * on the try-it tools' shared frame (features/tryIt/model/tryItFrame.ts),
+ * which owns the phone step, the private profile and the retries. This part
+ * adds:
  *
  * 1. The visitor chooses a CSV or Excel file. It is checked in the browser
  *    (type, empty, 5 MB) and sent nowhere yet.
- * 2. With no phone verified by code, the account step asks for the brand
- *    name and city, and the site's one sign-in sheet confirms the phone;
- *    workspace.ensure previews their private profile and applies once they
- *    confirm. The file is read and sent only after this step.
+ * 2. The frame's account step, when no phone is verified by code yet. The
+ *    file is read and sent only after this step.
  * 3. guests.import-list previews with no event named, so the guests go on
  *    the workspace's private draft event. `needs_input` (needsMapping) asks
  *    which column is which and previews again with the visitor's mapping;
@@ -49,8 +48,6 @@ import {
  *    after an unknown outcome sends the same key, so the server replays.
  */
 
-export type GuestImportSummary = TryItResponse<"workspace.ensure">["summary"];
-
 /** A chosen file: its name and size for the checks, and its bytes as base64 on demand. */
 export interface GuestImportFile {
   readonly name: string;
@@ -62,30 +59,19 @@ export interface GuestImportFile {
 export type GuestImportStopReason = TryItProblem | GuestFileRefusal | "city_unavailable" | "intake_refused" | "unreadable";
 
 export type GuestImportStage =
-  | {readonly name: "start"}
-  | {readonly name: "account"}
-  | {readonly name: "workspace"; readonly summary: GuestImportSummary}
-  | {readonly name: "working"}
-  | {readonly name: "mapping"; readonly summary: GuestImportSummary; readonly headers: readonly string[]; readonly shapes: readonly GuestColumnShape[]}
-  | {readonly name: "review"; readonly summary: GuestImportSummary; readonly result: GuestImportResult}
-  | {readonly name: "done"; readonly summary: GuestImportSummary; readonly result: GuestImportResult}
-  | {readonly name: "problem"; readonly reason: GuestImportStopReason};
+  | TryItFrameStage<GuestImportStopReason>
+  | {readonly name: "mapping"; readonly summary: TryItSummary; readonly headers: readonly string[]; readonly shapes: readonly GuestColumnShape[]}
+  | {readonly name: "review"; readonly summary: TryItSummary; readonly result: GuestImportResult}
+  | {readonly name: "done"; readonly summary: TryItSummary; readonly result: GuestImportResult};
 
-export type GuestImportField = "file" | "brand" | "city" | "mapping";
-export type GuestImportFieldProblem = "fileRequired" | GuestFileProblem | "fileUnreadable" | "brandRequired" | "cityRequired" |
-  GuestMappingProblem | "invalidMapping";
+type GuestFileFieldProblem = "fileRequired" | GuestFileProblem | "fileUnreadable";
+type GuestMappingFieldProblem = GuestMappingProblem | "invalidMapping";
+export type GuestImportFieldProblem = GuestFileFieldProblem | GuestMappingFieldProblem | TryItAccountProblem;
 
-export interface GuestImportFlowState {
-  readonly stage: GuestImportStage;
-  readonly busy: boolean;
+export interface GuestImportFlowState extends TryItFrameState<GuestImportStage> {
   /** The chosen file's name and size; its bytes stay in the flow. */
   readonly file: {readonly name: string; readonly size: number} | null;
-  readonly brand: string;
-  readonly cityId: string | null;
-  readonly fields: Readonly<Partial<Record<GuestImportField, GuestImportFieldProblem>>>;
-  readonly caller: TryItCaller | null;
-  /** Open the site's sign-in sheet: the account step needs a phone verified by code. */
-  readonly signIn: boolean;
+  readonly fields: TryItFrameState["fields"] & {readonly file?: GuestFileFieldProblem; readonly mapping?: GuestMappingFieldProblem};
   /** The visitor's column choice, sent once they make one. */
   readonly mapping: GuestMapping;
   /** Rows the visitor leaves out of this import, by rowId. */
@@ -97,21 +83,11 @@ export interface GuestImportFlowDeps {
   readonly newKey?: () => string;
 }
 
-export interface GuestImportFlow {
-  getState(): GuestImportFlowState;
-  subscribe(listener: () => void): () => void;
+export interface GuestImportFlow extends TryItFrameFlow<GuestImportFlowState> {
   /** Step 1: a file was chosen (or the choice cleared). */
   setFile(file: GuestImportFile | null): void;
-  setBrand(value: string): void;
-  setCity(cityId: string | null): void;
   /** Step 1 done: read the list (after the phone step, when it is still to do). */
   submit(): Promise<void>;
-  /** Step 2: brand and city in; opens the sign-in sheet when no phone is verified yet. */
-  continueAccount(): Promise<void>;
-  /** The sign-in sheet confirmed the phone. */
-  signedIn(): Promise<void>;
-  closeSignIn(): void;
-  confirmWorkspace(): Promise<void>;
   setColumn(field: GuestMappedField, column: number | null): void;
   /** The visitor chose the columns: preview again with them. */
   submitMapping(): Promise<void>;
@@ -121,311 +97,135 @@ export interface GuestImportFlow {
   previewAgain(): Promise<void>;
   /** Saves the reviewed preview. */
   confirm(): Promise<void>;
-  /** Runs the step that stopped again, with the same key. */
-  retry(): Promise<void>;
-  /** Back to the file, keeping it; the next try is a new request. */
-  startOver(): void;
-  /** Takes updates again after dispose, when the same component mounts again. */
-  resume(): void;
-  /** Stops updates and drops any call in flight. */
-  dispose(): void;
 }
 
-type Step = "workspace" | "import";
-type Failure = Extract<TryItCall<TryItCommandId>, {ok: false}>;
-
 export function createGuestImportFlow(deps: GuestImportFlowDeps): GuestImportFlow {
-  const {client} = deps;
-  const listeners = new Set<() => void>();
-  let disposed = false;
-  let state: GuestImportFlowState = {
-    stage: {name: "start"}, busy: false, file: null, brand: "", cityId: null, fields: {}, caller: null, signIn: false,
-    mapping: emptyGuestMapping, excluded: new Set(),
-  };
   let chosen: GuestImportFile | null = null;
-  let workspace: {action: TryItAction<"workspace.ensure">; input: TryItInput<"workspace.ensure">; hash: string | null} | null = null;
   // One action per file: kept across the column choice, re-previews, the save and its retries.
   let importing: {action: TryItAction<"guests.import-list">; content: string | null; input: GuestImportInput | null; hash: string | null} | null = null;
   // The visitor's columns go with every call once they chose them.
   let mapped = false;
   // The last column choice asked for, so a refused choice goes back to it.
   let mappingStage: Extract<GuestImportStage, {name: "mapping"}> | null = null;
-  let lastStep: {step: Step; apply: boolean} = {step: "import", apply: false};
-  // Bumped by startOver and a new file, so a call still in flight cannot move the new flow.
-  let run = 0;
 
-  const set = (patch: Partial<GuestImportFlowState>) => {
-    if (disposed) return;
-    state = {...state, ...patch};
-    for (const listener of listeners) listener();
-  };
-  const stop = (reason: GuestImportStopReason) => set({busy: false, stage: {name: "problem", reason}});
-
-  function resetImport() {
-    run += 1;
-    importing = null;
-    mapped = false;
-    mappingStage = null;
-  }
-
-  async function refreshCaller(): Promise<TryItCaller | null> {
-    const caller = await client.caller();
-    set({caller});
-    return caller;
-  }
-
-  /** What a failure means for its step: carry on by itself where it can, otherwise stop with words for it. */
-  async function handleFailure(failure: Failure, step: Step, attempt: number): Promise<void> {
-    const {problem, reason} = failure;
-    if (problem === "sign_in") {
-      set({busy: false, caller: null, stage: {name: "account"}});
-      return;
-    }
-    if (problem === "no_workspace") {
-      workspace = null;
-      set({busy: false, stage: {name: "account"}});
-      return;
-    }
-    const again = step === "workspace" ? () => previewWorkspace(attempt + 1) : () => previewImport(attempt + 1);
-    if (attempt <= 2 && problem === "key_reused") {
-      // This key already went with another request: this one starts again with a new key.
-      (step === "workspace" ? workspace?.action : importing?.action)?.restart();
-      return again();
-    }
-    // The preview changed, or apply found rows that need a look: preview again with the same key.
-    if (attempt <= 2 && (problem === "changed" || problem === "not_ready" || reason === "needs_review")) return again();
-    if (step === "import" && problem === "invalid") {
-      if (isGuestMappingRefusal(reason) && mappingStage) {
-        set({busy: false, stage: mappingStage, fields: {mapping: "invalidMapping"}});
-        return;
-      }
-      return stop(isGuestFileRefusal(reason) ? reason : "unreadable");
-    }
-    if (reason === "city_unavailable" || reason === "intake_refused") return stop(reason);
-    stop(problem);
-  }
-
-  // --- workspace.ensure -------------------------------------------------------------------
-
-  async function previewWorkspace(attempt = 1): Promise<void> {
-    if (!workspace) return;
-    const mine = run;
-    lastStep = {step: "workspace", apply: false};
-    set({busy: true});
-    const call = await workspace.action.preview(workspace.input);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call, "workspace", attempt);
-    const {response} = call;
-    // An existing profile is used as it is: the guests go on its draft event.
-    if (response.result.exists) return previewImport();
-    workspace.hash = response.previewHash;
-    set({busy: false, stage: {name: "workspace", summary: response.summary}});
-  }
-
-  async function applyWorkspace(attempt = 1): Promise<void> {
-    if (!workspace?.hash) return previewWorkspace();
-    const mine = run;
-    lastStep = {step: "workspace", apply: true};
-    set({busy: true});
-    const call = await workspace.action.apply(workspace.input, workspace.hash);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call, "workspace", attempt);
-    return previewImport();
-  }
+  const choices = () => ({mapping: emptyGuestMapping, excluded: new Set<string>()});
+  const frame = createTryItFrame<GuestImportFlowState>({
+    client: deps.client,
+    newKey: deps.newKey,
+    initial: {...emptyTryItFrameState, ...choices(), file: null},
+    run: () => importStep.preview(),
+    reset() {
+      importing = null;
+      mapped = false;
+      mappingStage = null;
+      return choices();
+    },
+  });
+  const {set, state, stop, guarded} = frame;
 
   // --- guests.import-list -------------------------------------------------------------------
 
   /** The file's bytes, read once per file; null (and the file step) when the browser cannot read them. */
-  async function fileContent(): Promise<string | null> {
-    if (!chosen) return null;
-    importing ??= {action: createTryItAction(client, "guests.import-list", deps.newKey), content: null, input: null, hash: null};
-    if (importing.content === null) {
-      try {
-        importing.content = await chosen.read();
-      } catch {
-        importing.content = null;
-      }
-      if (!importing.content) {
+  async function fileContent(current: NonNullable<typeof importing>, file: GuestImportFile): Promise<string | null> {
+    if (current.content === null) {
+      const read = await frame.during(() => file.read().catch(() => ""));
+      if (!read) return null;
+      if (!read.value) {
         set({busy: false, stage: {name: "start"}, fields: {file: "fileUnreadable"}});
         return null;
       }
+      current.content = read.value;
     }
-    return importing.content;
+    return current.content;
   }
 
   function importInput(fileName: string, contentBase64: string): GuestImportInput {
-    const excludedRowIds = [...state.excluded].sort();
+    const excludedRowIds = [...state().excluded].sort();
     return {
       file: {fileName, contentBase64},
-      ...(mapped ? {mapping: {...state.mapping}} : {}),
+      ...(mapped ? {mapping: {...state().mapping}} : {}),
       ...(excludedRowIds.length ? {excludedRowIds} : {}),
     };
   }
 
-  async function previewImport(attempt = 1): Promise<void> {
-    const mine = run;
-    lastStep = {step: "import", apply: false};
-    set({busy: true, stage: {name: "working"}});
-    const file = chosen;
-    const content = await fileContent();
-    if (mine !== run || !content || !file || !importing) return;
-    const current = importing;
-    current.input = importInput(file.name, content);
-    current.hash = null;
-    const call = await current.action.preview(current.input);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call, "import", attempt);
-    const {response} = call;
-    const {result} = response;
-    if (response.status === "needs_input" || result.needsMapping) {
-      mappingStage = {name: "mapping", summary: response.summary, headers: result.headers, shapes: result.columnShapes};
-      set({busy: false, mapping: mapped ? state.mapping : guestStartingMapping(result), stage: mappingStage});
-      return;
-    }
-    if (response.status === "applied" || response.status === "replayed") {
-      set({busy: false, stage: {name: "done", summary: response.summary, result}});
-      return;
-    }
-    current.hash = response.previewHash;
-    set({busy: false, stage: {name: "review", summary: response.summary, result}});
-  }
-
-  async function applyImport(attempt = 1): Promise<void> {
-    const current = importing;
-    if (!current?.hash || !current.input) return previewImport();
-    const mine = run;
-    lastStep = {step: "import", apply: true};
-    set({busy: true});
-    const call = await current.action.apply(current.input, current.hash);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call, "import", attempt);
-    const {response} = call;
-    set({busy: false, stage: {name: "done", summary: response.summary, result: response.result}});
-  }
-
-  // --- the account step -------------------------------------------------------------------
-
-  async function continueAccount(): Promise<void> {
-    const problems: Partial<Record<GuestImportField, GuestImportFieldProblem>> = {};
-    if (!state.brand.trim()) problems.brand = "brandRequired";
-    if (!state.cityId) problems.city = "cityRequired";
-    set({fields: problems});
-    if (Object.keys(problems).length > 0 || state.busy) return;
-    set({busy: true});
-    const caller = await refreshCaller();
-    if (!caller?.phoneNumber) {
-      set({busy: false, signIn: true});
-      return;
-    }
-    const input = {organizerName: state.brand.trim().replace(/\s+/gu, " ").slice(0, 120), marketId: state.cityId ?? ""};
-    if (!workspace || workspace.input.organizerName !== input.organizerName || workspace.input.marketId !== input.marketId) {
-      workspace = {action: createTryItAction(client, "workspace.ensure", deps.newKey), input, hash: null};
-    }
-    await previewWorkspace();
-  }
-
-  async function begin(): Promise<void> {
-    set({busy: true});
-    const caller = await refreshCaller();
-    if (!caller?.phoneNumber) {
-      set({busy: false, stage: {name: "account"}});
-      return;
-    }
-    // A verified visitor goes straight to the import: it answers no_workspace when they have no profile yet.
-    await previewImport();
-  }
-
-  /** A step that throws (a bug, or a browser without crypto) stops with a plain failure instead of staying busy. */
-  const guarded = <A extends unknown[]>(work: (...args: A) => Promise<void>) => async (...args: A): Promise<void> => {
-    try {
-      await work(...args);
-    } catch {
-      stop("failed");
-    }
+  const importStep: TryItStep = {
+    async preview(attempt = 1) {
+      set({busy: true, stage: {name: "working", summary: null}});
+      if (!chosen) return;
+      importing ??= {action: frame.action("guests.import-list"), content: null, input: null, hash: null};
+      const current = importing;
+      const file = chosen;
+      const content = await fileContent(current, file);
+      if (!content) return;
+      const input = importInput(file.name, content);
+      current.input = input;
+      current.hash = null;
+      const response = await frame.call(importStep, false, attempt, () => current.action.preview(input));
+      if (!response) return;
+      const {status, summary, result} = response;
+      if (status === "needs_input" || result.needsMapping) {
+        mappingStage = {name: "mapping", summary, headers: result.headers, shapes: result.columnShapes};
+        return set({busy: false, mapping: mapped ? state().mapping : guestStartingMapping(result), stage: mappingStage});
+      }
+      if (status === "applied" || status === "replayed") return set({busy: false, stage: {name: "done", summary, result}});
+      current.hash = response.previewHash;
+      set({busy: false, stage: {name: "review", summary, result}});
+    },
+    async apply(attempt = 1) {
+      if (!importing?.hash || !importing.input) return importStep.preview();
+      const {action, input, hash} = importing;
+      const response = await frame.call(importStep, true, attempt, () => action.apply(input, hash));
+      if (response) set({busy: false, stage: {name: "done", summary: response.summary, result: response.result}});
+    },
+    restart: () => importing?.action.restart(),
+    // Apply found rows that need a look.
+    previewAgain: ({reason}) => reason === "needs_review",
+    handled({problem, reason}) {
+      if (reason === "needs_review") return false;
+      if (problem === "invalid") {
+        if (isGuestMappingRefusal(reason) && mappingStage) set({busy: false, stage: mappingStage, fields: {mapping: "invalidMapping"}});
+        else stop(isGuestFileRefusal(reason) ? reason : "unreadable");
+        return true;
+      }
+      if (reason !== "city_unavailable" && reason !== "intake_refused") return false;
+      stop(reason);
+      return true;
+    },
   };
 
   return {
-    getState: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    ...frame.flow,
     setFile(file) {
-      resetImport();
-      chosen = null;
       const problem = file ? guestFileProblem(file) : null;
-      if (file && !problem) chosen = file;
-      set({busy: false, file: chosen ? {name: chosen.name, size: chosen.size} : null, stage: {name: "start"},
-        fields: problem ? {file: problem} : {}, mapping: emptyGuestMapping, excluded: new Set()});
-    },
-    setBrand(value) {
-      set({brand: value, fields: {...state.fields, brand: undefined}});
-    },
-    setCity(cityId) {
-      set({cityId, fields: {...state.fields, city: undefined}});
+      chosen = file && !problem ? file : null;
+      frame.flow.startOver();
+      set({file: chosen ? {name: chosen.name, size: chosen.size} : null, fields: problem ? {file: problem} : {}});
     },
     submit: guarded(async () => {
-      if (state.busy) return;
-      if (!chosen) {
-        set({fields: {file: state.fields.file ?? "fileRequired"}});
-        return;
-      }
-      await begin();
+      if (state().busy) return;
+      if (chosen) await frame.begin();
+      else set({fields: {file: state().fields.file ?? "fileRequired"}});
     }),
-    continueAccount: guarded(continueAccount),
-    signedIn: guarded(async () => {
-      set({signIn: false});
-      await continueAccount();
-    }),
-    closeSignIn() {
-      set({signIn: false});
-    },
-    confirmWorkspace: guarded(() => applyWorkspace()),
-    setColumn(field, column) {
-      set({mapping: {...state.mapping, [field]: column}, fields: {...state.fields, mapping: undefined}});
-    },
+    setColumn: (field, column) => set({mapping: {...state().mapping, [field]: column}, fields: {...state().fields, mapping: undefined}}),
     submitMapping: guarded(async () => {
-      if (state.busy || state.stage.name !== "mapping") return;
-      const problem = guestMappingProblem(state.mapping);
-      if (problem) {
-        set({fields: {mapping: problem}});
-        return;
-      }
+      if (state().busy || state().stage.name !== "mapping") return;
+      const problem = guestMappingProblem(state().mapping);
+      if (problem) return set({fields: {mapping: problem}});
       mapped = true;
-      await previewImport();
+      await importStep.preview();
     }),
     toggleExcluded(rowId) {
-      if (state.busy) return;
-      const excluded = new Set(state.excluded);
+      if (state().busy) return;
+      const excluded = new Set(state().excluded);
       if (excluded.has(rowId)) excluded.delete(rowId); else excluded.add(rowId);
       set({excluded});
     },
     previewAgain: guarded(async () => {
-      if (state.busy || state.stage.name !== "review") return;
-      await previewImport();
+      if (!state().busy && state().stage.name === "review") await importStep.preview();
     }),
     confirm: guarded(async () => {
-      if (state.busy || state.stage.name !== "review" || !state.stage.result.eligibleForApply) return;
-      await applyImport();
+      const {busy, stage} = state();
+      if (!busy && stage.name === "review" && stage.result.eligibleForApply) await importStep.apply();
     }),
-    retry: guarded(async () => {
-      if (state.busy) return;
-      const {step, apply} = lastStep;
-      if (step === "workspace") await (apply ? applyWorkspace() : previewWorkspace());
-      else await (apply ? applyImport() : previewImport());
-    }),
-    startOver() {
-      resetImport();
-      set({busy: false, signIn: false, fields: {}, stage: {name: "start"}, mapping: emptyGuestMapping, excluded: new Set()});
-    },
-    resume() {
-      disposed = false;
-    },
-    dispose() {
-      // React may unmount and mount the same component again (StrictMode), so
-      // a disposed flow can resume; a call still in flight is dropped either way.
-      disposed = true;
-      run += 1;
-    },
   };
 }
