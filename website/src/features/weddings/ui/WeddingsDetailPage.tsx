@@ -51,7 +51,7 @@ export function WeddingsDetailPage({page: id, captures}: {page: WeddingsDetailPa
         <CatchSurface aria-labelledby="weddings-detail-title" as="section" block="band" color="dinner">
           <CatchStack gap={20}>
             <CatchText variant="label-kicker">{page.name}</CatchText>
-            <CatchText as="h1" id="weddings-detail-title" variant="display-hero">{page.title}</CatchText>
+            <CatchText as="h1" id="weddings-detail-title" variant="hero">{page.title}</CatchText>
             <CatchText variant="body-lead">{page.lead}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
               <CatchButton href={copy.applyHref} label={copy.apply} />

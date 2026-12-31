@@ -66,7 +66,7 @@ export function WeddingSamplePage() {
         <CatchSurface aria-labelledby="wedding-sample-title" as="section" block="band">
           <CatchStack gap={12}>
             <CatchText tone="danger" variant="label-kicker">{copy.kicker}</CatchText>
-            <CatchText as="h1" id="wedding-sample-title" variant="display-hero">{copy.title}</CatchText>
+            <CatchText as="h1" id="wedding-sample-title" variant="hero">{copy.title}</CatchText>
             <CatchText tone="secondary" variant="body-lead">{copy.lead}</CatchText>
             <CatchText variant="label-action">{copy.madeUp}</CatchText>
           </CatchStack>
