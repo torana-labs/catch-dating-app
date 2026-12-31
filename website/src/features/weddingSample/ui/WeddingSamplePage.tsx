@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 import {brand} from "@content/brand";
 import {weddingsCopy} from "@content/weddings";
 import {weddingSampleCopy as copy, weddingSampleWorld as world, type WeddingSampleRole, type WeddingSampleViewId} from "@content/weddingsSample";
-import {EmbeddedLinkPage, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {EmbeddedLinkPageContext, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {HouseholdRsvpView} from "../../householdRsvp/ui/HouseholdRsvpPage";
 import {ProgrammeDriverTripView} from "../../programmes/ui/ProgrammeDriverTripPage";
 import {ProgrammeFamilyView} from "../../programmes/ui/ProgrammeFamilyPage";
@@ -96,7 +96,7 @@ export function WeddingSamplePage() {
               options={views.map((view) => ({value: view.id, label: view.label}))} selected={sample.view} size="sm" />
           ) : null}
           <CatchDeviceFrame address={`${brand.web.domain}${about.address}`} kind="browser">
-            <EmbeddedLinkPage key={sample.view}><SampleView sample={sample} /></EmbeddedLinkPage>
+            <EmbeddedLinkPageContext.Provider key={sample.view} value><SampleView sample={sample} /></EmbeddedLinkPageContext.Provider>
           </CatchDeviceFrame>
         </CatchSurface>
         <CatchCtaSection actions={[{label: copy.setUp.action, href: applyHref}, {label: copy.overview, href: "/weddings/"}]} ground="indigo"

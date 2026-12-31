@@ -11,7 +11,7 @@ import {
   CatchTopBar,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
-import {useLinkPageElement} from "../../../shared/site/EmbeddedLinkPage";
+import {useLinkPageElement} from "../../../shared/site/embeddedLinkPage";
 import {programmeLinkCopy as copy} from "../../../content/programmes";
 import {programmeFormat, programmeMadeWith, type ProgrammeBranding} from "../model/programmeBrandingModel";
 import type {ProgrammeLinkScreen} from "../model/programmeLinkModel";

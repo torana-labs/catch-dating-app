@@ -35,7 +35,7 @@ import {
   type TravelKind,
 } from "../model/householdRsvpModel";
 import {useHouseholdRsvpController} from "../controllers/useHouseholdRsvpController";
-import {useLinkPageElement} from "../../../shared/site/EmbeddedLinkPage";
+import {useLinkPageElement} from "../../../shared/site/embeddedLinkPage";
 import {programmeCredit, programmeFormat} from "../../../shared/domain/programmeBranding";
 
 export function HouseholdRsvpPage({credential}: {credential: Credential | null}) {

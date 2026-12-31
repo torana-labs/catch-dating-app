@@ -1526,7 +1526,7 @@ was left out and why, and its test refuses those claims.
 between the planner, a guest, a driver, the hotel desk and the family
 (`features/weddingSample`). Every view reads one state object, so they cannot
 disagree, and all but the planner's board are the real link pages inside
-`EmbeddedLinkPage`, which keeps the page to one main landmark. The state lives
+`EmbeddedLinkPageContext`, which keeps the page to one main landmark. The state lives
 in the page: nothing is requested, stored or uploaded. The hash names the view,
 so a page can link to `/weddings/sample/#hotel`.
 

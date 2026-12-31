@@ -4689,7 +4689,7 @@
           "phone"
         ]
       },
-      "notes": "The open sample wedding: a moment bar that moves the afternoon on, role tabs, and the open role's page in a browser window. Guest, driver, hotel, vendor and family views are the real link pages inside EmbeddedLinkPage; the planner's board is drawn for the page."
+      "notes": "The open sample wedding: a moment bar that moves the afternoon on, role tabs, and the open role's page in a browser window. Guest, driver, hotel, vendor and family views are the real link pages inside EmbeddedLinkPageContext; the planner's board is drawn for the page."
     },
     {
       "id": "wedding_sample_planner_board",

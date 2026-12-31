@@ -148,7 +148,7 @@ export const weddingSampleWorld = {
       {id: "sample-ritu", name: "Ritu Kapoor", room: "118", idCheck: "accepted"},
       {id: "sample-neel", name: "Neel Kapoor", room: "118", idCheck: "missing"},
     ]},
-    {id: "shah", names: "Kiran and Leela", car: 1, flight: "ZZ 2140", city: "Pune", iata: "PNQ", lands: at(11, "13:10"), lateMinutes: 0, bags: 2, guests: [
+    {id: "shah", names: "Kiran and Leela", car: 1, flight: "ZZ 2140", city: "Mumbai", iata: "BOM", lands: at(11, "13:10"), lateMinutes: 0, bags: 2, guests: [
       {id: "sample-kiran", name: "Kiran Shah", room: null, idCheck: "accepted"},
       {id: "sample-leela", name: "Leela Shah", room: null, idCheck: "accepted"},
     ]},
