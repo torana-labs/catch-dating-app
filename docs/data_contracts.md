@@ -1785,6 +1785,17 @@ algorithms, is owned by the Event Success format resolver documented in
 `docs/event_success.md`; generated contract files must not encode a separate
 fallback.
 
+### Requests To Join
+
+`eventAttendees/{attendeeId}.requestPile` (`letIn`, `maybe` or `notNow`; absent
+or null means still to sort) is where the event's team has put someone who asked
+to join. It sits on the roster row, which only the team reads; the guest's own
+`eventBookings` row never carries it. `sortEventRequests` writes it for up to
+100 guests and notifies nobody. `answerEventRequests` answers up to 25 as they
+were sorted, one after another so that each approval sees the places left, and
+only while a guest still waits in the pile the manager saw. The roster row drops
+its pile once the request is answered or withdrawn.
+
 ### Event Success Accountability Boundary
 
 `eventAttendees/{attendeeId}` carries optional Host-owned accountability fields:
@@ -6194,6 +6205,9 @@ outcome for each. A pile is the team's own working state: it is shared by every
 manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
 last move wins; a reviewer note sent with a move still needs the revision it
 was read at. Answering the application clears its pile.
+`answerOrganizerApplications` answers a whole pile: `letIn` approves and
+`notNow` declines, each person in their own transaction and only while they
+still wait in the pile the manager saw.
 `organizerForms/{formId}.applicationBalance` is the team's choice of what to
 count applicants by: one single-choice question and an optional goal for each
 answer. `balanceOrganizerApplications` sets it and returns the people waiting

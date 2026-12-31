@@ -221,10 +221,6 @@ class HostApplicationMove {
 /// one a teammate has just changed.
 typedef HostApplicationNote = ({String text, int expectedRevision});
 
-/// What became of one move: it was saved, someone had answered them already,
-/// the note had changed meanwhile, or they left.
-enum HostApplicationSortOutcome { saved, decided, changed, unavailable }
-
 class HostApplicationReviewResult {
   const HostApplicationReviewResult({
     required this.organizerId,
@@ -286,6 +282,8 @@ class HostApplicationRepository {
         .map(HostApplicationDetail.fromCallableData);
   }
 
+  /// Answers one application. The team's note becomes [reviewNote]; an empty
+  /// one clears it, and none leaves it as it is.
   Future<HostApplicationReviewResult> reviewApplication({
     required String organizerId,
     required String applicationId,
@@ -294,15 +292,16 @@ class HostApplicationRepository {
     String? reviewNote,
   }) => _call(
     name: 'reviewOrganizerApplication',
-    payload: ReviewOrganizerApplicationCallableRequest(
-      organizerId: organizerId,
-      applicationId: applicationId,
-      expectedRevision: expectedRevision,
-      reviewStatus: reviewStatus.name,
-      reviewNote: reviewNote?.trim().isEmpty ?? true
-          ? null
-          : reviewNote?.trim(),
-    ).toJson(),
+    payload: {
+      ...ReviewOrganizerApplicationCallableRequest(
+        organizerId: organizerId,
+        applicationId: applicationId,
+        expectedRevision: expectedRevision,
+        reviewStatus: reviewStatus.name,
+        reviewNote: reviewNote?.trim(),
+      ).toJson(),
+      if (reviewNote?.trim().isEmpty ?? false) 'reviewNote': null,
+    },
     action: 'review organizer application',
     parse: HostApplicationReviewResult.fromCallableData,
   );
@@ -343,6 +342,37 @@ class HostApplicationRepository {
 
   /// How many applications one call takes.
   static const _sortLimit = 100;
+
+  /// How many people one [answerApplications] call takes.
+  static const answerLimit = 25;
+
+  /// Lets the In pile in and declines the Not now pile, up to [answerLimit]
+  /// people. Answers what became of each, by application.
+  Future<Map<String, HostApplicationAnswerOutcome>> answerApplications({
+    required String organizerId,
+    required Map<String, HostApplicationPile> piles,
+  }) => _call(
+    name: 'answerOrganizerApplications',
+    payload: {
+      'organizerId': organizerId,
+      'applications': [
+        for (final MapEntry(:key, :value) in piles.entries)
+          {'applicationId': key, 'pile': value.name},
+      ],
+    },
+    action: 'answer organizer applications',
+    parse: (data) => {
+      for (final row in _mapList(
+        _requiredMap(data, 'answered applications')['applications'],
+        'answered applications',
+      ))
+        _requiredString(row, 'applicationId'): _enumByName(
+          HostApplicationAnswerOutcome.values,
+          _requiredString(row, 'outcome'),
+          'answer outcome',
+        ),
+    },
+  );
 
   /// Everyone waiting or already in on one form, by the answer the team
   /// counts them by.

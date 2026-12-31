@@ -74,7 +74,7 @@ final class HostApplicationSortControllerProvider
 }
 
 String _$hostApplicationSortControllerHash() =>
-    r'0789c75ad7d195eb194d2ae15fdae7ba61be7c13';
+    r'76f7a11760d51b875cc8c329ead0d47f090c86ef';
 
 /// Everyone on [request]'s form whom nobody has answered yet, in the piles
 /// the organizer's team shares. The list is live, so a teammate's move shows

@@ -1,4 +1,4 @@
-import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_l10n/l10n.dart';
 
@@ -34,3 +34,19 @@ String hostSortMovedText(
       ? l10n.hostSortMovedOne(name: name, pile: where)
       : l10n.hostSortMovedMany(count: count, pile: where);
 }
+
+/// Why someone was not answered, and what the host can do about it.
+String hostAnswerOutcomeText(
+  AppLocalizations l10n,
+  HostApplicationAnswerOutcome outcome,
+) => switch (outcome) {
+  HostApplicationAnswerOutcome.sent => l10n.hostAnswerDone,
+  HostApplicationAnswerOutcome.answered => l10n.hostAnswerAnswered,
+  HostApplicationAnswerOutcome.moved => l10n.hostAnswerMoved,
+  HostApplicationAnswerOutcome.unavailable => l10n.hostAnswerUnavailable,
+  HostApplicationAnswerOutcome.noContact => l10n.hostAnswerNoContact,
+  HostApplicationAnswerOutcome.duplicate => l10n.hostAnswerDuplicate,
+  HostApplicationAnswerOutcome.full => l10n.hostAnswerFull,
+  HostApplicationAnswerOutcome.notAllowed => l10n.hostAnswerNotAllowed,
+  HostApplicationAnswerOutcome.failed => l10n.hostAnswerFailed,
+};

@@ -1,9 +1,10 @@
-import 'package:catch_forms/domain/host_application_balance.dart';
-import 'package:catch_forms/domain/host_application_summary.dart';
+import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/forms/sort/application_answer_state.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_body.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -22,6 +23,27 @@ final hostApplicationSortCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostFormBuilderScreen'],
     device: CaptureDevice.claudePhone390,
     builder: (_) => _sort(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_application_answer',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _answerSheet(const HostApplicationAnswerState()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_application_answer_result',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _answerSheet(
+      HostApplicationAnswerState(
+        people: _people,
+        outcomes: {
+          for (final id in _people.keys) id: HostApplicationAnswerOutcome.sent,
+          'meera': HostApplicationAnswerOutcome.noContact,
+          'kabir': HostApplicationAnswerOutcome.answered,
+        },
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_application_balance_sheet',
@@ -54,6 +76,33 @@ const _tally = HostApplicationTally(
     ),
   ],
   booked: 8,
+);
+
+const _people = <String, HostAnswerPerson>{
+  'tara': (name: 'Tara Menon', pile: HostApplicationPile.letIn),
+  'meera': (name: 'Meera Joshi', pile: HostApplicationPile.letIn),
+  'sana': (name: 'Sana Iyer', pile: HostApplicationPile.letIn),
+  'kabir': (name: 'Kabir Anand', pile: HostApplicationPile.letIn),
+  'dev': (name: 'Dev Pillai', pile: HostApplicationPile.letIn),
+  'leela': (name: 'Leela Shah', pile: HostApplicationPile.letIn),
+  'rohan': (name: 'Rohan Das', pile: HostApplicationPile.notNow),
+  'ishaan': (name: 'Ishaan Bose', pile: HostApplicationPile.notNow),
+};
+
+/// Review and send, and then what became of everyone.
+Widget _answerSheet(HostApplicationAnswerState answer) => CatchRoot(
+  child: Align(
+    alignment: Alignment.bottomCenter,
+    child: HostAnswerSheet(
+      people: _people,
+      toSort: 17,
+      maybe: 8,
+      tally: _tally.once(),
+      answer: answer,
+      onSend: (_) {},
+      onDone: () {},
+    ),
+  ),
 );
 
 /// What to count by, over the list.
@@ -107,7 +156,17 @@ Widget _sort({Set<String>? picked}) => CatchRoot(
             value: HostResponsesView.sort,
             label: l10n.hostSortView,
             dock: picked == null
-                ? null
+                ? CatchDock(
+                    header: CatchText(
+                      l10n.hostAnswerReady(letIn: 9, notNow: 13),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    primary: CatchDockAction(
+                      label: l10n.hostAnswerTitle,
+                      onPressed: () {},
+                    ),
+                  )
                 : CatchDock.custom(
                     header: CatchText(
                       l10n.hostSortMovePicked(count: picked.length),

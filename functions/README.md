@@ -217,6 +217,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `manageEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/preferences.ts` | Account-bound optional application-update choices and immutable permission receipts |
 | `onEventApplicationApprovalNotification` / `onEventApprovalNotificationMessage` / `onEventApprovalWhatsappReceipt` / `retryEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/triggers.ts` | Durable approval jobs, shared outbox, correlated WhatsApp failure fallback, independent email and bounded recovery |
 | `reviewOrganizerApplication` | `src/domain/forms/organizerApplications.ts` | Exact-grant-aware, optimistic application review actions |
+| `answerOrganizerApplications` | `src/domain/forms/organizerApplicationAnswers.ts` | Answers up to 25 people as the team sorted them: In lets them in, Not now declines. Each is written on their own and reports its own outcome |
 | `balanceOrganizerApplications` | `src/domain/forms/organizerApplicationBalance.ts` | Everyone waiting or already in on one form, by the single-choice answer the team chose to count by, with the event's places; can also choose that question |
 | `sortOrganizerApplications` | `src/domain/forms/organizerApplicationPiles.ts` | Moves up to 100 waiting applications between the team's shared piles (let in, maybe, not now, to sort) or keeps the team's note on one. Nobody is told and no review status changes |
 | `decideOrganizerCommunityMembership` | `src/domain/forms/memberships/communityMembership.ts` | Manager-reviewed, revision-bound native community membership grants and prospective revocation with immutable decision receipts |
@@ -447,6 +448,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createEventWaitlistOffers` | `src/domain/bookings/waitlistOffers.ts` | A manager offers a freed place to chosen people on the waitlist; each offer has a deadline and sends a notification. |
 | `createProgramAssetUpload` | `src/domain/programmes/programAssets.ts` | Signs one private programme file upload (guest ID, hamper photo, function photo, cover). |
 | `createPromotionKit` | `src/surfaces/website/commands/createPromotionKit.ts` | Command `promotion.create-kit`: one tracked invite link per channel or promoter for an event the caller manages. |
+| `sortEventRequests` / `answerEventRequests` | `src/domain/bookings/eventRequestPiles.ts` | Moves people who asked to join between the team's shared piles, and answers up to 25 of them as they were sorted, each with its own outcome |
 | `decideEventJoinRequest` | `src/domain/bookings/decideEventJoinRequest.ts` | A manager approves or declines a request to join. A free request is booked at once; a paid one can then be paid for. |
 | `decideProgramGuestId` | `src/domain/programmes/guestIds.ts` | Guest relations accept a guest's ID or ask again. |
 | `declineEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest turns down the place they were offered. |

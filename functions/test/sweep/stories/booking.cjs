@@ -68,7 +68,8 @@ async function applied(t, eventId) {
   const {revision} = (await db.doc(`organizerApplications/${applicationId}`).get()).data();
   await step("sortOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
   await step("balanceOrganizerApplications", "owner", {...at, formId: form.formId});
-  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision, reviewStatus: "approved", reviewNote: null});
+  await step("answerOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
+  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision + 1, reviewStatus: "approved", reviewNote: "Knows two regulars"});
   return {...form, ...answer, contactId, applicationId};
 }
 
@@ -196,6 +197,17 @@ module.exports = {
     const eventId = await openEvent(t, {ahead: 9});
     await step("updateEvent", "host", {eventId, expectedSetupRevision: 1, fields: {name: "Open evening, again", description: "Doors at seven.", capacityLimit: 25}});
     await step("deleteEvent", "owner", {eventId});
+  },
+  "people ask to join, and the team sorts them before anyone hears": async (t) => {
+    const {step, PEOPLE} = t;
+    await adult(t, "guest");
+    const eventId = await openEvent(t, {ahead: 8});
+    // The team lets people in by hand.
+    await step("setEventPublication", "owner", {...at, eventId, requestId: newId("askfirst"), expectedSetupRevision: 1, publicationState: "published", bookingMode: "askFirst"});
+    await step("joinEventWaitlist", "guest", {eventId});
+    await step("sortEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
+    const {guests: [answered]} = await step("answerEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
+    if (answered.outcome !== "sent") throw new Error(`the request was not answered: ${answered.outcome}`);
   },
   "an accepted guest is asked to pay the organizer directly": async (t) => {
     const {on, contactId, offer} = await offered(t, {ahead: 10, priceInPaise: 50000, collection: "manualInstructions"});

@@ -57,7 +57,7 @@ import {readEventWithCohortCounts} from
 import {eventManagers} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
 
-interface DecideEventJoinRequestDeps {
+export interface DecideEventJoinRequestDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
@@ -65,12 +65,12 @@ interface DecideEventJoinRequestDeps {
   sendNotification?: SendToDevice;
 }
 
-type DecisionResult = {
+export type DecisionResult = {
   decision: "approved" | "declined";
   booked: boolean;
 };
 
-const defaultDeps: DecideEventJoinRequestDeps = {
+export const joinRequestDeps: DecideEventJoinRequestDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
@@ -87,7 +87,7 @@ const defaultDeps: DecideEventJoinRequestDeps = {
  */
 export async function decideEventJoinRequestHandler(
   request: CallableRequest<unknown>,
-  deps: DecideEventJoinRequestDeps = defaultDeps
+  deps: DecideEventJoinRequestDeps = joinRequestDeps
 ): Promise<DecisionResult> {
   const hostUid = requireAuth(request);
   const {eventId, userId, decision} = validateCallableWithAjv<
@@ -98,11 +98,35 @@ export async function decideEventJoinRequestHandler(
     normalizeEventJoinRequestDecisionPayload
   );
 
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, hostUid, "decideEventJoinRequest", {
-    maxRequests: 30, windowMs: 60 * 1000,
-  });
+  await deps.checkRateLimit(deps.firestore(), hostUid,
+    "decideEventJoinRequest", {maxRequests: 30, windowMs: 60 * 1000});
+  return decideJoinRequest({hostUid, eventId, userId, decision}, deps);
+}
 
+/** Why a request was left as it is, as the error's reason. */
+export const joinRequestAnswered = "request-answered";
+export const joinRequestMoved = "request-moved";
+export const joinRequestWithdrawn = "request-withdrawn";
+
+/**
+ * Answers one request for a caller already signed in and counted.
+ * @param {object} params The host, the guest and the answer. With a pile, it
+ *   is answered only while it still waits in that one.
+ * @param {DecideEventJoinRequestDeps} deps Injectable dependencies.
+ * @return {Promise<DecisionResult>} Decision result.
+ */
+export async function decideJoinRequest(
+  params: {
+    hostUid: string;
+    eventId: string;
+    userId: string;
+    decision: EventJoinRequestDecisionCallablePayload["decision"];
+    pile?: "letIn" | "notNow";
+  },
+  deps: DecideEventJoinRequestDeps
+): Promise<DecisionResult> {
+  const {hostUid, eventId, userId, decision, pile} = params;
+  const db = deps.firestore();
   const eventRef = db.collection("events").doc(eventId);
   const participationRef = db
     .collection("eventBookings")
@@ -169,8 +193,24 @@ export async function decideEventJoinRequestHandler(
     const participation = participationSnap.exists ?
       participationSnap.data() as {
         status?: string;
+        hostApprovalStatus?: string | null;
       } :
       null;
+
+    if (pile !== undefined) {
+      const reason = participation?.status !== "waitlisted" ?
+        (participation?.status === "cancelled" &&
+          participation.hostApprovalStatus === "pending" ?
+          joinRequestWithdrawn : joinRequestAnswered) :
+        participation.hostApprovalStatus !== "pending" ?
+          joinRequestAnswered :
+          rosterSlot.existing?.requestPile !== pile ?
+            joinRequestMoved : null;
+      if (reason) {
+        throw new HttpsError("failed-precondition",
+          "This request changed since you sorted it.", {reason});
+      }
+    }
 
     if (
       decision === "approve" &&

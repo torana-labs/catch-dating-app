@@ -20,6 +20,11 @@ _EventAttendee _$EventAttendeeFromJson(
   phoneE164: json['phoneE164'] as String?,
   email: json['email'] as String?,
   externalReference: json['externalReference'] as String?,
+  requestPile: $enumDecodeNullable(
+    _$EventRequestPileEnumMap,
+    json['requestPile'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
   arrivalGroup: json['arrivalGroup'] as String?,
   ticketType: json['ticketType'] as String?,
   partySize: (json['partySize'] as num?)?.toInt() ?? 1,
@@ -90,6 +95,7 @@ Map<String, dynamic> _$EventAttendeeToJson(
   'phoneE164': instance.phoneE164,
   'email': instance.email,
   'externalReference': instance.externalReference,
+  'requestPile': _$EventRequestPileEnumMap[instance.requestPile],
   'arrivalGroup': instance.arrivalGroup,
   'ticketType': instance.ticketType,
   'partySize': instance.partySize,
@@ -152,6 +158,12 @@ const _$EventAttendeeStatusEnumMap = {
   EventAttendeeStatus.waitlisted: 'waitlisted',
   EventAttendeeStatus.checkedIn: 'checkedIn',
   EventAttendeeStatus.cancelled: 'cancelled',
+};
+
+const _$EventRequestPileEnumMap = {
+  EventRequestPile.letIn: 'letIn',
+  EventRequestPile.maybe: 'maybe',
+  EventRequestPile.notNow: 'notNow',
 };
 
 const _$EventAttendeeRevenueSourceEnumMap = {
