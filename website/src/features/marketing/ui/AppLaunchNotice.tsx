@@ -25,9 +25,6 @@ const noticeCities: readonly MarketCity[] = websiteCities.filter((city) => city.
 /** The form opens on the first open city; the visitor picks theirs. */
 const firstCity = noticeCities.find((city) => city.status === "live") ?? noticeCities[0];
 
-/** Every label the form reads from the page. */
-export const appLaunchNoticeLabelKeys = ["city", "interests"];
-
 function fill(template: string, values: Readonly<Record<string, string>>): string {
   return template.replace(/\{([A-Za-z0-9_]+)\}/gu, (match, token: string) => values[token] ?? match);
 }
@@ -38,7 +35,7 @@ export interface AppLaunchNoticeProps {
   readonly kicker?: string;
   readonly title?: string;
   readonly lead?: string;
-  /** The words only this page has, by key (appLaunchNoticeLabelKeys): the city field's label and the question over the plan chips. */
+  /** The words only this page has, by key: `city`, the city field's label, and `interests`, the question over the plan chips. */
   readonly labels: Readonly<Record<string, string>>;
 }
 

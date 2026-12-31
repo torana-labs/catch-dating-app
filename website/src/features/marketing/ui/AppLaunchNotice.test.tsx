@@ -4,7 +4,7 @@ import {homePageCopy} from "@content/homePage";
 import {websiteCities} from "@content/markets";
 import app from "@content/playbook/pages/resources/app.json";
 import {isJoinWaitlistHttpRequest} from "../../../shared/api/joinWaitlistContract";
-import {AppLaunchNotice, appLaunchNoticeLabelKeys} from "./AppLaunchNotice";
+import {AppLaunchNotice} from "./AppLaunchNotice";
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 
@@ -25,7 +25,7 @@ function stubWaitlist() {
 
 describe("AppLaunchNotice", () => {
   it("has every word it shows in the page's labels", () => {
-    expect(Object.keys(labels).sort()).toEqual([...appLaunchNoticeLabelKeys].sort());
+    expect(Object.keys(labels).sort()).toEqual(["city", "interests"]);
   });
 
   it("sends the homepage's app-launch notice: one message on launch, the same consent version, new plans off unless ticked", async () => {
