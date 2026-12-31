@@ -39,7 +39,7 @@ void main() {
       expect(mumbai.lifecycle, 'live');
       expect(mumbai.websiteListed, isTrue);
       expect(mumbai.toCityData().effectiveLifecycle, 'live');
-      expect(cityOptionByName('pune')!.lifecycle, 'waitlist');
+      expect(cityOptionByName('pune')!.lifecycle, 'live');
       final kathmandu = cityOptionByName('kathmandu')!;
       expect(kathmandu.lifecycle, 'hidden');
       expect(kathmandu.websiteListed, isFalse);

@@ -41,6 +41,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 CityData _city(String name) => cityOptionByName(name)!.toCityData();
 
+/// A city people can see but not book in yet. No city in the catalog is one
+/// today, so the closed Jaipur stands in.
+CityData get _launchingCity => _city('jaipur').copyWith(lifecycle: 'waitlist');
+
 String get _mumbaiMarketId => _city('mumbai').effectiveMarketId;
 
 OrganizerFollow _membership({
@@ -268,9 +272,10 @@ void main() {
     });
 
     test('ExploreState says launching soon for a city that is not live', () {
-      final waitlist = _city('delhi');
+      final waitlist = _launchingCity;
       expect(exploreCityIsLaunching(waitlist), isTrue);
       expect(exploreCityIsLaunching(_city('mumbai')), isFalse);
+      expect(exploreCityIsLaunching(_city('delhi')), isFalse);
 
       final state = ExploreState.from(
         city: waitlist,

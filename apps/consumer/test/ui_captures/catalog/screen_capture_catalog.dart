@@ -4523,7 +4523,7 @@ enum _OnboardingCaptureMode {
   likes,
   likesPicked,
   city,
-  cityLaunchingSoon,
+  cityPicked,
   photos,
   photosUploadFailure,
   prompts,
@@ -4673,7 +4673,7 @@ class _OnboardingCaptureSeederState
         _seedLikes(controller);
         controller.goToStep(OnboardingStep.city);
         break;
-      case _OnboardingCaptureMode.cityLaunchingSoon:
+      case _OnboardingCaptureMode.cityPicked:
         _seedLikes(controller);
         controller
           ..setCity('in-ka-bengaluru')
@@ -5485,12 +5485,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         const _OnboardingCapture(mode: _OnboardingCaptureMode.city),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_setup_city_launching_soon',
+    id: 'onboarding_setup_city_picked',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(
-      mode: _OnboardingCaptureMode.cityLaunchingSoon,
+      mode: _OnboardingCaptureMode.cityPicked,
     ),
   ),
   ScreenCaptureEntry(

@@ -249,12 +249,12 @@
     {
       "id": "onboarding_setup_city",
       "status": "captured",
-      "notes": "Setup step 4 with a live city picked and the notification toggles."
+      "notes": "Setup step 4 before a city is picked, with the notification toggles."
     },
     {
-      "id": "onboarding_setup_city_launching_soon",
+      "id": "onboarding_setup_city_picked",
       "status": "captured",
-      "notes": "Setup step 4 with a launching-soon city picked."
+      "notes": "Setup step 4 with a live city picked."
     },
     {
       "id": "onboarding_setup_city_expanded",
@@ -449,14 +449,14 @@
       ],
       "captureIds": [
         "onboarding_setup_city",
-        "onboarding_setup_city_launching_soon",
+        "onboarding_setup_city_picked",
         "onboarding_setup_city_expanded"
       ],
       "tests": [
         "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
         "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
       ],
-      "nextAction": "Captured with a live pick and a launching-soon pick, at phone and expanded widths."
+      "nextAction": "Captured before a pick and with a live pick, at phone and expanded widths. No city is launching soon today."
     },
     {
       "id": "photos_photo_gate",

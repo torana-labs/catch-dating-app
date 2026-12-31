@@ -37,6 +37,10 @@ final _now = DateTime(2026, 7, 1, 12);
 
 CityData _city(String name) => cityOptionByName(name)!.toCityData();
 
+/// A city people can see but not book in yet. No city in the catalog is one
+/// today, so the closed Jaipur stands in.
+CityData get _launchingCity => _city('jaipur').copyWith(lifecycle: 'waitlist');
+
 ExploreEventItem _item(String id, Organizer organizer, DateTime start) {
   final event = event_test.buildEvent(
     id: id,
@@ -427,9 +431,9 @@ void main() {
     testWidgets('a city that is not live says it is launching soon', (
       tester,
     ) async {
-      await _pumpExplore(tester, city: _city('delhi'));
+      await _pumpExplore(tester, city: _launchingCity);
 
-      expect(find.text('Delhi NCR is launching soon'), findsOneWidget);
+      expect(find.text('Jaipur is launching soon'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-format-all')), findsNothing);
       // Nothing to filter and nothing to map yet.
       expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
