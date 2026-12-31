@@ -47,6 +47,9 @@ export function targetFor({emulator}, aliases = readFirebaseProjectAliases()) {
     functions: `https://${REGION}-${DEV_PROJECT}.cloudfunctions.net`, storage: "https://firebasestorage.googleapis.com"};
 }
 
+/** The dev account that signs test people in. */
+const signerOf = (projectId) => [projectId, "appspot.gserviceaccount.com"].join("@");
+
 /** Opens the Admin SDK on [target], with the login already on this computer. */
 export function openAdmin(target) {
   if (target.emulator) {
@@ -59,9 +62,8 @@ export function openAdmin(target) {
   // A person's own login has to say which project its calls count against.
   if (!target.emulator) process.env.GOOGLE_CLOUD_QUOTA_PROJECT = target.projectId;
   const admin = createFunctionsRequire()("firebase-admin");
-  const signer = [target.projectId, "appspot.gserviceaccount.com"].join("@");
   admin.initializeApp({projectId: target.projectId, storageBucket: target.bucket,
-    ...(target.emulator ? {} : {credential: admin.credential.applicationDefault(), serviceAccountId: signer})});
+    ...(target.emulator ? {} : {credential: admin.credential.applicationDefault(), serviceAccountId: signerOf(target.projectId)})});
   return {admin, db: admin.firestore(), auth: admin.auth(), bucket: admin.storage().bucket()};
 }
 
@@ -81,7 +83,9 @@ export function loginHelp(message) {
     return "This computer has no fresh Google login. Run: gcloud auth application-default login";
   }
   if (/signBlob|iam\.serviceAccounts/iu.test(message)) {
-    return `This Google login may not sign test people in. On ${DEV_PROJECT} it needs the role "Service Account Token Creator".`;
+    return `This Google login may not sign test people in. On ${DEV_PROJECT} it needs the role "Service Account Token Creator". An owner can give it, then wait two minutes:\n` +
+      `      gcloud iam service-accounts add-iam-policy-binding ${signerOf(DEV_PROJECT)} --project ${DEV_PROJECT} ` +
+      `--role roles/iam.serviceAccountTokenCreator --member "user:$(gcloud config get-value account)"`;
   }
   if (/app.?check/iu.test(message)) {
     return "App Check refused the token. Set FIREBASE_APP_CHECK_DEBUG_TOKEN to a debug token registered for the dev web app.";

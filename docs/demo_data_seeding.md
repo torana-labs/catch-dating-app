@@ -118,7 +118,8 @@ node tool/demo/event_trial.mjs --remove <run> --apply
 
 The host does a day's work in minutes, so the trial waits out per-minute limits
 when it lets 60 people in. App Check uses `FIREBASE_APP_CHECK_DEBUG_TOKEN` when it
-is set, and otherwise a token from the Admin SDK. `--emulator` runs it on the
+is set, and otherwise a token from the Admin SDK. A login that can't sign test
+people in is told which role it needs and how to give it. `--emulator` runs it on the
 Auth, Firestore, Storage and Functions emulators of project `demo-catch`.
 
 ## Internal Demo Ops CLI
