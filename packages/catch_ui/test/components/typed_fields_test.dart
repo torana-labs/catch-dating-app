@@ -193,28 +193,33 @@ void main() {
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {
-      for (final (entry, keyboard, capitals, sign) in [
+      for (final (mode, keyboard, capitals, sign) in [
         (
-          CatchTextEntry.sentence,
+          CatchTextFieldMode.sentence,
           TextInputType.text,
           TextCapitalization.sentences,
           null,
         ),
         (
-          CatchTextEntry.name,
+          CatchTextFieldMode.name,
           TextInputType.text,
           TextCapitalization.words,
           null,
         ),
         (
-          CatchTextEntry.email,
+          CatchTextFieldMode.email,
           TextInputType.emailAddress,
           TextCapitalization.none,
           null,
         ),
-        (CatchTextEntry.web, TextInputType.url, TextCapitalization.none, null),
         (
-          CatchTextEntry.handle,
+          CatchTextFieldMode.web,
+          TextInputType.url,
+          TextCapitalization.none,
+          null,
+        ),
+        (
+          CatchTextFieldMode.handle,
           TextInputType.text,
           TextCapitalization.none,
           '@',
@@ -223,18 +228,18 @@ void main() {
         await tester.pumpWidget(
           _app(
             CatchTextField(
-              key: ValueKey(entry),
+              key: ValueKey(mode),
               label: 'Text',
               value: 'x',
-              entry: entry,
+              mode: mode,
               onChanged: (_) {},
             ),
           ),
         );
         final box = _box(tester);
-        expect(box.keyboardType, keyboard, reason: entry.name);
-        expect(box.textCapitalization, capitals, reason: entry.name);
-        expect(box.decoration!.prefixText, sign, reason: entry.name);
+        expect(box.keyboardType, keyboard, reason: mode.name);
+        expect(box.textCapitalization, capitals, reason: mode.name);
+        expect(box.decoration!.prefixText, sign, reason: mode.name);
       }
     });
 

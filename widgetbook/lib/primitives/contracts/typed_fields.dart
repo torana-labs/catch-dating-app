@@ -42,7 +42,7 @@ Widget catchTextFieldContractStates(BuildContext context) {
         child: CatchTextField(
           label: 'Instagram',
           help: 'Guests see this on your page.',
-          entry: CatchTextEntry.handle,
+          mode: CatchTextFieldMode.handle,
           value: 'lanternlane',
           onChanged: _ignore,
         ),
@@ -52,7 +52,7 @@ Widget catchTextFieldContractStates(BuildContext context) {
         child: CatchTextField(
           label: 'Booking page',
           error: 'Paste the whole link, starting with https://',
-          entry: CatchTextEntry.web,
+          mode: CatchTextFieldMode.web,
           value: 'lanternlane',
           onChanged: _ignore,
         ),
