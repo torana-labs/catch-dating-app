@@ -1,6 +1,7 @@
 import 'package:catch_ui/src/components/catch_picker_copy.dart';
 import 'package:catch_ui/src/components/catch_wheel_picker_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,7 @@ Future<DateTime?> showCatchDatePicker({
   required DateTime initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
-  required CatchPickerCopy copy,
+  CatchPickerCopy? copy,
   String? title,
 }) {
   if (!prefersCupertinoControls()) {
@@ -21,6 +22,7 @@ Future<DateTime?> showCatchDatePicker({
     );
   }
 
+  final words = copy ?? CatchCopyScope.of(context).datePicker;
   final minimumDate = DateUtils.dateOnly(firstDate);
   final maximumDate = DateUtils.dateOnly(lastDate);
   var selectedDate = DateUtils.dateOnly(
@@ -31,8 +33,8 @@ Future<DateTime?> showCatchDatePicker({
     context: context,
     semanticsDismissible: true,
     builder: (context) => CatchWheelPickerSheet(
-      copy: copy,
-      title: title ?? copy.title,
+      copy: words,
+      title: title ?? words.title,
       onCancel: () => Navigator.of(context).pop(),
       onDone: () => Navigator.of(context).pop(selectedDate),
       child: CupertinoDatePicker(
@@ -51,7 +53,7 @@ Future<DateTime?> showCatchDatePicker({
 Future<TimeOfDay?> showCatchTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,
-  required CatchPickerCopy copy,
+  CatchPickerCopy? copy,
   String? title,
 }) {
   if (!prefersCupertinoControls()) {
@@ -67,6 +69,7 @@ Future<TimeOfDay?> showCatchTimePicker({
     );
   }
 
+  final words = copy ?? CatchCopyScope.of(context).timePicker;
   var selectedTime = initialTime;
   final initialDateTime = DateTime(
     2000,
@@ -80,8 +83,8 @@ Future<TimeOfDay?> showCatchTimePicker({
     context: context,
     semanticsDismissible: true,
     builder: (context) => CatchWheelPickerSheet(
-      copy: copy,
-      title: title ?? copy.title,
+      copy: words,
+      title: title ?? words.title,
       onCancel: () => Navigator.of(context).pop(),
       onDone: () => Navigator.of(context).pop(selectedTime),
       child: CupertinoDatePicker(
