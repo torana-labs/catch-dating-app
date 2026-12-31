@@ -4,9 +4,11 @@
     "code": "catch_no_raw_button_control",
     "vehicle": "plugin",
     "replaces": [
+      "CupertinoSwitch",
       "Radio",
       "SegmentedButton",
-      "Switch"
+      "Switch",
+      "SwitchListTile"
     ],
     "replacement": "CatchToggleInput or CatchChoiceInput.segmented",
     "steeringGroup": "button",
@@ -23,13 +25,12 @@
     "SwitchInput",
     "OnOffSwitch"
   ],
-  "summary": "Canonical settings toggle control with animated pill track, primary on fill, quiet off track, surface knob, disabled opacity, Enter/Space activation, and a 2 px focus-visible ring.",
+  "summary": "Turns one setting on or off, at once. The phone's own switch in the Catch colors, in one size: it drags, ticks and follows the phone's motion and on and off label settings.",
   "dart": {
     "symbol": "CatchToggleInput",
     "file": "packages/catch_ui/lib/src/components/catch_toggle_input.dart",
     "constructors": [
-      "CatchToggleInput",
-      "CatchToggleInput.field"
+      "CatchToggleInput"
     ]
   },
   "react": {
@@ -46,7 +47,7 @@
         "disabled"
       ]
     },
-    "notes": "The settings switch on web, a role=switch button with the Flutter geometry and the toggle and field recipes; Admin settings use it. Acknowledgements and checklists use CatchCheckboxInput."
+    "notes": "The settings switch on web, a role=switch button at the size the Android app draws; Admin settings use it. Acknowledgements and checklists use CatchCheckboxInput."
   },
   "design": {
     "figma": {
@@ -93,29 +94,24 @@
       "on",
       "disabled",
       "semantic-labelled",
-      "keyboard-focused",
-      "field-recipe"
+      "keyboard-focused"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
-      "space.s2",
-      "space.s3",
-      "space.s4",
+      "size.switchW",
+      "size.switchH",
       "radius.pill",
       "theme.light.color.primary",
-      "theme.light.color.ink",
-      "theme.light.color.line2",
-      "theme.light.color.surface"
+      "theme.light.color.onPrimary",
+      "theme.light.color.switchOff"
     ],
     "dartRoles": [
-      "CatchLayout.toggleTrackWidth",
-      "CatchLayout.toggleKnobExtent",
-      "CatchFieldTokens.focusRingWidth",
-      "CatchElevation.toggleKnob"
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchOpacity.disabledControl"
     ],
     "goldens": [
-      "toggle_input_family"
+      "toggle_input_family",
+      "toggle_input_family_ios"
     ],
     "accessibility": {
       "largeText": {
@@ -134,7 +130,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use CatchField.toggle for labeled settings rows and CatchToggleInput for the boolean control. The field recipe shares the same interaction, semantics, focus and reduced-motion implementation with its existing compact geometry."
+      "Use CatchField.toggle for labeled settings rows and CatchToggleInput for the boolean control. Both draw the same switch."
     ]
   },
   "governance": {
@@ -159,7 +155,7 @@
       "catch.field.text_input",
       "catch.code_input"
     ],
-    "reason": "Edits a boolean through on/off track activation, including the existing compact field geometry. Text and code inputs own character editing and keyboard/text contracts, so the boolean control remains a distinct Input use case."
+    "reason": "Edits a boolean through on/off track activation. Text and code inputs own character editing and keyboard/text contracts, so the boolean control remains a distinct Input use case."
   },
   "system": {
     "name": "Switch",
