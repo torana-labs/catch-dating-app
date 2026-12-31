@@ -4,6 +4,7 @@ import 'package:catch_ui/src/components/catch_field_copy.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_field_status.dart';
 import 'package:catch_ui/src/components/catch_field_status_indicator.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -102,6 +103,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
       topPadding: topPadding,
       builder: (context) {
         final t = CatchTokens.of(context);
+        final lines = catchFieldTextLines(context, maxLines);
         return ConstrainedBox(
           constraints: const BoxConstraints(
             maxWidth: CatchLayout.fieldTrailingValueMaxWidth,
@@ -109,8 +111,8 @@ class CatchFieldTrailingRow extends StatelessWidget {
           child: Text(
             text,
             textAlign: TextAlign.right,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
+            maxLines: lines.maxLines,
+            overflow: lines.overflow,
             style: CatchTextStyles.fieldRowValue(
               context,
               color: t.ink2,
