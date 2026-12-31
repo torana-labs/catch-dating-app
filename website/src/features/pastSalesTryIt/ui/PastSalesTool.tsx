@@ -12,7 +12,7 @@ import {
   CatchStoreButton,
   CatchText,
 } from "@catch/web-ui";
-import {useId, type ReactNode} from "react";
+import {useEffect, useId, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {activeMarket} from "@content/markets";
 import {pastSalesTryItCopy as copy} from "@content/pastSalesTryIt";
@@ -103,9 +103,12 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
 
 /** The phone step, as the link tools ask it: brand and city start the private profile, then the phone is confirmed by code. */
 function AccountStep({controller}: {controller: PastSalesToolController}) {
-  const {state, flow} = controller;
+  const {state, flow, recordStep} = controller;
   const account = tryItCopy.account;
   const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
+  useEffect(() => {
+    if (sheet.stage === "code") recordStep("code_sent");
+  }, [sheet.stage, recordStep]);
   const verified = Boolean(state.caller?.phoneNumber);
   const cities = tryItCities();
   const inputMode = state.busy ? "inactive" : "editable";
@@ -259,7 +262,7 @@ function ReviewStep({controller, stage}: {controller: PastSalesToolController; s
 }
 
 /** "Claim it in Catch Host": the store badges and the number to sign in with, as the link tools end. */
-function ClaimInHost({phone, placement}: {phone: string | null; placement: string}) {
+function ClaimInHost({phone, placement, onClaim}: {phone: string | null; placement: string; onClaim: () => void}) {
   const stores = useAppDownloadCtas({placement, app: "host"});
   return (
     <CatchStack gap={12}>
@@ -268,7 +271,7 @@ function ClaimInHost({phone, placement}: {phone: string | null; placement: strin
       <CatchStack direction="row" gap={12} wrap>
         {stores.map((store) => (
           <CatchStoreButton badgeSrc={store.badgeSrc} comingSoon={store.comingSoon} href={store.href || undefined} key={store.store}
-            label={store.accessibleLabel} onClick={store.onClick} size="m" store={store.store} />
+            label={store.accessibleLabel} onClick={() => {onClaim(); store.onClick();}} size="m" store={store.store} />
         ))}
       </CatchStack>
     </CatchStack>
@@ -319,7 +322,7 @@ function StageBody({controller, form, analyticsPlacement}: PastSalesToolProps & 
           </CatchStack>
           <ReportView report={stage.report} />
           <CatchText as="p" variant="body">{tryItCopy.nothingLive}</CatchText>
-          <ClaimInHost phone={state.caller?.phoneNumber ?? null} placement={analyticsPlacement} />
+          <ClaimInHost onClaim={() => controller.recordStep("claimed")} phone={state.caller?.phoneNumber ?? null} placement={analyticsPlacement} />
         </CatchStack>
       );
     case "problem": {

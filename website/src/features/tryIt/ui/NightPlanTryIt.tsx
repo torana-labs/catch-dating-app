@@ -11,7 +11,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
-import type {ReactNode} from "react";
+import {useEffect, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {nightPlanFormats, nightPlanTryItCopy as copy, type NightPlanFormat} from "@content/nightPlanTryIt";
 import {tryItCopy} from "@content/tryIt";
@@ -67,8 +67,11 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
 }
 
 function AccountStep({controller}: {controller: NightPlanController}) {
-  const {state, flow} = controller;
+  const {state, flow, recordStep} = controller;
   const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
+  useEffect(() => {
+    if (sheet.stage === "code") recordStep("code_sent");
+  }, [sheet.stage, recordStep]);
   const account = tryItCopy.account;
   const verified = Boolean(state.caller?.phoneNumber);
   const cities = tryItCities();

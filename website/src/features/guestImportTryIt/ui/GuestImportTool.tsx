@@ -13,7 +13,7 @@ import {
   CatchStoreButton,
   CatchText,
 } from "@catch/web-ui";
-import type {ReactNode} from "react";
+import {useEffect, type ReactNode} from "react";
 import {guestImportTryItCopy as copy} from "@content/guestImportTryIt";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy} from "@content/tryIt";
@@ -96,8 +96,11 @@ function StartStep({controller, form}: {controller: GuestImportController; form:
 }
 
 function AccountStep({controller}: {controller: GuestImportController}) {
-  const {state, flow} = controller;
+  const {state, flow, recordStep} = controller;
   const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
+  useEffect(() => {
+    if (sheet.stage === "code") recordStep("code_sent");
+  }, [sheet.stage, recordStep]);
   const verified = Boolean(state.caller?.phoneNumber);
   const cities = tryItCities();
   const inputMode = state.busy ? "inactive" : "editable";
@@ -312,7 +315,7 @@ function DoneStep({controller, stage, placement}: {controller: GuestImportContro
       <CatchStack direction="row" gap={12} wrap>
         {stores.map((store) => (
           <CatchStoreButton badgeSrc={store.badgeSrc} comingSoon={store.comingSoon} href={store.href || undefined} key={store.store}
-            label={store.accessibleLabel} onClick={store.onClick} size="m" store={store.store} />
+            label={store.accessibleLabel} onClick={() => {controller.recordStep("claimed"); store.onClick();}} size="m" store={store.store} />
         ))}
       </CatchStack>
     </CatchStack>

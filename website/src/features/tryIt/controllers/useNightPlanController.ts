@@ -1,5 +1,6 @@
 import {createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
+import {useTryItSteps} from "./useTryItSteps";
 import {tryItSessionDraft} from "./useTryItToolController";
 import {createNightPlanFlow, siteNightRehearsal, type NightPlanFlow, type NightPlanFlowDeps, type NightPlanFlowState} from "../model/nightPlanFlow";
 
@@ -33,6 +34,13 @@ export function useNightPlanController() {
     return () => flow.dispose();
   }, [flow]);
   const state: NightPlanFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
+  // This tool has no claim link: the plan saved on the visitor's draft event is its last step.
+  const recordStep = useTryItSteps("night", {
+    started: state.stage.name !== "start" || state.format !== null || state.guests.trim() !== "",
+    phoneAsked: state.stage.name === "account" && !state.caller?.phoneNumber,
+    resultShown: state.stage.name === "plan",
+    claimed: state.save.name === "saved",
+  }, state.cityId);
   const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
     event?.preventDefault();
     void work();
@@ -40,6 +48,7 @@ export function useNightPlanController() {
   return {
     state,
     flow,
+    recordStep,
     submit: submitWith(() => flow.submit()),
     continueAccount: submitWith(() => flow.continueAccount()),
   };

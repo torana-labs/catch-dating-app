@@ -13,7 +13,7 @@ import {
   CatchStoreButton,
   CatchText,
 } from "@catch/web-ui";
-import type {ReactNode} from "react";
+import {useEffect, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy as copy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract";
@@ -127,12 +127,12 @@ function FormFlags({flags}: {flags: readonly TryItFormFlag[]}) {
 }
 
 /** Organizers already on the site that the page may belong to, each with its way to claim. */
-function Candidates({match}: {match: TryItOrganizerMatch}) {
+function Candidates({match, onClaim}: {match: TryItOrganizerMatch; onClaim: () => void}) {
   return (
     <CatchSection container="tile" title={copy.listed.possible}>
       {match.candidates.map((candidate) => (
         <CatchIndexRow density="compact" key={candidate.organizerId} title={candidate.name} wrap
-          trailing={candidate.claimable ? <CatchButton href={claimHref(candidate.organizerId)} label={copy.listed.claim} size="sm" variant="secondary" /> : undefined}
+          trailing={candidate.claimable ? <CatchButton href={claimHref(candidate.organizerId)} label={copy.listed.claim} onPressed={onClaim} size="sm" variant="secondary" /> : undefined}
           subtitle={candidate.claimable ? undefined : copy.listed.managed} />
       ))}
     </CatchSection>
@@ -140,7 +140,7 @@ function Candidates({match}: {match: TryItOrganizerMatch}) {
 }
 
 /** "Claim it in Catch Host": the store badges and the number to sign in with. Nothing is live until then. */
-function ClaimInHost({phone, placement}: {phone: string | null; placement: string}) {
+function ClaimInHost({phone, placement, onClaim}: {phone: string | null; placement: string; onClaim: () => void}) {
   const stores = useAppDownloadCtas({placement, app: "host"});
   return (
     <CatchStack gap={12}>
@@ -150,7 +150,7 @@ function ClaimInHost({phone, placement}: {phone: string | null; placement: strin
       <CatchStack direction="row" gap={12} wrap>
         {stores.map((store) => (
           <CatchStoreButton badgeSrc={store.badgeSrc} comingSoon={store.comingSoon} href={store.href || undefined} key={store.store}
-            label={store.accessibleLabel} onClick={store.onClick} size="m" store={store.store} />
+            label={store.accessibleLabel} onClick={() => {onClaim(); store.onClick();}} size="m" store={store.store} />
         ))}
       </CatchStack>
     </CatchStack>
@@ -208,8 +208,11 @@ function StartStep({controller, form, tool, placement}: {controller: TryItToolCo
 }
 
 function AccountStep({controller}: {controller: TryItToolController}) {
-  const {state, flow} = controller;
+  const {state, flow, recordStep} = controller;
   const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
+  useEffect(() => {
+    if (sheet.stage === "code") recordStep("code_sent");
+  }, [sheet.stage, recordStep]);
   const verified = Boolean(state.caller?.phoneNumber);
   const cities = tryItCities();
   const inputMode = state.busy ? "inactive" : "editable";
@@ -281,6 +284,7 @@ function ChannelsStep({controller, name}: {controller: TryItToolController; name
 function StageBody({controller, form, tool, placement, analyticsPlacement}: TryItToolProps & {controller: TryItToolController}) {
   const {state, flow} = controller;
   const {stage} = state;
+  const onClaim = () => controller.recordStep("claimed");
   switch (stage.name) {
     case "start":
       return <StartStep controller={controller} form={form} placement={placement} tool={tool} />;
@@ -327,7 +331,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
           {stage.step === "form" ? <FormFound form={stage.form} /> : null}
           {stage.step === "form" ? <FormFlags flags={stage.flags} /> : null}
           {stage.step === "organizer" ? <OrganizerFound proposal={stage.proposal} /> : null}
-          {stage.step === "organizer" && stage.match ? <Candidates match={stage.match} /> : null}
+          {stage.step === "organizer" && stage.match ? <Candidates match={stage.match} onClaim={onClaim} /> : null}
           {stage.step === "kit" ? (
             <CatchSection container="tile">
               {stage.links.map((link) => <CatchIndexRow density="compact" key={link.label} subtitle={link.kind === "promoter" ? copy.tools.kit.done.promoter : copy.tools.kit.done.channel} title={link.label} />)}
@@ -370,7 +374,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
               </CatchSection>
             </CatchStack>
           ) : null}
-          <ClaimInHost phone={state.caller?.phoneNumber ?? null} placement={analyticsPlacement} />
+          <ClaimInHost onClaim={onClaim} phone={state.caller?.phoneNumber ?? null} placement={analyticsPlacement} />
         </CatchStack>
       );
     case "listed": {
@@ -381,7 +385,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
           {first?.claimable ? (
             <CatchStack align="start" gap={8}>
               <CatchText as="p" tone="secondary" variant="body">{copy.listed.claimLead}</CatchText>
-              <CatchButton href={claimHref(first.organizerId)} label={copy.listed.claim} />
+              <CatchButton href={claimHref(first.organizerId)} label={copy.listed.claim} onPressed={onClaim} />
             </CatchStack>
           ) : (
             <CatchStack align="start" gap={8}>
@@ -389,7 +393,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
               <CatchButton href="/help/" label={copy.listed.help} variant="secondary" />
             </CatchStack>
           )}
-          {stage.match.candidates.length > 1 ? <Candidates match={{...stage.match, candidates: stage.match.candidates.slice(1)}} /> : null}
+          {stage.match.candidates.length > 1 ? <Candidates match={{...stage.match, candidates: stage.match.candidates.slice(1)}} onClaim={onClaim} /> : null}
           <CatchStack align="start"><CatchButton label={copy.review.back} onPressed={flow.startOver} variant="quiet" /></CatchStack>
         </CatchStack>
       );

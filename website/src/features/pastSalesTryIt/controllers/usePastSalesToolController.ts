@@ -1,5 +1,6 @@
 import {createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
+import {useTryItSteps} from "../../tryIt/controllers/useTryItSteps";
 import {createPastSalesFlow, type PastSalesFlow, type PastSalesFlowDeps, type PastSalesFlowState} from "../model/pastSalesFlow";
 
 /** What the report tool runs against: the site's command client unless a story or test provides another. */
@@ -27,6 +28,11 @@ export function usePastSalesToolController() {
     return () => flow.dispose();
   }, [flow]);
   const state: PastSalesFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
+  const recordStep = useTryItSteps("report", {
+    started: state.stage.name !== "start" || state.file !== null || Object.values(state.details).some((value) => value.trim() !== ""),
+    phoneAsked: state.stage.name === "account" && !state.caller?.phoneNumber,
+    resultShown: state.stage.name === "review" || state.stage.name === "done",
+  }, state.cityId);
   const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
     event?.preventDefault();
     void work();
@@ -34,6 +40,7 @@ export function usePastSalesToolController() {
   return {
     state,
     flow,
+    recordStep,
     submit: submitWith(() => flow.submit()),
     continueAccount: submitWith(() => flow.continueAccount()),
     submitMapping: submitWith(() => flow.submitMapping()),

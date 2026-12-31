@@ -2,6 +2,7 @@ import {createContext, createElement, useContext, useEffect, useState, useSyncEx
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
 import {createTryItFlow, type TryItDraftEvent, type TryItFlow, type TryItFlowDeps, type TryItFlowState} from "../model/tryItFlow";
 import type {TryItToolKind} from "../model/tryItModel";
+import {useTryItSteps, type TryItProgress} from "./useTryItSteps";
 
 const rememberedKey = "catch.tryIt.draftEvent";
 
@@ -42,6 +43,15 @@ export function provideTryItDeps(deps: TryItToolDeps, children: ReactNode): Reac
   return createElement(tryItDepsContext.Provider, {value: deps}, children);
 }
 
+/** The steps a link tool's state has reached. The kit's result is its links, not the event it brings over first. */
+function linkToolProgress({tool, stage, link, caller}: TryItFlowState): TryItProgress {
+  return {
+    started: stage.name !== "start" || link.trim() !== "",
+    phoneAsked: stage.name === "account" && !caller?.phoneNumber,
+    resultShown: stage.name === "listed" || stage.name === "done" || (stage.name === "review" && stage.step === tool),
+  };
+}
+
 /**
  * Owns one try-it tool on a page: its flow (./tryItFlow), made once and
  * dropped with the component, and the form handlers the view binds.
@@ -54,6 +64,7 @@ export function useTryItToolController(tool: TryItToolKind) {
     return () => flow.dispose();
   }, [flow]);
   const state: TryItFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
+  const recordStep = useTryItSteps(tool, linkToolProgress(state), state.cityId);
   const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
     event?.preventDefault();
     void work();
@@ -61,6 +72,7 @@ export function useTryItToolController(tool: TryItToolKind) {
   return {
     state,
     flow,
+    recordStep,
     submit: submitWith(() => flow.submit()),
     continueAccount: submitWith(() => flow.continueAccount()),
     makeLinks: submitWith(() => flow.makeLinks()),
