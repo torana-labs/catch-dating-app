@@ -310,7 +310,7 @@ test("the inbox lists oldest first with real totals, a page at a time", async ()
   assert.equal(listings.totals.types.all, 4, "type totals stay whole while one type is shown");
   const done = await h.list({scope: "done"});
   assert.deepEqual(done.items.map((item) => item.itemId), ["enquiry-intent-2"]);
-  await assert.rejects(h.list({}, {salesStaff: true}), /not authorized/);
+  await assert.rejects(h.list({}, {financeViewer: true}), /not authorized/);
   await assert.rejects(h.list({cursor: "bad"}), /cursor is invalid/);
 });
 

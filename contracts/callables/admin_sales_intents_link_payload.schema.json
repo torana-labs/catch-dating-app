@@ -34,6 +34,11 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 1000000000
+    },
+    "followUpAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When staff said they would come back to the lead; the Sales task is due then."
     }
   }
 }
