@@ -233,11 +233,12 @@ test("live tracking needs its dates and both daily limits", () => {
 
 test("a day's alerts are counted, then subscriptions stop", async () => {
   const db = new FakeFirestore({});
-  assert.equal(await alertsLeft(store(db), policy, NOW), true);
-  await countFlightAlert(store(db), NOW);
-  await countFlightAlert(store(db), NOW);
-  assert.equal(await alertsLeft(store(db), policy, NOW), false);
-  assert.equal(await alertsLeft(store(db), policy, NOW + 86_400_000), true);
+  const today = Date.now();
+  assert.equal(await alertsLeft(store(db), policy, today), true);
+  await countFlightAlert(store(db));
+  await countFlightAlert(store(db));
+  assert.equal(await alertsLeft(store(db), policy, today), false);
+  assert.equal(await alertsLeft(store(db), policy, today + 86_400_000), true);
 });
 
 test("departures, trains and untracked weddings cost nothing", async () => {

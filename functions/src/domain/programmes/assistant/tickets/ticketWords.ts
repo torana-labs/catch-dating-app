@@ -17,7 +17,7 @@ const NO = new Set(["no", "n", "nope", "no thanks", "wrong", "not right",
 /** Only a bare yes or no counts; anything longer is read as a message. */
 export function ticketAnswer(text: string | null): "yes" | "no" | null {
   const plain = (text ?? "").normalize("NFC").toLowerCase()
-    .replace(/[\u{1f3fb}-\u{1f3ff}\ufe0f]/gu, "")
+    .replace(/[\u{1f3fb}-\u{1f3ff}]/gu, "").replace(/\ufe0f/gu, "")
     .replace(/[.,!।]+/gu, " ").replace(/\s+/gu, " ").trim();
   return YES.has(plain) ? "yes" : NO.has(plain) ? "no" : null;
 }

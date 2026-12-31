@@ -131,7 +131,7 @@ export async function flightAlertWebhookHandler(
   const legId = typeof query["leg"] === "string" ? query["leg"] : null;
   const db = deps.firestore();
   const nowMillis = deps.now().getTime();
-  await countFlightAlert(db, nowMillis);
+  await countFlightAlert(db);
   if (!legId || legId.includes("/") || legId.length > 180) return "no-match";
   const flights = pushedFlights(body);
   if (flights.length === 0) return "no-match";
@@ -162,6 +162,9 @@ export async function flightAlertWebhookHandler(
   return applied ? "applied" : "skipped";
 }
 
+/** More guests than one wedding lands in the same minute. */
+const MAX_COMPANIONS = 400;
+
 /** Every leg of this wedding on exactly this flight, itself included. */
 export async function flightCompanions(db: FirebaseFirestore.Firestore,
   leg: ProgramTravelLegDocument, ref: FirebaseFirestore.DocumentReference):
@@ -169,7 +172,8 @@ export async function flightCompanions(db: FirebaseFirestore.Firestore,
     leg: ProgramTravelLegDocument}>> {
   const snap = await db.collection("programTravelLegs")
     .where("programId", "==", leg.programId)
-    .where("scheduledArrivalAt", "==", leg.scheduledArrivalAt).get();
+    .where("scheduledArrivalAt", "==", leg.scheduledArrivalAt)
+    .limit(MAX_COMPANIONS).get();
   const same = snap.docs.map((doc) => ({ref: doc.ref,
     leg: doc.data() as ProgramTravelLegDocument}))
     .filter((other) => other.ref.id !== ref.id && other.leg.kind === leg.kind &&

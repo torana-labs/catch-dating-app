@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import {defineString} from "firebase-functions/params";
 import {HttpsError} from "firebase-functions/v2/https";
+import {checkRateLimit} from "../../../platform/callables/rateLimit";
 
 // Nonsecret rollout intent is deliberately independent from credential storage.
 export const flightProviderPolicy = defineString(
@@ -88,28 +89,21 @@ export function pilotAllowsProgram(policy: FlightProviderPolicy,
     (policy.programIds === "all" || policy.programIds.includes(programId));
 }
 
-const alertDayRef = (db: FirebaseFirestore.Firestore, now: number) =>
-  db.collection("rateLimits").doc(
-    `flight-provider_flightAlertDay_${Math.floor(now / POLL_DAY_MILLIS)}`);
+const ALERT_DAY = "flightAlertDay";
 
-/** Counts one paid delivery. Every delivery is applied; see alertsLeft. */
-export async function countFlightAlert(db: FirebaseFirestore.Firestore,
-  now: number): Promise<void> {
-  const windowKey = Math.floor(now / POLL_DAY_MILLIS);
-  const ref = alertDayRef(db, now);
-  await db.runTransaction(async (tx) => {
-    const count = (await tx.get(ref)).data()?.count;
-    tx.set(ref, {uid: "flight-provider", action: "flightAlertDay", windowKey,
-      count: (Number.isSafeInteger(count) ? count : 0) + 1,
-      expiresAt: admin.firestore.Timestamp.fromMillis(
-        (windowKey + 2) * POLL_DAY_MILLIS)}, {merge: true});
-  });
+/** Counts one paid delivery. It never refuses one: see alertsLeft. */
+export async function countFlightAlert(
+  db: FirebaseFirestore.Firestore): Promise<void> {
+  await checkRateLimit(db, "flight-provider", ALERT_DAY,
+    {maxRequests: Number.MAX_SAFE_INTEGER, windowMs: POLL_DAY_MILLIS});
 }
 
 /** False once the day's deliveries are spent; polling carries on. */
 export async function alertsLeft(db: FirebaseFirestore.Firestore,
   policy: FlightAlertsPolicy, now: number): Promise<boolean> {
-  const count = (await alertDayRef(db, now).get()).data()?.count ?? 0;
+  const count = (await db.collection("rateLimits").doc(
+    `flight-provider_${ALERT_DAY}_${Math.floor(now / POLL_DAY_MILLIS)}`)
+    .get()).data()?.count ?? 0;
   return Number.isSafeInteger(count) && count < policy.maxAlertsPerDay;
 }
 
