@@ -4,9 +4,12 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_primary_rail.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 /// A segmented control's height: md 40, sm 32.
@@ -23,6 +26,10 @@ enum CatchPageTabBarSize {
 /// track, each with an optional [CatchOption.count]; the selected ink pill
 /// slides between equal items, or the items keep their own widths and scroll
 /// when [fill] is false. Moving around the app belongs to CatchTabBar.
+///
+/// It works as the phone's own segmented control does: a tap picks an item, a
+/// finger on the filled track carries the pill along and picks where it lets
+/// go, and every change ticks. Let go away from the track, nothing changes.
 class CatchPageTabBar<T> extends StatelessWidget implements CatchPrimaryRail {
   /// The system Segmented control.
   const CatchPageTabBar.segmented({
@@ -76,7 +83,7 @@ class CatchPageTabBar<T> extends StatelessWidget implements CatchPrimaryRail {
   );
 }
 
-class _CatchSegmentedPill<T> extends StatelessWidget {
+class _CatchSegmentedPill<T> extends StatefulWidget {
   const _CatchSegmentedPill({
     required this.selected,
     required this.options,
@@ -95,23 +102,136 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
   final String? label;
   final ValueListenable<double>? position;
 
+  @override
+  State<_CatchSegmentedPill<T>> createState() => _CatchSegmentedPillState<T>();
+}
+
+class _CatchSegmentedPillState<T> extends State<_CatchSegmentedPill<T>> {
   /// The track's inset around the pill.
   static const double _inset = CatchSpacing.micro3;
 
   /// How near an item a followed position counts as resting on it.
   static const double _settled = 0.001;
 
+  /// The item a finger holds the pill on, and after it lets go the item the
+  /// followed position is still on its way to.
+  int? _dragged;
+  bool _dragging = false;
+  bool _ticked = false;
+
+  int get _index => widget.options
+      .indexWhere((option) => option.value == widget.selected)
+      .clamp(0, widget.options.length - 1);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.position?.addListener(_arrive);
+  }
+
+  @override
+  void didUpdateWidget(_CatchSegmentedPill<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.position != widget.position) {
+      oldWidget.position?.removeListener(_arrive);
+      widget.position?.addListener(_arrive);
+    }
+    final dragged = _dragged;
+    if (dragged == null) return;
+    if (dragged >= widget.options.length ||
+        !widget.fill ||
+        widget.onChanged == null) {
+      _dragged = null;
+      _dragging = false;
+    } else if (!_dragging && (widget.position == null || dragged != _index)) {
+      _dragged = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.position?.removeListener(_arrive);
+    super.dispose();
+  }
+
+  /// Gives the pill back to the followed position once that has caught up.
+  void _arrive() {
+    final dragged = _dragged;
+    if (_dragging || dragged == null) return;
+    if ((widget.position!.value - dragged).abs() < _settled) {
+      setState(() => _dragged = null);
+    }
+  }
+
+  void _drag(int? to) {
+    if (to != null && !widget.options[to].enabled) return;
+    final from = _dragged ?? _index;
+    setState(() {
+      _dragging = true;
+      _dragged = to ?? _index;
+    });
+    if (to == null || to == from) return;
+    _ticked = true;
+    catchSelectionHaptic();
+  }
+
+  void _drop() {
+    if (!_dragging) return;
+    final to = _dragged!;
+    final ticked = _ticked;
+    _ticked = false;
+    if (to == _index) {
+      setState(() {
+        _dragging = false;
+        _dragged = null;
+      });
+      return;
+    }
+    setState(() => _dragging = false);
+    if (!ticked) catchSelectionHaptic();
+    final value = widget.options[to].value;
+    widget.onChanged!(value);
+    // A caller that keeps its value gets its pill back.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _dragging || _dragged != to) return;
+      if (widget.position == null || widget.selected != value) {
+        setState(() => _dragged = null);
+      }
+    });
+  }
+
+  void _cancelDrag() {
+    if (!_dragging) return;
+    setState(() {
+      _dragging = false;
+      _dragged = null;
+      _ticked = false;
+    });
+  }
+
+  void _pick(CatchOption<T> option) {
+    if (option.value != widget.selected) catchSelectionHaptic();
+    widget.onChanged!(option.value);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final _CatchSegmentedPill(
+      :options,
+      :selected,
+      :onChanged,
+      :size,
+      :fill,
+      :label,
+      :position,
+    ) = widget;
     final t = CatchTokens.of(context);
     final ground = CatchRootScope.groundOf(context);
-    final index = options
-        .indexWhere((option) => option.value == selected)
-        .clamp(0, options.length - 1);
-    final position = this.position;
+    final index = _index;
+    final dragged = _dragged;
     // A pill that follows a position moves with it and adds nothing.
     final duration =
-        position != null ||
+        position != null && dragged == null ||
             (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
         ? Duration.zero
         : GeneratedCatchDurationTokens.standard;
@@ -150,18 +270,26 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
         ),
       );
       final pressable = option.enabled && onChanged != null;
+      final pick = pressable ? () => _pick(option) : null;
       return Semantics(
+        role: SemanticsRole.tab,
         selected: on,
         button: true,
         enabled: pressable,
+        onTap: pick,
+        value: Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        )?.tabLabel(tabIndex: at + 1, tabCount: options.length),
         label: [
           option.semanticLabel ?? option.label,
           ?count?.toString(),
         ].join(' '),
         excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: pressable ? () => onChanged!(option.value) : null,
+        child: CatchPressSurface(
+          onTap: pick,
+          shape: const StadiumBorder(),
+          excludeFromSemantics: true,
           child: AnimatedDefaultTextStyle(
             duration: duration,
             style: TextStyle(color: color),
@@ -285,16 +413,48 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                 );
               }
 
-              return position == null
-                  ? pillAt(index.toDouble())
+              final pill = position == null || dragged != null
+                  ? pillAt((dragged ?? index).toDouble())
                   : ValueListenableBuilder<double>(
                       valueListenable: position,
                       builder: (context, at, _) => pillAt(at),
                     );
+              if (onChanged == null) return pill;
+              // Null well above or below the track, where letting go changes
+              // nothing.
+              int? itemAt(Offset finger) {
+                final height = constraints.maxHeight;
+                if (finger.dy < -height || finger.dy > height * 2) return null;
+                var left = switch (Directionality.of(context)) {
+                  TextDirection.ltr => finger.dx,
+                  TextDirection.rtl => constraints.maxWidth - finger.dx,
+                };
+                for (var i = 0; i < widths.length - 1; i++) {
+                  left -= widths[i];
+                  if (left < 0) return i;
+                }
+                return widths.length - 1;
+              }
+
+              return GestureDetector(
+                excludeFromSemantics: true,
+                dragStartBehavior: DragStartBehavior.down,
+                onHorizontalDragStart: (details) =>
+                    _drag(itemAt(details.localPosition)),
+                onHorizontalDragUpdate: (details) {
+                  final to = itemAt(details.localPosition);
+                  if ((to ?? index) != _dragged) _drag(to);
+                },
+                onHorizontalDragEnd: (_) => _drop(),
+                onHorizontalDragCancel: _cancelDrag,
+                child: pill,
+              );
             },
           );
     return Semantics(
+      role: SemanticsRole.tabBar,
       container: true,
+      explicitChildNodes: true,
       label: label,
       child: SizedBox(
         // At large text the track grows with its labels instead of cutting
