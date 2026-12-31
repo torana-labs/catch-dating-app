@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 
 /// The room above and below what a section's box holds.
 ///
-/// A row brings its own clear space, so it meets the box's edge. A paragraph,
+/// A row brings its own clear space, so it meets the box's edge, and so does
+/// anything with padding around it. A paragraph,
 /// a chip or a map brings none and gets [CatchSpacing.s4], as at the sides.
 /// [above] and [below] name the sides that need it: beside a line, a bar gets
 /// the same room it gets beside the box's edge.
@@ -64,11 +65,12 @@ class RenderCatchSectionSurface extends RenderShiftedBox {
     }
     final first = RenderCatchRowText.firstIn(child, outsideBoxes: true);
     final last = RenderCatchRowText.lastIn(child);
+    final padding = _paddingOf(child);
     final above = first == null
-        ? 0.0
+        ? padding.top
         : first.localToGlobal(Offset.zero, ancestor: child).dy;
     final below = last == null
-        ? 0.0
+        ? padding.bottom
         : child.size.height -
               last
                   .localToGlobal(Offset(0, last.textHeight), ancestor: child)
@@ -81,4 +83,13 @@ class RenderCatchSectionSurface extends RenderShiftedBox {
       Size(child.size.width, child.size.height + top + bottom),
     );
   }
+
+  /// The padding [box] puts around all it holds: room of its own, as a row's.
+  static EdgeInsets _paddingOf(RenderBox? box) => switch (box) {
+    RenderPadding(:final padding, :final textDirection) => padding.resolve(
+      textDirection,
+    ),
+    RenderProxyBox(:final child) => _paddingOf(child),
+    _ => EdgeInsets.zero,
+  };
 }

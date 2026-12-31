@@ -84,6 +84,36 @@ void main() {
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('what pads itself gets no more room beside the line', (
+    tester,
+  ) async {
+    const key = ValueKey<String>('answer');
+    await _pump(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: CatchSection(
+          children: [
+            CatchIndexRow(
+              title: 'Visits',
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            const Padding(
+              key: key,
+              padding: EdgeInsets.symmetric(vertical: CatchSpacing.s3),
+              child: SizedBox(height: 20),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(key)).dy,
+      tester.getBottomLeft(find.byType(CatchDivider)).dy,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('on Android each row is its own piece, 2 apart, with tight '
       'corners between rows and no arrows', (tester) async {
     await _pump(tester, _list());
