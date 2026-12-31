@@ -74,7 +74,7 @@ final class HostApplicationAnswerControllerProvider
 }
 
 String _$hostApplicationAnswerControllerHash() =>
-    r'fe1e239d59b36fa46111d1dd0d28a43ebaa57be0';
+    r'560071611600827c08c28831d40e85daf6a39be5';
 
 /// Sends one form's piles: the people who are in first, then the ones who
 /// are not, a lot at a time. It keeps itself alive until everyone has a

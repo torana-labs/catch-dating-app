@@ -31,7 +31,6 @@ class HostApplicationSortRow extends StatelessWidget {
     final l10n = context.l10n;
     final name = hostFormEntryName(entry) ?? l10n.hostFormsAnonymous;
     final answers = hostFormEntryAnswers(entry);
-    final id = entry.application!.applicationId;
     return CatchIndexRow(
       title: name,
       subtitle: answers.isEmpty ? null : answers,
@@ -39,21 +38,37 @@ class HostApplicationSortRow extends StatelessWidget {
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
       density: CatchIndexRowSize.compact,
       onTap: onOpen,
-      end: CatchRowEnd.choice([
-        for (final choice in hostSortChoices)
-          CatchChip.selectable(
-            key: ValueKey<String>('host-sort-$id-${choice.name}'),
-            label: hostPileText(l10n, choice),
-            selected: pile == choice,
-            contractExemption:
-                'Goes out as sortOrganizerApplications.pile, which validates it.',
-            semanticsLabel: l10n.hostSortMovePerson(
-              name: name,
-              pile: hostPileText(l10n, choice),
-            ),
-            onChanged: (chosen) => onMove(chosen ? choice : null),
-          ),
-      ]),
+      end: hostPileRowEnd(
+        l10n,
+        id: entry.application!.applicationId,
+        name: name,
+        pile: pile,
+        onMove: onMove,
+      ),
     );
   }
 }
+
+/// The three piles under a person's row. The one they are in is chosen;
+/// choosing it again puts them back to sort.
+CatchRowEnd hostPileRowEnd(
+  AppLocalizations l10n, {
+  required String id,
+  required String name,
+  required HostApplicationPile? pile,
+  required ValueChanged<HostApplicationPile?> onMove,
+}) => CatchRowEnd.choice([
+  for (final choice in hostSortChoices)
+    CatchChip.selectable(
+      key: ValueKey<String>('host-sort-$id-${choice.name}'),
+      label: hostPileText(l10n, choice),
+      selected: pile == choice,
+      contractExemption:
+          'Goes out as the pile of a sort callable, which validates it.',
+      semanticsLabel: l10n.hostSortMovePerson(
+        name: name,
+        pile: hostPileText(l10n, choice),
+      ),
+      onChanged: (chosen) => onMove(chosen ? choice : null),
+    ),
+]);

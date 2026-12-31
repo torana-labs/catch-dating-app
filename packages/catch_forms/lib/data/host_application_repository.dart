@@ -221,10 +221,6 @@ class HostApplicationMove {
 /// one a teammate has just changed.
 typedef HostApplicationNote = ({String text, int expectedRevision});
 
-/// What became of one move: it was saved, someone had answered them already,
-/// the note had changed meanwhile, or they left.
-enum HostApplicationSortOutcome { saved, decided, changed, unavailable }
-
 class HostApplicationReviewResult {
   const HostApplicationReviewResult({
     required this.organizerId,

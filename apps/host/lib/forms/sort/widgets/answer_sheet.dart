@@ -19,6 +19,8 @@ class HostAnswerSheet extends StatefulWidget {
     required this.onSend,
     required this.onDone,
     this.tally,
+    this.letInBody,
+    this.notNowBody,
   });
 
   /// Everyone in the In and Not now piles, by application.
@@ -30,6 +32,10 @@ class HostAnswerSheet extends StatefulWidget {
 
   /// The count as it would be once everyone in is let in.
   final HostApplicationTally? tally;
+
+  /// What each pile's people hear, when it is not what applicants do.
+  final String? letInBody;
+  final String? notNowBody;
 
   /// How sending them is going, or went.
   final HostApplicationAnswerState answer;
@@ -96,13 +102,13 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
                   HostApplicationPile.letIn,
                   letIn,
                   l10n.hostAnswerLetIn(count: letIn.length),
-                  l10n.hostAnswerLetInBody,
+                  widget.letInBody ?? l10n.hostAnswerLetInBody,
                 ),
                 (
                   HostApplicationPile.notNow,
                   notNow,
                   l10n.hostAnswerNotNow(count: notNow.length),
-                  l10n.hostAnswerNotNowBody,
+                  widget.notNowBody ?? l10n.hostAnswerNotNowBody,
                 ),
               ])
                 if (people.isNotEmpty)

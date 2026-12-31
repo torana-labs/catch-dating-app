@@ -7,6 +7,8 @@ import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
+import 'package:catch_host_app/events/requests/guest_picks_controller.dart';
+import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
@@ -44,13 +46,14 @@ class HostEventGuestsSection extends ConsumerStatefulWidget {
 
 class _HostEventGuestsSectionState
     extends ConsumerState<HostEventGuestsSection> {
-  HostEventGuestList _list = HostEventGuestList.booked;
   HostRosterInsightFilter _label = HostRosterInsightFilter.all;
 
   @override
   Widget build(BuildContext context) {
     final request = widget.request;
     final state = ref.watch(hostEventGuestsControllerProvider(request));
+    final picks = ref.watch(_picks);
+    final picker = ref.read(_picks.notifier);
     // Let in and Offer run one keyed mutation per guest; a failed one shows
     // its error notice, and a running one marks the guest's row busy.
     final guestMutations = <String, List<Mutation<Object?>>>{
@@ -112,16 +115,38 @@ class _HostEventGuestsSectionState
     final downloading = share.isPending;
     return HostEventGuestsBody(
       state: state,
-      list: _list,
+      list: picks.list,
       pending: pending,
       downloading: downloading,
-      onList: (list) => setState(() => _list = list),
+      onList: picker.showList,
       label: _label,
-      onLabel: (label) => setState(() => _label = label),
+      onLabel: (label) {
+        picker.pick(null);
+        setState(() => _label = label);
+      },
+      pile: picks.pile,
+      onPile: picker.showPile,
+      onMove: (guest, pile) => unawaited(
+        moveHostEventRequests(
+          context,
+          request: request,
+          piles: {guest.uid!: pile},
+          name: guest.name,
+        ),
+      ),
+      picked: picks.picked,
+      onPicking: picker.pick,
+      onPick: picker.toggle,
       onLetIn: _letIn,
       onOffer: _offer,
       offeringAll: ref.watch(offerAllMutation).isPending,
-      onOfferAll: () => _offerAll(state.offerAllUids),
+      onOfferAll: () => unawaited(
+        offerHostEventPlaces(
+          context,
+          eventId: request.eventId,
+          uids: state.offerAllUids,
+        ),
+      ),
       onGuest: (guest) => unawaited(_openGuest(guest)),
       onMessageAll: () => context.pushNamed(
         Routes.hostInboxScreen.name,
@@ -134,6 +159,9 @@ class _HostEventGuestsSectionState
           .retryHostEventGuestsReads(request),
     );
   }
+
+  HostEventGuestPicksControllerProvider get _picks =>
+      hostEventGuestPicksControllerProvider(widget.request.eventId);
 
   void _letIn(HostEventGuest guest) {
     final uid = guest.uid;
@@ -173,23 +201,6 @@ class _HostEventGuestsSectionState
     );
   }
 
-  void _offerAll(List<String> uids) {
-    if (uids.isEmpty) return;
-    final eventId = widget.request.eventId;
-    _quietly(
-      HostEventBookingController.createWaitlistOfferMutation(
-        HostEventBookingController.bulkWaitlistOfferMutationKey(
-          eventId: eventId,
-        ),
-      ).run(
-        ref,
-        (tx) => tx
-            .get(hostEventBookingControllerProvider.notifier)
-            .createWaitlistOffers(eventId: eventId, userIds: uids),
-      ),
-    );
-  }
-
   void _decline(HostEventGuest guest) {
     final uid = guest.uid;
     if (uid == null) return;
@@ -219,7 +230,9 @@ class _HostEventGuestsSectionState
   Future<void> _openGuest(HostEventGuest guest) async {
     final uid = guest.uid;
     if (uid == null) return;
-    if (_list != HostEventGuestList.asked) return _openBookedGuest(guest, uid);
+    if (ref.read(_picks).list != HostEventGuestList.asked) {
+      return _openBookedGuest(guest, uid);
+    }
     final l10n = context.l10n;
     final choice = await showCatchAdaptiveDialog<_AskedChoice>(
       context: context,

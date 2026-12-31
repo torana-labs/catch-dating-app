@@ -4,6 +4,7 @@ import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
+import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -818,6 +819,64 @@ void main() {
       expect(functions.callables['decideEventJoinRequest']!.calls, [
         {'eventId': 'event-9', 'userId': 'runner-2', 'decision': 'approve'},
       ]);
+    });
+
+    test('sortRequests moves a lot at a time and says what became', () async {
+      (functions.httpsCallable('sortEventRequests') as TestHttpsCallable)
+          .resultData = {
+        'eventId': 'event-9',
+        'guests': [
+          {'userId': 'runner-0', 'outcome': 'saved'},
+          {'userId': 'runner-1', 'outcome': 'decided'},
+        ],
+      };
+
+      final outcomes = await repository.sortRequests(
+        eventId: 'event-9',
+        piles: {
+          for (var index = 0; index < 101; index++)
+            'runner-$index': index == 0 ? null : EventRequestPile.maybe,
+        },
+      );
+
+      final calls = functions.callables['sortEventRequests']!.calls;
+      expect(calls, hasLength(2));
+      expect(calls.last, {
+        'eventId': 'event-9',
+        'guests': [
+          {'userId': 'runner-100', 'pile': 'maybe'},
+        ],
+      });
+      expect(((calls.first! as Map)['guests'] as List).first, {
+        'userId': 'runner-0',
+        'pile': null,
+      });
+      expect(outcomes['runner-1'], EventRequestSortOutcome.decided);
+    });
+
+    test('answerRequests sends the pile each guest is in', () async {
+      (functions.httpsCallable('answerEventRequests') as TestHttpsCallable)
+          .resultData = {
+        'eventId': 'event-9',
+        'guests': [
+          {'userId': 'runner-2', 'outcome': 'full'},
+        ],
+      };
+
+      final outcomes = await repository.answerRequests(
+        eventId: 'event-9',
+        piles: {'runner-2': EventRequestPile.letIn},
+      );
+
+      expect(functions.callables['answerEventRequests']!.calls, [
+        {
+          'eventId': 'event-9',
+          'guests': [
+            {'userId': 'runner-2', 'pile': 'letIn'},
+          ],
+        },
+      ]);
+      expect(outcomes, {'runner-2': EventRequestAnswerOutcome.full});
     });
 
     test('cancelSignUpViaFunction calls the matching Cloud Function', () async {

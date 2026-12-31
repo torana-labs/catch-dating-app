@@ -2720,6 +2720,8 @@ visual, release, or runtime verification.
   the whole team shares, with a running count by an answer the team picks.
   Sorting tells nobody. Review and send answers the In and Not now piles, one
   person at a time, and lists whoever it could not answer and why.
+- Requests to join an event use the same piles on Guests, Asked, counted against
+  the event's places. Waitlist can offer places to several chosen guests at once.
 - Generic application forms use their exact submitted response authority.
   Legacy native applications continue to require their participant data grant.
   Withdrawn or inaccessible evidence cannot be approved or used for targeting.

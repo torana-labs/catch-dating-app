@@ -144,6 +144,10 @@ export function writeCatchBookingRoster(params: {
         "Guest",
       now}), {merge: true});
   }
+  // Answered or taken back, so out of the team's piles.
+  if (slot.existing?.requestPile && booking.hostApprovalStatus !== "pending") {
+    tx.set(slot.attendeeRef, {requestPile: null}, {merge: true});
+  }
   if (slot.linkedAttendeeId !== slot.attendeeRef.id) {
     tx.set(slot.bookingRef, {attendeeId: slot.attendeeRef.id},
       {merge: true});
