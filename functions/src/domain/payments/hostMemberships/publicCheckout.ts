@@ -5,6 +5,7 @@ import {
   hostMembershipRestrictionCopy,
   readHostMembershipContext,
 } from "./entitlementReader";
+import {currentListPrice, rosterFromEvent} from "../../events/eventPolicy";
 import {hostMembershipBenefitUseId} from "./ids";
 import {collections} from "./membershipStore";
 import {BRAND} from "../../../platform/generated/brand";
@@ -22,13 +23,16 @@ export interface PublicMemberQuoteTerms {
 export async function publicHostMembershipQuoteTerms(params: {
   db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;
   eventId: string; event: EventDocument; uid: string; nowMillis: number;
+  /** What a guest without a membership pays now; the event's own price
+   * unless early-bird pricing has raised it. */
+  listPriceInPaise?: number;
 }): Promise<PublicMemberQuoteTerms | null> {
   const {event, nowMillis} = params;
   const context = await readHostMembershipContext({db: params.db,
     tx: params.tx, organizerId: event.organizerId,
     uid: params.uid, eventId: params.eventId, nowMillis});
   const entitlement = evaluateHostMembershipContext(context,
-    event.priceInPaise ?? 0, nowMillis, event);
+    params.listPriceInPaise ?? event.priceInPaise ?? 0, nowMillis, event);
   if (!entitlement.admission.allowed) {
     throw new HttpsError("failed-precondition",
       hostMembershipRestrictionCopy[entitlement.admission.reason]);
@@ -46,13 +50,15 @@ export async function publicHostMembershipQuoteTerms(params: {
 /** Best-effort savings record after a discounted public paid admission. */
 export async function recordPublicMemberBenefitUse(params: {
   db: FirebaseFirestore.Firestore; eventId: string; uid: string;
-  paidAmountPaise: number; nowMillis: number;
+  /** The booking's places, already counted in the event's totals. */
+  paidAmountPaise: number; placeCount: number; nowMillis: number;
 }): Promise<void> {
   const {db, eventId, uid, nowMillis} = params;
   const event = (await db.collection("events").doc(eventId).get()).data() as
     EventDocument | undefined;
   if (!event) return;
-  const list = event.priceInPaise ?? 0;
+  const list = currentListPrice(event, Math.max(0,
+    rosterFromEvent(event).totalBooked - params.placeCount)).priceInPaise;
   if (params.paidAmountPaise >= list) return;
   const context = await readHostMembershipContext({db,
     organizerId: event.organizerId, uid, eventId, nowMillis});

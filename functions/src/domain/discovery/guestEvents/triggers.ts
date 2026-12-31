@@ -5,6 +5,9 @@ import {
   onDocumentCreated,
   onDocumentWritten,
 } from "firebase-functions/v2/firestore";
+import type {EventDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
+import {currentListPrice} from "../../events/eventPolicy";
 import {reconcilePublicEvent} from "../../events/publicEventProjection";
 import {eventGuestEntries, refreshEventGuestEntry} from "./eventGuestEntry";
 import {guestEventStatuses, refreshGuestEventStatus} from
@@ -48,6 +51,19 @@ export function eventTermsChanged(before: Data, after: Data): boolean {
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
   return changed(before, after,
     [...keys].filter((key) => !bookingCounters.has(key)));
+}
+
+/**
+ * Whether an event write moved its early-bird price, the one part of a
+ * guest's list card that bookings can change.
+ * @param {Data} before The previous version.
+ * @param {Data} after The new version.
+ * @return {boolean} True when guests' cards show an old price.
+ */
+export function earlyBirdPriceMoved(before: Data, after: Data): boolean {
+  const price = (data: Data) =>
+    currentListPrice(data as EventDocument).priceInPaise;
+  return Boolean(before && after) && price(before) !== price(after);
 }
 
 /**
@@ -252,7 +268,8 @@ async function refreshEventGuestEntryWrite(eventId: string,
   before: Data, after: Data): Promise<void> {
   // The public copy (#1666) carries live counts, so every write refreshes it.
   await reconcilePublicEvent(eventId);
-  if (!eventTermsChanged(before, after)) return;
+  if (!eventTermsChanged(before, after) &&
+      !earlyBirdPriceMoved(before, after)) return;
   const db = admin.firestore();
   await refreshEventGuestEntry(db, eventId);
   // Status rows carry the guest's list card, so this also refreshes it.

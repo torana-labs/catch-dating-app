@@ -1,5 +1,7 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
+import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
+import {currentListPrice} from "./eventPolicy";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
 
 /**
@@ -15,6 +17,8 @@ import {isEventPubliclyAccessible} from "./eventPublicationAccess";
  * applied here, on the server, rather than only in the apps:
  * - a hidden price (priceHiddenUntilBookingOpens while Catch registration is
  *   closed) leaves out priceInPaise and zeroes every eventPolicy amount;
+ * - an early-bird price is the price of the next booking, without the rule
+ *   behind it;
  * - a hidden plan (planVisibleToGuests false) leaves out the running order;
  * - a hidden guest list (showGuestList false) leaves out the checked-in and
  *   waitlisted counts. bookedCount stays: both apps and the website show
@@ -46,12 +50,14 @@ export const PUBLIC_EVENT_FIELDS = [
 /**
  * Public fields computed from the canonical document rather than copied:
  * listing is always written so the list rule can require it, synthetic folds
- * the demo markers into one flag, and eventOrigin and runtimeAccess lose
- * their provider evidence and join id.
+ * the demo markers into one flag, eventOrigin and runtimeAccess lose their
+ * provider evidence and join id, and priceRisesAsPlacesFill says early-bird
+ * pricing can still raise the price without giving the host's numbers.
  * @internal A test checks every public field is copied or listed here.
  */
 export const PUBLIC_EVENT_DERIVED_FIELDS =
-  ["listing", "synthetic", "eventOrigin", "runtimeAccess"] as const;
+  ["listing", "synthetic", "eventOrigin", "runtimeAccess",
+    "priceRisesAsPlacesFill"] as const;
 
 /**
  * events fields that never reach the public copy.
@@ -90,10 +96,17 @@ export function publicEventPriceHidden(source: {
     source.publicRegistrationEnabled !== true;
 }
 
+/** An event's pricing without the host's early-bird numbers. */
+function withoutFillPricing(pricing: Source): Source {
+  const rest = {...pricing};
+  delete rest.fillPricing;
+  return rest;
+}
+
 /**
  * The event policy with every amount zeroed, for a hidden price. Admission,
- * cancellation and settlement terms stay; demand pricing rules go, since
- * their steps and caps are amounts too.
+ * cancellation and settlement terms stay; demand and early-bird pricing go,
+ * since their steps and caps are amounts too.
  * @param {unknown} policy events/{id}.eventPolicy.
  * @return {unknown} The policy without prices.
  */
@@ -102,10 +115,31 @@ function withoutPrices(policy: unknown): unknown {
   const pricing = record(bundle?.pricing);
   if (!bundle || !pricing) return policy;
   const adjustments = record(pricing.cohortAdjustmentsInPaise) ?? {};
-  return {...bundle, pricing: {...pricing, basePriceInPaise: 0,
+  return {...bundle, pricing: {...withoutFillPricing(pricing),
+    basePriceInPaise: 0,
     cohortAdjustmentsInPaise: Object.fromEntries(
       Object.keys(adjustments).map((cohort) => [cohort, 0])),
     demandPricingRules: []}};
+}
+
+/**
+ * An early-bird event at the price of its next booking. Guests see that
+ * price and that it can go up, never the host's step, interval or maximum.
+ * @param {Source} source The canonical event document.
+ * @return {Source} The public fields to replace, empty without such pricing.
+ */
+function earlyBirdPrice(source: Source): Source {
+  const bundle = record(source.eventPolicy);
+  const pricing = record(bundle?.pricing);
+  if (!bundle || !pricing || !("fillPricing" in pricing)) return {};
+  const {priceInPaise, risesAsPlacesFill} =
+    currentListPrice(source as unknown as EventDocument);
+  return {
+    priceInPaise,
+    eventPolicy: {...bundle, pricing: {...withoutFillPricing(pricing),
+      basePriceInPaise: priceInPaise}},
+    ...(risesAsPlacesFill ? {priceRisesAsPlacesFill: true} : {}),
+  };
 }
 
 /**
@@ -137,6 +171,8 @@ export function projectPublicEvent(source: Source): Source {
     if (projection.eventPolicy !== undefined) {
       projection.eventPolicy = withoutPrices(projection.eventPolicy);
     }
+  } else {
+    Object.assign(projection, earlyBirdPrice(source));
   }
   if (source.planVisibleToGuests === false) delete projection.itinerary;
   if (source.showGuestList === false) {

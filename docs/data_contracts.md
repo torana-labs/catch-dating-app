@@ -2977,6 +2977,9 @@ the server:
 - while the price is hidden (`priceHiddenUntilBookingOpens` and Catch
   registration closed) `priceInPaise` is left out and every `eventPolicy`
   amount is zero; guest event cards carry a null price too;
+- with early-bird pricing, `priceInPaise` and the policy's base price are the
+  price of the next booking and `priceRisesAsPlacesFill: true` says it can still
+  go up; the host's step, interval and maximum never reach the copy;
 - while the guest list is hidden, `checkedInCount` and `waitlistedCount` are
   left out. `bookedCount` stays, because both apps and the website show places
   left for every event; hiding it would need those surfaces to show open or
@@ -7447,6 +7450,30 @@ bundle invariant. Bundle version 2 couples pricing and cancellation semantics:
 Backend event create/update normalization derives this relationship rather than
 trusting a client-supplied cancellation value. Version 1 remains readable for
 legacy event documents.
+
+### Early-bird pricing
+
+`pricing.fillPricing` (`stepInPaise`, `maxIncreaseInPaise`, `placesPerStep`)
+raises every guest's price as places fill:
+
+`base + min(maxIncrease, step * floor(places taken / placesPerStep))`
+
+It is absent or null when off. It is dropped on a free event, and a write that
+also carries `demandPricingRules` is refused, so only one rule moves a price.
+Places taken are the seats admission already counts: booked places, checkout and
+pair holds, and live waitlist offers other than the guest's own. A cancellation
+lowers the count and the price with it.
+
+- `events/{id}.priceInPaise` stays the base price; only the quote moves.
+  `eventPolicy.ts` (`fillPriceIncreaseInPaise`, `currentListPrice`) is the one
+  place that works it out, and `EventPricingPolicy` mirrors it in Dart. Both run
+  the cases in `contracts/parity/event_booking_viewer_cases.json`.
+- Every place in one booking pays the price quoted when it started. The payment
+  keeps that amount, so a later rise never changes it and a refund returns it.
+- A guest pays only a price they were shown: `managePublicEventCheckout` refuses
+  a reviewed quote that no longer matches, and the app compares the server's
+  quote with the price on its Book sheet.
+- Changing it takes the "money" permission, like any other price.
 
 ### Message stop
 

@@ -1,5 +1,6 @@
 import type {EventDocument} from "../../../platform/generated/firestoreAdminTypes";
 import type {GuestEventCard} from "../../../platform/generated/guestEventCard";
+import {currentListPrice} from "../../events/eventPolicy";
 import {publicEventPriceHidden} from "../../events/publicEventProjection";
 import {isProgramEvent} from "../../../platform/records/programEvents";
 
@@ -29,8 +30,9 @@ const count = (value: unknown): number | null =>
 
 /**
  * The fields a guest's own event lists show, from one event. No live booking
- * counts: a booking must never rewrite other guests' cards. A price the host
- * hides until booking opens is null here, as on the public copy (#1666).
+ * counts: a booking must never rewrite other guests' cards, except the one
+ * that moves an early-bird price to its next step. A price the host hides
+ * until booking opens is null here, as on the public copy (#1666).
  * Null when the event cannot be listed (no organizer, start time or format).
  * @param {string} eventId The event id.
  * @param {EventDocument | undefined} event The event.
@@ -75,8 +77,9 @@ export function guestEventCard(
     locationDetails: text(event.locationDetails),
     description: text(event.description),
     capacityLimit: count(event.capacityLimit),
-    priceInPaise: publicEventPriceHidden(event) ?
-      null : count(event.priceInPaise),
+    priceInPaise: publicEventPriceHidden(event) ||
+      count(event.priceInPaise) === null ?
+      null : currentListPrice(event).priceInPaise,
     currency: text(event.currency),
     priceHiddenUntilBookingOpens: event.priceHiddenUntilBookingOpens === true,
     publicRegistrationEnabled: event.publicRegistrationEnabled === true,

@@ -132,6 +132,8 @@ export function assertPublicRegistrationAvailability(
  * with one, the member's own place is the one member-priced place and the
  * quote says so (memberPlaceCount, guestUnitAmountPaise). A one-place quote
  * carries no place fields, so it matches what older clients echo.
+ * listAmountPaise is the list price now: with early-bird pricing it follows
+ * the places taken, and every place in one booking pays the same one.
  */
 export function publicCheckoutQuote(
   eventId: string,
@@ -142,6 +144,7 @@ export function publicCheckoutQuote(
   memberTerms: PublicMemberQuoteTerms | null = null,
   placeCount = 1,
   hasWaitlistOfferAccess = false,
+  listAmountPaise = event.priceInPaise!,
 ): PublicCheckoutQuote {
   const places = publicBookingPlaces(placeCount);
   assertPublicRegistrationPolicy(event, organizer, "paid", nowMillis,
@@ -156,7 +159,6 @@ export function publicCheckoutQuote(
   }
   // A member price is the member's own benefit: their place takes it, and
   // each guest's place is an ordinary ticket at the list price.
-  const listAmountPaise = event.priceInPaise!;
   const unitAmountPaise = memberTerms?.priceInPaise ?? listAmountPaise;
   const memberParty = memberTerms !== null && places > 1;
   const guestUnitAmountPaise = memberParty ? listAmountPaise : unitAmountPaise;

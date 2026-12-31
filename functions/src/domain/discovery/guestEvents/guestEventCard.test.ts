@@ -6,6 +6,7 @@ import type {EventDocument} from "../../../platform/generated/firestoreAdminType
 import type {GuestEventCard} from "../../../platform/generated/guestEventCard";
 import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {guestEventCard} from "./guestEventCard";
+import {earlyBirdPriceMoved} from "./triggers";
 import {refreshSavedEventCard, refreshSavedEventCardsForEvent} from
   "./savedEventCards";
 
@@ -59,6 +60,21 @@ test("a price hidden until booking opens is left off the card", () => {
   const open = guestEventCard("e1", asEvent(event({
     priceHiddenUntilBookingOpens: true, publicRegistrationEnabled: true})));
   assert.equal(open?.priceInPaise, 25000);
+});
+
+test("an early-bird card follows the price, and only a step moves it", () => {
+  const earlyBird = (bookedCount: number) => event({bookedCount,
+    eventPolicy: {pricing: {basePriceInPaise: 25000,
+      cohortAdjustmentsInPaise: {}, demandPricingRules: [], fillPricing: {
+        stepInPaise: 5000, maxIncreaseInPaise: 10000, placesPerStep: 10}}}});
+  const card = guestEventCard("e1", asEvent(earlyBird(10)));
+  assert.equal(card?.priceInPaise, 30000);
+  assert.equal(card?.demandPricing, false);
+  assert.equal(earlyBirdPriceMoved(earlyBird(8), earlyBird(9)), false);
+  assert.equal(earlyBirdPriceMoved(earlyBird(9), earlyBird(10)), true);
+  assert.equal(earlyBirdPriceMoved(earlyBird(10), earlyBird(9)), true);
+  assert.equal(earlyBirdPriceMoved(event({bookedCount: 9}),
+    event({bookedCount: 10})), false);
 });
 
 test("an event that cannot be listed has no card", () => {

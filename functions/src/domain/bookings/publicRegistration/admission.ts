@@ -325,10 +325,10 @@ async function recordAdmittedMemberBenefitUse(
     const payment = parsePublicPayment((await db
       .collection(PUBLIC_PAYMENT_COLLECTION).doc(paymentId).get()).data(),
     paymentId);
+    const {unitAmountPaise, placeCount} = publicPaymentPlaces(payment);
     await recordPublicMemberBenefitUse({db, eventId: payment.eventId,
-      uid: payment.recipientUid,
-      paidAmountPaise: publicPaymentPlaces(payment).unitAmountPaise,
-      nowMillis});
+      uid: payment.recipientUid, paidAmountPaise: unitAmountPaise,
+      placeCount, nowMillis});
   } catch {
     return;
   }

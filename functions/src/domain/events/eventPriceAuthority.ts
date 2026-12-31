@@ -9,12 +9,14 @@ export interface EventPrice {
   basePriceInPaise: number;
   cohortAdjustmentsInPaise?: unknown;
   demandPricingRules?: readonly unknown[];
+  fillPricing?: unknown;
 }
 
 const rules = (price: EventPrice): string => canonicalJson([
   Object.entries((price.cohortAdjustmentsInPaise ?? {}) as object)
     .filter(([, value]) => value !== 0 && value != null).sort(),
   price.demandPricingRules ?? [],
+  price.fillPricing ?? null,
 ]);
 
 /**

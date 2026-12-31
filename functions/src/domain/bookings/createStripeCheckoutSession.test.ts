@@ -289,6 +289,50 @@ test("host-membership gates apply to Stripe checkout", async () => {
   }
 });
 
+test("an early-bird price counts booked, held and offered places",
+  async () => {
+    const charge = async (bookedCount: number, offered: boolean) => {
+      const event = buildEventDoc({bookedCount, crossPathsPairHeldCount: 1});
+      event.eventPolicy = {...event.eventPolicy!, pricing: {
+        ...event.eventPolicy!.pricing, fillPricing: {stepInPaise: 500,
+          maxIncreaseInPaise: 1000, placesPerStep: 10}}};
+      const expiresAt = {toMillis: () => Date.now() + 60_000};
+      const firestore = new FakeFirestore({
+        "events/event-1": event,
+        "users/runner-1": {gender: "man", interestedInGenders: ["woman"]},
+        "organizers/organizer-1": buildOrganizerDoc(),
+        "organizerPaymentConnections/organizer-1_stripe_test":
+          buildStripeConnectionDoc(),
+        ...(offered ? {
+          "eventWaitlistOffers/event-1_other": {eventId: "event-1",
+            uid: "other", status: "active", expiresAt},
+          "eventBookings/event-1_other": {eventId: "event-1", uid: "other",
+            status: "waitlisted"},
+          "eventBookingPrivateFacts/event-1_other": {eventId: "event-1",
+            uid: "other", cohortAtOffer: "womenInterestedInMen"},
+        } : {}),
+      });
+      return (await createStripeCheckoutSessionHandler(
+        buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),
+        {
+          ...stripeCheckoutDeps,
+          firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+          stripe: () => stripeClient({
+            createCheckoutSession: async () => ({id: "cs_test_123",
+              url: "https://checkout.stripe.com/c/pay/cs_test_123",
+              paymentStatus: "unpaid", amountTotal: null, currency: null,
+              paymentIntentId: null, metadata: {}}),
+          }),
+          serverTimestamp: () => "server-now",
+          stripeMode: () => "test",
+          checkRateLimit: async () => undefined,
+        })).amountMinor;
+    };
+    assert.equal(await charge(8, false), 3500);
+    assert.equal(await charge(8, true), 4000);
+    assert.equal(await charge(9, false), 4000);
+  });
+
 function membershipContext(options: {
   member: boolean;
   membersOnly?: boolean;

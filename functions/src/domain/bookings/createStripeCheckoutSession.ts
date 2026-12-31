@@ -233,10 +233,13 @@ export async function createStripeCheckoutSessionHandler(
     });
   }
 
+  // Early-bird pricing counts every seat already spoken for, as admission
+  // does; demand pricing keeps comparing the booked and waitlisted groups.
   const amountMinor = pairHold?.requesterPriceInPaise ?? quotePriceInPaise({
     policy,
     cohortId,
-    roster: rosterFromEvent(event),
+    roster: {...rosterFromEvent(event),
+      totalBooked: admissionRoster.totalBooked},
   });
   if (!Number.isInteger(amountMinor) || amountMinor <= 0) {
     throw new HttpsError(

@@ -46,6 +46,16 @@ export type EventCancellationPolicyId =
   | "standard"
   | "strict";
 
+/**
+ * Early-bird pricing: every guest's price goes up by the step each time
+ * placesPerStep more places are taken, up to the maximum increase.
+ */
+export interface EventFillPricing {
+  stepInPaise: number;
+  maxIncreaseInPaise: number;
+  placesPerStep: number;
+}
+
 export interface EventPolicyBundleDocument {
   version: number;
   admission: {
@@ -89,6 +99,8 @@ export interface EventPolicyBundleDocument {
       freeSkew: number;
       demandStep: number;
     }>;
+    /** Absent or null when early-bird pricing is off. */
+    fillPricing?: EventFillPricing | null;
   };
   cancellation: {
     policyId: EventCancellationPolicyId;
@@ -134,6 +146,7 @@ export function normalizePolicy(policy: EventPolicyBundleDocument):
   const basePriceInPaise = Math.max(0, Math.trunc(
     policy.pricing?.basePriceInPaise ?? 0
   ));
+  const fillPricing = fillPricingOf(policy.pricing);
   return {
     version: 2,
     admission: {
@@ -171,6 +184,7 @@ export function normalizePolicy(policy: EventPolicyBundleDocument):
         policy.pricing?.cohortAdjustmentsInPaise
       ),
       demandPricingRules: policy.pricing?.demandPricingRules ?? [],
+      ...(fillPricing ? {fillPricing} : {}),
     },
     cancellation: {
       policyId: basePriceInPaise === 0 ?
@@ -296,6 +310,79 @@ export function rosterFromEvent(event: EventDocument): EventRosterSnapshot {
   };
 }
 
+const maxPriceInPaise = 100_000_000;
+
+/**
+ * The early-bird pricing a stored policy may use: null when it is off, on a
+ * free event, and beside demand pricing, which already moves the price.
+ */
+export function fillPricingOf(pricing:
+  Partial<EventPolicyBundleDocument["pricing"]> | null | undefined
+): EventFillPricing | null {
+  const fill = pricing?.fillPricing;
+  if (!fill || !((pricing?.basePriceInPaise ?? 0) > 0) ||
+      (pricing?.demandPricingRules ?? []).length > 0) return null;
+  const {stepInPaise, maxIncreaseInPaise, placesPerStep} = fill;
+  return [stepInPaise, maxIncreaseInPaise, placesPerStep].every((value) =>
+    Number.isSafeInteger(value) && value > 0) ?
+    {stepInPaise, maxIncreaseInPaise, placesPerStep} : null;
+}
+
+/** What early-bird pricing adds for a guest booking the next place. */
+export function fillPriceIncreaseInPaise(
+  pricing: Partial<EventPolicyBundleDocument["pricing"]> | null | undefined,
+  placesTaken: number
+): number {
+  const fill = fillPricingOf(pricing);
+  if (!fill) return 0;
+  const steps = Math.floor(
+    Math.max(0, Math.trunc(placesTaken)) / fill.placesPerStep);
+  return Math.min(fill.maxIncreaseInPaise, steps * fill.stepInPaise);
+}
+
+/**
+ * The price every guest is asked for now, before any rule for one group or
+ * for members, and whether a later place can cost more. The places taken
+ * are the event's own counts unless the caller has read fresher ones.
+ */
+export function currentListPrice(
+  event: EventDocument,
+  placesTaken = rosterFromEvent(event).totalBooked
+): {priceInPaise: number; risesAsPlacesFill: boolean} {
+  const pricing = (event.eventPolicy as
+    EventPolicyBundleDocument | null | undefined)?.pricing;
+  const increase = fillPriceIncreaseInPaise(pricing, placesTaken);
+  const lastPlace = fillPriceIncreaseInPaise(pricing,
+    (event.capacityLimit ?? Number.MAX_SAFE_INTEGER) - 1);
+  return {priceInPaise: (event.priceInPaise ?? 0) + increase,
+    risesAsPlacesFill: lastPlace > increase};
+}
+
+/**
+ * Refuses early-bird pricing a host could not have meant. Stored policies
+ * are read through fillPricingOf, which never throws.
+ */
+export function assertFillPricing(
+  policy: Partial<EventPolicyBundleDocument> | null | undefined
+): void {
+  const pricing = policy?.pricing;
+  const fill = pricing?.fillPricing;
+  if (!fill || pricing.basePriceInPaise === 0) return;
+  if ((pricing.demandPricingRules ?? []).length > 0) {
+    throw new HttpsError("invalid-argument",
+      "Choose early-bird pricing or pricing that balances the guest list, " +
+      "not both.");
+  }
+  if (fill.maxIncreaseInPaise < fill.stepInPaise) {
+    throw new HttpsError("invalid-argument",
+      "The most the price can go up must be at least one step.");
+  }
+  if (pricing.basePriceInPaise + fill.maxIncreaseInPaise > maxPriceInPaise) {
+    throw new HttpsError("invalid-argument",
+      "Early-bird pricing would take the price past the highest allowed.");
+  }
+}
+
 export function quotePriceInPaise(params: {
   policy: EventPolicyBundleDocument;
   cohortId: string;
@@ -306,6 +393,7 @@ export function quotePriceInPaise(params: {
   const pricing = params.policy.pricing;
   let amount = pricing.basePriceInPaise;
   amount += pricing.cohortAdjustmentsInPaise?.[params.cohortId] ?? 0;
+  amount += fillPriceIncreaseInPaise(pricing, params.roster.totalBooked);
 
   for (const rule of pricing.demandPricingRules ?? []) {
     if (params.cohortId !== rule.pricedCohortId) continue;

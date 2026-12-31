@@ -1133,6 +1133,691 @@
         "restriction": null,
         "quoteInPaise": 50000
       }
+    },
+    {
+      "name": "early bird before anyone books",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {},
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 0,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "early bird one place short of a step",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 9
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 9,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "early bird at exactly one step",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 10
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 10,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 60000
+      }
+    },
+    {
+      "name": "early bird at two steps",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 20
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 20,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 70000
+      }
+    },
+    {
+      "name": "early bird stops at its maximum",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 30
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 30,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 75000
+      }
+    },
+    {
+      "name": "early bird counts a held pair place",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 9
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 10,
+        "crossPathsPairHeldCount": 1,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 60000
+      }
+    },
+    {
+      "name": "early bird is the same for every group",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "menInterestedInWomen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 10
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 10,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 60000
+      }
+    },
+    {
+      "name": "early bird on an approval event",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "manualApproval",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": true,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 10
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 10,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": true,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 60000
+      }
+    },
+    {
+      "name": "early bird switched off",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": null
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 30
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 30,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "early bird leaves a free event free",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 0,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "notApplicable"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 30
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 30,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 0
+      }
+    },
+    {
+      "name": "early bird never adds to demand pricing",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 60,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {},
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": [
+            {
+              "pricedCohortId": "menInterestedInWomen",
+              "balancingCohortId": "womenInterestedInMen",
+              "stepAdjustmentInPaise": 2000,
+              "maxAdjustmentInPaise": 10000,
+              "freeSkew": 0,
+              "demandStep": 1
+            }
+          ],
+          "fillPricing": {
+            "stepInPaise": 10000,
+            "maxIncreaseInPaise": 25000,
+            "placesPerStep": 10
+          }
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "menInterestedInWomen",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 10
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 10,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 52000
+      }
     }
   ],
   "entitlement": [

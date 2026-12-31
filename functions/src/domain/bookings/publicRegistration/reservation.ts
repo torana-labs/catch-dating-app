@@ -24,7 +24,9 @@ import {
   prepareCheckoutHold,
   applyCheckoutHold,
 } from "../seatAuthority/checkoutSeatHold";
-import {rosterWithReservedWaitlistOffersInTransaction} from "../../events/eventPolicy";
+import {currentListPrice, fillPricingOf,
+  rosterWithReservedWaitlistOffersInTransaction} from
+  "../../events/eventPolicy";
 import {
   assertCurrentPublicGuest,
   readPublicEventSource,
@@ -53,6 +55,31 @@ import {publicHostMembershipQuoteTerms} from
   "../../payments/hostMemberships/publicCheckout";
 
 /**
+ * The list price a guest starting checkout now pays for each place. Without
+ * early-bird pricing it is the event's own price and nothing else is read.
+ * With it, the places taken are what the seat ledger and live waitlist
+ * offers already hold, the same count that decides whether a place is left.
+ */
+async function currentCheckoutListPrice(input: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  eventId: string;
+  event: EventDocument;
+  uid: string;
+  nowMillis: number;
+}): Promise<number> {
+  const {db, tx, eventId, event, uid, nowMillis} = input;
+  if (!fillPricingOf(event.eventPolicy?.pricing)) return event.priceInPaise!;
+  const ledger = await new FirestoreSeatTransaction(db, tx).ledger(eventId);
+  if (!ledger) registrationUnavailable();
+  const roster = await rosterWithReservedWaitlistOffersInTransaction(tx, db,
+    eventId, {bookedCountsByCohort: {}, waitlistedCountsByCohort: {},
+      totalBooked: ledger.occupied + heldSeatCount(ledger)},
+    {nowMillis, excludeUid: uid});
+  return currentListPrice(event, roster.totalBooked).priceInPaise;
+}
+
+/**
  * The quote one signed-in guest reviews and pays. An accepted waitlist offer
  * skips the paid-membership gate and its member price, as the app's Stripe
  * checkout does, so the offer is paid at the list price.
@@ -69,12 +96,13 @@ export async function publicGuestCheckoutQuote(input: {
   hasWaitlistOfferAccess: boolean;
 }): Promise<PublicCheckoutQuote> {
   const {db, tx, eventId, event, uid, nowMillis} = input;
+  const listPriceInPaise = await currentCheckoutListPrice(input);
   return publicCheckoutQuote(eventId, event, input.organizer, nowMillis,
     await publicGuestMembership({db, tx, event, uid, nowMillis}),
     input.hasWaitlistOfferAccess ? null :
       await publicHostMembershipQuoteTerms({db, tx, eventId, event, uid,
-        nowMillis}),
-    input.placeCount, input.hasWaitlistOfferAccess);
+        nowMillis, listPriceInPaise}),
+    input.placeCount, input.hasWaitlistOfferAccess, listPriceInPaise);
 }
 
 export async function reservePublicPayment(input: {

@@ -131,7 +131,12 @@
       "minimum": 0,
       "maximum": 100000000,
       "x-catch-ownership": "trigger-owned",
-      "description": "Left out while the price is hidden (priceHiddenUntilBookingOpens and Catch registration not open)."
+      "description": "The price of the next booking: the event's base price, plus what early-bird pricing (eventPolicy.pricing.fillPricing) has added for the places taken so far. Left out while the price is hidden (priceHiddenUntilBookingOpens and Catch registration not open)."
+    },
+    "priceRisesAsPlacesFill": {
+      "type": "boolean",
+      "x-catch-ownership": "trigger-owned",
+      "description": "True while early-bird pricing can still raise the price as more places are taken. Left out otherwise, and while the price is hidden. The host's own step, interval and maximum never reach this copy."
     },
     "currency": {
       "type": "string",
@@ -180,7 +185,7 @@
     },
     "eventPolicy": {
       "type": "object",
-      "description": "events/{eventId}.eventPolicy. While the price is hidden (priceHiddenUntilBookingOpens and Catch registration not open) every pricing amount is zero and demandPricingRules is empty, so the copy cannot reveal the price.",
+      "description": "events/{eventId}.eventPolicy. While the price is hidden (priceHiddenUntilBookingOpens and Catch registration not open) every pricing amount is zero and demandPricingRules is empty, so the copy cannot reveal the price. With early-bird pricing, basePriceInPaise is the price of the next booking and fillPricing is left out.",
       "x-catch-ownership": "trigger-owned"
     },
     "crossPathsDiscoveryEnabled": {

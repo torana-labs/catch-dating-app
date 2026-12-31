@@ -6,8 +6,9 @@ import type {EventDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import type {UpdatePrivateEventDetailsCallablePayload} from
   "../../../platform/generated/updatePrivateEventDetailsCallablePayload";
-import {EventPolicyBundleDocument, eventPolicyFromEvent, initialPolicyFromTerms,
-  normalizeInviteCode, normalizePolicy} from "../eventPolicy";
+import {EventPolicyBundleDocument, assertFillPricing, eventPolicyFromEvent,
+  initialPolicyFromTerms, normalizeInviteCode, normalizePolicy} from
+  "../eventPolicy";
 import {prepareEventMutationLedger} from "../eventPolicyMutation";
 import {canonicalJson} from
   "../../formats/eventSetupPreferences/resolve";
@@ -39,6 +40,7 @@ export function eventListingTermsPatch(event: EventDocument,
     event.constraints ?? {minAge: 0, maxAge: 99, maxMen: null,
       maxWomen: null};
   if (terms.eventPolicy) {
+    assertFillPricing(terms.eventPolicy as EventPolicyBundleDocument);
     const policy = normalizePolicy(
       terms.eventPolicy as EventPolicyBundleDocument);
     if (policy.admission.capacityLimit !== terms.capacityLimit ||

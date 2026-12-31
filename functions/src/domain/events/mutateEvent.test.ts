@@ -686,6 +686,47 @@ test("createEventHandler accepts client event-policy snapshots", async () => {
   assert.equal(h.firestore.get("events/event-1")?.capacityLimit, 20);
 });
 
+test("createEventHandler stores early-bird pricing it can keep", async () => {
+  const policy = (pricing: FakeData) => ({
+    version: 2,
+    admission: {
+      format: "open",
+      capacityLimit: 20,
+      waitlistPolicy: {mode: "rankedOffer", offerWindowMinutes: 20},
+      inviteRequired: false,
+      membershipRequired: false,
+      manualApprovalRequired: false,
+      privateAccessPolicy: {mode: "none", inviteCodeHint: null,
+        privateLinkEnabled: false},
+      cohortCapacityLimits: {},
+      balancedRatioPolicy: null,
+    },
+    pricing: {basePriceInPaise: 40000, cohortAdjustmentsInPaise: {},
+      demandPricingRules: [], ...pricing},
+    cancellation: {policyId: "standard"},
+    settlement: {hostPayoutTiming: "afterEventCompletion"},
+  });
+  const fillPricing = {stepInPaise: 5000, maxIncreaseInPaise: 20000,
+    placesPerStep: 5};
+  const h = harness({"organizers/club-1": organizer()});
+  await createEventHandler(request("host-1", payload({capacityLimit: 20,
+    priceInPaise: 40000, eventPolicy: policy({fillPricing})})), h.deps);
+  const created = h.firestore.get("events/event-1")!;
+  assert.deepEqual(((created.eventPolicy as FakeData).pricing as FakeData)
+    .fillPricing, fillPricing);
+  // The event keeps its starting price; only the quote moves.
+  assert.equal(created.priceInPaise, 40000);
+
+  const other = harness({"organizers/club-1": organizer()});
+  await assert.rejects(() => createEventHandler(request("host-1", payload({
+    capacityLimit: 20, priceInPaise: 40000, eventPolicy: policy({fillPricing,
+      demandPricingRules: [{pricedCohortId: "menInterestedInWomen",
+        balancingCohortId: "womenInterestedInMen",
+        stepAdjustmentInPaise: 1000, maxAdjustmentInPaise: 2000, freeSkew: 1,
+        demandStep: 1}]})})), other.deps),
+  (error) => assertHttpsCode(error, "invalid-argument"));
+});
+
 test("createEventHandler creates event success plans atomically", async () => {
   const h = harness({"organizers/club-1": organizer()});
 

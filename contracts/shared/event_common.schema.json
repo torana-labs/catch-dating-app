@@ -972,7 +972,8 @@
                   "demandStep": {"type": "integer", "minimum": 1, "maximum": 1000}
                 }
               }
-            }
+            },
+            "fillPricing": {"$ref": "#/definitions/eventFillPricing"}
           }
         },
         "cancellation": {
@@ -1036,6 +1037,17 @@
         }
       }
     },
+    "eventFillPricing": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Early-bird pricing: every guest's price goes up by stepInPaise each time placesPerStep more places are taken, until it is maxIncreaseInPaise above the base price. Absent or null when off. Paid events only, and never beside demandPricingRules.",
+      "required": ["stepInPaise", "maxIncreaseInPaise", "placesPerStep"],
+      "properties": {
+        "stepInPaise": {"type": "integer", "minimum": 1, "maximum": 100000000},
+        "maxIncreaseInPaise": {"type": "integer", "minimum": 1, "maximum": 100000000},
+        "placesPerStep": {"type": "integer", "minimum": 1, "maximum": 1000}
+      }
+    },
     "eventPolicyDefaults": {
       "type": "object",
       "additionalProperties": false,
@@ -1065,6 +1077,7 @@
           "minimum": 0,
           "maximum": 100000000
         },
+        "fillPricing": {"$ref": "#/definitions/eventFillPricing"},
         "cancellationPolicyId": {
           "type": "string",
           "enum": ["flexible", "standard", "strict"]

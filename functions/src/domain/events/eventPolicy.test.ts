@@ -5,7 +5,9 @@ import type {EventDocument} from
 import {
   cohortIds,
   EventPolicyBundleDocument,
+  assertFillPricing,
   assertPolicyAllowsSignup,
+  currentListPrice,
   signupPolicyDecision,
   quotePriceInPaise,
   attendeeRefundInPaise,
@@ -92,6 +94,62 @@ test("quotePriceInPaise includes same-cohort waitlist demand", () => {
     }),
     55000
   );
+});
+
+const earlyBird = {stepInPaise: 10000, maxIncreaseInPaise: 25000,
+  placesPerStep: 10};
+const withPricing = (
+  pricing: Partial<EventPolicyBundleDocument["pricing"]>
+): EventPolicyBundleDocument => ({...policy("standard"), pricing: {
+  ...policy("standard").pricing, basePriceInPaise: 50000, ...pricing}});
+
+test("early-bird pricing is kept only where it can apply", () => {
+  const stored = (pricing: Partial<EventPolicyBundleDocument["pricing"]>) =>
+    normalizePolicy(withPricing(pricing)).pricing;
+  assert.deepEqual(stored({fillPricing: earlyBird}).fillPricing, earlyBird);
+  // Off, it leaves no trace, so older events read and hash as they did.
+  assert.equal("fillPricing" in stored({}), false);
+  assert.equal("fillPricing" in stored({fillPricing: null}), false);
+  assert.equal("fillPricing" in stored({fillPricing: earlyBird,
+    basePriceInPaise: 0}), false);
+  assert.equal("fillPricing" in stored({fillPricing: {...earlyBird,
+    placesPerStep: 0}}), false);
+});
+
+test("the current price counts held pairs and falls as places free up", () => {
+  const event = (counts: object) => ({capacityLimit: 40, priceInPaise: 50000,
+    eventPolicy: withPricing({fillPricing: earlyBird}), ...counts,
+  }) as unknown as EventDocument;
+  assert.deepEqual(currentListPrice(event({bookedCount: 9})),
+    {priceInPaise: 50000, risesAsPlacesFill: true});
+  assert.deepEqual(currentListPrice(event({bookedCount: 9,
+    crossPathsPairHeldCount: 1})),
+  {priceInPaise: 60000, risesAsPlacesFill: true});
+  // At the maximum the price has nowhere left to go.
+  assert.deepEqual(currentListPrice(event({bookedCount: 30})),
+    {priceInPaise: 75000, risesAsPlacesFill: false});
+  // Nor does it when the next step is past the last place.
+  assert.deepEqual(currentListPrice({...event({bookedCount: 3}),
+    capacityLimit: 10} as EventDocument),
+  {priceInPaise: 50000, risesAsPlacesFill: false});
+  assert.deepEqual(currentListPrice(event({bookedCount: 10})).priceInPaise -
+    currentListPrice(event({bookedCount: 9})).priceInPaise, 10000);
+});
+
+test("a host's early-bird numbers must make sense together", () => {
+  const refusal = (pricing: Partial<EventPolicyBundleDocument["pricing"]>) =>
+    () => assertFillPricing(withPricing(pricing));
+  assert.doesNotThrow(refusal({fillPricing: earlyBird}));
+  assert.doesNotThrow(refusal({fillPricing: null}));
+  assert.throws(refusal({fillPricing: earlyBird, demandPricingRules: [{
+    pricedCohortId: cohortIds.menInterestedInWomen,
+    balancingCohortId: cohortIds.womenInterestedInMen,
+    stepAdjustmentInPaise: 1, maxAdjustmentInPaise: 1, freeSkew: 0,
+    demandStep: 1}]}), /not both/u);
+  assert.throws(refusal({fillPricing: {...earlyBird,
+    maxIncreaseInPaise: 9999}}), /at least one step/u);
+  assert.throws(refusal({fillPricing: earlyBird,
+    basePriceInPaise: 99_990_000}), /highest allowed/u);
 });
 
 test("manual approval policy blocks direct signup until host approval", () => {

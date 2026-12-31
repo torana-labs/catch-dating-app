@@ -65,6 +65,7 @@ import {
 } from "./eventPayloadNormalization";
 import {
   EventPolicyBundleDocument,
+  assertFillPricing,
   normalizeInviteCode,
   normalizePolicy,
 } from "./eventPolicy";
@@ -907,6 +908,7 @@ function buildCreateEventDoc(
   const maxMen = data.constraints?.maxMen;
   const maxWomen = data.constraints?.maxWomen;
   const hasLegacyCaps = maxMen != null || maxWomen != null;
+  assertFillPricing((data as CreateEventPayloadWithPolicy).eventPolicy);
   const normalizedPolicy = normalizePolicy(
     (data as CreateEventPayloadWithPolicy).eventPolicy ?? {
       version: 1,
@@ -1375,6 +1377,7 @@ function buildUpdateEventPatch(
     patch.constraints = normalizeConstraints(fields.constraints);
   }
   if (fields.eventPolicy !== undefined) {
+    assertFillPricing(fields.eventPolicy);
     const eventPolicy = normalizePolicy(fields.eventPolicy);
     patch.eventPolicy = eventPolicy;
     patch.capacityLimit = eventPolicy.admission.capacityLimit;

@@ -183,6 +183,36 @@ test("a price hidden until booking opens is left out with its policy " +
     50000);
 });
 
+test("an early-bird price is the next booking's, without the host's numbers",
+  () => {
+    const source = {...eventDoc(), priceInPaise: 50000, capacityLimit: 40,
+      bookedCount: 11, crossPathsPairHeldCount: 1,
+      eventPolicy: {...(eventDoc().eventPolicy as Row), pricing: {
+        basePriceInPaise: 50000, cohortAdjustmentsInPaise: {},
+        demandPricingRules: [], fillPricing: {stepInPaise: 7000,
+          maxIncreaseInPaise: 14001, placesPerStep: 12}}}};
+    const shown = projectPublicEvent(source);
+    assert.equal(shown.priceInPaise, 57000);
+    assert.equal(shown.priceRisesAsPlacesFill, true);
+    assert.deepEqual((shown.eventPolicy as Row).pricing, {
+      basePriceInPaise: 57000, cohortAdjustmentsInPaise: {},
+      demandPricingRules: []});
+    assert.equal(JSON.stringify(shown).includes("14001"), false);
+    assert.ok(validatePublic(shown), JSON.stringify(validatePublic.errors));
+    // A cancellation brings the price back down; a full price stops rising.
+    assert.equal(projectPublicEvent({...source, bookedCount: 10})
+      .priceInPaise, 50000);
+    const top = projectPublicEvent({...source, bookedCount: 36});
+    assert.equal(top.priceInPaise, 64001);
+    assert.equal("priceRisesAsPlacesFill" in top, false);
+
+    const hidden = projectPublicEvent({...source,
+      priceHiddenUntilBookingOpens: true, publicRegistrationEnabled: false});
+    assert.equal("priceInPaise" in hidden, false);
+    assert.equal("priceRisesAsPlacesFill" in hidden, false);
+    assert.equal(JSON.stringify(hidden).includes("fillPricing"), false);
+  });
+
 test("a hidden guest list leaves out the checked-in and waitlisted counts",
   () => {
     const shown = projectPublicEvent({...eventDoc(), checkedInCount: 3,

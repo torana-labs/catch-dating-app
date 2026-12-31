@@ -159,12 +159,19 @@ test("a full policy and constraints replace the terms' own, as update does",
       {menInterestedInWomen: 8, womenInterestedInMen: 9});
     assert.deepEqual(next.constraints,
       {minAge: 24, maxAge: 40, maxMen: 8, maxWomen: 9});
+    const fillPricing = {stepInPaise: 5000, maxIncreaseInPaise: 10000,
+      placesPerStep: 5};
+    assert.deepEqual(patchTerms(h.before, {...terms, eventPolicy: {...base,
+      pricing: {...base.pricing, fillPricing}} as never})
+      .eventPolicy!.pricing.fillPricing, fillPricing);
     // A policy that disagrees with the terms beside it, or ages out of
     // order, is refused.
     for (const bad of [
       {...policy, admission: {...policy.admission, capacityLimit: 21}},
       {...policy, pricing: {...policy.pricing, basePriceInPaise: 1}},
       {...policy, cancellation: {policyId: "strict" as const}},
+      {...policy, pricing: {...policy.pricing, fillPricing: {...fillPricing,
+        maxIncreaseInPaise: 1}}},
     ]) {
       assert.throws(() => patchTerms(h.before,
         {...terms, eventPolicy: bad as never}), invalid);

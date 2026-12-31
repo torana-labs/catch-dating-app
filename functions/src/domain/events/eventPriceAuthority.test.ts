@@ -45,4 +45,10 @@ test("leaving the price alone is not changing it, but its rules are", () => {
     {cohortAdjustmentsInPaise: {women: -40000}}), current), false);
   assert.equal(allowed("events", price(40000,
     {demandPricingRules: [{above: 10}]}), current), false);
+  const fillPricing = {stepInPaise: 5000, maxIncreaseInPaise: 20000,
+    placesPerStep: 10};
+  assert.equal(allowed("events", price(40000, {fillPricing}), current),
+    false);
+  assert.equal(allowed("events", price(40000, {fillPricing}),
+    price(40000, {fillPricing: {...fillPricing}})), true);
 });
