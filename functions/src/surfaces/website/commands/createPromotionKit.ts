@@ -65,7 +65,8 @@ export async function createPromotionKitHandler(request: CallableRequest<unknown
     validateCreatePromotionKitCallablePayload);
   const input = normalizedInput(data.input);
   const db = deps.firestore();
-  await deps.checkRateLimit(db, caller.uid, "createPromotionKit", {maxRequests: 20, windowMs: MINUTE_MS});
+  // An agent's previews never use up the person's own allowance.
+  await deps.checkRateLimit(db, caller.uid, data.surface === "agent" ? "agent_createPromotionKit" : "createPromotionKit", {maxRequests: 20, windowMs: MINUTE_MS});
   const campaignId = `kit_${createHash("sha256").update(commandReceiptKey(caller.uid, data.idempotencyKey)).digest("hex").slice(0, 24)}`;
   const planned: Link[] = input.links.map((link) => ({label: link.label, source: link.source ?? null,
     kind: link.kind ?? "channel", inviteLinkId: null, url: null}));
