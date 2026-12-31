@@ -421,10 +421,9 @@ describe("playbook page indexes", () => {
     expect(new Set(text.match(/\d+(?:\.\d+)?%/gu))).toEqual(new Set([rate]));
     expect(text).toContain(`${trialDays} days from your first event, not from sign-up. ${foundingTrialDays} days for founding hosts, ${hostPricing.referralTrialDays} if another host referred you`);
     const repo = (file: string) => JSON.parse(fs.readFileSync(path.join(websiteRoot, "..", file), "utf8"));
-    // The cities named are exactly those where a host can set up.
-    const {cities} = repo("contracts/catalogs/markets.json") as {cities: {label: string; surfaces: {hostCreatable: boolean}}[]};
-    const open = cities.filter((city) => city.surfaces.hostCreatable).map((city) => city.label);
-    expect(text).toContain(`"text":"${new Intl.ListFormat("en", {type: "conjunction"}).format(open)}"`);
+    // Hosting is for all of India, so the page names no city (owner, 31 Dec 2026).
+    const {cities} = repo("contracts/catalogs/markets.json") as {cities: {label: string}[]};
+    for (const {label} of cities) expect(text, label).not.toContain(label);
     const places = repo("contracts/callables/create_event_payload.schema.json").properties.capacityLimit.maximum as number;
     expect(text).toContain(`Up to ${places.toLocaleString("en")}`);
     // Once the guest app ships, the line that says it hasn't must go.
