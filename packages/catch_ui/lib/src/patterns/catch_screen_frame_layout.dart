@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 
 /// The parts of the frame, in the order a screen reader reads them. The top
 /// bar is one only where the page scrolls under it.
-enum CatchScreenSlot {
+enum CatchScreenPlacement {
   topBar,
   body,
   floatingAction,
@@ -32,22 +32,22 @@ class CatchScreenFrameLayout extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     var coveredTop = 0.0;
-    if (hasChild(CatchScreenSlot.topBar)) {
+    if (hasChild(CatchScreenPlacement.topBar)) {
       coveredTop = layoutChild(
-        CatchScreenSlot.topBar,
+        CatchScreenPlacement.topBar,
         BoxConstraints(
           minWidth: size.width,
           maxWidth: size.width,
           maxHeight: size.height,
         ),
       ).height;
-      positionChild(CatchScreenSlot.topBar, Offset.zero);
+      positionChild(CatchScreenPlacement.topBar, Offset.zero);
     }
 
-    final hasDock = hasChild(CatchScreenSlot.dock);
+    final hasDock = hasChild(CatchScreenPlacement.dock);
     final dock = hasDock
         ? layoutChild(
-            CatchScreenSlot.dock,
+            CatchScreenPlacement.dock,
             BoxConstraints(
               minWidth: size.width,
               maxWidth: size.width,
@@ -56,12 +56,12 @@ class CatchScreenFrameLayout extends MultiChildLayoutDelegate {
           )
         : Size.zero;
     final top = size.height - dock.height;
-    if (hasDock) positionChild(CatchScreenSlot.dock, Offset(0, top));
+    if (hasDock) positionChild(CatchScreenPlacement.dock, Offset(0, top));
 
     var actionExtent = 0.0;
-    if (hasChild(CatchScreenSlot.floatingAction)) {
+    if (hasChild(CatchScreenPlacement.floatingAction)) {
       final action = layoutChild(
-        CatchScreenSlot.floatingAction,
+        CatchScreenPlacement.floatingAction,
         BoxConstraints(
           maxWidth: math.max(
             0,
@@ -72,7 +72,7 @@ class CatchScreenFrameLayout extends MultiChildLayoutDelegate {
       );
       actionExtent = action.height + CatchComponentLayout.floatingActionGap;
       positionChild(
-        CatchScreenSlot.floatingAction,
+        CatchScreenPlacement.floatingAction,
         Offset(
           (size.width - action.width) / 2,
           (hasDock ? top : size.height - clearance) - actionExtent,
@@ -82,7 +82,7 @@ class CatchScreenFrameLayout extends MultiChildLayoutDelegate {
 
     final bodySize = overBody ? size : Size(size.width, top);
     layoutChild(
-      CatchScreenSlot.body,
+      CatchScreenPlacement.body,
       CatchScreenBodyConstraints(
         size: bodySize,
         coveredTop: coveredTop,
@@ -96,7 +96,7 @@ class CatchScreenFrameLayout extends MultiChildLayoutDelegate {
             : null,
       ),
     );
-    positionChild(CatchScreenSlot.body, Offset.zero);
+    positionChild(CatchScreenPlacement.body, Offset.zero);
   }
 
   @override

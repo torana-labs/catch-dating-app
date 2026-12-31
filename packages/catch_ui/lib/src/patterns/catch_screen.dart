@@ -499,7 +499,7 @@ class _CatchScreenState extends State<CatchScreen>
             ),
             children: [
               LayoutId(
-                id: CatchScreenSlot.body,
+                id: CatchScreenPlacement.body,
                 // The dock and the floating action lay out first, so the body
                 // knows how much of its end is covered in the same frame.
                 child: Semantics(
@@ -507,7 +507,7 @@ class _CatchScreenState extends State<CatchScreen>
                   explicitChildNodes: floatingAction != null || underBar,
                   sortKey: floatingAction == null && !underBar
                       ? null
-                      : CatchScreenSlot.body.readingOrder,
+                      : CatchScreenPlacement.body.readingOrder,
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final coveredTop =
@@ -572,13 +572,13 @@ class _CatchScreenState extends State<CatchScreen>
               ),
               if (dock != null)
                 LayoutId(
-                  id: CatchScreenSlot.dock,
+                  id: CatchScreenPlacement.dock,
                   child: Semantics(
                     container: floatingAction != null || underBar,
                     explicitChildNodes: floatingAction != null || underBar,
                     sortKey: floatingAction == null && !underBar
                         ? null
-                        : CatchScreenSlot.dock.readingOrder,
+                        : CatchScreenPlacement.dock.readingOrder,
                     child: Visibility.maintain(
                       visible: dockShown,
                       child: Stack(
@@ -647,10 +647,10 @@ class _CatchScreenState extends State<CatchScreen>
                 ),
               if (floatingAction != null)
                 LayoutId(
-                  id: CatchScreenSlot.floatingAction,
+                  id: CatchScreenPlacement.floatingAction,
                   child: Semantics(
                     container: true,
-                    sortKey: CatchScreenSlot.floatingAction.readingOrder,
+                    sortKey: CatchScreenPlacement.floatingAction.readingOrder,
                     child: floatingAction,
                   ),
                 ),
@@ -658,11 +658,11 @@ class _CatchScreenState extends State<CatchScreen>
               // screen reader.
               if (topBar != null && underBar)
                 LayoutId(
-                  id: CatchScreenSlot.topBar,
+                  id: CatchScreenPlacement.topBar,
                   child: Semantics(
                     container: true,
                     explicitChildNodes: true,
-                    sortKey: CatchScreenSlot.topBar.readingOrder,
+                    sortKey: CatchScreenPlacement.topBar.readingOrder,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
