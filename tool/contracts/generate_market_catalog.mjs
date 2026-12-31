@@ -290,6 +290,7 @@ export function renderDartModule(catalog) {
     ""
   ).replace(/^x: /u, "").replace(/,$/u, "");
   return `// copy:allow-file(Generated geographic proper-noun market catalog)
+// size-exemption: generated, one entry per catalog city.
 ${tsHeader}
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
