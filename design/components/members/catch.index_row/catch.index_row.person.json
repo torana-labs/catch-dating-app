@@ -23,8 +23,7 @@
   "naming": {
     "useCase": "Person",
     "comparedWith": [
-      "catch.index_row",
-      "catch.person_avatar"
+      "catch.index_row"
     ],
     "reason": "The person row of R6. It draws the avatar itself, at one size, so every list of people looks the same. catch.person_avatar is a face with a name under it, in a strip."
   }
