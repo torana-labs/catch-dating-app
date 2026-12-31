@@ -2,9 +2,12 @@ import {act, cleanup, fireEvent, render, screen, within} from "@testing-library/
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {brand} from "@catch/brand";
 import {appDownloadCopy, appLinkCopy} from "@content/appDownload";
+import {founder, readyFounder} from "@content/founder";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
 import {hostFeeCalculatorCopy, hostPricingFacts} from "@content/pricing";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
+import {organizerFixtures, scriptedTryItClient} from "../../../stories/fixtures/tryItCommands";
+import {provideTryItDeps} from "../../tryIt/controllers/useTryItToolController";
 import {HostPage} from "./HostPage";
 import {hostLandingHref, hostNightHref} from "../controllers/useHostLandingController";
 
@@ -58,11 +61,11 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(screen.getByRole("heading", {level: 2, name: copy.footer.helpTitle})).toBeTruthy();
   });
 
-  it("states the trial terms a month in the hero (no laptop QR card at phone width) and links Catch Host's App Store and Google Play listings", () => {
+  it("states the trial terms a month and where ticket money goes in the hero, and links Catch Host's App Store and Google Play listings", () => {
     renderPage();
     const hero = within(screen.getByRole("region", {name: copy.hero.title}));
     expect(hero.getByText(copy.hero.terms)).toBeTruthy();
-    expect(hero.queryByRole("img", {name: appDownloadCopy.host.qrLabel})).toBeNull();
+    expect(hero.getByText("Ticket money goes straight to your own Razorpay account. We never hold it.")).toBeTruthy();
     expect(copy.hero.terms).toContain(`${hostPricingFacts.cap} a month`);
     const apple = screen.getAllByRole("link", {name: "Download on the App Store"});
     expect(apple.map((link) => link.getAttribute("href"))).toEqual([brand.stores.host.ios]);
@@ -70,6 +73,31 @@ describe("host landing", {timeout: 20_000}, () => {
     const play = screen.getAllByRole("link", {name: "Get it on Google Play"});
     expect(play.map((link) => link.getAttribute("href"))).toEqual([brand.stores.host.android]);
     expect(screen.queryByRole("button", {name: "Coming soon on Google Play"})).toBeNull();
+  });
+
+  it("opens on one field for an Instagram, with the free trial beside it and every other choice a text link", () => {
+    renderPage();
+    expect(copy.hero.title).toBe(`Most event tools stop at the ticket. ${brand.name} runs the night.`);
+    const hero = within(screen.getByRole("region", {name: copy.hero.title}));
+    expect(hero.getByRole("heading", {level: 2, name: "Paste your Instagram and see your page"})).toBeTruthy();
+    expect(hero.getAllByRole("textbox")).toHaveLength(1);
+    expect(hero.getByRole("link", {name: copy.hero.start}).getAttribute("href")).toBe("#start");
+    expect(hero.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("hands the pasted Instagram to the page-from-link tool, which reads it in place", async () => {
+    const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.previewed]}});
+    render(provideTryItDeps({client, wait: async () => undefined}, <HostPage captures={marketingCaptures} />));
+    const hero = within(screen.getByRole("region", {name: copy.hero.title}));
+    fireEvent.change(hero.getByRole("textbox"), {target: {value: "@driftwoodbayrunners"}});
+    fireEvent.click(hero.getByRole("button", {name: copy.hero.tryIt.submit}));
+    expect(await hero.findByText(organizerFixtures.previewed.summary.headline)).toBeTruthy();
+    expect(client.calls[0]).toMatchObject({commandId: "organizer.import-from-link", input: {link: "https://www.instagram.com/driftwoodbayrunners/"}});
+  });
+
+  it("keeps the founder's note off the page until their name and photo are supplied", () => {
+    const {container} = renderPage();
+    expect(container.querySelector("#founder") !== null).toBe(readyFounder(founder) !== null);
   });
 
   it("keeps the retired host routes' anchors on the bands that carry their content", () => {

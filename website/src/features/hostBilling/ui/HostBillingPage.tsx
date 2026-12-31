@@ -19,6 +19,7 @@ import {SignInButton} from "../../account/ui/SignInSheet";
 import {
   billPeriod,
   dayLabel,
+  gstLine,
   isOverdue,
   percent,
   planActions,
@@ -143,7 +144,7 @@ function PlanSection(props: HostBillingController & {view: PlanView}) {
     <CatchSection container="tile" dividers="between" title={copy.plan.title}
       footer={<CatchStack align="start" gap={12}>
         {prices ? <CatchText as="p" tone="secondary" variant="body-small">
-          {prices.gstRegistered ? copy.plan.gstOn : copy.plan.gstOff}
+          {copy.plan[gstLine(prices)]}
         </CatchText> : null}
         {actions.canBuy ? <>
           <CatchText as="p" tone="secondary" variant="body-small">{fill(copy.plan.buyBody, {amount: fee})}</CatchText>

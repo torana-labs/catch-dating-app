@@ -6934,7 +6934,10 @@ organizer's current terms when none was frozen); the cap from the current terms
 applies per cycle. A cycle is billed for tools-only OR ticketing, never both
 (`plan`): a tools-only cycle bills the flat `toolsOnly.feeMinor` and no
 commission. GST is added only while `moneySettings/platform.settings.gstRegistered`
-is on. A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
+is on, and `commission.taxTreatment` of the current terms says where it sits:
+`exclusive` adds it on top of the cap, `inclusive` takes it out of the amount,
+so a capped bill stays at the cap. The billing website reads the same field
+(`prices.taxTreatment`). A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
 `writtenOff` or `free`; regeneration rewrites only `toSend` and `free` cycle
 bills. A cycle bill falls due 15 days after its cycle closes and never less
 than 7 days after it is sent. Sending takes the next number of

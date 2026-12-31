@@ -1966,7 +1966,8 @@
                   "pricingIncluded",
                   "pricingOrganisations",
                   "foundingPlaces",
-                  "hostCompare"
+                  "hostCompare",
+                  "founderNote"
                 ]
               },
               "status": {
