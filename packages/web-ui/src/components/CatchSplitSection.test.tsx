@@ -112,4 +112,14 @@ describe("CatchSplitSection", () => {
     render(<CatchSplitSection flush title="Headline" />);
     expect(screen.getByRole("region").dataset.pad).toBe("lg");
   });
+
+  it("draws the checks on paper when the band is white or plain, so the tiles never vanish into it", () => {
+    const checks = [{title: "First check"}, {title: "Second check"}];
+    const {rerender} = render(<CatchSplitSection checks={checks} ground="white" title="Headline" />);
+    expect(screen.getByText("First check").closest("li")!.getAttribute("data-ground")).toBe("paper");
+    rerender(<CatchSplitSection checks={checks} title="Headline" />);
+    expect(screen.getByText("First check").closest("li")!.getAttribute("data-ground")).toBe("paper");
+    rerender(<CatchSplitSection checks={checks} ground="ink" title="Headline" />);
+    expect(screen.getByText("First check").closest("li")!.getAttribute("data-ground")).toBe("white");
+  });
 });

@@ -106,4 +106,9 @@ describe("CatchFeatureTile", () => {
     expect(screen.getByTestId("glass").dataset).toMatchObject({ground: "ink", catchTheme: "dark"});
     expect(screen.getByTestId("white").dataset).toMatchObject({ground: "white", catchTheme: "light"});
   });
+
+  it("sets a kicker over the title", () => {
+    render(<CatchFeatureTile kicker="Today" title="Sample" />);
+    expect(screen.getByRole("heading", {name: "Sample"}).previousElementSibling?.textContent).toBe("Today");
+  });
 });
