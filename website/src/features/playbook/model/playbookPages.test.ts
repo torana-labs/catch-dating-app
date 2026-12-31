@@ -221,13 +221,14 @@ describe("playbook page indexes", () => {
 
   it("hides every try-it band and button unless its command's website tool is ready, on every product page", () => {
     expect(productV2.map(({ref}) => ref.match.contentKey).sort()).toEqual([
-      "how_it_works", "product_bookings", "product_event", "product_forms", "product_guests", "product_messages",
+      "how_it_works", "product_ai_assistants", "product_bookings", "product_event", "product_forms", "product_guests", "product_messages",
       "product_reports", "product_room", "product_your_page",
     ]);
     for (const {ref, raw} of productV2) {
       const key = ref.match.contentKey;
       // How it works has no tool of its own: its band lists the other pages'.
-      if (key === "how_it_works") continue;
+      // The AI assistants page has none either: a connected assistant is the tool.
+      if (key === "how_it_works" || key === "product_ai_assistants") continue;
       const ready = playbookTryItTool(key) !== null;
       const tryBand = raw.sections.find((section) => section.id === "try");
       const toolForms = raw.sections.flatMap((section) => "leadForm" in section && section.leadForm?.requestKind === "tool" ? [{section, form: section.leadForm}] : []);

@@ -234,6 +234,21 @@ export type {
   TryItRehearsalPayload,
 } from "./tryIt";
 export {
+  askOutmoreQuestion,
+} from "./askOutmore";
+export type {
+  AskOutmoreAnswer,
+  AskOutmoreQuestion,
+} from "./askOutmore";
+export {
+  readDemoNight,
+  controlDemoNight,
+} from "./demoNight";
+export type {
+  DemoNightControl,
+  DemoNightSession,
+} from "./demoNight";
+export {
   invokeSalesDemoCallable,
 } from "./salesDemo";
 export {

@@ -879,7 +879,7 @@ Each area owns its addresses in `admin/src/app/areas/`: its root, its detail
 pages and the redirects its retired addresses need. `/now` is the first page;
 its siblings are `/inbox`, `/requests`, `/support`, `/people`, `/organizers`,
 `/events`, `/safety`, `/money`, `/finance`, `/growth`, `/marketplace`,
-`/marketing`, `/city-interest`, `/walkthroughs`, `/system`, `/settings` and the
+`/marketing`, `/city-interest`, `/ask-outmore`, `/walkthroughs`, `/system`, `/settings` and the
 Sales pages under `/sales/`. Read the area's file for the rest, not a list here.
 
 A record's own page carries its id in the address, such as `/inbox/{itemId}`,

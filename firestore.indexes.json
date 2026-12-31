@@ -1,6 +1,24 @@
 {
   "indexes": [
     {
+      "collectionGroup": "askOutmoreQuestions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "answered",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "adminRoleAssignments",
       "queryScope": "COLLECTION",
       "fields": [
@@ -9250,6 +9268,12 @@
     },
     {
       "collectionGroup": "agentDoorActivity",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "askOutmoreQuestions",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []

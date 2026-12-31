@@ -60,11 +60,12 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * section draws, are custom: the fee band with its calculator, the worked
  * examples, the cap, what the plan includes, every city's founding places and
  * the organizations band. The trial page's first band is custom because its
- * headline follows the live founding places.
+ * headline follows the live founding places, and the demo page's ready-made
+ * nights because they run a practice session.
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
-  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "hostTrialStart", "founderNote",
+  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "hostTrialStart", "founderNote", "demoNights",
 ] as const;
 
 // ---------------------------------------------------------------------------

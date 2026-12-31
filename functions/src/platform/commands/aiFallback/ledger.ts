@@ -31,6 +31,7 @@ export interface AiTaskLimit {
 }
 
 export interface AiFallbackReservation {
+  /** The month's document id, with its budget's prefix when it has one. */
   monthKey: string;
   worstMicros: number;
   /** The caller's own month document, when it has its own limit. */
@@ -83,12 +84,15 @@ export async function reserveAiRead(deps: LedgerDeps, params: {
   uid: string; worstMicros: number; monthlyCapMicros: number;
   perUidDailyReads: number;
   limit?: AiTaskLimit;
+  /** A feature with its own budget counts under its own prefix ("ask"). */
+  budget?: string;
 }): Promise<AiFallbackReservation> {
   const now = deps.now();
-  const monthKey = monthKeyOf(now);
+  const prefix = params.budget ? `${params.budget}-` : "";
+  const monthKey = `${prefix}${monthKeyOf(now)}`;
   const usage = deps.db.collection(AI_FALLBACK_USAGE);
   const monthRef = usage.doc(monthKey);
-  const dayRef = usage.doc(readerDayDocId(params.uid, now));
+  const dayRef = usage.doc(`${prefix}${readerDayDocId(params.uid, now)}`);
   const {limit} = params;
   const taskRef = limit ? usage.doc(taskMonthDocId(limit, now)) : null;
   const readerRef = limit ?

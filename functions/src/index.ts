@@ -70,3 +70,4 @@ export * from "./entries/hostAlerts/functions";
 export * from "./entries/foundingHosts/functions";
 export * from "./entries/cityInterest/functions";
 export * from "./entries/walkthroughs/functions";
+export * from "./entries/askOutmore/functions";

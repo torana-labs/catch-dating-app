@@ -63,6 +63,8 @@ export interface AiFallbackRequest {
   maxCostMicros: number;
   /** The caller's own monthly limit, under the shared one. */
   limit?: AiTaskLimit;
+  /** A feature with a cap of its own spends under this prefix (ledger.ts). */
+  budget?: string;
 }
 
 export type AiFallbackResult =
@@ -311,6 +313,7 @@ export async function executeAiRead(request: AiFallbackRequest,
         worstMicros,
         monthlyCapMicros: policy.monthlyCapMicros,
         perUidDailyReads: policy.perUidDailyReads,
+        budget: request.budget,
         ...(request.limit ? {limit: request.limit} : {})});
     }});
   try {

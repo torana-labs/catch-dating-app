@@ -9,6 +9,7 @@ import start from "@content/playbook/pages/host/start.json";
 import switchPage from "@content/playbook/pages/host/switch.json";
 import bookings from "@content/playbook/pages/product/bookings.json";
 import event from "@content/playbook/pages/product/event.json";
+import aiAssistants from "@content/playbook/pages/product/ai-assistants.json";
 import forms from "@content/playbook/pages/product/forms.json";
 import guests from "@content/playbook/pages/product/guests.json";
 import howItWorks from "@content/playbook/pages/product/how-it-works.json";
@@ -66,6 +67,7 @@ const roomPage = livePlaybookPage(applyBrand(validatedPlaybookPage(room)));
 const eventPage = livePlaybookPage(applyBrand(validatedPlaybookPage(event)));
 const guestsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(guests)));
 const reportsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(reports)));
+const aiAssistantsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(aiAssistants)));
 const formsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(forms)));
 
 /** A playbook page at one of its board's widths: the bands' container queries read the frame. */
@@ -378,6 +380,23 @@ export const ProductForms390: Story = {
   name: "/product/forms/ · 390",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["product_forms"], states: ["product-forms"]}},
   render: () => <PlaybookAt page={formsPage} width={390} />,
+};
+
+/** Connect your AI assistant: what it can do, what needs the person, and how to connect (no board). */
+export const ProductAiAssistants: Story = {
+  name: "/product/ai-assistants/ · 1280",
+  parameters: {
+    catchRoute: {id: "product_ai_assistants", path: "/product/ai-assistants/", reviewStates: ["page"], stateCoverage: {storybook: [], manual: ["page"]}},
+    catchComponent: {id: "route_playbook_page", routeIds: ["product_ai_assistants"], states: ["product-ai-assistants"]},
+  },
+  render: () => <PlaybookAt page={aiAssistantsPage} width={1280} />,
+};
+
+/** The phone width: every band stacks. */
+export const ProductAiAssistants390: Story = {
+  name: "/product/ai-assistants/ · 390",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["product_ai_assistants"], states: ["product-ai-assistants"]}},
+  render: () => <PlaybookAt page={aiAssistantsPage} width={390} />,
 };
 
 // Resources: the no-show calculator, the host playbooks, the guest app page, and the shelved stories pages with fictional fixtures.
