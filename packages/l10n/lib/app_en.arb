@@ -14400,7 +14400,7 @@
   "@hostLiveNeedArrival": {"description": "Live console need row title: a late arrival without a place.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveNeedArrivalAnonymous": "A guest arrived late",
   "@hostLiveNeedArrivalAnonymous": {"description": "Live console need row title when the guest has no name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostLiveNeedArrivalBody": "Checked in at {time} · not in a group yet",
+  "hostLiveNeedArrivalBody": "Checked in at {time} · no group yet",
   "@hostLiveNeedArrivalBody": {"description": "Live console need row subtitle: when the late guest checked in.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveNeedArrivalAction": "Place",
   "@hostLiveNeedArrivalAction": {"description": "Live console need row action: place the late guest in the next round.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
@@ -17613,7 +17613,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
-  "eventAssistanceHelpLogistics": "A question about the event",
+  "eventAssistanceHelpLogistics": "Event question",
   "@eventAssistanceHelpLogistics": {
     "description": "Shared live and rehearsal guest-help interface.",
     "x-audience": "host",
@@ -24152,7 +24152,7 @@
   "@hostStaffArrivalsClaim": {"description": "Arrivals row action: take this party to greet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffArrivalsRelease": "Hand back",
   "@hostStaffArrivalsRelease": {"description": "Arrivals row action: release a party you claimed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffArrivalsReady": "At the curb",
+  "hostStaffArrivalsReady": "They’re out",
   "@hostStaffArrivalsReady": {"description": "Arrivals row action: the party is out at the curb.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffArrivalsDisrupted": "Flag a problem",
   "@hostStaffArrivalsDisrupted": {"description": "Arrivals action: the party cannot travel as planned.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
