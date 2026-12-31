@@ -261,9 +261,9 @@ test("free plans are those a guest pays nothing for", () => {
         priceLabel: "₹299"}),
       external("0 INR") as Row])]});
   assert.deepEqual(formatPagesOf(city).runClubs, [1, 3, 2]);
-  // Each plan carries the same answer, so the page never reads the label.
-  assert.deepEqual(city.plans.map((plan) => [plan.eventId, plan.isFree])
-    .sort(), [["ext", true], ["paid", false], ["priced", true]]);
+  // The website live before this field refuses a document that holds it, so
+  // no plan carries it until `writesIsFree` is turned on.
+  assert.equal(city.plans.some((plan) => "isFree" in plan), false);
 });
 
 test("open activities count toward the formats their organiser lists", () => {

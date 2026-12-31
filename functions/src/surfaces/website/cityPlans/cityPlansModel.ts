@@ -315,6 +315,14 @@ function listedFormats(page: CityOrganizerPage): string[] {
   return [page.identity.category, ...page.identity.formats];
 }
 
+/**
+ * Off until the website that knows `isFree` is live. The one before it refuses
+ * a whole city document holding a field it doesn't know, and would show no
+ * plans between the two deploys. Turn this on in the release after that one;
+ * until then the website reads the price label.
+ */
+const writesIsFree: boolean = false;
+
 function cityPlan(item: PageEvent & WomenLed, page: CityOrganizerPage,
   organizerFormats: readonly DiscoveryFormat[]): CityPlan {
   const {event} = item;
@@ -330,7 +338,7 @@ function cityPlan(item: PageEvent & WomenLed, page: CityOrganizerPage,
     date: event.date,
     location: event.location,
     priceLabel: event.priceLabel,
-    isFree: isFree(item),
+    ...(writesIsFree ? {isFree: isFree(item)} : {}),
     photoUrl: item.source === "catch" ? item.event.photoUrl ?? null : null,
     spotsLeft: item.booking.kind === "catch" ? item.booking.spotsLeft : null,
     organizer: {
