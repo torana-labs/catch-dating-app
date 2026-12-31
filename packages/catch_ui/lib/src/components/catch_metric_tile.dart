@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_metric_section.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -47,8 +48,9 @@ class CatchMetricTile extends StatelessWidget {
   /// mark beside its label. Only a tile with its own surface takes a press.
   final VoidCallback? onPress;
 
-  /// A stat tile's least height in the guest app. The Host app's tiles are no
-  /// taller than what they hold, as on the web.
+  /// A stat tile's least height, so a row of them lines up. In the Host app a
+  /// [CatchMetricSection] does that itself, and its tiles are no taller than
+  /// what they hold.
   static const double statMinHeight = 118;
 
   @override
@@ -128,8 +130,10 @@ class CatchMetricTile extends StatelessWidget {
         child: stat,
       );
     }
-    final quiet = CatchRootScope.registerOf(context) == CatchRegister.quiet;
-    final minHeight = quiet ? 0.0 : statMinHeight;
+    final fits =
+        CatchRootScope.registerOf(context) == CatchRegister.quiet &&
+        context.findAncestorWidgetOfExactType<CatchMetricSection>() != null;
+    final minHeight = fits ? 0.0 : statMinHeight;
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
       // A press layer centers what it holds, so the stat fills its tile and

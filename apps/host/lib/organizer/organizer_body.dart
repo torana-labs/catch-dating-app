@@ -230,8 +230,7 @@ class OrganizerNumbersSection extends StatelessWidget {
   }
 }
 
-/// The figures two to a row in equal widths; a lone one takes the row. Each
-/// opens Insights.
+/// The organizer's numbers. Each opens Insights.
 class OrganizerStatGrid extends StatelessWidget {
   const OrganizerStatGrid({super.key, required this.stats, this.onOpen});
 
@@ -241,34 +240,22 @@ class OrganizerStatGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
+    return CatchMetricSection(
       children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2))
-                HostAnalyticsMetricTile(
-                  key: ValueKey<String>('organizer-stat-${stat.kind.name}'),
-                  label: switch (stat.kind) {
-                    OrganizerStatKind.bookings =>
-                      l10n.hostOrganizerStatBookings,
-                    OrganizerStatKind.ticketSales =>
-                      l10n.hostOrganizerStatTicketSales,
-                    OrganizerStatKind.followers =>
-                      l10n.hostOrganizerStatFollowers,
-                    OrganizerStatKind.pageVisits =>
-                      l10n.hostOrganizerStatPageVisits,
-                  },
-                  value: stat.value,
-                  previousValue: stat.previousValue,
-                  currencyCode: stat.currencyCode,
-                  onPress: onOpen,
-                ),
-              if (stats.length > 1 && stats.length - start == 1)
-                const CatchStack(children: []),
-            ],
+        for (final stat in stats)
+          HostAnalyticsMetricTile(
+            key: ValueKey<String>('organizer-stat-${stat.kind.name}'),
+            label: switch (stat.kind) {
+              OrganizerStatKind.bookings => l10n.hostOrganizerStatBookings,
+              OrganizerStatKind.ticketSales =>
+                l10n.hostOrganizerStatTicketSales,
+              OrganizerStatKind.followers => l10n.hostOrganizerStatFollowers,
+              OrganizerStatKind.pageVisits => l10n.hostOrganizerStatPageVisits,
+            },
+            value: stat.value,
+            previousValue: stat.previousValue,
+            currencyCode: stat.currencyCode,
+            onPress: onOpen,
           ),
       ],
     );
