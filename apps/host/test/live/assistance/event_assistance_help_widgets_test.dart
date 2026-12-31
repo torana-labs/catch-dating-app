@@ -148,7 +148,7 @@ void main() {
           await tap(find.text('Done'));
           await tap(find.byKey(ValueKey('help.pending.$id')));
           expect(find.text('Decision: Assign to Priya'), findsOneWidget);
-          await tap(find.text('Retry this decision'));
+          await tap(find.text('Save it again'));
           if (practice) {
             expect(rehearsal.writes.last.change, same(original));
             rehearsal.confirm();

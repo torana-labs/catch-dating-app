@@ -130,7 +130,7 @@ void main() {
   ) async {
     await _pump(tester, doorBoardState(query: 'zzz'));
 
-    expect(find.text('Nobody here right now.'), findsOneWidget);
+    expect(find.text('Nobody is here yet.'), findsOneWidget);
     expect(find.text('Dev Patel'), findsNothing);
   });
 

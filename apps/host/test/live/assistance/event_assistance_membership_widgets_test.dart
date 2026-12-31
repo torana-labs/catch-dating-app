@@ -127,13 +127,13 @@ void main() {
               image.dispose();
             });
           }
-          await tap('Assign to a group');
+          await tap('Put in a group');
           await tap('Group');
           await tap(practice ? 'Easy' : 'Easy pace');
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           await tap('Confirm group action');
-          expect(find.text('Assign to a group'), findsNothing);
+          expect(find.text('Put in a group'), findsNothing);
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -142,7 +142,7 @@ void main() {
               : live.writes.single.result;
           first.completeError(const NetworkException('unavailable', 'Offline'));
           await pumpFeatureUi(tester);
-          expect(find.text('Retry this group action'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           final container = ProviderScope.containerOf(rootContext);
           if (practice) {
             container
@@ -158,9 +158,9 @@ void main() {
           await pumpFeatureUi(tester);
           await tap('Done');
           await tap('Open membership');
-          expect(find.text('Retry this group action'), findsOneWidget);
-          expect(find.text('Assign to a group'), findsNothing);
-          await tap('Retry this group action');
+          expect(find.text('Save it again'), findsOneWidget);
+          expect(find.text('Put in a group'), findsNothing);
+          await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -170,7 +170,7 @@ void main() {
                 const NetworkException('resource-exhausted', 'Try again later'),
               );
           await pumpFeatureUi(tester);
-          await tap('Retry this group action');
+          await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -183,11 +183,11 @@ void main() {
           await pumpFeatureUi(tester);
           expect(find.text('Group action confirmed.'), findsOneWidget);
           expect(find.text(practice ? 'Easy' : 'Easy pace'), findsOneWidget);
-          expect(find.text('Retry this group action'), findsNothing);
+          expect(find.text('Save it again'), findsNothing);
           auth.add(null);
           await pumpFeatureUi(tester);
           expect(find.text('Asha Menon'), findsNothing);
-          expect(find.text('Assign to a group'), findsNothing);
+          expect(find.text('Put in a group'), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );

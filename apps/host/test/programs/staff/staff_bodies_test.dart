@@ -118,11 +118,11 @@ void main() {
       );
       expect(find.text('7 at the curb'), findsOneWidget);
       expect(find.text('The Sharma family, 5 people'), findsOneWidget);
-      await tester.tap(find.text('Let go'));
+      await tester.tap(find.text('Hand back'));
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey<String>('staff-arrival-kapoor')),
-          matching: find.text('Claim'),
+          matching: find.text('Take'),
         ),
       );
       expect(moves, [

@@ -59,10 +59,10 @@ void main() {
     expect(find.byType(CatchPageBody), findsOneWidget);
     expect(find.text('Practice · nothing is sent or charged'), findsOneWidget);
     expect(
-      find.text('Your real event and attendees stay unchanged.'),
+      find.text('Your real event and guests don’t change.'),
       findsOneWidget,
     );
-    expect(find.text('Normal flow'), findsOneWidget);
+    expect(find.text('Everything goes well'), findsOneWidget);
     // Start rehearsal stays in the dock, in reach without scrolling.
     expect(
       find.descendant(

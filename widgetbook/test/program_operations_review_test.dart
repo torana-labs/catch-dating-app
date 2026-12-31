@@ -108,7 +108,7 @@ void main() {
       await tester.tap(find.text('Review changes'));
       await pumpFeatureUi(tester);
       expect(find.text('Demo Guest'), findsNWidgets(2));
-      expect(find.text('Claim guest'), findsOneWidget);
+      expect(find.text('Take guest'), findsOneWidget);
       expect(find.text('Guest ready at curb'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await expectLater(
@@ -119,7 +119,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.ancestor(
-            of: find.text('Claim guest'),
+            of: find.text('Take guest'),
             matching: find.byType(CatchSurface),
           ),
           matching: find.text('Dismiss this saved change'),
@@ -130,7 +130,7 @@ void main() {
         (await journal.load('acct')).single.clientOperationId,
         'markReady',
       );
-      expect(find.text('Claim guest'), findsNothing);
+      expect(find.text('Take guest'), findsNothing);
       expect(find.text('Guest ready at curb'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

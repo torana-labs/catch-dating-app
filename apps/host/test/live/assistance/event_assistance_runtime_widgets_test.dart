@@ -52,7 +52,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.text('Configured for this event'), findsOneWidget);
+    expect(find.text('Set up for this event'), findsOneWidget);
     expect(find.textContaining('Automation paused.'), findsNothing);
     expect(find.textContaining('Settings saved.'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -148,7 +148,7 @@ void main() {
         expect(repository.writes.last.change, same(original));
         repository.confirm();
         await pumpFeatureUi(tester);
-        expect(find.text('Configured for this event'), findsOneWidget);
+        expect(find.text('Set up for this event'), findsOneWidget);
         await capture('saved');
         await tap(find.byKey(const ValueKey('runtime.done')));
         expect(find.text('Confirm your previous update'), findsNothing);
