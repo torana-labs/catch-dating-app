@@ -1,0 +1,286 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_list_notify_signups_response.schema.json",
+  "title": "AdminListNotifySignupsCallableResponse",
+  "description": "Website \"Get notified\" sign-ups by city and by what was asked for. Numbers are masked; the export holds them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generatedAtMillis",
+    "complete",
+    "groups",
+    "signups",
+    "people",
+    "canApproveOpening",
+    "opening",
+    "recentExports"
+  ],
+  "properties": {
+    "generatedAtMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "False when there are more sign-ups than one read covers."
+    },
+    "groups": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "Every city and notice, busiest first, whatever the filter.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cityKey",
+          "cityId",
+          "label",
+          "notice",
+          "people",
+          "last7",
+          "messaged"
+        ],
+        "properties": {
+          "cityKey": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "A catalog city id, or other:<the city as typed> for one we don't list."
+          },
+          "cityId": {
+            "anyOf": [
+              {
+                "$ref": "../shared/profile_common.schema.json#/definitions/marketId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "notice": {
+            "type": "string",
+            "enum": [
+              "cityLaunch",
+              "appLaunch"
+            ],
+            "description": "cityLaunch: tell me the day you open in my city. appLaunch: tell me the day the app is out."
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "last7": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "People who first asked in the last 7 days."
+          },
+          "messaged": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "People whose message was approved and queued."
+          }
+        }
+      }
+    },
+    "people": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Different people the filter covers."
+    },
+    "signups": {
+      "type": "array",
+      "maxItems": 500,
+      "description": "The filter's newest sign-ups.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "signupId",
+          "phoneMasked",
+          "label",
+          "notice",
+          "askedAtMillis",
+          "newPlans",
+          "marketing",
+          "messagedAtMillis"
+        ],
+        "properties": {
+          "signupId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "notice": {
+            "type": "string",
+            "enum": [
+              "cityLaunch",
+              "appLaunch"
+            ],
+            "description": "cityLaunch: tell me the day you open in my city. appLaunch: tell me the day the app is out."
+          },
+          "askedAtMillis": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "newPlans": {
+            "type": "boolean",
+            "description": "Also agreed to hear about new plans in the city."
+          },
+          "marketing": {
+            "type": "boolean",
+            "description": "Also agreed to our marketing."
+          },
+          "messagedAtMillis": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "canApproveOpening": {
+      "type": "boolean",
+      "description": "Whether the reader may approve a city's message."
+    },
+    "opening": {
+      "description": "What telling the asked city's people would do now; null when no city was asked about.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cityId",
+            "label",
+            "people",
+            "messaged",
+            "stopped",
+            "message",
+            "blockedBy",
+            "reviewHash"
+          ],
+          "properties": {
+            "cityId": {
+              "$ref": "../shared/profile_common.schema.json#/definitions/marketId"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "people": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Who would get it now, each once."
+            },
+            "messaged": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Already told, so never again."
+            },
+            "stopped": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "description": "Said STOP to our number."
+            },
+            "message": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 1024,
+              "description": "The words they would get, or null while the city isn't open."
+            },
+            "blockedBy": {
+              "description": "Why it can't be sent now, or null. switchedOff: our template isn't approved, or the switch is off.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "cityNotOpen",
+                "switchedOff",
+                "paused",
+                "nobody",
+                null
+              ]
+            },
+            "reviewHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "recentExports": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Who last downloaded numbers, newest first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "byUid",
+          "atMillis",
+          "people",
+          "label"
+        ],
+        "properties": {
+          "byUid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "atMillis": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  }
+}

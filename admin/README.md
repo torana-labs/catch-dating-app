@@ -233,6 +233,14 @@ to hear when each city opens, from the website's launch notice, with the last
 7 and 30 days against the days before. Cities the catalog does not have show
 as their country's Other.
 
+Get notified reads `adminListNotifySignups`: who left their WhatsApp number on
+the homepage or the app page, by city and by what they asked for. Numbers are
+masked. Its export (`adminManageNotifySignups`, admins and the owner) holds
+them, and records who took it before the file leaves. For a city that is live,
+the owner sees the message its people would get and how many, then approves it;
+each person gets it once. It can't be sent until WhatsApp approves the wording
+(`docs/whatsapp_templates.md`).
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger
