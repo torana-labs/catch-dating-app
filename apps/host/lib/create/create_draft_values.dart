@@ -453,13 +453,13 @@ int? createMinutesOf(String? localTime) {
   return hour * 60 + minute;
 }
 
-/// The whole units of [currencyCode] the host entered, in its minor units
-/// by the currency's own exponent; null when not a price.
-int? createPriceMinor(String? whole, {required String currencyCode}) {
-  final value = int.tryParse((whole ?? '').trim());
-  if (value == null || value < 0) return null;
-  return value * currencyDefinitionForCode(currencyCode).minorUnitFactor;
-}
+/// The price the host entered, in [currencyCode]'s minor units; null when it
+/// is not a price.
+int? createPriceMinor(String? price, {required String currencyCode}) =>
+    parseMajorCurrencyAmountToMinorUnits(
+      price ?? '',
+      currencyCode: currencyCode,
+    );
 
 /// Plan steps start where the one before ends.
 List<EventItineraryItem> createSequenced(List<EventItineraryItem> steps) {

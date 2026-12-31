@@ -1996,6 +1996,10 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchStepperFewer": "Fewer {label}",
+  "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
+  "coreCatchStepperMore": "More {label}",
+  "@coreCatchStepperMore": {"description": "Screen reader label of a stepper's plus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchFieldTooltipField": "field",
   "@coreCatchFieldTooltipField": {
     "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (tooltip).",

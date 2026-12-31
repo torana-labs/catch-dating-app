@@ -1,0 +1,26 @@
+{
+  "id": "catch.field.form_scope",
+  "symbol": "CatchFormScope",
+  "summary": "Gives the fields of one form their limits by name, so no field is told its own and the kit never sees a data contract. A name with no limits fails in debug, and the form contract check fails it before that.",
+  "states": [
+    "scoped"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_form_scope.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L1",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Form",
+    "comparedWith": [
+      "catch.field",
+      "catch.root.copy_scope"
+    ],
+    "reason": "The root's copy scope gives the app's words to every screen. A form's limits belong to that form, so they sit around it, keyed by what the form calls its fields."
+  }
+}

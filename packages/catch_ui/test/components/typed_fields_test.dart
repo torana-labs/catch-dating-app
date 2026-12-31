@@ -1,0 +1,332 @@
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/pump_helpers.dart';
+
+enum _Field { name, note, distance, unknown }
+
+const _limits = {
+  _Field.name: CatchFieldLimits(required: true, maxLength: 5),
+  _Field.note: CatchFieldLimits(maxLength: 40),
+  _Field.distance: CatchFieldLimits(max: 100),
+};
+const _rupee = CatchCurrency(code: 'INR', symbol: '₹');
+const _yen = CatchCurrency(code: 'JPY', symbol: '¥', decimals: 0);
+
+/// Holds a value as a screen does, and what the field reported.
+class _Held<T> extends StatefulWidget {
+  const _Held(this.start, this.reported, this.builder);
+
+  final T start;
+  final List<T> reported;
+  final Widget Function(T value, ValueChanged<T> onChanged) builder;
+
+  @override
+  State<_Held<T>> createState() => _HeldState<T>();
+}
+
+class _HeldState<T> extends State<_Held<T>> {
+  late T _value = widget.start;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_value, (value) {
+    widget.reported.add(value);
+    setState(() => _value = value);
+  });
+}
+
+Widget _app(Widget child) => MaterialApp(
+  theme: CatchTheme.light,
+  home: Scaffold(
+    body: CatchFormScope(
+      limits: _limits,
+      child: Form(child: child),
+    ),
+  ),
+);
+
+TextField _box(WidgetTester tester) =>
+    tester.widget<TextField>(find.byType(TextField));
+
+String _text(WidgetTester tester) => _box(tester).controller!.text;
+
+void main() {
+  group('CatchTextField', () {
+    testWidgets('takes its limits from the form', (tester) async {
+      final reported = <String>[];
+      await tester.pumpWidget(
+        _app(
+          _Held(
+            '',
+            reported,
+            (value, onChanged) => CatchTextField(
+              field: _Field.name,
+              label: 'Name',
+              value: value,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      );
+      Form.of(tester.element(find.byType(CatchTextField))).validate();
+      await pumpUi(tester);
+      expect(find.text('Name is required'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Lantern');
+      expect(reported.last, 'Lante');
+    });
+
+    testWidgets('a name the form does not know fails', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          CatchTextField(
+            field: _Field.unknown,
+            label: 'Name',
+            value: '',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(
+        tester.takeException(),
+        isA<AssertionError>().having(
+          (error) => '${error.message}',
+          'message',
+          contains('_Field.unknown'),
+        ),
+      );
+    });
+
+    testWidgets('its job sets the keyboard, the capitals and the sign', (
+      tester,
+    ) async {
+      for (final (entry, keyboard, capitals, sign) in [
+        (
+          CatchTextEntry.sentence,
+          TextInputType.text,
+          TextCapitalization.sentences,
+          null,
+        ),
+        (
+          CatchTextEntry.name,
+          TextInputType.text,
+          TextCapitalization.words,
+          null,
+        ),
+        (
+          CatchTextEntry.email,
+          TextInputType.emailAddress,
+          TextCapitalization.none,
+          null,
+        ),
+        (CatchTextEntry.web, TextInputType.url, TextCapitalization.none, null),
+        (
+          CatchTextEntry.handle,
+          TextInputType.text,
+          TextCapitalization.none,
+          '@',
+        ),
+      ]) {
+        await tester.pumpWidget(
+          _app(
+            CatchTextField(
+              key: ValueKey(entry),
+              label: 'Text',
+              value: 'x',
+              entry: entry,
+              onChanged: (_) {},
+            ),
+          ),
+        );
+        final box = _box(tester);
+        expect(box.keyboardType, keyboard, reason: entry.name);
+        expect(box.textCapitalization, capitals, reason: entry.name);
+        expect(box.decoration!.prefixText, sign, reason: entry.name);
+      }
+    });
+
+    testWidgets('no onChanged locks it; an error takes the help\'s place', (
+      tester,
+    ) async {
+      CatchTextField field({String? error, bool locked = false}) =>
+          CatchTextField(
+            label: 'Name',
+            value: 'Quiz',
+            help: 'Guests see this',
+            error: error,
+            onChanged: locked ? null : (_) {},
+          );
+      await tester.pumpWidget(_app(field(locked: true)));
+      expect(_box(tester).enabled, isFalse);
+      expect(find.text('Guests see this'), findsOneWidget);
+      await tester.pumpWidget(_app(field(error: 'Add a name')));
+      await pumpUi(tester);
+      expect(_box(tester).enabled, isTrue);
+      expect(find.text('Add a name'), findsOneWidget);
+      expect(find.text('Guests see this'), findsNothing);
+    });
+
+    testWidgets('a paragraph grows, takes new lines and counts while typed', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          CatchTextField.paragraph(
+            field: _Field.note,
+            label: 'Note',
+            value: 'Hello',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(_box(tester).minLines, 3);
+      expect(_box(tester).maxLines, 6);
+      expect(_box(tester).textInputAction, TextInputAction.newline);
+      expect(find.text('5 / 40'), findsNothing);
+      await tester.tap(find.byType(TextField));
+      await pumpUi(tester);
+      expect(find.text('5 / 40'), findsOneWidget);
+    });
+  });
+
+  group('CatchNumberField', () {
+    Widget field(List<num?> reported, {num? start, int decimals = 2}) => _app(
+      _Held<num?>(
+        start,
+        reported,
+        (value, onChanged) => CatchNumberField(
+          field: _Field.distance,
+          label: 'Distance',
+          unit: 'km',
+          decimals: decimals,
+          value: value,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+
+    testWidgets('reports each new number, and nothing it refuses', (
+      tester,
+    ) async {
+      final reported = <num?>[];
+      await tester.pumpWidget(field(reported));
+      // A third decimal and a letter are refused, so neither is reported.
+      for (final typed in ['5', '5.', '5.2', '5.25', '5.257', '5.2x', '']) {
+        await tester.enterText(find.byType(TextField), typed);
+        await tester.pump();
+      }
+      expect(reported, [5, 5.2, 5.25, null]);
+    });
+
+    testWidgets('a half-typed decimal stays in the box', (tester) async {
+      await tester.pumpWidget(field([]));
+      await tester.enterText(find.byType(TextField), '5.');
+      await tester.pump();
+      expect(_text(tester), '5.');
+    });
+
+    testWidgets('takes no point without decimals, and a pasted grouping', (
+      tester,
+    ) async {
+      final reported = <num?>[];
+      await tester.pumpWidget(field(reported, start: 3, decimals: 0));
+      expect(_text(tester), '3');
+      await tester.enterText(find.byType(TextField), '3.5');
+      expect(_text(tester), '3');
+      await tester.enterText(find.byType(TextField), '1,48,000');
+      expect(_text(tester), '148000');
+      expect(reported, [148000]);
+    });
+  });
+
+  group('CatchMoneyField', () {
+    Widget field(
+      List<int?> reported, {
+      int? start,
+      CatchCurrency currency = _rupee,
+    }) => _app(
+      _Held<int?>(
+        start,
+        reported,
+        (value, onChanged) => CatchMoneyField(
+          label: 'Price',
+          currency: currency,
+          amount: value,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+
+    testWidgets('counts the smallest coin and never rounds', (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(field(reported, start: 49950));
+      expect(_text(tester), '499.50');
+      expect(_box(tester).decoration!.prefixText, '₹');
+      for (final (typed, amount) in [
+        ('0', 0),
+        ('0.29', 29),
+        ('1.1', 110),
+        ('1000000.07', 100000007),
+        ('', null),
+      ]) {
+        await tester.enterText(find.byType(TextField), typed);
+        await tester.pump();
+        expect(reported.last, amount, reason: typed);
+        expect(_text(tester), typed);
+      }
+    });
+
+    testWidgets('a currency without coins takes no decimals', (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(field(reported, currency: _yen));
+      await tester.enterText(find.byType(TextField), '500');
+      expect(reported, [500]);
+      await tester.enterText(find.byType(TextField), '500.5');
+      expect(_text(tester), '500');
+    });
+
+    testWidgets('a change of currency keeps the amount', (tester) async {
+      await tester.pumpWidget(field([], start: 500));
+      expect(_text(tester), '5');
+      await tester.pumpWidget(field([], start: 500, currency: _yen));
+      expect(_text(tester), '500');
+    });
+  });
+
+  testWidgets('a stepper field takes its bounds and words from above', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final reported = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: CatchFormScope(
+            limits: const {_Field.name: CatchFieldLimits(min: 1, max: 1000)},
+            child: Center(
+              child: _Held(
+                999,
+                reported,
+                (value, onChanged) => CatchStepperField(
+                  field: _Field.name,
+                  title: 'Places',
+                  value: value,
+                  onChanged: onChanged,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel('More places'));
+    await pumpUi(tester);
+    await tester.tap(find.bySemanticsLabel('More places'));
+    await pumpUi(tester);
+    expect(reported, [1000]);
+    expect(find.bySemanticsLabel('Fewer places'), findsOneWidget);
+    semantics.dispose();
+  });
+}
