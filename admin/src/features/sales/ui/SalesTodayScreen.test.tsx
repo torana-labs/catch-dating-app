@@ -38,6 +38,27 @@ it("draws nothing when nothing waits, and says when it can't tell", () => {
   expect(screen.queryByText(/essages/u)).toBeNull();
 });
 
+it("puts website leads on Today by their follow-up day, and opens the lead", () => {
+  const onOpen = vi.fn();
+  const day = 86_400_000;
+  const lead = (itemId: string, days: number) => ({itemId, title: `Lead ${itemId}`, assigneeName: "Riya Sharma",
+    followUpAt: new Date(Date.now() + days * day).toISOString()});
+  const leads = {rows: [lead("late", -3), lead("soon", 2), lead("far", 30)], isFailed: false, retry: vi.fn(), onOpen};
+  draw(null, {leads});
+  expect(screen.getByText("Overdue · Riya Sharma")).toBeTruthy();
+  expect(screen.queryByText("Nothing due")).toBeNull();
+  expect(screen.queryByText("Lead far")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: /Lead soon/u}));
+  expect(onOpen).toHaveBeenCalledWith("soon");
+  cleanup();
+  draw(null, {leads, scope: "later"});
+  expect(screen.getByText("Lead far")).toBeTruthy();
+  cleanup();
+  draw(null, {leads: {...leads, rows: [], isFailed: true}});
+  expect(screen.getByText("Leads to follow up could not be loaded")).toBeTruthy();
+  expect(screen.queryByText("Nothing due")).toBeNull();
+});
+
 it("says when the messages in hand could not be loaded", () => {
   const retryInHand = vi.fn();
   draw({approvals: {approvals: [], waiting: 0}, approvalsFailed: false, retryApprovals: vi.fn(), inHand: [], inHandFailed: true, retryInHand, onOpen: vi.fn()});

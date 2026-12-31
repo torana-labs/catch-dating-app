@@ -9,7 +9,9 @@ import {marketingCaptures} from "../app/marketingCaptures";
 import {providePastSalesDeps, type PastSalesToolDeps} from "../features/pastSalesTryIt/controllers/usePastSalesToolController";
 import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {PageShell} from "../shared/site";
+import {provideTryItDraftsClient} from "../features/tryIt/controllers/useTryItDrafts";
 import {fixtureExportFile, pastSalesFixtures, scriptedPastSalesClient} from "./fixtures/pastSalesTryItCommands";
+import {scriptedDraftsClient} from "./fixtures/tryItDrafts";
 
 const meta = {
   title: "Marketing Website/Try-it tools/Reports export upload",
@@ -27,7 +29,7 @@ function ToolAt({width, deps}: {width: 390 | 1280; deps: PastSalesToolDeps}) {
   return (
     <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
-        {providePastSalesDeps({readFile: async () => bytes, today: () => "2026-11-20", ...deps}, <PlaybookPage captures={marketingCaptures} page={page} />)}
+        {provideTryItDraftsClient(scriptedDraftsClient(), providePastSalesDeps({readFile: async () => bytes, today: () => "2026-11-20", ...deps}, <PlaybookPage captures={marketingCaptures} page={page} />))}
       </PageShell>
     </div>
   );

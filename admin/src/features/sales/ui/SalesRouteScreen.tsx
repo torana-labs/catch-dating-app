@@ -1,4 +1,5 @@
 import {CatchEmptyState, CatchPageBody, CatchPageTabBar, CatchPaneLayout, CatchTopBar, CatchWorkspaceHeader, useCatchViewport} from "@catch/web-ui";
+import type {ReactNode} from "react";
 import {useSalesDealsController, useSalesHostName, useSalesHostNames} from "../controllers/useSalesDealsController";
 import {useSalesApprovals, useSalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import {useSalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
@@ -6,6 +7,7 @@ import {useSalesHostsController} from "../controllers/useSalesHostsController";
 import {useSalesOutreachController, useSalesOutreachStatus} from "../controllers/useSalesOutreachController";
 import {useSalesProposals, useSalesProposalsController} from "../controllers/useSalesProposalsController";
 import {useSalesTodayController} from "../controllers/useSalesTodayController";
+import {useLeadFollowUps} from "../controllers/useLeadFollowUps";
 import {useMyNominationsController} from "../controllers/useMyNominationsController";
 import {MyNominationsScreen} from "./MyNominationsScreen";
 import {SalesAddHostWorkspace} from "./SalesAddHostWorkspace";
@@ -20,7 +22,7 @@ import {SalesPartnerAccessWorkspace} from "./SalesPartnerAccessWorkspace";
 import {renderSalesPrivacyWorkspace} from "./SalesPrivacyWorkspace";
 import {SalesTodayScreen} from "./SalesTodayScreen";
 
-export type SalesScreenArea = "today" | "messages" | "hosts" | "deals" | "nominations";
+export type SalesScreenArea = "today" | "leads" | "messages" | "hosts" | "deals" | "nominations";
 
 interface Props {
   uid: string | null;
@@ -37,14 +39,19 @@ interface Props {
   /** Messages to approve or to send, or one message waiting for approval. */
   onOpenMessages: (target: SalesMessagesView | {draftId: string}) => void;
   onOpenOrganizer: (organizerId: string) => void;
+  /** Opens one website lead. */
+  onOpenLead: (itemId: string) => void;
+  /** The website leads list, from the inbox feature through the app shell. */
+  leads: ReactNode;
   onAddHost: () => void;
   onOpenFitQueue: () => void;
   onError: (message: string | null) => void;
   onNotice: (message: string | null) => void;
 }
 
-function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onError, onNotice}: Props) {
+function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onOpenLead, onError, onNotice}: Props) {
   const names = useSalesHostNames();
+  const followUps = useLeadFollowUps();
   const controller = useSalesTodayController({ownerUid: ownWorkOnly ? uid : null, onError, onNotice,
     selectedTaskId: selectedId, onSelect});
   const approvals = useSalesApprovals({enabled: !ownWorkOnly});
@@ -60,7 +67,8 @@ function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onError,
     retryApprovals: () => { void approvals.refetch(); void proposals.refetch(); }, inHand: outreach.data?.inHand ?? [],
     inHandFailed: outreach.isError && !outreach.data, retryInHand: () => void outreach.refetch(), onOpen: onOpenMessages};
   return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, accountFailed: controller.account.isError && !controller.account.data,
-    retryAccount: () => void controller.account.refetch(), names, messages}}
+    retryAccount: () => void controller.account.refetch(), names, messages,
+    leads: {...followUps, onOpen: onOpenLead}}}
     onSelect={onSelect} selectedTaskId={selectedId} />;
 }
 
@@ -123,6 +131,7 @@ function Messages({selectedId, isAdminOwner, messagesView, onSelect, onOpenMessa
 
 const areaTabs = [
   {value: "today", label: "Today", href: "/sales/today"},
+  {value: "leads", label: "Website leads", href: "/sales/leads"},
   {value: "messages", label: "Messages", href: "/sales/messages"},
   {value: "hosts", label: "Hosts", href: "/sales/hosts"},
   {value: "deals", label: "Deals", href: "/sales/deals"},
@@ -147,8 +156,8 @@ function SalesTabs({area}: {area: SalesScreenArea}) {
 export function SalesRouteScreen({area, ...props}: Props & {area: SalesScreenArea}) {
   const screen = area === "hosts" ? (props.hostPage === "fit-queue" ? <FitQueue {...props} /> :
     props.selectedId && props.hostPage !== "main" && props.hostPage !== "add" ? <HostOwnPage {...props} /> : <Hosts {...props} />) : area === "deals" ? <Deals {...props} /> :
-    area === "messages" ? (props.ownWorkOnly ? <CatchEmptyState title="Only the owner and admins can open this" /> : <Messages {...props} />) : area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
-  if (props.ownWorkOnly || area === "nominations") return screen;
+    area === "messages" ? (props.ownWorkOnly ? <CatchEmptyState title="Only the owner and admins can open this" /> : <Messages {...props} />) : area === "leads" ? props.leads : area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
+  if (props.ownWorkOnly || area === "nominations") return <>{screen}</>;
   return <>
     <SalesTabs area={area} />
     {screen}

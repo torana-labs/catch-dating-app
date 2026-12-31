@@ -1,10 +1,15 @@
 import type {ComponentType} from "react";
 import type {PlaybookSectionOf} from "../../../../content/playbook/playbookContract";
 import type {CaptureSlots} from "../../../../shared/media/captureSlot";
+import {FounderNote} from "../../../marketing/ui/FounderNote";
+import {DemoNightBand} from "../../../demoNight/ui/DemoNightBand";
+import {FoundingPlacesBand} from "../../../marketing/ui/FoundingPlacesBand";
 import {AppLaunchNotice} from "../../../marketing/ui/AppLaunchNotice";
-import {LastEventReport} from "../../../marketing/ui/LastEventReport";
 import {NoShowCalculator} from "../../../marketing/ui/NoShowCalculator";
 import {PricingFeeCalculator} from "../../../marketing/ui/PricingFeeCalculator";
+import {hostPricingFacts} from "@content/pricing";
+import {interpolateContent as fill} from "@content/interpolate";
+import {HostTrialStart} from "../../../hostStart/ui/HostTrialStart";
 import {HostCompareSection} from "./HostCompareSection";
 import {PricingCapBand, PricingExamplesBand, PricingFeeBand, PricingIncludedBand, PricingOrganisationsBand} from "../../../marketing/ui/PricingBands";
 import type {PlaybookPageController} from "../../controllers/usePlaybookPageController";
@@ -66,6 +71,17 @@ function PricingOrganisationsSection({section, labels, controller}: PlaybookCust
   return <PricingOrganisationsBand actions={actions} ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} title={section.title} />;
 }
 
+/** /pricing/'s founding places (foundingPlaces): its words over every city's open places, from the live counters; nothing while none is open. */
+function FoundingPlacesSection({section}: PlaybookCustomSectionProps) {
+  if (section.type !== "custom" || !section.title) return null;
+  return <FoundingPlacesBand ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} title={section.title} />;
+}
+
+/** /about/'s founder note (founderNote): its words and the person live in content/founder.ts; nothing until both name and photo are supplied. */
+function FounderNoteSection({section}: PlaybookCustomSectionProps) {
+  return <FounderNote ground={section.ground} id={section.id} />;
+}
+
 /** /tools/no-show-calculator/'s calculator (noShowCalculator): the host's own numbers in, what no-shows cost out, with its words from its labels. */
 function NoShowCalculatorSection({section, labels}: PlaybookCustomSectionProps) {
   if (section.type !== "custom") return null;
@@ -78,14 +94,19 @@ function AppLaunchNoticeSection({section, labels}: PlaybookCustomSectionProps) {
   return <AppLaunchNotice ground={section.ground} id={section.id} kicker={section.kicker} labels={labels} lead={section.lead} title={section.title} />;
 }
 
-/**
- * /product/reports-and-payouts/'s numbers-only report (lastEventReport): the
- * host's last event and current tool's fee in, its sales, show-up rate and
- * the two fees out, all worked out in the page, with its words from its labels.
- */
-function LastEventReportSection({section, labels}: PlaybookCustomSectionProps) {
-  if (section.type !== "custom") return null;
-  return <LastEventReport ground={section.ground} id={section.id} kicker={section.kicker} labels={labels} lead={section.lead} pageTitle={section.pageTitle} title={section.title} />;
+/** /host/start/'s first band (hostTrialStart): the trial, the founding offer while places are open, and the Host app. */
+function HostTrialStartSection({section, labels, controller}: PlaybookCustomSectionProps) {
+  if (section.type !== "custom" || !section.title) return null;
+  // The deal beside the form: the fee and its cap are pricing.ts's.
+  const terms = [fill(labels.termsFee, {rate: hostPricingFacts.rate, cap: hostPricingFacts.cap}), labels.termsFree, labels.termsGuests];
+  return <HostTrialStart founding={{kicker: labels.foundingKicker, title: labels.foundingTitle}} ground={section.ground} id={section.id}
+    kicker={section.kicker} lead={section.lead} pageHref={controller.href({route: "host_start", anchor: section.id})} terms={terms} title={section.title} />;
+}
+
+/** /host/demo/'s ready-made nights (demoNights): a quiz, a run or a supper a visitor starts as a practice session; its own words are content/demoNight.ts's. */
+function DemoNightsSection({section, controller}: PlaybookCustomSectionProps) {
+  if (section.type !== "custom" || !section.title) return null;
+  return <DemoNightBand ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} startHref={controller.href({route: "host_start"})} title={section.title} />;
 }
 
 /**
@@ -100,8 +121,11 @@ export const playbookCustomSections: {readonly [K in ReadyPlaybookCustomComponen
   pricingCap: PricingCapSection,
   pricingIncluded: PricingIncludedSection,
   pricingOrganisations: PricingOrganisationsSection,
+  foundingPlaces: FoundingPlacesSection,
   noShowCalculator: NoShowCalculatorSection,
   appLaunchNotice: AppLaunchNoticeSection,
-  lastEventReport: LastEventReportSection,
   hostCompare: HostCompareSection,
+  hostTrialStart: HostTrialStartSection,
+  founderNote: FounderNoteSection,
+  demoNights: DemoNightsSection,
 };

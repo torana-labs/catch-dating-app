@@ -1,13 +1,13 @@
-import {lazy} from "react";
+import {lazy, type ReactNode} from "react";
 import {adminPathForNav} from "../adminRoutes";
 import type {AdminAreaContext} from "../adminAreaKit";
 
 const SalesRouteScreen = lazy(() => import("../../features/sales/ui/SalesRouteScreen").then((m) => ({default: m.SalesRouteScreen})));
 
-const salesAreaPaths = {today: "sales", hosts: "sales-hosts", deals: "sales-deals", messages: "sales-messages", nominations: "nominations"} as const;
+const salesAreaPaths = {today: "sales", leads: "sales-leads", hosts: "sales-hosts", deals: "sales-deals", messages: "sales-messages", nominations: "nominations"} as const;
 
 /** One Sales area. A sales associate sees their own work; anyone else sees the team's. */
-export function renderSales(context: AdminAreaContext, area: keyof typeof salesAreaPaths) {
+export function renderSales(context: AdminAreaContext, area: keyof typeof salesAreaPaths, leads: ReactNode = null) {
   const {adminRoles, mode, navigate, route, setError, setNotice, userUid} = context;
   const base = adminPathForNav(salesAreaPaths[area]);
   const selectedId = (area === "today" ? route.params.salesTaskId : area === "hosts" ? route.params.salesOrganizerId :
@@ -15,6 +15,8 @@ export function renderSales(context: AdminAreaContext, area: keyof typeof salesA
   return (
     <SalesRouteScreen
       area={area}
+      leads={leads}
+      onOpenLead={(itemId) => navigate(`${adminPathForNav("sales-leads")}/${encodeURIComponent(itemId)}`)}
       hostPage={route.salesHostPage}
       messagesView={route.salesMessagesView}
       onOpenMessages={(target) => navigate(`${adminPathForNav("sales-messages")}${target === "approve" ? "" : target === "send" ? "/send" :

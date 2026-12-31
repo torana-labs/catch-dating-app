@@ -10,6 +10,7 @@ import {marketingCaptures} from "../app/marketingCaptures";
 import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {provideTryItDeps, type TryItToolDeps} from "../features/tryIt/controllers/useTryItToolController";
 import {PageShell} from "../shared/site";
+import {provideTryItDraftsClient} from "../features/tryIt/controllers/useTryItDrafts";
 import {
   eventFixtures,
   fixtureCaller,
@@ -19,6 +20,7 @@ import {
   scriptedTryItClient,
   workspaceFixtures,
 } from "./fixtures/tryItCommands";
+import {scriptedDraftsClient} from "./fixtures/tryItDrafts";
 
 const meta = {
   title: "Marketing Website/Try-it tools",
@@ -48,7 +50,7 @@ function ToolAt({width, tool, deps}: {width: 390 | 1280; tool: keyof typeof page
   return (
     <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
-        {provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} page={pages[tool]} />)}
+        {provideTryItDraftsClient(scriptedDraftsClient(), provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} page={pages[tool]} />))}
       </PageShell>
     </div>
   );

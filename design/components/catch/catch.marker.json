@@ -215,6 +215,10 @@
       "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.metric_strip, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
     },
     {
+      "entry": "website:shared_cta_section",
+      "reason": "The closing call to action of a website page: a heading, ticked lines, actions, store badges and a form or phone beside them. It places catch.marker ticks and catch.text lines; it is a page band, not a marker or a text style."
+    },
+    {
       "entry": "website:shared_split_section",
       "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
     },

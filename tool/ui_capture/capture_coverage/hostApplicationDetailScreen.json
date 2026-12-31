@@ -6,6 +6,7 @@
   "captureIds": [
     "host_application_detail",
     "host_application_loading",
-    "host_application_error"
+    "host_application_error",
+    "host_application_supper"
   ]
 }

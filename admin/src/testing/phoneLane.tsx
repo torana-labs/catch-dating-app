@@ -1,7 +1,7 @@
 import {CatchField} from "@catch/web-ui";
 import {cleanup, render, screen} from "@testing-library/react";
 import {beforeAll} from "vitest";
-import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 
 /*
  * The phone field's lane loads on first use (it carries the country metadata),
@@ -11,7 +11,7 @@ import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
 beforeAll(async () => {
   // Tests that run without a DOM render no fields.
   if (typeof document === "undefined") return;
-  render(<CatchField copy={adminPhoneFieldCopy} countryCode="IN" recipe="phone" title={adminPhoneFieldCopy.country} />);
-  await screen.findByRole("button", {name: new RegExp(adminPhoneFieldCopy.country, "u")});
+  render(<CatchField copy={phoneFieldCopy} countryCode="IN" recipe="phone" title={phoneFieldCopy.country} />);
+  await screen.findByRole("button", {name: new RegExp(phoneFieldCopy.country, "u")});
   cleanup();
 });

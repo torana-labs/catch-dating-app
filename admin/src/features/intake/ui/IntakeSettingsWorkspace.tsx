@@ -20,7 +20,7 @@ import type {SupplyIntakePolicyController} from "../controllers/useSupplyIntakeP
 import type {AiFallbackTestController} from "../controllers/useAiFallbackTestController";
 import {nominatorSender, type SupplyNominatorController} from "../controllers/useSupplyNominatorController";
 import {catchPhoneE164} from "@catch/web-ui/phone";
-import {adminPhoneFieldCopy} from "../../../shared/ui/phoneFieldCopy";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 
 export type IntakePoliciesModel = Pick<SupplyIntakePolicyController, "policies" | "decide" | "isDeciding"> & {
   isLoading: boolean;
@@ -202,7 +202,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
           itemLabelBuilder={(value) => channels.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setChannel((value ?? "whatsapp") as Channel)} />
         {channel === "whatsapp" ?
-          <CatchField recipe="phone" copy={adminPhoneFieldCopy} countryCode="IN" title="WhatsApp number" value={phone} onChanged={setPhone}
+          <CatchField recipe="phone" copy={phoneFieldCopy} countryCode="IN" title="WhatsApp number" value={phone} onChanged={setPhone}
             helperText="Re-enter a number to change or switch it off." /> :
           <CatchField recipe="input" title="Instagram username" maxLength={80} value={handle} onChanged={setHandle}
             helperText="Their username or profile link. Re-enter a username to change or switch it off." />}

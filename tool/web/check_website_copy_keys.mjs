@@ -20,7 +20,6 @@ const kept = new Map([
   ["hostPricing.referralTrialDays", "playbookPages.test.ts holds the /refer/ page's words to it"],
   ["publishedLegalContent.operator", "ownerGatedContent.test.mjs holds the legal pages to it"],
   ["publicFormsCopy.brandWord", "for the forms cleanup to delete"],
-  ["publicFormsCopy.phonePlaceholder", "for the forms cleanup to delete"],
   ["weddingsCopy.stepTwo.step", "for the weddings page's own cleanup to delete"],
 ]);
 

@@ -1,9 +1,10 @@
 "use client";
 import {CatchPageBody, CatchSkeleton, CatchStack} from "@catch/web-ui";
+import {installCatchPhoneLibrary} from "@catch/web-ui/phone-library";
 import {Suspense, useEffect, useMemo, useState, type ComponentType, type ReactElement} from "react";
 import {BrowserRouter, Route, Routes, useLocation, useParams} from "react-router";
 import {routeRecoveryCopy} from "../../content/routeRecovery";
-import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
+import {SiteAccountProvider} from "../../features/account/ui/SiteAccountProvider";
 import {assistanceCredential} from "../../features/eventAssistance/model/eventAssistanceModel";
 import {captureOfferCredential, type OfferCredential} from "../../features/eventOffers/model/offerCredential";
 import {householdRsvpCredential} from "../../features/householdRsvp/model/householdRsvpModel";
@@ -21,15 +22,20 @@ import {recoverableLazy, RouteChunkRecovery} from "../RouteChunkRecovery";
 import {marketingRoutePaths} from "../routeRegistry";
 import {useDocumentMeta, useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 
+// A pass, an offer or an account can show a stored number in any country before a phone field is touched.
+installCatchPhoneLibrary();
+
 const salesDemoApi = salesDemoApiFromCallable(invokeSalesDemoCallable);
 const SalesDemoPage = recoverableLazy(async () => (await import("../../features/salesDemo/ui/SalesDemoPage")).SalesDemoPage);
 const EventRuntimePage = recoverableLazy(async () => (await import("../../features/eventRuntime/ui/EventRuntimePage")).EventRuntimePage);
 const PublicBookingPage = recoverableLazy(async () => (await import("../../features/events/ui/PublicBookingPage")).PublicBookingPage);
 const EventOfferPage = recoverableLazy(async () => (await import("../../features/eventOffers/ui/EventOfferPage")).EventOfferPage);
 const AccountPage = recoverableLazy(async () => (await import("../../features/account/ui/AccountPage")).AccountPage);
+const HostHomePage = recoverableLazy(async () => (await import("../../features/hostHome/ui/HostHomePage")).HostHomePage);
 const HostBillingPage = recoverableLazy(async () => (await import("../../features/hostBilling/ui/HostBillingPage")).HostBillingPage);
 const AgentConnectPage = recoverableLazy(async () => (await import("../../features/agents/ui/AgentConnectPage")).AgentConnectPage);
 const ConnectedAgentsPage = recoverableLazy(async () => (await import("../../features/agents/ui/ConnectedAgentsPage")).ConnectedAgentsPage);
+const DraftsPage = recoverableLazy(async () => (await import("../../features/tryIt/ui/DraftsPage")).DraftsPage);
 const EventReviewPage = recoverableLazy(async () => (await import("../../features/eventReview/ui/EventReviewPage")).EventReviewPage);
 const WalkthroughManagePage = recoverableLazy(async () => (await import("../../features/walkthroughs/ui/WalkthroughManagePage")).WalkthroughManagePage);
 const EventAssistancePage = recoverableLazy(async () => (await import("../../features/eventAssistance/ui/EventAssistancePage")).EventAssistancePage);
@@ -54,8 +60,10 @@ const pages: Record<PrivatePageId, ReactElement> = {
   event_booking: <PublicBookingPage />,
   event_offer: <EventOfferRoute />,
   account: <AccountPage />,
+  host_home: <HostHomePage />,
   host_billing: <HostBillingPage />,
   host_agents: <ConnectedAgentsPage />,
+  host_drafts: <DraftsPage />,
   event_review: <EventReviewPage />,
   agent_connect: <AgentConnectPage />,
   walkthrough_manage: <WalkthroughManageRoute />,

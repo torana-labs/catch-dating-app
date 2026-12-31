@@ -41,7 +41,7 @@ describe("not-found page", () => {
     const hrefs = {
       "Browse events": "/explore/",
       "Search the directory": "/organizers/",
-      "Claim a listing": "/claim/",
+      "Find your listing": "/claim/",
       "Open host tools": "/host/",
       [`Return to ${brand.name}`]: "/",
       "Get help": "/help/",
@@ -50,6 +50,13 @@ describe("not-found page", () => {
       expect(linkHref(name), name).toBe(href);
       expect(routePaths.has(href), `${href} is a route in design/website/routes.json`).toBe(true);
     }
+  });
+
+  it("keeps the plans and a person within reach on a phone", () => {
+    render(<NotFoundPage />);
+    const [plans, chat] = within(screen.getByRole("group", {name: "Quick actions"})).getAllByRole("link");
+    expect([plans.textContent, plans.getAttribute("href")]).toEqual(["Browse events", "/explore/"]);
+    expect(chat.getAttribute("href")).toMatch(/^https:\/\/wa\.me\//u);
   });
 
   it("names this week's live cities from the market catalog, never a hard-coded city", () => {

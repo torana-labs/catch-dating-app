@@ -26,6 +26,8 @@ const marketplaceController: MarketplaceController = {
   retry: noop,
   setRangeDays: noop,
   setMarketId: noop,
+  includeTest: false,
+  toggleTests: noop,
 };
 
 export const MarketplaceRouteStory: Story = {

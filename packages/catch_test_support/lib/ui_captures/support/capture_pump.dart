@@ -10,6 +10,7 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_asset_bundle.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
+import 'package:catch_test_support/ui_captures/support/capture_health.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -57,6 +58,8 @@ enum CaptureOutputLayout {
   };
 }
 
+/// Draws one capture and writes its PNGs. With [refuseErrorStates], a screen
+/// that shows one of the app's error states fails instead of being written.
 Future<List<CaptureArtifact>> captureCatchWidget(
   WidgetTester tester, {
   required String id,
@@ -74,6 +77,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
   List<CaptureTheme> themes = CaptureTheme.all,
   List<ImageProvider<Object>> precache = const <ImageProvider<Object>>[],
   Iterable providerOverrides = const [],
+  bool refuseErrorStates = false,
 }) async {
   tester.view.devicePixelRatio = device.devicePixelRatio;
   tester.view.physicalSize = device.size;
@@ -105,6 +109,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
 
   for (final theme in themes) {
     final boundaryKey = GlobalKey();
+    final failures = CaptureFailureObserver();
     await tester.pumpWidget(
       _frame(
         assetBundle: assetBundle,
@@ -116,6 +121,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
         device: device,
         builder: builder,
         providerOverrides: providerOverrides,
+        observer: failures,
       ),
     );
     await _pumpCaptureFrame(tester);
@@ -125,6 +131,10 @@ Future<List<CaptureArtifact>> captureCatchWidget(
     if (drive != null) {
       await drive(tester);
       await _pumpCaptureFrame(tester);
+    }
+
+    if (refuseErrorStates) {
+      expectNoErrorState(tester, id: id, observer: failures);
     }
 
     final crop = fragment == null
@@ -293,8 +303,10 @@ Widget _frame({
   required CaptureDevice device,
   required WidgetBuilder builder,
   required Iterable providerOverrides,
+  required ProviderObserver observer,
 }) {
   final app = ProviderScope(
+    observers: [observer],
     overrides: [...providerOverrides],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,

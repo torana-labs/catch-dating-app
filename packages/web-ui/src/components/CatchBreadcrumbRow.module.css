@@ -35,11 +35,9 @@
   min-width: 0;
 }
 
-.item:first-child > :first-child:not(:only-child) {
-  margin-inline-start: calc(-1 * var(--catch-space-s2));
-}
-
+/* The links have no side padding of their own, so the slash carries the same space on both sides. */
 .separator {
+  padding-inline-start: var(--catch-space-s2);
   color: color-mix(in srgb, var(--catch-theme-ink2) 60%, transparent);
   font-family: var(--catch-typography-role-label-action-family), var(--catch-font-stack-sans);
   font-size: var(--catch-typography-role-label-action-size);

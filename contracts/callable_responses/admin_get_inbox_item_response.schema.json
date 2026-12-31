@@ -264,6 +264,81 @@
               "type": "null"
             }
           ]
+        },
+        "assigneeName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Who has it, by name; null for nobody, or a teammate without a name on the team list."
+        },
+        "replyDueAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When someone still waiting for a first reply should have had it."
+        },
+        "firstReply": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "workingMinutes",
+                "byName"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "workingMinutes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "byName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "followUpAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The day staff said they would come back to this lead."
         }
       }
     },
@@ -337,6 +412,73 @@
     },
     "canDecideClaim": {
       "type": "boolean"
+    },
+    "lead": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "whatsapp",
+            "intentRevision",
+            "canLink",
+            "canFollowUp",
+            "canSendTemplate"
+          ],
+          "properties": {
+            "whatsapp": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "phone",
+                    "message"
+                  ],
+                  "properties": {
+                    "phone": {
+                      "type": "string",
+                      "pattern": "^\\+[1-9][0-9]{6,14}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "intentRevision": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "canLink": {
+              "type": "boolean"
+            },
+            "canFollowUp": {
+              "type": "boolean"
+            },
+            "canSendTemplate": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What this person can do for someone who wrote to us, and a ready WhatsApp message. Null once closed, or for any other item."
     }
   }
 }

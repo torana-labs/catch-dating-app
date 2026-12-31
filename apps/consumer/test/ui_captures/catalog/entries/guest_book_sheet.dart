@@ -15,6 +15,7 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
@@ -29,6 +30,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -65,6 +67,12 @@ List<Object> _guestBookSheetOverrides() {
       (ref) => Stream<UserProfile?>.value(_viewer),
     ),
     watchEventProvider(_event.id).overrideWith((ref) => Stream.value(_event)),
+    // The page a guest reads is the published record, not the event itself.
+    watchEventPageProvider(_event.id).overrideWith(
+      (ref) => Stream.value(
+        buildEventPage(_event, organizer: marketingGuestOrganizer),
+      ),
+    ),
     fetchOrganizerProvider(
       _event.organizerId,
     ).overrideWith((ref) async => marketingGuestOrganizer),

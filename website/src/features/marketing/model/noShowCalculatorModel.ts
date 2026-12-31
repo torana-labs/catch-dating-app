@@ -53,6 +53,9 @@ export interface NoShowFigures {
   /** What no-shows cost, in whole rupees. */
   readonly costPerEvent: number;
   readonly costPerMonth: number;
+  /** The same month, twelve times: what the host's own numbers come to in a year. */
+  readonly costPerYear: number;
+  readonly emptyPerYear: number;
   readonly targetEmptyPerEvent: number;
   readonly targetEmptyPerMonth: number;
   readonly targetCostPerEvent: number;
@@ -113,6 +116,8 @@ export function noShowFigures(inputs: NoShowInputs): NoShowFigures {
     emptyPerMonth: places(emptyPerEvent * events),
     costPerEvent: Math.round(emptyPerEvent * costPerEmptyPlace),
     costPerMonth,
+    costPerYear: costPerMonth * 12,
+    emptyPerYear: places(emptyPerEvent * events * 12),
     targetEmptyPerEvent: places(targetEmptyPerEvent),
     targetEmptyPerMonth: places(targetEmptyPerEvent * events),
     targetCostPerEvent: Math.round(targetEmptyPerEvent * costPerEmptyPlace),

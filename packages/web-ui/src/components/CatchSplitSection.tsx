@@ -7,7 +7,6 @@ import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
 import {CatchMarker} from "./CatchMarker";
-import {CatchMetricTile} from "./CatchMetricTile";
 import {CatchStack} from "./CatchStack";
 import {CatchStepCards} from "./CatchStepCards";
 import {CatchStepList, type CatchStepRowData} from "./CatchStepList";
@@ -37,9 +36,17 @@ export interface CatchSplitSectionCheck {
   body?: string;
 }
 
-/** A figure with what it means (the kit's sos), drawn as an inline metric. */
+/** A white card of the second column: a title over its lines, such as rules quoted from the terms. */
+export interface CatchSplitSectionCard {
+  title: string;
+  list: readonly string[];
+}
+
+/** A figure with what it means (the kit's sos), drawn large in a tinted box, in coral on the ink ground. */
 export interface CatchSplitSectionMetric {
   value: string;
+  /** Makes the figure a link, such as `tel:112`. */
+  href?: string;
   label: string;
   note?: string;
 }
@@ -68,6 +75,8 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   checks?: readonly CatchSplitSectionCheck[];
   /** Titled groups of lines under the lead. */
   groups?: readonly CatchSplitSectionGroup[];
+  /** White cards in the second column when there is no media, steps or checks. */
+  cards?: readonly CatchSplitSectionCard[];
   /** A figure with what it means, under the groups. */
   metric?: CatchSplitSectionMetric;
   /** A closing paragraph. */
@@ -77,6 +86,12 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   media?: ReactNode;
   /** The media runs to the band's bottom edge (the kit's flush). Needs media. */
   flush?: boolean;
+  /**
+   * Below 840px the media comes straight after the lead, before the ticks and
+   * the rest of the copy: for a page whose form is what people come for. Keep
+   * actions out of the copy then, so focus still follows what is seen.
+   */
+  mediaAfterLead?: boolean;
   /** Defaults to center; a flush band always lines its columns up at the end. */
   align?: CatchSplitSectionAlign;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -87,7 +102,7 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
  * A two-column website band (the playbook kit's split, timeline and
  * checklist): a CatchBandHeader, ticked lines, groups, a metric, a closing
  * paragraph and D20 actions beside a media slot, or beside numbered steps or
- * a checklist when there is no media. A timeline is steps with time markers
+ * a checklist or white cards when there is no media. A timeline is steps with time markers
  * beside flush media on the ink ground; a checklist is checks on the paper
  * ground. The columns stack below 840px in source order. The band is a
  * section named by its headline; give it an id to make it an anchor.
@@ -103,11 +118,13 @@ export function CatchSplitSection({
   steps,
   checks,
   groups,
+  cards,
   metric,
   body,
   actions,
   media,
   flush = false,
+  mediaAfterLead = false,
   align = "center",
   ground,
   ...rest
@@ -120,10 +137,12 @@ export function CatchSplitSection({
   const stepList = !hasSteps ? null : timeline ? <CatchStepList steps={steps} /> : (
     <CatchStepCards headingLevel={level === 1 ? 2 : 3} on={ground === "ink" ? "night" : ground == null || ground === "white" || ground === "paper" ? "day" : "colour"} steps={steps} />
   );
+  // A tile never takes its band's own color: paper on a white or plain band, white on every other.
+  const checkGround = ground == null || ground === "white" ? "paper" : "white";
   const checkList = hasChecks ? (
     <ul className={styles.checks}>
       {checks.map((check, index) => (
-        <li className={styles.check} data-catch-theme="light" data-ground="white" key={`${index}:${check.title}`}>
+        <li className={styles.check} data-catch-theme="light" data-ground={checkGround} key={`${index}:${check.title}`}>
           <CatchMarker kind="check" size={12} tone="success" />
           <span className={styles.checkCopy}>
             <CatchText variant="title-row">{check.title}</CatchText>
@@ -133,7 +152,21 @@ export function CatchSplitSection({
       ))}
     </ul>
   ) : null;
-  const end = media ?? (stepList || checkList ? <CatchStack gap={24}>{stepList}{checkList}</CatchStack> : null);
+  const cardList = cards && cards.length > 0 ? (
+    <CatchStack gap={16}>
+      {cards.map((card, index) => (
+        <div className={styles.card} data-catch-theme="light" data-ground="white" key={`${index}:${card.title}`}>
+          <CatchText as={level === 1 ? "h2" : "h3"} variant="title-bar">{card.title}</CatchText>
+          <ul className={styles.cardLines}>
+            {card.list.map((line, position) => (
+              <li key={`${position}:${line}`}><CatchText variant="body">{line}</CatchText></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </CatchStack>
+  ) : null;
+  const end = media ?? (stepList || checkList ? <CatchStack gap={24}>{stepList}{checkList}</CatchStack> : cardList);
   const isFlush = flush && media != null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
@@ -170,7 +203,17 @@ export function CatchSplitSection({
           ))}
         </CatchStack>
       ) : null}
-      {metric ? <CatchMetricTile label={metric.label} layout="inline" note={metric.note} value={metric.value} /> : null}
+      {metric ? (
+        <div className={styles.metric} data-on={ground === "ink" ? "night" : undefined}>
+          <CatchText className={styles.metricValue} numeric variant="display-lg">
+            {metric.href ? <a className={styles.metricLink} href={metric.href}>{metric.value}</a> : metric.value}
+          </CatchText>
+          <span className={styles.metricCopy}>
+            <CatchText variant="body">{metric.label}</CatchText>
+            {metric.note ? <CatchText tone="secondary" variant="body-meta">{metric.note}</CatchText> : null}
+          </span>
+        </div>
+      ) : null}
       {media != null ? stepList : null}
       {media != null ? checkList : null}
       {body ? <CatchText as="p" tone="secondary" variant="body">{body}</CatchText> : null}
@@ -190,7 +233,7 @@ export function CatchSplitSection({
       {end != null ? (
         <CatchStack
           align={isFlush ? "end" : align}
-          className={isFlush ? styles.flush : undefined}
+          className={isFlush ? styles.flush : mediaAfterLead && media != null ? styles.mediaAfterLead : undefined}
           collapseBelow="expanded"
           direction="row"
           equal

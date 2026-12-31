@@ -44,6 +44,13 @@
           "propertyNames": {"$ref": "#/definitions/id"},
           "additionalProperties": {"$ref": "#/definitions/id"}
         },
+        "alsoInBooking": {
+          "type": "array",
+          "description": "Facts with a home above that the price block says again, because a guest asks them before paying. The website's booking card and phone bar only.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/definitions/id"}
+        },
         "sections": {
           "type": "object",
           "minProperties": 1,

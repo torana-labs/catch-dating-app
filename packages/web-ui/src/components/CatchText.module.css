@@ -1,7 +1,7 @@
 /*
  * catch.text (redesign P2.1). The CSS knows only the 22 type roles; CatchText
  * resolves page-title, section-title and hero to one of them through the size
- * class. Every metric reads --catch-typography-role-<role>-*. The display roles
+ * class once the root knows it. Every metric reads --catch-typography-role-<role>-*. The display roles
  * set Archivo at its single 78% width (blueprint D19), as the system does.
  */
 .text {
@@ -11,7 +11,10 @@
 }
 
 /* Display roles open Archivo's space by the voice's word-spacing token (font.wordSpacing.voice): at 78% width it nearly closes. */
-.text[data-variant^="display"] {
+.text[data-variant^="display"],
+.text[data-variant="page-title"],
+.text[data-variant="section-title"],
+.text[data-variant="hero"] {
   font-stretch: 78%;
   font-variation-settings: "wdth" 78;
   word-spacing: var(--catch-font-word-spacing-voice);
@@ -23,6 +26,34 @@
   font-weight: var(--catch-typography-role-display-hero-weight);
   line-height: var(--catch-typography-role-display-hero-line-height);
   letter-spacing: var(--catch-typography-role-display-hero-tracking);
+}
+
+/*
+ * The responsive roles before CatchRoot has measured itself: the token sheet
+ * steps --catch-typography-variant-* at the same window widths.
+ */
+.text[data-variant="page-title"] {
+  font-family: var(--catch-typography-variant-page-title-family), var(--catch-font-stack-display);
+  font-size: var(--catch-typography-variant-page-title-size);
+  font-weight: var(--catch-typography-variant-page-title-weight);
+  line-height: var(--catch-typography-variant-page-title-line-height);
+  letter-spacing: var(--catch-typography-variant-page-title-tracking);
+}
+
+.text[data-variant="section-title"] {
+  font-family: var(--catch-typography-variant-section-title-family), var(--catch-font-stack-display);
+  font-size: var(--catch-typography-variant-section-title-size);
+  font-weight: var(--catch-typography-variant-section-title-weight);
+  line-height: var(--catch-typography-variant-section-title-line-height);
+  letter-spacing: var(--catch-typography-variant-section-title-tracking);
+}
+
+.text[data-variant="hero"] {
+  font-family: var(--catch-typography-variant-hero-family), var(--catch-font-stack-display);
+  font-size: var(--catch-typography-variant-hero-size);
+  font-weight: var(--catch-typography-variant-hero-weight);
+  line-height: var(--catch-typography-variant-hero-line-height);
+  letter-spacing: var(--catch-typography-variant-hero-tracking);
 }
 
 /*

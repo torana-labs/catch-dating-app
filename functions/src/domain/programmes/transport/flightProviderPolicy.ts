@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import {defineString} from "firebase-functions/params";
 import {HttpsError} from "firebase-functions/v2/https";
+import {checkRateLimit} from "../../../platform/callables/rateLimit";
 
 // Nonsecret rollout intent is deliberately independent from credential storage.
 export const flightProviderPolicy = defineString(
@@ -9,44 +10,69 @@ export const flightProviderPolicy = defineString(
 const POLL_SECOND_MILLIS = 1000;
 const POLL_DAY_MILLIS = 86_400_000;
 
-export interface FlightProviderPolicy {
+interface PolicyWindow {
   schema: "catch.flight-policy/v1";
-  mode: "polling-pilot";
-  programIds: string[];
-  legIds: string[];
   startsAt: string;
   expiresAt: string;
   maxRequestsPerDay: number;
 }
+
+/** A day's trial on named journeys: polling only, no alerts. */
+export interface FlightPollingPilot extends PolicyWindow {
+  mode: "polling-pilot";
+  programIds: string[];
+  legIds: string[];
+}
+
+/** Live flights with alerts, for named weddings or every wedding. */
+export interface FlightAlertsPolicy extends PolicyWindow {
+  mode: "alerts";
+  programIds: string[] | "all";
+  /** Deliveries counted here a day; past it, subscriptions are released. */
+  maxAlertsPerDay: number;
+}
+
+export type FlightProviderPolicy = FlightPollingPilot | FlightAlertsPolicy;
+
+const MODES = {
+  "polling-pilot": {maxWindow: POLL_DAY_MILLIS, maxRequests: 100,
+    keys: "expiresAt,legIds,maxRequestsPerDay,mode,programIds,schema,startsAt"},
+  // A year at most, so somebody looks at the plan and its cost again.
+  "alerts": {maxWindow: 366 * POLL_DAY_MILLIS, maxRequests: 20_000,
+    keys: "expiresAt,maxAlertsPerDay,maxRequestsPerDay,mode,programIds," +
+      "schema,startsAt"},
+};
+
+const idList = (value: unknown, max: number): boolean =>
+  Array.isArray(value) && value.length > 0 && value.length <= max &&
+  new Set(value).size === value.length && value.every((id) =>
+    typeof id === "string" && /^[A-Za-z0-9_-]{1,180}$/u.test(id));
+
+const dailyLimit = (value: unknown, max: number): boolean =>
+  Number.isSafeInteger(value) && (value as number) >= 1 &&
+  (value as number) <= max;
 
 export function readFlightProviderPolicy(raw: string, now: number):
   FlightProviderPolicy | null {
   if (!raw.trim()) return null;
   try {
     const value = JSON.parse(raw) as FlightProviderPolicy;
-    if (!value || Object.keys(value).sort().join(",") !==
-        "expiresAt,legIds,maxRequestsPerDay,mode,programIds,schema,startsAt" ||
+    if (!value || !Object.hasOwn(MODES, value.mode)) return null;
+    const mode = MODES[value.mode];
+    if (Object.keys(value).sort().join(",") !== mode.keys ||
         value.schema !== "catch.flight-policy/v1" ||
-        value.mode !== "polling-pilot" ||
-        !Array.isArray(value.programIds) || !value.programIds.length ||
-        value.programIds.length > 5 ||
-        new Set(value.programIds).size !== value.programIds.length ||
-        value.programIds.some((id) => typeof id !== "string" ||
-          !/^[A-Za-z0-9_-]{1,180}$/u.test(id)) ||
-        !Array.isArray(value.legIds) || !value.legIds.length ||
-        value.legIds.length > 5 ||
-        new Set(value.legIds).size !== value.legIds.length ||
-        value.legIds.some((id) => typeof id !== "string" ||
-          !/^[A-Za-z0-9_-]{1,180}$/u.test(id)) ||
-        !Number.isSafeInteger(value.maxRequestsPerDay) ||
-        value.maxRequestsPerDay < 1 || value.maxRequestsPerDay > 100 ||
+        !dailyLimit(value.maxRequestsPerDay, mode.maxRequests) ||
+        (value.mode === "alerts" ?
+          !dailyLimit(value.maxAlertsPerDay, 20_000) ||
+            value.programIds !== "all" && !idList(value.programIds, 50) :
+          !idList(value.programIds, 5) || !idList(value.legIds, 5)) ||
         typeof value.startsAt !== "string" ||
         typeof value.expiresAt !== "string") return null;
     const start = Date.parse(value.startsAt);
     const end = Date.parse(value.expiresAt);
     if (!Number.isFinite(start) || !Number.isFinite(end) ||
-        !Number.isFinite(now) || end <= start || end - start > 86_400_000 ||
-        now < start || now >= end) return null;
+        !Number.isFinite(now) || end <= start ||
+        end - start > mode.maxWindow || now < start || now >= end) return null;
     return value;
   } catch {
     return null;
@@ -60,7 +86,25 @@ export function loadFlightProviderPolicy(): FlightProviderPolicy | null {
 export function pilotAllowsProgram(policy: FlightProviderPolicy,
   programId: string, now: number): boolean {
   return readFlightProviderPolicy(JSON.stringify(policy), now) != null &&
-    policy.programIds.includes(programId);
+    (policy.programIds === "all" || policy.programIds.includes(programId));
+}
+
+const ALERT_DAY = "flightAlertDay";
+
+/** Counts one paid delivery. It never refuses one: see alertsLeft. */
+export async function countFlightAlert(
+  db: FirebaseFirestore.Firestore): Promise<void> {
+  await checkRateLimit(db, "flight-provider", ALERT_DAY,
+    {maxRequests: Number.MAX_SAFE_INTEGER, windowMs: POLL_DAY_MILLIS});
+}
+
+/** False once the day's deliveries are spent; polling carries on. */
+export async function alertsLeft(db: FirebaseFirestore.Firestore,
+  policy: FlightAlertsPolicy, now: number): Promise<boolean> {
+  const count = (await db.collection("rateLimits").doc(
+    `flight-provider_${ALERT_DAY}_${Math.floor(now / POLL_DAY_MILLIS)}`)
+    .get()).data()?.count ?? 0;
+  return Number.isSafeInteger(count) && count < policy.maxAlertsPerDay;
 }
 
 /**

@@ -7,7 +7,14 @@ import type {CatchFormat, CatchGround, CatchRegister, CatchSizeClass, CatchTheme
 export interface CatchContextValue {
   theme: CatchThemeMode;
   register: CatchRegister;
+  /** Compact until the root has measured itself: check sizeMeasured before leaving anything out for it. */
   sizeClass: CatchSizeClass;
+  /**
+   * Whether sizeClass is known. An auto root does not know its width on the
+   * server or in the first client render; until it does, parts let the
+   * stylesheet choose their layout from the window's width (data-size="auto").
+   */
+  sizeMeasured: boolean;
   /** What the component sits on. */
   ground: CatchGround;
   /** The event this content is about: accent parts pick up its color. */
@@ -20,6 +27,7 @@ export const catchContextDefaults: CatchContextValue = {
   theme: "day",
   register: "app",
   sizeClass: "compact",
+  sizeMeasured: true,
   ground: "ground",
   reducedMotion: false,
 };

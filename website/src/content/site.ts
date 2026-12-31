@@ -1,6 +1,5 @@
 import {generatedWebsiteCities as websiteCities} from "./markets/generated/catalog.ts";
 import {brand} from "./brand.ts";
-import {publishedLegalContent} from "./legal.ts";
 import {marketingConsentPreferencesCopy} from "./marketingConsent.ts";
 import type {StoreCtaCopy} from "./types";
 
@@ -20,12 +19,75 @@ export function whatsappChatHref(message: string) {
   return `https://wa.me/${brand.support.whatsapp.replace(/\D/gu, "")}?text=${encodeURIComponent(message)}`;
 }
 
+const hostQuestionFor = (topic: string) => `Hi ${brand.name}, I have a question about ${topic}.`;
+
+/**
+ * What each host page is about, by its path, so a WhatsApp message from its
+ * menu, footer or phone bar says which page it came from. A page not listed
+ * asks about hosting.
+ */
+const hostPageTopics: Readonly<Record<string, string>> = {
+  "/host/run-clubs/": `hosting run and walk clubs on ${brand.name}`,
+  "/host/racket-sports/": `hosting racket sports on ${brand.name}`,
+  "/host/supper-clubs/": `hosting supper clubs on ${brand.name}`,
+  "/host/quiz-nights/": `hosting quiz and game nights on ${brand.name}`,
+  "/host/nightlife/": `hosting nights out on ${brand.name}`,
+  "/host/studios/": `hosting studio and fitness classes on ${brand.name}`,
+  "/host/workshops/": `hosting workshops and classes on ${brand.name}`,
+  "/host/communities/": `hosting community events on ${brand.name}`,
+  "/host/outdoors/": `hosting outdoor trips on ${brand.name}`,
+  "/host/venues/": `hosting nights at a venue on ${brand.name}`,
+  "/host/facilities/": `hosting at courts and clubhouses on ${brand.name}`,
+  "/host/teams/": `hosting team socials on ${brand.name}`,
+  "/host/colleges/": `hosting college and alumni events on ${brand.name}`,
+  "/host/creators/": `hosting meetups as a creator on ${brand.name}`,
+  "/host/brands/": `hosting brand events on ${brand.name}`,
+  "/host/first-event/": `hosting my first event on ${brand.name}`,
+  "/host/switch/": `switching to ${brand.name}`,
+  "/host/demo/": `the ${brand.name} demo night`,
+  "/programmes/": `hosting offsites, retreats and birthdays on ${brand.name}`,
+  "/weddings/": `hosting weddings on ${brand.name}`,
+  "/weddings/apply/": `hosting weddings on ${brand.name}`,
+  "/how-it-works/": `how ${brand.name} works for hosts`,
+  "/product/your-page/": `my page on ${brand.name}`,
+  "/product/bookings-and-memberships/": `bookings and memberships on ${brand.name}`,
+  "/product/messages-and-growth/": `messages and growth on ${brand.name}`,
+  "/product/the-room/": `the room tools on ${brand.name}`,
+  "/product/running-the-event/": `running an event on ${brand.name}`,
+  "/product/guest-records/": `guest records on ${brand.name}`,
+  "/product/reports-and-payouts/": `reports and payouts on ${brand.name}`,
+  "/product/forms/": `forms on ${brand.name}`,
+  "/product/ai-assistants/": `AI assistants on ${brand.name}`,
+  "/pricing/": `pricing for hosts on ${brand.name}`,
+  "/claim/": `claiming my page on ${brand.name}`,
+  "/refer/": `referring a host to ${brand.name}`,
+  "/playbooks/": "the host playbooks",
+  "/playbooks/run-club/": "the run club playbook",
+  "/playbooks/racket-sports/": "the racket sports playbook",
+  "/playbooks/supper-club/": "the supper club playbook",
+  "/playbooks/quiz-night/": "the quiz night playbook",
+  "/tools/no-show-calculator/": "the no-show calculator",
+  "/tools/event-page-from-link/": "making an event page from a link",
+};
+
+/** The host question a page's menu, footer and phone bar type on WhatsApp, naming the page's topic where it has one. */
+export function hostQuestionMessageFor(path: string | null) {
+  const topic = path === null ? undefined : hostPageTopics[`${path.replace(/\/+$/u, "")}/`];
+  return topic ? hostQuestionFor(topic) : whatsappChatCopy.hostQuestionMessage;
+}
+
 /** The messages each WhatsApp button types for the person, and the buttons' words. */
 export const whatsappChatCopy = {
-  hostQuestionMessage: `Hi ${brand.name}, I have a question about hosting on ${brand.name}.`,
+  hostQuestionMessage: hostQuestionFor(`hosting on ${brand.name}`),
   generalMessage: `Hi ${brand.name}, I have a question.`,
   chat: "Chat on WhatsApp",
+  /** Beside a host page's questions: where to ask one that isn't there. */
+  elsewhere: "Something else?",
+  ask: "Ask us on WhatsApp",
 } as const;
+
+/** The phone bar of a guest page (Safety, the not-found page): the plans, and a person on WhatsApp. */
+export const guestPhoneBarCopy = {label: "Quick actions", plans: "See plans", whatsapp: "Chat with us on WhatsApp"} as const;
 
 export const siteFooterLegalLinks = [
   {href: "/privacy/", label: "Privacy"},
@@ -79,13 +141,13 @@ const reportListingLink = {href: "/listings/request/", label: "Report or remove 
 /** The walkthrough request page (/host/walkthrough/): a lead form staff answer on WhatsApp. */
 export const hostWalkthroughHref = "/host/walkthrough/";
 /** Refer a host (/refer/): the host-to-host referral page. */
-const referHref = "/refer/";
+export const referHref = "/refer/";
 const aboutLink = {href: "/about/", label: "About"} as const;
 const safetyLink = {href: "/safety/", label: "Safety"} as const;
 /** The free host tools and guides under Resources (the canvas's Resources menu and footer column). */
-const noShowCalculatorLink = {href: "/tools/no-show-calculator/", label: "No-show calculator"} as const;
+export const noShowCalculatorLink = {href: "/tools/no-show-calculator/", label: "No-show calculator"} as const;
 const eventPageFromLinkLink = {href: "/tools/event-page-from-link/", label: "Event page from a link"} as const;
-const hostPlaybooksLink = {href: "/playbooks/", label: "Host playbooks"} as const;
+export const hostPlaybooksLink = {href: "/playbooks/", label: "Host playbooks"} as const;
 
 /**
  * The host product pages (product pages v2), in the canvas's order. Each is a
@@ -102,6 +164,7 @@ const productPageLinks = {
   guests: {href: "/product/guest-records/", label: "Guest records"},
   reports: {href: "/product/reports-and-payouts/", label: "Reports and payouts"},
   forms: {href: "/product/forms/", label: "Forms"},
+  aiAssistants: {href: "/product/ai-assistants/", label: "AI assistants"},
 } as const satisfies Record<string, SiteLinkCopy>;
 
 /** The organizer type pages under /host/<type>/, by their path segment. */
@@ -111,7 +174,7 @@ const hostTypeHref = (type: string) => `/host/${type}/`;
 const hostStartPageLink = {href: "/host/start/", label: "Start free trial"} as const;
 const firstEventHref = "/host/first-event/";
 const switchHref = "/host/switch/";
-const hostDemoHref = "/host/demo/";
+export const hostDemoHref = "/host/demo/";
 const programmesHref = "/programmes/";
 
 // One authored owner for the public header and footer on every route.
@@ -126,7 +189,8 @@ export const publicSiteCopy = {
    */
   whatsOn: whatsOnLink,
   forHosts: forHostsLink,
-  footerOperator: publishedLegalContent.ui.footerBody,
+  /** The legal document's footer line (legal.json ui.footerBody), written here so a page does not load that document for it. */
+  footerOperator: `${brand.name} is operated by ${brand.operator.legalName}.`,
   /** The footer control that reopens the consent banner. */
   privacyChoices: marketingConsentPreferencesCopy.preferences,
 } as const;
@@ -134,12 +198,10 @@ export const publicSiteCopy = {
 /**
  * The header variants (the playbook kit's KitHeader). Every variant starts
  * with the wordmark; What's on leads guest and host pages unless the page
- * hides it. Link only pages that exist in design/website/routes.json:
- * Resources is Help alone, a plain link; the canvas's Resources menu (host
- * stories, host playbooks, compare, the no-show calculator and the event
- * page from a link) is a separate change to the bar. The playbooks, the
- * calculator and the event page from a link are in the host footer's
- * Resources column meanwhile.
+ * hides it. Link only pages that exist in design/website/routes.json: the
+ * host bar's Resources menu holds the playbooks, the no-show calculator, the
+ * event page from a link, Refer a host and Help; the canvas's host stories
+ * and compare join when those pages ship.
  */
 export const siteHeaderCopy = {
   /** The breadcrumb row's accessible name. */
@@ -188,15 +250,15 @@ export const siteHeaderCopy = {
           {href: switchHref, label: "Switch from WhatsApp"},
           {href: hostDemoHref, label: "Try a demo night"},
           claimLink,
-          {href: hostWalkthroughHref, label: "Several chapters? Book a walkthrough"},
+          {href: hostWalkthroughHref, label: "Book a walkthrough"},
         ]},
       ]),
       hostPricingLink,
-      {label: "Resources", links: [helpLink]},
+      {label: "Resources", links: [hostPlaybooksLink, noShowCalculatorLink, eventPageFromLinkLink, {href: referHref, label: "Refer a host"}, helpLink]},
     ] as readonly (SiteLinkCopy | SiteNavGroupCopy)[],
     action: hostStartLink,
     /** The bar shows the short label beside the WhatsApp mark; the full one names the link. */
-    whatsapp: {label: "Talk to us on WhatsApp", shortLabel: "Talk to us", message: whatsappChatCopy.hostQuestionMessage},
+    whatsapp: {label: "Talk to us on WhatsApp", shortLabel: "Talk to us"},
   },
 } as const;
 
@@ -236,8 +298,9 @@ export const siteFooterCopy = {
   /**
    * The host footer's five columns on every host page (the canvas's KitFooter
    * host columns, as the product pages v2 drew them): the product pages,
-   * the organizer type pages, the ways to start, resources and the brand's
-   * column with the listing request and the legal links. Resources lists
+   * every organizer type page, the ways to start (with weddings and claiming
+   * a page), resources and the brand's column with the listing request and
+   * the legal links. Resources lists
    * Forms, the host playbooks, the no-show calculator, the event page from a
    * link, the walkthrough, Refer a host and Help; pages the canvas names that
    * are not built yet (host stories, compare) join when they ship.
@@ -253,12 +316,17 @@ export const siteFooterCopy = {
         {href: hostTypeHref("racket-sports"), label: "Racket sports"},
         {href: hostTypeHref("supper-clubs"), label: "Supper clubs"},
         {href: hostTypeHref("quiz-nights"), label: "Quiz and game nights"},
-        {href: hostTypeHref("studios"), label: "Studios"},
-        {href: hostTypeHref("venues"), label: "Venues"},
-        {href: hostTypeHref("communities"), label: "Communities"},
         {href: hostTypeHref("nightlife"), label: "Mixers and pub crawls"},
+        {href: hostTypeHref("studios"), label: "Studios"},
+        {href: hostTypeHref("workshops"), label: "Workshops and classes"},
+        {href: hostTypeHref("communities"), label: "Communities"},
+        {href: hostTypeHref("outdoors"), label: "Outdoors and trips"},
+        {href: hostTypeHref("venues"), label: "Venues"},
+        {href: hostTypeHref("facilities"), label: "Courts and clubhouses"},
         {href: hostTypeHref("teams"), label: "Teams"},
         {href: hostTypeHref("colleges"), label: "Colleges and alumni"},
+        {href: hostTypeHref("creators"), label: "Creators"},
+        {href: hostTypeHref("brands"), label: "Brands"},
       ]},
       {title: "Get started", links: [
         hostStartPageLink,
@@ -266,6 +334,7 @@ export const siteFooterCopy = {
         {href: firstEventHref, label: "Your first event"},
         {href: switchHref, label: `Switch to ${brand.name}`},
         {href: hostDemoHref, label: "Try a demo night"},
+        claimLink, weddingsLink,
         {href: programmesHref, label: "Programs"},
       ]},
       {title: "Resources", links: [
@@ -288,7 +357,6 @@ export const siteFooterCopy = {
     title: "We reply on WhatsApp, usually within an hour.",
     whatsapp: whatsappChatCopy.chat,
     guestMessage: whatsappChatCopy.generalMessage,
-    hostMessage: whatsappChatCopy.hostQuestionMessage,
     guestHelp: helpLink,
     walkthrough: {href: hostWalkthroughHref, label: "Book a walkthrough"},
   },

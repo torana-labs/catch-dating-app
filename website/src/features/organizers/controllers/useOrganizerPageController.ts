@@ -15,6 +15,9 @@ import {followHash, organizerPageView, type OrganizerEventView, type OrganizerLi
 import type {HostListing} from "../model/types";
 import {catchPhoneDisplay, catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 
 /** A sent phone code: confirming it signs in (or links) that verified phone. */
 export interface PhoneCodeChallenge {
@@ -111,6 +114,9 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
   const [code, setCode] = useState("");
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
   const challenge = useRef<PhoneCodeChallenge | null>(null);
+  // The code is used up once it is accepted; a follow that then fails tries again without one.
+  const confirmed = useRef(false);
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   const followRequestId = useRef(randomId());
   useEffect(() => () => {challenge.current?.clear(); challenge.current = null;}, []);
   const phoneMutation = useMutation({retry: false, gcTime: 0, mutationFn: (step: () => Promise<void>) => step()});
@@ -138,11 +144,11 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
 
   useEffect(() => {
     setAccountFollowRequested(false); setFollowError(""); setFollowStep(null); setPhone(""); setCode("");
-    setWhatsappUpdates(false); challenge.current?.clear(); challenge.current = null;
+    setWhatsappUpdates(false); challenge.current?.clear(); challenge.current = null; confirmed.current = false; clearCooldown();
     followRequestId.current = randomId();
     setShareOpen(false); setCopyState("idle");
     setReviewOpen(false); setReviewStars(0); setReviewText(""); setReviewName(""); setReviewError(""); setReviewDone(null);
-  }, [listing.id]);
+  }, [listing.id, clearCooldown]);
 
   useEffect(() => observeOrganizerPageView(listing, "listingView", "listing_page"), [listing]);
   const tracking = page.tracking;
@@ -190,6 +196,12 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
     setFollowStep((step) => step ?? "phone");
   }, [signedOut, backends.followByPhone]);
 
+  function dropChallenge() {challenge.current?.clear(); challenge.current = null;}
+  function changeNumber() {
+    if (phoneMutation.isPending) return;
+    dropChallenge(); confirmed.current = false; clearCooldown();
+    setCode(""); setFollowError(""); setFollowStep("phone");
+  }
   async function sendCode() {
     const e164 = catchPhoneE164(phone, activePhoneCountry);
     if (!e164) {setFollowError(copy.followSheet.invalidPhone); return;}
@@ -197,28 +209,38 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
     setFollowError("");
     try {
       await phoneMutation.mutateAsync(async () => {
-        challenge.current?.clear();
-        challenge.current = await phoneFollow.sendCode({phoneNumber: e164, recaptchaId});
+        // The code already sent keeps working until the next one is on its way.
+        const next = await phoneFollow.sendCode({phoneNumber: e164, recaptchaId});
+        dropChallenge();
+        challenge.current = next; confirmed.current = false;
       });
-      setCode(""); setFollowStep("code");
-    } catch (error) {setFollowError(errorText(error, copy.followSheet.failed));}
+      startCooldown(); setCode(""); setFollowStep("code");
+    } catch (error) {setFollowError(followErrorText(error));}
   }
 
   async function confirmCode() {
-    if (!/^\d{6}$/u.test(code.trim())) {setFollowError(copy.followSheet.invalidCode); return;}
+    if (!confirmed.current && !isPhoneCode(code)) {setFollowError(copy.followSheet.invalidCode); return;}
     if (!phoneFollow || phoneMutation.isPending) return;
     setFollowError("");
     try {
       await phoneMutation.mutateAsync(async () => {
-        if (!challenge.current) throw new Error("expired");
-        await challenge.current.confirm(code.trim());
-        challenge.current.clear(); challenge.current = null;
+        if (!confirmed.current) {
+          if (!challenge.current) throw new Error(phoneCodeCopy.verificationExpired);
+          await challenge.current.confirm(code);
+          confirmed.current = true;
+          dropChallenge();
+        }
         await phoneFollow.follow({organizerId: listing.id, requestId: followRequestId.current, whatsappUpdates});
       });
       followRequestId.current = randomId();
+      confirmed.current = false;
       setFollowStep("done");
       trackOrganizerAnalytics(listing, "organizerSave", "organizer_page");
-    } catch (error) {setFollowError(errorText(error, copy.followSheet.failed));}
+    } catch (error) {
+      // An expired code can't be tried again: Resend is offered at once.
+      if (phoneCodeProblem(error) === "verificationExpired") {dropChallenge(); setCode(""); clearCooldown();}
+      setFollowError(followErrorText(error));
+    }
   }
 
   async function copyLink() {
@@ -275,6 +297,9 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
         setWhatsapp: (value: boolean) => {setWhatsappUpdates(value); setFollowError("");},
         pending: phoneMutation.isPending,
         sendCode: () => void sendCode(),
+        resendIn,
+        resendCode: () => {if (resendIn === 0) void sendCode();},
+        changeNumber,
         confirm: () => void confirmCode(),
       } : null,
     },
@@ -308,6 +333,12 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
       event.source === "external" ? "external_event_booking" : "catch_event_card", event.eventId),
     openClaim: () => trackOrganizerAnalytics(listing, "claimClick", "claim_unlocks_panel"),
   };
+}
+
+/** What stopped a follow: the phone code's own refusals first, then the server's words. */
+function followErrorText(error: unknown): string {
+  const problem = phoneCodeProblem(error);
+  return problem ? phoneCodeCopy[problem] : errorText(error, organizerPageCopy.followSheet.failed);
 }
 
 export type OrganizerPageController = ReturnType<typeof useOrganizerPageController>;

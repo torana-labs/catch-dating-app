@@ -106,3 +106,21 @@ it("says a code expired, not that it was wrong", async () => {
   await act(send);
   expect(result.current.message).toMatch(/expired/u);
 });
+
+it("offers another code at once when one expired, and waits after sending it", async () => {
+  initial = null;
+  const confirm = vi.fn().mockRejectedValue(Object.assign(new Error("Firebase"), {code: "auth/code-expired"}));
+  api.otp.mockResolvedValue({confirm, clear: vi.fn()});
+  const {result} = renderHook(() => useGuestEventController("event1"), {wrapper});
+  const press = () => result.current.submit({preventDefault: vi.fn()} as unknown as React.FormEvent);
+  act(() => result.current.setPhone("+919000000001"));
+  await act(press);
+  await act(() => result.current.resendCode());
+  expect(api.otp).toHaveBeenCalledOnce();
+  act(() => result.current.setCode("123456"));
+  await act(press);
+  expect(result.current).toMatchObject({codeSent: true, code: "", resendIn: 0});
+  await act(() => result.current.resendCode());
+  expect(api.otp).toHaveBeenCalledTimes(2);
+  expect(result.current).toMatchObject({codeSent: true, message: "", resendIn: 60});
+});

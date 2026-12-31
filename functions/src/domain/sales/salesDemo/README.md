@@ -55,8 +55,10 @@ distinct start/resume request IDs per invitation and six per minute; exact
 same-key retries read their receipt before those ceilings and create no new
 state. Start and actions use transactional idempotency receipts. Session actions
 permit only synthetic application review,
-reply preparation, guest admission, and assistance request. A fixed synthetic
-applicant has no email, phone, user ID, production guest ID, payment, or outbox
+reply preparation, guest admission, and assistance request. The invented
+applicant (`sampleApplicant.ts`) answers two or three of the host's own form
+questions when their form was read, never one about the person's private life,
+and three fixed questions otherwise. The applicant has no email, phone, user ID, production guest ID, payment, or outbox
 reference. This is a separate Forms practice adapter: the existing rehearsal
 engine's pure attendance and Room reducers do not represent application review
 or reply preparation, and its manager handlers can stamp production rehearsal

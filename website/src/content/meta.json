@@ -161,6 +161,13 @@
       "twitterDescription": "Your Outmore account.",
       "robots": "noindex, follow"
     },
+    "host_home": {
+      "title": "Your organizer | Outmore",
+      "description": "Create an event, finish a draft, and open your page, billing and connected agents on Outmore.",
+      "canonicalPath": "/host/home/",
+      "twitterDescription": "Your organizer on Outmore.",
+      "robots": "noindex, follow"
+    },
     "host_billing": {
       "title": "Billing | Outmore",
       "description": "Your organizer's free trial, plan, Outmore's prices and bills, for the organizer's owner.",
@@ -194,6 +201,13 @@
       "description": "The AI agents your team connected to your organizer on Outmore, and how to disconnect one.",
       "canonicalPath": "/host/agents/",
       "twitterDescription": "Connected agents for organizers on Outmore.",
+      "robots": "noindex, follow"
+    },
+    "host_drafts": {
+      "title": "Your drafts | Outmore",
+      "description": "Open what you made with our free host tools, on any device, with the same phone number.",
+      "canonicalPath": "/host/drafts/",
+      "twitterDescription": "Your private drafts on Outmore.",
       "robots": "noindex, follow"
     },
     "event_review": {
@@ -250,6 +264,36 @@
       "canonicalPath": "/weddings/apply/",
       "twitterDescription": "Apply for the Outmore for weddings pilot.",
       "robots": "noindex, follow"
+    },
+    "weddings_guests": {
+      "title": "Guests and RSVPs | Outmore for weddings",
+      "description": "Bring the guest list you have, ask each person about each function on one link per household, and give every family its own weekend. Guests need no app.",
+      "canonicalPath": "/weddings/guests/",
+      "twitterDescription": "One link per household: replies for every function, food needs, flights and a weekend plan."
+    },
+    "weddings_transport": {
+      "title": "Hotels and transport | Outmore for weddings",
+      "description": "See who lands when, send cars with their plates and vendors, share a trip with its driver, and give each hotel desk its own rooming list.",
+      "canonicalPath": "/weddings/hotels-and-transport/",
+      "twitterDescription": "Arrivals, cars, drivers, rooms and hotel desks for a destination wedding."
+    },
+    "weddings_on_the_day": {
+      "title": "On the day | Outmore for weddings",
+      "description": "A job for each person on your team, check-in for every function that keeps working offline, one live board, and messages that move with the schedule.",
+      "canonicalPath": "/weddings/on-the-day/",
+      "twitterDescription": "Your team, the doors, the live board and the messages, on the wedding weekend."
+    },
+    "weddings_privacy": {
+      "title": "Privacy and guest IDs | Outmore for weddings",
+      "description": "Guest IDs are deleted three days after checkout. See who can open them, what each link shows, and what happens to guest details after the wedding.",
+      "canonicalPath": "/weddings/privacy/",
+      "twitterDescription": "Guest IDs are deleted three days after checkout. See who sees what at the wedding."
+    },
+    "weddings_sample": {
+      "title": "A sample wedding to walk through | Outmore for weddings",
+      "description": "Walk through one wedding Friday as the planner, a guest, a driver, the hotel desk and the family. Made-up people, and nothing is saved.",
+      "canonicalPath": "/weddings/sample/",
+      "twitterDescription": "One wedding Friday, seen by the planner, a guest, a driver, the hotel desk and the family."
     },
     "visitor_discovery": {
       "title": "Find events, clubs and communities | Outmore",

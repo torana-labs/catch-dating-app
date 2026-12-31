@@ -12,7 +12,7 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {hostPricingLines} from "@content/pricing";
-import {formatNoShowCount as count, formatNoShowMoney as money, formatNoShowRate as percent, noShowInputLimits} from "../model/noShowCalculatorModel";
+import {formatNoShowCount as count, formatNoShowMoney as money, formatNoShowRate as percent} from "../model/noShowCalculatorModel";
 import {useNoShowCalculator} from "../controllers/useNoShowCalculator";
 
 /**
@@ -51,7 +51,9 @@ export interface NoShowCalculatorProps {
  * own numbers on the left, places or tickets, events a month, the ticket
  * price (or on a free event what a held place costs) and their no-show rate;
  * on the right, what no-shows cost per event and per month, then the same
- * sums at a rate the host slides to ("if your no-show rate fell to"). Every
+ * sums at a rate the host slides to ("if your no-show rate fell to"). The
+ * answer, a month and a year of it, leads both columns, so a phone shows it
+ * before the fields. Every
  * figure comes from what the host entered; the page claims no rate of its
  * own. The fee line is the shared fee model's (content/pricing.ts).
  */
@@ -67,17 +69,19 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     held: count(figures.heldPerMonth),
     count: count(figures.fewerEmptyPerMonth),
     cost: money(figures.costPerMonth),
+    year: money(figures.costPerYear),
   };
+  const heading = pageTitle ? "h2" : "h3";
   const inputCard = (
     <CatchGroundCard ground={ground === "paper" ? "white" : "paper"} padding="spacious">
       <CatchStack gap={20}>
-        <CatchText as="h3" variant="title-row">{text("inputsTitle")}</CatchText>
-        <CatchField keyboardType="number" maxLength={6} onChanged={calculator.setPlaces} recipe="input" title={text("places")} value={inputs.places} />
-        <CatchField keyboardType="number" maxLength={3} onChanged={calculator.setEvents} recipe="input" title={text("events")} value={inputs.events} />
-        <CatchField helperText={text("priceHelp")} keyboardType="number" maxLength={String(noShowInputLimits.price).length} onChanged={calculator.setPrice}
+        <CatchText as={heading} variant="title-row">{text("inputsTitle")}</CatchText>
+        <CatchField keyboardType="number" onChanged={calculator.setPlaces} recipe="input" title={text("places")} value={inputs.places} />
+        <CatchField keyboardType="number" onChanged={calculator.setEvents} recipe="input" title={text("events")} value={inputs.events} />
+        <CatchField helperText={text("priceHelp")} keyboardType="number" onChanged={calculator.setPrice}
           prefixText="₹" recipe="input" title={text("price")} value={inputs.price} />
         {figures.free ? (
-          <CatchField helperText={text("costPerHeadHelp")} keyboardType="number" maxLength={String(noShowInputLimits.costPerHead).length}
+          <CatchField helperText={text("costPerHeadHelp")} keyboardType="number"
             onChanged={calculator.setCostPerHead} prefixText="₹" recipe="input" title={text("costPerHead")} value={inputs.costPerHead} />
         ) : null}
         <CatchStack gap={8}>
@@ -98,32 +102,38 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
       </CatchStack>
     </CatchGroundCard>
   );
+  // The two rates against each other, under the numbers they come from.
+  const chart = (
+    <CatchStack gap={16}>
+      <CatchBarIndicator
+        bars={[
+          {label: text("today", values), value: figures.emptyPerMonth, accent: "coral"},
+          {label: text("whatIf", values), value: figures.targetEmptyPerMonth, accent: "mint"},
+        ]}
+        label={text("chartLabel")}
+        recipe="chart"
+      />
+      <CatchText tone="secondary" variant="body-meta">{text("estimate")}</CatchText>
+    </CatchStack>
+  );
   const resultCard = (
-    <CatchGroundCard ground="ink" padding="spacious">
+    <CatchGroundCard ground={ground === "ink" ? "white" : "ink"} padding="spacious">
       <CatchStack gap={20}>
-        <CatchText as="h3" variant="title-row">{text("resultsTitle")}</CatchText>
-        <CatchStack columns={2}>
+        <CatchText as={heading} variant="title-row">{text("resultsTitle")}</CatchText>
+        <CatchStack columns={2} compactColumns={2}>
           <CatchMetricTile label={text("emptyPerEvent")} note={text("emptyPerEventNote", values)} value={count(figures.emptyPerEvent)} />
           <CatchMetricTile label={text("emptyPerMonth")} note={text("emptyPerMonthNote", values)} value={count(figures.emptyPerMonth)} />
+        </CatchStack>
+        <CatchStack direction="row" equal minShare={200}>
           <CatchMetricTile label={text("costPerEvent")} note={costNote} value={money(figures.costPerEvent)} />
           <CatchMetricTile label={text("costPerMonth")} note={costNote} value={money(figures.costPerMonth)} />
         </CatchStack>
-        <CatchText aria-live="polite" as="p" role="status" variant="body">{text("summary", values)}</CatchText>
-        <CatchText as="h3" variant="title-row">{text("whatIfTitle", values)}</CatchText>
-        <CatchStack columns={2}>
+        <CatchText as={heading} variant="title-row">{text("whatIfTitle", values)}</CatchText>
+        <CatchStack direction="row" equal minShare={200}>
           <CatchMetricTile label={text("whatIfCost")} note={costNote} value={money(figures.targetCostPerMonth)} />
           <CatchMetricTile label={text("whatIfSaved")} note={text("whatIfFewer", values)} value={money(figures.savedPerMonth)} />
         </CatchStack>
-        <CatchBarIndicator
-          bars={[
-            {label: text("today", values), value: figures.emptyPerMonth},
-            {label: text("whatIf", values), value: figures.targetEmptyPerMonth},
-          ]}
-          label={text("chartLabel")}
-          recipe="chart"
-        />
         <CatchText variant="body-small">{figures.free ? text("freeNote") : text("paidNote")}</CatchText>
-        <CatchText tone="secondary" variant="body-meta">{text("estimate")}</CatchText>
         <CatchText tone="secondary" variant="body-meta">{hostPricingLines.body}</CatchText>
       </CatchStack>
     </CatchGroundCard>
@@ -132,7 +142,11 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={32}>
         {title ? <CatchBandHeader ground={ground} kicker={kicker} lead={lead} level={pageTitle ? 1 : 2} title={title} /> : null}
-        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>{inputCard}{resultCard}</CatchStack>
+        <CatchText aria-live="polite" as="p" role="status" variant="title-bar">{text("summary", values)}</CatchText>
+        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>
+          <CatchStack gap={32}>{inputCard}{chart}</CatchStack>
+          {resultCard}
+        </CatchStack>
       </CatchStack>
     </CatchSurface>
   );

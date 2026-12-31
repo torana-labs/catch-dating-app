@@ -1,12 +1,13 @@
-import {cleanup, render, screen, waitFor} from "@testing-library/react";
+import {cleanup, render, screen, waitFor, within} from "@testing-library/react";
+import {CatchButton} from "@catch/web-ui";
 import {MemoryRouter, Route, Routes} from "react-router";
 import {afterEach, expect, it, vi} from "vitest";
 
 vi.mock("./GuestEventEntry", () => ({GuestEventEntry: ({eventId}: {eventId: string}) => <p>{`Booking steps for ${eventId}`}</p>}));
 vi.mock("./PublicPaidEventRegistration", () => ({
-  PublicPaidEventRegistration: ({eventId, initialPaymentId, allowNewBookings}: {
-    eventId: string; initialPaymentId: string; allowNewBookings: boolean;
-  }) => <p>{`Receipt ${eventId}:${initialPaymentId}:${allowNewBookings}`}</p>,
+  PublicPaidEventRegistration: ({eventId, initialPaymentId, allowNewBookings, eventHref}: {
+    eventId: string; initialPaymentId: string; allowNewBookings: boolean; eventHref?: string;
+  }) => <><p>{`Receipt ${eventId}:${initialPaymentId}:${allowNewBookings}`}</p>{eventHref ? <CatchButton href={eventHref} label="Event page" onPressed={() => undefined} /> : null}</>,
 }));
 
 import {PublicBookingPage} from "./PublicBookingPage";
@@ -45,9 +46,21 @@ it("keeps the booking steps here, with no event detail, when the event has no pu
 it("keeps a payment receipt here, private, even while the event page exists", async () => {
   const {pageExists, redirect} = renderBooking(`/booking/salt-air-15k/?payment=${paymentId}`, true);
   expect(screen.getByText(`Receipt salt-air-15k:${paymentId}:false`)).toBeTruthy();
-  await Promise.resolve();
-  expect(pageExists).not.toHaveBeenCalled();
+  // The receipt links to the event page; the payment ID stays off its address.
+  expect((await screen.findByRole("link", {name: "Event page"})).getAttribute("href")).toBe("/events/salt-air-15k/");
+  expect(pageExists).toHaveBeenCalledWith("/events/salt-air-15k/");
   expect(redirect).not.toHaveBeenCalled();
+});
+
+it("gives a receipt no link once the event page is gone", async () => {
+  const {pageExists} = renderBooking(`/booking/withdrawn-event/?payment=${paymentId}`, false);
+  await waitFor(() => expect(pageExists).toHaveBeenCalled());
+  expect(screen.queryByRole("link", {name: "Event page"})).toBeNull();
+});
+
+it("carries one quiet Help link beside the wordmark", () => {
+  renderBooking(`/booking/salt-air-15k/?payment=${paymentId}`, true);
+  expect(within(screen.getByRole("banner")).getByRole("link", {name: "Help"}).getAttribute("href")).toBe("/help/");
 });
 
 it("refuses a malformed payment or event without checking anything", async () => {

@@ -4416,6 +4416,9 @@ service cloud.firestore {
     match /agentAppBlocks/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /askOutmoreQuestions/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /agentFeatureRequests/{privateDocument=**} {
       allow read, write: if false;
     }
@@ -4620,6 +4623,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /guestImportHeaderShapes/{privateDocument=**} {
+      allow read, write: if false;
+    }
+    match /testRecords/{privateDocument=**} {
       allow read, write: if false;
     }
     match /tryItWorkspaces/{privateDocument=**} {

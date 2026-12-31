@@ -27,6 +27,8 @@ export const cityFormatPageCopy = {
     filters: {all: "All", free: "Free", weekend: "Weekends"},
     empty: "No {plans} in the next two weeks yet.",
     emptyBody: "New plans go up as hosts add them. Get them on WhatsApp below, or see everything else on in {city}.",
+    /** The whole city has nothing in the next two weeks, so there is nothing else to point to. */
+    emptyCityBody: "New plans go up as hosts add them. Get them on WhatsApp below.",
     filteredEmpty: "No {plans} match this filter.",
     filteredEmptyBody: "Try another filter, or see them all.",
     clear: "Show all",
@@ -42,6 +44,8 @@ export const cityFormatPageCopy = {
   },
   thin: {
     lead: `${brand.name} is just getting started with {formatLower} in {city}. Here’s what’s on so far, and what else is happening in the city.`,
+    /** The whole city has nothing in the next two weeks. */
+    emptyCityLead: `${brand.name} is just getting started with {formatLower} in {city}. Get new plans on WhatsApp below.`,
     /** One organizer in the format so far, with their next plan. */
     organizerNext: "{name} · next: {when}",
     organizerNoPlan: "{name} · no plan listed yet",

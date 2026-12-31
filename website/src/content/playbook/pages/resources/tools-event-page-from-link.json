@@ -27,42 +27,20 @@
   },
   "sections": [
     {
-      "type": "hero",
-      "id": "top",
+      "type": "split",
+      "id": "try",
       "ground": "indigo",
+      "pageTitle": true,
       "kicker": "Event page from a link",
       "title": "Bring an event you’ve already listed to {{brand.name}}.",
       "lead": "Paste the link. {{brand.name}} reads the event’s name, date and start time and makes a private draft in your city. Finish it and publish it in {{brand.stores.hostAppName}} when you’re ready.",
-      "actions": [
-        {
-          "label": "Paste a link",
-          "to": {
-            "anchor": "try"
-          },
-          "emphasis": "primary"
-        },
-        {
-          "label": "What it does",
-          "to": {
-            "anchor": "what-it-does"
-          },
-          "emphasis": "secondary"
-        }
-      ]
-    },
-    {
-      "type": "split",
-      "id": "try",
-      "ground": "paper",
-      "kicker": "Try it",
-      "title": "Paste a link to an event.",
-      "lead": "A ticketing page, your website or a social post, with one event or several. Confirm your phone number with a code first, so the draft is yours.",
       "ticks": [
         "The event’s name, date and start time, read from your link",
         "A page with several events? Choose the one to bring over",
         "A private draft in your city: no one can see or book it",
         "Waiting in {{brand.stores.hostAppName}} when you sign in with the same phone number"
       ],
+      "body": "A ticketing page, your website or a social post, with one event or several. Confirm your phone number with a code first, so the draft is yours.",
       "leadForm": {
         "id": "try_event",
         "requestKind": "tool",
@@ -73,9 +51,56 @@
       }
     },
     {
+      "type": "tiles",
+      "id": "what-works",
+      "ground": "white",
+      "kicker": "What you can paste",
+      "title": "A link anyone can open.",
+      "columns": 3,
+      "items": [
+        {
+          "title": "Your ticketing page",
+          "body": "The public page where people book, for one event or for everything you have coming up."
+        },
+        {
+          "title": "Your own website",
+          "body": "An event’s page, or the page that lists your next events."
+        },
+        {
+          "title": "The full address",
+          "body": "Copy it from your browser’s address bar. A page that needs a sign-in, a chat invite or a shortened link can’t be read."
+        }
+      ]
+    },
+    {
+      "type": "tiles",
+      "id": "steps",
+      "ground": "ink",
+      "kicker": "How it works",
+      "title": "Three steps to a draft.",
+      "columns": 3,
+      "items": [
+        {
+          "figure": "1",
+          "title": "Paste your link",
+          "body": "The first time, add your brand name and city, and confirm your phone number with a code."
+        },
+        {
+          "figure": "2",
+          "title": "Check what we read",
+          "body": "You see the event’s name, date and start time before anything is saved. More than one event on the page? Choose the one you want."
+        },
+        {
+          "figure": "3",
+          "title": "Finish it in {{brand.stores.hostAppName}}",
+          "body": "Your draft waits there. Add the venue and tickets, choose who can book, and publish when you’re ready."
+        }
+      ]
+    },
+    {
       "type": "checklist",
       "id": "what-it-does",
-      "ground": "white",
+      "ground": "paper",
       "kicker": "What it does",
       "title": "What it does, and what it leaves to you.",
       "items": [
@@ -98,6 +123,35 @@
       ]
     },
     {
+      "type": "faq",
+      "id": "questions",
+      "ground": "white",
+      "kicker": "Questions",
+      "title": "About your draft.",
+      "items": [
+        {
+          "question": "What do you read from the page?",
+          "answer": "The event’s name, date and start time. The venue, tickets and who can book are yours to add in {{brand.stores.hostAppName}}."
+        },
+        {
+          "question": "Who can see the draft?",
+          "answer": "Only you. No one can see it, book it or get a message about it until you publish it."
+        },
+        {
+          "question": "What if my page lists several events?",
+          "answer": "We show you the upcoming ones and you choose one. Paste the link again to bring over another."
+        },
+        {
+          "question": "What if you can’t read my link?",
+          "answer": "We’ll tell you, and no draft is made. Check that the page opens without a sign-in and that you pasted its full address, or make the event in {{brand.stores.hostAppName}}."
+        },
+        {
+          "question": "What happens next?",
+          "answer": "Sign in to {{brand.stores.hostAppName}} with the phone number you confirmed here, and the draft is there to finish. If you never claim it, we delete it 30 days after you last use our tools."
+        }
+      ]
+    },
+    {
       "type": "cta",
       "id": "start",
       "ground": "indigo",
@@ -113,7 +167,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

@@ -72,7 +72,7 @@ describe("CatchMetricSection and CatchBarIndicator", () => {
   });
 
   it("reads a bar chart aloud with every value, and one bar as a meter", () => {
-    render(<CatchBarIndicator bars={[{label: "Mon", value: 12}, {label: "Tue", value: 4, partial: true}]} label="Bookings" recipe="chart" />);
+    render(<CatchBarIndicator bars={[{label: "Mon", value: 12, accent: "coral"}, {label: "Tue", value: 4, partial: true}]} label="Bookings" recipe="chart" />);
     expect(screen.getByRole("img", {name: "Bookings: Mon 12; Tue 4, still going"})).toBeTruthy();
     cleanup();
     render(<CatchBarIndicator label="Pages read" maxValue={2000} value={812} />);

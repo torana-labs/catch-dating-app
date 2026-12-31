@@ -85,6 +85,7 @@ class EventDetailBody extends StatelessWidget {
       format: state.format,
       photoUrl: state.photoUrl,
       kicker: state.kicker,
+      womenLed: state.womenLed,
       framed: !compact,
     );
     final tag = heroTag;
@@ -128,6 +129,7 @@ class EventDetailSection extends StatelessWidget {
       EventPageSection.heading => EventPageHeader(
         kicker: state.kicker,
         title: state.title,
+        womenLed: state.womenLed,
       ),
       EventPageSection.status => EventStatusSection(
         status: state.status!,
@@ -155,6 +157,7 @@ class EventDetailSection extends StatelessWidget {
       ),
       EventPageSection.description => CatchText(state.description!),
       EventPageSection.welcome => EventWelcomeSection(
+        title: state.welcomeTitle,
         welcome: state.welcome,
         quiet: kind != null,
       ),

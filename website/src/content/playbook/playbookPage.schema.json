@@ -103,29 +103,8 @@
         "action": {
           "$ref": "#/$defs/action"
         },
-        "offer": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "market",
-            "lead",
-            "body"
-          ],
-          "properties": {
-            "market": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{1,49}$"
-            },
-            "lead": {
-              "$ref": "#/$defs/copy"
-            },
-            "body": {
-              "$ref": "#/$defs/copy"
-            },
-            "action": {
-              "$ref": "#/$defs/action"
-            }
-          }
+        "foundingPlaces": {
+          "type": "boolean"
         }
       }
     },
@@ -205,19 +184,7 @@
           "maxItems": 5
         },
         "phoneBar": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "action"
-          ],
-          "properties": {
-            "action": {
-              "$ref": "#/$defs/action"
-            },
-            "note": {
-              "$ref": "#/$defs/copy"
-            }
-          }
+          "type": "boolean"
         }
       }
     },
@@ -573,6 +540,53 @@
               "leadForm": {
                 "$ref": "#/$defs/leadForm"
               },
+              "alternative": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "component",
+                  "formLabel",
+                  "label"
+                ],
+                "properties": {
+                  "component": {
+                    "enum": [
+                      "lastEventReport"
+                    ]
+                  },
+                  "formLabel": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "lead": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "labels": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "key",
+                        "text"
+                      ],
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "pattern": "^[a-z][A-Za-z0-9]*$"
+                        },
+                        "text": {
+                          "$ref": "#/$defs/copy"
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 40
+                  }
+                }
+              },
               "pageTitle": {
                 "type": "boolean"
               },
@@ -660,6 +674,32 @@
                 "minItems": 1,
                 "maxItems": 6
               },
+              "cards": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "list"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/copy"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/copy"
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
               "callout": {
                 "type": "object",
                 "additionalProperties": false,
@@ -673,6 +713,10 @@
                   },
                   "text": {
                     "$ref": "#/$defs/copy"
+                  },
+                  "call": {
+                    "type": "string",
+                    "pattern": "^[0-9]{3,15}$"
                   }
                 }
               }
@@ -1237,6 +1281,26 @@
               },
               "media": {
                 "$ref": "#/$defs/media"
+              },
+              "card": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "body",
+                  "link"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "body": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "link": {
+                    "$ref": "#/$defs/tileLink"
+                  }
+                }
               }
             }
           },
@@ -1597,6 +1661,7 @@
               "layout": {
                 "enum": [
                   "tabs",
+                  "columns",
                   "steps"
                 ]
               },
@@ -1785,12 +1850,24 @@
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
-                    "heading",
-                    "paragraphs"
+                    "heading"
                   ],
                   "properties": {
                     "heading": {
                       "$ref": "#/$defs/copy"
+                    },
+                    "stage": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/copy"
+                        },
+                        "lead": {
+                          "$ref": "#/$defs/copy"
+                        }
+                      }
                     },
                     "paragraphs": {
                       "type": "array",
@@ -1875,8 +1952,13 @@
                   "body": {
                     "$ref": "#/$defs/copy"
                   },
-                  "action": {
-                    "$ref": "#/$defs/action"
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/action"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2
                   }
                 }
               }
@@ -1992,13 +2074,16 @@
                   "eventPageFromLink",
                   "walkthroughSlots",
                   "appLaunchNotice",
-                  "lastEventReport",
                   "pricingCalculator",
                   "pricingExamples",
                   "pricingCap",
                   "pricingIncluded",
                   "pricingOrganisations",
-                  "hostCompare"
+                  "foundingPlaces",
+                  "hostCompare",
+                  "hostTrialStart",
+                  "founderNote",
+                  "demoNights"
                 ]
               },
               "status": {
@@ -2163,6 +2248,18 @@
               "$ref": "#/$defs/copy"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "newToCity"
+            }
+          }
         }
       ]
     },
@@ -2227,6 +2324,7 @@
                   "name",
                   "preferredTime",
                   "whatYouHost",
+                  "currentQuestions",
                   "area",
                   "capacity",
                   "nights",
@@ -2295,6 +2393,48 @@
             },
             "label": {
               "$ref": "#/$defs/copy"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "title",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "links"
+            },
+            "title": {
+              "$ref": "#/$defs/copy"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "note",
+                  "to"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "note": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/destination"
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 8
             }
           }
         }
