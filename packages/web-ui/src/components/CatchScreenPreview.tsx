@@ -5,6 +5,7 @@ import {CatchBadge, type CatchBadgeTone} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
 import {CatchDeviceFrame, type CatchDeviceFrameTilt} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
+import {useCatchPicture} from "./catchPictureContext";
 import {CatchQrCode} from "./CatchQrCode";
 import {CatchText} from "./CatchText";
 import type {Ground, PaletteAccent} from "./palette";
@@ -245,12 +246,13 @@ function CardBody(props: CatchScreenPreviewProps) {
 }
 
 function Visual(props: CatchScreenPreviewProps) {
+  const picture = useCatchPicture();
   const {kind = "card", image, tag, tiles, tone, tilt = "none", flat} = props;
   if (kind === "phone" || kind === "tablet") {
     return (
       <div className={styles.device} data-kind={kind}>
         <CatchDeviceFrame kind={kind} tilt={tilt}>
-          {image ? <img alt="" decoding="async" loading="lazy" src={image} /> : <span className={styles.blank} />}
+          {image ? <img alt="" decoding="async" loading="lazy" {...picture(image, kind === "phone" ? "320px" : "(width < 840px) 100vw, 50vw")} src={image} /> : <span className={styles.blank} />}
         </CatchDeviceFrame>
       </div>
     );
@@ -258,7 +260,7 @@ function Visual(props: CatchScreenPreviewProps) {
   if (kind === "photo") {
     return (
       <div className={styles.photo}>
-        {image ? <img alt="" decoding="async" loading="lazy" src={image} /> : null}
+        {image ? <img alt="" decoding="async" loading="lazy" {...picture(image, "(width < 840px) 100vw, 50vw")} src={image} /> : null}
         {tag ? <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
       </div>
     );

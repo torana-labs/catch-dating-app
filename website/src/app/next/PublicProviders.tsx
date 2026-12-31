@@ -2,10 +2,12 @@
 import {startTransition, useEffect, useMemo, useState, type ReactNode} from "react";
 import {Router, createPath, type To} from "react-router";
 import {WebsiteQueryProvider} from "../../shared/query/queryClient";
+import {SitePictures} from "../../shared/media/SitePictures";
 import {PendingRequestProvider} from "../../shared/pendingRequest";
 import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
 import {eventPageContext} from "../../features/events/model/eventPageContext";
 import {SiteAccountProvider} from "../../features/account/ui/SiteAccountProvider";
+import {NextPageHints} from "./NextPageHints";
 import type {PublicCatalog} from "./publicCatalogTypes";
 import {PUBLIC_PAGE_CACHE_SECONDS} from "./publicPageCache";
 
@@ -82,11 +84,12 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
       push: (to: To) => navigate(to), replace: (to: To) => navigate(to, true)};
   }, []);
   return <Router location={location} navigator={navigator}>
+    <NextPageHints />
     <WebsiteQueryProvider><PendingRequestProvider>
       <publicEventListingsContext.Provider value={{listings: current?.listings ?? [], readAt: current?.readAt,
         organizerPage: current?.organizerPage ?? null, directory: current?.directory ?? []}}>
         <eventPageContext.Provider value={current?.eventPage ? {page: current.eventPage, mapImageUrl: current.eventMap} : null}>
-          <SiteAccountProvider>{children}</SiteAccountProvider>
+          <SitePictures><SiteAccountProvider>{children}</SiteAccountProvider></SitePictures>
         </eventPageContext.Provider>
       </publicEventListingsContext.Provider>
     </PendingRequestProvider></WebsiteQueryProvider>

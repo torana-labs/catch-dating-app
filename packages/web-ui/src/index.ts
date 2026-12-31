@@ -389,6 +389,8 @@ export type {
 export {CatchText} from "./components/CatchText";
 export type {CatchTextAs, CatchTextProps, CatchWebTextVariant} from "./components/CatchText";
 // Core library (redesign P2.1): Root, Surface and their shared vocabulary.
+export {CatchPictureProvider} from "./components/catchPictureContext";
+export type {CatchPictureSources} from "./components/catchPictureContext";
 export {CatchRoot} from "./components/CatchRoot";
 export type {CatchRootProps} from "./components/CatchRoot";
 export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";

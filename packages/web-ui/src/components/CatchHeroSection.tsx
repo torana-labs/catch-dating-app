@@ -10,6 +10,7 @@ import {catchDeviceFrameVariables} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchIcon} from "./CatchIcon";
+import {useCatchPicture} from "./catchPictureContext";
 import {CatchSizeSwitch} from "./catchSizeSwitch";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -128,6 +129,10 @@ function fragmentPlace(rect: CatchHeroSectionFragmentRect): CSSProperties {
   return {"--catch-hero-fragment-x": rect.x, "--catch-hero-fragment-y": rect.y, "--catch-hero-fragment-width": rect.width} as CSSProperties;
 }
 
+/** The width a cut-out draws at: its share of the hero phone (360px, 230px on phones). */
+const fragmentDrawnWidth = (rect: CatchHeroSectionFragmentRect) =>
+  `(width < 840px) ${Math.ceil(rect.width * 230)}px, ${Math.ceil(rect.width * 360)}px`;
+
 /** The edge a cut-out leans toward: the nearer one, alternating for a full-width row. */
 function fragmentSide(rect: CatchHeroSectionFragmentRect, index: number): "start" | "end" {
   const centre = rect.x + rect.width / 2;
@@ -173,6 +178,7 @@ export function CatchHeroSection({
   ...rest
 }: CatchHeroSectionProps) {
   const titleId = `${useId()}-title`;
+  const picture = useCatchPicture();
   const chips = labels?.filter((label) => label.trim() !== "") ?? [];
   const noticeCard = notice ? (
     <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
@@ -253,7 +259,8 @@ export function CatchHeroSection({
                   <ul className={styles.fragmentScreen}>
                     {cutouts.map((fragment, index) => (
                       <li className={styles.fragment} data-side={fragmentSide(fragment.rect, index)} key={fragment.src} style={fragmentPlace(fragment.rect)}>
-                        <img alt="" className={styles.fragmentImage} decoding="async" height={fragment.height} src={fragment.src} width={fragment.width} />
+                        <img alt="" className={styles.fragmentImage} decoding="async" height={fragment.height} width={fragment.width}
+                          {...picture(fragment.src, fragmentDrawnWidth(fragment.rect), {width: fragment.width, lazy: false})} src={fragment.src} />
                       </li>
                     ))}
                   </ul>
