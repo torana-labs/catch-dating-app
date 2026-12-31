@@ -22,7 +22,8 @@ final createFieldLimits = <CreateField, CatchFieldLimits>{
       .limits,
   CreateField.kindName: CatchContractConstraints
       .updatePrivateEventDetailsCallablePayloadDetailsEventFormatValueCustomActivityLabel
-      .limits,
+      .limits
+      .whenGiven,
   CreateField.distance: CatchContractConstraints
       .updatePrivateEventDetailsCallablePayloadDetailsDistanceKm
       .limits,
