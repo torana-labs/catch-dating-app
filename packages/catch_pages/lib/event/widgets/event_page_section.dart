@@ -31,6 +31,8 @@ class EventPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchStack(
     gap: CatchStackGap.g8,
+    // The badge is as wide as its words, not the page.
+    align: CatchStackAlign.start,
     children: [
       if (kicker case final kicker?)
         CatchText(kicker, variant: CatchTextVariant.labelKicker),

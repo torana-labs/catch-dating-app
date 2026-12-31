@@ -131,6 +131,11 @@ void main() {
       );
       await pump(tester, stateOf(womenLed: true));
       expect(find.text('Women-led'), findsOneWidget, reason: '$photoUrl');
+      expect(
+        tester.getSize(find.widgetWithText(CatchBadge, 'Women-led')).width,
+        lessThan(150),
+        reason: 'the badge fits its words, $photoUrl',
+      );
       await pump(tester, stateOf(womenLed: false));
       expect(find.text('Women-led'), findsNothing);
     }
