@@ -81,6 +81,18 @@ test("a nomination projects to a listing with every step it took", () => {
   ]);
 });
 
+test("a nomination without a name is called by its link, not by the site many share", () => {
+  const titled = (urls: string[]) => {
+    const nameless = nomination("req-5");
+    (nameless.request as Record<string, unknown>).seed = {name: null, urls, notes: null, categories: ["social"]};
+    return projectInboxSource("supplyIntakeRequest", "req-5", nameless)?.title;
+  };
+  assert.equal(titled(["https://www.instagram.com/moonmoth.run/?igsh=abc"]), "instagram.com/moonmoth.run");
+  assert.equal(titled(["https://luma.com/moonmoth"]), "luma.com/moonmoth");
+  assert.equal(titled(["https://moonmoth.example/"]), "moonmoth.example");
+  assert.equal(titled([]), "Unnamed organizer");
+});
+
 test("a failed request is stuck, an approved one is done, an event refresh is not an item", () => {
   const stuck = projectInboxSource("supplyIntakeRequest", "req-2", nomination("req-2", {status: "failed", result: null,
     failure: {code: "page_unreadable", message: "Instagram asked to sign in.", at: "2026-10-31T11:03:00.000Z", attempts: 3}}));
