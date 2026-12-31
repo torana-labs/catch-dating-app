@@ -204,6 +204,7 @@
     "setEventAttendeeAttendance",
     "setEventChatReaction",
     "signUpForFreeEvent",
+    "sortOrganizerApplications",
     "sortTypedAnswers",
     "startOrganizerClaimVerification",
     "startOrganizerContactConversation",

@@ -28,6 +28,7 @@ import {applicationAdmissionContactId} from "./organizerApplicationAdmission";
 import {createOrganizerContactInTransaction} from "../audience/organizerContacts";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCoverage";
+import {applicationPileField, waitsForAnswer} from "./applicationPile";
 import {applicationReviewRateLimit} from "./applicationReviewRateLimit";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
@@ -108,6 +109,8 @@ export async function organizerApplicationDetail(params: {
       visible.accessState === "revokedParticipantGrant" ?
         "Withdrawn applicant" : application.applicantDisplayName,
     reviewStatus: application.reviewStatus,
+    ...(visible.accessState === "revokedParticipantGrant" ? {} :
+      applicationPileField(application)),
     dataAccessState: visible.accessState,
     answers: visible.answers,
     outreach: applicationOutreach(visible.answers, visible.identity),
@@ -210,6 +213,8 @@ export async function reviewOrganizerApplicationHandler(
       reviewStatus: data.reviewStatus, reviewNote: data.reviewNote,
       assignedReviewerUid: actorUid, contactId, revision,
       updatedAt: now, reviewedAt: now,
+      // Answered, so out of the team's piles.
+      ...(application.pile && !waitsForAnswer(data) ? {pile: null} : {}),
       ...(data.reviewStatus === "approved" &&
         application.reviewStatus !== "approved" ?
         {approvalNotificationBasis: {revision,
