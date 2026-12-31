@@ -52,4 +52,9 @@ void main() {
   test("the kit's own English is the app's English", () {
     expect(_words(CatchCopy.english), _words(catchCopy(AppLocalizationsEn())));
   });
+
+  test('one catalog gives one object, so a rebuilt root rebuilds no field', () {
+    final l10n = AppLocalizationsEn();
+    expect(catchCopy(l10n), same(catchCopy(l10n)));
+  });
 }
