@@ -4,7 +4,8 @@ import 'package:catch_ui/src/components/catch_currency.dart';
 import 'package:catch_ui/src/components/catch_number_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An amount of money a person types, after its currency's sign: "₹ 499".
+/// An amount of money a person types, after its currency's sign and with its
+/// digits grouped as it is typed: "₹1,48,000".
 ///
 /// [amount] and what [onChanged] reports count the currency's smallest coin, so
 /// ₹499 is 49900 and no amount is ever rounded. An empty box is null, which is
@@ -40,8 +41,7 @@ class CatchMoneyField extends StatelessWidget {
     final onChanged = this.onChanged;
     return CatchNumberField.prefixed(
       label: label,
-      prefix: currency.symbol,
-      decimals: currency.decimals,
+      currency: currency,
       value: amount == null ? null : amount / coins,
       onChanged: onChanged == null
           ? null
