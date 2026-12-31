@@ -121,4 +121,24 @@ void main() {
       ),
     );
   });
+
+  testWidgets('it says how tall and wide it wants to be', (tester) async {
+    await _pump(tester, _tiles(5));
+    final grid = tester.renderObject<RenderBox>(
+      find.byType(CatchMetricSection),
+    );
+    expect(grid.getMinIntrinsicHeight(_phone), grid.size.height);
+    expect(grid.getMaxIntrinsicHeight(_phone), grid.size.height);
+    final tile = tester.renderObject<RenderBox>(
+      find.byWidgetPredicate(
+        (widget) => widget is CatchMetricTile && widget.label == 'Label 0',
+      ),
+    );
+    final widest = tile.getMaxIntrinsicWidth(double.infinity);
+    expect(
+      grid.getMaxIntrinsicWidth(double.infinity),
+      greaterThanOrEqualTo(widest * 5 + 12 * 4),
+    );
+    expect(grid.getMinIntrinsicWidth(double.infinity), greaterThan(0));
+  });
 }

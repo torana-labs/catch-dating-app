@@ -93,6 +93,51 @@ class _RenderMetricSection extends RenderBox
     ];
   }
 
+  /// The height of the tiles laid out at [width], each line as tall as the
+  /// tallest [measure] on it.
+  double _heightAt(
+    double width,
+    double Function(RenderBox tile, double share) measure,
+  ) {
+    final children = getChildrenAsList();
+    var start = 0;
+    var height = 0.0;
+    for (final count in _lines(width)) {
+      final share = (width - _gap * (count - 1)) / count;
+      height +=
+          children
+              .sublist(start, start += count)
+              .map((tile) => measure(tile, share))
+              .reduce(math.max) +
+          _gap;
+    }
+    return math.max(0, height - _gap);
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _heightAt(width, (tile, share) => tile.getMinIntrinsicHeight(share));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _heightAt(width, (tile, share) => tile.getMaxIntrinsicHeight(share));
+
+  /// One tile to a line.
+  @override
+  double computeMinIntrinsicWidth(double height) => getChildrenAsList()
+      .map((tile) => tile.getMinIntrinsicWidth(double.infinity))
+      .fold(0, math.max);
+
+  /// Every tile on one line, each as wide as the widest.
+  @override
+  double computeMaxIntrinsicWidth(double height) => childCount == 0
+      ? 0
+      : getChildrenAsList()
+                    .map((tile) => tile.getMaxIntrinsicWidth(double.infinity))
+                    .fold<double>(0, math.max) *
+                childCount +
+            _gap * (childCount - 1);
+
   Size _layOut(BoxConstraints constraints, {required bool dry}) {
     assert(constraints.hasBoundedWidth, 'Number tiles share a known width.');
     final width = constraints.maxWidth;

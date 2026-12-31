@@ -42,6 +42,7 @@ class HostEventCoachSection extends StatelessWidget {
     }
     final scorecard = brief.scorecard;
     final rates = [
+      (l10n.hostEventCoachOverall, scorecard.experienceScore),
       (
         l10n.eventSuccessEventSuccessFeatureBlocksLabelCheckIn16e104,
         scorecard.checkInRate,
@@ -69,9 +70,6 @@ class HostEventCoachSection extends StatelessWidget {
       children: [
         CatchSection(
           title: title,
-          note: l10n.eventSuccessEventSuccessFeatureBlocksLabelRound(
-            round: (scorecard.experienceScore * 100).round(),
-          ),
           // The tiles are boxes of their own.
           dividers: CatchSectionPlacement.none,
           children: [
