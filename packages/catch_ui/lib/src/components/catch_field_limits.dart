@@ -30,6 +30,17 @@ class CatchFieldLimits {
   final num? max;
   final num? step;
 
+  /// The same limits for a field that is left out when it is empty. A contract
+  /// only says what a value must be once it is sent.
+  CatchFieldLimits get whenGiven => CatchFieldLimits(
+    minLength: minLength,
+    maxLength: maxLength,
+    pattern: pattern,
+    min: min,
+    max: max,
+    step: step,
+  );
+
   /// The same limits as the field underneath reads them.
   CatchContractFieldConstraints get constraints =>
       CatchContractFieldConstraints(

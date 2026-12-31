@@ -99,6 +99,37 @@ void main() {
       );
     });
 
+    testWidgets('only an optional field says so, whatever its limits', (
+      tester,
+    ) async {
+      final suffix = CatchCopy.english.field.label.optionalSuffix;
+      for (final optional in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CatchTheme.light,
+            home: Scaffold(
+              body: CatchFormScope(
+                limits: {
+                  _Field.name: const CatchFieldLimits(
+                    required: true,
+                    maxLength: 5,
+                  ).whenGiven,
+                },
+                child: CatchTextField(
+                  field: _Field.name,
+                  label: 'Name',
+                  optional: optional,
+                  value: '',
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text(suffix), optional ? findsOneWidget : findsNothing);
+      }
+    });
+
     testWidgets('it can\'t say it is optional and ask for an answer', (
       tester,
     ) async {
