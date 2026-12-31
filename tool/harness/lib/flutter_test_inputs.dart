@@ -100,6 +100,7 @@ const _probeOnlyDirectories = [
   'packages/catch_ui/test/',
   'packages/kernel/test/',
   'packages/web-config/',
+  'packages/web-data/',
   'packages/web-ui/',
   'test/goldens/',
   'test/integration/',

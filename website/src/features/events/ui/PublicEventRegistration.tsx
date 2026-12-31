@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchPhoneCodeStep, CatchStack, CatchText} from "@catch/web-ui";
 import {useWebsiteAccountController} from "../../account/controllers/useWebsiteAccountController";
 import {renderAccountForm} from "../../account/ui/accountForm";
 import {useFreeEventRegistrationController} from "../controllers/useFreeEventRegistrationController";
@@ -10,8 +10,7 @@ import {eventDetailCopy} from "../../../content/events";
 import {usePendingRequestNavigationBlocked} from "../../../shared/pendingRequest";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {eventInviteToken} from "../../../shared/eventInviteAttribution";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const noop = () => undefined;
 
@@ -35,74 +34,65 @@ function FreeEventRegistration({
   inviteToken?: string | null;
   initialDisplayName?: string;
 }) {
-  const {reactId, recaptchaContainerId, displayName, setDisplayName,
-    phoneNumber, setPhoneNumber, code, setCode, whatsappUpdates, setWhatsappUpdates,
-    smsUpdates, setSmsUpdates, stage, registeredScope, pending, status,
-    verified, handleSubmit} = useFreeEventRegistrationController(eventId, inviteTokenOverride, initialDisplayName);
+  const c = useFreeEventRegistrationController(eventId, inviteTokenOverride, initialDisplayName);
   // Links hold while a booking request is in flight.
   const go = usePendingRequestNavigationBlocked() ? null : noop;
   const copy = eventDetailCopy.hero.webRegistration;
 
-  return (
-    <CatchForm noValidate onSubmit={handleSubmit} pending={pending}>
+  if (c.stage === "success") {
+    return (
       <CatchStack gap={12}>
-        <CatchField
-          recipe="input"
-          autoComplete="name"
-          inputMode={pending || stage !== "details" ? "inactive" : "editable"}
-          id={`${reactId}-event-registration-name`}
-          title={copy.nameLabel}
-          maxLength={120}
-          onChanged={(value) => setDisplayName(value)}
-          inputHint={copy.namePlaceholder}
-          value={displayName}
-        />
-        <CatchField
-          recipe="phone"
-          copy={phoneFieldCopy}
-          countryCode={activePhoneCountry}
-          inputMode={verified || pending || stage !== "details" ? "inactive" : "editable"}
-          id={`${reactId}-event-registration-phone`}
-          title={copy.phoneLabel}
-          onChanged={(value) => setPhoneNumber(value)}
-          inputHint={copy.phonePlaceholder}
-          value={phoneNumber}
-        />
-        <CatchCheckboxInput label={copy.whatsappConsent} value={whatsappUpdates}
-          onChanged={pending || stage !== "details" ? null : setWhatsappUpdates} />
-        <CatchCheckboxInput label={copy.smsConsent} value={smsUpdates}
-          onChanged={pending || stage !== "details" ? null : setSmsUpdates} />
-        <CatchText as="p" tone="secondary" variant="body-meta">{copy.consentDetail}</CatchText>
-        {stage === "code" ? (
-          <CatchField
-            recipe="input"
-            autoComplete="one-time-code"
-            inputMode={pending ? "inactive" : "editable"}
-            id={`${reactId}-event-registration-code`}
-            title={copy.codeLabel}
-            maxLength={6}
-            onChanged={(value) => setCode(value.replace(/\D/gu, ""))}
-            inputHint={copy.codePlaceholder}
-            value={code}
-            keyboardType="number"
-          />
-        ) : null}
-        <CatchStack id={recaptchaContainerId} />
-        {stage !== "success" ? (
-          <CatchButton fullWidth onPressed={noop} status={pending ? "loading" : "idle"} type="submit"
-            label={stage === "details" ? verified ? copy.registerAction : copy.sendCodeAction : copy.confirmAction} />
-        ) : null}
-        <CatchText as="p" role="status" tone={status.tone === "is-error" ? "danger" : "secondary"} variant="body-meta">{status.message}</CatchText>
-        {stage === "success" && registeredScope?.eventId === eventId ?
+        <CatchText as="p" role="status" tone="secondary" variant="body-meta">{c.status.message}</CatchText>
+        {c.registeredScope?.eventId === eventId ?
           <>
             <CatchButton fullWidth href={`/booking/${encodeURIComponent(eventId)}/`} label={eventDetailCopy.hero.guestAction}
               onPressed={go} />
-            <EventSmsPreferencePanel {...registeredScope} />
-            <EventRcsPreferencesPanel {...registeredScope} />
-            <EventWhatsappPreferencesPanel {...registeredScope} />
+            <EventSmsPreferencePanel {...c.registeredScope} />
+            <EventRcsPreferencesPanel {...c.registeredScope} />
+            <EventWhatsappPreferencesPanel {...c.registeredScope} />
           </> : null}
-        {stage !== "success" ? <TermsLine /> : null}
       </CatchStack>
-    </CatchForm>
+    );
+  }
+  return (
+    <CatchPhoneCodeStep
+      {...phoneStepField}
+      code={c.code}
+      copy={{...phoneCodeCopy, phone: copy.phoneLabel, phoneHint: copy.phonePlaceholder,
+        send: c.verified ? copy.registerAction : copy.sendCodeAction, code: copy.codeLabel, verify: copy.confirmAction}}
+      error={c.status.tone === "is-error" ? c.status.message : null}
+      footer={<TermsLine />}
+      id={`${c.reactId}-event-registration`}
+      leading={<CatchField
+        recipe="input"
+        autoComplete="name"
+        inputMode={c.pending ? "inactive" : "editable"}
+        id={`${c.reactId}-event-registration-name`}
+        title={copy.nameLabel}
+        maxLength={120}
+        onChanged={(value) => c.setDisplayName(value)}
+        inputHint={copy.namePlaceholder}
+        value={c.displayName}
+      />}
+      message={c.status.message}
+      onChangeNumber={c.changePhone}
+      onCodeChanged={c.setCode}
+      onPhoneChanged={c.setPhoneNumber}
+      onResend={() => void c.resendCode()}
+      onSend={(event) => void c.handleSubmit(event)}
+      onVerify={(event) => void c.handleSubmit(event)}
+      pending={c.pending}
+      phone={c.phoneNumber}
+      phoneVerified={c.verified}
+      recaptchaId={c.recaptchaContainerId}
+      resendIn={c.resendIn}
+      step={c.stage === "code" ? "code" : "phone"}
+    >
+      <CatchCheckboxInput label={copy.whatsappConsent} value={c.whatsappUpdates}
+        onChanged={c.pending ? null : c.setWhatsappUpdates} />
+      <CatchCheckboxInput label={copy.smsConsent} value={c.smsUpdates}
+        onChanged={c.pending ? null : c.setSmsUpdates} />
+      <CatchText as="p" tone="secondary" variant="body-meta">{copy.consentDetail}</CatchText>
+    </CatchPhoneCodeStep>
   );
 }

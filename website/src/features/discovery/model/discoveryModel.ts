@@ -1,3 +1,4 @@
+import {isFreePrice} from "@catch/web-data/money";
 import {discoveryFormatCopy} from "@content/discovery/discoveryFormats";
 import {websiteCities} from "@content/markets";
 import type {HomeCatalog, HomePlan} from "../../home/model/homeTypes";
@@ -91,11 +92,8 @@ function weekday(instant: string, timezone: string): number {
 export type CityFormatFilter = "all" | "free" | "weekend";
 export const cityFormatFilters: readonly CityFormatFilter[] = ["all", "free", "weekend"];
 
-/** A plan is free when its price reads Free, as the backend counts imported plans. */
-const isFree = (plan: HomePlan) => plan.priceLabel.trim().toLocaleLowerCase("en-IN") === "free";
-
 export function filterFormatPlans(plans: readonly HomePlan[], filter: CityFormatFilter, timezone: string): HomePlan[] {
-  if (filter === "free") return plans.filter(isFree);
+  if (filter === "free") return plans.filter((plan) => isFreePrice(plan as DiscoveryPlan));
   if (filter === "weekend") return plans.filter((plan) => [0, 6].includes(weekday(plan.startTime, timezone)));
   return [...plans];
 }

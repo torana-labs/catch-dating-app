@@ -1,6 +1,5 @@
-import {CatchAdaptiveSheet, CatchButton, CatchField, CatchForm, CatchIndexRow, CatchSection, CatchStack, CatchText, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
+import {CatchAdaptiveSheet, CatchButton, CatchPhoneCodeStep, CatchStack, CatchText, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
-import {interpolateContent as fill} from "@content/interpolate";
 import {claimFirebaseConfigured} from "../../../shared/firebase/firebaseConfig";
 import {useEffect, useMemo, useState, type ReactNode, type RefObject} from "react";
 import {signInCopy as copy} from "../../../content/account";
@@ -9,12 +8,7 @@ import {readLocal, signedInHintKey, writeLocal} from "../model/signInModel";
 import {SiteAccountMenu} from "./SiteAccountMenu";
 import {useSignInSheetController, type SignInSheetController} from "../controllers/useSignInSheetController";
 import {useSiteAccountMenuController} from "../controllers/useSiteAccountMenuController";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
-
-const noop = () => undefined;
-/** 0:28: minutes and two-digit seconds, as the apps count down. */
-const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 /**
  * The one sign-in sheet, as in the apps: a phone number, then a six-digit
@@ -49,51 +43,27 @@ export function SignInSheetView({open, onClose, sheet, anchor, align, trigger}: 
   return (
     <CatchAdaptiveSheet align={align} anchor={anchor} closeLabel={copy.close} onClose={onClose} open={open} subtitle={copy.subtitle} title={copy.title}
       trigger={trigger} wide="dropdown" width={380}>
-      <CatchStack gap={12}>
-        <SignInSteps sheet={sheet} />
-        <CatchText as="p" role="status" tone={sheet.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">
-          {sheet.status.message}
-        </CatchText>
-        <CatchStack id={sheet.recaptchaId} />
-      </CatchStack>
+      <CatchPhoneCodeStep
+        {...phoneStepField}
+        boxed
+        footer={sheet.stage === "code" ? null : <TermsLine />}
+        code={sheet.code}
+        copy={{...phoneCodeCopy, phone: copy.phone, phoneHint: copy.phoneHint, send: copy.sendCode, code: copy.code, verify: copy.verify}}
+        error={sheet.status.tone === "is-error" ? sheet.status.message : null}
+        message={sheet.status.message}
+        onChangeNumber={sheet.changePhone}
+        onCodeChanged={sheet.setCode}
+        onPhoneChanged={sheet.setPhone}
+        onResend={() => void sheet.resend()}
+        onSend={(event) => void sheet.sendCode(event)}
+        onVerify={(event) => void sheet.verify(event)}
+        pending={sheet.pending}
+        phone={sheet.phone}
+        recaptchaId={sheet.recaptchaId}
+        resendIn={sheet.resendIn}
+        step={sheet.stage === "code" ? "code" : "phone"}
+      />
     </CatchAdaptiveSheet>
-  );
-}
-
-function SignInSteps({sheet}: {sheet: SignInSheetController}) {
-  const busy = sheet.pending ? "loading" : "idle";
-  if (sheet.stage === "code") {
-    return (
-      <CatchForm data-fields="boxed" noValidate onSubmit={sheet.verify} pending={sheet.pending}>
-        <CatchStack gap={12}>
-          <CatchSection container="tile">
-            <CatchIndexRow density="compact" subtitle={copy.lockedPhone} title={sheet.phone}
-              trailing={<CatchButton label={copy.changePhone} onPressed={sheet.pending ? null : sheet.changePhone}
-                semanticsLabel={copy.changePhoneLabel} size="sm" variant="quiet" />} />
-          </CatchSection>
-          <CatchField autoComplete="one-time-code" inputMode={sheet.pending ? "inactive" : "editable"} keyboardType="number"
-            onChanged={sheet.setCode} recipe="input" title={copy.code} value={sheet.code} />
-          <CatchButton fullWidth label={copy.verify} onPressed={noop} status={busy} type="submit" />
-          {sheet.resendIn > 0 ? (
-            <CatchText align="center" as="p" tone="secondary" variant="body-small">{fill(copy.resendIn, {time: countdown(sheet.resendIn)})}</CatchText>
-          ) : (
-            <CatchStack align="center">
-              <CatchButton label={copy.resend} onPressed={sheet.pending ? null : () => void sheet.resend()} size="sm" variant="quiet" />
-            </CatchStack>
-          )}
-        </CatchStack>
-      </CatchForm>
-    );
-  }
-  return (
-    <CatchForm data-fields="boxed" noValidate onSubmit={sheet.sendCode} pending={sheet.pending}>
-      <CatchStack gap={12}>
-        <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} inputMode={sheet.pending ? "inactive" : "editable"}
-          inputHint={copy.phoneHint} onChanged={sheet.setPhone} recipe="phone" title={copy.phone} value={sheet.phone} />
-        <CatchButton fullWidth label={copy.sendCode} onPressed={noop} status={busy} type="submit" />
-        <TermsLine />
-      </CatchStack>
-    </CatchForm>
   );
 }
 

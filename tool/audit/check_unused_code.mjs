@@ -15,7 +15,7 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 // they reach is unused.
 // Each CI lane checks the workspaces it owns with --workspace.
 export const configPath = fromRepo("tool/audit/knip.jsonc");
-export const workspaces = Object.freeze(["admin", "website", "packages/web-ui", "packages/web-config", "functions", "."]);
+export const workspaces = Object.freeze(["admin", "website", "packages/web-ui", "packages/web-config", "packages/web-data", "functions", "."]);
 
 export function workspaceOf(file) {
   return workspaces.find((name) => name !== "." && file.startsWith(`${name}/`)) ?? ".";

@@ -2,9 +2,8 @@ import {
   CatchBadge,
   CatchButton,
   CatchCheckboxInput,
-  CatchCodeInput,
-  CatchField,
   CatchGroundCard,
+  CatchPhoneCodeStep,
   CatchProfileHeader,
   CatchQrCode,
   CatchStack,
@@ -14,8 +13,7 @@ import type {ReactNode} from "react";
 import {organizerPageCopy as copy} from "../../../../../content/organizerPage";
 import {renderAccountForm} from "../../../../account/ui/accountForm";
 import type {OrganizerPageController} from "../../../controllers/useOrganizerPageController";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 /**
  * Who they are: the cover, or their format's color with the heading in it,
@@ -134,43 +132,27 @@ function OrganizerFollowSheet({error, name, phone}: {error: string; name: string
         <CatchText as="p" variant="title-row">{phone.step === "phone" ? sheet.phoneTitle : sheet.codeTitle}</CatchText>
         <CatchText as="p" tone="secondary" variant="body-small">{phone.step === "phone" ? sheet.phoneBody(name) : sheet.codeBody(phone.shown)}</CatchText>
       </CatchStack>
-      {phone.step === "phone" ? (
-        <CatchStack gap={12}>
-        <CatchField
-          copy={phoneFieldCopy}
-          countryCode={activePhoneCountry}
-          errorText={error || null}
-          inputHint={sheet.phonePlaceholder}
-          inputMode={phone.pending ? "inactive" : "editable"}
-          onChanged={phone.setNumber}
-          onSubmitted={phone.sendCode}
-          recipe="phone"
-          title={sheet.phoneLabel}
-          value={phone.number}
-        />
+      <CatchPhoneCodeStep
+        {...phoneStepField}
+        code={phone.code}
+        copy={{...phoneCodeCopy, phone: sheet.phoneLabel, phoneHint: sheet.phonePlaceholder, send: sheet.sendCode,
+          code: sheet.codeLabel, verify: sheet.confirm}}
+        error={error}
+        onChangeNumber={phone.changeNumber}
+        onCodeChanged={phone.setCode}
+        onPhoneChanged={phone.setNumber}
+        onResend={phone.resendCode}
+        onSend={phone.sendCode}
+        onVerify={phone.confirm}
+        pending={phone.pending}
+        phone={phone.step === "code" ? phone.shown : phone.number}
+        recaptchaId={phone.recaptchaId}
+        resendIn={phone.resendIn}
+        step={phone.step}
+      >
         <CatchCheckboxInput label={sheet.whatsappTick}
           onChanged={phone.pending ? null : phone.setWhatsapp} value={phone.whatsapp} />
-        </CatchStack>
-      ) : (
-        <CatchStack gap={8}>
-          <CatchCodeInput
-            contractExemption="The phone code is Firebase Auth's sign-in code, not a callable field."
-            onChanged={phone.setCode}
-            onSubmitted={phone.confirm}
-            semanticsLabel={sheet.codeBody(phone.shown)}
-            status={error ? "error" : "ready"}
-            value={phone.code}
-          />
-          {error ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{error}</CatchText> : null}
-        </CatchStack>
-      )}
-      <CatchStack id={phone.recaptchaId} />
-      <CatchButton
-        fill
-        label={phone.step === "phone" ? sheet.sendCode : sheet.confirm}
-        onPressed={phone.step === "phone" ? phone.sendCode : phone.confirm}
-        status={phone.pending ? "loading" : "idle"}
-      />
+      </CatchPhoneCodeStep>
     </CatchStack></CatchGroundCard>
   );
 }

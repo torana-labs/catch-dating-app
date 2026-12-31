@@ -17,7 +17,7 @@ const fixture: ReturnType<typeof useOfferCheckoutController> = {
     cancellationPolicy: {refundDeadlineMillis: startMillis - 86_400_000, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise, currency: "INR", expiresAtMillis: 9e12},
   payment: null, admission: undefined, pending: false, status: {message: "", tone: ""}, recaptchaId: "preview-otp",
-  sendCode: async () => undefined, verifyCode: async () => undefined, changePhone: empty,
+  sendCode: async () => undefined, verifyCode: async () => undefined, resendIn: 28, resendCode: async () => undefined, changePhone: empty,
   cancellationReview: null, reviewCancellation: async () => undefined,
   cancelAdmission: async () => undefined, dismissCancellation: empty,
   pay: async () => undefined, check: async () => undefined, load: async () => undefined,

@@ -2,10 +2,10 @@ import {canPay} from "../../../shared/payments/nextAction";
 import {
   CatchButton,
   CatchField,
-  CatchForm,
   CatchFormStepList,
   type CatchFormStepListStatus,
   CatchIndexRow,
+  CatchPhoneCodeStep,
   CatchSection,
   CatchSkeleton,
   CatchStack,
@@ -34,8 +34,7 @@ import { EventSmsPreferencePanel } from "../../eventMessaging/ui/EventSmsPrefere
 import { EventRcsPreferencesPanel } from "../../eventMessaging/ui/EventRcsPreferencesPanel";
 import { EventWhatsappPreferencesPanel } from "../../eventMessaging/ui/EventWhatsappPreferencesPanel";
 import {checkoutPlaces, MAX_CHECKOUT_PLACES, type CheckoutPlaceFields} from "../model/checkoutPlaces";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 import {formatMinorAmount} from "@content/markets/money";
 const noop = () => undefined;
 const money = formatMinorAmount;
@@ -176,43 +175,26 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
         <CatchText as="p" variant="body">{copy.closedRecovery}</CatchText>
       ) : null}
       {phase === "phone" || phase === "otp" ? (
-        <CatchForm noValidate onSubmit={phase === "phone" ? c.sendCode : c.verifyCode} pending={pending}>
-          <CatchStack gap={12}>
-            {phase === "phone" ? (
-              <CatchField
-                recipe="phone"
-                id={`${c.recaptchaId}-phone`}
-                title={text.phoneLabel}
-                copy={phoneFieldCopy}
-                countryCode={activePhoneCountry}
-                helperText={eventPageCopy.booking.phoneNote}
-                inputHint={text.phonePlaceholder}
-                value={c.phone}
-                onChanged={c.setPhone}
-              />
-            ) : (
-              <>
-                <CatchText as="p" tone="secondary" variant="body-small">{offerCodeSent(c.phone)}</CatchText>
-                <CatchField
-                  recipe="input"
-                  id={`${c.recaptchaId}-code`}
-                  title={text.codeLabel}
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={c.code}
-                  onChanged={(value) => c.setCode(value.replace(/\D/gu, ""))}
-                  keyboardType="number"
-                />
-              </>
-            )}
-            <CatchStack id={c.recaptchaId} />
-            <CatchButton fullWidth label={phase === "phone" ? text.send : text.verify} type="submit"
-              onPressed={phase === "otp" && c.code.length !== 6 ? null : noop} status={pending ? "loading" : "idle"} />
-            {phase === "otp" ? (
-              <CatchButton fullWidth label={text.changeNumber} onPressed={pending ? null : c.changePhone} variant="quiet" />
-            ) : null}
-          </CatchStack>
-        </CatchForm>
+        <CatchPhoneCodeStep
+          {...phoneStepField}
+          code={c.code}
+          copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, phoneNote: eventPageCopy.booking.phoneNote,
+            send: text.send, code: text.codeLabel, verify: text.verify}}
+          error={c.status.tone === "is-error" ? c.status.message : null}
+          id={c.recaptchaId}
+          message={phase === "otp" ? offerCodeSent(c.phone) : null}
+          onChangeNumber={c.changePhone}
+          onCodeChanged={c.setCode}
+          onPhoneChanged={c.setPhone}
+          onResend={() => void c.resendCode()}
+          onSend={(event) => void c.sendCode(event)}
+          onVerify={(event) => void c.verifyCode(event)}
+          pending={pending}
+          phone={c.phone}
+          recaptchaId={c.recaptchaId}
+          resendIn={c.resendIn}
+          step={phase === "otp" ? "code" : "phone"}
+        />
       ) : phase === "loading" || phase === "unavailable" ? (
         <CatchStack gap={12}>
           {pending || !c.status.message ? <CatchSkeleton count={3} label={copy.loading} shape="rows" /> : null}
@@ -353,7 +335,8 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           ) : null}
         </>
       )}
-      <CatchText as="p" role="status" tone={c.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">{c.status.message}</CatchText>
+      {phase === "phone" || phase === "otp" ? null :
+        <CatchText as="p" role="status" tone={c.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">{c.status.message}</CatchText>}
     </CatchStack>
   );
 }
