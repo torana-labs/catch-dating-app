@@ -8,6 +8,15 @@ import 'package:material_ui/material_ui.dart';
 const _behind = Color(0xFF123456);
 const _size = CatchAvatarSize.lg;
 
+/// [_behind], give or take the smoothed edge of a thin gap.
+final Matcher _isBehind = predicate<Color>(
+  (color) =>
+      (color.r - _behind.r).abs() < 0.06 &&
+      (color.g - _behind.g).abs() < 0.06 &&
+      (color.b - _behind.b).abs() < 0.06,
+  'the colour behind',
+);
+
 void main() {
   /// The colour drawn at [spot], from the picture's top left.
   Future<Color> pixel(
@@ -66,12 +75,12 @@ void main() {
     );
     expect(
       await pixel(tester, avatar, Offset(edge - 4.5, edge - 4.5)),
-      isNot(_behind),
+      isNot(_isBehind),
       reason: 'the dot',
     );
     expect(
       await pixel(tester, avatar, Offset(edge / 2, edge - 4.5)),
-      isNot(_behind),
+      isNot(_isBehind),
       reason: 'the picture',
     );
   });
@@ -93,7 +102,7 @@ void main() {
       final x = direction == TextDirection.ltr ? gap : edge - gap;
       expect(
         await pixel(tester, avatar, Offset(x, y), direction: direction),
-        _behind,
+        _isBehind,
       );
       await tester.tap(find.byType(CatchAvatar));
       expect(edits, 1);
