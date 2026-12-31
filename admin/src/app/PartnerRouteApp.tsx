@@ -9,7 +9,7 @@ import {AdminQueryProvider} from "../shared/query/queryClient";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
 import {AdminPageLoadingState} from "./AdminLoadingState";
 import {catchPhoneE164} from "@catch/web-ui/phone";
-import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 import {submitForm} from "../shared/ui/submitForm";
 const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/PartnerWorkspaceScreen")
   .then((m) => ({default: m.PartnerWorkspaceScreen})));
@@ -89,7 +89,7 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
           />
         </> : <CatchField
           recipe="phone"
-          copy={adminPhoneFieldCopy}
+          copy={phoneFieldCopy}
           countryCode="IN"
           title="Phone number"
           name="phone"

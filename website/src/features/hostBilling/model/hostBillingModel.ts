@@ -1,3 +1,4 @@
+import {formatHomeAmount} from "@catch/web-data/money";
 import type {
   GetOrganizerBillingStatusCallableResponse,
   ListOrganizerBillsCallableResponse,
@@ -151,11 +152,7 @@ export function dayLabel(atMillis: number): string {
 }
 
 /** Paise as rupees, Indian grouping: ₹10,000, or ₹1,500.50 with paise. */
-export function rupees(minorUnits: number): string {
-  const whole = minorUnits % 100 === 0;
-  return `₹${(minorUnits / 100).toLocaleString("en-IN", {minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2})}`;
-}
+export const rupees = (minorUnits: number): string => formatHomeAmount(minorUnits);
 
 /** A rate in basis points: 500 → 5%. */
 export function percent(basisPoints: number): string {

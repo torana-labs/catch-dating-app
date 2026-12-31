@@ -50,7 +50,7 @@ import {AdminQueryProvider} from "../shared/query/queryClient";
 import {dataMode} from "../shared/api/dataMode";
 import type {AdminRoleClaim} from "../shared/types/adminTypes";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
-import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 import {submitForm} from "../shared/ui/submitForm";
 
 const AdminShellFrame = lazy(() => import("./AdminShellFrame").then((m) => ({default: m.AdminShellFrame})));
@@ -416,7 +416,7 @@ function SignInScreen({
           {phoneSignInStage === "phone" ? (
             <CatchField
               recipe="phone"
-              copy={adminPhoneFieldCopy}
+              copy={phoneFieldCopy}
               countryCode="IN"
               inputMode={isSigningIn ? "inactive" : "editable"}
               title="Phone number"
