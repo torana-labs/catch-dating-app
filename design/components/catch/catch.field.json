@@ -34,7 +34,6 @@
   "kind": "composite",
   "tier": "T1",
   "aliases": [
-    "TextField",
     "FormField",
     "InputField",
     "LabeledField",
