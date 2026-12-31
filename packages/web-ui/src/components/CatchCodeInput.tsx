@@ -1,6 +1,6 @@
 "use client";
 
-import {useState, type CSSProperties} from "react";
+import {useEffect, useRef, useState, type CSSProperties} from "react";
 import styles from "./CatchCodeInput.module.css";
 
 /** Flutter `CatchCodeInputStatus`. */
@@ -58,9 +58,15 @@ export interface CatchCodeInputProps {
 
 const digitsOnly = (text: string, length: number) => text.replace(/\D/g, "").slice(0, length);
 
+/** The code in pasted text: a run of exactly that many digits ("Your code is 482913."), else its digits ("482 913"). */
+const pastedCode = (text: string, length: number) =>
+  text.match(new RegExp(`(?<!\\d)\\d{${length}}(?!\\d)`, "u"))?.[0] ?? digitsOnly(text, length);
+
 /**
  * A one-time code: fixed digit cells over one real input, so paste, SMS
- * autofill, keyboards and screen readers all use a single text field.
+ * autofill, keyboards and screen readers all use a single text field. A paste
+ * replaces the whole code, spaces and message text aside. A refused code takes
+ * the focus selected, so the next digit typed starts it again.
  */
 export function CatchCodeInput({
   active,
@@ -78,6 +84,12 @@ export function CatchCodeInput({
 }: CatchCodeInputProps) {
   const cells = contract?.maxLength ?? length ?? 6;
   const [own, setOwn] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (status !== "error") return;
+    input.current?.focus({preventScroll: true});
+    input.current?.select();
+  }, [status]);
   const code = digitsOnly(value ?? own, cells);
   const done = code.length >= cells;
   const activeIndex = active ?? Math.min(code.length, cells - 1);
@@ -85,6 +97,10 @@ export function CatchCodeInput({
     ...(gap === undefined ? {} : {"--catch-code-gap": `${gap}px`}),
     ...(height === undefined ? {} : {"--catch-code-height": `${height}px`}),
   } as CSSProperties;
+  const change = (next: string) => {
+    if (value === undefined) setOwn(next);
+    onChanged(next);
+  };
   return (
     <div className={styles.code} data-status={status} style={geometry}>
       <div aria-hidden="true" className={styles.cells}>
@@ -107,14 +123,20 @@ export function CatchCodeInput({
         inputMode="numeric"
         maxLength={cells}
         onChange={(event) => {
-          const next = digitsOnly(event.target.value, cells);
-          if (value === undefined) setOwn(next);
-          onChanged(next);
+          change(digitsOnly(event.target.value, cells));
         }}
         onKeyDown={(event) => {
           if (event.key === "Enter") onSubmitted(code);
         }}
+        // The browser cuts a paste to maxLength before React sees it: "482 913" would lose its last digit.
+        onPaste={(event) => {
+          const next = pastedCode(event.clipboardData.getData("text"), cells);
+          if (!next) return;
+          event.preventDefault();
+          change(next);
+        }}
         pattern="[0-9]*"
+        ref={input}
         type="text"
         value={code}
       />

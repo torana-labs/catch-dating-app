@@ -38,6 +38,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   withdrawOrganizerFormResponse: vi.fn(),
 }));
 
+import {phoneCodeCopy} from "@content/phoneField";
 import {publicFormResendCooldownSeconds, usePublicFormController} from "./usePublicFormController";
 import {PublicFormPage} from "../ui/PublicFormPage";
 import type {PublicFormQuestion} from "../model/publicFormModel";
@@ -433,6 +434,7 @@ describe("early non-blocking phone verification", () => {
     });
     expect(result.current.stage).toBe("form");
     expect(result.current.verificationStep).toBe("code");
+    act(() => result.current.setCode("123456"));
     await act(async () => {
       await result.current.handleCodeSubmit({preventDefault: vi.fn()} as never);
     });
@@ -894,6 +896,28 @@ describe("anonymous contact defaults", () => {
 });
 
 describe("code and link recovery", () => {
+  it("says a code is wrong by the code, and offers another at once when it expired", async () => {
+    const identityForm = {...form, definition: {...form.definition, identityPolicy: "phoneVerified"}};
+    getPublicOrganizerForm.mockResolvedValue(identityForm);
+    const confirm = vi.fn().mockRejectedValueOnce(Object.assign(new Error("x"), {code: "auth/invalid-verification-code"}))
+      .mockRejectedValue(Object.assign(new Error("x"), {code: "auth/code-expired"}));
+    beginPublicEventPhoneVerification.mockResolvedValue({clear: vi.fn(), confirm});
+    const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+    await waitFor(() => expect(result.current.stage).toBe("form"));
+    const event = {preventDefault: vi.fn()} as never;
+    act(() => result.current.setPhoneNumber("+919999999999"));
+    await act(async () => {await result.current.handlePhoneSubmit(event);});
+    act(() => result.current.setCode("123456"));
+    await act(async () => {await result.current.handleCodeSubmit(event);});
+    expect(result.current).toMatchObject({verificationStep: "code", phoneFailed: true, code: "123456",
+      status: {message: phoneCodeCopy.invalidCode, tone: "is-error"}});
+    await act(async () => {await result.current.handleCodeSubmit(event);});
+    expect(result.current).toMatchObject({verificationStep: "code", phoneFailed: true, code: "", resendIn: 0,
+      status: {message: phoneCodeCopy.verificationExpired, tone: "is-error"}});
+    await act(async () => {await result.current.resendCode();});
+    expect(result.current).toMatchObject({phoneFailed: false, resendIn: publicFormResendCooldownSeconds, status: {message: ""}});
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     window.localStorage.clear();

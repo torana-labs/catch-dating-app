@@ -16,7 +16,7 @@ type Controller = Parameters<typeof GuestEventEntryView>[0]["controller"];
 type Checkout = Parameters<typeof PublicPaidRegistrationView>[0];
 const noop = () => undefined;
 const controller = {user: null, phone: "", setPhone: noop, code: "", setCode: noop,
-  codeSent: false, submit: async () => undefined, message: "", pending: false,
+  codeSent: false, submit: async () => undefined, resendIn: 28, resendCode: async () => undefined, message: "", pending: false,
   recaptchaId: "preview", viewer: null, loading: false, error: false,
   refresh: noop, changePhone: noop, changeAccount: async () => undefined,
 } as unknown as Controller;
@@ -42,7 +42,7 @@ const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000"
   name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
   quote,
-  sendCode: noop, verifyCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
+  sendCode: noop, verifyCode: noop, resendIn: 28, resendCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
   cancellationReview: null, reviewCancellation: noop, cancelAdmission: noop, dismissCancellation: noop,
 } as unknown as Checkout;
 

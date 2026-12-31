@@ -57,6 +57,16 @@ export function formatHomeMicros(micros: number): string {
     localeOf(homeCurrency), {minimumFractionDigits: currencyExponent(homeCurrency), maximumFractionDigits: 6});
 }
 
+/** "Free", or a zero amount in the home currency: "0 INR", "₹0", "Rs. 0". The city pages' backend reads labels the same way. */
+const freePriceLabel = /^\s*(?:free|(?:₹|rs\.?|inr)\s*0+(?:\.0+)?|0+(?:\.0+)?\s*(?:₹|rs\.?|inr))\s*$/iu;
+
+/**
+ * Whether a guest pays nothing: from the price itself when the record says
+ * (`isFree`), else from its label, for a record built before it did.
+ */
+export const isFreePrice = ({isFree, priceLabel}: {isFree?: boolean; priceLabel: string}): boolean =>
+  isFree ?? freePriceLabel.test(priceLabel);
+
 /** A typed amount in minor units, such as "499.50" as 49950; null when it isn't an amount in this currency. */
 export function parseMajorAmount(text: string, currency: string): number | null {
   const typed = text.replace(/[,\s]/gu, "");

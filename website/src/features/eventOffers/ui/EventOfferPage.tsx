@@ -2,11 +2,10 @@ import {canPay} from "../../../shared/payments/nextAction";
 import {
   CatchBadge,
   CatchButton,
-  CatchField,
-  CatchForm,
   CatchIcon,
   CatchPageBody,
   CatchPaneLayout,
+  CatchPhoneCodeStep,
   CatchRoot,
   CatchSkeleton,
   CatchStack,
@@ -29,8 +28,7 @@ import type {OfferCredential} from "../model/offerCredential";
 import {useOfferCheckoutController} from "../controllers/useOfferCheckoutController";
 import {formatOfferAmount, paymentCopy} from "../model/offerCheckoutModel";
 import {TransferPaymentPanel} from "./TransferPaymentPanel";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const noop = () => undefined;
 const titleId = "offer-title";
@@ -129,28 +127,26 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
       <>
         <OfferHead body={phase === "phone" ? text.phoneBody : offerCodeSent(controller.phone)}
           title={phase === "phone" ? text.phoneTitle : text.otpTitle} />
-        <CatchForm noValidate onSubmit={phase === "phone" ? controller.sendCode : controller.verifyCode} pending={pending}>
-          <CatchStack gap={16}>
-            {phase === "phone" ? (
-              <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="offer-phone" inputHint={text.phonePlaceholder}
-                onChanged={controller.setPhone} recipe="phone" title={text.phoneLabel} value={controller.phone} />
-            ) : (
-              <CatchField autoComplete="one-time-code" id="offer-code" keyboardType="number" maxLength={6}
-                onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))} recipe="input" title={text.codeLabel}
-                value={controller.code} />
-            )}
-            {phase === "phone" ? <CatchStack id={controller.recaptchaId} /> : null}
-            <CatchStack gap={4}>
-              <CatchButton fill label={phase === "phone" ? text.send : text.verify}
-                onPressed={phase === "otp" && controller.code.length !== 6 ? null : noop}
-                status={pending ? "loading" : "idle"} type="submit" />
-              {phase === "otp" ? (
-                <CatchButton fill label={text.changeNumber} onPressed={pending ? null : controller.changePhone} variant="quiet" />
-              ) : null}
-            </CatchStack>
-            <OfferStatus controller={controller} />
-          </CatchStack>
-        </CatchForm>
+        <CatchPhoneCodeStep
+          {...phoneStepField}
+          code={controller.code}
+          copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, send: text.send, code: text.codeLabel,
+            verify: text.verify}}
+          error={controller.status.tone === "is-error" ? controller.status.message : null}
+          id="offer"
+          message={controller.status.message}
+          onChangeNumber={controller.changePhone}
+          onCodeChanged={controller.setCode}
+          onPhoneChanged={controller.setPhone}
+          onResend={() => void controller.resendCode()}
+          onSend={(event) => void controller.sendCode(event)}
+          onVerify={(event) => void controller.verifyCode(event)}
+          pending={pending}
+          phone={controller.phone}
+          recaptchaId={controller.recaptchaId}
+          resendIn={controller.resendIn}
+          step={phase === "otp" ? "code" : "phone"}
+        />
       </>
     );
   }

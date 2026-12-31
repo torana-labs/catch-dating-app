@@ -216,7 +216,7 @@ const followAccountStep: WebsiteAccountController = {
   phoneNumber: "", setPhoneNumber: () => undefined, dateOfBirth: "", setDateOfBirth: () => undefined,
   code: "", setCode: () => undefined, stage: "details", recaptchaId: "story-follow-recaptcha", verified: false,
   ageRequired: false, ageIneligible: false, handleSubmit: async (event) => event.preventDefault(),
-  restartVerification: () => undefined,
+  restartVerification: () => undefined, resendIn: 28, resendCode: async () => undefined,
   refresh: async () => {
     throw new Error("Storybook has no account backend.");
   },

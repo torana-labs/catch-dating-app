@@ -330,6 +330,7 @@ function cityPlan(item: PageEvent & WomenLed, page: CityOrganizerPage,
     date: event.date,
     location: event.location,
     priceLabel: event.priceLabel,
+    isFree: isFree(item),
     photoUrl: item.source === "catch" ? item.event.photoUrl ?? null : null,
     spotsLeft: item.booking.kind === "catch" ? item.booking.spotsLeft : null,
     organizer: {

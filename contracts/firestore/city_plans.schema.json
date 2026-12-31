@@ -287,6 +287,10 @@
           "type": "string",
           "minLength": 1
         },
+        "isFree": {
+          "type": "boolean",
+          "description": "Whether a guest pays nothing, decided from the price itself and counted in freeEventCount. False while a Catch plan's price is hidden. Absent on a document built before it existed: the website then reads the label."
+        },
         "photoUrl": {
           "anyOf": [
             {"$ref": "../shared/public_page_common.schema.json#/definitions/httpsUrl"},

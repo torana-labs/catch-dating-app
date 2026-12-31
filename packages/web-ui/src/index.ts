@@ -298,6 +298,12 @@ export type {
   CatchPageBodyProps,
   CatchSpacingStep,
 } from "./components/CatchPageBody";
+export {CatchPhoneCodeStep} from "./components/CatchPhoneCodeStep";
+export type {CatchPhoneCodeStepCopy, CatchPhoneCodeStepProps} from "./components/CatchPhoneCodeStep";
+export {useCatchPhoneCode} from "./components/useCatchPhoneCode";
+export type {CatchPhoneCodeOptions} from "./components/useCatchPhoneCode";
+export {useCatchResendCooldown} from "./components/useCatchResendCooldown";
+export type {CatchResendCooldown} from "./components/useCatchResendCooldown";
 export {CatchPhotoTile} from "./components/CatchPhotoTile";
 export type {CatchPhotoTileProps} from "./components/CatchPhotoTile";
 export {CatchProfileHeader} from "./components/CatchProfileHeader";
