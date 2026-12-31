@@ -220,7 +220,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
+        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},
