@@ -188,7 +188,8 @@ headings. A guest app heading keeps the brand font at `display-section`:
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
-Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
+Check: audit `size`, `weight`, `textPair` (a size and weight no role has
+together), `bar20`, `styles`; the raw text style lints.
 
 ## R5. Blocks
 
