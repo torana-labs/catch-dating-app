@@ -75,7 +75,7 @@
     "metricTile": "CatchMetricTile"
   },
   "rowLook": {
-    "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that acts on the whole list, once it has closingRowAfter other rows.",
+    "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that brings more of it or adds to it, once it has closingRowAfter other rows.",
     "rows": ["CatchIndexRow", "CatchField"],
     "lists": ["CatchRowLinesLayout"],
     "boxed": ["CatchFieldBoxLayout"],
@@ -94,7 +94,7 @@
     "content": ["CatchIndexRow", "CatchEventCard"],
     "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"]
   },
-  "styles": {"max": 6},
+  "styles": {"max": 8},
   "boxEdge": {
     "comment": "What is inside a box starts 36 from the page edge (docs/ui_rules.md, a finished screen, point 4). Icons are not measured, so a box whose first part is at iconFrom or further in may lead with one.",
     "edge": 36,

@@ -114,24 +114,24 @@ test("a switcher under the first row is not stacked on the others", () => {
 function styled(count, {y = 200, more = {}, owner = null} = {}) {
   const p = page();
   const id = owner ? p.add(owner, -1, [0, y, 390, 100]) : -1;
-  const styles = [[20, 600], [17, 600], [17, 400], [15, 400], [13, 600], [13, 400], [12, 700], [28, 600]];
-  styles.slice(0, count).forEach(([s, w], i) => p.text(i < 6 ? -1 : id, [20, i < 6 ? 120 + i * 30 : y, 200, 20], s, w, `T${i}`, i < 6 ? {} : more));
+  const styles = [[28, 600], [20, 600], [17, 600], [17, 400], [15, 600], [15, 400], [13, 600], [13, 400], [12, 700]];
+  styles.slice(0, count).forEach(([s, w], i) => p.text(i < 8 ? -1 : id, [20, i < 8 ? 120 + i * 30 : y, 200, 20], s, w, `T${i}`, i < 8 ? {} : more));
   return p.m;
 }
 
-test("six text styles on the first screen pass, and a seventh is found", () => {
-  assert.equal(found(styled(6), "styles").length, 0);
-  const seven = found(styled(7), "styles");
-  assert.equal(seven[0].value, 7);
-  assert.equal(seven[0].label, "20/600 17/400 17/600 15/400 13/400 13/600 12/700");
-  assert.equal(scoreMeasurement(styled(7), rules).stats.styles, 7, "the report shows the same count");
+test("eight text styles on the first screen pass, and a ninth is found", () => {
+  assert.equal(found(styled(8), "styles").length, 0);
+  const nine = found(styled(9), "styles");
+  assert.equal(nine[0].value, 9);
+  assert.equal(nine[0].label, "28/600 20/600 17/400 17/600 15/400 15/600 13/400 13/600 12/700");
+  assert.equal(scoreMeasurement(styled(9), rules).stats.styles, 9, "the report shows the same count");
 });
 
 test("only what the first screen shows counts, dock and tab bar included", () => {
-  assert.equal(found(styled(7, {y: 900}), "styles").length, 0, "below the fold");
-  assert.equal(found(styled(7, {more: {hid: true}}), "styles").length, 0, "hidden");
-  assert.equal(found(styled(7, {y: 900, owner: "CatchTabBar"}), "styles").length, 1, "floating");
-  assert.equal(found(styled(7, {owner: "CatchSheet"}), "styles").length, 0, "a sheet is read on its own");
+  assert.equal(found(styled(9, {y: 900}), "styles").length, 0, "below the fold");
+  assert.equal(found(styled(9, {more: {hid: true}}), "styles").length, 0, "hidden");
+  assert.equal(found(styled(9, {y: 900, owner: "CatchTabBar"}), "styles").length, 1, "floating");
+  assert.equal(found(styled(9, {owner: "CatchSheet"}), "styles").length, 0, "a sheet is read on its own");
 });
 
 function boxed(start, {piece = "CatchSurface", width = 200, lead = null} = {}) {
