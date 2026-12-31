@@ -1,4 +1,4 @@
-/* eslint-disable max-len */
+
 import {BRAND} from "../../../platform/generated/brand";
 import {leadFirstName} from "../../../domain/messaging/catchMessaging/catchTemplates";
 import {WALKTHROUGH_COLLECTIONS} from "../../../domain/sales/walkthroughs/model";

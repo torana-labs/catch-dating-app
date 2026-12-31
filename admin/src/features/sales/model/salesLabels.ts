@@ -41,8 +41,12 @@ function endOfToday(now: number): number {
 /** Which Today scope an open task is in: due today or overdue, due this week, or later. */
 export function taskScope(task: SalesTask, now: number = Date.now()): TodayScope {
   if (task.status !== "open") return "done";
-  if (!task.dueAt) return "later";
-  const due = Date.parse(task.dueAt);
+  return task.dueAt ? dueScope(task.dueAt, now) : "later";
+}
+
+/** Which Today scope a moment is in: today or past, this week, or later. */
+export function dueScope(dueAt: string, now: number = Date.now()): Exclude<TodayScope, "done"> {
+  const due = Date.parse(dueAt);
   return due <= endOfToday(now) ? "due" : due <= now + 7 * dayMs ? "week" : "later";
 }
 

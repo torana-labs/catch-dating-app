@@ -22,7 +22,8 @@ test("a lead is due nine working hours on, Monday to Saturday, 9:00 to 18:00 Ind
     ["2028-02-28T17:00:00", "2028-02-29T17:00:00"],
     ["2027-01-25T12:00:00", "2027-01-26T12:00:00"],
   ]) assert.equal(hostResponseDueAt(at(accepted)), at(due), accepted);
-  for (const value of [NaN, Infinity, -1, 0.5, 8.64e15, Number.MAX_SAFE_INTEGER]) assert.equal(hostResponseDueAt(value), null);
+  const invalid = [NaN, Infinity, -1, 0.5, 8.64e15, Number.MAX_SAFE_INTEGER];
+  for (const value of invalid) assert.equal(hostResponseDueAt(value), null);
 });
 
 test("reply time counts only working hours", () => {

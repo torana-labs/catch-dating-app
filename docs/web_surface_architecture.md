@@ -915,12 +915,23 @@ behavior. The UI must not imply direct social publishing, money movement,
 canonical intake promotion, rollback, scheduler execution history, or broad
 member/Auth search without dedicated contracts.
 
+## Admin Loading, Failed And Empty
+
+Every Admin list and page load goes through `CatchAdminLoadBoundary`
+(`@catch/web-ui`): grey rows while it loads, what failed with Try again, and the
+empty state only once it has loaded with nothing in it. Inbox, Money, Growth
+and Marketplace use it; adopt it when changing another screen.
+
 ## Admin Inbox
 
 The Inbox is one queue of everything waiting on a person: listings, imported
 events, claims, enquiries, launch access and stuck nominations, oldest first. It
 reads the `adminInboxItems` read model, and each item carries the journey that
-brought it there. Decisions happen in the inspector beside the queue. The old
+brought it there. Decisions happen in the inspector beside the queue. Sales'
+Website leads (`/sales/leads`) is the same list held to host leads and
+walkthroughs; the server holds a sales associate to those, and says what each
+person may do for a lead (reply, link, follow up). A lead's follow-up day shows
+in Sales Today, and linking the lead opens a deal and a task due that day. The old
 Event, Organizer and Automation Intake tabs retired on 2026-11-02. Candidates
 from command-line discovery runs have no review screen until discovery is built
 into Admin.

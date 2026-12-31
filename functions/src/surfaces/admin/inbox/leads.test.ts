@@ -35,6 +35,9 @@ async function harness() {
   const firestore = db as unknown as FirebaseFirestore.Firestore;
   let now = start;
   const deps = {firestore: () => firestore, serverTimestamp: () => "SERVER_TIMESTAMP" as never, now: () => now};
+  const setNow = (value: string) => {
+    now = new Date(value);
+  };
   const request = (data: unknown, token: Token, uid: string) =>
     ({auth: {uid, token}, data, rawRequest: {headers: {}}}) as unknown as CallableRequest<unknown>;
   const add = async (id: string, data: Record<string, unknown>) => {
@@ -66,7 +69,7 @@ async function harness() {
   await syncInboxSource(firestore, "supplyIntakeRequest", "req-1", {request: request1, status: "completed", result: {gaps: []},
     createdAt: "2026-10-28T16:11:00.000Z"}, now);
   await syncInboxSource(firestore, "takedownRequest", "td-1", undefined, now);
-  return {db, firestore, add, list, get, update, setNow: (value: string) => { now = new Date(value); }};
+  return {db, firestore, add, list, get, update, setNow};
 }
 
 const ids = (page: {items: Array<{itemId: string}>}) => page.items.map((item) => item.itemId);
