@@ -279,6 +279,9 @@ List<Object> _audienceCaptureFormOverrides({bool published = false}) => [
   hostFormResponsesControllerProvider.overrideWith2(
     (_) => _AudienceCaptureResponses(),
   ),
+  hostFormPaymentControllerProvider(
+    HostOperationsFixtures.primaryOrganizer.id,
+  ).overrideWithBuild((ref, _) => organizerCapturePaymentReady.value),
 ];
 List<Object> _audienceCaptureAutomationOverrides() => [
   ..._audienceCaptureSources('org_1'),
