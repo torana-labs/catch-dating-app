@@ -990,7 +990,10 @@ ends. The Node side scores each measurement against
 `tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
 `audit_rules.schema.json` validates: no threshold lives in code. The `repeat`
 check (`tool/ui_capture/audit/lib/repeat.mjs`) reports a name, date or place shown more than once on
-a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. Output
+a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. The look
+checks (`tool/ui_capture/audit/lib/looks.mjs`) report a list whose rows look different,
+stacked switchers, too many text styles, text off a box's inner edge and one
+control in two sizes. Output
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
 `index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
@@ -999,6 +1002,11 @@ measurement JSON, the fit findings and a PNG, plus `report.json` and an
 problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
+
+`node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
+still uses a kit piece or option that a new piece replaces, and `--folder
+<path>` says it per file. It reads the source and draws nothing. The list is
+`tool/ui_capture/audit/old_ways.json`.
 
 ## Marketing App Screenshot Context
 
