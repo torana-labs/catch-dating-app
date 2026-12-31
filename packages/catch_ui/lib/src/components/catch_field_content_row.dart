@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_field_label_text.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_support_row.dart';
 import 'package:catch_ui/src/components/catch_field_support_row_tone.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/components/catch_field_tone.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,7 +97,7 @@ class CatchFieldContentRow extends StatelessWidget {
       final title = description.title;
       final body = description.body;
       final titleMaxLines = description.titleMaxLines;
-      final bodyMaxLines = description.bodyMaxLines;
+      final bodyLines = catchFieldTextLines(context, description.bodyMaxLines);
       final titleColor = description.titleColor;
       final bodyColor = description.bodyColor;
       final normalizedBody = body.trim();
@@ -121,8 +122,8 @@ class CatchFieldContentRow extends StatelessWidget {
             Text(
               normalizedBody,
               key: const ValueKey('catch-field-content-body'),
-              maxLines: bodyMaxLines,
-              overflow: TextOverflow.ellipsis,
+              maxLines: bodyLines.maxLines,
+              overflow: bodyLines.overflow,
               style:
                   CatchTextStyles.supporting(
                     context,
@@ -146,7 +147,7 @@ class CatchFieldContentRow extends StatelessWidget {
     final status = content.status;
     final emphasis = content.emphasis;
     final mode = content.mode;
-    final valueMaxLines = content.valueMaxLines;
+    final valueLines = catchFieldTextLines(context, content.valueMaxLines);
     final titleMaxLines = content.titleMaxLines;
     final labelStyle = content.labelStyle;
     final valueStyle = content.valueStyle;
@@ -275,8 +276,8 @@ class CatchFieldContentRow extends StatelessWidget {
                     body ??
                     Text(
                       valueText!,
-                      maxLines: valueMaxLines,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: valueLines.maxLines,
+                      overflow: valueLines.overflow,
                       style: effectiveValueStyle,
                     ),
               ),

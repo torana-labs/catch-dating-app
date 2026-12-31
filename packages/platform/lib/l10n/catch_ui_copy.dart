@@ -16,6 +16,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
+<<<<<<< HEAD
   date: DateFormat('EEE d MMM y', l10n.localeName).format,
   duration: (length) {
     final minutes = length.inMinutes;
@@ -27,6 +28,10 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     }
     return l10n.coreDurationMinutes(count: minutes);
   },
+=======
+  // Made when a date is shown: a root builds before the dates' words load.
+  date: (day) => DateFormat('EEE d MMM y', l10n.localeName).format(day),
+>>>>>>> claude/kit-fields-picked
 );
 
 final _copies = Expando<CatchCopy>();
