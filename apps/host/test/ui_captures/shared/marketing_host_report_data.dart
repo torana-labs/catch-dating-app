@@ -3,8 +3,12 @@
 
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
+import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_host_photos.dart';
+import 'package:catch_host_app/insights/host_photos_ready_controller.dart';
+import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
@@ -81,7 +85,8 @@ HostEventRosterInsights marketingHostReportInsights(Event event) =>
       computedAt: hostMarketingIndiaScenario.clock('followUp'),
     );
 
-/// The report's reads beyond the manage overrides: who was new and what's next.
+/// The report's reads beyond the manage overrides: who was new, what's next,
+/// and an album nobody has added a photo to yet.
 List<Object> marketingHostReportOverrides(Event event) => [
   hostEventRosterInsightsProvider(
     event.id,
@@ -89,4 +94,28 @@ List<Object> marketingHostReportOverrides(Event event) => [
   watchActiveEventsForOrganizerProvider.overrideWith(
     (ref, query) => Stream.value([marketingHostNextEvent]),
   ),
+  isObviouslyOfflineProvider.overrideWithValue(false),
+  eventHostPhotoAlbumProvider(event.id).overrideWith(
+    (ref) async => EventHostPhotoAlbum(
+      eventId: event.id,
+      organizerName: null,
+      access: EventHostPhotoAccess.host,
+      maxPhotos: 100,
+      open: true,
+      photos: const [],
+      urlsExpireAt: hostMarketingIndiaScenario
+          .clock('followUp')
+          .add(const Duration(minutes: 15)),
+    ),
+  ),
+  hostPhotosReadyControllerProvider.overrideWith2(
+    (_) => _NoPhotosReadyNotice(),
+  ),
 ];
+
+/// Nothing to tell guests while the album is empty.
+class _NoPhotosReadyNotice extends HostPhotosReadyController {
+  @override
+  Future<EventPhotosReadyNotice> build(String eventId) async =>
+      const EventPhotosReadyNotice(available: false);
+}
