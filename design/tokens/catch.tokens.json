@@ -4670,7 +4670,7 @@
       }
     },
     "xs": {
-      "$description": "Checkboxes only: a 22px box needs a tighter corner than buttons to stay square.",
+      "$description": "A small piece inside a control, up to 36px tall (the checkbox, a search field's Filter button, a stepper's buttons, a country code), and loading lines.",
       "$value": {
         "value": 6,
         "unit": "px"
@@ -4684,21 +4684,21 @@
       }
     },
     "md": {
-      "$description": "Anything nested inside a tile; choice cards.",
+      "$description": "Anything nested inside a tile; choice cards; tiles on Android.",
       "$value": {
         "value": 16,
         "unit": "px"
       }
     },
     "lg": {
-      "$description": "Tiles.",
+      "$description": "Tiles, photos and maps.",
       "$value": {
         "value": 20,
         "unit": "px"
       }
     },
     "xl": {
-      "$description": "Spotlights, floating blocks, sheets.",
+      "$description": "Spotlights, sheets, dialogs, menus and other floating blocks.",
       "$value": {
         "value": 24,
         "unit": "px"

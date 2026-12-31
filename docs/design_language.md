@@ -463,13 +463,13 @@ bars), `shadow-sheet` (bottom sheets and docks over content) and `shadow-dialog`
 
 | Radius | Value | Use |
 | --- | --- | --- |
-| `radius-xs` | 6px | Checkboxes only |
+| `radius-xs` | 6px | A small piece inside a control, up to 36px tall: the checkbox, a search field's Filter button, a stepper's buttons, a country code. Loading lines |
 | `radius-sm` | 10px | Fields, squares under 64px such as date and icon tiles |
-| `radius-md` | 16px | Anything nested inside a tile; choice cards |
-| `radius-lg` | 20px | Tiles |
-| `radius-xl` | 24px | Spotlights, floating blocks, sheets |
-| `radius-mat` | 28px | Colour mats, mock cards and photos; website panels and the footer card on phones |
-| `radius-panel` | 36px | Website panels and the footer card on wide pages |
+| `radius-md` | 16px | Anything nested inside a tile; choice cards; tiles on Android |
+| `radius-lg` | 20px | Tiles, photos and maps |
+| `radius-xl` | 24px | Spotlights, sheets, dialogs, menus and other floating blocks |
+| `radius-mat` | 28px | Website only: colour mats, mock cards and photos; panels and the footer card on phones |
+| `radius-panel` | 36px | Website only: panels and the footer card on wide pages |
 | `radius-pill` | 999px | Chips, badges, avatars, switches, segmented items |
 | `radius-button` | `radius-sm` (10px) | Every button, icon buttons included, in every framework |
 
