@@ -1,0 +1,31 @@
+{
+  "id": "catch.index_row.person",
+  "symbol": "CatchPersonRow",
+  "file": "packages/catch_ui/lib/src/components/catch_person_row.dart",
+  "summary": "One person in a list: their picture, their name with at most one badge, a line about them, and a chevron, one short value or one action.",
+  "states": [
+    "opens",
+    "value",
+    "action",
+    "read-only",
+    "badge",
+    "selected"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Person",
+    "comparedWith": [
+      "catch.index_row",
+      "catch.person_avatar"
+    ],
+    "reason": "The person row of R6. It draws the avatar itself, at one size, so every list of people looks the same. catch.person_avatar is a face with a name under it, in a strip."
+  }
+}

@@ -1,0 +1,83 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(WidgetTester tester, List<Widget> rows) => tester.pumpWidget(
+  MaterialApp(
+    theme: CatchTheme.light,
+    home: Scaffold(
+      body: CatchRoot(
+        theme: CatchThemeMode.day,
+        child: SingleChildScrollView(child: CatchSection(children: rows)),
+      ),
+    ),
+  ),
+);
+
+final _chevron = find.byIcon(CatchIcons.disclosure);
+final _iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+void main() {
+  testWidgets('opens the person, after a short value when there is one', (
+    tester,
+  ) async {
+    var opened = 0;
+    await _pump(tester, [
+      CatchPersonRow(name: 'Asha Rao', value: '7:40', onTap: () => opened++),
+    ]);
+    await tester.tap(find.text('Asha Rao'));
+    expect(opened, 1);
+    expect(
+      tester.getCenter(find.text('7:40')).dx,
+      lessThan(tester.getCenter(_chevron).dx),
+    );
+  }, variant: _iOS);
+
+  testWidgets('its action does not open the person and drops the chevron', (
+    tester,
+  ) async {
+    final done = <String>[];
+    await _pump(tester, [
+      CatchPersonRow(
+        name: 'Asha Rao',
+        onTap: () => done.add('open'),
+        action: CatchRowEndAction(
+          label: 'Unblock',
+          onPressed: () => done.add('unblock'),
+        ),
+      ),
+    ]);
+    await tester.tap(find.text('Unblock'));
+    await tester.tap(find.text('Asha Rao'));
+    expect(done, ['unblock', 'open']);
+    expect(_chevron, findsNothing);
+  }, variant: _iOS);
+
+  testWidgets('with neither it is only to read', (tester) async {
+    await _pump(tester, const [CatchPersonRow(name: 'Asha Rao')]);
+    expect(_chevron, findsNothing);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Asha Rao')),
+      isNot(isSemantics(isButton: true)),
+    );
+  }, variant: _iOS);
+
+  testWidgets('every row of a list has the same picture size and text edge', (
+    tester,
+  ) async {
+    await _pump(tester, const [
+      CatchPersonRow(name: 'Asha Rao'),
+      CatchPersonRow(name: 'Dev Shah', support: '6 nights'),
+    ]);
+    final sizes = tester
+        .widgetList<CatchAvatar>(find.byType(CatchAvatar))
+        .map((avatar) => avatar.size)
+        .toSet();
+    expect(sizes, {CatchAvatarSize.md.extent});
+    expect(
+      tester.getTopLeft(find.text('Asha Rao')).dx,
+      tester.getTopLeft(find.text('Dev Shah')).dx,
+    );
+  });
+}
